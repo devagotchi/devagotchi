@@ -1845,7 +1845,7 @@
         "engine/hub/src/machines/access/operation_read.rs",
         "engine/hub/src/mcp/callers/read.rs",
         "engine/hub/src/machines/run.rs",
-        "agenthub/src/hosted/access.rs",
+        "agenticff/src/hosted/access.rs",
         "platform/contracts/src/grants/control.rs",
         "engine/hub/src/machines/access/continuation.rs",
         "engine/hub/src/mcp/callers/control.rs",
@@ -1855,8 +1855,8 @@
         "engine/hub/src/mcp/callers/heartbeat.rs",
         "engine/hub/src/machines/access/heartbeat_tests.rs",
         "engine/hub/src/machines/operations/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_heartbeat/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_heartbeat/fixture.rs",
+        "engine/hub/src/agenticff/http/tests/access_heartbeat/mod.rs",
+        "engine/hub/src/agenticff/http/tests/access_heartbeat/fixture.rs",
         "platform/contracts/src/interactive.rs"
       ],
       "evidence": [
@@ -1976,7 +1976,7 @@
         "platform/contracts/src/grants/risk.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -1992,7 +1992,7 @@
         "platform/contracts/src/grants/item.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -2008,7 +2008,7 @@
         "platform/contracts/src/grants/mod.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -2023,7 +2023,7 @@
         "platform/contracts/src/grants/tests.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery."
       ]
     },
     {
@@ -2720,7 +2720,7 @@
       "evidence": []
     },
     {
-      "path": "deploy/systemd-user/agenthub-live.service",
+      "path": "deploy/systemd-user/agenticff-live.service",
       "change": "A",
       "blob": "b48e594f157c2495dac5b23849e20df38bccc098",
       "mode": "100644",
@@ -3377,9 +3377,9 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/cli/remote.rs",
+        "agenticff/src/cli/remote.rs",
         "engine/hub/src/mcp/schema.rs",
-        "engine/hub/src/agenthub/tests/cli_retries.rs"
+        "engine/hub/src/agenticff/tests/cli_retries.rs"
       ],
       "evidence": [
         "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/dev/plans/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
@@ -3394,8 +3394,8 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/cli/args.rs",
-        "agenthub/src/cli/requests/mod.rs"
+        "agenticff/src/cli/args.rs",
+        "agenticff/src/cli/requests/mod.rs"
       ],
       "evidence": [
         "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/dev/plans/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
@@ -3421,9 +3421,9 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/cli/mod.rs",
-        "agenthub/src/cli/commands/leases.rs",
-        "agenthub/src/cli/tests/retries.rs"
+        "agenticff/src/cli/mod.rs",
+        "agenticff/src/cli/commands/leases.rs",
+        "agenticff/src/cli/tests/retries.rs"
       ],
       "evidence": [
         "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/dev/plans/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
@@ -3438,9 +3438,9 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/cli/requests/mod.rs",
-        "agenthub/src/cli/requests/tests.rs",
-        "agenthub/src/cli/claims.rs"
+        "agenticff/src/cli/requests/mod.rs",
+        "agenticff/src/cli/requests/tests.rs",
+        "agenticff/src/cli/claims.rs"
       ],
       "evidence": [
         "Pinned source retry/key and cached-fence behavior compared; local CLI preparation and PostgreSQL/MCP retry adapters authored. Evidence and remaining source parity are in .ai/dev/plans/absorption/a03-review.md and a03-cli-retries.md. No main delivery or source closure."
@@ -3620,8 +3620,8 @@
       "packet": "A02",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/tests/policy_enforcement.rs",
-        "agenthub/src/tests/configuration_policy.rs",
+        "agenticff/src/tests/policy_enforcement.rs",
+        "agenticff/src/tests/configuration_policy.rs",
         "engine/hub/src/identity/accounts/agents/tests.rs"
       ],
       "evidence": [
@@ -3780,8 +3780,8 @@
       "packet": "A04",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/access.rs",
-        "agenthub/src/tests/access_binding.rs",
+        "agenticff/src/hosted/access.rs",
+        "agenticff/src/tests/access_binding.rs",
         "engine/hub/src/machines/devices/access.rs",
         "engine/hub/src/identity/accounts/machine_access.rs",
         "engine/hub/src/machines/access/admissions.rs",
@@ -3795,14 +3795,14 @@
         "engine/hub/src/machines/access/broker/selection/mod.rs",
         "engine/hub/src/machines/access/broker/selection/tests.rs",
         "engine/hub/src/mcp/callers/start.rs",
-        "engine/hub/src/agenthub/http/tests/access_execution.rs",
+        "engine/hub/src/agenticff/http/tests/access_execution.rs",
         "engine/hub/src/machines/access/broker/selection/eligibility.rs",
-        "engine/hub/src/agenthub/http/tests/access_selection/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_selection/fixture.rs",
+        "engine/hub/src/agenticff/http/tests/access_selection/mod.rs",
+        "engine/hub/src/agenticff/http/tests/access_selection/fixture.rs",
         "engine/hub/src/mcp/tools/access_caller.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
         "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/dev/plans/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
         "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/dev/plans/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery.",
         "2026-11-21 ordinary MCP operation_start partial port: canonical preparation, ordered/paged grant selection, original retry affinity and post-wait credential refresh before durable admission. Six new focused tests and 106 existing access regressions passed with required PostgreSQL; exact logs, layout correction and remaining run/file/process/native gaps are recorded in .ai/dev/plans/absorption/a04-access.md. No complete source closure or main delivery.",
@@ -3828,7 +3828,7 @@
         "engine/hub/src/machines/access/observation_tests.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
         "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/dev/plans/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
         "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/dev/plans/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery."
       ]
@@ -3846,8 +3846,8 @@
         "engine/hub/src/machines/access/records.rs",
         "engine/hub/src/machines/access/terms.rs",
         "engine/hub/src/machines/access/decision_tests.rs",
-        "engine/hub/src/agenthub/http/access_decisions.rs",
-        "engine/hub/src/agenthub/http/tests/access_decisions.rs"
+        "engine/hub/src/agenticff/http/access_decisions.rs",
+        "engine/hub/src/agenticff/http/tests/access_decisions.rs"
       ],
       "evidence": [
         "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/dev/plans/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
@@ -3867,8 +3867,8 @@
         "engine/hub/src/catalog/references.rs",
         "engine/hub/src/machines/access/policies.rs",
         "engine/hub/src/machines/access/default_tests.rs",
-        "engine/hub/src/agenthub/http/catalog.rs",
-        "engine/hub/src/agenthub/http/tests/catalog_defaults.rs",
+        "engine/hub/src/agenticff/http/catalog.rs",
+        "engine/hub/src/agenticff/http/tests/catalog_defaults.rs",
         "engine/hub/src/catalog/web/form.rs",
         "engine/hub/src/catalog/web/render.rs"
       ],
@@ -3898,11 +3898,11 @@
       "target_paths": [
         "engine/hub/src/machines/access/reads.rs",
         "engine/hub/src/machines/access/read_tests.rs",
-        "engine/hub/src/agenthub/http/access_reads.rs",
-        "engine/hub/src/agenthub/http/tests/access_reads.rs",
+        "engine/hub/src/agenticff/http/access_reads.rs",
+        "engine/hub/src/agenticff/http/tests/access_reads.rs",
         "engine/hub/src/identity/accounts/machine_access.rs",
         "engine/hub/src/mcp/tools/access.rs",
-        "engine/hub/src/agenthub/http/tests/access_mcp.rs"
+        "engine/hub/src/agenticff/http/tests/access_mcp.rs"
       ],
       "evidence": [
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery.",
@@ -3920,14 +3920,14 @@
       "target_paths": [
         "engine/hub/src/machines/access/reaper.rs",
         "engine/hub/src/machines/access/reaper_tests.rs",
-        "agenthub/src/hosted/access.rs",
+        "agenticff/src/hosted/access.rs",
         "engine/hub/src/machines/access/task_tests.rs",
         "engine/hub/src/machines/access/runtime.rs",
         "engine/hub/src/machines/access/runtime_tests.rs",
         "engine/hub/src/machines/access/delivery.rs"
       ],
       "evidence": [
-        "Bounded pending expiry and grant reaping use current identity, original task lease and enrollment, live policy, durable ending outbox, and completion-aware once exhaustion. Six AgentHub and 45 hub focused tests passed in target/absorption-access-reaping.log. Runtime scheduling, broker delivery, guide reaping and native lifecycle integration remain open; no source closure.",
+        "Bounded pending expiry and grant reaping use current identity, original task lease and enrollment, live policy, durable ending outbox, and completion-aware once exhaustion. Six AgenticFF and 45 hub focused tests passed in target/absorption-access-reaping.log. Runtime scheduling, broker delivery, guide reaping and native lifecycle integration remain open; no source closure.",
         "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/dev/plans/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
     },
@@ -3946,11 +3946,11 @@
         "engine/hub/src/machines/access/request_tests.rs",
         "engine/hub/src/machines/access/task_tests.rs",
         "engine/hub/src/machines/access/discovery.rs",
-        "engine/hub/src/agenthub/http/access_requests.rs",
-        "engine/hub/src/agenthub/http/tests/access_requests.rs"
+        "engine/hub/src/agenticff/http/access_requests.rs",
+        "engine/hub/src/agenticff/http/tests/access_requests.rs"
       ],
       "evidence": [
-        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgentHub PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
+        "Partial access foundation: typed scope/narrowing/risk checks and catalog snapshots; current identity, task lease and machine generation seams. 26 contracts, 3 AgenticFF PostgreSQL binding and 28 hub focused tests passed. See .ai/dev/plans/absorption/a04-access.md. Durable request/grant/admission storage, all adapters and native enforcement remain open; no source closure or main delivery.",
         "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/dev/plans/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
         "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/dev/plans/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
       ]
@@ -3968,7 +3968,7 @@
         "engine/hub/src/machines/access/resume_agent.rs",
         "engine/hub/src/machines/access/resume_tests.rs",
         "engine/hub/migrations/0043_access_resume_interval.sql",
-        "engine/hub/src/agenthub/http/access_admin.rs"
+        "engine/hub/src/agenticff/http/access_admin.rs"
       ],
       "evidence": [
         "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/dev/plans/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
@@ -3986,7 +3986,7 @@
       "target_paths": [
         "engine/hub/src/machines/access/resume_ack.rs",
         "engine/hub/src/machines/access/resume_tests.rs",
-        "engine/hub/src/agenthub/http/access_admin.rs"
+        "engine/hub/src/agenticff/http/access_admin.rs"
       ],
       "evidence": [
         "Partial control/resume/observation domain: pause and GUI stop atomically interrupt admission identities; live risky-grant alerts and continue/revoke/pause acknowledgments; current observation companionship at request and admission. Required-PostgreSQL local slices passed 83 machine and 56 expanded access tests. See .ai/dev/plans/absorption/a04-access.md for logs and remaining browser/runtime/broker/native integration. No source closure or main delivery.",
@@ -4023,7 +4023,7 @@
         "engine/hub/src/machines/access/policies.rs",
         "engine/hub/src/machines/access/policy_tests.rs",
         "engine/hub/src/machines/access/administration.rs",
-        "engine/hub/src/agenthub/http/access_admin.rs"
+        "engine/hub/src/agenticff/http/access_admin.rs"
       ],
       "evidence": [
         "Partial durable access unit: transactional request snapshots, human decisions, versioned policies/revocation, durable ending outbox, and admission identity/once continuation. Required-PostgreSQL local slices passed 22 lifecycle/notification and 26 expanded admission tests; exact commands/logs and remaining source obligations are in .ai/dev/plans/absorption/a04-access.md. Broker/native enforcement, remaining lifecycle, surface adapters and UI are still open; no source closure or main delivery.",
@@ -4580,13 +4580,13 @@
       "packet": "A04",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/http/access_reads.rs",
-        "engine/hub/src/agenthub/http/access_admin.rs",
-        "engine/hub/src/agenthub/http/tests/access_reads.rs",
-        "engine/hub/src/agenthub/http/tests/access_admin.rs",
-        "engine/hub/src/agenthub/http/access_requests.rs",
-        "engine/hub/src/agenthub/http/access_decisions.rs",
-        "engine/hub/src/agenthub/http/tests/access_requests.rs"
+        "engine/hub/src/agenticff/http/access_reads.rs",
+        "engine/hub/src/agenticff/http/access_admin.rs",
+        "engine/hub/src/agenticff/http/tests/access_reads.rs",
+        "engine/hub/src/agenticff/http/tests/access_admin.rs",
+        "engine/hub/src/agenticff/http/access_requests.rs",
+        "engine/hub/src/agenticff/http/access_decisions.rs",
+        "engine/hub/src/agenticff/http/tests/access_requests.rs"
       ],
       "evidence": [
         "Partial access surface unit: scoped paginated request/grant history and group lookup; long polls reverify credentials; human HTTP policy/revoke/resume/control adapters compose domain CAS and receipts. Machine generation preconditions refuse replacement enrollments; key machine/account/principal limits are preserved. Final required-PostgreSQL access_ slice: 66 passed, zero failed/ignored, target/absorption-access-surfaces.log. See a04-access.md for source display enrichment, request/decision adapters, MCP/browser, configured/shared-machine and broker/native obligations still open. No source closure or main delivery.",
@@ -4646,9 +4646,9 @@
       "packet": "A05",
       "status": "unverified",
       "target_paths": [
-        "engine/hub/src/agenthub/http/catalog.rs",
-        "engine/hub/src/agenthub/http/tests/catalog.rs",
-        "engine/hub/src/agenthub/http/tests/catalog_access.rs"
+        "engine/hub/src/agenticff/http/catalog.rs",
+        "engine/hub/src/agenticff/http/tests/catalog.rs",
+        "engine/hub/src/agenticff/http/tests/catalog_access.rs"
       ],
       "evidence": [
         "Partial A05 catalog storage/API/browser mapping; see .ai/dev/plans/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
@@ -4711,7 +4711,7 @@
         "engine/hub/src/mcp/tools/access_caller.rs",
         "engine/hub/src/catalog/discovery.rs",
         "engine/hub/src/machines/access/discovery.rs",
-        "engine/hub/src/agenthub/http/tests/access_mcp.rs"
+        "engine/hub/src/agenticff/http/tests/access_mcp.rs"
       ],
       "evidence": [
         "2026-11-21 adapter integration: authenticated broker facts, request/decision HTTP and five MCP access tools are authored; required-PostgreSQL access regression passed 84 tests with zero failed/ignored. Broker authority/outbox checkpoint 498a06f and remaining obligations/evidence are detailed in .ai/dev/plans/absorption/a04-access.md. Ordinary machine dispatch, native sandbox levels, browser surfaces, shared/configured/guide authority and source role_route remain open where applicable; no source closure, push or main delivery."
@@ -4752,10 +4752,10 @@
         "engine/hub/src/machines/access/broker/selection/mod.rs",
         "engine/hub/src/machines/access/broker/selection/tests.rs",
         "engine/hub/src/mcp/callers/start.rs",
-        "engine/hub/src/agenthub/http/tests/access_execution.rs",
+        "engine/hub/src/agenticff/http/tests/access_execution.rs",
         "engine/hub/src/machines/access/broker/selection/eligibility.rs",
-        "engine/hub/src/agenthub/http/tests/access_selection/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_selection/fixture.rs",
+        "engine/hub/src/agenticff/http/tests/access_selection/mod.rs",
+        "engine/hub/src/agenticff/http/tests/access_selection/fixture.rs",
         "engine/hub/src/mcp/tools/access_caller.rs"
       ],
       "evidence": [
@@ -4788,7 +4788,7 @@
         "engine/hub/src/machines/access/operation_read.rs",
         "engine/hub/src/mcp/callers/read.rs",
         "engine/hub/src/machines/run.rs",
-        "agenthub/src/hosted/access.rs",
+        "agenticff/src/hosted/access.rs",
         "platform/contracts/src/grants/control.rs",
         "engine/hub/src/machines/access/continuation.rs",
         "engine/hub/src/mcp/callers/control.rs",
@@ -4798,8 +4798,8 @@
         "engine/hub/src/mcp/callers/heartbeat.rs",
         "engine/hub/src/machines/access/heartbeat_tests.rs",
         "engine/hub/src/machines/operations/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_heartbeat/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_heartbeat/fixture.rs",
+        "engine/hub/src/agenticff/http/tests/access_heartbeat/mod.rs",
+        "engine/hub/src/agenticff/http/tests/access_heartbeat/fixture.rs",
         "platform/contracts/src/interactive.rs"
       ],
       "evidence": [
@@ -5069,21 +5069,21 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/http/principals/mod.rs",
-        "engine/hub/src/agenthub/http/principals/configuration.rs",
-        "engine/hub/src/agenthub/http/principals/tokens.rs",
-        "engine/hub/src/agenthub/http/tests/principals.rs",
-        "engine/hub/src/agenthub/http/configuration/mod.rs",
-        "engine/hub/src/agenthub/http/configuration/workflows.rs",
-        "engine/hub/src/agenthub/http/configuration/local.rs",
-        "engine/hub/src/agenthub/http/tests/configuration.rs",
-        "engine/hub/src/agenthub/http/projects.rs",
-        "engine/hub/src/agenthub/mcp/projects.rs",
-        "engine/hub/src/agenthub/http/tests/projects.rs",
-        "engine/hub/src/agenthub/web/projects/mod.rs",
-        "engine/hub/src/agenthub/http/configuration/aggregate.rs",
-        "engine/hub/src/agenthub/http/tests/aggregate.rs",
-        "engine/hub/src/agenthub/http/tests/project_races.rs"
+        "engine/hub/src/agenticff/http/principals/mod.rs",
+        "engine/hub/src/agenticff/http/principals/configuration.rs",
+        "engine/hub/src/agenticff/http/principals/tokens.rs",
+        "engine/hub/src/agenticff/http/tests/principals.rs",
+        "engine/hub/src/agenticff/http/configuration/mod.rs",
+        "engine/hub/src/agenticff/http/configuration/workflows.rs",
+        "engine/hub/src/agenticff/http/configuration/local.rs",
+        "engine/hub/src/agenticff/http/tests/configuration.rs",
+        "engine/hub/src/agenticff/http/projects.rs",
+        "engine/hub/src/agenticff/mcp/projects.rs",
+        "engine/hub/src/agenticff/http/tests/projects.rs",
+        "engine/hub/src/agenticff/web/projects/mod.rs",
+        "engine/hub/src/agenticff/http/configuration/aggregate.rs",
+        "engine/hub/src/agenticff/http/tests/aggregate.rs",
+        "engine/hub/src/agenticff/http/tests/project_races.rs"
       ],
       "evidence": [
         "Additional local principal/credential/roster and policy HTTP authoring: .ai/dev/plans/absorption/a03-principals.md. Remaining behaviors and main delivery stay open.",
@@ -5101,13 +5101,13 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/http/events.rs",
-        "engine/hub/src/agenthub/http/tests/events.rs",
-        "engine/hub/src/agenthub/http/stream.rs",
-        "engine/hub/src/agenthub/http/tests/stream.rs"
+        "engine/hub/src/agenticff/http/events.rs",
+        "engine/hub/src/agenticff/http/tests/events.rs",
+        "engine/hub/src/agenticff/http/stream.rs",
+        "engine/hub/src/agenticff/http/tests/stream.rs"
       ],
       "evidence": [
-        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/dev/plans/absorption/a03-http.md, a03-review.md and docs/agenthub-http.md. No main delivery or source closure.",
+        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/dev/plans/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure.",
         "2026-11-21: A03 reconnect/protocol unit; a03-review.md records 11 real-PostgreSQL HTTP tests, including 102-event resume/live, key/session/profile revocation and current connector output. Remaining stream acceptance and delivery keep this row open."
       ]
     },
@@ -5153,9 +5153,9 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/http/protocol.rs",
+        "engine/hub/src/agenticff/http/protocol.rs",
         "engine/connectors/src/lib.rs",
-        "engine/hub/src/agenthub/http/tests/protocol.rs"
+        "engine/hub/src/agenticff/http/tests/protocol.rs"
       ],
       "evidence": [
         "2026-11-21: A03 reconnect/protocol unit; a03-review.md records 11 real-PostgreSQL HTTP tests, including 102-event resume/live, key/session/profile revocation and current connector output. Remaining stream acceptance and delivery keep this row open."
@@ -5170,13 +5170,13 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/http/access.rs",
-        "engine/hub/src/agenthub/http/input.rs",
-        "engine/hub/src/agenthub/http/response.rs",
+        "engine/hub/src/agenticff/http/access.rs",
+        "engine/hub/src/agenticff/http/input.rs",
+        "engine/hub/src/agenticff/http/response.rs",
         "engine/hub/src/serve/mod.rs"
       ],
       "evidence": [
-        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/dev/plans/absorption/a03-http.md, a03-review.md and docs/agenthub-http.md. No main delivery or source closure."
+        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/dev/plans/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure."
       ]
     },
     {
@@ -5221,14 +5221,14 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/http/tickets.rs",
-        "engine/hub/src/agenthub/http/leases.rs",
-        "engine/hub/src/agenthub/http/reads.rs",
-        "engine/hub/src/agenthub/http/tests/mod.rs",
-        "engine/hub/src/agenthub/http/tests/workflow.rs"
+        "engine/hub/src/agenticff/http/tickets.rs",
+        "engine/hub/src/agenticff/http/leases.rs",
+        "engine/hub/src/agenticff/http/reads.rs",
+        "engine/hub/src/agenticff/http/tests/mod.rs",
+        "engine/hub/src/agenticff/http/tests/workflow.rs"
       ],
       "evidence": [
-        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/dev/plans/absorption/a03-http.md, a03-review.md and docs/agenthub-http.md. No main delivery or source closure."
+        "Pinned source read; authenticated task/lease HTTP adapters and board-scoped event pages/verification authored, with six focused real HTTP checks. Source mapping, migration details and remaining administrative/SSE/protocol work: .ai/dev/plans/absorption/a03-http.md, a03-review.md and docs/agenticff-http.md. No main delivery or source closure."
       ]
     },
     {
@@ -5266,10 +5266,10 @@
         "engine/hub/src/machines/access/broker/selection/mod.rs",
         "engine/hub/src/machines/access/broker/selection/tests.rs",
         "engine/hub/src/mcp/callers/start.rs",
-        "engine/hub/src/agenthub/http/tests/access_execution.rs",
+        "engine/hub/src/agenticff/http/tests/access_execution.rs",
         "engine/hub/src/machines/access/broker/selection/eligibility.rs",
-        "engine/hub/src/agenthub/http/tests/access_selection/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_selection/fixture.rs",
+        "engine/hub/src/agenticff/http/tests/access_selection/mod.rs",
+        "engine/hub/src/agenticff/http/tests/access_selection/fixture.rs",
         "engine/hub/src/mcp/tools/access_caller.rs"
       ],
       "evidence": [
@@ -5291,7 +5291,7 @@
         "engine/hub/src/machines/access/operation_read.rs",
         "engine/hub/src/mcp/callers/read.rs",
         "engine/hub/src/machines/run.rs",
-        "agenthub/src/hosted/access.rs",
+        "agenticff/src/hosted/access.rs",
         "platform/contracts/src/grants/control.rs",
         "engine/hub/src/machines/access/continuation.rs",
         "engine/hub/src/mcp/callers/control.rs",
@@ -5301,8 +5301,8 @@
         "engine/hub/src/mcp/callers/heartbeat.rs",
         "engine/hub/src/machines/access/heartbeat_tests.rs",
         "engine/hub/src/machines/operations/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_heartbeat/mod.rs",
-        "engine/hub/src/agenthub/http/tests/access_heartbeat/fixture.rs",
+        "engine/hub/src/agenticff/http/tests/access_heartbeat/mod.rs",
+        "engine/hub/src/agenticff/http/tests/access_heartbeat/fixture.rs",
         "platform/contracts/src/interactive.rs"
       ],
       "evidence": [
@@ -5324,7 +5324,7 @@
         "engine/hub/src/machines/devices/control.rs",
         "engine/hub/migrations/0042_machine_control.sql",
         "engine/hub/src/machines/access/administration.rs",
-        "engine/hub/src/agenthub/http/access_admin.rs",
+        "engine/hub/src/agenticff/http/access_admin.rs",
         "engine/hub/src/machines/devices/access.rs"
       ],
       "evidence": [
@@ -5374,12 +5374,12 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "engine/hub/src/agenthub/mcp/mutations.rs",
-        "engine/hub/src/agenthub/mcp/tools/tickets.rs",
-        "engine/hub/src/agenthub/mcp/create_input.rs",
-        "engine/hub/src/agenthub/mcp/schema.rs",
-        "engine/hub/src/agenthub/mcp/tests/mutation_receipts.rs",
-        "agenthub/src/hosted/updates.rs"
+        "engine/hub/src/agenticff/mcp/mutations.rs",
+        "engine/hub/src/agenticff/mcp/tools/tickets.rs",
+        "engine/hub/src/agenticff/mcp/create_input.rs",
+        "engine/hub/src/agenticff/mcp/schema.rs",
+        "engine/hub/src/agenticff/mcp/tests/mutation_receipts.rs",
+        "agenticff/src/hosted/updates.rs"
       ],
       "evidence": [
         "Pinned source read; PostgreSQL receipt engine and initial board/MCP adapters authored. Focused evidence and outstanding operations are in .ai/dev/plans/absorption/a03-review.md. No main delivery or source closure."
@@ -5449,8 +5449,8 @@
       "packet": "A02",
       "status": "authored",
       "target_paths": [
-        "agenthub/src/policy/mod.rs",
-        "agenthub/src/policy/tests.rs"
+        "agenticff/src/policy/mod.rs",
+        "agenticff/src/policy/tests.rs"
       ],
       "evidence": [
         "Complete pure evaluator port and local policy tests: .ai/dev/plans/absorption/a02-review.md. Stable rule-id explanations replace editable-name explanations; selectors, wildcard actions, default deny and tied deny are tested. Not merged; broader source-operation integration remains open."
@@ -5465,8 +5465,8 @@
       "packet": "A02",
       "status": "authored",
       "target_paths": [
-        "agenthub/src/policy/tests.rs",
-        "agenthub/src/tests/policy_enforcement.rs"
+        "agenticff/src/policy/tests.rs",
+        "agenticff/src/tests/policy_enforcement.rs"
       ],
       "evidence": [
         "Complete pure evaluator port and local policy tests: .ai/dev/plans/absorption/a02-review.md. Stable rule-id explanations replace editable-name explanations; selectors, wildcard actions, default deny and tied deny are tested. Not merged; broader source-operation integration remains open."
@@ -5613,8 +5613,8 @@
       "packet": "A05",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/settings.rs",
-        "agenthub/src/workflow.rs"
+        "agenticff/src/settings.rs",
+        "agenticff/src/workflow.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
@@ -5700,13 +5700,13 @@
       "packet": "A05",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/policy/catalog/access-presets.json",
-        "agenthub/src/policy/catalog/access_seed.rs",
-        "agenthub/src/policy/catalog/access_seed_tests.rs",
-        "agenthub/migrations/0008_policy_seed_marks.sql"
+        "agenticff/src/policy/catalog/access-presets.json",
+        "agenticff/src/policy/catalog/access_seed.rs",
+        "agenticff/src/policy/catalog/access_seed_tests.rs",
+        "agenticff/migrations/0008_policy_seed_marks.sql"
       ],
       "evidence": [
-        "Pinned 27-policy/two-role access family seeded once with edit/deletion preservation; byte equality verified. 18 AgentHub and 20 hub focused policy/identity/catalog checks passed. Later consumers and source/main closure remain open; see a04-access.md."
+        "Pinned 27-policy/two-role access family seeded once with edit/deletion preservation; byte equality verified. 18 AgenticFF and 20 hub focused policy/identity/catalog checks passed. Later consumers and source/main closure remain open; see a04-access.md."
       ]
     },
     {
@@ -5787,8 +5787,8 @@
       "target_paths": [
         "engine/hub/src/machines/access/settings.rs",
         "engine/hub/src/machines/access/settings_tests.rs",
-        "engine/hub/src/agenthub/http/machine_access.rs",
-        "engine/hub/src/agenthub/http/tests/machine_access.rs"
+        "engine/hub/src/agenticff/http/machine_access.rs",
+        "engine/hub/src/agenticff/http/tests/machine_access.rs"
       ],
       "evidence": [
         "Partial: expiry/cooldown/duration/risk settings and bounded authority TTL persisted with owner API, version/receipt/audit and reference checks. Focused domain and HTTP refusal/replay checks passed; browser access interface and other source settings remain open. See a04-access.md."
@@ -6149,7 +6149,7 @@
       "status": "unverified",
       "target_paths": [
         "engine/hub/src/catalog/schema.rs",
-        "engine/hub/src/agenthub/http/tests/catalog.rs"
+        "engine/hub/src/agenticff/http/tests/catalog.rs"
       ],
       "evidence": [
         "Partial A05 catalog storage/API/browser mapping; see .ai/dev/plans/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
@@ -6186,19 +6186,19 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/policy/catalog/mod.rs",
-        "agenthub/src/policy/catalog/mutations.rs",
+        "agenticff/src/policy/catalog/mod.rs",
+        "agenticff/src/policy/catalog/mutations.rs",
         "engine/hub/src/identity/accounts/agents/configuration.rs",
         "engine/hub/src/identity/accounts/receipts.rs",
-        "agenthub/src/hosted/shared_workflows/mutations.rs",
-        "engine/hub/src/agenthub/web/configuration/mod.rs",
-        "engine/hub/src/agenthub/http/principals/configuration.rs",
-        "agenthub/src/board/shared_workflows.rs",
-        "engine/hub/src/agenthub/http/configuration/workflows.rs",
-        "agenthub/src/hosted/projects/mutations.rs",
-        "agenthub/src/hosted/projects/initialize.rs",
-        "agenthub/src/hosted/shared_workflows/project.rs",
-        "agenthub/migrations/0007_project_lifecycle.sql"
+        "agenticff/src/hosted/shared_workflows/mutations.rs",
+        "engine/hub/src/agenticff/web/configuration/mod.rs",
+        "engine/hub/src/agenticff/http/principals/configuration.rs",
+        "agenticff/src/board/shared_workflows.rs",
+        "engine/hub/src/agenticff/http/configuration/workflows.rs",
+        "agenticff/src/hosted/projects/mutations.rs",
+        "agenticff/src/hosted/projects/initialize.rs",
+        "agenticff/src/hosted/shared_workflows/project.rs",
+        "agenticff/migrations/0007_project_lifecycle.sql"
       ],
       "evidence": [
         "Source comparison and partial authoring: .ai/dev/plans/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery.",
@@ -6217,19 +6217,19 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/settings.rs",
-        "agenthub/src/hosted/settings.rs",
-        "engine/hub/src/agenthub/web/configuration/form.rs",
+        "agenticff/src/settings.rs",
+        "agenticff/src/hosted/settings.rs",
+        "engine/hub/src/agenticff/web/configuration/form.rs",
         "engine/hub/src/identity/accounts/agents/configuration.rs",
-        "agenthub/src/hosted/shared_workflows/mutations.rs",
-        "engine/hub/src/agenthub/http/principals/configuration.rs",
-        "engine/hub/src/agenthub/http/configuration/workflows.rs",
-        "engine/hub/src/agenthub/http/configuration/local.rs",
-        "agenthub/src/hosted/projects/mutations.rs",
-        "agenthub/src/hosted/projects/resolve.rs",
-        "agenthub/src/hosted/projects/history.rs",
+        "agenticff/src/hosted/shared_workflows/mutations.rs",
+        "engine/hub/src/agenticff/http/principals/configuration.rs",
+        "engine/hub/src/agenticff/http/configuration/workflows.rs",
+        "engine/hub/src/agenticff/http/configuration/local.rs",
+        "agenticff/src/hosted/projects/mutations.rs",
+        "agenticff/src/hosted/projects/resolve.rs",
+        "agenticff/src/hosted/projects/history.rs",
         "engine/hub/src/identity/accounts/agents/directory.rs",
-        "engine/hub/src/agenthub/mcp/boards.rs"
+        "engine/hub/src/agenticff/mcp/boards.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open.",
@@ -6254,7 +6254,7 @@
         "engine/hub/src/identity/accounts/api_keys/mod.rs",
         "engine/hub/src/identity/accounts/oauth/access.rs",
         "engine/hub/src/identity/accounts/api_keys/managed.rs",
-        "engine/hub/src/agenthub/http/principals/mod.rs"
+        "engine/hub/src/agenticff/http/principals/mod.rs"
       ],
       "evidence": [
         "Source comparison and partial authoring: .ai/dev/plans/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery.",
@@ -6270,17 +6270,17 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/claims.rs",
-        "agenthub/src/hosted/reads.rs",
-        "agenthub/src/lease.rs",
-        "agenthub/src/tests/selection.rs",
-        "agenthub/src/cli/commands/leases.rs",
-        "agenthub/src/cli/remote.rs",
-        "agenthub/src/cli/tests/selection.rs",
-        "engine/hub/src/agenthub/mcp/lease_input.rs",
-        "engine/hub/src/agenthub/mcp/tools/leases.rs",
-        "engine/hub/src/agenthub/http/leases.rs",
-        "engine/hub/src/agenthub/http/tests/selection.rs"
+        "agenticff/src/hosted/claims.rs",
+        "agenticff/src/hosted/reads.rs",
+        "agenticff/src/lease.rs",
+        "agenticff/src/tests/selection.rs",
+        "agenticff/src/cli/commands/leases.rs",
+        "agenticff/src/cli/remote.rs",
+        "agenticff/src/cli/tests/selection.rs",
+        "engine/hub/src/agenticff/mcp/lease_input.rs",
+        "engine/hub/src/agenticff/mcp/tools/leases.rs",
+        "engine/hub/src/agenticff/http/leases.rs",
+        "engine/hub/src/agenticff/http/tests/selection.rs"
       ],
       "evidence": [
         "Additional source-backed authoring and local PostgreSQL evidence: .ai/dev/plans/absorption/a01-selection.md. Full source review and main delivery remain open."
@@ -6295,8 +6295,8 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/policy/catalog/mod.rs",
-        "agenthub/src/hosted/policy.rs"
+        "agenticff/src/policy/catalog/mod.rs",
+        "agenticff/src/hosted/policy.rs"
       ],
       "evidence": [
         "Source comparison and partial authoring: .ai/dev/plans/absorption/a02-review.md. Whole-file replay, human administration, surface and concurrency requirements remain open; no main delivery."
@@ -6322,10 +6322,10 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/edits.rs",
-        "agenthub/src/hosted/tickets.rs",
-        "agenthub/src/tests/held_updates.rs",
-        "engine/hub/src/agenthub/mcp/tests/held_updates.rs"
+        "agenticff/src/hosted/edits.rs",
+        "agenticff/src/hosted/tickets.rs",
+        "agenticff/src/tests/held_updates.rs",
+        "engine/hub/src/agenticff/mcp/tests/held_updates.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
@@ -6373,10 +6373,10 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/settings.rs",
-        "agenthub/src/hosted/leases.rs",
-        "agenthub/src/board/prime.rs",
-        "agenthub/src/tests/runtime_settings.rs"
+        "agenticff/src/settings.rs",
+        "agenticff/src/hosted/leases.rs",
+        "agenticff/src/board/prime.rs",
+        "agenticff/src/tests/runtime_settings.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
@@ -6402,10 +6402,10 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/notes.rs",
-        "agenthub/src/settings.rs",
-        "agenthub/src/tests/held_updates.rs",
-        "agenthub/src/tests/runtime_settings.rs"
+        "agenticff/src/hosted/notes.rs",
+        "agenticff/src/settings.rs",
+        "agenticff/src/tests/held_updates.rs",
+        "agenticff/src/tests/runtime_settings.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
@@ -6420,12 +6420,12 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/leases.rs",
-        "agenthub/src/lease.rs",
-        "agenthub/src/tests/lease_absorption.rs",
-        "agenthub/src/tests/lease_receipts.rs",
-        "engine/hub/src/agenthub/mcp/tests/lease_receipts.rs",
-        "engine/hub/src/agenthub/mcp/tools/leases.rs"
+        "agenticff/src/hosted/leases.rs",
+        "agenticff/src/lease.rs",
+        "agenticff/src/tests/lease_absorption.rs",
+        "agenticff/src/tests/lease_receipts.rs",
+        "engine/hub/src/agenticff/mcp/tests/lease_receipts.rs",
+        "engine/hub/src/agenticff/mcp/tools/leases.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open.",
@@ -6464,12 +6464,12 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/leases.rs",
-        "agenthub/src/hosted/lease_expiry.rs",
-        "engine/hub/src/agenthub/registry.rs",
-        "engine/hub/src/agenthub/mcp/boards.rs",
-        "engine/hub/src/agenthub/tests/hosted.rs",
-        "engine/hub/src/agenthub/mcp/tests/mod.rs"
+        "agenticff/src/hosted/leases.rs",
+        "agenticff/src/hosted/lease_expiry.rs",
+        "engine/hub/src/agenticff/registry.rs",
+        "engine/hub/src/agenticff/mcp/boards.rs",
+        "engine/hub/src/agenticff/tests/hosted.rs",
+        "engine/hub/src/agenticff/mcp/tests/mod.rs"
       ],
       "evidence": [
         "Additional source-backed authoring and local PostgreSQL evidence: .ai/dev/plans/absorption/a01-selection.md. Full source review and main delivery remain open."
@@ -6509,8 +6509,8 @@
         "platform/store/src/receipts/mod.rs",
         "platform/store/src/receipts/request.rs",
         "platform/store/migrations/0001_request_receipts.sql",
-        "agenthub/src/hosted/receipts.rs",
-        "agenthub/src/tests/mutation_receipts.rs"
+        "agenticff/src/hosted/receipts.rs",
+        "agenticff/src/tests/mutation_receipts.rs"
       ],
       "evidence": [
         "Pinned source read; PostgreSQL receipt engine and initial board/MCP adapters authored. Focused evidence and outstanding operations are in .ai/dev/plans/absorption/a03-review.md. No main delivery or source closure."
@@ -6525,9 +6525,9 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/hosted/reads.rs",
-        "agenthub/src/tests/selection.rs",
-        "agenthub/src/tests/search.rs"
+        "agenticff/src/hosted/reads.rs",
+        "agenticff/src/tests/selection.rs",
+        "agenticff/src/tests/search.rs"
       ],
       "evidence": [
         "Additional source-backed authoring and local PostgreSQL evidence: .ai/dev/plans/absorption/a01-selection.md. Full source review and main delivery remain open."
@@ -6553,8 +6553,8 @@
       "packet": "A01",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/ticket.rs",
-        "agenthub/src/lease.rs"
+        "agenticff/src/ticket.rs",
+        "agenticff/src/lease.rs"
       ],
       "evidence": [
         "Local comparison and source-backed changes: .ai/dev/plans/absorption/a01-review.md. Not source closure; policy, replay, identity and other file behaviors remain open."
@@ -6602,9 +6602,9 @@
       "packet": "A03",
       "status": "partial",
       "target_paths": [
-        "agenthub/src/board/mod.rs",
-        "engine/hub/src/agenthub/http/stream.rs",
-        "engine/hub/src/agenthub/http/tests/stream.rs"
+        "agenticff/src/board/mod.rs",
+        "engine/hub/src/agenticff/http/stream.rs",
+        "engine/hub/src/agenticff/http/tests/stream.rs"
       ],
       "evidence": [
         "2026-11-21: A03 reconnect/protocol unit; a03-review.md records 11 real-PostgreSQL HTTP tests, including 102-event resume/live, key/session/profile revocation and current connector output. Remaining stream acceptance and delivery keep this row open."
@@ -8572,7 +8572,7 @@
         "engine/hub/src/machines/web/access/form.rs",
         "engine/hub/src/machines/access/review.rs",
         "engine/hub/src/machines/access/reads.rs",
-        "engine/hub/src/agenthub/http/tests/access_browser.rs",
+        "engine/hub/src/agenticff/http/tests/access_browser.rs",
         "engine/hub/src/machines/web/access/tests.rs"
       ],
       "evidence": [
@@ -8617,7 +8617,7 @@
       "target_paths": [
         "engine/hub/src/catalog/web/form.rs",
         "engine/hub/src/catalog/web/render.rs",
-        "engine/hub/src/agenthub/http/tests/catalog_access.rs"
+        "engine/hub/src/agenticff/http/tests/catalog_access.rs"
       ],
       "evidence": [
         "Partial A05 catalog storage/API/browser mapping; see .ai/dev/plans/absorption/a05-catalog.md. Consumer references, unsandboxed-default policy/confirmation, provider integration and main delivery remain open."
@@ -8637,7 +8637,7 @@
         "engine/hub/src/machines/web/access/form.rs",
         "engine/hub/src/machines/access/review.rs",
         "engine/hub/src/machines/access/reads.rs",
-        "engine/hub/src/agenthub/http/tests/access_browser.rs",
+        "engine/hub/src/agenticff/http/tests/access_browser.rs",
         "engine/hub/src/machines/web/access/tests.rs"
       ],
       "evidence": [
@@ -8790,7 +8790,7 @@
         "engine/hub/src/machines/web/access/form.rs",
         "engine/hub/src/machines/access/review.rs",
         "engine/hub/src/machines/access/reads.rs",
-        "engine/hub/src/agenthub/http/tests/access_browser.rs",
+        "engine/hub/src/agenticff/http/tests/access_browser.rs",
         "engine/hub/src/machines/web/access/tests.rs"
       ],
       "evidence": [
@@ -8971,7 +8971,7 @@
         "engine/hub/src/machines/web/access/form.rs",
         "engine/hub/src/machines/access/review.rs",
         "engine/hub/src/machines/access/reads.rs",
-        "engine/hub/src/agenthub/http/tests/access_browser.rs",
+        "engine/hub/src/agenticff/http/tests/access_browser.rs",
         "engine/hub/src/machines/web/access/tests.rs"
       ],
       "evidence": [

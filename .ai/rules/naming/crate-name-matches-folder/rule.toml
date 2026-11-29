@@ -22,7 +22,7 @@ include = [
   "interfaces/*/Cargo.toml",
   "runtime/*/Cargo.toml",
   "devtool/*/Cargo.toml",
-  "agenthub/Cargo.toml",
+  "agenticff/Cargo.toml",
 ]
 
 [check]

@@ -18,7 +18,7 @@ use serde_json::{Map, Value};
 use sqlx::Row;
 
 use crate::{
-    agenthub::approval::MAX_STANDING_DAYS,
+    agenticff::approval::MAX_STANDING_DAYS,
     config::valid_name,
     identity::accounts::tenants::record_in,
     store::{Store, store_error, transaction},
@@ -215,7 +215,7 @@ impl PreferenceStore {
     pub fn new(store: Store) -> Self {
         Self {
             store,
-            clock: Arc::new(|| crate::agenthub::system_clock()() / 1000),
+            clock: Arc::new(|| crate::agenticff::system_clock()() / 1000),
         }
     }
 

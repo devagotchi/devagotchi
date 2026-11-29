@@ -22,10 +22,10 @@ then and are recorded here until he moves them into it.
 - **Absorb before anything new** (2026-11-24, 2026-11-25). Existing authored work comes in
   first: open PRs, branches, local copies and the preserved sources (§4). Do it in complete
   batches. No new authoring while his work waits.
-- **Absorption route: B, into Rust** (2026-11-25). The Go AgentHub (`agent-hub/server`, 30
+- **Absorption route: B, into Rust** (2026-11-25). The Go AgenticFF (`agent-hub/server`, 30
   packages, about 14,600 non-test lines) is re-authored in Rust by domain, into the structure
   in §2.
-- **AgentHub** (2026-11-24). It is its own repository under the devagotchi organisation,
+- **AgenticFF** (2026-11-24). It is its own repository under the devagotchi organisation,
   pulled into Devagotchi as the Rust version. It has a release tailored to the self-hosted,
   stand-alone Devagotchi. It shares the hub's Postgres through its own prefixed tables
   (`board_`).
@@ -37,7 +37,7 @@ then and are recorded here until he moves them into it.
   UI can derive its tabs and grouping from files and folders.
 - **UI** (2026-11-23, 2026-11-24, 2026-11-25).
   - Svelte drives it, and **all existing UI converts to Svelte** (decided 2026-11-25): the
-    hub's server-rendered pages, the original React AgentHub UI, the website and the desktop
+    hub's server-rendered pages, the original React AgenticFF UI, the website and the desktop
     inspector. The pattern is [ui.md](../../patterns/ui.md). Style Dictionary generates all
     CSS: semantic and composite tokens on
     ColdLight, his own component system.
@@ -68,7 +68,7 @@ then and are recorded here until he moves them into it.
 - **Pre-release** (2026-11-25). There is no release yet. Compatibility layers or version
   negotiation are added only for a reason.
 - **Scope of the first release.** Everything Desktop Commander offers, done better and with
-  its users' complaints resolved. AgentHub as a real software factory. The plugins (Claude
+  its users' complaints resolved. AgenticFF as a real software factory. The plugins (Claude
   Code, Codex, custom and open clients). Then the commercial Shippin project takes
   Devagotchi as the entrance to a Lovable-like devspace.
 
@@ -79,7 +79,7 @@ then and are recorded here until he moves them into it.
 - `engine/` holds `machine-engine`, `hub`, `kernel` and `connectors`.
 - `interfaces/` holds `mcp`.
 - `runtime/` holds `devagotchi`, the wrapper, and `link`.
-- `agenthub/` is the submodule.
+- `agenticff/` is the submodule.
 - `apps/` holds the desktop app and the website.
 - `ui/` is the Svelte app, added in step 10.
 
@@ -118,10 +118,10 @@ checks that every domain exists consistently in `engine/`, `interface/` and `ui/
 | 2 | The layers: every crate moved, every path and doc updated, `AGENTS.md` on the wrapper with sub-processes, layout rule 0 | moves only; the suite and CI green | done: #292, with the image's build context fixed in #293; main `9aae814` green on every leg, image published |
 | 3 | The domain files in every crate. The hub's 63 flat `web/` files go to their domains. Defects found on main get fixed here: the contract drift (`scripts/generate-contracts.cjs --check` fails on main), and unused code in `engine/hub/src/machines/access/` (`Requested`, `Revoked`, `revoke_machine`, `agent_resumed`) | the layout check holds the roles | in progress: the pages moved into their domains (`web/` keeps only the shell: `mod.rs`, `routes.rs`, `pages.rs`, `hub.css` and the shell's folders), and each domain merges its own `routes()`. Still open: the role-file names in every domain, `/go/*` routes (`workflows/web` is at its ratchet), identity's handlers in `web/routes.rs`, the contract drift and the unused code |
 | 4 | bebop B0 (§6): the rule format, the structure engine, XML and plain-text output, and examples as tests. The first rules are the layout tests (the 500-line ratchet, no file beside a folder of its name, no `*_tests.rs`), plus the naming rules N1 to N5 (§5). Today's violations go on a shrink-only baseline | the layout tests run as bebop rules; every rule's examples pass | merged (#297, #298; 2026-11-26): `devtool/bebop` with eight enforced rules (`layout.file-size-cap`, `layout.module-home`, `layout.tests-with-their-domain`, `naming.forbidden-folder-names`, `naming.folder-case`, `naming.crate-name-matches-folder`, `naming.layer-folders`, `naming.domain-role-files`); a ninth, `build.members-in-image-context`, enforced on the operator's word (2026-11-27): every crate Cargo loads, members and `path =` crates alike, is inside the image's build context, read as Docker reads `.dockerignore` (the last matching line decides), so a pull request fails on the mistake that broke main's image twice; `runtime/devagotchi/tests/layout.rs` and its two lists removed, their baselines moved beside the rules. N3 has no mechanical rule (§5) |
-| 5 | The names (§5), under bebop's naming rules: every crate, layer and hub domain renamed; table prefixes moved by one clean migration per domain, here and in AgentHub; MCP tool prefixes; `.ai/` per boundary (§8). The naming baseline goes to zero | no naming violation, no baseline | pending |
+| 5 | The names (§5), under bebop's naming rules: every crate, layer and hub domain renamed; table prefixes moved by one clean migration per domain, here and in AgenticFF; MCP tool prefixes; `.ai/` per boundary (§8). The naming baseline goes to zero | no naming violation, no baseline | pending |
 | 6 | The rest of step 3: the role files in every domain; `/go/*` and identity's handlers out of `web/routes.rs`; the contract drift; the unused code | the role rules hold with no baseline | pending |
 | 7 | bebop B1 and B3: proposing and approving rules (only the operator approves), hooks on every edit and at the end of a turn, pre-commit and CI, and the internal/official build split | an agent's edit gets its XML back; a rule cannot be weakened without approval; the official build holds no devtool | pending |
-| 8 | Absorb S1, the Go AgentHub (`agent-hub`), by domain in parallel worktrees, with bebop B2's code rules. The S1 ledger records 737 files: 2 authored, 62 partial and 673 unverified. They include `server/` (the groups below), `bridge/` (the Go machine bridge: tools, processes, runner, GUI, file operations, search, xlsx) and `web/src` (the React UI, converted in step 10). Each group is one complete PR, with the Go tests ported first. The hub's engine and interface split happens per domain here | every S1 row closed | pending |
+| 8 | Absorb S1, the Go AgenticFF (`agent-hub`), by domain in parallel worktrees, with bebop B2's code rules. The S1 ledger records 737 files: 2 authored, 62 partial and 673 unverified. They include `server/` (the groups below), `bridge/` (the Go machine bridge: tools, processes, runner, GUI, file operations, search, xlsx) and `web/src` (the React UI, converted in step 10). Each group is one complete PR, with the Go tests ported first. The hub's engine and interface split happens per domain here | every S1 row closed | pending |
 | 9 | S2 to S4 (128 paths of docs, packaging, enrollment, auth and connectivity) as one batch. S5 is closed in the ledger: its content came in through #252 (increments 201 to 205) | S1 to S5 closed | pending |
 | 10 | bebop B4 (the UI rules), then the UI ([ui.md](../../patterns/ui.md)): ColdLight tokens and primitives with their stories, then every screen converted, domain by domain, in the order the domains are ported | the stories and the routes for every domain | pending |
 | 11 | Alpha acceptance on the operator's own server and phone | his receipts | pending |
@@ -207,7 +207,7 @@ bebop's `naming` rules hold these.
 | `tests` | `source_checks` | none |
 | `web` | `web_shell` | none |
 | `machines`, `tenancy`, `workflows`, `offers` | unchanged | `machines_`, `tenancy_` (`tenancy_`, `org_`, `project_`), `workflows_`, `offers_` |
-| AgentHub (its own repository) | unchanged | `agenthub_` (`board_`) |
+| AgenticFF (its own repository) | unchanged | `agenticff_` (`board_`) |
 
 Pre-release: every table rename is one clean migration per domain, with no compatibility shim.
 
@@ -310,7 +310,7 @@ Every boundary has its own `.ai/`:
 - its patterns, its rules and its plan.
 
 The boundaries are `platform/`, `engine/hub`, `engine/machine-broker`, `interface/`,
-`runtime/`, `ui/` with ColdLight, and AgentHub's repository.
+`runtime/`, `ui/` with ColdLight, and AgenticFF's repository.
 
 The root `.ai/` keeps only what governs everything: the operator rules, this program and the
 lanes. The shared rules G1 to G14 move into the boundaries that use them. A fact lives at the

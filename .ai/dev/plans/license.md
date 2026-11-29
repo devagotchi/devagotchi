@@ -29,7 +29,7 @@ a Competing Use (making it available to others in a commercial product or servic
 substitutes for it or for a product or service the Licensor offers with it); internal use,
 non-commercial education and research, and professional services are permitted; each version
 becomes Apache-2.0 on its second anniversary. Crates, plugins, README, the landing FAQ, the
-editions rule and llms.txt say so. AgentHub (its own repository) moves separately.
+editions rule and llms.txt say so. AgenticFF (its own repository) moves separately.
 
 Before (2026-11-11):
 

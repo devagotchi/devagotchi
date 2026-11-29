@@ -2,7 +2,7 @@
 use super::admissions::{AdmissionMachine, Admitted};
 use super::*;
 use crate::machines::{devices::MachineBinding, link::Links};
-use devagotchi_agenthub::{Actor, hosted::HostedBoard};
+use devagotchi_agenticff::{Actor, hosted::HostedBoard};
 use devagotchi_contracts::{REMOTE_ACCESS_VERSION, RemoteReply, RemoteRequest};
 
 pub(crate) struct LinkContinuation<'a> {

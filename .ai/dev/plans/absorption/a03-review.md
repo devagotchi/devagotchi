@@ -40,15 +40,15 @@ those obligations; the surface integration tests remain required.
 - Store connection bootstrap moved by concern to `opening.rs`, bringing the former oversized
   `lib.rs` under the cap. The size baseline only removes its old entry.
 - Hub table-prefix and migration-history expectations include the store owner; standalone
-  AgentHub expectations distinguish its board tables from the store receipt table.
+  AgenticFF expectations distinguish its board tables from the store receipt table.
 - Five focused PostgreSQL checks passed in `target/absorption-receipt-engine-rls.log`:
   concurrent duplicate single mutation; reopen/replay; cross-operation/body conflict;
   authorization-before-replay fixture; rollback before commit; deferred incomplete receipt
   rolling back its mutation; oversized response rollback; separate principal/environment
   keys; permanent retirement; database protection against tombstone deletion/reuse; actual
   restricted-role RLS read/write isolation; canonical identity bounds; embedded SQL bytes.
-- Hub (10) and standalone AgentHub (5) migration integration checks passed in
-  `target/absorption-receipts-{hub,agenthub}-migrations.log`. Domain/surface wiring is not yet
+- Hub (10) and standalone AgenticFF (5) migration integration checks passed in
+  `target/absorption-receipts-{hub,agenticff}-migrations.log`. Domain/surface wiring is not yet
   complete; the engine test's authority fixture alone is not end-to-end authorization proof.
 
 ## Operation wiring queue
@@ -83,7 +83,7 @@ and the complete typed adapter input. The adapter captures input before filling 
 routing and remembered-fence defaults, so reconnects cannot change retry identity.
 
 The host's identity directory checks the account/profile on the same transaction before
-reading a receipt, and refuses a stale kind/role snapshot. AgentHub contains no auth SQL.
+reading a receipt, and refuses a stale kind/role snapshot. AgenticFF contains no auth SQL.
 Create replay additionally checks policy against the created ticket's current labels.
 Update replay checks base edit authority plus the original transition/edit-held actions;
 only fresh writes run version/fence mutation guards. Notes and graph changes check current
@@ -268,7 +268,7 @@ Read S1 httpapi/{server,tasks,admin,events,protocol,export}.go, expanded the dyn
 configuration kinds, and compared store/edit.go's actual NewTask/TaskPatch fields.
 [HTTP mapping](a03-http.md) defines the adapters and remaining administrative/SSE work.
 The task/lease routes plus event pages and verification are authored in
-engine/hub/src/agenthub/http/. They use typed MCP inputs, the existing scoped board
+engine/hub/src/agenticff/http/. They use typed MCP inputs, the existing scoped board
 authorization/profile resolver, live bearer/session middleware and the same PostgreSQL
 receipts. Idempotency header/body disagreement refuses. If-Match is validated and becomes
 part of typed input; fresh stale conditions return 412. Old completed requests can replay
@@ -295,7 +295,7 @@ All six focused HTTP tests passed (target/absorption-http-workflow.log). The add
 case exercises dependency add/remove and replay, an empty claim-next replay after readiness
 changes, current claim-next, held notes and later note replay, handoff, force release,
 completion and repeat completion, then verifies the actual board chain. All eight current
-layout checks passed (target/absorption-http-layout.log). docs/agenthub-http.md records the
+layout checks passed (target/absorption-http-layout.log). docs/agenticff-http.md records the
 authored wire contract and the still-open source surfaces. No source row is marked complete.
 
 The current non-test hub build also passed without compiler warnings
@@ -319,7 +319,7 @@ proxy buffering headers apply. Protocol output uses the existing connectors crat
 actual board heartbeat settings, not handwritten vendor setup strings or caller secrets.
 
 One focused command after the complete transport unit was authored:
-`cargo test --locked -p devagotchi-hub --lib agenthub::http::tests -- --test-threads=2`
+`cargo test --locked -p devagotchi-hub --lib agenticff::http::tests -- --test-threads=2`
 with required isolated PostgreSQL. All 11 tests passed, zero ignored, in 27.50s after
 an 81s test build; log `target/absorption-stream-transport.log`. This includes the six
 previous HTTP regressions and five new checks: 102-event catch-up plus resume/live/replay,

@@ -3,7 +3,7 @@
 //! Owns: no tables; identity owns profiles and credential bindings.
 //! Serves: /app/agents, profile and OAuth-binding forms, /app/agents/configuration.
 //! Settings: registered kinds/roles/policy and WIP, with owner-only authority changes.
-//! Depends on: identity accounts, AgentHub authorized workload reads, site copy and pages.
+//! Depends on: identity accounts, AgenticFF authorized workload reads, site copy and pages.
 use crate::{
     AppState,
     identity::{
@@ -73,7 +73,7 @@ async fn context(
 ) -> Result<Context, Response> {
     let actor = crate::web::app::person(state, headers, "/app/agents").await?;
     if change
-        && (!crate::agenthub::web::approvals::same_origin(headers, &state.hub.config.public_url)
+        && (!crate::agenticff::web::approvals::same_origin(headers, &state.hub.config.public_url)
             || headers
                 .get("sec-fetch-site")
                 .is_some_and(|value| value != "same-origin"))

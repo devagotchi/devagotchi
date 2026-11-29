@@ -4,7 +4,7 @@ How Devagotchi keeps rows:
 
 - One Postgres engine, `platform/store`.
 - Migrations owned by the crate that owns the tables: `engine/hub/migrations`, plus
-  `agenthub/migrations` in the AgentHub submodule.
+  `agenticff/migrations` in the AgenticFF submodule.
 - Tenants kept apart by the database as well as by the hub.
 - Tests on a throwaway Postgres.
 
@@ -31,8 +31,8 @@ G9 (one clock, nothing outside the store inside `transaction!`), G10 (where test
 - RLS and a lookup function: `engine/hub/migrations/0021_api_keys.sql:23-43`. Its table name
   (`api_keys`, renamed by 0029) and its header (a code path and a `../sqlite` line) predate
   rules 7 and 11; do not copy those.
-- A prefixed tenant table with a child key: `agenthub/migrations/0002_board_sources.sql`.
-  Its `IF NOT EXISTS` guards are AgentHub's adoption style (see Deviations), not the hub's.
+- A prefixed tenant table with a child key: `agenticff/migrations/0002_board_sources.sql`.
+  Its `IF NOT EXISTS` guards are AgenticFF's adoption style (see Deviations), not the hub's.
 - A hub-wide table: `engine/hub/migrations/0036_signal_sinks.sql` (body only: its header names
   a file that does not exist, rule 11).
 - An identity sequence with least-privilege grants: `engine/hub/migrations/0027_audit.sql:9-29`.
@@ -51,7 +51,7 @@ CREATE TABLE devagotchi.<prefix>_<things> (
   tenant_id TEXT NOT NULL REFERENCES devagotchi.tenancy_tenants (id),
   id TEXT NOT NULL,
   ...,
-  created_at BIGINT NOT NULL,              -- Unix seconds (AgentHub: ms)
+  created_at BIGINT NOT NULL,              -- Unix seconds (AgenticFF: ms)
   PRIMARY KEY (tenant_id, id)              -- tenant_id leads; a child's FK is (tenant_id, parent)
 );
 ALTER TABLE devagotchi.<prefix>_<things> ENABLE ROW LEVEL SECURITY;
@@ -133,20 +133,20 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
      histories never meet.
    - The crate has a `build.rs` that prints `cargo:rerun-if-changed=migrations`.
    - A hub's database runs `store::DATABASE` in order: the hub's migrations first, then
-     AgentHub's.
+     AgenticFF's.
    - Evidence: `engine/hub/src/store/mod.rs` (`MIGRATIONS`, `DATABASE`, lines 11-19),
-     `agenthub/src/migrations.rs:11-15`, `engine/hub/build.rs`,
-     `agenthub/build.rs`.
+     `agenticff/src/migrations.rs:11-15`, `engine/hub/build.rs`,
+     `agenticff/build.rs`.
 2. **Name and number.** A migration is `NNNN_<snake_case>.sql`, numbered one above the highest
    on `main` in that directory (hub: 0036 today). A number is never reused: hub 0014, 0015,
-   0016 and 0018 are retired (they moved to AgentHub's 0001). On a rebase, renumber yours
+   0016 and 0018 are retired (they moved to AgenticFF's 0001). On a rebase, renumber yours
    above main's highest.
 3. **An applied migration never changes, not even a comment** (G11). sqlx compares each applied
    migration's checksum, and the checksum covers the whole file. A change is a new migration.
    The stale comments already in applied files wait for the baseline
    (`.ai/dev/plans/texas-baseline.md` M5).
 4. **LF only.** Each repository's `.gitattributes` keeps `*.sql text eol=lf`: the hub's at
-   `.gitattributes:5`, AgentHub's at `agenthub/.gitattributes:3`. Each crate's tests call
+   `.gitattributes:5`, AgenticFF's at `agenticff/.gitattributes:3`. Each crate's tests call
    `devagotchi_store::testing::assert_line_endings(&MIGRATIONS)`.
 5. **Add by default; remove by plan.** Add tables, columns with defaults, indexes and grants.
    A rename or drop is a migration of its own under a plan, as 0007, 0029 and 0030 were.
@@ -155,7 +155,7 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
    compatibility layer (C17 in the rewrite plan): in alpha a table may be renamed or dropped
    when its plan says so. What cannot change is an applied file (rule 3).
 6. **Hub DDL names its schema.** Every table, function and sequence a hub migration makes after
-   0007 is `devagotchi.<name>`. AgentHub's do the same today; ADR 0005 intends a host-given
+   0007 is `devagotchi.<name>`. AgenticFF's do the same today; ADR 0005 intends a host-given
    schema (see Deviations).
 7. **Every table carries its domain prefix** ([layout.md](layout.md) rule 8). A new prefix goes
    in layout rule 8 and in `DOMAIN_PREFIXES` (`engine/hub/src/store/tests.rs`) in the same PR.
@@ -196,16 +196,16 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
     - `store.read()` is only for hub-wide tables and lookup functions.
     - `Store::begin()` and `finish()` are public only because `transaction!` expands in its
       caller. No production code calls them. One test does
-      (`engine/hub/src/agenthub/tests/standalone.rs`, `the_hubs_role_exports`, to check the
+      (`engine/hub/src/agenticff/tests/standalone.rs`, `the_hubs_role_exports`, to check the
       pool's role).
     - `pool()` and `admin()` exist only under `cfg(any(test, feature = "testing"))`, and only
       dev-dependencies enable `testing`.
     - The one connection outside `Store` is the board-change `PgListener`
-      (`engine/hub/src/agenthub/mcp/boards.rs`, `postgres_listener`). It runs only `LISTEN` and
+      (`engine/hub/src/agenticff/mcp/boards.rs`, `postgres_listener`). It runs only `LISTEN` and
       reads no table.
 13. **Scope first.** In a transaction that touches an RLS table, `store.scope(connection,
     tenant)` comes before the first such statement. The hub's identity code uses
-    `Accounts::enter`, which runs `tenant_of` and then `scope`. AgentHub uses
+    `Accounts::enter`, which runs `tenant_of` and then `scope`. AgenticFF uses
     `HostedBoard::scope`, which also locks the project row and returns the database clock (G9).
     Where the tenant comes from is G8.
 14. **Name the tenant anyway** (G8). Every statement on an RLS table carries `tenant_id = $n`.
@@ -225,14 +225,14 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
     - `AssertSqlSafe` wraps only strings built from compile-time constants (`COLUMNS`),
       `valid_schema`-checked names, or placeholder numbers. A value is never interpolated.
     - A dynamic bind list hand-numbers `$n` from a counter, as
-      `agenthub/src/clickhouse.rs` (`export_tenant`, lines 313-334) does.
+      `agenticff/src/clickhouse.rs` (`export_tenant`, lines 313-334) does.
     - Do not use `sqlx::QueryBuilder` on the Any pool: `AnyArguments` keeps the default `?`
       placeholder, which Postgres rejects.
 18. **Tables unqualified, functions qualified.** Rust SQL names tables bare, because `Store`
     sets `search_path` to `devagotchi, <home>` on every connection (`platform/store/src/lib.rs:220`).
     It calls lookup functions as `devagotchi.<fn>(...)`.
 19. **Types the Any driver carries.**
-    - Times are BIGINT Unix seconds (AgentHub: milliseconds) and cross with
+    - Times are BIGINT Unix seconds (AgenticFF: milliseconds) and cross with
       `store::secs`/`unsecs`, never `.max(0) as u64`.
     - JSON is TEXT, and flags are 0/1 INTEGER (convention: Bool would also work).
     - Rust decodes the column's own width: BIGINT is `i64`, INTEGER is `i32`.
@@ -277,7 +277,7 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
   or `stored/`, as connections, kernel, offers and workflows do.
 - A domain's store tests follow G10, with the fixture beside the code under `#[cfg(test)]`.
 - Schema-wide tests (prefixes, LF, and after B6 RLS, grants and migration names):
-  `engine/hub/src/store/tests.rs`; AgentHub's in `agenthub/src/migrations/tests.rs`.
+  `engine/hub/src/store/tests.rs`; AgenticFF's in `agenticff/src/migrations/tests.rs`.
   Today the RLS behaviour test is in `engine/hub/src/identity/accounts/tenants/tests.rs`.
 
 ## The canonical test
@@ -327,7 +327,7 @@ swept once per process (`platform/store/src/testing.rs`, `empty_postgres` and `s
 
 What holds today: `every_hub_migration_is_embedded_with_the_repositorys_line_endings` and
 `every_table_in_the_hub_schema_carries_its_domain_prefix` (`engine/hub/src/store/tests.rs`),
-AgentHub's `agenthub/src/migrations/tests.rs` (LF, own history and prefix, re-run),
+AgenticFF's `agenticff/src/migrations/tests.rs` (LF, own history and prefix, re-run),
 `the_hub_role_is_taken_only_where_the_database_granted_it` (`platform/store/src/tests.rs`) and
 `on_postgres_the_hubs_role_reads_and_writes_one_tenants_rows_only`
 (`engine/hub/src/identity/accounts/tenants/tests.rs`). Rules 2, 3, 8-10 and 12-18 are held by
@@ -338,7 +338,7 @@ yet. Each lands green with the fixes it guards (G12).
 1. **Catalog test** (rules 8, 9, 10), in `engine/hub/src/store/tests.rs`, run by hub-postgres:
    `every_tenant_table_is_held_by_forced_row_level_security_and_every_lookup_is_locked_down`.
    It takes `or_skip!(postgres())` and queries on `test.store.admin()`, so it covers the hub's
-   and AgentHub's tables.
+   and AgenticFF's tables.
    - (a) RLS. `SELECT c.relname::text, c.relrowsecurity, c.relforcerowsecurity, EXISTS (SELECT 1
      FROM pg_policies p WHERE p.schemaname = 'devagotchi' AND p.tablename = c.relname AND
      p.policyname = 'tenant_only' AND p.qual LIKE '%devagotchi.tenant%' AND p.with_check LIKE
@@ -363,7 +363,7 @@ yet. Each lands green with the fixes it guards (G12).
    With 1(b), no ungranted or unprefixed table escapes.
 3. **Migration file lint** (rules 2, 3), no Postgres, so it runs in every OS job:
    `every_migration_file_is_named_numbered_and_never_reused` in `engine/hub/src/store/tests.rs`
-   and `agenthub/src/migrations/tests.rs`.
+   and `agenticff/src/migrations/tests.rs`.
    - Read `concat!(env!("CARGO_MANIFEST_DIR"), "/migrations")`; every name matches
      `^\d{4}_[a-z0-9_]+\.sql$`, versions are unique, and the file count equals
      `MIGRATIONS.iter().count()`.
@@ -372,13 +372,13 @@ yet. Each lands green with the fixes it guards (G12).
      migration and is compared in the same test. A line is only ever appended for a new
      migration; an existing line never changes.
 4. **SQL source scan** (rules 12-18), a new `runtime/devagotchi/tests/sql.rs`, sharing
-   the walker in `runtime/devagotchi/tests/support/mod.rs` (G12). It walks `engine/hub/src` and `agenthub/src` and skips
+   the walker in `runtime/devagotchi/tests/support/mod.rs` (G12). It walks `engine/hub/src` and `agenticff/src` and skips
    test files and `#[cfg(test)]` modules.
    - (a) A `devagotchi.<prefix>_<name>` inside a string literal that is not followed by `(`.
      Function calls such as `devagotchi.machine_pushes_of(` stay qualified (rule 18).
    - (b) `AssertSqlSafe(` outside an allow-list: `platform/store/src/lib.rs`,
      `platform/store/src/testing.rs`, `engine/hub/src/connections/stored.rs`,
-     `engine/hub/src/machines/devices/mod.rs`, `agenthub/src/clickhouse.rs`.
+     `engine/hub/src/machines/devices/mod.rs`, `agenticff/src/clickhouse.rs`.
    - (c) `QueryBuilder` anywhere while the store is Any.
    - (d) `.begin()` or `.finish(` on a `Store` outside `platform/store`. `pool()` and `admin()`
      are already compile-gated.
@@ -417,13 +417,13 @@ yet. Each lands green with the fixes it guards (G12).
 | Tests skip without the URL | `#[sqlx::test]` requires `DATABASE_URL` | Justified for a laptop with no Postgres, only under G13: hub-postgres runs `rdeps(devagotchi-store)` with `DEVAGOTCHI_TEST_REQUIRE_POSTGRES=1`, so in CI a missing URL fails. In place since f13b8e1 (B0). |
 | Sequential `NNNN` versions | timestamps recommended for parallel branches | Justified: sequential versions are supported, there is one writer per crate, and rule 2 covers rebases. |
 | 0/1 flags, TEXT JSON, BIGINT times | `BOOLEAN`, `JSONB`, `TIMESTAMPTZ` | JSON and timestamps are forced by Any's type set. Bool would work; integers stay for consistency until the baseline. |
-| AgentHub migrations hard-code `devagotchi.` | ADR 0005: the host gives the schema | Unresolved. It needs AgentHub's baseline (texas-baseline M5). |
-| AgentHub migrations are idempotent (`IF NOT EXISTS`) | plain DDL | Justified for AgentHub alone: its 0001 adopts tables the hub's 0014-0018 made (`0001_boards.sql:1-4`), and `run_again_the_migrations_find_everything_made` proves a re-run. Hub migrations stay plain. |
+| AgenticFF migrations hard-code `devagotchi.` | ADR 0005: the host gives the schema | Unresolved. It needs AgenticFF's baseline (texas-baseline M5). |
+| AgenticFF migrations are idempotent (`IF NOT EXISTS`) | plain DDL | Justified for AgenticFF alone: its 0001 adopts tables the hub's 0014-0018 made (`0001_boards.sql:1-4`), and `run_again_the_migrations_find_everything_made` proves a re-run. Hub migrations stay plain. |
 
 ## Known violations
 
-Verified at main 2b3feec (AgentHub at 5c1499c). A path with no crate in front is under
-`engine/hub/src/`; an AgentHub `src/` path is under `agenthub/`. B0 to B6 are the
+Verified at main 2b3feec (AgenticFF at 5c1499c). A path with no crate in front is under
+`engine/hub/src/`; an AgenticFF `src/` path is under `agenticff/`. B0 to B6 are the
 rewrite plan's batches.
 
 ### Rule 3 and 11 (headers of applied migrations)
@@ -437,9 +437,9 @@ rewrite plan's batches.
 
 ### Rule 6 (schema)
 
-- `agenthub/migrations/0001_boards.sql` (`CREATE SCHEMA IF NOT EXISTS devagotchi` and
+- `agenticff/migrations/0001_boards.sql` (`CREATE SCHEMA IF NOT EXISTS devagotchi` and
   every `devagotchi.board_*`), `platform/store/src/lib.rs` (`TABLES_SCHEMA`): ADR 0005 says
-  AgentHub's migrations name no schema -> do not edit applied files; in AgentHub's baseline,
+  AgenticFF's migrations name no schema -> do not edit applied files; in AgenticFF's baseline,
   write unqualified DDL and make the tables' schema an `open_in` parameter that replaces
   `TABLES_SCHEMA`.
 
@@ -502,8 +502,8 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
   'rdeps(devagotchi-store)'` with both REQUIRE flags (B0); the test uses `or_skip_blocking!`
   (B6).
 - `engine/hub/src/store/mod.rs` (`testing::stores`, 87-89) and
-  `agenthub/src/tests/mod.rs` (`stores`, 116): `Vec`-returning fixtures -> delete;
-  tests call `or_skip!(postgres())` (hub B6, AgentHub B3).
+  `agenticff/src/tests/mod.rs` (`stores`, 116): `Vec`-returning fixtures -> delete;
+  tests call `or_skip!(postgres())` (hub B6, AgenticFF B3).
 - Seven `Vec<(TestStore, Accounts)>` helpers: `identity/accounts/tests.rs` (`stores` 6,
   `hosted_stores` 785), `identity/accounts/oauth/tests.rs` (`stores` 14),
   `identity/accounts/claim/tests.rs` (`stores` 9), `identity/accounts/sessions/tests.rs`
@@ -524,10 +524,10 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
   92, 200), `ops/analytics/tests.rs` (4), `offers/tests.rs` (3),
   `tenancy/tests/access.rs` (2), `ops/tests.rs` (2), `web/operator_tests.rs` (1),
   `web/analytics_tests.rs` (1), `tenancy/operator/tests.rs` (1),
-  `identity/accounts/passwords/tests.rs` (1), `agenthub/tests/hosted.rs` (1), and AgentHub's
+  `identity/accounts/passwords/tests.rs` (1), `agenticff/tests/hosted.rs` (1), and AgenticFF's
   `src/tests/hosted.rs` (17, 294) and `src/tests/hosted_lifecycle.rs` (15, 152): each loop runs
   zero times without the URL -> `let (test, accounts) = or_skip!(store());` (or
-  `let test = or_skip!(postgres());`), then the old body unindented (hub B6, AgentHub B3).
+  `let test = or_skip!(postgres());`), then the old body unindented (hub B6, AgenticFF B3).
 - `engine/hub/src/ops/web/tests/analytics.rs`
   (`the_operator_sees_the_counts_and_the_funnel_move_and_nobody_else_sees_anything`, 50-58)
   and `engine/hub/src/tenancy/web/tests/operator.rs`
@@ -555,7 +555,7 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
 - `engine/hub/src/identity/web/sessions.rs` (395 lines; inline `mod tests` at 273): it keeps
   `auth_web_sessions`, an identity table, from `web/`, and its tests run SQL as `admin()` ->
   move to `identity/web/sessions.rs` with its tests beside it, in S8 (waits on decision D6).
-- `engine/hub/src/connections/mod.rs`, `offers/mod.rs`, `workflows/mod.rs`, `agenthub/mod.rs`,
+- `engine/hub/src/connections/mod.rs`, `offers/mod.rs`, `workflows/mod.rs`, `agenticff/mod.rs`,
   `store/mod.rs`: no `# Owns`, and no front door names `connector_keys`, `tenancy_offers`,
   `tenancy_workflows` or `tenancy_clients`; `engine/hub/src/tenancy/mod.rs:11-13` calls the
   organisations' tables `tenancy_*`, but they are `org_*` and `project_*` -> add `# Owns` to
@@ -572,13 +572,13 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
 ### G11 (docs that name files)
 
 - `.ai/patterns/layout.md:39-40`: says the prefix test is in `platform/store/src/tests.rs` ->
-  `engine/hub/src/store/tests.rs`, plus "AgentHub checks its own tables in
-  `agenthub/src/migrations/tests.rs`
+  `engine/hub/src/store/tests.rs`, plus "AgenticFF checks its own tables in
+  `agenticff/src/migrations/tests.rs`
   (`on_its_own_every_table_is_a_board_table_with_its_own_history`)." (B0).
 - `engine/hub/README.md:503`, `tests/throwaway_postgres.sh:5`, `docs/security-baseline.md:50`:
   cite `platform/store/migrations/postgres/...` or `migrations/postgres/...`, which no longer
   exist; security-baseline also lists only 0007's eight RLS tables -> README: "The schema is
-  migrated at start: the hub's tables from `engine/hub/migrations/`, then AgentHub's from
-  `agenthub/migrations/` (history `_agenthub_migrations`)."; the script and
+  migrated at start: the hub's tables from `engine/hub/migrations/`, then AgenticFF's from
+  `agenticff/migrations/` (history `_agenthub_migrations`)."; the script and
   security-baseline: `engine/hub/migrations/0007_tenant_rls.sql`, and "forced on every table
   holding a tenant's rows (22 hub, 14 board)" (B0).

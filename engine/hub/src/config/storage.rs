@@ -6,7 +6,7 @@ use serde::Deserialize;
 
 use super::HubConfig;
 
-pub use devagotchi_agenthub::clickhouse::ClickHouseConfig;
+pub use devagotchi_agenticff::clickhouse::ClickHouseConfig;
 
 pub const CLICKHOUSE_URL_ENV: &str = "DEVAGOTCHI_CLICKHOUSE_URL";
 pub const CLICKHOUSE_DATABASE_ENV: &str = "DEVAGOTCHI_CLICKHOUSE_DATABASE";
@@ -55,7 +55,7 @@ pub(super) fn clickhouse_from_env(
             None => {
                 clickhouse = Some(ClickHouseConfig {
                     url,
-                    database: devagotchi_agenthub::clickhouse::default_database(),
+                    database: devagotchi_agenticff::clickhouse::default_database(),
                     user: None,
                 })
             }

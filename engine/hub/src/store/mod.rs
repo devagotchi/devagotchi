@@ -1,7 +1,7 @@
 //! The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the
 //! hub's code names it `crate::store`, with what the hub's database holds: the hub's own
-//! tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgentHub's
-//! (`devagotchi_agenthub::migrations`, history of its own). [`open`] makes both.
+//! tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's
+//! (`devagotchi_agenticff::migrations`, history of its own). [`open`] makes both.
 
 use std::path::Path;
 
@@ -15,8 +15,8 @@ pub static MIGRATIONS: Migrator = Migrator {
 };
 
 /// Everything a hub's database holds, in the order it is made: the hub's tables (they make
-/// the schema and the role `devagotchi_hub`), then AgentHub's boards.
-pub static DATABASE: [&Migrator; 2] = [&MIGRATIONS, &devagotchi_agenthub::migrations::MIGRATIONS];
+/// the schema and the role `devagotchi_hub`), then AgenticFF's boards.
+pub static DATABASE: [&Migrator; 2] = [&MIGRATIONS, &devagotchi_agenticff::migrations::MIGRATIONS];
 
 /// The hub's database at `url`, brought up to date.
 #[cfg(test)]

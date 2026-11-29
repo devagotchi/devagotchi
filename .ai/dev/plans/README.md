@@ -14,14 +14,14 @@ Start with [the program](program.md): every operator instruction in one place, t
 the phone before the next phase; the cloud waits until it is all proven. The work that gets
 the one-user edition there is ordered in [the one-user edition](one-user-edition.md)
 (increments 208 onward). Then the
-[roadmap](roadmap.md): AgentHub ([factory](agenthub-factory.md)), the
+[roadmap](roadmap.md): AgenticFF ([factory](agenticff-factory.md)), the
 [phone](mobile-experience.md), the [browser](browser-experience.md), the
 [plugins](plugins.md) and the [cloud edition](cloud-edition.md).
 
 Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
 ([B1](desktop-commander-b1.md) and [B2](link-and-join-b2.md) merged;
 [B2a: main builds again](main-builds.md) merged;
-[B3: AgentHub board operations](board-operations-b3.md) merged;
+[B3: AgenticFF board operations](board-operations-b3.md) merged;
 [B4: the rest of the hub MCP surface](hub-mcp-surface-b4.md) merged);
 [The standalone build: what is left, in order, and where each piece lives](standalone-build.md)
 (the order across every plan below, the target tree and the naming rules);

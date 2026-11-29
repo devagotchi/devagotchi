@@ -81,21 +81,21 @@ fn a_line_inside_a_member_does_not_keep_the_member_out() {
 #[test]
 fn a_path_dependency_outside_the_context_is_found() {
     let manifest = "[workspace]\nmembers = [\"platform/contracts\"]\n\n\
-        [workspace.dependencies]\ndevagotchi-agenthub = { path = \"agenthub\" }\n";
+        [workspace.dependencies]\ndevagotchi-agenticff = { path = \"agenticff\" }\n";
     let files = [
         ("Cargo.toml", manifest),
         (".dockerignore", "*\n!platform/\n"),
     ];
     assert_eq!(found(&check(), &files), [".dockerignore"]);
     let one = finding(&check(), &files, ".dockerignore");
-    assert_eq!(one.var("member"), Some("agenthub"));
-    assert_eq!(one.var("top"), Some("agenthub"));
+    assert_eq!(one.var("member"), Some("agenticff"));
+    assert_eq!(one.var("top"), Some("agenticff"));
 }
 
 #[test]
 fn a_patched_path_outside_the_context_is_found() {
     let manifest = "[workspace]\nmembers = [\"platform/contracts\"]\n\n\
-        [patch.\"https://github.com/devagotchi/agenthub\"]\nagenthub-board = { path = \"vendor/board\" }\n";
+        [patch.\"https://github.com/devagotchi/agenthub\"]\nagenticff-board = { path = \"vendor/board\" }\n";
     let files = [
         ("Cargo.toml", manifest),
         (".dockerignore", "*\n!platform/\n"),

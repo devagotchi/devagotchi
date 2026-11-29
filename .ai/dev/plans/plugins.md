@@ -2,22 +2,22 @@
 
 - Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json) (alpha = pre-release)
 - Issue / request: operator, 2026-11-12: "devagotchi is supposed to be able to easily provide
-  updates and extend shared state and integrate the agenthub into claude and codex and grok as
+  updates and extend shared state and integrate the agenticff into claude and codex and grok as
   a plugin; the connector is the MCP transport boundary; the plugin provides local UI to be
   triggered by the API".
 - PR: not_created
 - Branch / baseline: `increment-136/plugins`, from `main` at `a8223f4`
 - Objective: one install per client gives it the Devagotchi connector, the skills that teach the
-  AgentHub loop and the machines, and (where the client can) local surfaces the hub's API drives:
+  AgenticFF loop and the machines, and (where the client can) local surfaces the hub's API drives:
   hooks that keep work honest, views and live notices. Updates arrive through each client's own
   plugin update; shared state stays on the hub, the one place every client reads and writes.
 - Non-goals: a second transport (the connector, MCP over HTTP with OAuth, is the only way in);
   state kept in the plugin; anything that bypasses a client's own trust prompts for hooks.
-- Canonical architecture / related plan: [roadmap](roadmap.md), [factory](agenthub-factory.md)
+- Canonical architecture / related plan: [roadmap](roadmap.md), [factory](agenticff-factory.md)
   (F11 live activity), [AI sessions](ai-sessions.md) (S6 told when it matters),
   [adapters](../../docs/adapters.md), [agent board §6](../../../docs/agent-board.md).
   Code: `plugins/`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`,
-  `engine/hub/src/agenthub/cli.rs` (`plugin_hooks`, `plugin_host`), `engine/hub/src/plugin_tests.rs`.
+  `engine/hub/src/agenticff/cli.rs` (`plugin_hooks`, `plugin_host`), `engine/hub/src/plugin_tests.rs`.
 
 ## The boundary
 
@@ -45,7 +45,7 @@ developers.openai.com/codex/plugins/build; docs.x.ai/build/features/skills-plugi
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| G1 | Two plugins in one marketplace: `devagotchi` (connector, skills `agenthub` and `machines`) for every client, and `devagotchi-agenthub` (the four board hooks) for Claude Code. `board hook --as auto` names the agent after the client whose plugin runs it; `--if-board` keeps the hooks silent in projects without a board | none | `plugin_tests` (hooks equal the handler's, skills name only real tools, connector URL, Codex version), `one_binary` hook test, `claude plugin validate`, installs into throwaway Claude Code and Codex homes | done (this PR) |
+| G1 | Two plugins in one marketplace: `devagotchi` (connector, skills `agenticff` and `machines`) for every client, and `devagotchi-agenticff` (the four board hooks) for Claude Code. `board hook --as auto` names the agent after the client whose plugin runs it; `--if-board` keeps the hooks silent in projects without a board | none | `plugin_tests` (hooks equal the handler's, skills name only real tools, connector URL, Codex version), `one_binary` hook test, `claude plugin validate`, installs into throwaway Claude Code and Codex homes | done (this PR) |
 | G2 | Guided install on the hub: each client's connect page (the `ai_client` workflow step) shows that client's plugin commands with this hub's address filled in, and `devagotchi setup` offers the plugin where the client supports one | G1 | workflow tests; browser test | not started |
 | G3 | Views the API opens (MCP Apps, `io.modelcontextprotocol/ui`): the hub negotiates the extension, serves `ui://devagotchi/board`, `ui://devagotchi/ticket` and `ui://devagotchi/approval` as `text/html;profile=mcp-app`, and `board_prime`, `board_get` and `approval_request` name them in `_meta.ui.resourceUri`. The view calls the same tools back, so a click in claude.ai, Desktop, ChatGPT or VS Code is a board write every other client sees. Text answers stay complete for clients that render nothing | G1 | MCP tests on `resources/list`, `resources/read`, `_meta`; one host checked by hand | not started |
 | G4 | Live in Claude Code: a plugin monitor (`devagotchi board watch --as auto`, a new verb on `board_wait` and the inbox) prints one line per note, approval answer or ticket change for this seat, so a phone approval or another agent's note reaches the running session without polling. Then a channel through `devagotchi mcp --hub`, so the hub can push into the session | G1 | CLI tests; real session receipt | not started |
@@ -84,7 +84,7 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
 |---|---|---|
 | 1 | Desktop Commander parity: every tool in the teardown (`docs/desktop-commander-teardown.md` §1.3) answers on a real machine, with the machine's grants deciding | free-edition D3's per-tool tests |
 | 2 | First connect as smooth as Desktop Commander's: sign in (Continue with Shippin), one line on the machine, no sudo, the AI says it is online | free-edition D1, D2 e2e |
-| 3 | AgentHub works from each client: `board_prime`, claim, heartbeat, note, complete, handoff; a note reaches the other client's agent | `tests/marketplace_gate.py`, two clients on one board |
+| 3 | AgenticFF works from each client: `board_prime`, claim, heartbeat, note, complete, handoff; a note reaches the other client's agent | `tests/marketplace_gate.py`, two clients on one board |
 | 4 | Phone: an approval buzzes the phone and the tap decides it; a finished ticket shows on the phone | the gate script with a test push subscription; the operator on a real phone (mobile P2g) |
 | 5 | Secrets never reach a transcript: a connection is called through the hub, Vaultix references resolve, a Lovable app calls through with its own key | connections-gateway X2 to X5 tests |
 | 6 | Updates: a new release reaches each client through its own plugin update | G6 |
@@ -100,7 +100,7 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
 - **Seats.** Codex and Grok connect as the account until G5: right for the connector, but their
   hooks would name a seat the connector does not use, so the hooks plugin is listed for Claude
   Code only (Codex's marketplace omits it; Grok is unverified).
-- **Hooks need the binary.** Only the `devagotchi-agenthub` plugin runs local commands, and it
+- **Hooks need the binary.** Only the `devagotchi-agenticff` plugin runs local commands, and it
   says so. Without `devagotchi` on PATH its hooks fail as non-blocking errors; the connector
   plugin needs nothing local, so claude.ai and Cowork install it.
 - **`--as auto` reads the plugin loaders' documented variables** (`GROK_PLUGIN_ROOT`, Codex's
@@ -113,7 +113,7 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
 
 2026-11-13, Windows 11, branch `increment-136/plugins`:
 - `claude plugin validate` (Claude Code 2.1.322) on `plugins/devagotchi`,
-  `plugins/devagotchi-agenthub` and the repository's marketplace: passed; directory checks found
+  `plugins/devagotchi-agenticff` and the repository's marketplace: passed; directory checks found
   nothing to report; the only warning is the deliberate missing `version`.
 - Throwaway `CLAUDE_CONFIG_DIR`: `claude plugin marketplace add <checkout>`, both plugins
   installed and enabled at the commit's version; `claude mcp get plugin:devagotchi:devagotchi`
@@ -124,7 +124,7 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
   enabled at 0.1.0, `codex mcp list` shows `devagotchi https://app.devagotchi.com/mcp`, "Not
   logged in".
 - `cargo test -p devagotchi-hub --lib plugin_tests` 5 passed; `cargo test -p devagotchi --test
-  one_binary` (plugin hooks, native hooks, help) 3 passed; `agenthub::` 91 passed.
+  one_binary` (plugin hooks, native hooks, help) 3 passed; `agenticff::` 91 passed.
 - Not run: a signed-in Claude Code or Codex session, Grok Build (not installed here) (G7).
 
 ## Delivery

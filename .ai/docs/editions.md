@@ -4,7 +4,7 @@ This is the boundary. Check it before adding anything that only a hosted service
 
 | Lives in | What belongs there |
 |---|---|
-| **Core** (`devagotchi/devagotchi`, this repository, source-available under [FSL-1.1-ALv2](../../LICENSE)) | One environment with its owner and local users and permissions: the hub, AgentHub boards, notes and approvals, the phone app, self-hosting, connectors for third-party AI clients, API keys, sign-in providers, signals, statistics, and environment settings |
+| **Core** (`devagotchi/devagotchi`, this repository, source-available under [FSL-1.1-ALv2](../../LICENSE)) | One environment with its owner and local users and permissions: the hub, AgenticFF boards, notes and approvals, the phone app, self-hosting, connectors for third-party AI clients, API keys, sign-in providers, signals, statistics, and environment settings |
 | **Multi-tenant** (this repository, the `tenancy` domain; its own crate outside the default build once [free edition](../dev/plans/free-edition.md) R4 lands) | Multiple customer environments on one service: customer provisioning, tenant organisations, public sign-up and its limits, `tenancy.mode multi`, `/operator`, tenant plans. The commercial build can turn it on; the standalone release does not carry it. Local accounts and permissions remain in core |
 | **Cloud** (the private repository `shippinAI/devagotchi-cloud`) | Hosted-service operations: billing, plan enforcement for a paid service, tenant provisioning at scale, hosted deployment configuration and secrets, and enterprise chat |
 
@@ -66,9 +66,9 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
   deployed by the private panel to Shippin, AWS, Google Cloud, Oracle or a customer's host.
   Staff reach inside a customer's hub only through access its owner grants.
 - Decided 2026-11-15: Dragonfly is an optional cache, off unless configured
-  ([ADR 0004](../../docs/adr/0004-optional-cache-dragonfly.md)); AgentHub is Postgres in every
+  ([ADR 0004](../../docs/adr/0004-optional-cache-dragonfly.md)); AgenticFF is Postgres in every
   form, a library in Devagotchi and Shippin and a binary or container on its own
-  ([ADR 0005](../../docs/adr/0005-agenthub-postgres-everywhere.md)).
+  ([ADR 0005](../../docs/adr/0005-agenticff-postgres-everywhere.md)).
 - What the cloud replaces is `engine/hub/src/extensions.rs`: extra routes, plan limits, tenant
   lifecycle, and an in-process event hook. Each default is what a self-hosted hub already does.
 
@@ -88,16 +88,16 @@ Decided by the operator on 2026-11-18:
     describes a paid instance as running "no tenancy code"; that line needs the operator's
     reconciliation with this decision (proposed: a managed instance runs the multi-tenant build
     when its customer wants accounts of its own).
-- **AgentHub is provided either by Devagotchi** (the library inside the hub, as today) **or by
-  a separate service hosted by Shippin.** Both are the same AgentHub on Postgres
-  ([ADR 0005](../../docs/adr/0005-agenthub-postgres-everywhere.md)).
+- **AgenticFF is provided either by Devagotchi** (the library inside the hub, as today) **or by
+  a separate service hosted by Shippin.** Both are the same AgenticFF on Postgres
+  ([ADR 0005](../../docs/adr/0005-agenticff-postgres-everywhere.md)).
 - **What Devagotchi is for:** the central point for a solo builder working across tools and
   customers (Replit, VS Code, Base44, Codex CLI, Figma) and services (Infisical, Qdrant,
   SurrealDB Cloud, HydraDB). Integrations are set up once, not per project
   ([connections](../dev/plans/connections-gateway.md)). It follows behaviour, state, intent and
   history, and when the user starts a new project it asks whether that should be a Devagotchi
-  project (with AgentHub), which they can undo later from the project's settings
-  ([factory](../dev/plans/agenthub-factory.md) F23).
+  project (with AgenticFF), which they can undo later from the project's settings
+  ([factory](../dev/plans/agenticff-factory.md) F23).
 - **Plugins** for VS Code, Codex, Claude Code, the terminal/CLI, Claude Desktop and ChatGPT
   Desktop, with their UI on the user's machine, deterministic first: [plugins](../dev/plans/plugins.md)
   G11 to G15.

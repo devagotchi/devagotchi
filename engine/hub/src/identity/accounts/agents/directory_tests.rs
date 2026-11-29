@@ -1,6 +1,6 @@
 use super::*;
 use crate::tenancy::orgs::{self, Orgs, ProjectRef, Role, Visibility};
-use devagotchi_agenthub::{Actor, hosted::PrincipalDirectory};
+use devagotchi_agenticff::{Actor, hosted::PrincipalDirectory};
 
 async fn authorized(accounts: &Accounts, at: &ProjectRef, principal: &str) -> BridgeResult<()> {
     let directory = Directory(Default::default(), Some(at.clone()));

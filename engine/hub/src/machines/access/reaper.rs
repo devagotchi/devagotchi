@@ -3,7 +3,7 @@
 use super::*;
 use super::{grant_record::GrantRecord, grants::Ended};
 use crate::machines::devices::Devices;
-use devagotchi_agenthub::{Actor, hosted::HostedBoard};
+use devagotchi_agenticff::{Actor, hosted::HostedBoard};
 use serde_json::json;
 use sqlx::Row;
 

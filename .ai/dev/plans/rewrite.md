@@ -21,7 +21,7 @@
 | B1 | Desktop Commander capabilities on both surfaces ([plan](desktop-commander-b1.md)) | merged | #260 (`e7aeb51`) |
 | B2 | The machine link and join ([plan](link-and-join-b2.md)) | merged | #261 (`86b9d8b`) |
 | B2a | Main builds again: no build of main existed since 2b3feec ([plan](main-builds.md)) | merged | #262 (`3e2e5b9`) |
-| B3 | AgentHub board operations (an agenthub PR, then a submodule bump and a hub PR) ([plan](board-operations-b3.md)) | merged | #263 (`ec69ed6`); agenthub `3866d18`, #8 (`f4af7f9`) |
+| B3 | AgenticFF board operations (an agenticff PR, then a submodule bump and a hub PR) ([plan](board-operations-b3.md)) | merged | #263 (`ec69ed6`); agenticff `3866d18`, #8 (`f4af7f9`) |
 | B4 | The rest of the hub MCP surface ([plan](hub-mcp-surface-b4.md)) | merged | #264 (`726af4e`) |
 | B5 | Hub pages, identity and configuration (ordered by [the standalone build](standalone-build.md), W2, after the W1 moves) | pending | not_created |
 | B6 | Persistence and the shape of the test suite | waits on B4, B5 | not_created |
@@ -44,10 +44,10 @@ files before it changes them.
 | C6 | **Origin check.** hub-pages rule 2 makes `web::from_this_hub` lenient (neither header is allowed as non-browser) and keeps a separate strict `from_own_page`. identity K5 rejects when neither header is present (OWASP). | One strict function, `web::from_this_hub`: Sec-Fetch-Site must be `same-origin` when present; otherwise Origin must equal the hub's; with neither, reject. It runs as one layer with an `EXEMPT` list of the 5 cookie-less routes. `HubSignIn::from_own_page` calls it. Non-browser callers use bearer routes, which are exempt. Test forms already send Origin (`hub_settings_tests.rs:21-23`, `tenants.rs` `form()`). |
 | C7 | **Referrer-Policy.** identity K5 says "pages that post set same-origin". hub-pages rule 5 says it is the default in `head.rs::render`. | Default in `render()`; delete the 13 per-page inserts. Remove the per-page sentence from K5. |
 | C8 | **Origin before or after owner.** identity's record recipe checks owner first (404), then origin. hub-pages enforcement 1 puts the origin check in a layer first. | The layer runs first. A cross-site POST to an owner route gets 403; GET still hides the route with 404. Recipes renumber: origin (layer), owner, file-set 409, validate ... |
-| C9 | **Audit failure after the effect.** mcp-tools AU2 says a failed audit write fails the call (`ops/audit.rs:268-271`, `agenthub/mcp/calls.rs:174-186`). board-operations rule 12 says report the committed result and surface the audit failure. | G7: refuse only before the effect; after it, return the true result plus a log and an `audit.write_failed` operator signal. Keep one line per call: no "started" pre-row, which would break AU1 and the outcome vocabulary. **Needs the operator's agreement** (AGENTS.md: material behaviour change to authority/audit). Default if no answer: G7 as written. |
-| C10 | **Inline test modules.** persistence and machine-capability treat every inline `mod tests {}` as a layout-3 violation. link.md says rule 3 does not forbid them. identity's canonical section (`config/analytics.rs:68-111`) is inline. | G10: inline is allowed in a leaf file under the cap; a front door or an over-cap file moves its tests out. **Withdrawn:** `broker/settings.rs:284-341`, `files/write.rs:244`, `files/given.rs:63`, `mcp/src/files.rs:83`, `outputs.rs:58`, `adapter/history.rs:168`, `ops/audit.rs:356-452`, `machines/join/compose.rs`, `machines/update.rs` (each unless it is over the cap when touched). **Kept:** `files/search.rs` (463 lines, growing), `broker/system.rs` (becomes `system/mod.rs`), `machines/join/mod.rs` (front door, 482 lines), `agenthub/src/cli/hooks/mod.rs` (front door), `runtime/link/src/lib.rs` (layout rule 4), `web/sessions.rs` (moves with S8). |
+| C9 | **Audit failure after the effect.** mcp-tools AU2 says a failed audit write fails the call (`ops/audit.rs:268-271`, `agenticff/mcp/calls.rs:174-186`). board-operations rule 12 says report the committed result and surface the audit failure. | G7: refuse only before the effect; after it, return the true result plus a log and an `audit.write_failed` operator signal. Keep one line per call: no "started" pre-row, which would break AU1 and the outcome vocabulary. **Needs the operator's agreement** (AGENTS.md: material behaviour change to authority/audit). Default if no answer: G7 as written. |
+| C10 | **Inline test modules.** persistence and machine-capability treat every inline `mod tests {}` as a layout-3 violation. link.md says rule 3 does not forbid them. identity's canonical section (`config/analytics.rs:68-111`) is inline. | G10: inline is allowed in a leaf file under the cap; a front door or an over-cap file moves its tests out. **Withdrawn:** `broker/settings.rs:284-341`, `files/write.rs:244`, `files/given.rs:63`, `mcp/src/files.rs:83`, `outputs.rs:58`, `adapter/history.rs:168`, `ops/audit.rs:356-452`, `machines/join/compose.rs`, `machines/update.rs` (each unless it is over the cap when touched). **Kept:** `files/search.rs` (463 lines, growing), `broker/system.rs` (becomes `system/mod.rs`), `machines/join/mod.rs` (front door, 482 lines), `agenticff/src/cli/hooks/mod.rs` (front door), `runtime/link/src/lib.rs` (layout rule 4), `web/sessions.rs` (moves with S8). |
 | C11 | **Contracts layout.** link.md flat-re-exports `link::*` and notes this breaks layout rule 5. machine-capability keeps family modules in `lib.rs`. | G10's named exception for `platform/contracts`. Amend layout.md rule 5. One AGENTS.md:39 sentence (B0). |
-| C12 | **Clock.** persistence rule 15 takes `now` before the block; board-operations rule 3 takes the DB clock inside it. | G9: one clock per decision. AgentHub uses the DB clock inside (re-evaluated on retry, which is correct). Hub stores take `now` once before. Never mix them in a table. Board's standing-approval and undo violations are exactly such a mix. |
+| C12 | **Clock.** persistence rule 15 takes `now` before the block; board-operations rule 3 takes the DB clock inside it. | G9: one clock per decision. AgenticFF uses the DB clock inside (re-evaluated on retry, which is correct). Hub stores take `now` once before. Never mix them in a table. Board's standing-approval and undo violations are exactly such a mix. |
 | C13 | **Skip guarantee.** persistence uses a `layout.rs` scan that each Postgres binary is named in ci.yml. tests-and-ci uses `rdeps(devagotchi-store)` plus a REQUIRE flag. Skip text differs (`skipped:` vs `SKIPPED:`). | tests-and-ci's mechanism; drop the ci.yml scan (rdeps covers every binary). One text: `SKIPPED: no DEVAGOTCHI_TEST_POSTGRES_URL`. The skip-*shape* scan lives once, in `test_shape.rs`. |
 | C14 | **Overlapping tool checks.** mcp-tools `tools.rs`, board `contract.rs` (title, hints, field docs) and machine-capability `parity.rs` overlap. | `check_tools` (one function in `interfaces/mcp/src/pattern.rs`) is used by both surfaces. board `contract.rs` keeps only board-specific checks (`READ_ONLY_TOOLS` against hints, `PER_CALLER_WRITES`, `next_for` coverage). Its field-doc test is dropped as a duplicate. A single parity test lives in `machines/tests/parity.rs`; mcp-tools step 3 folds into it. |
 | C15 | **When web and identity tests move.** identity says move `web/*_tests.rs` to `web/tests/` before S8. hub-pages says move once, with S8. | Move once, with S8 (hub-pages). No interim move. |
@@ -76,7 +76,7 @@ Docs:
 - `layout.md`:
   - rule 3 clarification (G10);
   - rule 5 contracts exception;
-  - `:39-40` prefix test path → `engine/hub/src/store/tests.rs`, plus AgentHub's `migrations/tests.rs`.
+  - `:39-40` prefix test path → `engine/hub/src/store/tests.rs`, plus AgenticFF's `migrations/tests.rs`.
 - `AGENTS.md:39`: "Contracts belong in a family module of `platform/contracts/src/`, re-exported from lib.rs; a new machine capability follows `.ai/patterns/machine-capability.md`. Regenerate artifacts, never edit them."
 - Fix the dead `platform/store/migrations/postgres` paths in `engine/hub/README.md:503`, `tests/throwaway_postgres.sh:5` and `docs/security-baseline.md:50`.
 
@@ -205,11 +205,11 @@ Checks:
 - `deploy/*/ci-install-check.*`, `tests/compose_join.py`, `tests/machine_update_probe.py`.
 - An older-link-hello golden line still parses.
 
-### B3: AgentHub board operations (7-9 days; an agenthub PR, then a submodule bump and a hub PR, landed together)
+### B3: AgenticFF board operations (7-9 days; an agenticff PR, then a submodule bump and a hub PR, landed together)
 
-Every board-operations violation, plus mcp-tools on board tools, plus tests-and-ci and persistence on AgentHub tests.
+Every board-operations violation, plus mcp-tools on board tools, plus tests-and-ci and persistence on AgenticFF tests.
 
-Store (`agenthub`):
+Store (`agenticff`):
 - `hosted.rs` → `hosted/mod.rs`; split `hosted.rs` and `operations.rs` into `leases`, `notes`, `graph`, `settings`, `reads`, `tickets`, `inbox`, `issues`; update `oversize.txt`.
 - `migrations.rs` → `migrations/mod.rs`.
 - New single-transaction operations:
@@ -232,7 +232,7 @@ Store (`agenthub`):
 - Replace the `stores()` loops (`tests/mod.rs:115-118`, `hosted.rs:17,294`, `hosted_lifecycle.rs:15,152`) and `lanes.rs:7` with `or_skip!(fixture())`.
 
 Hub board surface:
-- `deny_unknown_fields` on the 22 input structs (`agenthub/mcp/schema.rs`), after checking `cli/remote.rs:48-310` and grepping `tests/*.py`.
+- `deny_unknown_fields` on the 22 input structs (`agenticff/mcp/schema.rs`), after checking `cli/remote.rs:48-310` and grepping `tests/*.py`.
 - 46 field docs; `IssueLookup` and `ContextWrite` docs.
 - T1 titles on `board_attach`, `board_issue_context` and `board_issue_checkpoint`.
 - `board_claim` `idempotent=false`; `board_settings` `destructive=true`; `PER_CALLER_WRITES` with the `READ_ONLY_TOOLS` doc fixed.
@@ -251,11 +251,11 @@ Hub board surface:
 Docs:
 - `docs/agent-board.md:106-110` codes and `:167` tool count.
 - `plugins/README.md:48-49`.
-- `agenthub/tests/ahead.rs:6-7`.
-- `agenthub/mcp/mod.rs:1-16`.
+- `agenticff/tests/ahead.rs:6-7`.
+- `agenticff/mcp/mod.rs:1-16`.
 
 Checks:
-- AgentHub repo `test (postgres)`.
+- AgenticFF repo `test (postgres)`.
 - Hub `contract.rs`, `tools.rs`, `scan.rs`.
 - `actions.rs` (form, no-op silence with the quiet listener, handoff event).
 - `cli/tests/output.rs`.
@@ -361,7 +361,7 @@ Fixtures:
 - Delete `stores()` (`hub/src/store/mod.rs:87-90`).
 - The 4 `Vec<Option<String>>` copies (`ops`, `workflows`, `offers`, `tenancy/tests/access.rs`).
 - The 7 `Vec<(TestStore, Accounts)>` wrappers, including `hosted_stores` and `stores_from_before_tenants`.
-- The 17 direct loops and all remaining loops (persistence's 96 sites, minus AgentHub's done in B3).
+- The 17 direct loops and all remaining loops (persistence's 96 sites, minus AgenticFF's done in B3).
 - `analytics_tests.rs:49-58`, `operator_tests.rs:89-98`.
 - `if let Some` (`api_keys/tests.rs:255-260`, `preferences/tests.rs:183-188`), renamed as claims.
 - `or_skip_blocking!` (`cli/tests.rs:258`, `identity/cli/tests.rs:66,187`, `hub_recovery.rs:19-22`).
@@ -372,7 +372,7 @@ Fixtures:
 Schema and SQL:
 - Catalog test on `admin()` (RLS forced, grants, `SECURITY DEFINER` locks with the `COALESCE(proacl, acldefault(..))` form), replacing `TENANT_TABLES` (`tenants/tests.rs:473-487`).
 - Prefix test on `pg_tables` / `admin()` (`store/tests.rs:236-243`).
-- Migration name lint plus `migrations/checksums.txt` (hub `RETIRED` [14,15,16,18]; AgentHub).
+- Migration name lint plus `migrations/checksums.txt` (hub `RETIRED` [14,15,16,18]; AgenticFF).
 - `tenant_id = $n` on the identity sites:
   - `oauth/mod.rs`, 11 sites;
   - `passkey/accounts.rs`, 9;
@@ -381,7 +381,7 @@ Schema and SQL:
   - `identities.rs`, `claim`, `links`, `tenants`, `api_keys`, 12.
 - Unqualified kernel tables (`kernel/stored.rs` 14, `authority.rs` 9).
 - `unsecs` (`connections/stored.rs:35,38`, `api_keys/mod.rs:190`, `sign_in_settings.rs:62`, `analytics_settings.rs:49`, `web/sessions.rs:181`).
-- Front-door *Owns* for `connections`, `offers`, `workflows`, `agenthub`, `store`; fix `tenancy/mod.rs:11-13`.
+- Front-door *Owns* for `connections`, `offers`, `workflows`, `agenticff`, `store`; fix `tenancy/mod.rs:11-13`.
 - `platform/store/src/lib.rs` split (S10: `engine`, `transaction`, `tenancy`, `settings`).
 
 Time:
@@ -420,7 +420,7 @@ Checks:
   - `hub_settings*` and `ops/hub_settings.rs` → `settings/`;
   - `landing.rs` → `site/web/landing/mod.rs`.
 - **S9:** the remaining identity files over 500 lines (`identity/auth.rs`, `nomen/mod.rs`, `oauth/mod.rs`, `web/oauth.rs`, `web/workflow.rs` and the test files).
-- **AgentHub baseline (texas-baseline M5):** stale migration comments (hub 0001-0025, 0007, 0021, 0027, 0036 headers); AgentHub's hard-coded `devagotchi.` schema (ADR 0005). Applied migrations are not edited.
+- **AgenticFF baseline (texas-baseline M5):** stale migration comments (hub 0001-0025, 0007, 0021, 0027, 0036 headers); AgenticFF's hard-coded `devagotchi.` schema (ADR 0005). Applied migrations are not edited.
 
 ## Totals and order
 
@@ -429,9 +429,9 @@ Checks:
 | 1 | B0: patterns plus honest CI | 1 day | none |
 | 2 | B1: machine capabilities | 6-8 days | B0 (REQUIRE flag, so the store tests it touches cannot skip) |
 | 3 | B2: link and join | 4-5 days | B1 (contracts consts land first; both touch contracts `lib.rs`) |
-| 4 | B3: AgentHub operations | 7-9 days | B1 (`check_tools`, `Hub::recorded`, G7) |
+| 4 | B3: AgenticFF operations | 7-9 days | B1 (`check_tools`, `Hub::recorded`, G7) |
 | 5 | B4: rest of hub MCP | 3-4 days | B3 |
 | 6 | B5: pages, identity, config | 7-9 days | B3 (the approvals page uses the new decide operation) |
 | 7 | B6: persistence and test shape | 6-8 days | B4, B5 (its scans need their sites gone) |
 
-Total is about 34-44 agent-days. Each batch is one PR (B3 is one AgentHub PR plus the hub PR that bumps the submodule), merged on green and its branch deleted.
+Total is about 34-44 agent-days. Each batch is one PR (B3 is one AgenticFF PR plus the hub PR that bumps the submodule), merged on green and its branch deleted.

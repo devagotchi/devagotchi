@@ -48,7 +48,7 @@ pub const KINDS: [&str; 9] = [
 #[cfg_attr(not(test), allow(dead_code))]
 pub const FAMILIES: [&str; 5] = ["claude", "chatgpt", "grok", "cursor", "other"];
 
-pub use devagotchi_agenthub::inbox::client_family;
+pub use devagotchi_agenticff::inbox::client_family;
 
 /// A milestone's detail as kept: at most 64 characters of `[a-z0-9_.-]`.
 fn detail(text: &str) -> String {

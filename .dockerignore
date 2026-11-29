@@ -8,7 +8,7 @@
 !interfaces/
 !runtime/
 !devtool/
-!agenthub/
+!agenticff/
 !apps/desktop/src-tauri/
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/icons/

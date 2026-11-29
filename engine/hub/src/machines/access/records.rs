@@ -4,7 +4,7 @@ use crate::{
     catalog::{Row as CatalogRow, access::PreparedItem},
     machines::devices::MachineBinding,
 };
-use devagotchi_agenthub::hosted::TaskLeaseBinding;
+use devagotchi_agenticff::hosted::TaskLeaseBinding;
 use devagotchi_contracts::GrantDuration;
 use sqlx::Row;
 

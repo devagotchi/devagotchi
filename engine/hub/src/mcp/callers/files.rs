@@ -25,7 +25,7 @@ pub(crate) fn read_key() -> Result<String, BridgeError> {
 pub(crate) struct FileSession {
     access: Access,
     prepared: PreparedCall,
-    board: Option<Arc<devagotchi_agenthub::Board>>,
+    board: Option<Arc<devagotchi_agenticff::Board>>,
     project: Option<String>,
     shown: String,
     grant: String,
@@ -47,7 +47,7 @@ impl FileSession {
         &'a self,
         hub: &'a Hub,
         caller: &'a AccessCaller,
-        actor: &'a devagotchi_agenthub::Actor<'a>,
+        actor: &'a devagotchi_agenticff::Actor<'a>,
     ) -> LinkExecution<'a> {
         LinkExecution {
             account: &caller.subject.id,

@@ -6,7 +6,7 @@ use super::{
     request_tests::{Fixture, input},
 };
 use crate::{catalog::access::MachineFacts, identity::accounts::agents::Directory, store};
-use devagotchi_agenthub::{Actor, NewTicket, hosted::HostedBoard};
+use devagotchi_agenticff::{Actor, NewTicket, hosted::HostedBoard};
 use devagotchi_contracts::{GrantAction, GrantCapability, GrantDuration, GrantLevel};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

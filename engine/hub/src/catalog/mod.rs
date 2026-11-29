@@ -8,7 +8,7 @@
 //! # Settings
 //! Catalog fields and the default preset are edited in those owner pages.
 //! # Depends on
-//! Identity, AgentHub policy, shared request receipts and the hub's audit owner.
+//! Identity, AgenticFF policy, shared request receipts and the hub's audit owner.
 use crate::identity::accounts::Accounts;
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use devagotchi_store::{Failed, transaction};
@@ -77,7 +77,7 @@ impl Catalog {
             .catalog_actor_in(c, actor, action.is_some())
             .await?;
         if let Some(action) = action {
-            use devagotchi_agenthub::policy::{Resource, Subject, catalog};
+            use devagotchi_agenticff::policy::{Resource, Subject, catalog};
             catalog::initialize_in(c, &account.tenant).await?;
             catalog::authorize_in(
                 c,

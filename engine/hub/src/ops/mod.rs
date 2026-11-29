@@ -1,5 +1,5 @@
 //! Ops: what the hub records about itself and reports to its operator: the audit chain of
-//! every routed call, first-party analytics, and AgentHub's statistics from ClickHouse
+//! every routed call, first-party analytics, and AgenticFF's statistics from ClickHouse
 //! (structure-cleanup S4, `.ai/patterns/layout.md`).
 //!
 //! # Owns
@@ -9,7 +9,7 @@
 //! `analytics`); `analytics_settings` (the ClickHouse connection set on `/admin`, kept
 //! through the account store, `analytics_settings`). The `hub_settings` table (every other
 //! setting of `/admin`) is `crate::settings`'. Board events reach ClickHouse through
-//! AgentHub's own outbox (`devagotchi_agenthub::clickhouse`, re-exported by `warehouse`).
+//! AgenticFF's own outbox (`devagotchi_agenticff::clickhouse`, re-exported by `warehouse`).
 //!
 //! # Serves
 //!
@@ -21,14 +21,14 @@
 //!
 //! # Settings
 //!
-//! - ClickHouse (URL, database, user, password): `/admin` → AgentHub (`crate::settings::web::admin`).
+//! - ClickHouse (URL, database, user, password): `/admin` → AgenticFF (`crate::settings::web::admin`).
 //! - `analytics.retention_days`: `/admin` → Visits (`crate::config::live`, saved in
 //!   `hub_settings`, migration 0034, by `crate::settings::store`). `analytics.enabled` is set at deploy.
 //!
 //! # Depends on
 //!
 //! `crate::store`, `crate::accounts` (tenants' milestones and the sealed ClickHouse password),
-//! `crate::agenthub` (the boards whose events are exported), `crate::config`.
+//! `crate::agenticff` (the boards whose events are exported), `crate::config`.
 
 pub mod analytics;
 pub mod analytics_settings;

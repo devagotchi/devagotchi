@@ -21,7 +21,7 @@ The current acceptance and integration receipt is
 
 Root [PR279](https://github.com/devagotchi/devagotchi/pull/279) is merged into main
 `38d9ec63763a1ec136fcf46d3c67479faf15a0e2`. The merged tree equals reviewed `40ecd0c`;
-all 17 PR CI jobs, all 17 main CI jobs and both security runs passed. AgentHub
+all 17 PR CI jobs, all 17 main CI jobs and both security runs passed. AgenticFF
 [PR17](https://github.com/devagotchi/agenthub/pull/17) is merged at `8bdac83`, with 163
 standalone PostgreSQL tests and green PR/main CI. Both absorbed integration branches
 were deleted locally and remotely. These are delivered integrations, not full source closure.
@@ -33,7 +33,7 @@ architecture image/join journeys, then published the official GHCR image. The re
 and merged trees match; the integration branch was deleted locally and remotely.
 
 The existing development hub now runs that official image pinned by digest. Owner login,
-AgentHub boards/agents, access, local-user management, hidden organization routes, all six
+AgenticFF boards/agents, access, local-user management, hidden organization routes, all six
 matching download checksums, phone layout and restart persistence passed. Existing
 PostgreSQL/data volumes remain. The superseded locally packaged image was removed.
 
@@ -44,7 +44,7 @@ before/after restart with the same volumes, four persisted boards, audit chains 
 local users. The old unused image and integration branch were removed.
 
 [PR282](https://github.com/devagotchi/devagotchi/pull/282) merged the audit request
-correlation as `d0c44ee`, pinning [AgentHub PR18](https://github.com/devagotchi/agenthub/pull/18)
+correlation as `d0c44ee`, pinning [AgenticFF PR18](https://github.com/devagotchi/agenthub/pull/18)
 at `3acf12a`. All PR and main CI/security checks passed; reviewed and merged trees match,
 and both integration branches are deleted. Its image was deployed and restart-verified,
 then replaced by the following live-board image with the same persistent volumes.
@@ -74,7 +74,7 @@ paths, implementation steps, tests and dependency order. The
 | S3 | Enrollment/transport/browser boundary: 5 commits, 79 paths | Planned; no source closure | Same complete-source delivery sequence after S2 |
 | S4 | Packaging/readiness/shutdown: 1 commit, 32 paths | Planned; no source closure | Same complete-source delivery sequence after S3 |
 | S5 | Preserved November Rust delta: 1 commit, 42 paths | Planned; no source closure | Same complete-source delivery sequence after S4 |
-| Prerelease | Accepted self-hosted GitHub release | Local main Docker available; PostgreSQL coordination and local users; complete-source acceptance outstanding | Fresh install, existing-data restart, owner/local-user and AgentHub browser/MCP/CLI journeys, all remaining source closure; no customer-tenant UI |
+| Prerelease | Accepted self-hosted GitHub release | Local main Docker available; PostgreSQL coordination and local users; complete-source acceptance outstanding | Fresh install, existing-data restart, owner/local-user and AgenticFF browser/MCP/CLI journeys, all remaining source closure; no customer-tenant UI |
 | Later | Commercial optimized offering and free tier | Deferred until self-hosted acceptance | Separate commercial implementation and acceptance |
 
 Inventory remains 100 commits / 907 file-change records. All five preserved-source closures
@@ -91,7 +91,7 @@ passed. Native follow-through passed 134 Windows engine tests, 100 control stres
 
 This is the execution checklist for the user's issue-lifecycle, collaboration, connector,
 desktop-competitor, benchmark and commercial-hosting request. It replaces the speculative
-phase ordering in [the initial lifecycle plan](agenthub-issue-lifecycle-and-wardenmesh-plan.md).
+phase ordering in [the initial lifecycle plan](agenticff-issue-lifecycle-and-wardenmesh-plan.md).
 It does not override locked decisions in [the architecture master](product-and-platform-plan.md),
 [the board contract](agent-board.md), or [the task-graph contract](task-graph-and-mesh-contract.md).
 Changes requiring a ruling remain explicit blockers, not silently implemented alternatives.
@@ -218,7 +218,7 @@ but backlog handling/redelivery and operational acceptance remain release gates.
 | [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | Tools are model-controlled; availability alone cannot guarantee invocation |
 | [Postgres NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html) | Commit-only wakeups, not durable payload authority; keep payload to scoped identifiers |
 | [ClickHouse Postgres integration](https://clickhouse.com/docs/integrations/postgresql/inserting-data) | Cloud ClickPipes is not a mandatory self-hosting dependency; app outbox/export still needs real duplicate-aware analytical verification |
-| [Current upstream AgentHub](https://github.com/shippinAI/agent-hub) | One Postgres/API/MCP/SSE authority, local claim cache, versioned workflow/settings and immutable events; extend existing owners, not another task service |
+| [Current upstream AgenticFF](https://github.com/shippinAI/agent-hub) | One Postgres/API/MCP/SSE authority, local claim cache, versioned workflow/settings and immutable events; extend existing owners, not another task service |
 | [Current Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP) | Comparator now includes remote MCP, in-client preview/editor, native document formats, paged process output and audit history. Generic file/process parity does not prove superiority |
 
 The older process-level Python end-to-end harnesses still assume a SQLite-default hub.
@@ -242,13 +242,13 @@ capability behind a passing unrelated test.
 ### Product boundary
 
 - **Devagotchi:** open-source self-hosted image, per-user local broker, MCP front door,
-  issue-connected AgentHub board and desktop experience. No mandatory cloud account,
+  issue-connected AgenticFF board and desktop experience. No mandatory cloud account,
   passkey, Nomen, Google, SMTP or model API subscription.
 - **Storage in that image:** the hub, its Postgres and (from P06) its ClickHouse ship and
   run together on the operator's own box. "ClickHouse required" means required in the stack,
   never a cloud dependency. Standalone local work and the CLI/plugin's offline cache stay on
   SQLite (§3). Mail is a sender the operator may turn on, never a prerequisite (§3, "Mail").
-- **AgentHub:** the existing hub's shared coordination capability, not another daemon or
+- **AgenticFF:** the existing hub's shared coordination capability, not another daemon or
   second job/task scheduler. Agents retain their existing subscription/CLI sessions.
 - **WardenMesh:** the commercial managed-service identity and private operational overlay.
   Devagotchi remains the OSS identity/alias. Keep existing CLI names and storage paths
@@ -357,7 +357,7 @@ deduplication, board mutations and outbox insertion share a transaction in that 
 Standalone/offline SQLite behavior must not be confused with confirmed shared ownership.
 Do not implement another SQLite hub-board ingestion path while the migration is pending.
 
-The legacy `agenthub-issues.sqlite3` data needs an explicit migration/import receipt:
+The legacy `agenticff-issues.sqlite3` data needs an explicit migration/import receipt:
 mapping selected by an authorized operator, counts/hashes verified, repeat import safe,
 backup retained, rollback documented. Never discard it or infer a tenant from a repo name.
 Compatibility routes can remain authenticated projections of the canonical board while
@@ -520,7 +520,7 @@ Storage/sync amendment to the packets above:
 - P07 includes duplicate-safe analytical counts, backlog recovery and offline/reconnect
   correctness, not merely online latency.
 
-AgentHub product sequence (agreed with the user 2026-11-10; each ends on a CI gate and
+AgenticFF product sequence (agreed with the user 2026-11-10; each ends on a CI gate and
 the next does not start on a red one):
 
 | Increment | Work | Gate |
@@ -651,7 +651,7 @@ of the current platform matrix. Full gates are preserved even when their cadence
 
 ## 7. Benchmark and honest competitor comparison
 
-The executable specification is [the benchmark plan](agenthub-benchmark-plan.md), using
+The executable specification is [the benchmark plan](agenticff-benchmark-plan.md), using
 the existing [W01-W15/B01-B14 rules](performance-and-experience-spec.md).
 
 - Correctness fixtures: open/reopen/close, duplicate/out-of-order delivery, multi-agent
@@ -687,7 +687,7 @@ Checked 2026-11-09 UTC:
 - [MCP tools contract](https://modelcontextprotocol.io/specification/2025-06-18/server/tools):
   tools are model-controlled; MCP connectivity alone is not a guaranteed start/stop callback.
   This is the protocol revision exercised by the current board probe, not a claim of newest revision.
-- [AgentHub reference](https://github.com/shippinAI/agent-hub/tree/ca626db10456b8597704032e80944b359b892312):
+- [AgenticFF reference](https://github.com/shippinAI/agent-hub/tree/ca626db10456b8597704032e80944b359b892312):
   its existing connect/protocol design uses agent identity, leases/fences, request keys,
   notes/handoffs and a shared board. Repo default branch is `master`; this is the frozen
   reference, not a newly evolving separate service to deploy alongside Devagotchi.

@@ -26,7 +26,7 @@ This restores board audit behavior only. The original global admin/principal/mac
 view also needs an owner-authorized hub call-audit interface through ops::audit; keep that gap
 explicit until delivered. No historical source branch is complete from this one feature.
 
-Delivery: backend PR12 merged as `fce03e2`, all 96 AgentHub tests and its PostgreSQL CI
+Delivery: backend PR12 merged as `fce03e2`, all 96 AgenticFF tests and its PostgreSQL CI
 passed. Parent branch `increment-280/restore-audit-history` starts from merged search
 PR273, main `2ce4e91`. Existing event reads and complete-chain verification retain their
 semantics; the new filtered query applies scope and filters before limits.

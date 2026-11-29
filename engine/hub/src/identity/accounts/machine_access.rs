@@ -1,6 +1,6 @@
 //! Current account/profile proof composed into machine-access transactions.
 use super::*;
-use devagotchi_agenthub::{Actor, policy::catalog};
+use devagotchi_agenticff::{Actor, policy::catalog};
 
 impl Accounts {
     /// Historical display metadata, after the access owner has proved environment-owner
@@ -43,7 +43,7 @@ impl Accounts {
     pub(crate) async fn machine_identity(
         &self,
         subject: &crate::identity::Subject,
-    ) -> BridgeResult<Option<devagotchi_agenthub::policy::Identity>> {
+    ) -> BridgeResult<Option<devagotchi_agenticff::policy::Identity>> {
         if subject.org.is_some() || subject.agent.is_none() && matches!(subject.via, "hub" | "key")
         {
             return Err(BridgeError::new(
@@ -91,14 +91,14 @@ impl Accounts {
         c: &mut AnyConnection,
         account: &str,
         principal: &str,
-    ) -> Result<Option<devagotchi_agenthub::policy::Identity>, Failed> {
+    ) -> Result<Option<devagotchi_agenticff::policy::Identity>, Failed> {
         let current = self.catalog_actor_in(c, account, false).await?;
         if principal == account && !current.provisional {
             return Ok(None);
         }
         let id = principal
             .strip_prefix(&format!("@agent:{account}:"))
-            .filter(|id| devagotchi_agenthub::valid_name(id))
+            .filter(|id| devagotchi_agenticff::valid_name(id))
             .ok_or_else(|| {
                 BridgeError::new("not_granted", "stored access principal is unavailable")
             })?;
@@ -108,7 +108,7 @@ impl Accounts {
                 BridgeError::new("not_granted", "stored access principal is disabled").into(),
             );
         }
-        Ok(Some(devagotchi_agenthub::policy::Identity {
+        Ok(Some(devagotchi_agenticff::policy::Identity {
             kind: agent.kind,
             roles: agent.roles,
         }))
@@ -139,7 +139,7 @@ impl Accounts {
                 .strip_prefix("@agent:")
                 .and_then(|id| id.split_once(':'))
                 .ok_or_else(refuse)?;
-            if owner != account || !devagotchi_agenthub::valid_name(id) {
+            if owner != account || !devagotchi_agenticff::valid_name(id) {
                 return Err(refuse().into());
             }
             let agent = agents::agent_in(c, &current.tenant, account, id).await?;
@@ -197,7 +197,7 @@ mod tests {
             id: &principal,
             human: false,
             wip_limit: None,
-            policy: Some(devagotchi_agenthub::policy::Identity {
+            policy: Some(devagotchi_agenticff::policy::Identity {
                 kind: agent.kind,
                 roles: agent.roles,
             }),

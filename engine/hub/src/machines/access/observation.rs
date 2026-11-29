@@ -1,7 +1,7 @@
 //! Existing GUI observation may accompany input only under current matching authority.
 use super::*;
 use crate::machines::devices::MachineBinding;
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     hosted::TaskLeaseBinding,
     policy::{Resource, Subject, catalog as policy},
 };

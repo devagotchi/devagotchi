@@ -23,7 +23,7 @@ use crate::{
     AppState, identity::accounts::sessions::SESSION_MAX_SECS, machines::now_secs, site::Ctx,
 };
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     web::{
         pages::{self, escape},
         routes::{see_other, unavailable},

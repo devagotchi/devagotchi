@@ -21,7 +21,7 @@ use super::{
     pages::{self, escape},
     routes::{Who, not_set_up, see_other, unavailable, who},
 };
-use crate::{AppState, agenthub::Board, identity::Subject, site::Site};
+use crate::{AppState, agenticff::Board, identity::Subject, site::Site};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -107,7 +107,7 @@ async fn attention(
         _ => return StatusCode::UNAUTHORIZED.into_response(),
     };
     let approvals = if state.hub.may_approve(&subject) {
-        match crate::agenthub::web::approvals::pending(&state, &subject).await {
+        match crate::agenticff::web::approvals::pending(&state, &subject).await {
             Ok(waiting) => waiting.len(),
             Err(error) => {
                 eprintln!("devagotchi hub: attention: {error}");

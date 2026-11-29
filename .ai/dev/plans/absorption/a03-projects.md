@@ -14,23 +14,23 @@ projects. This realizes the lifecycle decisions already recorded in implementati
 
 ## Authored owners and adapters
 
-- `agenthub/src/hosted/projects/`: one serializable transaction creates metadata,
+- `agenticff/src/hosted/projects/`: one serializable transaction creates metadata,
   defaults, optional workflow binding, event and receipt. Edits use metadata versions;
   workflow changes invalidate those versions. Empty project removal preserves immutable
   history and refuses all tasks and catalog definitions anchored there. Every mutation
   checks current person, owner and policy before receipt replay.
 - `hosted/projects/resolve.rs` resolves active owner/address to its physical identity;
   a recreated address gets a new identity. `hosted/mod.rs::scope` rejects retired handles.
-  Hub `agenthub/{registry.rs,mcp/boards.rs}` resolves and evicts cached retired handles.
+  Hub `agenticff/{registry.rs,mcp/boards.rs}` resolves and evicts cached retired handles.
   Onboarding's existing welcome path remains separate from explicit empty creation.
 - `identity/accounts/agents/directory.rs` owns the active project-key guard in the same
   database transaction. A live narrowly scoped key must be revoked before removal;
   account-wide keys keep their documented coverage of future projects. No board-table
   query was added to the identity owner.
-- `agenthub/mcp/projects.rs` exposes internal Hub methods for both adapters. This file
+- `agenticff/mcp/projects.rs` exposes internal Hub methods for both adapters. This file
   does not register new MCP administration tools: pinned source registrations did not
-  contain them. HTTP `agenthub/http/projects.rs` and browser
-  `web/app/agenthub/projects/` call these owners, preserving retry identity and authority.
+  contain them. HTTP `agenticff/http/projects.rs` and browser
+  `web/app/agenticff/projects/` call these owners, preserving retry identity and authority.
 - Browser forms expose active/removed lists, empty creation, display name and workflow
   editing, guarded removal and retained history; site copy is localized. Submitted
   drafts/keys remain on version errors. Exact-origin checks protect browser mutations.
@@ -50,9 +50,9 @@ Migration tests cover adoption, active uniqueness, multiple generations and reru
 First compile found the event-vocabulary array length still declared 28 after adding
 two project actions; corrected to 30. The subsequent focused command passed:
 
-`cargo test --locked -p devagotchi-hub -p devagotchi-agenthub --lib -- agenthub::http::tests::projects migrations::tests tests::shared_workflows tests::configuration --test-threads=2`
+`cargo test --locked -p devagotchi-hub -p devagotchi-agenticff --lib -- agenticff::http::tests::projects migrations::tests tests::shared_workflows tests::configuration --test-threads=2`
 
-Nineteen AgentHub and eleven hub tests passed, zero failed/ignored, with required
+Nineteen AgenticFF and eleven hub tests passed, zero failed/ignored, with required
 PostgreSQL enabled. Build: 1m55s; execution: 6.37s + 13.81s. Log:
 `target/absorption-project-lifecycle.log`. All eight layout checks passed; inventory
 still verifies 100 commits/907 records against Git objects, all open. Aggregate config,

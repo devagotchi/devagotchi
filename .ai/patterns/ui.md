@@ -14,12 +14,12 @@ holds its rule.
 | Existing UI | Where it is | Becomes |
 |---|---|---|
 | The hub's server-rendered pages | `engine/*/web/`, HTML built in Rust strings | Svelte routes per domain in `ui/`. A Rust page is deleted once its Svelte route and its JSON (`http.rs`) ship |
-| The original AgentHub UI | `agent-hub/web/src`: React 19, 20 routed screens, 3,770 lines, 414 lines of CSS | Its screens and the API calls each makes are the spec. No code is carried over |
+| The original AgenticFF UI | `agent-hub/web/src`: React 19, 20 routed screens, 3,770 lines, 414 lines of CSS | Its screens and the API calls each makes are the spec. No code is carried over |
 | The website | `apps/website`: React, React Aria, Style Dictionary | SvelteKit, prerendered for search engines |
 | The desktop inspector | `apps/desktop`: Tauri and React | Svelte in the same Tauri shell |
 
-The original AgentHub screens, by the domain each goes to:
-- **agenthub:** board, task, new task, notes;
+The original AgenticFF screens, by the domain each goes to:
+- **agenticff:** board, task, new task, notes;
 - **identity:** agents and the agent editor, roles, tokens, login, connect;
 - **settings:** settings and its tabs;
 - **ops:** audit and audit retention, actions (the action feed);

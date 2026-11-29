@@ -14,7 +14,7 @@
 - Non-goals: reading any session without the machine owner's opt-in; a chat client of our own
   for the AI (the session keeps running in the tool that made it).
 - Canonical architecture / related plan: [roadmap](roadmap.md), [mobile experience](mobile-experience.md),
-  [factory](agenthub-factory.md) F11 (live activity). Code: the machine side in `runtime/link`
+  [factory](agenticff-factory.md) F11 (live activity). Code: the machine side in `runtime/link`
   and `crates/broker`, the hub in `engine/hub/src/web/app/`.
 
 ## Where the sessions are (verified 2026-11-12 on the clients' own docs before each milestone)

@@ -2,7 +2,7 @@
 
 Continue oldest source46419c6, specifically admin_config.go PutWorkflow/PutProject,
 admin_misc.go DeleteConfig and Workflows.tsx's selection and used-by list. Branch:
-increment-285/shared-workflow-browser. Backend AgentHub PR14 passed PostgreSQL CI and
+increment-285/shared-workflow-browser. Backend AgenticFF PR14 passed PostgreSQL CI and
 merged dd4b723; its reviewed tree matches main and its feature branch is deleted.
 Parent PR277 merged c52e773, passed CI and official Release44833139414, and is deployed
 with no-JS Edge configuration, existing-user, health and restart-persistence acceptance.
@@ -46,7 +46,7 @@ storage failure, escaping, no-op events and 390/1280 widths with JavaScript disa
 Validation: focused PostgreSQL route tests, full required-PostgreSQL default workspace
 tests, binary build, cargo deny, Windows E2E/protocol, contracts, AI/fmt/layout/diff.
 Linux IPC/MCP smoke and deployment checks run in CI. Backend preparation already passed
-911 workspace tests, 108 AgentHub/510 hub, build/E2E/protocol/deny/contracts/AI/fmt; parent
+911 workspace tests, 108 AgenticFF/510 hub, build/E2E/protocol/deny/contracts/AI/fmt; parent
 UI needs its own final evidence. Failed disk/scanner/Windows lock/E2E receipts are retained.
 
 Risks: permission expansion across boards, stale binding/editor writes, misleading private
@@ -57,14 +57,14 @@ mutation replay, retention/archives, catalogs/guides/subscriptions remain open. 
 does not close or delete the historical source branch.
 
 Implementation: complete for the scoped browser change. Nine configuration tests and
-then all20 AgentHub page tests passed with required PostgreSQL. First two-board fixture
+then all20 AgenticFF page tests passed with required PostgreSQL. First two-board fixture
 hit its hosted Free-plan limit; that test now explicitly allows2 projects. First browser
 run found raw state keys on task pages; display-name wiring and escaped-label assertions
 fixed the behavior. Complete native Edge acceptance passed with JavaScript disabled:
 publication, two-board binding/edits, task creation using changed rules, incompatible edits,
 stale drafts/reload, detach, in-use/unused deletion, audit/account boundaries and390/1280
 layouts. Phone and desktop screenshots were inspected. Final build and all913 default
-workspace tests passed with required PostgreSQL (108 AgentHub,514 hub), including the
+workspace tests passed with required PostgreSQL (108 AgenticFF,514 hub), including the
 database cleanup test after its checkpoint completed. Windows E2E, MCP protocol with
 absolute paths, generated contracts, AI checks, formatting and diff checks passed.
 Dependency audit passed during backend preparation; dependency manifests/lockfile are

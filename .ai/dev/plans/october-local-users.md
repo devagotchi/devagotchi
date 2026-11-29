@@ -44,7 +44,7 @@ independently managed API keys. The first browser run exposed the owner-reset re
 a reset of the current owner now redirects to sign-in. Phone field styling was corrected
 after screenshot review. Final browser/workspace/CI results follow below.
 
-The final full workspace run passed 892 tests (505 hub, 96 AgentHub, 291 others), zero
+The final full workspace run passed 892 tests (505 hub, 96 AgenticFF, 291 others), zero
 failures or ignored tests, with required PostgreSQL and four test threads. Earlier failed
 runs remain recorded: an owner-only link was incorrectly assigned to an ordinary-user
 fixture; a device poll asserts OAuth invalid_grant rather than a Rust error; changing copy

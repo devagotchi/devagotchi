@@ -1,5 +1,5 @@
 use super::*;
-use devagotchi_agenthub::hosted::registry::{self, ClaimCursor};
+use devagotchi_agenticff::hosted::registry::{self, ClaimCursor};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use std::collections::BTreeMap;
 

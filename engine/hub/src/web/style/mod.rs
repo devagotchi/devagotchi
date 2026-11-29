@@ -17,15 +17,15 @@ pub(crate) const PRIMITIVES: &str = include_str!("primitives.css");
 
 /// Each page's sheet, by the `data-page` it is scoped to.
 pub(crate) const PAGES: [(&str, &str); 4] = [
-    ("board", include_str!("../../agenthub/web/board.css")),
+    ("board", include_str!("../../agenticff/web/board.css")),
     (
         "board-configuration",
-        include_str!("../../agenthub/web/configuration/page.css"),
+        include_str!("../../agenticff/web/configuration/page.css"),
     ),
-    ("ticket", include_str!("../../agenthub/web/ticket.css")),
+    ("ticket", include_str!("../../agenticff/web/ticket.css")),
     (
         "approvals",
-        include_str!("../../agenthub/web/approvals/page.css"),
+        include_str!("../../agenticff/web/approvals/page.css"),
     ),
 ];
 

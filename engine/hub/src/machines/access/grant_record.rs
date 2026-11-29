@@ -1,7 +1,7 @@
 //! Grant snapshots are immutable; current state is reread after lifecycle locks.
 use super::*;
 use crate::machines::devices::MachineBinding;
-use devagotchi_agenthub::hosted::TaskLeaseBinding;
+use devagotchi_agenticff::hosted::TaskLeaseBinding;
 use devagotchi_contracts::{GrantDuration, GrantItem};
 use sqlx::Row;
 

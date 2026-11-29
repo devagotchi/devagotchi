@@ -5,7 +5,7 @@ use crate::{
     machines::devices::{Devices, MachineBinding},
     store,
 };
-use devagotchi_agenthub::{Actor, policy::Identity};
+use devagotchi_agenticff::{Actor, policy::Identity};
 use devagotchi_contracts::GrantDuration;
 use serde_json::json;
 use sqlx::Row;

@@ -1,12 +1,12 @@
 //! Registered nonhuman profiles and their credential bindings.
 //!
 //! Owns: auth_agents and auth_agent_oauth_bindings; optional auth_api_keys.agent_id.
-//! Serves: account-scoped profile/catalog APIs and AgentHub transaction recipient checks.
+//! Serves: account-scoped profile/catalog APIs and AgenticFF transaction recipient checks.
 //! Settings: kinds, roles, policy and WIP on /app/agents/configuration; profiles on /app/agents.
-//! Depends on: identity accounts, tenant audit, AgentHub policy catalog and PostgreSQL.
+//! Depends on: identity accounts, tenant audit, AgenticFF policy catalog and PostgreSQL.
 
 use super::*;
-use devagotchi_agenthub::policy::{Subject as PolicySubject, catalog};
+use devagotchi_agenticff::policy::{Subject as PolicySubject, catalog};
 use serde::{Deserialize, Serialize};
 
 mod bindings;
@@ -61,7 +61,7 @@ pub struct AgentEdit {
 
 impl AgentEdit {
     fn check(&self) -> BridgeResult<()> {
-        if !devagotchi_agenthub::valid_name(&self.id)
+        if !devagotchi_agenticff::valid_name(&self.id)
             || self.name.trim().is_empty()
             || self.name.chars().count() > 100
             || self.name.chars().any(char::is_control)
@@ -88,7 +88,7 @@ fn stored(row: &AnyRow) -> Result<Agent, Failed> {
         || roles
             .iter()
             .enumerate()
-            .any(|(i, role)| !devagotchi_agenthub::valid_name(role) || roles[..i].contains(role))
+            .any(|(i, role)| !devagotchi_agenticff::valid_name(role) || roles[..i].contains(role))
     {
         return Err(BridgeError::new("account_store", "invalid stored agent roles").into());
     }
@@ -103,9 +103,9 @@ fn stored(row: &AnyRow) -> Result<Agent, Failed> {
         version: row.try_get("version")?,
         last_seen: row.try_get::<Option<i64>, _>("last_seen")?.map(unsecs),
     };
-    if !devagotchi_agenthub::valid_name(&agent.id)
+    if !devagotchi_agenticff::valid_name(&agent.id)
         || !valid_account_id(&agent.account)
-        || !devagotchi_agenthub::valid_name(&agent.kind)
+        || !devagotchi_agenticff::valid_name(&agent.kind)
         || agent.version < 1
         || agent.wip_limit.is_some_and(|limit| limit < 0)
     {
@@ -220,7 +220,7 @@ impl Accounts {
         let prefix = format!("@agent:{account}:");
         let id = principal
             .strip_prefix(&prefix)
-            .filter(|id| devagotchi_agenthub::valid_name(id))
+            .filter(|id| devagotchi_agenticff::valid_name(id))
             .ok_or_else(|| BridgeError::new("not_granted", "invalid registered agent identity"))?;
         transaction!(&self.store, |connection| {
             self.store.scope(connection, tenant).await?;

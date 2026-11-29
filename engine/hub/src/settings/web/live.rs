@@ -16,7 +16,7 @@ use crate::{
     config::live::{Group, Kind, SETTINGS, Setting, Value},
 };
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     settings::web::owner::owner,
     tenancy::web::operator::hidden,
     web::{

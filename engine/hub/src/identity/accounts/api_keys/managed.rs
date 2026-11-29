@@ -1,7 +1,7 @@
 //! Principal administration uses the same key store, with live authority in its transaction.
 use super::*;
 use crate::identity::accounts::receipts::{MutationResult, Receipt};
-use devagotchi_agenthub::policy::{Resource, Subject as PolicySubject, catalog};
+use devagotchi_agenticff::policy::{Resource, Subject as PolicySubject, catalog};
 
 impl Accounts {
     async fn key_manager_in(

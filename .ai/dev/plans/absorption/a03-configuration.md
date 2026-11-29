@@ -5,7 +5,7 @@ registers POST/PUT/DELETE workflows; `store/admin_config.go::PutWorkflow` create
 validated independent definition or updates its current version. `admin_misc.go` refuses
 deletion when projects use it. `web/src/pages/Workflows.tsx` edits the selected definition
 and displays the projects using it. The current web editor already belongs to
-`web/app/agenthub/configuration/shared/`; do not replace it with a parallel UI.
+`web/app/agenticff/configuration/shared/`; do not replace it with a parallel UI.
 
 ## Authoring
 
@@ -14,7 +14,7 @@ and displays the projects using it. The current web editor already belongs to
   takes the existing namespace/board locks, validates the definition, authorizes current
   policy, reserves the existing receipt, inserts once and appends the publishing event
   on the source board. Concurrent same-key requests replay one result.
-- New `agenthub/http/configuration/` routes delegate to that owner and the existing
+- New `agenticff/http/configuration/` routes delegate to that owner and the existing
   edit/delete/bind/detach and versioned settings/private-workflow operations. No second
   configuration database, scheduler or interpretation layer.
 - Catalog scope is the complete account-owner namespace, selected through a reachable
@@ -26,7 +26,7 @@ and displays the projects using it. The current web editor already belongs to
   If-Match/body mismatches refuse. The canonical receipt input includes a deleted ID;
   an old deletion receipt cannot accidentally apply to a different definition.
 
-Routes and payloads are recorded in `docs/agenthub-http.md`. These are authored local
+Routes and payloads are recorded in `docs/agenticff-http.md`. These are authored local
 routes. Project lifecycle was subsequently authored and checked in
 [a03-projects.md](a03-projects.md), including the retained catalog audit-anchor guard.
 Source aggregate `/config` was subsequently authored and checked in
@@ -44,9 +44,9 @@ agent and cross-account refusal.
 
 Focused command passed on the first run:
 
-`cargo test --locked -p devagotchi-hub -p devagotchi-agenthub --lib -- agenthub::http::tests::configuration tests::shared_workflows tests::configuration --test-threads=2`
+`cargo test --locked -p devagotchi-hub -p devagotchi-agenticff --lib -- agenticff::http::tests::configuration tests::shared_workflows tests::configuration --test-threads=2`
 
-Fourteen AgentHub library checks and six hub checks passed, zero failed/ignored. This
+Fourteen AgenticFF library checks and six hub checks passed, zero failed/ignored. This
 includes the three new HTTP scenarios and existing configuration, policy, receipt,
 sharing, isolation and browser authority/origin regressions. Build took 2m56s; test
 execution took 10.16s and 8.01s. Log: `target/absorption-workflow-administration.log`.

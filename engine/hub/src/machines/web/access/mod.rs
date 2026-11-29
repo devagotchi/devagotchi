@@ -16,7 +16,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use devagotchi_agenthub::Actor;
+use devagotchi_agenticff::Actor;
 use devagotchi_contracts::{BridgeError, BridgeResult, GrantDuration, GrantItem, GrantLevel};
 use serde::Deserialize;
 use serde_json::Value;
@@ -78,7 +78,7 @@ async fn owner(
     let subject = person(state, headers, "/app/access").await?;
     if subject.org.is_some()
         || subject.agent.is_some()
-        || headers.contains_key(crate::agenthub::mcp::SEAT_HEADER)
+        || headers.contains_key(crate::agenticff::mcp::SEAT_HEADER)
         || changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url)
     {
         return Err(StatusCode::FORBIDDEN.into_response());

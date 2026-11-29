@@ -1,7 +1,7 @@
 {
   "name": "devagotchi",
   "displayName": "Devagotchi",
-  "description": "Your machines and your AgentHub board in Claude: run commands on your own servers and PCs, take and finish board tickets, leave notes for your other agents, and ask for approval on your phone.",
+  "description": "Your machines and your AgenticFF board in Claude: run commands on your own servers and PCs, take and finish board tickets, leave notes for your other agents, and ask for approval on your phone.",
   "author": {
     "name": "AngryVibes LLC",
     "url": "https://devagotchi.com"
@@ -17,7 +17,7 @@
   "keywords": [
     "mcp",
     "agents",
-    "agenthub",
+    "agenticff",
     "board",
     "machines",
     "approvals"

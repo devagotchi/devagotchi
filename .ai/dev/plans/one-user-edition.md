@@ -67,7 +67,7 @@ there is no `connection_call`.
   the commercial version.
 - **The plugins come forward.** The Claude Code and Codex/ChatGPT plugins install once: one
   command per client keeps the hub address and the sign-in. After that they reliably raise
-  AgentHub notifications.
+  AgenticFF notifications.
   - Increments 211 → 262 → 264 → 267 come straight after M1, ahead of the rest of phases 2 and 3.
   - Their acceptance includes a receipt from the operator's PC: an approval and a ticket note
     each raise a notification in a real session.
@@ -202,7 +202,7 @@ Three more constraints shape the program:
   - Skills: one line telling the person to run `/plugin configure devagotchi@devagotchi` when `whoami` fails against `hub.example.com`.
   - Remove `app.devagotchi.com` from the userConfig description (G15).
   - `README.md:133`: Postgres only. `README.md:5,7`: the platform statement becomes "hub on Linux (x86_64/arm64); machines on Linux and Windows (x86_64/arm64)", from `dist-workspace.toml:13`.
-- **Files:** `plugins/README.md`, `plugins/devagotchi/.claude-plugin/plugin.json`, `plugins/devagotchi/skills/{machines,agenthub}/SKILL.md`, `runtime/devagotchi/src/main.rs`, `interfaces/mcp/src/connect.rs`, `engine/hub/src/mcp/tests/plugins.rs`, `README.md`, `.ai/dev/plans/plugins.md`, `.ai/dev/plans/path.md` (8.2).
+- **Files:** `plugins/README.md`, `plugins/devagotchi/.claude-plugin/plugin.json`, `plugins/devagotchi/skills/{machines,agenticff}/SKILL.md`, `runtime/devagotchi/src/main.rs`, `interfaces/mcp/src/connect.rs`, `engine/hub/src/mcp/tests/plugins.rs`, `README.md`, `.ai/dev/plans/plugins.md`, `.ai/dev/plans/path.md` (8.2).
 - **Acceptance:**
   - `cargo test -p devagotchi-hub --lib mcp::tests::plugins` passes, with new asserts that the README contains neither "uses the hosted hub" nor "plugin_tests.rs".
   - A new `runtime/devagotchi/tests/readme_truth.rs` asserts that README.md has no `SQLite` and no `macOS … required`, and that every target in `dist-workspace.toml` is named.
@@ -723,7 +723,7 @@ Three more constraints shape the program:
   - `GET /approvals/<project>/<id>` in a new file with its own router, merged with one line in `routes.rs` at net 0. It shows the card and posts to the existing `/approvals/decide`. A signed-out visitor goes to `return_to=` that same path; today the `#fragment` is lost.
   - Push and `approval_request` URLs switch to this path.
   - Fix the "approve it from the notification" copy (`approvals.rs:565`, net 0 or less).
-- **Files:** `engine/hub/src/web/approval_page.rs` (new), `engine/hub/src/web/approval_page_tests.rs` (new), `engine/hub/src/web/routes.rs` (net 0), `engine/hub/src/agenthub/mcp/approvals.rs`, `engine/hub/src/web/approvals.rs` (copy only), `tests/android_browser.py`.
+- **Files:** `engine/hub/src/web/approval_page.rs` (new), `engine/hub/src/web/approval_page_tests.rs` (new), `engine/hub/src/web/routes.rs` (net 0), `engine/hub/src/agenticff/mcp/approvals.rs`, `engine/hub/src/web/approvals.rs` (copy only), `tests/android_browser.py`.
 - **Acceptance:**
   - Tests: signed out, the page redirects with `return_to` set to the exact path and lands there after sign-in; a decided or unknown approval refuses and changes nothing; another account's approval gives "Not yours to decide"; the `approval_request` url is the new path.
   - `android_browser.py` decides an approval at 412 px.
@@ -736,7 +736,7 @@ Three more constraints shape the program:
   - `notificationclick` focuses and navigates an open client before opening a new window (`sw.js:69-74`).
   - The approvals, `push.js` and push-title wording moves into `messages.json`.
   - **No approving from the notification shade.** See the defaults section.
-- **Files:** `engine/hub/src/web/assets/{sw.js,push.js}`, `engine/hub/src/site/pwa.rs`, `engine/hub/src/agenthub/mcp/approvals.rs`, `engine/hub/site/default/content/messages.json`, `engine/hub/src/web/tests/push_payload.rs` (new).
+- **Files:** `engine/hub/src/web/assets/{sw.js,push.js}`, `engine/hub/src/site/pwa.rs`, `engine/hub/src/agenticff/mcp/approvals.rs`, `engine/hub/site/default/content/messages.json`, `engine/hub/src/web/tests/push_payload.rs` (new).
 - **Acceptance:**
   - Hub test: `/sw.js` names PNG icon and badge URLs that answer 200 `image/png`; the approval payload carries `actions` and the 256 URL.
   - Browser: `notificationclick` with an open client leaves the client count unchanged.
@@ -764,7 +764,7 @@ Three more constraints shape the program:
   - Limit 20 per address per hour, then one digest.
   - Each outcome goes to `ops::audit` without the address. `approval_request` gains `emailed`.
   - The template goes in `site/approval_mail.rs`, since `site.rs` is at its ratchet.
-- **Files:** `engine/hub/src/notify/approvals.rs` (new), `engine/hub/src/notify/approvals_tests.rs` (new), `engine/hub/src/mcp/hub.rs`, `engine/hub/src/serve/mod.rs` (one line), `engine/hub/src/identity/web/email.rs` (visibility only), `engine/hub/src/agenthub/mcp/{approvals,schema}.rs`, `engine/hub/src/site/approval_mail.rs` (new), `engine/hub/site/default/content/messages.json`.
+- **Files:** `engine/hub/src/notify/approvals.rs` (new), `engine/hub/src/notify/approvals_tests.rs` (new), `engine/hub/src/mcp/hub.rs`, `engine/hub/src/serve/mod.rs` (one line), `engine/hub/src/identity/web/email.rs` (visibility only), `engine/hub/src/agenticff/mcp/{approvals,schema}.rs`, `engine/hub/src/site/approval_mail.rs` (new), `engine/hub/site/default/content/messages.json`.
 - **Acceptance:** Hub tests with a stub SMTP server:
   - "email only when no device" with no device sends exactly one mail, with the title and the 256 link, no What text, and no injected header;
   - opening the link and deciding wakes `approval_wait`;
@@ -792,8 +792,8 @@ Three more constraints shape the program:
   - Signed in through `devagotchi login`: list boards from `whoami`; long-poll `board_wait` per board (25 s cap); follow `approval_wait`; poll `machines` for presence; read the local broker's `OperationsChanged`.
   - Output: one NDJSON line per event (`approval.requested`, `approval.decided`, `note.to_me`, `ticket.changed`, `machine.offline`, `op.finished{executable,args,exit_code}`).
   - One process fans out to every local surface.
-  - **This lands in the `devagotchi/agenthub` repository first, then the submodule is bumped** (memory: AgentHub is its own repo).
-- **Files:** `agenthub/src/cli/commands/{mod,watch}.rs` (new `watch.rs`), `agenthub/src/cli/remote.rs`, `runtime/devagotchi/src/main.rs`, `runtime/devagotchi/tests/board.rs`.
+  - **This lands in the `devagotchi/agenthub` repository first, then the submodule is bumped** (memory: AgenticFF is its own repo).
+- **Files:** `agenticff/src/cli/commands/{mod,watch}.rs` (new `watch.rs`), `agenticff/src/cli/remote.rs`, `runtime/devagotchi/src/main.rs`, `runtime/devagotchi/tests/board.rs`.
 - **Acceptance:** `cargo nextest run -p devagotchi --test board` on a Postgres test hub:
   - `approval.requested` arrives within 2 s, and `approval.decided` after a cookie decide;
   - a finished broker operation emits `op.finished` with its exit code;
@@ -816,8 +816,8 @@ Three more constraints shape the program:
 
 ### 264: Claude Code live surfaces: Notification hook and plugin monitor (M)
 - **Scope:** Plugins P7. Add Notification (and Stop as the "finished" cue) to the hooks plugin. It forwards to the companion over local IPC, with an OS toast fallback. A plugin monitor runs `devagotchi watch --as auto`. `plugin_hooks()` and `hooks.json` change together, and the `--as auto --if-board` suffix assert (`plugins.rs:43`) is relaxed for the new command.
-- **Files:** `agenthub/src/cli/hooks/install.rs` (agenthub repository first), `plugins/devagotchi-agenthub/{hooks/hooks.json,.claude-plugin/plugin.json}`, `engine/hub/src/mcp/tests/plugins.rs`.
-- **Acceptance:** `claude plugin validate plugins/devagotchi-agenthub` passes; the plugins tests pass. Receipt: a real Claude Code session on the PC raises the popup when Claude asks for permission.
+- **Files:** `agenticff/src/cli/hooks/install.rs` (agenticff repository first), `plugins/devagotchi-agenticff/{hooks/hooks.json,.claude-plugin/plugin.json}`, `engine/hub/src/mcp/tests/plugins.rs`.
+- **Acceptance:** `claude plugin validate plugins/devagotchi-agenticff` passes; the plugins tests pass. Receipt: a real Claude Code session on the PC raises the popup when Claude asks for permission.
 - **Depends on:** 262, 263.
 
 ### 265: MCP Apps views on the hub (G3) (M)
@@ -826,7 +826,7 @@ Three more constraints shape the program:
   - Serve `ui://devagotchi/{approval,board,ticket}` as `text/html;profile=mcp-app`: self-contained, layered-shadow elevation, system fonts.
   - Set `_meta.ui.resourceUri` on `approval_request`, `board_prime` and `board_get`. Add `openai/outputTemplate` only if ChatGPT's current docs require it.
   - The approval view opens the 256 page through the host's open-link request; deciding stays in the browser session. Text answers stay complete.
-- **Files:** `engine/hub/src/mcp/handler.rs`, `engine/hub/src/mcp/views/{mod.rs,approval.html,board.html,ticket.html}` (new), `engine/hub/src/agenthub/mcp/tools/{messages,read}.rs`, `engine/hub/src/mcp/tests/views.rs` (new).
+- **Files:** `engine/hub/src/mcp/handler.rs`, `engine/hub/src/mcp/views/{mod.rs,approval.html,board.html,ticket.html}` (new), `engine/hub/src/agenticff/mcp/tools/{messages,read}.rs`, `engine/hub/src/mcp/tests/views.rs` (new).
 - **Acceptance:**
   - MCP tests: `initialize` advertises the ui extension; `resources/list` has the three URIs; `resources/read` returns the mcp-app MIME type; `tools/list` shows `_meta.ui.resourceUri` on the three tools.
   - Receipt in `plugins.md`: claude.ai or Claude Desktop renders the approval card against app.devagotchi.com.
@@ -837,13 +837,13 @@ Three more constraints shape the program:
   - `op.finished` from a test runner gives a pass/fail cue with duration; the same failure repeated gives "same failure N times".
   - Factoids are local JSONL, sent to the hub only as a board note.
   - Hook-sourced cues run only when capture is `content`; with capture off, nothing runs.
-- **Files:** `engine/kernel/src/cues/mod.rs` (new), `engine/kernel/src/capture/mod.rs` (at its 1017 ratchet: net 0), `agenthub/src/cli/commands/watch.rs`, `apps/desktop/src/popup/`.
+- **Files:** `engine/kernel/src/cues/mod.rs` (new), `engine/kernel/src/capture/mod.rs` (at its 1017 ratchet: net 0), `agenticff/src/cli/commands/watch.rs`, `apps/desktop/src/popup/`.
 - **Acceptance:** A unit test per rule proves no model call; a recorded failing `cargo test` operation raises its factoid; with `devagotchi ai policy set --capture off` the same hook input stores nothing.
 - **Depends on:** 262.
 
 ### 267: Codex parity: seat, hooks plugin, notify (M)
-- **Scope:** Plugins P9. After the G5 seat work: add a `.codex-plugin` and hooks to `devagotchi-agenthub`, list it in the Codex marketplace, and wire Codex `notify` through `devagotchi connect codex`. Check every step against the Codex docs first.
-- **Files:** `plugins/devagotchi-agenthub/.codex-plugin/plugin.json` (new), `.agents/plugins/marketplace.json`, `interfaces/mcp/src/connect.rs` (net 0; new logic in `interfaces/mcp/src/connect/codex.rs`), `engine/hub/src/mcp/tests/plugins.rs`, `.ai/dev/plans/plugins.md`.
+- **Scope:** Plugins P9. After the G5 seat work: add a `.codex-plugin` and hooks to `devagotchi-agenticff`, list it in the Codex marketplace, and wire Codex `notify` through `devagotchi connect codex`. Check every step against the Codex docs first.
+- **Files:** `plugins/devagotchi-agenticff/.codex-plugin/plugin.json` (new), `.agents/plugins/marketplace.json`, `interfaces/mcp/src/connect.rs` (net 0; new logic in `interfaces/mcp/src/connect/codex.rs`), `engine/hub/src/mcp/tests/plugins.rs`, `.ai/dev/plans/plugins.md`.
 - **Acceptance:** With a throwaway `CODEX_HOME`, `codex mcp list` shows the person's hub. Receipt: a signed-in Codex session calls `whoami` and the hooks fire.
 - **Depends on:** 211, 264.
 
@@ -890,7 +890,7 @@ Each lane is its own worktree with its **own `CARGO_TARGET_DIR`** (memory: a sha
 | L4 identity and admin | 225 → 226 → 227 → 228 → 229 → 230; 231, 232, 233, 234 in any order after 225; 235 after 217 | `web/providers.rs`, `identity/`, `web/hub_settings_{shippin,activity}.rs`, `web/account_security.rs`, `web/app/{ai_clients,machine_settings}.rs`, `web/one_user/` |
 | L5 update | 236 → 237 → 238 → 239 → 240 → 241 → 242 → 243 → 244 | `deploy/compose/`, `deploy/linux/`, `runtime/devagotchi/build.rs`, `ops/{release_check,update_status,health}.rs`, `serve/shutdown.rs`, `web/hub_settings_hub.rs`, `web/hub_update.rs`, `web/app/machines_update.rs`, `runtime/link/src/update/mod.rs` |
 | L6 phone | 245 → 246 (merge fast: it splits `site.rs` and `pages.rs`) → 247, 248, 249 → 250 → 251 → 252 → 253; 254 after 213 and 242; 255 after 248 | `web/hub.css`, `web/pages/head.rs`, `site/pwa.rs`, `site/style.rs`, `tokens.json`, `web/assets/{app.js,sw.js}`, `web/sign_in*.rs`, `web/app/{job,events}.rs`, `tests/android_browser.py`, `tests/android_device.py` |
-| L7 notifications | 256 → 258 → 259; 257 after 246 and 248; 262 (agenthub repository) → 263 → 265 → 266 | `web/approval_page.rs`, `notify/approvals.rs`, `notify/push/subscriptions.rs`, `identity/preferences/`, `web/app/notifications.rs`, `agenthub/src/cli/`, `engine/kernel/src/cues/`, `mcp/views/` |
+| L7 notifications | 256 → 258 → 259; 257 after 246 and 248; 262 (agenticff repository) → 263 → 265 → 266 | `web/approval_page.rs`, `notify/approvals.rs`, `notify/push/subscriptions.rs`, `identity/preferences/`, `web/app/notifications.rs`, `agenticff/src/cli/`, `engine/kernel/src/cues/`, `mcp/views/` |
 
 **Can start on day one with no file conflict:** 208 (L1), 209 (L2), 211 (L3), 225 (L4), 236 (L5), 245 (L6), 256 and 260 (L7 and L3; 260 is in `apps/desktop`, untouched by 211).
 
@@ -933,7 +933,7 @@ Each lane is its own worktree with its **own `CARGO_TARGET_DIR`** (memory: a sha
 3. **How a self-hosted hub gets a Shippin client before S0** (Client ID Metadata Documents is a Nomen-side change and has not landed).
    - Proposed: after 228, the owner runs `connect-nomen` (or 230's browser button) once, which registers one client per hub in your Nomen project. You decide whether that Nomen project is open to any self-hoster or invite-only.
 4. **Where the durable approval notifier lives (259).**
-   - Proposed: the hub's existing `signal_cursors` stream (no new store, no submodule change). That contradicts F18's "outbox in agenthub" (`agenthub-factory.md:220`), whose only stated reason is the `approvals.rs` ratchet. Confirm, and I will record F18 as split into 256 and 259.
+   - Proposed: the hub's existing `signal_cursors` stream (no new store, no submodule change). That contradicts F18's "outbox in agenticff" (`agenticff-factory.md:220`), whose only stated reason is the `approvals.rs` ratchet. Confirm, and I will record F18 as split into 256 and 259.
 
 ## Operator actions, not decisions
 

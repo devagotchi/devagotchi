@@ -2,7 +2,7 @@
 use super::*;
 use super::{admission_action::AdmissionAction, grant_record::GrantRecord};
 use crate::machines::devices::{Devices, MachineBinding};
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     Actor,
     hosted::{HostedBoard, TaskLeaseBinding},
     policy::{Resource, Subject, catalog as policy},

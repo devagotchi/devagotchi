@@ -36,7 +36,7 @@ use crate::{
     },
 };
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     web::{
         pages::{self, escape, utc},
         routes::{see_other, unavailable},

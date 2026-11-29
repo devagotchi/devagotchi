@@ -5,7 +5,7 @@ use crate::machines::{
     devices::{Devices, MachineBinding},
     link::Links,
 };
-use devagotchi_agenthub::{Actor, hosted::HostedBoard};
+use devagotchi_agenticff::{Actor, hosted::HostedBoard};
 use devagotchi_contracts::*;
 use sha2::{Digest, Sha256};
 mod prepared;

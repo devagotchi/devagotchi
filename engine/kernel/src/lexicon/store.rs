@@ -1,5 +1,5 @@
 //! Where entries are kept. The kernel owns no database: a host implements [`Store`] on its
-//! own (the hub on its Postgres, a standalone AgentHub on its own), and [`MemoryStore`] is the
+//! own (the hub on its Postgres, a standalone AgenticFF on its own), and [`MemoryStore`] is the
 //! reference every implementation is tested against.
 
 use std::{

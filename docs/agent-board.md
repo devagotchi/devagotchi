@@ -1,7 +1,7 @@
 # Devagotchi agent board: tickets any subscription can claim, work, annotate and hand off
 
 Revision: **2026-11-20 UTC**. Status: **every board is in Postgres: hosted CLI/MCP/web, and standalone boards since 2026-11-17 (ADR 0005); offline queue pending**.
-Owner: `engine/hub/src/agenthub/`. This document owns the board contract; the
+Owner: `engine/hub/src/agenticff/`. This document owns the board contract; the
 [architecture master](product-and-platform-plan.md) owns product decisions and sequencing; the
 [task-graph contract](task-graph-and-mesh-contract.md) owns execution graphs, which are a different thing.
 
@@ -17,7 +17,7 @@ amended scope.
 
 ## Create work in the browser
 
-Sign in, open **AgentHub**, and choose **Create a board**. On that board, choose **New task**
+Sign in, open **AgenticFF**, and choose **Create a board**. On that board, choose **New task**
 to enter its title, acceptance criteria, priority, labels and existing tasks it depends on.
 The task and its dependencies save together in PostgreSQL. A refused dependency leaves no
 partial task and keeps the form's contents so you can correct it. The saved task opens with
@@ -94,7 +94,7 @@ protocol adds comes from what works elsewhere (§7).
 | What it replaces | The Go hub's tasks/notes/deps/leases/events, ported not run beside; the Go hub freezes behind a superseded banner once parity tests pass (increment 11). |
 | Authoritative state | Hosted boards: tenant/project-scoped Postgres tables in the existing hub `Store` (ADR 0001). Standalone boards: the same tables in the Postgres `DEVAGOTCHI_BOARD_STORAGE_URL` names (or `storage` in `.devagotchi/config.json`), under one fixed local tenant (ADR 0005). A bound client's future offline cache holds cache/pending operations only (ADR 0002). `board.jsonl` is an export, never authority. |
 | Dependencies and failure | SQLx Postgres storage for every board's transactions. No silent local fallback when the hub/database is down; a standalone board with no Postgres named is refused (`no_storage`). Durable outbox to required ClickHouse exposes export lag/backpressure. Broken chains are reported, never silently repaired. |
-| Acceptance | `engine/hub/src/agenthub/tests.rs`: lanes, fencing after expiry, reaper → attention, readiness through `blocks`, assignee priority, WIP, handoff, force-release, version conflicts, transitions, filters, append-only triggers, chain tampering, workflow replacement, discovered work. |
+| Acceptance | `engine/hub/src/agenticff/tests.rs`: lanes, fencing after expiry, reaper → attention, readiness through `blocks`, assignee priority, WIP, handoff, force-release, version conflicts, transitions, filters, append-only triggers, chain tampering, workflow replacement, discovered work. |
 
 Rejected: a board per machine (tickets outlive machines), Dolt or another versioned database.
 The original rejection of centralized hosted board storage is superseded by ADR 0001;
@@ -164,7 +164,7 @@ webhooks and the issue route `delivery_conflict`, `wake_failed`; and `no_done_st
 workflow has none. The hub adds `not_owner`, `read_only`, `not_granted` and `unknown_board`; the
 command line `no_board`, `no_storage` and `invalid_storage`. Every code an agent can act on has a
 `next` of its own on MCP and the command line: the source of this list is the scan in
-`engine/hub/src/agenthub/mcp/tests/contract.rs` and `agenthub/src/cli/tests/output.rs`.
+`engine/hub/src/agenticff/mcp/tests/contract.rs` and `agenticff/src/cli/tests/output.rs`.
 
 ## 5. Where the board lives and how an agent starts it (increment 8)
 
@@ -182,7 +182,7 @@ command line `no_board`, `no_storage` and `invalid_storage`. Every code an agent
 in Postgres since increment 197) makes the board, under one fixed local tenant with the project's
 name as its id (a name from the directory is lowercased to `[a-z0-9-]`), in the Postgres
 `DEVAGOTCHI_BOARD_STORAGE_URL` names, or else `--storage URL` (kept in `config.json` and refused
-if it carries a password: `PGPASSWORD` or `~/.pgpass` holds that). AgentHub's migrations run on
+if it carries a password: `PGPASSWORD` or `~/.pgpass` holds that). AgenticFF's migrations run on
 every open. With neither named and no hub bound, every command is refused with `no_storage`,
 naming the variable and `board bind`. It creates the directory and, with `--agents-md`, appends
 the block once. `board prime` is what an agent
@@ -222,7 +222,7 @@ it is a person only when its grant says `human` or it is the owner (`whoami` rep
 hub does not serve: `unknown_board`.
 
 The tools, each taking `project`, by what they do (the hub serves them from
-`engine/hub/src/agenthub/mcp/tools/`; `crate::mcp::tool_names()` lists them, and the contract
+`engine/hub/src/agenticff/mcp/tools/`; `crate::mcp::tool_names()` lists them, and the contract
 test holds their hints): reading (`read.rs`), working tickets (`tickets.rs`), messages and
 approvals (`messages.rs`), settings and binding (`settings.rs`), and GitHub issues (`issues.rs`:
 `board_attach`, `board_issue_context`, `board_issue_checkpoint`). They are `board_prime` (start here), `board_ready`, `board_list`,
@@ -273,7 +273,7 @@ for a configured hub.
   Explicit handoff/release or database-time expiry remains authoritative.
 
 Claude Code (`.claude/settings.json`) and Codex (`.codex/hooks.json`) get printed
-snippets. The `devagotchi-agenthub` plugin (`plugins/`, [plan](../.ai/dev/plans/plugins.md))
+snippets. The `devagotchi-agenticff` plugin (`plugins/`, [plan](../.ai/dev/plans/plugins.md))
 ships the same four hooks as `board hook PHASE --as auto --if-board`: the agent is the client
 whose plugin runs it, and a project without a board answers `{}`. Keep unrelated entries when merging. Current Codex documentation requires
 project trust and review of exact hook definitions using `/hooks`; changed definitions
@@ -332,7 +332,7 @@ assignee: the caller as the board names it, since a seat's spelling is the hub's
 here runs on the hub as the account on file (`devagotchi login`), through one MCP session
 (`account::client`). The agent's name (`--as`, `DEVAGOTCHI_ACTOR`) travels as its seat; a bare OS
 user is the account itself. The command line renders the hub's records exactly as the local
-store's — one `Face` trait (`agenthub/face.rs`), two implementations (`Board`, `remote::Remote`) —
+store's — one `Face` trait (`agenticff/face.rs`), two implementations (`Board`, `remote::Remote`) —
 and the hub's refusals keep their codes and the CLI's `next` hints; `not_signed_in`,
 `signed_out` and `hub_unreachable` say what to run. No standalone board is made for a bound
 project; `board unbind` makes the standalone board the board again (the hub keeps its board). A
@@ -416,17 +416,17 @@ user-authorized direct-recording exception, limited to hosted storage and offlin
 | B12 | RULED 2026-10-24 (chat, 17:13 EDT; ADR pending through the component) | Connecting never lands on an empty board: a board the hub opens for the first time with no tickets gets a Getting started ticket in the attention state (the steps: machines, phone notifications with a one-tap test approval, one small job, close it). Account boards (B11) get it too, when `board_bind` first makes them. |
 | B13 | RULED 2026-10-24 (chat; ADR pending through the component) | Multi-tenant by default: a project's board belongs to the org (tenant) the identity provider proves the account belongs to, and the org manages it. Every member and the members' agents work it; another org never sees it. Tokens are least-privilege: a sign-in asks only for who the person is, a refresh token, the org and the hub's audience; roles and per-tool scopes follow (21e). The Shippin identity works with PAM on the machines (21f). |
 | B14 | RULED 2026-10-24 (chat; ADR pending through the component) | A project starts when an AI or a person names it, and it must be linked to a real repository (GitHub, GitLab, or wherever the person's code lives). All notes and all chats of the work are saved to that project, so every session has its context (21c, 21d). |
-| B15 | ACCEPTED 2026-11-18 (increment 205) | A ticket imported from a document names its origin `{path, item, revision?, content_sha256?}`; `(path, item)` is unique per board and recorded once with who and when. An exact repeat returns the ticket as it is; changed inputs, a new revision included, are `source_conflict` with nothing written (§10). The wire field is `origin` (the tenant probe fills every `source` argument with a path string). Rescans at a later commit therefore conflict until the scanner's increment ([factory plan](../.ai/dev/plans/agenthub-factory.md) F5b) decides how a moved revision is reconciled. |
+| B15 | ACCEPTED 2026-11-18 (increment 205) | A ticket imported from a document names its origin `{path, item, revision?, content_sha256?}`; `(path, item)` is unique per board and recorded once with who and when. An exact repeat returns the ticket as it is; changed inputs, a new revision included, are `source_conflict` with nothing written (§10). The wire field is `origin` (the tenant probe fills every `source` argument with a path string). Rescans at a later commit therefore conflict until the scanner's increment ([factory plan](../.ai/dev/plans/agenticff-factory.md) F5b) decides how a moved revision is reconciled. |
 
 ## 9. Packets
 
 | Increment | Scope | Exit |
 |---|---|---|
-| 7 (this one) | `engine/hub/src/agenthub/`: schema, ids, workflow, store, leases, reaper, chain; this document | `cargo nextest run -p devagotchi-hub` green; §2 acceptance list |
+| 7 (this one) | `engine/hub/src/agenticff/`: schema, ids, workflow, store, leases, reaper, chain; this document | `cargo nextest run -p devagotchi-hub` green; §2 acceptance list |
 | 8a (built) | `devagotchi board` CLI (`devagotchi-hub board` until 13b): `init` (+ AGENTS.md block), `prime`, `onboard`, `agent`, `ready`, `ls`, `show`, `new`, `claim`, `beat`, `note`, `done`, `handoff`, `release`, `force`, `set`, `dep`, `reap`, `verify`, `export`; JSON off a pipe, `--quiet`, exit codes by class, `next` on every error, claim cache | five CLI tests: init idempotence, the loop from a subdirectory with a cached fence, exit codes and hints, `prime` ≤ 50 lines, export + verify |
 | 8b (in) | MCP tools on `/mcp` (one board per `project`; **built**, §6: `boards` config, grants with `boards`/`human`, 17 tools, fence memory, audit, reaper, `tests/board_probe.py`); the hook pack (`board hooks`, **built**); the skill with the MCP snippet per CLI (**built**, agent-skills); still open: project registration with the hub, `request_id` | `tests/e2e.py` works a board over MCP as a person and two agents (**green**); the hook scripts exercised against the CLI (stop refused once while holding, beat throttled) in the CLI tests and by hand; on Claude Code and Codex themselves: open |
 | 9 | Broker liveness (B05), attempts link, message tickets, path reservations, per-state WIP, budgets | A lease survives an agent that never heartbeats while its operation runs; two agents cannot edit one reserved path |
-| 10 | Web: `/board`, `/board/<id>`, Approve; approval events; phone push (installable web app, iPhone and Android) and email (B10). **10a built:** approvals as board tickets (`agenthub/approval.rs`), `approval_request` / `approval_wait` on `/mcp`, `/approvals` with one-tap Approve / Deny. **10b built:** Web Push (RFC 8291 / 8292 on aws-lc-rs), "Notify this phone" on `/approvals`, service worker and installable manifest. **10d built:** a phone stays reachable: every visit to `/approvals` re-saves (renews) its subscription, the service worker re-subscribes on `pushsubscriptionchange`, a busy or unreachable push service is tried again (2 s, 10 s), each push outcome is logged by host, and `approval_request` returns `phones` so an agent that reached nobody hands the user the link. Next: 10c passkey and email | Phone-width pages served by the existing axum app; a request an agent raises reaches a phone and an inbox, one tap approves, and the agent continues on the event |
+| 10 | Web: `/board`, `/board/<id>`, Approve; approval events; phone push (installable web app, iPhone and Android) and email (B10). **10a built:** approvals as board tickets (`agenticff/approval.rs`), `approval_request` / `approval_wait` on `/mcp`, `/approvals` with one-tap Approve / Deny. **10b built:** Web Push (RFC 8291 / 8292 on aws-lc-rs), "Notify this phone" on `/approvals`, service worker and installable manifest. **10d built:** a phone stays reachable: every visit to `/approvals` re-saves (renews) its subscription, the service worker re-subscribes on `pushsubscriptionchange`, a busy or unreachable push service is tried again (2 s, 10 s), each push outcome is logged by host, and `approval_request` returns `phones` so an agent that reached nobody hands the user the link. Next: 10c passkey and email | Phone-width pages served by the existing axum app; a request an agent raises reaches a phone and an inbox, one tap approves, and the agent continues on the event |
 | 15a/15b (native Postgres runtime built) | Account/org/shared boards, seats and atomic project limits; bound CLI uses the same authority | Real-Postgres HTTP MCP/web isolation, lease/fence, rollback, peer notifications and restart reaping verified; legacy staging imports are not automatically owner-bound |
 | 15c (amended; pending) | ADR 0002: authorized cached reads, durable pending discovery/new tickets/notes/drafts and client push/ack/cursor pull; no offline claim/completion | Disconnect/restart/lost-ack, request dedupe, conflicts, revocation and cursor-resnapshot tests; explicit offline/pending UI |
 | 21a (built) | Org boards (B13): the identity carries the org (`urn:nomen:iam:user:resourceowner:id`; web and CLI sign-in and the RFC 9728 metadata ask for it); `board_bind` makes the org's board, which every member finds; seats are `<account>/<seat>` on it; the free limit counts the org's projects; `whoami.org` | `board::mcp::tests::org_boards_belong_to_the_org_and_every_member_works_them`; `tests/board_probe.py` org section (two members share, another org never sees it) |
@@ -451,7 +451,7 @@ the command line, `NewTicket.source` in the library. The origin is
   optional evidence. The board never opens the path or checks the digest: they are what the
   importer reported.
 
-`(path, item)` is unique per board (`board_sources`, AgentHub migration 0002). The source row,
+`(path, item)` is unique per board (`board_sources`, AgenticFF migration 0002). The source row,
 the ticket, its dependencies and the `ticket.created` event (whose data carries the
 provenance) are one transaction. The board records `recorded_by` (the acting principal, never
 taken from the origin) and `recorded_at` (the database clock), and `request_sha256`: SHA-256 of
@@ -477,7 +477,7 @@ Concurrent importers of one origin make one ticket: the losers collide on the un
 their transaction runs again (`devagotchi-store`'s retry on 23505/40001) and returns the
 winner's ticket. The row is append-only (`board_append_only()` refuses UPDATE, DELETE and so
 INSERT … ON CONFLICT DO UPDATE). `board_get`, `board show` and `board export` carry it as
-`provenance`. Tests: `agenthub/src/tests/sources.rs`,
-`agenthub/src/cli/tests/sources.rs`, `engine/hub/src/agenthub/tests/sourced.rs`, and six
+`provenance`. Tests: `agenticff/src/tests/sources.rs`,
+`agenticff/src/cli/tests/sources.rs`, `engine/hub/src/agenticff/tests/sourced.rs`, and six
 concurrent processes, then the lifecycle a process per step, in
 `runtime/devagotchi/tests/board.rs`.

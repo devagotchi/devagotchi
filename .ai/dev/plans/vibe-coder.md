@@ -12,7 +12,7 @@
 - Non-goals: an editor or an app builder of our own (Lovable, Bolt, Replit build the app; we are
   the hub their AI and their app work through); anything that needs a developer to set it up.
 - Canonical architecture / related plan: [free edition](free-edition.md),
-  [factory](agenthub-factory.md), [connections gateway](connections-gateway.md),
+  [factory](agenticff-factory.md), [connections gateway](connections-gateway.md),
   [plugins](plugins.md), [AI sessions](ai-sessions.md), [mobile](mobile-experience.md).
 
 ## Proposed (operator to pick; each builds on a milestone that exists)

@@ -1,4 +1,4 @@
-//! AgentHub recipient checks; identity SQL remains here, inside the board transaction.
+//! AgenticFF recipient checks; identity SQL remains here, inside the board transaction.
 use super::*;
 use std::{future::Future, pin::Pin};
 
@@ -7,7 +7,7 @@ pub(crate) struct Directory(
     pub(crate) Option<crate::tenancy::orgs::ProjectRef>,
 );
 
-impl devagotchi_agenthub::hosted::PrincipalDirectory for Directory {
+impl devagotchi_agenticff::hosted::PrincipalDirectory for Directory {
     fn project_retirement<'a>(
         &'a self,
         connection: &'a mut AnyConnection,
@@ -37,7 +37,7 @@ impl devagotchi_agenthub::hosted::PrincipalDirectory for Directory {
         connection: &'a mut AnyConnection,
         tenant: &'a str,
         principal: &'a str,
-        actor: &'a devagotchi_agenthub::Actor<'_>,
+        actor: &'a devagotchi_agenticff::Actor<'_>,
     ) -> Pin<Box<dyn Future<Output = Result<(), Failed>> + Send + 'a>> {
         Box::pin(async move {
             // Provider/dev subjects are verified by the transport on every request.
@@ -121,7 +121,7 @@ impl devagotchi_agenthub::hosted::PrincipalDirectory for Directory {
                 let Some((account, id)) = rest.split_once(':') else {
                     return Ok(false);
                 };
-                if !valid_account_id(account) || !devagotchi_agenthub::valid_name(id) {
+                if !valid_account_id(account) || !devagotchi_agenticff::valid_name(id) {
                     return Ok(false);
                 }
                 (account, Some(id))

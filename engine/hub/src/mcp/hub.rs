@@ -9,7 +9,7 @@ use devagotchi_contracts::{BridgeError, RequestBody, ResponseBody};
 use rmcp::{Json, RoleServer, service::RequestContext};
 
 use crate::{
-    agenthub::mcp::Boards,
+    agenticff::mcp::Boards,
     config::HubConfig,
     identity::Subject,
     machines::link::Links,
@@ -21,7 +21,7 @@ pub struct Hub {
     pub config: Arc<HubConfig>,
     pub audit: Arc<Audit>,
     pub links: Arc<Links>,
-    /// The project boards this hub serves (`board_*` tools, `crate::agenthub::mcp`).
+    /// The project boards this hub serves (`board_*` tools, `crate::agenticff::mcp`).
     pub boards: Arc<Boards>,
     /// Web Push to people's phones when an approval waits; present with browser sign-in.
     pub push: Option<Arc<crate::notify::push::Push>>,

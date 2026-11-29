@@ -8,7 +8,7 @@ use axum::{
     response::Response,
 };
 
-use crate::agenthub::web::approvals::same_origin;
+use crate::agenticff::web::approvals::same_origin;
 use crate::web::app::{board_names, person};
 use crate::{
     AppState,
@@ -172,7 +172,7 @@ async fn draw(
     let (Some(hub), Some(tenant)) = (&state.passkeys, tenant(subject)) else {
         return no_keys();
     };
-    let now = (crate::agenthub::system_clock()() / 1000).max(0) as u64;
+    let now = (crate::agenticff::system_clock()() / 1000).max(0) as u64;
     let list = match hub.accounts().keys(tenant, &subject.id).await {
         Ok(keys) => {
             let rows: String = keys.iter().map(|key| row(key, now)).collect();

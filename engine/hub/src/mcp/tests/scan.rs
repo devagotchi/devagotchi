@@ -28,7 +28,7 @@ fn tool_names_are_unique_and_every_body_reaches_its_audit_owner() {
                 "self.call(",
                 "self.board_call",
                 // Receipt-aware mutations delegate to board_call; its result and
-                // refusals use the same single audit owner (agenthub/mcp/mutations.rs).
+                // refusals use the same single audit owner (agenticff/mcp/mutations.rs).
                 "self.board_mutation(",
                 // Browser and MCP binding share this audited owner; the HTTP audit
                 // tests verify one line for a bind, including its created target.

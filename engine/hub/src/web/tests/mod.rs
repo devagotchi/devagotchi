@@ -225,12 +225,14 @@ pub(crate) async fn world_with(
             connections: None,
             routed: Default::default(),
             push: Some(push),
-            boards: Arc::new(crate::agenthub::mcp::Boards::new(&config, sessions.clone()).unwrap()),
+            boards: Arc::new(
+                crate::agenticff::mcp::Boards::new(&config, sessions.clone()).unwrap(),
+            ),
             config,
             audit,
             links,
         },
-        issue_store: Arc::new(crate::agenthub::issue_lifecycle::IssueLifecycleStore::disabled()),
+        issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: Some(Arc::new(web)),
         passkeys: None,
     };
@@ -442,7 +444,7 @@ async fn the_public_pages_need_no_sign_in_and_name_the_operator() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_person_approves_on_the_phone_page_and_the_agent_sees_it() {
-    use crate::agenthub::Actor;
+    use crate::agenticff::Actor;
     let w = or_skip!(world());
     let board = w.hub.boards.open("estate").unwrap();
     let asked = board
@@ -524,7 +526,7 @@ async fn a_person_approves_on_the_phone_page_and_the_agent_sees_it() {
 /// names the board; a grant that is not a person, and an account without one, never.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn configured_boards_decide_for_the_owner_and_human_grants_only() {
-    use crate::{agenthub::Actor, identity::Subject};
+    use crate::{agenticff::Actor, identity::Subject};
     let w = or_skip!(world());
     let board = w.hub.boards.open("estate").unwrap();
     let asked = board
@@ -570,7 +572,7 @@ async fn configured_boards_decide_for_the_owner_and_human_grants_only() {
         .unwrap(),
     );
     let hub = Hub {
-        boards: Arc::new(crate::agenthub::mcp::Boards::new(&config, w.sessions.clone()).unwrap()),
+        boards: Arc::new(crate::agenticff::mcp::Boards::new(&config, w.sessions.clone()).unwrap()),
         config,
         ..w.hub.clone()
     };
@@ -624,7 +626,7 @@ async fn configured_boards_decide_for_the_owner_and_human_grants_only() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn notify_this_phone_then_an_approval_buzzes_it_encrypted() {
-    use crate::agenthub::Actor;
+    use crate::agenticff::Actor;
     use aws_lc_rs::{
         agreement::{ECDH_P256, PrivateKey},
         rand::{SecureRandom, SystemRandom},
@@ -845,7 +847,7 @@ async fn every_page_says_whether_you_are_signed_in_with_one_tap_in_or_out() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_new_board_says_how_to_start_and_one_tap_tests_the_phone() {
-    use crate::agenthub::{Actor, Filter};
+    use crate::agenticff::{Actor, Filter};
     use aws_lc_rs::{
         agreement::{ECDH_P256, PrivateKey},
         rand::{SecureRandom, SystemRandom},

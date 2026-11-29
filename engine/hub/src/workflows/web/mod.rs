@@ -38,7 +38,7 @@ use axum::{
 };
 use serde::Deserialize;
 
-use crate::agenthub::web::approvals::same_origin;
+use crate::agenticff::web::approvals::same_origin;
 use crate::web::{
     cookie_value,
     pages::{self, escape},

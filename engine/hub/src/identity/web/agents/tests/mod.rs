@@ -75,19 +75,19 @@ async fn owner_registers_issues_and_disables_agents_with_visible_live_work_over_
     let (board, _, _) = hub.hub.board_access(&human, "alpha").unwrap();
     let task = board
         .create(
-            &crate::agenthub::Actor::human(&owner),
-            crate::agenthub::NewTicket {
+            &crate::agenticff::Actor::human(&owner),
+            crate::agenticff::NewTicket {
                 title: "Visible assigned work".into(),
                 ..Default::default()
             },
         )
         .unwrap();
     let principal = agent.principal();
-    let actor = crate::agenthub::Actor {
+    let actor = crate::agenticff::Actor {
         id: &principal,
         human: false,
         wip_limit: Some(2),
-        policy: Some(devagotchi_agenthub::policy::Identity {
+        policy: Some(devagotchi_agenticff::policy::Identity {
             kind: agent.kind.clone(),
             roles: agent.roles.clone(),
         }),

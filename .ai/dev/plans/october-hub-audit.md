@@ -38,7 +38,7 @@ receipt is retained. Repeat with four test threads, preserving every concurrency
 own parallel work. Dependency audit and generated-contract/AI checks passed.
 
 The complete default workspace rerun passed with `cargo test --locked -- --test-threads=4`:
-888 tests, zero failures and zero ignored, including all 501 hub tests and 96 AgentHub
+888 tests, zero failures and zero ignored, including all 501 hub tests and 96 AgenticFF
 tests. PostgreSQL was required. The saturated initial run was stopped and retained;
 no test was disabled or weakened. Binary build, Windows E2E, stdio protocol, formatting, generated contracts and AI checks
 passed. Edge owner/user workflows passed board creation/search and both audit views,

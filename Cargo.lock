@@ -965,7 +965,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "devagotchi-agenthub"
+name = "devagotchi-agenticff"
 version = "0.1.0"
 dependencies = [
  "axum",
@@ -1037,7 +1037,7 @@ dependencies = [
  "aws-lc-rs",
  "axum",
  "base64 0.23.1",
- "devagotchi-agenthub",
+ "devagotchi-agenticff",
  "devagotchi-connectors",
  "devagotchi-contracts",
  "devagotchi-ipc",

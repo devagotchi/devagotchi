@@ -13,14 +13,14 @@ it one step at a time; until a step lands, the code it covers stays where it is.
    | `engine/` | what the product does, a folder per domain | `machine-engine`, `hub`, `kernel`, `connectors` |
    | `interfaces/` | how the world reaches the engine: MCP, HTTP, CLI | `mcp` |
    | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link` |
-   | `agenthub/` | AgentHub, its own repository, pulled in as a submodule | `agenthub` |
+   | `agenticff/` | AgenticFF, its own repository, pulled in as a submodule | `agenticff` |
    | `apps/` | the desktop inspector, the website | `apps/desktop`, `apps/website` |
    | `devtool/` | the tools that build and check the workspace, never in the official build | `bebop` |
 
    The hub still holds both its engine and its interfaces per domain; they move into
    `interfaces/` domain by domain as the program ports each domain (program, step 8).
 1. **A crate per boundary.** A boundary is something that can be built, tested and depended
-   on without the rest: the broker, the link, the hub, AgentHub. A boundary never reaches
+   on without the rest: the broker, the link, the hub, AgenticFF. A boundary never reaches
    into another crate's modules; it depends on that crate's public surface or on
    `platform/contracts`.
 2. **A folder per domain.** Inside a crate, each domain is `src/<domain>/`, and
@@ -47,7 +47,7 @@ it one step at a time; until a step lands, the code it covers stays where it is.
    *Depends on* (the other domains and crates it uses). (Free edition plan, R0.)
 8. **Tables carry their domain.** Every table in the hub's Postgres schema `devagotchi` starts
    with its domain's prefix: identity `auth_` `oauth_`; tenancy `tenancy_` `org_` `project_`;
-   AgentHub `board_`; environment catalogs `catalog_`; shared PostgreSQL request receipts `store_`; hub settings and secrets `hub_`; machines `machine_`; notify `push_`
+   AgenticFF `board_`; environment catalogs `catalog_`; shared PostgreSQL request receipts `store_`; hub settings and secrets `hub_`; machines `machine_`; notify `push_`
    `mail_` `signal_`; ops `audit_` `analytics_`; connectors `connector_`; kernel (Devagotchi's
    own AI: the lexicon) `kernel_`. Postgres only: no SQLite twin (ADR 0001). A new domain adds
    its prefix here and in the test.
@@ -81,7 +81,7 @@ its `rule.toml`, its shrink-only `baseline.txt` and its good and bad examples:
 ## The size ratchet
 
 Rule 6 is enforced by bebop's `layout.file-size-cap`. It walks every `.rs` file in the layers,
-`agenthub/` and `apps/` (skipping what `.gitignore` ignores and dot folders) and compares it
+`agenticff/` and `apps/` (skipping what `.gitignore` ignores and dot folders) and compares it
 with `.ai/rules/layout/file-size-cap/baseline.txt`, the list of files that were already over
 the cap when the rule arrived, each with its line count. Lines are counted as `wc -l` does.
 

@@ -1,7 +1,7 @@
 # layout.tests-with-their-domain: the violations on the tree when the rule was enforced.
 # <path>, sorted by path. The list only shrinks: fix the code, then run
 # `bebop baseline tighten`. Never add a line or raise a number to make a check pass.
-agenthub/src/policy/catalog/access_seed_tests.rs
+agenticff/src/policy/catalog/access_seed_tests.rs
 engine/hub/src/identity/accounts/agents/concurrency_tests.rs
 engine/hub/src/identity/accounts/agents/directory_tests.rs
 engine/hub/src/identity/accounts/agents/receipt_tests.rs

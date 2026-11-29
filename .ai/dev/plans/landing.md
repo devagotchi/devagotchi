@@ -38,7 +38,7 @@
 
 1. **Real views, by the real code.** A scene that shows a Devagotchi screen renders it with the
    function that renders that screen in the product (the phone app's Overview, machine page,
-   approvals, AgentHub board; the consent page; the add-a-machine page), given example data, and
+   approvals, AgenticFF board; the consent page; the add-a-machine page), given example data, and
    styled by the product's own stylesheet. When that screen changes, the landing page changes
    with it, and a test compares the two. Only screens that are not ours (Claude's connector
    dialog, a terminal) are drawn, from a captured reference (M0), and say whose they are.
@@ -90,7 +90,7 @@ drawn screen is made from.
 | S3 | **Approvals, "Nothing risky happens without your yes."** | Taps Approve or Deny on the phone | The AI asks; the request on the phone with what, why and undo; approve: it is done; deny: it stops and says so | Phone Approvals (`web/app`, approvals card); the push notification | A real approval round trip: the request, its wording, the outcome |
 | S4 | **Keeps running, "Close the chat. The work keeps going."** | Closes the chat window | A long job starts; the chat closes; the phone shows it still running; reopen: the AI picks up the result | Phone machine page, recent jobs (`web/app/machine.rs`) | A real long build that outlives a closed AI session |
 | S5 | **All your machines, "Every computer you have, in one place."** | Taps a machine | Overview with `server` and `home-pc`; one machine's page: online, its build, its jobs | Phone Overview and machine page | Two real linked machines, Linux and Windows |
-| S6 | **AgentHub, "Your AIs share one to-do list."** | Moves a ticket | Claude claims a ticket; Codex reviews it; done, with what each did | Phone AgentHub board (`web/app/agenthub`) | A real board with tickets worked by two AI apps |
+| S6 | **AgenticFF, "Your AIs share one to-do list."** | Moves a ticket | Claude claims a ticket; Codex reviews it; done, with what each did | Phone AgenticFF board (`web/app/agenticff`) | A real board with tickets worked by two AI apps |
 | S7 | **Compared, "More than a computer in the chat."** | Picks a situation | For each situation (the laptop sleeps mid-job; the AI wants to delete files; a program asks for a password): what happens with Desktop Commander, cited, and with Devagotchi, shown by the real view | The evidence table (`landing/compare.rs`), its rows each linked to the scene that shows ours | Desktop Commander's cited lines (release v0.3.3); our side from S3, S4 |
 | S8 | **Your way, "Run it yourself, or let us."** | Picks one | Self-host on your server (one command); the hosted hub, free in the alpha; managed for a team; the cloud tiers (planned, labelled) | The self-host terminal (drawn); the hosted sign-in | The real install line and its output |
 | S9 | **Coming, labelled** | none | Keys never in the chat (Vaultix), devspaces (shippin.cloud), checkpoints before each AI task: a sentence each, no screens until they exist | none | none |
@@ -106,7 +106,7 @@ these scenes or kept as plain sections where a scene adds nothing; each fold is 
 | M0 | Capture the real views: a script that runs a hosted hub, links a Linux and a Windows machine, connects an AI, signs in on an emulated phone, and screenshots every screen a scene shows, at phone and desktop sizes, light and dark | none | The capture set and the script in the repo (`apps/landing-capture/`) | pending |
 | M1 | Record the examples: the same run executes each scene's asks for real and stores command, output and timing as `example.json` per scene | M0 | Example files with their capture date; a test that they parse | pending |
 | M2 | The scene contract and player: `scenes/mod.rs`, `player.js`, CSS assembly, the budgets (HTML, CSS, script per scene and per page), no-script and reduced-motion behaviour, lazy start near the viewport | M0 | Contract tests; budget test; a scene with no screens passes them | pending |
-| M3 | Real renderers callable with example data: each product screen a scene shows gets a render function that takes data, not a database (consent page, setup link page, Overview, machine page, approvals card, AgentHub board) | M2 | Each product page still renders the same (its tests); each renders from example data | pending |
+| M3 | Real renderers callable with example data: each product screen a scene shows gets a render function that takes data, not a database (consent page, setup link page, Overview, machine page, approvals card, AgenticFF board) | M2 | Each product page still renders the same (its tests); each renders from example data | pending |
 | M4 to M12 | One scene per PR, S1 to S9, each: storyboard approved by the operator, built, its screens compared with the product's renderers, desktop and phone screenshots and a short recording attached to the PR, operator review before merge | M1 to M3 | Per scene: tests, budget, screenshots, operator approval | pending |
 | M13 | Retire the old hero (PR #221's walkthrough or today's video, whichever is live) and the sections the scenes replace | the scenes that replace them | Page order test; nothing left unreachable | pending |
 

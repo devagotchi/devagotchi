@@ -152,7 +152,7 @@ async fn on_postgres_the_hubs_tables_live_in_their_own_schema() {
             .push(row.get::<String, _>(1));
     }
     assert!(!placed.contains_key("public"), "{placed:?}");
-    // The two version histories: the hub's and AgentHub's.
+    // The two version histories: the hub's and AgenticFF's.
     assert_eq!(
         placed["devagotchi_hub"],
         [
@@ -226,7 +226,7 @@ const DOMAIN_PREFIXES: [(&str, &[&str]); 11] = [
     ("store receipts", &["store_"]),
     ("identity", &["auth_", "oauth_"]),
     ("tenancy", &["tenancy_", "org_", "project_"]),
-    ("agenthub", &["board_"]),
+    ("agenticff", &["board_"]),
     ("hub settings and secrets", &["hub_"]),
     ("machines", &["machine_"]),
     ("notify", &["push_", "mail_", "signal_"]),
@@ -237,7 +237,7 @@ const DOMAIN_PREFIXES: [(&str, &[&str]); 11] = [
 
 #[tokio::test]
 async fn every_table_in_the_hub_schema_carries_its_domain_prefix() {
-    // The hub's tables and AgentHub's, as a hub's database holds them.
+    // The hub's tables and AgenticFF's, as a hub's database holds them.
     let test = or_skip!(postgres());
     let mut connection = test.store.read().await.unwrap();
     let tables: Vec<String> = sqlx::query_scalar(

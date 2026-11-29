@@ -7,7 +7,7 @@ use super::{
     request_tests::{Fixture, input},
 };
 use crate::store;
-use devagotchi_agenthub::policy::{Effect, Rule, Subject, catalog as policy};
+use devagotchi_agenticff::policy::{Effect, Rule, Subject, catalog as policy};
 use devagotchi_contracts::{GrantCall, GrantCapability, GrantDuration, GrantLevel};
 const HASH: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 

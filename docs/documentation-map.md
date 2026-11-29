@@ -1,7 +1,7 @@
 # Documentation map
 
 Read at `main` 2b3feec on 2026-11-19. Scope: every file `git ls-files '*.md'` lists, except
-`agenthub/` (its own repository) and `reference/` (the Desktop Commander snapshot).
+`agenticff/` (its own repository) and `reference/` (the Desktop Commander snapshot).
 That is 112 files.
 
 The single product description will be `docs/product.md`. It is not in the tree yet. Every
@@ -21,7 +21,7 @@ rewrite.
 
 Method. Short and mid-size documents were read in full. The largest (CHANGELOG.md,
 engine/hub/README.md, docs/desktop-commander-teardown.md, desktop-bridge-audit-and-foundation.md,
-docs/agenthub-issue-lifecycle-and-wardenmesh-plan.md, .ai/dev/plans/structure-cleanup-map.md,
+docs/agenticff-issue-lifecycle-and-wardenmesh-plan.md, .ai/dev/plans/structure-cleanup-map.md,
 .ai/docs/cross-project-training-standard.md, docs/performance-and-experience-spec.md,
 docs/implementation-guide.md, docs/task-graph-and-mesh-contract.md,
 docs/desktop-commander-user-evidence.md, .ai/dev/plans/kernel.md, landing.md,
@@ -36,7 +36,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `README.md` L5, L7 | "Universal workspace bridge"; Windows, macOS and Linux "required targets" | False on platforms (X1) and storage (X2) |
 | `docs/product-and-platform-plan.md` | Calls itself the owner of product scope and phase order (L23); D01 to D25; G0 to G5 | October 2026 plan; superseded on platforms, distribution, storage and order (X1 to X5) |
 | `docs/implementation-and-release-plan.md` | "Canonical release plan" (AGENTS L17, plans/README L23); R1 to R3, P00 to P12 | Superseded (X2 to X6) |
-| `docs/agenthub-issue-lifecycle-and-wardenmesh-plan.md` | Initial product strategy, WardenMesh fork | Superseded by the release plan, which is itself superseded |
+| `docs/agenticff-issue-lifecycle-and-wardenmesh-plan.md` | Initial product strategy, WardenMesh fork | Superseded by the release plan, which is itself superseded |
 | `.ai/docs/editions.md` | Core, multi-tenant and cloud; three builds; licence; "what Devagotchi is for" (L74-80) | Current; one stale line (L64-66) |
 | `.ai/dev/plans/path.md` | Order of phases 0 to 9; what "done" means; standalone edition scope (L28-58) | Current on order; status column read at ea50352 |
 | `.ai/dev/plans/one-user-edition.md` | Increments 208 to 270 in the operator's 2026-11-18 order; platform default (L902) | Current |
@@ -55,7 +55,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | Path | Lines | What it claims to be | Verdict | Detail |
 |---|---|---|---|---|
 | `README.md` | 327 | Front page: install, status, components, tools, build, licence | FIX | L5: "Windows, macOS, and Linux are required targets" -> the release builds Linux and Windows on x86_64 and aarch64 (`dist-workspace.toml:13`); the hub runs on Linux (X1). L7: "The macOS provider is still required before a cross-platform release" -> remove. L5, L98-99, L327: the Sites URL, "Site version 3" and "devagotchi.net ... pending DNS" are October receipts not checked here; move them to `verification/README.md`. L106 (the "architecture and growth plan") and L120 (the "master plan") link `docs/product-and-platform-plan.md` -> `docs/product.md`. L133: store is "Postgres ... or SQLite" -> Postgres only (`platform/store/Cargo.toml` has no SQLite dependency; ADR 0005). L152: "The account (D22)" -> D22 is superseded by D25; drop the tag. L17-22: "the operator re-cuts v0.1.0" conflicts with one-user-edition decision 1 (X10). L170 ("bundled SQLite") is true: `engine/machine-engine` and `engine/kernel` link `rusqlite`. So the test increment 211 plans (`readme_truth.rs`: "README.md has no `SQLite`") would fail on L170 as written. |
-| `AGENTS.md` | 74 | Canonical agent instructions | FIX | L17: "implementation plan" links `docs/implementation-and-release-plan.md` -> `docs/product.md` and `.ai/dev/plans/path.md`. L36: "private WardenMesh deployment code" -> the private repository is `shippinAI/devagotchi-cloud` (`.ai/docs/editions.md:9`). L39: "Contracts belong in `platform/contracts/src/lib.rs`" -> family modules (`platform/contracts/src/files.rs`, `search.rs`, `system.rs`, `web.rs`, `history.rs`, `interactive.rs`, `ai.rs`) re-exported from lib.rs (patterns C11, B0 text). L65: product decisions link -> `docs/product.md`; its performance budgets link -> `docs/agenthub-benchmark-plan.md` (after the fold). |
+| `AGENTS.md` | 74 | Canonical agent instructions | FIX | L17: "implementation plan" links `docs/implementation-and-release-plan.md` -> `docs/product.md` and `.ai/dev/plans/path.md`. L36: "private WardenMesh deployment code" -> the private repository is `shippinAI/devagotchi-cloud` (`.ai/docs/editions.md:9`). L39: "Contracts belong in `platform/contracts/src/lib.rs`" -> family modules (`platform/contracts/src/files.rs`, `search.rs`, `system.rs`, `web.rs`, `history.rs`, `interactive.rs`, `ai.rs`) re-exported from lib.rs (patterns C11, B0 text). L65: product decisions link -> `docs/product.md`; its performance budgets link -> `docs/agenticff-benchmark-plan.md` (after the fold). |
 | `CLAUDE.md` | 9 | Claude discovery adapter | KEEP | Subject: Claude discovery. |
 | `SECURITY.md` | 30 | Reporting and scope | FIX | L14-15: "only explicitly granted executables run; the workspace is the jail" holds only under `exec_policy` `granted`. Under `account`, which `devagotchi start` writes on first run (`runtime/devagotchi/src/start.rs`, `"exec_policy": "account"`; README L58-63), the broker runs what the OS account can. State both. |
 | `CHANGELOG.md` | 1592 | Release notes | FIX | Subject: release history. L230 heading "prepared for v0.1.0-alpha.1" and L239 "pin `--tag v0.1.0-alpha.1`": that tag was never cut (`.ai/dev/plans/v0.1-release-readiness.md:32`; CHANGELOG L12 says so too). |
@@ -91,16 +91,16 @@ release tags and links to retiring documents. A FIX list for those files may be 
 |---|---|---|---|---|
 | `README.md` | 23 | Plan registry | FIX | L23: "Broader product delivery remains in the canonical release plan" -> remove; point to `docs/product.md`. L16-22 "Active" lists finished plans (alpha-stage-obvious, ai-development-capture, kernel K1-K5 done) and v0.1-release-readiness, which folds -> list open plans only. |
 | `TEMPLATE.md` | 33 | Plan template | KEEP | Subject: plan form. |
-| `agenthub-crate.md` | 85 | AgentHub as its own crate | FIX | Subject: A3, A5, A6, A8-A11. L37 ("Postgres or SQLite") and L40 ("refused on SQLite") describe the store before free-edition R3; mark them as the state at the time. L20 links `agenthub-module.md`, which retires. |
-| `agenthub-factory.md` | 251 | AgentHub factory milestones | FIX | Subject: F1 to F23. L15: code is the engine in `agenthub` plus the hub surface `engine/hub/src/agenthub/`. L200: F4 acceptance "on Postgres and SQLite" -> Postgres. Receives the fold of `docs/agenthub-factory-board-plan.md`. |
-| `agenthub-module.md` | 41 | AgentHub in one folder | RETIRE | Done (M1-M3); superseded by agenthub-crate.md. |
+| `agenticff-crate.md` | 85 | AgenticFF as its own crate | FIX | Subject: A3, A5, A6, A8-A11. L37 ("Postgres or SQLite") and L40 ("refused on SQLite") describe the store before free-edition R3; mark them as the state at the time. L20 links `agenticff-module.md`, which retires. |
+| `agenticff-factory.md` | 251 | AgenticFF factory milestones | FIX | Subject: F1 to F23. L15: code is the engine in `agenticff` plus the hub surface `engine/hub/src/agenticff/`. L200: F4 acceptance "on Postgres and SQLite" -> Postgres. Receives the fold of `docs/agenticff-factory-board-plan.md`. |
+| `agenticff-module.md` | 41 | AgenticFF in one folder | RETIRE | Done (M1-M3); superseded by agenticff-crate.md. |
 | `ai-development-capture.md` | 168 | Receipt of the `.ai` packet (PR #164) | RETIRE | The contracts live in `.ai/docs/`. L16 names the retiring release plan as "broader product authority". |
 | `ai-sessions.md` | 68 | AI sessions from the phone | FIX | L18: `crates/broker` (dead) -> `engine/machine-engine` (admission in its `broker` module; the running service in `service`). |
 | `alpha-stage-obvious.md` | 33 | Alpha banner; installs follow `:main` | RETIRE | Done. Its M2 (`:main` default) was reversed by self-hosted S1 (X8). |
 | `api-keys.md` | 36 | API keys | RETIRE | Done (CHANGELOG, increment 125). |
 | `browser-experience.md` | 48 | Wide-screen layout | KEEP | Subject: B1 to B8. |
 | `cloud-edition.md` | 137 | Private cloud repository and milestones | FIX | Subject: the commercial cloud. L135: "C3 onwards wait on the private repository, which does not exist" -> it exists (L120; editions L29-31). L40 "no tenancy code" conflicts with editions 2026-11-18 (X7). Receives roadmap.md's gate (L39-45). |
-| `connections-gateway.md` | 92 | Outside services through the hub | FIX | L18-19: "the gateway in `agenthub` (`connections`)" -> `engine/hub/src/connections/`. L51: "store tests both backends" -> Postgres. |
+| `connections-gateway.md` | 92 | Outside services through the hub | FIX | L18-19: "the gateway in `agenticff` (`connections`)" -> `engine/hub/src/connections/`. L51: "store tests both backends" -> Postgres. |
 | `connectors.md` | 67 | AI client catalog plan | FOLD | Into `.ai/patterns/connectors.md` and `engine/connectors/README.md`. M1-M5 done; M6 (promote entries to `ci`) is the pattern's rule 5. |
 | `desktop-commander-parity.md` | 221 | Parity working notes P1-P11 | FOLD | Into `.ai/docs/desktop-commander-parity.md` (open P10 `write_pdf`, the readiness row) and one-user increments 212-224. Two rows are numbered P11 (L94, L96). |
 | `dormancy-and-reauth.md` | 109 | Dormant machines, re-auth by link | KEEP | Subject: M1 to M6. |
@@ -109,7 +109,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `hub-settings.md` | 39 | Every setting a guided page | FIX | L37: "Implementation: M1 and M2" -> M1-M6 and M9 done per its own table; M7 and M8 open. |
 | `kernel.md` | 172 | The kernel crate, lexicon and dictionary | KEEP | Subject: kernel decisions K2-K5 (K1-K5 are done). L19 links `ai-development-capture.md`, which retires. |
 | `landing.md` | 137 | Landing page plan | KEEP | Subject: landing scenes. |
-| `license.md` | 49 | Licence and public image | RETIRE | M1-M3 done. M4 (each publish pulls the image with no login) is still pending: move it to the release check before deleting. The licence is `LICENSE` and editions L7, L18-20. AgentHub's licence is path.md decision 3. |
+| `license.md` | 49 | Licence and public image | RETIRE | M1-M3 done. M4 (each publish pulls the image with no login) is still pending: move it to the release check before deleting. The licence is `LICENSE` and editions L7, L18-20. AgenticFF's licence is path.md decision 3. |
 | `mirror-fallback.md` | 33 | Caddy install mirror fallback | RETIRE | Done. |
 | `mobile-experience.md` | 53 | The phone track | FIX | Add rows 245-255 (one-user-edition L684 says so). |
 | `mobile-navigation.md` | 42 | Tabs, swipe, Go to sheet | RETIRE | Merged (one-user-edition L684). |
@@ -117,7 +117,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `one-user-edition.md` | 933 | Increments 208 onward, in order | FIX | Subject: the one-user edition's increments. L1 "208 to 269": increment 270 exists (L63). 211 is still open at 2b3feec: README L5 and L133 are unchanged and `runtime/devagotchi/tests/readme_truth.rs` does not exist. |
 | `path.md` | 228 | Every feature in order, proven on Texas and the phone | FIX | Subject: phase order and "done". Fix the status column (read at ea50352): 0.3 still says partial, but the Docker join (209) is built; 2.6 "17 clients" is fixed (225). 8.1 "apps/website says four tools" is still true (`apps/website/public/llms.txt:23`). |
 | `phone-fit.md` | 34 | Landing and sign-in on a phone | RETIRE | Merged (one-user-edition L684). |
-| `plugins.md` | 134 | Plugins for Claude, Codex, Grok and the 2026-11-18 list | FIX | L20: `engine/hub/src/agenthub/cli.rs` and `engine/hub/src/plugin_tests.rs` are dead -> `agenthub/src/cli/` (`plugin_hooks` in `cli/hooks/install.rs`, `plugin_host` in `cli/mod.rs`) and `engine/hub/src/mcp/tests/plugins.rs`. L37 and L95-99: Codex "fixed hosted hub" conflicts with G15 (X15). |
+| `plugins.md` | 134 | Plugins for Claude, Codex, Grok and the 2026-11-18 list | FIX | L20: `engine/hub/src/agenticff/cli.rs` and `engine/hub/src/plugin_tests.rs` are dead -> `agenticff/src/cli/` (`plugin_hooks` in `cli/hooks/install.rs`, `plugin_host` in `cli/mod.rs`) and `engine/hub/src/mcp/tests/plugins.rs`. L37 and L95-99: Codex "fixed hosted hub" conflicts with G15 (X15). |
 | `roadmap.md` | 61 | Four tracks and their order | FOLD | Tracks table read at ed818cf. "Cloud lane: C1 and C2 can start now" (L36-37) contradicts path.md L52-55 (X4). Move "Gate before cloud features" (L39-45) and decisions D1-D5 into cloud-edition.md; the plan list is already in plans/README. Then retire. |
 | `self-hosted-and-provenance.md` | 71 | Release channel, provenance | FIX | L69: "S1 in this branch. Validation: pending CI" -> S1 is done (L39, #189). |
 | `structure-cleanup.md` | 189 | Moves and renames S0-S12 | FIX | Subject: structure steps. L184-189: S0 PR #185 "open" and S5 "draft" are stale; path.md 9.5 says S5-S7 and S9 merged. |
@@ -130,20 +130,20 @@ release tags and links to retiring documents. A FIX list for those files may be 
 
 | Path | Lines | What it claims to be | Verdict | Detail |
 |---|---|---|---|---|
-| `0001-hosted-board-postgres-and-clickhouse.md` | 67 | Hosted boards in Postgres, ClickHouse required | FIX | Add amendment notes. L29-31 and L63-66 (standalone SQLite boards) are superseded by ADR 0005 and increment 197. L8 and L32 ("ClickHouse required in every hub deployment"): the compose stack ships it, and the hub serves boards while it is down (`deploy/compose/compose.yaml:82`; agenthub-crate L19) (X3). |
+| `0001-hosted-board-postgres-and-clickhouse.md` | 67 | Hosted boards in Postgres, ClickHouse required | FIX | Add amendment notes. L29-31 and L63-66 (standalone SQLite boards) are superseded by ADR 0005 and increment 197. L8 and L32 ("ClickHouse required in every hub deployment"): the compose stack ships it, and the hub serves boards while it is down (`deploy/compose/compose.yaml:82`; agenticff-crate L19) (X3). |
 | `0002-bound-board-offline-cache-and-queued-drafts.md` | 66 | Offline cache and pending queue | KEEP | Already notes ADR 0005 and increment 197. |
 | `0003-hosting-pooled-free-per-instance-paid.md` | 61 | Pooled free, instance per paying customer | FIX | L32-35 "no tenancy code" in a paid instance conflicts with editions 2026-11-18 (X7). Operator decision. |
 | `0004-optional-cache-dragonfly.md` | 35 | Optional Dragonfly cache | KEEP | Subject: cache. |
-| `0005-agenthub-postgres-everywhere.md` | 69 | AgentHub on Postgres in every form | KEEP | Subject: AgentHub storage. |
+| `0005-agenticff-postgres-everywhere.md` | 69 | AgenticFF on Postgres in every form | KEEP | Subject: AgenticFF storage. |
 
 ## docs
 
 | Path | Lines | What it claims to be | Verdict | Detail |
 |---|---|---|---|---|
-| `agent-board.md` | 418 | The board contract | FIX | Subject: board contract. L4: owner `engine/hub/src/agenthub/` -> engine `agenthub`, hub surface `engine/hub/src/agenthub/`. L5: product decisions owner -> `docs/product.md`. L42: `crates/core/journal` -> `engine/machine-engine/src/journal`. L47: `engine/hub/src/agenthub/tests.rs` is dead (the tests are in `engine/hub/src/agenthub/tests/`). L167 "Nineteen tools" and L362 "17 tools" -> the hub registers 24 `board_*` tools (`name = "board_` in `engine/hub/src`). L340 B01 "ClickHouse analytics is required" (X3). L106-110 error codes per B3. |
-| `agenthub-benchmark-plan.md` | 100 | AgentHub benchmark spec | FIX | Subject: AgentHub benchmark. L4: "Delivery is P07 in the implementation and release plan" -> path.md 5.8 and 5.9. L70 links the performance spec, which folds into this file. Receives the fold of the performance spec. |
-| `agenthub-factory-board-plan.md` | 139 | Factory board plan, rulings of 2026-11-09 | FOLD | Into `.ai/dev/plans/agenthub-factory.md`: rulings, decisions (L120-127) and "After this plan" (L133-139, cited by roadmap and cloud-edition). L5 cites `agenthub-research.md`, which is not in the repository. |
-| `agenthub-issue-lifecycle-and-wardenmesh-plan.md` | 355 | Initial lifecycle and WardenMesh strategy | RETIRE | L3-4 says the release plan replaces it, and that plan retires too. WardenMesh is no longer the commercial name. |
+| `agent-board.md` | 418 | The board contract | FIX | Subject: board contract. L4: owner `engine/hub/src/agenticff/` -> engine `agenticff`, hub surface `engine/hub/src/agenticff/`. L5: product decisions owner -> `docs/product.md`. L42: `crates/core/journal` -> `engine/machine-engine/src/journal`. L47: `engine/hub/src/agenticff/tests.rs` is dead (the tests are in `engine/hub/src/agenticff/tests/`). L167 "Nineteen tools" and L362 "17 tools" -> the hub registers 24 `board_*` tools (`name = "board_` in `engine/hub/src`). L340 B01 "ClickHouse analytics is required" (X3). L106-110 error codes per B3. |
+| `agenticff-benchmark-plan.md` | 100 | AgenticFF benchmark spec | FIX | Subject: AgenticFF benchmark. L4: "Delivery is P07 in the implementation and release plan" -> path.md 5.8 and 5.9. L70 links the performance spec, which folds into this file. Receives the fold of the performance spec. |
+| `agenticff-factory-board-plan.md` | 139 | Factory board plan, rulings of 2026-11-09 | FOLD | Into `.ai/dev/plans/agenticff-factory.md`: rulings, decisions (L120-127) and "After this plan" (L133-139, cited by roadmap and cloud-edition). L5 cites `agenticff-research.md`, which is not in the repository. |
+| `agenticff-issue-lifecycle-and-wardenmesh-plan.md` | 355 | Initial lifecycle and WardenMesh strategy | RETIRE | L3-4 says the release plan replaces it, and that plan retires too. WardenMesh is no longer the commercial name. |
 | `auth.md` | 65 | Accounts and sign-in | KEEP | Subject: accounts, sign-in, tokens. Receives product-and-platform-plan §14 design detail. |
 | `deploy.md` | 93 | Promoting a release-tarball hub | KEEP | Subject: `deploy/linux/promote-hub.sh`. |
 | `desktop-commander-teardown.md` | 617 | Evidence-backed teardown of Desktop Commander | KEEP | Subject: parity reference. Its paths are upstream paths, not ours. |
@@ -153,7 +153,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `identity.md` | 225 | Identity design (banner: superseded) | FOLD | The banner (L3-6) says nothing in it describes the code, yet the Machines section (L150-166) was updated for increments 209 and 210 and one-user-edition L82, L167, L180 cite it. Move that section into `engine/hub/README.md` ("Machines on the link", L320), then retire. Dead paths L8, L14, L24, L52, L64. |
 | `implementation-and-release-plan.md` | 636 | "Canonical" implementation and release plan | RETIRE | L12: the commercial repository "does not exist" -> `shippinAI/devagotchi-cloud` exists. L171-173, L221-225: standalone and offline SQLite boards (ADR 0005). L170, L222: ClickHouse required (X3). L249-251: Dragonfly not selected -> ADR 0004. L213-215: no licence identified -> FSL-1.1-ALv2. L330: "Only the hub speaks to the network (CLAUDE.md)": CLAUDE.md does not say that; L331 `engine/hub/src/mail.rs` is dead (mail is `engine/hub/src/notify/mail.rs` and `web/email.rs`). Move: the R1 walkthrough (§5) into path.md Phase 0 proofs; the client matrix (§3) into `.ai/docs/adapters.md`; the mail section into `engine/hub/README.md`. |
 | `implementation-guide.md` | 211 | October 17 execution handoff (P0, G0) | RETIRE | Dead paths L56-59 (`src/bin/bridge-broker.rs`, `src/execution.rs`, `tests/performance`). Cited by audit JSON and `verification/source-manifest.json`: move to `docs/history/`. |
-| `performance-and-experience-spec.md` | 213 | Proposed workloads and budgets | FOLD | Workload matrix and budget rules (§4, §5, §8) into `agenthub-benchmark-plan.md` and path.md 5.8-5.9. Dead paths L18, L191. L5 defers to product-and-platform-plan. Cited by `verification/source-manifest.json` and the audit JSON, so after the fold move it to `docs/history/` instead of deleting it. |
+| `performance-and-experience-spec.md` | 213 | Proposed workloads and budgets | FOLD | Workload matrix and budget rules (§4, §5, §8) into `agenticff-benchmark-plan.md` and path.md 5.8-5.9. Dead paths L18, L191. L5 defers to product-and-platform-plan. Cited by `verification/source-manifest.json` and the audit JSON, so after the fold move it to `docs/history/` instead of deleting it. |
 | `plan-phone-and-signals.md` | 112 | Phone app and signals plan, 2026-11-06 | RETIRE | P1 built (mobile-experience L28), P3 built (`docs/signals.md`). Dead paths L20, L23, L50, L79. |
 | `plan/hub-auth-and-identity.md` | 296 | Hub auth plan (banner: superseded) | RETIRE | Superseded (L3-6); twelve dead paths. |
 | `product-and-platform-plan.md` | 548 | Architecture master: scope, decisions, phases | RETIRE | Replaced by `docs/product.md`. False today: L7 and D01 (L261) Windows/macOS/Linux required; §3 (L37-46) cites `src/execution.rs` and other dead paths; D21 (L281) "hosted by default"; D23 (L283) and L330 "live boards still use SQLite"; §15 (L532-538) `crates/broker`, `crates/core`, `hub/src/board/`, `hub/src/audit.rs` are dead; L544 says Platinum "is the Texas server", which the operator's own host map contradicts. Move: the live rulings D03 (one broker), D20 (one binary), D24 (link routes), D25 (built-in sign-in) and §14 decisions 1-8 into `docs/product.md` (a line each) or ADRs; §14 design detail into `docs/auth.md`. Cited by audit JSON: move to `docs/history/`. |
@@ -162,7 +162,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `spec-first-connect.md` | 213 | First-connect spec, approved 2026-11-04 | RETIRE | Executed. Dead path L34. free-edition L20 "keeps" it: point that line to `docs/auth.md` and the CHANGELOG instead. `tests/first_connect_browser.py:2` also names it. |
 | `spec-machine-update.md` | 112 | Machine update spec, approved 2026-11-05 | RETIRE | Executed (`machine_update`, path.md 2.3). Dead paths L15, L80, L85. Code and scripts name it in their headers: `engine/hub/src/config/machines.rs:2`, `engine/hub/src/machines/update.rs:2`, `runtime/link/src/update/handoff.rs`, `runtime/link/src/update/mod.rs`, `runtime/link/src/update/update-windows.ps1`, `deny.toml:75`, `deploy/linux/ci-install-check.sh:365`, `deploy/linux/install-devagotchi.sh:203`, `:699`, `deploy/windows/ci-install-check.ps1:240`, `tests/e2e.py:298`, `tests/machine_update_probe.py:2`. Repoint them (G11) before deleting, or keep it as `docs/history/`. |
 | `spec-phone-app.md` | 82 | Phone app spec P1 | RETIRE | P1a-P1d done (mobile-experience L28). Update mobile-experience L12 and mobile-navigation L10, and the headers that name it: `engine/hub/README.md:1148`, `engine/hub/src/web/app/mod.rs:1`, `tests/app_browser.py:2`. |
-| `spec-ticket-anchors.md` | 68 | Ticket anchors spec P2 | FOLD | `agenthub/src/anchors.rs` exists, so some of P2 landed. Check P2a-P2d against the code, move any open item into the factory plan, then retire. Not checked item by item here. |
+| `spec-ticket-anchors.md` | 68 | Ticket anchors spec P2 | FOLD | `agenticff/src/anchors.rs` exists, so some of P2 landed. Check P2a-P2d against the code, move any open item into the factory plan, then retire. Not checked item by item here. |
 | `task-graph-and-mesh-contract.md` | 191 | Proposed task graph and mesh contract | FIX | Subject: proposed graph and mesh records (unimplemented; factory F8b cites it). L15-19 and L172-174: `src/broker.rs`, `src/execution.rs`, `src/journal.rs`, `src/contracts.rs`, `src/ipc.rs` are dead -> `engine/machine-engine/src/`, `platform/contracts/src/`, `platform/ipc/src/`. L7 links product-and-platform-plan and the performance spec (X18). |
 
 ## apps
@@ -202,7 +202,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | Path | Lines | What it claims to be | Verdict | Detail |
 |---|---|---|---|---|
 | `plugins/README.md` | 53 | Installing the plugins | FIX | Subject: plugin install. L38: "The plugin uses the hosted hub" -> set your own hub (`devagotchi connect codex --hub URL`, one-user 211). L49: `engine/hub/src/plugin_tests.rs` -> `engine/hub/src/mcp/tests/plugins.rs`. L50-51: "the connector points at the hosted hub" -> `plugins/devagotchi/.mcp.json:5` names `https://hub.example.com/mcp`. |
-| `plugins/devagotchi/skills/agenthub/SKILL.md` | 50 | AgentHub skill | KEEP | Subject: the board loop for agents. |
+| `plugins/devagotchi/skills/agenticff/SKILL.md` | 50 | AgenticFF skill | KEEP | Subject: the board loop for agents. |
 | `plugins/devagotchi/skills/machines/SKILL.md` | 42 | Machines skill | KEEP | Subject: machine tools for agents. |
 
 ## tests, audit, verification
@@ -226,7 +226,7 @@ means the code and the plans do not settle it.
 |---|---|---|---|
 | X1 | Platforms | README L5, L7 and product-and-platform-plan L7, D01 (L261), §6 say Windows, macOS and Linux are required. foundation-archive-readme L3 and apps/desktop/README L5 say Linux only. apps/website/README L41 claims no Windows provider. README L37 says macOS "not supported yet". path.md 8.2 (L160): hosted on Linux, likely arm64; Windows, Android, Linux, arm64 supported. one-user-edition L902: hub on Linux x86_64 or arm64; machines Linux or Windows. `dist-workspace.toml:13` builds Linux and Windows on x86_64 and aarch64. | The hub runs on Linux, x86_64 or arm64 (on a Windows computer, in a VM, WSL or the same Docker stack: path.md 2.4, one-user-edition L902). Machines run Linux or Windows, x86_64 or arm64. The phone app is the installed web app, Android first. macOS is not a target today. Android as a machine is open (path.md decision 2). path.md 8.2 asks for a test that holds this statement to the build targets. |
 | X2 | Where SQLite remains | README L133 ("Postgres ... or SQLite"); release plan L171-173, L193-194, L221-225; product-and-platform-plan D23 (L283), L330; ADR 0001 L29-31, L63-66; engine/hub/README L79-81; agent-board B11 (L349). Against: ADR 0005, ADR 0002 note (L7-14), path.md decision 1, `platform/store/Cargo.toml` with no SQLite dependency. | The hub, the link and every board are Postgres. SQLite remains only in the machine engine's operation journal and the kernel's capture journal, on each machine (path.md decision 1, still the operator's to confirm). The offline client queue of ADR 0002 is not built. |
-| X3 | ClickHouse required or optional | ADR 0001 L8, L32; release plan L170, L222; agent-board B01 (L340); product-and-platform-plan §13 say required. agenthub-crate L19 ("ClickHouse as a requirement" is a non-goal) and path.md 4.8 say optional. The compose stack ships it (`compose.yaml:53`) and the hub serves boards while it is down (`compose.yaml:82`). | ClickHouse is part of the compose stack and optional for the hub: the hub serves without it and reports analytics degraded. Amend ADR 0001. |
+| X3 | ClickHouse required or optional | ADR 0001 L8, L32; release plan L170, L222; agent-board B01 (L340); product-and-platform-plan §13 say required. agenticff-crate L19 ("ClickHouse as a requirement" is a non-goal) and path.md 4.8 say optional. The compose stack ships it (`compose.yaml:53`) and the hub serves boards while it is down (`compose.yaml:82`). | ClickHouse is part of the compose stack and optional for the hub: the hub serves without it and reports analytics degraded. Amend ADR 0001. |
 | X4 | Product order | release plan (R1, R2, R3; P00 to P12; 2026-11-10); product-and-platform-plan (P0 site, G0 to G5); roadmap.md L32-37 (core lane, and a cloud lane that "can start now"); free-edition L188-201; path.md (phases 0 to 9, cloud after Phase 9, L52-55, L174); one-user-edition (phases 0 to 5 by the operator's 2026-11-18 priority). roadmap L13 already defers to path.md; plans/README L23 and AGENTS L17 still point at the release plan. | path.md decides order and "done"; one-user-edition.md orders the increments inside it; the cloud waits until path.md is proven. docs/product.md states this once and links both. Retire the release plan, product-and-platform-plan and roadmap.md as order documents. |
 | X5 | Default distribution | product-and-platform-plan D21 (L281): "hosted by default", a free account required; §13 tier table. editions 2026-11-18 (L57-70) and path.md L39-55: the standalone GitHub release first, free, one user, self-hosted; D25 (L285): built-in sign-in, Nomen optional. | The standalone self-hosted release comes first. The hosted service is the Shippin build, later. |
 | X6 | Commercial repository and name | release plan L11-13 ("WardenMesh", the repository "does not exist"); AGENTS L36 ("WardenMesh"); issue-lifecycle plan. editions L9, L29-31 and cloud-edition L120: `shippinAI/devagotchi-cloud`, made 2026-11-14. cloud-edition L135 says it does not exist. one-user-edition L52: the commercial version is powered by Shippin.AI, built by wiredFRONT LLC and AngryVibes LLC. | `shippinAI/devagotchi-cloud` exists. WardenMesh is retired as a name. Fix cloud-edition L135 and AGENTS L36. |
@@ -234,7 +234,7 @@ means the code and the plans do not settle it.
 | X8 | Self-hosted update channel | self-hosted-and-provenance S1 (L39), deploy/compose/README L104, L123-127 and deploy/proxmox/README L28-29: `:latest`. alpha-stage-obvious M2 and texas-baseline M2 (L36): `:main` by default. path.md 0.1 (L67): pass `--channel main` until a stable tag. one-user-edition decision 1 (L915-918): keep S1 and cut v0.1.1. | Operator (one-user-edition decision 1). Until then the deploy READMEs say what the scripts do today. |
 | X9 | Tenancy in the default build | cloud-edition L123-126 (2026-11-11 ruling: tenancy stays in core, superseded); editions L8 and free-edition R4: tenancy becomes its own crate out of the default build (not started). Increment 225 hides the multi-user pages at runtime on a one-user hub. | The one-user hub hides the multi-user surfaces now (225); R4 still has to take tenancy out of the binary. |
 | X10 | The first release tag | roadmap D3 and cloud-edition C1: tag `v0.1.0-alpha.1`. CHANGELOG L230, L239 and deploy/compose/README L126 still name it. v0.1-release-readiness L30-35, free-edition L203-208 and README L17-22: the operator re-cuts `v0.1.0`; alpha.1 was never tagged. one-user-edition decision 1 (L917): never re-cut v0.1.0, since machines would answer `already_on`; cut v0.1.1. | Operator. docs/product.md records the decision once; the other documents link it. |
-| X11 | AgentHub licence | The main repository is FSL-1.1-ALv2 (LICENSE, editions L7). path.md 4.9 and decision 3: the AgentHub submodule is still BUSL-1.1 (`agenthub/LICENSE`). | Operator (path.md decision 3). |
+| X11 | AgenticFF licence | The main repository is FSL-1.1-ALv2 (LICENSE, editions L7). path.md 4.9 and decision 3: the AgenticFF submodule is still BUSL-1.1 (`agenticff/LICENSE`). | Operator (path.md decision 3). |
 | X12 | Superseded identity documents still edited | docs/identity.md L3-6 and docs/plan/hub-auth-and-identity.md L3-6 say they describe nothing current. one-user-edition L82, L167, L180 list docs/identity.md as a file to change, and its L150-166 is current. | Move the Machines section to engine/hub/README; docs/auth.md is the sign-in reference; retire both. |
 | X13 | Host identity | product-and-platform-plan L544 says Platinum "is the Texas server". The operator's own host map says they are different hosts. | Delete the line with the document. No document should name which host is which. |
 | X14 | Desktop Commander tools Devagotchi lacks | free-edition L39 lists `list_processes`, `kill_process`, `get_config`, `set_config_value`, `get_recent_tool_calls` as missing; path.md 0.6 lists tools the hosted hub lacks. `.ai/docs/desktop-commander-parity.md` (L17-46) and one-user-edition L35-48 say they are present. | `.ai/docs/desktop-commander-parity.md` is canonical. |
@@ -242,7 +242,7 @@ means the code and the plans do not settle it.
 | X16 | Where contracts live | AGENTS L39 and .ai/docs/capture.md L8: `platform/contracts/src/lib.rs`. The tree has family modules; the patterns index C11 and G10 make that the rule. | Family modules re-exported from lib.rs (B0 text for AGENTS L39). |
 | X17 | Number of board tools | agent-board L167 ("Nineteen tools") and L362 ("17 tools"). The hub registers 24 `board_*` tools. | Do not state a count in prose; name the router, or let `tools/list` answer. |
 | X18 | Which document owns product decisions | AGENTS L65, agent-board L5, performance spec L5, devagotchi/README L44, .ai/patterns/README L17 (and the new README's G14.6), security-baseline L6, task-graph-and-mesh-contract L7 (and its website copy), the root `llms.txt` L17, README L106 and L120 all name product-and-platform-plan as the master. | `docs/product.md`. Change each link when product-and-platform-plan retires. |
-| X19 | Standalone scope versus the one-user order | path.md L39-51: step 1 is Desktop Commander, AgentHub limited, the plugins, installed from the release. one-user-edition L4-13: the operator's order is Desktop Commander tools, Shippin sign-in and a management section, the update path, Android, then the popup, email approvals and plugins; L57-62 brings the plugins forward after M1. | Not a conflict of content, only of order. docs/product.md states the scope (path.md) and the order (one-user-edition.md, including the plugins-forward clarification). |
+| X19 | Standalone scope versus the one-user order | path.md L39-51: step 1 is Desktop Commander, AgenticFF limited, the plugins, installed from the release. one-user-edition L4-13: the operator's order is Desktop Commander tools, Shippin sign-in and a management section, the update path, Android, then the popup, email approvals and plugins; L57-62 brings the plugins forward after M1. | Not a conflict of content, only of order. docs/product.md states the scope (path.md) and the order (one-user-edition.md, including the plugins-forward clarification). |
 | X20 | Increment 211 status | one-user-edition 211 plans the README fix and a `readme_truth.rs` test. At 2b3feec README L5, L7, L133 are unchanged and the test does not exist. | 211 is open. This map's README FIX list is that work. |
 
 ## Proposed structure
@@ -273,14 +273,14 @@ means the code and the plans do not settle it.
 | Security baseline | `SECURITY.md`, `docs/security-baseline.md` |
 | Hosting and cache decisions | ADRs 0001 (amended), 0003, 0004 |
 | Proposed graph and mesh | `docs/task-graph-and-mesh-contract.md` (the website copy generated from it) |
-| Benchmarks | `docs/agenthub-benchmark-plan.md` (with the performance spec folded in) |
+| Benchmarks | `docs/agenticff-benchmark-plan.md` (with the performance spec folded in) |
 | Operating a hub | `engine/hub/README.md` (later split per domain), `docs/deploy.md`, `deploy/compose/README.md`, `deploy/linux/README.md`, `deploy/proxmox/README.md`, `deploy/devspace/README.md`, `deploy/compose/site/README.md` |
 | Machines and link | `runtime/link/README.md` |
 | Clients and plugins | `plugins/README.md`, the two skills, `engine/connectors/README.md`, `.ai/patterns/connectors.md` |
 | Inspector and website | `apps/desktop/README.md`, `apps/website/README.md` |
 | Served pages | `engine/hub/site/default/content/*.md` |
 | Evidence and history | `CHANGELOG.md`, `verification/README.md`, `audit/README.md`, `docs/devagotchi/README.md` (Go ledger) |
-| Plans that remain (open, or holding live decisions: kernel.md's K1-K5 are done) | `.ai/dev/plans/`: agenthub-crate, agenthub-factory, ai-sessions, browser-experience, cloud-edition, connections-gateway, dormancy-and-reauth, free-edition, hub-settings, kernel, landing, mobile-experience, plugins, self-hosted-and-provenance, structure-cleanup, texas-baseline, vibe-coder, plus README and TEMPLATE |
+| Plans that remain (open, or holding live decisions: kernel.md's K1-K5 are done) | `.ai/dev/plans/`: agenticff-crate, agenticff-factory, ai-sessions, browser-experience, cloud-edition, connections-gateway, dormancy-and-reauth, free-edition, hub-settings, kernel, landing, mobile-experience, plugins, self-hosted-and-provenance, structure-cleanup, texas-baseline, vibe-coder, plus README and TEMPLATE |
 
 ### Fold
 
@@ -290,20 +290,20 @@ means the code and the plans do not settle it.
 | `.ai/dev/plans/desktop-commander-parity.md` | `.ai/docs/desktop-commander-parity.md`, one-user increments 212-224 |
 | `.ai/dev/plans/roadmap.md` | `cloud-edition.md` (gate, D1-D5); plans/README (track list) |
 | `.ai/dev/plans/v0.1-release-readiness.md` | factory F22 (M5); docs/product.md (tag decision) |
-| `docs/agenthub-factory-board-plan.md` | `.ai/dev/plans/agenthub-factory.md` |
+| `docs/agenticff-factory-board-plan.md` | `.ai/dev/plans/agenticff-factory.md` |
 | `docs/identity.md` (Machines section) | `engine/hub/README.md` |
-| `docs/performance-and-experience-spec.md` | `docs/agenthub-benchmark-plan.md`, path.md 5.8-5.9 |
-| `docs/spec-ticket-anchors.md` (open items only) | `.ai/dev/plans/agenthub-factory.md` |
+| `docs/performance-and-experience-spec.md` | `docs/agenticff-benchmark-plan.md`, path.md 5.8-5.9 |
+| `docs/spec-ticket-anchors.md` (open items only) | `.ai/dev/plans/agenticff-factory.md` |
 | `docs/implementation-and-release-plan.md` (R1 walkthrough, client matrix, mail) | path.md Phase 0 proofs, `.ai/docs/adapters.md`, `engine/hub/README.md` |
 | `docs/product-and-platform-plan.md` (live rulings, §14) | `docs/product.md`, `docs/auth.md` |
 | `apps/website/public/reference/task-graph-and-mesh-contract.md` | generated from `docs/task-graph-and-mesh-contract.md` |
 
 ### Retire
 
-Delete (git keeps them): `.ai/dev/plans/agenthub-module.md`, `ai-development-capture.md`,
+Delete (git keeps them): `.ai/dev/plans/agenticff-module.md`, `ai-development-capture.md`,
 `alpha-stage-obvious.md`, `api-keys.md`, `group-settlement.md`, `license.md` (after its M4
 moves), `mirror-fallback.md`, `mobile-navigation.md`, `notes-that-reach-them.md`,
-`phone-fit.md`, `structure-cleanup-map.md`; `docs/agenthub-issue-lifecycle-and-wardenmesh-plan.md`,
+`phone-fit.md`, `structure-cleanup-map.md`; `docs/agenticff-issue-lifecycle-and-wardenmesh-plan.md`,
 `docs/plan-phone-and-signals.md`, `docs/plan/hub-auth-and-identity.md`,
 `docs/spec-first-connect.md`, `docs/spec-machine-update.md` (after the code headers that name
 it are repointed), `docs/spec-phone-app.md`, and, after their folds, `docs/identity.md` and
@@ -319,12 +319,12 @@ archive's `devagotchi-foundation/README.md`), `docs/implementation-guide.md`,
 
 AGENTS L17, L65; `.ai/README.md` (patterns rows); `.ai/patterns/README.md` L17 and the new
 README's G14.6; `.ai/docs/lifecycle.md` L38; `.ai/docs/desktop-commander-parity.md` L12;
-`.ai/dev/plans/README.md` L12, L16-23; `agenthub-crate.md` L20; `agenthub-factory.md` L13-15,
+`.ai/dev/plans/README.md` L12, L16-23; `agenticff-crate.md` L20; `agenticff-factory.md` L13-15,
 L18; `ai-sessions.md` L16; `browser-experience.md` L13; `cloud-edition.md` L12-13;
 `connections-gateway.md` L16-17; `kernel.md` L19; `mobile-experience.md` L12-13;
 `mobile-navigation.md` L10; `one-user-edition.md` L25, L82, L167, L180, L311; `path.md` L161,
 L171; `plugins.md` L16; `self-hosted-and-provenance.md` L19; `free-edition.md` L18, L20;
-`structure-cleanup.md` L15, L18; `docs/agent-board.md` L5; `docs/agenthub-benchmark-plan.md`
+`structure-cleanup.md` L15, L18; `docs/agent-board.md` L5; `docs/agenticff-benchmark-plan.md`
 L4, L70; `docs/devagotchi/README.md` L44; `docs/security-baseline.md` L6;
 `docs/task-graph-and-mesh-contract.md` L7 and its website copy; the root `llms.txt` L17;
 `engine/hub/README.md` L1148; `README.md` L106, L120. Code and script headers that name

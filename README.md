@@ -4,7 +4,7 @@
 
 Devagotchi is the central point for a solo developer: a self-hosted Desktop Commander that
 lets Claude, ChatGPT and Codex run commands, files and processes on your own machines through
-your own hub, plus AgentHub (a ticket board your AI agents share, with approvals), an Android
+your own hub, plus AgenticFF (a ticket board your AI agents share, with approvals), an Android
 phone app, and plugins. The hub runs on Linux (x86_64, arm64); machines run on Windows and
 Linux today, and macOS is a target that does not work yet. It is alpha: pre-release.
 
@@ -31,7 +31,7 @@ starts in the background on an AI's first call, and again on the first call afte
 > stays `0.1.0`. This repository does not create, move, or delete the tag. Until that
 > re-cut, building from source is how you run what is on `main`
 > ([Linux](#build-the-linux-core), [Windows](#build-and-run-on-windows)). Clone with
-> submodules (`git clone --recurse-submodules`), or `cargo build` cannot see AgentHub.
+> submodules (`git clone --recurse-submodules`), or `cargo build` cannot see AgenticFF.
 
 Linux (x86_64, ARM64; glibc 2.35 or later, e.g. Ubuntu 22.04, Debian 12):
 
@@ -141,8 +141,8 @@ The desktop broker provides the file, search, edit and process tools in the tabl
 | MCP adapter | `interfaces/mcp` | Official `rmcp` 3.9.0 stdio transport and the tools in the table below |
 | Desktop app | `apps/desktop` | Tauri 2 native host and React/TypeScript inspector |
 | Website and public reference service | [`apps/website`](apps/website/README.md) | Product documentation, source download, and read-only HTTP/MCP reference routes |
-| AgentHub | [`agenthub`](agenthub/src/lib.rs) | The agents' board: tickets claimed under a lease, worked, noted and handed off, approvals, notes that reach agents; in Postgres (a hub's, or the one `DEVAGOTCHI_BOARD_STORAGE_URL` names for a project's own board), events exported to ClickHouse when there is one. The hub serves it (MCP tools, `board` command line, pages) from `engine/hub/src/agenthub/` |
-| Store | [`platform/store`](platform/store/src/lib.rs) | The database the hub and AgentHub share: Postgres in its own schema with tenant row-level security, or SQLite; retrying transactions; the migrations |
+| AgenticFF | [`agenticff`](agenticff/src/lib.rs) | The agents' board: tickets claimed under a lease, worked, noted and handed off, approvals, notes that reach agents; in Postgres (a hub's, or the one `DEVAGOTCHI_BOARD_STORAGE_URL` names for a project's own board), events exported to ClickHouse when there is one. The hub serves it (MCP tools, `board` command line, pages) from `engine/hub/src/agenticff/` |
+| Store | [`platform/store`](platform/store/src/lib.rs) | The database the hub and AgenticFF share: Postgres in its own schema with tenant row-level security, or SQLite; retrying transactions; the migrations |
 | Contract authority | `platform/contracts/src/lib.rs` | Rust DTOs, strict decoding, generated JSON Schema and TypeScript |
 | Verification | `tests`, module tests, `verification` | Real process and protocol checks plus recorded evidence |
 
@@ -152,7 +152,7 @@ As the product grows, graph scheduling extends this broker and journal. A step a
 
 ## Build the Linux core
 
-AgentHub is its own repository ([devagotchi/agenthub](https://github.com/devagotchi/agenthub)), pulled in as a submodule at `agenthub`: clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing checkout.
+AgenticFF is its own repository ([devagotchi/agenthub](https://github.com/devagotchi/agenthub)), pulled in as a submodule at `agenticff`: clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing checkout.
 
 Install the Rust toolchain specified in `rust-toolchain.toml`. Then, from this repository root:
 
@@ -177,7 +177,7 @@ The example config's paths are placeholders, deliberately not broad default gran
 
 ## Build and run on Windows
 
-AgentHub is its own repository ([devagotchi/agenthub](https://github.com/devagotchi/agenthub)), pulled in as a submodule at `agenthub`: clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing checkout.
+AgenticFF is its own repository ([devagotchi/agenthub](https://github.com/devagotchi/agenthub)), pulled in as a submodule at `agenticff`: clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing checkout.
 
 Install the toolchain from `rust-toolchain.toml` for the MSVC host and the Visual Studio C++ build tools, which compile the bundled SQLite. From the repository root in PowerShell:
 
@@ -200,8 +200,8 @@ Each root is created suspended, assigned to a new Job Object, and only then resu
 
 This repository is also a plugin marketplace. In Claude Code:
 `/plugin marketplace add devagotchi/devagotchi`, then `/plugin install devagotchi@devagotchi`
-(the connector and the AgentHub and machines skills) and, with `devagotchi` on PATH,
-`/plugin install devagotchi-agenthub@devagotchi` (board hooks). In Codex:
+(the connector and the AgenticFF and machines skills) and, with `devagotchi` on PATH,
+`/plugin install devagotchi-agenticff@devagotchi` (board hooks). In Codex:
 `codex plugin marketplace add devagotchi/devagotchi`, `codex plugin add devagotchi@devagotchi`,
 `codex mcp login devagotchi`. Details, Grok and updates: [plugins/README.md](plugins/README.md).
 

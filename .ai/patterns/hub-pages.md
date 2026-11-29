@@ -36,7 +36,7 @@ Two parts of the exemplar go when the target lands: its own origin check (157-16
 the layer of rule 2, and its own `Referrer-Policy` insert (138-142) goes, because rule 5 makes
 `same-origin` the default.
 
-`web/app/agenthub/ticket_actions.rs` (`act`) has the same shape, with `board_access` as one
+`web/app/agenticff/ticket_actions.rs` (`act`) has the same shape, with `board_access` as one
 more step.
 
 Supporting exemplars:
@@ -159,7 +159,7 @@ area needs next.
    - Redirects go through `safe_return_to` or are built locally.
    - Copy with markup goes through `site::text::Ctx::inline`.
    - `site::text::{escape_text, attr}` are only for the site's own landing text.
-   - *Check:* a `<b>` value comes back as `&lt;b&gt;` (`web/app/agenthub/ticket_tests.rs:100-102`).
+   - *Check:* a `<b>` value comes back as `&lt;b&gt;` (`web/app/agenticff/ticket_tests.rs:100-102`).
 
 7. **Every word is the site's.**
    - Titles, labels, buttons and refusals come from `pages::site().messages.<section>`, and
@@ -371,7 +371,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
   `app::person(state, headers, "/account")` (the layer does the origin). orgs: delete
   `signed_in`; `changer` calls `super::app::person`. account: `match app::person(..)`.
 - `web/app/connections.rs:155-175, 232-246` (`add`, `remove`), `web/app/machine.rs:157-177`
-  (`update`), `web/app/agenthub/ticket_actions.rs:52-69` (`act`), `web/app/me.rs:310-322`
+  (`update`), `web/app/agenticff/ticket_actions.rs:52-69` (`act`), `web/app/me.rs:310-322`
   (`save`), `web/app/keys.rs:199-209` (`gate`): six copies, in five files, of the origin check
   and the person guard. Only `machine.rs` and `ticket_actions.rs` add the waiting gate.
   `connections.rs` runs person before origin, with its own English refusals. No write happens
@@ -419,7 +419,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 
 - `web/pages/head.rs:143-146` (`render`): the default is `no-referrer`, so every form
   navigation POST carries `Origin: null`. 13 places opt in to `same-origin` by hand:
-  `app/agenthub/ticket.rs:410`, `app/connections.rs:144`, `app/keys.rs:177`,
+  `app/agenticff/ticket.rs:410`, `app/connections.rs:144`, `app/keys.rs:177`,
   `app/machine.rs:140`, `device.rs:148`, `hub_settings.rs:268`, `oauth.rs:477`,
   `offers.rs:65`, `pages.rs:388`, `pages.rs:591`, `passkeys.rs:471`, `providers.rs:824`,
   `sign_in.rs:45`. Missing it once broke OAuth Connect (`oauth.rs:472-475`). -> Set
@@ -490,6 +490,6 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
   `layout.file-size-cap` baseline entry (`.ai/rules/layout/file-size-cap/baseline.txt`). `landing` moves in S8 to `site/web/landing/mod.rs`
   (`.ai/dev/plans/structure-cleanup-map.md:223`).
 - `web/{analytics,claim,discovery,hub_settings,hub_settings_live,hub_settings_mail,hub_settings_sinks,landing,media,naming,operator,passkey,shippin,site,walkthrough}_tests.rs`,
-  `web/app/approval_tests.rs`, `web/app/agenthub/ticket_tests.rs`: 17 `*_tests.rs` files beside
+  `web/app/approval_tests.rs`, `web/app/agenticff/ticket_tests.rs`: 17 `*_tests.rs` files beside
   code (G10). -> Each moves once, with its domain in S8, as a rename with the nextest count
   unchanged. No interim move.

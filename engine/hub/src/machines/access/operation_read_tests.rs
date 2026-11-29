@@ -1,7 +1,7 @@
 use super::*;
 use super::{admission_tests::call, broker_tests::links, request_tests::Fixture};
 use crate::store;
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     Actor,
     policy::{Effect, Rule, Subject, catalog as policy},
 };

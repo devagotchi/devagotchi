@@ -13,9 +13,9 @@ impl Accounts {
     ) -> BridgeResult<Vec<Agent>> {
         if after.is_some_and(|cursor| {
             cursor.split_once('/').is_none_or(|(account, id)| {
-                !valid_account_id(account) || !devagotchi_agenthub::valid_name(id)
+                !valid_account_id(account) || !devagotchi_agenticff::valid_name(id)
             })
-        }) || role.is_some_and(|role| !devagotchi_agenthub::valid_name(role))
+        }) || role.is_some_and(|role| !devagotchi_agenticff::valid_name(role))
         {
             return Err(BridgeError::new("invalid", "invalid roster cursor or role"));
         }

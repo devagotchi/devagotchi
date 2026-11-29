@@ -31,7 +31,7 @@ The one-user edition's work is ordered as increments in
 [one-user-edition.md](one-user-edition.md) (operator, 2026-11-18).
 
 The operator's words: "the stand alone offering of devagotchi needs to cover just desktop
-commander, and the agenthub is limited, the application to be pushed the plugins that all
+commander, and the agenticff is limited, the application to be pushed the plugins that all
 needs to be truly built and setup in this project so we can finally focus on the
 admin/shippin module that would allow us to either deploy a managed instance, or offer a
 tailored commercial signup offering free tier and more".
@@ -49,7 +49,7 @@ tailored commercial signup offering free tier and more".
      desktop commander offers and more");
    - Desktop Commander, all of it: row 5.1, on this computer with no hub (row 5.4) and through
      a hub to every machine (Phase 2);
-   - AgentHub, limited (decision 7 below proposes the line);
+   - AgenticFF, limited (decision 7 below proposes the line);
    - the plugins for Claude, Codex and Grok, built and set up in this repository: rows 5.2 to 5.5;
    - installed from the release as a stranger would: rows 0.0 to 0.6, 8.3.
 2. **Then the admin/Shippin module**, in its own repository: deploy a managed instance for a
@@ -108,26 +108,26 @@ Nothing new is built until this phase has run once; what it finds is fixed first
 | 3.4 | not every ticket needs approval when the person says so | built (standing approvals, approve ahead) | a kind approved ahead skips the phone |
 | 3.5 | phone approvals for the scary things: deploys, migrations, push to main, spend over a limit | absent: approvals are advisory; nothing checks commands | a push to main waits for the phone |
 
-## Phase 4: AgentHub
+## Phase 4: AgenticFF
 
 | # | Feature | In the code today | Proof |
 |---|---|---|---|
-| 4.1 | **scan the project folders and get tickets**: a library of the plans and TODOs AI tools write, preview, then import | built: `devagotchi board scan [PATH] [--import]` (increment 189, #240, agenthub #4): rule files for Kiro, spec-kit, Cursor, Claude, `.ai/` plan tables, plan files, checklists and code markers; preview, import once by fingerprint, on a local board and a hub's Postgres board (proven in CI's `hub (postgres)`). An importer's `origin` (`{path, item, revision?, content_sha256?}`) makes a ticket once per board, atomically, with immutable provenance; a changed import is `source_conflict` (increment 205, [factory](agenthub-factory.md) F5a); `board scan` does not pass one yet ([factory](agenthub-factory.md) F5b, F5c). Not yet: closing a ticket when its checkbox is ticked, an MCP `board_scan` tool. Next (absorbed 2026-11-18 from the 2026-11-06 project plan): the scan's evidence and `board_scan` ([factory](agenthub-factory.md) F5b), a reviewable import on the pages (F5c, where a ticked box proposes a completion and never makes one silently), a project bound to its verified repository (F1b) | `devagotchi board scan` on a real repo on Texas, preview, import, tickets on the phone; a second scan imports nothing twice ([factory](agenthub-factory.md) F5) |
+| 4.1 | **scan the project folders and get tickets**: a library of the plans and TODOs AI tools write, preview, then import | built: `devagotchi board scan [PATH] [--import]` (increment 189, #240, agenticff #4): rule files for Kiro, spec-kit, Cursor, Claude, `.ai/` plan tables, plan files, checklists and code markers; preview, import once by fingerprint, on a local board and a hub's Postgres board (proven in CI's `hub (postgres)`). An importer's `origin` (`{path, item, revision?, content_sha256?}`) makes a ticket once per board, atomically, with immutable provenance; a changed import is `source_conflict` (increment 205, [factory](agenticff-factory.md) F5a); `board scan` does not pass one yet ([factory](agenticff-factory.md) F5b, F5c). Not yet: closing a ticket when its checkbox is ticked, an MCP `board_scan` tool. Next (absorbed 2026-11-18 from the 2026-11-06 project plan): the scan's evidence and `board_scan` ([factory](agenticff-factory.md) F5b), a reviewable import on the pages (F5c, where a ticked box proposes a completion and never makes one silently), a project bound to its verified repository (F1b) | `devagotchi board scan` on a real repo on Texas, preview, import, tickets on the phone; a second scan imports nothing twice ([factory](agenticff-factory.md) F5) |
 | 4.2 | import from GitHub Issues/Projects, Linear, Jira, CSV, Notion | partial: live GitHub webhook only, no backfill | a repo's open issues imported once |
 | 4.3 | assign agents | built (roster worked out, not editable per board) | assign from the phone; the agent is told |
 | 4.4 | hierarchy configurable in the UI (Org → Project → Area → Epic → Ticket by default) | absent | switch baselines on a board's settings |
 | 4.5 | members, teams, projects and resources managed on the web | partial: orgs, teams, roles, projects; machines not shared per org or team | an org shares a machine with a team |
 | 4.6 | hooks: prime, re-prime after compaction, heartbeat, stop gate, write gate | partial: no write gate; Codex plugin ships no hooks | Claude Code and Codex on Texas show each hook firing |
 | 4.7 | ClickHouse stats and visuals, signals | partial: events exported; one number on the org page; no charts | a board's charts on the phone |
-| 4.8 | AgentHub its own repo and module, its own prefix tables, the hub's Postgres or its own, ClickHouse optional | partial: own repo and `board_` tables; cannot use a separate Postgres; shares schema `devagotchi` | a board on its own Postgres |
-| 4.9 | AgentHub's licence | the submodule is still BUSL-1.1 | operator decides (below) |
+| 4.8 | AgenticFF its own repo and module, its own prefix tables, the hub's Postgres or its own, ClickHouse optional | partial: own repo and `board_` tables; cannot use a separate Postgres; shares schema `devagotchi` | a board on its own Postgres |
+| 4.9 | AgenticFF's licence | the submodule is still BUSL-1.1 | operator decides (below) |
 
 ## Phase 5: Desktop Commander parity and the plugins
 
 | # | Feature | In the code today | Proof |
 |---|---|---|---|
 | 5.1 | every Desktop Commander capability | partial: tool by tool in [.ai/docs/desktop-commander-parity.md](../../docs/desktop-commander-parity.md) (#238): missing `write_pdf` (waits on the operator), PDF/Excel/DOCX reading and editing, search sessions (`stop_search`, `list_searches`; `search_files` pages by cursor instead), `give_feedback`, `get_tool_result` | DC's documented flows, each run from Claude against Texas |
-| 5.2 | the Claude plugin: connector to the person's own hub, skills, hooks | built: `plugins/devagotchi` (hub address set per install, skills `machines` and `agenthub`), `plugins/devagotchi-agenthub` (hooks), held to the hub's tool list by `mcp/tests/plugins.rs` | `/plugin install` in Claude Code, Desktop and claude.ai; it reaches Texas |
+| 5.2 | the Claude plugin: connector to the person's own hub, skills, hooks | built: `plugins/devagotchi` (hub address set per install, skills `machines` and `agenticff`), `plugins/devagotchi-agenticff` (hooks), held to the hub's tool list by `mcp/tests/plugins.rs` | `/plugin install` in Claude Code, Desktop and claude.ai; it reaches Texas |
 | 5.3 | the Codex plugin, as complete as Claude's | partial: a manifest only; its connector file (`plugins/devagotchi/.mcp.json`) names the placeholder `https://hub.example.com/mcp`, the hub address cannot be set, no hooks, and `plugins/README.md` says it uses the hosted hub | `codex plugin add`, signed in, reaches Texas; the hooks fire in a Codex session |
 | 5.4 | the plugins work with no hub: Devagotchi on this computer alone, as Desktop Commander does (`devagotchi mcp` over stdio, the local broker) | absent from the plugins: only `devagotchi connect` writes that setup (Claude Code, Codex, Claude Desktop) | install the plugin on a computer with no hub; Claude runs a command there |
 | 5.5 | Grok, through the Claude marketplace format | unchecked: "Not yet checked in a real Grok session" (`plugins/README.md`) | install in Grok Build; it reaches Texas |
@@ -168,10 +168,10 @@ Nothing new is built until this phase has run once; what it finds is fixed first
 | # | Feature | In the code today | Proof |
 |---|---|---|---|
 | 9.1 | no legacy in the schema: one baseline migration with the final table names in place of 0001 to 0030, migration history tables in schema `devagotchi` with prefixes, stale SQLite comments gone ([texas-baseline](texas-baseline.md) M5; its own plan, since it changes every existing hub's database) | absent | a fresh install on Texas from the one migration |
-| 9.2 | AgentHub's standalone board on Postgres too (decision 1 below; [structure-cleanup](structure-cleanup.md) S11) | done, increment 197 (2026-11-17): `board init` makes the board in the Postgres `DEVAGOTCHI_BOARD_STORAGE_URL` names, under a fixed local tenant; the SQLite board, its schema and upgrades are deleted; no importer (pre-release) | `rusqlite` gone from AgentHub's `Cargo.toml`; its tests run on Postgres |
+| 9.2 | AgenticFF's standalone board on Postgres too (decision 1 below; [structure-cleanup](structure-cleanup.md) S11) | done, increment 197 (2026-11-17): `board init` makes the board in the Postgres `DEVAGOTCHI_BOARD_STORAGE_URL` names, under a fixed local tenant; the SQLite board, its schema and upgrades are deleted; no importer (pre-release) | `rusqlite` gone from AgenticFF's `Cargo.toml`; its tests run on Postgres |
 | 9.3 | sign in through Cloudflare Access and Tailscale; Cloudflare Tunnel and Tailscale as machine link routes (D24); Wardenclyffe ([texas-baseline](texas-baseline.md) M6) | absent | Texas reached through each |
-| 9.4 | AgentHub as its own server with its own release, protection and the Devagotchi pin (ADR 0005, [texas-baseline](texas-baseline.md) M7) | absent: AgentHub is served by the hub | an AgentHub release installed alone |
-| 9.5 | the structure finished: each domain serves its own pages (decision 6), the other crates (S10), a test that every front door has its sections (S12) ([structure-cleanup](structure-cleanup.md), map in [structure-cleanup-map](structure-cleanup-map.md)) | S5 to S7 and S9 merged (#228 to #236, agenthub #1 to #3) | the layout tests, and `web/` left with the shell |
+| 9.4 | AgenticFF as its own server with its own release, protection and the Devagotchi pin (ADR 0005, [texas-baseline](texas-baseline.md) M7) | absent: AgenticFF is served by the hub | an AgenticFF release installed alone |
+| 9.5 | the structure finished: each domain serves its own pages (decision 6), the other crates (S10), a test that every front door has its sections (S12) ([structure-cleanup](structure-cleanup.md), map in [structure-cleanup-map](structure-cleanup-map.md)) | S5 to S7 and S9 merged (#228 to #236, agenticff #1 to #3) | the layout tests, and `web/` left with the shell |
 | 9.6 | **central logging via shippin.ai**: every hub's tool calls and events reach Shippin's logging (operator, 2026-11-17) | partial: the hub already streams its audit chain, board and tenancy events to any HTTPS endpoint (`notify/signals`, signal contract v1, `docs/signals.md`); Shippin's endpoint and how it takes them are not decided | a hub's calls seen in Shippin's logging |
 
 Only after Phase 9 is proven: the cloud edition ([cloud-edition](cloud-edition.md)).
@@ -187,11 +187,11 @@ Recorded in [editions](../../docs/editions.md), and placed where the work lands:
   multi-tenant `main` its basis), the standalone GitHub release (free, one user, no managing of
   other users or customers: free-edition R4 takes `/admin`'s People section and `/orgs` out of
   it), and managed deployments (they offer multi-tenancy).
-- AgentHub is provided either by Devagotchi or by a separate service Shippin hosts.
+- AgenticFF is provided either by Devagotchi or by a separate service Shippin hosts.
 - Devagotchi is the central point for a solo builder across tools, customers and services:
   integrations set up once, not per project; it follows behaviour, state, intent and history;
-  a new project is offered as a Devagotchi project with AgentHub, undoable from its settings
-  ([factory](agenthub-factory.md) F23).
+  a new project is offered as a Devagotchi project with AgenticFF, undoable from its settings
+  ([factory](agenticff-factory.md) F23).
 - The plugins and their local UI: [plugins](plugins.md) G11 to G15 (row 5.6).
 - Absorbed the same day: the Go hub's last two branches (free-edition D1b, D2b, D6, D7, H1;
   self-hosted S3; connections X10; cloud C9 to C11; plugins G10; factory F18) and the
@@ -199,7 +199,7 @@ Recorded in [editions](../../docs/editions.md), and placed where the work lands:
 
 ## Decisions for the operator
 
-1. **SQLite that remains.** The hub and the link are Postgres only, and so is AgentHub: its
+1. **SQLite that remains.** The hub and the link are Postgres only, and so is AgenticFF: its
    standalone board moved to Postgres (done, increment 197, 2026-11-17; 9.2). SQLite is left in
    two places:
    - the machine engine's operation journal, on each machine;
@@ -208,20 +208,20 @@ Recorded in [editions](../../docs/editions.md), and placed where the work lands:
    Proposal: keep the two machine-local journals (they are on-machine state, like a phone's
    offline cache). The operator decides.
 2. **Android**: the phone app only, or also as a machine the AI works on?
-3. **AgentHub's licence**: move it from BUSL-1.1 to FSL-1.1-ALv2 like the main repository?
+3. **AgenticFF's licence**: move it from BUSL-1.1 to FSL-1.1-ALv2 like the main repository?
 4. **"Python scans"**: should the scanners be written in Python, or should they scan Python and other
    projects? F5 proposes data-driven rule files, one per format.
-5. **Tracking**: these rows as tickets on an AgentHub board (in Postgres) on Texas, each with
+5. **Tracking**: these rows as tickets on an AgenticFF board (in Postgres) on Texas, each with
    its proof as the check, so progress shows on the phone.
 6. **Where a domain's pages live** ([structure-cleanup](structure-cleanup.md), "Ruling
    proposed"): each domain serves its own pages from `<domain>/web/`, and the hub's `web/`
    keeps only the shell (proposed), or `web/` stays and is nested by domain. Step S8 waits on it.
-7. **"AgentHub is limited" in the standalone edition**: where is the line? Proposed: the
+7. **"AgenticFF is limited" in the standalone edition**: where is the line? Proposed: the
    standalone edition keeps what one person and their AIs need: boards on the person's own hub
    (and the standalone board), tickets, claims and leases, notes, approvals on the phone, the hooks,
    `board scan`. The commercial module adds what teams and a business need: organisations,
    teams and shared machines (4.5), the configurable hierarchy (4.4), statistics in ClickHouse
-   (4.7), importers beyond `board scan` (4.2), AgentHub on its own Postgres (4.8). Nothing is
+   (4.7), importers beyond `board scan` (4.2), AgenticFF on its own Postgres (4.8). Nothing is
    removed from the code for this; the commercial build turns it on.
 8. **LiftOffDB** (open, operator 2026-11-18; not a commitment): a planned fork of Turso, built
    for concurrent writes, in tiers starter, managed and advanced with no capability lost per

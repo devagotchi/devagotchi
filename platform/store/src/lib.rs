@@ -1,7 +1,7 @@
-//! The Devagotchi store (`devagotchi-store`): the Postgres engine the hub and AgentHub share
+//! The Devagotchi store (`devagotchi-store`): the Postgres engine the hub and AgenticFF share
 //! (ADR 0001). It owns store_request_receipts; each domain brings its own migrations, with a
 //! version history of its own, and [`Store::open_in`] runs them in the order given (the hub's
-//! in `engine/hub/migrations`, AgentHub's in its own repository). Every table is in schema
+//! in `engine/hub/migrations`, AgenticFF's in its own repository). Every table is in schema
 //! `devagotchi`, named after its domain (`.ai/patterns/layout.md`, rule 8). The store
 //! installs its receipt migration last, after the caller has created any restricted role.
 //!

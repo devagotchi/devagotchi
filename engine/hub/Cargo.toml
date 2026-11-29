@@ -21,9 +21,9 @@ devagotchi-connectors = { workspace = true }
 devagotchi-ipc = { workspace = true }
 # The lexicon and the dictionary it hosts (`engine/kernel`, `src/kernel/`).
 devagotchi-kernel = { workspace = true }
-# The shared database (`platform/store`) and AgentHub, the board (`agenthub`).
+# The shared database (`platform/store`) and AgenticFF, the board (`agenticff`).
 devagotchi-store = { workspace = true }
-devagotchi-agenthub = { workspace = true }
+devagotchi-agenticff = { workspace = true }
 # The tool surface shared with the local adapter (`run`'s composition); no network in it.
 devagotchi-mcp = { path = "../../interfaces/mcp" }
 rmcp = { workspace = true, features = ["transport-streamable-http-server"] }

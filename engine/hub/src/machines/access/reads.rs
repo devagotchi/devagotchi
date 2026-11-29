@@ -1,6 +1,6 @@
 //! Scoped history projections. A decision or listing is never an execution permit.
 use super::*;
-use devagotchi_agenthub::Actor;
+use devagotchi_agenticff::Actor;
 use serde_json::Value;
 
 #[derive(Debug, Default, Deserialize)]

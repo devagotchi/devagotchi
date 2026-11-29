@@ -1,4 +1,4 @@
-//! Where AgentHub's board events go for statistics, set from the hub's settings page and kept in
+//! Where AgenticFF's board events go for statistics, set from the hub's settings page and kept in
 //! the store, so a person connects their own ClickHouse without touching a file or restarting.
 //! The password arrives here already sealed (`crate::sealed`). Each change is on the hub's home
 //! tenant's chain, naming where it points and never the password.

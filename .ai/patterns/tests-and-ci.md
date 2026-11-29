@@ -59,7 +59,7 @@ Known gaps, recorded here rather than hidden:
 
 Rust test against the store:
 
-- Fixture: `agenthub/src/tests/mod.rs`.
+- Fixture: `agenticff/src/tests/mod.rs`.
   - The module doc (:1-4) names `DEVAGOTCHI_TEST_POSTGRES_URL` and says each test skips
     without it. `pub(crate) use devagotchi_store::or_skip;` is :6.
   - `fixture() -> Option<Fixture>` (:22-29) documents the runtime flavor its calls need.
@@ -67,7 +67,7 @@ Rust test against the store:
 - Time: `Fixture::advance` (:32-82) moves the stored lease and standing-authorization times
   instead of sleeping, because the board decides on Postgres's clock (G9).
 - Test: `expired_lease_goes_back_to_ready_and_the_old_fence_is_rejected`
-  (`agenthub/src/tests/lanes.rs:213-244`). The fixture is its first statement, its name
+  (`agenticff/src/tests/lanes.rs:213-244`). The fixture is its first statement, its name
   is a falsifiable sentence, every fallible call is labelled with `.expect("..")` or
   `.expect_err("..")`, it moves time with `f.advance(60_001)`, and the one non-obvious step
   carries a comment.
@@ -163,7 +163,7 @@ rewrite plan cite them.
      asserts it is not CI, and it says why it skips. AGENTS.md forbids hidden test skips.
 6. **Every store-backed test runs with Postgres in CI** (G13: `hub-postgres` runs
    `rdeps(devagotchi-store)`). That filter is exactly the crates that enable the store's
-   `testing` feature: store, agenthub, hub and devagotchi. No hand-kept package list.
+   `testing` feature: store, agenticff, hub and devagotchi. No hand-kept package list.
 7. **No fixed sleep stands in for a condition** (G9). In particular:
    - Ordering: wait for a signal that the other side is parked.
    - Proving that nothing happens: wait a window derived from the injected duration, or for a
@@ -250,7 +250,7 @@ here.
 
 ## The canonical test
 
-From `agenthub/src/tests`, as it is at main:
+From `agenticff/src/tests`, as it is at main:
 
 ```rust
 // tests/mod.rs
@@ -407,7 +407,7 @@ Final receipt for B6: junit from hub-postgres shows 0 `SKIPPED:` lines.
 
 ## Known violations
 
-Verified at main 2b3feec (submodule `agenthub` at 5c1499c). Each entry is
+Verified at main 2b3feec (submodule `agenticff` at 5c1499c). Each entry is
 `file (symbol): problem -> rewrite`.
 
 ### Rule 1 (the name is a claim)
@@ -418,18 +418,18 @@ Verified at main 2b3feec (submodule `agenthub` at 5c1499c). Each entry is
 
 ### Rule 3 (one store fixture shape)
 
-- `engine/hub/src/store/mod.rs` (`testing::stores`, :86-89) and `agenthub/src/tests/mod.rs` (`stores`, :115-118): turn an `Option` into a 0-or-1 `Vec` so callers can loop. -> delete both; callers write `let test = or_skip!(testing::postgres());` (AgentHub: `or_skip!(super::postgres())`).
+- `engine/hub/src/store/mod.rs` (`testing::stores`, :86-89) and `agenticff/src/tests/mod.rs` (`stores`, :115-118): turn an `Option` into a 0-or-1 `Vec` so callers can loop. -> delete both; callers write `let test = or_skip!(testing::postgres());` (AgenticFF: `or_skip!(super::postgres())`).
 - `engine/hub/src/ops/tests.rs` (`stores`, :20-27; loops :101, :257), `engine/hub/src/workflows/tests.rs` (`stores`, :68-75; loops :244, :397, :482, :628, :680, :795, :1005, :1214, :1497), `engine/hub/src/offers/tests.rs` (`stores`, :22-29; loops :109, :314, :486), `engine/hub/src/tenancy/tests/access.rs` (`stores`, :69-76; loops :80, :260): four identical `Vec<Option<String>>` copies; every loop runs zero times without Postgres. -> delete the four; each test opens with `let hub = or_skip!(hosted_with(..));` (see the `hosted_on` entry).
 - `engine/hub/src/ops/web/tests/analytics.rs` (`the_operator_sees_the_counts_and_the_funnel_move_and_nobody_else_sees_anything`, :50-57) and `engine/hub/src/tenancy/web/tests/operator.rs` (`the_operator_lets_a_waiting_person_in_and_their_next_call_works`, :91-98): the same `Vec<Option<String>>` built inline from `empty_postgres`, then `for store in stores`. -> open with `let hub = or_skip!(..)` on the split fixture (see the `hosted_on` entry).
 - `engine/hub/src/identity/accounts/tests.rs` (`stores` :6, `hosted_stores` :785), `engine/hub/src/identity/accounts/claim/tests.rs` (`stores`, :9), `engine/hub/src/identity/accounts/oauth/tests.rs` (`stores`, :14), `engine/hub/src/identity/accounts/sessions/tests.rs` (`stores`, :13), `engine/hub/src/identity/accounts/tenants/tests.rs` (`stores`, :22), `engine/hub/src/tenancy/access/tests.rs` (`stores`, :44): seven wrappers return `Vec<(TestStore, Accounts)>` (`Arc<Accounts>` in `tenancy/access`) for tests to loop over. -> each becomes `async fn accounts(..) -> Option<(TestStore, Accounts)>` (or `hosted_accounts`) built with `testing::postgres().await?`; tests write `let (_store, accounts) = or_skip!(accounts());` and lose one indent.
-- Direct `for .. in testing::stores().await` loops, 16 sites: `engine/hub/src/identity/accounts/passwords/tests.rs:7`; `engine/hub/src/tenancy/operator/tests.rs:27`; `engine/hub/src/tenancy/orgs/tests.rs:29,58,146,290,345`; `engine/hub/src/ops/analytics/tests.rs:317,421,478,527`; `engine/hub/src/store/tests.rs:43,53,92,200`; `engine/hub/src/agenthub/tests/hosted.rs:16`. -> `let test = or_skip!(testing::postgres());` and un-indent the body.
-- `agenthub/src/tests/hosted.rs` (:17, :294) and `agenthub/src/tests/hosted_lifecycle.rs` (:15, :152): `super::stores()` loops beside the exemplar fixture. -> `let test = or_skip!(super::postgres());`. This lands in the devagotchi/agenthub repo first, then the submodule moves (B3).
+- Direct `for .. in testing::stores().await` loops, 16 sites: `engine/hub/src/identity/accounts/passwords/tests.rs:7`; `engine/hub/src/tenancy/operator/tests.rs:27`; `engine/hub/src/tenancy/orgs/tests.rs:29,58,146,290,345`; `engine/hub/src/ops/analytics/tests.rs:317,421,478,527`; `engine/hub/src/store/tests.rs:43,53,92,200`; `engine/hub/src/agenticff/tests/hosted.rs:16`. -> `let test = or_skip!(testing::postgres());` and un-indent the body.
+- `agenticff/src/tests/hosted.rs` (:17, :294) and `agenticff/src/tests/hosted_lifecycle.rs` (:15, :152): `super::stores()` loops beside the exemplar fixture. -> `let test = or_skip!(super::postgres());`. This lands in the devagotchi/agenthub repo first, then the submodule moves (B3).
 - `engine/hub/src/machines/link/tests.rs` (`links!`, :16-24; uses :88, :174, :196, :235, :281, :325, :337, :370, :421, and `engine/hub/src/machines/link/tests/container.rs:33`): a private copy of `or_skip!` (`None => return`). -> delete it; write `let links = or_skip!(test_links(dir.path()));` at each use.
 - `runtime/devagotchi/tests/hub_recovery.rs` (`hub_set_password_reads_stdin_keeps_the_owner_and_never_prints_the_password`, :19-22), `engine/hub/src/cli/tests.rs` (:258-260), `engine/hub/src/identity/cli/tests.rs` (:66-68, :187-189): sync tests hand-write `let Some(url) = runtime.block_on(empty_postgres()) else { return }`. -> add `or_skip_blocking!(runtime, fixture)` to `store::testing` and write `let url = or_skip_blocking!(runtime, empty_postgres());`.
 - `platform/store/src/tests.rs` (`the_hub_role_is_taken_only_where_the_database_granted_it`, :78-80): a hand-written let-else. -> `let url = or_skip!(testing::empty_postgres());`.
 - `engine/hub/src/identity/accounts/api_keys/tests.rs` (`keys_hold_on_postgres`, :257-259) and `engine/hub/src/identity/preferences/tests.rs` (`preferences_hold_on_postgres_under_row_level_security`, :185-187): `if let Some(test) = testing::postgres().await { .. }` skips silently. -> `let test = or_skip!(testing::postgres());`, then call the helper.
 - `engine/hub/src/identity/accounts/tenants/tests.rs` (`stores_from_before_tenants`, :61-66): builds a 0-or-1 `Vec` through `if let Some(url) = empty_postgres()`. -> return `Option<(String, TempDir)>` with `empty_postgres().await?`, and `or_skip!` at the call site.
-- `engine/hub/src/tenancy/tests/tenants.rs` (`hosted_on` :38, `hosted_with` :43, `hosted_with_ingress` :55), with the `run(None)` and `pages(None)` wrappers at `engine/hub/src/agenthub/tests/ahead.rs:146`, `engine/hub/src/agenthub/tests/notes.rs:139`, `engine/hub/src/connections/tests.rs:287`, `engine/hub/src/identity/tests/keys.rs:192`, `engine/hub/src/identity/tests/me.rs:276`, `engine/hub/src/tenancy/tests/orgs.rs:253,434`, `engine/hub/src/settings/web/tests/admin.rs:254`, and the same `store: Option<&str>` argument on `hub_on` (`engine/hub/src/ops/tests.rs:30`, `engine/hub/src/workflows/tests.rs:57`, `engine/hub/src/tenancy/web/tests/operator.rs:56`) and `hub_with` (`engine/hub/src/tenancy/tests/access.rs:46`): a `store: Option<&str>` where `None` means "make one", and thin tests that hide the fixture in a helper. -> split into `hosted_with(extra) -> Option<Hosted>` (makes its own database) and `hosted_on_store(url, extra) -> Hosted` for a test that reopens one; inline each wrapper so the test opens with `let hub = or_skip!(hosted_with(..));`.
+- `engine/hub/src/tenancy/tests/tenants.rs` (`hosted_on` :38, `hosted_with` :43, `hosted_with_ingress` :55), with the `run(None)` and `pages(None)` wrappers at `engine/hub/src/agenticff/tests/ahead.rs:146`, `engine/hub/src/agenticff/tests/notes.rs:139`, `engine/hub/src/connections/tests.rs:287`, `engine/hub/src/identity/tests/keys.rs:192`, `engine/hub/src/identity/tests/me.rs:276`, `engine/hub/src/tenancy/tests/orgs.rs:253,434`, `engine/hub/src/settings/web/tests/admin.rs:254`, and the same `store: Option<&str>` argument on `hub_on` (`engine/hub/src/ops/tests.rs:30`, `engine/hub/src/workflows/tests.rs:57`, `engine/hub/src/tenancy/web/tests/operator.rs:56`) and `hub_with` (`engine/hub/src/tenancy/tests/access.rs:46`): a `store: Option<&str>` where `None` means "make one", and thin tests that hide the fixture in a helper. -> split into `hosted_with(extra) -> Option<Hosted>` (makes its own database) and `hosted_on_store(url, extra) -> Hosted` for a test that reopens one; inline each wrapper so the test opens with `let hub = or_skip!(hosted_with(..));`.
 
 ### Rule 5 (a skip is impossible where guaranteed, and visible)
 

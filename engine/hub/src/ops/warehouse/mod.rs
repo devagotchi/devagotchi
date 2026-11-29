@@ -1,14 +1,14 @@
-//! AgentHub's statistics over HTTP, from ClickHouse. The export itself is
-//! `devagotchi_agenthub::clickhouse`, re-exported here as the hub has always named it.
+//! AgenticFF's statistics over HTTP, from ClickHouse. The export itself is
+//! `devagotchi_agenticff::clickhouse`, re-exported here as the hub has always named it.
 
-pub use devagotchi_agenthub::clickhouse::*;
+pub use devagotchi_agenticff::clickhouse::*;
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
 use crate::{
-    agenthub::mcp::Boards, identity::Sealer, identity::accounts::Accounts,
+    agenticff::mcp::Boards, identity::Sealer, identity::accounts::Accounts,
     ops::analytics_settings::StoredClickHouse, store::Store,
 };
 
