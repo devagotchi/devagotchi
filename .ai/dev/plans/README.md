@@ -30,6 +30,7 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 [Server baseline: installed the way a public customer would](server-baseline.md);
 [The landing page: layman interactives from the real product](landing.md);
 [Dormant machines and signing back in by a link](dormancy-and-reauth.md);
+[Connecting an AI: checkable permissions, and moving a guest account into yours](connect-scopes-and-guest-merge.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);
 [PDF: write_pdf, read_pdf and the shared font pack (spec, in review)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
 [v0.1.0 release readiness](v0.1-release-readiness.md).
