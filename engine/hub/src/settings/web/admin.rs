@@ -1,8 +1,8 @@
 //! `/admin`: the hub's own settings, for its owner, grouped by what they are for and guided
 //! step by step. Sign-in providers are set here (Google, GitHub, Sign in with Shippin through
-//! Nomen, and any other OpenID Connect provider), and so is the ClickHouse AgentHub sends its
+//! Nomen, and any other OpenID Connect provider), and so is the ClickHouse AgenticFF sends its
 //! board events to; both are stored in Postgres with their secrets sealed and take effect
-//! without a restart. The page also says where AgentHub keeps its boards (which Postgres,
+//! without a restart. The page also says where AgenticFF keeps its boards (which Postgres,
 //! which schema) and how to move them to a Postgres of your own. The other sections say what
 //! is set and where to change it. Anyone but the owner gets an unknown path's answer.
 
@@ -13,7 +13,7 @@ use crate::{
     ops::analytics_settings::StoredClickHouse,
 };
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     identity::web::sign_in_cards,
     settings::web::owner::{AnalyticsForm, Shown, SignInForm, owner},
     tenancy::web::operator::hidden,
@@ -31,7 +31,7 @@ use axum::{
 
 pub(crate) use super::owner::is_owner;
 
-/// Where AgentHub keeps its boards: this hub's own store, and how to point it at a Postgres
+/// Where AgenticFF keeps its boards: this hub's own store, and how to point it at a Postgres
 /// the person already runs (it cannot move itself while it runs: its settings are in it).
 fn database_card(store: &crate::store::Store) -> String {
     let move_steps = "<ol class=\"connect-steps\">\
@@ -57,12 +57,12 @@ fn database_card(store: &crate::store::Store) -> String {
         ),
     );
     format!(
-        "<details class=\"connector\" id=\"database\"><summary>Where AgentHub keeps its boards {status}</summary>{rows}\
+        "<details class=\"connector\" id=\"database\"><summary>Where AgenticFF keeps its boards {status}</summary>{rows}\
 <p class=\"meta\">To use a Postgres you already run:</p>{move_steps}</details>"
     )
 }
 
-/// The ClickHouse AgentHub sends its board events to, for statistics: set here, or by the
+/// The ClickHouse AgenticFF sends its board events to, for statistics: set here, or by the
 /// hub's configuration (then shown, not changed, here).
 fn analytics_card(
     from_config: Option<&crate::config::ClickHouseConfig>,
@@ -245,7 +245,7 @@ Google, GitHub, Shippin, or any OpenID Connect provider. Shippin's switch is on 
 <section class=\"card\" id=\"access\"><h2>AI access</h2><ul class=\"rows\">{connect}{keys}</ul></section>\
 {people}\
 <section class=\"card\" id=\"running\"><h2>Machines and workflows</h2>{machines}{workflows}</section>\
-<section class=\"card\" id=\"data\"><h2>Data and signals</h2><p class=\"note help\">Where AgentHub keeps its boards, \
+<section class=\"card\" id=\"data\"><h2>Data and signals</h2><p class=\"note help\">Where AgenticFF keeps its boards, \
 and where it sends their events for statistics.</p><p><a href=\"/admin/audit\">{audit_title}</a></p>{database}{analytics}{visits}{signals}{deploy_time}</section>",
         audit_title = escape(&pages::site().messages.app.hub_audit.title),
         deploy_time = super::live::deploy_time_card(),

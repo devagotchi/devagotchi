@@ -8,7 +8,7 @@
 //! # Settings
 //! Access durations, pending expiry, denial cooldown, acknowledged risks and authority TTL.
 //! # Depends on
-//! Identity, AgentHub policy and leases, environment catalogs, machine registry and PostgreSQL.
+//! Identity, AgenticFF policy and leases, environment catalogs, machine registry and PostgreSQL.
 use crate::{catalog::Catalog, identity::accounts::Accounts};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use devagotchi_store::{Failed, transaction};
@@ -137,7 +137,7 @@ impl Access {
             c,
             actor,
             action,
-            &devagotchi_agenthub::policy::Resource::default(),
+            &devagotchi_agenticff::policy::Resource::default(),
         )
         .await
     }
@@ -146,9 +146,9 @@ impl Access {
         c: &mut AnyConnection,
         actor: &str,
         action: &str,
-        resource: &devagotchi_agenthub::policy::Resource<'_>,
+        resource: &devagotchi_agenticff::policy::Resource<'_>,
     ) -> DbResult<String> {
-        use devagotchi_agenthub::{
+        use devagotchi_agenticff::{
             Actor,
             policy::{Subject, catalog},
         };

@@ -1,7 +1,7 @@
 # Restore board configuration from the oldest October source
 
 Continue source `46419c6`, specifically `a703761` configuration versions and the
-`dcca3d3` workflow/settings screens. AgentHub backend PR13 merged green as
+`dcca3d3` workflow/settings screens. AgenticFF backend PR13 merged green as
 `49387c3d32c1ef811ff339ce434e2e24c58c1bc1`; local and remote feature branches are deleted.
 Parent branch: `increment-283/restore-board-configuration`.
 
@@ -14,7 +14,7 @@ and require an explicit reload before another save; they cannot overwrite newer 
 
 Use the existing authenticated board resolver and require its configuration role on every
 read/write. A POST also requires the hub's exact origin and the existing waiting gate.
-Render escaped site copy in the application frame, and call the AgentHub owner for every
+Render escaped site copy in the application frame, and call the AgenticFF owner for every
 read/write. No web SQL, new configuration store, organization UI or hardcoded credentials.
 Standing approvals remain independently managed. Changes and refusals follow the existing
 PostgreSQL transaction/audit rules. Board links appear only for people allowed to configure.
@@ -30,7 +30,7 @@ storage failures and unchanged audit on refusals; accept the forms in Edge at 39
 run applicable validation, publish, wait for green CI, merge and delete the feature branch;
 deploy the official immutable image and accept the same flows against Docker.
 
-Backend validation already passed all102 AgentHub tests and all898 default workspace tests
+Backend validation already passed all102 AgenticFF tests and all898 default workspace tests
 with required PostgreSQL, binary build, Windows E2E, protocol, dependency audit, generated
 contracts, AI checks and formatting. Parent changes require their own applicable final run.
 Linux boundary/MCP smoke and deployment checks remain CI gates, not local Windows claims.
@@ -57,7 +57,7 @@ settings/workflow saves, add/remove controls, validation, conflict recovery, aud
 isolation at 390/1280. Phone screenshots were inspected. Failed receipts are retained.
 
 Final local validation: all 903 default workspace tests passed with required PostgreSQL,
-including 510 hub and 102 AgentHub tests. Binary build, Windows E2E, protocol, dependency
+including 510 hub and 102 AgenticFF tests. Binary build, Windows E2E, protocol, dependency
 audit, generated contracts, AI contracts, formatting and diff checks passed. An earlier
 parallel run hit Windows' executable lock while the E2E server held the binary; it is not
 counted as passed. The complete sequential rerun passed after the server exited normally.

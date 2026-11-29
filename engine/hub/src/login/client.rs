@@ -18,7 +18,7 @@ use devagotchi_contracts::{BridgeError, BridgeResult};
 use serde_json::Value;
 
 use super::{Standing, Stored, current, unix_now};
-use crate::agenthub::mcp::SEAT_HEADER;
+use crate::agenticff::mcp::SEAT_HEADER;
 
 /// The hub `DEVAGOTCHI_HUB` names, when that variable is a hub URL. There is no built-in hub.
 pub fn configured_hub() -> Option<String> {
@@ -361,11 +361,11 @@ impl HubClient {
     }
 }
 
-/// The hub the board's command line reaches (`devagotchi_agenthub::cli::Hub`): the account on
+/// The hub the board's command line reaches (`devagotchi_agenticff::cli::Hub`): the account on
 /// file, `DEVAGOTCHI_HUB` or the last sign-in's hub when a command names none.
 pub struct AccountHub;
 
-impl devagotchi_agenthub::cli::Hub for AccountHub {
+impl devagotchi_agenticff::cli::Hub for AccountHub {
     fn default_hub(&self, account_file: &Path) -> Option<String> {
         configured_hub().or_else(|| saved_hub(account_file))
     }
@@ -375,12 +375,12 @@ impl devagotchi_agenthub::cli::Hub for AccountHub {
         hub: &str,
         account_file: &Path,
         seat: Option<&str>,
-    ) -> BridgeResult<Box<dyn devagotchi_agenthub::cli::Session>> {
+    ) -> BridgeResult<Box<dyn devagotchi_agenticff::cli::Session>> {
         Ok(Box::new(HubClient::new(hub, account_file, seat)?))
     }
 }
 
-impl devagotchi_agenthub::cli::Session for HubClient {
+impl devagotchi_agenticff::cli::Session for HubClient {
     fn hub(&self) -> &str {
         HubClient::hub(self)
     }

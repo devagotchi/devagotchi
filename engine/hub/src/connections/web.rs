@@ -13,7 +13,7 @@ use axum::{
 };
 use serde::Deserialize;
 
-use crate::agenthub::web::approvals::same_origin;
+use crate::agenticff::web::approvals::same_origin;
 use crate::web::app::person;
 use crate::{
     AppState,
@@ -180,7 +180,7 @@ pub async fn add(
         "" => service.id,
         name => name,
     };
-    if !crate::agenthub::valid_name(name) {
+    if !crate::agenticff::valid_name(name) {
         return refused(
             StatusCode::BAD_REQUEST,
             "A name is lowercase letters, digits and dashes, like resend or resend-staging.",

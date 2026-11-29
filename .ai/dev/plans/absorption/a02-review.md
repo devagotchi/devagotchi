@@ -30,7 +30,7 @@ than reproduce the source's ignored JSON errors.
 
 ## Further local authoring
 
-- AgentHub now owns a typed policy evaluator and additive PostgreSQL catalog for roles,
+- AgenticFF now owns a typed policy evaluator and additive PostgreSQL catalog for roles,
   principal settings and rules. Configuration uses optimistic versions; deletion refuses
   role references and policy changes cannot remove the acting administrator's ability to
   repair policy. Seed defaults install once, never recreate deleted rules, and contain no
@@ -54,7 +54,7 @@ than reproduce the source's ignored JSON errors.
   test passed with no writes on refusal and label changes unable to evade an edit denial.
 - Browser roster, editor, real visible-work read, key selection, OAuth binding controls
   and owner role/kind/policy forms are authored. New copy is site-owned; stale forms retain
-  their submitted version. Account pages and navigation link to AgentHub agents.
+  their submitted version. Account pages and navigation link to AgenticFF agents.
 
 The first real MCP identity/fence/capacity/session-revocation check and both initial
 browser HTTP journeys passed (`absorption-agent-mcp-verified.log`,
@@ -76,7 +76,7 @@ are retained, not counted as passes. No CI, push or main delivery has occurred.
   after rotation; corrected to check the new token. The 13 existing OAuth tests passed.
 - Handoff and human delegation validate canonical recipients within the board mutation
   transaction through a host-provided identity directory. Identity SQL stays in identity;
-  AgentHub never reads auth tables. Disabled/missing/foreign/lapsed recipients refuse.
+  AgenticFF never reads auth tables. Disabled/missing/foreign/lapsed recipients refuse.
   Legacy seat names keep their existing unbound contract; registered actors require an
   enabled principal. Recipient validation does not update recipient last-seen.
 - Browser delegation accepts registered identities and offers enabled owned profiles with
@@ -112,6 +112,6 @@ source role-member and full environment roster presentation; current-state polic
 concurrency coverage; full credential-bound RLS/account-disable acceptance; 390/1280 visual
 acceptance and final integrated deployment. The four browser checks passed again with configured kind choices and role checkboxes
 (`absorption-agent-form-controls.log`); ten hub store/migration checks and five standalone
-AgentHub migration checks passed (`absorption-agent-migrations.log`,
+AgenticFF migration checks passed (`absorption-agent-migrations.log`,
 `absorption-policy-migrations.log`). All eight layout checks passed
 (`absorption-agent-layout.log`). A02 remains partial, and all five source branches remain open.

@@ -214,7 +214,7 @@ async fn remote_access_task_identity_hash_ignores_renewal_and_labels_but_binds_l
         machine: f.machine.name,
         generation: f.machine.generation,
     };
-    admitted.task = Some(devagotchi_agenthub::hosted::TaskLeaseBinding {
+    admitted.task = Some(devagotchi_agenticff::hosted::TaskLeaseBinding {
         tenant: f.owner.tenant,
         board: "physical-board".into(),
         project: "project".into(),

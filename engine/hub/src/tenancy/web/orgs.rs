@@ -16,7 +16,7 @@ use axum::{
 use devagotchi_contracts::BridgeError;
 use serde::Deserialize;
 
-use crate::agenthub::web::approvals::same_origin;
+use crate::agenticff::web::approvals::same_origin;
 use crate::web::{
     encode,
     pages::{self, Tab, escape},

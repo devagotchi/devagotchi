@@ -9,7 +9,7 @@
 - Branch / baseline: `increment-179/desktop-commander-parity` from `main` at `5104f35`
 - Objective: an agent can do through Devagotchi everything it does through Desktop Commander,
   on Linux and Windows, locally (`devagotchi mcp`) and through a hub, and every failure says why.
-- Non-goals: `agenthub` (another session owns it); the kernel move (parked on
+- Non-goals: `agenticff` (another session owns it); the kernel move (parked on
   `increment-178/kernel`, step 3).
 
 ## Step 1: the map (2026-11-16, run on this commit, Linux)

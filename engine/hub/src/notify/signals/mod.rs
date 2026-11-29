@@ -296,7 +296,7 @@ impl Sink {
                 status.waiting = 0;
                 status.oldest_waiting_ms = None;
                 if sent > 0 {
-                    status.last_sent_at = Some(crate::agenthub::system_clock()() / 1000);
+                    status.last_sent_at = Some(crate::agenticff::system_clock()() / 1000);
                 }
                 status.sent += sent as u64;
             }
@@ -341,7 +341,7 @@ impl Sink {
             return Ok(());
         }
         self.push(&batch.signals).await?;
-        let now = crate::agenthub::system_clock()();
+        let now = crate::agenticff::system_clock()();
         let moves = std::mem::take(&mut batch.moves);
         transaction!(&self.store, |connection| {
             for (source, scope, position) in &moves {
@@ -373,11 +373,11 @@ impl Sink {
         signal
     }
 
-    /// Every board's events after this sink's position, through AgentHub's own reads
+    /// Every board's events after this sink's position, through AgenticFF's own reads
     /// (`hosted::registry::boards`, `HostedBoard::events_page`): an event whose stored data is
     /// damaged is a refusal (`board_damaged`), never a signal with no data.
     async fn board(&self, batch: &mut Batch, sent: &mut usize) -> BridgeResult<()> {
-        use crate::agenthub::hosted::{HostedBoard, registry};
+        use crate::agenticff::hosted::{HostedBoard, registry};
         for tenant in self.tenants().await? {
             for row in registry::boards(&self.store, &tenant).await? {
                 let board = row.id;
@@ -544,7 +544,7 @@ impl Sink {
     /// What `/healthz` reports for this sink. Never the token, the secret or a signal.
     pub fn health(&self) -> Value {
         let status = self.status.lock().expect("sink status");
-        let now = crate::agenthub::system_clock()();
+        let now = crate::agenticff::system_clock()();
         let oldest = status.oldest_waiting_ms.map(|ms| (now - ms).max(0) / 1000);
         json!({
             "name": self.name,

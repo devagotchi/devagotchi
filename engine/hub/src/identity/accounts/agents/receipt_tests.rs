@@ -1,5 +1,5 @@
 use super::*;
-use devagotchi_agenthub::policy::{Effect, Rule, Selector};
+use devagotchi_agenticff::policy::{Effect, Rule, Selector};
 
 #[tokio::test]
 async fn role_and_policy_retries_preserve_original_results_and_current_authority() {

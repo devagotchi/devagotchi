@@ -73,7 +73,7 @@ jobs:
 
   hub-postgres:
     # Every test in every crate that depends on the store (rdeps(devagotchi-store): the hub,
-    # AgentHub, the one binary's board and recovery tests) runs here on Postgres, against a
+    # AgenticFF, the one binary's board and recovery tests) runs here on Postgres, against a
     # throwaway cluster. DEVAGOTCHI_TEST_REQUIRE_POSTGRES=1 makes a test that would skip for
     # want of a server fail instead (platform/store/src/testing.rs server_url), so nothing here
     # passes without running.

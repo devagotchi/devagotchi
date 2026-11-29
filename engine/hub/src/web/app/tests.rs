@@ -132,7 +132,7 @@ async fn the_app_shows_only_the_accounts_own_machines_and_boards_in_one_frame() 
     assert!(home.contains("<body class=\"app\">"), "the app's frame");
     assert!(home.contains("<nav class=\"tabs\"><a href=\"/app\" aria-current=\"page\">"));
     assert!(home.contains("<span class=\"tab-label\">Overview</span>"));
-    // The tabs in the order a swipe moves through them, AgentHub second.
+    // The tabs in the order a swipe moves through them, AgenticFF second.
     let order: Vec<usize> = [
         "/app\"",
         "/app/boards\"",
@@ -147,7 +147,7 @@ async fn the_app_shows_only_the_accounts_own_machines_and_boards_in_one_frame() 
     // The Go to button and its sheet, a section per place.
     assert!(home.contains("id=\"focus-open\"") && home.contains("aria-controls=\"focus\""));
     for section in [
-        "focus-agenthub",
+        "focus-agenticff",
         "focus-overview",
         "focus-machines",
         "focus-you",
@@ -172,7 +172,7 @@ async fn the_app_shows_only_the_accounts_own_machines_and_boards_in_one_frame() 
         "the install banner waits for app.js"
     );
 
-    for (path, tab) in [("/app/machines", "Machines"), ("/app/boards", "AgentHub")] {
+    for (path, tab) in [("/app/machines", "Machines"), ("/app/boards", "AgenticFF")] {
         let (status, html) = page(&hub, path, &alice).await;
         assert_eq!(status, 200, "{path}: {html}");
         assert!(

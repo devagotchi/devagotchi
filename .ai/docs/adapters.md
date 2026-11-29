@@ -17,7 +17,7 @@ cwd stays within this checkout, then produces `{}`. Unknown formats/events fail 
 Capture is independent of board init. Stop/session end never complete tickets, release
 leases or authorize merge. Existing native **board** hooks remain a separate coordination
 contract; install them with the board's documented configuration when using a bound board.
-These archive hooks do not pretend to inject AgentHub context.
+These archive hooks do not pretend to inject AgenticFF context.
 
 ## Operator installation / acceptance
 

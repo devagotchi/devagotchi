@@ -293,7 +293,7 @@ async fn access_resume_agent_callback_targets_the_approver_without_granting_huma
         f.access
             .agent_resumed(
                 &f.owner.id,
-                &devagotchi_agenthub::Actor::human(&f.owner.id),
+                &devagotchi_agenticff::Actor::human(&f.owner.id),
                 "fake",
                 None,
                 100,

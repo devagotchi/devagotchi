@@ -1,14 +1,14 @@
 # October baseline: restore task search across the app, MCP and CLI
 
-Source: Go AgentHub baseline `46419c6`, specifically `a703761`'s
+Source: Go AgenticFF baseline `46419c6`, specifically `a703761`'s
 `server/internal/store/tasks.go` and `dcca3d3`'s board search. This remains the oldest
 source branch under review; restoring search does not complete that branch.
 
 Objective: people and agents can find a task by its ID, a comment, a title/description
 substring, or PostgreSQL web-search terms across title and description. Browser, MCP
-and bound CLI must read the same board through the existing AgentHub owner.
+and bound CLI must read the same board through the existing AgenticFF owner.
 
-Dependencies: board-creation PR272; AgentHub search PR10. Parent branch
+Dependencies: board-creation PR272; AgenticFF search PR10. Parent branch
 `increment-279/restore-task-search` starts after PR272 merges. No new database or
 search service, no unrelated agent-profile/policy changes in this increment.
 

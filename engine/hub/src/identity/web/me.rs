@@ -15,11 +15,11 @@ use axum::{
 };
 use serde::Deserialize;
 
-use crate::agenthub::web::approvals;
+use crate::agenticff::web::approvals;
 use crate::web::app::{person, words};
 use crate::{
     AppState,
-    agenthub::Actor,
+    agenticff::Actor,
     identity::{
         Subject,
         accounts::identities::UNNAMED,
@@ -400,7 +400,7 @@ async fn stop_own(state: &AppState, subject: &Subject, kinds: Vec<String>) -> us
         })
         .await
         .unwrap_or_else(|_| {
-            Err(crate::agenthub::fail(
+            Err(crate::agenticff::fail(
                 "board_store",
                 "the board did not answer",
             ))

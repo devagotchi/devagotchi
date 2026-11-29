@@ -4,7 +4,7 @@ use super::{
     request_tests::{Fixture, input},
 };
 use crate::{identity::accounts::agents::AgentEdit, store};
-use devagotchi_agenthub::{Actor, policy::Identity};
+use devagotchi_agenticff::{Actor, policy::Identity};
 use devagotchi_contracts::GrantDuration;
 use serde_json::json;
 

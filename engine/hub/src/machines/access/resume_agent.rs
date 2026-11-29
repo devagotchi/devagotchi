@@ -1,7 +1,7 @@
 //! An authenticated agent resume warns each approving person without acting as a person.
 use super::resume::{ResumeCheck, ids};
 use super::*;
-use devagotchi_agenthub::Actor;
+use devagotchi_agenticff::Actor;
 use devagotchi_store::receipts::{self, Outcome, Request};
 use serde_json::json;
 use sqlx::Row;

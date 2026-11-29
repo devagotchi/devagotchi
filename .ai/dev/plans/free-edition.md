@@ -5,11 +5,11 @@
 - Issue / request: operator, 2026-11-14, in his words:
   - "THE FREE VERSION IS DESIGNED FOR ONE DEV TO DEPLOY ON THEIR VM, HAVE POSTGRES ACTUALLY MAKE
     SENSE AND HAVE AT MINIMAL EVERY CAPABILITY AND PROCESS FROM DESKTOP COMMANDER FOR
-    ADOPTABILITY. IT THEN EXPANDS: OFFERS PHONE, AGENTHUB, MORE."
+    ADOPTABILITY. IT THEN EXPANDS: OFFERS PHONE, AGENTICFF, MORE."
   - "the multi-tenant can stay but it cannot be in core, it needs to be properly nested. core is
     not even supposed to exist ... hypermodular self describing folder and files for true scale
     adopting strict patterns based on their stack"
-  - "AGENTHUB IS NOT ITS OWN REPO SUBMODULE PROPERLY PULLED IN TO CREATE ITS OWN CLEAR PREFIX
+  - "AGENTICFF IS NOT ITS OWN REPO SUBMODULE PROPERLY PULLED IN TO CREATE ITS OWN CLEAR PREFIX
     TABLES"; "THE DESKTOP COMMANDER LOGIN IS STILL NOT IN THIS CODEBASE"
   - "passkeys should not be on a new account, it should be after they have established the
     connection"; "no compatibility, no legacy"
@@ -28,11 +28,11 @@
 | Fact | Evidence |
 |---|---|
 | `engine/hub` is the dumping ground: 188 files, 95,944 of about 121,000 Rust lines | `find engine/hub -name '*.rs'`, `wc -l` |
-| Its `src/` has 52 loose top-level files and 17 folders, with overlaps: `account/` and `accounts/`, `analytics/` and `warehouse/`, `agenthub/` inside the hub beside `agenthub`, `identity.rs` (2,093 lines, the old account system) beside `accounts/` | `ls engine/hub/src` |
+| Its `src/` has 52 loose top-level files and 17 folders, with overlaps: `account/` and `accounts/`, `analytics/` and `warehouse/`, `agenticff/` inside the hub beside `agenticff`, `identity.rs` (2,093 lines, the old account system) beside `accounts/` | `ls engine/hub/src` |
 | `crates/core` is the machine-side engine (run programs, files, job journal), named "core" | `ls crates/core/src` |
-| AgentHub is a crate in this repo, not its own repository; its `board_*` tables are in the hub's store migrations (0014, 0016) | `agenthub`, `platform/store/migrations/postgres` |
+| AgenticFF is a crate in this repo, not its own repository; its `board_*` tables are in the hub's store migrations (0014, 0016) | `agenticff`, `platform/store/migrations/postgres` |
 | Boards and accounts run on Postgres in `hub serve` | `lib.rs:1047` `using_postgres`; live `/healthz` `"store":{"tenant_rls":true}` |
-| Still SQLite in a running hub: machines, join codes, push subscriptions, audit, browser sessions, Nomen sign-ins; plus the old `auth.mode devagotchi` (all SQLite), the store's SQLite backend and twin migrations, and the hub's SQLite board fallback | `lib.rs:524`, `:891`; `web/sessions.rs:26`; `auth.rs:203`; `identity.rs`, `oauth.rs`; `store/src/lib.rs:180-200`; `agenthub/mcp.rs:375`, `:506` |
+| Still SQLite in a running hub: machines, join codes, push subscriptions, audit, browser sessions, Nomen sign-ins; plus the old `auth.mode devagotchi` (all SQLite), the store's SQLite backend and twin migrations, and the hub's SQLite board fallback | `lib.rs:524`, `:891`; `web/sessions.rs:26`; `auth.rs:203`; `identity.rs`, `oauth.rs`; `store/src/lib.rs:180-200`; `agenticff/mcp.rs:375`, `:506` |
 | Multi-tenancy is spread through the hub (accounts, oauth, web, store RLS, `/operator`, limits) | `tenancy.mode multi` in `config/tenancy.rs`, `tenant_*.rs`, `web/operator.rs` |
 | Desktop Commander sign-in parity: email + password works live; Google is built but not configured (no button live); Forgot password says "not available yet" (no mail configured live) | `curl https://app.devagotchi.com/auth/login`; `/healthz` `"mail":{"configured":false}` |
 | Desktop Commander machine connect: `curl … \| sh` **without sudo**, the machine shows a code, the person approves it in the browser they are signed in with (device grant), session saved. Ours: `curl <hub>/join/<code> \| sudo sh` with a one-time code, no browser approval | teardown §8.1, §3.3; `src/join/join.sh` |
@@ -58,7 +58,7 @@ things to that pattern (R0) and names where each piece of the free edition lives
 |---|---|---|---|
 | crate `machine-engine` | running programs and sessions, files, search, the job journal (on the machine; SQLite there is the machine's own, ADR 0002) | none (machine-local) | `crates/core`, `crates/broker` |
 | crates `link`, `ipc` | the machine's outbound link and local IPC (already crates) | none | as today |
-| crate `agenthub` (git submodule of `devagotchi/agenthub`) | boards, tickets, notes, approvals, workflows, wake; usable alone on any Postgres (and ClickHouse) | `board_` | `agenthub`, `engine/hub/src/agenthub/`, migrations 0014/0016 |
+| crate `agenticff` (git submodule of `devagotchi/agenthub`) | boards, tickets, notes, approvals, workflows, wake; usable alone on any Postgres (and ClickHouse) | `board_` | `agenticff`, `engine/hub/src/agenticff/`, migrations 0014/0016 |
 | crate `tenancy` | many accounts and tenants on one hub, `/operator`, limits; **not in the default build** | `tenancy_` | `tenant_*.rs`, `orgs*`, `web/operator.rs`, `web/hosted.rs`, the RLS policies |
 | hub `src/identity/` | accounts, email + password, Google/GitHub/OIDC/Shippin sign-in, browser sessions, passkeys (offered after the first machine), the OAuth server AI apps sign in with, the device page | `auth_`, `oauth_` | structure-cleanup S4 `identity/` plus `accounts/`, `web/sign_in.rs`, `web/passkeys.rs`, `web/sessions.rs` |
 | hub `src/machines/` | the registry, joining (device grant), updates, provenance later | `machine_` | structure-cleanup S4 `machines/` |
@@ -66,7 +66,7 @@ things to that pattern (R0) and names where each piece of the free edition lives
 | hub `src/ops/` | audit chain, the ClickHouse export | `audit_`, `analytics_` | structure-cleanup S4 `ops/` |
 | hub `src/connectors/` | outside services through the hub (structure-cleanup ruling 1 names them **connectors**; #188 named them "connections", which the rename plan undoes) | `connector_` | `connections.rs`, `accounts/connections.rs` |
 | hub `src/site/` | public pages, copy, assets, docs, `llms.txt` | none | `site/`, `web/landing*`, `web/public.rs`, `web/discovery.rs` |
-| hub `src/mcp/` | the MCP tools, grouped by domain (Machines, Files, Processes, Search, AgentHub, Connectors, Setup) | none | `hub.rs`, `output_schema.rs`, the tool routers |
+| hub `src/mcp/` | the MCP tools, grouped by domain (Machines, Files, Processes, Search, AgenticFF, Connectors, Setup) | none | `hub.rs`, `output_schema.rs`, the tool routers |
 | hub top level | `lib.rs` and the `mod` lines; `config/`, `store/`, `web/` are folders like every domain | none | structure-cleanup S4 end state |
 
 ## The UI: every domain is run from its own pages
@@ -84,7 +84,7 @@ pages:
 | `connectors` | You → Connections today (exists); named Connectors by the rename plan |
 | `analytics` | `/admin` → Statistics: ClickHouse (exists) |
 | `audit` | `/admin` → Activity: the record, filter by machine, agent, person |
-| `agenthub` | Boards and tickets (exist), board settings |
+| `agenticff` | Boards and tickets (exist), board settings |
 | `tenancy` | `/operator`, only in a build with it |
 | `hub-server` | `/admin` → Hub: address, updates (track, version running), backups |
 
@@ -110,10 +110,10 @@ redirect matches, and treats it as a public client with PKCE. Nothing is registe
 secret exists. This is a change in Nomen (`D:\localdev\nomen-react-go`), made and tested there
 first (S0).
 
-AgentHub runs its own migrations against the hub's one Postgres, with a version history of
+AgenticFF runs its own migrations against the hub's one Postgres, with a version history of
 its own (decided below, held by a test).
 
-## R1 in detail: AgentHub as its own repository (increment 148)
+## R1 in detail: AgenticFF as its own repository (increment 148)
 
 Facts (checked on `e2caeb3`, 2026-11-15):
 - The crate uses three workspace crates: `devagotchi-contracts` (`BridgeError`, `BridgeResult`
@@ -122,15 +122,15 @@ Facts (checked on `e2caeb3`, 2026-11-15):
 - Its tables are made by the hub's migrator: 0014, 0015, 0016 and 0018 are board-only, in
   the one `_sqlx_migrations` history. `board_projects.tenant_id` references `tenancy_tenants`,
   and `HostedBoard::initialize_limited` locks a `tenancy_tenants` row.
-- Its domain tests are in the hub: the local board protocol (`agenthub/tests.rs`), the hosted
+- Its domain tests are in the hub: the local board protocol (`agenticff/tests.rs`), the hosted
   board (`hosted_tests.rs`), `inbox_tests.rs` and `standing_tests.rs`. The crate has 2 tests.
 - The `devagotchi board` CLI, its hooks and its remote face (4,000 lines) are in the hub,
-  tied to the hub's account client; the account client in turn uses AgentHub's seat header.
-- `connections.rs` (the connector catalogue) and `ClickHouseConfig` are in the AgentHub
+  tied to the hub's account client; the account client in turn uses AgenticFF's seat header.
+- `connections.rs` (the connector catalogue) and `ClickHouseConfig` are in the AgenticFF
   crate but used by the hub.
 
 Decisions:
-1. **Its own migrations, its own history.** AgentHub carries `migrations/` with its own sqlx
+1. **Its own migrations, its own history.** AgenticFF carries `migrations/` with its own sqlx
    history table, `_agenthub_migrations` (`Migrator::dangerous_set_table_name`, sqlx 0.9), in
    the same schema `devagotchi`. Its first migration is the board schema as it is today, made
    `IF NOT EXISTS` so a database the hub already migrated is adopted, not rebuilt. The hub's
@@ -142,17 +142,17 @@ Decisions:
    board count lock becomes `pg_advisory_xact_lock` on the tenant.
 3. **The Postgres engine is shared, the hub's tables are not.** `devagotchi-store` keeps the
    engine (open, the hub role, `scope`, `transaction!`, retries, `testing`) and loses the
-   hub's migrations, which move to the hub crate (each domain owns its tables). AgentHub
+   hub's migrations, which move to the hub crate (each domain owns its tables). AgenticFF
    depends on `devagotchi-store` and `devagotchi-contracts` by git; this workspace patches
    them to its own paths, so one copy of each is built here.
-4. **What moves into AgentHub:** the board domain tests; the `devagotchi board` CLI, its hooks
+4. **What moves into AgenticFF:** the board domain tests; the `devagotchi board` CLI, its hooks
    and remote face, with the remote side a trait the hub's account client implements (the
-   seat header lives in AgentHub); `migration.rs` is deleted (pre-release: nothing is
-   imported) along with `hub import-board`. The hub keeps `agenthub/`: the MCP tools, the
+   seat header lives in AgenticFF); `migration.rs` is deleted (pre-release: nothing is
+   imported) along with `hub import-board`. The hub keeps `agenticff/`: the MCP tools, the
    board router (Postgres only: the account-board files and the `boards` shared from a
    directory are deleted), the registry and the pages.
-5. **What leaves AgentHub:** the connector catalogue goes to the hub's `connectors` domain;
-   `ClickHouseConfig` stays (the export is AgentHub's).
+5. **What leaves AgenticFF:** the connector catalogue goes to the hub's `connectors` domain;
+   `ClickHouseConfig` stays (the export is AgenticFF's).
 
 Acceptance: `devagotchi/agenthub`'s own CI runs its tests on Postgres; this repo builds with
 the submodule (`git submodule update --init`, CI checks out with `submodules: true`);
@@ -163,7 +163,7 @@ the submodule (`git submodule update --init`, CI checks out with `submodules: tr
 | # | Task | Acceptance evidence | State |
 |---|---|---|---|
 | R0 | Extend `.ai/patterns/layout.md`: the front-door sections (*Owns*, *Serves*, *Settings*, *Depends on*) and table prefixes; a test that every migration's tables carry a domain prefix | the test fails on an unprefixed table; the pattern doc diff | done in increment 145 (receipt below) |
-| R1 | AgentHub as `devagotchi/agenthub` (new public repo), pulled in as a submodule at `agenthub`, owning its `board_*` migrations; the hub's `agenthub/` folder becomes its MCP and page wiring only | AgentHub's own CI runs its tests on Postgres; this repo builds with the submodule | done in increment 148 (#196, receipt below): github.com/devagotchi/agenthub, submodule at `agenthub` |
+| R1 | AgenticFF as `devagotchi/agenthub` (new public repo), pulled in as a submodule at `agenticff`, owning its `board_*` migrations; the hub's `agenticff/` folder becomes its MCP and page wiring only | AgenticFF's own CI runs its tests on Postgres; this repo builds with the submodule | done in increment 148 (#196, receipt below): github.com/devagotchi/agenthub, submodule at `agenticff` |
 | R2 | [structure-cleanup](structure-cleanup.md) S1 to S4, reconciled with #184 first (its open item); `crates/core` becomes `machine-engine` | each step's own evidence there | in progress, moves only: the `devagotchi ai` journal to the machine engine (150, #198); S4's domains `ops/` (152), `notify/` (153), `tenancy/` (155), `identity/` (156), with `accounts/` split first (154); S1 each domain's tests in it (157); `mcp/` from `hub.rs` (158); S2 `account` → `login` (159); `crates/core` → `engine/machine-engine` (`devagotchi-machine-engine`, 160). `crates/broker` folded into the engine as `service`, and the `hub_analytics_*` tables renamed `analytics_*` (migration 0030) in increment 162. Left: `connections` → `connectors` with the inbound side named clients (structure-cleanup ruling 1) |
 | R3 | Postgres only: machines, push, audit, browser sessions, Nomen sign-ins move into their domains' tables; `auth.mode devagotchi`, the store's SQLite backend and twin migrations, and the hub's SQLite board fallback are deleted | a hub test runs `hub serve` with every feature exercised and finds no `*.sqlite3` in the state directory; `grep -rln rusqlite engine/hub platform/store` empty | in progress, increment 147 (#195): machines, push, audit, browser sessions and Nomen sign-ins on Postgres; `auth.mode devagotchi`, the SQLite backend and twin migrations deleted; every table prefixed (receipt below). the hub's SQLite board fallback, `hub import-board` and the board command line left the hub in R1 (#196). The `devagotchi ai` journal moved to the machine engine (`crates/core/src/ai/`) in increment 150, so `grep -rln rusqlite engine/hub platform/store` is empty, and `tests/e2e.py` fails if the hub's state directory holds a SQLite file after every probe. Done |
 | R4 | Commercial multi-tenancy as its own crate, outside the default build. Operator clarification, 2026-11-20 ([editions](../../docs/editions.md#current-clarification-2026-11-20)): self-hosted has one environment with an owner and local users. Keep accounts, local permissions and revocation in core; separate customer provisioning, tenant organisations, operator controls and hosted plan limits. Preserve internal scope keys and database access controls. The existing hidden organisation pages are not a local-user management implementation | the default build cannot provision a second customer tenant through web, API, CLI or MCP; an owner can manage local users, and an ordinary user can use granted resources but cannot administer the hub; the hosted build still passes tenant-isolation tests | not started; supersedes the earlier one-account/no-local-user requirement |
@@ -178,9 +178,9 @@ the submodule (`git submodule update --init`, CI checks out with `submodules: tr
 | D4 | Local mode as Desktop Commander's: one line adds Devagotchi to Claude Code, Codex, Claude Desktop, Cursor on the same computer | a test per client config writer | not started |
 | D5 | Listing in Claude's and ChatGPT's connector directories: everything their submission asks for is in place (docs, privacy, support URLs exist since #183) | the submission checklist, filled | not started |
 | D6 | **The hub's private files are private on Windows too** (agent-hub `docs/windows-private-storage-next-packet.md`, gate 1, at `adca8b7`; absorbed 2026-11-18). The hub has two `write_private` copies and neither sets a Windows DACL: `notify/push/mod.rs:275-293` (off Unix a plain `std::fs::write`; used for `settings.key` through `identity/sealed.rs:32-44` and for `vapid.pk8`) and a second one in `identity/connect/mod.rs:244-265` (mode only under `cfg(unix)`, no directory fsync), which writes the Nomen API key, the config and its backup (`:188`, `:222-223`). One shared private-file module replaces both: files created with the owner-only DACL helpers the link already uses (`platform/ipc/src/windows/security.rs:332`, `:344`, `:368`, `:396`) before a byte is written; connect's atomic replace keeps its temporary file, fsync and rename and adds the directory fsync. Every existing key is opened once and checked on that handle before use, on both OSes, as `runtime/link/src/state.rs:210-259` does: `settings.key` (`sealed.rs:34`), `vapid.pk8` (`notify/push/mod.rs:118`), the session key (`web/sessions.rs:67`) and every `read_private` caller (`identity/auth.rs:302-318`, which checks nothing off Unix). New code goes in a new file: `identity/auth.rs` is at its ratchet and `notify/push/mod.rs` is 477 lines | Windows CI (`ci.yml:46` matrix): a key created private; an Everyone-readable key refused at start; a reparse point refused. Unix: an existing 0644 `settings.key`, `vapid.pk8` or session key refused at start | not started |
-| D7 | **Access that ends, enforced** (agent-hub `access` and `3ca781f` `bridge/runner/grant.go`: deny once a refresh fails after expiry, the grant version must match exactly; absorbed 2026-11-18). AgentHub already has standing approvals that a person grants, that expire (at most `MAX_STANDING_DAYS`, 90, `agenthub/src/approval.rs:33`), that are revocable and kept on the board's chain (`approval.rs:41-75`), but they are advisory: "the hub does not check commands against approvals" (`approval.rs:21-22`). Machine grants are static config (`machines/link/presence.rs:29-31`). Extend the standing type into an enforced grant rather than a second grant model: one agent seat, one capability, one machine, a bounded time the person may narrow before approving. The hub checks it on every routed call; the link caches nothing (`runtime/link/src/session/mod.rs`), so Go's cache-outage rule becomes: a check that cannot be made refuses, never reuses an earlier answer. Expiry, revoke or narrowing refuses the next call and cancels that seat's running operations on that machine. Config grants stay for the owner's own setup. The store change lands first as a PR in `devagotchi/agenthub` (its own migrations). Depends on D3 | hub tests on Postgres: a granted call runs; after expiry it is refused; revoke during `operation_wait` cancels the operation within 2 s; a narrowed grant refuses the wider call; a revoked AI connection's in-flight `board_wait` ends; a check whose store is down refuses | not started |
+| D7 | **Access that ends, enforced** (agent-hub `access` and `3ca781f` `bridge/runner/grant.go`: deny once a refresh fails after expiry, the grant version must match exactly; absorbed 2026-11-18). AgenticFF already has standing approvals that a person grants, that expire (at most `MAX_STANDING_DAYS`, 90, `agenticff/src/approval.rs:33`), that are revocable and kept on the board's chain (`approval.rs:41-75`), but they are advisory: "the hub does not check commands against approvals" (`approval.rs:21-22`). Machine grants are static config (`machines/link/presence.rs:29-31`). Extend the standing type into an enforced grant rather than a second grant model: one agent seat, one capability, one machine, a bounded time the person may narrow before approving. The hub checks it on every routed call; the link caches nothing (`runtime/link/src/session/mod.rs`), so Go's cache-outage rule becomes: a check that cannot be made refuses, never reuses an earlier answer. Expiry, revoke or narrowing refuses the next call and cancels that seat's running operations on that machine. Config grants stay for the owner's own setup. The store change lands first as a PR in `devagotchi/agenthub` (its own migrations). Depends on D3 | hub tests on Postgres: a granted call runs; after expiry it is refused; revoke during `operation_wait` cancels the operation within 2 s; a narrowed grant refuses the wider call; a revoked AI connection's in-flight `board_wait` ends; a check whose store is down refuses | not started |
 | E1 | Passkeys after the first connection: no passkey anywhere before a machine is online (landing copy, claim, sign-in); the account page offers one after | `live_check.py` and `first_connect_browser.py` assert no "passkey" before the machine is online | not started |
-| E2 | Then the expansions in their own plans: phone (push exists), AgentHub features, provenance (`self-hosted-and-provenance.md` P1-P4), connections | per plan | not started |
+| E2 | Then the expansions in their own plans: phone (push exists), AgenticFF features, provenance (`self-hosted-and-provenance.md` P1-P4), connections | per plan | not started |
 | K1 | The optional cache ([ADR 0004](../../../docs/adr/0004-optional-cache-dragonfly.md)): `cache.url` / `DEVAGOTCHI_HUB_CACHE_URL` (Redis protocol, Dragonfly recommended), off by default; the `/admin` card with Check; `/healthz` shows it; rate limits shared through it when set, in-process when not; an opt-in Dragonfly service in the compose stack | R3 | hub tests with and without a cache, the cache stopped mid-run (degraded, nothing wrong), compose with the profile | not started |
 | H1 | **Ready, live, and stopping cleanly** (agent-hub `adca8b7`, the 2026-10-25 packaging work: `server/internal/health/ready.go`, `server/internal/lifecycle/http.go`; absorbed 2026-11-18). `/readyz` answers only `{"ok":bool}`, pings Postgres within 1 s, and turns false once shutdown starts. It must not reuse the `/healthz` report: `/healthz` is public and reports links, the identity provider, mail, the export and the sinks (`ops/health.rs:1-3`), while Go's `/readyz` deliberately exposed nothing but `ok`. `hub serve` drains on SIGTERM as well as Ctrl-C (today only `tokio::signal::ctrl_c`, `serve/mod.rs:346-348`, so `docker stop` and `systemctl stop` end the hub without a drain) for at most 5 s; a drain that times out exits non-zero; then the store closes; links get a close frame so machines reconnect at once. Compose's hub gets a healthcheck through a new `devagotchi hub ready` (the distroless image has no curl; compose has healthchecks only for Postgres and ClickHouse) and `stop_grace_period: 10s`; the Linux unit written by `deploy/linux/install-devagotchi.sh` gets `TimeoutStopSec=10`. Code in a new `serve/lifecycle.rs` (`serve/mod.rs` is 459 lines); the subcommand and its usage text keep `cli/mod.rs` (428) under 500 or go in a new file | hub tests: `/readyz` 503 with Postgres stopped and 200 after, its body only `ok`; a request in flight at SIGTERM completes; one past the grace is cut and the exit is non-zero; compose `docker stop` exits 0 within 10 s | not started |
 | V1 | A release a solo developer installs from GitHub: tag the free edition once D2 passes (the operator tags), then a scheduled CI job installs the **latest release** (not `main`) with each installer and runs the install check against it | D2, the operator's tag | the scheduled job green on the release | not started. `v0.1.0` is re-cut at the release commit; the earlier tag is not the baseline. The operator tags |
@@ -196,7 +196,7 @@ with Dragonfly optional. The order:
    in sign-in, the link's files, the hub's keys on Windows, and access that never ends.
 3. K1 (the optional cache) beside them; it touches no D item. H1 (ready, drain on SIGTERM)
    beside it, before the release a stranger installs (V1).
-4. AgentHub on its own ([agenthub-crate](agenthub-crate.md) A6 to A9), in the agenthub repository.
+4. AgenticFF on its own ([agenticff-crate](agenticff-crate.md) A6 to A9), in the agenticff repository.
 5. V1: the release solo developers install. Then the cloud lane ([cloud-edition](cloud-edition.md)
    C2b, C2c, C8, C9).
 
@@ -247,14 +247,14 @@ no old name and no unprefixed table left, `api_key_tenant` and `machine_pushes_o
 (also as `devagotchi_hub`), row-level security forced; `/healthz` ok, `tenant_rls` true, audit
 chain verifying on Postgres; the old hub's `*.sqlite3` files untouched since it stopped.
 
-R1, increment 148 (Windows 11, Postgres 18 in Docker, 2026-11-15; PR #196): AgentHub's
+R1, increment 148 (Windows 11, Postgres 18 in Docker, 2026-11-15; PR #196): AgenticFF's
 migrations have their own history (`_agenthub_migrations`); its tests on a database of its own
 show only `board_*` tables, and its migration run again changes nothing. The crate copied alone
 to an empty directory, with Devagotchi's crates by git, passes its 59 tests on Postgres. The
 workspace with the submodule: `cargo test --no-fail-fast --features devagotchi-store/testing`
 635 passed, 0 failed; e2e PASSED (291 checks). Docker: the compose stack's database, migrated
 by the hub before the split (0014-0018 in the hub's history, a board with a ticket seeded),
-opened by this build: AgentHub history 1, the foreign key to `tenancy_tenants` gone, the
+opened by this build: AgenticFF history 1, the foreign key to `tenancy_tenants` gone, the
 ticket there, 13 board tables with their policies and 5 append-only triggers, the hub's role
 seeing the ticket only scoped to its tenant; `/healthz` ok.
 

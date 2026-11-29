@@ -12,7 +12,7 @@ use axum::{
 use super::{board_names, card, open_board, person, words};
 use crate::{
     AppState,
-    agenthub::{Filter, approval},
+    agenticff::{Filter, approval},
     identity::Subject,
     mcp::Machine,
     web::pages::{self, Tab, escape},
@@ -37,7 +37,7 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Response
     };
     let machines = state.hub.machine_status(&subject).await;
     let approvals = if state.hub.may_approve(&subject) {
-        match crate::agenthub::web::approvals::pending(&state, &subject).await {
+        match crate::agenticff::web::approvals::pending(&state, &subject).await {
             Ok(approvals) => approvals,
             Err(error) => {
                 eprintln!("devagotchi hub: home approvals: {error}");

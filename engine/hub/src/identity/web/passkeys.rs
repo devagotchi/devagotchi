@@ -535,7 +535,7 @@ pub async fn owner_password(
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    if !crate::agenthub::web::approvals::same_origin(&headers, &hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &hub.config.public_url) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

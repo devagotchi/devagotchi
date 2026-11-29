@@ -7,7 +7,7 @@ use crate::identity::{
     },
     bearer::BearerVerifier,
 };
-use devagotchi_agenthub::{Actor, policy::Identity};
+use devagotchi_agenticff::{Actor, policy::Identity};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use rmcp::{RoleServer, service::RequestContext};
 use std::sync::Arc;
@@ -34,7 +34,7 @@ impl AccessCaller {
             .ok_or_else(refused)?;
         if parts
             .headers
-            .contains_key(crate::agenthub::mcp::SEAT_HEADER)
+            .contains_key(crate::agenticff::mcp::SEAT_HEADER)
         {
             return Err(BridgeError::new(
                 "not_granted",

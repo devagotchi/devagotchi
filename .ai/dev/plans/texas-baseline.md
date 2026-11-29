@@ -10,7 +10,7 @@
 - Objective: one confirmed install on Texas from the published hub image, claimed from a
   phone, with a machine linked and an AI client connected, and every step it took written
   down as a step a customer can follow.
-- Non-goals: Cloudflare, Tailscale and Wardenclyffe sign-in or routes; AgentHub standalone
+- Non-goals: Cloudflare, Tailscale and Wardenclyffe sign-in or routes; AgenticFF standalone
   server; licensing; marketplace. Each waits for the baseline (milestones below).
 - Canonical architecture / related plan: [deploy/proxmox](../../../deploy/proxmox/README.md),
   [deploy/compose](../../../deploy/compose/README.md), ADR 0005, D24.
@@ -36,13 +36,13 @@
 | M2 | Pre-release installs follow `:main` by default; no step names `:latest` until a stable tag exists | M1 | install-check CI; README steps | pending |
 | M3 | Texas: fresh container via `hub-up.sh --channel main`, claimed from a phone, one machine linked, Claude Code connected | M2, operator's yes for Texas and its domain | `/healthz`, claim screenshot, `whoami` from the client | pending |
 | M4 | The customer steps, each a click, a value to author, or a save, written from what M3 took | M3 | a person follows them on a second container | pending |
-| M5 | No-legacy pass: one baseline migration with final table names (drops 0029/0030 renames), migration history tables in `devagotchi` with prefixes, stale SQLite comments gone, AgentHub's SQLite board removed (ADR 0005) | M3 | prefix test, fresh install on Texas | pending |
+| M5 | No-legacy pass: one baseline migration with final table names (drops 0029/0030 renames), migration history tables in `devagotchi` with prefixes, stale SQLite comments gone, AgenticFF's SQLite board removed (ADR 0005) | M3 | prefix test, fresh install on Texas | pending |
 | M6 | After the baseline: sign-in through Cloudflare Access and Tailscale; Cloudflare Tunnel and Tailscale as link routes (D24); Wardenclyffe | M4 | their own plans | pending |
-| M7 | AgentHub standalone server and its release workflow (ADR 0005), then its first release, protection and the Devagotchi pin | M5 | their own plans | pending |
+| M7 | AgenticFF standalone server and its release workflow (ADR 0005), then its first release, protection and the Devagotchi pin | M5 | their own plans | pending |
 
 ## Risks and approved decisions
 
-- No branch protection on AgentHub and no AgentHub pin until a true release (operator,
+- No branch protection on AgenticFF and no AgenticFF pin until a true release (operator,
   2026-11-16).
 - Touching Texas waits for the operator's yes.
 

@@ -166,11 +166,11 @@ async fn roster_reports_authorized_total_without_hidden_task_or_board_details() 
         .await
         .unwrap();
     let principal = agent.principal();
-    let actor = crate::agenthub::Actor {
+    let actor = crate::agenticff::Actor {
         id: &principal,
         human: false,
         wip_limit: Some(0),
-        policy: Some(devagotchi_agenthub::policy::Identity {
+        policy: Some(devagotchi_agenticff::policy::Identity {
             kind: agent.kind,
             roles: agent.roles,
         }),
@@ -182,8 +182,8 @@ async fn roster_reports_authorized_total_without_hidden_task_or_board_details() 
         let (board, _, _) = hub.hub.board_access(subject, project).unwrap();
         let ticket = board
             .create(
-                &crate::agenthub::Actor::human(&subject.id),
-                crate::agenthub::NewTicket {
+                &crate::agenticff::Actor::human(&subject.id),
+                crate::agenticff::NewTicket {
                     title: title.into(),
                     ..Default::default()
                 },
@@ -195,8 +195,8 @@ async fn roster_reports_authorized_total_without_hidden_task_or_board_details() 
     let (board, _, _) = hub.hub.board_access(&viewer, "visible").unwrap();
     let task = board
         .create(
-            &crate::agenthub::Actor::human(&owner),
-            crate::agenthub::NewTicket {
+            &crate::agenticff::Actor::human(&owner),
+            crate::agenticff::NewTicket {
                 title: "Delegated task".into(),
                 ..Default::default()
             },

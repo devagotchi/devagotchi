@@ -42,7 +42,7 @@ browser definitions before completing the corresponding implementation.
   file/environment in source dependency order. Preserve edited/deleted seeded rows.
   All source rows must pass the same validator; a failed row rolls back the file mark.
   Provider reference checks are completed with A06, not a fabricated provider registry.
-- `agenthub/http/catalog.rs`: source GET/POST collection and PUT/PATCH/DELETE record routes for the eight
+- `agenticff/http/catalog.rs`: source GET/POST collection and PUT/PATCH/DELETE record routes for the eight
   explicit kinds; body/path/version agreement, exact origin for sessions, no-store,
   bounded reads and original request keys. No `/tenants` route. Source registered
   `capabilities_list` in access MCP; there was no generic catalog mutation MCP registration.

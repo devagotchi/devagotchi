@@ -5,7 +5,7 @@ an execution refinement of the full S1-S5 plan, not a new backlog or completion 
 
 ## File operations (increment-293)
 
-Starting point: root main `2a0b670`, AgentHub `3acf12a`, clean after PR283's green
+Starting point: root main `2a0b670`, AgenticFF `3acf12a`, clean after PR283's green
 merge, official-image deployment and restart acceptance. This is one complete file
 unit within S1, not S1 closure. No publication until its adapters, native enforcement,
 mutation receipts and ordinary/composite acceptance are authored and checked together.
@@ -217,7 +217,7 @@ Composition decisions grounded in the existing owners:
    PostgreSQL. Allocate identifiers outside retried transactions. Share identity/policy,
    machine directory, board lease and guide state through their owners. Every write has
    a version and canonical receipt; current authority precedes receipt replay.
-   Restore the pinned source access policy/role preset through the existing AgentHub
+   Restore the pinned source access policy/role preset through the existing AgenticFF
    policy owner before exposing requests. A per-environment seed mark applies this
    previously missing family once, preserving existing IDs and later edits/deletions.
    Keep source actions (`access.request`, `grant.*`, `policy.unsandboxed.*`, operation
@@ -319,7 +319,7 @@ capability schema. Request preparation snapshots all selected preset/capability/
 versions and matching risk text/predicates in one transaction, refuses stale presets and
 duration widening, and preserves the original source's 77 seed rows unchanged.
 
-AgentHub's `TaskLeaseBinding` composes current principal and physical board generation,
+AgenticFF's `TaskLeaseBinding` composes current principal and physical board generation,
 holder/fence/lease identity/expiry checks into the access transaction. Tests cover
 heartbeat, release/reclaim, changed identity, wrong generation, expiry and a concurrent
 release blocked until the transaction finishes. Identity's `machine_actor_in` refuses
@@ -327,7 +327,7 @@ seat aliases, spoofed people, stale roles, foreign accounts and disabled account
 Machine registry migration 0040 gives every enrollment a distinct generation; current
 machine bindings cannot revive after revoke/re-enroll with the same name and key.
 
-Focused evidence: 26 contracts tests passed; three AgentHub access-binding PostgreSQL
+Focused evidence: 26 contracts tests passed; three AgenticFF access-binding PostgreSQL
 tests passed; 28 hub catalog/access-identity/machine-binding/store tests passed, zero
 ignored. Logs are `target/absorption-grant-scopes.log`, `target/absorption-task-access.log`
 and `target/absorption-access-boundaries.log`. Eight layout checks passed. These verify
@@ -350,11 +350,11 @@ publication, branch deletion or main delivery is claimed by these local checks.
 
 ## Policy defaults and durable schema/settings unit
 
-AgentHub checkpoint `a7c14ec` adds migration 0008 and the byte-exact source access policy
+AgenticFF checkpoint `a7c14ec` adds migration 0008 and the byte-exact source access policy
 preset: 27 rules and builder/researcher roles. Its per-environment seed mark preserves
 existing record IDs, edits and deletions. Stable mapped IDs are `source-access-01` through
 `source-access-27` in pinned file order. Focused policy/lease/catalog checks passed:
-18 AgentHub and 20 hub tests, zero ignored (`target/absorption-access-policy.log`).
+18 AgenticFF and 20 hub tests, zero ignored (`target/absorption-access-policy.log`).
 
 Hub migration 0041 defines seven lifecycle tables with forced RLS and composite
 environment/account foreign keys. `machines/access/settings.rs` implements validated,
@@ -378,14 +378,14 @@ broker authority/sandbox enforcement and complete source adapters/browser flows.
 settings API has no browser editor yet; author it with the full access interface.
 
 Remote read-only check during this work: root `main` is still `4b01ac9`, remote integration
-is `ed92ea9`; AgentHub remote `main` is `8a6db52`; both repositories have no open PR.
+is `ed92ea9`; AgenticFF remote `main` is `8a6db52`; both repositories have no open PR.
 No remote push, CI run, merge, branch deletion or Docker development-image update occurred.
 
 ## Request, decision and admission authoring
 
 The next code unit is authored under `engine/hub/src/machines/access/`, with current
 identity reconstruction in `identity/accounts/machine_access.rs` and current task project/
-labels in AgentHub's `hosted/access.rs`. No HTTP/MCP/browser adapter exposes these new
+labels in AgenticFF's `hosted/access.rs`. No HTTP/MCP/browser adapter exposes these new
 operations yet. They do not claim native confinement or successful broker execution.
 
 - `requests.rs`: original-input permanent receipts, atomic groups, bounded reasons and
@@ -425,19 +425,19 @@ The expanded exact-operation-policy and task-bound admission slice also passes: 
 zero ignored (`target/absorption-access-authority.log`). It proves a newly installed
 `proc.start` deny blocks continuation and that release/reclaim invalidates the original
 admission lease. Eight layout ratchet tests and the absorption inventory/object check
-pass. AgentHub's resource-binding checkpoint is `045e837`. Unused operation-action variants
+pass. AgenticFF's resource-binding checkpoint is `045e837`. Unused operation-action variants
 remain visible compiler warnings until their planned adapters are authored; no lint was
 suppressed and no full workspace/CI gate has been claimed.
 
 The next local reaper unit is now authored in `reaper.rs` and `reaper_tests.rs`.
 It pages live grants and pending expiry, composes the current identity and machine owners,
-and takes task lease locks before policy/machine/access locks. AgentHub's separate
+and takes task lease locks before policy/machine/access locks. AgenticFF's separate
 `check_access_lease_in` supplies lease evidence for a trusted reaper without pretending to
 authenticate a caller. Expected disabled/missing/expired identity or lease states end the
 grant; unexpected storage/domain failures propagate. Each ending uses the same durable
 outbox. A once grant stays live while its admission is ongoing and ends after the broker
 records completion. Task release/reclaim ends its admission's grant even when a process
-was still admitted. Focused access regression: six AgentHub and 45 hub tests passed,
+was still admitted. Focused access regression: six AgenticFF and 45 hub tests passed,
 zero ignored (`target/absorption-access-reaping.log`). Runtime scheduling and notification
 transport are not wired by these domain tests; guide-bound reaping remains for A07.
 
@@ -496,7 +496,7 @@ owner versus agent visibility and no state changes from reads. Resume/control/po
 write adapters then compose the previously authored transaction owners.
 
 Read domain and HTTP adapters are authored in `machines/access/reads.rs` and
-`agenthub/http/access_reads.rs`; `identity/accounts/machine_access.rs` resolves only
+`agenticff/http/access_reads.rs`; `identity/accounts/machine_access.rs` resolves only
 middleware-authenticated people or credential-bound registered agents. Machine-limited
 keys must select an allowed machine; project-limited keys cannot read environment history.
 The required-PostgreSQL `access_read_` slice passed all five tests with zero ignored
@@ -569,7 +569,7 @@ The runtime continues other environments after an error and reports the failure.
 does not yet wire ordinary machine tool dispatch, refresh running admission leases, or
 provide post-expiry execution history; those remain explicit work in this batch.
 
-`agenthub/http/access_decisions.rs` adds human approve/deny through existing narrowing,
+`agenticff/http/access_decisions.rs` adds human approve/deny through existing narrowing,
 CAS and receipt owners. Approval resolves the request's original account/project; tool
 arguments cannot redirect it. Credentials are refreshed before the domain transaction.
 Agents, seats, foreign origins, unknown fields, self-decisions, widening and stale versions
@@ -690,8 +690,8 @@ the linked broker, sign-in and the assertion that hosted hub state contains no S
 The E2E catalog expectation now includes the five mounted access tools without changing
 the expected 24 board tools. Raw MCP protocol checks passed against the built executable.
 
-AgentHub migration replay exposed a non-repeatable policy seed table/policy and a stale
-expected migration list. AgentHub commit `db1fb9d` fixes both; all 162 library tests
+AgenticFF migration replay exposed a non-repeatable policy seed table/policy and a stale
+expected migration list. AgenticFF commit `db1fb9d` fixes both; all 162 library tests
 passed with PostgreSQL required. The dependency audit passed after admitting MIT-0 for
 the specific `borrow-or-share` transitive dependency, following inspection of its license.
 
@@ -807,7 +807,7 @@ process clock or consume another use. Native Execute reads no longer renew execu
 as a side effect; explicit Refresh remains the execution-renewal owner.
 
 Current `proc.read` policy, current registered identity and current task labels are checked
-under the existing board/identity/machine/access lock order. AgentHub supplies current
+under the existing board/identity/machine/access lock order. AgenticFF supplies current
 labels for the original task generation even after release/reclaim, without fabricating a
 live lease. Broker history requires the exact immutable admission. A paused/ended execution
 grant does not itself hide history when current read permission allows it; policy denial,
@@ -823,10 +823,10 @@ Local validation (required isolated PostgreSQL on port55441):
 - `cargo test --locked` with all five affected library packages and filter `observation`:
   10 passed, zero failed/ignored (`target/absorption-observation-fixed.log`).
 - Same package set, filter `access`, excluding the two previously passed unchanged
-  `access_start_selection` cases: AgentHub7, hub114, native2 = 123 passed, zero failed/ignored
+  `access_start_selection` cases: AgenticFF7, hub114, native2 = 123 passed, zero failed/ignored
   (`target/absorption-observation-access-regression.log`). This includes all three new real
   MCP run tests and the original-task release/reclaim regression.
-- Same package set, filter `remote`: AgentHub1, contracts3, hub10, link2, native12 = 28 passed,
+- Same package set, filter `remote`: AgenticFF1, contracts3, hub10, link2, native12 = 28 passed,
   zero failed/ignored (`target/absorption-observation-remote-regression.log`). Filters overlap;
   these totals are not a claim of 161 distinct tests. Native tests launch actual processes,
   prove unchanged execution deadlines and termination at expiry, reject observation effects
@@ -871,10 +871,10 @@ Local evidence uses the same five library packages and required isolated Postgre
   real MCP cancel/unknown-operation/revoked-credential cases. The queue test captures a
   real constructed input request and verifies its carried check after expiry/revocation;
   it is not a claim of a full OS backpressure/partial-write probe.
-- Filter `access`: AgentHub7 + hub119 + native2 = 128 passed.
-- Filter `remote`: AgentHub1 + contracts4 + hub10 + link2 + native16 = 33 passed.
+- Filter `access`: AgenticFF7 + hub119 + native2 = 128 passed.
+- Filter `remote`: AgenticFF1 + contracts4 + hub10 + link2 + native16 = 33 passed.
 - Filter `interactive`: contracts1 + hub1 + native6 = 8 passed.
-- Filter `lifecycle`: AgentHub5 + hub8 + native11 = 24 passed.
+- Filter `lifecycle`: AgenticFF5 + hub8 + native11 = 24 passed.
   All four regression runs had zero failures/ignored tests; filters overlap. Logs are
   `target/absorption-control-{access,remote,interactive,lifecycle}-regression.log`.
   The two previously passed unchanged selection cases remain explicitly filtered.
@@ -914,7 +914,7 @@ admission is created by selection. Final admission retains its atomic authority 
 Database failures, malformed snapshots and foreign task identities remain visible errors.
 
 Validation: `target/selection-eligibility-regression.log`, five affected packages with
-`--lib access -- --test-threads=4`, required isolated PostgreSQL enabled. AgentHub7 +
+`--lib access -- --test-threads=4`, required isolated PostgreSQL enabled. AgenticFF7 +
 hub128 + native2 = **137 passed, zero failed/ignored**. This includes all nine selection
 tests: 101-candidate paging and one preparation per level; original exhausted retry;
 reclaimed task; credential project filtering and out-of-scope retry; task release during
@@ -946,7 +946,7 @@ hosted grant to renew; this is a hosted authority interface, not a new local cap
 
 Validation (required isolated PostgreSQL, Windows native broker):
 - `target/absorption-heartbeat-focused.log`: all nine new MCP/domain tests passed.
-- `target/absorption-heartbeat-access-regression.log`: AgentHub7 + hub137 + native2 =
+- `target/absorption-heartbeat-access-regression.log`: AgenticFF7 + hub137 + native2 =
   **146 passed, zero failed/ignored**, including prior selection, continuation, maintenance,
   task, grant, credential and cancellation regressions. Five affected packages, --lib access.
 - `target/absorption-heartbeat-native.log`: 17 real native remote tests passed, including

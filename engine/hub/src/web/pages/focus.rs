@@ -15,7 +15,7 @@ pub(super) fn focus_sheet(site: &Site) -> String {
     };
     let sections = [
         (
-            "agenthub",
+            "agenticff",
             &words.tab_boards,
             "/app/boards /approvals",
             format!(

@@ -4,7 +4,7 @@ use crate::machines::{
     devices::{Devices, MachineBinding},
     link::Links,
 };
-use devagotchi_agenthub::Actor;
+use devagotchi_agenticff::Actor;
 use devagotchi_contracts::{GrantLevel, REMOTE_ACCESS_VERSION, RemoteReply, RemoteRequest};
 
 #[derive(Debug, Serialize)]

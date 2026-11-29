@@ -5,7 +5,7 @@ use super::{
     current::{Current, CurrentInput},
 };
 use crate::machines::devices::{Devices, MachineBinding};
-use devagotchi_agenthub::{Actor, hosted::HostedBoard};
+use devagotchi_agenticff::{Actor, hosted::HostedBoard};
 use sqlx::Row;
 
 struct Stored {
@@ -82,7 +82,7 @@ impl Access {
         target: &super::operation_read::AdmissionTarget,
         action: devagotchi_contracts::ProcessControl,
     ) -> BridgeResult<devagotchi_contracts::GrantControl> {
-        use devagotchi_agenthub::policy::{Resource, Subject, catalog as policy};
+        use devagotchi_agenticff::policy::{Resource, Subject, catalog as policy};
         use devagotchi_contracts::{GrantCapability, GrantControl, ProcessControl};
         let snapshot = &target.snapshot;
         if snapshot.binding.account != account || snapshot.binding.principal != actor.id {
@@ -420,7 +420,7 @@ impl Access {
                         "heartbeat no longer identifies the original operation",
                     ));
                 }
-                use devagotchi_agenthub::policy::{Resource, Subject, catalog as policy};
+                use devagotchi_agenticff::policy::{Resource, Subject, catalog as policy};
                 let roles = if actor.human && found.owner {
                     vec!["admin".into()]
                 } else {

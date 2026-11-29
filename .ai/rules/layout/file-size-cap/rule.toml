@@ -17,7 +17,7 @@ severity = "error"
 status = "enforced"
 version = 1
 
-# Every Rust file of the workspace: the layers, AgentHub and the apps, as the layout test walked
+# Every Rust file of the workspace: the layers, AgenticFF and the apps, as the layout test walked
 # them (runtime/devagotchi/tests/support/mod.rs ROOTS), plus devtool/ and the singular interface/.
 [scope]
 include = [
@@ -27,7 +27,7 @@ include = [
   "interfaces/**/*.rs",
   "runtime/**/*.rs",
   "devtool/**/*.rs",
-  "agenthub/**/*.rs",
+  "agenticff/**/*.rs",
   "apps/**/*.rs",
 ]
 exclude = ["**/target", "**/node_modules", "**/.*"]

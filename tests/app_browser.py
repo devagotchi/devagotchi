@@ -242,17 +242,17 @@ def main() -> int:
             assert "Add to Home Screen" in banner.inner_text()
             print("PASS /app on an iPhone 13 shows desk online and alpha; no sideways scroll at 390 px")
 
-            # Swipe left from Overview: AgentHub. Swipe right: back to Overview.
+            # Swipe left from Overview: AgenticFF. Swipe right: back to Overview.
             swipe(page, 300, 60, 430)
             page.wait_for_url(re.compile(r".*/app/boards$"), timeout=10_000)
-            assert page.locator("nav.tabs a[aria-current=page]").inner_text() == "AgentHub"
+            assert page.locator("nav.tabs a[aria-current=page]").inner_text() == "AgenticFF"
             swipe(page, 60, 300, 430)
             page.wait_for_url(re.compile(r".*/app$"), timeout=10_000)
             # A swipe from the screen's edge is the phone's (Back), not the app's.
             swipe(page, 4, 250, 430)
             page.wait_for_timeout(600)
             assert urllib.parse.urlsplit(page.url).path == "/app", page.url
-            print("PASS a swipe moves between Overview and AgentHub; one from the edge does not")
+            print("PASS a swipe moves between Overview and AgenticFF; one from the edge does not")
 
             # The Go to sheet: the board and the machine, sections that swipe, Escape closes it.
             page.locator("#focus-open").click()
@@ -298,7 +298,7 @@ def main() -> int:
             assert page.locator(".task-card", has_text="Check the backups").is_visible()
             if args.screenshots:
                 args.screenshots.mkdir(parents=True, exist_ok=True)
-                page.screenshot(path=str(args.screenshots / "agenthub-board-phone.png"), full_page=True)
+                page.screenshot(path=str(args.screenshots / "agenticff-board-phone.png"), full_page=True)
             page.set_viewport_size({"width": 1280, "height": 900})
             no_sideways_scroll(page, 1280)
             assert page.locator(".board-column:visible").count() > 1
@@ -306,14 +306,14 @@ def main() -> int:
                 "xs => xs.map(x => x.getBoundingClientRect().x)")
             assert len(set(columns)) == len(columns), columns
             if args.screenshots:
-                page.screenshot(path=str(args.screenshots / "agenthub-board-desktop.png"), full_page=True)
+                page.screenshot(path=str(args.screenshots / "agenticff-board-desktop.png"), full_page=True)
             page.set_viewport_size({"width": 390, "height": 844})
             page.locator('#chips-state a', has_text="Review").first.click()
             assert page.locator('.board-column[data-state="review"]').is_visible()
             assert page.locator(".board-column:visible").count() == 1
             no_sideways_scroll(page, 390)
             page.goto(f"{url}/app/boards/alpha")
-            print("PASS AgentHub workflow columns on desktop, state navigation and readable task cards on phone")
+            print("PASS AgenticFF workflow columns on desktop, state navigation and readable task cards on phone")
             live_board(page, ai, url, EMAIL, PASSWORD)
             page.locator("#tickets a", has_text="Check the backups").click()
             page.wait_for_url(re.compile(r".*/app/tickets/alpha/[^/?]+$"))

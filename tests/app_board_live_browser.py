@@ -1,4 +1,4 @@
-"""Original AgentHub live-board behavior through actual browser, MCP and owner forms."""
+"""Original AgenticFF live-board behavior through actual browser, MCP and owner forms."""
 import re
 
 

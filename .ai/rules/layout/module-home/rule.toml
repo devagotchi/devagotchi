@@ -25,7 +25,7 @@ include = [
   "interfaces/**/*.rs",
   "runtime/**/*.rs",
   "devtool/**/*.rs",
-  "agenthub/**/*.rs",
+  "agenticff/**/*.rs",
   "apps/**/*.rs",
 ]
 exclude = ["**/target", "**/node_modules", "**/.*"]

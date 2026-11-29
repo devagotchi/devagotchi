@@ -18,7 +18,7 @@ where the repo follows it, and where the repo departs from it the pattern says w
 | 3 | [mcp-tools.md](mcp-tools.md) | Every MCP tool on both surfaces: names, titles, hints, closed inputs, `Json<T>` answers, coded refusals, one audit line, one description. |
 | 4 | [machine-capability.md](machine-capability.md) | One thing an AI can do on a machine, end to end: contract, broker, local tool, hub tool, probes. Exemplar `broker_capabilities` / `machine_inspect`. |
 | 5 | [link.md](link.md) | The machine-to-hub WebSocket: frames in contracts, additive protocol 1, gated hub frames, bounded loops, join templates. |
-| 6 | [board-operations.md](board-operations.md) | An AgentHub operation: one `HostedBoard` transaction, one chain event, one refusal code, one call from every surface. Exemplar `HostedBoard::handoff` (`agenthub/src/hosted/operations.rs`). |
+| 6 | [board-operations.md](board-operations.md) | An AgenticFF operation: one `HostedBoard` transaction, one chain event, one refusal code, one call from every surface. Exemplar `HostedBoard::handoff` (`agenticff/src/hosted/operations.rs`). |
 | 7 | [persistence.md](persistence.md) | Postgres through `devagotchi-store`: migrations, prefixes, forced RLS, `transaction!`, `scope`, store fixtures. |
 | 8 | [identity-and-config.md](identity-and-config.md) | Settings (file vs `/admin`), sign-in providers as data, cookies, sessions, origin, the hub's OAuth server. |
 | 9 | [hub-pages.md](hub-pages.md) | An axum page and its form: owned routes, one guard per caller, POST-303-GET, one render path, the site's words, the phone frame. |
@@ -27,7 +27,7 @@ where the repo follows it, and where the repo departs from it the pattern says w
 | 12 | [ui.md](ui.md) | Every screen: Svelte on ColdLight, Style Dictionary tokens, folder-driven navigation, a dumb UI over the engine's JSON, stories for every state, the conflict popup, failures that help. All existing UI converts to it (2026-11-25). |
 
 Product order, for deciding what comes first: the self-hosted Desktop Commander (patterns 3 to 5),
-then AgentHub (6), then what serves both (7 to 9), then plugins and clients (10). The commercial
+then AgenticFF (6), then what serves both (7 to 9), then plugins and clients (10). The commercial
 multi-tenant cloud is a separate later module. It never shapes these patterns, except that
 tenant isolation (G8) holds from day one.
 
@@ -43,7 +43,7 @@ and adds nothing:
 | Decision | Owner |
 |---|---|
 | What runs or changes on a machine | the broker (`engine/machine-engine`) |
-| What a board does | `HostedBoard` (`agenthub/src/hosted.rs` and `agenthub/src/hosted/`) |
+| What a board does | `HostedBoard` (`agenticff/src/hosted.rs` and `agenticff/src/hosted/`) |
 | SQL, transactions, tenant scope | `Store` (`platform/store`) |
 | Wire shapes, bounds, defaults, compared words | `platform/contracts` |
 | A tool's description | `platform/contracts/src/describe.rs` |
@@ -73,12 +73,12 @@ and `"container"` written on both sides.
 
 **G4. Refusals are coded and honest.**
 - A refusal is `{code, message}` (`BridgeError` in `platform/contracts/src/lib.rs`, or
-  `BoardError` with `ticket` and `next` in `engine/hub/src/agenthub/mcp/refusals.rs`). The code
+  `BoardError` with `ticket` and `next` in `engine/hub/src/agenticff/mcp/refusals.rs`). The code
   is stable snake_case. The message names what to do next.
 - A store or service failure is never a "no", an empty list, "signed out" or a 404. It is 503
   `unavailable` on pages, `issuer_unavailable` on JSON, and a coded tool error over MCP.
 - No success-shaped fallbacks: no `.ok()` or `unwrap_or_default()` on stored data that is shown
-  or decided on. Use `decode` (`agenthub/src/hosted.rs`), which refuses with
+  or decided on. Use `decode` (`agenticff/src/hosted.rs`), which refuses with
   `board_damaged`.
 - An MCP tool returns refusals as a tool execution error (`isError: true` with
   `structuredContent.code`). That includes refusals made around the tools (API-key limits,
@@ -105,7 +105,7 @@ fails to compile until each table decides. A decoder that expects one kind keeps
   subject, the tool, the place (machine or project, else `""`), the target, and the outcome
   `ok`, `running` or the returned error's code. Detail goes in the target.
 - Write the line through `Hub::call` (`engine/hub/src/mcp/hub.rs`), `board_call` /
-  `board_call_scoped` (`engine/hub/src/agenthub/mcp/calls.rs`), or `Hub::recorded` (a
+  `board_call_scoped` (`engine/hub/src/agenticff/mcp/calls.rs`), or `Hub::recorded` (a
   `Result` in, the line written, `Json` out; B1 adds it to `engine/hub/src/ops/audit.rs`,
   where the free `fn recorded` today is a row decoder, not this). There is no `?` or
   `return Err` before it, except on taking the subject.
@@ -125,7 +125,7 @@ fails to compile until each table decides. A decoder that expects one kind keeps
   `&dyn Fn(&str) -> Option<String>`.
 
 **G9. Time and randomness.**
-- A decision uses one clock. AgentHub decides on the database clock (`let now =
+- A decision uses one clock. AgenticFF decides on the database clock (`let now =
   self.scope(connection).await?` inside the transaction). The hub's own stores take `now` once,
   before `transaction!`.
 - A table's times never mix the two clocks.
@@ -145,7 +145,7 @@ fails to compile until each table decides. A decoder that expects one kind keeps
 - *Contracts.* `platform/contracts` is the one crate whose `lib.rs` may re-export its family
   modules flat (`devagotchi_contracts::FileSearchInput`, from `search.rs`). The wire's public
   paths are its API, and the exporter and every crate import them. This is the only exception
-  layout rule 5 allows. Other `lib.rs` files that re-export today (AgentHub's, `platform/store`,
+  layout rule 5 allows. Other `lib.rs` files that re-export today (AgenticFF's, `platform/store`,
   `platform/ipc`, `interfaces/mcp`) are not covered by it.
 - A domain's tools, pages and SQL live in that domain. Front doors carry Owns / Serves /
   Settings / Depends on.
@@ -210,11 +210,11 @@ review.
 | Every tool's form, through shared `check_tools` | mcp-tools N1, T1, A1, A2, I1, I2, O1, O4, O5, D1, D3 | `interfaces/mcp/src/pattern.rs`, called by `interfaces/mcp/src/adapter/tests.rs` and `engine/hub/src/mcp/tests/tools.rs` | in place (B1; O4 and O5 in B3); no allow-list since B4: every hub tool passes |
 | Hub audit and uniqueness scan | G7, N1 | `engine/hub/src/mcp/tests/scan.rs` | in place (B1); no allow-list since B4 |
 | Local/hub parity | G1, G3, machine-capability 8, 14-16 | `engine/hub/src/machines/tests/parity.rs` | in place (B1) |
-| Board contract: viewer tools match hints; every code has a `next`; wait bounds | board-operations 9, 11 | `engine/hub/src/agenthub/mcp/tests/contract.rs`; the CLI side in `agenthub/src/cli/tests/output.rs` | in place (B3) |
-| Board actions, no-op silence, atomic operations | board-operations 6, 7, 1 | `agenthub/src/tests/actions.rs`, `agenthub/src/tests/operations.rs` | in place (B3) |
+| Board contract: viewer tools match hints; every code has a `next`; wait bounds | board-operations 9, 11 | `engine/hub/src/agenticff/mcp/tests/contract.rs`; the CLI side in `agenticff/src/cli/tests/output.rs` | in place (B3) |
+| Board actions, no-op silence, atomic operations | board-operations 6, 7, 1 | `agenticff/src/tests/actions.rs`, `agenticff/src/tests/operations.rs` | in place (B3) |
 | RLS, grants and lookup-function locks from the catalog | G8, persistence 8-10 | `engine/hub/src/store/tests.rs` | planned (B6); replaces `TENANT_TABLES` in `engine/hub/src/identity/accounts/tenants/tests.rs` |
 | Table prefixes | layout 8 | `engine/hub/src/store/tests.rs` (`every_table_in_the_hub_schema_carries_its_domain_prefix`) | in place |
-| Migration names and checksums ratchet | persistence 2, 3 | `engine/hub/src/store/tests.rs`, `agenthub/src/migrations/tests.rs` | planned (B6); both files exist |
+| Migration names and checksums ratchet | persistence 2, 3 | `engine/hub/src/store/tests.rs`, `agenticff/src/migrations/tests.rs` | planned (B6); both files exist |
 | Every POST refuses another site; one origin helper | G4, hub-pages 2 | `engine/hub/src/web/tests/forms.rs` | planned (B5) |
 | Cookies, provider names, env reads | G8, identity P3/K1/C1 | `engine/hub/src/identity/tests/conventions.rs` | planned (B5) |
 | Copy ratchet | hub-pages 7 | `engine/hub/src/web/tests/copy.rs` | planned (B5) |

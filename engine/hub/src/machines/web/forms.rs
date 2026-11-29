@@ -16,7 +16,7 @@ use crate::identity::auth::AuthError;
 
 use crate::{AppState, machines::devices};
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     web::{
         pages::{self, escape},
         routes::{Who, not_set_up, see_other, unavailable, who},

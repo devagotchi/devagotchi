@@ -11,7 +11,7 @@ pub(crate) struct StartSelection<'a> {
     pub machine: &'a MachineBinding,
     pub links: &'a Links,
     pub client: &'a str,
-    pub boards: Option<&'a Arc<crate::agenthub::mcp::Boards>>,
+    pub boards: Option<&'a Arc<crate::agenticff::mcp::Boards>>,
     /// Empty means unrestricted; these come from verified credential limits.
     pub projects: &'a [String],
 }

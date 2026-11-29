@@ -28,16 +28,16 @@ ordinary priority ordering versus assigned ready/claim ordering, normalized labe
 repeated local CLI labels with replay, and actual HTTP/MCP selection plus empty-field
 retry equivalence. Focused validation passed with required PostgreSQL:
 
-`cargo test --locked -p devagotchi-agenthub -p devagotchi-hub --lib -- selection search tests::lanes tests::lease_receipts tests::policy_enforcement cli::tests --test-threads=2`
+`cargo test --locked -p devagotchi-agenticff -p devagotchi-hub --lib -- selection search tests::lanes tests::lease_receipts tests::policy_enforcement cli::tests --test-threads=2`
 
-44 AgentHub and 20 hub checks passed, zero failed/ignored; build 1m23s, execution
+44 AgenticFF and 20 hub checks passed, zero failed/ignored; build 1m23s, execution
 16.31s + 10.57s. Log: `target/absorption-task-selection.log`.
 
 The resolver/reaper/policy/action follow-up checked paths affected by the preceding
 lifecycle work without another rebuild:
-`cargo test --locked -p devagotchi-agenthub -p devagotchi-hub --lib -- tests::hosted tests::actions policy::catalog::tests a_lapsed_lease_is_reaped --test-threads=2`
+`cargo test --locked -p devagotchi-agenticff -p devagotchi-hub --lib -- tests::hosted tests::actions policy::catalog::tests a_lapsed_lease_is_reaped --test-threads=2`
 
-13 AgentHub and five hub checks passed in 3.26s + 3.17s, including persisted restart
+13 AgenticFF and five hub checks passed in 3.26s + 3.17s, including persisted restart
 reaping, listener reconnect, real deadline expiry, cross-instance state, default seed
 preservation, atomic history and vocabulary. Log: `target/absorption-coordination-owners.log`.
 
@@ -53,12 +53,12 @@ preservation, atomic history and vocabulary. Log: `target/absorption-coordinatio
   Assignment, blockers and distinct review constraints remain enforced. Board REST
   lists default to 100 and cap at 500; internal list defaults remain 200 rather than
   reproducing the source's implicit 500/1000-limit coercion.
-- Reaping is AgentHub's existing transaction: database time, locked board, expire each
+- Reaping is AgenticFF's existing transaction: database time, locked board, expire each
   lapsed holder, increment expiry count, release/attention transition, event/outbox.
   Hub scheduling uses persisted lease deadlines and notifications, not a second timer
   scheduler. Errors log and retry after five seconds. `Registry::reap_due` discovers
   persisted leases without previously opening a board. Existing acceptance lives in
-  `tests/lanes.rs`, hub `agenthub/tests/hosted.rs` and `agenthub/mcp/tests/mod.rs`.
+  `tests/lanes.rs`, hub `agenticff/tests/hosted.rs` and `agenticff/mcp/tests/mod.rs`.
 - The source reaper deletes old request identities by TTL. The implemented receipt
   owner intentionally retains permanent retired identities (A03); it never recreates
   an old mutation after pruning its response. A08 owns explicit retention/export.

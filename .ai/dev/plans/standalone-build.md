@@ -38,7 +38,7 @@
 - **Merged:**
   - rewrite B0 to B4 (#259 to #264);
   - one-user increments 208 (#253), 209, 225, 245 and 246 (#258);
-  - earlier: 193 (test accounts), 197 (AgentHub on Postgres), 198 to 200 (`/admin` live
+  - earlier: 193 (test accounts), 197 (AgenticFF on Postgres), 198 to 200 (`/admin` live
     settings, mail, sinks) and 201 to 207.
 - **Built for every commit (B2a):** every push to `main` publishes
   `ghcr.io/devagotchi/devagotchi:main` and `:sha-<short>`. The release run for `726af4e`
@@ -69,7 +69,7 @@
   The plugins come forward right after M1 (operator, 2026-11-18).
 - **O5. One concern per PR.** Branches are named `increment-N/<topic>`. Each PR is merged on
   green. Account for every local and remote branch against current `main`, including the
-  AgentHub submodule repository. Merge dependency branches first, retain unique changes,
+  AgenticFF submodule repository. Merge dependency branches first, retain unique changes,
   and verify squash/rebase merges through their PR and resulting diff. Delete a branch only
   after its absorption is verified. An unavailable remote leaves this check unverified.
 
@@ -81,7 +81,7 @@
 | W1 | Every domain serves its own pages; one home per module | §5 and §6, one PR per step (the W1 steps below) | W1.1, W1.2, W1.11: nothing. W1.3 to W1.9: D6 (§9) | route table and tool list byte-identical; test count unchanged; layout tests; `beside.txt` deleted |
 | W2 | B5: pages, identity, configuration, fluid styles | [rewrite](rewrite.md) B5 on the moved tree | W1.9 (B5's guard changes touch pages in every domain) | rewrite B5 checks; the style checks in §4 (N9) |
 | W3 | The phone (milestone M1) | 247, 248, 249, 250, 251, 252, 236, 257; then 253, the real-phone receipt, round 1 | W2 | `android_browser.py` at 390 and 412 px; 253's receipt |
-| W4 | The plugins, brought forward | 260, 261, 262 (AgentHub repository), 264, 267, path 5.4 (no hub) | W3 | an approval and a ticket note each raise a notification in a real Claude Code session and a real Codex session |
+| W4 | The plugins, brought forward | 260, 261, 262 (AgenticFF repository), 264, 267, path 5.4 (no hub) | W3 | an approval and a ticket note each raise a notification in a real Claude Code session and a real Codex session |
 | W5 | B6: persistence and the shape of the tests | [rewrite](rewrite.md) B6 | W2 | rewrite B6 checks |
 | W6 | Desktop Commander, all of it (M2), and the conformance run | 212; D1, D2 (tracing); 214 to 219; 221, 222; P10a to P10g (223); 256; 220; 5.8; 5.9; 224 | W1.11, W5 | the parity table has no "Missing" row the operator kept; the conformance report (5.9), every tool consistent across repeats |
 | W7 | Shippin and management (M3) | 226 to 235 | W2 | each increment's acceptance |
@@ -99,7 +99,7 @@ subject in the PR that moves it.
 | W1.2 | The shell first, so later moves only remove from it. Write the golden route table. Then: the harness from `web/tests/mod.rs` to `web/testing/`; `web/pages.rs` to `web/pages/mod.rs`; `hub.css` to `web/style/`; `web/assets.rs`; the shrink-only `*_tests.rs` check (N6) | `web/tests/mod.rs` (1204) |
 | W1.3 | identity: `identity/web/` and `identity/connect/web.rs` | `passkeys.rs`, `passkey_tests.rs`, `providers.rs`, `oauth.rs` |
 | W1.4 | settings (new domain) with notify's mail and sinks cards, because the `hub_settings_*` files split between them | `notify/mail.rs` |
-| W1.5 | agenthub: board, ticket, approvals | `web/approvals/mod.rs` (601) |
+| W1.5 | agenticff: board, ticket, approvals | `web/approvals/mod.rs` (601) |
 | W1.6 | machines | none |
 | W1.7 | site: landing, media, public, discovery and their tests | `landing.rs` (654) |
 | W1.8 | tenancy and ops: hosted, operator, orgs, analytics, counted | `orgs.rs` (1082), `analytics.rs` (607) |
@@ -179,9 +179,9 @@ engine/hub/src/
          admin/{mail.rs ← hub_settings_mail.rs, sinks.rs ← hub_settings_sinks.rs},
          tests/{mail.rs, sinks.rs}}
 
-  agenthub/web/
-    mod.rs                                      ← web/app/agenthub/mod.rs
-    board.rs                                    ← web/app/agenthub/board.rs
+  agenticff/web/
+    mod.rs                                      ← web/app/agenticff/mod.rs
+    board.rs                                    ← web/app/agenticff/board.rs
     ticket/{mod.rs ← ticket.rs, actions.rs ← ticket_actions.rs, tests.rs ← ticket_tests.rs}
     approvals/{mod.rs ← web/approvals/mod.rs, ahead.rs, tests.rs ← web/app/approval_tests.rs}
 
@@ -245,7 +245,7 @@ crates/documents/                        NEW CRATE, proposed in place of P10's c
 
 plugins/
   devagotchi/                connector and skills (existing)
-  devagotchi-agenthub/       hooks (existing); + monitors/ (264); + .codex-plugin/ (267)
+  devagotchi-agenticff/       hooks (existing); + monitors/ (264); + .codex-plugin/ (267)
   devagotchi-local/          NEW (path 5.4): `devagotchi mcp` over stdio, no hub
 apps/vscode/                 NEW (268), beside apps/desktop
 ```
@@ -265,8 +265,8 @@ request then adds no line to it.
 | 247 to 251 | `identity/web/sign_in/page.css`; `web/assets.rs` (hashed names, 248); `web/style/components.css` (48 dp, 249; depth and type, 250); `site/pwa.rs` (251) |
 | 257 | `notify/push/` and `web/assets/sw.js` |
 | 260, 261 | `apps/desktop` (260); `identity/connect/web.rs` (261) |
-| 262 | AgentHub repository: `agenthub/src/cli/watch/{mod.rs, feed.rs, tests.rs}` |
-| 264, 267 | `plugins/devagotchi-agenthub/{hooks,monitors}/`, `.codex-plugin/` |
+| 262 | AgenticFF repository: `agenticff/src/cli/watch/{mod.rs, feed.rs, tests.rs}` |
+| 264, 267 | `plugins/devagotchi-agenticff/{hooks,monitors}/`, `.codex-plugin/` |
 | 5.4 | `plugins/devagotchi-local/`; `engine/hub/src/mcp/tests/plugins.rs` holds it to the local tool list |
 | 212 | `contracts/src/wire.rs`; `machine-engine/src/broker/mod.rs` |
 | D1, D2 | the request id in `contracts/src/wire.rs`; `tracing` in the broker, `devagotchi mcp`, the link and the hub; `machine-engine/src/trace.rs` becomes the subscriber's setup |
@@ -276,7 +276,7 @@ request then adds no line to it.
 | 217 | `contracts/src/system/mod.rs`; `broker/settings.rs`; `adapter/system.rs`; `machines/system.rs` |
 | 218, 219 | `machine-engine/src/files/`; `adapter/files/`; `machines/files/` |
 | 221, 222, P10 | `crates/documents/`; `machine-engine/src/files/documents/`; `contracts/src/documents.rs`; `adapter/files/documents.rs`; `machines/files/documents.rs` |
-| 256 | `agenthub/web/approvals/one.rs` |
+| 256 | `agenticff/web/approvals/one.rs` |
 | 220 | `machines/review.rs`; `machines/link/` (the stop frame); `contracts/src/link/mod.rs` |
 | 5.8 | audit rows gain `duration_ms`, `error_code`, `bytes_in`, `bytes_out` and `client` (a migration under the B6 store pattern); `mcp/src/adapter/history.rs` keeps the same fields; the page is 233's `settings/web/activity.rs` |
 | 5.9 | `tests/conformance/{run.py, report.py, cases/<tool>.py}`; `engine/hub/src/mcp/tests/conformance.rs` fails on a tool with no case and on a Desktop Commander row with none |

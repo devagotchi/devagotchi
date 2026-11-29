@@ -1,6 +1,6 @@
 # Structure cleanup: the file-by-file map
 
-Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` and `apps/` on `main` 5104f35 (2026-11-16), where it goes, the step that takes it there, and the one job it owns, which is the first line of its module doc. A file with no step stays where it is. Paths are shown inside their crate's `src/`. AgentHub's own files are in `devagotchi/agenthub` and get their own plan there (S11).
+Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` and `apps/` on `main` 5104f35 (2026-11-16), where it goes, the step that takes it there, and the one job it owns, which is the first line of its module doc. A file with no step stays where it is. Paths are shown inside their crate's `src/`. AgenticFF's own files are in `devagotchi/agenthub` and get their own plan there (S11).
 
 288 files; 91 move; 197 stay.
 
@@ -48,18 +48,18 @@ Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` 
 | Now | Goes to | Step | Lines | Job, and what is split out |
 |---|---|---|---|---|
 | `build.rs` |  |  | 6 | The migrations are embedded at compile time (`sqlx::migrate!`); a new or changed file there |
-| `agenthub/issue_lifecycle.rs` | `agenthub/issue_lifecycle/mod.rs` | S5 | 263 | Signed ingress and authorized projections of the canonical board; no separate task store. |
-| `agenthub/issue_lifecycle/tests.rs` |  |  | 626 | (no module doc) |
-| `agenthub/mcp/mod.rs` |  | S9 | 2998 | The board's MCP face: `board_*` tools on the hub's `/mcp`, one per protocol verb,; S3b: keeps Boards, Accounts, Bound, Kind and the helpers; the two `impl Hub` blocks (lines 623 to 2461) go by tool group to `claims.rs`, `tickets.rs`, `notes.rs`, `settings.rs`, `approvals.rs`, `inbox.rs`; tests to `agenthub/mcp/tests/` |
-| `agenthub/mcp/schema.rs` |  |  | 397 | What the board tools take and give: each tool's input and output, as the MCP schema |
-| `agenthub/mod.rs` |  |  | 17 | AgentHub in the hub. The board itself (tickets, leases, workflow, approvals, notes that |
-| `agenthub/registry.rs` |  |  | 148 | (no module doc) |
-| `agenthub/tests/ahead.rs` |  |  | 147 | Approving ahead of time end to end over HTTP, the whole router as it serves |
-| `agenthub/tests/hosted.rs` |  |  | 251 | The hub's hosted boards as the hub opens them: the router on Postgres alone, its listener, |
-| `agenthub/tests/mod.rs` |  |  | 5 | (no module doc) |
-| `agenthub/tests/notes.rs` |  |  | 156 | A note left for an AI, end to end over HTTP, the whole router as it serves: a person leaves |
-| `agenthub/tests/served.rs` |  |  | 592 | AgentHub as the hub serves it: the board command line against a real hub (`mod bound`), a |
-| `agenthub/tests/settings.rs` |  |  | 128 | `board_settings` on a hosted hub over MCP (`tenancy/tests/tenants.rs`'s world): the account sets |
+| `agenticff/issue_lifecycle.rs` | `agenticff/issue_lifecycle/mod.rs` | S5 | 263 | Signed ingress and authorized projections of the canonical board; no separate task store. |
+| `agenticff/issue_lifecycle/tests.rs` |  |  | 626 | (no module doc) |
+| `agenticff/mcp/mod.rs` |  | S9 | 2998 | The board's MCP face: `board_*` tools on the hub's `/mcp`, one per protocol verb,; S3b: keeps Boards, Accounts, Bound, Kind and the helpers; the two `impl Hub` blocks (lines 623 to 2461) go by tool group to `claims.rs`, `tickets.rs`, `notes.rs`, `settings.rs`, `approvals.rs`, `inbox.rs`; tests to `agenticff/mcp/tests/` |
+| `agenticff/mcp/schema.rs` |  |  | 397 | What the board tools take and give: each tool's input and output, as the MCP schema |
+| `agenticff/mod.rs` |  |  | 17 | AgenticFF in the hub. The board itself (tickets, leases, workflow, approvals, notes that |
+| `agenticff/registry.rs` |  |  | 148 | (no module doc) |
+| `agenticff/tests/ahead.rs` |  |  | 147 | Approving ahead of time end to end over HTTP, the whole router as it serves |
+| `agenticff/tests/hosted.rs` |  |  | 251 | The hub's hosted boards as the hub opens them: the router on Postgres alone, its listener, |
+| `agenticff/tests/mod.rs` |  |  | 5 | (no module doc) |
+| `agenticff/tests/notes.rs` |  |  | 156 | A note left for an AI, end to end over HTTP, the whole router as it serves: a person leaves |
+| `agenticff/tests/served.rs` |  |  | 592 | AgenticFF as the hub serves it: the board command line against a real hub (`mod bound`), a |
+| `agenticff/tests/settings.rs` |  |  | 128 | `board_settings` on a hosted hub over MCP (`tenancy/tests/tenants.rs`'s world): the account sets |
 | `config.rs` | `config/mod.rs` | S5 | 1544 | Hub configuration: who may reach which broker, and how callers are authenticated.; then S7 splits it by section: `auth.rs` (AuthConfig, TokenConfig, NomenAuth, NomenRef, TrustedIssuer, check_rp_id), `storage.rs` (StorageConfig), `site.rs` (SiteConfig), `boards.rs` (AccountBoardsConfig, BoardEntry), `signals.rs` (SignalsConfig, SinkConfig, SinkFields, valid_env_name, sink_url_ok), `web.rs` (WebConfig, loopback_http); BrokerEntry and Grant join `machines.rs`; each section validates itself; `mod.rs` keeps HubConfig and load |
 | `config/analytics.rs` |  |  | 112 | `analytics` in the hub's config: whether a hosted hub counts visits to its public pages |
 | `config/github.rs` |  |  | 98 | (no module doc) |
@@ -154,11 +154,11 @@ Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` 
 | `ops/analytics/tests.rs` |  |  | 574 | What a visit keeps and what is never counted, the day's visitor key, the daily totals and |
 | `ops/analytics/visit.rs` |  |  | 196 | Which requests are visits, and what of one is kept (`analytics.rs` says why each). |
 | `ops/analytics/writer.rs` |  |  | 325 | The one task that writes what is counted: batches of visits and milestones off the |
-| `ops/analytics_settings.rs` |  |  | 97 | Where AgentHub's board events go for statistics, set from the hub's settings page and kept in |
+| `ops/analytics_settings.rs` |  |  | 97 | Where AgenticFF's board events go for statistics, set from the hub's settings page and kept in |
 | `ops/audit.rs` |  |  | 328 | Append-only, hash-chained audit of every routed call, in the hub's Postgres |
 | `ops/mod.rs` |  |  | 38 | Ops: what the hub records about itself and reports to its operator: the audit chain of |
 | `ops/tests.rs` |  |  | 452 | First-party analytics on a hosted hub end to end over HTTP, the whole router as it serves |
-| `ops/warehouse/mod.rs` |  |  | 155 | AgentHub's statistics over HTTP, from ClickHouse. The export itself is |
+| `ops/warehouse/mod.rs` |  |  | 155 | AgenticFF's statistics over HTTP, from ClickHouse. The export itself is |
 | `ops/warehouse/tests.rs` |  |  | 327 | The export against a stand-in ClickHouse that can be up, down, or take a send and lose |
 | `site.rs` | `site/mod.rs` | S9 | 717 | The hub's site: every word, name, link, colour and picture its pages, its sign-in email; after #221; its `include_str!` paths change with it |
 | `site/analytics_copy.rs` |  |  | 143 | The analytics page's copy (`content/messages.json` `analytics`), each message with what |
@@ -195,12 +195,12 @@ Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` 
 | `test_keys.rs` |  |  | 71 | A fresh RSA key per test run, so no private key is ever committed. |
 | `web/analytics.rs` | `ops/web/analytics.rs` | S8 | 607 | `/operator/analytics`: what a hosted hub counted for its operator (`crate::analytics`), |
 | `web/analytics_tests.rs` | `ops/web/tests.rs` | S8 | 235 | The operator's analytics page (`/operator/analytics`) on a hosted hub, the whole router |
-| `web/app/agenthub/board.rs` | `agenthub/web/board.rs` | S8 | 272 | `/app/boards/<project>`: a board's open tickets, read with `Board::list`. Filters are |
-| `web/app/agenthub/mod.rs` | `agenthub/web/mod.rs` | S8 | 10 | AgentHub's screens in the phone app: a board (`/app/boards/{project}`), a ticket |
-| `web/app/agenthub/ticket.rs` | `agenthub/web/ticket.rs` | S8 | 414 | `/app/tickets/<project>/<id>`: one ticket — title, state, priority, labels, who holds it |
-| `web/app/agenthub/ticket_actions.rs` | `agenthub/web/ticket_actions.rs` | S8 | 250 | What the ticket page's forms do (`ticket.rs`): `POST /app/tickets/<project>/<id>/<action>` |
-| `web/app/agenthub/ticket_tests.rs` | `agenthub/web/tests/ticket.rs` | S8 | 510 | The board and ticket pages on a hosted hub over HTTP: filters and search, and each action |
-| `web/app/approval_tests.rs` | `agenthub/web/tests/approvals.rs` | S8 | 143 | Approvals on an account's own board, on a hosted hub over HTTP (`tenancy/tests/tenants.rs`'s |
+| `web/app/agenticff/board.rs` | `agenticff/web/board.rs` | S8 | 272 | `/app/boards/<project>`: a board's open tickets, read with `Board::list`. Filters are |
+| `web/app/agenticff/mod.rs` | `agenticff/web/mod.rs` | S8 | 10 | AgenticFF's screens in the phone app: a board (`/app/boards/{project}`), a ticket |
+| `web/app/agenticff/ticket.rs` | `agenticff/web/ticket.rs` | S8 | 414 | `/app/tickets/<project>/<id>`: one ticket — title, state, priority, labels, who holds it |
+| `web/app/agenticff/ticket_actions.rs` | `agenticff/web/ticket_actions.rs` | S8 | 250 | What the ticket page's forms do (`ticket.rs`): `POST /app/tickets/<project>/<id>/<action>` |
+| `web/app/agenticff/ticket_tests.rs` | `agenticff/web/tests/ticket.rs` | S8 | 510 | The board and ticket pages on a hosted hub over HTTP: filters and search, and each action |
+| `web/app/approval_tests.rs` | `agenticff/web/tests/approvals.rs` | S8 | 143 | Approvals on an account's own board, on a hosted hub over HTTP (`tenancy/tests/tenants.rs`'s |
 | `web/app/connections.rs` | `connections/web.rs` | S8 | 261 | `/app/connections`: the outside services this account's agents call through the hub. Add |
 | `web/app/home.rs` |  | S8 | 340 | `/app`, the app's home: three cards — Needs you (approvals waiting, tickets assigned to; stays: cards drawn from several domains |
 | `web/app/keys.rs` | `identity/web/keys.rs` | S8 | 302 | `/app/keys`: a person's API keys. Make one with what it may do, where, and for how long; see |
@@ -208,7 +208,7 @@ Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` 
 | `web/app/me.rs` | `identity/web/me.rs` | S8 | 413 | `/app/me`, the person's own page: who is signed in and in which organisations, this |
 | `web/app/mod.rs` |  | S8 | 230 | The phone control app (`docs/spec-phone-app.md`): server-rendered pages in one fixed; stays: the phone app's shell |
 | `web/app/tests.rs` |  | S8 | 433 | The phone app's pages on a hosted hub over HTTP (`tenancy/tests/tenants.rs`'s world): each page; stays: the phone app over HTTP; per-page cases move with their page |
-| `web/approvals.rs` | `agenthub/web/approvals.rs` | S8 | 713 | `/approvals`: the requests agents are waiting on, one tap to approve or deny, laid out |
+| `web/approvals.rs` | `agenticff/web/approvals.rs` | S8 | 713 | `/approvals`: the requests agents are waiting on, one tap to approve or deny, laid out |
 | `web/claim.rs` | `identity/web/claim.rs` | S8 | 150 | `/claim`: a new hub claimed from a browser (16c). Whoever has the claim code the hub |
 | `web/claim_tests.rs` | `identity/web/tests/claim.rs` | S8 | 273 | A new hub claimed from a browser end to end over HTTP (16c): the landing page offers the |
 | `web/connectors.rs` | `identity/connect/web.rs` | S8 | 233 | `/connect`: how to connect each AI client to this hub, with this hub's own address filled |
@@ -337,7 +337,7 @@ Part of [structure-cleanup](structure-cleanup.md). Every Rust file in `crates/` 
 
 | Now | Goes to | Step | Lines | Job, and what is split out |
 |---|---|---|---|---|
-| `lib.rs` |  | S10 | 523 | The Devagotchi store (`devagotchi-store`): the Postgres engine the hub and AgentHub share; keeps the `mod` lines; Store, Lookup and `impl Store` to `store/mod.rs`, Failed and its conversions to `failed.rs`, write_private and random to `files.rs` |
+| `lib.rs` |  | S10 | 523 | The Devagotchi store (`devagotchi-store`): the Postgres engine the hub and AgenticFF share; keeps the `mod` lines; Store, Lookup and `impl Store` to `store/mod.rs`, Failed and its conversions to `failed.rs`, write_private and random to `files.rs` |
 | `settings.rs` |  |  | 76 | Where the store is, as a person or a deploy names it: its URL (the environment's, else the |
 | `testing.rs` |  |  | 133 | Stores for a test: a fresh database on the test Postgres that |
 | `tests.rs` |  |  | 73 | (no module doc) |

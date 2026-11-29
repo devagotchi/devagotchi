@@ -4,7 +4,7 @@ use crate::{
     catalog::access::{MachineFacts, Prepared, Selection},
     machines::devices::{Devices, MachineBinding},
 };
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     Actor,
     hosted::{HostedBoard, TaskLeaseBinding},
     policy::{Resource, Subject, catalog as policy},

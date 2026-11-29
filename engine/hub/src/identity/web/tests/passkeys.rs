@@ -95,13 +95,13 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
             routed: Default::default(),
             push: Some(push),
             boards: Arc::new(
-                crate::agenthub::mcp::Boards::new(&config, accounts.store().clone()).unwrap(),
+                crate::agenticff::mcp::Boards::new(&config, accounts.store().clone()).unwrap(),
             ),
             config: config.clone(),
             audit: audit.clone(),
             links,
         },
-        issue_store: Arc::new(crate::agenthub::issue_lifecycle::IssueLifecycleStore::disabled()),
+        issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: None,
         passkeys: HubSignIn::new(config.clone(), accounts.clone()).map(Arc::new),
     };

@@ -49,7 +49,7 @@ async fn state_for(
         ),
         hub: Hub {
             boards: Arc::new(
-                agenthub::mcp::Boards::new(&config, test_store.store.clone()).unwrap(),
+                agenticff::mcp::Boards::new(&config, test_store.store.clone()).unwrap(),
             ),
             config,
             audit,
@@ -62,7 +62,7 @@ async fn state_for(
             connections: None,
             routed: Default::default(),
         },
-        issue_store: Arc::new(crate::agenthub::issue_lifecycle::IssueLifecycleStore::disabled()),
+        issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: None,
         passkeys,
     })

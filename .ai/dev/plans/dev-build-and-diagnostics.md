@@ -99,16 +99,16 @@ Redaction runs on everything before it is written:
   silently.
 - `capture.jsonl` is redacted the same way, which fixes its `"redaction":"not_performed"`.
 
-## 5. Where AgentHub comes in
+## 5. Where AgenticFF comes in
 
-The full AgentHub build is the main chat's task and is not built here. Where this spec
+The full AgenticFF build is the main chat's task and is not built here. Where this spec
 touches it:
-- The hub depends on `devagotchi-agenthub` already, with no feature gate
+- The hub depends on `devagotchi-agenticff` already, with no feature gate
   (`engine/hub/Cargo.toml`), and 10 hub files import it.
-- The export takes AgentHub's workflow and run logs through one small trait,
-  `DiagnosticsSource`, that AgentHub implements on its side. Until it does, the bundle has
-  no AgentHub file and the manifest says so.
-- The request id from §3 is in the contracts envelope, so AgentHub's runs can carry it too.
+- The export takes AgenticFF's workflow and run logs through one small trait,
+  `DiagnosticsSource`, that AgenticFF implements on its side. Until it does, the bundle has
+  no AgenticFF file and the manifest says so.
+- The request id from §3 is in the contracts envelope, so AgenticFF's runs can carry it too.
 - For the solo founder first: one account, one hub, the toggle and the export work with no
   team, no tenancy and no ClickHouse.
 

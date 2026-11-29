@@ -5,7 +5,7 @@ use crate::machines::{
     devices::{Devices, MachineBinding},
     link::Links,
 };
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     Actor,
     hosted::HostedBoard,
     policy::{Resource, Subject, catalog as policy},

@@ -2,7 +2,7 @@
 
 Pinned S1 `server/internal/httpapi/admin.go::adminRoutes` registers GET `/api/v1/config`.
 It combines workflows/projects/roles/principals/settings/policies/state kinds, but drops
-several read errors. Current `agenthub/http/configuration/aggregate.rs` restores those
+several read errors. Current `agenticff/http/configuration/aggregate.rs` restores those
 sections through their existing owners and fails the request if any section fails.
 
 The prerelease API requires a selected account project and environment-owner human
@@ -21,7 +21,7 @@ be orphaned, old/new identities stay distinct, and an old retirement receipt can
 on the replacement generation.
 
 Focused command:
-`cargo test --locked -p devagotchi-hub --lib -- agenthub::http::tests::aggregate agenthub::http::tests::project_races --test-threads=2`
+`cargo test --locked -p devagotchi-hub --lib -- agenticff::http::tests::aggregate agenticff::http::tests::project_races --test-threads=2`
 
 All four tests passed with required PostgreSQL, zero failed/ignored. Build 1m25s;
 execution 11.71s; log `target/absorption-configuration-aggregate.log`. These results

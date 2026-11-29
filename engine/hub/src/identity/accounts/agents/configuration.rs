@@ -1,6 +1,6 @@
 use super::super::receipts::{MutationResult, Receipt};
 use super::*;
-use devagotchi_agenthub::policy::Rule;
+use devagotchi_agenticff::policy::Rule;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PrincipalConfiguration {
@@ -75,7 +75,7 @@ impl Accounts {
                 &owner.tenant,
                 &subject,
                 "admin.roles.put",
-                &devagotchi_agenthub::policy::Resource::default(),
+                &devagotchi_agenticff::policy::Resource::default(),
             )
             .await?;
             let receipt = Receipt::begin(
@@ -134,7 +134,7 @@ impl Accounts {
                 &owner.tenant,
                 &subject,
                 "admin.roles.delete",
-                &devagotchi_agenthub::policy::Resource::default(),
+                &devagotchi_agenticff::policy::Resource::default(),
             )
             .await?;
             let receipt = Receipt::begin(
@@ -196,7 +196,7 @@ impl Accounts {
                 &owner.tenant,
                 &subject,
                 "admin.policies.put",
-                &devagotchi_agenthub::policy::Resource::default(),
+                &devagotchi_agenticff::policy::Resource::default(),
             )
             .await?;
             let receipt = Receipt::begin(
@@ -248,7 +248,7 @@ impl Accounts {
                 &owner.tenant,
                 &subject,
                 "admin.policies.delete",
-                &devagotchi_agenthub::policy::Resource::default(),
+                &devagotchi_agenticff::policy::Resource::default(),
             )
             .await?;
             let receipt = Receipt::begin(
@@ -312,7 +312,7 @@ impl Accounts {
                 &owner.tenant,
                 &subject,
                 "admin.settings.put",
-                &devagotchi_agenthub::policy::Resource::default(),
+                &devagotchi_agenticff::policy::Resource::default(),
             )
             .await?;
             let receipt = Receipt::begin(

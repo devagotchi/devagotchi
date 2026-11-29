@@ -1,6 +1,6 @@
 use super::*;
 use crate::identity::accounts::agents::PrincipalConfiguration;
-use devagotchi_agenthub::policy::{
+use devagotchi_agenticff::policy::{
     Effect, Rule, Selector,
     catalog::{PrincipalSettings, Role},
 };

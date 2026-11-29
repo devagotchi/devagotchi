@@ -15,7 +15,7 @@ use axum::{
 
 use super::*;
 use crate::{
-    agenthub::{Actor, NewTicket, hosted::HostedBoard},
+    agenticff::{Actor, NewTicket, hosted::HostedBoard},
     config::SinkConfig,
     ops::audit::AuditEntry,
     store::testing,

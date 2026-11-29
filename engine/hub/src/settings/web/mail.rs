@@ -15,7 +15,7 @@ use serde::Deserialize;
 use crate::AppState;
 use crate::settings::store::{MAIL_SEALED_AS, StoredMail};
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     identity::web::{email::Mailer, passkeys::HubSignIn},
     settings::web::owner::owner,
     tenancy::web::operator::hidden,

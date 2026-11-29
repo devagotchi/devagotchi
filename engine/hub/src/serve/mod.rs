@@ -11,7 +11,7 @@ use rmcp::transport::streamable_http_server::{
 };
 
 use crate::{
-    AppState, agenthub, config, connections, extensions,
+    AppState, agenticff, config, connections, extensions,
     identity::{self, auth::Verifier, bearer},
     machines::{self, devices::Devices, link::Links},
     mcp::Hub,
@@ -183,7 +183,7 @@ pub(crate) async fn run(
         .map_err(|_| BridgeError::new("invalid_config", "listen"))?;
     let warehouse_store = board_store.clone();
     let signals_store = board_store.clone();
-    let boards = Arc::new(agenthub::mcp::Boards::new(&config, board_store)?);
+    let boards = Arc::new(agenticff::mcp::Boards::new(&config, board_store)?);
     if let Some(preferences) = boards.preferences() {
         links.set_preferences(preferences.clone());
     }
@@ -236,16 +236,15 @@ pub(crate) async fn run(
     if let Some(hub) = &passkeys {
         crate::settings::web::sinks::start_saved(hub, &boards, &signals_store, &audit).await?;
     }
-    let listener = agenthub::mcp::Boards::postgres_listener(&url).await?;
+    let listener = agenticff::mcp::Boards::postgres_listener(&url).await?;
     tokio::spawn(boards.clone().listen_postgres(listener));
     if !boards.is_empty() {
         // Lapsed leases go back to their queue when they lapse: the reaper sleeps until
         // the next lease ends or a board changes. Claims also expire them lazily.
         tokio::spawn(boards.clone().reap_on_time());
     }
-    let issue_store = Arc::new(agenthub::issue_lifecycle::IssueLifecycleStore::from_config(
-        &config.github,
-    )?);
+    let issue_store =
+        Arc::new(agenticff::issue_lifecycle::IssueLifecycleStore::from_config(&config.github)?);
     let state = AppState {
         verifier,
         hub: Hub {
@@ -393,23 +392,23 @@ pub(crate) fn app(state: AppState) -> Router {
         .merge(machines::routes())
         .route(
             "/webhooks/github/issues",
-            axum::routing::post(agenthub::issue_lifecycle::webhooks_routes).layer(
-                axum::extract::DefaultBodyLimit::max(agenthub::issue_lifecycle::MAX_BODY),
+            axum::routing::post(agenticff::issue_lifecycle::webhooks_routes).layer(
+                axum::extract::DefaultBodyLimit::max(agenticff::issue_lifecycle::MAX_BODY),
             ),
         )
         .merge(
             Router::new()
                 .route(
-                    "/api/v1/agenthub/issue",
-                    get(agenthub::issue_lifecycle::issue_state_route),
+                    "/api/v1/agenticff/issue",
+                    get(agenticff::issue_lifecycle::issue_state_route),
                 )
                 .route(
-                    "/api/v1/agenthub/state",
-                    get(agenthub::issue_lifecycle::shared_state_read_route)
-                        .post(agenthub::issue_lifecycle::shared_state_write_route),
+                    "/api/v1/agenticff/state",
+                    get(agenticff::issue_lifecycle::shared_state_read_route)
+                        .post(agenticff::issue_lifecycle::shared_state_write_route),
                 )
                 .layer(axum::extract::DefaultBodyLimit::max(
-                    agenthub::issue_lifecycle::MAX_BODY,
+                    agenticff::issue_lifecycle::MAX_BODY,
                 ))
                 .layer(middleware::from_fn_with_state(
                     state.clone(),
@@ -418,7 +417,7 @@ pub(crate) fn app(state: AppState) -> Router {
         )
         // Task and history JSON adapters share the existing bearer/session boundary.
         .merge(
-            agenthub::http::routes().layer(middleware::from_fn_with_state(
+            agenticff::http::routes().layer(middleware::from_fn_with_state(
                 state.clone(),
                 tenancy::orgs::api::bearer_or_session,
             )),

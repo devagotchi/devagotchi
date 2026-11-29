@@ -1,7 +1,7 @@
 //! The hub's settings page over HTTP, the whole router as it serves: only the owner sees it, a
 //! provider saved there is stored sealed, offered at once with no restart, and sends people to
 //! the provider with the id that was saved; a ClickHouse saved there is checked first, then
-//! AgentHub's events go to it at once, and again after a restart. On the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it).
+//! AgenticFF's events go to it at once, and again after a restart. On the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it).
 
 use serde_json::json;
 
@@ -315,7 +315,7 @@ async fn a_clickhouse_saved_on_the_settings_page_is_checked_sealed_and_exported_
     // The page: which Postgres and schema, and how to move to one's own; nothing exported yet.
     let (status, page) = Hosted::text(hub.get("/admin", Some(&owner)).await).await;
     assert_eq!(status, 200, "{page}");
-    assert!(page.contains("Where AgentHub keeps its boards"), "{page}");
+    assert!(page.contains("Where AgenticFF keeps its boards"), "{page}");
     assert!(page.contains("DEVAGOTCHI_HUB_STORAGE_URL"), "{page}");
     assert!(
         page.contains("Tenants kept apart by the database"),
@@ -395,7 +395,7 @@ async fn a_clickhouse_saved_on_the_settings_page_is_checked_sealed_and_exported_
         &owner,
         &[
             ("url", &format!("{url}/")),
-            ("database", "agenthub_stats"),
+            ("database", "agenticff_stats"),
             ("user", "devagotchi"),
             ("password", "s3cret"),
             ("enabled", "on"),
@@ -407,14 +407,14 @@ async fn a_clickhouse_saved_on_the_settings_page_is_checked_sealed_and_exported_
     assert_eq!(saved.status(), 303);
     let stored = hub.accounts.clickhouse_setting().await.unwrap().unwrap();
     assert_eq!(stored.url, url, "kept without its trailing slash");
-    assert_eq!(stored.database, "agenthub_stats");
+    assert_eq!(stored.database, "agenticff_stats");
     assert_eq!(stored.user, "devagotchi");
     assert!(stored.enabled);
     assert!(!stored.sealed_password.is_empty());
     assert!(!stored.sealed_password.contains("s3cret"));
     let running = hub.hub.boards.warehouse().expect("exporting now");
     assert_eq!(running.url(), url);
-    assert_eq!(running.database(), "agenthub_stats");
+    assert_eq!(running.database(), "agenticff_stats");
     assert!(fake.keys.lock().unwrap().iter().any(|key| key == "s3cret"));
     let (_, page) = Hosted::text(hub.get("/admin", Some(&owner)).await).await;
     assert!(page.contains("Events waiting in Postgres"), "{page}");
@@ -428,7 +428,7 @@ async fn a_clickhouse_saved_on_the_settings_page_is_checked_sealed_and_exported_
         &owner,
         &[
             ("url", &url),
-            ("database", "agenthub_stats"),
+            ("database", "agenticff_stats"),
             ("user", "devagotchi"),
             ("enabled", "on"),
         ],
@@ -458,7 +458,7 @@ async fn a_clickhouse_saved_on_the_settings_page_is_checked_sealed_and_exported_
         &owner,
         &[
             ("url", &url),
-            ("database", "agenthub_stats"),
+            ("database", "agenticff_stats"),
             ("user", "devagotchi"),
         ],
     )

@@ -10,9 +10,9 @@ This is partial local authoring on the existing absorption branch, not source cl
 | Source behavior | Current implementation / disposition |
 | --- | --- |
 | Principal list and role membership | `identity/accounts/agents/roster.rs`; owner sees the environment, other people see their account. Stable account/id cursor and role filter, 100 results with lookahead. `/api/v1/principals` and `/app/agents` share it. Human accounts remain in `/admin/users`, owned by `accounts/people`. |
-| Principal create/update | `agenthub/http/principals/mod.rs` calls the existing receipt-aware `Accounts::put_agent_requested`. Current manager authority, catalog validation and CAS stay in identity. Caller cannot write `is_human`, login or credential identity. |
+| Principal create/update | `agenticff/http/principals/mod.rs` calls the existing receipt-aware `Accounts::put_agent_requested`. Current manager authority, catalog validation and CAS stay in identity. Caller cannot write `is_human`, login or credential identity. |
 | Token issue/list/revoke | `identity/accounts/api_keys/managed.rs` uses the existing hash-only key store and immutable agent binding. Live manager/target and owner policy checked in the transaction. Cross-account owner actions record their actual actor. No receipt or request key for issuance; metadata reads never return the secret. Revocation of one's own key shares the browser operation/input for cross-surface replay. |
-| Versioned roles/rules/settings | `agenthub/http/principals/configuration.rs` delegates to `agents/configuration.rs`; no SQL in HTTP. Strict fields, matching path/body IDs and header/body versions; deletion requires If-Match, and roles in use refuse. |
+| Versioned roles/rules/settings | `agenticff/http/principals/configuration.rs` delegates to `agents/configuration.rs`; no SQL in HTTP. Strict fields, matching path/body IDs and header/body versions; deletion requires If-Match, and roles in use refuse. |
 | Human login and authority | Password/passkey/provider browser login remains with existing identity. Agent OAuth/key tokens and seat headers are refused on administration routes. A kind named human is only a profile selector. No shared human bearer-login store is introduced. Tailnet/proxy-specific adapter disposition remains open. |
 | Aggregate config, workflows, projects, other settings | Still open. The authored `/principals/configuration` response does not pretend to be source `/config`. Project retirement must preserve audit/history and invalidate cached handles; completed tasks also block deletion. |
 
@@ -30,7 +30,7 @@ separate from registered-agent editing so an agent field cannot create a human i
 
 ## Authored checks and remaining acceptance
 
-`agenthub/http/tests/principals.rs` exercises real HTTP plus PostgreSQL: versions,
+`agenticff/http/tests/principals.rs` exercises real HTTP plus PostgreSQL: versions,
 request replay/conflict, editor visibility, forbidden human-field injection, origin
 refusal with no mutation, once-only secret issuance, bound identity, metadata-only reads,
 agent credential refusal, key revocation/replay, in-use role refusal, rule/settings edits,
@@ -44,8 +44,8 @@ Final focused verification passed all four tests, including the corrected origin
 and cross-surface revocation replay. Only test fixtures changed after the 27 passing
 regressions; runtime code is unchanged. Commands:
 
-- `cargo test --locked -p devagotchi-hub --lib -- agenthub::http::tests web::app::agents identity::accounts::agents --test-threads=2`
-- `cargo test --locked -p devagotchi-hub --lib agenthub::http::tests::principals -- --test-threads=2`
+- `cargo test --locked -p devagotchi-hub --lib -- agenticff::http::tests web::app::agents identity::accounts::agents --test-threads=2`
+- `cargo test --locked -p devagotchi-hub --lib agenticff::http::tests::principals -- --test-threads=2`
 
 Both required real PostgreSQL. Retained logs are under
 `target/absorption-principal-administration*`. The last roster check took longer than its

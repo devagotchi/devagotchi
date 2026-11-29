@@ -403,7 +403,7 @@ compiled or run. Each lands green together with the fix it guards (G12).
      and `finish` in `web/providers.rs`.
    - `the_environment_is_read_only_at_entry_points` (C1): no `env::var(` outside the C1 list,
      each entry with its reason, and exactly one occurrence in `serve/mod.rs`. It fails today on
-     `web/providers.rs`, `web/email.rs`, `offers/nomen.rs`, `agenthub/issue_lifecycle/mod.rs`,
+     `web/providers.rs`, `web/email.rs`, `offers/nomen.rs`, `agenticff/issue_lifecycle/mod.rs`,
      and on the two occurrences in `serve/mod.rs`.
 3. **K5** will be held by hub-pages' `engine/hub/src/web/tests/forms.rs`, which does not exist
    yet and lands with the K5 fix: every non-exempt POST answers 403 to a cross-site request and
@@ -452,7 +452,7 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
   its own `|name| std::env::var(name).ok()`, which is why `cli/mod.rs` is on the C1 list.
 - `engine/hub/src/offers/nomen.rs` (`Nomen::from_config`, :50): reads the provisioning token ->
   take `env`, passed down from `Offers::from_config(&config, accounts, &env)`.
-- `engine/hub/src/agenthub/issue_lifecycle/mod.rs` (`IssueLifecycleStore::from_config`, :29):
+- `engine/hub/src/agenticff/issue_lifecycle/mod.rs` (`IssueLifecycleStore::from_config`, :29):
   reads the webhook secret -> take `env`.
 - `engine/hub/src/identity/tests/providers.rs` (`world`): every provider secret is a `*_file`,
   so the `*_env` path has no test -> add one provider test that injects the client secret
@@ -615,7 +615,7 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
   neither has Owns / Serves / Settings / Depends on -> `config/mod.rs`: Owns nothing in Postgres
   (reads the file and the env); Serves `HubConfig`, `Live` and `Pinned`; Settings: the file, its
   env overrides, and `SETTINGS` against `DEPLOY_TIME`; Depends on site, store, machines,
-  identity, notify, extensions, `devagotchi-contracts` and `devagotchi-agenthub`.
+  identity, notify, extensions, `devagotchi-contracts` and `devagotchi-agenticff`.
   `login/mod.rs`: Owns `account.json` (0600) in the config directory; Serves
   `devagotchi login`, `logout` and `whoami`; Settings: `DEVAGOTCHI_HUB` and `--hub`; Depends on
   the hub's RFC 8414 metadata.

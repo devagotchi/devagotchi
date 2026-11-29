@@ -350,7 +350,7 @@ impl HubConfig {
     }
 }
 
-pub(crate) use devagotchi_agenthub::valid_name;
+pub(crate) use devagotchi_agenticff::valid_name;
 
 #[cfg(test)]
 mod tests;

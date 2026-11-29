@@ -17,7 +17,7 @@ pub const ROOTS: [&str; 6] = [
     "engine",
     "interfaces",
     "runtime",
-    "agenthub",
+    "agenticff",
     "apps",
 ];
 /// Folder names never walked: build output and other people's code.

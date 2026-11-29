@@ -27,10 +27,10 @@ fn text(path: &str) -> String {
 }
 
 #[test]
-fn the_agenthub_plugin_ships_exactly_the_hooks_the_handler_prints() {
-    let shipped = json("plugins/devagotchi-agenthub/hooks/hooks.json");
+fn the_agenticff_plugin_ships_exactly_the_hooks_the_handler_prints() {
+    let shipped = json("plugins/devagotchi-agenticff/hooks/hooks.json");
     let printed: Value =
-        serde_json::from_str(&crate::agenthub::cli::plugin_hooks()).expect("plugin hooks");
+        serde_json::from_str(&crate::agenticff::cli::plugin_hooks()).expect("plugin hooks");
     assert_eq!(shipped, printed, "regenerate from plugin_hooks()");
     for command in shipped["hooks"]
         .as_object()
@@ -62,7 +62,7 @@ fn every_tool_a_skill_names_is_one_the_hub_serves() {
         "move_",
     ];
     let mut named = 0;
-    for skill in ["agenthub", "machines"] {
+    for skill in ["agenticff", "machines"] {
         let body = text(&format!("plugins/devagotchi/skills/{skill}/SKILL.md"));
         assert!(
             body.starts_with(&format!("---\nname: {skill}\ndescription: ")),
@@ -105,7 +105,7 @@ fn the_connector_names_a_placeholder_hub_and_claude_names_its_seat() {
     let seat = server["headers"]["X-Devagotchi-Seat"].as_str().unwrap();
     assert_eq!(seat, "claude");
     assert_eq!(
-        crate::agenthub::cli::plugin_host(|name| (name == "CLAUDE_PLUGIN_ROOT")
+        crate::agenticff::cli::plugin_host(|name| (name == "CLAUDE_PLUGIN_ROOT")
             .then(|| std::ffi::OsString::from("/plugins/devagotchi"))),
         Some(seat.to_string()),
         "the hooks' --as auto names the same seat as the connector"
@@ -132,7 +132,7 @@ fn codex_gets_this_release_and_both_marketplaces_list_real_plugins() {
         );
         listed.push(entry["name"].as_str().unwrap().to_string());
     }
-    assert_eq!(listed, ["devagotchi", "devagotchi-agenthub"]);
+    assert_eq!(listed, ["devagotchi", "devagotchi-agenticff"]);
     // Codex lists only what has a Codex manifest: the hooks plugin is Claude Code's for now.
     let codex_market = json(".agents/plugins/marketplace.json");
     for entry in codex_market["plugins"].as_array().unwrap() {
@@ -148,7 +148,7 @@ fn codex_gets_this_release_and_both_marketplaces_list_real_plugins() {
 
 #[test]
 fn auto_names_the_client_whose_plugin_runs_the_hook() {
-    use crate::agenthub::cli::plugin_host;
+    use crate::agenticff::cli::plugin_host;
     let host = |set: &[&str]| {
         plugin_host(|name| {
             set.contains(&name)

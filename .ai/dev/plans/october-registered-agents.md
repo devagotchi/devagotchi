@@ -1,4 +1,4 @@
-# Restore registered API-key agents from the oldest AgentHub source
+# Restore registered API-key agents from the oldest AgenticFF source
 
 **Superseded scope:** this initial narrow proposal is folded into
 [A02 of the complete absorption plan](absorption/implementation.md#a02--principals-credentials-roster-roles-and-policy).
@@ -9,13 +9,13 @@ delivery sequence below record the initial proposal, not the current execution c
 
 Source: preserved 46419c6, principals.go/admin_people.go/lease.go and
 web/src/pages/Agents.tsx/AgentEditor.tsx. Continues shared workflows (root PR278),
-principal capacity (AgentHub PR15) and workload reads (AgentHub PR16).
+principal capacity (AgenticFF PR15) and workload reads (AgenticFF PR16).
 
 Objective: a person can register an immutable agent identity, name it, set its total
 live-work limit, pause or enable it, issue scoped API keys for it, and see real claims
 and last-seen activity. Different keys for one agent share its identity/capacity;
 replacement preserves binding. Changing or omitting a seat header cannot bypass it.
-Use the existing PostgreSQL accounts/keys and AgentHub lease authority.
+Use the existing PostgreSQL accounts/keys and AgenticFF lease authority.
 
 Scope: account-owned, always-nonhuman agents bound to new API keys. Existing unbound
 keys keep their established seat behavior. Browser management uses the live person,

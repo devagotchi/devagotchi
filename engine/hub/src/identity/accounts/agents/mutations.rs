@@ -45,7 +45,7 @@ impl Accounts {
                     } else {
                         "admin.principals.update"
                     },
-                    &devagotchi_agenthub::policy::Resource::default(),
+                    &devagotchi_agenticff::policy::Resource::default(),
                 )
                 .await?;
             }

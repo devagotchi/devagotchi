@@ -1,5 +1,5 @@
 //! The browser routes: every domain's pages, merged from each domain's `web::routes()`
-//! (identity, AgentHub, machines, catalog, connections, settings, tenancy, ops, notify, the
+//! (identity, AgenticFF, machines, catalog, connections, settings, tenancy, ops, notify, the
 //! site, offers), and the shell's own: the landing page (`/`), sign in and out, the account
 //! page, `/api/v1/me` (which also takes a bearer token, so scripts and AI clients see the same
 //! view), the stylesheet and a workflow's link (`/go/<token>`).
@@ -49,7 +49,7 @@ pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
         // Each domain's pages, from its own `web`.
         .merge(crate::identity::web::routes())
         .merge(crate::identity::connect::web::routes())
-        .merge(crate::agenthub::web::routes())
+        .merge(crate::agenticff::web::routes())
         .merge(crate::machines::web::routes())
         .merge(crate::catalog::web::routes())
         .merge(crate::connections::web::routes())
@@ -430,7 +430,7 @@ async fn account(State(state): State<AppState>, headers: HeaderMap) -> Response 
 
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
     // Another site cannot sign you out, here or in your browser.
-    if !crate::agenthub::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Sign out from this hub's own page",
@@ -563,7 +563,7 @@ async fn set_password(
     let Some(hub) = state.passkeys.clone() else {
         return not_set_up();
     };
-    if !crate::agenthub::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

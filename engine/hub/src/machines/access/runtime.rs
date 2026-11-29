@@ -1,6 +1,6 @@
 //! Hub maintenance drives the existing access owners; execution remains at the broker.
 use super::*;
-use crate::{agenthub::mcp::Boards, machines::link::Links};
+use crate::{agenticff::mcp::Boards, machines::link::Links};
 use std::time::Duration;
 
 pub(crate) struct AccessRuntime([tokio::task::JoinHandle<()>; 2]);

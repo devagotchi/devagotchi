@@ -330,7 +330,7 @@
     },
     "tab_home": "Overview",
     "tab_machines": "Machines",
-    "tab_boards": "AgentHub",
+    "tab_boards": "AgenticFF",
     "tab_approvals": "Approvals",
     "install_iphone": "Add to your home screen: tap Share, then Add to Home Screen.",
     "install_android": "Add to your home screen:",
@@ -633,7 +633,7 @@
       "shared_delete_help": "Delete this definition from your catalog. Its audit history remains available on the board that first shared it."
     },
     "agents": {
-      "title": "AgentHub agents",
+      "title": "AgenticFF agents",
       "description": "Register the agents that work in this environment. Each agent keeps the same identity across its keys and AI connections.",
       "new": "Add agent",
       "back": "Back to agents",

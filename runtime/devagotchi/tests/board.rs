@@ -199,7 +199,7 @@ fn plugin_hook(
     child.wait_with_output().unwrap()
 }
 
-/// What the `devagotchi-agenthub` plugin runs: silent where there is no board.
+/// What the `devagotchi-agenticff` plugin runs: silent where there is no board.
 #[test]
 fn plugin_hooks_are_silent_without_a_board() {
     let hook = |dir: &Path, args: &[&str], env: &[(&str, &str)], body: Value| {
@@ -212,7 +212,7 @@ fn plugin_hooks_are_silent_without_a_board() {
     let quiet = hook(
         bare.path(),
         &["stop", "--as", "auto", "--if-board"],
-        &[("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenthub")],
+        &[("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenticff")],
         stop.clone(),
     );
     assert!(
@@ -224,7 +224,7 @@ fn plugin_hooks_are_silent_without_a_board() {
     let start = hook(
         bare.path(),
         &["session-start", "--as", "auto", "--if-board"],
-        &[("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenthub")],
+        &[("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenticff")],
         json!({"hook_event_name":"SessionStart","session_id":"plugin-1","cwd":bare.path()}),
     );
     assert!(start.status.success());
@@ -286,7 +286,7 @@ async fn plugin_hooks_name_the_client_that_runs_them() {
     let grok = hook(
         dir.path(),
         &auto,
-        &[("GROK_PLUGIN_ROOT", "/plugins/devagotchi-agenthub")],
+        &[("GROK_PLUGIN_ROOT", "/plugins/devagotchi-agenticff")],
         stop.clone(),
     );
     assert_eq!(grok.status.code(), Some(2));
@@ -294,7 +294,7 @@ async fn plugin_hooks_name_the_client_that_runs_them() {
     let claude = hook(
         dir.path(),
         &auto,
-        &[("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenthub")],
+        &[("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenticff")],
         stop.clone(),
     );
     assert!(
@@ -307,7 +307,7 @@ async fn plugin_hooks_name_the_client_that_runs_them() {
         dir.path(),
         &auto,
         &[
-            ("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenthub"),
+            ("CLAUDE_PLUGIN_ROOT", "/plugins/devagotchi-agenticff"),
             ("DEVAGOTCHI_ACTOR", "grok"),
         ],
         stop,

@@ -21,9 +21,9 @@ devagotchi-connectors = { workspace = true }
 devagotchi-ipc = { workspace = true }
 # The lexicon and the dictionary it hosts (`engine/kernel`, `src/kernel/`).
 devagotchi-kernel = { workspace = true }
-# The shared database (`platform/store`) and AgentHub, the board (`agenthub`).
+# The shared database (`platform/store`) and AgenticFF, the board (`agenticff`).
 devagotchi-store = { workspace = true }
-devagotchi-agenthub = { workspace = true }
+devagotchi-agenticff = { workspace = true }
 # The tool surface shared with the local adapter (`run`'s composition); no network in it.
 devagotchi-mcp = { path = "../../interfaces/mcp" }
 rmcp = { workspace = true, features = ["transport-streamable-http-server"] }
@@ -51,7 +51,7 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 tokio-rustls = { version = "0.26", default-features = false }
 rustls-platform-verifier = "0.7"
 # The machine link: verify device keys, mint nonces and enrollment codes.
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+ed25519-dalek = "3"
 getrandom = "0.4"
 # Browser sign-in: PKCE challenge, state and session ids are base64url.
 base64 = { workspace = true }

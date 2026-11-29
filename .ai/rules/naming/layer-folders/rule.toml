@@ -26,8 +26,8 @@ allowed = [
   "interface",
   "runtime",
   "devtool",
-  # AgentHub, its own repository (the submodule), and the apps (desktop inspector, website).
-  "agenthub",
+  # AgenticFF, its own repository (the submodule), and the apps (desktop inspector, website).
+  "agenticff",
   "apps",
   # Folders that hold no layer's code.
   "audit",

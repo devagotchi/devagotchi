@@ -3,9 +3,9 @@
 # <lines><TAB><path>, sorted by path. A listed file may shrink, never grow; a file that is
 # not listed may not exceed the cap. Lower a number with `bebop baseline tighten`; never add
 # a line or raise a number to make the check pass: see .ai/patterns/layout.md.
-588	agenthub/src/clickhouse.rs
-623	engine/hub/src/agenthub/issue_lifecycle/tests.rs
-509	engine/hub/src/agenthub/web/tests/ticket.rs
+588	agenticff/src/clickhouse.rs
+623	engine/hub/src/agenticff/issue_lifecycle/tests.rs
+509	engine/hub/src/agenticff/web/tests/ticket.rs
 577	engine/hub/src/identity/accounts/oauth/mod.rs
 683	engine/hub/src/identity/accounts/oauth/tests.rs
 506	engine/hub/src/identity/accounts/tenants/mod.rs

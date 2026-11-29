@@ -850,7 +850,7 @@ pub async fn link(
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    if !crate::agenthub::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
         return failed(
             StatusCode::FORBIDDEN,
             "Not from this hub",

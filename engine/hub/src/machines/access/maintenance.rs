@@ -1,8 +1,8 @@
 //! Bounded renewal and terminal receipts; native execution stays owned by the broker.
 use super::*;
 use super::{admission_completion::Completion, renewal::LinkContinuation};
-use crate::{agenthub::mcp::Boards, machines::link::Links};
-use devagotchi_agenthub::Actor;
+use crate::{agenticff::mcp::Boards, machines::link::Links};
+use devagotchi_agenticff::Actor;
 use devagotchi_contracts::{OperationState, RemoteReply, RemoteRequest};
 use std::time::Duration;
 

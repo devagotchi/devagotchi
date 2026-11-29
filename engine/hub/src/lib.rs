@@ -8,7 +8,7 @@
 #[cfg(test)]
 #[macro_use]
 extern crate devagotchi_store;
-pub mod agenthub;
+pub mod agenticff;
 mod catalog;
 mod cli;
 mod config;
@@ -44,7 +44,7 @@ use crate::{identity::auth::Verifier, mcp::Hub};
 struct AppState {
     verifier: Arc<Verifier>,
     hub: Hub,
-    issue_store: Arc<agenthub::issue_lifecycle::IssueLifecycleStore>,
+    issue_store: Arc<agenticff::issue_lifecycle::IssueLifecycleStore>,
     /// Browser sign-in through Nomen, when the config has a `web` section.
     web: Option<Arc<identity::web::nomen::WebLogin>>,
     /// Browser sign-in with the hub's own accounts and passkeys (`auth.mode hub`).
@@ -61,7 +61,7 @@ pub fn cli(args: Vec<OsString>) -> ExitCode {
 /// directory: what `devagotchi board …` runs.
 pub fn board_cli(args: Vec<OsString>, account_file: Option<PathBuf>) -> ExitCode {
     use std::io::IsTerminal;
-    let invocation = agenthub::cli::Invocation {
+    let invocation = agenticff::cli::Invocation {
         args,
         cwd: env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
         actor_env: env::var("DEVAGOTCHI_ACTOR")
@@ -71,16 +71,16 @@ pub fn board_cli(args: Vec<OsString>, account_file: Option<PathBuf>) -> ExitCode
             .ok()
             .filter(|s| !s.trim().is_empty()),
         os_user: env::var("USER").or_else(|_| env::var("USERNAME")).ok(),
-        storage_env: env::var(agenthub::STORAGE_ENV)
+        storage_env: env::var(agenticff::STORAGE_ENV)
             .ok()
             .filter(|url| !url.trim().is_empty()),
         stdout_is_terminal: std::io::stdout().is_terminal(),
         account_file,
-        plugin_host: agenthub::cli::plugin_host(|name| env::var_os(name)),
+        plugin_host: agenticff::cli::plugin_host(|name| env::var_os(name)),
         hub: Some(Arc::new(login::client::AccountHub)),
     };
     let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
-    ExitCode::from(agenthub::cli::run(invocation, &mut out, &mut err))
+    ExitCode::from(agenticff::cli::run(invocation, &mut out, &mut err))
 }
 
 /// Start the hub the way `devagotchi hub serve` does, with `extensions` in place of the

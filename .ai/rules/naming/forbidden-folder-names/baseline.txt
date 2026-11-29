@@ -2,4 +2,4 @@
 # <path>, sorted by path. The list only shrinks: fix the code, then run
 # `bebop baseline tighten`. Never add a line or raise a number to make a check pass.
 apps/website/lib
-engine/hub/src/agenthub/web/configuration/shared
+engine/hub/src/agenticff/web/configuration/shared

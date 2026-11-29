@@ -212,9 +212,9 @@ Repeat an uncertain write with the same request ID and content: it returns its s
 receipt even after the ticket changes. Reusing the ID with different content conflicts.
 
 The same contract is available through bearer-authenticated
-`GET /api/v1/agenthub/issue`, `GET /api/v1/agenthub/state`
+`GET /api/v1/agenticff/issue`, `GET /api/v1/agenticff/state`
 (`repository`, `issue_number`, `after`, `limit` query parameters) and
-`POST /api/v1/agenthub/state` (checkpoint JSON). The optional `X-Devagotchi-Seat`
+`POST /api/v1/agenticff/state` (checkpoint JSON). The optional `X-Devagotchi-Seat`
 header uses exactly the board's seat rules. Grants/waiting-tenant checks still apply;
 a same-name personal board cannot impersonate the configured shared issue board.
 Repository lookup is case-insensitive; do not change spelling within a retry payload.
@@ -1045,7 +1045,7 @@ Not every step needs a buzz. An AI names the kind of step it asks about (`approv
 such as a machine's name); the ticket carries them as labels and `/approvals` shows them. Under
 the usual Approve, a second button reads **Approve, and allow this exact restart on dabo for 30
 days**: it approves this one and records a standing approval on the board's settings
-(`agenthub/approval.rs`). From then on a request with the same kind, the same target and the same
+(`agenticff/approval.rs`). From then on a request with the same kind, the same target and the same
 command, character for character, is approved the moment it is asked, decided by
 `standing:<id>` with a note naming the person who allowed it, and no phone is notified (`phones`
 is 0 and the answer carries the `standing` that covered it). The kind and target are the AI's own

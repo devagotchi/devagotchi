@@ -13,11 +13,11 @@
   lexicon and dictionary work end to end (resolve, propose, confirm, dismiss, retire, revisions,
   events), stored in the hub; the Devagotchi half of the Clyffy handoff (export, merge, authority
   with fencing, restore) is built and tested against a bundle Clyffy can produce.
-- Non-goals: changes in Clyffy, RRFlow or AgentHub (`agenthub` is owned by another
+- Non-goals: changes in Clyffy, RRFlow or AgenticFF (`agenticff` is owned by another
   session); running a model; copying LFG's question bank.
 - Canonical architecture / related plan: [layout pattern](../../patterns/layout.md),
   [AI development capture](ai-development-capture.md), [structure cleanup](structure-cleanup.md)
-  S10 (superseded by K1), [AgentHub factory](agenthub-factory.md).
+  S10 (superseded by K1), [AgenticFF factory](agenticff-factory.md).
 
 ## Layout
 
@@ -35,7 +35,7 @@ engine/kernel/src/
 
 The kernel opens no network connection and owns no database driver for the hub. Storage is a
 trait the kernel defines (`lexicon::Store`); the hub implements it on its Postgres schema with
-`kernel_` tables, and any other host (shippin.ai's hub, a standalone AgentHub) implements the
+`kernel_` tables, and any other host (shippin.ai's hub, a standalone AgenticFF) implements the
 same trait on its own database. That keeps the kernel public and host-neutral.
 
 ## Milestones

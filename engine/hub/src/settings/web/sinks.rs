@@ -18,7 +18,7 @@ use crate::{
     notify::signal_sinks::{StoredSink, sealed_as, sink_of},
 };
 use crate::{
-    agenthub::web::approvals::same_origin,
+    agenticff::web::approvals::same_origin,
     identity::web::passkeys::HubSignIn,
     settings::web::owner::owner,
     tenancy::web::operator::hidden,
@@ -41,7 +41,7 @@ const SOURCES: [(&str, &str); 3] = [
 /// Run when the hub starts and after each save or removal.
 pub async fn start_saved(
     hub: &HubSignIn,
-    boards: &crate::agenthub::mcp::Boards,
+    boards: &crate::agenticff::mcp::Boards,
     store: &crate::store::Store,
     audit: &Arc<crate::ops::audit::Audit>,
 ) -> devagotchi_contracts::BridgeResult<()> {

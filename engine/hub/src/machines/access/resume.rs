@@ -1,7 +1,7 @@
 //! Current-person resume alerts expose immutable approved risk evidence, never authority.
 use super::*;
 use crate::identity::accounts::Account;
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     Actor,
     policy::{Resource, Subject, catalog as policy},
 };

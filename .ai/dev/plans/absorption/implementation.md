@@ -34,7 +34,7 @@ Full validation and publication belong to R01 at each completed source boundary.
 This section fixes the execution order and integration seams for the packets below. It
 is part of this plan, not a second backlog. `existing` means the named source was inspected;
 `new` means the destination must be authored. Neither means source parity is accepted.
-Reconciliation began at root checkpoint `ed92ea9`, with AgentHub `7588df2`. A01-A03 have
+Reconciliation began at root checkpoint `ed92ea9`, with AgenticFF `7588df2`. A01-A03 have
 substantial local implementation and focused evidence in their review ledgers; they are
 not complete. A04-A12 and the later deltas have not acquired implementation evidence from
 this planning pass. No runtime build or CI was run during this reconciliation.
@@ -66,18 +66,18 @@ locally; its tests and fixtures must nevertheless be authored in the owning batc
 
 | Source obligation / current seam | Code to author or reconcile | Acceptance at the batch boundary |
 |---|---|---|
-| `store` project/config removal; HTTP `admin.go` dynamically registers roles, policies, workflows, projects, settings | Existing AgentHub `hosted/registry.rs`, `hosted/settings.rs`, `hosted/shared_workflows/` and hub `agenthub/registry.rs`, `agenthub/mcp/boards.rs`: locate each actual owner, add missing guarded deletion there. In-use workflows/states/roles refuse; deleting a project cannot orphan tasks/history. Add new `agenthub/http/configuration/` adapters after those domain rules. Settings dispatch by owning domain, never table-name SQL from a request. | Used/deleted/recreated IDs, stale versions, dependent rows, concurrent delete/create, foreign account and replay after deletion; all surfaces see the same result. |
-| `store/principals.go`, `admin_people.go`, human tokens, role membership; existing `identity/accounts/agents/{mod,configuration,bindings,mutations,directory}.rs` | Complete environment roster and members through existing account/profile owners; add new `agenthub/http/principals/` and corresponding MCP administration using live manager checks. Tokens map to existing API keys: issue once, metadata only thereafter, revoke through existing receipt-aware operation. An agent cannot become a person by editing its kind. Source human token login maps explicitly to current password/passkey/provider browser login; do not introduce shared human bearer login. | Disabled account/profile and revoked key/OAuth binding refuse reads and writes; member changes take effect without restart. Test owner, ordinary person, bound agent, foreign account and stale role/policy snapshots. |
-| `httpapi/events.go`, `stream/broker.go`; existing `agenthub/http/events.rs`, `Board::changes`, `Hub::run_scoped` | New `agenthub/http/stream.rs` plus small stream-state/auth modules as needed. GET `/api/v1/stream` requires project. Subscribe before history catch-up, cursor from `Last-Event-ID` or query, reject conflicting/invalid cursors, batch at most 100, emit committed event sequence as SSE id. Reuse identity bearer/session verification on every bounded read/emission, not only handshake. Recheck idle authority; close on revocation, changed identity, inaccessible board or store failure. No unbounded channel or detached per-client task. | Real HTTP stream: backlog and live events in order, resume without gaps, no cross-board events, no synthetic receipt-replay events, key/project/profile/session/grant revocation while open, malformed cursor, slow-reader/drop cleanup. |
-| `httpapi/protocol.go`, client instructions and current connector ownership | New `agenthub/http/protocol.rs` delegates connection configuration to `engine/connectors`, the owner already used by `web/connectors.rs`. `identity/connect` is Nomen bootstrap, not client snippets. Use current operation names, explicit project/fence/version/retry rules; derive origin from configured public origin, never arbitrary Host input. No token interpolation or stored-secret return. | Output references existing commands/tools and valid origin; caller display names never enter shell/config syntax. Test structured connector output against the existing catalog and its parsed-snippet fixtures. |
-| Source operation filters, dependency readiness, defaults/reaper behavior, browser pages | Extend A01's operation mapping and A02's roster/policy mapping with exact target and tests; preserve authored receipt/CLI/HTTP implementations. Reconcile source defaults against current policy/workflow versions; seed only missing definitions. Existing `web/app/home.rs` and AgentHub pages expose the completed operations. | Complete source operation matrix plus real PostgreSQL edge cases; no duplicate effect or lost newer lease. Roster/configuration operations are reachable by an owner in the browser. |
+| `store` project/config removal; HTTP `admin.go` dynamically registers roles, policies, workflows, projects, settings | Existing AgenticFF `hosted/registry.rs`, `hosted/settings.rs`, `hosted/shared_workflows/` and hub `agenticff/registry.rs`, `agenticff/mcp/boards.rs`: locate each actual owner, add missing guarded deletion there. In-use workflows/states/roles refuse; deleting a project cannot orphan tasks/history. Add new `agenticff/http/configuration/` adapters after those domain rules. Settings dispatch by owning domain, never table-name SQL from a request. | Used/deleted/recreated IDs, stale versions, dependent rows, concurrent delete/create, foreign account and replay after deletion; all surfaces see the same result. |
+| `store/principals.go`, `admin_people.go`, human tokens, role membership; existing `identity/accounts/agents/{mod,configuration,bindings,mutations,directory}.rs` | Complete environment roster and members through existing account/profile owners; add new `agenticff/http/principals/` and corresponding MCP administration using live manager checks. Tokens map to existing API keys: issue once, metadata only thereafter, revoke through existing receipt-aware operation. An agent cannot become a person by editing its kind. Source human token login maps explicitly to current password/passkey/provider browser login; do not introduce shared human bearer login. | Disabled account/profile and revoked key/OAuth binding refuse reads and writes; member changes take effect without restart. Test owner, ordinary person, bound agent, foreign account and stale role/policy snapshots. |
+| `httpapi/events.go`, `stream/broker.go`; existing `agenticff/http/events.rs`, `Board::changes`, `Hub::run_scoped` | New `agenticff/http/stream.rs` plus small stream-state/auth modules as needed. GET `/api/v1/stream` requires project. Subscribe before history catch-up, cursor from `Last-Event-ID` or query, reject conflicting/invalid cursors, batch at most 100, emit committed event sequence as SSE id. Reuse identity bearer/session verification on every bounded read/emission, not only handshake. Recheck idle authority; close on revocation, changed identity, inaccessible board or store failure. No unbounded channel or detached per-client task. | Real HTTP stream: backlog and live events in order, resume without gaps, no cross-board events, no synthetic receipt-replay events, key/project/profile/session/grant revocation while open, malformed cursor, slow-reader/drop cleanup. |
+| `httpapi/protocol.go`, client instructions and current connector ownership | New `agenticff/http/protocol.rs` delegates connection configuration to `engine/connectors`, the owner already used by `web/connectors.rs`. `identity/connect` is Nomen bootstrap, not client snippets. Use current operation names, explicit project/fence/version/retry rules; derive origin from configured public origin, never arbitrary Host input. No token interpolation or stored-secret return. | Output references existing commands/tools and valid origin; caller display names never enter shell/config syntax. Test structured connector output against the existing catalog and its parsed-snippet fixtures. |
+| Source operation filters, dependency readiness, defaults/reaper behavior, browser pages | Extend A01's operation mapping and A02's roster/policy mapping with exact target and tests; preserve authored receipt/CLI/HTTP implementations. Reconcile source defaults against current policy/workflow versions; seed only missing definitions. Existing `web/app/home.rs` and AgenticFF pages expose the completed operations. | Complete source operation matrix plus real PostgreSQL edge cases; no duplicate effect or lost newer lease. Roster/configuration operations are reachable by an owner in the browser. |
 
 Further source comparison: `store/admin_misc.go::DeleteConfig` refuses a project with
 ANY referenced task, including completed tasks. Rust `hosted/mod.rs::scope` locks the
 project row, and migration `0001_boards.sql` makes history append-only with project foreign
 keys. Removal must use that same lock and retain audit/receipt history; never cascade-delete
 history to make a DELETE route work. Current hub board creation also seeds a welcome task
-(`agenthub/mcp/boards.rs::make_owned`); it counts as a task under this rule. Empty-project
+(`agenticff/mcp/boards.rs::make_owned`); it counts as a task under this rule. Empty-project
 creation/deletion needs a real source-derived test, not an assumption that a newly bound
 board has zero tasks. Cached handles must fail after removal, and name reuse must not revive
 old grants or make retired request keys reusable. The subsequent domain and browser/HTTP
@@ -106,8 +106,8 @@ Project lifecycle implementation detail (authored; focused evidence in [a03-proj
    receipt and event together. Do not initialize a board first and save its metadata in
    another transaction. Explicit project creation creates an empty project; the existing
    onboarding bind path retains its welcome task. Both use the same registry and limits.
-3. Resolve active owner/name to the physical board ID in `agenthub/registry.rs` through
-   an AgentHub-owned query. Lock the namespace before catalog and project rows, matching
+3. Resolve active owner/name to the physical board ID in `agenticff/registry.rs` through
+   an AgenticFF-owned query. Lock the namespace before catalog and project rows, matching
    existing shared workflow locking. Namespace races must select one created board rather
    than return a duplicate error for an idempotent bind. Existing directly constructed
    physical handles must never be repointed at a new generation.
@@ -250,7 +250,7 @@ existing meaning or adding another process executor.
 | Subscriptions and routing | New `connections/subscriptions/{stored,secrets,bindings,resolve,call,http,mcp}.rs`; source `subs/*.go`. Versioned owner/provider/kind/worker/machine/budget/enabled rows and ordered primary/fallback role bindings. Reuse `identity/sealed.rs`; return hint/fingerprint only. | `cli_login` requires an enabled agent worker and machine; never stores a consumer token. `api_key` requires compatible enabled provider and live secret. Route checks enabled, budget and actual online evidence; returns skipped reasons. Retry does not double-charge or duplicate provider calls. Uncertain external outcome is recorded as uncertain, not repeated blindly. |
 | Guide definition | New `workflows/guides/{types,validate,lint,render,diff,publish,import,stored}.rs`. Port `guidekit/step.go` shape, flow/refs, OS command refs, published versions and signed bundles. Store draft version/CAS, immutable publication hash, signer/key ID and update decisions. | Validate duplicate/missing step IDs, branches, retry bounds, command refs and links before publication. Unsigned/untrusted/tampered bundle refuses. Seed updates never overwrite an edited guide. Import/export and diff use the actual immutable content. |
 | Guide run | New `workflows/guides/{runs,step,dispatch,reconcile,http,mcp}.rs`; persisted run/version/current step/vars/retries/log/status plus durable step intent and operation ID. Use existing broker process handles and A04 grants. | Operator/confirm/resume requires a live person. Persist intent before external effect, reconcile same operation ID after crash, then CAS advance. Missing machine/hook cannot take the source `runstep.go` default-success path. Concurrent submit, lost reply, pause/retry/cancel/restart never execute a step twice. |
-| Browser and surfaces | New `web/app/providers/`, `subscriptions/`, `guides/` reachable from current connections/machine/AgentHub pages. Source REST provider/schema/model, subscription/secret/test/binding/route, guide/version/publish/retire/diff/import/update/run/step families and MCP use the same domains. | Draft retention on validation/stale-version error; secrets never returned in edit forms; real connection test/run status; human prompt and rejected approval visible; read-only users cannot mutate through direct routes. |
+| Browser and surfaces | New `web/app/providers/`, `subscriptions/`, `guides/` reachable from current connections/machine/AgenticFF pages. Source REST provider/schema/model, subscription/secret/test/binding/route, guide/version/publish/retire/diff/import/update/run/step families and MCP use the same domains. | Draft retention on validation/stale-version error; secrets never returned in edit forms; real connection test/run status; human prompt and rejected approval visible; read-only users cannot mutate through direct routes. |
 
 Acceptance: source provider/adapter fixtures; disabled provider, stale version, bad secret,
 offline worker, exhausted budget, fallback selection; signed guide edit/publish/import;
@@ -316,10 +316,10 @@ process tests prove Job Object and terminal behavior separately.
    Historical output is private by default; redaction precedes capture and archive writing.
 4. Finish A11 by enumerating `web/src/App.tsx` and every page/component's action. Record
    source page -> Rust route -> visible navigation -> domain mutation/read -> acceptance.
-   Existing `web/app/mod.rs`, `home.rs`, AgentHub board/task/config/profile pages remain the
+   Existing `web/app/mod.rs`, `home.rs`, AgenticFF board/task/config/profile pages remain the
    shell. Add grants, change review, catalogs, providers, subscriptions, guides, GUI, actions
    and retention links with plain-language labels and empty/error/conflict states. No dead
-   placeholder cards. AgentHub boards/tasks/agents must be discoverable on the main screen.
+   placeholder cards. AgenticFF boards/tasks/agents must be discoverable on the main screen.
 5. A12 maps source installers/service/config to existing Rust join/install/deploy owners;
    no parallel Go daemon. Review every source setting against its runtime consumer and UI.
    Public defaults contain no private hostnames/tokens/development passwords. Keep private
@@ -340,7 +340,7 @@ cannot be closed by merely finding HTML route handlers.
 | S2 / B01, 17 paths | Two commits: Chatmaton design documents, then ignore/packaging changes. No new runtime room implementation in this delta. Map docs 39d-g to accepted application ownership in `docs/product-and-platform-plan.md`; preserve requirements and status. Existing hub workflows/approvals, `notify/push/`, `site/pwa.rs`, link update and connector owners supply hub interfaces; do not manufacture a Go chat sidecar from a proposal. Inspect deleted Go release/Docker files against current Rust equivalents, and each secret-ignore entry against its fixture. | Each path gets exact disposition; accepted missing hub behavior remains open and is authored before S2 checkpoint. Private Gold/APNs/FCM/signing-host proposals are not silently represented as shipped self-hosted code. |
 | S3 / C01, 79 paths / five commits | `bridge/config/enrollment*`, transport/grant changes -> `link/src/{state,run,session}`, machine enrollment and A04 grants. Browser auth/OIDC/TLS changes -> existing hub identity, sign-in/session, provider and serve owners. New TLS configuration stays with transport, private state ACLs with existing platform owner. Source tests define one-use enrollment, atomic/private storage, dedicated CA+hostname checks, redirect refusal, cookie/session/stream boundaries. | Translate each changed test, including source Windows enrollment refusal, Unix interrupted state writes and cached-grant revocation; verify current Windows ACL storage independently. New public agent guide is origin-configurable; private Gold deployment files remain outside public runtime. Source line-ending changes map to actual Unix artifacts. |
 | S4 / D01, 32 paths | Source `health/ready.go` checks dependency in 1s with coarse `{ok}`/no-store; existing `ops/health.rs` is a detailed diagnostic, not that endpoint. Add `ops/readiness.rs` and `/readyz` using real DB query with a 1s total bound, keep `/healthz` diagnostics. `serve/mod.rs` graceful shutdown needs source 5s drain and explicit stream/link lifecycle before closing dependencies. Current deploy image gets nonroot/read-only code and writable private-state checks. | Real unreachable/slow PostgreSQL readiness, SIGTERM during request and persistent stream, embed/static-resource and browser auth regression. Historical screenshots/logs are source evidence only. |
-| S5 / E01, 42 paths | Current owners already include machine-engine broker tests for capabilities/retry/file_mutations, approved Windows execution, AgentHub `provenance.rs`, MCP capability helper and link session. Compare every hunk from `62820713747ba3b2c572e5642a8bbe8e779d769f` to preserved `c936f7f`; map old core/board paths to these real owners. Regenerate generated contracts rather than copy source output. | Reproduce the source concurrency/retry/provenance/live-capability/Windows-startup triggers. A renamed module or prior PR title is not equivalence. Record tested head before closing each row. |
+| S5 / E01, 42 paths | Current owners already include machine-engine broker tests for capabilities/retry/file_mutations, approved Windows execution, AgenticFF `provenance.rs`, MCP capability helper and link session. Compare every hunk from `62820713747ba3b2c572e5642a8bbe8e779d769f` to preserved `c936f7f`; map old core/board paths to these real owners. Regenerate generated contracts rather than copy source output. | Reproduce the source concurrency/retry/provenance/live-capability/Windows-startup triggers. A renamed module or prior PR title is not equivalence. Record tested head before closing each row. |
 
 No row is closed merely by this plan. A00 still requires every preserved commit/file,
 including removed behavior and newly discovered refs, to acquire its own disposition.
@@ -384,13 +384,13 @@ Source: `server/internal/store/` task, dependency, note, lease, settings and wor
 implementations; `server/internal/presets/`; corresponding source HTTP/MCP/CLI tests and
 `web/src/pages/Board.tsx`, `NewTask.tsx`. Principals are A02; replay is A03.
 
-Existing owners: `agenthub/src/hosted/`, its transaction/graph owners and tests;
-`engine/hub/src/agenthub/`; `engine/hub/src/web/app/agenthub/` and `home.rs`.
+Existing owners: `agenticff/src/hosted/`, its transaction/graph owners and tests;
+`engine/hub/src/agenticff/`; `engine/hub/src/web/app/agenticff/` and `home.rs`.
 
 1. Compare each source task field, filter, transition, dependency mutation, comment and
    lease operation with the current API and serialized contract. Produce a per-operation
    mapping; do not rewrite already accepted creation/search/history/shared-workflow code.
-2. Fill missing domain behavior in AgentHub, then expose it through the existing MCP,
+2. Fill missing domain behavior in AgenticFF, then expose it through the existing MCP,
    CLI and browser adapters. Preserve version/fence checks, completion evidence, graph
    cycle rejection, atomic chain/outbox writes and database-clock lease expiry.
 3. Compare seeded states/settings/presets with source data. Port useful data as versioned
@@ -412,9 +412,9 @@ schemas and Agents/AgentEditor browser components. Full packet includes OAuth, k
 roles and policy; the earlier API-key-only plan is superseded.
 
 Existing owners: hub `identity/accounts/`, `identity/auth.rs`, `identity/bearer.rs`, OAuth
-verification; hub `agenthub/mcp/{calls,access,notices}.rs`; AgentHub `hosted/registry.rs`
+verification; hub `agenticff/mcp/{calls,access,notices}.rs`; AgenticFF `hosted/registry.rs`
 and lease transactions. New profile code: `identity/accounts/agents/`. New pages:
-`web/app/agenthub/agents/` and `policies/`, with site-owned copy.
+`web/app/agenticff/agents/` and `policies/`, with site-owned copy.
 
 1. Add identity-owned `auth_agents` migration: tenant/account/id identity, immutable id,
    display name, enabled, kind, roles, nullable WIP, last-seen, version and audit metadata.
@@ -439,14 +439,14 @@ and lease transactions. New profile code: `identity/accounts/agents/`. New pages
    after lowering a limit; new claims cannot exceed it. Use authorized visible boards for
    claim details and authorize aggregate disclosure separately. Last-seen writes are
    throttled to 15 seconds and use the database clock; read failures are visible.
-6. Implement source roles and policy in AgentHub's domain: `board_roles`, versioned
+6. Implement source roles and policy in AgenticFF's domain: `board_roles`, versioned
    `board_policy_*`, typed matcher and validation API. Default deny, ordered priorities,
    deny wins at a tied priority, subject kind/role/principal/wildcard matches and project/
    label/action selectors. Evaluate resource selectors against current rows inside the
    mutation transaction, not a stale host preflight. Host provides verified identity;
    policy cannot bypass hard account/project boundaries or human-only guards.
 7. Library role validation accepts the caller's transaction so profile edits can validate
-   role ids atomically without host-owned board SQL. Hub migrations run before AgentHub
+   role ids atomically without host-owned board SQL. Hub migrations run before AgenticFF
    migrations: do not reference a not-yet-created board table from a hub migration FK.
    Role removal must refuse or atomically update references, never silently grant access.
 8. Build roster/editor, kinds/roles/policy forms and key/OAuth binding controls. Owner sees
@@ -469,7 +469,7 @@ protocol tests. Source request keys are principal-scoped across operations, not 
 1. Add one reusable receipt facility under `platform/store/src/receipts/`, with its own
    migration history and `store_request_receipts` prefix. Update the store's ownership
    documentation and prefix test explicitly. Run this additive migrator after caller
-   migrations so the hub role exists when present; standalone AgentHub also installs it.
+   migrations so the hub role exists when present; standalone AgenticFF also installs it.
    The facility scopes rows by tenant + canonical principal + request key (1..200 bytes),
    stores operation plus canonical body digest and nonsecret response, and uses forced RLS.
 2. Expose begin/complete operations on the caller's `AnyConnection`. In the same serializable
@@ -673,7 +673,7 @@ server-rendered hub `web/app/`, site copy and progressive enhancements.
 
 1. Map every source page and action to a reachable Rust page; maintain a page/action
    matrix in evidence. Shared shell files support every relevant packet, not only A11.
-   Integrate AgentHub navigation for boards, agents, policies and administration.
+   Integrate AgenticFF navigation for boards, agents, policies and administration.
 2. Finish create/edit/delete/confirm/loading/empty/error/conflict states for A01-A10.
    Show actual authority, scope, persistence and outcomes in plain language. Preserve
    failed form drafts; no success notice before the domain operation commits.
@@ -792,7 +792,7 @@ integration branches only after verifying their remote heads. Close preserved so
 only with complete row/commit coverage and durable source archive provenance.
 
 Finish fresh-install and existing-data Docker acceptance against the official main image
-digest. Verify AgentHub, users, agents, policy, grants, providers, guides, archives and
+digest. Verify AgenticFF, users, agents, policy, grants, providers, guides, archives and
 source-supported machine/document/GUI operations through real user journeys and restart.
 Re-inventory remaining refs. Record implementation, validation, push, PR, main and deployment
 separately. Until these conditions hold, delivery remains incomplete.

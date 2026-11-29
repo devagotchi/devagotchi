@@ -3,7 +3,7 @@
 use super::admission_action::AdmissionAction;
 use super::*;
 use crate::machines::devices::MachineBinding;
-use devagotchi_agenthub::{
+use devagotchi_agenticff::{
     Actor,
     hosted::{HostedBoard, TaskLeaseBinding},
 };

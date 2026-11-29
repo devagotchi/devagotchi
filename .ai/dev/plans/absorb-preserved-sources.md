@@ -7,7 +7,7 @@
 PR280 merged into main `18d3ee2`; PR/main CI and security passed. Release 45053944830
 passed all four platform builds, seven installer checks and both architecture image/join
 journeys, then published the official GHCR image. The existing development hub runs its
-pinned digest with the same volumes. Owner login, local users, AgentHub navigation,
+pinned digest with the same volumes. Owner login, local users, AgenticFF navigation,
 download checksums, phone layout and restart persistence passed. The superseded local
 image and the merged integration branch were removed.
 
@@ -17,7 +17,7 @@ matching trees. Its official image is deployed and restart-verified: four saved 
 users, audit chains, mobile layout and download checksums passed; volumes were preserved
 and the superseded image removed. The integration branch is deleted locally/remotely.
 
-PR282 merged the audit request correlation parent as `d0c44ee`, pinning AgentHub PR18
+PR282 merged the audit request correlation parent as `d0c44ee`, pinning AgenticFF PR18
 at `3acf12a`. All 18 PR checks and all main CI/security checks passed; reviewed/merged
 trees match and both integration branches are deleted. Its official image was deployed
 and restart-verified with existing event hashes intact, then replaced by PR283's image.
@@ -41,7 +41,7 @@ the board refresh-link copy, and all other S1-S5 gaps remain open.
 ## Earlier image follow-through record
 
 PR279 merged reviewed `40ecd0c` into main `38d9ec6` with identical source trees and
-AgentHub `8bdac83`. All 17 PR/main CI jobs and both security runs passed. Both active
+AgenticFF `8bdac83`. All 17 PR/main CI jobs and both security runs passed. Both active
 repositories had only main after that cleanup; the absorbed integration refs are deleted. S1-S5
 remain open and their preserved refs remain intact.
 
@@ -80,7 +80,7 @@ Execution and acceptance:
 The existing development hub has meanwhile been replaced in place with local packaging
 of main `38d9ec6`'s GitHub-built release binary and all six checksum-verified downloads,
 using the same pinned nonroot runtime base. It is not a published GHCR image. Owner login,
-AgentHub boards/agents, access, local-user management, hidden organization routes, phone
+AgenticFF boards/agents, access, local-user management, hidden organization routes, phone
 layout and restart persistence passed against that container. Existing volumes remain;
 the old container/image, two disposable validation containers and eleven older unused
 images were removed. Development credentials and runtime receipts remain private.
@@ -105,8 +105,8 @@ supersedes both the tiny-milestone PR schedule and the earlier all-five-before-C
 
 Publication correction, 2026-11-22: the operator explicitly directs publishing the code
 and maintaining a clear roadmap toward green main. Root `30ede40` is already on GitHub,
-and AgentHub `0eb461e` has now been published and verified by fresh recursive clone.
-Standalone dependency pin `ac9c7ff` is published in [AgentHub PR17](https://github.com/devagotchi/agenthub/pull/17),
+and AgenticFF `0eb461e` has now been published and verified by fresh recursive clone.
+Standalone dependency pin `ac9c7ff` is published in [AgenticFF PR17](https://github.com/devagotchi/agenthub/pull/17),
 with 163 PostgreSQL tests passing outside parent path patches. PR17 merged at `8bdac83`
 after green PR CI; main CI passed and its local/remote integration branches were deleted.
 The parent full workspace now passes 1,199 tests with PostgreSQL required and ClickHouse,
@@ -129,7 +129,7 @@ later-source deltas, source-specific acceptance and the two-repository publicati
 
 ## Outcome and boundaries
 
-One public self-hosted/indie prerelease, with AgentHub visibly usable from the browser,
+One public self-hosted/indie prerelease, with AgenticFF visibly usable from the browser,
 MCP and CLI, running in Docker with PostgreSQL and one environment containing its owner
 and users. Commercial hosting and its free tier come afterward; no customer-tenant signup
 or organization management is added to the self-hosted UI. Keep existing development
@@ -149,7 +149,7 @@ by ADR0002; audit each SQLite use and document its concrete purpose. No hosted f
 
 - Root `main`: `4b01ac949999dc1c962c855aa38d911122caaa08`, PR278. Shared workflow
   browser behavior passed native and official-image Docker/restart acceptance.
-- AgentHub `main`: `8a6db52f774a65e984ddf7aa26d6a7a4aa303c56`, PR16. PR and main
+- AgenticFF `main`: `8a6db52f774a65e984ddf7aa26d6a7a4aa303c56`, PR16. PR and main
   PostgreSQL CI passed; reviewed and merged trees matched; its feature branch was deleted.
   This includes PR15's cross-board principal limit. The parent gitlink is not adopted yet.
 - Prior root deliveries include board/task creation and dependencies, search, board history,
@@ -162,7 +162,7 @@ by ADR0002; audit each SQLite use and document its concrete purpose. No hosted f
   as `increment-288/registered-api-key-agents`, now renamed locally to
   `increment-288/absorb-october-baseline`; reuse it for S1, with no separate profile-only
   PR. Local A01-A03 authoring now includes profiles/policy, receipts, CLI retries and task
-  HTTP adapters (root `ed92ea9`, AgentHub `7588df2`); their review ledgers record focused
+  HTTP adapters (root `ed92ea9`, AgenticFF `7588df2`); their review ledgers record focused
   evidence. None of these checkpoints is a delivered source closure.
 
 ## Fixed source queue
@@ -227,7 +227,7 @@ evidence; it cannot be marked absorbed by an executor's guess.
 1. Preserve original dirty checkouts. Record source SHA/tree and all live refs before work;
    inspect any additional newly discovered refs and append them chronologically. Do not
    overwrite the preserved working tree or force-update source refs.
-2. Reuse the current local branch for S1. AgentHub library changes belong on one matching
+2. Reuse the current local branch for S1. AgenticFF library changes belong on one matching
    local submodule branch; parent changes use its local gitlink. Small local commits are
    allowed. Each commit says source SHA/paths and packet ID. No pushes, PR creation or CI
    dispatch during authoring; no independent PR for a query, index or form component.
@@ -241,7 +241,7 @@ evidence; it cannot be marked absorbed by an executor's guess.
 5. **Once the current source is fully authored**, run its applicable integration validation.
    Resolve failures locally. Do not push a known failing tree to outsource debugging to CI.
 6. Publish the oldest ready source. Follow the exact dependency-pinning sequence in the
-   branch execution detail: standalone AgentHub cannot rely on root workspace patches.
+   branch execution detail: standalone AgenticFF cannot rely on root workspace patches.
    Merge the green library PR, verify its tree on main, and update the parent gitlink
    to the merged commit. Publish the parent source checkpoint, wait for all required checks,
    fix genuine failures, merge with the exact reviewed head, verify remote main and main CI.
@@ -339,7 +339,7 @@ Plan: all five source inventories and target execution batches are maintained ab
 Implementation: A01-A05 and access runtime work are partially authored; complete source
 absorption remains unfinished. Validation: full local 1,199-test integration receipt is
 published; PR279 platform/browser corrections and the real self-hosted flow are in progress.
-Push/PR: root corrections `1bbb084` are published in PR279; AgentHub PR17 is merged at `8bdac83` with
+Push/PR: root corrections `1bbb084` are published in PR279; AgenticFF PR17 is merged at `8bdac83` with
 its main CI green and integration branches deleted. Root main is still `4b01ac9`.
 Continue complete corrections in PR279, merge on green, then complete S1 before S2.
 Historical source refs remain preserved until their complete-source acceptance passes.
@@ -374,7 +374,7 @@ Its first platform run exposed integration gaps; no failed gate is waived:
 Validate native IPC/control/pipe tests on Windows, actual self-hosted browser execution
 with PostgreSQL, the affected hosted browser refusal/analytics journeys, and Linux/platform
 CI. Batch the complete corrections into the current PR after all remaining initial jobs
-have reported, then review and merge the exact green candidate. AgentHub PR17 is already
+have reported, then review and merge the exact green candidate. AgenticFF PR17 is already
 merged and green; the root remains unmerged until this acceptance passes.
 
 ### Correction validation receipt

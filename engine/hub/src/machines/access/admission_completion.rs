@@ -1,7 +1,7 @@
 //! Broker lifecycle receipts record completion/retirement without granting new authority.
 use super::*;
 use crate::machines::devices::{Devices, MachineBinding};
-use devagotchi_agenthub::Actor;
+use devagotchi_agenticff::Actor;
 use serde_json::json;
 use sqlx::Row;
 

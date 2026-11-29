@@ -20,7 +20,7 @@ the completed screen change on green CI and replace the existing development ima
 This delivery is a source-derived board restoration, not closure of S1-S5 or the
 software-factory requirements. Source refs remain preserved until full closure.
 
-Local verification: 24 authenticated AgentHub PostgreSQL regressions and 17 site/copy
+Local verification: 24 authenticated AgenticFF PostgreSQL regressions and 17 site/copy
 tests passed, along with the actual-binary browser journey (desktop columns, phone state selection, closed
 task visibility, comment/close/undo and existing machine/account flows). Final review
 also preserves the other states' filtered counts when a state is selected; the final
@@ -51,16 +51,16 @@ without one; never rewrite historical events. Expose the identifier in existing 
 details, escaped, and through the existing event API/CLI serialization. Verify migration
 from existing history, tamper detection, direct writes without a request, multiple events
 from one request, replay without new events, outbox equality, MCP/browser propagation and
-account isolation. Run the standalone AgentHub PostgreSQL suite, parent adapter/site
-checks and applicable build/schema checks before publication. Publish AgentHub first,
+account isolation. Run the standalone AgenticFF PostgreSQL suite, parent adapter/site
+checks and applicable build/schema checks before publication. Publish AgenticFF first,
 merge on green, then publish the parent pin and browser changes; delete each eligible
 integration branch after verified merge. This unit does not close the S1 inventory.
 
-Validation: all 166 AgentHub tests passed with PostgreSQL required, both inside the
+Validation: all 166 AgenticFF tests passed with PostgreSQL required, both inside the
 parent and in an independent temporary clone using published Git dependencies; the
 clone was removed. Parent checks passed: 25 receipt tests, three audit tests, 17 site
 tests, locked binaries, formatting, generated contracts and repository AI contracts.
-AgentHub PR18 merged reviewed `f00f61c` as `3acf12a` on green CI with matching trees.
+AgenticFF PR18 merged reviewed `f00f61c` as `3acf12a` on green CI with matching trees.
 The parent pins that merged commit and adds audit display plus API/browser assertions.
 Parent PR/main CI and deployment acceptance remain required.
 
@@ -120,7 +120,7 @@ above follows the operator's subsequent instruction to implement and deliver now
 
 | Source behavior | Current target and correction | Acceptance |
 |---|---|---|
-| `store/edit.go`: update checks the live holder's fence as well as version; accepts progress | `agenthub/src/hosted/edits.rs`, `tickets.rs`, `ticket.rs`; MCP schema/handler and CLI local/remote adapters forward fence/progress. Human metadata edits retain current board authority; other agents cannot overwrite a live holder. Configurable policy comes in A02. | `tests/held_updates.rs`, CLI `tests/held_updates.rs`, hub MCP `tests/held_updates.rs`: stale/omitted fence, reclaimed lease, correct fence, version conflict, no audit writes on refusal, progress without renewal, omission versus explicit null |
+| `store/edit.go`: update checks the live holder's fence as well as version; accepts progress | `agenticff/src/hosted/edits.rs`, `tickets.rs`, `ticket.rs`; MCP schema/handler and CLI local/remote adapters forward fence/progress. Human metadata edits retain current board authority; other agents cannot overwrite a live holder. Configurable policy comes in A02. | `tests/held_updates.rs`, CLI `tests/held_updates.rs`, hub MCP `tests/held_updates.rs`: stale/omitted fence, reclaimed lease, correct fence, version conflict, no audit writes on refusal, progress without renewal, omission versus explicit null |
 | `store/notes.go`: any supplied stale fence refuses, including a previous holder | `hosted/notes.rs` uses the shared supplied-fence guard before writing | stale previous-holder note leaves notes/events unchanged; independent unfenced observation remains allowed |
 | `store/hint.go`, default preset: configured heartbeat hint capped by actual TTL | `settings.rs`, `hosted/leases.rs`, `board/prime.rs`; versioned browser settings expose the hint | `tests/runtime_settings.rs`: custom hint used by claim/heartbeat/prime; shorter actual TTL caps it; invalid values cause no writes |
 | `store/notes.go`, default preset: configured note kinds, empty permits any | `settings.rs`, `hosted/notes.rs`; browser settings expose allowed kinds | `tests/runtime_settings.rs`: allowed/unknown/empty list, duplicate/invalid configuration, lifecycle summary still written, legacy settings decode |
@@ -141,7 +141,7 @@ test, two runtime-setting tests and the browser settings POST/conflict test (9 t
 Next local library run: 123 passed; the refusal-help coverage test found the newly restored
 `not_completable` code had no CLI next-step mapping. Added explicit CLI/MCP repair guidance
 and a conflict exit classification. The affected refusal-help test passed, followed by
-all 57 hub AgentHub tests (real PostgreSQL, including MCP, bound CLI and browser HTTP).
+all 57 hub AgenticFF tests (real PostgreSQL, including MCP, bound CLI and browser HTTP).
 The progress panel is exercised through an authenticated page request and escapes script
 content. Full workspace, native visual, Docker and CI acceptance remain held for R01.
 
@@ -173,7 +173,7 @@ content. Full workspace, native visual, Docker and CI acceptance remain held for
 
 ## Ref inventory read during this work
 
-Canonical GitHub repos each exposed only `main`: root `4b01ac9`, AgentHub `8a6db52`.
+Canonical GitHub repos each exposed only `main`: root `4b01ac9`, AgenticFF `8a6db52`.
 Preserved Go refs point at the four recorded source heads. Preserved Rust additionally
 has `increment-96/live-machine-capabilities` and local/main at `6282071`, the S5 base;
 their provenance and earlier ports must be verified in E01 before deleting any source ref.
