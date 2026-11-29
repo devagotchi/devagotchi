@@ -51,7 +51,7 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 tokio-rustls = { version = "0.26", default-features = false }
 rustls-platform-verifier = "0.7"
 # The machine link: verify device keys, mint nonces and enrollment codes.
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+ed25519-dalek = "3"
 getrandom = "0.4"
 # Browser sign-in: PKCE challenge, state and session ids are base64url.
 base64 = { workspace = true }

@@ -22,7 +22,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 hex = { workspace = true }
-ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+ed25519-dalek = "3"
 getrandom = "0.4"
 futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
 # Outbound WebSocket over TLS on 443, verified by the operating system's own trust store
