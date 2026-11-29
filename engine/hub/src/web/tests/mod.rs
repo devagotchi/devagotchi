@@ -17,8 +17,8 @@ use sha2::{Digest, Sha256};
 
 use super::*;
 use crate::{
-    AppState, config::HubConfig, identity::auth::Verifier, machines::devices::Devices,
-    machines::link::Links, mcp::Hub, notify::push::Push,
+    AppState, agenticff::mcp::Boards, config::HubConfig, identity::auth::Verifier,
+    machines::devices::Devices, machines::link::Links, mcp::Hub, notify::push::Push,
 };
 
 pub(crate) const OWNER: &str = "300000000000000001";
@@ -225,9 +225,7 @@ pub(crate) async fn world_with(
             connections: None,
             routed: Default::default(),
             push: Some(push),
-            boards: Arc::new(
-                crate::agenticff::mcp::Boards::new(&config, sessions.clone()).unwrap(),
-            ),
+            boards: Arc::new(Boards::new(&config, sessions.clone()).unwrap()),
             config,
             audit,
             links,
