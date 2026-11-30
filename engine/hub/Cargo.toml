@@ -63,6 +63,12 @@ qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 # hub's own random bytes, so no `rand` feature.
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "password-hash"] }
 jsonschema = { version = "0.61.2", default-features = false }
+# The wire types the UI sees derive `specta::Type`, for its generated TypeScript
+# (devtool/api-codegen) and only there: the hub that ships does not build specta.
+specta = { workspace = true, optional = true }
+
+[features]
+typescript = ["dep:specta"]
 
 [dev-dependencies]
 devagotchi-store = { workspace = true, features = ["testing"] }

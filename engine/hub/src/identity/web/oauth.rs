@@ -25,18 +25,18 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
-use super::ai_session;
+pub(crate) use super::authorize::resource_for;
+use super::authorize::{Checked, back_to, check, public_url, refuse_page, this_request};
 use super::device::device_wait;
+use super::{ai_session, consent};
 use crate::config::AiSession;
-use crate::identity::accounts::oauth::{Client, DevicePoll, Tokens, valid_redirect_uri};
+use crate::identity::accounts::oauth::{DevicePoll, Tokens};
+use crate::identity::{model::AuthorizeQuery, service::Scopes};
 use crate::web::{encode, pages, routes::see_other};
 use crate::{AppState, tenancy::web::hosted};
 
 /// RFC 8628's grant type: a terminal polling for the person's approval (`device.rs`).
 pub const DEVICE_GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
-
-/// The scopes a hub's own tokens carry: its MCP tools, and refresh tokens.
-pub const SCOPES: [&str; 2] = ["mcp", "offline_access"];
 
 /// Metadata and token endpoints answer browser-based clients too (an MCP inspector): none
 /// of them reads a cookie, so any origin may call them.
@@ -61,40 +61,6 @@ pub async fn preflight() -> Response {
     let mut response = StatusCode::NO_CONTENT.into_response();
     allow_any_origin(&mut response);
     response
-}
-
-fn public_url(state: &AppState) -> String {
-    state
-        .hub
-        .config
-        .public_url
-        .trim_end_matches('/')
-        .to_string()
-}
-
-/// The resources a token may be for: the hub, or its `/mcp` (what clients are given).
-pub(crate) fn resource_for(state: &AppState, asked: Option<&str>) -> Option<String> {
-    let base = public_url(state);
-    let mcp = format!("{base}/mcp");
-    match asked.map(|r| r.trim_end_matches('/')) {
-        None | Some("") => Some(mcp),
-        Some(r) if r == mcp || r == base => Some(r.to_string()),
-        Some(_) => None,
-    }
-}
-
-/// The scopes granted: the known ones asked for, `mcp` when none are.
-pub(crate) fn scope_for(asked: Option<&str>) -> String {
-    let mut granted: Vec<&str> = asked
-        .unwrap_or("")
-        .split_whitespace()
-        .filter(|scope| SCOPES.contains(scope))
-        .collect();
-    if !granted.contains(&"mcp") {
-        granted.insert(0, "mcp");
-    }
-    granted.dedup();
-    granted.join(" ")
 }
 
 pub(crate) fn oauth_error(status: StatusCode, error: &str, description: &str) -> Response {
@@ -150,7 +116,7 @@ pub async fn metadata(State(state): State<AppState>) -> Response {
             "code_challenge_methods_supported": ["S256"],
             "token_endpoint_auth_methods_supported": ["none"],
             "revocation_endpoint_auth_methods_supported": ["none"],
-            "scopes_supported": SCOPES,
+            "scopes_supported": crate::identity::model::supported(),
             "authorization_response_iss_parameter_supported": true,
         }))
         .into_response(),
@@ -231,151 +197,6 @@ pub async fn register(State(state): State<AppState>, body: axum::body::Bytes) ->
     }
 }
 
-/// An authorization request, as the client sent it.
-#[derive(Deserialize, Clone)]
-pub struct AuthorizeQuery {
-    response_type: Option<String>,
-    client_id: Option<String>,
-    redirect_uri: Option<String>,
-    code_challenge: Option<String>,
-    code_challenge_method: Option<String>,
-    state: Option<String>,
-    scope: Option<String>,
-    resource: Option<String>,
-}
-
-/// An authorization request that checks out: its client, and where errors may now go.
-struct Checked {
-    client: Client,
-    redirect_uri: String,
-    challenge: String,
-    resource: String,
-    scope: String,
-    state: Option<String>,
-}
-
-/// A page about a request that cannot be sent back to its client: the client or its
-/// redirect URI is unknown, so redirecting would hand a stranger the error (RFC 6749 §4.1.2.1).
-fn refuse_page(why: &str) -> Response {
-    pages::message(
-        StatusCode::BAD_REQUEST,
-        "This connection request is not valid",
-        why,
-        None,
-    )
-}
-
-/// The client's redirect URI with the answer's parameters, and `iss` (RFC 9207).
-fn back_to(redirect_uri: &str, params: &[(&str, &str)], issuer: &str) -> String {
-    let mut out = redirect_uri.to_string();
-    let mut sep = if out.contains('?') { '&' } else { '?' };
-    for (key, value) in params.iter().chain([("iss", issuer)].iter()) {
-        out.push(sep);
-        out.push_str(key);
-        out.push('=');
-        out.push_str(&encode(value));
-        sep = '&';
-    }
-    out
-}
-
-/// Check a request against its registered client. `Err` is the response to give: a page
-/// when the client or redirect is unknown, else a redirect carrying the error.
-async fn check(state: &AppState, query: &AuthorizeQuery) -> Result<Checked, Response> {
-    let Some(hub) = state.passkeys.clone() else {
-        return Err(crate::web::routes::not_set_up());
-    };
-    let (Some(client_id), Some(redirect_uri)) = (&query.client_id, &query.redirect_uri) else {
-        return Err(refuse_page("It names no client or no redirect address."));
-    };
-    let client = match hub.accounts().client(client_id).await {
-        Ok(Some(client)) => client,
-        Ok(None) => {
-            return Err(refuse_page(
-                "The app asking is not registered with this hub. Add the hub to it again.",
-            ));
-        }
-        Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
-            return Err(crate::web::routes::unavailable());
-        }
-    };
-    if !client.redirect_uris.iter().any(|uri| uri == redirect_uri)
-        || !valid_redirect_uri(redirect_uri)
-    {
-        return Err(refuse_page(
-            "It sends you back to an address the app did not register.",
-        ));
-    }
-    let issuer = public_url(state);
-    let fail = |error: &str, description: &str| {
-        let mut params = vec![("error", error), ("error_description", description)];
-        if let Some(sent) = query.state.as_deref() {
-            params.push(("state", sent));
-        }
-        see_other(&back_to(redirect_uri, &params, &issuer), &[])
-    };
-    if query.response_type.as_deref() != Some("code") {
-        return Err(fail("unsupported_response_type", "response_type is code"));
-    }
-    let challenge = match (
-        &query.code_challenge,
-        query.code_challenge_method.as_deref(),
-    ) {
-        (Some(challenge), Some("S256")) if (43..=128).contains(&challenge.len()) => {
-            challenge.clone()
-        }
-        _ => {
-            return Err(fail(
-                "invalid_request",
-                "PKCE with code_challenge_method S256 is required",
-            ));
-        }
-    };
-    let Some(resource) = resource_for(state, query.resource.as_deref()) else {
-        return Err(fail(
-            "invalid_target",
-            "this hub issues tokens for its own /mcp only",
-        ));
-    };
-    if query.state.as_deref().is_some_and(|s| s.len() > 1024) {
-        return Err(fail("invalid_request", "state is at most 1024 characters"));
-    }
-    Ok(Checked {
-        client,
-        redirect_uri: redirect_uri.clone(),
-        challenge,
-        resource,
-        scope: scope_for(query.scope.as_deref()),
-        state: query.state.clone(),
-    })
-}
-
-/// The request again, as this hub's own path: where sign-in returns to.
-fn this_request(query: &AuthorizeQuery) -> String {
-    let mut path = String::from("/oauth/authorize");
-    let mut sep = '?';
-    for (key, value) in [
-        ("response_type", &query.response_type),
-        ("client_id", &query.client_id),
-        ("redirect_uri", &query.redirect_uri),
-        ("code_challenge", &query.code_challenge),
-        ("code_challenge_method", &query.code_challenge_method),
-        ("state", &query.state),
-        ("scope", &query.scope),
-        ("resource", &query.resource),
-    ] {
-        if let Some(value) = value {
-            path.push(sep);
-            path.push_str(key);
-            path.push('=');
-            path.push_str(&encode(value));
-            sep = '&';
-        }
-    }
-    path
-}
-
 /// The approval page: which app, for which account, sending you back where.
 pub async fn authorize(
     State(state): State<AppState>,
@@ -384,7 +205,7 @@ pub async fn authorize(
 ) -> Response {
     let checked = match check(&state, &query).await {
         Ok(checked) => checked,
-        Err(response) => return response,
+        Err(refused) => return refused.page(),
     };
     let hub = state.passkeys.clone().expect("checked");
     let sign_in = format!("/auth/login?return_to={}", encode(&this_request(&query)));
@@ -401,8 +222,17 @@ pub async fn authorize(
     if let Some(person) = &person
         && let Some(spent) = super::sign_in::fresh(&hub, &headers, &this_request(&query))
     {
-        let session = AiSession::default();
-        return approve(&state, &hub, person, &checked, session, vec![spent]).await;
+        let (scopes, session) = (checked.scopes.clone(), AiSession::default());
+        return approve(
+            &state,
+            &hub,
+            person,
+            &checked,
+            &scopes,
+            session,
+            vec![spent],
+        )
+        .await;
     }
     let Some(origin) = super::passkeys::origin_of(&checked.redirect_uri) else {
         return refuse_page("Its redirect address has no origin.");
@@ -422,10 +252,10 @@ pub async fn authorize(
     };
     let body = format!(
         "<h1>Connect {app}?</h1>\
-<p><strong>{app}</strong> asks to use this hub as <strong>{who}</strong>: every tool on the machines you reach, \
-for as long as you choose here. Then it stops and asks you to sign in again; you can disconnect it sooner.</p>\
+<p><strong>{app}</strong> asks to use this hub as <strong>{who}</strong>: what you leave on below, on the machines \
+you reach, for as long as you choose here. Then it stops and asks you to sign in again; you can disconnect it sooner.</p>\
 <p class=\"meta\">It sends you back to {origin}.</p>\
-<form method=\"post\" action=\"/oauth/authorize\">{fields}{lengths}\
+<form method=\"post\" action=\"/oauth/authorize\">{fields}{switches}{lengths}\
 <p><button class=\"button primary\" name=\"decision\" value=\"approve\">Connect</button> \
 <button class=\"button\" name=\"decision\" value=\"deny\">Cancel</button></p></form>{new}",
         app = pages::escape(&checked.client.name),
@@ -434,6 +264,7 @@ for as long as you choose here. Then it stops and asks you to sign in again; you
         } else {
             String::new()
         },
+        switches = consent::switches(&pages::escape(&checked.client.name), &checked.scopes),
         lengths = ai_session::choices(&pages::escape(&checked.client.name)),
         origin = pages::escape(&origin),
         fields = [
@@ -441,7 +272,7 @@ for as long as you choose here. Then it stops and asks you to sign in again; you
             hidden("redirect_uri", &checked.redirect_uri),
             hidden("code_challenge", &checked.challenge),
             hidden("resource", &checked.resource),
-            hidden("scope", &checked.scope),
+            hidden("scope", &checked.scopes.claim()),
             hidden("state", checked.state.as_deref().unwrap_or("")),
         ]
         .concat(),
@@ -477,6 +308,9 @@ pub struct Decision {
     state: String,
     decision: String,
     session_hours: Option<String>, // `ai_session::FIELD`: refused unless one offered
+    /// The switches the person left on (`consent::chosen`), and any other field.
+    #[serde(flatten)]
+    pub(crate) switches: std::collections::BTreeMap<String, String>,
 }
 
 /// The person's answer, from the approval page only. On a hosted hub, Connect from someone
@@ -510,7 +344,7 @@ pub async fn decide(
     };
     let checked = match check(&state, &query).await {
         Ok(checked) => checked,
-        Err(response) => return response,
+        Err(refused) => return refused.page(),
     };
     let approve = form.decision == "approve";
     let session = form.session_hours.as_deref().and_then(AiSession::parse);
@@ -542,7 +376,8 @@ pub async fn decide(
     };
     match (approve, session, &person) {
         (true, Some(session), Some(person)) => {
-            self::approve(&state, &hub, person, &checked, session, cookies).await
+            let scopes = consent::chosen(&checked.scopes, &form.switches);
+            self::approve(&state, &hub, person, &checked, &scopes, session, cookies).await
         }
         _ => {
             let mut params = vec![("error", "access_denied")];
@@ -557,12 +392,14 @@ pub async fn decide(
     }
 }
 
-/// Approved for `person`, for `session`: the code, back to the app's redirect URI with `state`.
+/// Approved for `person`, with `scopes` (what the person left on), for `session`: the code,
+/// back to the app's redirect URI with `state`.
 async fn approve(
     state: &AppState,
     hub: &crate::identity::web::passkeys::HubSignIn,
     person: &crate::identity::Subject,
     checked: &Checked,
+    scopes: &Scopes,
     session: AiSession,
     cookies: Vec<String>,
 ) -> Response {
@@ -574,7 +411,7 @@ async fn approve(
             &checked.redirect_uri,
             &checked.challenge,
             &checked.resource,
-            &checked.scope,
+            &scopes.claim(),
             session,
         )
         .await

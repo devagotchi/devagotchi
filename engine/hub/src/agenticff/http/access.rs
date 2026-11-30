@@ -2,7 +2,7 @@ use super::{Failure, Reply, invalid, response::answer};
 use crate::agenticff::{Actor, Board, mcp::SEAT_HEADER};
 use crate::{
     AppState,
-    identity::{Subject, accounts::api_keys::KeyLimits},
+    identity::{Subject, accounts::api_keys::KeyLimits, service::Scopes},
     mcp::Hub,
 };
 use axum::{
@@ -18,6 +18,8 @@ pub(super) struct Caller {
     pub subject: Subject,
     pub headers: HeaderMap,
     limits: Option<KeyLimits>,
+    /// What the bearer token may do; `None` for a browser session, a person's own.
+    scopes: Option<Scopes>,
 }
 
 impl FromRequestParts<AppState> for Caller {
@@ -33,11 +35,24 @@ impl FromRequestParts<AppState> for Caller {
             })?,
             headers: parts.headers.clone(),
             limits: parts.extensions.get::<KeyLimits>().cloned(),
+            scopes: parts.extensions.get::<Scopes>().cloned(),
         })
     }
 }
 
 impl Caller {
+    /// The same refusal `tools/call` gives a token whose scopes do not allow `tool`.
+    fn scope_refusal(&self, tool: &str) -> Option<BridgeError> {
+        let missing = self
+            .scopes
+            .as_ref()?
+            .refusal(tool, &self.hub.config.public_url)?;
+        Some(BridgeError::new(
+            missing.code,
+            format!("{} Turn it on at {}", missing.message, missing.next),
+        ))
+    }
+
     pub(super) fn access_request_scope(
         &self,
         machine: &str,
@@ -87,7 +102,10 @@ impl Caller {
         T: Send + 'static,
         F: FnOnce(&Board, &Actor<'_>) -> BridgeResult<T> + Send + 'static,
     {
-        if let Some(error) = self.hub.waiting_refusal(&self.subject) {
+        if let Some(error) = self
+            .scope_refusal("board_events")
+            .or_else(|| self.hub.waiting_refusal(&self.subject))
+        {
             return Err(error);
         }
         if let Some(why) = self.limits.as_ref().and_then(|limits| {
@@ -193,7 +211,9 @@ impl Caller {
             .as_object_mut()
             .and_then(|body| body.remove("request_id"))
             .and_then(|value| value.as_str().map(str::to_string));
-        let refusal = self.hub.waiting_refusal(&self.subject).or_else(|| {
+        let refusal = self.scope_refusal(tool);
+        let refusal = refusal.or_else(|| self.hub.waiting_refusal(&self.subject));
+        let refusal = refusal.or_else(|| {
             self.limits
                 .as_ref()
                 .and_then(|limits| limits.check(tool, json!({"project":project}).as_object()))

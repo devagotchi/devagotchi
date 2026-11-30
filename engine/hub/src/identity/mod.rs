@@ -20,6 +20,10 @@
 //!   `/passkey/*`, `/device` (the device grant), the providers' callbacks
 //!   (`crate::identity::web::sign_in`, `crate::identity::web::passkeys`, `crate::identity::web::claim`, `crate::identity::web::device`).
 //! - The OAuth 2.1 server for AI apps: `/oauth/*`, `/.well-known/oauth-*` (`accounts::oauth`).
+//! - What a connected AI app may do: the five checkable scopes, the one row each hub tool has
+//!   in them, and their words (`model`); asking, narrowing and checking them (`service`),
+//!   held by `crate::mcp` on `tools/list` and every call.
+//! - The typed API (`http`, `.ai/patterns/api.md`): `GET /api/v1/identity/consent`.
 //! - `devagotchi hub owner` and `devagotchi hub connect-nomen` (`crate::lib`).
 //!
 //! # Settings
@@ -38,9 +42,12 @@ pub mod auth;
 pub(crate) mod bearer;
 pub(crate) mod cli;
 pub mod connect;
+pub(crate) mod http;
+pub mod model;
 pub mod nomen;
 pub mod preferences;
 pub mod sealed;
+pub(crate) mod service;
 pub(crate) mod web;
 
 /// What the rest of the hub names most: who is calling, the sealer of secrets at rest, and

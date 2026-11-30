@@ -13,7 +13,9 @@ use crate::AppState;
 
 pub(crate) mod agents;
 pub(crate) mod ai_session;
+pub(crate) mod authorize;
 pub(crate) mod claim;
+pub(crate) mod consent;
 pub(crate) mod device;
 pub(crate) mod email;
 pub(crate) mod keys;
@@ -65,10 +67,11 @@ pub(crate) fn routes() -> Router<AppState> {
 }
 
 /// The hub's own authorization server for AI clients and the browser claim of a new hub:
-/// `/claim`, `/.well-known/oauth-authorization-server`, `/oauth/*` and `/device`
-/// (`web::router`'s `hub_authorization`).
+/// `/claim`, `/.well-known/oauth-authorization-server`, `/oauth/*`, `/device`, and identity's
+/// typed endpoints (`identity::http`, the consent JSON) (`web::router`'s `hub_authorization`).
 pub(crate) fn authorization_routes() -> Router<AppState> {
     Router::new()
+        .merge(crate::identity::http::routes())
         .route("/claim", get(claim::page).post(claim::claim))
         .route(
             "/.well-known/oauth-authorization-server",

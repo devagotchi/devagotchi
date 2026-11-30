@@ -14,7 +14,7 @@ use crate::{
         Accounts, LinkPurpose,
         passkey::{Alg, soft::Authenticator},
     },
-    identity::{accounts::oauth::s256, auth::Verifier},
+    identity::{accounts::oauth::s256, auth::Verifier, service::Scopes},
 };
 
 pub(crate) use super::passkey_world::{World, b64, cookie, world, world_owned_by, world_with_site};
@@ -956,7 +956,7 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
     assert_eq!(granted.headers()[header::CACHE_CONTROL], "no-store");
     let tokens: Value = granted.json().await.unwrap();
     assert_eq!(tokens["token_type"], "Bearer");
-    assert_eq!(tokens["scope"], "mcp offline_access");
+    assert_eq!(tokens["scope"], Scopes::all().claim());
     let access = tokens["access_token"].as_str().unwrap().to_string();
     let refresh = tokens["refresh_token"].as_str().unwrap().to_string();
 
@@ -1234,7 +1234,7 @@ async fn a_terminal_signs_in_with_a_device_code_the_owner_approves() {
     assert_eq!(granted.status(), 200);
     let tokens: Value = granted.json().await.unwrap();
     assert_eq!(tokens["token_type"], "Bearer");
-    assert_eq!(tokens["scope"], "mcp offline_access");
+    assert_eq!(tokens["scope"], Scopes::all().claim());
     let access = tokens["access_token"].as_str().unwrap().to_string();
     let again: Value = poll().await.unwrap().json().await.unwrap();
     assert_eq!(again["error"], "invalid_grant");

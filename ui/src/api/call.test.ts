@@ -28,6 +28,20 @@ describe("call", () => {
     expect(init.body).toBe(JSON.stringify({ id: "a b", note: "hi" }));
   });
 
+  it("sends a GET's input as its query string, leaving out what is absent", async () => {
+    const find: Endpoint<{ id: string; q: string; page: number | null }, { ok: boolean }> = {
+      name: "things_find",
+      method: "GET",
+      path: "/api/v1/things/{id}/find",
+      refusals: [],
+    };
+    const send = vi.fn(async () => json(200, { ok: true }));
+    await call(find, { id: "a", q: "x y&z", page: null }, send);
+    const [path, init] = send.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/v1/things/a/find?q=x+y%26z");
+    expect(init.body).toBeUndefined();
+  });
+
   it("turns a refusal into an ApiError with what to do next", async () => {
     const send = vi.fn(async () =>
       json(404, { error: { code: "thing_missing", message: "There is no such thing.", next: "List the things first." } }),

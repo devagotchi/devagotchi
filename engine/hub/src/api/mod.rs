@@ -12,7 +12,16 @@ use devagotchi_contracts::Endpoint;
 /// Each domain whose endpoints the UI calls: its name (the generated file's name) and its
 /// endpoints.
 pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
-    vec![("client_catalog", crate::client_catalog::http::ENDPOINTS)]
+    vec![
+        ("client_catalog", crate::client_catalog::http::ENDPOINTS),
+        ("identity", crate::identity::http::ENDPOINTS),
+    ]
+}
+
+/// The wire types of each domain whose model is in this crate, by the domain's name, for
+/// `devtool/api-codegen` (its `src/domains.rs`).
+pub mod models {
+    pub use crate::identity::model as identity;
 }
 
 /// Every endpoint, across the domains.

@@ -11,7 +11,7 @@ use rmcp::{Json, RoleServer, service::RequestContext};
 use crate::{
     agenticff::mcp::Boards,
     config::HubConfig,
-    identity::Subject,
+    identity::{Subject, service::Scopes},
     machines::link::Links,
     ops::{analytics::Analytics, audit::Audit},
 };
@@ -87,6 +87,17 @@ impl Hub {
                     "no authenticated subject on this request",
                 ))
             })
+    }
+
+    /// What this request's token may do (`identity::service`). The bearer check gives every
+    /// `/mcp` request its scopes; a request without them reaches no tool that needs one.
+    pub(crate) fn scopes(&self, context: &RequestContext<RoleServer>) -> Scopes {
+        context
+            .extensions
+            .get::<http::request::Parts>()
+            .and_then(|parts| parts.extensions.get::<Scopes>())
+            .cloned()
+            .unwrap_or_else(Scopes::none)
     }
 
     /// This hub for one new MCP session: shared stores, its own routed machines.

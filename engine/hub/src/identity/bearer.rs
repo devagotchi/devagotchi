@@ -10,7 +10,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
-use crate::{AppState, identity::auth::AuthError, site};
+use crate::identity::{auth::AuthError, model, service::Scopes};
+use crate::{AppState, site};
 
 /// Request-local verification services installed by authenticated middleware. This holds
 /// no bearer and is never serialized or persisted on an MCP session.
@@ -36,6 +37,23 @@ impl BearerVerifier {
         ),
         AuthError,
     > {
+        let (subject, limits, _) = self.verify_scoped(token).await?;
+        Ok((subject, limits))
+    }
+
+    /// The same check, with what the token may do: an API key and any credential the
+    /// switches do not narrow hold every scope (`identity/service.rs`).
+    pub(crate) async fn verify_scoped(
+        &self,
+        token: &str,
+    ) -> Result<
+        (
+            crate::identity::Subject,
+            Option<crate::identity::accounts::api_keys::KeyLimits>,
+            Scopes,
+        ),
+        AuthError,
+    > {
         if token.starts_with("dgk_") {
             let found = match &self.accounts {
                 Some(accounts) => accounts.verify_key(token).await.map_err(|error| {
@@ -45,13 +63,13 @@ impl BearerVerifier {
                 None => None,
             };
             return found
-                .map(|(subject, limits)| (subject, Some(limits)))
+                .map(|(subject, limits)| (subject, Some(limits), Scopes::all()))
                 .ok_or(AuthError::Invalid("unknown, revoked or expired API key"));
         }
         self.verifier
-            .verify(token)
+            .verify_scoped(token)
             .await
-            .map(|subject| (subject, None))
+            .map(|(subject, scopes)| (subject, None, scopes))
     }
 }
 
@@ -79,10 +97,7 @@ pub(crate) async fn require_bearer(
     let (metadata_url, scope) = {
         let scope = match state.hub.config.auth.nomen() {
             _ if state.hub.config.has_accounts() => {
-                format!(
-                    ", scope=\"{}\"",
-                    crate::identity::web::oauth::SCOPES.join(" ")
-                )
+                format!(", scope=\"{}\"", model::supported().join(" "))
             }
             Some(nomen) => format!(
                 ", scope=\"{}\"",
@@ -110,10 +125,12 @@ pub(crate) async fn require_bearer(
     let Some(token) = token else {
         return challenge(StatusCode::UNAUTHORIZED, &metadata, None);
     };
-    match verify_token(&state, &token).await {
-        Ok((subject, limits)) => {
+    match BearerVerifier::new(&state).verify_scoped(&token).await {
+        Ok((subject, limits, scopes)) => {
             request.extensions_mut().insert(BearerVerifier::new(&state));
             request.extensions_mut().insert(subject);
+            // What the token may do: `tools/list` and every call are held to it (`mcp`).
+            request.extensions_mut().insert(scopes);
             if let Some(limits) = limits {
                 request.extensions_mut().insert(limits);
             }
@@ -244,7 +261,7 @@ fn resource_metadata(state: &AppState, resource: String) -> Response {
     );
     if state.hub.config.has_accounts() {
         // The hub is its own authorization server (32b).
-        body["scopes_supported"] = serde_json::json!(crate::identity::web::oauth::SCOPES);
+        body["scopes_supported"] = serde_json::json!(model::supported());
     } else if let Some(nomen) = state.hub.config.auth.nomen() {
         // MCP clients ask for exactly these (RFC 9728 `scopes_supported`), so the account's
         // org reaches the hub with every call.

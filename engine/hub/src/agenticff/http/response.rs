@@ -36,9 +36,8 @@ impl IntoResponse for Failure {
             | "scope_wider_than_preset"
             | "observe_required" => StatusCode::UNPROCESSABLE_ENTITY,
             "not_granted" | "read_only" | "policy_denied" | "humans_only" | "not_owner"
-            | "key_denied" | "early_access" | "people_only" | "agent_disabled" | "own_request" => {
-                StatusCode::FORBIDDEN
-            }
+            | "key_denied" | "early_access" | "people_only" | "agent_disabled" | "own_request"
+            | "scope_missing" => StatusCode::FORBIDDEN,
             "not_found" | "unknown_board" | "not_offered" => StatusCode::NOT_FOUND,
             "request_retired" => StatusCode::GONE,
             "precondition_failed" => StatusCode::PRECONDITION_FAILED,

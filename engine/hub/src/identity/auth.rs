@@ -15,6 +15,7 @@ use devagotchi_contracts::{BridgeError, BridgeResult};
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header, jwk::JwkSet};
 use serde::Deserialize;
 
+use crate::identity::service::{self, Scopes, unscoped};
 use crate::{config::AuthConfig, identity::nomen::NomenVerifier};
 
 /// An authenticated caller. `id` is what grants are written against.
@@ -182,6 +183,12 @@ impl Verifier {
     }
 
     pub async fn verify(&self, bearer: &str) -> Result<Subject, AuthError> {
+        Ok(self.verify_scoped(bearer).await?.0)
+    }
+
+    /// The caller, and what its token may do: one of the hub's own tokens holds the scopes
+    /// the person left on (`identity/service.rs`); any other credential holds all of them.
+    pub async fn verify_scoped(&self, bearer: &str) -> Result<(Subject, Scopes), AuthError> {
         if bearer.is_empty() || bearer.len() > 16 * 1024 {
             return Err(AuthError::Invalid("empty or oversized token"));
         }
@@ -208,9 +215,10 @@ impl Verifier {
                         access: None,
                     }
                 })
+                .map(unscoped)
                 .ok_or(AuthError::Invalid("unknown token")),
-            Verifier::Nomen(nomen) => nomen.verify(bearer).await,
-            Verifier::Oidc(oidc) => oidc.verify(bearer).await,
+            Verifier::Nomen(nomen) => nomen.verify(bearer).await.map(unscoped),
+            Verifier::Oidc(oidc) => oidc.verify(bearer).await.map(unscoped),
             Verifier::Federated { primary, trusted } => {
                 let claimed = claimed_issuer(bearer);
                 let chosen = claimed.as_deref().and_then(|iss| {
@@ -220,30 +228,13 @@ impl Verifier {
                         .find(|oidc| oidc.issuer.trim_end_matches('/') == iss)
                 });
                 match chosen {
-                    Some(oidc) => oidc.verify(bearer).await,
-                    None => Box::pin(primary.verify(bearer)).await,
+                    Some(oidc) => oidc.verify(bearer).await.map(unscoped),
+                    None => Box::pin(primary.verify_scoped(bearer)).await,
                 }
             }
             Verifier::Hub {
                 accounts, nomen, ..
-            } => {
-                if bearer.starts_with("dgh_") {
-                    return match accounts.verify_access(bearer).await {
-                        Ok(Some(grant)) => Ok(grant.subject(accounts)),
-                        Ok(None) => {
-                            Err(AuthError::Invalid("unknown, expired or revoked hub token"))
-                        }
-                        Err(error) => Err(AuthError::Unavailable(format!(
-                            "account store: {}",
-                            error.message
-                        ))),
-                    };
-                }
-                match nomen {
-                    Some(nomen) => Box::pin(nomen.verify(bearer)).await,
-                    None => Err(AuthError::Invalid("not a token this hub issued")),
-                }
-            }
+            } => service::hub_bearer(accounts, nomen.as_deref(), bearer).await,
             Verifier::Closed => Err(AuthError::Invalid(
                 "this hub signs people in itself and takes no bearer tokens",
             )),
