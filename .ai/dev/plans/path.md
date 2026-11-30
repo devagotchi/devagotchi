@@ -87,7 +87,7 @@ Nothing new is built until this phase has run once; what it finds is fixed first
 | 1.7 | the first MCP connection clearly says it made a new account | partial: only with `tenancy.anonymous_connect`, config-only, default off | connect Claude to a fresh hub; it and the person are told "a new account was made" |
 | 1.8 | re-auth by a link (push, email, email link) for a machine already known; dormant machines become inactive or are removed after N days, set in the UI | partial: email sign-in link for people; no machine re-auth, no dormancy | [dormancy-and-reauth](dormancy-and-reauth.md) M1–M6 on the phone |
 | 1.9 | connecting an AI shows plain, checkable permissions (run programs, files, manage machines, Agentic Factory Flow boards, approvals), with tooltips and a "what it can never do" popup | absent: one scope (`mcp`), "every tool on the machines you reach" | connect Claude with Files off: it sees no file tools, a file call is refused with a link that turns it on ([plan](connect-scopes-and-guest-merge.md) §A) |
-| 1.10 | an AI connected as a guest moves into the person's own account when they sign in: machines, connected apps and boards come with it | absent: the sign-in is refused ("already reaches another account") | the operator's guest connector and `proof-container` move into his account and stay online ([plan](connect-scopes-and-guest-merge.md) §B) |
+| 1.10 | an AI connected as a guest moves into the person's own account when they sign in: machines, connected apps and boards come with it | absent: the sign-in is refused ("already reaches another account") | the operator's guest connector and its machine move into their own account and stay online ([plan](connect-scopes-and-guest-merge.md) §B) |
 
 ## Phase 2: machines
 

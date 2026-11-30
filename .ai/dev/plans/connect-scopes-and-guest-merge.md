@@ -5,30 +5,32 @@
   tooltips and popups to offer guidance", "get this properly forwarding the identity", "the
   jesse preset is not an acceptable preset … get it properly like a real commercial cloud
   service would". Decided 2026-11-29 (two questions in chat): **coarse checkable scopes**;
-  **a guest account merges into the real one, specified now, built in program step 9**.
+  **a guest account merges into the real one, specified now, built with the hosted account** (program step 7a, [plugins](plugins.md) F3).
 - PR: not_created
-- Branch / baseline: `increment-304/connect-scopes-and-guest-merge`, from main `198e453`
-- Objective: the spec for both decisions, placed in the program's order, so the engine work
-  lands in step 9 (auth) and the screens in step 10 (Svelte on ColdLight).
+- Branch / baseline: `increment-304/connect-scopes-and-guest-merge`, from main `198e453`,
+  rebased onto `c2d0dc3` (the program's 2026-11-29 order)
+- Objective: the spec for both decisions, placed in the program's order (step 7a: Desktop
+  Commander for a solo founder), so the engine work lands with the plugins plan's F3 (the
+  hosted account) and F2 (connecting), and the screens on the typed-API pattern
+  ([api.md](../../patterns/api.md)), Svelte on ColdLight.
 - Non-goals: any code in this PR. New server-rendered pages (forbidden by
   [ui.md](../../patterns/ui.md)). Fine-grained per-tool or per-machine scopes (limits per
   machine stay grants and approvals, as today).
-- Related: [program](program.md) steps 9 and 10; [path](path.md) rows 1.7, 1.9, 1.10, 2.6;
+- Related: [program](program.md) step 7a; [plugins](plugins.md) F2 and F3; [path](path.md) rows 1.7, 1.9, 1.10, 2.6;
   [ui.md](../../patterns/ui.md) U8, U9, U10; `engine/hub/src/identity/`.
 
 ## What the four items are, on main `198e453`
 
 | Item | State | Where it goes |
 |---|---|---|
-| 1. Clear scopes, layman UI, tooltips and popups | The hub advertises one scope (`mcp` + `offline_access`, `identity/web/oauth.rs` `SCOPES`); the Connect page reads "every tool on the machines you reach"; tooltips and popovers exist only on the landing page | Scopes: §A (step 9). Tooltip and popover: a ColdLight primitive, the glossary in content files (U8), used by the identity screens (step 10) |
-| 2. Forwarding the identity | New connections are right: sign in first, back to the AI, token bound to that account (spec-first-connect, PR A2). Wrong: an AI connected as a guest stays a guest, and signing in from it is refused (`identity/accounts/identities.rs`: "that sign-in already reaches another account here") | §B (step 9; screen in step 10) |
-| 3. Research and implement | Research: this page. Implementation: steps 9 and 10 | — |
+| 1. Clear scopes, layman UI, tooltips and popups | The hub advertises one scope (`mcp` + `offline_access`, `identity/web/oauth.rs` `SCOPES`); the Connect page reads "every tool on the machines you reach"; tooltips and popovers exist only on the landing page | Scopes: §A (engine, with F3). Tooltip and popover: a ColdLight primitive, the glossary in content files (U8), used by the identity screens (with F3) |
+| 2. Forwarding the identity | New connections are right: sign in first, back to the AI, token bound to that account (spec-first-connect, PR A2). Wrong: an AI connected as a guest stays a guest, and signing in from it is refused (`identity/accounts/identities.rs`: "that sign-in already reaches another account here") | §B (engine and screen, with F3) |
+| 3. Research and implement | Research: this page. Implementation: program step 7a, plugins F2 and F3 | — |
 | 4. The "jesse preset" | Dev tokens are loopback and tests only; hosted hubs use `operators` and a tenant per person. What is left is personal defaults and examples (`--person jesse`, `D:\localdev`, constants) | [path](path.md) row 2.6, unchanged |
 
-Live evidence (2026-11-25): this operator's Claude connector is guest account
-`acct_6yyr27umwjeo3sk2n2gdjs3m5y` ("New account", `human: false`) and holds machine
-`proof-container`. It lapses 14 days after its last use (`tenancy.unsecured.idle_days`),
-and its machine with it.
+Live evidence (2026-11-25): the operator's own Claude connector is a guest account ("New
+account", `human: false`) and holds one of their machines. It lapses 14 days after its last
+use (`tenancy.unsecured.idle_days`), and its machine with it.
 
 ## A. Checkable permissions (decided: coarse scopes)
 
@@ -67,13 +69,14 @@ Rules:
    your password, never another person's machines, never past an approval) comes from
    content files (U8).
 
-Engine (step 9): the map, the `scope` claim, the filter and refusal in `interfaces/mcp`
+Engine (with F3): the map, the `scope` claim, the filter and refusal in `interfaces/mcp`
 dispatch, `whoami`, and the consent JSON in `identity/http.rs`:
 `GET /api/v1/identity/consent?<the authorize query>` → `{app, origin, account, scopes:[{id, label, tip, on}], never:[…], lasts_days}`;
-`POST` with the switches. Screen (step 10): `identity/connect` reads that JSON; the
+`POST` with the switches, declared as endpoints in `identity/http.rs` (api.md). Screen (with
+F3): `identity/connect` reads that JSON through the generated client; the
 current Rust Connect page is deleted when it ships.
 
-## B. Moving a guest account into yours (decided: merge, built in step 9)
+## B. Moving a guest account into yours (decided: merge, built with F3)
 
 The person: an AI connected before they signed in, so the AI, its machines and its board
 sit in a guest account. They sign in with their own account, from the guest's browser or
@@ -95,26 +98,26 @@ from the guest's `secure_url`.
 6. `docs/identity.md` already specifies this merge for `auth.mode devagotchi`
    (`identity.rs` `merged_into`); this is the same rule for the hosted hub's accounts.
 
-Engine (step 9): `identity/service.rs` `move_guest(a, b, choices)`, the refusal in
-`identity/accounts/identities.rs`, `identity/http.rs` preview and confirm. Screen (step 10):
-the U10 pattern.
+Engine (with F3): `identity/service.rs` `move_guest(a, b, choices)`, the refusal in
+`identity/accounts/identities.rs`, `identity/http.rs` preview and confirm. Screen (with F3):
+the U10 pattern (`ConflictResolver`).
 
-Until step 9 lands: the operator's guest lives while it is used. Using the connector at least
-once every 14 days keeps `proof-container` enrolled.
+Until F3 lands: the operator's guest lives while it is used. Using the connector at least
+once every 14 days keeps its machine enrolled.
 
 ## Milestones and tasks
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | M1 | This spec and the path rows | none | operator decisions 2026-11-29; this PR | in review |
-| M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | program step 9 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | pending |
-| M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | program step 9 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | pending |
-| M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | program step 10, M2, M3 | stories for every state (U7); the Rust Connect page deleted | pending |
-| M5 | Proof on Texas and the phone | M4 | the operator connects Claude with Files off, sees the refusal and turns it on; his guest connector moves into his account and `proof-container` stays online | pending |
+| M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | plugins F3 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | pending |
+| M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | plugins F3 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | pending |
+| M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | pending |
+| M5 | Proof on the operator's own server and phone | M4 | the operator connects Claude with Files off, sees the refusal and turns it on; their guest connector moves into their own account and its machine stays online | pending |
 
 ## Risks and approved decisions
 
-- Approved 2026-11-29: coarse checkable scopes; guest merge specified now, built in step 9.
+- Approved 2026-11-29: coarse checkable scopes; guest merge specified now, built with F3.
 - Behaviour change: tokens carry scopes, so an AI can lose tools. Rule 5 and `whoami` make
   every loss visible. Existing tokens (scope `mcp`) keep all five.
 - Privacy: the merge moves one person's data between two of their own accounts, never across
