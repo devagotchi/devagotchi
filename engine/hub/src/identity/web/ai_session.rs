@@ -16,6 +16,11 @@ pub fn hours_said(hours: u64) -> String {
     format!("{hours} hour{}", if hours == 1 { "" } else { "s" })
 }
 
+/// What an approved connection is recorded as in the audit: "Claude for 8 hours".
+pub fn connected(app: &str, session: crate::config::AiSession) -> String {
+    format!("{app} for {}", hours_said(session.hours()))
+}
+
 /// The choice, for the app named `app` (already escaped), the default checked.
 pub fn choices(app: &str) -> String {
     let choices: String = AI_SESSION_HOURS

@@ -25,7 +25,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
-use super::ai_session::{self, hours_said};
+use super::ai_session;
 use super::device::device_wait;
 use crate::config::AiSession;
 use crate::identity::accounts::oauth::{Client, DevicePoll, Tokens, valid_redirect_uri};
@@ -602,11 +602,7 @@ async fn approve(
         }
     };
     if let Some(tenant) = &person.tenant {
-        let connected = format!(
-            "{} for {}",
-            checked.client.name,
-            hours_said(session.hours())
-        );
+        let connected = ai_session::connected(&checked.client.name, session);
         let _ = hub
             .accounts()
             .record(tenant, &person.id, "client.connected", &connected)
