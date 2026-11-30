@@ -1,0 +1,226 @@
+# The repo's lexicon: the words used here, what they mean, and where each one lives.
+#
+# Read by AIs working in this repository, and by people. Each entry has:
+#   term   the word as the code and the docs use it
+#   plain  what it means, in everyday words
+#   means  the engineering practice behind it, concise
+#   where  files that show it (each path must exist; a test checks)
+#   also   everyday phrases that point to this term (how the operator may say it)
+#
+# The product has a lexicon too (engine/kernel/src/lexicon): a person's own phrases and their
+# meanings. This file is the same idea pointed at the repository.
+#
+# Format, kept to a strict subset of YAML so a test can read it without a YAML library:
+# one key per line, `where` and `also` as one-line flow lists, values with a colon in quotes.
+# Checked by runtime/devagotchi/tests/ai_lexicon.rs.
+
+version: 1
+terms:
+
+  # How code is shaped
+
+  - term: golden pattern
+    plain: "the one way we write this kind of thing here, so every instance looks the same"
+    means: "a page in .ai/patterns with an exemplar, testable rules, file homes, the canonical test, anti-patterns and the check that holds it"
+    where: [.ai/patterns/README.md]
+    also: [boring, predictable, repeatable, "the way we do it", "senior dev way"]
+
+  - term: domain
+    plain: "one subject the product deals with, like machines, identity or documents"
+    means: "a folder per subject, src/<domain>/, with the same name in every layer (contracts, engine, interfaces, ui)"
+    where: [.ai/patterns/layout.md]
+    also: [colocated, "keep it together", "mind map", feature folder]
+
+  - term: front door
+    plain: "the one file that tells you what a folder is and what it lets others use"
+    means: "a domain's mod.rs: module docs in a fixed order (Owns, Serves, Settings, Depends on), its mod lines, and its pub use"
+    where: [.ai/patterns/layout.md]
+    also: [entry point, index file, barrel]
+
+  - term: boundary
+    plain: "a part that can be built and tested without the rest"
+    means: "a crate per boundary; it never reaches into another crate's modules, only its public surface or platform/contracts"
+    where: [.ai/patterns/layout.md]
+    also: [hypermodular, "its own crate", "could be its own repo", extractable]
+
+  - term: layer
+    plain: "a top-level folder for one kind of code"
+    means: "platform/, engine/, interfaces/, runtime/, agenticff/, apps/, devtool/, ui/; the same domain names repeat in each"
+    where: [.ai/patterns/layout.md]
+    also: [tier, "where does this go"]
+
+  - term: ratchet
+    plain: "a limit that may only get stricter, never looser"
+    means: "a baseline file of known exceptions that only shrinks (bebop baseline tighten); new code meets the rule outright"
+    where: [devtool/bebop, .ai/rules]
+    also: [baseline, "don't let it get worse", shrink-only]
+
+  - term: file-size cap
+    plain: "no file grows past 500 lines"
+    means: "bebop rule layout.file-size-cap; past the cap, split by subject, never trim lines or comments to fit"
+    where: [.ai/rules/layout/file-size-cap/baseline.txt]
+    also: [small files, "split it up"]
+
+  - term: bebop
+    plain: "the robot that checks the repo's structure rules"
+    means: "devtool/bebop: structure checks as rules in .ai/rules, each with a shrink-only baseline; only the operator approves a rule"
+    where: [devtool/bebop, .ai/rules]
+    also: [lint, structure check, "the rules engine"]
+
+  # How the engine drives the UI
+
+  - term: dumb UI
+    plain: "the screen shows what the engine says and does nothing clever of its own"
+    means: "Svelte renders the engine's JSON and refusals as they are; decisions, words that matter and validation live in Rust"
+    where: [.ai/patterns/ui.md, .ai/patterns/api.md]
+    also: ["Rust drives the UI", "UI stays dumb", thin client]
+
+  - term: wire type
+    plain: "the exact shape of what goes between two parts"
+    means: "a Rust struct in <domain>/model.rs or platform/contracts with serde, schemars and specta derives; the one source of the shape"
+    where: [.ai/patterns/api.md, platform/contracts/src/lib.rs]
+    also: [schema, DTO, payload, "the types"]
+
+  - term: generated client
+    plain: "the UI's code for calling the engine, written by a tool from the Rust types"
+    means: "devtool/api-codegen (specta) writes ui/src/api/generated/<domain>.ts; a drift test fails if it is stale; never edited by hand"
+    where: [devtool/api-codegen, ui/src/api/call.ts]
+    also: [specta types, codegen, "types flow from Rust"]
+
+  - term: endpoint
+    plain: "one thing the UI can ask the engine for"
+    means: "an Endpoint constant (name, method, path, input, output, refusals) in <domain>/http.rs, listed in ENDPOINTS and mounted by routes()"
+    where: [platform/contracts/src/api, engine/hub/src/api/mod.rs, engine/hub/src/client_catalog]
+    also: [route, API call]
+
+  - term: ColdLight
+    plain: "our own set of screen parts: buttons, tooltips, popups"
+    means: "the design system in ui/src/coldlight: primitives and patterns, each a folder with component, variants as data, story and test; tokens only"
+    where: [ui/src/coldlight]
+    also: [design system, component library]
+
+  - term: token
+    plain: "a named color, size or spacing, used instead of a raw value"
+    means: "Style Dictionary tokens; stylelint refuses raw values in components"
+    where: [ui/src/coldlight/tokens]
+    also: [design token, theme value]
+
+  - term: story
+    plain: "a picture of one screen in one state, to look at without running the app"
+    means: "a Storybook story per state (loading, refused, empty, full, done) beside the view"
+    where: [.ai/patterns/ui.md]
+    also: [storybook, preview]
+
+  # How the engine behaves
+
+  - term: broker
+    plain: "the part on a machine that actually runs things and touches files"
+    means: "engine/machine-engine: the one owner of execution on a machine; every tool that changes a machine goes through it"
+    where: [engine/machine-engine/src/broker.rs]
+    also: [agent on the machine, runner]
+
+  - term: hub
+    plain: "the server that people and AIs sign in to, which reaches the machines"
+    means: "engine/hub: coordination, identity, accounts, the MCP endpoint; it never runs a job itself"
+    where: [engine/hub/src/mcp/hub.rs]
+    also: [server, control plane, "the app"]
+
+  - term: link
+    plain: "the always-on line from a machine to its hub"
+    means: "runtime/link: one outbound WebSocket per machine, frames in platform/contracts, bounded loops"
+    where: [runtime/link, .ai/patterns/link.md]
+    also: [tunnel, "Tailscale-like", connection]
+
+  - term: machine capability
+    plain: "one thing an AI can do on a machine"
+    means: "contract, then broker, then local tool, then hub tool, then probes; always in that order"
+    where: [.ai/patterns/machine-capability.md]
+    also: [tool, feature, "Desktop Commander tool"]
+
+  - term: grant
+    plain: "what a machine's owner allows an AI to do on it"
+    means: "the machine's exec policy, workspace and allowed paths, owned by the operator; a tool never widens it"
+    where: [engine/machine-engine/src/files/given.rs]
+    also: [permission, allowed directories, sandbox]
+
+  - term: document format
+    plain: "PDF, Excel or Word, read and written by the AI on a machine"
+    means: "engine/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child"
+    where: [.ai/patterns/documents.md]
+    also: [write_pdf, spreadsheet, docx, rendering]
+
+  - term: font pack
+    plain: "the fonts shipped with the app, used by PDFs and screens alike"
+    means: "share/devagotchi/fonts with fonts.json (family, role, license, sha256) as the one list; allowed licenses only"
+    where: [.ai/dev/plans/write-pdf.md]
+    also: [fonts, typography, "fonts in the package"]
+
+  # How the engine stays honest
+
+  - term: closed input
+    plain: "anything sent in with an unknown field is refused, not ignored"
+    means: "serde deny_unknown_fields on every struct read from outside (G2)"
+    where: [.ai/patterns/README.md]
+    also: [strict schema, validation]
+
+  - term: refusal
+    plain: "a clear no that says why and what to do next"
+    means: "{code, message, next}: a stable snake_case code, words a person reads, and the next step (G4)"
+    where: [.ai/patterns/README.md, ui/src/api/call.ts]
+    also: [error, "failures that help"]
+
+  - term: bounded
+    plain: "every size, count and wait has a limit, set before trusting the input"
+    means: "MAX_* and DEFAULT_* constants defined once (G3, G6); deadlines derived, blocking work on the blocking pool"
+    where: [.ai/patterns/README.md]
+    also: [limits, timeouts, "can't be blown up"]
+
+  - term: audit line
+    plain: "one record of every tool call: who, what, where, and how it ended"
+    means: "exactly one line per hub tool call through Hub::call (G7)"
+    where: [engine/hub/src/mcp/hub.rs, engine/hub/src/ops/audit/mod.rs]
+    also: [log, history, recent tool calls]
+
+  - term: tenant
+    plain: "one account's own space, walled off from every other"
+    means: "forced row-level security in Postgres, plus tenant_id named in every statement (G8)"
+    where: [.ai/patterns/persistence.md]
+    also: [account isolation, multi-tenant]
+
+  - term: scope
+    plain: "a switch for one kind of thing a connected AI may do"
+    means: "coarse checkable OAuth scopes chosen on the consent page and carried by the token"
+    where: [engine/hub/src/identity/model.rs]
+    also: [permission switch, "what the AI can do"]
+
+  - term: AI session
+    plain: "how long an AI may keep working after you approve it: 1, 8 or 24 hours"
+    means: "an end time on the OAuth grant; past it, the AI must ask the person again"
+    where: [engine/hub/src/identity/web/ai_session.rs]
+    also: [ride the session, "for the next x hours"]
+
+  - term: test proves one claim
+    plain: "a test's name says what it proves, and it fails if that is false"
+    means: "falsifiable test names, no hidden skips, store tests required in CI (G13)"
+    where: [.ai/patterns/tests-and-ci.md]
+    also: [real tests, "prove it"]
+
+  # The product
+
+  - term: Desktop Commander parity
+    plain: "everything Desktop Commander lets an AI do, Devagotchi does too, self-hosted"
+    means: "the tool-by-tool gap list against Desktop Commander's source, closed one capability at a time"
+    where: [.ai/docs/desktop-commander-parity.md, docs/desktop-commander-teardown.md]
+    also: [DC parity, "cover Desktop Commander", solo release]
+
+  - term: AgenticFF
+    plain: "Agentic Factory Flow: AIs from different subscriptions sharing one board and one state"
+    means: "the agenticff crate (submodule), with boards, issues and handoffs; also the AI gateway"
+    where: [agenticff, .ai/patterns/board-operations.md]
+    also: [AgentHub, factory flow, shared state, AI gateway]
+
+  - term: plugin
+    plain: "what a person installs in Claude Code or Codex to reach their Devagotchi"
+    means: "plugins/devagotchi: skills that guide the AI through connect, machines and boards"
+    where: [plugins/devagotchi]
+    also: [Claude plugin, Codex plugin, skill]

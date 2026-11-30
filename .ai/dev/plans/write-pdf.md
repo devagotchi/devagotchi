@@ -1,7 +1,9 @@
 # PDF in Devagotchi: write_pdf, read_pdf and the shared font pack (spec, P10)
 
-Status: **proposed, revision 2, waiting on hades's review. Nothing is built until it is
-approved.**
+Status: **revision 2, approved by hades on 2026-11-30**, with the fonts included in the
+package, on the condition that the golden pattern is authored first. It is built under
+[documents.md](documents.md), which also covers Excel and Word, by
+[the documents pattern](../../patterns/documents.md).
 Issue: not_created. PR: not_created (no PR ceremony on this work, by the user's instruction).
 
 Parent: [Desktop Commander parity](desktop-commander-parity.md), row P10. The gap list is

@@ -36,6 +36,8 @@ its versioned contracts, not another agent or task engine.
 - [What is being built](../docs/product.md): the one product description; every other
   document agrees with it. [Documentation map](../docs/documentation-map.md): every
   document, and whether it is kept, fixed, folded or retired.
+- [Lexicon](lexicon.yaml): the words used here, what each means in plain terms, the practice
+  behind it and where it lives. Read it when a word in a request or a pattern is unclear.
 - [Plans](dev/plans/README.md): maintained task/PR plans, with [template](dev/plans/TEMPLATE.md).
 - [Editions](docs/editions.md): what is core, what is cloud, and the license.
 - [Patterns](patterns/README.md): reusable guidance, not duplicated architecture decisions.
