@@ -87,7 +87,7 @@ fn account_ids_are_safe_names() {
     );
     assert_ne!(new_account_id([1; 16]), new_account_id([2; 16]));
     assert!(valid_account_id(&id));
-    // A subject an identity provider issued earlier stays a valid id (the Texas owner).
+    // A subject an identity provider issued earlier stays a valid id (an existing hub's owner).
     assert!(valid_account_id("395290028818825218"));
     for bad in [
         "",
@@ -717,7 +717,7 @@ async fn a_second_instance_uses_the_key_the_store_holds_now() {
 
 #[tokio::test]
 async fn the_owner_is_made_once_and_keeps_a_configured_id() {
-    // Texas: the subject every board, machine and audit row is keyed by becomes the
+    // An existing hub: the subject every board, machine and audit row is keyed by becomes the
     // owner's account id, so nothing is rewritten.
     for (_store, accounts) in stores().await {
         let owner = accounts

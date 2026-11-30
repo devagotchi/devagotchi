@@ -5,7 +5,7 @@ Ruled 2026-11-05 (Jesse): **both** — machines update themselves quietly by def
 AI can update one now with a tool. Scope is only what is written here. Paths are relative to
 the repo root; function names are the anchors, line numbers are hints from `main` 2026-11-05.
 
-## Why (what happened on dabo, 2026-11-05)
+## Why (what happened on a Windows PC, 2026-11-05)
 Updating a joined Windows PC took a hand-written script started outside the broker (a job
 the broker owns cannot outlive the broker it stops), and the first try failed and rolled back
 (fixed in #140). A machine has no idea what build it runs (`devagotchi --version` prints only
@@ -103,8 +103,8 @@ the broker owns cannot outlive the broker it stops), and the first try failed an
 
 ## Acceptance
 1. CI green with the tests above on Linux and all three Windows runners.
-2. Live: Jesse's PC `dabo` updates itself after the next merge with no one touching it;
-   `machines` shows the new build. Then `machine_update dabo` with no new build answers
+2. Live: the operator's Windows PC updates itself after the next merge with no one touching it;
+   `machines` shows the new build. Then `machine_update <that PC>` with no new build answers
    "already on <build>".
 
 ## Not in this spec

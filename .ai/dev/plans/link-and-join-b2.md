@@ -136,5 +136,5 @@ arm64, Windows 2022, 2025 and 11 arm, macOS core, e2e, install checks, compose, 
 
 Implementation: done. Validation: done (above). Push: done.
 PR: #261, squash-merged. Main: `86b9d8b`, branch deleted.
-Not yet: on Texas and the phone (the path's receipt). The release build of `86b9d8b` skipped
+Not yet: on the operator's own server and the phone (the path's receipt). The release build of `86b9d8b` skipped
 every job (fixed in [main builds again](main-builds.md)), so no build of B2 exists to deploy.

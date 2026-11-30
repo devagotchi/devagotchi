@@ -248,7 +248,7 @@ async fn the_docs_say_how_to_connect_to_this_hub() {
 
 #[tokio::test]
 async fn a_hub_whose_config_names_its_owner_is_never_claimed() {
-    // The Texas case: the owner is decided in the config (they may already reach the hub
+    // An existing hub: the owner is decided in the config (they may already reach the hub
     // through Nomen). Their passkey is made on the host; the log's code is no way in.
     let world = or_skip!(world_owned_by(Some("395290028818825218")));
     let code = world.printed().await;

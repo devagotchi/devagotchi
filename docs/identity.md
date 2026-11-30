@@ -202,7 +202,7 @@ The next version adds, without rewriting existing rows:
 
 `oauth.sqlite3` (clients, codes, refresh families, signing keys) stays. `devices.sqlite3` stays; `reassign_owner` is the merge path for machines. `audit.sqlite3` stays append-only. `hub.json` is not rewritten by claim or by rekey.
 
-A database that only has `main`'s `accounts.sqlite3` is a hub that never ran this branch. This document does not convert that file on the Texas hub, because that file is not the live store. New passkey rows go into `identities.sqlite3`.
+A database that only has `main`'s `accounts.sqlite3` is a hub that never ran this branch. This document does not convert that file on the operator's hub, because that file is not the live store. New passkey rows go into `identities.sqlite3`.
 
 ## What a Nomen admin does
 

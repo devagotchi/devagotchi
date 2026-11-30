@@ -85,7 +85,7 @@ Status words come from [the path](../.ai/dev/plans/path.md):
 - **partial**: some of it is built, and the gap is named;
 - **absent**: no code.
 
-The path counts a feature as **done** only when it works on Texas and on the operator's phone.
+The path counts a feature as **done** only when it works on the operator's own server and on their phone.
 At 2b3feec the plans record no such receipt for any row below. "Built" here means a test
 exists and CI is set up to run it. It does not mean this check ran the test.
 

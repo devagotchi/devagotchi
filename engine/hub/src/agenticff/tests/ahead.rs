@@ -62,7 +62,7 @@ async fn run(store: Option<&str>) {
         "{page}"
     );
 
-    // Approved, with restarts on dabo allowed for 30 days.
+    // Approved, with restarts on that machine allowed for 30 days.
     let version = first["version"].as_i64().unwrap().to_string();
     let decided = form(
         &hub,
@@ -81,7 +81,7 @@ async fn run(store: Option<&str>) {
     .unwrap();
     assert_eq!(decided.status(), 303);
 
-    // The next restart on dabo: approved the moment it is asked, nobody notified.
+    // The next restart on that machine: approved the moment it is asked, nobody notified.
     let second = restart(&hub, &mut alice).await;
     assert_eq!(second["status"], "approved", "{second}");
     assert_eq!(second["phones"], 0);

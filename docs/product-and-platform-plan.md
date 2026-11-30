@@ -357,9 +357,9 @@ Packets, one decision each, in order:
 | 16c (**built**) | First run with no terminal: the landing page (this hub's own MCP address, never a hosted one), and claiming the hub from it. A hub whose config names no owner and whose owner has no passkey prints a claim link to its log once it listens, at each start (120 random bits, only its hash stored, `auth.tokens.claim_secs`, newest only); `/claim` takes the code, names the owner and makes their passkey in one step; the first passkey ends the code. A code from the log, not "first visitor wins": an unclaimed hub is usually already on the internet (Portainer's 5-minute setup timeout, Open WebUI's accepted first-run risk, Pangolin issue 1053; Jenkins unlocks setup the same way) | CI `e2e (ubuntu-24.04)`: Chrome with a virtual passkey claims a fresh hub from its log's link, signs out and back in, and the claimed hub refuses the code and prints none after a restart (`tests/claim_browser.py`); CI `hub (compose)`: through Caddy the landing page offers the claim and the code from `docker compose logs hub` claims the stack's hub |
 | 16d | The management pages: the store's health and size, migrations, scheduled backups and restore, AI connections, accounts, machines | the owner sees and restores a backup from the hub's pages |
 | 22 | Sign in and out from anywhere: every hub page says who you are with a one-tap Sign out, or offers Sign in; `/` is a page that says what Devagotchi is, not a redirect (Jesse, 24 October: "no ultra vibecoder friendly way to log in or out") | signed out, `/` shows Sign in; signed in, every page shows the account and Sign out, one tap away |
-| 23a | `run`: one call starts a command, waits a bounded time and returns its output; long work stays an operation. File put/get, read, write and edit as broker-owned operations (evidence §10 requirement 3, §11) | "show the disk space on gold" and "copy this file to texas" are one call each |
-| 23b | Windows PCs linked by one command (gus, dabo, gippy), registering the hub with every AI client found (evidence §10 requirement 1) | gus shows in `machines` as online after one pasted command |
-| 23c | Approved root steps: an operation the broker may not run comes back as an approval; approved on the phone, it runs once under that approval through a privileged helper on the machine, recorded in the audit and the board (B10) | deploying the hub on Texas through Devagotchi with Jesse's phone approval, no SSH |
+| 23a | `run`: one call starts a command, waits a bounded time and returns its output; long work stays an operation. File put/get, read, write and edit as broker-owned operations (evidence §10 requirement 3, §11) | "show the disk space on the server" and "copy this file to the other server" are one call each |
+| 23b | Windows PCs linked by one command, registering the hub with every AI client found (evidence §10 requirement 1) | a Windows PC shows in `machines` as online after one pasted command |
+| 23c | Approved root steps: an operation the broker may not run comes back as an approval; approved on the phone, it runs once under that approval through a privileged helper on the machine, recorded in the audit and the board (B10) | deploying the hub on the operator's server through Devagotchi with Jesse's phone approval, no SSH |
 | 23d | Interactive operations: a pseudo-terminal, input, and "open this link" handed to the person (a CLI sign-in through a browser) | `raindrop login` completes through Devagotchi |
 | 23e | Tool freshness: the hub sends `notifications/tools/list_changed` when its tools change and keeps tool names stable | a session connected before an upgrade sees the new tools |
 
@@ -420,7 +420,7 @@ Devagotchi lacks: an account built into the product.
 
 | Piece | How |
 |---|---|
-| Account ids | New accounts get `acct_` and 26 lowercase base32 characters: safe as a directory name, as `valid_org` requires of orgs. An existing Nomen subject stays an account id as it is (the owner on Texas keeps `395290028818825218`), so no board or audit chain is rewritten and every path that holds it keeps working |
+| Account ids | New accounts get `acct_` and 26 lowercase base32 characters: safe as a directory name, as `valid_org` requires of orgs. An existing Nomen subject stays an account id as it is (the owner of an existing hub keeps their Nomen subject), so no board or audit chain is rewritten and every path that holds it keeps working |
 | Store | The hub's store (ruled 2026-11-01; **amended 2026-11-15**, free-edition R3: Postgres only, for every hub, standalone included; the SQLite backend and its twin migrations are deleted): Postgres, shared by every instance (`platform/store/src/lib.rs`). It holds: id, display name, optional email and when it was verified, created, disabled; linked identities (Nomen subject → account); passkeys; recovery codes and the recovery PIN (hashes only); sessions, AI connections and CLI logins, each listable and revocable from the account page |
 | Passkeys | Discoverable WebAuthn credentials verified by the hub itself on `aws-lc-rs`, already in the tree (`none` attestation; ES256, EdDSA, RS256). Not `webauthn-rs`: it pulls OpenSSL, which `deny.toml` bans. More than one passkey per account; recovery codes shown once; using one, or removing a passkey, ends every other session and connection |
 | The first owner | `devagotchi hub owner --state-dir …` on the hub's host prints a one-time link (15 minutes, SHA-256 stored): whoever can write the hub's state directory owns the hub, the same trust as `hub enroll`. Opening it registers the owner's passkey. Run again, it adds a passkey to the existing owner and ends the owner's other sessions |
@@ -432,7 +432,7 @@ Devagotchi lacks: an account built into the product.
 
 | Piece | How |
 |---|---|
-| Discovery | The `401` carries `resource_metadata`; the protected-resource metadata names the hub alone in `authorization_servers` (Claude uses only the first entry), and its `resource` is `<public_url>/mcp`, exactly the URL people paste (both accepted while Texas migrates). RFC 8414 metadata gives `issuer` (no trailing slash, the same string everywhere), the authorization, token, registration, revocation and device-authorization endpoints, `response_types_supported` `code`, `grant_types_supported` (authorization code, refresh token, device code), `code_challenge_methods_supported` `S256` only, `token_endpoint_auth_methods_supported` including `none`, `client_id_metadata_document_supported` `true`, `authorization_response_iss_parameter_supported` `true`, and `scopes_supported` listing `offline_access` (Claude asks for a refresh token only then); no OpenID scopes, since the hub serves no userinfo |
+| Discovery | The `401` carries `resource_metadata`; the protected-resource metadata names the hub alone in `authorization_servers` (Claude uses only the first entry), and its `resource` is `<public_url>/mcp`, exactly the URL people paste (both accepted while existing hubs migrate). RFC 8414 metadata gives `issuer` (no trailing slash, the same string everywhere), the authorization, token, registration, revocation and device-authorization endpoints, `response_types_supported` `code`, `grant_types_supported` (authorization code, refresh token, device code), `code_challenge_methods_supported` `S256` only, `token_endpoint_auth_methods_supported` including `none`, `client_id_metadata_document_supported` `true`, `authorization_response_iss_parameter_supported` `true`, and `scopes_supported` listing `offline_access` (Claude asks for a refresh token only then); no OpenID scopes, since the hub serves no userinfo |
 | Clients | Client ID Metadata Documents first (Claude, ChatGPT at `https://chatgpt.com/oauth/client.json`, Claude Code), dynamic registration for clients without one. Redirects must match the client's document or registration exactly, loopback on any port for `localhost` and `127.0.0.1` |
 | Consent | One page, one passkey-backed session: the client's name and the host of its `client_id`, the redirect host, what it may do; a warning when the redirects are loopback only or on another host than the `client_id`. The page's form may post on to that one validated redirect origin |
 | Fetch and registration limits | CIMD: https only, no redirects, private, loopback and link-local addresses refused after resolution, size and time caps, cached. Registration: per-address limits, a row cap, unused registrations expire. The token endpoint never fetches a document and never calls Nomen, so it answers well inside Claude's 10 seconds (30 for a refresh) |
@@ -458,7 +458,7 @@ time links the Nomen subject to an account (a new one, or the one signed in). A 
 token at `/mcp` from a linked subject is that account. Nothing waits on Nomen: a hub
 account signs in, connects clients and approves while Nomen is down.
 
-**The live hub on Texas.** Its owner, grants, boards, owned machines and phone are keyed
+**The operator's live hub.** Its owner, grants, boards, owned machines and phone are keyed
 by the Nomen subject. 32a keeps that subject as the owner's account id and links it, so the
 owner's first passkey sign-in sees the same boards, machines and approvals, and no history
 is rewritten. The state directory is backed up before the upgrade.
@@ -467,7 +467,7 @@ is rewritten. The state directory is backed up before the upgrade.
 
 | Increment | Scope | Exit |
 |---|---|---|
-| 32a | Accounts and their store, passkeys on `aws-lc-rs`, the owner link, passkey sign-in on the hub's pages, `auth.mode hub` with optional `nomen`, the existing owner subject kept as its account, form tokens, the account page (sessions, passkeys, revoke). Harness: a software authenticator in the tests and probes | on a copy of the Texas state, the owner's passkey sign-in sees the same boards, machines and approvals; a fresh hub with no identity provider works end to end; stopping Nomen changes nothing for a hub account |
+| 32a | Accounts and their store, passkeys on `aws-lc-rs`, the owner link, passkey sign-in on the hub's pages, `auth.mode hub` with optional `nomen`, the existing owner subject kept as its account, form tokens, the account page (sessions, passkeys, revoke). Harness: a software authenticator in the tests and probes | on a copy of the live hub's state, the owner's passkey sign-in sees the same boards, machines and approvals; a fresh hub with no identity provider works end to end; stopping Nomen changes nothing for a hub account |
 | 32b | The authorization server for `/mcp` as above, agent tokens, attribution in the audit and the journal (contracts change) | claude.ai (custom connector) and ChatGPT connect to a test hub with a passkey and a consent tap; Claude Code through its loopback; rotation, the retry window and reuse detection under test against a fake CIMD and DCR client |
 | 32c | The CLI: discovery, the hub's device endpoint, per-hub credentials | `devagotchi login --hub` and `devagotchi mcp --hub` against a hub alone |
 | 32d | Machine-first pairing at `/pair` | a fresh machine links with one generic line and a code typed on the Machines page; a wrong code refuses it |
@@ -475,7 +475,7 @@ is rewritten. The state directory is backed up before the upgrade.
 | 32f | Invites, sign-up, reset links; the installer (no `--auth-config` for `hub` mode, `ci-install-check.sh` to match) and the `/privacy` page | a friend makes an account from an invite link; the installer brings up a public `hub`-mode hub |
 
 The path to "the AI works on my machines" is 32a then 32b: after them claude.ai connects
-to the Texas hub with a passkey, and `devagotchi hub enroll` links Texas and Wisconsin
+to the operator's hub with a passkey, and `devagotchi hub enroll` links the operator's servers
 without Nomen.
 
 ### 14a. The hosted hub: accounts on first connect (ruled 2026-11-02)
@@ -541,7 +541,7 @@ No new decisions here; each missing row becomes a register row before any work.
 
 | Step | State |
 |---|---|
-| 1. Pair a server, verify identity, inspect health, run one real command through the same contract | Done on a Windows PC (`dabo`, 2026-11-04) through app.devagotchi.com. Platinum not paired: it is the Texas server and needs Jesse's approval |
+| 1. Pair a server, verify identity, inspect health, run one real command through the same contract | Done on a Windows PC (2026-11-04) through app.devagotchi.com. A server is not paired yet: which host to pair waits on the operator |
 | 2. Reliability: close the chat and see the result; network loss, restart, expired credentials, cancellation, duplicates | Partial: journal idempotency, honest restart and `operation_cancel` are tested in `core`; no end-to-end test that closes the AI connection and reads the result from a new one ⚠ RE-CHECK |
 | 3. Safe work: project-scoped sandbox, tests, reviewable diff, cannot reach outside scope | Missing: needs the OS isolation row above |
 | 4. Coordination: two agents in separate worktrees, evidence handoff, approval before a protected action | Partial: board handoff and approvals exist; worktrees do not |

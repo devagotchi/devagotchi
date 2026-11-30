@@ -18,7 +18,7 @@ How it was run: `devagotchi mcp` over stdio against a fresh broker (account poli
 tool calls with a driver script covering the happy path and the failures; then the repository's
 `tests/e2e.py` (broker, adapter, hub on a throwaway Postgres 16, machine link enroll, revoke)
 passed. Windows was read in code only: no Windows machine was reachable (the hosted hub lists no
-machines for the account; Desktop Commander's devices Gus and dabo are offline).
+machines for the account; Desktop Commander's Windows devices are offline).
 
 ### Works, run here
 

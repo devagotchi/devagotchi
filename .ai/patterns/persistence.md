@@ -417,7 +417,7 @@ yet. Each lands green with the fixes it guards (G12).
 | Tests skip without the URL | `#[sqlx::test]` requires `DATABASE_URL` | Justified for a laptop with no Postgres, only under G13: hub-postgres runs `rdeps(devagotchi-store)` with `DEVAGOTCHI_TEST_REQUIRE_POSTGRES=1`, so in CI a missing URL fails. In place since f13b8e1 (B0). |
 | Sequential `NNNN` versions | timestamps recommended for parallel branches | Justified: sequential versions are supported, there is one writer per crate, and rule 2 covers rebases. |
 | 0/1 flags, TEXT JSON, BIGINT times | `BOOLEAN`, `JSONB`, `TIMESTAMPTZ` | JSON and timestamps are forced by Any's type set. Bool would work; integers stay for consistency until the baseline. |
-| AgenticFF migrations hard-code `devagotchi.` | ADR 0005: the host gives the schema | Unresolved. It needs AgenticFF's baseline (texas-baseline M5). |
+| AgenticFF migrations hard-code `devagotchi.` | ADR 0005: the host gives the schema | Unresolved. It needs AgenticFF's baseline (server baseline M5). |
 | AgenticFF migrations are idempotent (`IF NOT EXISTS`) | plain DDL | Justified for AgenticFF alone: its 0001 adopts tables the hub's 0014-0018 made (`0001_boards.sql:1-4`), and `run_again_the_migrations_find_everything_made` proves a re-run. Hub migrations stay plain. |
 
 ## Known violations
@@ -433,7 +433,7 @@ rewrite plan's batches.
   13 and 155 name `store.rs`), `0009:1` (`src/analytics.rs`), `0021:1`
   (`accounts/api_keys.rs`), `0027:1` and `0027:7` (`engine/hub/src/audit.rs`, `audit.rs`),
   `0036:1` (`notify/signals/stored.rs`) -> leave them byte for byte; they go only with the
-  baseline (texas-baseline M5). New headers follow rule 11.
+  baseline (server baseline M5). New headers follow rule 11.
 
 ### Rule 6 (schema)
 

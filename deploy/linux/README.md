@@ -1,7 +1,7 @@
 # Devagotchi on a Linux server
 
 `install-devagotchi.sh` puts the broker and the link on a Linux server so AI reaches it through
-a Devagotchi hub, the same way on Gold, Platinum, Wisconsin and Texas (plan §11b, step 1), and
+a Devagotchi hub, the same way on every Linux server (plan §11b, step 1), and
 with `--role hub` puts the hub itself on a server (below). It
 needs systemd as init; it is tested on Ubuntu 24.04 in CI, on x86_64 and on 64-bit ARM
 (aarch64), and targets Debian 12 and 13 too. It picks the release build from the machine
@@ -55,7 +55,7 @@ fetches the certificate itself once DNS points at the host.
 ```bash
 sudo env DEVAGOTCHI_HUB_STORAGE_URL=postgres://devagotchi@/devagotchi?host=/var/run/postgresql \
      ./install-devagotchi.sh --role hub --version 0.1.0 --public-url https://devagotchi.com \
-     --board devagotchi --person jesse --agent claude-on-gus --agent codex-on-dabo --caddy
+     --board devagotchi --person jesse --agent claude-on-desktop --agent codex-on-laptop --caddy
 sudo ./install-devagotchi.sh --role hub --agent gemini-on-wi1     # one more token, printed once
 sudo ./install-devagotchi.sh --role hub --version 0.1.1            # upgrade; config, tokens, boards kept
 ```

@@ -21,7 +21,7 @@ $run = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\R
 if (-not $run) { throw 'autostart entry missing' }
 Write-Host "ok   autostart entry: $($run.'Devagotchi Broker')"
 
-# An upgrade over a broker that logon started (dabo, 2026-11-05): the Run entry's powershell
+# An upgrade over a broker that logon started (a Windows PC, 2026-11-05): the Run entry's powershell
 # wrapper holds broker.log open for `2>>`, and the upgrade must still go through.
 $pipeName = (Get-Content -Raw (Join-Path $root 'endpoint.txt')).Trim() -replace '^\\\\\.\\pipe\\', ''
 function Test-BrokerPipe {
@@ -48,9 +48,9 @@ for ($i = 0; $i -lt 300 -and -not (Test-BrokerPipe); $i++) { Start-Sleep -Millis
 if (-not (Test-BrokerPipe)) { Get-Content (Join-Path $root 'logs\broker.log') -ErrorAction SilentlyContinue; throw 'the broker started by the Run entry did not become ready' }
 $wrappers = @(Get-RootProcess 'powershell.exe')
 if ($wrappers.Count -ne 1) { Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'powershell|pwsh|devagotchi' } | Format-List ProcessId, ParentProcessId, Name, CommandLine; throw "expected one powershell wrapper around the logon broker, found $($wrappers.Count)" }
-# On dabo the wrapper outlived the broker the installer killed and still held broker.log
-# when the installer cleared it. A runner tears the wrapper down faster than dabo did, so
-# hold it there: suspended, it keeps broker.log open exactly as it did on dabo.
+# On that PC the wrapper outlived the broker the installer killed and still held broker.log
+# when the installer cleared it. A runner tears the wrapper down faster than that PC did, so
+# hold it there: suspended, it keeps broker.log open exactly as it did on that PC.
 Add-Type -Namespace DvgCi -Name Nt -MemberDefinition '[System.Runtime.InteropServices.DllImport("ntdll.dll")] public static extern int NtSuspendProcess(System.IntPtr process);'
 $wrapperProcess = Get-Process -Id $wrappers[0].ProcessId
 $status = [DvgCi.Nt]::NtSuspendProcess($wrapperProcess.Handle)
@@ -108,7 +108,7 @@ if (-not $env:DEVAGOTCHI_HUB_JOIN_STORAGE_URL -or -not $env:DEVAGOTCHI_HUB_UPDAT
     throw 'set DEVAGOTCHI_HUB_JOIN_STORAGE_URL and DEVAGOTCHI_HUB_UPDATE_STORAGE_URL to empty Postgres databases for the second and third hub'
 }
 
-# The link: join a hub running on this runner the way gus or dabo joins one, by installer.
+# The link: join a hub running on this runner the way a Windows PC joins one, by installer.
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $port = Get-Random -Minimum 20000 -Maximum 40000
 $hubUrl = "http://127.0.0.1:$port"

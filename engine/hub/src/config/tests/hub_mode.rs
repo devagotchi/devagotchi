@@ -109,7 +109,7 @@ fn nomen_is_an_optional_block_checked_like_nomen_mode() {
 
 #[test]
 fn a_configured_owner_keeps_its_id_and_is_the_only_owner_the_hub_learns() {
-    // The Texas owner keeps the subject every board, machine and audit row is keyed by.
+    // An existing hub's owner keeps the subject every board, machine and audit row is keyed by.
     let mut texas = hub();
     texas["owner"] = serde_json::json!("395290028818825218");
     let config = parse(&texas).unwrap();
