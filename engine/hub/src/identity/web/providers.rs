@@ -449,8 +449,7 @@ pub struct CallbackQuery {
     error: Option<String>,
 }
 
-/// `GET /auth/provider/<name>/callback`: who the provider says it is, and on into the
-/// account that reaches.
+/// `GET /auth/provider/<name>/callback`: who the provider says it is, and on into its account.
 pub async fn callback(
     State(state): State<AppState>,
     Path(name): Path<String>,
@@ -568,8 +567,7 @@ async fn prove(
     }
 }
 
-/// The ID token's claims, checked: from this issuer, for this client, unexpired, for this
-/// sign-in's nonce.
+/// The ID token's claims, checked: this issuer, this client, unexpired, this sign-in's nonce.
 fn id_token_claims(provider: &Provider, id_token: &str, nonce: &str) -> Result<Proven, String> {
     let payload = id_token
         .split('.')
@@ -674,9 +672,9 @@ async fn github_user(
     })
 }
 
-/// Into the account a proven sign-in reaches: linked to the signed-in account when that was
-/// asked (or when nobody secured it yet), else signed in. Shared with the email link.
-/// `extra_cookies` go with the answer that signs in (the fresh sign-in's, `sign_in.rs`).
+/// Into the account a proven sign-in reaches: linked to the signed-in account when asked (or
+/// nobody secured it yet; a guest's moves when it is linked elsewhere, `move_guest`), else
+/// signed in. Shared with the email link; `extra_cookies` go with the answer that signs in.
 pub(crate) async fn finish(
     hub: &Arc<HubSignIn>,
     headers: &HeaderMap,
@@ -716,6 +714,9 @@ pub(crate) async fn finish(
     };
     let account = match done {
         Ok(account) => account,
+        Err(error) if error.code == crate::identity::model::MOVE_GUEST => {
+            return super::move_guest::offer(hub, current.as_ref(), proven).await;
+        }
         Err(error) => {
             let (status, title, text) = match error.code.as_str() {
                 "no_account" => (
@@ -749,8 +750,7 @@ pub(crate) async fn finish(
     super::session::open_and_return(hub, current.as_ref(), &account, return_to, extra_cookies).await
 }
 
-/// How long the link page waits for its answer.
-const LINK_SECS: u64 = 300;
+const LINK_SECS: u64 = 300; // How long the link page waits for its answer.
 
 /// A proven sign-in waiting on the link page, sealed in its cookie.
 #[derive(Serialize, Deserialize)]

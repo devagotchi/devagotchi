@@ -20,6 +20,7 @@ pub(crate) mod device;
 pub(crate) mod email;
 pub(crate) mod keys;
 pub(crate) mod me;
+pub(crate) mod move_guest;
 pub(crate) mod nomen;
 pub mod oauth;
 pub(crate) mod passkeys;

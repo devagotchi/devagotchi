@@ -452,7 +452,7 @@ impl Devices {
 }
 
 /// Cancel `device`'s unused codes and revoke it if it is active.
-async fn revoke_in(
+pub(crate) async fn revoke_in(
     connection: &mut sqlx::AnyConnection,
     device: &str,
     now: u64,

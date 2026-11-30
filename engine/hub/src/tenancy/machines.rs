@@ -20,6 +20,17 @@ use crate::{
 /// tenant's 13-character tag and a dash before it, is 63 characters at most.
 pub const HOSTED_NAME_MAX: usize = 63 - 14;
 
+/// `stored` without a tenant's tag in front (`t`, 12 lowercase hex digits and a dash), when it
+/// has one: the name its person gave it.
+pub(crate) fn untagged(stored: &str) -> Option<&str> {
+    let rest = stored.strip_prefix('t')?;
+    let name = rest.get(12..)?.strip_prefix('-')?;
+    rest.get(..12)?
+        .bytes()
+        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        .then_some(name)
+}
+
 impl Hub {
     /// The tenant tag names of `subject`'s machines carry, on a hosted hub.
     fn tenant_tag(&self, subject: &Subject) -> Option<String> {
@@ -61,8 +72,19 @@ impl Hub {
         }
         match self.links.device(name).await {
             Ok(Some(device)) if stored != name && mine(&device) => Some(device),
-            _ => None,
+            _ => self.moved_machine(subject, name).await,
         }
+    }
+
+    /// A machine that moved in with a guest account (`identity::accounts::merge`): stored
+    /// under the guest's tenant's tag, which its own link uses, owned by `subject` now, and
+    /// still reached by the name the guest gave it.
+    async fn moved_machine(&self, subject: &Subject, name: &str) -> Option<Device> {
+        self.tenant_tag(subject)?;
+        self.owned(&subject.id)
+            .await
+            .into_iter()
+            .find(|device| device.revoked_at.is_none() && untagged(&device.name) == Some(name))
     }
 
     /// The machines `subject` added, each named as it knows them.
