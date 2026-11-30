@@ -137,6 +137,7 @@ impl Broker {
                     rows: interactive.rows,
                     input_open: true,
                     writer_until_ms: None,
+                    awaiting_input: None,
                 }),
         };
         let record = JournalOperation {
@@ -174,6 +175,7 @@ impl Broker {
                 writer: None,
                 launch: spec.launch.clone(),
                 pid: None,
+                heard: None,
                 authority: authority_clock,
             },
         );

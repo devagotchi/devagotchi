@@ -2,11 +2,13 @@
 //! from the hub's audit of every routed call (`ops::audit`), so they reach across sessions
 //! and AI clients signed in as the same subject. Only the caller's own: another subject's
 //! calls are never shown, and a name the caller gave that is none of its machines (another's
-//! machine, a board) is never counted as a machine.
+//! machine, a board) is never counted as a machine. A call's arguments and output come from
+//! this hub's memory of its newest calls (`ops::audit::details`), redacted and cut; an older
+//! call, or one another hub instance served, has none.
 
 use devagotchi_contracts::{
     BridgeError, MAX_RECENT_CALLS, RecentCalls, ToolCall, UsageInput, UsageStats, UsageTally,
-    describe,
+    describe, since_text,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -26,6 +28,10 @@ pub struct RecentCallsInput {
     /// Only calls to this machine, by its name from `machines`.
     #[serde(default)]
     pub machine: Option<String>,
+    /// Only calls at or after this time, RFC 3339 (`2026-11-30T09:00:00Z`, or with an offset
+    /// such as `+01:00`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub since: Option<String>,
     /// Most calls to return, newest first, 1..=500 (default 50).
     #[serde(default = "devagotchi_contracts::default_recent_calls")]
     pub max_results: u32,
@@ -72,12 +78,19 @@ impl Hub {
                 format!("max_results must be 1..={MAX_RECENT_CALLS}"),
             )));
         }
+        let since = input
+            .since
+            .as_deref()
+            .map(since_text)
+            .transpose()
+            .map_err(|message| Json(BridgeError::new("invalid_request", message)))?;
         let (rows, matched) = self
             .audit
             .calls_of(
                 &subject.id,
                 input.tool.as_deref(),
                 input.machine.as_deref(),
+                since.as_deref(),
                 most,
             )
             .await
@@ -86,6 +99,7 @@ impl Hub {
         let calls = rows
             .into_iter()
             .map(|row| {
+                let detail = self.audit.detail(row.seq);
                 let (machine, target) = place(row.broker, row.operation_id, &machines);
                 ToolCall {
                     at: row.at,
@@ -93,10 +107,12 @@ impl Hub {
                     machine,
                     target,
                     outcome: row.outcome,
+                    arguments: detail.as_ref().and_then(|d| d.arguments.clone()),
+                    output: detail.and_then(|d| d.output),
                 }
             })
             .collect();
-        Ok(Json(RecentCalls { calls, matched }))
+        Ok(Json(RecentCalls::bounded(calls, matched)))
     }
 
     #[tool(

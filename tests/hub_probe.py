@@ -166,7 +166,7 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
 broker_tools = ["approval_request", "approval_wait", "connection_call", "connections", "create_directory", "delete_file", "dictionary_get", "edit_file", "get_config", "get_file_info", "get_recent_tool_calls",
                 "get_usage_stats", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
-                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_url", "run", "search_files", "set_config_value", "whoami",
+                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_url", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
                 "write_file"]
 board_tools = [t for t in tools if t.startswith("board_")]
@@ -386,6 +386,22 @@ if args.run_broker and args.run_dir:
     check("search_files finds a line with its context", found.get("complete") is True
           and any(h.get("line") == 2 and h.get("text") == "gamma" and h.get("before") == ["alpha"] for h in hits),
           json.dumps(found)[:300])
+    # A search session: the broker holds it, the hub names the machine; a hub with its own
+    # accounts refuses sessions (not_granted) and pages search_files instead.
+    is_error, search = call("search_start", {"machine": args.run_broker, "path": args.run_dir,
+                                              "pattern": "GAMMA", "target": "contents"})
+    if is_error:
+        check("search_start refused only where account access holds no session",
+              search.get("code") == "not_granted", json.dumps(search)[:200])
+    else:
+        is_error, stopped = call("search_stop", {"machine": args.run_broker, "search_id": search["search_id"]})
+        is_error2, listed = call("search_list", {"machine": args.run_broker})
+        is_error3, page = call("search_read", {"machine": args.run_broker, "search_id": search["search_id"]})
+        check("search_start, search_read, search_stop and search_list reach the broker's search session",
+              not (is_error or is_error2 or is_error3) and not stopped.get("running")
+              and any(s.get("search_id") == search["search_id"] for s in listed.get("searches", []))
+              and page.get("search_id") == search["search_id"],
+              json.dumps([search, stopped, listed, page])[:400])
     # The machine itself: its settings, and its processes.
     is_error, config = call("get_config", {"machine": args.run_broker})
     check("get_config reads the broker's settings", not is_error and config.get("exec_policy") == "account"

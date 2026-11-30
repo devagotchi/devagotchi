@@ -83,3 +83,42 @@ fn every_broker_method_but_the_desktops_own_is_a_tool() {
         .collect();
     assert_eq!(names.len(), crate::describe::BROKER_TOOLS.len());
 }
+
+/// Desktop Commander's six config keys each have an answer here, under either spelling: the
+/// limits an agent changes, telemetry that is already off, and the rest with a next step.
+#[test]
+fn every_config_key_names_who_changes_it_and_a_refusal_says_where() {
+    for (given, owner) in [
+        ("allowedDirectories", "operator"),
+        ("blockedCommands", "operator"),
+        ("defaultShell", "absent"),
+        ("telemetryEnabled", "off"),
+        ("fileReadLineLimit", "absent"),
+        ("fileWriteLineLimit", "absent"),
+        ("workspace", "operator"),
+        ("exec_policy", "operator"),
+        ("max_concurrent", "agent"),
+    ] {
+        let found = match setting_owner(given) {
+            Some(SettingOwner::Agent) => "agent",
+            Some(SettingOwner::AlwaysOff) => "off",
+            Some(SettingOwner::Operator(_)) => "operator",
+            Some(SettingOwner::Absent(_)) => "absent",
+            None => "none",
+        };
+        assert_eq!(found, owner, "{given}");
+    }
+    assert_eq!(setting_owner("colour"), None);
+    for key in CHANGEABLE_SETTINGS {
+        assert_eq!(setting_owner(key), Some(SettingOwner::Agent), "{key}");
+    }
+    let refused =
+        |code: &str, key: &str| ConfigRefusal::of(crate::BridgeError::new(code, "no"), key);
+    let operator = refused("setting_not_changeable", "allowedDirectories");
+    assert!(operator.next.unwrap().contains("broker.json"));
+    let absent = refused("setting_not_supported", "default_shell");
+    assert!(absent.next.unwrap().contains("operation_start"));
+    let unknown = refused("setting_not_changeable", "colour");
+    assert!(unknown.next.unwrap().contains("max_concurrent"));
+    assert_eq!(refused("config_not_saved", "max_concurrent").next, None);
+}

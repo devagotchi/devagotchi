@@ -22,23 +22,26 @@ impl Audit {
     }
 
     /// One subject's calls, newest first: up to `limit` of them, with how many matched.
-    /// `tool` and `broker` narrow them. What `get_recent_tool_calls` shows.
+    /// `tool`, `broker` and `since` (a time as every line's `at` is written) narrow them.
+    /// What `get_recent_tool_calls` shows.
     pub async fn calls_of(
         &self,
         subject: &str,
         tool: Option<&str>,
         broker: Option<&str>,
+        since: Option<&str>,
         limit: u32,
     ) -> BridgeResult<(Vec<Recorded>, u64)> {
         let mut connection = self.store.read().await?;
         let matched: i64 = sqlx::query_scalar(
             "SELECT COUNT(*) FROM audit_entries
              WHERE subject = $1 AND ($2::TEXT IS NULL OR tool = $2)
-               AND ($3::TEXT IS NULL OR broker = $3)",
+               AND ($3::TEXT IS NULL OR broker = $3) AND ($4::TEXT IS NULL OR at >= $4)",
         )
         .bind(subject)
         .bind(tool)
         .bind(broker)
+        .bind(since)
         .fetch_one(&mut *connection)
         .await
         .map_err(read_error)?;
@@ -46,12 +49,13 @@ impl Audit {
             "SELECT seq, at, subject, via, tool, broker, operation_id, outcome, hash
              FROM audit_entries
              WHERE subject = $1 AND ($2::TEXT IS NULL OR tool = $2)
-               AND ($3::TEXT IS NULL OR broker = $3)
-             ORDER BY seq DESC LIMIT $4",
+               AND ($3::TEXT IS NULL OR broker = $3) AND ($4::TEXT IS NULL OR at >= $4)
+             ORDER BY seq DESC LIMIT $5",
         )
         .bind(subject)
         .bind(tool)
         .bind(broker)
+        .bind(since)
         .bind(i64::from(limit))
         .fetch_all(&mut *connection)
         .await

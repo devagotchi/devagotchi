@@ -13,6 +13,7 @@ use crate::store::{Store, transaction};
 const CHAIN_LOCK: i64 = 0x6476_6761_7564_6974;
 
 mod completion;
+pub mod details;
 mod history;
 mod read;
 pub use history::HistoryFilter;
@@ -21,6 +22,8 @@ pub struct Audit {
     write_failures: completion::WriteFailures,
     store: Store,
     changed: tokio::sync::watch::Sender<u64>,
+    /// The newest calls' arguments and output, by their line (`details`).
+    details: details::Details,
 }
 
 #[derive(Debug, Clone)]
@@ -90,12 +93,23 @@ impl Audit {
             store,
             write_failures: completion::WriteFailures::default(),
             changed: tokio::sync::watch::channel(0).0,
+            details: details::Details::default(),
         }
     }
 
     /// Latched operator alert, available even when the audit database cannot be reached.
     pub fn write_failure_alert(&self) -> Option<serde_json::Value> {
         self.write_failures.alert()
+    }
+
+    /// Keep the arguments and output of the call whose line is `seq` (`details`).
+    pub fn keep_detail(&self, seq: u64, detail: details::Detail) {
+        self.details.keep(seq, detail);
+    }
+
+    /// What the call whose line is `seq` said and answered, while this hub keeps it.
+    pub fn detail(&self, seq: u64) -> Option<details::Detail> {
+        self.details.of(seq)
     }
 
     /// The store the chain is kept in: the hub's Postgres, which the lexicon shares.
@@ -136,6 +150,7 @@ impl Audit {
         })
         .map_err(|error| BridgeError::new("audit_write", error.message))?;
         self.changed.send_modify(|head| *head = (*head).max(seq));
+        details::saw(seq);
         Ok(seq)
     }
 }
@@ -297,7 +312,7 @@ mod tests {
             ..entry("/x")
         };
         audit.record(&failed).await.unwrap();
-        let (calls, matched) = audit.calls_of("jesse", None, None, 2).await.unwrap();
+        let (calls, matched) = audit.calls_of("jesse", None, None, None, 2).await.unwrap();
         assert_eq!(matched, 4);
         assert_eq!(
             calls
@@ -307,10 +322,20 @@ mod tests {
             ["/x", "op-2"]
         );
         let (calls, matched) = audit
-            .calls_of("jesse", Some("read_file"), Some("gold-ws"), 9)
+            .calls_of("jesse", Some("read_file"), Some("gold-ws"), None, 9)
             .await
             .unwrap();
         assert_eq!((calls.len(), matched), (1, 1));
+        // `since` keeps the calls at or after it: none after the last, all from the first.
+        let (_, after) = audit
+            .calls_of("jesse", None, None, Some("2999-01-01T00:00:00.000Z"), 9)
+            .await
+            .unwrap();
+        let (_, from_first) = audit
+            .calls_of("jesse", None, None, Some(&calls[0].at), 9)
+            .await
+            .unwrap();
+        assert_eq!((after, from_first >= 1), (0, true));
         let usage = audit.usage_of("jesse").await.unwrap();
         assert_eq!(usage.iter().map(|row| row.calls).sum::<u64>(), 4);
         assert!(

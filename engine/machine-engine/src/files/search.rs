@@ -65,7 +65,7 @@ impl Scope<'_> {
         self.search_for(input, PAGE_TIME)
     }
 
-    pub(super) fn search_for(
+    pub(crate) fn search_for(
         &self,
         input: FileSearchInput,
         budget: Duration,

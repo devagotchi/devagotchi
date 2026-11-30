@@ -106,7 +106,7 @@
       "additionalProperties": false,
       "properties": {
         "key": {
-          "description": "One of `output_limit_bytes`, `max_operations`, `max_concurrent`.",
+          "description": "`output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or\n`telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,\n`exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,\n`file_read_line_limit` and `file_write_line_limit` are refused with where they are set\nor what to do instead. camelCase (`allowedDirectories`) is read as snake_case.",
           "type": "string"
         },
         "value": {
@@ -948,6 +948,13 @@
       "additionalProperties": false,
       "description": "An interactive operation's input, as it stands.",
       "properties": {
+        "awaiting_input": {
+          "description": "Present while the program waits at a prompt: its output ends in one the broker knows (a\nREPL's `>>> `, a shell's `$ `, PowerShell's `PS C:\\> `, a `[y/N]` or `password:`\nquestion) and nothing more came for a moment. The prompt's line, cut when long. Type\nthe answer with operation_input.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "cols": {
           "description": "The terminal's current size (terminal mode).",
           "format": "uint16",
@@ -1073,6 +1080,13 @@
     "OperationSummary": {
       "additionalProperties": false,
       "properties": {
+        "awaiting_input": {
+          "description": "Present while an interactive operation waits at a prompt: the prompt (see\n`InteractiveView::awaiting_input`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "created_at_ms": {
           "format": "uint64",
           "minimum": 0,
@@ -1542,6 +1556,26 @@
       ],
       "type": "object"
     },
+    "SearchList": {
+      "additionalProperties": false,
+      "properties": {
+        "searches": {
+          "description": "The caller's account's searches, newest first.",
+          "items": {
+            "$ref": "#/$defs/SearchSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "searches"
+      ],
+      "type": "object"
+    },
+    "SearchListInput": {
+      "additionalProperties": false,
+      "type": "object"
+    },
     "SearchMatch": {
       "additionalProperties": false,
       "properties": {
@@ -1643,6 +1677,251 @@
         "files_searched",
         "files_skipped",
         "complete"
+      ],
+      "type": "object"
+    },
+    "SearchReadInput": {
+      "additionalProperties": false,
+      "properties": {
+        "offset": {
+          "default": 0,
+          "description": "The first match to return, counted from 0: the last answer's `next_offset` (default 0).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "page_size": {
+          "default": 100,
+          "description": "Most matches this answer carries, 1..=500 (default 100).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "search_id": {
+          "description": "The search ID returned by search_start.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "search_id"
+      ],
+      "type": "object"
+    },
+    "SearchResults": {
+      "additionalProperties": false,
+      "description": "One page of a search session's matches, and how the search stands.",
+      "properties": {
+        "complete": {
+          "description": "True when the whole tree was searched.",
+          "type": "boolean"
+        },
+        "error": {
+          "description": "The search's own failure, when `stopped_by` is `error`: its code and message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files_searched": {
+          "description": "Files whose contents were read (contents searches), and files that could not be\nsearched (unreadable, binary, or over 8 MiB).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "files_skipped": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "found": {
+          "description": "Matches found so far.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "matches": {
+          "description": "In the order they were found, from `offset`.",
+          "items": {
+            "$ref": "#/$defs/SearchMatch"
+          },
+          "type": "array"
+        },
+        "next_offset": {
+          "description": "Pass as `offset` to search_read for the matches after these.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Where these matches start, counted from 0.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "The searched directory's canonical path.",
+          "type": "string"
+        },
+        "running": {
+          "description": "Whether the search is still looking: read again later for more.",
+          "type": "boolean"
+        },
+        "search_id": {
+          "description": "Pass to search_read, search_stop.",
+          "type": "string"
+        },
+        "stopped_by": {
+          "description": "Why it ended before the whole tree: `max_results`, `stopped` (search_stop), `idle`\n(nobody read it), or `error` (see `error`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "search_id",
+        "path",
+        "matches",
+        "offset",
+        "next_offset",
+        "found",
+        "files_searched",
+        "files_skipped",
+        "running",
+        "complete"
+      ],
+      "type": "object"
+    },
+    "SearchStartInput": {
+      "additionalProperties": false,
+      "properties": {
+        "case_sensitive": {
+          "description": "Match case exactly; by default case is ignored.",
+          "type": "boolean"
+        },
+        "context_lines": {
+          "default": 0,
+          "description": "Lines of context before and after each content match, 0..=5.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "glob": {
+          "description": "Only files whose name matches this glob, such as `*.rs` or `*.{ts,tsx}`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "include_ignored": {
+          "description": "Also search hidden files and what .gitignore excludes (both are skipped by default,\nas git and ripgrep skip them).",
+          "type": "boolean"
+        },
+        "max_results": {
+          "default": 1000,
+          "description": "Most matches the search keeps before it stops, 1..=10000 (default 1000).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "page_size": {
+          "default": 100,
+          "description": "Most matches this answer carries, 1..=500 (default 100); read the rest with\nsearch_read.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "Directory to search (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        },
+        "pattern": {
+          "description": "What to look for: plain text, or a regular expression with `regex`.",
+          "type": "string"
+        },
+        "regex": {
+          "description": "Read `pattern` as a regular expression (Rust syntax, like ripgrep's).",
+          "type": "boolean"
+        },
+        "target": {
+          "$ref": "#/$defs/SearchTarget",
+          "default": "names",
+          "description": "`names` (default) or `contents`."
+        }
+      },
+      "required": [
+        "path",
+        "pattern"
+      ],
+      "type": "object"
+    },
+    "SearchStopInput": {
+      "additionalProperties": false,
+      "properties": {
+        "search_id": {
+          "description": "The search ID returned by search_start.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "search_id"
+      ],
+      "type": "object"
+    },
+    "SearchSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "found": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "read_at_ms": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "running": {
+          "type": "boolean"
+        },
+        "search_id": {
+          "type": "string"
+        },
+        "started_at_ms": {
+          "description": "When it started and when it was last started or read, ms since the epoch.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stopped_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/SearchTarget"
+        }
+      },
+      "required": [
+        "search_id",
+        "path",
+        "pattern",
+        "target",
+        "found",
+        "running",
+        "complete",
+        "started_at_ms",
+        "read_at_ms"
       ],
       "type": "object"
     },
@@ -2023,8 +2302,26 @@
     "revision": {
       "$ref": "#/$defs/Revision"
     },
+    "search_list": {
+      "$ref": "#/$defs/SearchList"
+    },
+    "search_list_input": {
+      "$ref": "#/$defs/SearchListInput"
+    },
     "search_page": {
       "$ref": "#/$defs/SearchPage"
+    },
+    "search_read_input": {
+      "$ref": "#/$defs/SearchReadInput"
+    },
+    "search_results": {
+      "$ref": "#/$defs/SearchResults"
+    },
+    "search_start_input": {
+      "$ref": "#/$defs/SearchStartInput"
+    },
+    "search_stop_input": {
+      "$ref": "#/$defs/SearchStopInput"
     },
     "send_input": {
       "$ref": "#/$defs/SendInput"
@@ -2076,6 +2373,12 @@
     "file_info",
     "file_search_input",
     "search_page",
+    "search_start_input",
+    "search_read_input",
+    "search_stop_input",
+    "search_list_input",
+    "search_results",
+    "search_list",
     "config_get_input",
     "config_set_input",
     "config_view",

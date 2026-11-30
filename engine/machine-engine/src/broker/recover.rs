@@ -50,6 +50,7 @@ pub(super) fn recover(
                 writer: None,
                 launch: None,
                 pid: None,
+                heard: None,
             },
         );
     }

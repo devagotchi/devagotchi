@@ -60,6 +60,8 @@ fn every_tool_a_skill_names_is_one_the_hub_serves() {
         "get_",
         "create_",
         "move_",
+        "search_",
+        "set_",
     ];
     let mut named = 0;
     for skill in ["agenticff", "machines", "connect"] {

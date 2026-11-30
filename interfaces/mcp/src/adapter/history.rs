@@ -1,14 +1,15 @@
 //! `get_recent_tool_calls` and `get_usage_stats` through `devagotchi mcp`: the calls of this
 //! connection, kept in memory as they are made (the newest 1000), so an AI whose context was
-//! cut can see its last steps. Arguments and output are not kept: only the tool, what it
-//! acted on, and how it went. Through a hub the same tools read the hub's audit instead.
+//! cut can see its last steps: the tool, what it acted on, how it went, and its arguments and
+//! output, secrets redacted and each cut to its bound (`crate::recent`). Through a hub the
+//! same tools read the hub's audit instead.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use devagotchi_contracts::{
     BridgeError, MAX_RECENT_CALLS, RecentCalls, RecentCallsInput, ToolCall, UsageInput, UsageStats,
-    UsageTally, describe, utc_rfc3339,
+    UsageTally, describe, since_text, utc_rfc3339,
 };
 use rmcp::model::{CallToolResponse, CallToolResult, JsonObject};
 use rmcp::{Json, handler::server::wrapper::Parameters, tool, tool_router};
@@ -46,6 +47,8 @@ impl History {
             machine: None,
             target: arguments.and_then(target),
             outcome: outcome(answer),
+            arguments: crate::recent::arguments(arguments),
+            output: crate::recent::output(answer),
         };
         let mut calls = self.calls();
         if calls.len() == KEPT {
@@ -127,20 +130,24 @@ impl BridgeAdapter {
                 format!("max_results must be 1..={MAX_RECENT_CALLS}"),
             )));
         }
+        let since = match input.since.as_deref().map(since_text).transpose() {
+            Ok(since) => since,
+            Err(message) => return Err(Json(BridgeError::new("invalid_request", message))),
+        };
         let calls = self.history.calls();
         let matching: Vec<&ToolCall> = calls
             .iter()
             .rev()
             .filter(|call| input.tool.as_ref().is_none_or(|tool| call.tool == *tool))
+            .filter(|call| since.as_ref().is_none_or(|since| call.at >= *since))
             .collect();
-        Ok(Json(RecentCalls {
-            matched: matching.len() as u64,
-            calls: matching
-                .into_iter()
-                .take(input.max_results as usize)
-                .cloned()
-                .collect(),
-        }))
+        let matched = matching.len() as u64;
+        let calls = matching
+            .into_iter()
+            .take(input.max_results as usize)
+            .cloned()
+            .collect();
+        Ok(Json(RecentCalls::bounded(calls, matched)))
     }
 
     #[tool(
@@ -192,5 +199,51 @@ mod tests {
             121
         );
         assert_eq!(target(&args(serde_json::json!({"max_results": 5}))), None);
+    }
+}
+
+#[cfg(test)]
+mod details {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_call_keeps_its_redacted_details_and_since_narrows_by_time() {
+        let adapter = BridgeAdapter::new(std::path::PathBuf::from("unused"));
+        let arguments = serde_json::json!({"command": "export API_TOKEN=abc123 && run"});
+        let answer: Result<CallToolResponse, rmcp::ErrorData> =
+            Ok(CallToolResult::structured(serde_json::json!({"output": "done"})).into());
+        adapter
+            .history
+            .record("run", arguments.as_object(), &answer);
+        let recent = |since: Option<&str>| RecentCallsInput {
+            tool: None,
+            since: since.map(str::to_owned),
+            max_results: 10,
+        };
+        let Json(all) = adapter
+            .get_recent_tool_calls(Parameters(recent(None)))
+            .await
+            .unwrap_or_else(|Json(error)| panic!("{error:?}"));
+        let kept = &all.calls[0];
+        assert!(kept.arguments.as_deref().unwrap().contains("[redacted]"));
+        assert!(!kept.arguments.as_deref().unwrap().contains("abc123"));
+        assert_eq!(kept.output.as_deref(), Some(r#"{"output":"done"}"#));
+        let Json(later) = adapter
+            .get_recent_tool_calls(Parameters(recent(Some("2999-01-01T00:00:00Z"))))
+            .await
+            .unwrap_or_else(|Json(error)| panic!("{error:?}"));
+        assert_eq!((later.matched, later.calls.len()), (0, 0));
+        let Json(earlier) = adapter
+            .get_recent_tool_calls(Parameters(recent(Some("2000-01-01T00:00:00+01:00"))))
+            .await
+            .unwrap_or_else(|Json(error)| panic!("{error:?}"));
+        assert_eq!(earlier.matched, 1);
+        let Err(Json(refused)) = adapter
+            .get_recent_tool_calls(Parameters(recent(Some("yesterday"))))
+            .await
+        else {
+            panic!("a bad since is refused");
+        };
+        assert_eq!(refused.code, "invalid_request");
     }
 }

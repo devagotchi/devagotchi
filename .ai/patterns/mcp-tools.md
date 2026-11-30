@@ -128,7 +128,8 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
   `add_route`, which inserts into a `HashMap`, so a duplicate name in another router silently
   replaces the first tool (rmcp 3.9.0 `handler/server/router/tool.rs`, `ToolRouter::merge`).
 - **N2.** A new tool family shares a singular prefix, `<family>_<verb>`. Existing prefixes:
-  `operation_`, `board_`, `workflow_`, `machine_`, `lexicon_`, `approval_`, `connection_`.
+  `operation_`, `board_`, `workflow_`, `machine_`, `lexicon_`, `approval_`, `connection_`,
+  `search_`.
   Named exceptions:
   - `run` and the file and system tools, which keep their parity names
     (`.ai/docs/desktop-commander-parity.md`);

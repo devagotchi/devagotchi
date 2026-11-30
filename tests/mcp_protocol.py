@@ -66,7 +66,12 @@ TOOL_SCHEMAS = {
     "list_processes": ({"filter", "max_results"}, {"processes", "matched", "total"}),
     "kill_process": ({"pid", "force"}, {"pid", "name", "signal", "exited"}),
     "read_url": ({"url", "offset", "max_bytes"}, {"url", "status", "next_offset", "eof"}),
-    "get_recent_tool_calls": ({"tool", "max_results"}, {"calls", "matched"}),
+    "search_start": ({"path", "pattern", "target", "regex", "case_sensitive", "glob", "include_ignored", "context_lines", "max_results", "page_size"},
+                     {"search_id", "path", "matches", "offset", "next_offset", "found", "running", "complete"}),
+    "search_read": ({"search_id", "offset", "page_size"}, {"search_id", "matches", "next_offset", "found", "running", "complete"}),
+    "search_stop": ({"search_id"}, {"search_id", "found", "running", "complete"}),
+    "search_list": (set(), {"searches"}),
+    "get_recent_tool_calls": ({"tool", "since", "max_results"}, {"calls", "matched"}),
     "get_usage_stats": (set(), {"calls", "failed", "scope"}),
     # An image answers with an image block, so it declares no structured output.
     "read_image": ({"path"}, None),

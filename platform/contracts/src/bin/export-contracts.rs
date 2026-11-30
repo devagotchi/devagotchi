@@ -6,7 +6,8 @@ use devagotchi_contracts::{
     FileEditInput, FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput,
     FileReadInput, FileSearchInput, FileWriteInput, FileWritten, GetInput, HeartbeatOutput,
     InputSent, ListInput, OperationView, OperationsPage, OutputPage, ProcessKillInput,
-    ProcessKilled, ProcessListInput, ProcessPage, ReadInput, ResizeInput, Revision, SearchPage,
+    ProcessKilled, ProcessListInput, ProcessPage, ReadInput, ResizeInput, Revision, SearchList,
+    SearchListInput, SearchPage, SearchReadInput, SearchResults, SearchStartInput, SearchStopInput,
     SendInput, StartInput, StartOutput, UrlContent, UrlReadInput, WaitInput,
 };
 use schemars::{JsonSchema, generate::SchemaSettings};
@@ -50,6 +51,12 @@ struct BrokerContracts {
     file_info: FileInfo,
     file_search_input: FileSearchInput,
     search_page: SearchPage,
+    search_start_input: SearchStartInput,
+    search_read_input: SearchReadInput,
+    search_stop_input: SearchStopInput,
+    search_list_input: SearchListInput,
+    search_results: SearchResults,
+    search_list: SearchList,
     config_get_input: ConfigGetInput,
     config_set_input: ConfigSetInput,
     config_view: ConfigView,

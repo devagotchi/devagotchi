@@ -190,7 +190,11 @@ fn mutation(request: &RequestBody) -> Option<&'static str> {
         | RequestBody::BrokerCapabilities(_)
         | RequestBody::ProcessList(_)
         | RequestBody::ProcessKill(_)
-        | RequestBody::UrlRead(_) => None,
+        | RequestBody::UrlRead(_)
+        | RequestBody::SearchStart(_)
+        | RequestBody::SearchRead(_)
+        | RequestBody::SearchStop(_)
+        | RequestBody::SearchList(_) => None,
     }
 }
 
@@ -239,7 +243,11 @@ pub(super) fn answer(
         | RequestBody::UrlRead(_)
         | RequestBody::OperationInput(_)
         | RequestBody::OperationResize(_)
-        | RequestBody::BrokerCapabilities(_) => (
+        | RequestBody::BrokerCapabilities(_)
+        | RequestBody::SearchStart(_)
+        | RequestBody::SearchRead(_)
+        | RequestBody::SearchStop(_)
+        | RequestBody::SearchList(_) => (
             "file request",
             Err(BridgeError::new("internal_error", "not a file request")),
         ),
