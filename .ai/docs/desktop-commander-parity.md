@@ -142,5 +142,6 @@ grants.
 ## Not in this document's work
 
 Search sessions (`search_start`, `search_read`, `search_stop`, `search_list`, increment
-312) hold a search in the broker; `search_files` stays stateless. `write_pdf` and Office formats are the large gap and still wait on a choice
-of renderer (the parity plan, P10).
+312) hold a search in the broker; `search_files` stays stateless. `write_pdf` and Office formats are the large gap left; the renderer is chosen and they are
+built under [the documents plan](../dev/plans/documents.md). On a hub with its own accounts,
+search sessions are not admitted yet (the parity plan, P13).

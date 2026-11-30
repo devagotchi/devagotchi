@@ -137,6 +137,18 @@ terms:
     where: [.ai/patterns/machine-capability.md]
     also: [tool, feature, "Desktop Commander tool"]
 
+  - term: search session
+    plain: "a search the machine keeps running in the background while the AI reads its results page by page"
+    means: "a bounded registry in the broker (held, running and match caps, idle expiry), owned by the caller's account; search_files stays the stateless one-page way"
+    where: [engine/machine-engine/src/broker/searches.rs, platform/contracts/src/searches.rs]
+    also: [start_search, background search, "keep searching"]
+
+  - term: awaiting input
+    plain: "a program on the machine is sitting at a prompt, waiting for the AI to type something"
+    means: "a prompt table (REPLs, shells, yes/no, password) matched on the output's tail after a quiet period, worked out when read and never stored"
+    where: [engine/machine-engine/src/broker/prompt.rs]
+    also: [REPL, "waiting at a prompt", interactive process, blocked on input]
+
   - term: grant
     plain: "what a machine's owner allows an AI to do on it"
     means: "the machine's exec policy, workspace and allowed paths, owned by the operator; a tool never widens it"
