@@ -69,7 +69,9 @@ fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
 
 #[test]
 fn each_page_s_inline_script_is_hashed_for_its_policy_and_a_linked_one_is_not() {
-    let html = format!("<script src=\"/a.js\"></script><script>{START}</script>");
+    let html = format!(
+        "<script src=\"/a.js\"></script><script type=\"application/ld+json\">{{\"@type\":\"Thing\"}}</script><script>{START}</script>"
+    );
     let hashes = inline_script_hashes(&html);
     let expected =
         base64::engine::general_purpose::STANDARD.encode(Sha256::digest(START.as_bytes()));

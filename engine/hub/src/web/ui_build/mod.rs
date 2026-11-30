@@ -105,7 +105,8 @@ fn content_type(name: &str) -> &'static str {
     }
 }
 
-/// The CSP sources of every inline `<script>` in `html`: the SHA-256 of its exact text.
+/// The CSP sources of every inline `<script>` in `html` that runs: the SHA-256 of its exact
+/// text. A JSON-LD block (`type="application/ld+json"`) is data, never run, and needs none.
 pub fn inline_script_hashes(html: &str) -> Vec<String> {
     let mut hashes = Vec::new();
     let mut rest = html;
@@ -120,7 +121,8 @@ pub fn inline_script_hashes(html: &str) -> Vec<String> {
             break;
         };
         let body = &after[body_start..body_start + close];
-        if !tag.contains(" src=") && !body.is_empty() {
+        let data = tag.contains("type=\"application/ld+json\"");
+        if !tag.contains(" src=") && !data && !body.is_empty() {
             let digest = Sha256::digest(body.as_bytes());
             hashes.push(format!(
                 "'sha256-{}'",

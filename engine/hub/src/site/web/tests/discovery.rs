@@ -418,7 +418,8 @@ async fn every_public_page_says_what_it_is_where_it_lives_and_how_it_previews() 
         // The picture is one this hub serves.
         let (status, kind, _) = get(&hub, image.strip_prefix(url.as_str()).unwrap()).await;
         assert_eq!((status, kind.as_str()), (200, "image/png"));
-        // JSON-LD and the walkthrough's script, on the landing page only; no other script.
+        // JSON-LD and the walkthrough's script, on the landing page only; and a page from the
+        // UI's build, its start-up script, which its policy names by its hash. No other script.
         let scripts = html.matches("<script").count();
         let data = html
             .matches("<script type=\"application/ld+json\">")
@@ -426,7 +427,24 @@ async fn every_public_page_says_what_it_is_where_it_lives_and_how_it_previews() 
         let ours = html
             .matches("<script src=\"/assets/landing.js\" defer></script>")
             .count();
-        assert_eq!(scripts, data + ours, "{path}");
+        let started = crate::web::ui_build::inline_script_hashes(&html);
+        let policy = hub
+            .http
+            .get(format!("{url}{path}"))
+            .send()
+            .await
+            .unwrap()
+            .headers()
+            .get(header::CONTENT_SECURITY_POLICY)
+            .map(|value| value.to_str().unwrap().to_string())
+            .unwrap_or_default();
+        for hash in &started {
+            assert!(
+                policy.contains(hash),
+                "{path}: its policy names {hash}: {policy}"
+            );
+        }
+        assert_eq!(scripts, data + ours + started.len(), "{path}");
         assert_eq!(data > 0, path == "/", "{path}");
         assert_eq!(ours, usize::from(path == "/"), "{path}");
     }
