@@ -20,8 +20,8 @@ const action = (words: string, onclick: () => void) =>
 
 describe("Card", () => {
   it("titles itself with a level-2 heading by default, with the default variant", () => {
-    const { container } = render(Card, { title: "texas", description: "Windows 11, online", children: text("Two agents running.") });
-    expect(screen.getByRole("heading", { level: 2, name: "texas" })).toBeTruthy();
+    const { container } = render(Card, { title: "office-pc", description: "Windows 11, online", children: text("Two agents running.") });
+    expect(screen.getByRole("heading", { level: 2, name: "office-pc" })).toBeTruthy();
     expect(screen.getByText("Windows 11, online")).toBeTruthy();
     expect(screen.getByText("Two agents running.")).toBeTruthy();
     expect(container.querySelector<HTMLElement>(".card")?.dataset.emphasis).toBe(meta.variants.emphasis.default);
@@ -40,8 +40,8 @@ describe("Card", () => {
 
   it("offers its actions after the title, and they work", async () => {
     const onclick = vi.fn();
-    render(Card, { title: "texas", actions: action("Open", onclick) });
-    const heading = screen.getByRole("heading", { name: "texas" });
+    render(Card, { title: "office-pc", actions: action("Open", onclick) });
+    const heading = screen.getByRole("heading", { name: "office-pc" });
     const button = screen.getByRole("button", { name: "Open" });
     expect(heading.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(button);

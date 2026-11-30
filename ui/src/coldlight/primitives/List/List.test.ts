@@ -12,8 +12,8 @@ interface Machine {
 }
 
 const machines: Machine[] = [
-  { id: "m1", name: "texas" },
-  { id: "m2", name: "platinum" },
+  { id: "m1", name: "office-pc" },
+  { id: "m2", name: "web-1" },
   { id: "m3", name: "phone" },
 ];
 
@@ -26,17 +26,17 @@ describe("List", () => {
     render(List<Machine>, { items: machines, item: row, key, label: "Machines" });
     const list = screen.getByRole("list", { name: "Machines" });
     expect(list.tagName).toBe("UL");
-    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["texas", "platinum", "phone"]);
+    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["office-pc", "web-1", "phone"]);
     expect(list.dataset.density).toBe(meta.variants.density.default);
   });
 
   it("follows its data, keeping rows by key", async () => {
     const { rerender } = render(List<Machine>, { items: machines, item: row, key, label: "Machines" });
-    const texas = screen.getByText("texas").closest("li");
+    const office = screen.getByText("office-pc").closest("li");
     await rerender({ items: [machines[2]!, machines[0]!] });
     const items = screen.getAllByRole("listitem");
-    expect(items.map((li) => li.textContent)).toEqual(["phone", "texas"]);
-    expect(items[1]).toBe(texas);
+    expect(items.map((li) => li.textContent)).toEqual(["phone", "office-pc"]);
+    expect(items[1]).toBe(office);
   });
 
   it("shows its empty state, and no empty list, when there are no items", () => {

@@ -25,7 +25,7 @@ export const meta = {
     { name: "emphasis", type: "'flat' | 'raised'", description: "See the emphasis variants." },
   ],
   a11y: "A plain group: the title is a real heading at the level given, so screen reader users can jump between cards by heading. Actions come after the title in reading and Tab order.",
-  example: '<Card title="texas" description="Windows 11, online">{#snippet actions()}<Button>Open</Button>{/snippet}…</Card>',
+  example: '<Card title="office-pc" description="Windows 11, online">{#snippet actions()}<Button>Open</Button>{/snippet}…</Card>',
 } as const satisfies ComponentMeta;
 
 export type CardEmphasis = keyof typeof meta.variants.emphasis.values;

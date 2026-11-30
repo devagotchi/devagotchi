@@ -88,7 +88,7 @@ A surface that groups one thing: its title, a line about it, its actions and its
 **Instead:** A row in a long list: use List or Table. A message about a failure: use Notice. Content that must be answered before going on: use Dialog.
 
 ```svelte
-<Card title="texas" description="Windows 11, online">{#snippet actions()}<Button>Open</Button>{/snippet}…</Card>
+<Card title="office-pc" description="Windows 11, online">{#snippet actions()}<Button>Open</Button>{/snippet}…</Card>
 ```
 
 **emphasis** (default `flat`): How far it stands off the canvas.

@@ -28,7 +28,7 @@
 1522	engine/hub/src/site/model.rs
 813	engine/hub/src/site/tests.rs
 654	engine/hub/src/site/web/landing/mod.rs
-633	engine/hub/src/site/web/tests/discovery.rs
+622	engine/hub/src/site/web/tests/discovery.rs
 564	engine/hub/src/site/workflows.rs
 1082	engine/hub/src/tenancy/web/orgs.rs
 541	engine/hub/src/web/pages.rs

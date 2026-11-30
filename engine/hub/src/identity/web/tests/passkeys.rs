@@ -546,7 +546,7 @@ async fn signing_out_takes_the_hubs_own_page() {
 
 #[tokio::test]
 async fn a_link_for_another_owner_than_the_configs_is_refused_before_it_is_spent() {
-    // The config names the Texas owner, but the store's owner was made without it.
+    // The config names an existing hub's owner, but the store's owner was made without it.
     let world = or_skip!(world_owned_by(Some("395290028818825218")));
     let stray = world
         .accounts

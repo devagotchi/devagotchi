@@ -23,7 +23,7 @@
 </Story>
 
 <Story name="With actions">
-  <Card title="texas" description="Windows 11 · last seen just now">
+  <Card title="office-pc" description="Windows 11 · last seen just now">
     {#snippet actions()}
       <Button>Inspect</Button>
       <Button tone="accent" emphasis="solid">Open</Button>
@@ -34,7 +34,7 @@
 
 <Story name="Narrow, with actions">
   <div style:max-inline-size="30ch">
-    <Card title="texas" description="Windows 11">
+    <Card title="office-pc" description="Windows 11">
       {#snippet actions()}
         <Button>Inspect</Button>
       {/snippet}

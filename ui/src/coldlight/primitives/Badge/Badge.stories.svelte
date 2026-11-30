@@ -21,7 +21,7 @@
 </Story>
 
 <Story name="Beside a name">
-  <p>texas <Badge tone="success">Online</Badge></p>
-  <p>platinum <Badge tone="warning">Offline for 3 days</Badge></p>
+  <p>office-pc <Badge tone="success">Online</Badge></p>
+  <p>web-1 <Badge tone="warning">Offline for 3 days</Badge></p>
   <p>deploy-hub <Badge tone="pending">Waiting for approval</Badge></p>
 </Story>

@@ -27,7 +27,7 @@
   ];
 
   const machines: Machine[] = [
-    { id: "m1", name: "texas-workstation", os: "Windows 11 Pro", sessions: 3, seen: "2026-11-28 10:02" },
+    { id: "m1", name: "office-pc", os: "Windows 11 Pro", sessions: 3, seen: "2026-11-28 10:02" },
     { id: "m2", name: "va-infra-prod", os: "Debian 12 arm64", sessions: 0, seen: "2026-11-28 09:58" },
     { id: "m3", name: "pixel-9", os: "Android 16", sessions: 1, seen: "2026-11-27 22:41" },
   ];

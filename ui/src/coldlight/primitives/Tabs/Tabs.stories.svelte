@@ -35,7 +35,7 @@
 </script>
 
 {#snippet viewPanel(id: string)}
-  <p>The {id} view of texas-workstation.</p>
+  <p>The {id} view of office-pc.</p>
 {/snippet}
 
 <Story name="Default">
