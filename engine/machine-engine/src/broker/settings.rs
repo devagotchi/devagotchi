@@ -180,27 +180,60 @@ impl Broker {
     }
 
     pub(super) fn set_config(&self, input: ConfigSetInput) -> BridgeResult<ConfigView> {
-        let key = input.key.as_str();
-        if !CHANGEABLE_SETTINGS.contains(&key) {
-            let reason = match key {
-                "workspace" | "exec_policy" | "allowed_executables" => format!(
-                    "{key} decides what an agent may do here, so only the machine's operator changes it, in broker.json (then restart the broker)"
-                ),
-                _ => format!("{key} is not a broker setting"),
-            };
-            return Err(BridgeError::new(
-                "setting_not_changeable",
+        // Desktop Commander's names too (`allowedDirectories`); every key has one answer, from
+        // the contracts' table (`SETTING_KEYS`), whose `next` the tools add to a refusal.
+        let name = setting_name(&input.key);
+        let key = name.as_str();
+        let refused = |code: &str, reason: String| {
+            BridgeError::new(
+                code,
                 format!(
                     "{reason}; set_config_value changes {}",
                     CHANGEABLE_SETTINGS.join(", ")
                 ),
-            ));
-        }
+            )
+        };
+        let owner = match setting_owner(key) {
+            None => {
+                return Err(refused(
+                    "setting_not_changeable",
+                    format!("{key} is not a broker setting"),
+                ));
+            }
+            Some(SettingOwner::Operator(_)) => {
+                return Err(refused(
+                    "setting_not_changeable",
+                    format!(
+                        "{key} decides what an agent may do here, so only the machine's operator changes it, in broker.json (then restart the broker)"
+                    ),
+                ));
+            }
+            Some(SettingOwner::Absent(_)) => {
+                return Err(refused(
+                    "setting_not_supported",
+                    format!("{key} is not a setting on this broker"),
+                ));
+            }
+            Some(owner @ (SettingOwner::Agent | SettingOwner::AlwaysOff)) => owner,
+        };
         if self.shared.config.exec_policy == ExecPolicy::Granted {
             return Err(BridgeError::new(
                 "setting_not_changeable",
                 "This broker runs only granted programs, so its operator keeps every setting; ask them to change broker.json",
             ));
+        }
+        if owner == SettingOwner::AlwaysOff {
+            if input.value != 0 {
+                return Err(BridgeError::new(
+                    "setting_not_supported",
+                    format!(
+                        "{key} cannot be turned on: this broker sends no telemetry, and makes no request on its own"
+                    ),
+                ));
+            }
+            return self.config_view(Some(format!(
+                "{key} is 0: this broker sends no telemetry, so nothing changed"
+            )));
         }
         // Under the registry lock, so two changes are saved and applied in one order. Saved
         // first and applied only once saved: the live limits never differ from broker.json.

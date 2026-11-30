@@ -106,6 +106,7 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         | "workflow_status" | "workflow_wait" | "workflow_cancel" => Scope::MachinesManage,
         "read_file" | "read_multiple_files" | "read_image" => Scope::FilesRead,
         "list_directory" | "get_file_info" | "search_files" => Scope::FilesRead,
+        "search_start" | "search_read" | "search_stop" | "search_list" => Scope::FilesRead,
         "write_file" | "edit_file" | "create_directory" | "move_file" | "delete_file" => {
             Scope::FilesWrite
         }

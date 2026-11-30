@@ -26,7 +26,7 @@ pub const MAX_CONCURRENT_RANGE: std::ops::RangeInclusive<usize> = 1..=64;
 
 /// Every request method this build's broker serves, in `RequestBody`'s order: what
 /// `broker_capabilities` starts from before a broker's policy removes what it always refuses.
-pub const REQUEST_METHODS: [&str; 24] = [
+pub const REQUEST_METHODS: [&str; 28] = [
     "operation_start",
     "operation_get",
     "operation_read",
@@ -51,6 +51,10 @@ pub const REQUEST_METHODS: [&str; 24] = [
     "operation_input",
     "operation_resize",
     "broker_capabilities",
+    "search_start",
+    "search_read",
+    "search_stop",
+    "search_list",
 ];
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
@@ -89,10 +93,144 @@ pub struct BrokerCapabilities {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ConfigSetInput {
-    /// One of `output_limit_bytes`, `max_operations`, `max_concurrent`.
+    /// `output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or
+    /// `telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,
+    /// `exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,
+    /// `file_read_line_limit` and `file_write_line_limit` are refused with where they are set
+    /// or what to do instead. camelCase (`allowedDirectories`) is read as snake_case.
     pub key: String,
     /// The new value, a whole number.
     pub value: u64,
+}
+
+/// Who changes a key `set_config_value` is asked for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SettingOwner {
+    /// One of [`CHANGEABLE_SETTINGS`]: changed live and saved to broker.json.
+    Agent,
+    /// Telemetry: the broker sends nothing on its own, so off (0) is already true and on is
+    /// refused.
+    AlwaysOff,
+    /// The machine's operator: the text says where it is set.
+    Operator(&'static str),
+    /// Not a setting on this broker: the text says what to do instead.
+    Absent(&'static str),
+}
+
+const WORKSPACE_IS_THE_OPERATORS: &str = "The machine's operator sets `workspace` in broker.json (the file get_config names as config_file), with `exec_policy` `granted` to keep files and jobs inside it, then restarts the broker. Desktop Commander's allowed directories map to this workspace.";
+const POLICY_IS_THE_OPERATORS: &str = "The machine's operator sets `exec_policy` and `allowed_executables` in broker.json (the file get_config names as config_file), then restarts the broker: `granted` runs only the programs listed. There is no list of blocked commands: a broker runs what its policy grants, never less by a deny list.";
+
+/// Every key `set_config_value` knows, by its snake_case name: Devagotchi's own, and Desktop
+/// Commander's names for its settings, each mapped to what holds here. A key not listed is
+/// not a setting.
+pub const SETTING_KEYS: [(&str, SettingOwner); 12] = [
+    ("output_limit_bytes", SettingOwner::Agent),
+    ("max_operations", SettingOwner::Agent),
+    ("max_concurrent", SettingOwner::Agent),
+    ("telemetry_enabled", SettingOwner::AlwaysOff),
+    (
+        "workspace",
+        SettingOwner::Operator(WORKSPACE_IS_THE_OPERATORS),
+    ),
+    (
+        "allowed_directories",
+        SettingOwner::Operator(WORKSPACE_IS_THE_OPERATORS),
+    ),
+    (
+        "exec_policy",
+        SettingOwner::Operator(POLICY_IS_THE_OPERATORS),
+    ),
+    (
+        "allowed_executables",
+        SettingOwner::Operator(POLICY_IS_THE_OPERATORS),
+    ),
+    (
+        "blocked_commands",
+        SettingOwner::Operator(POLICY_IS_THE_OPERATORS),
+    ),
+    (
+        "default_shell",
+        SettingOwner::Absent(
+            "A `command` runs in bash or sh on Linux and PowerShell on Windows. To use another shell, run it as the program: operation_start with `executable` (for example `zsh` with args `-c`, `your line`).",
+        ),
+    ),
+    (
+        "file_read_line_limit",
+        SettingOwner::Absent(
+            "read_file takes `line_count` (1..=5000, default 1000) on each call, within 24 KiB of text; pass a smaller line_count instead.",
+        ),
+    ),
+    (
+        "file_write_line_limit",
+        SettingOwner::Absent(
+            "write_file takes at most 32 KiB per call, whatever the lines; write in parts with mode `append`, or use edit_file for a change.",
+        ),
+    ),
+];
+
+/// `key` as `set_config_value` reads it: camelCase (Desktop Commander's `allowedDirectories`)
+/// becomes snake_case, so either spelling finds its entry in [`SETTING_KEYS`].
+pub fn setting_name(key: &str) -> String {
+    let mut name = String::with_capacity(key.len() + 4);
+    for c in key.trim().chars() {
+        if c.is_ascii_uppercase() {
+            if !name.is_empty() && !name.ends_with('_') {
+                name.push('_');
+            }
+            name.push(c.to_ascii_lowercase());
+        } else {
+            name.push(c);
+        }
+    }
+    name
+}
+
+/// Who changes `key` (either spelling), or `None` for a key that is no setting.
+pub fn setting_owner(key: &str) -> Option<SettingOwner> {
+    let name = setting_name(key);
+    SETTING_KEYS
+        .iter()
+        .find(|(known, _)| *known == name)
+        .map(|(_, owner)| *owner)
+}
+
+/// A `set_config_value` refusal: the broker's code and message, and what to do next for a key
+/// this broker leaves to its operator or does not have.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ConfigRefusal {
+    pub code: String,
+    pub message: String,
+    /// Where the setting is changed instead, or what to do instead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+}
+
+impl ConfigRefusal {
+    /// `error`, refusing `key`, with its next step from [`SETTING_KEYS`]: the one place both
+    /// tool surfaces take it from, since the broker's wire refusal carries only code and message.
+    pub fn of(error: crate::BridgeError, key: &str) -> Self {
+        let next = match (error.code.as_str(), setting_owner(key)) {
+            (
+                "setting_not_changeable" | "setting_not_supported",
+                Some(SettingOwner::Operator(next)),
+            )
+            | (
+                "setting_not_changeable" | "setting_not_supported",
+                Some(SettingOwner::Absent(next)),
+            ) => Some(next.to_owned()),
+            ("setting_not_changeable", None) => Some(format!(
+                "set_config_value changes {}; get_config shows every setting.",
+                CHANGEABLE_SETTINGS.join(", ")
+            )),
+            _ => None,
+        };
+        Self {
+            code: error.code,
+            message: error.message,
+            next,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

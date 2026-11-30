@@ -1,0 +1,72 @@
+//! A call's arguments and output, for `get_recent_tool_calls`: kept beside the audit line the
+//! call wrote, in this hub's memory only, for its newest [`KEPT`] calls. Never in the chain
+//! (the chain holds what was done, not what was said) and never in Postgres: a hub restart or
+//! another hub instance shows the call without them. Each is redacted and cut before it is
+//! kept (`devagotchi_mcp::recent`), so no secret is held here (G8) and memory is bounded (G6).
+//!
+//! The call's line is found without threading its sequence number through every tool: the
+//! MCP handler runs each call inside [`watching`], and the one append it makes (`Audit::record`)
+//! names its sequence number to it ([`saw`]).
+
+use std::cell::Cell;
+use std::collections::VecDeque;
+use std::future::Future;
+use std::sync::Mutex;
+
+/// Calls whose arguments and output this hub keeps.
+pub const KEPT: usize = 1000;
+
+tokio::task_local! {
+    static LINE: Cell<Option<u64>>;
+}
+
+/// Run `call`, and say which audit line it wrote (the last, when a call wrote more than one).
+pub async fn watching<F: Future>(call: F) -> (F::Output, Option<u64>) {
+    LINE.scope(Cell::new(None), async {
+        let output = call.await;
+        (output, LINE.with(Cell::get))
+    })
+    .await
+}
+
+/// `seq` was just appended; a call being watched remembers it.
+pub(super) fn saw(seq: u64) {
+    let _ = LINE.try_with(|line| line.set(Some(seq)));
+}
+
+/// What one call said and answered, as kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Detail {
+    pub arguments: Option<String>,
+    pub output: Option<String>,
+}
+
+#[derive(Default)]
+pub(super) struct Details(Mutex<VecDeque<(u64, Detail)>>);
+
+impl Details {
+    fn kept(&self) -> std::sync::MutexGuard<'_, VecDeque<(u64, Detail)>> {
+        self.0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    pub(super) fn keep(&self, seq: u64, detail: Detail) {
+        let mut kept = self.kept();
+        if kept.len() == KEPT {
+            kept.pop_front();
+        }
+        kept.push_back((seq, detail));
+    }
+
+    pub(super) fn of(&self, seq: u64) -> Option<Detail> {
+        self.kept()
+            .iter()
+            .rev()
+            .find(|(kept, _)| *kept == seq)
+            .map(|(_, detail)| detail.clone())
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -180,7 +180,10 @@ mod capabilities;
 mod file_mutations;
 mod interactive;
 mod lifecycle;
+mod prompts;
 mod retry;
+mod searches;
+mod settings;
 mod waits;
 
 mod processes;

@@ -10,9 +10,27 @@ import uuid
 def check_system(call, rpc, cwd, git):
     page = call("search_files", {"path": cwd, "pattern": "lines.txt"})
     assert any(row["path"] == "lines.txt" for row in page["matches"]), page
+    # A search session finds the same file, read on from its offset until it no longer runs.
+    started = call("search_start", {"path": cwd, "pattern": "lines.txt", "page_size": 1})
+    found, offset = list(started["matches"]), started["next_offset"]
+    for _ in range(200):
+        more = call("search_read", {"search_id": started["search_id"], "offset": offset})
+        found += more["matches"]
+        offset = more["next_offset"]
+        if not more["running"] and offset == more["found"]:
+            break
+    assert any(row["path"] == "lines.txt" for row in found), found
+    listed = call("search_list", {})
+    assert any(s["search_id"] == started["search_id"] for s in listed["searches"]), listed
+    stopped = call("search_stop", {"search_id": started["search_id"]})
+    assert not stopped["running"], stopped
     config = call("get_config", {})
     changed = call("set_config_value", {"key": "max_concurrent", "value": config["max_concurrent"]})
     assert changed["max_concurrent"] == config["max_concurrent"], changed
+    refused = rpc("tools/call", {"name": "set_config_value",
+                                 "arguments": {"key": "allowedDirectories", "value": 1}})
+    content = refused.get("result", {}).get("structuredContent", {})
+    assert content.get("code") == "setting_not_changeable" and "broker.json" in content.get("next", ""), refused
 
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],
                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

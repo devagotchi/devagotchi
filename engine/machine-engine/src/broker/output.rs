@@ -50,7 +50,7 @@ impl Broker {
             earliest_retained_sequence: earliest,
             latest_sequence: record.latest_sequence,
             has_more: next_cursor < record.latest_sequence,
-            operation: record.view.clone(),
+            operation: operation.shown(),
         })
     }
 }

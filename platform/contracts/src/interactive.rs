@@ -90,6 +90,12 @@ pub struct InteractiveView {
     /// wait or take it over. Absent when nobody holds it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub writer_until_ms: Option<u64>,
+    /// Present while the program waits at a prompt: its output ends in one the broker knows (a
+    /// REPL's `>>> `, a shell's `$ `, PowerShell's `PS C:\> `, a `[y/N]` or `password:`
+    /// question) and nothing more came for a moment. The prompt's line, cut when long. Type
+    /// the answer with operation_input.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub awaiting_input: Option<String>,
 }
 
 /// A named key for `operation_input`. On a terminal each is the bytes a terminal sends;
@@ -230,11 +236,15 @@ impl crate::RequestBody {
             Self::ConfigSet(input) => input.key.clone(),
             Self::ProcessKill(input) => format!("pid {}", input.pid),
             Self::UrlRead(input) => input.url.clone(),
+            Self::SearchStart(input) => input.path.clone(),
+            Self::SearchRead(input) => input.search_id.clone(),
+            Self::SearchStop(input) => input.search_id.clone(),
             Self::OperationList(_)
             | Self::OperationsChanged(_)
             | Self::ConfigGet(_)
             | Self::ProcessList(_)
-            | Self::BrokerCapabilities(_) => String::new(),
+            | Self::BrokerCapabilities(_)
+            | Self::SearchList(_) => String::new(),
         }
     }
 
@@ -248,6 +258,10 @@ impl crate::RequestBody {
             Self::OperationGet(input) | Self::OperationCancel(input) => input.caller.as_ref(),
             Self::OperationRead(input) => input.caller.as_ref(),
             Self::OperationWait(input) => input.caller.as_ref(),
+            Self::SearchStart(input) => input.caller.as_ref(),
+            Self::SearchRead(input) => input.caller.as_ref(),
+            Self::SearchStop(input) => input.caller.as_ref(),
+            Self::SearchList(input) => input.caller.as_ref(),
             Self::OperationsChanged(_)
             | Self::FileRead(_)
             | Self::FileList(_)
@@ -277,6 +291,10 @@ impl crate::RequestBody {
             Self::OperationGet(input) | Self::OperationCancel(input) => Some(&mut input.caller),
             Self::OperationRead(input) => Some(&mut input.caller),
             Self::OperationWait(input) => Some(&mut input.caller),
+            Self::SearchStart(input) => Some(&mut input.caller),
+            Self::SearchRead(input) => Some(&mut input.caller),
+            Self::SearchStop(input) => Some(&mut input.caller),
+            Self::SearchList(input) => Some(&mut input.caller),
             Self::OperationsChanged(_)
             | Self::FileRead(_)
             | Self::FileList(_)

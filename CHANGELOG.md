@@ -15,6 +15,27 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Search sessions, prompts, settings and recent calls (increment 312)
+
+- New tools on both surfaces: `search_start`, `search_read`, `search_stop`, `search_list`. The
+  broker runs `search_files`' own search in the background and holds it (at most 8 searches,
+  4 running, 10000 matches each, dropped after 5 minutes unread), owned by the caller's
+  account. A hub with its own accounts refuses them (`not_granted`); `search_files` is
+  unchanged.
+- An interactive operation waiting at a prompt (python, node, a shell, PowerShell, cmd,
+  `[y/N]`, `password:`, a named REPL) says so in `interactive.awaiting_input` and in
+  `operation_list`'s `awaiting_input`, after 500 ms of quiet. `operation_wait` now also
+  answers when that becomes true: a wait on an interactive operation sitting at a prompt
+  returns at once instead of holding until the timeout.
+- `set_config_value` answers every Desktop Commander key (camelCase too): the three limits
+  change, `telemetry_enabled` takes only 0, the operator's keys refuse
+  `setting_not_changeable` and the absent ones `setting_not_supported`, each with `next`. Its
+  refusal schema is now `{code, message, next}`.
+- `get_recent_tool_calls` takes `since` (RFC 3339) and returns each call's `arguments` and
+  `output`, secrets redacted, cut to 1 KiB and 2 KiB, at most 64 KiB per answer
+  (`details_omitted`). Through a hub they come from that hub process's memory of its newest
+  1000 calls.
+
 ### bebop, the rules devtool (B0)
 
 - A new crate, `devtool/bebop` (the `bebop` binary, never shipped: `dist = false`). A rule is

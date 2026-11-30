@@ -13,7 +13,8 @@
 //! - `/join/<code>` and `/join/<code>.ps1`: the one line that installs and joins a machine
 //!   (`join`); `/dist`: the builds machines install and update from (`downloads`).
 //! - MCP tools, through `crate::hub`: `machines`, `machine_add`, `machine_update`, `run`,
-//!   `operation_*` and the file tools (`run`, `files`, `search`, `update`), and a machine's
+//!   `operation_*` and the file tools (`run`, `files`, `search`, `update`), search sessions
+//!   (`search_start`, `search_read`, `search_stop`, `search_list`: `searches`), and a machine's
 //!   settings, processes and whether its broker answers (`system`: `machine_inspect`), and
 //!   the caller's own calls to them (`history`, from the audit); `machine_router` puts the
 //!   routers here together.
@@ -46,6 +47,7 @@ mod operations;
 mod routes;
 pub mod run;
 pub mod search;
+pub mod searches;
 pub mod system;
 #[cfg(test)]
 mod tests;
@@ -63,6 +65,7 @@ impl crate::mcp::Hub {
             + Self::run_router()
             + Self::files_router()
             + Self::search_router()
+            + Self::searches_router()
             + Self::system_router()
             + Self::history_router()
     }

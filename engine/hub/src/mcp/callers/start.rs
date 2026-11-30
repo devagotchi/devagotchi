@@ -85,6 +85,18 @@ impl Hub {
                     "account process control requires the original enrolled admission",
                 )),
             },
+            // Account file access admits one file request at a time and holds no session
+            // (`callers/files`), so a search held between calls is not admitted there.
+            (
+                _,
+                RequestBody::SearchStart(_)
+                | RequestBody::SearchRead(_)
+                | RequestBody::SearchStop(_)
+                | RequestBody::SearchList(_),
+            ) if account_backed => Err(BridgeError::new(
+                "not_granted",
+                "search sessions are not admitted through account access yet; use search_files, whose pages are",
+            )),
             (_, body) => self.send_hinted(route, body).await,
         }
     }

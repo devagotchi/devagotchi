@@ -153,7 +153,9 @@ impl Links {
             | ResponseBody::Processes(_)
             | ResponseBody::Killed(_)
             | ResponseBody::Url(_)
-            | ResponseBody::Capabilities(_) => return,
+            | ResponseBody::Capabilities(_)
+            | ResponseBody::SearchResults(_)
+            | ResponseBody::Searches(_) => return,
         };
         let state = serde_json::to_value(&view.state)
             .ok()

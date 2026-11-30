@@ -20,6 +20,7 @@ export type OperationState =
   | "interrupted"
   | "unknown";
 export type ListScope = "mine" | "account";
+export type SearchTarget = "names" | "contents";
 /**
  * A named key for `operation_input`. On a terminal each is the bytes a terminal sends;
  * on a pipe `enter` is a newline, `ctrl_c` and `ctrl_backslash` signal the program (on
@@ -87,7 +88,13 @@ export interface BrokerContracts {
   read_input: ReadInput;
   resize_input: ResizeInput;
   revision: Revision;
+  search_list: SearchList;
+  search_list_input: SearchListInput;
   search_page: SearchPage;
+  search_read_input: SearchReadInput;
+  search_results: SearchResults;
+  search_start_input: SearchStartInput;
+  search_stop_input: SearchStopInput;
   send_input: SendInput;
   start_input: StartInput;
   start_output: StartOutput;
@@ -157,7 +164,11 @@ export interface ChangesInput {
 export interface ConfigGetInput {}
 export interface ConfigSetInput {
   /**
-   * One of `output_limit_bytes`, `max_operations`, `max_concurrent`.
+   * `output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or
+   * `telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,
+   * `exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,
+   * `file_read_line_limit` and `file_write_line_limit` are refused with where they are set
+   * or what to do instead. camelCase (`allowedDirectories`) is read as snake_case.
    */
   key: string;
   /**
@@ -634,6 +645,13 @@ export interface OperationView {
  */
 export interface InteractiveView {
   /**
+   * Present while the program waits at a prompt: its output ends in one the broker knows (a
+   * REPL's `>>> `, a shell's `$ `, PowerShell's `PS C:\> `, a `[y/N]` or `password:`
+   * question) and nothing more came for a moment. The prompt's line, cut when long. Type
+   * the answer with operation_input.
+   */
+  awaiting_input?: string | null;
+  /**
    * The terminal's current size (terminal mode).
    */
   cols: number;
@@ -670,6 +688,11 @@ export interface OperationsPage {
   operations: OperationSummary[];
 }
 export interface OperationSummary {
+  /**
+   * Present while an interactive operation waits at a prompt: the prompt (see
+   * `InteractiveView::awaiting_input`).
+   */
+  awaiting_input?: string | null;
   created_at_ms: number;
   /**
    * Bounded display preview only. Execute only the exact argv from the canonical request.
@@ -821,6 +844,28 @@ export interface ResizeInput {
 export interface Revision {
   revision: number;
 }
+export interface SearchList {
+  /**
+   * The caller's account's searches, newest first.
+   */
+  searches: SearchSummary[];
+}
+export interface SearchSummary {
+  complete: boolean;
+  found: number;
+  path: string;
+  pattern: string;
+  read_at_ms: number;
+  running: boolean;
+  search_id: string;
+  /**
+   * When it started and when it was last started or read, ms since the epoch.
+   */
+  started_at_ms: number;
+  stopped_by?: string | null;
+  target: SearchTarget;
+}
+export interface SearchListInput {}
 export interface SearchPage {
   /**
    * True when the whole search is done; false with `next_cursor` when there is more.
@@ -877,6 +922,122 @@ export interface SearchMatch {
    * The matching line, without its line ending; a very long line is cut.
    */
   text?: string | null;
+}
+export interface SearchReadInput {
+  /**
+   * The first match to return, counted from 0: the last answer's `next_offset` (default 0).
+   */
+  offset?: number;
+  /**
+   * Most matches this answer carries, 1..=500 (default 100).
+   */
+  page_size?: number;
+  /**
+   * The search ID returned by search_start.
+   */
+  search_id: string;
+}
+/**
+ * One page of a search session's matches, and how the search stands.
+ */
+export interface SearchResults {
+  /**
+   * True when the whole tree was searched.
+   */
+  complete: boolean;
+  /**
+   * The search's own failure, when `stopped_by` is `error`: its code and message.
+   */
+  error?: string | null;
+  /**
+   * Files whose contents were read (contents searches), and files that could not be
+   * searched (unreadable, binary, or over 8 MiB).
+   */
+  files_searched: number;
+  files_skipped: number;
+  /**
+   * Matches found so far.
+   */
+  found: number;
+  /**
+   * In the order they were found, from `offset`.
+   */
+  matches: SearchMatch[];
+  /**
+   * Pass as `offset` to search_read for the matches after these.
+   */
+  next_offset: number;
+  /**
+   * Where these matches start, counted from 0.
+   */
+  offset: number;
+  /**
+   * The searched directory's canonical path.
+   */
+  path: string;
+  /**
+   * Whether the search is still looking: read again later for more.
+   */
+  running: boolean;
+  /**
+   * Pass to search_read, search_stop.
+   */
+  search_id: string;
+  /**
+   * Why it ended before the whole tree: `max_results`, `stopped` (search_stop), `idle`
+   * (nobody read it), or `error` (see `error`).
+   */
+  stopped_by?: string | null;
+}
+export interface SearchStartInput {
+  /**
+   * Match case exactly; by default case is ignored.
+   */
+  case_sensitive?: boolean;
+  /**
+   * Lines of context before and after each content match, 0..=5.
+   */
+  context_lines?: number;
+  /**
+   * Only files whose name matches this glob, such as `*.rs` or `*.{ts,tsx}`.
+   */
+  glob?: string | null;
+  /**
+   * Also search hidden files and what .gitignore excludes (both are skipped by default,
+   * as git and ripgrep skip them).
+   */
+  include_ignored?: boolean;
+  /**
+   * Most matches the search keeps before it stops, 1..=10000 (default 1000).
+   */
+  max_results?: number;
+  /**
+   * Most matches this answer carries, 1..=500 (default 100); read the rest with
+   * search_read.
+   */
+  page_size?: number;
+  /**
+   * Directory to search (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+  /**
+   * What to look for: plain text, or a regular expression with `regex`.
+   */
+  pattern: string;
+  /**
+   * Read `pattern` as a regular expression (Rust syntax, like ripgrep's).
+   */
+  regex?: boolean;
+  /**
+   * `names` (default) or `contents`.
+   */
+  target?: "names" | "contents";
+}
+export interface SearchStopInput {
+  /**
+   * The search ID returned by search_start.
+   */
+  search_id: string;
 }
 export interface SendInput {
   /**

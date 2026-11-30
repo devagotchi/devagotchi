@@ -5,9 +5,9 @@
 //! which says nothing yet about the broker behind it.
 
 use devagotchi_contracts::{
-    BridgeError, BrokerCapabilities, CapabilitiesInput, ConfigGetInput, ConfigSetInput, ConfigView,
-    ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage, RequestBody, ResponseBody,
-    UrlContent, UrlReadInput, describe,
+    BridgeError, BrokerCapabilities, CapabilitiesInput, ConfigGetInput, ConfigRefusal,
+    ConfigSetInput, ConfigView, ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage,
+    RequestBody, ResponseBody, UrlContent, UrlReadInput, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -30,7 +30,11 @@ pub struct MachineInput {
 pub struct SetConfigInput {
     /// The machine, by its name from `machines`.
     pub machine: String,
-    /// One of `output_limit_bytes`, `max_operations`, `max_concurrent`.
+    /// `output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or
+    /// `telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,
+    /// `exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,
+    /// `file_read_line_limit` and `file_write_line_limit` are refused with where they are set
+    /// or what to do instead. camelCase (`allowedDirectories`) is read as snake_case.
     pub key: String,
     /// The new value, a whole number.
     pub value: u64,
@@ -131,17 +135,19 @@ impl Hub {
         &self,
         Parameters(input): Parameters<SetConfigInput>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<ConfigView>, Json<BridgeError>> {
+    ) -> Result<Json<ConfigView>, Json<ConfigRefusal>> {
+        let refused = |Json(error): Json<BridgeError>| Json(ConfigRefusal::of(error, &input.key));
         let body = RequestBody::ConfigSet(ConfigSetInput {
-            key: input.key,
+            key: input.key.clone(),
             value: input.value,
         });
         match self
             .call("set_config_value", &input.machine, body, context)
-            .await?
+            .await
         {
-            ResponseBody::Config(view) => Ok(Json(view)),
-            other => Err(unexpected_response("config", &other)),
+            Ok(ResponseBody::Config(view)) => Ok(Json(view)),
+            Ok(other) => Err(refused(unexpected_response("config", &other))),
+            Err(error) => Err(refused(error)),
         }
     }
 

@@ -78,7 +78,11 @@ impl Broker {
             | RequestBody::FileDelete(_)
             | RequestBody::FileSearch(_)
             | RequestBody::OperationInput(_)
-            | RequestBody::OperationResize(_) => (
+            | RequestBody::OperationResize(_)
+            | RequestBody::SearchStart(_)
+            | RequestBody::SearchRead(_)
+            | RequestBody::SearchStop(_)
+            | RequestBody::SearchList(_) => (
                 "system request",
                 Err(BridgeError::new("internal_error", "not a system request")),
             ),

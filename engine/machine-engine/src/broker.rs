@@ -77,6 +77,8 @@ struct Operation {
     launch: Option<String>,
     /// The root process, while it runs (not journaled: a recovered PID is never trusted).
     pid: Option<u32>,
+    /// When its last output came, while it runs: a prompt counts after a quiet moment (`prompt`).
+    heard: Option<Instant>,
 }
 
 struct State {
@@ -107,6 +109,7 @@ pub(crate) struct Shared {
     roster: watch::Sender<u64>,
     waiters: Semaphore,
     file_mutations: files::MutationGate,
+    searches: searches::Searches,
 }
 
 pub struct Broker {
@@ -242,6 +245,7 @@ impl Broker {
                 roster: watch::channel(0).0,
                 waiters: Semaphore::new(MAX_WAITERS),
                 file_mutations: Default::default(),
+                searches: Default::default(),
             }),
         }))
     }
@@ -306,146 +310,15 @@ impl Broker {
             | RequestBody::ProcessKill(_)
             | RequestBody::UrlRead(_)
             | RequestBody::BrokerCapabilities(_)) => self.on_system(request).await,
+            request @ (RequestBody::SearchStart(_)
+            | RequestBody::SearchRead(_)
+            | RequestBody::SearchStop(_)
+            | RequestBody::SearchList(_)) => self.on_searches(request).await,
         }
-    }
-
-    /// Answer when the operation settles (or, with `output_after`, when output past that
-    /// sequence exists), or at `timeout_ms` unchanged. It sleeps on the broker's change
-    /// signal: nothing is re-read until something changed.
-    async fn wait(&self, input: WaitInput) -> BridgeResult<OperationView> {
-        let id = validate_id(&input.operation_id)?;
-        if !(1..=MAX_WAIT_MS).contains(&input.timeout_ms) {
-            return Err(invalid(format!("timeout_ms must be 1..={MAX_WAIT_MS}")));
-        }
-        let Ok(_waiting) = self.shared.waiters.try_acquire() else {
-            return Err(BridgeError::new(
-                "wait_busy",
-                format!(
-                    "this broker is already holding {MAX_WAITERS} waits; use operation_get, or wait again shortly"
-                ),
-            ));
-        };
-        let mut changes = self.shared.changes.subscribe();
-        let until = Instant::now() + Duration::from_millis(input.timeout_ms);
-        loop {
-            changes.borrow_and_update();
-            {
-                let state = self.shared.lock();
-                let operation = reach(&state.operations, &id, input.caller.as_ref())?;
-                let record = &operation.record;
-                let settled = record.view.state.terminal() && !operation.active;
-                let output = input
-                    .output_after
-                    .is_some_and(|after| record.latest_sequence > after);
-                if settled || output {
-                    return Ok(record.view.clone());
-                }
-            }
-            match tokio::time::timeout_at(until, changes.changed()).await {
-                Ok(Ok(())) => {}
-                // The deadline, or a broker going away: answer with what is there now.
-                _ => return self.get(&id, input.caller.as_ref()),
-            }
-        }
-    }
-
-    /// Answer when the operations revision differs from `after_revision`, or at
-    /// `timeout_ms` with it unchanged.
-    async fn operations_changed(&self, input: ChangesInput) -> BridgeResult<Revision> {
-        if !(1..=MAX_WAIT_MS).contains(&input.timeout_ms) {
-            return Err(invalid(format!("timeout_ms must be 1..={MAX_WAIT_MS}")));
-        }
-        let mut roster = self.shared.roster.subscribe();
-        let current = *roster.borrow_and_update();
-        if input.after_revision != Some(current) {
-            return Ok(Revision { revision: current });
-        }
-        let Ok(_waiting) = self.shared.waiters.try_acquire() else {
-            return Err(BridgeError::new(
-                "wait_busy",
-                format!("this broker is already holding {MAX_WAITERS} waits; wait again shortly"),
-            ));
-        };
-        let _ = timeout(Duration::from_millis(input.timeout_ms), roster.changed()).await;
-        Ok(Revision {
-            revision: *roster.borrow(),
-        })
-    }
-
-    fn get(&self, id: &str, caller: Option<&Caller>) -> BridgeResult<OperationView> {
-        let id = validate_id(id)?;
-        let state = self.shared.lock();
-        Ok(reach(&state.operations, &id, caller)?.record.view.clone())
-    }
-
-    fn list(&self, input: ListInput) -> BridgeResult<OperationsPage> {
-        if !(1..=MAX_LIST_LIMIT).contains(&input.limit) {
-            return Err(invalid(format!("limit must be 1..={MAX_LIST_LIMIT}")));
-        }
-        let scope = input.scope.unwrap_or_default();
-        let state = self.shared.lock();
-        let mut operations: Vec<_> = state
-            .operations
-            .values()
-            .filter(|operation| {
-                visible(
-                    operation.record.owner.as_ref(),
-                    input.caller.as_ref(),
-                    scope,
-                )
-            })
-            .map(|operation| &operation.record.view)
-            .collect();
-        operations.sort_by(|left, right| {
-            right
-                .created_at_ms
-                .cmp(&left.created_at_ms)
-                .then_with(|| right.operation_id.cmp(&left.operation_id))
-        });
-        let offset = usize::try_from(input.offset)
-            .unwrap_or(usize::MAX)
-            .min(operations.len());
-        let end = offset
-            .saturating_add(input.limit as usize)
-            .min(operations.len());
-        let summaries = operations[offset..end]
-            .iter()
-            .map(|operation| {
-                // JSON quoting makes control characters and argument boundaries visible;
-                // this preview is plain text and is never parsed back into a command.
-                let mut display = std::iter::once(&operation.executable)
-                    .chain(operation.args.iter())
-                    .map(|part| serde_json::to_string(part).expect("Strings are serializable"))
-                    .collect::<Vec<_>>()
-                    .join(" ");
-                if display.len() > 512 {
-                    let mut boundary = 509;
-                    while !display.is_char_boundary(boundary) {
-                        boundary -= 1;
-                    }
-                    display.truncate(boundary);
-                    display.push('…');
-                }
-                OperationSummary {
-                    operation_id: operation.operation_id.clone(),
-                    state: operation.state.clone(),
-                    created_at_ms: operation.created_at_ms,
-                    updated_at_ms: operation.updated_at_ms,
-                    display_command: display,
-                    interactive: operation
-                        .interactive
-                        .as_ref()
-                        .map(|interactive| interactive.mode),
-                }
-            })
-            .collect();
-        Ok(OperationsPage {
-            operations: summaries,
-            next_offset: (end < operations.len()).then_some(end as u64),
-        })
     }
 
     pub async fn shutdown(&self) {
+        self.shared.searches.stop_all();
         {
             let mut state = self.shared.lock();
             state.closing = true;
@@ -675,6 +548,7 @@ impl Shared {
             text,
         };
         operation.record.latest_sequence = sequence;
+        operation.heard = Some(Instant::now());
         operation.retained_bytes += frame.bytes.len();
         operation.record.frames.push_back(frame.clone());
         while operation.retained_bytes > output_limit || operation.record.frames.len() > MAX_FRAMES
@@ -772,12 +646,16 @@ pub(crate) use remote::ControlPermit;
 mod files;
 mod history;
 mod input;
+mod listing;
 mod normalize;
 mod output;
+mod prompt;
 mod recover;
 mod remote;
+mod searches;
 mod settings;
 mod start;
 mod system;
+mod waiting;
 use input::{deliver, input_closed, input_steps, no_caller};
 use settings::Limits;

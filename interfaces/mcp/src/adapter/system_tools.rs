@@ -2,9 +2,9 @@
 //! processes, and a web address read from the machine, each one request to this user's broker.
 
 use devagotchi_contracts::{
-    BridgeError, BrokerCapabilities, CapabilitiesInput, ConfigGetInput, ConfigSetInput, ConfigView,
-    ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage, RequestBody, ResponseBody,
-    UrlContent, UrlReadInput, describe,
+    BridgeError, BrokerCapabilities, CapabilitiesInput, ConfigGetInput, ConfigRefusal,
+    ConfigSetInput, ConfigView, ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage,
+    RequestBody, ResponseBody, UrlContent, UrlReadInput, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -66,10 +66,13 @@ impl BridgeAdapter {
         &self,
         Parameters(input): Parameters<ConfigSetInput>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<ConfigView>, Json<BridgeError>> {
-        match self.request(RequestBody::ConfigSet(input), context).await? {
-            ResponseBody::Config(view) => Ok(Json(view)),
-            other => Err(Json(unexpected("config", &other))),
+    ) -> Result<Json<ConfigView>, Json<ConfigRefusal>> {
+        let key = input.key.clone();
+        let refused = |error: BridgeError| Json(ConfigRefusal::of(error, &key));
+        match self.request(RequestBody::ConfigSet(input), context).await {
+            Ok(ResponseBody::Config(view)) => Ok(Json(view)),
+            Ok(other) => Err(refused(unexpected("config", &other))),
+            Err(Json(error)) => Err(refused(error)),
         }
     }
 

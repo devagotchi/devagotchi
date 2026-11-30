@@ -72,10 +72,12 @@ impl ServerHandler for Hub {
             return Ok(answer.into());
         }
         let tool = request.name.clone();
+        let arguments = request.arguments.clone();
         let router = Self::router();
         let known = router.get(&tool).is_some();
         let call = rmcp::handler::server::tool::ToolCallContext::new(self, request, context);
-        let raw = router.call(call).await;
+        // The call's own audit line names it, so its arguments and output are kept by it.
+        let (raw, line) = crate::ops::audit::details::watching(router.call(call)).await;
         if devagotchi_mcp::arguments::refused_arguments(known, &raw).is_some()
             && let Some(subject) = &subject
         {
@@ -83,6 +85,15 @@ impl ServerHandler for Hub {
                 .await;
         }
         let answer = devagotchi_mcp::arguments::coded(known, raw);
+        if let Some(line) = line {
+            self.audit.keep_detail(
+                line,
+                crate::ops::audit::details::Detail {
+                    arguments: devagotchi_mcp::recent::arguments(arguments.as_ref()),
+                    output: devagotchi_mcp::recent::output(&answer),
+                },
+            );
+        }
         // Notes left for this caller ride the answer to whatever it just called.
         let mut answer = answer;
         if delivers

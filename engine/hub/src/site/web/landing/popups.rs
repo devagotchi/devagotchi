@@ -177,6 +177,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Finds files by name, or lines inside them, as ripgrep would.",
             ),
             (
+                &["search_start", "search_read", "search_stop", "search_list"],
+                "Runs a big search in the background, read a page at a time while it goes on.",
+            ),
+            (
                 &["write_file", "edit_file"],
                 "Writes a file whole, never half-written, or replaces exact text in one.",
             ),

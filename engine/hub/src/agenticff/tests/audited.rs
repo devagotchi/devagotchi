@@ -12,7 +12,10 @@ use crate::ops::audit::Recorded;
 
 /// The one line `tool` left for the member, or a panic naming what was there.
 async fn only_line(audit: &crate::ops::audit::Audit, tool: &str) -> Recorded {
-    let (lines, matched) = audit.calls_of(MEMBER, Some(tool), None, 10).await.unwrap();
+    let (lines, matched) = audit
+        .calls_of(MEMBER, Some(tool), None, None, 10)
+        .await
+        .unwrap();
     assert_eq!(matched, 1, "{tool}: {lines:?}");
     lines.into_iter().next().unwrap()
 }

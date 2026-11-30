@@ -11,6 +11,7 @@ mod grants;
 mod history;
 mod interactive;
 mod search;
+mod searches;
 mod system;
 mod web;
 pub use ai::*;
@@ -20,6 +21,7 @@ pub use grants::*;
 pub use history::*;
 pub use interactive::*;
 pub use search::*;
+pub use searches::*;
 pub use system::*;
 pub use web::*;
 
@@ -167,6 +169,10 @@ pub struct OperationSummary {
     /// How an interactive operation takes input; absent for one that takes none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interactive: Option<InputMode>,
+    /// Present while an interactive operation waits at a prompt: the prompt (see
+    /// `InteractiveView::awaiting_input`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub awaiting_input: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -327,6 +333,10 @@ pub enum RequestBody {
     OperationInput(SendInput),
     OperationResize(ResizeInput),
     BrokerCapabilities(CapabilitiesInput),
+    SearchStart(SearchStartInput),
+    SearchRead(SearchReadInput),
+    SearchStop(SearchStopInput),
+    SearchList(SearchListInput),
 }
 
 impl RequestBody {
@@ -359,7 +369,11 @@ impl RequestBody {
             | Self::UrlRead(_)
             | Self::OperationInput(_)
             | Self::OperationResize(_)
-            | Self::BrokerCapabilities(_) => std::time::Duration::ZERO,
+            | Self::BrokerCapabilities(_)
+            | Self::SearchStart(_)
+            | Self::SearchRead(_)
+            | Self::SearchStop(_)
+            | Self::SearchList(_) => std::time::Duration::ZERO,
         }
     }
 }
@@ -396,6 +410,8 @@ pub enum ResponseBody {
     Killed(ProcessKilled),
     Url(UrlContent),
     Capabilities(BrokerCapabilities),
+    SearchResults(SearchResults),
+    Searches(SearchList),
 }
 
 impl ResponseBody {
@@ -420,6 +436,8 @@ impl ResponseBody {
             Self::Killed(_) => "killed",
             Self::Url(_) => "url",
             Self::Capabilities(_) => "capabilities",
+            Self::SearchResults(_) => "search_results",
+            Self::Searches(_) => "searches",
         }
     }
 }

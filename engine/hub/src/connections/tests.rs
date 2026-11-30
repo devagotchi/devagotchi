@@ -193,7 +193,7 @@ async fn run(store: Option<&str>) {
     let (lines, matched) = hub
         .hub
         .audit
-        .calls_of(&subject, Some("connection_call"), None, 10)
+        .calls_of(&subject, Some("connection_call"), None, None, 10)
         .await
         .unwrap();
     assert_eq!(matched, 1, "{lines:?}");

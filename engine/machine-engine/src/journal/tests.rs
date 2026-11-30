@@ -123,6 +123,7 @@ fn an_interactive_operations_owner_and_input_state_outlive_a_restart() {
             rows: 24,
             input_open: true,
             writer_until_ms: None,
+            awaiting_input: None,
         }),
     };
     {

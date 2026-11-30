@@ -25,9 +25,19 @@ and jobs belong to the machine's broker, so they outlive this conversation.
   account's jobs on a machine, also from before a restart.
 - **Programs that ask for input** (a prompt, a REPL, a sign-in): `operation_start` with
   `interactive`, then `operation_input` (text, then keys such as `enter` or `ctrl_c`) and
-  `operation_wait` from the cursor it returns. Never type a secret for the person: ask them.
+  `operation_wait` from the cursor it returns; the wait also answers when the program waits
+  at a prompt (`interactive.awaiting_input` names it). Never type a secret for the person:
+  ask them.
 - **Files**: `read_file`, `read_multiple_files`, `read_image`, `list_directory`,
   `get_file_info`, `write_file`, `edit_file`, `create_directory`, `move_file`.
+- **Search**: `search_files` finds files by name or lines inside them, a page a call. For a
+  big tree, `search_start` searches in the background: read on with `search_read` from its
+  `next_offset`, stop it with `search_stop`, and `search_list` shows yours.
+- **Settings and history**: `get_config` reads a machine's broker settings and
+  `set_config_value` changes its limits; a setting that is the person's (the workspace, what
+  may run) comes back refused with `next` saying where they change it. `get_recent_tool_calls`
+  shows your last calls with their arguments and output, secrets redacted (`since` narrows by
+  time).
 
 ## Ask first
 
