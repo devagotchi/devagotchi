@@ -34,7 +34,7 @@
 |---|---|---|---|---|---|---|
 | Claude Code | `.claude-plugin/plugin.json`, marketplace `.claude-plugin/marketplace.json` | `mcpServers` inline: `${user_config.hub_url}/mcp`, seat header `claude` | yes | yes | not rendered by Claude Code | monitors (experimental), channels |
 | claude.ai, Desktop, Cowork | the same plugin, synced | yes | yes | no | yes | no |
-| Codex | `.codex-plugin/plugin.json`, marketplace `.agents/plugins/marketplace.json`; MCP from `.mcp.json` | fixed hosted hub, no seat header (not documented) | yes | yes, after the person trusts them; plugins with hooks are kept out of the public directory | not documented | not documented |
+| Codex | `.codex-plugin/plugin.json` (`"skills": "./skills/"`), marketplace `.agents/plugins/marketplace.json`; no connector shipped: a plugin cannot ask for a value or have its server's URL changed, so the person adds their hub with `codex mcp add` (F1) | the person's own hub, added by `codex mcp add`; no seat header (not documented) | yes | yes, after the person trusts them; plugins with hooks are kept out of the public directory | not documented | not documented |
 | Grok Build | reads Claude Code marketplaces and plugins (its docs; paths not documented) | from `.mcp.json` | yes | yes (`GROK_PLUGIN_ROOT`) | not documented | not documented |
 
 Doc sources: code.claude.com/docs/en/plugins-reference, /plugin-marketplaces, /mcp;
@@ -74,7 +74,31 @@ they are (Grok remains in G1, G5 and G7 until the operator says otherwise; it is
 | G12 | **The local UI: optimised visual components on the user's machine**, not pages served by the hub: drawn by the plugin from local state and the hub's API (path row 5.6), small enough to stay open beside the work; the same components in each client that can show them, a terminal rendering for the CLI. Where their dynamic state is kept is an open decision (LiftOffDB, [editions](../../docs/editions.md)); until it is made they keep none of their own and read the hub | G11 | a component test per view; start-up and memory measured on Linux and Windows; the operator's review | not started |
 | G13 | **Cues from local signals**: the plugin watches signals on the machine (a test run, a build, a commit, a hook firing) and raises a prompt or cue from them; a test run raises at least a factoid that captures a lesson learned working with AI. Nothing is read or kept before the person opts in ([DG-CAPTURE-1](../../docs/capture.md)), and a factoid stays on the machine unless the person sends it to their hub | G12 | a recorded test run raises its factoid; with capture off, nothing is raised or kept | not started |
 | G14 | **Deterministic first**: every cue is machine code (rules over the signal, no model call) unless its rule names an AI step, and each AI step says why it pays; the dev build's tool-call record (path 5.8) counts, per cue, whether a model was called and its tokens | G13, path 5.8 | a test per cue proves no model call where the rule names none; the per-cue count on the page | not started |
-| G15 | **On connect, the user's own instance**: the plugin asks where the person's hub is and shows it: self-hosted on their own domain, a VM with a subdomain provided for them, or Shippin's free or paid tiers. The person enters or picks it; no hostname is a default in the plugin, its manifests or its examples | G11, free-edition V1; cloud C9 for the provided subdomain and the Shippin tiers | install tests: a fresh plugin names no hub until the person gives one; each of the three kinds reaches its hub | not started |
+| G15 | **On connect, the user's own instance**: the plugin asks where the person's hub is and shows it: self-hosted on their own domain, a VM with a subdomain provided for them, or Shippin's free or paid tiers. The person enters or picks it; no hostname is a default in the plugin, its manifests or its examples | G11, free-edition V1; cloud C9 for the provided subdomain and the Shippin tiers | install tests: a fresh plugin names no hub until the person gives one; each of the three kinds reaches its hub | in progress: F1 below, `increment-305/plugin-onboarding` |
+
+
+### First connect: hosted or self-hosted (operator, 2026-11-29)
+
+The operator's order: first Desktop Commander and a solo founder, through this plugin in Claude
+and Codex. On install the plugin guides the AI to ask: self-hosted or hosted?
+
+Decided by the operator on 2026-11-29:
+- **Self-hosted** means the person gives their hub's URL, and a port only if it is not the
+  default (443, the hub behind its edge).
+- **The AI's session** from a sign-in link lasts 1, 8 or 24 hours, chosen by the person; 8 is
+  the default.
+- **Sign-in:** Devagotchi's own (email link, passkeys), and Google through shippin.ai, until
+  Nomen's alpha is ready.
+
+| Milestone | Task | Maps to | Acceptance evidence | State |
+|---|---|---|---|---|
+| F1 | The question at install. Claude Code asks for the hub address (required, no default); Codex brings the skills and no connector, since a Codex plugin can neither ask for a value nor have its server's URL changed (OpenAI's plugin and MCP docs, 2026-11-29); the **connect** skill asks hosted or self-hosted, checks `<hub>/.well-known/oauth-protected-resource/mcp`, connects the client (`/plugin configure`, or `codex mcp add` and `codex mcp login`), signs in and confirms with `whoami` | G15, G2 | `plugins` tests (no manifest names a hub; the steps shown; every tool named is served), `claude plugin validate` | in progress |
+| F2 | Self-hosted setup UI: the hub's connect page shows each client's exact lines with this hub's address filled in; later the same view in the chat (MCP Apps, on ColdLight) | G2, G3 | workflow and browser tests | not started |
+| F3 | Hosted in one click: the unsecured free account (exists), the email the AI fills in, confirmed by the person signing in with Google through shippin.ai or an email link | free-edition D1, D1a, D1b | sign-in tests with a test identity provider | not started |
+| F4 | The AI's time-boxed session: the AI pastes a link, the person signs in and picks 1, 8 or 24 hours, and the session the AI rides ends then, with no refresh past it | new; the hub's device flow | OAuth tests on the bound; e2e | not started |
+| F5 | Desktop Commander on the person's machine: `machine_add` without sudo, approved on the phone; the missing tools | free-edition D2, D3; [parity](../docs/desktop-commander-parity.md) | e2e on Linux and Windows | not started |
+| F6 | Growing the account: TOTP beside passkeys; machine identities beyond the link key | free-edition D7 | identity tests | not started |
+| F7 | The whole journey as one test: install, choose, sign in through a test identity provider, the bounded session, a machine connected, Desktop Commander tools run; then the operator's run on their own server and phone | G9 | `tests/first_connect.py` green in CI; the operator's receipt here | not started |
 
 ### The marketplace gate (G9)
 

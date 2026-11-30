@@ -62,7 +62,7 @@ fn every_tool_a_skill_names_is_one_the_hub_serves() {
         "move_",
     ];
     let mut named = 0;
-    for skill in ["agenticff", "machines"] {
+    for skill in ["agenticff", "machines", "connect"] {
         let body = text(&format!("plugins/devagotchi/skills/{skill}/SKILL.md"));
         assert!(
             body.starts_with(&format!("---\nname: {skill}\ndescription: ")),
@@ -85,22 +85,19 @@ fn every_tool_a_skill_names_is_one_the_hub_serves() {
 }
 
 #[test]
-fn the_connector_names_a_placeholder_hub_and_claude_names_its_seat() {
-    let hub = "https://hub.example.com";
-    // The shared address is a placeholder. A person sets their own hub; nothing here
-    // points at a hosted service until they do.
-    let shared = json("plugins/devagotchi/.mcp.json");
-    assert_eq!(shared["mcpServers"]["devagotchi"]["type"], "http");
-    assert_eq!(
-        shared["mcpServers"]["devagotchi"]["url"],
-        format!("{hub}/mcp")
-    );
-    assert!(!shared.to_string().contains("app.devagotchi.com"));
-    // Claude Code's manifest replaces it by name: the hub the person set, as Claude's seat.
+fn no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat() {
+    // Plugins plan G15: the person chooses their hub (hosted, or their own address); no
+    // manifest carries a default. Claude Code asks at install, and refuses an empty answer.
     let claude = json("plugins/devagotchi/.claude-plugin/plugin.json");
     assert_eq!(claude["name"], "devagotchi");
-    assert_eq!(claude["userConfig"]["hub_url"]["default"], hub);
+    let hub_url = &claude["userConfig"]["hub_url"];
+    assert!(
+        hub_url.get("default").is_none(),
+        "no default hub: {hub_url}"
+    );
+    assert_eq!(hub_url["required"], true);
     let server = &claude["mcpServers"]["devagotchi"];
+    assert_eq!(server["type"], "http");
     assert_eq!(server["url"], "${user_config.hub_url}/mcp");
     let seat = server["headers"]["X-Devagotchi-Seat"].as_str().unwrap();
     assert_eq!(seat, "claude");
@@ -110,6 +107,20 @@ fn the_connector_names_a_placeholder_hub_and_claude_names_its_seat() {
         Some(seat.to_string()),
         "the hooks' --as auto names the same seat as the connector"
     );
+    // A Codex plugin cannot ask for a value or have its server's URL changed, so it ships the
+    // skills and no connector: the connect skill adds the person's hub with `codex mcp add`.
+    assert!(!root().join("plugins/devagotchi/.mcp.json").exists());
+    let codex = json("plugins/devagotchi/.codex-plugin/plugin.json");
+    assert_eq!(codex["skills"], "./skills/");
+    assert!(codex.get("mcpServers").is_none(), "{codex}");
+    let connect = text("plugins/devagotchi/skills/connect/SKILL.md");
+    for step in [
+        "codex mcp add devagotchi --url <hub>/mcp",
+        "/plugin configure devagotchi@devagotchi",
+    ] {
+        assert!(connect.contains(step), "the connect skill shows `{step}`");
+    }
+    assert!(!format!("{claude}{codex}{connect}").contains("example.com"));
 }
 
 #[test]

@@ -16,5 +16,6 @@
     "board",
     "machines",
     "approvals"
-  ]
+  ],
+  "skills": "./skills/"
 }
