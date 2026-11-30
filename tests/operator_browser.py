@@ -126,7 +126,7 @@ class Person:
                 urllib.parse.urlencode({
                     "client_id": client, "redirect_uri": REDIRECT, "code_challenge": challenge,
                     "resource": resource, "scope": "mcp offline_access", "state": "s1",
-                    "decision": "approve",
+                    "decision": "approve", "session_hours": "8",
                 }).encode(),
                 {**cookies, "Origin": hub, "Content-Type": "application/x-www-form-urlencoded"},
             )

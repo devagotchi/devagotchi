@@ -12,6 +12,7 @@ use axum::{
 use crate::AppState;
 
 pub(crate) mod agents;
+pub(crate) mod ai_session;
 pub(crate) mod claim;
 pub(crate) mod device;
 pub(crate) mod email;

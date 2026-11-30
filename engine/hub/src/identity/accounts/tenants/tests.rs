@@ -321,32 +321,23 @@ async fn an_unsecured_account_connects_only_so_many_ai_apps() {
             .unwrap();
         let verifier = "v".repeat(43);
         let challenge = crate::identity::accounts::oauth::s256(&verifier);
-        let code = accounts
-            .issue_code(
+        let issue = || {
+            accounts.issue_code(
                 &client.id,
                 &account.id,
                 &client.redirect_uris[0],
                 &challenge,
                 "r",
                 "mcp",
+                crate::config::AiSession::default(),
             )
-            .await
-            .unwrap();
+        };
+        let code = issue().await.unwrap();
         accounts
             .exchange_code(&code, &client.id, &client.redirect_uris[0], &verifier, None)
             .await
             .unwrap();
-        let second = accounts
-            .issue_code(
-                &client.id,
-                &account.id,
-                &client.redirect_uris[0],
-                &challenge,
-                "r",
-                "mcp",
-            )
-            .await
-            .unwrap_err();
+        let second = issue().await.unwrap_err();
         assert_eq!(second.code, "client_limit");
     }
 }
@@ -552,6 +543,7 @@ async fn on_postgres_the_hubs_role_reads_and_writes_one_tenants_rows_only() {
                 &challenge,
                 resource,
                 "mcp",
+                crate::config::AiSession::default(),
             )
             .await
             .unwrap();
@@ -573,6 +565,7 @@ async fn on_postgres_the_hubs_role_reads_and_writes_one_tenants_rows_only() {
                 &challenge,
                 resource,
                 "mcp",
+                crate::config::AiSession::default(),
             )
             .await
             .unwrap();

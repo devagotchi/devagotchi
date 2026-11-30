@@ -239,6 +239,7 @@ async fn oauth_binding_uses_client_id_across_refreshes_and_revocation_cannot_unb
                 &oauth::s256(&verifier),
                 resource,
                 "mcp offline_access",
+                crate::config::AiSession::default(),
             )
             .await
             .unwrap();
@@ -341,6 +342,7 @@ async fn oauth_binding_uses_client_id_across_refreshes_and_revocation_cannot_unb
             &oauth::s256(&verifier),
             resource,
             "mcp offline_access",
+            crate::config::AiSession::default(),
         )
         .await
         .unwrap();

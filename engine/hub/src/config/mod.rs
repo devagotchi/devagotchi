@@ -36,7 +36,10 @@ pub(crate) mod workflows;
 pub use access::{AccountBoardsConfig, BoardEntry, BrokerEntry, DEFAULT_FREE_LIMIT, Grant};
 pub use analytics::AnalyticsConfig;
 pub(crate) use auth::valid_subject;
-pub use auth::{AuthConfig, TokenConfig, TrustedIssuer, WebConfig};
+pub use auth::{
+    AI_SESSION_HOURS, AiSession, AuthConfig, DEFAULT_AI_SESSION_HOURS, TokenConfig, TrustedIssuer,
+    WebConfig,
+};
 pub(crate) use file::{prepare_state_dir, read};
 pub use github::GithubConfig;
 pub use live::{Live, LiveSettings, Pinned};

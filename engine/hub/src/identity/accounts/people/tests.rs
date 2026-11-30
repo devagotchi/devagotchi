@@ -160,6 +160,7 @@ async fn disabling_and_resetting_end_access_without_losing_the_user_or_revealing
             &oauth::s256(&verifier),
             resource,
             "mcp",
+            crate::config::AiSession::default(),
         )
         .await
         .unwrap();
@@ -175,6 +176,7 @@ async fn disabling_and_resetting_end_access_without_losing_the_user_or_revealing
             &oauth::s256(&verifier),
             resource,
             "mcp",
+            crate::config::AiSession::default(),
         )
         .await
         .unwrap();
@@ -268,6 +270,7 @@ async fn disabling_and_resetting_end_access_without_losing_the_user_or_revealing
             &oauth::s256(&verifier),
             resource,
             "mcp",
+            crate::config::AiSession::default(),
         )
         .await
         .unwrap();

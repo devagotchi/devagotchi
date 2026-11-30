@@ -1,4 +1,5 @@
-//! Live access-token verification and its authenticated subject projection.
+//! Who may get tokens and who a live access token speaks for: an account's room for one more
+//! AI connection, its liveness at each exchange, and access-token verification.
 use super::*;
 
 impl Grant {
@@ -117,5 +118,48 @@ impl Accounts {
             self.announce(admitted);
             grant
         }))
+    }
+}
+
+impl Accounts {
+    /// Refuse a new AI connection for an account nobody secured once it has
+    /// `tenancy.unsecured.clients` live ones (each refresh family is one), and for a tenant
+    /// on a hosted hub once it has as many as its plan's `clients` (`access.rs`).
+    pub(super) async fn room_for_a_client(
+        &self,
+        connection: &mut AnyConnection,
+        account: &str,
+        now: u64,
+    ) -> Result<(), Failed> {
+        let Some(holder) = account_in(connection, account).await? else {
+            return Ok(());
+        };
+        if self.tenancy.multi() && !holder.owner {
+            self.room_on_the_plan(connection, &holder.tenant, now)
+                .await?;
+        }
+        if !holder.provisional {
+            return Ok(());
+        }
+        let live: i64 = sqlx::query(
+            "SELECT COUNT(DISTINCT family) FROM oauth_tokens
+             WHERE account = $1 AND kind = 'refresh' AND used_at IS NULL AND expires_at > $2",
+        )
+        .bind(account)
+        .bind(secs(now))
+        .fetch_one(&mut *connection)
+        .await?
+        .try_get(0)?;
+        let limit = i64::from(self.live.get().unsecured.clients);
+        if live >= limit {
+            return Err(BridgeError::new(
+                "client_limit",
+                format!(
+                    "an account that is not secured connects {limit} AI apps at most; secure it to connect more"
+                ),
+            )
+            .into());
+        }
+        Ok(())
     }
 }
