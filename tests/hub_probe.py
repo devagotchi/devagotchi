@@ -388,20 +388,20 @@ if args.run_broker and args.run_dir:
           json.dumps(found)[:300])
     # A search session: the broker holds it, the hub names the machine; a hub with its own
     # accounts refuses sessions (not_granted) and pages search_files instead.
-    is_error, session = call("search_start", {"machine": args.run_broker, "path": args.run_dir,
+    is_error, search = call("search_start", {"machine": args.run_broker, "path": args.run_dir,
                                               "pattern": "GAMMA", "target": "contents"})
     if is_error:
         check("search_start refused only where account access holds no session",
-              session.get("code") == "not_granted", json.dumps(session)[:200])
+              search.get("code") == "not_granted", json.dumps(search)[:200])
     else:
-        is_error, stopped = call("search_stop", {"machine": args.run_broker, "search_id": session["search_id"]})
+        is_error, stopped = call("search_stop", {"machine": args.run_broker, "search_id": search["search_id"]})
         is_error2, listed = call("search_list", {"machine": args.run_broker})
-        is_error3, page = call("search_read", {"machine": args.run_broker, "search_id": session["search_id"]})
-        check("search_start, search_read, search_stop and search_list reach the broker's session",
+        is_error3, page = call("search_read", {"machine": args.run_broker, "search_id": search["search_id"]})
+        check("search_start, search_read, search_stop and search_list reach the broker's search session",
               not (is_error or is_error2 or is_error3) and not stopped.get("running")
-              and any(s.get("search_id") == session["search_id"] for s in listed.get("searches", []))
-              and page.get("search_id") == session["search_id"],
-              json.dumps([session, stopped, listed, page])[:400])
+              and any(s.get("search_id") == search["search_id"] for s in listed.get("searches", []))
+              and page.get("search_id") == search["search_id"],
+              json.dumps([search, stopped, listed, page])[:400])
     # The machine itself: its settings, and its processes.
     is_error, config = call("get_config", {"machine": args.run_broker})
     check("get_config reads the broker's settings", not is_error and config.get("exec_policy") == "account"
