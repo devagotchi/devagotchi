@@ -21,6 +21,51 @@ export type AuthorizeQuery = {
 	resource?: string | null,
 };
 
+/**  One record on a tenant's chain. */
+export type ChainRecord = {
+	tenant: string,
+	seq: number,
+	event: string,
+	detail: string,
+	hash: string,
+};
+
+/**  A name the guest and the account both use. */
+export type Clash = {
+	kind: ClashKind,
+	name: string,
+	/**  The choices this clash takes. */
+	choices: ClashChoice[],
+	/**  The name the guest's is reached by when both are kept. */
+	both_as: string,
+};
+
+/**  The person's answer to one clash. */
+export type ClashAnswer = {
+	kind: ClashKind,
+	name: string,
+	choice: ClashChoice,
+	/**  The new name, with `rename` and only then. */
+	rename?: string | null,
+};
+
+/**  One answer to a clash (ui.md U10). */
+export type ClashChoice = 
+/**
+ *  Keep the account's: the guest's does not move (a machine is revoked, a board stays
+ *  with the closed guest).
+ */
+"keep_yours" | 
+/**
+ *  Keep the guest's under the new name given (`rename`); the account's stays. Boards only:
+ *  a machine's name is the one it joined with.
+ */
+"rename" | 
+/**  Keep both: the guest's moves in as `both_as`. */
+"keep_both";
+
+export type ClashKind = "machine" | "board";
+
 /**
  *  `GET /api/v1/identity/consent`: what the connect screen shows a person before they let
  *  an AI app in, and the choices it offers them.
@@ -54,6 +99,75 @@ export type ConsentScope = {
 	on: boolean,
 };
 
+/**  How many of each. */
+export type MoveCounts = {
+	machines: number,
+	apps: number,
+	boards: number,
+	/**  1 when the guest's yes to the site's offers moves. */
+	offers: number,
+};
+
+/**  `POST /api/v1/identity/move-guest`: move it, with an answer for every clash. */
+export type MoveGuestConfirm = {
+	choices?: ClashAnswer[],
+};
+
+/**
+ *  `GET /api/v1/identity/move-guest`: what moving the guest this browser is signed in to into
+ *  the account its sign-in reached would do. Nothing is written until the confirm.
+ */
+export type MoveGuestPreview = {
+	/**  The guest account, by its name. */
+	guest: string,
+	/**  The account it moves into, by its name. */
+	into: string,
+	/**  How many of each would move, every clash moved as it is. */
+	counts: MoveCounts,
+	/**  The guest's machines: each name now, and the name the account reaches it by after. */
+	machines: MovingItem[],
+	/**
+	 *  The guest's connected AI apps, by the name each registered with: they keep working,
+	 *  as the account, with the switches and the session end they have now.
+	 */
+	apps: string[],
+	/**  The guest's boards, each name now and after. */
+	boards: MovingItem[],
+	offers: OffersMove,
+	/**  The names both accounts use. The confirm answers each one; none has a default. */
+	clashes: Clash[],
+	/**  What the person reads. */
+	message: string,
+};
+
+/**
+ *  The receipt of a move (ui.md U11): what moved, what stayed, and what each tenant's chain
+ *  recorded.
+ */
+export type MoveGuestReceipt = {
+	/**  The account everything moved into, by its name. */
+	into: string,
+	moved: MoveCounts,
+	/**  What stayed with the closed guest: the clashes answered `keep_yours`. */
+	left: MoveCounts,
+	/**  The guest's sign-in sessions that ended. */
+	sessions_ended: number,
+	/**  The `account.merged` record on the guest's chain, then on the account's. */
+	records: ChainRecord[],
+};
+
+/**  One machine or board of the guest's, and the name it has after the move. */
+export type MovingItem = {
+	name: string,
+	after: string,
+};
+
+/**
+ *  What happens to the guest's yes to the site's offers: there is none, it moves, or the
+ *  account's own yes stays (one per tenant).
+ */
+export type OffersMove = "none" | "moves" | "yours_kept";
+
 /**
  *  One checkable permission: what a person lets a connected AI app do. A token holds a set
  *  of them (`identity::service::Scopes`); a tool needs one of them, or none ([`Needs`]).
@@ -82,4 +196,18 @@ export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   method: "GET",
   path: "/api/v1/identity/consent",
   refusals: ["not_found", "client_unknown", "redirect_unregistered", "unsupported_response_type", "invalid_request", "invalid_target", "sign_in_required", "issuer_unavailable"],
+};
+/** `GET /api/v1/identity/move-guest` */
+export const identityMoveGuestPreview: Endpoint<void, MoveGuestPreview> = {
+  name: "identity_move_guest_preview",
+  method: "GET",
+  path: "/api/v1/identity/move-guest",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
+};
+/** `POST /api/v1/identity/move-guest` */
+export const identityMoveGuestConfirm: Endpoint<MoveGuestConfirm, MoveGuestReceipt> = {
+  name: "identity_move_guest_confirm",
+  method: "POST",
+  path: "/api/v1/identity/move-guest",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
 };

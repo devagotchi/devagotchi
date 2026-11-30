@@ -1,6 +1,8 @@
 //! Identity's decisions about what a connected AI app may do (`connect-scopes-and-guest-merge.md`
 //! §A): the scopes a client asks for, the person's switches narrowing them, the claim a token
-//! family keeps, and whether a call fits it. The data they read is in [`super::model`].
+//! family keeps, and whether a call fits it. And whether a guest account may move into a real
+//! one and what each of its parts becomes (§B: `move_guest` and the two before it, over the
+//! decisions and the SQL in `accounts::merge`). The data they read is in [`super::model`].
 //!
 //! - A client that asks for `mcp`, or for no tool scope at all, asks for all five.
 //! - A scope the hub does not know is left out, never fatal: the server may grant less than
@@ -13,7 +15,14 @@
 
 use serde::Serialize;
 
-use super::model::{ALL_TOOLS, APPS_PATH, Needs, OFFLINE_ACCESS, SCOPE_MISSING, Scope, needs};
+use devagotchi_contracts::BridgeResult;
+
+use super::accounts::Accounts;
+use super::accounts::merge;
+use super::model::{
+    ALL_TOOLS, APPS_PATH, ClashAnswer, MOVE_GUEST, MOVE_GUEST_PATH, MoveGuestPreview,
+    MoveGuestReceipt, Needs, OFFLINE_ACCESS, SCOPE_MISSING, Scope, needs,
+};
 use crate::identity::{Subject, auth::AuthError};
 
 /// What one token may do: its scopes, and whether it may refresh. Every request the bearer
@@ -194,4 +203,57 @@ pub(crate) async fn hub_bearer(
             error.message
         ))),
     }
+}
+
+/// The answer a guest's browser gets when the sign-in it proved reaches another account
+/// (§B rule 1): what would move, and where to decide.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct MoveGuestOffer {
+    pub code: &'static str,
+    pub message: String,
+    pub next: String,
+}
+
+/// What moving `guest` into `into` would do (§B): who may move and what each clash takes are
+/// decided in `accounts::merge` (`preview`). It writes nothing.
+pub(crate) async fn move_guest_preview(
+    accounts: &Accounts,
+    guest: &str,
+    into: &str,
+) -> BridgeResult<MoveGuestPreview> {
+    merge::preview(&accounts.guest_holdings(guest, into).await?)
+}
+
+/// The answer a guest's browser gets: the preview's words, and where to decide.
+pub(crate) async fn move_guest_offer(
+    accounts: &Accounts,
+    guest: &str,
+    into: &str,
+) -> BridgeResult<MoveGuestOffer> {
+    let preview = move_guest_preview(accounts, guest, into).await?;
+    Ok(MoveGuestOffer {
+        code: MOVE_GUEST,
+        message: preview.message,
+        next: MOVE_GUEST_PATH.to_string(),
+    })
+}
+
+/// Move `guest` into `into` as `answers` say, in one transaction that reads what the guest
+/// holds again and decides on it (`merge::plan`) before it writes: its receipt.
+pub(crate) async fn move_guest(
+    accounts: &Accounts,
+    guest: &str,
+    into: &str,
+    answers: &[ClashAnswer],
+) -> BridgeResult<MoveGuestReceipt> {
+    let moved = accounts
+        .move_guest(guest, into, |holdings| merge::plan(holdings, answers))
+        .await?;
+    Ok(MoveGuestReceipt {
+        into: moved.into,
+        moved: moved.moved,
+        left: moved.left,
+        sessions_ended: moved.sessions_ended,
+        records: moved.records,
+    })
 }

@@ -22,6 +22,7 @@ pub mod identities;
 mod links;
 mod machine_access;
 mod maintenance;
+pub mod merge;
 pub mod oauth;
 pub mod passkey;
 mod passwords;

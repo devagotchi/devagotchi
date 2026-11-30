@@ -16,8 +16,8 @@
 764	engine/hub/src/identity/tests/providers.rs
 584	engine/hub/src/identity/web/oauth.rs
 1112	engine/hub/src/identity/web/passkeys.rs
-937	engine/hub/src/identity/web/providers.rs
-1324	engine/hub/src/identity/web/tests/passkeys.rs
+756	engine/hub/src/identity/web/providers.rs
+1323	engine/hub/src/identity/web/tests/passkeys.rs
 539	engine/hub/src/notify/mail.rs
 564	engine/hub/src/notify/signals/mod.rs
 844	engine/hub/src/offers/tests.rs
@@ -36,7 +36,7 @@
 525	engine/hub/src/workflows/mcp.rs
 541	engine/hub/src/workflows/mod.rs
 625	engine/hub/src/workflows/stored/mod.rs
-1762	engine/hub/src/workflows/tests.rs
+1761	engine/hub/src/workflows/tests.rs
 1086	engine/hub/src/workflows/web/mod.rs
 1017	engine/kernel/src/capture/mod.rs
 647	engine/kernel/src/capture/tests.rs

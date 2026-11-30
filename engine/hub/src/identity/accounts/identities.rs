@@ -11,12 +11,14 @@
 //!   secured from the start. A one-owner hub makes no account for a stranger.
 //! - Linking (`link_identity`) to the account a browser is signed in to: how an account
 //!   made on first connect is secured (the anonymous-then-link upgrade). A sign-in already
-//!   linked to another account, or an operator's sign-in on any account but the owner's, is
-//!   refused.
+//!   linked to another account answers `move_guest` when the browser's account is a live
+//!   guest (its holdings may move into that account: `merge`), and is refused otherwise; so
+//!   is an operator's sign-in on any account but the owner's.
 //!
 //! An email counts only when the provider says it verified it; only verified ones are kept.
 
 use super::*;
+use crate::identity::model::MOVE_GUEST;
 use crate::{ops::analytics::funnel, store::Lookup};
 
 /// A sign-in a provider proved.
@@ -369,6 +371,14 @@ impl Accounts {
             if let Some(linked) = linked {
                 return if linked.id == holder.id {
                     Ok(holder)
+                } else if holder.provisional && !self.lapsed(&holder, now) {
+                    // A guest, reached by the person's own sign-in: what it holds can move
+                    // into that account (`identity::service::move_guest`), never be linked.
+                    Err(BridgeError::new(
+                        MOVE_GUEST,
+                        "that sign-in reaches your account here: move this guest account into it",
+                    )
+                    .into())
                 } else {
                     Err(BridgeError::new(
                         "identity_taken",
@@ -389,6 +399,14 @@ impl Accounts {
                 provisional: false,
                 ..holder
             })
+        })
+    }
+
+    /// The account a proven sign-in is linked to, if any.
+    pub async fn linked_to(&self, proven: &Proven) -> BridgeResult<Option<Account>> {
+        proven.check()?;
+        transaction!(&self.store, |connection| {
+            linked_account(self, connection, proven).await
         })
     }
 

@@ -111,7 +111,7 @@ once every 14 days keeps its machine enrolled.
 |---|---|---|---|---|
 | M1 | This spec and the path rows | none | operator decisions 2026-11-29; this PR | in review |
 | M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | plugins F3 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | implemented on `increment-309/connect-scopes` (notes below); CI not yet run |
-| M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | plugins F3 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | pending |
+| M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | plugins F3 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | implemented on `increment-310/guest-merge` (notes below); its Postgres tests run in CI |
 | M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | pending |
 | M5 | Proof on the operator's own server and phone | M4 | the operator connects Claude with Files off, sees the refusal and turns it on; their guest connector moves into their own account and its machine stays online | pending |
 
@@ -137,9 +137,56 @@ once every 14 days keeps its machine enrolled.
   `/account#apps`, which that screen makes real. Rule 8: the words are data in
   `identity/model.rs` (`WORDS`, `NEVER`), ready to move to content files.
 
+### M3 notes (what the engine does, and what it left for later)
+
+- Where: the decisions and the SQL are `identity/accounts/merge/` (`service.rs` decides,
+  `store.rs` reads and moves, `boards/` copies boards); `identity/service.rs` `move_guest`,
+  `move_guest_preview` and `move_guest_offer` are the entry points; the endpoints are
+  `identity_move_guest_preview` (`GET /api/v1/identity/move-guest`) and
+  `identity_move_guest_confirm` (`POST`) in `identity/http.rs`. Migration 0046 adds
+  `auth_accounts.merged_into`.
+- Rule 1: `link_identity` on a live guest whose sign-in already reaches another account
+  answers `move_guest` (it was `identity_taken`); a non-guest is still refused. The sign-in
+  callback answers with the preview's words, a link to `/account/move-guest` (M4's screen)
+  and a sealed `dg_move` cookie (15 minutes) naming the guest and the account. The preview
+  and the confirm need the guest's session and that cookie, and the confirm the hub's own
+  page (`Origin`). A plain sign-in (not "link") from a guest's browser is unchanged: it
+  signs in to the other account and leaves the guest as it was.
+- Rule 2: one transaction reads what the guest holds again, decides, and moves: every
+  `oauth_tokens` row of the guest's is re-keyed to the account and its tenant (same family,
+  client, scope, expiry and `family_ends_at`), its unexchanged codes and its sessions end,
+  its machines' `owner` and unused join codes name the account, and the guest is
+  `merged_into` the account and disabled. A board's history is append-only, so a board is
+  copied, rows and chain intact, into the account's tenant and the guest's is retired (its
+  undelivered outbox marked handed over). A moving board's published workflows go with it
+  in the guest's owner namespace; a binding to a workflow that stays is refused. The offers
+  yes moves only when the account's tenant has none. The confirm opens a new session for
+  the account (K4) and clears the cookie.
+- Machines keep their stored name (`t<guest tag>-laptop`): the machine uses it on the link.
+  The account reaches a moved machine by the name the guest gave it (`own_machine` falls
+  back to an owned machine whose name, untagged, is that name); lists show the stored name.
+- Rule 3: `account.merged` on both chains, with counts; the receipt carries both records
+  and the audit has one line (`identity_move_guest_confirm`).
+- Rule 4: a clash is a machine or board name both use. Choices: `keep_yours` (the guest's
+  does not move: a machine is revoked, a board stays with the closed guest), `rename`
+  (boards only, the new name given) and `keep_both` (the guest's comes in as `both_as`: a
+  board's `<name>-2`, a machine's stored name). Every clash needs an answer; there is no
+  default, and a refusal writes nothing.
+- Rule 5: `same_account`, `not_a_guest` (secured, disabled or lapsed), `account_disabled`,
+  `guest_in_organisation` (another account in its tenant, an organisation tenant, or a
+  member of an organisation outside the account's tenant).
+- Left with the closed guest: its tenant's own chain, settings, catalogs, machine access
+  records, API keys and registered agents (an AI's agent binding does not follow it).
+- Left for M4: the move screen at `/account/move-guest` (the link the sign-in gives answers
+  404 until then), with a way to decline and simply sign in; B's machine and board limits
+  are not re-checked when things move in.
+
 ## Risks and approved decisions
 
 - Approved 2026-11-29: coarse checkable scopes; guest merge specified now, built with F3.
+- Open (found in M3's review): the move does not re-check the receiving account's plan
+  limits (machines, connected apps), so moving guests in can take an account past them. To
+  close: the preview reports it and the confirm refuses with `plan_limit` and a `next`.
 - Behaviour change: tokens carry scopes, so an AI can lose tools. Rule 5 and `whoami` make
   every loss visible. Existing tokens (scope `mcp`) keep all five.
 - Privacy: the merge moves one person's data between two of their own accounts, never across

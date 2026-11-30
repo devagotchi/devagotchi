@@ -23,7 +23,12 @@
 //! - What a connected AI app may do: the five checkable scopes, the one row each hub tool has
 //!   in them, and their words (`model`); asking, narrowing and checking them (`service`),
 //!   held by `crate::mcp` on `tools/list` and every call.
-//! - The typed API (`http`, `.ai/patterns/api.md`): `GET /api/v1/identity/consent`.
+//! - Moving a guest account (made when an AI connected) into its person's real account:
+//!   what it holds, the decisions and the one transaction (`accounts::merge`, through
+//!   `service::move_guest`), offered when a guest's browser proves a sign-in of another
+//!   account (`web::move_guest`).
+//! - The typed API (`http`, `.ai/patterns/api.md`): `GET /api/v1/identity/consent`, and
+//!   `GET` and `POST /api/v1/identity/move-guest`.
 //! - `devagotchi hub owner` and `devagotchi hub connect-nomen` (`crate::lib`).
 //!
 //! # Settings

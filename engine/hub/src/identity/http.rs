@@ -5,21 +5,34 @@
 //!   in. The answer is applied by the approval form (`POST /oauth/authorize`, `web/oauth.rs`
 //!   `decide`), which reads the same switches; the connect screen's own POST comes with it
 //!   (`connect-scopes-and-guest-merge.md` M4).
+//! - [`IDENTITY_MOVE_GUEST_PREVIEW`] and [`IDENTITY_MOVE_GUEST_CONFIRM`]: moving the guest
+//!   account a browser is signed in to into the account its proven sign-in reached (§B). The
+//!   decisions are `service::move_guest`'s; the browser needs its session and the move cookie
+//!   the sign-in set (`web/move_guest.rs`).
+
+use std::sync::Arc;
 
 use axum::{
     Json, Router,
-    extract::{Query, State},
-    http::{HeaderMap, StatusCode, header},
+    extract::{Query, State, rejection::JsonRejection},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
 };
-use devagotchi_contracts::{Endpoint, HttpMethod};
+use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
 use serde_json::json;
 
-use super::model::{AuthorizeQuery, ConsentAnswer, ConsentScope, NEVER, SessionHours};
+use super::accounts::sessions::SESSION_MAX_SECS;
+use super::model::{
+    AuthorizeQuery, ConsentAnswer, ConsentScope, MOVE_GUEST_PATH, MoveGuestConfirm, NEVER,
+    SessionHours,
+};
+use super::service;
 use super::web::authorize::{self, Refused};
+use super::web::{move_guest, passkeys::HubSignIn};
 use crate::AppState;
 use crate::config::{AI_SESSION_HOURS, DEFAULT_AI_SESSION_HOURS};
+use crate::ops::audit::AuditEntry;
 use crate::web::encode;
 
 /// `identity_consent_get`: the app asking, the account it would act as, one switch per scope
@@ -43,7 +56,11 @@ pub const IDENTITY_CONSENT_GET: Endpoint = Endpoint {
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[IDENTITY_CONSENT_GET];
+pub const ENDPOINTS: &[Endpoint] = &[
+    IDENTITY_CONSENT_GET,
+    IDENTITY_MOVE_GUEST_PREVIEW,
+    IDENTITY_MOVE_GUEST_CONFIRM,
+];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
@@ -148,6 +165,217 @@ pub async fn identity_consent_get(
     ([(header::CACHE_CONTROL, "no-store")], Json(answer)).into_response()
 }
 
+/// `identity_move_guest_preview`: what moving the guest this browser is signed in to into the
+/// account its proven sign-in reached would do, with every clash to answer. It writes nothing.
+pub const IDENTITY_MOVE_GUEST_PREVIEW: Endpoint = Endpoint {
+    name: "identity_move_guest_preview",
+    method: HttpMethod::Get,
+    path: "/api/v1/identity/move-guest",
+    input: None,
+    output: "MoveGuestPreview",
+    refusals: MOVE_REFUSALS,
+};
+
+/// `identity_move_guest_confirm`: move it, with an answer for every clash, in one transaction;
+/// the receipt. The browser is signed in to the account afterwards, and the guest's sessions
+/// have ended.
+pub const IDENTITY_MOVE_GUEST_CONFIRM: Endpoint = Endpoint {
+    name: "identity_move_guest_confirm",
+    method: HttpMethod::Post,
+    path: "/api/v1/identity/move-guest",
+    input: Some("MoveGuestConfirm"),
+    output: "MoveGuestReceipt",
+    refusals: MOVE_REFUSALS,
+};
+
+/// What the move answers with, each with its `next` ([`move_refused`]).
+const MOVE_REFUSALS: &[&str] = &[
+    "not_found",
+    "not_from_this_hub",
+    "sign_in_required",
+    "move_expired",
+    "no_account",
+    "same_account",
+    "not_a_guest",
+    "account_disabled",
+    "guest_in_organisation",
+    "clash_unanswered",
+    "clash_unknown",
+    "choice_unavailable",
+    "invalid_request",
+    "invalid_name",
+    "name_taken",
+    "board_workflow_kept",
+    "too_many_boards",
+    "issuer_unavailable",
+];
+
+/// A move's refusal, with what to do next: a choice to make again on the move screen, or the
+/// account page.
+fn move_refused(error: &BridgeError) -> Response {
+    let (status, next) = match error.code.as_str() {
+        "account_store" => return unavailable(),
+        "account_disabled" => (StatusCode::FORBIDDEN, "Ask the hub's owner."),
+        "no_account" => (StatusCode::CONFLICT, "/account#secure"),
+        "same_account" | "not_a_guest" | "guest_in_organisation" => {
+            (StatusCode::CONFLICT, "/account")
+        }
+        "clash_unknown" | "choice_unavailable" | "invalid_request" | "invalid_name" => {
+            (StatusCode::BAD_REQUEST, MOVE_GUEST_PATH)
+        }
+        _ => (StatusCode::CONFLICT, MOVE_GUEST_PATH),
+    };
+    refuse(status, &error.code, &error.message, next)
+}
+
+/// The guest this browser is signed in to and the account its sign-in reached: the session
+/// says the first, the move cookie (`web/move_guest.rs`) the pair, and they must agree.
+async fn moving(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<(Arc<HubSignIn>, String, String), Response> {
+    let Some(hub) = state.passkeys.clone() else {
+        return Err(refuse(
+            StatusCode::NOT_FOUND,
+            "not_found",
+            "This hub has no accounts of its own.",
+            "Ask the hub's operator.",
+        ));
+    };
+    let guest = match hub.who(headers).await {
+        Ok(Some(guest)) => guest,
+        Ok(None) => {
+            return Err(refuse(
+                StatusCode::UNAUTHORIZED,
+                "sign_in_required",
+                "Moving a guest account takes this browser signed in to it.",
+                "/account",
+            ));
+        }
+        Err(()) => return Err(unavailable()),
+    };
+    match move_guest::unseal(&hub, headers) {
+        Some((sealed, into)) if sealed == guest.id => Ok((hub, guest.id, into)),
+        _ => Err(refuse(
+            StatusCode::CONFLICT,
+            "move_expired",
+            "Sign in with your own account again, from this guest account's page, to move it.",
+            "/account#secure",
+        )),
+    }
+}
+
+/// [`IDENTITY_MOVE_GUEST_PREVIEW`]. Only the hub's own pages read it.
+pub async fn identity_move_guest_preview(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Response {
+    let site = headers
+        .get("sec-fetch-site")
+        .and_then(|value| value.to_str().ok());
+    if site.is_some_and(|site| site != "same-origin") {
+        return not_from_this_hub();
+    }
+    let (hub, guest, into) = match moving(&state, &headers).await {
+        Ok(moving) => moving,
+        Err(refusal) => return refusal,
+    };
+    match service::move_guest_preview(hub.accounts(), &guest, &into).await {
+        Ok(preview) => ([(header::CACHE_CONTROL, "no-store")], Json(preview)).into_response(),
+        Err(error) => move_refused(&error),
+    }
+}
+
+fn not_from_this_hub() -> Response {
+    refuse(
+        StatusCode::FORBIDDEN,
+        "not_from_this_hub",
+        "Only this hub's own pages move an account.",
+        "/account",
+    )
+}
+
+/// [`IDENTITY_MOVE_GUEST_CONFIRM`]: the move, its audit line, then a new session for the
+/// account (a different account signs in: identity-and-config K4).
+pub async fn identity_move_guest_confirm(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<MoveGuestConfirm>, JsonRejection>,
+) -> Response {
+    let (hub, guest, into) = match moving(&state, &headers).await {
+        Ok(moving) => moving,
+        Err(refusal) => return refusal,
+    };
+    if !hub.from_own_page(&headers) {
+        return not_from_this_hub();
+    }
+    let Ok(Json(input)) = input else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "invalid_request",
+            "The answer is `{choices: [{kind, name, choice, rename?}]}`.",
+            MOVE_GUEST_PATH,
+        );
+    };
+    let accounts = hub.accounts().clone();
+    let audit = state.hub.audit.clone();
+    let (moved_guest, moved_into) = (guest.clone(), into.clone());
+    // The move and its audit line finish together even if the browser goes away.
+    let done = tokio::spawn(async move {
+        let receipt =
+            service::move_guest(&accounts, &moved_guest, &moved_into, &input.choices).await;
+        let outcome = receipt
+            .as_ref()
+            .map_or_else(|error| error.code.clone(), |_| "ok".into());
+        let entry = AuditEntry {
+            subject: &moved_guest,
+            via: "passkey",
+            tool: IDENTITY_MOVE_GUEST_CONFIRM.name,
+            broker: "",
+            operation_id: &moved_into,
+            outcome: &outcome,
+        };
+        if let Err(error) = audit.record(&entry).await {
+            eprintln!("devagotchi-hub: identity: audit: {error}");
+        }
+        receipt
+    })
+    .await;
+    let receipt = match done {
+        Ok(Ok(receipt)) => receipt,
+        Ok(Err(error)) => return move_refused(&error),
+        Err(_) => return unavailable(),
+    };
+    let accounts = hub.accounts();
+    if let Ok(Some(account)) = accounts.get(&into).await
+        && account.owner
+    {
+        hub.learn_owner_of(&account.id);
+    }
+    let mut cookies = vec![move_guest::cleared(&hub)];
+    match accounts.open_session(&into, None).await {
+        Ok(token) => cookies.push(hub.cookie(hub.session_cookie(), &token, SESSION_MAX_SECS)),
+        // Moved and committed: the receipt stands, and the person signs in again.
+        Err(error) => eprintln!("devagotchi-hub: account store: {}", error.message),
+    }
+    let mut response = ([(header::CACHE_CONTROL, "no-store")], Json(receipt)).into_response();
+    for cookie in cookies {
+        if let Ok(value) = HeaderValue::from_str(&cookie) {
+            response.headers_mut().append(header::SET_COOKIE, value);
+        }
+    }
+    response
+}
+
 pub(crate) fn routes() -> Router<AppState> {
-    Router::new().route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
+    Router::new()
+        .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
+        .route(
+            IDENTITY_MOVE_GUEST_PREVIEW.path,
+            get(identity_move_guest_preview),
+        )
+        .route(
+            IDENTITY_MOVE_GUEST_CONFIRM.path,
+            post(identity_move_guest_confirm),
+        )
 }

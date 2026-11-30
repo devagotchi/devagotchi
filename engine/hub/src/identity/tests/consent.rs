@@ -55,6 +55,17 @@ pub(super) async fn connect_with(
     scope: &str,
     on: &[Scope],
 ) -> (Person, String) {
+    let (person, tokens, _) = connect_tokens(hub, app, scope, on).await;
+    (person, tokens["scope"].as_str().unwrap().to_string())
+}
+
+/// `connect_with`, with the whole token answer and the client's id.
+pub(super) async fn connect_tokens(
+    hub: &Hosted,
+    app: &str,
+    scope: &str,
+    on: &[Scope],
+) -> (Person, Value, String) {
     let client = register(hub, app).await;
     let page = hub
         .get(
@@ -121,7 +132,7 @@ pub(super) async fn connect_with(
         token: tokens["access_token"].as_str().unwrap().to_string(),
         session: None,
     };
-    (person, tokens["scope"].as_str().unwrap().to_string())
+    (person, tokens, client)
 }
 
 async fn consent_for(hub: &Hosted, query: &str) -> reqwest::Response {

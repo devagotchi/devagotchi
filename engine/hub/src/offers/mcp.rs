@@ -184,7 +184,14 @@ impl Hub {
                                 )
                             }));
                         }
-                        Err(error) if error.code == "identity_taken" => {
+                        // Reaching another account (a guest's own, too: moving it is the
+                        // person's choice, on their account page) links nothing here.
+                        Err(error)
+                            if matches!(
+                                error.code.as_str(),
+                                "identity_taken" | crate::identity::model::MOVE_GUEST
+                            ) =>
+                        {
                             return Ok(Accepted {
                                 state: "unavailable".into(),
                                 link: None,

@@ -12,7 +12,10 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
             use devagotchi_hub::api::models::identity;
             Ok(specta::Types::default()
                 .register::<identity::AuthorizeQuery>()
-                .register::<identity::ConsentAnswer>())
+                .register::<identity::ConsentAnswer>()
+                .register::<identity::MoveGuestPreview>()
+                .register::<identity::MoveGuestConfirm>()
+                .register::<identity::MoveGuestReceipt>())
         }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \

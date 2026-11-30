@@ -1,7 +1,9 @@
 //! Identity's wire types and the data its decisions read: the five checkable permissions a
 //! person gives an AI app (`connect-scopes-and-guest-merge.md` §A), the one row each hub tool
 //! has in them, the words for each switch, and the consent JSON the connect screen reads
-//! (`GET /api/v1/identity/consent`, [`crate::identity::http`]).
+//! (`GET /api/v1/identity/consent`, [`crate::identity::http`]). And moving a guest account
+//! into a real one (§B): its preview, the answers to its clashes and its receipt
+//! (`/api/v1/identity/move-guest`).
 //!
 //! The types the UI sees derive `specta::Type` under the crate's `typescript` feature, so
 //! its client is generated from them (`devtool/api-codegen`); the hub that ships does not
@@ -319,4 +321,152 @@ pub struct ConsentScope {
 pub struct SessionHours {
     pub offered: Vec<u32>,
     pub default: u32,
+}
+
+// Moving a guest account into a real one (`connect-scopes-and-guest-merge.md` §B).
+
+/// The answer a browser signed in to a guest gets when the sign-in it proved already reaches
+/// another account: what would move, and where to decide (`identity::service::move_guest_offer`).
+pub const MOVE_GUEST: &str = "move_guest";
+
+/// Where the person decides about a move: the move screen (plan M4).
+pub const MOVE_GUEST_PATH: &str = "/account/move-guest";
+
+/// `GET /api/v1/identity/move-guest`: what moving the guest this browser is signed in to into
+/// the account its sign-in reached would do. Nothing is written until the confirm.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MoveGuestPreview {
+    /// The guest account, by its name.
+    pub guest: String,
+    /// The account it moves into, by its name.
+    pub into: String,
+    /// How many of each would move, every clash moved as it is.
+    pub counts: MoveCounts,
+    /// The guest's machines: each name now, and the name the account reaches it by after.
+    pub machines: Vec<MovingItem>,
+    /// The guest's connected AI apps, by the name each registered with: they keep working,
+    /// as the account, with the switches and the session end they have now.
+    pub apps: Vec<String>,
+    /// The guest's boards, each name now and after.
+    pub boards: Vec<MovingItem>,
+    pub offers: OffersMove,
+    /// The names both accounts use. The confirm answers each one; none has a default.
+    pub clashes: Vec<Clash>,
+    /// What the person reads.
+    pub message: String,
+}
+
+/// One machine or board of the guest's, and the name it has after the move.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MovingItem {
+    pub name: String,
+    pub after: String,
+}
+
+/// How many of each.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MoveCounts {
+    pub machines: u32,
+    pub apps: u32,
+    pub boards: u32,
+    /// 1 when the guest's yes to the site's offers moves.
+    pub offers: u32,
+}
+
+/// What happens to the guest's yes to the site's offers: there is none, it moves, or the
+/// account's own yes stays (one per tenant).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum OffersMove {
+    None,
+    Moves,
+    YoursKept,
+}
+
+/// A name the guest and the account both use.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct Clash {
+    pub kind: ClashKind,
+    pub name: String,
+    /// The choices this clash takes.
+    pub choices: Vec<ClashChoice>,
+    /// The name the guest's is reached by when both are kept.
+    pub both_as: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum ClashKind {
+    Machine,
+    Board,
+}
+
+/// One answer to a clash (ui.md U10).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum ClashChoice {
+    /// Keep the account's: the guest's does not move (a machine is revoked, a board stays
+    /// with the closed guest).
+    KeepYours,
+    /// Keep the guest's under the new name given (`rename`); the account's stays. Boards only:
+    /// a machine's name is the one it joined with.
+    Rename,
+    /// Keep both: the guest's moves in as `both_as`.
+    KeepBoth,
+}
+
+/// `POST /api/v1/identity/move-guest`: move it, with an answer for every clash.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct MoveGuestConfirm {
+    #[serde(default)]
+    pub choices: Vec<ClashAnswer>,
+}
+
+/// The person's answer to one clash.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct ClashAnswer {
+    pub kind: ClashKind,
+    pub name: String,
+    pub choice: ClashChoice,
+    /// The new name, with `rename` and only then.
+    #[serde(default)]
+    pub rename: Option<String>,
+}
+
+/// The receipt of a move (ui.md U11): what moved, what stayed, and what each tenant's chain
+/// recorded.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MoveGuestReceipt {
+    /// The account everything moved into, by its name.
+    pub into: String,
+    pub moved: MoveCounts,
+    /// What stayed with the closed guest: the clashes answered `keep_yours`.
+    pub left: MoveCounts,
+    /// The guest's sign-in sessions that ended.
+    pub sessions_ended: u32,
+    /// The `account.merged` record on the guest's chain, then on the account's.
+    pub records: Vec<ChainRecord>,
+}
+
+/// One record on a tenant's chain.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ChainRecord {
+    pub tenant: String,
+    pub seq: u32,
+    pub event: String,
+    pub detail: String,
+    pub hash: String,
 }
