@@ -26,8 +26,8 @@
     "hub_url": {
       "type": "string",
       "title": "Hub address",
-      "description": "The hub this connector talks to, without /mcp. Use that hub's public URL. The hosted service, when you want it, is https://app.devagotchi.com.",
-      "default": "https://hub.example.com"
+      "description": "Your Devagotchi hub, without /mcp. Hosted: https://app.devagotchi.com. Self-hosted: your own hub's address; add a port only if it is not the default (443). The connect skill helps if you are not sure.",
+      "required": true
     }
   },
   "mcpServers": {
