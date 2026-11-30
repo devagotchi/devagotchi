@@ -20,7 +20,7 @@ path = "src/main.rs"
 # their `typescript` feature so they derive `specta::Type` here and only here.
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true, features = ["typescript"] }
-devagotchi-hub = { path = "../../engine/hub" }
+devagotchi-hub = { path = "../../engine/hub", features = ["typescript"] }
 specta = { workspace = true }
 specta-serde = { workspace = true }
 specta-typescript = { workspace = true }

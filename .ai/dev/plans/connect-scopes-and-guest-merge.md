@@ -110,10 +110,32 @@ once every 14 days keeps its machine enrolled.
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | M1 | This spec and the path rows | none | operator decisions 2026-11-29; this PR | in review |
-| M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | plugins F3 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | pending |
+| M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | plugins F3 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | implemented on `increment-309/connect-scopes` (notes below); CI not yet run |
 | M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | plugins F3 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | pending |
 | M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | pending |
 | M5 | Proof on the operator's own server and phone | M4 | the operator connects Claude with Files off, sees the refusal and turns it on; their guest connector moves into their own account and its machine stays online | pending |
+
+### M2 notes (what the engine does, and what it left for later)
+
+- The map is `identity/model.rs` `TOOLS`, one row per served tool, held by
+  `identity/tests/scopes.rs`. Tools the table above does not name: `delete_file` is
+  `machines.files`; `get_config` and `set_config_value` are `machines.manage` (a machine's
+  broker settings); `get_recent_tool_calls` and `get_usage_stats` are always granted (the
+  app's own calls, read back; they change nothing).
+- The claim is the `scope` column the token family already had: no migration. A token
+  holding `mcp` holds all five. The token endpoint now answers each scope by name
+  (`machines.run … approvals offline_access`), not `mcp offline_access`.
+- An unknown scope is refused (`invalid_scope`) at `/oauth/authorize`, the consent JSON and
+  `/oauth/device`; a request with no tool scope, or `mcp`, asks for all five.
+- The switches are on the existing approval page (`identity/web/consent.rs`); its form is
+  the POST that applies them until M4's screen posts its own. The device page has none yet:
+  a terminal gets what it asks for.
+- The board REST face (`agenticff/http/access.rs`, board operations and their stream) refuses
+  a token without `agenticff` the same way. Other REST routes are not held to scopes yet.
+- Left for M4: rule 7 (changing an app's switches later, from the account's connected
+  apps), with `notifications/tools/list_changed` when they change; `next` points at
+  `/account#apps`, which that screen makes real. Rule 8: the words are data in
+  `identity/model.rs` (`WORDS`, `NEVER`), ready to move to content files.
 
 ## Risks and approved decisions
 

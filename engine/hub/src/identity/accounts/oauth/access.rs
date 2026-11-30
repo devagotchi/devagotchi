@@ -2,6 +2,18 @@
 //! AI connection, its liveness at each exchange, and access-token verification.
 use super::*;
 
+/// Who an access token speaks for, and what it may do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Grant {
+    pub account: Account,
+    pub client: String,
+    /// The name the client registered with, when it is still registered.
+    pub client_name: Option<String>,
+    pub agent: Option<String>,
+    /// The scopes its family holds, as stored (`identity::service::Scopes::held`).
+    pub scope: String,
+}
+
 impl Grant {
     pub(crate) fn subject(self, accounts: &Accounts) -> crate::identity::Subject {
         crate::identity::Subject {
@@ -67,7 +79,7 @@ impl Accounts {
             let found = sqlx::query(concat!(
                 "SELECT ",
                 account_columns_a!(),
-                ", t.client, c.name FROM oauth_tokens t
+                ", t.client, c.name, t.scope FROM oauth_tokens t
                  JOIN auth_accounts a ON a.id = t.account
                  LEFT JOIN oauth_clients c ON c.id = t.client
                  WHERE t.hash = $1 AND t.kind = 'access' AND t.expires_at > $2
@@ -83,6 +95,7 @@ impl Accounts {
                     client: row.try_get(7)?,
                     client_name: row.try_get(8)?,
                     agent: None,
+                    scope: row.try_get(9)?,
                 })
             })
             .transpose()?;

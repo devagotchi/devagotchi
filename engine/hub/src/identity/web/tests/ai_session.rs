@@ -111,6 +111,12 @@ async fn connect_refuses_a_length_the_page_did_not_offer_and_keeps_the_one_chose
             ("decision", decision.to_string()),
         ];
         form.extend(hours.map(|hours| (FIELD, hours.to_string())));
+        // Every switch on, as the page posts them: only the length varies here.
+        form.extend(
+            crate::identity::web::consent::ALL_ON
+                .iter()
+                .map(|(name, value)| (*name, value.to_string())),
+        );
         world
             .http
             .post(format!("{}/oauth/authorize", world.url))

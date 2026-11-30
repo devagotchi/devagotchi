@@ -30,6 +30,8 @@ fn whoami_output_has_every_required_property() {
         access_note: None,
         plan: None,
         secure_url: None,
+        scopes: None,
+        scopes_missing: None,
         owner: false,
         human: false,
         brokers: Vec::new(),

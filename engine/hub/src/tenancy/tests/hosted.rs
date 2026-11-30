@@ -268,16 +268,15 @@ impl Hosted {
             .form(
                 "/oauth/authorize",
                 None,
-                &[
-                    ("client_id", &client),
+                &crate::identity::web::consent::approval_form(&[
+                    ("client_id", client.as_str()),
                     ("redirect_uri", redirect),
-                    ("code_challenge", &challenge),
-                    ("resource", &mcp),
+                    ("code_challenge", challenge.as_str()),
+                    ("resource", mcp.as_str()),
                     ("scope", "mcp offline_access"),
                     ("state", "s1"),
                     ("decision", "approve"),
-                    (crate::identity::web::ai_session::FIELD, "8"),
-                ],
+                ]),
             )
             .await;
         assert_eq!(answer.status(), 303);

@@ -19,7 +19,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
-use super::oauth::{allow_any_origin, oauth_error, resource_for, scope_for};
+use super::oauth::{allow_any_origin, oauth_error, resource_for};
 use crate::web::{encode, pages, routes::see_other};
 use crate::{AppState, identity::accounts::oauth::normalize_user_code};
 
@@ -97,7 +97,8 @@ pub async fn start(State(state): State<AppState>, Form(asked): Form<DeviceReques
             "this hub issues tokens for its own /mcp only",
         );
     };
-    let scope = scope_for(asked.scope.as_deref());
+    // A terminal gets what it asks for: the device page has no switches yet.
+    let scope = crate::identity::service::Scopes::asked(asked.scope.as_deref()).claim();
     match hub.accounts().start_device(client, &scope, &resource).await {
         Ok(started) => {
             let base = state.hub.config.public_url.trim_end_matches('/');

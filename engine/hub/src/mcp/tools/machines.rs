@@ -21,6 +21,7 @@ impl Hub {
         context: RequestContext<RoleServer>,
     ) -> Result<Json<WhoAmI>, Json<BridgeError>> {
         let subject = self.subject(&context)?;
+        let scopes = self.scopes(&context);
         let access_note = subject.waiting().then(|| self.waiting_text(&subject));
         let plan = self.held_plan(&subject).map(|plan| plan.id);
         let result = async {
@@ -88,6 +89,8 @@ impl Hub {
                         )
                     }),
                 tenant: subject.tenant.clone(),
+                scopes: Some(scopes.list()),
+                scopes_missing: Some(scopes.missing()),
                 claim_url: subject.claim_code.as_ref().map(|code| {
                     format!(
                         "{}/claim?code={code}",

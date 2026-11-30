@@ -158,6 +158,14 @@ pub struct WhoAmI {
     /// ends at `provisional_until` if unused. Tell the person, and give them this link.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub secure_url: Option<String>,
+    /// What the person let this app do: the scopes its token holds (all five for a
+    /// credential the person's switches do not narrow).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scopes: Option<Vec<crate::identity::model::Scope>>,
+    /// What it was not let do: each is refused with `scope_missing`, whose `next` is where
+    /// the person turns it on. Tell the person when a task needs one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scopes_missing: Option<Vec<crate::identity::model::Scope>>,
     /// Whether this is the hub's configured owner, who reaches every broker and board.
     pub owner: bool,
     /// Whether this subject acts as a person on boards (force-release, moving tickets by

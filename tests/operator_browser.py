@@ -127,6 +127,9 @@ class Person:
                     "client_id": client, "redirect_uri": REDIRECT, "code_challenge": challenge,
                     "resource": resource, "scope": "mcp offline_access", "state": "s1",
                     "decision": "approve", "session_hours": "8",
+                    # Every switch on, as the page posts them when nothing is changed.
+                    "switches": "1", "allow.machines.run": "on", "allow.machines.files": "on",
+                    "allow.machines.manage": "on", "allow.agenticff": "on", "allow.approvals": "on",
                 }).encode(),
                 {**cookies, "Origin": hub, "Content-Type": "application/x-www-form-urlencoded"},
             )

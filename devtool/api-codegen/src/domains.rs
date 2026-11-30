@@ -8,6 +8,12 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
         "client_catalog" => {
             Ok(specta::Types::default().register::<devagotchi_connectors::ConnectorsAnswer>())
         }
+        "identity" => {
+            use devagotchi_hub::api::models::identity;
+            Ok(specta::Types::default()
+                .register::<identity::AuthorizeQuery>()
+                .register::<identity::ConsentAnswer>())
+        }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
              types for it: add a line registering its model's wire types"

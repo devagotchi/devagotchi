@@ -213,5 +213,6 @@ async fn a_code_becomes_tokens_once_for_its_client_redirect_verifier_and_resourc
 }
 
 mod device;
+mod scopes;
 mod session;
 mod tokens;

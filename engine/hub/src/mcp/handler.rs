@@ -1,4 +1,4 @@
-//! The MCP server itself: each call checked against an API key's limits and early access, run, and given the caller's inbox banner; the tool list without the offers' tools while they do not show; the server's name and instructions from the site.
+//! The MCP server itself: each call checked against its token's scopes, an API key's limits and early access, run, and given the caller's inbox banner; the tool list held to the token's scopes and without the offers' tools while they do not show; the server's name and instructions from the site.
 
 use rmcp::{Json, RoleServer, ServerHandler, service::RequestContext, tool_handler};
 
@@ -21,6 +21,24 @@ impl ServerHandler for Hub {
             return Err(rmcp::ErrorData::invalid_params("tool not found", None));
         }
         let subject = self.subject(&context).ok();
+        // A tool outside what the person let this app do is refused, never hidden: the app
+        // hears what it is missing and where it is turned on (`identity::service`).
+        if let Some(subject) = &subject
+            && Self::router().get(&request.name).is_some()
+            && let Some(missing) = self
+                .scopes(&context)
+                .refusal(&request.name, &self.config.public_url)
+        {
+            self.record(subject, &request.name, "", "", missing.code)
+                .await
+                .map_err(|Json(error)| rmcp::ErrorData::internal_error(error.message, None))?;
+            return Ok(
+                rmcp::model::CallToolResult::structured_error(serde_json::json!({
+                    "code": missing.code, "message": missing.message, "next": missing.next,
+                }))
+                .into(),
+            );
+        }
         // An API key may do only what it was made to do.
         let limits = context
             .extensions
@@ -87,7 +105,8 @@ impl ServerHandler for Hub {
         answer
     }
 
-    /// Every tool, but the offers' while the site's offers do not show.
+    /// Every tool the token's scopes allow, but the offers' while the site's offers do not
+    /// show. A list narrowed by its token's scopes is that token's alone to cache.
     async fn list_tools(
         &self,
         _request: Option<rmcp::model::PaginatedRequestParams>,
@@ -97,15 +116,21 @@ impl ServerHandler for Hub {
             .protocol_version()
             .is_some_and(|version| version >= rmcp::model::ProtocolVersion::V_2026_07_28);
         let offered = self.offered();
+        let scopes = self.scopes(&context);
         let mut listed = rmcp::model::ListToolsResult::with_all_items(
             Self::router()
                 .list_all()
                 .into_iter()
                 .filter(|tool| offered || !crate::offers::TOOLS.contains(&tool.name.as_ref()))
+                .filter(|tool| scopes.allows(&tool.name))
                 .collect(),
         );
         listed.ttl_ms = supports_cache_hints.then_some(0);
-        listed.cache_scope = supports_cache_hints.then_some(rmcp::model::CacheScope::Public);
+        listed.cache_scope = supports_cache_hints.then_some(if scopes.is_all() {
+            rmcp::model::CacheScope::Public
+        } else {
+            rmcp::model::CacheScope::Private
+        });
         Ok(listed)
     }
 

@@ -38,16 +38,6 @@ pub struct Tokens {
     pub scope: String,
 }
 
-/// Who an access token speaks for.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Grant {
-    pub account: Account,
-    pub client: String,
-    /// The name the client registered with, when it is still registered.
-    pub client_name: Option<String>,
-    pub agent: Option<String>,
-}
-
 fn invalid_grant() -> BridgeError {
     BridgeError::new(
         "invalid_grant",

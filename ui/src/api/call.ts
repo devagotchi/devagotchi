@@ -35,6 +35,18 @@ export const CALL_REFUSALS = {
   unreadable: "answer_unreadable",
 } as const;
 
+/** A GET's input fields that no `{field}` segment took, as its query string (`?a=1&b=2`). */
+function query(path: string, input: unknown): string {
+  if (input === undefined || input === null || typeof input !== "object") return "";
+  const inPath = new Set([...path.matchAll(/\{(\w+)\}/g)].map((match) => match[1]));
+  const params = new URLSearchParams();
+  for (const [field, value] of Object.entries(input as Record<string, unknown>)) {
+    if (!inPath.has(field) && value !== undefined && value !== null) params.append(field, String(value));
+  }
+  const text = params.toString();
+  return text === "" ? "" : `?${text}`;
+}
+
 function fill(path: string, input: unknown): string {
   return path.replace(/\{(\w+)\}/g, (_, field: string) => {
     const value = (input as Record<string, unknown> | undefined)?.[field];
@@ -58,8 +70,9 @@ export async function call<Input, Output>(
   input: Input,
   send: typeof fetch = fetch,
 ): Promise<Output> {
-  const path = fill(endpoint.path, input);
-  const body = endpoint.method === "GET" || input === undefined ? undefined : JSON.stringify(input);
+  const get = endpoint.method === "GET";
+  const path = fill(endpoint.path, input) + (get ? query(endpoint.path, input) : "");
+  const body = get || input === undefined ? undefined : JSON.stringify(input);
   let response: Response;
   try {
     response = await send(path, {
