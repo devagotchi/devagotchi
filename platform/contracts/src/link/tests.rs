@@ -4,7 +4,7 @@ use super::*;
 fn hello_carries_its_build_and_an_old_hello_without_one_still_parses() {
     let hello = LinkFrame::Hello {
         version: LINK_PROTOCOL_VERSION,
-        device: "dabo".into(),
+        device: "web-1".into(),
         public_key: "ab".into(),
         signature: "cd".into(),
         enroll_code: None,
@@ -22,7 +22,7 @@ fn hello_carries_its_build_and_an_old_hello_without_one_still_parses() {
     let back: LinkFrame = serde_json::from_str(&docked).unwrap();
     assert!(matches!(back, LinkFrame::Hello { kind: Some(ref k), .. } if k == "container"));
     // What a device from before builds had a name sends.
-    let old = r#"{"type":"hello","version":1,"device":"dabo","public_key":"ab","signature":"cd"}"#;
+    let old = r#"{"type":"hello","version":1,"device":"web-1","public_key":"ab","signature":"cd"}"#;
     let parsed: LinkFrame = serde_json::from_str(old).unwrap();
     assert!(matches!(
         parsed,

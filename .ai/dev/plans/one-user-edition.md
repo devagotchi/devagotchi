@@ -924,7 +924,7 @@ Each lane is its own worktree with its **own `CARGO_TARGET_DIR`** (memory: a sha
 ## Decisions only the operator can make
 
 1. **Default update channel for self-hosters.**
-   - The conflict: approved S1 (`self-hosted-and-provenance.md`, 6381d4e, `:latest`) against the server baseline's M2 (`texas-baseline.md:27-29`, `:main`). `:latest` is still v0.1.0 from 2026-11-14.
+   - The conflict: approved S1 (`self-hosted-and-provenance.md`, 6381d4e, `:latest`) against the server baseline's M2 (`server-baseline.md:27-29`, `:main`). `:latest` is still v0.1.0 from 2026-11-14.
    - Proposed: keep S1 (release channel). Once M1 is green, you cut **v0.1.1**. Never re-cut v0.1.0: a re-cut keeps the build name `0.1.0`, so machines answer `already_on` (`machines/link/updates.rs:69`).
    - Agents never tag. Mark the server baseline's M2 superseded.
 2. **The `write_pdf` renderer (223, P10 has waited on you).**

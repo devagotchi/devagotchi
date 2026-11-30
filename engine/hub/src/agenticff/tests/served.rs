@@ -215,7 +215,7 @@ mod bound {
                     "new",
                     "anchored",
                     "--machine",
-                    "dabo",
+                    "web-1",
                     "--env",
                     "prod",
                     "--session",
@@ -223,7 +223,7 @@ mod bound {
                 ],
             );
             assert_eq!(code, EXIT_OK, "{err}");
-            assert_eq!(ticket["machine"], "dabo", "{ticket}");
+            assert_eq!(ticket["machine"], "web-1", "{ticket}");
             assert_eq!(ticket["environment"], "prod");
             assert_eq!(ticket["session"], "s-1");
             let id = ticket["id"].as_str().unwrap().to_string();
@@ -239,7 +239,7 @@ mod bound {
                 &project,
                 &account,
                 Some("claude"),
-                &["ls", "--machine", "dabo"],
+                &["ls", "--machine", "web-1"],
             );
             assert_eq!(code, EXIT_OK, "{err}");
             let listed: Vec<&str> = listed

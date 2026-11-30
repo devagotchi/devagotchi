@@ -122,7 +122,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `self-hosted-and-provenance.md` | 71 | Release channel, provenance | FIX | L69: "S1 in this branch. Validation: pending CI" -> S1 is done (L39, #189). |
 | `structure-cleanup.md` | 189 | Moves and renames S0-S12 | FIX | Subject: structure steps. L184-189: S0 PR #185 "open" and S5 "draft" are stale; path.md 9.5 says S5-S7 and S9 merged. |
 | `structure-cleanup-map.md` | 344 | Per-file map at 5104f35 | RETIRE | Stale: hub `lib.rs` listed at 1942 lines (L116) is 92 lines today. Regenerate from the tree when a step needs it. |
-| `texas-baseline.md` | 58 | The operator's server installed as a customer would | FIX | M2 (L36, "follow `:main` by default") is contested (X8); mark it per the operator's decision. |
+| `server-baseline.md` | 58 | The operator's server installed as a customer would | FIX | M2 (L36, "follow `:main` by default") is contested (X8); mark it per the operator's decision. |
 | `v0.1-release-readiness.md` | 68 | v0.1.0 release readiness | FOLD | M1-M4 done; M5 is factory F22. The tag decision moves to path.md (X10). Then retire. |
 | `vibe-coder.md` | 52 | Vibe-coder features V1-V12 | KEEP | Subject: V1-V5 approved, V6-V12 proposed. |
 
@@ -280,7 +280,7 @@ means the code and the plans do not settle it.
 | Inspector and website | `apps/desktop/README.md`, `apps/website/README.md` |
 | Served pages | `engine/hub/site/default/content/*.md` |
 | Evidence and history | `CHANGELOG.md`, `verification/README.md`, `audit/README.md`, `docs/devagotchi/README.md` (Go ledger) |
-| Plans that remain (open, or holding live decisions: kernel.md's K1-K5 are done) | `.ai/dev/plans/`: agenticff-crate, agenticff-factory, ai-sessions, browser-experience, cloud-edition, connections-gateway, dormancy-and-reauth, free-edition, hub-settings, kernel, landing, mobile-experience, plugins, self-hosted-and-provenance, structure-cleanup, texas-baseline, vibe-coder, plus README and TEMPLATE |
+| Plans that remain (open, or holding live decisions: kernel.md's K1-K5 are done) | `.ai/dev/plans/`: agenticff-crate, agenticff-factory, ai-sessions, browser-experience, cloud-edition, connections-gateway, dormancy-and-reauth, free-edition, hub-settings, kernel, landing, mobile-experience, plugins, self-hosted-and-provenance, structure-cleanup, server-baseline, vibe-coder, plus README and TEMPLATE |
 
 ### Fold
 

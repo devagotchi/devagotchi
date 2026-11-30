@@ -27,7 +27,7 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 (the order across every plan below, the target tree and the naming rules);
 [AI development contracts and local capture](ai-development-capture.md);
 [Make alpha = pre-release obvious](alpha-stage-obvious.md);
-[Server baseline: installed the way a public customer would](texas-baseline.md);
+[Server baseline: installed the way a public customer would](server-baseline.md);
 [The landing page: layman interactives from the real product](landing.md);
 [Dormant machines and signing back in by a link](dormancy-and-reauth.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);

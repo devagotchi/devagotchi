@@ -24,7 +24,7 @@ fn a_key_does_only_what_it_was_given() {
         id: "k".into(),
         scopes: vec![Scope::BoardsRead, Scope::MachinesRun],
         projects: vec!["alpha".into()],
-        machines: vec!["dabo".into()],
+        machines: vec!["web-1".into()],
     };
     assert_eq!(limits.check("whoami", None), None);
     assert_eq!(
@@ -44,7 +44,7 @@ fn a_key_does_only_what_it_was_given() {
             .contains("boards.write")
     );
     assert_eq!(
-        limits.check("run", Some(&args(json!({"machine":"dabo"})))),
+        limits.check("run", Some(&args(json!({"machine":"web-1"})))),
         None
     );
     assert!(
@@ -61,7 +61,7 @@ fn a_key_does_only_what_it_was_given() {
     );
     assert!(
         limits
-            .check("write_file", Some(&args(json!({"machine":"dabo"}))))
+            .check("write_file", Some(&args(json!({"machine":"web-1"}))))
             .unwrap()
             .contains("files.write")
     );

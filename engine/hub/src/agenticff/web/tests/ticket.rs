@@ -316,7 +316,7 @@ async fn the_board_filters_by_anchor_chips_and_the_ticket_shows_its_anchors() {
         .call(
             &mut alice,
             "board_create",
-            json!({ "project": "alpha", "title": "dabo is down", "machine": "dabo",
+            json!({ "project": "alpha", "title": "web-1 is down", "machine": "web-1",
                     "environment": "prod", "repo": "https://github.com/x/y" }),
         )
         .await;
@@ -332,25 +332,25 @@ async fn the_board_filters_by_anchor_chips_and_the_ticket_shows_its_anchors() {
         "id=\"chips-environment\"",
         "id=\"chips-repo\"",
         "id=\"chips-agent\"",
-        ">dabo</a>",
+        ">web-1</a>",
         ">prod</a>",
     ] {
         assert!(html.contains(seen), "the board shows {seen}: {html}");
     }
-    let (_, on_dabo) = page(&hub, "/app/boards/alpha?machine=dabo", &alice).await;
+    let (_, on_web) = page(&hub, "/app/boards/alpha?machine=web-1", &alice).await;
     assert!(
-        on_dabo.contains("dabo is down") && !on_dabo.contains("A-PRIVATE-TICKET"),
-        "{on_dabo}"
+        on_web.contains("web-1 is down") && !on_web.contains("A-PRIVATE-TICKET"),
+        "{on_web}"
     );
     assert!(
-        on_dabo.contains("href=\"/app/boards/alpha\" aria-current=\"true\">dabo</a>"),
+        on_web.contains("href=\"/app/boards/alpha\" aria-current=\"true\">web-1</a>"),
         "tapping it again clears it"
     );
     let (_, in_dev) = page(&hub, "/app/boards/alpha?environment=dev", &alice).await;
-    assert!(!in_dev.contains("dabo is down"), "{in_dev}");
-    let (_, searched) = page(&hub, "/app/boards/alpha?machine=dabo&q=down", &alice).await;
+    assert!(!in_dev.contains("web-1 is down"), "{in_dev}");
+    let (_, searched) = page(&hub, "/app/boards/alpha?machine=web-1&q=down", &alice).await;
     assert!(
-        searched.contains("name=\"machine\" value=\"dabo\""),
+        searched.contains("name=\"machine\" value=\"web-1\""),
         "the search keeps the chip"
     );
 
@@ -358,7 +358,7 @@ async fn the_board_filters_by_anchor_chips_and_the_ticket_shows_its_anchors() {
     assert_eq!(status, 200, "{html}");
     assert!(
         html.contains(
-            "<dt>Where</dt><dd id=\"anchors\">dabo · prod · github.com/x/y · ai (session "
+            "<dt>Where</dt><dd id=\"anchors\">web-1 · prod · github.com/x/y · ai (session "
         ),
         "{html}"
     );

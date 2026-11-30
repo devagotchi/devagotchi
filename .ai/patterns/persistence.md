@@ -144,7 +144,7 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
 3. **An applied migration never changes, not even a comment** (G11). sqlx compares each applied
    migration's checksum, and the checksum covers the whole file. A change is a new migration.
    The stale comments already in applied files wait for the baseline
-   (`.ai/dev/plans/texas-baseline.md` M5).
+   (`.ai/dev/plans/server-baseline.md` M5).
 4. **LF only.** Each repository's `.gitattributes` keeps `*.sql text eol=lf`: the hub's at
    `.gitattributes:5`, AgenticFF's at `agenticff/.gitattributes:3`. Each crate's tests call
    `devagotchi_store::testing::assert_line_endings(&MIGRATIONS)`.

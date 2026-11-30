@@ -148,8 +148,8 @@ mod tests {
     fn the_compose_file_names_the_builds_image_and_holds_the_code_only_in_its_environment() {
         let file = file(
             "https://app.devagotchi.com/",
-            "t0123456789ab-dabo",
-            "dabo",
+            "t0123456789ab-web-1",
+            "web-1",
             CODE,
             "main-9842d39",
         )
@@ -178,7 +178,7 @@ mod tests {
         // with a workspace, and the project carries the name the person knows.
         assert!(
             file.contains(
-                "--hub, \"https://app.devagotchi.com\", --device, \"t0123456789ab-dabo\""
+                "--hub, \"https://app.devagotchi.com\", --device, \"t0123456789ab-web-1\""
             )
         );
         assert!(file.contains(&format!(
@@ -190,8 +190,8 @@ mod tests {
         assert!(file.contains("command: [start, --state-dir, /state/broker"));
         assert!(file.contains("condition: service_completed_successfully"));
         assert!(
-            file.contains("\nname: devagotchi-dabo\n")
-                || file.contains("\r\nname: devagotchi-dabo\r\n")
+            file.contains("\nname: devagotchi-web-1\n")
+                || file.contains("\r\nname: devagotchi-web-1\r\n")
         );
         assert!(!file.contains('$'), "nothing for compose to interpolate");
     }
@@ -200,13 +200,13 @@ mod tests {
     fn nothing_unsafe_or_unpublished_is_written() {
         let hub = "https://app.devagotchi.com";
         for (hub, device, code, version) in [
-            ("https://evil.example/\"; x", "dabo", CODE, "main-9842d39"),
+            ("https://evil.example/\"; x", "web-1", CODE, "main-9842d39"),
             (hub, "Da\"bo", CODE, "main-9842d39"),
-            (hub, "dabo", "dvg-\"$(id)\"", "main-9842d39"),
-            (hub, "dabo", CODE, "dev"),
+            (hub, "web-1", "dvg-\"$(id)\"", "main-9842d39"),
+            (hub, "web-1", CODE, "dev"),
         ] {
             assert!(
-                file(hub, device, "dabo", code, version).is_none(),
+                file(hub, device, "web-1", code, version).is_none(),
                 "{hub} {device} {code} {version}"
             );
         }

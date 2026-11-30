@@ -6,7 +6,7 @@
   customer would, with the owner account made by the person in one step from a phone; that
   server then becomes the dev and pre-release environment. Pre-release: no legacy, no compatibility.
 - PR: https://github.com/devagotchi/devagotchi/pull/226
-- Branch / baseline: `increment-175/texas-baseline` from `main` 5104f35
+- Branch / baseline: increment 175 (`server-baseline`) from `main` 5104f35
 - Objective: one confirmed install on the operator's server from the published hub image, claimed from a
   phone, with a machine linked and an AI client connected, and every step it took written
   down as a step a customer can follow.
@@ -53,6 +53,6 @@
 
 ## Delivery
 
-Implementation: M1 done. Validation: focused test only. Push: pushed to increment-175/texas-baseline.
+Implementation: M1 done. Validation: focused test only. Push: pushed to increment 175.
 PR: #226 (draft). Main: not_verified.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**

@@ -448,7 +448,7 @@ async fn a_person_approves_on_the_phone_page_and_the_agent_sees_it() {
     let asked = board
         .request_approval(
             &Actor::agent("claude"),
-            "Restart the hub on Texas",
+            "Restart the hub on web-1",
             "systemctl restart devagotchi-hub",
             "new build",
             "start the old build",
@@ -459,7 +459,7 @@ async fn a_person_approves_on_the_phone_page_and_the_agent_sees_it() {
     let page = w.get("/approvals", Some(&owner)).await;
     assert_eq!(page.status(), StatusCode::OK);
     let body = page.text().await.unwrap();
-    assert!(body.contains("Restart the hub on Texas"));
+    assert!(body.contains("Restart the hub on web-1"));
     assert!(body.contains(&format!("value=\"{}\"", asked.id)));
     assert_eq!(
         body.matches("<script").count(),
@@ -730,7 +730,7 @@ async fn notify_this_phone_then_an_approval_buzzes_it_encrypted() {
     let asked = board
         .request_approval(
             &Actor::agent("claude"),
-            "Restart the hub on Texas",
+            "Restart the hub on web-1",
             "systemctl restart devagotchi-hub",
             "",
             "",
@@ -759,7 +759,7 @@ async fn notify_this_phone_then_an_approval_buzzes_it_encrypted() {
     let payload: Value =
         serde_json::from_slice(&crate::notify::push::decrypt(&phone, &auth, body)).unwrap();
     assert_eq!(payload["title"], "Approval needed");
-    assert_eq!(payload["body"], "Restart the hub on Texas");
+    assert_eq!(payload["body"], "Restart the hub on web-1");
     assert_eq!(payload["url"], format!("/approvals#estate-{}", asked.id));
     assert!(
         !payload.to_string().contains("systemctl"),

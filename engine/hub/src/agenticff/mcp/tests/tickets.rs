@@ -15,7 +15,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
     let hub = or_skip!(hosted_with(None, |_, _| json!({})));
     let mut person = hub.first_connect("Claude").await;
     // Two machines that joined (enrolled; neither is online).
-    for name in ["dabo", "wisconsin"] {
+    for name in ["web-1", "db-1"] {
         let added = hub
             .call(&mut person, "machine_add", json!({ "name": name }))
             .await;
@@ -58,7 +58,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         .call(
             &mut person,
             "run",
-            json!({ "machine": "dabo", "command": "true" }),
+            json!({ "machine": "web-1", "command": "true" }),
         )
         .await;
     assert!(refused(&ran), "{ran}");
@@ -67,11 +67,11 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         .call(
             &mut person,
             "board_create",
-            json!({ "project": "fills", "title": "after dabo" }),
+            json!({ "project": "fills", "title": "after web-1" }),
         )
         .await["structuredContent"]
         .clone();
-    assert_eq!(first["machine"], "dabo", "{first}");
+    assert_eq!(first["machine"], "web-1", "{first}");
     assert_eq!(first["repo"], "https://github.com/x/y");
     // A hub-connected AI's token names no seat of its own: it is the account's "ai".
     assert!(who.get("agent").is_none(), "{who}");
@@ -102,7 +102,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         .call(
             &mut person,
             "run",
-            json!({ "machine": "wisconsin", "command": "true" }),
+            json!({ "machine": "db-1", "command": "true" }),
         )
         .await;
     assert!(refused(&ran), "{ran}");
@@ -141,14 +141,14 @@ async fn ticket_results_match_their_schemas_with_anchors_present_and_absent() {
             &mut person,
             "board_create",
             json!({
-                "project": "anchors", "title": "dabo is down", "machine": "dabo",
+                "project": "anchors", "title": "web-1 is down", "machine": "web-1",
                 "repo": "https://github.com/x/y", "environment": "prod", "agent": "claude",
                 "session": "s-1", "fingerprint": "fp-1",
             }),
         )
         .await["structuredContent"]
         .clone();
-    assert_eq!(anchored["machine"], "dabo", "{anchored}");
+    assert_eq!(anchored["machine"], "web-1", "{anchored}");
     assert_eq!(anchored["environment"], "prod");
     assert_eq!(anchored["fingerprint"], "fp-1");
     let id = anchored["id"].as_str().unwrap().to_string();
@@ -179,7 +179,7 @@ async fn ticket_results_match_their_schemas_with_anchors_present_and_absent() {
         .call(
             &mut person,
             "board_list",
-            json!({ "project": "anchors", "machine": "dabo", "environment": "prod" }),
+            json!({ "project": "anchors", "machine": "web-1", "environment": "prod" }),
         )
         .await;
     let text = filtered.to_string();

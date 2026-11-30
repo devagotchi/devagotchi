@@ -48,8 +48,8 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
     let sh = script(
         Shell::Sh,
         "https://app.devagotchi.com/",
-        "t0123456789ab-dabo",
-        "dabo",
+        "t0123456789ab-web-1",
+        "web-1",
         CODE,
         &downloads,
     )
@@ -57,7 +57,7 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
     assert!(!unfilled(&sh), "every placeholder is filled:\n{sh}");
     let done = sh.lines().find(|line| line.contains("done:")).unwrap();
     assert!(
-        done.contains("dabo is connected to $hub and starts with the computer. Tell your AI to use \\\"dabo\\\"."),
+        done.contains("web-1 is connected to $hub and starts with the computer. Tell your AI to use \\\"web-1\\\"."),
         "{done}"
     );
     assert!(
@@ -66,7 +66,7 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
     );
     for wanted in [
         "hub='https://app.devagotchi.com'",
-        "device='t0123456789ab-dabo'",
+        "device='t0123456789ab-web-1'",
         "version='main-9842d39'",
         "--proto '=https'",
         &format!("printf '%s\\n' '{CODE}' | bash"),
@@ -84,18 +84,18 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
     let ps = script(
         Shell::PowerShell,
         "https://app.devagotchi.com",
-        "t0123456789ab-dabo",
-        "dabo",
+        "t0123456789ab-web-1",
+        "web-1",
         CODE,
         &downloads,
     )
     .unwrap();
     assert!(!unfilled(&ps), "every placeholder is filled:\n{ps}");
     let done = ps.lines().find(|line| line.contains("done:")).unwrap();
-    assert!(done.contains("dabo is connected to $hub and starts with the computer. Tell your AI to use `\"dabo`\"."), "{done}");
+    assert!(done.contains("web-1 is connected to $hub and starts with the computer. Tell your AI to use `\"web-1`\"."), "{done}");
     assert!(!done.contains("t0123456789ab"), "{done}");
     assert!(
-        ps.contains("$device = 't0123456789ab-dabo'"),
+        ps.contains("$device = 't0123456789ab-web-1'"),
         "--device keeps the stored name"
     );
     assert!(ps.contains(&format!("$env:DEVAGOTCHI_ENROLL_CODE = '{CODE}'")));

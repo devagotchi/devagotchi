@@ -340,7 +340,7 @@
     {
       "sha": "473ff2296eac3e6abf2eb29a8a4b8541c35cdbdb",
       "authored": "2026-10-18T01:18:03-04:00",
-      "subject": "bundles: per-host bridge install bundles (clyffy-01 linux, gus/gippy/dabo windows): one-command install, hidden enrollment code, checksums; build only",
+      "subject": "bundles: per-host bridge install bundles (one Linux and three Windows hosts): one-command install, hidden enrollment code, checksums; build only",
       "status": "unverified"
     },
     {
