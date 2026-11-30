@@ -121,6 +121,10 @@
     "dialog": {
       "$value": "{scale.width.dialog}",
       "$description": "The width of a dialog on a wide screen."
+    },
+    "popover": {
+      "$value": "{scale.width.popover}",
+      "$description": "The widest a tooltip or popover gets."
     }
   },
   "weight": {
@@ -169,6 +173,13 @@
     "disabled": {
       "$value": "{scale.opacity.45}",
       "$description": "A control that cannot be used right now."
+    }
+  },
+  "layer": {
+    "$type": "number",
+    "overlay": {
+      "$value": "{scale.layer.10}",
+      "$description": "The stacking of a tooltip or popover over the content around it (z-index)."
     }
   },
   "duration": {

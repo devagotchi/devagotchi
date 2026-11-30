@@ -10,8 +10,16 @@ use axum::{
 use super::{File, HEAD_MARKER};
 use crate::{AppState, site::discovery};
 
-/// Where a private page lives: behind sign-in, kept out of search results.
-const PRIVATE_PREFIX: &str = "/app/";
+/// Where private pages live: behind sign-in, kept out of search results. `/account/` holds the
+/// account's own screens (`/account/move-guest`); robots.txt keeps crawlers out of both too.
+const PRIVATE_PREFIXES: [&str; 2] = ["/app/", "/account/"];
+
+/// Whether the page at `path` is private: served with noindex and without a discovery head.
+pub(super) fn private(path: &str) -> bool {
+    PRIVATE_PREFIXES
+        .iter()
+        .any(|prefix| path.starts_with(prefix))
+}
 
 pub async fn serve(State(state): State<AppState>, method: Method, uri: Uri) -> Response {
     if method != Method::GET && method != Method::HEAD {
@@ -65,7 +73,7 @@ frame-ancestors 'none'; base-uri 'none'",
 
 fn page(state: &AppState, path: &str, file: &File) -> Response {
     let html = String::from_utf8_lossy(&file.bytes).into_owned();
-    let html = if path.starts_with(PRIVATE_PREFIX) {
+    let html = if private(path) {
         html.replace(HEAD_MARKER, "<meta name=\"robots\" content=\"noindex\">")
     } else {
         public(state, path.trim_end_matches('/'), html)
