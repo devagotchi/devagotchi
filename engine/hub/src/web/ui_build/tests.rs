@@ -15,8 +15,8 @@ fn page(title: &str, description: &str) -> String {
     )
 }
 
-/// A build of `ui/` as the hub reads one: a public page (`/connect`), a private one
-/// (`/app/boards`), an immutable asset and the shell.
+/// A build of `ui/` as the hub reads one: a public page (`/connect`), two private ones
+/// (`/app/boards`, `/account/move-guest`), an immutable asset and the shell.
 pub(crate) fn lay_down() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let write = |path: &str, text: &str| {
@@ -33,6 +33,10 @@ pub(crate) fn lay_down() -> tempfile::TempDir {
         ),
     );
     write("app/boards.html", &page("Boards", ""));
+    write(
+        "account/move-guest.html",
+        &page("Move your guest account into yours", ""),
+    );
     write("_app/immutable/entry/start.js", "export {};");
     dir
 }
@@ -48,10 +52,14 @@ pub(crate) fn fixture() -> Arc<UiBuild> {
 fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
     let dir = lay_down();
     let build = UiBuild::open(dir.path()).unwrap();
-    assert_eq!(build.len(), 4);
+    assert_eq!(build.len(), 5);
     assert_eq!(build.find("/connect").unwrap().0, "/connect.html");
     assert_eq!(build.find("/connect/").unwrap().0, "/connect.html");
     assert_eq!(build.find("/app/boards").unwrap().0, "/app/boards.html");
+    assert_eq!(
+        build.find("/account/move-guest").unwrap().0,
+        "/account/move-guest.html"
+    );
     let (key, asset) = build.find("/_app/immutable/entry/start.js").unwrap();
     assert_eq!(key, "/_app/immutable/entry/start.js");
     assert_eq!(asset.content_type, "text/javascript; charset=utf-8");
@@ -129,4 +137,41 @@ fn a_page_s_own_description_is_read_whichever_way_its_tag_closes() {
         assert_eq!(&html[end..], "<title>T</title>", "{html}");
         assert_eq!(&html[..start], "<head>");
     }
+}
+
+#[test]
+fn the_app_s_pages_and_the_account_s_own_screens_are_private_and_the_public_ones_are_not() {
+    // The move screen (`identity::model::MOVE_GUEST_PATH`) is one of the account's own: served
+    // with noindex and no discovery head, never as a public page with a canonical address.
+    for path in [
+        "/app/boards",
+        crate::identity::model::MOVE_GUEST_PATH,
+        "/account/move-guest/",
+    ] {
+        assert!(http::private(path), "{path}");
+    }
+    for path in ["/connect", "/docs", "/accounts", "/application"] {
+        assert!(!http::private(path), "{path}");
+    }
+}
+
+#[tokio::test]
+async fn the_hub_serves_the_move_screen_with_noindex_and_no_discovery_head() {
+    use crate::site::web::tests::discovery::{get, hosted};
+    let hub = or_skip!(hosted());
+    let path = crate::identity::model::MOVE_GUEST_PATH;
+    let (status, kind, html) = get(&hub, path).await;
+    assert_eq!((status, kind.as_str()), (200, "text/html; charset=utf-8"));
+    let head = html.split("</head>").next().unwrap();
+    assert!(
+        head.contains("<meta name=\"robots\" content=\"noindex\">"),
+        "{head}"
+    );
+    // No canonical address, no cards, and the page's own title as it is.
+    assert!(!head.contains("rel=\"canonical\""), "{head}");
+    assert!(!head.contains("og:url"), "{head}");
+    assert!(
+        head.contains("<title>Move your guest account into yours</title>"),
+        "{head}"
+    );
 }

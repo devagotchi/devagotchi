@@ -531,6 +531,62 @@
       "path": "src/coldlight/primitives/Notice/"
     },
     {
+      "name": "Popover",
+      "level": "primitive",
+      "summary": "A small panel a button opens beside itself, for a few lines a person asks to see.",
+      "use": "Guidance a person opens when they want it, next to what it explains: what an app can never do, what a term means in full, the details behind a number. It may hold a list, a link or a button.",
+      "avoid": "A question that must be answered before going on, or a form: use Dialog. One sentence about a control: use Tooltip. Anything every person needs to read: put it on the page.",
+      "variants": {
+        "align": {
+          "description": "Which edge of the button the panel lines up with.",
+          "default": "start",
+          "values": {
+            "start": "Its start edge: the usual, for a button at the start of a line.",
+            "end": "Its end edge: for a button at the end of a line, so the panel stays on the screen."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The button's words: what opening it shows (What it can never do)."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The panel's heading, and its accessible name."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true,
+          "description": "The accessible name of the panel's close button (Close)."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": true,
+          "description": "The panel's content."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether the panel is showing. Bindable."
+        },
+        {
+          "name": "align",
+          "type": "'start' | 'end'",
+          "description": "See the align variants."
+        }
+      ],
+      "a11y": "The button says whether the panel is open (aria-expanded) and which panel it opens (aria-controls). Opening moves focus into the panel, a non-modal dialog named by its title; Escape and the close button close it and put focus back on the button. A press outside it closes it, and so does moving focus out of it. The button and the close button are at least 48 dp.",
+      "example": "<Popover label={t.neverLabel} title={t.neverTitle} closeLabel={t.close}><ul>{#each answer.never as line (line)}<li>{line}</li>{/each}</ul></Popover>",
+      "path": "src/coldlight/primitives/Popover/"
+    },
+    {
       "name": "Select",
       "level": "primitive",
       "summary": "A labelled choice of one value from a known list, on the platform's own picker.",
@@ -701,6 +757,45 @@
       "a11y": "The WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Each tab is at least 48 dp tall. The row scrolls sideways inside itself on a narrow screen.",
       "example": "<Tabs label={t.machineViews} {tabs} bind:selected>{#snippet panel(id)}<MachineView {id} />{/snippet}</Tabs>",
       "path": "src/coldlight/primitives/Tabs/"
+    },
+    {
+      "name": "Tooltip",
+      "level": "primitive",
+      "summary": "A short hint about a control, shown while the pointer is over it or it has keyboard focus.",
+      "use": "One plain sentence that explains a control a person may not understand from its label alone: what a switch allows, what a term means. The same words are read to a screen reader as the control's description.",
+      "avoid": "Anything a person must read to go on, or anything only a tooltip says: put it on the page, or in a Popover a person opens. More than a sentence or two, or anything with a link or a button in it: use Popover. A touch screen has no hover, so the hint must never be the only place the information lives.",
+      "variants": {
+        "placement": {
+          "description": "Which side of the control the hint appears on.",
+          "default": "above",
+          "values": {
+            "above": "Over the control: the usual place, clear of the finger or pointer below.",
+            "below": "Under the control: when the control sits at the top of a screen or a dialog."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The hint: one plain sentence, from content or from the API."
+        },
+        {
+          "name": "children",
+          "type": "Snippet<[{ 'aria-describedby': string }]>",
+          "required": true,
+          "description": "The focusable control the hint is about. Spread the attributes it is given onto it, so the hint describes it."
+        },
+        {
+          "name": "placement",
+          "type": "'above' | 'below'",
+          "description": "See the placement variants."
+        }
+      ],
+      "a11y": "The hint is an element with role=tooltip that describes its control (aria-describedby), so a screen reader reads it whether or not it is showing. It shows on pointer hover and on keyboard focus, stays while the pointer moves onto it, and Escape hides it without moving focus (WCAG 1.4.13). It never takes focus itself.",
+      "example": "<Tooltip text={scope.tip}>{#snippet children(hint)}<input type=\"checkbox\" {...hint} />{/snippet}</Tooltip>",
+      "path": "src/coldlight/primitives/Tooltip/"
     },
     {
       "name": "ConflictResolver",
@@ -995,6 +1090,14 @@
       "value": "34rem"
     },
     {
+      "name": "size.popover",
+      "css": "--cl-size-popover",
+      "layer": "semantic",
+      "type": "dimension",
+      "description": "The widest a tooltip or popover gets.",
+      "value": "20rem"
+    },
+    {
       "name": "weight.regular",
       "css": "--cl-weight-regular",
       "layer": "semantic",
@@ -1065,6 +1168,14 @@
       "type": "number",
       "description": "A control that cannot be used right now.",
       "value": "0.45"
+    },
+    {
+      "name": "layer.overlay",
+      "css": "--cl-layer-overlay",
+      "layer": "semantic",
+      "type": "number",
+      "description": "The stacking of a tooltip or popover over the content around it (z-index).",
+      "value": "10"
     },
     {
       "name": "duration.fast",

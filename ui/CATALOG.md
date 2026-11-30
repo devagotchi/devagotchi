@@ -284,6 +284,34 @@ An inline message that says what happened, why, and what to do next (U9). [src/c
 
 **Accessibility:** Static by default: its text is read in its place. With live, a warning or danger notice has role=alert and is announced at once; an info or success notice has role=status and is announced when the reader is idle. Its title says what happened in words, so colour is never the only sign. Any control in next is reached by Tab in reading order.
 
+#### Popover
+
+A small panel a button opens beside itself, for a few lines a person asks to see. [src/coldlight/primitives/Popover/](src/coldlight/primitives/Popover/)
+
+**Use:** Guidance a person opens when they want it, next to what it explains: what an app can never do, what a term means in full, the details behind a number. It may hold a list, a link or a button.
+
+**Instead:** A question that must be answered before going on, or a form: use Dialog. One sentence about a control: use Tooltip. Anything every person needs to read: put it on the page.
+
+```svelte
+<Popover label={t.neverLabel} title={t.neverTitle} closeLabel={t.close}><ul>{#each answer.never as line (line)}<li>{line}</li>{/each}</ul></Popover>
+```
+
+**align** (default `start`): Which edge of the button the panel lines up with.
+
+- `start`: Its start edge: the usual, for a button at the start of a line.
+- `end`: Its end edge: for a button at the end of a line, so the panel stays on the screen.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | The button's words: what opening it shows (What it can never do). |
+| `title` (required) | `string` | The panel's heading, and its accessible name. |
+| `closeLabel` (required) | `string` | The accessible name of the panel's close button (Close). |
+| `children` (required) | `Snippet` | The panel's content. |
+| `open` | `boolean` | Whether the panel is showing. Bindable. |
+| `align` | `'start' \| 'end'` | See the align variants. |
+
+**Accessibility:** The button says whether the panel is open (aria-expanded) and which panel it opens (aria-controls). Opening moves focus into the panel, a non-modal dialog named by its title; Escape and the close button close it and put focus back on the button. A press outside it closes it, and so does moving focus out of it. The button and the close button are at least 48 dp.
+
 #### Select
 
 A labelled choice of one value from a known list, on the platform's own picker. [src/coldlight/primitives/Select/](src/coldlight/primitives/Select/)
@@ -366,6 +394,31 @@ A row of tabs that shows one of several panels of the same thing at a time. [src
 
 **Accessibility:** The WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Each tab is at least 48 dp tall. The row scrolls sideways inside itself on a narrow screen.
 
+#### Tooltip
+
+A short hint about a control, shown while the pointer is over it or it has keyboard focus. [src/coldlight/primitives/Tooltip/](src/coldlight/primitives/Tooltip/)
+
+**Use:** One plain sentence that explains a control a person may not understand from its label alone: what a switch allows, what a term means. The same words are read to a screen reader as the control's description.
+
+**Instead:** Anything a person must read to go on, or anything only a tooltip says: put it on the page, or in a Popover a person opens. More than a sentence or two, or anything with a link or a button in it: use Popover. A touch screen has no hover, so the hint must never be the only place the information lives.
+
+```svelte
+<Tooltip text={scope.tip}>{#snippet children(hint)}<input type="checkbox" {...hint} />{/snippet}</Tooltip>
+```
+
+**placement** (default `above`): Which side of the control the hint appears on.
+
+- `above`: Over the control: the usual place, clear of the finger or pointer below.
+- `below`: Under the control: when the control sits at the top of a screen or a dialog.
+
+| Prop | Type | |
+|---|---|---|
+| `text` (required) | `string` | The hint: one plain sentence, from content or from the API. |
+| `children` (required) | `Snippet<[{ 'aria-describedby': string }]>` | The focusable control the hint is about. Spread the attributes it is given onto it, so the hint describes it. |
+| `placement` | `'above' \| 'below'` | See the placement variants. |
+
+**Accessibility:** The hint is an element with role=tooltip that describes its control (aria-describedby), so a screen reader reads it whether or not it is showing. It shows on pointer hover and on keyboard focus, stays while the pointer moves onto it, and Escape hides it without moving focus (WCAG 1.4.13). It never takes focus itself.
+
 ### Patterns
 
 #### ConflictResolver
@@ -427,6 +480,7 @@ The friendly popup for a change that meets a newer version: keep yours, take the
 | `var(--cl-size-target)` | The smallest touch target: 48 dp, for every control (U13). | `3rem` | same |
 | `var(--cl-size-measure)` | The widest a column of running text gets. | `65ch` | same |
 | `var(--cl-size-dialog)` | The width of a dialog on a wide screen. | `34rem` | same |
+| `var(--cl-size-popover)` | The widest a tooltip or popover gets. | `20rem` | same |
 | `var(--cl-weight-regular)` | Body text. | `400` | same |
 | `var(--cl-weight-medium)` | Labels, buttons and table headers. | `550` | same |
 | `var(--cl-weight-bold)` | Headings. | `650` | same |
@@ -436,6 +490,7 @@ The friendly popup for a change that meets a newer version: keep yours, take the
 | `var(--cl-font-display)` | Headings and large numbers. | `'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
 | `var(--cl-font-mono)` | Code, paths, commands and IDs. | `ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace` | same |
 | `var(--cl-opacity-disabled)` | A control that cannot be used right now. | `0.45` | same |
+| `var(--cl-layer-overlay)` | The stacking of a tooltip or popover over the content around it (z-index). | `10` | same |
 | `var(--cl-duration-fast)` | A hover or press. Reduced motion sets every duration to 0ms. | `120ms` | same |
 | `var(--cl-duration-normal)` | A dialog or panel opening. | `200ms` | same |
 | `var(--cl-easing-standard)` | Every transition. | `cubic-bezier(0.2, 0, 0, 1)` | same |

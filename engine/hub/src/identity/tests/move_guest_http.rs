@@ -19,19 +19,36 @@ fn cookies(m: &Moving) -> String {
     format!("{}; {}", m.ai.cookie, sealed.split(';').next().unwrap())
 }
 
+/// The preview as the move screen reads it: a same-origin `GET` from a page the hub served.
 async fn preview(m: &Moving, cookie: Option<&str>) -> reqwest::Response {
-    m.hub.get(IDENTITY_MOVE_GUEST_PREVIEW.path, cookie).await
+    let mut request = m
+        .hub
+        .http
+        .get(format!("{}{}", m.hub.url, IDENTITY_MOVE_GUEST_PREVIEW.path))
+        .header(header::ACCEPT, "application/json")
+        .header("sec-fetch-site", "same-origin");
+    if let Some(cookie) = cookie {
+        request = request.header(header::COOKIE, cookie);
+    }
+    request.send().await.unwrap()
 }
 
-async fn confirm(m: &Moving, cookie: &str, origin: bool, body: Value) -> reqwest::Response {
+/// The confirm as the move screen sends it: `call()` in `ui/src/api/call.ts` posts JSON with
+/// `credentials: "same-origin"` from a page the hub served, so the browser adds the page's
+/// `Origin` (the hub's own) and `Sec-Fetch-Site: same-origin`. `from_page: false` is a request
+/// from no page of this hub's: no `Origin`.
+async fn confirm(m: &Moving, cookie: &str, from_page: bool, body: Value) -> reqwest::Response {
     let mut request = m
         .hub
         .http
         .post(format!("{}{}", m.hub.url, IDENTITY_MOVE_GUEST_CONFIRM.path))
         .header(header::COOKIE, cookie)
+        .header(header::ACCEPT, "application/json")
         .json(&body);
-    if origin {
-        request = request.header(header::ORIGIN, &m.hub.url);
+    if from_page {
+        request = request
+            .header(header::ORIGIN, &m.hub.url)
+            .header("sec-fetch-site", "same-origin");
     }
     request.send().await.unwrap()
 }

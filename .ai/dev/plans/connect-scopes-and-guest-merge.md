@@ -112,7 +112,7 @@ once every 14 days keeps its machine enrolled.
 | M1 | This spec and the path rows | none | operator decisions 2026-11-29; this PR | in review |
 | M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | plugins F3 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | implemented on `increment-309/connect-scopes` (notes below); CI not yet run |
 | M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | plugins F3 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | implemented on `increment-310/guest-merge` (notes below); its Postgres tests run in CI |
-| M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | pending |
+| M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | in progress: Tooltip, Popover and the move screen on `increment-311/move-guest-screen` (notes below) |
 | M5 | Proof on the operator's own server and phone | M4 | the operator connects Claude with Files off, sees the refusal and turns it on; their guest connector moves into their own account and its machine stays online | pending |
 
 ### M2 notes (what the engine does, and what it left for later)
@@ -180,6 +180,27 @@ once every 14 days keeps its machine enrolled.
 - Left for M4: the move screen at `/account/move-guest` (the link the sign-in gives answers
   404 until then), with a way to decline and simply sign in; B's machine and board limits
   are not re-checked when things move in.
+
+### M4 notes, first part (`increment-311/move-guest-screen`)
+
+- ColdLight gains **Tooltip** and **Popover** (primitives, in Button's shape) and two tokens:
+  `layer.overlay` (their z-index) and `size.popover` (their widest).
+- The glossary is not a content file: the engine serves the switches' words and the "never"
+  lines in the consent JSON (`identity_consent_get`: `scopes[].label`, `scopes[].tip`,
+  `never`), from `identity/model.rs` `WORDS` and `NEVER`. The connect screen reads them there.
+- `/account/move-guest` is `ui/src/routes/account/move-guest/`: loading, refused with the
+  engine's `{code, message, next}` (a `next` that is a page is a button), the preview with its
+  counts and lists, each clash answered with one of the choices the engine offers (none chosen
+  for the person; the move waits until every clash is answered), the confirm's refusal, and the
+  receipt with both chain records.
+- The hub serves the UI build's pages under `/account/` as private, as under `/app/`: noindex
+  and no discovery head (`web/ui_build/http.rs` `private`).
+- The confirm's same-origin `fetch` carries the page's `Origin` and `Sec-Fetch-Site:
+  same-origin`, which `from_own_page` takes; the HTTP tests now send exactly that.
+- Not done: declining the move and signing in to the account without it. The engine has no
+  way to: the move cookie opens nothing but the move, so the screen offers only "Not now" (the
+  account page, still as the guest). Still to come in M4: the consent screen, the connected
+  apps (rule 7), and deleting the Rust Connect page.
 
 ## Risks and approved decisions
 
