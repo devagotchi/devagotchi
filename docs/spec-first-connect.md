@@ -133,7 +133,7 @@ in `engine/hub/Cargo.toml`; `cargo deny --all-features check` must pass.
    "Use at least 8 characters.", "Too many tries. Wait a few minutes.",
    "Check your email for a sign-in link.", "Password reset isn't available yet — sign in with Google.",
    "Set a password".
-7. Existing accounts keep working: anonymous ones (e.g. `dabo`'s) still sign in by their
+7. Existing accounts keep working: anonymous ones (e.g. a joined PC's) still sign in by their
    cookie; the owner keeps the passkey page on single-tenant hubs; `email`-link sign-in stays.
 8. Tests (`src/web/tests.rs`): multi-tenant, no session → `/oauth/authorize` 303s to
    `/auth/login?return_to=…`; that page contains the Google link (with a dummy provider
@@ -178,7 +178,7 @@ in `engine/hub/Cargo.toml`; `cargo deny --all-features check` must pass.
    `adapter_probe.py`): print only when `-Developer` is passed. `join.ps1` never passes it.
    Same check for `deploy/linux/install-devagotchi.sh` if it prints developer lines.
    Add the log path line: "Log: <path>".
-4. Tests: join tests assert the rendered script contains `dabo`-style shown name and not the
+4. Tests: join tests assert the rendered script contains the plain machine name as its shown name and not the
    `t…-` tag; `tests/e2e.py` Windows path asserts no "adapter_probe" in installer output.
 
 ## PR C4 — clean `run` output on Windows

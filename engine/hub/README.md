@@ -10,7 +10,7 @@ claude.ai / ChatGPT ──mcp.shippin.cloud──┐  (your own Nomen token, pas
 Claude Code / Codex ──device code────────┤   ┌──────── devagotchi hub ────────┐
 your own agents ──service user───────────┴──▶│ bearer → subject → grants → route │──▶ broker (gold-ws)
                                           │ audit: hash-chained SQLite        │──▶ broker (gus)      (M1)
-                                          └───────────────────────────────────┘──▶ broker (dabo)     (M1)
+                                          └───────────────────────────────────┘──▶ broker (a PC)     (M1)
 ```
 
 ## Run
@@ -319,7 +319,7 @@ container, `hub-up.sh --site DIR` pushes it in (`deploy/proxmox/README.md`).
 
 ## Machines on the link
 
-A broker on another machine (gus, dabo, a server) is reached through
+A broker on another machine (a Windows PC, a laptop, a server) is reached through
 [`devagotchi link`](../link/README.md), which holds one outbound WebSocket to `/link`. No port
 opens on the machine. The device proves its enrolled Ed25519 key over a fresh challenge;
 the hub then sends one call per routed request and waits up to 30 s for the answer.
@@ -1043,7 +1043,7 @@ own account asked, and "Devagotchi asks" for the test.
 Not every step needs a buzz. An AI names the kind of step it asks about (`approval_request`'s
 `kind`, a word or two with dashes such as `restart` or `deploy`, and optionally the `target`,
 such as a machine's name); the ticket carries them as labels and `/approvals` shows them. Under
-the usual Approve, a second button reads **Approve, and allow this exact restart on dabo for 30
+the usual Approve, a second button reads **Approve, and allow this exact restart on web-1 for 30
 days**: it approves this one and records a standing approval on the board's settings
 (`agenticff/approval.rs`). From then on a request with the same kind, the same target and the same
 command, character for character, is approved the moment it is asked, decided by

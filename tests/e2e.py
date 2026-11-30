@@ -254,7 +254,7 @@ try:
         "signals probe: a sink down and then listening, every signal once", 300,
     )
 
-    # The machine link: the same broker, reached the way gus or dabo would reach the hub.
+    # The machine link: the same broker, reached the way a Windows PC would reach the hub.
     link_state = work / "link-state"
     steps = []
     steps.append(run_probe(probe + ["--broker", "remote", "--expect-error", "not_enrolled"], "linked broker before enrollment"))

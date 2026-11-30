@@ -23,7 +23,7 @@ is tracked in [release readiness](v0.1-release-readiness.md#self-hosted-baseline
 - Branch / baseline: `increment-208/open-output-schemas`, from `main` at `f1b48e8`
 - Objective: one ordered program for the self-hosted, single-environment edition. Each increment has
   exact files, the tests that prove it, and its dependencies. It is ordered so that it fits
-  [the path](path.md): the path still decides what "done" means (Texas and the phone), and
+  [the path](path.md): the path still decides what "done" means (the operator's own server and the phone), and
   this page orders the work that gets there.
 - Non-goals:
   - the cloud edition, and `shippinAI/devagotchi-cloud`;
@@ -924,9 +924,9 @@ Each lane is its own worktree with its **own `CARGO_TARGET_DIR`** (memory: a sha
 ## Decisions only the operator can make
 
 1. **Default update channel for self-hosters.**
-   - The conflict: approved S1 (`self-hosted-and-provenance.md`, 6381d4e, `:latest`) against texas-baseline M2 (`texas-baseline.md:27-29`, `:main`). `:latest` is still v0.1.0 from 2026-11-14.
+   - The conflict: approved S1 (`self-hosted-and-provenance.md`, 6381d4e, `:latest`) against the server baseline's M2 (`server-baseline.md:27-29`, `:main`). `:latest` is still v0.1.0 from 2026-11-14.
    - Proposed: keep S1 (release channel). Once M1 is green, you cut **v0.1.1**. Never re-cut v0.1.0: a re-cut keeps the build name `0.1.0`, so machines answer `already_on` (`machines/link/updates.rs:69`).
-   - Agents never tag. Mark texas-baseline M2 superseded.
+   - Agents never tag. Mark the server baseline's M2 superseded.
 2. **The `write_pdf` renderer (223, P10 has waited on you).**
    - Proposed: a permissively licensed PDF writer using the PDF base-14 fonts, so nothing is embedded and there is no OFL issue with `deny.toml`, plus a markdown subset. Desktop Commander's arbitrary HTML/CSS stays partial.
    - The alternative is Typst: much richer, but it needs bundled fonts, so an OFL licence exception in `deny.toml` and a larger binary.

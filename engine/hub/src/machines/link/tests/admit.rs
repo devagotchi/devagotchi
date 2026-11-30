@@ -52,7 +52,7 @@ async fn replays_other_hubs_other_keys_and_revoked_devices_are_refused() {
     );
     // A name nobody configured or added.
     assert_eq!(
-        refused(hello(&key, HUB, "dabo", "n5", None), "n5").await,
+        refused(hello(&key, HUB, "web-1", "n5", None), "n5").await,
         "not_enrolled"
     );
     links.devices.revoke("gus").await.unwrap();

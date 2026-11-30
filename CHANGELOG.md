@@ -345,7 +345,7 @@ install, not a production promotion. The gap that is still open is in
 - The broker still creates each root suspended, puts it in its Job Object, and only then
   resumes it. It now finds the root's threads from a snapshot of the root alone
   (`PssCaptureSnapshot`, Windows 8.1 or later) instead of a ToolHelp walk of every thread on
-  the machine. That walk took 6.2 s under a parallel test run (Dabo, 2026-11-06), past a
+  the machine. That walk took 6.2 s under a parallel test run (a Windows PC, 2026-11-06), past a
   5-second deadline, so commands timed out before they ran. On a loaded machine the first
   input to a new interactive operation could also be refused as `input_blocked`.
 - Every thread is checked before any is resumed: its process ID and creation time must match
@@ -807,15 +807,15 @@ install, not a production promotion. The gap that is still open is in
 
 ### Windows upgrade over a logon-started broker (increment 95)
 - `deploy/windows/install-devagotchi.ps1` re-run as an upgrade no longer aborts with
-  "Clear-Content : The process cannot access the file …\logs\broker.log" (dabo,
-  2026-11-05). Stopping the broker or the link now also stops the `powershell.exe` /
+  "Clear-Content : The process cannot access the file …\logs\broker.log" (a Windows
+  PC, 2026-11-05). Stopping the broker or the link now also stops the `powershell.exe` /
   `pwsh.exe` wrapper the HKCU Run entry starts it with (its command line names this
   root's `current\devagotchi.exe` and the same role), waiting up to 10 s for each.
 - Starting the broker or the link never fails on a held log: clearing it is retried for up
   to 10 s, then the start goes to a fresh `<name>-<yyyyMMddHHmmss>.log` beside it, and the
   installer reports that path. The Run entries, install paths and config are unchanged.
 - Test: the Windows installer check (PowerShell 7 and 5.1) stops the installed broker,
-  starts it with the Run entry's own command line, holds that wrapper as dabo's was held,
+  starts it with the Run entry's own command line, holds that wrapper as it was held on that PC,
   re-runs the installer as an upgrade and asserts it exits 0, the wrapper is gone and the
   broker answers the registered MCP command.
 
@@ -1340,7 +1340,7 @@ install, not a production promotion. The gap that is still open is in
   /api/v1/admin/settings`. The saved row wins over `hub.json` on the next start.
   `whoami` warns from the live lifetime. Denied calls and changes are audited.
   Nothing in this change deploys. Staging for the promote script is a second
-  instance on the Texas host, beside CT 110.
+  instance on the operator's server, beside the first.
 
 ## 0.1.0 - 2026-10-31
 
@@ -1575,8 +1575,8 @@ hub the same file and command tools for every linked machine.
   `board bind --hub` without a URL failed).
 
 ### The hub keeps working while Nomen is down (increment 27a)
-- 26 Oct 14:45 UTC: Gold's edge stopped answering, so Nomen did too, and every call to the
-  hub on Texas waited 10 s on it and then failed; Claude's connector timed out. Now a token
+- 26 Oct 14:45 UTC: the edge in front of Nomen stopped answering, so Nomen did too, and every
+  call to the hub on the operator's server waited 10 s on it and then failed; Claude's connector timed out. Now a token
   Nomen confirmed keeps working through such an outage, until the token's own expiry and
   never more than 12 hours after Nomen last confirmed it. A token Nomen never confirmed
   gets 503 with Retry-After at once instead of after a 10 s wait.

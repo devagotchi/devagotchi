@@ -7,7 +7,7 @@ async fn a_code_binds_one_key_once_and_only_for_its_device() {
     assert!(code.starts_with("dvg-") && code.len() == 36);
     assert_eq!(
         devices
-            .enroll("dabo", &code, "aa", true)
+            .enroll("web-1", &code, "aa", true)
             .await
             .unwrap_err()
             .code,
@@ -35,7 +35,7 @@ async fn only_the_newest_code_lives_and_binding_or_revoking_ends_it() {
         devices.enroll("gus", &older, "aa", true).await.is_err(),
         "a superseded code must not work"
     );
-    let spare = devices.issue_code("dabo", [12; 16]).await.unwrap();
+    let spare = devices.issue_code("web-1", [12; 16]).await.unwrap();
     devices.enroll("gus", &newer, "aa", true).await.unwrap();
     // A code for another device is untouched by gus's binding.
     let pending = devices.issue_code("gus", [13; 16]).await.unwrap();
@@ -45,7 +45,7 @@ async fn only_the_newest_code_lives_and_binding_or_revoking_ends_it() {
         "revoke must cancel pending codes"
     );
     assert_eq!(devices.get("gus").await.unwrap().unwrap().public_key, "aa");
-    devices.enroll("dabo", &spare, "cc", true).await.unwrap();
+    devices.enroll("web-1", &spare, "cc", true).await.unwrap();
     // Revoking a name that never enrolled still cancels its codes.
     let orphan = devices.issue_code("solo", [14; 16]).await.unwrap();
     assert_eq!(devices.revoke("solo").await.unwrap(), (false, 1));

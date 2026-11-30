@@ -10,7 +10,7 @@ and actual PR once created; use `not_created` before a PR exists, never invent a
 Plans are requested deliverables here, not a general permission to litter the repository
 with scratch notes. Private logs/evidence stay outside Git.
 
-Start with [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on Texas and
+Start with [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
 the phone before the next phase; the cloud waits until it is all proven. The work that gets
 the one-user edition there is ordered in [the one-user edition](one-user-edition.md)
 (increments 208 onward). Then the
@@ -27,7 +27,7 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 (the order across every plan below, the target tree and the naming rules);
 [AI development contracts and local capture](ai-development-capture.md);
 [Make alpha = pre-release obvious](alpha-stage-obvious.md);
-[Texas baseline: installed the way a public customer would](texas-baseline.md);
+[Server baseline: installed the way a public customer would](server-baseline.md);
 [The landing page: layman interactives from the real product](landing.md);
 [Dormant machines and signing back in by a link](dormancy-and-reauth.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);

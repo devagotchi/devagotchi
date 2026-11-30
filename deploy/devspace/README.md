@@ -73,7 +73,7 @@ Claude Code session; use the broker for its lifecycle and for dogfooding the ins
 |---|---|
 | Laptop or phone shell | SSH over the Wardenclyffe WireGuard mesh, then `tmux attach -t dev` (a detached `tmux` session named `dev` is the working session; start it once) |
 | Claude Code from phone or browser | inside tmux: `claude remote-control --name devspace` (server mode; Pro/Max/Team/Enterprise). Scan the QR code. Sessions resume for about four hours after the server stops: `claude remote-control --continue` |
-| Claude.ai chat and Cowork (this kind of session) | the Desktop Commander remote agent: `npm` installed it; add the tenant as a device at <https://mcp.desktopcommander.app> and run the command the dashboard gives inside tmux. The tenant then appears next to Gus and dabo in the device list. This is the bridge Devagotchi replaces; keep it until the mesh packet (M1) ships |
+| Claude.ai chat and Cowork (this kind of session) | the Desktop Commander remote agent: `npm` installed it; add the tenant as a device at <https://mcp.desktopcommander.app> and run the command the dashboard gives inside tmux. The tenant then appears next to the operator's other devices in the device list. This is the bridge Devagotchi replaces; keep it until the mesh packet (M1) ships |
 | Claude Desktop, Cursor, Codex CLI on a laptop | until M1: SSH port-forward is not needed; run `devagotchi mcp` on the laptop against a broker there. The remote path to this tenant's broker arrives with M1 (`devagotchi mcp --remote <ticket>`) |
 
 ## Resume

@@ -7,7 +7,7 @@ agent + session. Paths relative to `engine/hub/`; names are anchors, lines are h
 ## What changes for a person and an AI
 - Every ticket shows where it belongs: `machine`, `repo`, `environment`, `agent`, `session`
   (the project is the board it lives on). All optional; filled automatically when known.
-- `board_list` / the CLI / the phone filter by any of them ("open tickets on dabo in prod").
+- `board_list` / the CLI / the phone filter by any of them ("open tickets on office-pc in prod").
 - A ticket can carry a `fingerprint` (P3 uses it to fold repeats into one ticket) with
   `occurrences` and `last_seen_at`.
 - A project names its repo and environments once, in board settings; tickets pick from them.
@@ -56,12 +56,12 @@ agent + session. Paths relative to `engine/hub/`; names are anchors, lines are h
 
 ### P2d — show them
 - `prime` / `board_get` text output and the phone ticket page (P1c) show anchors as one
-  line: `dabo · prod · github.com/x/y · claude (session …)`; the phone board page (P1c) gets
+  line: `office-pc · prod · github.com/x/y · claude (session …)`; the phone board page (P1c) gets
   anchor filter chips.
 
 ## Acceptance
 CI green; Jesse's existing boards open after the upgrade with every ticket intact; a ticket an
-AI creates after running on dabo shows `dabo`, the AI's seat and the repo without the AI
+AI creates after running on `office-pc` shows `office-pc`, the AI's seat and the repo without the AI
 passing them.
 
 ## Not in this spec

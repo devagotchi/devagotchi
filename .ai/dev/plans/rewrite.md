@@ -9,7 +9,7 @@
 - Objective: bring the code in every major area onto its pattern in
   [.ai/patterns](../../patterns/README.md), in seven batches, each one PR merged on green.
 - Non-goals: new features; the cloud edition (`devagotchi-cloud` waits until the self-hosted
-  edition is confirmed on Texas and the phone); renames the structure plan owns.
+  edition is confirmed on the operator's own server and the phone); renames the structure plan owns.
 - Canonical architecture: [the patterns](../../patterns/README.md) (shared rules G1-G14);
   [the product](../../../docs/product.md); [the structure plan](structure-cleanup.md).
 
@@ -420,7 +420,7 @@ Checks:
   - `hub_settings*` and `ops/hub_settings.rs` → `settings/`;
   - `landing.rs` → `site/web/landing/mod.rs`.
 - **S9:** the remaining identity files over 500 lines (`identity/auth.rs`, `nomen/mod.rs`, `oauth/mod.rs`, `web/oauth.rs`, `web/workflow.rs` and the test files).
-- **AgenticFF baseline (texas-baseline M5):** stale migration comments (hub 0001-0025, 0007, 0021, 0027, 0036 headers); AgenticFF's hard-coded `devagotchi.` schema (ADR 0005). Applied migrations are not edited.
+- **AgenticFF baseline (server baseline M5):** stale migration comments (hub 0001-0025, 0007, 0021, 0027, 0036 headers); AgenticFF's hard-coded `devagotchi.` schema (ADR 0005). Applied migrations are not edited.
 
 ## Totals and order
 

@@ -211,7 +211,7 @@ def main() -> int:
     check("own caddy: says no snapshot", "takes no snapshots" in out, out)
     print("PASS a privileged container with no Caddy gets the stack's own")
 
-    # 2b. A proxy on the Proxmox host serves the domain (the Texas layout): the hub listens on
+    # 2b. A proxy on the Proxmox host serves the domain (the operator's server layout): the hub listens on
     #     the container's address for it, behind that proxy, with no Caddy of its own.
     code, out, s = run("host proxy", config=UNPRIVILEGED, host_proxy=True)
     check("host proxy", code == 0, out)

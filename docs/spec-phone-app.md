@@ -74,8 +74,8 @@ person's mark in the bar, a count on the Approvals tab, and `/app/me` with their
   `start_url /app` and `display standalone`; offline reload shows the offline page.
 
 ## Acceptance
-CI green; then Jesse, on his phone: installs from app.devagotchi.com, sees dabo with its build,
-approves a test approval, comments on and closes a ticket, and gets a push when dabo goes
+CI green; then Jesse, on his phone: installs from app.devagotchi.com, sees a joined PC with its build,
+approves a test approval, comments on and closes a ticket, and gets a push when that PC goes
 offline.
 
 ## Not in this spec

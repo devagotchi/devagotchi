@@ -291,7 +291,7 @@ fn the_owner_command_makes_the_owner_once_and_only_in_hub_mode() {
     );
     assert_eq!(run(None).unwrap_err().code, "invalid_cli");
 
-    // The Texas case: the config's owner id becomes the owner's account.
+    // The operator's own hub: the config's owner id becomes the owner's account.
     write(
         serde_json::json!({ "mode": "hub" }),
         Some("395290028818825218"),

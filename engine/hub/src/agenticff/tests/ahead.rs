@@ -33,9 +33,9 @@ async fn labelled_restart(hub: &Hosted, ai: &mut Person, what: &str) -> Value {
             ai,
             "approval_request",
             json!({
-                "project": "site", "title": "Restart the api on dabo",
+                "project": "site", "title": "Restart the api on web-1",
                 "what": what, "why": "a new build", "undo": "start the old build",
-                "kind": "restart", "target": "dabo"
+                "kind": "restart", "target": "web-1"
             }),
         )
         .await;
@@ -58,11 +58,11 @@ async fn run(store: Option<&str>) {
     let (status, page) = Hosted::text(hub.get("/approvals", Some(&alice.cookie)).await).await;
     assert_eq!(status, 200);
     assert!(
-        page.contains("Approve, and allow this exact restart on dabo for 30 days"),
+        page.contains("Approve, and allow this exact restart on web-1 for 30 days"),
         "{page}"
     );
 
-    // Approved, with restarts on dabo allowed for 30 days.
+    // Approved, with restarts on that machine allowed for 30 days.
     let version = first["version"].as_i64().unwrap().to_string();
     let decided = form(
         &hub,
@@ -81,13 +81,13 @@ async fn run(store: Option<&str>) {
     .unwrap();
     assert_eq!(decided.status(), 303);
 
-    // The next restart on dabo: approved the moment it is asked, nobody notified.
+    // The next restart on that machine: approved the moment it is asked, nobody notified.
     let second = restart(&hub, &mut alice).await;
     assert_eq!(second["status"], "approved", "{second}");
     assert_eq!(second["phones"], 0);
     let standing = second["standing"].clone();
     assert_eq!(standing["kind"], "restart");
-    assert_eq!(standing["target"], "dabo");
+    assert_eq!(standing["target"], "web-1");
     assert_eq!(standing["what"], "systemctl restart api");
     assert!(
         second["decided_by"]
@@ -127,7 +127,7 @@ async fn run(store: Option<&str>) {
         .form(&[
             ("project", "site"),
             ("kind", "restart"),
-            ("target", "dabo"),
+            ("target", "web-1"),
             ("what", "systemctl restart api"),
         ])
         .send()
