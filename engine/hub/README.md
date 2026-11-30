@@ -340,11 +340,19 @@ a hub uses that directory when its config names none, so a hub from the image ha
 builds with nothing configured. `"downloads": "/opt/devagotchi/current/dist"` in the config
 names another (`scripts/lay-down-dist.sh COMMIT DIR` lays one down for a commit on main), and
 `DEVAGOTCHI_HUB_DOWNLOADS` names one over the config. With builds to hand out, "Add a machine"
-on `/account` and the AI's `machine_add` give one line per OS:
+on `/account` give one line per OS:
 
 ```bash
-curl -fsSL https://hub.example.com/join/dvg-… | sudo sh      # Linux, x86_64 or aarch64
+curl -fsSL https://hub.example.com/join/dvg-… | sh           # Linux, x86_64 or aarch64, no sudo (| sudo sh: a server)
 irm https://hub.example.com/join/dvg-….ps1 | iex             # Windows PowerShell, no admin
+```
+
+and the AI's `machine_add`, on a hub with its own accounts, lines with no code that the
+machine's person approves on `/device` (free-edition plan, D2):
+
+```bash
+curl -fsSL https://hub.example.com/add/laptop | sh           # Linux, no sudo
+irm https://hub.example.com/add/laptop.ps1 | iex             # Windows PowerShell, no admin
 ```
 
 The host is that hub's own public URL, the one `install.sh --domain` set.
@@ -353,7 +361,8 @@ The host is that hub's own public URL, the one `install.sh --domain` set.
 the SHA-256 of each file it then downloads from `/dist/<file>`. It installs that build, makes
 the machine's own key, enrolls it (the code goes to the installer on stdin, or in the
 environment on Windows), runs commands as the installed account (`exec_policy: account`) and
-starts the broker and the link at boot. Fetching the script does not spend the code; enrolling
+starts the broker and the link with the computer (for the user who ran it; as root, a
+dedicated account from boot). Fetching the script does not spend the code; enrolling
 does. A spent, expired or unknown code gets a script that only says so. The hub hashes every
 listed file at start and leaves `/join` off (reported in `/healthz` `downloads`) when one does
 not match. Operator codes from `devagotchi hub enroll` work with `/join` too.

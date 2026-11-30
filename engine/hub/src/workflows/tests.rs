@@ -534,10 +534,7 @@ async fn get_my_command_issues_the_line_and_the_step_ticks_once_online() {
         assert!(crate::machines::join::valid_code(&code), "{code}");
         let (_, body) = page(&hub, &path, Some(&cookies)).await;
         assert!(
-            body.contains(&format!(
-                "curl -fsSL {}/join/{code} | sudo sh</code>",
-                hub.url
-            )),
+            body.contains(&format!("curl -fsSL {}/join/{code} | sh</code>", hub.url)),
             "{body}"
         );
         assert!(

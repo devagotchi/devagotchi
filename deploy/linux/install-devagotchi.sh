@@ -2,11 +2,20 @@
 # install-devagotchi.sh: Devagotchi on a Linux server, reached by AI through a hub.
 #
 # Role machine (default): the broker (owns this machine's jobs) and the link (one outbound
-# connection to the hub) as systemd user services of a dedicated non-root account, started at
-# boot by lingering. Nothing listens on the network. Role hub: the hub itself (the bastion:
-# /mcp for agents, /link for machines, the project boards), listening on loopback behind Caddy
-# for TLS. Run it as root; the services never run as root.
+# connection to the hub). Nothing listens on the network. Two scopes:
+#   --scope user (the default without root; no sudo): for the user who runs it, binaries in
+#     ~/.local/share/devagotchi (devagotchi on ~/.local/bin), the services as systemd user
+#     units that start with the computer (at boot when lingering is on, which loginctl turns
+#     on without root where the system allows it; otherwise at the user's login). With no
+#     systemd user manager (a container, WSL without systemd) they run in the background now
+#     and the installer says they do not start by themselves.
+#   --scope system (the default as root, for servers): systemd user services of a dedicated
+#     non-root account, started at boot by lingering, its binaries root's.
+# Role hub (system scope only): the hub itself (the bastion: /mcp for agents, /link for
+# machines, the project boards), listening on loopback behind Caddy for TLS. The services
+# never run as root.
 #
+#   ./install-devagotchi.sh --version 0.1.0 --hub https://hub.example.com --device lab --connect   # no sudo
 #   sudo ./install-devagotchi.sh --version 0.1.0                  # from a GitHub release (sha256 checked)
 #   sudo ./install-devagotchi.sh --bin-dir ./target/release       # from a local build
 #   sudo ./install-devagotchi.sh --hub https://hub.example.com --device wi1 --enroll < code
@@ -16,9 +25,12 @@
 #        ./install-devagotchi.sh --role hub --version 0.1.0 --public-url https://devagotchi.com \
 #        --auth-config ./auth.json --person 395290028818825218 --board devagotchi --caddy
 #   sudo env DEVAGOTCHI_HUB_STORAGE_URL=… ./install-devagotchi.sh --role hub --public-url http://127.0.0.1:8787 --person jesse --agent claude   # dev tokens: tests only
-#   sudo ./install-devagotchi.sh --uninstall
+#   sudo ./install-devagotchi.sh --uninstall                     # ./install-devagotchi.sh --uninstall: the user scope's
 #   ./install-devagotchi.sh --print-target                       # the release build this machine takes
 #
+# --connect joins with no code: the machine shows a code and the hub's /device page, its
+# person approves it there in the browser where they are signed in, and the link enrolls with
+# the join code the hub then issues their account (`devagotchi link connect`).
 # A hub keeps its accounts and boards in Postgres (docs/adr/0001): the first --role hub run
 # takes the database's URL from DEVAGOTCHI_HUB_STORAGE_URL in its environment (never the
 # command line, which other users can read) and writes it into hub.json (0600) as
@@ -29,8 +41,8 @@
 # printed once — for tests only, so --public-url must be loopback http (plan D21).
 # The one-time enrollment code (from `devagotchi hub enroll --device NAME`) is read from stdin,
 # never from the command line, and reaches the link on its stdin. Re-running upgrades the
-# binaries and keeps the config and the enrollment. Binaries live in root-owned
-# <prefix>/versions/<version>; <prefix>/current points at one of them, so a rollback is one
+# binaries and keeps the config and the enrollment. Binaries live in <prefix>/versions/<version>
+# (root-owned in the system scope); <prefix>/current points at one of them, so a rollback is one
 # re-run with the previous --version. Releases exist for x86_64 and aarch64 (64-bit ARM).
 # shellcheck disable=SC2016  # the `sh -c '...'` scripts take their arguments as $1 and $2
 set -euo pipefail
@@ -49,13 +61,14 @@ PREFIX=/opt/devagotchi
 ACCOUNT=devagotchi
 ACCOUNT_HOME=/var/lib/devagotchi
 VERSION='' BIN_DIR='' ARTIFACT_DIR='' WORKSPACE='' HUB='' DEVICE='' ENROLL=0 DEVELOPER=0 UNINSTALL=0 EXEC_POLICY=''
+SCOPE='' CONNECT=0 USER_GIVEN=0 PREFIX_GIVEN=0
 APPLY_UPDATE=0 SELF=$(readlink -f "$0")
 ROLE=machine PUBLIC_URL='' LISTEN=127.0.0.1:8787 CADDY=0 AUTH_CONFIG=''
 GRANTS=() BOARDS=() PEOPLE=() AGENTS=()
 
 die() { echo "install-devagotchi: $*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
-usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,/^# shellcheck/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; }
 need_target() {
     [ -n "$TARGET" ] || die "no Devagotchi release for this machine ($(uname -m), $(getconf LONG_BIT 2>/dev/null || echo '?')-bit userland); releases cover 64-bit x86_64 and aarch64. Build it here and use --bin-dir"
 }
@@ -65,8 +78,10 @@ while [ $# -gt 0 ]; do
         --version) VERSION=${2:?--version needs a value}; shift 2 ;;
         --bin-dir) BIN_DIR=${2:?--bin-dir needs a value}; shift 2 ;;
         --artifact-dir) ARTIFACT_DIR=${2:?--artifact-dir needs a value}; shift 2 ;;
-        --prefix) PREFIX=${2:?--prefix needs a value}; shift 2 ;;
-        --user) ACCOUNT=${2:?--user needs a value}; shift 2 ;;
+        --prefix) PREFIX=${2:?--prefix needs a value}; PREFIX_GIVEN=1; shift 2 ;;
+        --user) ACCOUNT=${2:?--user needs a value}; USER_GIVEN=1; shift 2 ;;
+        --scope) SCOPE=${2:?--scope needs user or system}; shift 2 ;;
+        --connect) CONNECT=1; shift ;;
         --home) ACCOUNT_HOME=${2:?--home needs a value}; shift 2 ;;
         --workspace) WORKSPACE=${2:?--workspace needs a value}; shift 2 ;;
         --grant) GRANTS+=("${2:?--grant needs a value}"); shift 2 ;;
@@ -93,22 +108,40 @@ while [ $# -gt 0 ]; do
 done
 
 # ------------------------------------------------------------------ preconditions
-[ "$(id -u)" = 0 ] || die "run as root (sudo); the services themselves run as '$ACCOUNT'"
-[ -d /run/systemd/system ] || die "systemd is not running as init here; this installer needs it"
-for tool in runuser loginctl systemctl getent install; do
-    command -v "$tool" >/dev/null || die "missing $tool"
-done
-case $ACCOUNT in root|'') die "--user must be a dedicated non-root account" ;; esac
-[[ $ACCOUNT =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "--user $ACCOUNT is not a valid account name"
+# The system scope (a dedicated account, root's binaries, from boot) needs root; the user
+# scope (this user's home, no sudo) is what runs without it.
+if [ -z "$SCOPE" ]; then
+    if [ "$(id -u)" = 0 ]; then SCOPE=system; else SCOPE=user; fi
+fi
+case $SCOPE in user|system) ;; *) die "--scope must be user or system" ;; esac
+if [ "$SCOPE" = system ]; then
+    [ "$(id -u)" = 0 ] || die "--scope system installs for a dedicated account and needs root (sudo); without sudo, --scope user installs for you"
+    [ -d /run/systemd/system ] || die "systemd is not running as init here; this installer needs it"
+    for tool in runuser loginctl systemctl getent install; do
+        command -v "$tool" >/dev/null || die "missing $tool"
+    done
+    case $ACCOUNT in root|'') die "--user must be a dedicated non-root account" ;; esac
+    [[ $ACCOUNT =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "--user $ACCOUNT is not a valid account name"
+else
+    [ "$ROLE" = machine ] || die "--role hub installs system-wide: run it as root (--scope system)"
+    [ $USER_GIVEN = 0 ] || die "--user names the dedicated account of --scope system; --scope user installs for $(id -un)"
+    ACCOUNT=$(id -un)
+    { [ -n "${HOME:-}" ] && [ -d "$HOME" ]; } || die "--scope user installs into HOME, which is not set to a directory"
+    case $HOME in /*) ;; *) die "HOME must be absolute" ;; esac
+    [ $PREFIX_GIVEN = 1 ] || PREFIX=$HOME/.local/share/devagotchi
+    command -v install >/dev/null || die "missing install"
+fi
 case $PREFIX in /*) ;; *) die "--prefix must be absolute" ;; esac
 [[ $PREFIX =~ ^/[A-Za-z0-9._/-]+$ ]] || die "--prefix may hold only letters, digits and ._-/ (it goes into unit files)"
 [ -z "$DEVICE" ] || [[ $DEVICE =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || die "--device must be [a-z0-9][a-z0-9-]{0,62}, the broker name in the hub config"
 [ $ENROLL = 0 ] || { [ -n "$HUB" ] && [ -n "$DEVICE" ]; } || die "--enroll needs --hub and --device"
+[ $CONNECT = 0 ] || { [ -n "$HUB" ] && [ -n "$DEVICE" ]; } || die "--connect needs --hub and --device"
+[ $ENROLL = 0 ] || [ $CONNECT = 0 ] || die "--enroll joins with a code, --connect with an approval: give one"
 [ -z "$VERSION" ] || [[ $VERSION =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "--version $VERSION is not a version"
 case $ROLE in machine|hub) ;; *) die "--role must be machine or hub" ;; esac
 case $EXEC_POLICY in ''|granted|account) ;; *) die "--exec-policy must be granted or account" ;; esac
 if [ "$ROLE" = hub ]; then
-    { [ -z "$HUB$DEVICE" ] && [ $ENROLL = 0 ]; } || die "--hub, --device and --enroll belong to the machine role"
+    { [ -z "$HUB$DEVICE" ] && [ $ENROLL = 0 ] && [ $CONNECT = 0 ]; } || die "--hub, --device, --enroll and --connect belong to the machine role"
     [ -z "$PUBLIC_URL" ] || [[ $PUBLIC_URL =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] \
         || die "--public-url must be https://host or http://host:port, with no path"
     [[ $LISTEN =~ ^[]A-Za-z0-9.:[-]+:[0-9]+$ ]] || die "--listen must be host:port"
@@ -148,6 +181,39 @@ as_user() {
         DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" sh -c 'cd / && exec "$@"' sh "$@"
 }
 user_systemctl() { as_user systemctl --user "$@"; }
+if [ "$SCOPE" = user ]; then
+    # Everything already runs as this user, in their own environment (the user manager's bus
+    # included), from / as the system scope does.
+    uid_of() { id -u; }
+    home_of() { printf '%s\n' "$HOME"; }
+    as_user() { (cd / && "$@"); }
+    user_systemctl() { systemctl --user "$@"; }
+fi
+# install(1): root's ownership in the system scope, the user's own in the user scope.
+own_install() {
+    if [ "$SCOPE" = system ]; then install -o root -g root "$@"; else install "$@"; fi
+}
+# The user scope with no systemd user manager runs the broker and the link in the background:
+# start_background NAME LOG COMMAND... (its pid kept in RUN_DIR), stop_background NAME.
+RUN_DIR=${HOME:-/nonexistent}/.local/state/devagotchi-run
+stop_background() {
+    local pidfile="$RUN_DIR/$1.pid" pid
+    [ -f "$pidfile" ] || return 0
+    pid=$(cat "$pidfile")
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && grep -qa devagotchi "/proc/$pid/cmdline" 2>/dev/null; then
+        kill "$pid" 2>/dev/null || true
+        for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    fi
+    rm -f "$pidfile"
+}
+start_background() {
+    local name=$1 log=$2; shift 2
+    stop_background "$name"
+    (umask 077; mkdir -p "$RUN_DIR")
+    nohup "$@" >>"$log" 2>&1 </dev/null &
+    echo $! > "$RUN_DIR/$name.pid"
+}
+user_manager_answers() { systemctl --user show-environment >/dev/null 2>&1; }
 # write_as_user PATH MODE < content: atomic replace, as the account.
 write_as_user() {
     as_user sh -c 'umask 077; mkdir -p "$(dirname "$1")"; cat > "$1.tmp" && chmod "$2" "$1.tmp" && mv -f "$1.tmp" "$1"' sh "$1" "$2"
@@ -169,6 +235,23 @@ find_tool() {
     return 1
 }
 
+if [ $UNINSTALL = 1 ] && [ "$SCOPE" = user ]; then
+    step "Uninstall (the user scope of $ACCOUNT)"
+    if user_manager_answers; then
+        systemctl --user disable --now devagotchi-update.path devagotchi-link.service devagotchi-broker.service 2>/dev/null || true
+    fi
+    for unit in devagotchi-broker.service devagotchi-link.service devagotchi-update.path devagotchi-update.service; do
+        rm -f "$HOME/.config/systemd/user/$unit"
+    done
+    user_manager_answers && { systemctl --user daemon-reload || true; }
+    stop_background link
+    stop_background broker
+    if [ -L "$HOME/.local/bin/devagotchi" ]; then rm -f "$HOME/.local/bin/devagotchi"; fi
+    echo "    stopped and removed the services of $ACCOUNT"
+    echo "    left in place: $HOME/.config/devagotchi, $HOME/.local/state/devagotchi* (configs, journals, keys), $PREFIX (binaries)"
+    echo "    revoke this machine on its hub too (Machines, or devagotchi hub revoke --device <name>)"
+    exit 0
+fi
 if [ $UNINSTALL = 1 ]; then
     step "Uninstall"
     if getent passwd "$ACCOUNT" >/dev/null; then
@@ -207,8 +290,9 @@ fi
 # If the new build does not come up, the version that was current is installed again. The
 # log says how it ended ("… done", or "… failed: <reason>" before the rollback); the new
 # link tells the hub.
+if [ "$SCOPE" = system ]; then SCOPE_ARGS=(--scope system --user "$ACCOUNT"); else SCOPE_ARGS=(--scope user); fi
 if [ $APPLY_UPDATE = 1 ]; then
-    getent passwd "$ACCOUNT" >/dev/null || die "no account $ACCOUNT"
+    [ "$SCOPE" = user ] || getent passwd "$ACCOUNT" >/dev/null || die "no account $ACCOUNT"
     from_state=$(home_of)/.local/state/devagotchi-link
     request=$(as_user cat "$from_state/update-request.json" 2>/dev/null) || exit 0
     as_user rm -f "$from_state/update-request.json"
@@ -222,12 +306,12 @@ if [ $APPLY_UPDATE = 1 ]; then
     for name in "$archive" "$archive.sha256"; do
         as_user cat "$from/$name" > "$work/$name" || die "cannot read $from/$name"
     done
-    install -d -o root -g root -m 0755 "$PREFIX/update"
+    own_install -d -m 0755 "$PREFIX/update"
     log=$PREFIX/update/update-$version.log
     previous=$(readlink -f "$PREFIX/current")
     echo "devagotchi update to $version at $(date -u +%FT%TZ); current is $previous" > "$log"
     chmod 0644 "$log"
-    if "$SELF" --version "$version" --artifact-dir "$work" --user "$ACCOUNT" --prefix "$PREFIX" >> "$log" 2>&1 </dev/null; then
+    if "$SELF" --version "$version" --artifact-dir "$work" "${SCOPE_ARGS[@]}" --prefix "$PREFIX" >> "$log" 2>&1 </dev/null; then
         echo "devagotchi update to $version done" >> "$log"
         exit 0
     fi
@@ -236,7 +320,7 @@ if [ $APPLY_UPDATE = 1 ]; then
     # Said before the rollback, which starts the link that reports it.
     echo "devagotchi update to $version failed: $reason" >> "$log"
     echo "rolling back to $previous" >> "$log"
-    "$SELF" --bin-dir "$previous" --user "$ACCOUNT" --prefix "$PREFIX" >> "$log" 2>&1 </dev/null \
+    "$SELF" --bin-dir "$previous" "${SCOPE_ARGS[@]}" --prefix "$PREFIX" >> "$log" 2>&1 </dev/null \
         || echo "the rollback failed too" >> "$log"
     exit 1
 fi
@@ -256,19 +340,23 @@ if [ $ENROLL = 1 ]; then
 fi
 
 # ------------------------------------------------------------------ account
-step "Account $ACCOUNT"
-if ! getent passwd "$ACCOUNT" >/dev/null; then
+if [ "$SCOPE" = user ]; then
+    step "For $ACCOUNT (no sudo): $PREFIX"
+    [ "$(id -u)" != 0 ] || echo "    note: this is root's own install; anything an AI runs through this broker runs as root"
+elif ! getent passwd "$ACCOUNT" >/dev/null; then
+    step "Account $ACCOUNT"
     case $ACCOUNT_HOME in /*) ;; *) die "--home must be absolute" ;; esac
     useradd --system --create-home --home-dir "$ACCOUNT_HOME" --shell /bin/bash \
         --comment "Devagotchi broker and link" "$ACCOUNT"
     echo "    created system account $ACCOUNT (home $ACCOUNT_HOME, no password)"
 else
+    step "Account $ACCOUNT"
     echo "    using existing account $ACCOUNT (home $(home_of))"
 fi
-[ "$(uid_of)" != 0 ] || die "$ACCOUNT has uid 0"
+[ "$SCOPE" = user ] || [ "$(uid_of)" != 0 ] || die "$ACCOUNT has uid 0"
 HOME_DIR=$(home_of)
-as_user chmod go-w "$HOME_DIR" || die "$ACCOUNT does not own its home $HOME_DIR"
-if id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qxE 'sudo|wheel|admin'; then
+[ "$SCOPE" = user ] || as_user chmod go-w "$HOME_DIR" || die "$ACCOUNT does not own its home $HOME_DIR"
+if [ "$SCOPE" = system ] && id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qxE 'sudo|wheel|admin'; then
     echo "    note: $ACCOUNT is in an admin group; anything an AI runs through this broker can use it"
 fi
 STATE=$HOME_DIR/.local/state/devagotchi
@@ -282,7 +370,7 @@ as_user sh -c 'umask 077; mkdir -p "$1"' sh "$HOME_DIR/.local/state"
 # One binary carries every role (`devagotchi broker run`, `mcp`, `link`, `hub`, `board`), so a
 # host that runs both roles from one prefix always has `current` point at a whole set.
 BINARIES=(devagotchi)
-install -d -o root -g root -m 0755 "$PREFIX" "$PREFIX/versions"
+own_install -d -m 0755 "$PREFIX" "$PREFIX/versions"
 if [ -n "$BIN_DIR" ]; then
     step "Binaries from build directory $BIN_DIR"
     if [ -z "$VERSION" ]; then
@@ -291,10 +379,10 @@ if [ -n "$BIN_DIR" ]; then
         while [ -e "$PREFIX/versions/$VERSION" ]; do VERSION=$base-$n; n=$((n + 1)); done
     fi
     dest=$PREFIX/versions/$VERSION
-    install -d -o root -g root -m 0755 "$dest"
+    own_install -d -m 0755 "$dest"
     for bin in "${BINARIES[@]}"; do
         [ -f "$BIN_DIR/$bin" ] || die "missing $BIN_DIR/$bin (cargo build --locked --bins)"
-        install -o root -g root -m 0755 "$BIN_DIR/$bin" "$dest/$bin"
+        own_install -m 0755 "$BIN_DIR/$bin" "$dest/$bin"
     done
 elif [ -n "$VERSION" ]; then
     need_target
@@ -325,11 +413,11 @@ elif [ -n "$VERSION" ]; then
         fi
         mkdir -p "$work/$app" && tar -xJf "$work/$archive" -C "$work/$app"
     done
-    install -d -o root -g root -m 0755 "$dest"
+    own_install -d -m 0755 "$dest"
     for bin in "${BINARIES[@]}"; do
         found=$(find "$work" -type f -name "$bin" | head -n 1)
         [ -n "$found" ] || die "$bin is not in the release archives"
-        install -o root -g root -m 0755 "$found" "$dest/$bin"
+        own_install -m 0755 "$found" "$dest/$bin"
     done
 else
     dest=$(readlink -f "$PREFIX/current")
@@ -343,15 +431,45 @@ for bin in "${BINARIES[@]}"; do [ -x "$dest/$bin" ] || die "$dest/$bin is missin
 PREVIOUS=$(readlink "$PREFIX/current" 2>/dev/null || true)
 BROKER_CHANGED=0; LINK_CHANGED=0
 if [ "$PREVIOUS" != "versions/$VERSION" ]; then BROKER_CHANGED=1; LINK_CHANGED=1; fi
-# Root-owned and not writable by the account: what runs as the account cannot replace itself.
+# In the system scope root-owned and not writable by the account: what runs as the account
+# cannot replace itself. In the user scope it is the user's, as any per-user install is.
 ln -sfn "versions/$VERSION" "$PREFIX/.current.new"
 mv -Tf "$PREFIX/.current.new" "$PREFIX/current"
 echo "    $PREFIX/current -> versions/$VERSION"
+if [ "$SCOPE" = user ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$PREFIX/current/devagotchi" "$HOME/.local/bin/devagotchi"
+    case ":${PATH:-}:" in
+        *":$HOME/.local/bin:"*) echo "    $HOME/.local/bin/devagotchi -> $PREFIX/current/devagotchi" ;;
+        *) echo "    $HOME/.local/bin/devagotchi -> $PREFIX/current/devagotchi ($HOME/.local/bin is not on your PATH yet)" ;;
+    esac
+fi
 
 # ------------------------------------------------------------------ user manager
-step "User services for $ACCOUNT (lingering: they start at boot with nobody logged in)"
-loginctl enable-linger "$ACCOUNT"
-wait_for_user_manager
+# How the services start: systemd user units, or (the user scope with no user manager) in the
+# background for now.
+SERVICES=systemd
+if [ "$SCOPE" = system ]; then
+    step "User services for $ACCOUNT (lingering: they start at boot with nobody logged in)"
+    loginctl enable-linger "$ACCOUNT"
+    wait_for_user_manager
+elif user_manager_answers; then
+    step "User services for $ACCOUNT"
+    if [ "$(loginctl show-user "$(id -u)" --property=Linger --value 2>/dev/null)" = yes ]; then
+        echo "    lingering is on: they start at boot, with nobody logged in"
+    elif loginctl enable-linger --no-ask-password "$ACCOUNT" >/dev/null 2>&1; then
+        echo "    lingering turned on: they start at boot, with nobody logged in"
+    else
+        echo "    they start when $ACCOUNT logs in and stop at the last log out; to run them from boot,"
+        echo "    an administrator turns lingering on once: sudo loginctl enable-linger $ACCOUNT"
+    fi
+else
+    SERVICES=none
+    [ "$ROLE" = machine ] || die "the hub needs a systemd user manager"
+    step "No systemd user manager here (systemctl --user does not answer)"
+    echo "    the broker and the link run now, in the background, until this machine restarts;"
+    echo "    they do not start with the computer by themselves: run the same line again after a restart"
+fi
 
 json_string() {
     case $1 in *[[:cntrl:]]*) die "path with a control character: $1" ;; esac
@@ -641,25 +759,44 @@ UMask=0077
 WantedBy=default.target
 EOF
 )
-if put_unit devagotchi-broker.service "$BROKER_UNIT"; then BROKER_CHANGED=1; echo "    wrote devagotchi-broker.service"; fi
-if put_unit devagotchi-link.service "$LINK_UNIT"; then LINK_CHANGED=1; echo "    wrote devagotchi-link.service"; fi
-user_systemctl daemon-reload
+if [ "$SERVICES" = systemd ]; then
+    if put_unit devagotchi-broker.service "$BROKER_UNIT"; then BROKER_CHANGED=1; echo "    wrote devagotchi-broker.service"; fi
+    if put_unit devagotchi-link.service "$LINK_UNIT"; then LINK_CHANGED=1; echo "    wrote devagotchi-link.service"; fi
+    user_systemctl daemon-reload
+else
+    echo "    none: no systemd user manager"
+fi
 
 step "Starting the broker"
-user_systemctl enable devagotchi-broker.service >/dev/null
-if [ $BROKER_CHANGED = 1 ]; then
-    user_systemctl restart devagotchi-broker.service
+if [ "$SERVICES" = systemd ]; then
+    user_systemctl enable devagotchi-broker.service >/dev/null
+    if [ $BROKER_CHANGED = 1 ]; then
+        user_systemctl restart devagotchi-broker.service
+    else
+        user_systemctl start devagotchi-broker.service
+        echo "    nothing it runs changed: left running"
+    fi
 else
-    user_systemctl start devagotchi-broker.service
-    echo "    nothing it runs changed: left running"
+    start_background broker "$RUN_DIR/broker.log" "$PREFIX/current/devagotchi" broker run --state-dir "$STATE" --config "$CONFIG"
 fi
+broker_up() {
+    if [ "$SERVICES" = systemd ]; then
+        user_systemctl is-active --quiet devagotchi-broker.service
+    else
+        kill -0 "$(cat "$RUN_DIR/broker.pid" 2>/dev/null)" 2>/dev/null
+    fi
+}
 for _ in $(seq 1 40); do
-    as_user test -S "$SOCKET" && user_systemctl is-active --quiet devagotchi-broker.service && break
+    as_user test -S "$SOCKET" && broker_up && break
     sleep 0.5
 done
 if ! as_user test -S "$SOCKET"; then
-    journalctl --no-pager -n 20 _UID="$(uid_of)" _SYSTEMD_USER_UNIT=devagotchi-broker.service || true
-    die "the broker did not come up (systemctl --user status devagotchi-broker as $ACCOUNT)"
+    if [ "$SERVICES" = systemd ]; then
+        journalctl --no-pager -n 20 _UID="$(uid_of)" _SYSTEMD_USER_UNIT=devagotchi-broker.service || true
+        die "the broker did not come up (systemctl --user status devagotchi-broker as $ACCOUNT)"
+    fi
+    tail -n 20 "$RUN_DIR/broker.log" >&2 || true
+    die "the broker did not come up (its log: $RUN_DIR/broker.log)"
 fi
 echo "    ready: $SOCKET"
 
@@ -674,23 +811,42 @@ if [ $ENROLL = 1 ]; then
     fi
     unset CODE
     LINK_CHANGED=1
+elif [ $CONNECT = 1 ]; then
+    step "Adding this machine to $HUB as '$DEVICE'"
+    # The machine shows a code; its person approves it on the hub, signed in. An already
+    # joined machine asks nothing.
+    as_user "$PREFIX/current/devagotchi" link connect --state-dir "$LINK_STATE" \
+        --hub "$HUB" --device "$DEVICE" --broker "$SOCKET" \
+        || die "this machine did not join $HUB (the reason is above); run the same line again for a new code"
+    LINK_CHANGED=1
 elif [ -n "$HUB" ] || [ -n "$DEVICE" ]; then
-    as_user test -f "$LINK_STATE/link.json" || die "this machine has not enrolled yet: add --enroll and pipe the code once"
+    as_user test -f "$LINK_STATE/link.json" || die "this machine has not joined yet: add --connect, or --enroll and pipe the code once"
 fi
 if as_user test -f "$LINK_STATE/link.json"; then
     step "Starting the link"
-    user_systemctl enable devagotchi-link.service >/dev/null
-    if [ $LINK_CHANGED = 1 ]; then
-        user_systemctl restart devagotchi-link.service
+    if [ "$SERVICES" = systemd ]; then
+        user_systemctl enable devagotchi-link.service >/dev/null
+        if [ $LINK_CHANGED = 1 ]; then
+            user_systemctl restart devagotchi-link.service
+        else
+            user_systemctl start devagotchi-link.service
+        fi
+        sleep 1
+        user_systemctl is-active --quiet devagotchi-link.service || die "the link is not running (journalctl _SYSTEMD_USER_UNIT=devagotchi-link.service)"
+        echo "    running; it reconnects by itself and starts with the computer"
     else
-        user_systemctl start devagotchi-link.service
+        start_background link "$RUN_DIR/link.log" "$PREFIX/current/devagotchi" link run --state-dir "$LINK_STATE"
+        sleep 1
+        kill -0 "$(cat "$RUN_DIR/link.pid")" 2>/dev/null || { tail -n 20 "$RUN_DIR/link.log" >&2 || true; die "the link is not running (its log: $RUN_DIR/link.log)"; }
+        echo "    running in the background (log $RUN_DIR/link.log); it reconnects by itself until this machine restarts"
     fi
-    sleep 1
-    user_systemctl is-active --quiet devagotchi-link.service || die "the link is not running (journalctl _SYSTEMD_USER_UNIT=devagotchi-link.service)"
-    echo "    running; it reconnects by itself and starts at boot"
 else
     echo
-    echo "    No link yet. To join a hub: sudo $0 --hub <url> --device <name> --enroll < code"
+    if [ "$SCOPE" = user ]; then
+        echo "    No link yet. To join a hub: $0 --hub <url> --device <name> --connect"
+    else
+        echo "    No link yet. To join a hub: sudo $0 --hub <url> --device <name> --enroll < code"
+    fi
 fi
 
 # ------------------------------------------------------------------ self-update
@@ -698,9 +854,44 @@ fi
 # unit sees the file and devagotchi-update.service applies it with the root-owned copy of
 # this installer (--apply-update above). docs/spec-machine-update.md, U3.
 step "Self-update"
-install -d -o root -g root -m 0755 "$PREFIX/libexec" "$PREFIX/update"
+own_install -d -m 0755 "$PREFIX/libexec" "$PREFIX/update"
 [ "$SELF" -ef "$PREFIX/libexec/install-devagotchi.sh" ] \
-    || install -o root -g root -m 0755 "$SELF" "$PREFIX/libexec/install-devagotchi.sh"
+    || own_install -m 0755 "$SELF" "$PREFIX/libexec/install-devagotchi.sh"
+if [ "$SCOPE" = user ] && [ "$SERVICES" = systemd ]; then
+    # The user's own path unit: the link asks, and this user's copy of the installer applies it.
+    UPDATE_PATH=$(cat <<EOF
+# Written by install-devagotchi.sh; re-running the installer rewrites it.
+[Unit]
+Description=Devagotchi: an update the link asked for
+Documentation=https://github.com/$REPO/tree/main/deploy/linux
+
+[Path]
+PathExists=%h/.local/state/devagotchi-link/update-request.json
+
+[Install]
+WantedBy=default.target
+EOF
+)
+    UPDATE_SERVICE=$(cat <<EOF
+# Written by install-devagotchi.sh; re-running the installer rewrites it.
+[Unit]
+Description=Devagotchi: apply the update the link asked for, or roll back
+Documentation=https://github.com/$REPO/tree/main/deploy/linux
+
+[Service]
+Type=oneshot
+ExecStart=$PREFIX/libexec/install-devagotchi.sh --apply-update --scope user --prefix $PREFIX
+EOF
+)
+    put_unit devagotchi-update.path "$UPDATE_PATH" || true
+    put_unit devagotchi-update.service "$UPDATE_SERVICE" || true
+    user_systemctl daemon-reload
+    user_systemctl enable devagotchi-update.path >/dev/null 2>&1
+    user_systemctl start devagotchi-update.path
+    echo "    devagotchi-update.path (yours) watches $LINK_STATE/update-request.json; $PREFIX/libexec/install-devagotchi.sh applies it"
+elif [ "$SCOPE" = user ]; then
+    echo "    with no systemd user manager an update the hub asks for is not applied here: run the same line again"
+else
 cat > /etc/systemd/system/devagotchi-update.path.tmp <<EOF
 # Written by install-devagotchi.sh; re-running the installer rewrites it.
 [Unit]
@@ -731,10 +922,15 @@ systemctl daemon-reload
 systemctl enable devagotchi-update.path >/dev/null 2>&1
 systemctl start devagotchi-update.path
 echo "    devagotchi-update.path watches $LINK_STATE/update-request.json; $PREFIX/libexec/install-devagotchi.sh applies it"
+fi
 
 step "Done"
 echo "    Version:   $VERSION ($PREFIX/current)"
-echo "    Account:   $ACCOUNT, services: systemctl --user status devagotchi-broker devagotchi-link (as $ACCOUNT)"
+if [ "$SERVICES" = systemd ]; then
+    echo "    Account:   $ACCOUNT, services: systemctl --user status devagotchi-broker devagotchi-link (as $ACCOUNT)"
+else
+    echo "    Account:   $ACCOUNT, in the background (pids and logs in $RUN_DIR); not started with the computer"
+fi
 echo "    Broker:    $SOCKET"
 if [ "$DEVELOPER" = 1 ]; then
     echo "    Local MCP: $PREFIX/current/devagotchi mcp --socket $SOCKET (as $ACCOUNT)"

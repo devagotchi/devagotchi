@@ -1,5 +1,6 @@
-//! The link's two verbs: `enroll` binds this machine's key to its name on a hub once, and
-//! `run` holds the link open, reconnecting with a capped, jittered backoff.
+//! The link's verbs: `enroll` binds this machine's key to its name on a hub once with a join
+//! code, `connect` gets that code by its person's approval first (`connect.rs`), and `run`
+//! holds the link open, reconnecting with a capped, jittered backoff.
 
 use std::{env, path::PathBuf, process::ExitCode, time::Duration};
 
@@ -11,6 +12,8 @@ use crate::{
     state::{self, LinkConfig},
     update,
 };
+
+mod connect;
 
 /// Where `enroll` reads the one-time code from first.
 const CODE_ENV: &str = "DEVAGOTCHI_ENROLL_CODE";
@@ -33,6 +36,7 @@ pub(crate) async fn dispatch(command: Command, build: &str) -> ExitCode {
             },
             Err(error) => Err(error),
         },
+        Command::Connect { state, config } => connect::connect(state, config).await,
         Command::Run { state } => run(state, build).await,
         Command::Help => unreachable!("cli answers --help before dispatching"),
     };

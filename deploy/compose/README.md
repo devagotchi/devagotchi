@@ -351,8 +351,9 @@ gh attestation verify oci://ghcr.io/devagotchi/devagotchi:main --owner devagotch
 The image also carries the builds the hub hands to the machines that join it: the Linux and
 Windows archives of the same commit, x86_64 and ARM64, and both installers, in
 `/usr/share/devagotchi/downloads`. A hub from it serves them at `/dist` with nothing
-configured, so the line an AI gets from `machine_add` (`curl -fsSL <hub>/join/<code> | sudo sh`,
-or `irm <hub>/join/<code>.ps1 | iex` on Windows) works on a fresh stack; `/healthz` names the
+configured, so the lines an AI gets from `machine_add` (`curl -fsSL <hub>/add/<name> | sh`,
+or `irm <hub>/add/<name>.ps1 | iex` on Windows, approved on `<hub>/device`; and the server's
+`curl -fsSL <hub>/join/<code> | sudo sh`) work on a fresh stack; `/healthz` names the
 version under `downloads`. CI builds each arch, brings this stack up from it and joins a
 machine with that line before anything is pushed.
 

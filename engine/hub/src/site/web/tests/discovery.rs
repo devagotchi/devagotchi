@@ -242,7 +242,7 @@ async fn llms_txt_carries_this_hubs_address_and_the_steps_an_ai_follows() {
     );
     assert!(at("2. Call") < at("3. The user runs the one line"));
     assert!(at("3. The user") < at("4. Confirm it worked"));
-    assert!(llms.contains(&format!("`curl -fsSL {url}/join/<code> | sudo sh`")));
+    assert!(llms.contains(&format!("`curl -fsSL {url}/join/<code> | sh`")));
     assert!(llms.contains(&format!("`irm {url}/join/<code>.ps1 | iex`")));
     for tool in ["`machine_add`", "`machines`", "`workflow_status`"] {
         assert!(llms.contains(tool), "{tool}");
@@ -543,7 +543,7 @@ async fn each_file_answers_on_both_hosts_naming_its_own_and_the_app_steps_stay_o
             llms.contains(&format!("MCP server at `{url}/mcp`")),
             "{llms}"
         );
-        assert!(llms.contains(&format!("`curl -fsSL {url}/join/<code> | sudo sh`")));
+        assert!(llms.contains(&format!("`curl -fsSL {url}/join/<code> | sh`")));
         assert!(llms.contains(&format!("- [Docs]({SITE}/docs)")));
         assert!(!llms.contains(&format!("{SITE}/mcp")) && !llms.contains(&format!("{SITE}/join")));
     }

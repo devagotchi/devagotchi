@@ -116,7 +116,7 @@
               "kind": "terminal",
               "title": "server",
               "lines": [
-                "$ curl -fsSL https://{host}/join/dvg-3f9a1c0e | sudo sh",
+                "$ curl -fsSL https://{host}/join/dvg-3f9a1c0e | sh",
                 "devagotchi join: installing",
                 "! server is linked to your hub"
               ]

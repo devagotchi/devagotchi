@@ -1,13 +1,33 @@
 # Devagotchi on a Linux server
 
-`install-devagotchi.sh` puts the broker and the link on a Linux server so AI reaches it through
-a Devagotchi hub, the same way on every Linux server (plan §11b, step 1), and
-with `--role hub` puts the hub itself on a server (below). It
-needs systemd as init; it is tested on Ubuntu 24.04 in CI, on x86_64 and on 64-bit ARM
-(aarch64), and targets Debian 12 and 13 too. It picks the release build from the machine
-(`--print-target` shows which); release binaries need glibc 2.35 or newer.
+`install-devagotchi.sh` puts the broker and the link on a Linux machine so AI reaches it through
+a Devagotchi hub, the same way on every Linux machine (plan §11b, step 1), and
+with `--role hub` puts the hub itself on a server (below). It is tested on Ubuntu 24.04 in CI,
+on x86_64 and on 64-bit ARM (aarch64), and targets Debian 12 and 13 too. It picks the release
+build from the machine (`--print-target` shows which); release binaries need glibc 2.35 or newer.
 
-| | |
+It has two scopes (free-edition plan, D2):
+
+- **`--scope user`**, the default without root, **no sudo**: it installs for the user who runs
+  it, as Desktop Commander's remote device does. The binary goes under
+  `~/.local/share/devagotchi/versions/<version>/` (the user's own, so it can replace itself),
+  with `~/.local/bin/devagotchi` pointing at it; the config and state in `~/.config/devagotchi`
+  and `~/.local/state`. The broker and the link are the user's `systemd --user` units, which
+  start with the computer: from boot when lingering is on (the installer turns it on with
+  `loginctl enable-linger` where the system lets a user do that without root; otherwise they
+  start at the user's login, and an administrator can turn lingering on once). With no systemd
+  user manager (a container, WSL without systemd) they run in the background now, the
+  installer says they do not start by themselves, and the same line starts them again. An
+  update the hub asks for is applied by the user's own `devagotchi-update.path` unit.
+- **`--scope system`**, the default as root, for servers: everything below. It needs systemd as
+  init.
+
+The hub's lines: `curl -fsSL <hub>/add/<name> | sh` (no code: the machine shows one, and its
+person approves it on `<hub>/device` in the browser where they are signed in; the installer's
+`--connect`), and `curl -fsSL <hub>/join/<code> | sh` (a one-time code, the user scope), which
+with `| sudo sh` is the system scope.
+
+| `--scope system` | |
 |---|---|
 | Account | a dedicated system account (default `devagotchi`, home `/var/lib/devagotchi`), no password, never root |
 | Services | `devagotchi-broker` and `devagotchi-link` as that account's `systemd --user` units; lingering starts them at boot with nobody logged in |
@@ -23,6 +43,10 @@ sudo ./install-devagotchi.sh --version 0.1.0 --grant /usr/bin/journalctl   # rel
 sudo ./install-devagotchi.sh --hub https://hub.example.com --device wi1 --enroll   # paste the code
 # or, from "Add a machine" on the hub's /account page, one line that does all of the above:
 #   curl -fsSL https://hub.example.com/join/dvg-… | sudo sh   (extra installer flags: | sudo sh -s -- --workspace /srv)
+# the same for the user who runs it, no sudo (--scope user):
+#   curl -fsSL https://hub.example.com/join/dvg-… | sh
+#   curl -fsSL https://hub.example.com/add/laptop | sh        # no code: approve the one it shows on /device
+./install-devagotchi.sh --uninstall                   # the user scope's, no sudo
 sudo ./install-devagotchi.sh --version 0.1.1          # upgrade; --version 0.1.0 again rolls back
 sudo ./install-devagotchi.sh --uninstall              # stops and removes the services; files stay
 ```

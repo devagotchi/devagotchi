@@ -380,7 +380,7 @@ this version.
 | Piece | Today | Where |
 |---|---|---|
 | Machine identity | One Ed25519 key per machine, bound once by a one-time code (only its SHA-256 stored); every reconnect signs a fresh challenge. Owned machines belong to the account that added them (29a) | `devices.rs`, `link.rs` |
-| Adding a machine | Signed in, "Add a machine" gives `curl -fsSL <hub>/join/<code> \| sudo sh` (or PowerShell) when the hub serves `downloads`; the operator's `devagotchi hub enroll` prints a bare code and the `devagotchi link enroll` line, with no sign-in | `join.rs`, `web/machines.rs`, `lib.rs` |
+| Adding a machine | Signed in, "Add a machine" gives `curl -fsSL <hub>/join/<code> \| sh` (no sudo; `\| sudo sh` for a server) or PowerShell when the hub serves `downloads`; `machine_add` gives `curl -fsSL <hub>/add/<name> \| sh`, approved on `/device` (free-edition D2); the operator's `devagotchi hub enroll` prints a bare code and the `devagotchi link enroll` line, with no sign-in | `join.rs`, `web/machines.rs`, `lib.rs` |
 | Approvals | Board tickets, `/approvals` one-tap Approve/Deny, Web Push to phones (10a, 10b, 10d; email, 10c, is not built) | `board/approval.rs`, `web/approvals.rs`, `push.rs` |
 | Browser sessions | Random id in a `__Host-` cookie, its SHA-256 on the hub, held tokens sealed under `session.key`, 30 days idle and 90 at most | `web.rs`, `web/sessions.rs` |
 | Hash-chained history | Board events chain over their `actor`, audit rows over their `subject`; neither may be rewritten | `board/mod.rs`, `audit.rs` |

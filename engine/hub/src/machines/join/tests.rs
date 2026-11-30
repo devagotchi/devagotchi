@@ -151,10 +151,8 @@ fn the_shell_script_parses_and_refuses_a_machine_it_cannot_serve() {
         .status()
         .unwrap();
     assert!(checked.success(), "sh -n rejects the script");
-    // As a non-root user it stops before downloading anything, and says how to run it.
-    if unsafe_is_root() {
-        return;
-    }
+    // With no build for this machine here it stops before downloading anything, and says
+    // so; as any user, root or not.
     let out = std::process::Command::new("sh")
         .args(["-c", &sh])
         .output()
@@ -175,10 +173,122 @@ fn the_shell_script_parses_and_refuses_a_machine_it_cannot_serve() {
     );
 }
 
+#[test]
+fn the_code_line_installs_for_its_user_without_root_and_for_a_server_with_it() {
+    let (_dir, downloads) = downloads(&["install-devagotchi.sh"]);
+    let sh = script(
+        Shell::Sh,
+        "https://app.devagotchi.com",
+        "lab",
+        "lab",
+        CODE,
+        &downloads,
+    )
+    .unwrap();
+    assert!(!sh.contains("run it as root"), "{sh}");
+    assert!(sh.contains("if [ \"$(id -u)\" = 0 ]; then scope=system; else scope=user; fi"));
+    assert!(sh.contains("--scope \"$scope\""));
+    assert!(
+        !sh.contains("systemctl"),
+        "a machine with no systemd user manager still installs"
+    );
+    let hub = "https://hub.example";
+    assert_eq!(
+        crate::mcp::join_line(hub, "linux", CODE),
+        format!("curl -fsSL {hub}/join/{CODE} | sh")
+    );
+    assert_eq!(
+        crate::mcp::join_line(hub, "server", CODE),
+        format!("curl -fsSL {hub}/join/{CODE} | sudo sh")
+    );
+}
+
+#[test]
+fn an_add_script_carries_the_name_and_every_checksum_but_no_code() {
+    let (_dir, downloads) = downloads(&[
+        "install-devagotchi.sh",
+        "install-devagotchi.ps1",
+        "devagotchi-x86_64-unknown-linux-gnu.tar.xz",
+        "devagotchi-x86_64-pc-windows-msvc.zip",
+    ]);
+    let hub = "https://app.devagotchi.com/";
+    let sh = http::add_script(Shell::Sh, hub, Some("web-1"), &downloads).unwrap();
+    assert!(!unfilled(&sh), "every placeholder is filled:\n{sh}");
+    for wanted in [
+        "hub='https://app.devagotchi.com'",
+        "name='web-1'",
+        "version='main-9842d39'",
+        "--proto '=https'",
+        "--scope user",
+        "--connect",
+        "</dev/null",
+        downloads
+            .sha256("devagotchi-x86_64-unknown-linux-gnu.tar.xz")
+            .unwrap(),
+        downloads.sha256("install-devagotchi.sh").unwrap(),
+    ] {
+        assert!(sh.contains(wanted), "{wanted} missing:\n{sh}");
+    }
+    // No secret and no root: the person's approval lets it in.
+    assert!(!sh.contains("dvg-") && !sh.contains("sudo sh") && !sh.contains("--enroll"));
+    let ps = http::add_script(Shell::PowerShell, hub, Some("web-1"), &downloads).unwrap();
+    assert!(!unfilled(&ps), "every placeholder is filled:\n{ps}");
+    assert!(ps.contains("$name = 'web-1'") && ps.contains("-Connect") && ps.contains("-Autostart"));
+    assert!(ps.contains(downloads.sha256("install-devagotchi.ps1").unwrap()));
+    assert!(!ps.contains("DEVAGOTCHI_ENROLL_CODE") && !ps.contains("dvg-"));
+    assert!(
+        ps.contains("$env:LOCALAPPDATA") && !ps.contains("D:\\"),
+        "{ps}"
+    );
+    // Without a name, the machine's own name.
+    let unnamed = http::add_script(Shell::Sh, hub, None, &downloads).unwrap();
+    assert!(unnamed.contains("name=''") && unnamed.contains("uname -n"));
+    let unnamed = http::add_script(Shell::PowerShell, hub, None, &downloads).unwrap();
+    assert!(unnamed.contains("$name = ''") && unnamed.contains("$env:COMPUTERNAME"));
+    // Nothing unsafe is written in.
+    assert!(http::add_script(Shell::Sh, hub, Some("We'b"), &downloads).is_none());
+    assert!(
+        http::add_script(Shell::Sh, "https://evil.example/'; id #", None, &downloads).is_none()
+    );
+    assert_eq!(
+        http::add_line("https://hub.example/", "linux", "web-1"),
+        "curl -fsSL https://hub.example/add/web-1 | sh"
+    );
+    assert_eq!(
+        http::add_line("https://hub.example", "windows", "web-1"),
+        "irm https://hub.example/add/web-1.ps1 | iex"
+    );
+}
+
 #[cfg(unix)]
-fn unsafe_is_root() -> bool {
-    std::process::Command::new("id")
-        .arg("-u")
+#[test]
+fn the_add_script_parses_needs_no_root_and_names_the_machine_after_its_host() {
+    let (_dir, downloads) = downloads(&["install-devagotchi.sh"]);
+    for name in [Some("lab"), None] {
+        let sh = http::add_script(Shell::Sh, "http://127.0.0.1:9", name, &downloads).unwrap();
+        let checked = std::process::Command::new("sh")
+            .args(["-n", "-c", &sh])
+            .status()
+            .unwrap();
+        assert!(checked.success(), "sh -n rejects the script");
+        // No build for this machine here, or the hub out of reach: it stops before
+        // installing anything, says why, and never asks for root.
+        let out = std::process::Command::new("sh")
+            .args(["-c", &sh])
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            said.contains("devagotchi:") && !said.contains("root"),
+            "{said}"
+        );
+    }
+    // The host name, as a machine name: what the script computes.
+    let derive = "name='My_Box.example.com'; name=${name%%.*}; name=$(printf '%s' \"$name\" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/^-*//' | cut -c1-40 | sed 's/-*$//'); printf '%s' \"$name\"";
+    let out = std::process::Command::new("sh")
+        .args(["-c", derive])
         .output()
-        .is_ok_and(|out| out.stdout.starts_with(b"0"))
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "my-box");
 }

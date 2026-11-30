@@ -20,13 +20,13 @@
     {
       "id": "connect-linux",
       "title": "Connect a Linux server",
-      "intro": "One line on your server installs {product}, joins it to your account and starts it at boot. Any Linux with systemd, on x86_64 or ARM64.",
+      "intro": "One line on your server installs {product} for your user, joins it to your account and starts it with the computer. Any Linux on x86_64 or ARM64; no sudo.",
       "steps": [
         {
           "kind": "machine",
           "os": "linux",
           "title": "Run one line on your server",
-          "text": "Press the button for your line. Paste it into a terminal on the server and press Enter; sudo may ask for your password."
+          "text": "Press the button for your line. Paste it into a terminal on the server and press Enter. No sudo needed."
         },
         {
           "kind": "done",

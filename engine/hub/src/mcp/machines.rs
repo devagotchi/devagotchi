@@ -152,8 +152,10 @@ impl Hub {
     }
 }
 
-/// The one line that joins a machine with `code`, for `os` (`linux`, `windows`, `docker`
-/// or `host`): what `machine_add` hands an AI and a workflow's page hands its person.
+/// The one line that joins a machine with `code`, for `os` (`linux`, `windows`, `docker`,
+/// `host` or `server`): what `machine_add` hands an AI and a workflow's page hands its person.
+/// `linux` installs for the user who runs it (no sudo); `server`, run with sudo, installs for
+/// a dedicated account that runs from boot.
 pub(crate) fn join_line(hub: &str, os: &str, code: &str) -> String {
     let hub = hub.trim_end_matches('/');
     match os {
@@ -162,6 +164,7 @@ pub(crate) fn join_line(hub: &str, os: &str, code: &str) -> String {
             "curl -fsSL {hub}/join/{code}.compose.yml -o compose.yml && docker compose -f compose.yml up -d"
         ),
         "host" => format!("curl -fsSL {hub}/join/{code}.host.sh | sudo sh"),
-        _ => format!("curl -fsSL {hub}/join/{code} | sudo sh"),
+        "server" => format!("curl -fsSL {hub}/join/{code} | sudo sh"),
+        _ => format!("curl -fsSL {hub}/join/{code} | sh"),
     }
 }

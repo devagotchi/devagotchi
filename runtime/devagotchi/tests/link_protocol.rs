@@ -30,9 +30,11 @@ const SHARED_WORDS: [&str; 5] = [
     "\"installing\"",
 ];
 /// What a person runs to join a machine, and the installers it downloads.
-const JOIN_ARTIFACTS: [&str; 5] = [
+const JOIN_ARTIFACTS: [&str; 7] = [
     "engine/hub/src/machines/join/join.sh",
     "engine/hub/src/machines/join/join.ps1",
+    "engine/hub/src/machines/join/add.sh",
+    "engine/hub/src/machines/join/add.ps1",
     "engine/hub/src/machines/join/compose.yml",
     "deploy/windows/install-devagotchi.ps1",
     "deploy/linux/install-devagotchi.sh",

@@ -27,6 +27,7 @@ pub(crate) struct World {
     pub(crate) accounts: Arc<Accounts>,
     pub(crate) config: Arc<HubConfig>,
     pub(crate) audit: Arc<Audit>,
+    pub(crate) links: Arc<Links>,
     _dir: tempfile::TempDir,
 }
 
@@ -99,7 +100,7 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
             ),
             config: config.clone(),
             audit: audit.clone(),
-            links,
+            links: links.clone(),
         },
         issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: None,
@@ -119,6 +120,7 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
         accounts,
         config,
         audit,
+        links,
         _dir: dir,
     })
 }

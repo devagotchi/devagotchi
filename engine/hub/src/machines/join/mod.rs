@@ -1,6 +1,8 @@
-//! `/join/<code>`: the one line that adds a machine (increment 29b).
+//! `/join/<code>`: the one line that adds a machine with a join code (increment 29b), and
+//! `/add`: the one line that adds one with no code, approved in the browser (`http.rs`; free-edition plan D2).
 //!
-//! "Add a machine" hands a person `curl -fsSL <hub>/join/<code> | sudo sh` (Linux) or
+//! "Add a machine" hands a person `curl -fsSL <hub>/join/<code> | sh` (Linux: for the user
+//! who runs it, no sudo; with `sudo` the server install, a dedicated account from boot) or
 //! `irm <hub>/join/<code>.ps1 | iex` (Windows). The hub answers with a script made for that
 //! code: the hub's URL, the machine's name, the build version, the SHA-256 of every file it
 //! will download from this hub's `/dist`, and the code itself, which the script hands to the
@@ -21,6 +23,7 @@ use axum::{
 use crate::{AppState, config::valid_name, machines::downloads::Downloads};
 
 pub mod compose;
+pub mod http;
 
 const SH: &str = include_str!("join.sh");
 const PS1: &str = include_str!("join.ps1");
@@ -52,7 +55,7 @@ pub fn valid_code(code: &str) -> bool {
 
 /// A hub URL safe to put in single quotes: https (or loopback http, for tests), host,
 /// optional port, nothing else.
-fn safe_url(url: &str) -> bool {
+pub(super) fn safe_url(url: &str) -> bool {
     let rest = url
         .strip_prefix("https://")
         .or_else(|| url.strip_prefix("http://"));
@@ -79,6 +82,34 @@ pub fn script(
     if !safe_url(hub) || !valid_name(device) || !valid_name(shown) || !valid_code(code) {
         return None;
     }
+    let installer = match shell {
+        Shell::Sh => "install-devagotchi.sh",
+        Shell::PowerShell => "install-devagotchi.ps1",
+    };
+    downloads.sha256(installer)?;
+    let text = match shell {
+        Shell::Sh => SH,
+        Shell::PowerShell => PS1,
+    };
+    Some(fill(
+        text,
+        hub,
+        downloads,
+        &[
+            ("@DEVICE@", device.to_string()),
+            ("@NAME@", shown.to_string()),
+            ("@CODE@", code.to_string()),
+        ],
+    ))
+}
+
+/// `text` with the hub, its build and every checksum written in, then `extra`'s values.
+pub(super) fn fill(
+    text: &str,
+    hub: &str,
+    downloads: &Downloads,
+    extra: &[(&str, String)],
+) -> String {
     let sum = |name: &str| downloads.sha256(name).unwrap_or("").to_string();
     let replacements = [
         ("@HUB@", hub.to_string()),
@@ -91,10 +122,7 @@ pub fn script(
             }
             .to_string(),
         ),
-        ("@DEVICE@", device.to_string()),
-        ("@NAME@", shown.to_string()),
         ("@VERSION@", downloads.version.clone()),
-        ("@CODE@", code.to_string()),
         ("@SHA_INSTALLER@", sum("install-devagotchi.sh")),
         ("@SHA_INSTALLER_PS1@", sum("install-devagotchi.ps1")),
         (
@@ -114,20 +142,11 @@ pub fn script(
             sum("devagotchi-aarch64-pc-windows-msvc.zip"),
         ),
     ];
-    let installer = match shell {
-        Shell::Sh => "install-devagotchi.sh",
-        Shell::PowerShell => "install-devagotchi.ps1",
-    };
-    downloads.sha256(installer)?;
-    let mut text = match shell {
-        Shell::Sh => SH,
-        Shell::PowerShell => PS1,
-    }
-    .to_string();
-    for (placeholder, value) in replacements {
+    let mut text = text.to_string();
+    for (placeholder, value) in extra.iter().cloned().chain(replacements) {
         text = text.replace(placeholder, &value);
     }
-    Some(text)
+    text
 }
 
 /// What a dead or unknown code gets: a script that only says so.
@@ -142,7 +161,7 @@ fn refusal(shell: Shell, hub: &str) -> String {
     }
 }
 
-fn text(status: StatusCode, body: String) -> Response {
+pub(super) fn text(status: StatusCode, body: String) -> Response {
     let mut response = (status, body).into_response();
     let headers = response.headers_mut();
     headers.insert(
@@ -166,6 +185,11 @@ fn text(status: StatusCode, body: String) -> Response {
 pub fn routes() -> axum::Router<AppState> {
     axum::Router::new()
         .route("/join/{code}", axum::routing::get(join))
+        .route("/join/device", axum::routing::post(http::start))
+        .route("/join/device/token", axum::routing::post(http::token))
+        .route("/add", axum::routing::get(http::this_machine))
+        .route("/add.ps1", axum::routing::get(http::this_pc))
+        .route("/add/{asked}", axum::routing::get(http::named))
         .route("/dist/{name}", axum::routing::get(download))
 }
 

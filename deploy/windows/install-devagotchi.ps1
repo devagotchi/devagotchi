@@ -28,6 +28,13 @@
   to the hub. No port opens here. Later runs need only -Hub and -Device, or nothing: the
   link keeps its enrollment in <Root>\link-state.
 
+  With -Hub, -Device and -Connect and no code, the machine joins the way the hub's /add line
+  does it: `devagotchi link connect` shows a code and the hub's /device page, the machine's
+  person approves it there in the browser where they are signed in, and the link enrolls with
+  the join code the hub then issues their account. Nothing here needs elevation: -Autostart
+  uses the HKCU Run key (a per-user scheduled task can need an administrator under some
+  policies; the Run key never does).
+
   Stopping the broker ends its jobs (Windows default, plan N1: KILL_ON_JOB_CLOSE).
 
 .EXAMPLE
@@ -36,6 +43,8 @@
   .\install-devagotchi.ps1 -BinDir .\target\release    # from a local build, in the checkout
 .EXAMPLE
   $env:DEVAGOTCHI_ENROLL_CODE = 'dvg-...'; .\install-devagotchi.ps1 -Version 0.1.0 -Autostart -Hub https://hub.example -Device gus
+.EXAMPLE
+  .\install-devagotchi.ps1 -Version 0.1.0 -Autostart -Hub https://hub.example -Device gus -Connect
 #>
 [CmdletBinding()]
 param(
@@ -52,6 +61,7 @@ param(
     [string]$Hub = '',
     [string]$Device = '',
     [string]$EnrollCode = '',
+    [switch]$Connect,
     [ValidateSet('granted', 'account')]
     [string]$ExecPolicy = '',
     [switch]$Uninstall,
@@ -352,6 +362,14 @@ if ($EnrollCode) {
         Remove-Item Env:DEVAGOTCHI_ENROLL_CODE -ErrorAction SilentlyContinue
     }
     if ($exit -ne 0) { throw "devagotchi link enroll failed ($exit); ask the hub operator for a fresh code" }
+} elseif ($Connect) {
+    if (-not $Hub -or -not $Device) { throw '-Connect needs -Hub and -Device' }
+    Step "Adding this machine to $Hub as '$Device'"
+    # The machine shows a code and waits for its person to approve it on the hub; its output
+    # goes straight to this console (not captured) so the code shows while it waits. An
+    # already joined machine asks nothing.
+    & $linkExe link connect --state-dir $LinkState --hub $Hub --device $Device --broker $endpoint
+    if ($LASTEXITCODE -ne 0) { throw "this machine did not join $Hub (exit $LASTEXITCODE, the reason is above); run the same line again for a new code" }
 }
 if (Test-Path (Join-Path $LinkState 'link.json')) {
     Step 'Starting the link'
@@ -360,7 +378,7 @@ if (Test-Path (Join-Path $LinkState 'link.json')) {
     Write-Host "    $($ready.Line.Trim()) (pid $($ready.Process.Id)); log $linkLogUsed"
     $linked = $true
 } elseif ($Hub -or $Device) {
-    throw 'this machine has not enrolled yet: set $env:DEVAGOTCHI_ENROLL_CODE to the code from the hub and pass -Hub and -Device once'
+    throw 'this machine has not joined yet: pass -Connect, or set $env:DEVAGOTCHI_ENROLL_CODE to the code from the hub, with -Hub and -Device once'
 }
 
 # ---------------------------------------------------------------- autostart

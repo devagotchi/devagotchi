@@ -36,9 +36,15 @@ To give your user a server, do these four things in order:
    name for the machine.
 3. The user runs the one line on that machine (the setup link shows it with the code
    filled in; `machine_add` returns the one-time code that replaces `<code>`):
-   - Linux (x86_64 or ARM64, systemd): `{join_linux}`
+   - Linux (x86_64 or ARM64, no sudo: it installs for the user who runs it and starts with
+     the computer): `{join_linux}`
    - Windows (PowerShell, no administrator): `{join_windows}`
    - Docker Compose: `{join_docker}`
+   - A server, for a dedicated account that runs from boot (sudo): `{join_server}`
+
+   On a hub with its own accounts, the Linux and Windows lines `machine_add` returns carry
+   no code (`{add_linux}`, `{add_windows}`): the machine shows a code, and the user approves
+   it on {hub}/device in the browser where they are signed in to this hub.
 4. Confirm it worked: `workflow_wait` or `workflow_status` says the step is done, and
    `machines` lists the machine as online (its link is connected), and `machine_inspect`
    answers from its broker. Then `run` a command there.
