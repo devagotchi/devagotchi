@@ -8,6 +8,11 @@
     box-sizing: border-box;
   }
 
+  /* SvelteKit's root element takes no box of its own (app.html carries no inline style). */
+  .app {
+    display: contents;
+  }
+
   body {
     margin: 0;
     background: var(--cl-color-canvas);

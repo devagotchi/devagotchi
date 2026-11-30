@@ -105,7 +105,6 @@ engine/hub/src/identity/accounts/tenants/chain.rs
 engine/hub/src/identity/auth.rs
 engine/hub/src/identity/bearer.rs
 engine/hub/src/identity/cli/test_accounts.rs
-engine/hub/src/identity/connect/web.rs
 engine/hub/src/identity/nomen/kept.rs
 engine/hub/src/identity/sealed.rs
 engine/hub/src/kernel/authority.rs

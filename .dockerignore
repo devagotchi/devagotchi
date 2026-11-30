@@ -1,4 +1,4 @@
-# The hub image builds from the Rust workspace alone (deploy/compose/Dockerfile).
+# The hub image builds from the Rust workspace and the UI, ui/ (deploy/compose/Dockerfile).
 *
 !Cargo.toml
 !Cargo.lock
@@ -10,6 +10,13 @@
 !devtool/
 !agenticff/
 !apps/desktop/src-tauri/
+!ui/
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/icons/
 **/target/
+# The UI's own build output and dependencies: the image's ui stage makes them.
+ui/node_modules/
+ui/build/
+ui/.svelte-kit/
+ui/storybook-static/
+ui/src/coldlight/tokens/build/

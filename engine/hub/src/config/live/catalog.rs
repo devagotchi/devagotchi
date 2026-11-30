@@ -215,6 +215,10 @@ pub const DEPLOY_TIME: &[(&str, &str)] = &[
         "the builds the hub hands out; laid down with the image",
     ),
     (
+        "ui",
+        "the UI's build the hub serves; laid down with the image",
+    ),
+    (
         "storage",
         "the hub's Postgres; the settings live in it, so it cannot be set from it",
     ),

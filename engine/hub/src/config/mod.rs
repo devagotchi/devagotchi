@@ -103,6 +103,11 @@ pub struct HubConfig {
     /// "Add a machine" shows the installer lines instead.
     #[serde(default)]
     pub downloads: Option<String>,
+    /// The UI's build (`ui/`, `npm run build`), which the hub serves for every path its own
+    /// routes do not answer (`web/ui_build`). `DEVAGOTCHI_HUB_UI` overrides it. Absent: the
+    /// build the hub image carries (`/usr/share/devagotchi/ui`); with neither, no UI pages.
+    #[serde(default)]
+    pub ui: Option<String>,
     /// The hub's Postgres (`store/mod.rs`): its URL and the schema its tables live in. A
     /// password never goes here: `DEVAGOTCHI_HUB_STORAGE_URL`, set from the secret store, names the store
     /// instead and overrides this (`DEVAGOTCHI_HUB_STORAGE_SCHEMA` the schema).
@@ -215,6 +220,11 @@ impl HubConfig {
             env(crate::machines::downloads::DOWNLOADS_ENV),
             crate::machines::downloads::built_in(),
         );
+        config.ui = crate::web::ui_build::choose(
+            config.ui.take(),
+            env(crate::web::ui_build::UI_ENV),
+            crate::web::ui_build::built_in(),
+        );
         config.validate(&env)?;
         if let Some(dir) = env(crate::site::SITE_ENV).filter(|dir| !dir.trim().is_empty()) {
             config.site.dir = Some(dir.trim().to_string());
@@ -278,6 +288,11 @@ impl HubConfig {
             return Err(invalid(format!(
                 "downloads {dir:?} must be an absolute path"
             )));
+        }
+        if let Some(dir) = &self.ui
+            && !std::path::Path::new(dir).is_absolute()
+        {
+            return Err(invalid(format!("ui {dir:?} must be an absolute path")));
         }
         self.check_web()?;
         self.check_access()?;

@@ -5,227 +5,19 @@
 use std::sync::Arc;
 
 use axum::http::header;
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde_json::{Value, json};
 
+use crate::identity::web::passkeys::HubSignIn;
 use crate::{
-    AppState,
     config::HubConfig,
     identity::accounts::{
         Accounts, LinkPurpose,
         passkey::{Alg, soft::Authenticator},
     },
     identity::{accounts::oauth::s256, auth::Verifier},
-    machines::link::Links,
-    mcp::Hub,
-    ops::audit::Audit,
 };
-use crate::{identity::web::passkeys::HubSignIn, web::*};
 
-pub(crate) struct World {
-    pub(crate) url: String,
-    pub(crate) http: reqwest::Client,
-    pub(crate) accounts: Arc<Accounts>,
-    pub(crate) config: Arc<HubConfig>,
-    pub(crate) audit: Arc<Audit>,
-    _dir: tempfile::TempDir,
-}
-
-pub(crate) async fn world() -> Option<World> {
-    world_owned_by(None).await
-}
-
-/// A hub whose config names `owner`, as an existing hub's names its Nomen subject.
-pub(crate) async fn world_owned_by(owner: Option<&str>) -> Option<World> {
-    world_configured(owner, None).await
-}
-
-/// A hub drawn with the site directory `site` (`site.dir`).
-pub(crate) async fn world_with_site(site: &std::path::Path) -> Option<World> {
-    world_configured(None, Some(site)).await
-}
-
-async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -> Option<World> {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    let dir = tempfile::tempdir().unwrap();
-    let config = Arc::new(
-        HubConfig::parse(
-            &{
-                let mut value = json!({
-                    "listen": "127.0.0.1:1",
-                    "public_url": url,
-                    "auth": { "mode": "hub" },
-                    "brokers": [{ "name": "wi1", "link": true }],
-                    "grants": []
-                });
-                if let Some(owner) = owner {
-                    value["owner"] = owner.into();
-                }
-                if let Some(site) = site {
-                    value["site"] = json!({ "dir": site });
-                }
-                value
-            }
-            .to_string(),
-        )
-        .unwrap(),
-    );
-    let accounts = Arc::new(
-        Accounts::open(crate::store::testing::postgres().await?.store)
-            .await
-            .unwrap(),
-    );
-    let devices = crate::machines::devices::test_registry().await?;
-    let audit = crate::ops::audit::test_audit().await?;
-    let links = Arc::new(Links::new(config.clone(), devices.clone(), audit.clone()));
-    let push = Arc::new(crate::notify::push::Push::open(dir.path(), &url, devices).unwrap());
-    let state = AppState {
-        verifier: Arc::new(
-            Verifier::from_hub_config(&config, accounts.store(), Some(accounts.clone()))
-                .await
-                .unwrap(),
-        ),
-        hub: Hub {
-            downloads: None,
-            analytics: None,
-            workflows: None,
-            offers: None,
-            connections: None,
-            routed: Default::default(),
-            push: Some(push),
-            boards: Arc::new(
-                crate::agenticff::mcp::Boards::new(&config, accounts.store().clone()).unwrap(),
-            ),
-            config: config.clone(),
-            audit: audit.clone(),
-            links,
-        },
-        issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
-        web: None,
-        passkeys: HubSignIn::new(config.clone(), accounts.clone()).map(Arc::new),
-    };
-    assert!(state.passkeys.is_some());
-    let app = router(true, state.hub.config.multi_tenant())
-        .layer(axum::middleware::from_fn_with_state(state.clone(), bar))
-        .with_state(state);
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    Some(World {
-        url,
-        http: reqwest::Client::builder()
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .unwrap(),
-        accounts,
-        config,
-        audit,
-        _dir: dir,
-    })
-}
-
-/// `name=value` from the response's Set-Cookie for `name`.
-pub(crate) fn cookie(response: &reqwest::Response, name: &str) -> Option<String> {
-    response
-        .headers()
-        .get_all(header::SET_COOKIE)
-        .iter()
-        .filter_map(|v| v.to_str().ok())
-        .find(|v| v.starts_with(&format!("{name}=")))
-        .map(|v| v.split(';').next().unwrap().to_string())
-}
-
-pub(crate) fn b64(bytes: &[u8]) -> String {
-    URL_SAFE_NO_PAD.encode(bytes)
-}
-
-impl World {
-    pub(crate) fn phone(&self) -> Authenticator {
-        Authenticator::for_site(Alg::Es256, "127.0.0.1", &self.url)
-    }
-
-    pub(crate) async fn get(&self, path: &str, cookie: Option<&str>) -> reqwest::Response {
-        let mut request = self.http.get(format!("{}{path}", self.url));
-        if let Some(cookie) = cookie {
-            request = request.header(header::COOKIE, cookie);
-        }
-        request.send().await.unwrap()
-    }
-
-    /// A POST as the hub's own page makes it: same origin, JSON.
-    pub(crate) async fn post(
-        &self,
-        path: &str,
-        cookie: Option<&str>,
-        body: Value,
-    ) -> reqwest::Response {
-        let mut request = self
-            .http
-            .post(format!("{}{path}", self.url))
-            .header(header::ORIGIN, &self.url)
-            .json(&body);
-        if let Some(cookie) = cookie {
-            request = request.header(header::COOKIE, cookie);
-        }
-        request.send().await.unwrap()
-    }
-
-    /// Ask for a ceremony's options: its challenge, and the cookie that carries it.
-    pub(crate) async fn options(&self, path: &str, body: Value) -> (Vec<u8>, String, Value) {
-        let response = self.post(path, None, body).await;
-        assert_eq!(response.status(), 200, "{path}");
-        let jar = cookie(&response, "dg_challenge").expect("the challenge cookie");
-        let options: Value = response.json().await.unwrap();
-        let challenge = URL_SAFE_NO_PAD
-            .decode(options["challenge"].as_str().unwrap())
-            .unwrap();
-        (challenge, jar, options)
-    }
-
-    /// The owner's link, used: returns the session cookie.
-    pub(crate) async fn make_passkey(&self, phone: &Authenticator, link: &str) -> String {
-        let (challenge, jar, options) = self
-            .options("/passkey/register/options", json!({ "link": link }))
-            .await;
-        assert_eq!(options["rp"]["id"], "127.0.0.1");
-        assert_eq!(
-            options["authenticatorSelection"]["userVerification"],
-            "required"
-        );
-        let sent = phone.register(&challenge);
-        let response = self
-            .post(
-                "/passkey/register",
-                Some(&jar),
-                json!({
-                    "link": link,
-                    "id": b64(&sent.credential_id),
-                    "clientDataJSON": b64(&sent.client_data_json),
-                    "authenticatorData": b64(&sent.authenticator_data),
-                    "publicKey": b64(&sent.public_key),
-                    "publicKeyAlgorithm": sent.alg,
-                }),
-            )
-            .await;
-        assert_eq!(response.status(), 200);
-        let session = cookie(&response, "dg_session").expect("a session");
-        let done: Value = response.json().await.unwrap();
-        assert_eq!(done["next"], "/account");
-        session
-    }
-
-    /// A sign-in body for `phone`, answering `challenge`.
-    fn assertion(phone: &mut Authenticator, challenge: &[u8], handle: Option<&str>) -> Value {
-        let sent = phone.assert(challenge);
-        json!({
-            "id": b64(&sent.credential_id),
-            "clientDataJSON": b64(&sent.client_data_json),
-            "authenticatorData": b64(&sent.authenticator_data),
-            "signature": b64(&sent.signature),
-            "userHandle": handle.map(|h| b64(h.as_bytes())),
-            "returnTo": "/approvals",
-        })
-    }
-}
+pub(crate) use super::passkey_world::{World, b64, cookie, world, world_owned_by, world_with_site};
 
 #[tokio::test]
 async fn the_owner_makes_a_passkey_from_the_link_and_signs_in_with_it() {
@@ -754,7 +546,7 @@ async fn signing_out_takes_the_hubs_own_page() {
 
 #[tokio::test]
 async fn a_link_for_another_owner_than_the_configs_is_refused_before_it_is_spent() {
-    // The config names an existing hub's owner, but the store's owner was made without it.
+    // The config names the Texas owner, but the store's owner was made without it.
     let world = or_skip!(world_owned_by(Some("395290028818825218")));
     let stray = world
         .accounts

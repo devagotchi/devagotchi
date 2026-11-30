@@ -219,6 +219,7 @@ pub(crate) async fn world_with(
         verifier: Arc::new(verifier),
         hub: Hub {
             downloads,
+            ui: Some(crate::web::ui_build::tests::fixture()),
             analytics: None,
             workflows: None,
             offers: None,

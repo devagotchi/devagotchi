@@ -173,3 +173,38 @@ fn the_published_schema_is_the_one_the_types_make() {
         .replace("\r\n", "\n");
     assert_eq!(published, made);
 }
+
+#[test]
+fn a_plugin_s_lines_name_this_hub_with_no_placeholder_left() {
+    let answer = answer("https://hub.test/mcp");
+    assert_eq!(answer.schema, ANSWER_SCHEMA);
+    assert_eq!(answer.mcp_url, "https://hub.test/mcp");
+    let steps = |id: &str| {
+        answer
+            .connectors
+            .iter()
+            .find(|c| c.id == id)
+            .and_then(|c| c.plugin.clone())
+            .unwrap_or_else(|| panic!("{id} has a plugin"))
+            .steps
+    };
+    let claude = steps("claude-code");
+    assert!(
+        claude.contains(&"/plugin install devagotchi@devagotchi".to_string()),
+        "{claude:?}"
+    );
+    assert!(
+        claude.contains(&"Hub address, when it asks: https://hub.test".to_string()),
+        "{claude:?}"
+    );
+    let codex = steps("codex-cli");
+    assert!(
+        codex.contains(&"codex mcp add devagotchi --url https://hub.test/mcp".to_string()),
+        "{codex:?}"
+    );
+    for connector in &answer.connectors {
+        for line in connector.plugin.iter().flat_map(|p| &p.steps) {
+            assert!(!line.contains('{'), "{}: {line}", connector.id);
+        }
+    }
+}

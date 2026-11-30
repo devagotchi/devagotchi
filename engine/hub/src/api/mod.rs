@@ -1,0 +1,26 @@
+//! The hub's typed API: every domain's endpoints, gathered in one list.
+//!
+//! - **Owns:** the list itself, one line per domain, in the order the domains are ported.
+//! - **Serves:** `devtool/api-codegen`, which writes the UI's typed client from it
+//!   (`ui/src/api/generated/`).
+//! - **Depends on:** each domain's `http::ENDPOINTS`, declared beside its handlers.
+//!
+//! A domain's endpoints are added here when it gains its typed API, never by another route.
+
+use devagotchi_contracts::Endpoint;
+
+/// Each domain whose endpoints the UI calls: its name (the generated file's name) and its
+/// endpoints.
+pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
+    vec![("client_catalog", crate::client_catalog::http::ENDPOINTS)]
+}
+
+/// Every endpoint, across the domains.
+pub fn endpoints() -> impl Iterator<Item = &'static Endpoint> {
+    domains()
+        .into_iter()
+        .flat_map(|(_, endpoints)| endpoints.iter())
+}
+
+#[cfg(test)]
+mod tests;

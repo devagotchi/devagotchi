@@ -4,6 +4,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 mod ai;
+mod api;
 pub mod describe;
 mod files;
 mod grants;
@@ -13,6 +14,7 @@ mod search;
 mod system;
 mod web;
 pub use ai::*;
+pub use api::*;
 pub use files::*;
 pub use grants::*;
 pub use history::*;

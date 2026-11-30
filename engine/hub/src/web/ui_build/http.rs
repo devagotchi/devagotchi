@@ -1,0 +1,164 @@
+//! Answering for the UI's build: the router's fallback, so every path no route of the hub's
+//! own answers comes here, and a path the build has no file for is a 404.
+
+use axum::{
+    extract::State,
+    http::{HeaderValue, Method, StatusCode, Uri, header},
+    response::{IntoResponse, Response},
+};
+
+use super::{File, HEAD_MARKER};
+use crate::{AppState, site::discovery};
+
+/// Where a private page lives: behind sign-in, kept out of search results.
+const PRIVATE_PREFIX: &str = "/app/";
+
+pub async fn serve(State(state): State<AppState>, method: Method, uri: Uri) -> Response {
+    if method != Method::GET && method != Method::HEAD {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let Some(build) = state.hub.ui.clone() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let path = uri.path();
+    let Some((key, file)) = build.find(path) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    if file.content_type.starts_with("text/html") {
+        page(&state, path, file)
+    } else {
+        asset(key, file)
+    }
+}
+
+fn asset(key: &str, file: &File) -> Response {
+    // SvelteKit names what it writes under _app/immutable/ by its content: it never changes.
+    let cache = if key.starts_with("/_app/immutable/") {
+        "public, max-age=31536000, immutable"
+    } else {
+        "public, max-age=300"
+    };
+    let mut response = file.bytes.clone().into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static(file.content_type),
+    );
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    response
+}
+
+/// The policy for a page: scripts from this hub, and the page's own inline start-up scripts
+/// by their hashes; nothing inline otherwise.
+pub(super) fn policy(file: &File) -> String {
+    format!(
+        "default-src 'none'; script-src 'self' {}; style-src 'self'; img-src 'self' data:; \
+font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; \
+frame-ancestors 'none'; base-uri 'none'",
+        file.script_hashes.join(" ")
+    )
+}
+
+fn page(state: &AppState, path: &str, file: &File) -> Response {
+    let html = String::from_utf8_lossy(&file.bytes).into_owned();
+    let html = if path.starts_with(PRIVATE_PREFIX) {
+        html.replace(HEAD_MARKER, "<meta name=\"robots\" content=\"noindex\">")
+    } else {
+        public(state, path.trim_end_matches('/'), html)
+    };
+    let mut response = (StatusCode::OK, html).into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static(file.content_type),
+    );
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("same-origin"),
+    );
+    if let Ok(csp) = HeaderValue::from_str(&policy(file)) {
+        headers.insert(header::CONTENT_SECURITY_POLICY, csp);
+    }
+    response
+}
+
+/// `text` between `open` and the next `close`, and where that span starts and ends.
+fn between<'a>(text: &'a str, open: &str, close: &str) -> Option<(&'a str, usize, usize)> {
+    let start = text.find(open)?;
+    let inner = start + open.len();
+    let end = inner + text[inner..].find(close)?;
+    Some((&text[inner..end], start, end + close.len()))
+}
+
+/// The page's own `<meta name="description" content="…">` (Svelte writes it `…"/>`, a hand
+/// written page `…">`): its text, and where the whole tag starts and ends.
+pub(super) fn description_tag(html: &str) -> Option<(String, usize, usize)> {
+    let open = "<meta name=\"description\" content=\"";
+    let start = html.find(open)?;
+    let inner = start + open.len();
+    let quote = inner + html[inner..].find('"')?;
+    let end = quote + html[quote..].find('>')? + 1;
+    Some((unescape(&html[inner..quote]), start, end))
+}
+
+/// An attribute's or element's text as written, back to the plain text Svelte escaped.
+fn unescape(text: &str) -> String {
+    text.replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&amp;", "&")
+}
+
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+}
+
+/// A public page's head: its own title and description (from the UI's content, the one place
+/// its words are written) as the hub's discovery head, at this site's own address.
+pub(super) fn public(state: &AppState, path: &str, mut html: String) -> String {
+    let site = state.hub.config.site();
+    let title = between(&html, "<title>", "</title>").map(|(text, _, _)| unescape(text));
+    let description = description_tag(&html);
+    if let Some((_, start, end)) = &description {
+        html.replace_range(*start..*end, "");
+    }
+    let title = title.unwrap_or_default();
+    let head = discovery::head(
+        &site,
+        &state.hub.config.public_url,
+        &discovery::Meta {
+            path,
+            title: &title,
+            description: description
+                .as_ref()
+                .map(|(text, _, _)| text.as_str())
+                .unwrap_or(""),
+            noindex: false,
+            json_ld: Vec::new(),
+        },
+    );
+    if !title.is_empty() {
+        html = html.replacen(
+            &format!("<title>{}</title>", escape(&title)),
+            &format!(
+                "<title>{} · {}</title>",
+                escape(&title),
+                escape(site.name())
+            ),
+            1,
+        );
+    }
+    html.replacen(HEAD_MARKER, &head, 1)
+}

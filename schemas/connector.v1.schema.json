@@ -140,6 +140,22 @@
       ],
       "type": "string"
     },
+    "Plugin": {
+      "additionalProperties": false,
+      "description": "The client's Devagotchi plugin, where it has one (`plugins/`): the lines a person runs, in\norder, with `{hub}` (the hub's address, without `/mcp`), `{url}` and `{name}`.",
+      "properties": {
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "type": "object"
+    },
     "Proof": {
       "description": "How far an entry has been proven.",
       "oneOf": [
@@ -262,6 +278,18 @@
         "string",
         "null"
       ]
+    },
+    "plugin": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Plugin"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The Devagotchi plugin for this client, the way in that needs no configuration by hand."
     },
     "remote_mcp": {
       "description": "Whether it can reach a hub over the network by itself. `null`: not documented.",

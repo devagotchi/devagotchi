@@ -60,6 +60,7 @@ pub(crate) async fn hub_audited(
         )),
         hub: Hub {
             downloads: None,
+            ui: None,
             analytics: None,
             workflows: None,
             offers: None,
