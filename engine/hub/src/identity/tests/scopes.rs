@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use crate::identity::model::{self, NEVER, Needs, Scope, TOOLS, WORDS};
-use crate::identity::service::{Scopes, UnknownScope};
+use crate::identity::service::Scopes;
 use crate::identity::web::consent;
 
 #[test]
@@ -95,16 +95,16 @@ fn a_client_asking_for_mcp_or_for_nothing_gets_all_five() {
         Some(""),
         None,
     ] {
-        let scopes = Scopes::asked(asked).unwrap();
+        let scopes = Scopes::asked(asked);
         assert!(scopes.is_all(), "{asked:?}");
         assert!(scopes.missing().is_empty());
     }
     assert_eq!(
-        Scopes::asked(Some("mcp offline_access")).unwrap().claim(),
+        Scopes::asked(Some("mcp offline_access")).claim(),
         "machines.run machines.files machines.manage agenticff approvals offline_access"
     );
     assert_eq!(
-        Scopes::asked(Some("mcp")).unwrap().claim(),
+        Scopes::asked(Some("mcp")).claim(),
         "machines.run machines.files machines.manage agenticff approvals",
         "a refresh token only when it was asked for"
     );
@@ -112,7 +112,7 @@ fn a_client_asking_for_mcp_or_for_nothing_gets_all_five() {
 
 #[test]
 fn a_client_naming_scopes_gets_those_in_order() {
-    let scopes = Scopes::asked(Some("approvals machines.files approvals")).unwrap();
+    let scopes = Scopes::asked(Some("approvals machines.files approvals"));
     assert_eq!(scopes.list(), [Scope::MachinesFiles, Scope::Approvals]);
     assert_eq!(scopes.claim(), "machines.files approvals");
     assert_eq!(
@@ -122,21 +122,36 @@ fn a_client_naming_scopes_gets_those_in_order() {
 }
 
 #[test]
-fn an_unknown_scope_refuses_the_request() {
+fn a_scope_the_hub_does_not_know_is_left_out_never_fatal() {
+    // Clients send standard scopes beside the hub's own; the server may grant less (RFC 6749 §3.3).
     assert_eq!(
         Scopes::asked(Some("mcp profile")),
-        Err(UnknownScope("profile".into()))
+        Scopes::asked(Some("mcp"))
     );
-    assert!(
-        UnknownScope("profile".into())
-            .description()
-            .contains("machines.run")
+    assert_eq!(
+        Scopes::asked(Some("openid machines.files")),
+        Scopes::asked(Some("machines.files"))
     );
 }
 
 #[test]
+fn every_switch_on_is_the_form_a_person_who_changes_nothing_sends() {
+    let mut expected = vec![(consent::SHOWN.to_string(), "1".to_string())];
+    expected.extend(
+        Scope::ALL
+            .iter()
+            .map(|scope| (consent::field(*scope), "on".to_string())),
+    );
+    let all_on: Vec<(String, String)> = consent::ALL_ON
+        .iter()
+        .map(|(name, value)| (name.to_string(), value.to_string()))
+        .collect();
+    assert_eq!(all_on, expected);
+}
+
+#[test]
 fn the_switches_narrow_what_was_asked_and_never_widen_it() {
-    let asked = Scopes::asked(Some("machines.files approvals offline_access")).unwrap();
+    let asked = Scopes::asked(Some("machines.files approvals offline_access"));
     let narrowed = asked.narrowed(&[Scope::MachinesFiles, Scope::MachinesRun]);
     assert_eq!(narrowed.list(), [Scope::MachinesFiles]);
     assert_eq!(narrowed.claim(), "machines.files offline_access");
@@ -154,9 +169,7 @@ fn a_stored_mcp_claim_holds_all_five_and_a_stored_claim_holds_what_it_names() {
 
 #[test]
 fn a_token_without_files_is_refused_every_file_tool_with_where_to_turn_it_on() {
-    let scopes = Scopes::asked(Some("mcp"))
-        .unwrap()
-        .narrowed(&[Scope::MachinesRun, Scope::Agenticff]);
+    let scopes = Scopes::asked(Some("mcp")).narrowed(&[Scope::MachinesRun, Scope::Agenticff]);
     for (tool, needs) in TOOLS {
         if *needs == Needs::Switch(Scope::MachinesFiles) {
             assert!(!scopes.allows(tool), "{tool}");
@@ -182,21 +195,31 @@ fn a_token_without_files_is_refused_every_file_tool_with_where_to_turn_it_on() {
 }
 
 #[test]
-fn the_approval_forms_switches_narrow_and_a_form_without_them_keeps_what_was_asked() {
-    let asked = Scopes::asked(Some("mcp offline_access")).unwrap();
+fn the_approval_forms_switches_narrow_and_a_form_without_them_grants_nothing() {
+    let asked = Scopes::asked(Some("mcp offline_access"));
     let mut form = BTreeMap::new();
-    assert_eq!(consent::chosen(&asked, &form), asked);
+    assert_eq!(
+        consent::chosen(&asked, &form),
+        None,
+        "no switches on the form: nothing"
+    );
     form.insert(consent::SHOWN.to_string(), "1".to_string());
-    assert!(consent::chosen(&asked, &form).list().is_empty(), "all off");
+    assert!(
+        consent::chosen(&asked, &form).unwrap().list().is_empty(),
+        "all off"
+    );
     form.insert(consent::field(Scope::Approvals), "on".to_string());
     form.insert(consent::field(Scope::MachinesRun), "on".to_string());
     assert_eq!(
-        consent::chosen(&asked, &form).list(),
+        consent::chosen(&asked, &form).unwrap().list(),
         [Scope::MachinesRun, Scope::Approvals]
     );
-    let only_files = Scopes::asked(Some("machines.files")).unwrap();
+    let only_files = Scopes::asked(Some("machines.files"));
     assert!(
-        consent::chosen(&only_files, &form).list().is_empty(),
+        consent::chosen(&only_files, &form)
+            .unwrap()
+            .list()
+            .is_empty(),
         "a switch on for a scope the app did not ask for grants nothing"
     );
 }
@@ -214,9 +237,9 @@ async fn the_approval_form_reads_its_switches_beside_its_own_fields() {
         axum::Form::<crate::identity::web::oauth::Decision>::from_request(request, &())
             .await
             .unwrap();
-    let asked = Scopes::asked(Some("mcp")).unwrap();
+    let asked = Scopes::asked(Some("mcp"));
     assert_eq!(
-        consent::chosen(&asked, &form.switches).list(),
+        consent::chosen(&asked, &form.switches).unwrap().list(),
         [Scope::MachinesRun, Scope::Approvals]
     );
 }
@@ -224,7 +247,7 @@ async fn the_approval_form_reads_its_switches_beside_its_own_fields() {
 /// The page draws one checked switch per scope asked for, its tooltip, and the never-lines.
 #[test]
 fn the_approval_page_shows_a_switch_per_scope_asked_for() {
-    let asked = Scopes::asked(Some("machines.files approvals")).unwrap();
+    let asked = Scopes::asked(Some("machines.files approvals"));
     let html = consent::switches("Claude", &asked);
     assert!(html.contains("What may Claude do?"), "{html}");
     assert!(html.contains(&format!("name=\"{}\"", consent::SHOWN)));

@@ -37,7 +37,6 @@ pub const IDENTITY_CONSENT_GET: Endpoint = Endpoint {
         "unsupported_response_type",
         "invalid_request",
         "invalid_target",
-        "invalid_scope",
         "sign_in_required",
         "issuer_unavailable",
     ],

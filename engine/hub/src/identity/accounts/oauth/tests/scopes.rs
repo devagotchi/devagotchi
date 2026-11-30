@@ -9,7 +9,6 @@ async fn a_narrowed_family_keeps_its_scopes_through_every_refresh() {
     for (_store, accounts) in stores().await {
         let client = client(&accounts).await;
         let narrowed = Scopes::asked(Some("mcp offline_access"))
-            .unwrap()
             .narrowed(&[Scope::MachinesRun, Scope::Approvals]);
         let claim = narrowed.claim();
         assert_eq!(claim, "machines.run approvals offline_access");

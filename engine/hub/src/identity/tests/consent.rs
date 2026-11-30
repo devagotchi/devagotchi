@@ -64,7 +64,7 @@ pub(super) async fn connect_with(
         .await;
     let (status, page) = Hosted::text(page).await;
     assert_eq!(status, 200, "{page}");
-    let asked = Scopes::asked(Some(scope)).unwrap();
+    let asked = Scopes::asked(Some(scope));
     for each in asked.list() {
         assert!(
             page.contains(&consent::field(each)),
@@ -173,22 +173,16 @@ async fn the_consent_json_refuses_with_a_code_and_what_to_do_next() {
         let body: Value = response.json().await.unwrap();
         (status, body["error"].clone())
     };
-    let (status, error) = refusal(request(&hub, &client, "mcp profile")).await;
-    assert_eq!(
-        (status, error["code"].as_str()),
-        (400, Some("invalid_scope"))
-    );
-    let next = error["next"].as_str().unwrap();
-    assert!(next.starts_with(REDIRECT), "back to the app: {next}");
-    assert_eq!(query_param(next, "error").as_deref(), Some("invalid_scope"));
-    assert_eq!(query_param(next, "state").as_deref(), Some("s1"));
+    // A scope the hub does not know is left out, not refused: the consent still answers.
+    let response = consent_for(&hub, &request(&hub, &client, "mcp profile")).await;
+    assert_eq!(response.status().as_u16(), 200);
     let (status, error) = refusal(request(&hub, "dgc_nobody", "mcp")).await;
     assert_eq!(
         (status, error["code"].as_str()),
         (400, Some("client_unknown"))
     );
     assert!(error["next"].as_str().is_some_and(|next| !next.is_empty()));
-    for code in ["invalid_scope", "client_unknown"] {
+    for code in ["client_unknown"] {
         assert!(IDENTITY_CONSENT_GET.refusals.contains(&code), "{code}");
     }
 }

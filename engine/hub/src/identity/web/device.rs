@@ -98,16 +98,7 @@ pub async fn start(State(state): State<AppState>, Form(asked): Form<DeviceReques
         );
     };
     // A terminal gets what it asks for: the device page has no switches yet.
-    let scope = match crate::identity::service::Scopes::asked(asked.scope.as_deref()) {
-        Ok(scopes) => scopes.claim(),
-        Err(unknown) => {
-            return oauth_error(
-                StatusCode::BAD_REQUEST,
-                "invalid_scope",
-                &unknown.description(),
-            );
-        }
-    };
+    let scope = crate::identity::service::Scopes::asked(asked.scope.as_deref()).claim();
     match hub.accounts().start_device(client, &scope, &resource).await {
         Ok(started) => {
             let base = state.hub.config.public_url.trim_end_matches('/');

@@ -81,5 +81,5 @@ export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   name: "identity_consent_get",
   method: "GET",
   path: "/api/v1/identity/consent",
-  refusals: ["not_found", "client_unknown", "redirect_unregistered", "unsupported_response_type", "invalid_request", "invalid_target", "invalid_scope", "sign_in_required", "issuer_unavailable"],
+  refusals: ["not_found", "client_unknown", "redirect_unregistered", "unsupported_response_type", "invalid_request", "invalid_target", "sign_in_required", "issuer_unavailable"],
 };

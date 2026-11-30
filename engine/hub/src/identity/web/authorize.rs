@@ -176,10 +176,7 @@ pub(crate) async fn check(state: &AppState, query: &AuthorizeQuery) -> Result<Ch
             "state is at most 1024 characters".into(),
         ));
     }
-    let scopes = match Scopes::asked(query.scope.as_deref()) {
-        Ok(scopes) => scopes,
-        Err(unknown) => return Err(fail("invalid_scope", unknown.description())),
-    };
+    let scopes = Scopes::asked(query.scope.as_deref());
     Ok(Checked {
         client,
         redirect_uri: redirect_uri.clone(),

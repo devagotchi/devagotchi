@@ -868,7 +868,7 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
             .http
             .post(format!("{}/oauth/authorize", world.url))
             .header(header::COOKIE, &session)
-            .form(&[
+            .form(&crate::identity::web::consent::approval_form(&[
                 ("client_id", client_id.as_str()),
                 ("redirect_uri", redirect),
                 ("code_challenge", &s256(verifier)),
@@ -876,8 +876,7 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
                 ("scope", "mcp offline_access"),
                 ("state", "st 1/2"),
                 ("decision", decision),
-                (crate::identity::web::ai_session::FIELD, "8"),
-            ]);
+            ]));
         if let Some(origin) = origin {
             request = request.header(header::ORIGIN, origin);
         }

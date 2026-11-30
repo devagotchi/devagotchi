@@ -3,7 +3,9 @@
 //! family keeps, and whether a call fits it. The data they read is in [`super::model`].
 //!
 //! - A client that asks for `mcp`, or for no tool scope at all, asks for all five.
-//! - A scope the hub does not know is refused (`invalid_scope`, RFC 6749 §4.1.2.1).
+//! - A scope the hub does not know is left out, never fatal: the server may grant less than
+//!   was asked (RFC 6749 §3.3), and the token answer says what was granted. Clients send
+//!   standard scopes such as `openid` or `profile` beside the hub's own.
 //! - The switches only narrow: a scope the client did not ask for is never granted.
 //! - A stored claim of `mcp` (every token issued before the five) holds all five.
 //! - A credential the switches do not narrow (an API key, a dev token, a Nomen sign-in)
@@ -20,20 +22,6 @@ use crate::identity::{Subject, auth::AuthError};
 pub struct Scopes {
     held: Vec<Scope>,
     offline: bool,
-}
-
-/// A scope in a request that this hub does not know: the word, as asked.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UnknownScope(pub String);
-
-impl UnknownScope {
-    pub fn description(&self) -> String {
-        format!(
-            "this hub does not know the scope {:?}; it knows {}, and mcp for all of them",
-            self.0,
-            super::model::supported().join(", ")
-        )
-    }
 }
 
 /// `scope_missing`: a call its token's scopes do not allow, and where the person turns it on.
@@ -62,8 +50,8 @@ impl Scopes {
     }
 
     /// What a client asked for (`scope`, space-separated). `mcp`, or no tool scope at all,
-    /// asks for all five; an unknown word refuses the whole request.
-    pub fn asked(scope: Option<&str>) -> Result<Self, UnknownScope> {
+    /// asks for all five; a word the hub does not know is left out.
+    pub fn asked(scope: Option<&str>) -> Self {
         let mut held = Vec::new();
         let mut offline = false;
         let mut everything = false;
@@ -72,13 +60,13 @@ impl Scopes {
                 (_, Some(scope)) => held.push(scope),
                 (OFFLINE_ACCESS, None) => offline = true,
                 (ALL_TOOLS, None) => everything = true,
-                (other, None) => return Err(UnknownScope(other.to_string())),
+                (_, None) => {}
             }
         }
         if everything || held.is_empty() {
             held = Scope::ALL.to_vec();
         }
-        Ok(Self::of(held, offline))
+        Self::of(held, offline)
     }
 
     /// What a stored claim holds: written by this hub, so a word it does not know (none

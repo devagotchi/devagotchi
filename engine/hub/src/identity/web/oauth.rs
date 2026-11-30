@@ -348,8 +348,9 @@ pub async fn decide(
     };
     let approve = form.decision == "approve";
     let session = form.session_hours.as_deref().and_then(AiSession::parse);
-    if approve && session.is_none() {
-        return ai_session::refused(&this_request(&query));
+    let scopes = consent::chosen(&checked.scopes, &form.switches);
+    if approve && (session.is_none() || scopes.is_none()) {
+        return consent::refused(session.is_none(), &this_request(&query));
     }
     let multi = state.hub.config.multi_tenant();
     let mut cookies = Vec::new();
@@ -374,9 +375,8 @@ pub async fn decide(
         }
         Err(()) => return crate::web::routes::unavailable(),
     };
-    match (approve, session, &person) {
-        (true, Some(session), Some(person)) => {
-            let scopes = consent::chosen(&checked.scopes, &form.switches);
+    match (approve, session, scopes, &person) {
+        (true, Some(session), Some(scopes), Some(person)) => {
             self::approve(&state, &hub, person, &checked, &scopes, session, cookies).await
         }
         _ => {
