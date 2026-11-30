@@ -22,7 +22,7 @@ storage = "postgres://devagotchi@localhost:55432/devagotchi?sslmode=disable&appl
 </Story>
 
 <Story name="Block with copy">
-  <Code code="devagotchi machine add --name texas-workstation" language="bash" copyLabel="Copy" copiedLabel="Copied" />
+  <Code code="devagotchi machine add --name office-pc" language="bash" copyLabel="Copy" copiedLabel="Copied" />
 </Story>
 
 <Story name="Block without language or copy">

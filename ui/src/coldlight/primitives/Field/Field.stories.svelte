@@ -15,7 +15,7 @@
 
 <Story name="Every variant">
   {#each widths as width (width)}
-    <Field {width} label="Machine name ({width})" value="texas" />
+    <Field {width} label="Machine name ({width})" value="office-pc" />
   {/each}
 </Story>
 

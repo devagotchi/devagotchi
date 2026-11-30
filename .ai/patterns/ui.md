@@ -43,7 +43,8 @@ The original AgenticFF screens, by the domain each goes to:
   domain's `http.rs`), and decides nothing the engine owns (G1).
 - A screen shows what the API answers, including its refusals' `next`.
 - Check: no `fetch` outside `ui/src/api/` (ESLint), and the API client is generated from the
-  contracts.
+  hub's Rust (`devtool/api-codegen`, [api.md](api.md)): `ui/src/api/generated/` is never
+  edited, and `call` is the one fetch.
 
 **U3. Folders are the navigation.**
 - Routes mirror the engine's domains: `ui/src/routes/(app)/<domain>/<tab>/+page.svelte`.

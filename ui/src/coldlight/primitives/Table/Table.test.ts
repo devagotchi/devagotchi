@@ -19,7 +19,7 @@ const columns: Column[] = [
 ];
 
 const rows: Machine[] = [
-  { id: "m1", name: "texas-workstation", sessions: 3 },
+  { id: "m1", name: "office-pc", sessions: 3 },
   { id: "m2", name: "pixel-9", sessions: 1 },
 ];
 
@@ -43,7 +43,7 @@ describe("Table", () => {
     expect(headers.every((th) => th.getAttribute("scope") === "col")).toBe(true);
     const bodyRows = within(table).getAllByRole("row").slice(1);
     expect(bodyRows.map((tr) => within(tr).getAllByRole("cell").map((td) => td.textContent))).toEqual([
-      ["texas-workstation", "3"],
+      ["office-pc", "3"],
       ["pixel-9", "1"],
     ]);
   });

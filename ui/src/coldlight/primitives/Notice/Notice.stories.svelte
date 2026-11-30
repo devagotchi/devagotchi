@@ -23,7 +23,7 @@
 
 <Story name="Refused, with a fix">
   <Notice tone="danger" title="Deploy refused">
-    Port 80 needs administrator rights on texas, and the broker runs as an ordinary account.
+    Port 80 needs administrator rights on office-pc, and the broker runs as an ordinary account.
     {#snippet next()}
       <Button tone="accent" emphasis="solid">Use port 8080</Button>
     {/snippet}

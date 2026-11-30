@@ -3,5 +3,6 @@
 pub(crate) mod discovery;
 mod landing;
 mod media;
+mod scripts;
 mod site;
 mod walkthrough;

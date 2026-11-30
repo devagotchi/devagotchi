@@ -1,0 +1,30 @@
+[package]
+name = "devagotchi-api-codegen"
+description = "The UI's typed API client, generated from the hub's Rust types and endpoint lists (internal build only)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "api-codegen"
+path = "src/main.rs"
+
+[dependencies]
+# The hub's endpoint lists (`devagotchi_hub::api`) and each domain's wire types, built with
+# their `typescript` feature so they derive `specta::Type` here and only here.
+devagotchi-contracts = { workspace = true }
+devagotchi-connectors = { workspace = true, features = ["typescript"] }
+devagotchi-hub = { path = "../../engine/hub" }
+specta = { workspace = true }
+specta-serde = { workspace = true }
+specta-typescript = { workspace = true }
+
+# A devtool: never in the official build, so cargo-dist never ships it (program §6).
+[package.metadata.dist]
+dist = false

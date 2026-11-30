@@ -9,8 +9,10 @@
 #[macro_use]
 extern crate devagotchi_store;
 pub mod agenticff;
+pub mod api;
 mod catalog;
 mod cli;
+mod client_catalog;
 mod config;
 mod connections;
 pub mod extensions;

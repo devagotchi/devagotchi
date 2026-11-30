@@ -62,6 +62,10 @@ exceptions = [
   # LICENSE is SPDX MIT-0 (MIT without the attribution condition), within our
   # permissive-dependency policy: https://spdx.org/licenses/MIT-0.html.
   { crate = "borrow-or-share", allow = ["MIT-0"] },
+  # specta's derive (devtool/api-codegen only; the hub that ships does not build it) uses
+  # Inflector for renames. BSD-2-Clause is BSD-3-Clause without the endorsement clause:
+  # permissive, within the same policy (https://spdx.org/licenses/BSD-2-Clause.html).
+  { crate = "Inflector", allow = ["BSD-2-Clause"] },
 ]
 
 [licenses.private]

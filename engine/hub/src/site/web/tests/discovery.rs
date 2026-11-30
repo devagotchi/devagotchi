@@ -100,7 +100,7 @@ fn meta<'a>(html: &'a str, kind: &str, key: &str) -> Option<&'a str> {
 }
 
 /// The public pages, by path.
-const PUBLIC: [&str; 6] = ["/", "/docs", "/privacy", "/terms", "/support", "/connect"];
+pub(super) const PUBLIC: [&str; 6] = ["/", "/docs", "/privacy", "/terms", "/support", "/connect"];
 
 #[tokio::test]
 async fn every_route_answers_with_its_type_and_no_sign_in() {
@@ -418,17 +418,6 @@ async fn every_public_page_says_what_it_is_where_it_lives_and_how_it_previews() 
         // The picture is one this hub serves.
         let (status, kind, _) = get(&hub, image.strip_prefix(url.as_str()).unwrap()).await;
         assert_eq!((status, kind.as_str()), (200, "image/png"));
-        // JSON-LD and the walkthrough's script, on the landing page only; no other script.
-        let scripts = html.matches("<script").count();
-        let data = html
-            .matches("<script type=\"application/ld+json\">")
-            .count();
-        let ours = html
-            .matches("<script src=\"/assets/landing.js\" defer></script>")
-            .count();
-        assert_eq!(scripts, data + ours, "{path}");
-        assert_eq!(data > 0, path == "/", "{path}");
-        assert_eq!(ours, usize::from(path == "/"), "{path}");
     }
     // A page's own description, where its front matter gives one.
     let (_, _, privacy) = get(&hub, "/privacy").await;

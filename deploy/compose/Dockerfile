@@ -5,6 +5,7 @@
 # also carries the builds the hub hands to joining machines (`/join`, `/dist`): the Linux
 # and Windows archives of the same commit, for x86_64 and ARM64, and both installers.
 ARG RUST_IMAGE=rust:1.99.1-slim-bookworm@sha256:24707e70a4f1e23d9a7b25202ec43126d28a52294b96aad5c670df1fd1f1d400
+ARG NODE_IMAGE=node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 ARG RUNTIME_IMAGE=gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
 
 FROM ${RUST_IMAGE} AS build
@@ -18,6 +19,15 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     cargo build --release --locked -p devagotchi --bin devagotchi \
  && mkdir -p /out/state \
  && cp target/release/devagotchi /out/devagotchi
+
+# The UI (ui/, SvelteKit): its static build, which the hub serves for every path its own routes
+# do not answer (engine/hub/src/web/ui_build). No dependency runs an install script.
+FROM ${NODE_IMAGE} AS ui
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
+COPY ui/ ./
+RUN npm run build
 
 # The builds the hub hands out: empty here, so a build from a checkout serves none. GitHub's
 # build replaces this stage with the directory scripts/stage-downloads.sh laid down from the
@@ -36,6 +46,8 @@ COPY --from=build /out/devagotchi /usr/local/bin/devagotchi
 # Owned by root, read-only to the hub, which serves it when its config names no other
 # directory (downloads.rs BUILT_IN).
 COPY --from=downloads / /usr/share/devagotchi/downloads/
+# The UI's build, read-only to the hub, served when its config names no other (ui_build BUILT_IN).
+COPY --from=ui /ui/build/ /usr/share/devagotchi/ui/
 # The state directory, owned by nonroot so a fresh named volume takes its ownership.
 COPY --from=build --chown=65532:65532 --chmod=700 /out/state/ /var/lib/devagotchi/
 USER nonroot

@@ -37,6 +37,7 @@ pub(crate) mod routes;
 pub(crate) mod style;
 #[cfg(test)]
 pub(crate) mod tests;
+pub(crate) mod ui_build;
 
 use axum::http::{HeaderMap, header};
 

@@ -37,6 +37,7 @@ pub(crate) async fn local_accounts_hub()
         ),
         hub: crate::mcp::Hub {
             downloads: None,
+            ui: None,
             analytics: None,
             workflows: None,
             offers: None,

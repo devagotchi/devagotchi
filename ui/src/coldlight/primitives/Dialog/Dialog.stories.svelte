@@ -15,7 +15,7 @@
 
 <Story name="Neutral">
   <Dialog open title="Rename machine" description="The new name shows on every board." closeLabel="Close">
-    <p>texas-workstation will be renamed for everyone on this hub.</p>
+    <p>office-pc will be renamed for everyone on this hub.</p>
     {#snippet actions()}
       <Button>Cancel</Button>
       <Button tone="accent" emphasis="solid">Rename</Button>

@@ -32,6 +32,14 @@
     ],
     "key_snippet": "{\n  \"mcpServers\": {\n    \"{name}\": {\n      \"type\": \"http\",\n      \"url\": \"{url}\",\n      \"headers\": {\n        \"Authorization\": \"Bearer {key}\"\n      }\n    }\n  }\n}"
   },
+  "plugin": {
+    "steps": [
+      "/plugin marketplace add devagotchi/devagotchi",
+      "/plugin install devagotchi@devagotchi",
+      "Hub address, when it asks: {hub}",
+      "/mcp, choose {name}, and sign in"
+    ]
+  },
   "instructions_file": "CLAUDE.md (AGENTS.md also readable in place of CLAUDE.md)",
   "hooks": true,
   "plan_limits": null,

@@ -27,6 +27,8 @@ pub struct Hub {
     pub push: Option<Arc<crate::notify::push::Push>>,
     /// The build this hub hands to machines that join it (`/join`, `/dist`), when configured.
     pub downloads: Option<Arc<crate::machines::downloads::Downloads>>,
+    /// The UI's build (`ui/`), served for every path no route of the hub answers, when there is one.
+    pub ui: Option<Arc<crate::web::ui_build::UiBuild>>,
     /// What a hosted hub counts for its operator (`crate::analytics`), when it counts.
     pub analytics: Option<Arc<Analytics>>,
     /// The workflows an AI starts for its person (`crate::workflows`), on a hub with its own

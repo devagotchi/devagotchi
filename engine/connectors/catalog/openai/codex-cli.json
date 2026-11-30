@@ -30,6 +30,14 @@
       "codex mcp list shows servers"
     ]
   },
+  "plugin": {
+    "steps": [
+      "codex plugin marketplace add devagotchi/devagotchi",
+      "codex plugin add devagotchi@devagotchi",
+      "codex mcp add {name} --url {url}",
+      "codex mcp login {name}"
+    ]
+  },
   "instructions_file": null,
   "hooks": true,
   "plan_limits": null,

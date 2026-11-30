@@ -1,0 +1,90 @@
+// The one place the UI talks to the hub (ui.md U2). Every endpoint it can call is generated
+// from the hub's Rust (`generated/<domain>.ts`, by devtool/api-codegen); `call` sends it and
+// returns its typed answer, or throws an `ApiError` carrying the hub's refusal.
+
+/** One endpoint of the hub, as `devtool/api-codegen` generates it. */
+export interface Endpoint<Input, Output> {
+  name: string;
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** Under `/api/v1/`; a `{field}` segment is filled from the input's field of that name. */
+  path: string;
+  /** The refusal codes it answers with. */
+  refusals: readonly string[];
+  /** Carries the types only; there is never a value here. */
+  readonly __types?: { input: Input; output: Output };
+}
+
+/** A refusal: what happened (`code`, `message`) and what to do next, as the hub says it. */
+export class ApiError extends Error {
+  readonly code: string;
+  readonly next: string | undefined;
+  readonly status: number;
+
+  constructor(code: string, message: string, next: string | undefined, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.next = next;
+    this.status = status;
+  }
+}
+
+/** The codes `call` itself answers with, when the hub gave no refusal of its own. */
+export const CALL_REFUSALS = {
+  unreachable: "hub_unreachable",
+  unreadable: "answer_unreadable",
+} as const;
+
+function fill(path: string, input: unknown): string {
+  return path.replace(/\{(\w+)\}/g, (_, field: string) => {
+    const value = (input as Record<string, unknown> | undefined)?.[field];
+    if (value === undefined || value === null) {
+      throw new ApiError("input_missing", `the input has no ${field} for ${path}`, undefined, 0);
+    }
+    return encodeURIComponent(String(value));
+  });
+}
+
+interface Refusal {
+  error?: { code?: unknown; message?: unknown; next?: unknown };
+}
+
+/**
+ * Calls `endpoint` with `input` and returns its answer. `send` is the fetch to use: a load
+ * function's `fetch` in a route, the browser's otherwise.
+ */
+export async function call<Input, Output>(
+  endpoint: Endpoint<Input, Output>,
+  input: Input,
+  send: typeof fetch = fetch,
+): Promise<Output> {
+  const path = fill(endpoint.path, input);
+  const body = endpoint.method === "GET" || input === undefined ? undefined : JSON.stringify(input);
+  let response: Response;
+  try {
+    response = await send(path, {
+      method: endpoint.method,
+      headers: body === undefined ? { accept: "application/json" } : { accept: "application/json", "content-type": "application/json" },
+      body,
+      credentials: "same-origin",
+    });
+  } catch (cause) {
+    throw new ApiError(CALL_REFUSALS.unreachable, String(cause), undefined, 0);
+  }
+  let answer: unknown;
+  try {
+    answer = await response.json();
+  } catch (cause) {
+    throw new ApiError(CALL_REFUSALS.unreadable, String(cause), undefined, response.status);
+  }
+  if (!response.ok) {
+    const refusal = (answer as Refusal).error ?? {};
+    throw new ApiError(
+      typeof refusal.code === "string" ? refusal.code : `http_${response.status}`,
+      typeof refusal.message === "string" ? refusal.message : response.statusText,
+      typeof refusal.next === "string" ? refusal.next : undefined,
+      response.status,
+    );
+  }
+  return answer as Output;
+}

@@ -3,5 +3,6 @@
 mod claim;
 mod keys;
 mod nomen_login;
+pub(crate) mod passkey_world;
 pub(crate) mod passkeys;
 mod shippin;

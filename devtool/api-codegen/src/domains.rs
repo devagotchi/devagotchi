@@ -1,0 +1,16 @@
+//! Each domain's wire types, by the domain's name in `devagotchi_hub::api::domains()`. A
+//! domain gains a line here when it gains its typed API; its endpoints' `input` and
+//! `output` must name types registered on that line.
+
+/// The types `domain`'s endpoints take and answer with, and every type they reach.
+pub fn types(domain: &str) -> Result<specta::Types, String> {
+    match domain {
+        "client_catalog" => {
+            Ok(specta::Types::default().register::<devagotchi_connectors::ConnectorsAnswer>())
+        }
+        other => Err(format!(
+            "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
+             types for it: add a line registering its model's wire types"
+        )),
+    }
+}

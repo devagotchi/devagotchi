@@ -19,8 +19,8 @@
   }
 
   const machines: Machine[] = [
-    { id: "m1", name: "texas", online: true },
-    { id: "m2", name: "platinum", online: false },
+    { id: "m1", name: "office-pc", online: true },
+    { id: "m2", name: "web-1", online: false },
     { id: "m3", name: "phone", online: true },
   ];
   const key = (machine: Machine) => machine.id;

@@ -56,6 +56,7 @@ async fn state_for(
             links,
             push: None,
             downloads: None,
+            ui: None,
             analytics: None,
             workflows: None,
             offers: None,
