@@ -25,6 +25,7 @@ pub(crate) mod nomen;
 pub mod oauth;
 pub(crate) mod passkeys;
 pub(crate) mod provider_apply;
+pub(crate) mod provider_link;
 pub(crate) mod providers;
 pub(crate) mod session;
 pub(crate) mod sessions;
@@ -54,7 +55,7 @@ pub(crate) fn routes() -> Router<AppState> {
             "/assets/owner-password.js",
             get(passkeys::owner_password_script),
         )
-        .route("/auth/provider/link", post(providers::link))
+        .route("/auth/provider/link", post(provider_link::link))
         .route("/auth/provider/{name}", get(providers::start))
         .route("/auth/provider/{name}/callback", get(providers::callback))
         .route("/auth/email", get(email::page).post(email::ask))

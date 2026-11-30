@@ -184,6 +184,9 @@ once every 14 days keeps its machine enrolled.
 ## Risks and approved decisions
 
 - Approved 2026-11-29: coarse checkable scopes; guest merge specified now, built with F3.
+- Open (found in M3's review): the move does not re-check the receiving account's plan
+  limits (machines, connected apps), so moving guests in can take an account past them. To
+  close: the preview reports it and the confirm refuses with `plan_limit` and a `next`.
 - Behaviour change: tokens carry scopes, so an AI can lose tools. Rule 5 and `whoami` make
   every loss visible. Existing tokens (scope `mcp`) keep all five.
 - Privacy: the merge moves one person's data between two of their own accounts, never across
