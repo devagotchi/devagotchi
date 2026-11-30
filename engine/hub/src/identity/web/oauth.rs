@@ -14,7 +14,7 @@
 //! - `/oauth/revoke` (RFC 7009): ends a token's whole family.
 //!
 //! Tokens are for this hub's `/mcp` and nothing else (RFC 8707 `resource`); lifetimes are
-//! the config's `auth.tokens`.
+//! the config's `auth.tokens`, and a connection ends when the session the person chose does.
 
 use axum::{
     Form, Json,
@@ -25,23 +25,15 @@ use axum::{
 use serde::Deserialize;
 use serde_json::json;
 
+use super::ai_session;
+use super::device::device_wait;
+use crate::config::AiSession;
 use crate::identity::accounts::oauth::{Client, DevicePoll, Tokens, valid_redirect_uri};
 use crate::web::{encode, pages, routes::see_other};
 use crate::{AppState, tenancy::web::hosted};
 
 /// RFC 8628's grant type: a terminal polling for the person's approval (`device.rs`).
 pub const DEVICE_GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
-
-/// What each RFC 8628 §3.5 answer means, for the terminal to show.
-fn device_wait(why: &str) -> &'static str {
-    match why {
-        "authorization_pending" => "waiting for the person to approve the code",
-        "slow_down" => "polling too fast: wait the interval, and 5 seconds more",
-        "access_denied" => "the person cancelled the sign-in",
-        "expired_token" => "the code expired before it was approved",
-        _ => "the device code is unknown, used or not this client's",
-    }
-}
 
 /// The scopes a hub's own tokens carry: its MCP tools, and refresh tokens.
 pub const SCOPES: [&str; 2] = ["mcp", "offline_access"];
@@ -405,11 +397,12 @@ pub async fn authorize(
         Ok(None) => return see_other(&sign_in, &[]),
         Err(()) => return crate::web::routes::unavailable(),
     };
-    // Just signed in (or up) for this very request: no Connect page, the code goes back now.
+    // Just signed in (or up) for this request: no Connect page; the code goes now, default session.
     if let Some(person) = &person
         && let Some(spent) = super::sign_in::fresh(&hub, &headers, &this_request(&query))
     {
-        return approve(&state, &hub, person, &checked, vec![spent]).await;
+        let session = AiSession::default();
+        return approve(&state, &hub, person, &checked, session, vec![spent]).await;
     }
     let Some(origin) = super::passkeys::origin_of(&checked.redirect_uri) else {
         return refuse_page("Its redirect address has no origin.");
@@ -430,9 +423,9 @@ pub async fn authorize(
     let body = format!(
         "<h1>Connect {app}?</h1>\
 <p><strong>{app}</strong> asks to use this hub as <strong>{who}</strong>: every tool on the machines you reach, \
-until you disconnect it or it goes unused for {days} days.</p>\
+for as long as you choose here. Then it stops and asks you to sign in again; you can disconnect it sooner.</p>\
 <p class=\"meta\">It sends you back to {origin}.</p>\
-<form method=\"post\" action=\"/oauth/authorize\">{fields}\
+<form method=\"post\" action=\"/oauth/authorize\">{fields}{lengths}\
 <p><button class=\"button primary\" name=\"decision\" value=\"approve\">Connect</button> \
 <button class=\"button\" name=\"decision\" value=\"deny\">Cancel</button></p></form>{new}",
         app = pages::escape(&checked.client.name),
@@ -441,12 +434,7 @@ until you disconnect it or it goes unused for {days} days.</p>\
         } else {
             String::new()
         },
-        days = state
-            .hub
-            .config
-            .token_config()
-            .refresh_secs
-            .div_ceil(86_400),
+        lengths = ai_session::choices(&pages::escape(&checked.client.name)),
         origin = pages::escape(&origin),
         fields = [
             hidden("client_id", &checked.client.id),
@@ -488,6 +476,7 @@ pub struct Decision {
     #[serde(default)]
     state: String,
     decision: String,
+    session_hours: Option<String>, // `ai_session::FIELD`: refused unless one offered
 }
 
 /// The person's answer, from the approval page only. On a hosted hub, Connect from someone
@@ -524,6 +513,10 @@ pub async fn decide(
         Err(response) => return response,
     };
     let approve = form.decision == "approve";
+    let session = form.session_hours.as_deref().and_then(AiSession::parse);
+    if approve && session.is_none() {
+        return ai_session::refused(&this_request(&query));
+    }
     let multi = state.hub.config.multi_tenant();
     let mut cookies = Vec::new();
     let anonymous = multi && state.hub.config.live().anonymous_connect;
@@ -547,8 +540,10 @@ pub async fn decide(
         }
         Err(()) => return crate::web::routes::unavailable(),
     };
-    match (approve, &person) {
-        (true, Some(person)) => self::approve(&state, &hub, person, &checked, cookies).await,
+    match (approve, session, &person) {
+        (true, Some(session), Some(person)) => {
+            self::approve(&state, &hub, person, &checked, session, cookies).await
+        }
         _ => {
             let mut params = vec![("error", "access_denied")];
             if let Some(sent) = checked.state.as_deref() {
@@ -562,12 +557,13 @@ pub async fn decide(
     }
 }
 
-/// Approved for `person`: the code, back to the app's redirect address with `state`.
+/// Approved for `person`, for `session`: the code, back to the app's redirect URI with `state`.
 async fn approve(
     state: &AppState,
     hub: &crate::identity::web::passkeys::HubSignIn,
     person: &crate::identity::Subject,
     checked: &Checked,
+    session: AiSession,
     cookies: Vec<String>,
 ) -> Response {
     let code = match hub
@@ -579,6 +575,7 @@ async fn approve(
             &checked.challenge,
             &checked.resource,
             &checked.scope,
+            session,
         )
         .await
     {
@@ -605,9 +602,10 @@ async fn approve(
         }
     };
     if let Some(tenant) = &person.tenant {
+        let connected = ai_session::connected(&checked.client.name, session);
         let _ = hub
             .accounts()
-            .record(tenant, &person.id, "client.connected", &checked.client.name)
+            .record(tenant, &person.id, "client.connected", &connected)
             .await;
     }
     let mut params = vec![("code", code.as_str())];

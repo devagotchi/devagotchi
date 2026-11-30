@@ -23,6 +23,17 @@ use super::oauth::{allow_any_origin, oauth_error, resource_for, scope_for};
 use crate::web::{encode, pages, routes::see_other};
 use crate::{AppState, identity::accounts::oauth::normalize_user_code};
 
+/// What each RFC 8628 §3.5 answer means, for the terminal to show.
+pub(super) fn device_wait(why: &str) -> &'static str {
+    match why {
+        "authorization_pending" => "waiting for the person to approve the code",
+        "slow_down" => "polling too fast: wait the interval, and 5 seconds more",
+        "access_denied" => "the person cancelled the sign-in",
+        "expired_token" => "the code expired before it was approved",
+        _ => "the device code is unknown, used or not this client's",
+    }
+}
+
 /// The CLI's own client id: `devagotchi login` needs no registration.
 pub const CLI_CLIENT: &str = "devagotchi-cli";
 

@@ -145,6 +145,55 @@ impl TokenConfig {
     }
 }
 
+/// How long, in hours, a person may let an AI app work for them when they connect it: the
+/// approval page's choices (operator decision, 2026-11-29). The connection then ends at that
+/// time however often it refreshes, and the app asks them to sign in again.
+pub const AI_SESSION_HOURS: [u64; 3] = [1, 8, 24];
+/// The choice the approval page checks, and the session a connection approved with no page
+/// gets (just signed in for that very request).
+pub const DEFAULT_AI_SESSION_HOURS: u64 = 8;
+
+const _: () = {
+    let mut i = 0;
+    while i < AI_SESSION_HOURS.len() && AI_SESSION_HOURS[i] != DEFAULT_AI_SESSION_HOURS {
+        i += 1;
+    }
+    assert!(
+        i < AI_SESSION_HOURS.len(),
+        "the default is one of the choices"
+    );
+};
+
+/// A session length the person chose: one of [`AI_SESSION_HOURS`], so no other reaches a code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AiSession(u64);
+
+impl Default for AiSession {
+    fn default() -> Self {
+        Self(DEFAULT_AI_SESSION_HOURS)
+    }
+}
+
+impl AiSession {
+    /// `hours`, when it is one of the choices.
+    pub fn from_hours(hours: u64) -> Option<Self> {
+        AI_SESSION_HOURS.contains(&hours).then_some(Self(hours))
+    }
+
+    /// What a form sent: the number of hours of one of the choices, and nothing else.
+    pub fn parse(sent: &str) -> Option<Self> {
+        sent.parse().ok().and_then(Self::from_hours)
+    }
+
+    pub fn hours(self) -> u64 {
+        self.0
+    }
+
+    pub fn secs(self) -> u64 {
+        self.0 * 3600
+    }
+}
+
 /// Nomen in hub mode: the same fields, checked the same way, as `auth.mode nomen`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]

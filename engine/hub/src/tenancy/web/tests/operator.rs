@@ -159,7 +159,8 @@ async fn operator_page(hub: Hosted) {
         &format!("name=\"plan.{tenant}\""),
         "<option value=\"free\" selected>Free</option><option value=\"pro\">Pro</option>",
         "Not secured",
-        "<td>Claude</td>",
+        // The connection's audit line, with the session the person chose (`ai_session::connected`).
+        "<td>Claude for 8 hours</td>",
         "None yet",
         "action=\"/operator/admit\"",
         "Nobody has been let in yet.",

@@ -1458,14 +1458,12 @@ async fn connect_in(hub: &Hosted, app: &str, cookie: &str) -> Person {
                 ("scope", "mcp offline_access"),
                 ("state", "s2"),
                 ("decision", "approve"),
+                (crate::identity::web::ai_session::FIELD, "8"),
             ],
         )
         .await;
     assert_eq!(answer.status(), 303);
-    let location = answer.headers()[header::LOCATION]
-        .to_str()
-        .unwrap()
-        .to_string();
+    let location = crate::web::tests::location(&answer);
     let code = query_param(&location, "code").expect("a code");
     let tokens: Value = hub
         .http

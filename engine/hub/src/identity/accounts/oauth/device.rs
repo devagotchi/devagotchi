@@ -278,9 +278,12 @@ impl Accounts {
             if let Err(refused) = self.live_account(connection, &account, client, now).await? {
                 return Ok(Err(refused));
             }
+            // `devagotchi login` is a terminal the person signed in, not an AI app working for
+            // them: its family has no end but disuse (`None`), as before AI sessions had one.
             let tokens = self
                 .mint(
-                    connection, &tenant, &family, fresh, client, &account, &scope, &resource, now,
+                    connection, &tenant, &family, fresh, client, &account, &scope, &resource, None,
+                    now,
                 )
                 .await?;
             Ok(Ok(DevicePoll::Tokens(tokens)))

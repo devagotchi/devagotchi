@@ -276,15 +276,13 @@ impl Hosted {
                     ("scope", "mcp offline_access"),
                     ("state", "s1"),
                     ("decision", "approve"),
+                    (crate::identity::web::ai_session::FIELD, "8"),
                 ],
             )
             .await;
         assert_eq!(answer.status(), 303);
         let cookie = set_cookie(&answer, "dg_session").expect("the new account's session");
-        let location = answer.headers()[header::LOCATION]
-            .to_str()
-            .unwrap()
-            .to_string();
+        let location = crate::web::tests::location(&answer);
         assert!(location.starts_with(redirect), "{location}");
         assert_eq!(query_param(&location, "state").as_deref(), Some("s1"));
         let code = query_param(&location, "code").expect("a code");

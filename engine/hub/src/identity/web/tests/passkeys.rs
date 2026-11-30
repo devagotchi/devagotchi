@@ -876,6 +876,7 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
                 ("scope", "mcp offline_access"),
                 ("state", "st 1/2"),
                 ("decision", decision),
+                (crate::identity::web::ai_session::FIELD, "8"),
             ]);
         if let Some(origin) = origin {
             request = request.header(header::ORIGIN, origin);
@@ -900,10 +901,7 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
     );
     // Cancel: back to the client with access_denied.
     let denied = approve("deny", Some(world.url.clone())).await.unwrap();
-    let to = denied.headers()[header::LOCATION]
-        .to_str()
-        .unwrap()
-        .to_string();
+    let to = crate::web::tests::location(&denied);
     assert_eq!(query_param(&to, "error").as_deref(), Some("access_denied"));
     // Connect: back with a code, the state and the issuer (RFC 9207).
     let approved = approve("approve", Some(world.url.clone())).await.unwrap();

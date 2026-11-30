@@ -10,10 +10,12 @@
 //!   stored. How long each lives is the config's `auth.tokens`.
 //! - Refresh tokens rotate. Presenting a spent one ends its whole family: a stolen copy
 //!   and the real client cannot both go on.
+//! - A family made by a code ends when the session the person chose ends (`AiSession`,
+//!   `config/auth.rs`): no token of it outlives that time, and no refresh moves it.
 //! - Every token is for one resource, the hub's `/mcp`, and dies with its account.
 
 use super::*;
-use crate::store::Lookup;
+use crate::{config::AiSession, store::Lookup};
 
 mod access;
 mod device;
@@ -53,6 +55,14 @@ fn invalid_grant() -> BridgeError {
     )
 }
 
+/// A refresh at or after the end of the session the person chose.
+fn session_ended() -> BridgeError {
+    BridgeError::new(
+        "invalid_grant",
+        "the session the person chose has ended: ask them to sign in again",
+    )
+}
+
 /// A redirect URI a client may register: https anywhere, or http on loopback (any port),
 /// absolute, without a fragment, at most 2 KiB.
 pub fn valid_redirect_uri(uri: &str) -> bool {
@@ -86,6 +96,8 @@ struct IssuedCode {
     resource: String,
     scope: String,
     expires_at: u64,
+    /// The session the person chose; `None` for a code made before sessions had an end.
+    session_secs: Option<u64>,
 }
 
 /// A refresh token as stored.
@@ -97,6 +109,8 @@ struct StoredRefresh {
     resource: String,
     expires_at: u64,
     used: bool,
+    /// When its family ends; `None` for one with no end but disuse (a device grant).
+    family_ends_at: Option<u64>,
 }
 
 impl Accounts {
@@ -185,7 +199,8 @@ impl Accounts {
     }
 
     /// A code for `account`'s approval of `client`, bound to the redirect URI, the PKCE
-    /// challenge and the resource.
+    /// challenge and the resource, for the session the person chose.
+    #[allow(clippy::too_many_arguments)]
     pub async fn issue_code(
         &self,
         client: &str,
@@ -194,6 +209,7 @@ impl Accounts {
         challenge: &str,
         resource: &str,
         scope: &str,
+        session: AiSession,
     ) -> BridgeResult<String> {
         self.issue_code_at(
             client,
@@ -202,6 +218,7 @@ impl Accounts {
             challenge,
             resource,
             scope,
+            session,
             now_secs(),
         )
         .await
@@ -216,6 +233,7 @@ impl Accounts {
         challenge: &str,
         resource: &str,
         scope: &str,
+        session: AiSession,
         now: u64,
     ) -> BridgeResult<String> {
         let code = format!("dga_{}", URL_SAFE_NO_PAD.encode(random::<32>()));
@@ -232,8 +250,8 @@ impl Accounts {
                 .execute(&mut *connection)
                 .await?;
             sqlx::query(
-                "INSERT INTO oauth_codes (hash, client, account, redirect_uri, challenge, resource, scope, expires_at, tenant_id)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+                "INSERT INTO oauth_codes (hash, client, account, redirect_uri, challenge, resource, scope, expires_at, tenant_id, session_secs)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
             )
             .bind(hash(&code))
             .bind(client)
@@ -244,6 +262,7 @@ impl Accounts {
             .bind(scope)
             .bind(expires)
             .bind(&tenant)
+            .bind(secs(session.secs()))
             .execute(&mut *connection)
             .await?;
             Ok(())
@@ -282,7 +301,7 @@ impl Accounts {
                 return Ok(Err(invalid_grant()));
             };
             let issued = sqlx::query(
-                "SELECT client, account, redirect_uri, challenge, resource, scope, expires_at
+                "SELECT client, account, redirect_uri, challenge, resource, scope, expires_at, session_secs
                  FROM oauth_codes WHERE hash = $1",
             )
             .bind(hash(code))
@@ -297,6 +316,7 @@ impl Accounts {
                     resource: row.try_get(4)?,
                     scope: row.try_get(5)?,
                     expires_at: unsecs(row.try_get(6)?),
+                    session_secs: row.try_get::<Option<i64>, _>(7)?.map(unsecs),
                 })
             })
             .transpose()?;
@@ -323,6 +343,8 @@ impl Accounts {
             {
                 return Ok(Err(refused));
             }
+            // The family's end is set here, once: refreshing never moves it.
+            let ends = issued.session_secs.map(|secs| now.saturating_add(secs));
             let tokens = self
                 .mint(
                     connection,
@@ -333,6 +355,7 @@ impl Accounts {
                     &issued.account,
                     &issued.scope,
                     &issued.resource,
+                    ends,
                     now,
                 )
                 .await?;
@@ -372,7 +395,7 @@ impl Accounts {
                 return Ok(Err(invalid_grant()));
             };
             let stored = sqlx::query(
-                "SELECT family, client, account, scope, resource, expires_at, used_at
+                "SELECT family, client, account, scope, resource, expires_at, used_at, family_ends_at
                  FROM oauth_tokens WHERE hash = $1 AND kind = 'refresh'",
             )
             .bind(hash(refresh))
@@ -387,6 +410,7 @@ impl Accounts {
                     resource: row.try_get(4)?,
                     expires_at: unsecs(row.try_get(5)?),
                     used: row.try_get::<Option<i64>, _>(6)?.is_some(),
+                    family_ends_at: row.try_get::<Option<i64>, _>(7)?.map(unsecs),
                 })
             })
             .transpose()?;
@@ -402,10 +426,15 @@ impl Accounts {
                     .await?;
                 return Ok(Err(invalid_grant()));
             }
-            if now >= stored.expires_at
-                || stored.client != client
-                || resource.is_some_and(|asked| asked != stored.resource)
-            {
+            if stored.client != client || resource.is_some_and(|asked| asked != stored.resource) {
+                return Ok(Err(invalid_grant()));
+            }
+            // Its client is told why, so it can ask the person to sign in again. No row
+            // changes, so it hears the same each time it asks (`mint` keeps this token).
+            if stored.family_ends_at.is_some_and(|end| now >= end) {
+                return Ok(Err(session_ended()));
+            }
+            if now >= stored.expires_at {
                 return Ok(Err(invalid_grant()));
             }
             if let Err(refused) = self
@@ -440,6 +469,7 @@ impl Accounts {
                     &stored.account,
                     &stored.scope,
                     &stored.resource,
+                    stored.family_ends_at,
                     now,
                 )
                 .await?;
@@ -478,9 +508,10 @@ impl Accounts {
         })
     }
 
-    /// A new access and refresh token in `family`, from the random bytes the caller drew
-    /// (so a transaction run again mints the same pair); expired tokens are cleared on the
-    /// way.
+    /// A new access and refresh token in `family` from the caller's random bytes (a rerun
+    /// mints the same pair), neither past the family's end `ends` (`None`: no end but
+    /// disuse). Expired tokens are cleared, except an unused refresh token that died at its
+    /// family's end: kept as long as one lasts unused, so its client hears the session ended.
     #[allow(clippy::too_many_arguments)]
     async fn mint(
         &self,
@@ -492,21 +523,31 @@ impl Accounts {
         account: &str,
         scope: &str,
         resource: &str,
+        ends: Option<u64>,
         now: u64,
     ) -> Result<Tokens, Failed> {
-        sqlx::query("DELETE FROM oauth_tokens WHERE expires_at <= $1")
-            .bind(secs(now))
-            .execute(&mut *connection)
-            .await?;
+        sqlx::query(
+            "DELETE FROM oauth_tokens WHERE expires_at <= $1 AND NOT coalesce(
+               kind = 'refresh' AND used_at IS NULL AND expires_at = family_ends_at
+               AND expires_at > $2, false)",
+        )
+        .bind(secs(now))
+        .bind(secs(now.saturating_sub(self.tokens.refresh_secs)))
+        .execute(&mut *connection)
+        .await?;
         let access = format!("dgh_{}", URL_SAFE_NO_PAD.encode(access));
         let refresh = format!("dgr_{}", URL_SAFE_NO_PAD.encode(refresh));
+        let until = |ttl: u64| {
+            let normal = now.saturating_add(ttl);
+            ends.map_or(normal, |end| normal.min(end))
+        };
         for (token, kind, ttl) in [
             (&access, "access", self.tokens.access_secs),
             (&refresh, "refresh", self.tokens.refresh_secs),
         ] {
             sqlx::query(
-                "INSERT INTO oauth_tokens (hash, kind, family, client, account, scope, resource, created_at, expires_at, tenant_id)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+                "INSERT INTO oauth_tokens (hash, kind, family, client, account, scope, resource, created_at, expires_at, tenant_id, family_ends_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
             )
             .bind(hash(token))
             .bind(kind)
@@ -516,60 +557,18 @@ impl Accounts {
             .bind(scope)
             .bind(resource)
             .bind(secs(now))
-            .bind(secs(now.saturating_add(ttl)))
+            .bind(secs(until(ttl)))
             .bind(tenant)
+            .bind(ends.map(secs))
             .execute(&mut *connection)
             .await?;
         }
         Ok(Tokens {
             access,
             refresh,
-            expires_in: self.tokens.access_secs,
+            expires_in: until(self.tokens.access_secs).saturating_sub(now),
             scope: scope.to_string(),
         })
-    }
-}
-
-impl Accounts {
-    /// Refuse a new AI connection for an account nobody secured once it has
-    /// `tenancy.unsecured.clients` live ones (each refresh family is one), and for a tenant
-    /// on a hosted hub once it has as many as its plan's `clients` (`access.rs`).
-    pub(super) async fn room_for_a_client(
-        &self,
-        connection: &mut AnyConnection,
-        account: &str,
-        now: u64,
-    ) -> Result<(), Failed> {
-        let Some(holder) = account_in(connection, account).await? else {
-            return Ok(());
-        };
-        if self.tenancy.multi() && !holder.owner {
-            self.room_on_the_plan(connection, &holder.tenant, now)
-                .await?;
-        }
-        if !holder.provisional {
-            return Ok(());
-        }
-        let live: i64 = sqlx::query(
-            "SELECT COUNT(DISTINCT family) FROM oauth_tokens
-             WHERE account = $1 AND kind = 'refresh' AND used_at IS NULL AND expires_at > $2",
-        )
-        .bind(account)
-        .bind(secs(now))
-        .fetch_one(&mut *connection)
-        .await?
-        .try_get(0)?;
-        let limit = i64::from(self.live.get().unsecured.clients);
-        if live >= limit {
-            return Err(BridgeError::new(
-                "client_limit",
-                format!(
-                    "an account that is not secured connects {limit} AI apps at most; secure it to connect more"
-                ),
-            )
-            .into());
-        }
-        Ok(())
     }
 }
 

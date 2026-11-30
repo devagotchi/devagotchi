@@ -48,6 +48,7 @@ async fn browser_binds_stable_oauth_clients_and_rejects_stale_or_disabled_connec
                 &s256(&verifier),
                 &resource,
                 "mcp offline_access",
+                crate::config::AiSession::default(),
             )
             .await
             .unwrap();

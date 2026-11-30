@@ -399,6 +399,7 @@ async fn a_plan_holds_a_tenant_to_its_ai_apps_and_a_lost_plan_reads_as_the_defau
                     &challenge,
                     "https://hub.example.org/mcp",
                     "mcp",
+                    crate::config::AiSession::default(),
                 )
                 .await?;
             accounts
