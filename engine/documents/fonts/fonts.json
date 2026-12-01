@@ -1,0 +1,15 @@
+{
+  "faces": [
+    { "file": "text/LibertinusSerif-Regular.otf", "family": "Libertinus Serif", "style": "regular", "role": "text" },
+    { "file": "text/LibertinusSerif-Italic.otf", "family": "Libertinus Serif", "style": "italic", "role": "text" },
+    { "file": "text/LibertinusSerif-Bold.otf", "family": "Libertinus Serif", "style": "bold", "role": "text" },
+    { "file": "text/LibertinusSerif-BoldItalic.otf", "family": "Libertinus Serif", "style": "bold_italic", "role": "text" },
+    { "file": "math/LibertinusMath-Regular.otf", "family": "Libertinus Math", "style": "regular", "role": "math" },
+    { "file": "mono/DejaVuSansMono.ttf", "family": "DejaVu Sans Mono", "style": "regular", "role": "mono" },
+    { "file": "mono/DejaVuSansMono-Oblique.ttf", "family": "DejaVu Sans Mono", "style": "italic", "role": "mono" },
+    { "file": "mono/DejaVuSansMono-Bold.ttf", "family": "DejaVu Sans Mono", "style": "bold", "role": "mono" },
+    { "file": "mono/DejaVuSansMono-BoldOblique.ttf", "family": "DejaVu Sans Mono", "style": "bold_italic", "role": "mono" },
+    { "file": "ui/InterVariable.ttf", "family": "Inter Variable", "style": "regular", "role": "ui" },
+    { "file": "ui/InterVariable-Italic.ttf", "family": "Inter Variable", "style": "italic", "role": "ui" }
+  ]
+}

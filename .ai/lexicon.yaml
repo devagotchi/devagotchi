@@ -175,8 +175,8 @@ terms:
 
   - term: font pack
     plain: "the fonts shipped with the app, used by PDFs and screens alike"
-    means: "share/devagotchi/fonts with fonts.json (family, role, license, sha256) as the one list; allowed licenses only"
-    where: [.ai/dev/plans/write-pdf.md]
+    means: "engine/documents/fonts, installed as share/devagotchi/fonts beside the binary; fonts.json (file, family, style, role) as the one list; each font with its license file in LICENSES/"
+    where: [engine/documents/fonts/README.md, engine/documents/src/fonts/mod.rs]
     also: [fonts, typography, "fonts in the package"]
 
   # How the engine stays honest

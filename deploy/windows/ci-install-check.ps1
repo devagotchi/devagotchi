@@ -91,6 +91,20 @@ try {
 if ((Get-Content -Raw $transcript) -notmatch 'adapter_probe') { throw '-Developer did not print the adapter check' }
 Write-Host 'ok   -Developer prints the developer lines'
 
+# The build staged with the font pack beside it, as an installed version folder holds it.
+$staged = Join-Path $env:RUNNER_TEMP 'staged'
+New-Item -ItemType Directory -Force -Path (Join-Path $staged 'share\devagotchi') | Out-Null
+Copy-Item -Force (Join-Path (Resolve-Path 'target\debug').ProviderPath 'devagotchi.exe') $staged
+Copy-Item -Recurse -Force 'engine\documents\fonts' (Join-Path $staged 'share\devagotchi\fonts')
+& "$PSScriptRoot\install-devagotchi.ps1" -BinDir $staged -Root $root -Workspace $ws
+$installed = Join-Path $root 'current\share\devagotchi\fonts'
+$packWant = @(Get-ChildItem -Recurse -File 'engine\documents\fonts' | ForEach-Object { (Get-FileHash $_.FullName).Hash })
+$packGot = @(Get-ChildItem -Recurse -File $installed | ForEach-Object { (Get-FileHash $_.FullName).Hash })
+if (Compare-Object ($packWant | Sort-Object) ($packGot | Sort-Object)) { throw "the font pack at $installed differs from the build's" }
+python tests/windows_install_check.py --root $root --claude-config $cfg --workspace $ws
+if ($LASTEXITCODE -ne 0) { throw 'the broker does not answer after the install with the font pack' }
+Write-Host 'ok   -BinDir put the font pack at share\devagotchi\fonts beside the binary'
+
 & "$PSScriptRoot\install-devagotchi.ps1" -Root $root -Uninstall
 if (Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Devagotchi Broker' -ErrorAction SilentlyContinue) { throw 'autostart entry survived uninstall' }
 if (Get-CimInstance Win32_Process -Filter "Name = 'devagotchi.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase) -and $_.CommandLine -match '\sbroker\s+run\b' }) { throw 'broker survived uninstall' }

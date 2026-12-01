@@ -8,11 +8,12 @@ The format's own code is a library that turns bytes into answers and answers int
 decides nothing about paths, people or permissions.
 
 Plan: [documents.md](../dev/plans/documents.md). Evidence: [documents-research.md](../dev/plans/documents-research.md).
-Status: **partly built.** DOC1's code exists: the crate with its front doors, `package/`,
-`fonts/` and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded child
+Status: **partly built.** DOC1 exists: the crate with its front doors, `package/`, `fonts/`
+and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded child
 (`engine/machine-engine/src/execution/platform/bounded/`, a folder of its own because the
-platform's `linux.rs` and `windows.rs` sit at their size-cap baselines), and `devagotchi render`.
-The font pack and every format are planned. The first format built (PDF) becomes the exemplar,
+platform's `linux.rs` and `windows.rs` sit at their size-cap baselines), `devagotchi render`,
+and the font pack with its delivery (release archives, both installers, the hub image).
+Every format is planned. The first format built (PDF) becomes the exemplar,
 and this page then names its files instead of describing them.
 
 ## The shape, in one picture
@@ -39,7 +40,7 @@ engine/documents/                            crate devagotchi-documents: bytes i
   src/package/                               the zip package: bounded open, part read, part replace, copy the rest
   src/fonts/                                 fonts.json, the pack's directory, faces by role
   src/render/                                the child: one job in on stdin, one answer out on stdout
-  fonts/                                     the font pack (committed): text/ math/ mono/ ui/ web/ LICENSES/ fonts.json
+  fonts/                                     the font pack (committed): text/ math/ mono/ ui/ web/ LICENSES/ fonts.json README.md
   fixtures/<format>/<case>.<ext>             small samples; source and license in fixtures/README.md
 
 engine/machine-engine/src/broker/documents/  the broker: paths, grant, child, commit
@@ -112,9 +113,10 @@ the contracts, mapped on both surfaces, as `ConfigRefusal::of` does.
 
 **D8. Fonts come from the pack, by role.** Writers pick faces by role (`text`, `math`, `mono`,
 `ui`) from `fonts.json`, never by a file name in code. Folders are named by role (`core` is a
-forbidden folder name). A font enters the pack only with its license file and an allowed
-license (OFL-1.1, Apache-2.0, Bitstream Vera, MIT), checked with its sha256 by a test over
-`fonts.json`. typst-assets' own fonts stay off (GUST and GPL licenses `cargo deny` cannot see).
+forbidden folder name). Each font ships with its license file in `fonts/LICENSES/`.
+typst-assets' own fonts stay off (GUST and GPL licenses `cargo deny` cannot see). The pack sits
+at `share/devagotchi/fonts` beside the installed binary, and at `/usr/share/devagotchi/fonts`
+in the hub image (`fonts::BUILT_IN`).
 
 **D9. The UI is dumb and parallel.** If a screen shows a document job, its route folder uses the
 same names (`ui/src/routes/machines/documents/`), its types come from the generated client
@@ -156,5 +158,5 @@ held up by it.
 | The broker refuses `render_timeout` and `render_failed` and answers the next call | D3 | planned (DOC2): `broker/tests/documents.rs` |
 | Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `engine/documents/src/package/tests.rs` |
 | Per-format round-trip, bound and damage tests | D4, D5, D7 | planned (DOC2 to DOC4) |
-| `fonts.json` license and sha256 checks | D8 | `verify` and its tests on a synthetic pack in place (DOC1, `engine/documents/src/fonts/tests.rs`); the test over the committed pack waits for the font files |
+| The committed pack loads and covers every role | D8 | in place (DOC1): `engine/documents/src/fonts/tests.rs` |
 | Account-hub admission tests on Postgres | D10 | planned (DOC6) |

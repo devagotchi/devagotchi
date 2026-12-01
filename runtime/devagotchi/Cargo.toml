@@ -34,3 +34,9 @@ tokio = { workspace = true }
 
 [package.metadata.dist]
 dist = true
+# The font pack the document writers use (engine/documents/fonts/README.md). dist copies an
+# included directory to the archive's top under its own name, so the archive holds `fonts/`
+# beside the binary; both installers put it at `share/devagotchi/fonts` in the version
+# directory, and an archive unpacked by hand is found as `fonts` beside the binary
+# (engine/documents/src/fonts, `search_order`). The path is relative to this file.
+include = ["../../engine/documents/fonts"]

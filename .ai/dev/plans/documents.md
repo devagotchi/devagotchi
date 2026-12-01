@@ -38,7 +38,10 @@
    (`src/package/`): no library round-trips a whole workbook or document.
 6. **Fonts committed, by role**, under `engine/documents/fonts/`, from their upstream releases
    with license files: Libertinus Serif (text), Libertinus Math (math), DejaVu Sans Mono (mono),
-   Inter 4.1 (ui, unless the operator picks another OFL family). Nothing downloaded at build or
+   Inter 4.1 (ui). The UI's woff2 files are Inter's own upstream web copies (`web/`), so no
+   converter and no `devtool/font-pack`. Each font ships with its license file; the pack's
+   only check is that it loads and covers every role (operator, 2026-12-01: the sha256 and
+   license allow-list machinery was more than the pack needs). Nothing downloaded at build or
    run time; nothing from the operator's `Fonts.zip` (no licenses).
 7. **Account hubs admit documents** (D10) in DOC6, with the same machinery P13 needs for search
    sessions; until then the hub tools refuse `not_granted` there.
@@ -54,8 +57,8 @@
   overlapping entries; part read; part replace; copy the rest), `src/fonts/` (`fonts.json`
   reader, discovery order of write-pdf §10 with `documents.fonts_dirs`), `src/render/`
   (`cli`, job and answer frames), `fixtures/README.md`.
-- `engine/documents/fonts/`: `fonts.json` (file, family, role, license, sha256), `text/`,
-  `math/`, `mono/`, `ui/`, `web/` (woff2 made by `devtool/font-pack` with `ttf2woff2`), `LICENSES/`.
+- `engine/documents/fonts/`: `fonts.json` (file, family, style, role), `text/`, `math/`,
+  `mono/`, `ui/`, `web/` (Inter's upstream woff2), `LICENSES/`, `README.md`.
 - `engine/machine-engine/src/execution/platform/{linux,windows}.rs`: the bounded child.
   `RLIMIT_AS` and `RLIMIT_CPU` in `pre_exec` with its own process group; Windows
   `JOB_OBJECT_LIMIT_PROCESS_MEMORY` with `KILL_ON_JOB_CLOSE`; a wall-clock kill. Real-OS tests.
@@ -65,32 +68,43 @@
 - `engine/machine-engine/src/files/write/mod.rs`: a `pub(crate)` put-bytes commit factored out
   of `replace()`, without the 32 KiB inline cap, still checking `expected_sha256`.
 - `runtime/devagotchi/src/main.rs`: `Some("render")`, kept out of `USAGE`, with a test.
-- Delivery of the pack: `dist-workspace.toml` `include`; `deploy/linux/install-devagotchi.sh`
-  and `deploy/windows/install-devagotchi.ps1` copy `share/devagotchi/fonts/` into the version
-  directory; `deploy/compose/Dockerfile` copies it to `/usr/share/devagotchi/fonts` with a
-  `BUILT_IN` const, as `downloads` and `ui` do.
+- Delivery of the pack: dist's `include` (`runtime/devagotchi/Cargo.toml`
+  `[package.metadata.dist]`, where the repo keeps its dist package settings), which puts it at
+  the archive's top as `fonts/` beside the binary (an include keeps its directory's name, so
+  `share/devagotchi/fonts` cannot be made by `include` alone); `deploy/linux/install-devagotchi.sh`
+  and `deploy/windows/install-devagotchi.ps1` copy it to `share/devagotchi/fonts/` in the version
+  directory; `deploy/compose/Dockerfile` copies it to `/usr/share/devagotchi/fonts`, the
+  `fonts::BUILT_IN` const, as `downloads` and `ui` do. The search order also finds `fonts`
+  beside the binary, for an archive unpacked by hand.
 - Acceptance: a render past its deadline refuses `render_timeout` and past its memory cap
-  `render_failed`, and the broker answers the next call (Linux and Windows CI); the `fonts.json`
-  test passes and fails on a removed license; the release archive lists
-  `share/devagotchi/fonts/fonts.json`; `cargo deny check` passes.
-- State (increment 321, branch `increment-321/documents-crate`): the code half is built; the
-  font half waits for the operator's approval of the downloads.
+  `render_failed`, and the broker answers the next call (Linux and Windows CI); the committed
+  pack loads and covers every role; the release archive lists `fonts/fonts.json` and both
+  installers put it at `share/devagotchi/fonts/fonts.json`; `cargo deny check` passes.
+- State: the code half merged as #321; the font half (increment 322, branch
+  `increment-322/font-pack`) is built.
   - Done: the crate (`engine/documents`, front doors for `pdf`, `xlsx`, `docx`, `markdown`);
     the bounds and shared refusal codes in `platform/contracts/src/documents/`; `package/`
     (bounded open with the entry count read from the end record before the directory is
     parsed, part read through `take`, rewrite that copies every other part raw; tests for a
     zip bomb, too many entries, truncation, header disagreement and a byte-for-byte replace);
-    `fonts/` (`fonts.json` model, `verify`, the search order, faces by role; tests on a
-    synthetic pack); `render/` (`cli`, the frames, a `probe` job); the bounded child in
+    `fonts/` (`fonts.json` model, `load`, the search order, faces by role); `render/` (`cli`,
+    the frames, a `probe` job); the bounded child in
     `engine/machine-engine/src/execution/platform/bounded/` (its own folder: `linux.rs` and
     `windows.rs` are at their size-cap baselines), with real-OS tests that re-run the test
     binary as the child; `BrokerConfig.documents` (now in `broker/config.rs`, split out of
     `broker.rs` by subject); `Scope::put`, the one whole-file commit `write_file` now uses;
     `devagotchi render`; the D2 source scan (`runtime/devagotchi/tests/documents_boundary.rs`).
-  - Waiting for the font downloads: `engine/documents/fonts/` (the pack, `fonts.json`,
-    `LICENSES/`, `web/` from `devtool/font-pack`), the test over the committed `fonts.json`,
-    and the delivery (`dist-workspace.toml` `include`, both installers, the Dockerfile and its
-    `BUILT_IN` const), so the release archive lists `share/devagotchi/fonts/fonts.json`.
+  - Done in increment 322: the pack (`engine/documents/fonts/`: eleven faces, Inter's woff2,
+    three license files, `fonts.json`, `README.md`; `-text` in `.gitattributes` so every
+    checkout has upstream's bytes); `fonts::load` cut to the minimum (every listed file there,
+    every role covered; the sha256 and license checks and their tests removed); the test over
+    the committed pack; the delivery (dist `include`, both installers with their CI checks
+    and `tests/machine_update_probe.py`'s archives, the Dockerfile and `fonts::BUILT_IN`).
+  - Only a release proves: that dist's archives hold `fonts/fonts.json` (no local dist; CI's
+    release build runs on tags), and the installers' CI checks run only in CI.
+  - Not covered: the README's install line (dist's own installers) installs the binary alone,
+    so a machine installed that way has no pack until DOC2 decides how `devagotchi setup`
+    gets one.
   - Moves to DOC2: the broker's `render_timeout` and `render_failed` refusals and "the broker
     answers the next call" (`broker/tests/documents.rs`); DOC1 proves the child under the
     bounded primitive (a child past its deadline is a timeout, one past its memory cap
@@ -196,5 +210,5 @@
 ## Delivery
 
 DOC0 merged as #315. This revision (research and corrections): implementation in progress.
-DOC1's code half: committed on `increment-321/documents-crate`, not pushed; the font half
-waits for the operator's approval of the downloads.
+DOC1's code half merged as #321. The font half: committed on `increment-322/font-pack`, not
+pushed.

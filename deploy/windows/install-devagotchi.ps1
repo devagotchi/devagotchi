@@ -109,6 +109,20 @@ function Write-Utf8([string]$Path, [string]$Text) {
     [System.IO.File]::WriteAllText($Path, $Text, $Utf8NoBom)
 }
 
+# The font pack the document jobs use (engine/documents/fonts), from $From (the directory
+# holding its fonts.json) to $Dest\share\devagotchi\fonts, beside the binary where
+# `devagotchi render` looks for it. No pack: said, not fatal.
+function Install-FontPack([string]$From, [string]$Dest) {
+    if (-not $From -or -not (Test-Path -LiteralPath (Join-Path $From 'fonts.json') -PathType Leaf)) {
+        Write-Host '    no font pack beside the binaries: document jobs use documents.fonts_dirs or DEVAGOTCHI_FONTS_DIR'
+        return
+    }
+    $to = Join-Path $Dest 'share\devagotchi\fonts'
+    New-Item -ItemType Directory -Force -Path $to | Out-Null
+    Copy-Item -Recurse -Force -Path (Join-Path $From '*') -Destination $to
+    Write-Host "    font pack: $to"
+}
+
 # One binary plays every role, so a role is told apart by its command line, not its name.
 # A broker is `broker run` (this installer, at login) or `start` (started by `devagotchi mcp`
 # when none was running).
@@ -241,6 +255,8 @@ if ($BinDir) {
         if (-not (Test-Path $source)) { throw "missing $source (cargo build --locked --bins)" }
         Copy-Item -Force $source $dest
     }
+    # An installed version folder or a staged build carries the pack there.
+    Install-FontPack (Join-Path $BinDir 'share\devagotchi\fonts') $dest
 } else {
     Assert-Target
     if (-not $Version) {
@@ -270,6 +286,9 @@ if ($BinDir) {
         $unpack = Join-Path $download $app
         Expand-Archive -Force -Path (Join-Path $download $zip) -DestinationPath $unpack
         Get-ChildItem -Recurse -File -Path $unpack -Include $exes | ForEach-Object { Copy-Item -Force $_.FullName $dest }
+        # The release archive carries the pack as fonts\ beside the binary (dist's include).
+        $pack = Get-ChildItem -Recurse -File -Path $unpack -Filter 'fonts.json' | Select-Object -First 1
+        if ($pack) { Install-FontPack $pack.DirectoryName $dest } else { Install-FontPack '' $dest }
     }
 }
 foreach ($exe in $exes) {
