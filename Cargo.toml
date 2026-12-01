@@ -70,7 +70,7 @@ dunce = "1.0.5"
 hex = "0.4.3"
 # `fallible_uint`: rusqlite 0.38 put the u64/usize conversions behind it; they store values
 # up to i64::MAX and refuse larger ones, exactly as 0.37 did by default.
-rusqlite = { version = "0.39", features = ["bundled", "fallible_uint"] }
+rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
 # The Postgres engine every part shares (`platform/store`), AgenticFF's boards included,
 # standalone ones too (ADR 0005); the machine's own journals are rusqlite (the kernel and the
 # machine engine, `.ai/dev/plans/path.md` decision 1).
