@@ -73,6 +73,12 @@ TOOL_SCHEMAS = {
     "search_list": (set(), {"searches"}),
     "get_recent_tool_calls": ({"tool", "since", "max_results"}, {"calls", "matched"}),
     "get_usage_stats": (set(), {"calls", "failed", "scope"}),
+    "read_pdf": ({"path", "offset", "length", "include_metadata", "page_image", "deadline_ms"},
+                 {"path", "total_pages", "from", "to", "pages", "encrypted", "sha256"}),
+    "write_pdf": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"},
+                  {"path", "size", "sha256", "created"}),
+    "edit_pdf": ({"path", "output_path", "operations", "overwrite", "expected_sha256", "deadline_ms"},
+                 {"path", "size", "sha256", "created"}),
     # An image answers with an image block, so it declares no structured output.
     "read_image": ({"path"}, None),
 }

@@ -239,6 +239,12 @@ impl crate::RequestBody {
             Self::SearchStart(input) => input.path.clone(),
             Self::SearchRead(input) => input.search_id.clone(),
             Self::SearchStop(input) => input.search_id.clone(),
+            Self::PdfRead(input) => input.path.clone(),
+            Self::PdfWrite(input) => input.path.clone(),
+            Self::PdfEdit(input) => match &input.output_path {
+                Some(output) => format!("{} -> {output}", input.path),
+                None => input.path.clone(),
+            },
             Self::OperationList(_)
             | Self::OperationsChanged(_)
             | Self::ConfigGet(_)
@@ -277,7 +283,10 @@ impl crate::RequestBody {
             | Self::ProcessList(_)
             | Self::ProcessKill(_)
             | Self::UrlRead(_)
-            | Self::BrokerCapabilities(_) => None,
+            | Self::BrokerCapabilities(_)
+            | Self::PdfRead(_)
+            | Self::PdfWrite(_)
+            | Self::PdfEdit(_) => None,
         }
     }
 
@@ -310,7 +319,10 @@ impl crate::RequestBody {
             | Self::ProcessList(_)
             | Self::ProcessKill(_)
             | Self::UrlRead(_)
-            | Self::BrokerCapabilities(_) => None,
+            | Self::BrokerCapabilities(_)
+            | Self::PdfRead(_)
+            | Self::PdfWrite(_)
+            | Self::PdfEdit(_) => None,
         }
     }
 }

@@ -2,13 +2,14 @@
 
 use devagotchi_contracts::{
     BridgeError, BrokerCapabilities, CapabilitiesInput, ChangesInput, ConfigGetInput,
-    ConfigSetInput, ConfigView, DirectoryInput, FileContent, FileDeleteInput, FileDeleted,
-    FileEditInput, FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput,
-    FileReadInput, FileSearchInput, FileWriteInput, FileWritten, GetInput, HeartbeatOutput,
-    InputSent, ListInput, OperationView, OperationsPage, OutputPage, ProcessKillInput,
-    ProcessKilled, ProcessListInput, ProcessPage, ReadInput, ResizeInput, Revision, SearchList,
-    SearchListInput, SearchPage, SearchReadInput, SearchResults, SearchStartInput, SearchStopInput,
-    SendInput, StartInput, StartOutput, UrlContent, UrlReadInput, WaitInput,
+    ConfigSetInput, ConfigView, DirectoryInput, DocumentRefusal, DocumentWritten, FileContent,
+    FileDeleteInput, FileDeleted, FileEditInput, FileInfo, FileInfoInput, FileListInput,
+    FileListing, FileMoveInput, FileReadInput, FileSearchInput, FileWriteInput, FileWritten,
+    GetInput, HeartbeatOutput, InputSent, ListInput, OperationView, OperationsPage, OutputPage,
+    PdfContent, PdfEditInput, PdfReadInput, PdfWriteInput, ProcessKillInput, ProcessKilled,
+    ProcessListInput, ProcessPage, ReadInput, ResizeInput, Revision, SearchList, SearchListInput,
+    SearchPage, SearchReadInput, SearchResults, SearchStartInput, SearchStopInput, SendInput,
+    StartInput, StartOutput, UrlContent, UrlReadInput, WaitInput,
 };
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::Value;
@@ -68,6 +69,12 @@ struct BrokerContracts {
     url_content: UrlContent,
     capabilities_input: CapabilitiesInput,
     broker_capabilities: BrokerCapabilities,
+    pdf_read_input: PdfReadInput,
+    pdf_content: PdfContent,
+    pdf_write_input: PdfWriteInput,
+    pdf_edit_input: PdfEditInput,
+    document_written: DocumentWritten,
+    document_refusal: DocumentRefusal,
     bridge_error: BridgeError,
 }
 

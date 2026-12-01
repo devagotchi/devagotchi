@@ -1,11 +1,17 @@
 //! Documents on a machine (PDF, Excel, Word; `.ai/patterns/documents.md`): the bounds every
 //! reader checks before it trusts a file (D4), the render child's deadline and memory (D3),
-//! and the refusal codes the family shares (D7).
-//!
-//! The request and answer types (`PdfReadInput`, `DocumentWritten`, ...) and the refusal
-//! table with its `next` arrive with the tools (DOC2 to DOC4 of
-//! `.ai/dev/plans/documents.md`). Until then nothing here is on the wire: these are the
-//! numbers and words the format crate (`engine/documents`) and the broker both compare.
+//! the refusal codes the family shares with what to do next (D7), and one answer for every
+//! write and edit ([`DocumentWritten`], D6). The format's own requests and answers are in its
+//! module: `pdf.rs` (DOC2); Excel and Word arrive with DOC3 and DOC4
+//! (`.ai/dev/plans/documents.md`).
+
+mod pdf;
+pub use pdf::*;
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::BridgeError;
 
 /// Largest document file the broker reads for a job and the child takes in: 64 MiB. The
 /// whole file travels to the render child on stdin and is held in memory there, next to
@@ -42,9 +48,59 @@ pub const MAX_PACKAGE_TOTAL_BYTES: u64 = 8 * MAX_DOCUMENT_BYTES;
 /// the stack matter. quick-xml has no depth limit of its own; the readers count.
 pub const MAX_XML_DEPTH: u32 = 256;
 
+/// Most pages a PDF may have to be read or edited: 10,000. A report or a book stays far under
+/// it; a page tree of millions of tiny pages (each costing the reader memory) is refused
+/// `document_limit` first.
+pub const MAX_PDF_PAGES: u32 = 10_000;
+/// Most bytes one PDF stream may inflate to when it is read: 128 MiB, twice
+/// [`MAX_DOCUMENT_BYTES`] (lopdf's `max_decompressed_size`, per stream). A content stream
+/// that inflates past it is refused `document_limit`, not allocated.
+pub const MAX_PDF_STREAM_BYTES: u64 = 2 * MAX_DOCUMENT_BYTES;
+/// Most pages one `read_pdf` answer reads: 50.
+pub const MAX_PDF_READ_PAGES: u32 = 50;
+/// Pages a `read_pdf` answer reads when the caller names no number: 10.
+pub const DEFAULT_PDF_READ_PAGES: u32 = 10;
+/// Most bytes of text one `read_pdf` answer carries: 128 KiB, half the answer frame (256 KiB,
+/// `MAX_RESPONSE_BYTES`), leaving room for JSON escaping and the rest of the answer. The
+/// reading stops at the page that passes it; a single page past it is cut (`truncated`).
+pub const MAX_PDF_TEXT_BYTES: usize = 128 * 1024;
+/// Most operations one `edit_pdf` applies: 16. Each may bring a file of its own, and a job
+/// carries at most 32 files to the render child (the document, its sources, their images).
+pub const MAX_PDF_OPERATIONS: usize = 16;
+/// Narrowest page image: 16 pixels.
+pub const MIN_PAGE_IMAGE_WIDTH: u32 = 16;
+/// Widest page image: 4000 pixels, half of what `read_image` admits on a side (8000).
+pub const MAX_PAGE_IMAGE_WIDTH: u32 = 4000;
+/// A page image's width when the caller names none: 1600 pixels, a page's text readable.
+pub const DEFAULT_PAGE_IMAGE_WIDTH: u32 = 1600;
+/// Tallest page image: 8000 pixels, what `read_image` admits on a side; a page taller than
+/// that at the asked width is drawn narrower.
+pub const MAX_PAGE_IMAGE_HEIGHT: u32 = 8000;
+/// Largest markdown a writer takes, from a `source_path` file: 4 MiB, a thousand pages of
+/// text. Inline markdown is bounded first by the request (64 KiB, `MAX_FRAME_BYTES`).
+pub const MAX_MARKDOWN_BYTES: u64 = 4 * 1024 * 1024;
+/// Most images one markdown text may show (`![alt](path)`), each read from the machine.
+pub const MAX_MARKDOWN_IMAGES: usize = 16;
+/// Deepest nesting of lists and quotes in markdown: 32. The writers walk the blocks as a
+/// tree, so the bound keeps a hostile nesting from exhausting the stack.
+pub const MAX_MARKDOWN_DEPTH: usize = 32;
+
+/// The pages a `read_pdf` reads when the caller names no number (serde's default).
+pub fn default_pdf_read_pages() -> u32 {
+    DEFAULT_PDF_READ_PAGES
+}
+/// `read_pdf` says the title and author unless asked not to (serde's default).
+pub fn default_include_metadata() -> bool {
+    true
+}
+/// A page image's width when the caller names none (serde's default).
+pub fn default_page_image_width() -> u32 {
+    DEFAULT_PAGE_IMAGE_WIDTH
+}
+
 /// How long a render job may run when the request names no deadline: 60 s, half of
-/// [`MAX_RENDER_DEADLINE_MS`]. A stuck job frees its caller within a minute. No compile time
-/// has been measured yet; DOC2 measures a 20-page document and revisits this number.
+/// [`MAX_RENDER_DEADLINE_MS`]. A stuck job frees its caller within a minute. A 20-page
+/// document compiles far inside it (measured at DOC2, `.ai/dev/plans/documents.md`).
 pub const DEFAULT_RENDER_DEADLINE_MS: u64 = 60_000;
 /// Shortest deadline a request or the broker's `documents.deadline_ms` may set: 1 s, the
 /// time a child takes to start and answer at all on a loaded machine.
@@ -72,6 +128,12 @@ pub const MAX_RENDER_MEMORY_MIB: u64 = 16 * 1024;
 pub fn default_render_deadline_ms() -> u64 {
     DEFAULT_RENDER_DEADLINE_MS
 }
+/// A request's `deadline_ms` within the contract's bounds: what `held_for` holds a document
+/// request for, and the most the broker gives its render (its own `documents.deadline_ms`
+/// may cap it lower).
+pub fn render_deadline_ms(asked: u64) -> u64 {
+    asked.clamp(MIN_RENDER_DEADLINE_MS, MAX_RENDER_DEADLINE_MS)
+}
 /// The child's memory when broker.json names none (serde's default).
 pub fn default_render_memory_mib() -> u64 {
     DEFAULT_RENDER_MEMORY_MIB
@@ -94,6 +156,68 @@ pub const REFUSAL_FORMAT_UNSUPPORTED: &str = "format_unsupported";
 pub const REFUSAL_RENDER_FAILED: &str = "render_failed";
 /// The render child passed its deadline and was killed.
 pub const REFUSAL_RENDER_TIMEOUT: &str = "render_timeout";
+/// The font pack is not where the machine looks, a file it lists is missing, or a role has
+/// no face.
+pub const REFUSAL_FONTS_MISSING: &str = "fonts_missing";
+/// The font pack's `fonts.json` cannot be read: too large, not its schema, or naming a path
+/// outside the pack.
+pub const REFUSAL_FONTS_DAMAGED: &str = "fonts_damaged";
+
+/// A document tool's refusal: the broker's code and message, and what to do next. The broker
+/// answers `{code, message}`; both tool surfaces take `next` from here ([`Self::of`]), as
+/// they take a settings refusal's from `ConfigRefusal::of` (pattern D7).
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DocumentRefusal {
+    pub code: String,
+    pub message: String,
+    /// What to do instead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
+}
+
+impl DocumentRefusal {
+    /// `error`, with its next step.
+    pub fn of(error: BridgeError) -> Self {
+        let next = match error.code.as_str() {
+            REFUSAL_DOCUMENT_TOO_LARGE => Some(format!(
+                "Documents up to {MAX_DOCUMENT_BYTES} bytes are read here; split the file on the machine with run."
+            )),
+            REFUSAL_DOCUMENT_DAMAGED => Some(
+                "The bytes are not a readable document of this format; check the file with get_file_info, or make it again."
+                    .to_owned(),
+            ),
+            REFUSAL_DOCUMENT_ENCRYPTED => Some(
+                "The file needs a password; remove it on the machine with run, then read the copy."
+                    .to_owned(),
+            ),
+            REFUSAL_DOCUMENT_LIMIT => Some(
+                "The message names the bound; ask for less at once (fewer pages, fewer operations), or split the file."
+                    .to_owned(),
+            ),
+            REFUSAL_FORMAT_UNSUPPORTED => Some(
+                "This build does not read what the message names; convert the file on the machine with run.".to_owned(),
+            ),
+            REFUSAL_RENDER_FAILED => Some(
+                "The job's child process failed, often past its memory cap; try a smaller document, or ask the machine's operator to raise documents.memory_mib in broker.json."
+                    .to_owned(),
+            ),
+            REFUSAL_RENDER_TIMEOUT => Some(format!(
+                "Pass a longer deadline_ms (at most {MAX_RENDER_DEADLINE_MS}; the machine's documents.deadline_ms may cap it lower), or split the work."
+            )),
+            REFUSAL_FONTS_MISSING | REFUSAL_FONTS_DAMAGED => Some(
+                "The machine's font pack is missing or broken: ask the machine's operator to reinstall Devagotchi, or to name the pack's directory in broker.json's documents.fonts_dirs."
+                    .to_owned(),
+            ),
+            _ => None,
+        };
+        Self {
+            code: error.code,
+            message: error.message,
+            next,
+        }
+    }
+}
 
 // The bounds hold each other up; a change that breaks one of these breaks the reasoning in
 // the doc comments above.
@@ -104,6 +228,11 @@ const _: () = assert!(MIN_RENDER_DEADLINE_MS <= DEFAULT_RENDER_DEADLINE_MS);
 const _: () = assert!(DEFAULT_RENDER_DEADLINE_MS <= MAX_RENDER_DEADLINE_MS);
 const _: () = assert!(MIN_RENDER_MEMORY_MIB <= DEFAULT_RENDER_MEMORY_MIB);
 const _: () = assert!(DEFAULT_RENDER_MEMORY_MIB <= MAX_RENDER_MEMORY_MIB);
+const _: () = assert!(DEFAULT_PDF_READ_PAGES <= MAX_PDF_READ_PAGES);
+const _: () = assert!(MIN_PAGE_IMAGE_WIDTH <= DEFAULT_PAGE_IMAGE_WIDTH);
+const _: () = assert!(DEFAULT_PAGE_IMAGE_WIDTH <= MAX_PAGE_IMAGE_WIDTH);
+const _: () = assert!(MAX_PAGE_IMAGE_WIDTH <= MAX_PAGE_IMAGE_HEIGHT);
+const _: () = assert!(MAX_MARKDOWN_BYTES <= MAX_DOCUMENT_BYTES);
 
 #[cfg(test)]
 mod tests;

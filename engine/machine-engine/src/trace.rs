@@ -66,6 +66,16 @@ fn stamp() -> String {
     )
 }
 
+/// Today's date in UTC, as (year, month, day): the date a document job is given (this
+/// crate's clock, since the format crate reads none).
+pub(crate) fn today() -> (i64, u32, u32) {
+    let seconds = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    civil((seconds / 86_400) as i64)
+}
+
 /// Days since 1970-01-01 to a civil date (Howard Hinnant's algorithm).
 fn civil(days: i64) -> (i64, u32, u32) {
     let z = days + 719_468;

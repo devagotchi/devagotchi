@@ -6,13 +6,18 @@
 //! Owns: no state; one job per process.
 //! Serves: `devagotchi render` ([`cli`]), hidden from the usage text: the broker runs it, not
 //! a person. Jobs: [`Job::Probe`] (the crate's version, to check the child starts and
-//! answers); the formats' jobs arrive with DOC2 to DOC4.
+//! answers), and the PDF verbs ([`Job::PdfRead`], [`Job::PdfWrite`], [`Job::PdfEdit`], run in
+//! `pdf.rs`); Excel and Word arrive with DOC3 and DOC4.
 //! Settings: none; the deadline and memory are the broker's `documents` settings, applied
 //! from outside the process.
-//! Depends on: [`frame`] for the framing, `devagotchi-contracts` for the refusal codes;
-//! stdin and stdout, here and in `crate::fonts` only (pattern D2).
+//! Depends on: [`frame`] for the framing, `devagotchi-contracts` for the refusal codes,
+//! `crate::pdf` for the PDF jobs and `crate::fonts` for their faces; stdin and stdout, here
+//! and in `crate::fonts` only (pattern D2).
 
 pub mod frame;
+mod pdf;
+
+pub use pdf::{EditStep, ImageAsk, ImageSize, Setup, image_file, pages_file};
 
 use std::ffi::OsString;
 use std::io::{Read, Write};
@@ -27,7 +32,35 @@ pub enum Job {
     /// Answer [`Answer::Probe`] with this build's version: the child started, read a frame
     /// and wrote one.
     Probe {},
+    /// Read the PDF in the file [`DOCUMENT`]; with `page_image`, also draw a page into the
+    /// answer's file [`IMAGE`].
+    PdfRead {
+        ask: crate::pdf::read::Ask,
+        page_image: Option<ImageAsk>,
+    },
+    /// Make a PDF from the markdown in the file [`MARKDOWN`], whose images (by the path the
+    /// markdown names) are the files [`image_file`]`(n)`, in `images`' order.
+    PdfWrite {
+        title: Option<String>,
+        author: Option<String>,
+        images: Vec<String>,
+        setup: Setup,
+    },
+    /// Apply `steps` to the PDF in the file [`DOCUMENT`]; a step's pages are the file
+    /// [`pages_file`]`(n)` it names, and markdown images are as for `PdfWrite`.
+    PdfEdit {
+        steps: Vec<EditStep>,
+        images: Vec<String>,
+        setup: Setup,
+    },
 }
+
+/// The frame file holding the document a job reads or edits, or a write or edit answers.
+pub const DOCUMENT: &str = "document";
+/// The frame file holding a write's markdown.
+pub const MARKDOWN: &str = "markdown";
+/// The frame file holding the PNG a read drew.
+pub const IMAGE: &str = "image";
 
 /// What the child answers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,6 +68,13 @@ pub enum Job {
 pub enum Answer {
     /// The probe's answer.
     Probe { version: String },
+    /// What a PDF read found; the drawn page, when asked, is the file [`IMAGE`].
+    PdfRead {
+        reading: crate::pdf::read::Reading,
+        image: Option<ImageSize>,
+    },
+    /// A PDF written or edited: the file [`DOCUMENT`], and its page count.
+    Written { pages: u32 },
     /// A coded refusal (`devagotchi-contracts`' document refusal codes): the job, or the
     /// frame it came in, could not be run.
     Refused { code: String, message: String },
@@ -44,21 +84,46 @@ pub enum Answer {
 /// read is answered with a refusal, never a panic. Fails only when the answer cannot be
 /// written.
 pub fn serve(input: &mut impl Read, output: &mut impl Write) -> std::io::Result<()> {
-    let answer = match frame::read::<Job>(input) {
-        Ok((job, files)) => run(job, files),
-        Err(refused) => Answer::Refused {
-            code: refused.code,
-            message: refused.message,
-        },
+    let (answer, files) = match frame::read::<Job>(input).and_then(|(job, files)| run(job, files)) {
+        Ok(answered) => answered,
+        Err(refused) => (
+            Answer::Refused {
+                code: refused.code,
+                message: refused.message,
+            },
+            Vec::new(),
+        ),
     };
-    frame::write(output, &answer, &[])
+    let files: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(name, bytes)| (*name, bytes.as_slice()))
+        .collect();
+    frame::write(output, &answer, &files)
 }
 
-fn run(job: Job, _files: Vec<(String, Vec<u8>)>) -> Answer {
+/// An answer and the files it carries.
+type Answered = (Answer, Vec<(&'static str, Vec<u8>)>);
+
+fn run(job: Job, files: Vec<(String, Vec<u8>)>) -> devagotchi_contracts::BridgeResult<Answered> {
     match job {
-        Job::Probe {} => Answer::Probe {
-            version: env!("CARGO_PKG_VERSION").into(),
-        },
+        Job::Probe {} => Ok((
+            Answer::Probe {
+                version: env!("CARGO_PKG_VERSION").into(),
+            },
+            Vec::new(),
+        )),
+        Job::PdfRead { ask, page_image } => pdf::read(ask, page_image, files),
+        Job::PdfWrite {
+            title,
+            author,
+            images,
+            setup,
+        } => pdf::write(title.as_deref(), author.as_deref(), &images, &setup, files),
+        Job::PdfEdit {
+            steps,
+            images,
+            setup,
+        } => pdf::edit(&steps, &images, &setup, files),
     }
 }
 

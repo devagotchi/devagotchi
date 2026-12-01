@@ -1,0 +1,411 @@
+//! Document jobs (`read_pdf`, `write_pdf`, `edit_pdf`; `.ai/patterns/documents.md`): the
+//! broker's half. Every path the request names is resolved through the grant and read
+//! before the job starts (D2); the job runs in the render child (`devagotchi render`) under
+//! the operator's `documents` bounds (D3); then the mutation gate is taken only to check
+//! `expected_sha256` and commit through the file domain's atomic write (D6). The gate is
+//! never held while a job renders, so a `write_file` during a render is not held up by it.
+//!
+//! Owns: the render program the broker starts (its own binary, `render`; replaced in tests).
+//! Serves: `Broker::on_documents`, from `Broker::handle`; the PDF verbs are in `pdf.rs`.
+//! Settings: broker.json's `documents` (`enabled`, `deadline_ms`, `memory_mib`, `fonts_dirs`),
+//! the operator's, read when the broker opens.
+//! Depends on: `devagotchi-documents` (the frames, the jobs, markdown's image paths),
+//! `crate::execution::run_bounded` (the bounded child), `crate::files` (`Scope::whole`,
+//! `Scope::check_target`, `Scope::put`), and the broker's `MutationGate` (`files.rs`).
+
+mod pdf;
+
+use super::*;
+use crate::execution::{BoundedChild, BoundedFailure, run_bounded};
+use crate::files::{Put, Scope};
+use devagotchi_documents::render::{self, Answer, Job, Setup, frame};
+use std::ffi::OsString;
+
+/// The program a document job runs: its path, its arguments and its whole environment.
+type Program = (PathBuf, Vec<OsString>, Vec<(OsString, OsString)>);
+
+/// The program document jobs run. `None` until an embedder or a test names one: the
+/// broker's own binary, with `render` and an empty environment.
+#[derive(Default)]
+pub(super) struct Documents {
+    program: Mutex<Option<Program>>,
+}
+
+/// Most bytes the child's answer may hold: a frame of the largest header and every file a
+/// frame may carry. One more ends the child (`render_failed`).
+const ANSWER_BYTES: usize =
+    8 + frame::MAX_HEADER_BYTES as usize + frame::MAX_FRAME_FILE_BYTES as usize;
+
+/// A request's render deadline: what it asked (within the contract's bounds), no longer than
+/// the operator's `documents.deadline_ms`, counted from when the request arrived.
+struct Deadline {
+    began: Instant,
+    total: Duration,
+}
+
+impl Deadline {
+    fn left(&self) -> Duration {
+        self.total.saturating_sub(self.began.elapsed())
+    }
+}
+
+fn timed_out(total: Duration) -> BridgeError {
+    BridgeError::new(
+        REFUSAL_RENDER_TIMEOUT,
+        format!(
+            "the document job did not finish within its deadline ({} ms) and was stopped; nothing was changed",
+            total.as_millis()
+        ),
+    )
+}
+
+fn failed(message: impl Into<String>) -> BridgeError {
+    BridgeError::new(REFUSAL_RENDER_FAILED, message)
+}
+
+impl Broker {
+    pub(super) async fn on_documents(&self, request: RequestBody) -> BridgeResult<ResponseBody> {
+        let (what, done) = match request {
+            RequestBody::PdfRead(input) => (
+                "read_pdf",
+                self.pdf_read(input).await.map(ResponseBody::Pdf),
+            ),
+            RequestBody::PdfWrite(input) => (
+                "write_pdf",
+                self.pdf_write(input)
+                    .await
+                    .map(ResponseBody::DocumentWritten),
+            ),
+            RequestBody::PdfEdit(input) => (
+                "edit_pdf",
+                self.pdf_edit(input)
+                    .await
+                    .map(ResponseBody::DocumentWritten),
+            ),
+            RequestBody::OperationStart(_)
+            | RequestBody::OperationGet(_)
+            | RequestBody::OperationRead(_)
+            | RequestBody::OperationCancel(_)
+            | RequestBody::OperationList(_)
+            | RequestBody::OperationWait(_)
+            | RequestBody::OperationsChanged(_)
+            | RequestBody::FileRead(_)
+            | RequestBody::FileList(_)
+            | RequestBody::FileWrite(_)
+            | RequestBody::FileEdit(_)
+            | RequestBody::FileInfo(_)
+            | RequestBody::FileMkdir(_)
+            | RequestBody::FileMove(_)
+            | RequestBody::FileDelete(_)
+            | RequestBody::FileSearch(_)
+            | RequestBody::ConfigGet(_)
+            | RequestBody::ConfigSet(_)
+            | RequestBody::ProcessList(_)
+            | RequestBody::ProcessKill(_)
+            | RequestBody::UrlRead(_)
+            | RequestBody::OperationInput(_)
+            | RequestBody::OperationResize(_)
+            | RequestBody::BrokerCapabilities(_)
+            | RequestBody::SearchStart(_)
+            | RequestBody::SearchRead(_)
+            | RequestBody::SearchStop(_)
+            | RequestBody::SearchList(_) => (
+                "document request",
+                Err(BridgeError::new("internal_error", "not a document request")),
+            ),
+        };
+        if let Err(error) = &done {
+            trace::refused(what, error);
+        }
+        done
+    }
+
+    /// Runs document jobs with `program`, `args` and exactly `env` instead of the broker's own
+    /// binary with `render`: for a process whose binary is not `devagotchi` (a test, an
+    /// embedder), which names one that serves `devagotchi_documents::render`.
+    pub fn render_with(
+        &self,
+        program: PathBuf,
+        args: Vec<OsString>,
+        env: Vec<(OsString, OsString)>,
+    ) {
+        *self
+            .shared
+            .documents
+            .program
+            .lock()
+            .expect("render program") = Some((program, args, env));
+    }
+
+    /// Refused when the operator switched document jobs off; otherwise the request's deadline.
+    fn document_deadline(&self, asked_ms: u64) -> BridgeResult<Deadline> {
+        let settings = &self.shared.config.documents;
+        if !settings.enabled {
+            return Err(BridgeError::new(
+                "not_permitted",
+                "this machine's operator switched document jobs off (documents.enabled in broker.json)",
+            ));
+        }
+        let ms = render_deadline_ms(asked_ms).min(settings.deadline_ms);
+        Ok(Deadline {
+            began: Instant::now(),
+            total: Duration::from_millis(ms),
+        })
+    }
+
+    /// `work` on the blocking pool with this broker's file scope, holding no gate: resolving
+    /// and reading what a job names.
+    async fn scoped<T, F>(&self, work: F) -> BridgeResult<T>
+    where
+        T: Send + 'static,
+        F: FnOnce(&Scope<'_>) -> BridgeResult<T> + Send + 'static,
+    {
+        let workspace = self.shared.workspace.clone();
+        let policy = self.shared.config.exec_policy;
+        tokio::task::spawn_blocking(move || {
+            work(&Scope {
+                workspace: &workspace,
+                policy,
+                authority: None,
+            })
+        })
+        .await
+        .map_err(|error| BridgeError::new("internal_error", error.to_string()))?
+    }
+
+    /// The program, arguments and environment a job runs with.
+    fn render_program(&self) -> BridgeResult<Program> {
+        if let Some(chosen) = self
+            .shared
+            .documents
+            .program
+            .lock()
+            .expect("render program")
+            .clone()
+        {
+            return Ok(chosen);
+        }
+        let program = std::env::current_exe().map_err(|error| {
+            failed(format!(
+                "the broker cannot find its own program to render with: {error}"
+            ))
+        })?;
+        Ok((program, vec![OsString::from("render")], Vec::new()))
+    }
+
+    /// What a job that sets text needs: where the font pack may be, and today's date.
+    fn setup(&self, program: &Path) -> Setup {
+        let configured: Vec<PathBuf> = self
+            .shared
+            .config
+            .documents
+            .fonts_dirs
+            .iter()
+            .map(PathBuf::from)
+            .collect();
+        let order = devagotchi_documents::fonts::search_order(&configured, None, program.parent());
+        let (year, month, day) = trace::today();
+        Setup {
+            fonts: order.iter().map(|dir| dir.display().to_string()).collect(),
+            today: devagotchi_documents::pdf::world::Day {
+                year: year as i32,
+                month: month as u8,
+                day: day as u8,
+            },
+        }
+    }
+
+    /// `job` with `files`, run in the render child within what is left of `deadline`, under
+    /// the operator's memory cap: its answer and the files it carries, or its refusal.
+    async fn render(
+        &self,
+        program: &Program,
+        job: &Job,
+        files: &[(String, Vec<u8>)],
+        deadline: &Deadline,
+    ) -> BridgeResult<(Answer, Vec<(String, Vec<u8>)>)> {
+        if files.len() > frame::MAX_FILES {
+            return Err(BridgeError::new(
+                REFUSAL_DOCUMENT_LIMIT,
+                format!(
+                    "the job names {} files; at most {} (MAX_FILES)",
+                    files.len(),
+                    frame::MAX_FILES
+                ),
+            ));
+        }
+        let total: u64 = files.iter().map(|(_, bytes)| bytes.len() as u64).sum();
+        if total > frame::MAX_FRAME_FILE_BYTES {
+            return Err(BridgeError::new(
+                REFUSAL_DOCUMENT_TOO_LARGE,
+                format!(
+                    "the job's files hold {total} bytes; at most {} (MAX_FRAME_FILE_BYTES)",
+                    frame::MAX_FRAME_FILE_BYTES
+                ),
+            ));
+        }
+        let named: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(name, bytes)| (name.as_str(), bytes.as_slice()))
+            .collect();
+        let mut stdin = Vec::new();
+        frame::write(&mut stdin, job, &named)
+            .map_err(|error| failed(format!("the job could not be framed: {error}")))?;
+        let left = deadline.left();
+        if left.is_zero() {
+            return Err(timed_out(deadline.total));
+        }
+        let finished = run_bounded(BoundedChild {
+            program: &program.0,
+            args: &program.1,
+            env: &program.2,
+            stdin: &stdin,
+            memory_bytes: self.shared.config.documents.memory_mib * 1024 * 1024,
+            deadline: left,
+            stdout_limit: ANSWER_BYTES,
+        })
+        .await
+        .map_err(|failure| match failure {
+            BoundedFailure::Timeout => timed_out(deadline.total),
+            BoundedFailure::Failed { code, stderr } => failed(format!(
+                "the render child failed (exit {}), often past its memory cap of {} MiB: {}",
+                code.map_or_else(|| "by a signal".to_owned(), |code| code.to_string()),
+                self.shared.config.documents.memory_mib,
+                trace::shorten(String::from_utf8_lossy(&stderr).trim().to_owned(), 400)
+            )),
+            BoundedFailure::OutputTooLarge => {
+                failed("the render child answered more than a frame holds")
+            }
+            BoundedFailure::Start(why) => {
+                failed(format!("the render child could not start: {why}"))
+            }
+            BoundedFailure::Broken(why) => failed(format!("the render child's pipes broke: {why}")),
+        })?;
+        let (answer, files) = frame::read::<Answer>(&mut finished.stdout.as_slice())?;
+        match answer {
+            Answer::Refused { code, message } => Err(BridgeError::new(&code, message)),
+            answer => Ok((answer, files)),
+        }
+    }
+
+    /// `put` committed under the mutation gate, which is taken only now, after the render.
+    async fn commit(&self, put: Owned) -> BridgeResult<FileWritten> {
+        let gate = self.mutation_gate(files::MUTATION_WAIT).await?;
+        let workspace = self.shared.workspace.clone();
+        let policy = self.shared.config.exec_policy;
+        tokio::task::spawn_blocking(move || {
+            let _gate = gate;
+            Scope {
+                workspace: &workspace,
+                policy,
+                authority: None,
+            }
+            .put(Put {
+                path: &put.path,
+                bytes: &put.bytes,
+                existing: if put.replace {
+                    crate::files::Existing::Replace
+                } else {
+                    crate::files::Existing::Refuse(put.hint)
+                },
+                expected_sha256: put.expected_sha256.as_deref(),
+                create_dirs: false,
+            })
+        })
+        .await
+        .map_err(|error| BridgeError::new("internal_error", error.to_string()))?
+    }
+}
+
+/// A whole-file commit with its own bytes and path, to move onto the blocking pool.
+struct Owned {
+    path: String,
+    bytes: Vec<u8>,
+    replace: bool,
+    /// What an `already_exists` refusal says to do instead.
+    hint: &'static str,
+    expected_sha256: Option<String>,
+}
+
+/// The file `name` the child's answer carries.
+fn answered(files: &mut Vec<(String, Vec<u8>)>, name: &str) -> BridgeResult<Vec<u8>> {
+    let at = files
+        .iter()
+        .position(|(known, _)| known == name)
+        .ok_or_else(|| failed(format!("the render child's answer lacks its file {name}")))?;
+    Ok(files.swap_remove(at).1)
+}
+
+/// A frame file name and the job's markdown images: a markdown text's images, resolved
+/// against `base` (a markdown file's directory; the workspace for inline markdown) and read
+/// through the grant. An image named by a web address is refused: nothing is fetched.
+fn images(
+    files: &Scope<'_>,
+    markdown: &str,
+    base: Option<&Path>,
+) -> BridgeResult<Vec<(String, Vec<u8>)>> {
+    let mut found = Vec::new();
+    for source in devagotchi_documents::markdown::images(markdown)? {
+        if source.contains("://") || source.starts_with("data:") {
+            return Err(BridgeError::new(
+                "invalid_request",
+                format!(
+                    "the image {source} is not a file on this machine; documents show only the machine's files (read_url does not save images)"
+                ),
+            ));
+        }
+        let path = match base {
+            Some(base) if !Path::new(&source).is_absolute() && !source.starts_with('~') => {
+                base.join(&source).display().to_string()
+            }
+            _ => source.clone(),
+        };
+        let whole = files.whole(&path, MAX_DOCUMENT_BYTES, &|size| {
+            BridgeError::new(
+                REFUSAL_DOCUMENT_TOO_LARGE,
+                format!("the image {source} is {size} bytes; at most {MAX_DOCUMENT_BYTES} (MAX_DOCUMENT_BYTES)"),
+            )
+        })?;
+        found.push((source, whole.bytes));
+    }
+    Ok(found)
+}
+
+/// The document at `path`, read whole through the grant, refused past `MAX_DOCUMENT_BYTES`.
+fn document(files: &Scope<'_>, path: &str) -> BridgeResult<crate::files::Whole> {
+    files.whole(path, MAX_DOCUMENT_BYTES, &|size| {
+        BridgeError::new(
+            REFUSAL_DOCUMENT_TOO_LARGE,
+            format!("{path} is {size} bytes; at most {MAX_DOCUMENT_BYTES} (MAX_DOCUMENT_BYTES)"),
+        )
+    })
+}
+
+/// A markdown file, read whole through the grant, refused past `MAX_MARKDOWN_BYTES`.
+fn markdown_file(files: &Scope<'_>, path: &str) -> BridgeResult<crate::files::Whole> {
+    files.whole(path, MAX_MARKDOWN_BYTES, &|size| {
+        BridgeError::new(
+            REFUSAL_DOCUMENT_LIMIT,
+            format!("{path} is {size} bytes; markdown is at most {MAX_MARKDOWN_BYTES} (MAX_MARKDOWN_BYTES)"),
+        )
+    })
+}
+
+/// `expected`, compared with the SHA-256 of what was read: a file changed since is refused
+/// before anything renders.
+fn unchanged(shown: &str, bytes: &[u8], expected: Option<&str>) -> BridgeResult<()> {
+    match expected {
+        Some(expected) if !hex::encode(Sha256::digest(bytes)).eq_ignore_ascii_case(expected) => {
+            Err(BridgeError::new(
+                "changed_since_read",
+                format!(
+                    "{shown} changed since that SHA-256 was taken; read it again before editing"
+                ),
+            ))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// The names `render` gives the frame's files, re-exported for the verbs.
+use render::{DOCUMENT, IMAGE, MARKDOWN, image_file, pages_file};

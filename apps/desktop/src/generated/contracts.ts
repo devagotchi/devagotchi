@@ -20,6 +20,50 @@ export type OperationState =
   | "interrupted"
   | "unknown";
 export type ListScope = "mine" | "account";
+/**
+ * One change to a PDF's pages. Pages are counted from 1.
+ */
+export type PdfOperation =
+  | {
+      op: "delete";
+      /**
+       * The pages to remove, counted from 1.
+       */
+      pages: number[];
+    }
+  | {
+      /**
+       * The page the new pages go before, counted from 1.
+       */
+      at: number;
+      /**
+       * Markdown to make the new pages from. Give this or `source_path`, not both.
+       */
+      markdown?: string | null;
+      op: "insert";
+      /**
+       * A PDF whose pages are inserted (absolute, `~/...`, or relative to the workspace).
+       */
+      source_path?: string | null;
+    }
+  | {
+      /**
+       * Degrees clockwise: 90, 180 or 270 (-90 is 270).
+       */
+      degrees: number;
+      op: "rotate";
+      /**
+       * The pages to turn, counted from 1.
+       */
+      pages: number[];
+    }
+  | {
+      op: "merge";
+      /**
+       * The PDF whose pages are added (absolute, `~/...`, or relative to the workspace).
+       */
+      source_path: string;
+    };
 export type SearchTarget = "names" | "contents";
 /**
  * A named key for `operation_input`. On a terminal each is the bytes a terminal sends;
@@ -61,6 +105,8 @@ export interface BrokerContracts {
   config_set_input: ConfigSetInput;
   config_view: ConfigView;
   directory_input: DirectoryInput;
+  document_refusal: DocumentRefusal;
+  document_written: DocumentWritten;
   file_content: FileContent;
   file_delete_input: FileDeleteInput;
   file_deleted: FileDeleted;
@@ -81,6 +127,10 @@ export interface BrokerContracts {
   operation_view: OperationView;
   operations_page: OperationsPage;
   output_page: OutputPage;
+  pdf_content: PdfContent;
+  pdf_edit_input: PdfEditInput;
+  pdf_read_input: PdfReadInput;
+  pdf_write_input: PdfWriteInput;
   process_kill_input: ProcessKillInput;
   process_killed: ProcessKilled;
   process_list_input: ProcessListInput;
@@ -239,6 +289,44 @@ export interface DirectoryInput {
    * directory is not an error.
    */
   path: string;
+}
+/**
+ * A document tool's refusal: the broker's code and message, and what to do next. The broker
+ * answers `{code, message}`; both tool surfaces take `next` from here ([`Self::of`]), as
+ * they take a settings refusal's from `ConfigRefusal::of` (pattern D7).
+ */
+export interface DocumentRefusal {
+  code: string;
+  message: string;
+  /**
+   * What to do instead.
+   */
+  next?: string | null;
+}
+/**
+ * What `write_pdf` and `edit_pdf` wrote (and every document write and edit, pattern D6).
+ */
+export interface DocumentWritten {
+  /**
+   * Whether the file was created.
+   */
+  created: boolean;
+  /**
+   * Pages in the document written (PDF and Word).
+   */
+  pages?: number | null;
+  /**
+   * The file's canonical path.
+   */
+  path: string;
+  /**
+   * SHA-256 of the whole file: pass it as `expected_sha256` next time.
+   */
+  sha256: string;
+  /**
+   * Its size in bytes.
+   */
+  size: number;
 }
 export interface FileContent {
   /**
@@ -730,6 +818,219 @@ export interface OutputFrame {
    * Incrementally decoded per stream; split UTF-8 sequences are retained between chunks.
    */
   text: string;
+}
+/**
+ * What `read_pdf` read.
+ */
+export interface PdfContent {
+  /**
+   * The document's author, when it names one and `include_metadata` asked.
+   */
+  author?: string | null;
+  /**
+   * Whether the file is encrypted (one that opens without a password is still read).
+   */
+  encrypted: boolean;
+  /**
+   * The first page read, counted from 1 (0 when nothing was read).
+   */
+  from: number;
+  /**
+   * Pass as `offset` to read on; absent once the last page was read.
+   */
+  next_offset?: number | null;
+  /**
+   * The page drawn as a PNG, when `page_image` asked.
+   */
+  page_image?: PageImageWritten | null;
+  /**
+   * Each page read, in order, with its text.
+   */
+  pages: PdfPage[];
+  /**
+   * The PDF's canonical path.
+   */
+  path: string;
+  /**
+   * SHA-256 of the whole file: pass it as `expected_sha256` to edit_pdf.
+   */
+  sha256: string;
+  /**
+   * The document's title, when it names one and `include_metadata` asked.
+   */
+  title?: string | null;
+  /**
+   * The last page read, counted from 1 (0 when nothing was read).
+   */
+  to: number;
+  /**
+   * Pages in the whole document.
+   */
+  total_pages: number;
+}
+/**
+ * The PNG `page_image` wrote.
+ */
+export interface PageImageWritten {
+  height: number;
+  /**
+   * The page drawn, counted from 1.
+   */
+  page: number;
+  /**
+   * The PNG's canonical path: read it with read_image.
+   */
+  path: string;
+  /**
+   * Its size in bytes.
+   */
+  size: number;
+  width: number;
+}
+/**
+ * One page's text.
+ */
+export interface PdfPage {
+  /**
+   * The page, counted from 1.
+   */
+  page: number;
+  /**
+   * Its text, as the PDF orders it.
+   */
+  text: string;
+  /**
+   * The text was cut at the answer's size bound; the rest is not in this answer.
+   */
+  truncated?: boolean;
+  /**
+   * Why this page's text could not be read, when it could not; `text` is then empty.
+   */
+  unreadable?: string | null;
+}
+/**
+ * `edit_pdf`: an existing PDF's pages changed, in place or into `output_path`.
+ */
+export interface PdfEditInput {
+  /**
+   * The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * The SHA-256 `path` was read at (read_pdf's `sha256`): a file changed since is not
+   * edited.
+   */
+  expected_sha256?: string | null;
+  /**
+   * What to do, in order: each operation applies to the result of the one before, so page
+   * numbers in a later operation count the pages as the earlier ones left them. 1..=16.
+   */
+  operations: PdfOperation[];
+  /**
+   * Write the result here instead of replacing `path`.
+   */
+  output_path?: string | null;
+  /**
+   * Replace a file already at `output_path`; without it an existing one is refused.
+   */
+  overwrite?: boolean;
+  /**
+   * The PDF to change (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+}
+/**
+ * `read_pdf`: text by page, the document's title and author, and optionally one page drawn
+ * as a PNG file.
+ */
+export interface PdfReadInput {
+  /**
+   * The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * Also say the document's title and author (default true).
+   */
+  include_metadata?: boolean;
+  /**
+   * How many pages to read, 1..=50 (default 10). A page past the end is not an error:
+   * `to` says where the reading stopped and `next_offset` where to go on.
+   */
+  length?: number;
+  /**
+   * The first page to read, counted from 0; negative counts from the end (-1 is the last
+   * page). Default 0.
+   */
+  offset?: number;
+  /**
+   * Draw one page as a PNG file, to look at with read_image.
+   */
+  page_image?: PdfPageImage | null;
+  /**
+   * The PDF (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+}
+/**
+ * One page drawn as a PNG, written to a new file.
+ */
+export interface PdfPageImage {
+  /**
+   * The PNG file to write (absolute, `~/...`, or relative to the workspace); it must not
+   * exist yet.
+   */
+  into: string;
+  /**
+   * The page to draw, counted from 1.
+   */
+  page: number;
+  /**
+   * The image's width in pixels, 16..=4000 (default 1600); the height follows the page.
+   */
+  width?: number;
+}
+/**
+ * `write_pdf`: a new PDF from markdown, given inline or as a file.
+ */
+export interface PdfWriteInput {
+  /**
+   * The document's author, in its metadata.
+   */
+  author?: string | null;
+  /**
+   * The longest the render may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * The SHA-256 the existing file was read at: a file changed since is not replaced.
+   */
+  expected_sha256?: string | null;
+  /**
+   * The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,
+   * quotes, links and images (`![alt](path)`, read from the machine's files). Give this
+   * or `source_path`, not both.
+   */
+  markdown?: string | null;
+  /**
+   * Replace a file already at `path`; without it an existing file is refused.
+   */
+  overwrite?: boolean;
+  /**
+   * The PDF to write (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+  /**
+   * A markdown file to make the PDF from, for content larger than one call carries; an
+   * image path in it is relative to that file's directory.
+   */
+  source_path?: string | null;
+  /**
+   * The document's title, in its metadata.
+   */
+  title?: string | null;
 }
 export interface ProcessKillInput {
   /**

@@ -27,7 +27,11 @@ mod manage;
 mod projection;
 mod search;
 mod search_walk;
+mod whole;
 mod write;
+
+pub(crate) use whole::Whole;
+pub(crate) use write::{Existing, Put};
 
 /// Where file requests may reach.
 pub(crate) struct Scope<'a> {

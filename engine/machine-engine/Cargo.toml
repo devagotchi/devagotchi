@@ -32,6 +32,9 @@ base64 = { workspace = true }
 dunce = { workspace = true }
 # Handle-relative file IO; 4.0.3 includes the trailing-slash confinement fix.
 cap-std = "4.0.3"
+# Document jobs (`broker/documents/`): the render child's frames and jobs, and the image paths
+# a markdown text names, which the broker resolves through the grant before the job.
+devagotchi-documents = { workspace = true }
 cap-fs-ext = "4.0.3"
 # search_files: ripgrep's walker (honours .gitignore and hidden files) and its regex engine.
 globset = "0.4"

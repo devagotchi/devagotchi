@@ -84,6 +84,7 @@ pub(crate) struct Shared {
     waiters: Semaphore,
     file_mutations: files::MutationGate,
     searches: searches::Searches,
+    documents: documents::Documents,
 }
 
 pub struct Broker {
@@ -220,6 +221,7 @@ impl Broker {
                 waiters: Semaphore::new(MAX_WAITERS),
                 file_mutations: Default::default(),
                 searches: Default::default(),
+                documents: Default::default(),
             }),
         }))
     }
@@ -288,6 +290,9 @@ impl Broker {
             | RequestBody::SearchRead(_)
             | RequestBody::SearchStop(_)
             | RequestBody::SearchList(_)) => self.on_searches(request).await,
+            request @ (RequestBody::PdfRead(_)
+            | RequestBody::PdfWrite(_)
+            | RequestBody::PdfEdit(_)) => self.on_documents(request).await,
         }
     }
 }
@@ -549,6 +554,7 @@ mod tests;
 mod access;
 mod config;
 mod control;
+mod documents;
 pub(crate) use remote::ControlPermit;
 mod files;
 mod history;

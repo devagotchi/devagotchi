@@ -30,6 +30,8 @@ fn every_shared_refusal_code_is_distinct_snake_case() {
         REFUSAL_FORMAT_UNSUPPORTED,
         REFUSAL_RENDER_FAILED,
         REFUSAL_RENDER_TIMEOUT,
+        REFUSAL_FONTS_MISSING,
+        REFUSAL_FONTS_DAMAGED,
     ];
     for code in codes {
         assert!(
@@ -41,4 +43,93 @@ fn every_shared_refusal_code_is_distinct_snake_case() {
     unique.sort();
     unique.dedup();
     assert_eq!(unique.len(), codes.len());
+}
+
+fn request(json: serde_json::Value) -> crate::RequestBody {
+    serde_json::from_value(json).unwrap()
+}
+
+#[test]
+fn a_pdf_request_holds_for_its_deadline_and_names_its_file() {
+    let read = request(serde_json::json!({"method": "pdf_read", "params": {"path": "a.pdf"}}));
+    assert_eq!(
+        read.held_for(),
+        std::time::Duration::from_millis(DEFAULT_RENDER_DEADLINE_MS)
+    );
+    assert_eq!(read.target(), "a.pdf");
+    assert!(read.caller().is_none());
+    let crate::RequestBody::PdfRead(input) = &read else {
+        panic!("{read:?}")
+    };
+    assert_eq!(input.offset, 0);
+    assert_eq!(input.length, DEFAULT_PDF_READ_PAGES);
+    assert!(input.include_metadata);
+    // A deadline past the bound holds no longer than the bound; one under it, no shorter
+    // than the least a child needs.
+    let long = request(serde_json::json!({"method": "pdf_write",
+        "params": {"path": "b.pdf", "markdown": "# B", "deadline_ms": u64::MAX}}));
+    assert_eq!(
+        long.held_for(),
+        std::time::Duration::from_millis(MAX_RENDER_DEADLINE_MS)
+    );
+    let short = request(serde_json::json!({"method": "pdf_edit",
+        "params": {"path": "c.pdf", "output_path": "d.pdf", "operations": [], "deadline_ms": 1}}));
+    assert_eq!(
+        short.held_for(),
+        std::time::Duration::from_millis(MIN_RENDER_DEADLINE_MS)
+    );
+    assert_eq!(short.target(), "c.pdf -> d.pdf");
+}
+
+#[test]
+fn a_pdf_request_refuses_an_unknown_field_and_round_trips() {
+    for (method, params) in [
+        ("pdf_read", serde_json::json!({"path": "a.pdf", "pages": 3})),
+        (
+            "pdf_write",
+            serde_json::json!({"path": "a.pdf", "content": "x"}),
+        ),
+        (
+            "pdf_edit",
+            serde_json::json!({"path": "a.pdf", "operations": [{"op": "delete", "pages": [1], "all": true}]}),
+        ),
+    ] {
+        let refused = serde_json::from_value::<crate::RequestBody>(
+            serde_json::json!({"method": method, "params": params}),
+        );
+        assert!(refused.is_err(), "{method} accepted an unknown field");
+    }
+    let edit = serde_json::json!({"method": "pdf_edit", "params": {"path": "a.pdf", "operations": [
+        {"op": "delete", "pages": [2]},
+        {"op": "insert", "at": 1, "markdown": "# New"},
+        {"op": "rotate", "pages": [1], "degrees": 90},
+        {"op": "merge", "source_path": "b.pdf"}
+    ], "deadline_ms": 5000}});
+    let parsed = request(edit.clone());
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), edit);
+}
+
+#[test]
+fn every_document_refusal_says_what_to_do_next() {
+    let next = |code: &str| DocumentRefusal::of(crate::BridgeError::new(code, "no")).next;
+    for code in [
+        REFUSAL_DOCUMENT_TOO_LARGE,
+        REFUSAL_DOCUMENT_DAMAGED,
+        REFUSAL_DOCUMENT_ENCRYPTED,
+        REFUSAL_DOCUMENT_LIMIT,
+        REFUSAL_FORMAT_UNSUPPORTED,
+        REFUSAL_RENDER_FAILED,
+        REFUSAL_RENDER_TIMEOUT,
+        REFUSAL_FONTS_MISSING,
+        REFUSAL_FONTS_DAMAGED,
+    ] {
+        assert!(next(code).is_some_and(|n| !n.is_empty()), "{code}");
+    }
+    // A refusal the family does not own keeps its code and message and adds nothing.
+    let other = DocumentRefusal::of(crate::BridgeError::new("path_not_found", "gone"));
+    assert_eq!(
+        (other.code.as_str(), other.message.as_str()),
+        ("path_not_found", "gone")
+    );
+    assert!(other.next.is_none());
 }
