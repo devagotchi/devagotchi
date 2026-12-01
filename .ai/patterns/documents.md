@@ -7,98 +7,119 @@ through the broker, under the machine's grants, with the same atomic write and t
 The format's own code is a library that turns bytes into answers and answers into bytes. It
 decides nothing about paths, people or permissions.
 
-Plan: [documents.md](../dev/plans/documents.md). PDF detail: [write-pdf.md](../dev/plans/write-pdf.md).
+Plan: [documents.md](../dev/plans/documents.md). Evidence: [documents-research.md](../dev/plans/documents-research.md).
 Status: **planned.** Nothing below exists yet. The first format built (PDF) becomes the exemplar,
 and this page then names its files instead of describing them.
 
 ## The shape, in one picture
 
 Every format repeats the same folders, the same three verbs and the same file names. Learn one
-and you know all three.
+and you know all three. Each layer follows the family that came before it (search sessions,
+#317), so nothing here is new except the names.
 
 ```
-platform/contracts/src/documents/          the wire: what an AI sends and gets back
-  mod.rs                                   front door; bounds (MAX_*), defaults (DEFAULT_*)
-  pdf.rs  xlsx.rs  docx.rs                 <Format>ReadInput/Answer, WriteInput/Answer, EditInput/Answer
+platform/contracts/src/documents/            the wire (machine-capability.md, step 1)
+  mod.rs                                     front door; MAX_* / DEFAULT_* and default_*; DocumentWritten
+  pdf.rs  xlsx.rs  docx.rs                   <Format><Verb>Input, <Format>Content
   tests.rs
 
-engine/documents/                          crate devagotchi-documents: bytes in, bytes out
-  src/lib.rs                               wiring only
-  src/pdf/   src/xlsx/   src/docx/         one folder per format, identical inside:
-    mod.rs                                   front door: Owns / Serves / Settings / Depends on
-    read.rs                                  bytes -> <Format>ReadAnswer
-    write.rs                                 <Format>WriteInput -> bytes
-    edit.rs                                  bytes + <Format>EditInput -> bytes
+engine/documents/                            crate devagotchi-documents: bytes in, bytes out
+  src/lib.rs                                 wiring only
+  src/pdf/  src/xlsx/  src/docx/             one folder per format, identical inside:
+    mod.rs                                     front door: Owns / Serves / Settings / Depends on
+    read.rs                                    bytes -> <Format>Content
+    write.rs                                   <Format>WriteInput (+ named bytes) -> bytes
+    edit.rs                                    bytes + <Format>EditInput -> bytes
     tests/read.rs  tests/write.rs  tests/edit.rs
-  src/markdown/                            markdown -> one document model, shared by pdf and docx writers
-  src/fonts/                               the font pack: fonts.json, discovery order, roles
-  src/limits/                              the bounds every reader enforces (zip size, entries, pages, cells)
-  fixtures/<format>/<case>.<ext>           small samples, each with its source and license in fixtures/README.md
+  src/markdown/                              markdown -> one block model, shared by the pdf and docx writers
+  src/package/                               the zip package: bounded open, part read, part replace, copy the rest
+  src/fonts/                                 fonts.json, the pack's directory, faces by role
+  src/render/                                the child: one job in on stdin, one answer out on stdout
+  fonts/                                     the font pack (committed): text/ math/ mono/ ui/ web/ LICENSES/ fonts.json
+  fixtures/<format>/<case>.<ext>             small samples; source and license in fixtures/README.md
 
-engine/machine-engine/src/broker/documents/  the broker: which path, which grant, the atomic write
+engine/machine-engine/src/broker/documents/  the broker: paths, grant, child, commit
   mod.rs  pdf.rs  xlsx.rs  docx.rs
-interfaces/mcp/src/adapter/documents_tools.rs   the local tools (devagotchi mcp)
-engine/hub/src/machines/documents.rs            the hub tools
+engine/machine-engine/src/execution/platform/{linux,windows}.rs   the bounded child (memory, CPU, wall clock)
+interfaces/mcp/src/adapter/documents_tools.rs    the local tools (devagotchi mcp)
+engine/hub/src/machines/documents/{mod.rs, mcp.rs}  the hub tools
+runtime/devagotchi/src/main.rs               Some("render") => devagotchi_documents::render::cli
 ```
 
 ## Rules
 
-**D1. Three verbs, nine tools, one name shape.** Each format has `read_<format>`,
-`write_<format>` and `edit_<format>`: `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`,
-`write_xlsx`, `edit_xlsx`, `read_docx`, `write_docx`, `edit_docx`. The shape is the file family's
-(`read_file`, `write_file`, `edit_file`) and Desktop Commander's `write_pdf`. A format never gets a
-fourth verb. A new job is an option of one of the three (`edit_pdf` with `split`, `read_xlsx`
-with `sheets_only`). Checked by a test listing the served tools.
-- `read`: what is in it. Text, structure, metadata, paged like `read_file`.
-- `write`: a new file from content (markdown, rows, a document model).
-- `edit`: an existing file changed in place or into `output_path`, guarded by `expected_sha256`.
-- Desktop Commander puts page operations in `write_pdf`. Here they are `edit_pdf`, and the
-  tool's description says so, so an AI that knows Desktop Commander finds it.
+**D1. Three verbs, nine tools, one name shape.**
+- Tools: `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`, `read_docx`,
+  `write_docx`, `edit_docx`. The file family's parity shape (`read_file`, `write_file`), set by
+  Desktop Commander's `write_pdf`: a named exception to `mcp-tools.md` N2, like the file tools.
+- Broker methods are noun then verb, as `file_read` is: `pdf_read`, `xlsx_edit`, `docx_write`.
+  Request variants `PdfRead(PdfReadInput)`; answers `PdfContent`, `XlsxContent`, `DocxContent`,
+  and one `DocumentWritten` for every write and edit.
+- A format never gets a fourth verb. A new job is an option of one of the three.
+- `read`: what is in it, paged. `write`: a new file from content or from a source file.
+  `edit`: an existing file changed, guarded by `expected_sha256`, in place or into `output_path`.
+- Desktop Commander reads documents through `read_file` and edits them through `edit_block`.
+  Here `read_file` on a `.pdf`, `.xlsx` or `.docx` refuses `use_document_tool` with the right
+  tool in `next`, and `get_file_info` adds pages or sheets. Desktop Commander's page operations
+  in `write_pdf` are `edit_pdf` here; its description says so.
 
-**D2. The format crate decides nothing about the machine.** `engine/documents` has no
-filesystem policy, no network, no async, no clock, no environment reads. It takes bytes and an
-input struct, returns bytes or an answer, or a coded refusal. The broker owns paths, grants, the
-mutation gate, the atomic write and the audit (G1). Checked by `deny.toml` (no HTTP client) and a
-source scan (no `std::fs`, `std::env`, `tokio` in the crate outside `fonts/`, which reads the
-font pack's directory once at start).
+**D2. The format crate decides nothing about the machine.** `engine/documents` takes bytes and
+an input, and returns bytes, an answer, or a coded refusal. No `std::fs` or `std::env` outside
+`fonts/` (which reads the pack once) and `render/` (stdin and stdout); no network, no async, no
+clock (`today` is passed in). The broker resolves every path the job names (the file, `output_path`,
+`source_path`, each PDF to insert, each image a markdown file links) through the grant before
+the job starts, and passes their bytes in. Checked by a source scan; HTTP clients are already
+banned for any crate not on a `deny.toml` wrappers list.
 
-**D3. Every document job runs in the render child.** The broker starts `devagotchi render` (the
-same binary, a child of itself) with a deadline and a memory cap from `broker.json`, writes the
-job to its stdin and reads the answer from its stdout. A hostile or huge file can kill the child,
-never the broker. One path for all three formats and all three verbs: no "small files run
-in-process" shortcut until a measurement says the child costs too much, and then the
-measurement goes in the plan.
+**D3. Every document job runs in the render child, outside the mutation gate.**
+- The broker starts `devagotchi render` through the bounded-child primitive in
+  `execution/platform/*` (memory cap, CPU limit, wall-clock deadline, killed with its process
+  group or Job Object). A hostile or huge file can kill the child, never the broker.
+- The job goes in on stdin (one JSON frame, then the named input files' bytes, length-prefixed);
+  the answer comes back the same way on stdout.
+- The broker renders first, then takes the mutation gate only to check `expected_sha256` and
+  commit. The gate is never held during a render (P11's `MUTATION_WAIT`).
+- A document request holds for its render deadline, as `operation_wait` holds for its timeout:
+  `held_for()` returns the request's `deadline_ms` (default and maximum are contract bounds,
+  clamped by the broker's `documents` settings).
+- One path for all formats and verbs: no in-process shortcut for small files until a
+  measurement says the child costs too much, and the measurement goes in the plan.
 
-**D4. Readers are bounded before they trust.** Every reader checks, before it allocates by
-them: the compressed size (`MAX_DOCUMENT_BYTES`), the unzipped total and the entry count (zip
-bombs), pages, sheets, rows, cells, and nesting depth. Each bound is a `pub const MAX_*` in
-`platform/contracts/src/documents/mod.rs` (G3, G6), named in the refusal's message.
+**D4. Readers are bounded before they trust.** Before allocating by them, every reader checks
+the file size, the zip's entry count and declared sizes (and caps every read with `take`),
+XML depth, pages, sheets, rows, cells. Each bound is a `pub const MAX_*` in
+`platform/contracts/src/documents/mod.rs` (G3, G6) and is named in the refusal's message.
 
-**D5. Answers page like files.** Text comes back in the same pages as `read_file` (the same
-`MAX_*` per call, the same `offset`/`length` or cursor). A spreadsheet reads by sheet and range
-(`A1:F200`). A whole workbook never comes back in one answer.
+**D5. Answers fit the wire.** A request is at most 64 KiB and an answer at most 256 KiB.
+- Reads page: text by page, rows by range or offset, outline or XML lines by offset.
+- Large content goes in as a file (`source_path`), never inline past the frame.
+- A page image is written to a file the AI names, and `read_image` reads it.
 
-**D6. Writes go through the file domain's atomic write.** A new file beside the target, renamed
-into place; `expected_sha256` against lost updates; the mutation gate (P11). The answer carries
-`path`, `size`, `sha256` and `created` like `write_file`, plus the format's counts (`pages`,
-`sheets`, `paragraphs`).
+**D6. Writes commit through the file domain's atomic write.** A new file beside the target,
+renamed into place; `expected_sha256` refuses `changed_since_read`; an existing file is not
+overwritten unless the input says `overwrite`. `DocumentWritten` carries `path`, `size`, `sha256`
+and `created`, like `FileWritten`, plus the format's counts (`pages`, `sheets`, `cells`, `parts`).
 
-**D7. One refusal list per family.** Codes are shared across formats where the meaning is
-shared: `document_too_large`, `document_damaged`, `document_encrypted`, `document_limit`
-(with which bound), `format_unsupported` (with the format named), `render_failed`,
-`render_timeout`. A format adds a code only for a meaning no other format has. Each code has
-words and a `next`.
+**D7. One refusal list for the family.** Shared codes: `document_too_large`, `document_damaged`,
+`document_encrypted`, `document_limit` (naming the bound), `format_unsupported` (naming the
+format), `render_failed`, `render_timeout`, `use_document_tool`. A format adds a code only for a
+meaning no other format has. The broker answers `{code, message}`; `next` comes from one table in
+the contracts, mapped on both surfaces, as `ConfigRefusal::of` does.
 
-**D8. Fonts come from the pack, by role.** Writers pick faces by role (`text`, `mono`, `math`,
-`ui`) from `fonts.json`, never by a file name in code. The hub serves the same pack's `web/`
-faces to the UI, so a PDF and the app look alike. A font enters the pack only with its license
-file and an allowed license (OFL-1.1, Apache-2.0, Bitstream Vera, Ubuntu Font Licence 1.0, MIT),
-checked by a test over `fonts.json`.
+**D8. Fonts come from the pack, by role.** Writers pick faces by role (`text`, `math`, `mono`,
+`ui`) from `fonts.json`, never by a file name in code. Folders are named by role (`core` is a
+forbidden folder name). A font enters the pack only with its license file and an allowed
+license (OFL-1.1, Apache-2.0, Bitstream Vera, MIT), checked with its sha256 by a test over
+`fonts.json`. typst-assets' own fonts stay off (GUST and GPL licenses `cargo deny` cannot see).
 
 **D9. The UI is dumb and parallel.** If a screen shows a document job, its route folder uses the
 same names (`ui/src/routes/machines/documents/`), its types come from the generated client
-(`api.md`), and it renders the engine's answer and refusals as they are. No document logic in
-TypeScript.
+(`api.md`), and it renders the engine's answer and refusals as they are.
+
+**D10. Account hubs admit documents like files, or refuse.** On a hub with its own accounts,
+a document tool goes through the account access admission with every path it names declared up
+front, its guard, and a receipt, as `read_file` and `write_file` do. Until that lands it
+refuses `not_granted` and the parity doc says so, as search sessions do (P13).
 
 ## The canonical test
 
@@ -107,23 +128,27 @@ Each verb of each format has the same three tests, in `src/<format>/tests/<verb>
 2. **Bound:** an input one past each `MAX_*` refuses with `document_limit` naming that bound.
 3. **Damage:** a truncated or corrupt fixture refuses with `document_damaged`, never a panic.
 
-The broker's tests (`broker/tests/documents.rs`) prove the grant, the atomic write and the child:
-a job past its deadline refuses with `render_timeout` and the broker still answers the next call.
+The broker's tests (`broker/tests/documents.rs`) prove the grant, the commit and the child: a
+job past its deadline refuses `render_timeout`, a job past its memory cap refuses
+`render_failed`, the broker answers the next call, and a file write during a render is not
+held up by it.
 
 ## Anti-patterns
 
 - A fourth verb, or a tool named by a library (`typst_compile`, `calamine_read`).
-- Reading the file inside `engine/documents` (D2), or a reader that trusts a declared size.
-- A format writer with its own font list.
+- Reading a file inside `engine/documents` (D2), or a reader that trusts a declared size.
+- Holding the mutation gate while a document renders.
+- A format writer with its own font list, or a font without a license file.
 - A refusal string that only one format uses for a meaning they share.
-- A shortcut that runs a parser in the broker's process "because the file is small".
+- An answer that only fits the wire for small files.
 
 ## The mechanical checks
 
 | Check | Holds | Status |
 |---|---|---|
-| Served tool list contains exactly the nine document tools | D1 | planned (documents plan DOC5) |
-| Source scan of `engine/documents` | D2 | planned (DOC1) |
-| `deny.toml` bans an HTTP client in `devagotchi-documents` | D2 | planned (DOC1) |
+| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | planned (DOC5) |
+| Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`) | D2 | planned (DOC1) |
+| Render past its deadline or memory cap refuses and the broker answers the next call | D3 | planned (DOC1) |
 | Per-format round-trip, bound and damage tests | D4, D5, D7 | planned (DOC2 to DOC4) |
 | `fonts.json` license and sha256 test | D8 | planned (DOC1) |
+| Account-hub admission tests on Postgres | D10 | planned (DOC6) |

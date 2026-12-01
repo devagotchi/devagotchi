@@ -161,6 +161,18 @@ terms:
     where: [.ai/patterns/documents.md]
     also: [write_pdf, spreadsheet, docx, rendering]
 
+  - term: render child
+    plain: "a short-lived copy of the program that opens one document, so a bad file can crash it but never the broker"
+    means: "devagotchi render, started per job with a memory cap, CPU limit and deadline (RLIMIT_AS / Job Object); job in on stdin, answer out on stdout"
+    where: [.ai/patterns/documents.md, engine/machine-engine/src/execution/platform/linux.rs]
+    also: [sandbox, worker process, isolation, "run it separately"]
+
+  - term: account access
+    plain: "how a hub with its own accounts lets an AI touch files on a machine: every path declared, checked and receipted"
+    means: "the closed FileOperation enum (paths, action, guard) admitted per request through the link, with receipts in the broker's journal; a tool not admitted refuses not_granted"
+    where: [engine/hub/src/mcp/callers/files.rs, platform/contracts/src/grants/files/mod.rs]
+    also: [account hub, admission, "works on my hub"]
+
   - term: font pack
     plain: "the fonts shipped with the app, used by PDFs and screens alike"
     means: "share/devagotchi/fonts with fonts.json (family, role, license, sha256) as the one list; allowed licenses only"

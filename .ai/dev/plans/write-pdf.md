@@ -4,6 +4,20 @@ Status: **revision 2, approved by hades on 2026-11-30**, with the fonts included
 package, on the condition that the golden pattern is authored first. It is built under
 [documents.md](documents.md), which also covers Excel and Word, by
 [the documents pattern](../../patterns/documents.md).
+
+**Corrected by the code survey of 2026-11-30** ([documents-research.md](documents-research.md));
+where this spec and [documents.md](documents.md) differ, documents.md holds:
+- Paths: `platform/contracts/src/documents/`, `engine/documents` (never `crates/`, which
+  `naming.layer-folders` refuses), `broker/documents/`, `adapter/documents_tools.rs`,
+  `machines/documents/{mod.rs, mcp.rs}`.
+- The child is `devagotchi render` (not `pdf-worker`), started through a bounded-child primitive
+  in `execution/platform/*`, outside the mutation gate, the request holding for its deadline.
+- Settings: one `documents` object in `broker.json`, not `pdf`.
+- Fonts: committed by role under `engine/documents/fonts/` (`core` is a forbidden folder name),
+  shipped through cargo-dist `include` and both installers (`stage-downloads.sh` cannot add
+  files to archives); typst-assets' fonts stay off (GUST and GPL); New Computer Modern is out.
+- `page_image` writes a PNG to a file that `read_image` reads; answers cap at 256 KiB.
+- The refusal code for a path outside the grant is `path_outside_workspace`.
 Issue: not_created. PR: not_created (no PR ceremony on this work, by the user's instruction).
 
 Parent: [Desktop Commander parity](desktop-commander-parity.md), row P10. The gap list is
