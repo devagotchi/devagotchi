@@ -3,6 +3,11 @@
 //! the commit. The broker's own refusals (deadline, memory cap, the gate) are tested with a
 //! stand-in child in `engine/machine-engine/src/broker/tests/documents.rs`; this proves the
 //! real child answers what the broker asks.
+//!
+//! Linux and Windows only, as the broker itself is (`engine/machine-engine/src/lib.rs`): macOS
+//! builds and tests the crates around it, and has no broker yet.
+
+#![cfg(any(target_os = "linux", windows))]
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
