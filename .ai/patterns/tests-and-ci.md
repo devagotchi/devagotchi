@@ -118,8 +118,6 @@ CI:
   comment, `persist-credentials: false`, `timeout-minutes`, throwaway services from repo
   scripts, and the env scoped to the step that needs it. Its header comment is the one false
   part (see Known violations).
-- `.github/workflows/notify.yml`: `permissions: {}` (:24), and pull-request titles and branch
-  names reach the script only through the step's `env:` (:35-46).
 
 ## Rules
 
@@ -217,7 +215,8 @@ rewrite plan cite them.
     - The top-level `permissions` is `contents: read` or `{}`, with wider grants per job.
     - Every third-party `uses:` is pinned to a 40-hex SHA with a version comment.
     - `persist-credentials: false` on every checkout.
-    - Untrusted text reaches a script only through `env:` (`notify.yml`).
+    - Untrusted text (pull-request titles, branch names) reaches a script only through `env:`.
+      No workflow reads any today.
 17. **Every job has `timeout-minutes`.** A reusable-workflow job (`uses: ./...`) inherits its
     jobs' timeouts.
 18. **One step per independent check.** The default shell is `bash -e`, so the first failure in
