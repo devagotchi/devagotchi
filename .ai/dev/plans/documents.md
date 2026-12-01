@@ -151,6 +151,53 @@
 - Acceptance: the canonical three tests per verb; a Unicode round trip (Latin, Greek, Cyrillic)
   that the Go bridge printed as `?`; delete, insert, rotate and merge keep the expected page
   order; a measured compile time and peak memory for a 20-page document, written here.
+- State: built on `increment-323/documents-pdf` (local commits, not pushed).
+  - Done: the contracts (`documents/pdf.rs`: `PdfReadInput` with `page_image`, `PdfContent`,
+    `PdfWriteInput`, `PdfEditInput` with `PdfOperation`, `DocumentWritten`; in `mod.rs` the
+    PDF and markdown bounds, `render_deadline_ms`, `DocumentRefusal::of` with `next` for every
+    shared code); the three variants in
+    every table, regenerated (`generate-contracts --check` passes). `engine/documents`:
+    `markdown/` (pulldown-cmark to the block model), `pdf/{read,write,edit,world}.rs` with
+    `pdf/tests/{read,write,edit}.rs`, the render jobs in `render/pdf.rs`. The broker:
+    `broker/documents/{mod.rs, pdf.rs}` (paths and images resolved and read through the grant
+    first; `Scope::check_target` before the render; `run_bounded` with the program injectable
+    through `Broker::render_with`; the gate only for `Scope::put`) and `files/whole.rs`.
+    The local tools in `adapter/documents_tools.rs`;
+    `read_pdf` in `UNTRUSTED`. Tests: `broker/tests/documents.rs` (deadline, memory cap, the
+    next call, a `write_file` during a render, the grant before any job, switched off), the
+    real child end to end in `runtime/devagotchi/tests/documents_broker.rs`, and
+    `tests/adapter_documents_probe.py` in the e2e's account broker.
+  - Where this differs from the list above, and why: every input carries `deadline_ms`
+    (the read too: it runs in the child, and `held_for` must cover it); `PdfWriteInput` takes
+    `title` and `author` and `PdfEditInput` `overwrite` (D6: an existing `output_path` is
+    refused without it); `PdfPage` says `truncated` and `unreadable`; an edit in place is
+    always guarded by the checksum of what was read, `expected_sha256` or not; the child
+    runs with two rayon workers and two malloc arenas (Verification receipts); `read_file`
+    on a `.pdf` is not refused (operator, 2026-12-01, decision 1), so there is no
+    `use_document_tool` code. The pack is found with `fonts::find`, which is DOC1's
+    `fonts::locate` and `fonts::load` unchanged, over DOC1's `fonts::search_order`; the pack
+    is to be embedded in the binary in a change of its own, so nothing new is built on the
+    install paths.
+  - Not done here: the `DEVAGOTCHI_FONTS_DIR` read (the broker passes the configured
+    directories and the binary's own; no entry point reads the variable yet);
+    `documents.system_fonts` is not used (the pack alone sets text, so a script the pack
+    lacks, CJK for one, has no glyphs); `get_file_info` adding pages (D1); markdown images
+    named with backslashes (markdown reads `\` as an escape: write `/`). The hub tools and
+    every hub list are DOC5; the hub's parity test names the three as `HUB_LATER`.
+  - Measured on the maintainer's Windows 11 machine, release build, `devagotchi render` run
+    by hand on one `pdf_write` job (21 A4 pages from 61 KiB of markdown: 23 sections of
+    headings, paragraphs with Greek and Cyrillic, a list, a table and a highlighted code
+    block), four runs: 133 to 227 ms from start to exit, the child's start included (627 ms
+    for the first, cold run); peak working set 64 to 66 MiB, peak private memory 53 MiB. With
+    the child's environment as the broker now sets it (two rayon workers, two malloc arenas):
+    124 to 130 ms (566 ms cold), 65 to 66 MiB, 52 MiB: no slower. So
+    the default deadline (60 s) and memory cap (1 GiB) hold such a document with room by two
+    orders of magnitude; they stay as they are, sized for hostile and huge files, not for
+    this one. The child per job is kept (D3): its start is a small part of those figures.
+  - The release binary grew from 80,188,416 bytes (main at 8c79ef9) to 126,138,880 (+45.9 MB),
+    far past write-pdf's estimate of about 10 MB: Typst's tree (syntax definitions for code
+    highlighting, hayro's embedded fonts and CMaps, two hayro versions) is most of it. Not
+    trimmed here; a decision for the operator (Risks, Size).
 
 ### DOC3: Excel (`read_xlsx`, `write_xlsx`, `edit_xlsx`)
 
@@ -220,6 +267,8 @@
 ## Risks
 
 - **Size:** the PDF engine adds about 10 MB to the download (write-pdf §4). Approved 2026-11-30.
+  Measured at DOC2: +45.9 MB to the release binary (see DOC2's state), which the approval did
+  not foresee.
 - **Hostile files:** held by D3 (the child) and D4 (bounds before trust), each with a test.
   hayro and Typst both have known timeout and memory paths; the child is the answer, not trust.
 - **Unverified:** Typst compile time and memory (measured at DOC2); lopdf's text quality on
@@ -238,8 +287,25 @@
   answered. `cargo deny check`: advisories, bans, licenses and sources ok. CI has not run
   this branch yet.
 
+- DOC2 (increment 323, 2026-12-01), on the maintainer's Windows 11 machine: the workspace
+  suite (desktop excluded) 1466 passed, 0 failed, 2 ignored (the two re-run children); no
+  `DEVAGOTCHI_TEST_POSTGRES_URL`, so the store tests took their skip path. `tests/e2e.py
+  --no-hub` passed (35 of 35 tools exercised, the PDF tools by
+  `tests/adapter_documents_probe.py` with the real `devagotchi render`); the hub probes need
+  Postgres and were not run. `cargo deny check`: advisories, bans, licenses and sources ok
+  (the new exceptions are in `deny.toml`; 25 more crates in two versions, warned).
+  `generate-contracts --check`, `api-codegen --check`, `cargo fmt --check` and `bebop check
+  --all` pass. On Linux, in a throwaway `rust:1.99.1-bookworm` container (24 cores): the
+  contracts (49), documents (52) and machine-engine (190) suites and the runtime document
+  tests (`documents_broker`, `render_child`, `documents_boundary`) pass. The first Linux run
+  found what Windows could not: under the 1 GiB address-space cap, rayon's pool (a thread
+  per core, each with a glibc malloc arena) could not start, and the job failed
+  `render_failed`; the broker now gives the child `RAYON_NUM_THREADS=2` and
+  `MALLOC_ARENA_MAX=2` (`CHILD_ENV` in `broker/documents/mod.rs`). CI has not run this
+  branch.
+
 ## Delivery
 
 DOC0 merged as #315. This revision (research and corrections): implementation in progress.
-DOC1's code half merged as #321. The font half: committed on `increment-322/font-pack`, not
-pushed.
+DOC1's code half merged as #321, the font half as #322. DOC2: committed on
+`increment-323/documents-pdf`, not pushed; no PR.

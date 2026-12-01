@@ -15,6 +15,29 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Documents: PDF on this machine (increment 323)
+
+- `devagotchi mcp` serves `read_pdf`, `write_pdf` and `edit_pdf`
+  ([.ai/patterns/documents.md](.ai/patterns/documents.md), DOC2 of
+  [the plan](.ai/dev/plans/documents.md)). `read_pdf` reads text by page (`offset`, negative
+  from the end, and `length`), title, author, encryption and the file's `sha256`, and can draw
+  a page into a new PNG for `read_image`. `write_pdf` makes a PDF from markdown, inline or a
+  file, with images from the machine's files; Greek and Cyrillic come out as written (the Go
+  bridge printed them as `?`). `edit_pdf` deletes, inserts (markdown or another PDF), rotates
+  and merges pages, in order, guarded by `expected_sha256`, in place or into `output_path`.
+- Every job runs in `devagotchi render` under the machine's `documents` deadline and memory
+  cap; the broker reads every path through its grant first and takes the file-change gate
+  only to commit, so a render never holds up `write_file`. Refusals carry `next`
+  (`DocumentRefusal`): `render_timeout`, `render_failed`, `document_damaged`,
+  `document_encrypted`, `document_limit`, `document_too_large`, `fonts_missing`.
+- Markdown text reaches the PDF engine only as data: `#import`, `#read(..)`, `$` and `*` in
+  a text are printed as written and read nothing.
+- `read_file` is unchanged: a PDF still comes back as its bytes. The hub gains the PDF tools
+  with DOC5.
+- The PDF engine (Typst 0.15.1, lopdf 0.47.0, hayro 0.9.0, pulldown-cmark 0.13.6) brings
+  `deny.toml` exceptions: three BSD-2-Clause crates and eight advisories in Typst's tree, each
+  with its reason. The release binary grows by about 46 MB (80.2 MB to 126.1 MB on Windows).
+
 ### Documents: the font pack (increment 322)
 
 - The fonts the document writers will use ship with Devagotchi, each from its family's own
