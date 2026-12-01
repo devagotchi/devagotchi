@@ -13,10 +13,8 @@ workspace = true
 
 [dependencies]
 devagotchi-contracts = { workspace = true }
-hex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 # The zip package under .xlsx and .docx (`src/package/`). Pinned exactly (documents plan,
 # decision 4). Its defaults pull zstd (C), bzip2 and lzma; Office files use deflate alone.
 # GHSA-m665-v7pm-7grj affects 9.0.4 and older.

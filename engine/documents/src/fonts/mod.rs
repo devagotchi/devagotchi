@@ -1,63 +1,61 @@
 //! The font pack: `fonts.json` and the files it lists, faces chosen by role (`text`, `math`,
-//! `mono`, `ui`), never by a file name in code (pattern D8). A face enters the pack only with
-//! its license file and an allowed license, and the pack is used only once every listed
-//! file matches its SHA-256 ([`verify`]).
+//! `mono`, `ui`), never by a file name in code (pattern D8). Each font ships with its license
+//! file in the pack's `LICENSES/` (`engine/documents/fonts/README.md`). [`load`] checks only
+//! what a broken install would get wrong: every listed file is there, and every role has a
+//! face.
 //!
-//! The pack's own files (the fonts, `fonts.json`, `LICENSES/`) are a separate change: they
-//! wait for the operator's approval of the downloads (`.ai/dev/plans/documents.md`, DOC1).
 //! This module reads whatever directory it is given. It reads no environment: the caller
 //! passes the configured directories and `DEVAGOTCHI_FONTS_DIR`'s value ([`search_order`]),
 //! as G8 asks of every read below an entry point.
 //!
-//! Owns: no state; a [`Pack`] is what one directory's `fonts.json` lists, verified.
-//! Serves: [`verify`], [`search_order`], [`locate`], and [`Pack::faces`] for the writers
+//! Owns: no state; a [`Pack`] is what one directory's `fonts.json` lists, loaded.
+//! Serves: [`load`], [`search_order`], [`locate`], and [`Pack::faces`] for the writers
 //! (DOC2, DOC4).
 //! Settings: the broker's `documents.fonts_dirs` and `documents.system_fonts` (broker.json,
 //! deploy-time), passed in by the broker.
-//! Depends on: `serde`, `sha2`; `std::fs`, here and in `crate::render` only (pattern D2).
+//! Depends on: `serde`; `std::fs`, here and in `crate::render` only (pattern D2).
 
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 /// The pack's manifest, at the top of its directory.
 pub const MANIFEST: &str = "fonts.json";
-/// Where license files live in the pack.
-pub const LICENSES_DIR: &str = "LICENSES";
-/// Where the UI's woff2 copies live in the pack.
+/// Where the UI's woff2 copies live in the pack, found by folder (the manifest lists only the
+/// faces the writers use).
 pub const WEB_DIR: &str = "web";
-/// The licenses a face may carry (SPDX identifiers; Bitstream Vera has none, so its name).
-/// Each allows bundling and embedding; none is sold alone here.
-pub const ALLOWED_LICENSES: [&str; 4] = ["OFL-1.1", "Apache-2.0", "Bitstream-Vera", "MIT"];
+/// Where the hub image carries the pack (`deploy/compose/Dockerfile`), looked in last on Linux.
+pub const BUILT_IN: &str = "/usr/share/devagotchi/fonts";
 /// Largest `fonts.json` read: a few hundred faces fit in a small fraction of it.
 pub const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 /// Most faces one pack lists.
 pub const MAX_FACES: usize = 256;
 
-/// A pack that is unusable: no manifest, a damaged one, or a file that does not match it.
+/// A pack that is unusable: no manifest, a listed file missing, or a role with no face.
 pub const REFUSAL_FONTS_MISSING: &str = "fonts_missing";
+/// A manifest that cannot be read: too large, not the schema, or naming a path outside the pack.
 pub const REFUSAL_FONTS_DAMAGED: &str = "fonts_damaged";
-/// A face without its license file, or with a license not in [`ALLOWED_LICENSES`].
-pub const REFUSAL_FONTS_LICENSE: &str = "fonts_license";
 
 /// What a face is for; also the folder its file sits in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Role {
-    /// Body text (Libertinus Serif, planned).
+    /// Body text (Libertinus Serif).
     Text,
-    /// Mathematics (Libertinus Math, planned).
+    /// Mathematics (Libertinus Math).
     Math,
-    /// Code (DejaVu Sans Mono, planned).
+    /// Code (DejaVu Sans Mono).
     Mono,
-    /// The interface (Inter, planned).
+    /// The interface (Inter).
     Ui,
 }
 
 impl Role {
+    /// Every role; a pack has at least one face of each.
+    pub const ALL: [Role; 4] = [Role::Text, Role::Math, Role::Mono, Role::Ui];
+
     /// The pack folder a face of this role sits in.
     pub fn folder(self) -> &'static str {
         match self {
@@ -69,7 +67,7 @@ impl Role {
     }
 }
 
-/// A face's style within its family.
+/// A face's style within its family (an oblique face is `italic`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Style {
@@ -86,7 +84,7 @@ pub struct Manifest {
     pub faces: Vec<Face>,
 }
 
-/// One face: its file, what it is, its license, and its checksum.
+/// One face: its file and what it is.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Face {
@@ -96,26 +94,9 @@ pub struct Face {
     pub family: String,
     pub style: Style,
     pub role: Role,
-    /// One of [`ALLOWED_LICENSES`].
-    pub license: String,
-    /// The license text, under [`LICENSES_DIR`].
-    pub license_file: String,
-    /// The font file's SHA-256, lowercase hex.
-    pub sha256: String,
-    /// The woff2 copy the UI serves, where there is one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub web: Option<WebFile>,
 }
 
-/// A face's woff2 copy, under [`WEB_DIR`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct WebFile {
-    pub file: String,
-    pub sha256: String,
-}
-
-/// A verified pack: its directory and the faces its manifest lists.
+/// A loaded pack: its directory and the faces its manifest lists.
 #[derive(Debug, Clone)]
 pub struct Pack {
     dir: PathBuf,
@@ -140,9 +121,10 @@ impl Pack {
 
 /// The directories a pack is looked for in, first match wins (write-pdf plan, section 10):
 /// the operator's `documents.fonts_dirs`, then `DEVAGOTCHI_FONTS_DIR` (`env_dir`, read by the
-/// caller), then `share/devagotchi/fonts` beside the binary and one level up, then, on Linux,
-/// `/usr/share/devagotchi/fonts`. System fonts are not a pack; the writers add them when
-/// `documents.system_fonts` allows.
+/// caller), then `share/devagotchi/fonts` beside the binary (where both installers put it) and
+/// one level up, then `fonts` beside the binary (a release archive unpacked by hand: dist's
+/// `include` puts the pack at the archive's top), then, on Linux, [`BUILT_IN`]. System fonts
+/// are not a pack; the writers add them when `documents.system_fonts` allows.
 pub fn search_order(
     configured: &[PathBuf],
     env_dir: Option<PathBuf>,
@@ -154,9 +136,10 @@ pub fn search_order(
     if let Some(exe_dir) = exe_dir {
         order.push(exe_dir.join(&share));
         order.push(exe_dir.join("..").join(&share));
+        order.push(exe_dir.join("fonts"));
     }
     if cfg!(target_os = "linux") {
-        order.push(Path::new("/usr").join(&share));
+        order.push(PathBuf::from(BUILT_IN));
     }
     order
 }
@@ -191,45 +174,10 @@ fn inside(relative: &str, folder: &str) -> BridgeResult<PathBuf> {
     Ok(path.to_path_buf())
 }
 
-/// The SHA-256 of the file at `path`, streamed (never read whole).
-fn sha256_of(path: &Path) -> std::io::Result<String> {
-    let mut file = std::fs::File::open(path)?;
-    let mut digest = Sha256::new();
-    let mut buffer = vec![0u8; 64 * 1024];
-    loop {
-        let read = file.read(&mut buffer)?;
-        if read == 0 {
-            return Ok(hex::encode(digest.finalize()));
-        }
-        digest.update(&buffer[..read]);
-    }
-}
-
-fn check_file(dir: &Path, relative: &str, folder: &str, sha256: &str) -> BridgeResult<()> {
-    let path = dir.join(inside(relative, folder)?);
-    let actual = sha256_of(&path).map_err(|error| {
-        refused(
-            REFUSAL_FONTS_DAMAGED,
-            format!("{}: {error}", path.display()),
-        )
-    })?;
-    if !actual.eq_ignore_ascii_case(sha256) {
-        return Err(refused(
-            REFUSAL_FONTS_DAMAGED,
-            format!(
-                "{} has SHA-256 {actual}, not the {sha256} {MANIFEST} lists",
-                path.display()
-            ),
-        ));
-    }
-    Ok(())
-}
-
-/// The pack in `dir`, once every face's file (and woff2 copy) matches its SHA-256, sits in its
-/// role's folder, and carries an allowed license whose file exists. Refused
-/// `fonts_missing` without a manifest, `fonts_license` for a license, and `fonts_damaged`
-/// for anything else.
-pub fn verify(dir: &Path) -> BridgeResult<Pack> {
+/// The pack in `dir`, once every face's file is there, in its role's folder, and every role
+/// has a face. Refused `fonts_missing` without a manifest, a listed file or a role's face, and
+/// `fonts_damaged` for a manifest that cannot be read.
+pub fn load(dir: &Path) -> BridgeResult<Pack> {
     let manifest_path = dir.join(MANIFEST);
     let file = std::fs::File::open(&manifest_path).map_err(|error| {
         refused(
@@ -268,32 +216,26 @@ pub fn verify(dir: &Path) -> BridgeResult<Pack> {
         ));
     }
     for face in &manifest.faces {
-        if !ALLOWED_LICENSES.contains(&face.license.as_str()) {
+        let path = dir.join(inside(&face.file, face.role.folder())?);
+        if !path.is_file() {
             return Err(refused(
-                REFUSAL_FONTS_LICENSE,
-                format!(
-                    "{} is licensed {}; a face needs one of {}",
-                    face.file,
-                    face.license,
-                    ALLOWED_LICENSES.join(", ")
-                ),
+                REFUSAL_FONTS_MISSING,
+                format!("{MANIFEST} lists {}, which is missing", path.display()),
             ));
         }
-        let license = dir.join(inside(&face.license_file, LICENSES_DIR)?);
-        if !license.is_file() {
-            return Err(refused(
-                REFUSAL_FONTS_LICENSE,
-                format!(
-                    "{} has no license file: {} is missing",
-                    face.file,
-                    license.display()
-                ),
-            ));
-        }
-        check_file(dir, &face.file, face.role.folder(), &face.sha256)?;
-        if let Some(web) = &face.web {
-            check_file(dir, &web.file, WEB_DIR, &web.sha256)?;
-        }
+    }
+    if let Some(role) = Role::ALL
+        .into_iter()
+        .find(|role| !manifest.faces.iter().any(|face| face.role == *role))
+    {
+        return Err(refused(
+            REFUSAL_FONTS_MISSING,
+            format!(
+                "{} lists no {} face",
+                manifest_path.display(),
+                role.folder()
+            ),
+        ));
     }
     Ok(Pack {
         dir: dir.to_path_buf(),

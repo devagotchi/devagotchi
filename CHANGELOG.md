@@ -15,6 +15,24 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Documents: the font pack (increment 322)
+
+- The fonts the document writers will use ship with Devagotchi, each from its family's own
+  upstream release with its license file: Libertinus Serif and Libertinus Math (OFL-1.1),
+  DejaVu Sans Mono (Bitstream Vera license) and Inter 4.1 with its woff2 copies (OFL-1.1),
+  5.28 MiB in all ([engine/documents/fonts/README.md](engine/documents/fonts/README.md)).
+- Release archives carry the pack as `fonts/` beside the binary. Both installers
+  (`install-devagotchi.sh`, user and system scope, and `install-devagotchi.ps1`) put it at
+  `share/devagotchi/fonts` in the version directory, from a release archive or from a
+  `--bin-dir`/`-BinDir` that holds it; without one they say so and carry on. The hub image
+  holds it at `/usr/share/devagotchi/fonts`.
+- The pack's check is now only what a broken install would get wrong: every file
+  `fonts.json` lists is there and every role (text, math, mono, ui) has a face; `fonts.json`
+  lists file, family, style and role. A pack is also found as `fonts` beside the binary (an
+  archive unpacked by hand).
+- The README's install line (dist's own installers) installs the binary alone, so a machine
+  installed that way has no pack yet.
+
 ### Documents, first part: the crate and the bounded child (increment 321)
 
 No document tool yet: this is what PDF, Excel and Word stand on
@@ -26,9 +44,8 @@ No document tool yet: this is what PDF, Excel and Word stand on
   before the directory is parsed, each part's declared and inflated size, the total) and
   refuses `document_too_large`, `document_limit` naming the bound, or `document_damaged`
   (a zip bomb, truncation, headers that disagree or overlap); it rewrites a package changing
-  only the named parts and copying every other part raw. It verifies a font pack's
-  `fonts.json` (each file's SHA-256, its role folder, an allowed license and its license
-  file). The font files themselves are not added yet.
+  only the named parts and copying every other part raw. It reads a font pack's
+  `fonts.json` (faces by role).
 - `devagotchi render`, kept out of the help text: the child every document job will run in,
   one job frame on stdin and one answer frame on stdout. Today it answers a `probe` job.
 - The broker can run a child under a memory cap and a deadline: on Linux `RLIMIT_AS`,

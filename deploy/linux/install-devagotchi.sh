@@ -193,6 +193,20 @@ fi
 own_install() {
     if [ "$SCOPE" = system ]; then install -o root -g root "$@"; else install "$@"; fi
 }
+# install_fonts FROM DEST: the font pack the document jobs use (engine/documents/fonts), from
+# FROM (the directory holding its fonts.json) to DEST/share/devagotchi/fonts, beside the binary
+# where `devagotchi render` looks for it, owned as the binaries are. No FROM: said, not fatal.
+install_fonts() {
+    local from=$1 to=$2/share/devagotchi/fonts rel
+    if [ -z "$from" ] || [ ! -f "$from/fonts.json" ]; then
+        echo "    no font pack beside the binaries: document jobs use documents.fonts_dirs or DEVAGOTCHI_FONTS_DIR"
+        return 0
+    fi
+    own_install -d -m 0755 "$to"
+    while IFS= read -r rel; do own_install -d -m 0755 "$to/$rel"; done < <(cd "$from" && find . -mindepth 1 -type d -printf '%P\n')
+    while IFS= read -r rel; do own_install -m 0644 "$from/$rel" "$to/$rel"; done < <(cd "$from" && find . -type f -printf '%P\n')
+    echo "    font pack: $to"
+}
 # The user scope with no systemd user manager runs the broker and the link in the background:
 # start_background NAME LOG COMMAND... (its pid kept in RUN_DIR), stop_background NAME.
 RUN_DIR=${HOME:-/nonexistent}/.local/state/devagotchi-run
@@ -384,6 +398,8 @@ if [ -n "$BIN_DIR" ]; then
         [ -f "$BIN_DIR/$bin" ] || die "missing $BIN_DIR/$bin (cargo build --locked --bins)"
         own_install -m 0755 "$BIN_DIR/$bin" "$dest/$bin"
     done
+    # An installed version directory (a rollback) or a staged build carries the pack there.
+    install_fonts "$BIN_DIR/share/devagotchi/fonts" "$dest"
 elif [ -n "$VERSION" ]; then
     need_target
     step "Devagotchi $VERSION for $TARGET"
@@ -419,6 +435,9 @@ elif [ -n "$VERSION" ]; then
         [ -n "$found" ] || die "$bin is not in the release archives"
         own_install -m 0755 "$found" "$dest/$bin"
     done
+    # The release archive carries the pack as fonts/ beside the binary (dist's include).
+    pack=$(find "$work" -type f -name fonts.json | head -n 1)
+    install_fonts "${pack%/fonts.json}" "$dest"
 else
     dest=$(readlink -f "$PREFIX/current")
     VERSION=$(basename "$dest")

@@ -47,7 +47,6 @@ touch the same set, in the same places.
 | Excel write | `rust_xlsxwriter` | 0.105.0 (2026-11-29) | MIT OR Apache-2.0 | 1.88 | No default features. Write only |
 | Excel edit, Word read and edit | `zip` + `quick-xml` | 9.9.0; 0.42.0 | MIT; MIT | 1.89; 1.86 | `zip` defaults include `zstd` (C), `bzip2`, `lzma`: use `default-features = false, features = ["deflate"]`. GHSA-m665-v7pm-7grj affects zip 9.0.4 and older. quick-xml resolves only predefined entities (no billion laughs) and has no depth limit: count it. RUSTSEC-2026-0194/-0195 fixed in 0.41 |
 | Word write | `ooxmlsdk` | 0.15.0 (2026-11-03) | MIT OR Apache-2.0 | 1.88 | Typed parts, untouched parts copied as they were, a 5,477-file round-trip corpus (project README). Pre-1.0: a spike at DOC4 decides between it and writing the parts with quick-xml |
-| woff2 for the UI | `ttf2woff2` | 0.14.1 | MIT OR Apache-2.0 | | `default-features = false` (no `cli`); used by a devtool, not shipped |
 
 Rejected: `umya-spreadsheet` (documented round-trip losses: comments, charts, themes; issues
 #281, #283, #285, #289; stable line on zip 8), the `docx-rs` reader (drops content: #933, #937,
@@ -73,6 +72,10 @@ their own upstream releases instead, each with its license file:
   the fonts alone.
 - The operator's `Fonts.zip` is a copy of a Windows Fonts folder (Microsoft and Adobe fonts, no
   license files): nothing from it ships.
+- The UI's woff2 files are Inter's own, from its release (`web/`): no converter is needed, so
+  `ttf2woff2` and a `devtool/font-pack` are not used (increment 322).
+- Each font ships with its license file in `fonts/LICENSES/`; the pack's test checks that the
+  committed pack loads and covers every role, nothing more (operator, 2026-12-01).
 
 ## 4. Running untrusted files
 
