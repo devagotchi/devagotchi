@@ -52,7 +52,8 @@ async fn a_device_code_waits_for_the_person_and_becomes_tokens_once() {
             pending,
             Some(super::super::device::DevicePending {
                 client: "devagotchi-cli".into(),
-                scope: "mcp offline_access".into()
+                scope: "mcp offline_access".into(),
+                machine: None,
             })
         );
 
@@ -200,6 +201,105 @@ async fn a_device_approved_for_a_disabled_account_gets_nothing() {
                 .unwrap_err()
                 .code,
             "account_disabled"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_machine_grant_names_its_machine_and_becomes_its_approver_never_tokens() {
+    use super::super::device::{DEVICE_INTERVAL, MACHINE_CLIENT, MachinePoll};
+    for (_store, accounts) in stores().await {
+        let now = now_secs();
+        // Only a valid machine name asks, and only through the machine's own door.
+        assert_eq!(
+            accounts
+                .start_machine_device_at("Not A Name", now)
+                .await
+                .unwrap_err()
+                .code,
+            "invalid_name"
+        );
+        assert_eq!(
+            accounts
+                .start_device_at(MACHINE_CLIENT, "mcp", RESOURCE, now)
+                .await
+                .unwrap_err()
+                .code,
+            "invalid_client"
+        );
+        let started = accounts
+            .start_machine_device_at("web-1", now)
+            .await
+            .unwrap();
+        let pending = accounts
+            .pending_device(&started.user_code)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (pending.client.as_str(), pending.machine.as_deref()),
+            (MACHINE_CLIENT, Some("web-1"))
+        );
+        assert_eq!(
+            accounts
+                .poll_machine_device_at(&started.device_code, now)
+                .await
+                .unwrap(),
+            MachinePoll::Waiting("authorization_pending")
+        );
+        assert!(
+            accounts
+                .decide_device(&started.user_code, A, true)
+                .await
+                .unwrap()
+        );
+        // Polled as a terminal's grant at the token endpoint, it is no one's tokens, and it
+        // is gone: a machine's approval never becomes an access token.
+        let at = now + DEVICE_INTERVAL + 1;
+        assert_eq!(
+            accounts
+                .poll_device_at(&started.device_code, MACHINE_CLIENT, at)
+                .await
+                .unwrap(),
+            DevicePoll::Waiting("invalid_grant")
+        );
+        let again = accounts
+            .start_machine_device_at("web-1", now)
+            .await
+            .unwrap();
+        assert!(
+            accounts
+                .decide_device(&again.user_code, A, true)
+                .await
+                .unwrap()
+        );
+        let MachinePoll::Approved { account, machine } = accounts
+            .poll_machine_device_at(&again.device_code, at)
+            .await
+            .unwrap()
+        else {
+            panic!("approved: the account and the machine");
+        };
+        assert_eq!((account.id.as_str(), machine.as_str()), (A, "web-1"));
+        assert_eq!(
+            accounts
+                .poll_machine_device_at(&again.device_code, at + DEVICE_INTERVAL)
+                .await
+                .unwrap(),
+            MachinePoll::Waiting("invalid_grant"),
+            "used once"
+        );
+        // A terminal's grant is not a machine's.
+        let terminal = accounts
+            .start_device_at("devagotchi-cli", "mcp", RESOURCE, now)
+            .await
+            .unwrap();
+        assert_eq!(
+            accounts
+                .poll_machine_device_at(&terminal.device_code, now)
+                .await
+                .unwrap(),
+            MachinePoll::Waiting("invalid_grant")
         );
     }
 }

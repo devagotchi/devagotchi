@@ -10,6 +10,11 @@
 //! - A grant waits `DEVICE_SECS` at most; decided or expired, it is gone after one poll.
 //! - Polling faster than `DEVICE_INTERVAL` is answered `slow_down`.
 //! - At most `MAX_PENDING` grants wait at once, so a flood of requests fills nothing.
+//! - A machine joining without a join code asks the same way (`MACHINE_CLIENT`, with the
+//!   name it joins as): its person approves the code it shows on `/device`, and the poll
+//!   answers with the account that approved it, never tokens. The hub then issues that
+//!   account a one-time join code the machine enrolls with (`machines/join/http.rs`), so
+//!   a machine never holds a person's token and binds its key the one way every machine does.
 
 use super::*;
 
@@ -19,6 +24,8 @@ pub const DEVICE_SECS: u64 = 10 * 60;
 pub const DEVICE_INTERVAL: u64 = 5;
 /// Grants waiting at once; past it, new requests are refused until some end.
 const MAX_PENDING: i64 = 1000;
+/// The client a machine joining without a join code asks as (free-edition plan, D2).
+pub const MACHINE_CLIENT: &str = "devagotchi-machine";
 /// RFC 8628 §6.1's example alphabet: consonants only.
 const ALPHABET: &[u8; 20] = b"BCDFGHJKLMNPQRSTVWXZ";
 
@@ -37,6 +44,8 @@ pub struct DeviceStart {
 pub struct DevicePending {
     pub client: String,
     pub scope: String,
+    /// The name a machine asks to join as; `None` for a terminal's sign-in.
+    pub machine: Option<String>,
 }
 
 /// What a poll finds.
@@ -46,6 +55,22 @@ pub enum DevicePoll {
     /// RFC 8628 §3.5's error codes: `authorization_pending`, `slow_down`, `access_denied`,
     /// `expired_token`; and `invalid_grant` for a code that is unknown or not this client's.
     Waiting(&'static str),
+}
+
+/// What a machine's poll finds: the account that approved it and the name it asked for, or
+/// why not yet (the same codes as [`DevicePoll::Waiting`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MachinePoll {
+    Approved { account: Account, machine: String },
+    Waiting(&'static str),
+}
+
+/// A grant that left the store on its last poll, approved.
+struct Approved {
+    account: String,
+    scope: String,
+    resource: String,
+    machine: Option<String>,
 }
 
 /// The user code a person typed, as stored: 8 letters of the alphabet, upper case, no
@@ -94,6 +119,44 @@ impl Accounts {
         resource: &str,
         now: u64,
     ) -> BridgeResult<DeviceStart> {
+        if client == MACHINE_CLIENT {
+            return Err(BridgeError::new(
+                "invalid_client",
+                "a machine asks with the name it joins as",
+            ));
+        }
+        self.start_grant(client, scope, resource, None, now).await
+    }
+
+    /// Start a device grant for a machine joining as `machine` (a valid machine name):
+    /// approved, it becomes a join code for the approving account, never tokens.
+    pub async fn start_machine_device(&self, machine: &str) -> BridgeResult<DeviceStart> {
+        self.start_machine_device_at(machine, now_secs()).await
+    }
+
+    pub(crate) async fn start_machine_device_at(
+        &self,
+        machine: &str,
+        now: u64,
+    ) -> BridgeResult<DeviceStart> {
+        if !crate::config::valid_name(machine) {
+            return Err(BridgeError::new(
+                "invalid_name",
+                "a machine name is 1 to 63 lowercase letters, digits and dashes, starting with a letter or digit",
+            ));
+        }
+        self.start_grant(MACHINE_CLIENT, "", "", Some(machine), now)
+            .await
+    }
+
+    async fn start_grant(
+        &self,
+        client: &str,
+        scope: &str,
+        resource: &str,
+        machine: Option<&str>,
+        now: u64,
+    ) -> BridgeResult<DeviceStart> {
         let device_code = format!(
             "dgd_{}",
             URL_SAFE_NO_PAD.encode(crate::machines::random::<32>())
@@ -116,8 +179,8 @@ impl Accounts {
                 )));
             }
             sqlx::query(
-                "INSERT INTO oauth_devices (hash, user_code, client, scope, resource, expires_at)
-                 VALUES ($1, $2, $3, $4, $5, $6)",
+                "INSERT INTO oauth_devices (hash, user_code, client, scope, resource, expires_at, machine)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7)",
             )
             .bind(hash(&device_code))
             .bind(hash(&stored))
@@ -125,6 +188,7 @@ impl Accounts {
             .bind(scope)
             .bind(resource)
             .bind(secs(now.saturating_add(DEVICE_SECS)))
+            .bind(machine)
             .execute(&mut *connection)
             .await?;
             Ok(Ok(()))
@@ -144,7 +208,7 @@ impl Accounts {
         };
         let mut connection = self.store.read().await?;
         sqlx::query(
-            "SELECT client, scope FROM oauth_devices
+            "SELECT client, scope, machine FROM oauth_devices
              WHERE user_code = $1 AND expires_at > $2 AND account IS NULL AND denied = 0",
         )
         .bind(hash(&code))
@@ -156,6 +220,7 @@ impl Accounts {
                 Ok(DevicePending {
                     client: row.try_get(0)?,
                     scope: row.try_get(1)?,
+                    machine: row.try_get(2)?,
                 })
             })
             .transpose()
@@ -177,10 +242,20 @@ impl Accounts {
         let now = now_secs();
         transaction!(&self.store, |connection| {
             if approve {
-                // An account nobody secured connects only so many apps and terminals.
                 self.enter(connection, crate::store::Lookup::Account(account))
                     .await?;
-                self.room_for_a_client(connection, account, now).await?;
+                // An account nobody secured connects only so many apps and terminals; a
+                // machine is not one of them (adding it counts the account's machines).
+                let terminal = sqlx::query(
+                    "SELECT 1 FROM oauth_devices WHERE user_code = $1 AND machine IS NULL",
+                )
+                .bind(hash(&code))
+                .fetch_optional(&mut *connection)
+                .await?
+                .is_some();
+                if terminal {
+                    self.room_for_a_client(connection, account, now).await?;
+                }
             }
             let decided = if approve {
                 sqlx::query(
@@ -223,54 +298,15 @@ impl Accounts {
             crate::machines::random::<32>(),
         );
         transaction!(&self.store, |connection| {
-            let row = sqlx::query(
-                "SELECT client, scope, resource, account, denied, polled_at, expires_at
-                 FROM oauth_devices WHERE hash = $1",
-            )
-            .bind(hash(device_code))
-            .fetch_optional(&mut *connection)
-            .await?;
-            let Some(row) = row else {
-                return Ok(Ok(DevicePoll::Waiting("invalid_grant")));
+            let approved = match take(connection, device_code, client, now).await? {
+                Ok(approved) => approved,
+                Err(why) => return Ok(Ok(DevicePoll::Waiting(why))),
             };
-            let owner: String = row.try_get(0)?;
-            let scope: String = row.try_get(1)?;
-            let resource: String = row.try_get(2)?;
-            let account: Option<String> = row.try_get(3)?;
-            let denied = row.try_get::<i64, _>(4)? == 1;
-            let polled_at = row.try_get::<Option<i64>, _>(5)?.map(unsecs);
-            let expires_at = unsecs(row.try_get(6)?);
-            if owner != client {
+            // A machine's grant never becomes tokens, whoever polls for it.
+            if approved.machine.is_some() {
                 return Ok(Ok(DevicePoll::Waiting("invalid_grant")));
             }
-            // Expired, denied or approved: this poll is the grant's last.
-            if now >= expires_at || denied || account.is_some() {
-                sqlx::query("DELETE FROM oauth_devices WHERE hash = $1")
-                    .bind(hash(device_code))
-                    .execute(&mut *connection)
-                    .await?;
-            }
-            if now >= expires_at {
-                return Ok(Ok(DevicePoll::Waiting("expired_token")));
-            }
-            if denied {
-                return Ok(Ok(DevicePoll::Waiting("access_denied")));
-            }
-            let Some(account) = account else {
-                // One second of slack for a terminal that sleeps exactly the interval.
-                let early =
-                    polled_at.is_some_and(|at| now.saturating_add(1) < at + DEVICE_INTERVAL);
-                sqlx::query("UPDATE oauth_devices SET polled_at = $1 WHERE hash = $2")
-                    .bind(secs(now))
-                    .bind(hash(device_code))
-                    .execute(&mut *connection)
-                    .await?;
-                return Ok(Ok(DevicePoll::Waiting(if early {
-                    "slow_down"
-                } else {
-                    "authorization_pending"
-                })));
-            };
+            let account = approved.account;
             let tenant = self
                 .enter(connection, crate::store::Lookup::Account(&account))
                 .await?
@@ -282,11 +318,115 @@ impl Accounts {
             // them: its family has no end but disuse (`None`), as before AI sessions had one.
             let tokens = self
                 .mint(
-                    connection, &tenant, &family, fresh, client, &account, &scope, &resource, None,
+                    connection,
+                    &tenant,
+                    &family,
+                    fresh,
+                    client,
+                    &account,
+                    &approved.scope,
+                    &approved.resource,
+                    None,
                     now,
                 )
                 .await?;
             Ok(Ok(DevicePoll::Tokens(tokens)))
         })?
     }
+
+    /// A machine's poll (RFC 8628 §3.4 on the hub's own endpoint): the account that approved
+    /// it and the name it asked for, once; otherwise why not yet, or not at all.
+    pub async fn poll_machine_device(&self, device_code: &str) -> BridgeResult<MachinePoll> {
+        self.poll_machine_device_at(device_code, now_secs()).await
+    }
+
+    pub(crate) async fn poll_machine_device_at(
+        &self,
+        device_code: &str,
+        now: u64,
+    ) -> BridgeResult<MachinePoll> {
+        transaction!(&self.store, |connection| {
+            let approved = match take(connection, device_code, MACHINE_CLIENT, now).await? {
+                Ok(approved) => approved,
+                Err(why) => return Ok(Ok(MachinePoll::Waiting(why))),
+            };
+            let Some(machine) = approved.machine else {
+                return Ok(Ok(MachinePoll::Waiting("invalid_grant")));
+            };
+            self.enter(connection, crate::store::Lookup::Account(&approved.account))
+                .await?;
+            Ok(match account_in(connection, &approved.account).await? {
+                Some(found) if found.disabled_at.is_some() => {
+                    Err(account_disabled(&approved.account))
+                }
+                Some(found) if !self.lapsed(&found, now) => Ok(MachinePoll::Approved {
+                    account: found,
+                    machine,
+                }),
+                _ => Ok(MachinePoll::Waiting("invalid_grant")),
+            })
+        })?
+    }
+}
+
+/// The grant `device_code` names for `client`, approved: it is gone after this poll, as it
+/// is once denied or expired. Otherwise why not (RFC 8628 §3.5), with this poll's time kept
+/// for `slow_down`.
+async fn take(
+    connection: &mut AnyConnection,
+    device_code: &str,
+    client: &str,
+    now: u64,
+) -> Result<Result<Approved, &'static str>, sqlx::Error> {
+    let row = sqlx::query(
+        "SELECT client, scope, resource, account, denied, polled_at, expires_at, machine
+         FROM oauth_devices WHERE hash = $1",
+    )
+    .bind(hash(device_code))
+    .fetch_optional(&mut *connection)
+    .await?;
+    let Some(row) = row else {
+        return Ok(Err("invalid_grant"));
+    };
+    let owner: String = row.try_get(0)?;
+    let account: Option<String> = row.try_get(3)?;
+    let denied = row.try_get::<i64, _>(4)? == 1;
+    let polled_at = row.try_get::<Option<i64>, _>(5)?.map(unsecs);
+    let expires_at = unsecs(row.try_get(6)?);
+    if owner != client {
+        return Ok(Err("invalid_grant"));
+    }
+    // Expired, denied or approved: this poll is the grant's last.
+    if now >= expires_at || denied || account.is_some() {
+        sqlx::query("DELETE FROM oauth_devices WHERE hash = $1")
+            .bind(hash(device_code))
+            .execute(&mut *connection)
+            .await?;
+    }
+    if now >= expires_at {
+        return Ok(Err("expired_token"));
+    }
+    if denied {
+        return Ok(Err("access_denied"));
+    }
+    let Some(account) = account else {
+        // One second of slack for a terminal that sleeps exactly the interval.
+        let early = polled_at.is_some_and(|at| now.saturating_add(1) < at + DEVICE_INTERVAL);
+        sqlx::query("UPDATE oauth_devices SET polled_at = $1 WHERE hash = $2")
+            .bind(secs(now))
+            .bind(hash(device_code))
+            .execute(&mut *connection)
+            .await?;
+        return Ok(Err(if early {
+            "slow_down"
+        } else {
+            "authorization_pending"
+        }));
+    };
+    Ok(Ok(Approved {
+        account,
+        scope: row.try_get(1)?,
+        resource: row.try_get(2)?,
+        machine: row.try_get(7)?,
+    }))
 }

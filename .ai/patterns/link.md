@@ -206,7 +206,8 @@ match serde_json::from_str::<LinkFrame>(&text) {
      audit write raises the operator alert (`Audit::record_after`, D1) instead of failing it.
 10. **Lifecycle steps are idempotent and say what happened.**
     - `enroll` again with the same hub, device and key succeeds with no network call
-      (`run/mod.rs` `already_enrolled`).
+      (`run/mod.rs` `already_enrolled`); `connect` on a machine already joined to the same
+      hub asks for no approval (`run/connect.rs` `already_joined`).
     - A reconnect replaces the old session (`serve.rs` `Links::serve`).
     - A second update request while one runs returns the current status (`update/mod.rs`
       `Updater::request`).
@@ -220,6 +221,8 @@ match serde_json::from_str::<LinkFrame>(&text) {
       charset check first, so it is safe in YAML whether or not the template quotes it
       (`compose.rs` `file`).
     - Every placeholder is filled. The code appears exactly once and never on a command line.
+      The `/add` scripts (`join/http.rs`) carry no code at all: the person's approval on
+      `/device` is what lets the machine in (free-edition plan, D2).
     - Neither a template nor an installer it downloads carries a machine- or person-specific
       path or default. Windows installs under `$env:DEVAGOTCHI_ROOT`, else
       `%LOCALAPPDATA%\Devagotchi`.

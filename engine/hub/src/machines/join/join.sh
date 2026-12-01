@@ -2,15 +2,18 @@
 # devagotchi: join this Linux machine to @HUB@ as "@DEVICE@".
 # Served by the hub for one join code; the code works once and expires 15 minutes after it
 # was issued. Every download is checked against the checksum written here by the hub.
-# Extra arguments go to install-devagotchi.sh: curl -fsSL <url> | sudo sh -s -- --workspace /srv/work
+# As yourself (no sudo) it installs for you and starts with the computer through a systemd
+# user service where there is one; with sudo it installs for a dedicated account that runs
+# from boot (a server). Extra arguments go to install-devagotchi.sh:
+#   curl -fsSL <url> | sh -s -- --workspace ~/work
 set -eu
 hub='@HUB@'
 device='@DEVICE@'
 version='@VERSION@'
 say() { printf 'devagotchi join: %s\n' "$*" >&2; }
 [ "$(uname -s)" = Linux ] || { say "this one is for Linux; on Windows run in PowerShell: irm <the same URL>.ps1 | iex"; exit 1; }
-[ "$(id -u)" = 0 ] || { say "run it as root: curl -fsSL <the same URL> | sudo sh"; exit 1; }
-for tool in curl sha256sum tar xz bash systemctl; do
+if [ "$(id -u)" = 0 ]; then scope=system; else scope=user; fi
+for tool in curl sha256sum tar xz bash; do
     command -v "$tool" >/dev/null 2>&1 || { say "needs $tool"; exit 1; }
 done
 case "$(uname -m)" in
@@ -29,7 +32,7 @@ archive=devagotchi-$target.tar.xz
 get install-devagotchi.sh '@SHA_INSTALLER@'
 get "$archive" "$sum"
 echo "$sum  $archive" > "$work/$archive.sha256"
-say "installing devagotchi $version and joining $hub as $device"
-printf '%s\n' '@CODE@' | bash "$work/install-devagotchi.sh" --version "$version" --artifact-dir "$work" \
+say "installing devagotchi $version ($scope) and joining $hub as $device"
+printf '%s\n' '@CODE@' | bash "$work/install-devagotchi.sh" --scope "$scope" --version "$version" --artifact-dir "$work" \
     --hub "$hub" --device "$device" --enroll --exec-policy account "$@"
 say "done: @NAME@ is connected to $hub and starts with the computer. Tell your AI to use \"@NAME@\"."

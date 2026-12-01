@@ -81,6 +81,15 @@ pub fn llms_ctx<'a>(ctx: Ctx<'a>, public_url: &str) -> Ctx<'a> {
         .with("join_linux", join("linux"))
         .with("join_windows", join("windows"))
         .with("join_docker", join("docker"))
+        .with("join_server", join("server"))
+        .with(
+            "add_linux",
+            crate::machines::join::http::add_line(hub, "linux", "<name>"),
+        )
+        .with(
+            "add_windows",
+            crate::machines::join::http::add_line(hub, "windows", "<name>"),
+        )
 }
 
 /// `ctx` with what the MCP instructions name: this hub, its docs and its `/llms.txt`.

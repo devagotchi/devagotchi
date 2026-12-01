@@ -117,10 +117,13 @@ fn code_page(hub: &str, name: &str, stored: &str, code: &str, joinable: bool) ->
     let (hub, name, stored, code) = (escape(hub), escape(name), escape(stored), escape(code));
     let how = if joinable {
         format!(
-            "<p>Paste one line on that machine. It installs {product}, gives the machine its own \
-key, joins it as <strong>{name}</strong> and starts it, now and after every restart. The line \
-works once, until {until}; this page is the only place it is shown.</p>\
-<h2>Linux</h2><pre class=\"what\">curl -fsSL {hub}/join/{code} | sudo sh</pre>\
+            "<p>Paste one line on that machine. It installs {product} for the user who runs it, gives \
+the machine its own key, joins it as <strong>{name}</strong> and starts it, now and with the \
+computer. The line works once, until {until}; this page is the only place it is shown.</p>\
+<h2>Linux</h2><p class=\"meta\">No sudo needed:</p>\
+<pre class=\"what\">curl -fsSL {hub}/join/{code} | sh</pre>\
+<p class=\"meta\">A server, for a dedicated account that runs from boot: the same line with \
+<code>| sudo sh</code>.</p>\
 <h2>Windows</h2><p class=\"meta\">In PowerShell (no administrator needed):</p>\
 <pre class=\"what\">irm {hub}/join/{code}.ps1 | iex</pre>"
         )
@@ -129,7 +132,7 @@ works once, until {until}; this page is the only place it is shown.</p>\
             "<p>This code adds one machine as <strong>{name}</strong>. It works once, until {until}, and \
 this page is the only place it is shown.</p><pre class=\"what\">{code}</pre>\
 <h2>Linux</h2><p class=\"meta\">With the {product} installer on that machine:</p>\
-<pre class=\"what\">echo {code} | sudo ./install-devagotchi.sh --hub {hub} --device {stored} --enroll --exec-policy account</pre>\
+<pre class=\"what\">echo {code} | ./install-devagotchi.sh --hub {hub} --device {stored} --enroll --exec-policy account</pre>\
 <h2>Windows</h2><p class=\"meta\">In PowerShell, next to the installer:</p>\
 <pre class=\"what\">$env:DEVAGOTCHI_ENROLL_CODE = '{code}'; .\\install-devagotchi.ps1 -Autostart -ExecPolicy account -Hub {hub} -Device {stored}; Remove-Item Env:\\DEVAGOTCHI_ENROLL_CODE</pre>"
         )
@@ -213,8 +216,9 @@ pub async fn add_json(
     let hub = state.hub.config.public_url.trim_end_matches('/');
     let commands = state.hub.downloads.is_some().then(|| {
         serde_json::json!({
-            "linux": format!("curl -fsSL {hub}/join/{code} | sudo sh"),
-            "windows": format!("irm {hub}/join/{code}.ps1 | iex"),
+            "linux": crate::mcp::join_line(hub, "linux", &code),
+            "windows": crate::mcp::join_line(hub, "windows", &code),
+            "server": crate::mcp::join_line(hub, "server", &code),
         })
     });
     json_reply(

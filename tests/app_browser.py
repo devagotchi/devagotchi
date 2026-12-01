@@ -210,7 +210,8 @@ def main() -> int:
             ai.finish()
             added = ai.tool("machine_add", {"name": "desk"})
             assert not added.get("isError"), added
-            link_machine(args.devagotchi, url, added["structuredContent"]["linux"], work, processes)
+            # The join code's line (`server`); the code-free Linux line is first_connect_browser.py's.
+            link_machine(args.devagotchi, url, added["structuredContent"]["server"], work, processes)
             for _ in range(60):
                 listed = ai.tool("machines")["structuredContent"]["machines"]
                 if any(m["name"] == "desk" and m["status"] == "online" for m in listed):

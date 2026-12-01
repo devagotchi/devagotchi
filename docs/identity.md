@@ -151,11 +151,13 @@ Each of those writes the hash-chained audit (`audit.sqlite3`) and an `identity_e
 
 A join code is `dvg-` plus 32 lowercase hex, 15 minutes, single-use, bound to the account that called `machine_add` or the web form (`devices.rs`). Fetching a script does not spend it. Enroll spends it. The code is not a shell argument; the script passes it on stdin or in the environment.
 
+On a hub with its own accounts, `machine_add`'s Linux and Windows lines carry no code: `curl -fsSL {hub}/add/{name} \| sh` and `irm {hub}/add/{name}.ps1 \| iex` install for the user who runs them (no sudo, no administrator), then `devagotchi link connect` asks `/join/device` for a device grant (RFC 8628, the same `oauth_devices` store `devagotchi login` uses, `machine` naming the machine). The machine shows a code; its person approves it on `/device`, signed in; the poll at `/join/device/token` answers with a join code issued to the approving account, which the link spends like any other (`machines/join/http.rs`). The grant never becomes tokens, so the machine holds no person's token. `machine_add`'s `approve` names `/device`, and its `server` field is the code's `sudo` line.
+
 `machine_add` and the web UI return every way to use that one code:
 
 | Way | What the person or the AI runs |
 |---|---|
-| Linux | `curl -fsSL {hub}/join/{code} \| sudo sh` — systemd user units, root once for the install |
+| Linux | `curl -fsSL {hub}/join/{code} \| sh` — installs for the user who runs it, no sudo, systemd user units that start with the computer; with `\| sudo sh` a dedicated account from boot (a server) |
 | Windows | `irm {hub}/join/{code}.ps1 \| iex` — current-user install, no administrator |
 | Docker Compose | `curl -fsSL {hub}/join/{code}.compose.yml -o compose.yml && docker compose -f compose.yml up -d`: a machine that stays running: `broker` (the hub's binary on Debian, so it has a shell, working in `./work`), `link`, and a one-shot `enroll` with the code only in its environment, all from the image of the hub's build (`ghcr.io/devagotchi/devagotchi:sha-<short>` for `main-<short>`, the version for a release; a `dev` hub has none and answers 409). A second `up -d` is harmless: `link enroll` succeeds without the code when its key is already enrolled. It updates with its image, never by itself: `machine_update` refuses it, and the hourly round passes it by (`machines/join/compose.rs`) |
 | Proxmox or Incus host | `{hub}/join/{code}.host.sh` — the Linux installer on the host itself, not inside a guest, so the broker is the host's |

@@ -12,7 +12,7 @@ from this binary (`downloads`). Then, as a person and their AI would:
    pick (no Mac), no Sign in anywhere, never a `<meta refresh>`.
 3. "Get my command" is pressed: the page shows the one line with a Copy button.
 4. A real machine enrolls through that line: with `--machine join` the line runs exactly as
-   shown (`curl … | sudo sh`, CI); with `--machine link` (the default, for a machine without
+   shown (`curl … | sh`, no sudo: it installs for the runner's user, CI); with `--machine link` (the default, for a machine without
    root and systemd) a broker and `devagotchi link enroll` take the code from that line.
 5. The page ticks the step in place, without reloading, and offers to keep the account.
    A second AI client joins: the AI starts "Connect ChatGPT", the person presses the page's
@@ -112,7 +112,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--devagotchi", required=True, help="absolute path of the binary")
     parser.add_argument("--machine", choices=["link", "join"], default="link",
-                        help="join: run the page's line as is (needs sudo and systemd)")
+                        help="join: run the page's line as is (Linux; installs for this user, no sudo)")
     parser.add_argument("--allow-skip", action="store_true",
                         help="exit 0 when Playwright is missing instead of failing")
     parser.add_argument("--channel", default=None,
@@ -213,7 +213,7 @@ def main() -> int:
             page.locator("#get-command-1").click()
             page.wait_for_url(re.compile(r".*/go/dgw_[^#]*#step-1$"))
             line = page.locator("#command-1").inner_text().strip()
-            assert re.fullmatch(rf"curl -fsSL {re.escape(url)}/join/dvg-[0-9a-f]{{32}} \| sudo sh", line), line
+            assert re.fullmatch(rf"curl -fsSL {re.escape(url)}/join/dvg-[0-9a-f]{{32}} \| sh", line), line
             assert page.locator("button.copy[data-copy=command-1]").is_visible()
             code = re.search(r"dvg-[0-9a-f]{32}", line).group(0)
             assert page.locator("#keep").is_hidden(), "nothing to keep before something worked"
@@ -333,7 +333,7 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 process.kill()
         if joined:
-            subprocess.run(["sudo", "bash", str(ROOT / "deploy/linux/install-devagotchi.sh"), "--uninstall"],
+            subprocess.run(["bash", str(ROOT / "deploy/linux/install-devagotchi.sh"), "--uninstall", "--scope", "user"],
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
     print("WORKFLOW BROWSER PASSED")
     return 0

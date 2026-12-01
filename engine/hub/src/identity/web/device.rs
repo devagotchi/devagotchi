@@ -9,6 +9,9 @@
 //!   the code matches their terminal (RFC 8628 §5.4).
 //! - `POST /device`: their answer, from this page alone (`Origin` and `Sec-Fetch-Site`, as
 //!   the consent page). The terminal's next poll at `/oauth/token` gets its tokens.
+//! - A machine joining without a join code (`MACHINE_CLIENT`, free-edition plan D2) is
+//!   approved on the same page, which names the machine; its poll is at `/join/device/token`
+//!   (`machines/join/http.rs`) and gets a join code for the approving account, not tokens.
 
 use axum::{
     Form, Json,
@@ -21,10 +24,13 @@ use serde_json::json;
 
 use super::oauth::{allow_any_origin, oauth_error, resource_for};
 use crate::web::{encode, pages, routes::see_other};
-use crate::{AppState, identity::accounts::oauth::normalize_user_code};
+use crate::{
+    AppState,
+    identity::accounts::oauth::{MACHINE_CLIENT, normalize_user_code},
+};
 
 /// What each RFC 8628 §3.5 answer means, for the terminal to show.
-pub(super) fn device_wait(why: &str) -> &'static str {
+pub(crate) fn device_wait(why: &str) -> &'static str {
     match why {
         "authorization_pending" => "waiting for the person to approve the code",
         "slow_down" => "polling too fast: wait the interval, and 5 seconds more",
@@ -43,6 +49,9 @@ pub(crate) async fn client_name(state: &AppState, id: &str) -> Result<Option<Str
     if id == CLI_CLIENT {
         // The terminal sign-in, by the site's name for it.
         return Ok(Some(format!("{} CLI", state.hub.config.site().name())));
+    }
+    if id == MACHINE_CLIENT {
+        return Ok(Some("A machine".to_string()));
     }
     let Some(hub) = state.passkeys.clone() else {
         return Ok(None);
@@ -80,6 +89,14 @@ pub async fn start(State(state): State<AppState>, Form(asked): Form<DeviceReques
         );
     };
     match client_name(&state, client).await {
+        // A machine asks at `/join/device`, with the name it joins as.
+        Ok(Some(_)) if client == MACHINE_CLIENT => {
+            return oauth_error(
+                StatusCode::UNAUTHORIZED,
+                "invalid_client",
+                "a machine asks at /join/device",
+            );
+        }
         Ok(Some(_)) => {}
         Ok(None) => {
             return oauth_error(
@@ -144,7 +161,7 @@ fn not_valid() -> Response {
     pages::message(
         StatusCode::BAD_REQUEST,
         "This code is not valid",
-        "It is mistyped, expired or already used. Run devagotchi login again for a new one.",
+        "It is mistyped, expired or already used. Run devagotchi login, or the machine's line, again for a new one.",
         Some(("/device", "Enter another code")),
     )
 }
@@ -191,7 +208,8 @@ pub async fn page(
             StatusCode::OK,
             "Sign in a terminal",
             "<h1>Sign in a terminal</h1>\
-<p>Enter the code your terminal shows after <code>devagotchi login</code>.</p>\
+<p>Enter the code your terminal shows after <code>devagotchi login</code>, or the one a \
+machine you are adding shows.</p>\
 <form method=\"get\" action=\"/device\"><p><label>Code \
 <input name=\"code\" autocomplete=\"off\" autocapitalize=\"characters\" spellcheck=\"false\" \
 placeholder=\"XXXX-XXXX\" maxlength=\"16\" required></label> \
@@ -215,6 +233,31 @@ placeholder=\"XXXX-XXXX\" maxlength=\"16\" required></label> \
         Err(()) => return crate::web::routes::unavailable(),
     };
     let shown = format!("{}-{}", &code[..4], &code[4..]);
+    let who = match &person {
+        Some(person) => pages::escape(person.name.as_deref().unwrap_or(&person.id)),
+        None => format!(
+            "your new {} account",
+            pages::escape(state.hub.config.site().name())
+        ),
+    };
+    let new = if person.is_none() {
+        crate::tenancy::web::hosted::new_account_note(&sign_in)
+    } else {
+        String::new()
+    };
+    if let Some(machine) = &pending.machine {
+        let body = format!(
+            "<h1>Add {machine}?</h1>\
+<p>A machine asks to join this hub as <strong>{machine}</strong>, for <strong>{who}</strong>. \
+Approved, it is yours: only your account reaches it, and it starts with the computer.</p>\
+<p>Continue only if the machine shows <strong>{shown}</strong>. Never approve a code someone else gave you.</p>\
+<form method=\"post\" action=\"/device\"><input type=\"hidden\" name=\"code\" value=\"{shown}\">\
+<p><button class=\"button primary\" name=\"decision\" value=\"approve\">Approve</button> \
+<button class=\"button\" name=\"decision\" value=\"deny\">Cancel</button></p></form>{new}",
+            machine = pages::escape(machine),
+        );
+        return with_form(pages::html(StatusCode::OK, "Add a machine", &body));
+    }
     let body = format!(
         "<h1>Sign in {app}?</h1>\
 <p><strong>{app}</strong> on another device asks to use this hub as <strong>{who}</strong>: every tool \
@@ -224,18 +267,6 @@ on the machines you reach, until you sign it out or it goes unused for {days} da
 <p><button class=\"button primary\" name=\"decision\" value=\"approve\">Approve</button> \
 <button class=\"button\" name=\"decision\" value=\"deny\">Cancel</button></p></form>{new}",
         app = pages::escape(&app),
-        who = match &person {
-            Some(person) => pages::escape(person.name.as_deref().unwrap_or(&person.id)),
-            None => format!(
-                "your new {} account",
-                pages::escape(state.hub.config.site().name())
-            ),
-        },
-        new = if person.is_none() {
-            crate::tenancy::web::hosted::new_account_note(&sign_in)
-        } else {
-            String::new()
-        },
         days = state
             .hub
             .config
@@ -272,6 +303,17 @@ pub async fn decide(
         );
     }
     let approve = form.decision == "approve";
+    // A machine's grant says so on the page that answers; looked up before it is decided.
+    let machine = match normalize_user_code(&form.code) {
+        Some(code) => match hub.accounts().pending_device(&code).await {
+            Ok(pending) => pending.and_then(|pending| pending.machine),
+            Err(error) => {
+                eprintln!("devagotchi-hub: account store: {}", error.message);
+                return crate::web::routes::unavailable();
+            }
+        },
+        None => None,
+    };
     let mut cookies = Vec::new();
     let person = match hub.who(&headers).await {
         Ok(Some(person)) => person,
@@ -323,6 +365,24 @@ pub async fn decide(
         .decide_device(&form.code, &person.id, approve)
         .await
     {
+        Ok(true) if approve && machine.is_some() => {
+            let machine = pages::escape(machine.as_deref().unwrap_or_default());
+            let mut page = pages::html(
+                StatusCode::OK,
+                "Your machine is approved",
+                &format!(
+                    "<h1>{machine} is approved</h1><p>It joins within a few seconds: it \
+shows up under your machines, and your AI sees it online.</p>\
+<p><a class=\"button\" href=\"/account\">Your machines</a></p>"
+                ),
+            );
+            for cookie in &cookies {
+                if let Ok(value) = HeaderValue::from_str(cookie) {
+                    page.headers_mut().append(header::SET_COOKIE, value);
+                }
+            }
+            page
+        }
         Ok(true) if approve => {
             if let Some(tenant) = &person.tenant {
                 let _ = hub
@@ -360,6 +420,12 @@ within a few seconds.</p>{offer}"
             &pages::site().messages.access.limit_title,
             &error.message,
             Some(("/account", "Your account")),
+        ),
+        Ok(true) if machine.is_some() => pages::message(
+            StatusCode::OK,
+            "Cancelled",
+            "The machine was not added.",
+            None,
         ),
         Ok(true) => pages::message(
             StatusCode::OK,

@@ -19,7 +19,7 @@ use crate::{config::AiSession, store::Lookup};
 
 mod access;
 mod device;
-pub use device::{DevicePoll, normalize_user_code};
+pub use device::{DevicePoll, MACHINE_CLIENT, MachinePoll, normalize_user_code};
 
 /// A registered client.
 #[derive(Debug, Clone, PartialEq, Eq)]

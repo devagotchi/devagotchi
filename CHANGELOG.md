@@ -36,6 +36,23 @@ install, not a production promotion. The gap that is still open is in
   (`details_omitted`). Through a hub they come from that hub process's memory of its newest
   1000 calls.
 
+### A machine joins with no sudo, approved in the browser (free-edition D2)
+
+- On a hub with its own accounts, `machine_add`'s Linux and Windows lines carry no code:
+  `curl -fsSL <hub>/add/<name> | sh` and `irm <hub>/add/<name>.ps1 | iex`. They install for
+  the user who runs them (no sudo, no administrator) and start with the computer; the
+  machine shows a code, and its person approves it on `<hub>/device` in the browser where
+  they are signed in. The approval is the hub's device grant (a `machine` column on
+  `oauth_devices`, migration 0047); it becomes a one-time join code for the approving
+  account, never tokens. New answer fields `approve` and `server` (the code's `sudo` line).
+- `install-devagotchi.sh --scope user` (the default without root): `~/.local/share/devagotchi`,
+  `~/.local/bin/devagotchi`, `systemd --user` units, lingering when the system allows it
+  without root, the background with a clear message when there is no user manager.
+  `--scope system` (the default as root) is the server install as before. `--connect` and
+  `devagotchi link connect` join by approval; the Windows installer takes `-Connect`.
+- The code lines from "Add a machine" and workflows lose `sudo`: `curl … /join/<code> | sh`
+  installs for the user; `| sudo sh` stays the server install.
+
 ### bebop, the rules devtool (B0)
 
 - A new crate, `devtool/bebop` (the `bebop` binary, never shipped: `dist = false`). A rule is

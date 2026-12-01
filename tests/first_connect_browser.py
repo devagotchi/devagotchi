@@ -12,8 +12,10 @@ as a person and their AI would:
    person saw exactly 2 hub pages (the sign-in page they opened, and the one they submitted),
    no Connect page.
 3. The client's tokens; MCP `whoami` has no `secure_url`.
-4. `machine_add`, and its Linux line run (`--machine join`: as is, `curl … | sudo sh`, CI;
-   `--machine link`, the default: a broker and `devagotchi link enroll` with its code).
+4. `machine_add`: its Linux line carries no code and no sudo (free-edition plan, D2). It runs
+   (`--machine join`: as is, `curl … | sh`, installing for this user, CI; `--machine link`,
+   the default: a broker and `devagotchi link connect`), the machine shows a code, and the
+   person approves it on `/device` in the same browser they signed up in.
 5. `machines` shows it online under its shown name, and its unregistered OAuth client is refused command access.
 
 Needs Python Playwright with its Chromium (tests/requirements-browser.txt). CI runs it on
@@ -24,14 +26,13 @@ ubuntu-24.04 (`e2e`); locally:
 
 import argparse
 import json
-import os
 import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 from analytics_browser import start
@@ -39,11 +40,33 @@ from operator_browser import ROOT, free_port, wait_ready
 from workflow_browser import Connector, downloads
 
 
+# The user code a machine shows (RFC 8628 §6.1's consonants, `XXXX-XXXX`).
+USER_CODE = re.compile(r"\b([BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4})\b")
+
+
+def shown_code(process: subprocess.Popen, said: list, timeout: float = 300) -> str:
+    """The code `process` shows on stderr, read on a thread that keeps every line in `said`."""
+    found = threading.Event()
+    code = []
+
+    def read():
+        for line in process.stderr:
+            said.append(line)
+            match = USER_CODE.search(line)
+            if match and not code:
+                code.append(match.group(1))
+                found.set()
+
+    threading.Thread(target=read, daemon=True).start()
+    assert found.wait(timeout), "".join(said)[-3000:]
+    return code[0]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--devagotchi", required=True, help="absolute path of the binary")
     parser.add_argument("--machine", choices=["link", "join"], default="link",
-                        help="join: run the Linux line as is (needs sudo and systemd)")
+                        help="join: run the Linux line as is (Linux; installs for this user, no sudo)")
     parser.add_argument("--allow-skip", action="store_true",
                         help="exit 0 when Playwright is missing instead of failing")
     parser.add_argument("--channel", default=None,
@@ -109,51 +132,62 @@ def main() -> int:
             assert len(hub_pages) == 2, hub_pages
             assert seen[-1].startswith(ai.redirect), seen
             print("PASS sign up went straight back to the app with a code: exactly 2 hub pages, no Connect")
+
+            # 3. Tokens, and whoami: nothing to secure.
+            ai.finish()
+            me = ai.tool("whoami")
+            assert not me.get("isError"), me
+            assert "secure_url" not in me["structuredContent"], me
+            print("PASS the app's token works and whoami has no secure_url")
+
+            # 4. machine_add: no code and no sudo in the Linux line; the machine shows a code.
+            added = ai.tool("machine_add", {"name": "desk"})
+            assert not added.get("isError"), added
+            result = added["structuredContent"]
+            line = result["linux"]
+            assert line == f"curl -fsSL {url}/add/desk | sh", line
+            assert result["approve"] == f"{url}/device", result
+            said = []
+            if args.machine == "join":
+                machine = subprocess.Popen(["bash", "-c", line], stdin=subprocess.DEVNULL,
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+                joined = True
+            else:
+                workspace = work / "workspace"
+                workspace.mkdir()
+                (work / "broker.json").write_text(json.dumps({
+                    "workspace": str(workspace), "exec_policy": "account",
+                    "output_limit_bytes": 65536, "max_operations": 16, "max_concurrent": 2,
+                }))
+                broker, ready = start([args.devagotchi, "broker", "run", "--state-dir",
+                                       str(work / "broker-state"), "--config",
+                                       str(work / "broker.json")], "broker", work)
+                processes.append(broker)
+                endpoint = ready.split("ready:", 1)[1].strip()
+                machine = subprocess.Popen(
+                    [args.devagotchi, "link", "connect", "--hub", url, "--device", "desk",
+                     "--broker", endpoint, "--state-dir", str(work / "link-state")],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                )
+            processes.append(machine)
+            user_code = shown_code(machine, said)
+            print(f"PASS the machine shows a code to approve: {user_code}")
+
+            # The person approves it in the browser they signed up in.
+            page.goto(f"{url}/device?code={user_code}")
+            text = page.inner_text("main")
+            assert "Add desk?" in text and user_code in text, text
+            page.locator("button[value=approve]").click()
+            page.wait_for_load_state()
+            assert "desk is approved" in page.inner_text("main"), page.inner_text("main")
+            assert machine.wait(timeout=600) == 0, "".join(said)[-3000:]
+            print("".join(said)[-3000:], file=sys.stderr)
+            if args.machine == "link":
+                linked, _ = start([args.devagotchi, "link", "run", "--state-dir",
+                                   str(work / "link-state")], "link", work)
+                processes.append(linked)
+            print("PASS approved in the browser; machine_add's Linux line finished")
             browser.close()
-
-        # 3. Tokens, and whoami: nothing to secure.
-        ai.finish()
-        me = ai.tool("whoami")
-        assert not me.get("isError"), me
-        assert "secure_url" not in me["structuredContent"], me
-        print("PASS the app's token works and whoami has no secure_url")
-
-        # 4. machine_add, and its Linux line.
-        added = ai.tool("machine_add", {"name": "desk"})
-        assert not added.get("isError"), added
-        line = added["structuredContent"]["linux"]
-        code = re.search(r"dvg-[0-9a-f]{32}", line).group(0)
-        if args.machine == "join":
-            ran = subprocess.run(["bash", "-c", line], stdin=subprocess.DEVNULL,
-                                 capture_output=True, text=True, timeout=600)
-            print(ran.stderr[-3000:], file=sys.stderr)
-            assert ran.returncode == 0, ran.stdout[-2000:]
-            joined = True
-        else:
-            script = urllib.request.urlopen(f"{url}/join/{code}", timeout=10).read().decode()
-            device = re.search(r"^device='([a-z0-9-]+)'$", script, re.M).group(1)
-            workspace = work / "workspace"
-            workspace.mkdir()
-            (work / "broker.json").write_text(json.dumps({
-                "workspace": str(workspace), "exec_policy": "account",
-                "output_limit_bytes": 65536, "max_operations": 16, "max_concurrent": 2,
-            }))
-            broker, ready = start([args.devagotchi, "broker", "run", "--state-dir",
-                                   str(work / "broker-state"), "--config",
-                                   str(work / "broker.json")], "broker", work)
-            processes.append(broker)
-            endpoint = ready.split("ready:", 1)[1].strip()
-            enrolled = subprocess.run(
-                [args.devagotchi, "link", "enroll", "--hub", url, "--device", device,
-                 "--broker", endpoint, "--state-dir", str(work / "link-state")],
-                capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
-                env={**os.environ, "DEVAGOTCHI_ENROLL_CODE": code},
-            )
-            assert enrolled.returncode == 0, enrolled.stderr
-            linked, _ = start([args.devagotchi, "link", "run", "--state-dir",
-                               str(work / "link-state")], "link", work)
-            processes.append(linked)
-        print("PASS machine_add's Linux line ran")
 
         # 5. Enrollment is visible but does not grant execution authority.
         online = []
@@ -175,7 +209,7 @@ def main() -> int:
             except subprocess.TimeoutExpired:
                 process.kill()
         if joined:
-            subprocess.run(["sudo", "bash", str(ROOT / "deploy/linux/install-devagotchi.sh"), "--uninstall"],
+            subprocess.run(["bash", str(ROOT / "deploy/linux/install-devagotchi.sh"), "--uninstall", "--scope", "user"],
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
     print("FIRST CONNECT BROWSER PASSED")
     return 0

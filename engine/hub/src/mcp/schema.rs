@@ -80,7 +80,10 @@ pub struct MachineAdded {
     pub name: String,
     pub code: String,
     pub expires_at: u64,
+    /// No sudo: installs for the user who runs it and starts with the computer; the machine
+    /// shows a code the user approves at `approve`, then `machines` shows it online.
     pub linux: String,
+    /// No administrator: as `linux`, for Windows PowerShell.
     pub windows: String,
     /// Compose file URL. The code is the same single-use join token.
     pub docker: String,
@@ -88,6 +91,14 @@ pub struct MachineAdded {
     pub host: String,
     /// Tarball plus `devagotchi link enroll`, code on stdin.
     pub manual: String,
+    /// Where the user approves the code the `linux` or `windows` line's machine shows,
+    /// signed in to this hub.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approve: Option<String>,
+    /// A server: with sudo, installs for a dedicated account that runs from boot, joining
+    /// with the code (no approval step).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub server: Option<String>,
 }
 
 /// An organisation the caller belongs to, as `whoami` lists it.

@@ -27,6 +27,7 @@ pub(crate) struct World {
     pub(crate) accounts: Arc<Accounts>,
     pub(crate) config: Arc<HubConfig>,
     pub(crate) audit: Arc<Audit>,
+    pub(crate) links: Arc<Links>,
     _dir: tempfile::TempDir,
 }
 
@@ -99,15 +100,18 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
             ),
             config: config.clone(),
             audit: audit.clone(),
-            links,
+            links: links.clone(),
         },
         issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: None,
         passkeys: HubSignIn::new(config.clone(), accounts.clone()).map(Arc::new),
     };
     assert!(state.passkeys.is_some());
+    // The join routes are merged where the hub serves (`serve`), not in `router`; the
+    // machine's device grant (`/join/device`) is one of them.
     let app = router(true, state.hub.config.multi_tenant())
         .layer(axum::middleware::from_fn_with_state(state.clone(), bar))
+        .merge(crate::machines::join::routes())
         .with_state(state);
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     Some(World {
@@ -119,6 +123,7 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
         accounts,
         config,
         audit,
+        links,
         _dir: dir,
     })
 }

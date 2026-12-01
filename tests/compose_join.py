@@ -12,8 +12,10 @@ Runs against a deploy/compose stack already up from the hub image this commit bu
    Their AI client connects (dynamic registration, Connect, PKCE) and calls
    `machine_add`. The Windows line's script names the checksum of both Windows builds and
    of the PowerShell installer, as served.
-3. The Linux line runs exactly as `machine_add` gave it (`curl -fsSL … | sudo sh`): it
-   installs the hub's own build, enrolls the machine and starts it.
+3. The server line runs exactly as `machine_add` gave it (`curl -fsSL … | sudo sh`, a
+   dedicated account from boot): it installs the hub's own build, enrolls the machine with
+   its code and starts it. (The no-sudo Linux line, approved in the browser, is
+   first_connect_browser.py's.)
 4. The machine is online. Its person registers and binds the AI agent, acknowledges the
    execution policy and approves the agent's request; unapproved execution and agent
    self-approval are refused. The AI runs a command with `run`, and the machine runs the
@@ -221,8 +223,11 @@ def main() -> int:
     added = person.tool("machine_add", {"name": "joined"})
     assert not added.get("isError"), added
     machine = added["structuredContent"]
-    assert machine["linux"] == f"curl -fsSL {hub}/join/{machine['code']} | sudo sh", machine
-    assert machine["windows"] == f"irm {hub}/join/{machine['code']}.ps1 | iex", machine
+    # The person's own lines carry no code: the machine shows one to approve on /device.
+    assert machine["linux"] == f"curl -fsSL {hub}/add/joined | sh", machine
+    assert machine["windows"] == f"irm {hub}/add/joined.ps1 | iex", machine
+    assert machine["approve"] == f"{hub}/device", machine
+    assert machine["server"] == f"curl -fsSL {hub}/join/{machine['code']} | sudo sh", machine
     status, _, script = call(f"{hub}/join/{machine['code']}.ps1")
     assert status == 200, (status, script)
     for name in ["devagotchi-x86_64-pc-windows-msvc.zip", "devagotchi-aarch64-pc-windows-msvc.zip",
@@ -230,15 +235,15 @@ def main() -> int:
         assert sums[name] in script, (name, script)
     assert "$version = '" + args.version + "'" in script, script
     assert not re.search(r"\$sum = ''", script), script
-    ok("an AI's machine_add gives both lines; the Windows script names both Windows builds as served")
+    ok("an AI's machine_add gives every line; the Windows script names both Windows builds as served")
 
-    # 3. The Linux line, exactly as given (fetching the scripts above spent nothing).
-    joined = subprocess.run(["bash", "-c", machine["linux"]], stdin=subprocess.DEVNULL,
+    # 3. The server line, exactly as given (fetching the scripts above spent nothing).
+    joined = subprocess.run(["bash", "-c", machine["server"]], stdin=subprocess.DEVNULL,
                             capture_output=True, text=True, timeout=600)
     print(joined.stderr[-4000:], file=sys.stderr)
     assert joined.returncode == 0, joined.stdout[-2000:]
-    assert f"installing devagotchi {args.version} and joining {hub}" in joined.stderr, joined.stderr
-    ok("the Linux line installed the hub's build and joined")
+    assert f"installing devagotchi {args.version} (system) and joining {hub}" in joined.stderr, joined.stderr
+    ok("the server line installed the hub's build and joined")
 
     # 4. Online, then registered and explicitly approved before command execution.
     online(person, "joined")

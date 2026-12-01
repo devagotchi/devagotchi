@@ -177,7 +177,7 @@ async fn the_one_line_joins_once_and_downloads_only_what_the_hub_vouches_for() {
         .unwrap()
         .to_string();
     assert!(
-        page.contains(&format!("curl -fsSL {}/join/{code} | sudo sh", w.url)),
+        page.contains(&format!("curl -fsSL {}/join/{code} | sh", w.url)),
         "{page}"
     );
     assert!(
@@ -318,6 +318,13 @@ async fn api_add_machine_is_bearer_only_and_the_code_joins_for_that_account() {
     assert_eq!(body["name"], "laptop");
     assert_eq!(
         body["commands"]["linux"],
+        format!(
+            "curl -fsSL {}/join/{code} | sh",
+            w.url.trim_end_matches('/')
+        )
+    );
+    assert_eq!(
+        body["commands"]["server"],
         format!(
             "curl -fsSL {}/join/{code} | sudo sh",
             w.url.trim_end_matches('/')

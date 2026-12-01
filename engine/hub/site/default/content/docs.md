@@ -39,12 +39,16 @@ operator set up.
 Ask your AI to add one: a server, a PC or a laptop. It calls `workflow_start` and hands you
 one setup link that needs no sign-in: press one button, paste one line on that machine, and
 your AI follows each step until the machine is online. Or it calls `machine_add`, which
-returns a one-time code and the line for each system: Linux (x86_64 and ARM64, systemd),
-Windows (PowerShell, no administrator) and Docker Compose. Signed in, you can also add one
-from your account page.
+returns the line for each system: Linux (x86_64 and ARM64, no sudo) and Windows
+(PowerShell, no administrator), which show a code on the machine that you approve on this
+hub's `/device` page, signed in; and a one-time code for Docker Compose and for a server
+that runs {product} as a dedicated account from boot (with sudo). Signed in, you can also
+add one from your account page.
 
-The line installs {product}, gives the machine its own key, and starts the broker and its
-link, now and after every reboot. Nothing on the machine listens on the network.
+The line installs {product} for the user who runs it, gives the machine its own key, and
+starts the broker and its link, now and with the computer (on Linux through a systemd user
+service; where the system lets a user's services run with nobody logged in, from boot).
+Nothing on the machine listens on the network.
 
 ## For AI agents
 
