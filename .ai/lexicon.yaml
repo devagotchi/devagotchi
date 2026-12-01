@@ -223,6 +223,12 @@ terms:
     where: [engine/hub/src/identity/web/ai_session.rs]
     also: [ride the session, "for the next x hours"]
 
+  - term: ROTI
+    plain: "return on token investment: what the user gets for every token a tool call costs"
+    means: "measure tokens per call and per tool list, then cut duplicates, fluff and oversized pages and images; shown in the devtools page"
+    where: [.ai/dev/plans/token-economy.md]
+    also: [token cost, token budget, "filter fluff", "concise answers", context cost]
+
   - term: test proves one claim
     plain: "a test's name says what it proves, and it fails if that is false"
     means: "falsifiable test names, no hidden skips, store tests required in CI (G13)"

@@ -63,10 +63,12 @@ runtime/devagotchi/src/main.rs               Some("render") => devagotchi_docume
 - A format never gets a fourth verb. A new job is an option of one of the three.
 - `read`: what is in it, paged. `write`: a new file from content or from a source file.
   `edit`: an existing file changed, guarded by `expected_sha256`, in place or into `output_path`.
-- Desktop Commander reads documents through `read_file` and edits them through `edit_block`.
-  Here `read_file` on a `.pdf`, `.xlsx` or `.docx` refuses `use_document_tool` with the right
-  tool in `next`, and `get_file_info` adds pages or sheets. Desktop Commander's page operations
-  in `write_pdf` are `edit_pdf` here; its description says so.
+- `read_file` reads documents too, as Desktop Commander's does (operator, 2026-12-01): on a
+  `.pdf`, `.xlsx` or `.docx` it answers with the same reader as `read_<format>`, choosing the
+  cheapest representation that keeps what the model needs (text for text-rich pages, a page
+  image sized to a token budget for scans, charts and forms), and says which it chose and what
+  it cost (documents plan DOC7, token-economy plan). `get_file_info` adds pages or sheets.
+  Desktop Commander's page operations in `write_pdf` are `edit_pdf` here; its description says so.
 
 **D2. The format crate decides nothing about the machine.** `engine/documents` takes bytes and
 an input, and returns bytes, an answer, or a coded refusal. No `std::fs` or `std::env` outside
@@ -107,16 +109,17 @@ and `created`, like `FileWritten`, plus the format's counts (`pages`, `sheets`, 
 
 **D7. One refusal list for the family.** Shared codes: `document_too_large`, `document_damaged`,
 `document_encrypted`, `document_limit` (naming the bound), `format_unsupported` (naming the
-format), `render_failed`, `render_timeout`, `use_document_tool`. A format adds a code only for a
+format), `render_failed`, `render_timeout`. A format adds a code only for a
 meaning no other format has. The broker answers `{code, message}`; `next` comes from one table in
 the contracts, mapped on both surfaces, as `ConfigRefusal::of` does.
 
 **D8. Fonts come from the pack, by role.** Writers pick faces by role (`text`, `math`, `mono`,
 `ui`) from `fonts.json`, never by a file name in code. Folders are named by role (`core` is a
 forbidden folder name). Each font ships with its license file in `fonts/LICENSES/`.
-typst-assets' own fonts stay off (GUST and GPL licenses `cargo deny` cannot see). The pack sits
-at `share/devagotchi/fonts` beside the installed binary, and at `/usr/share/devagotchi/fonts`
-in the hub image (`fonts::BUILT_IN`).
+typst-assets' own fonts stay off (GUST and GPL licenses `cargo deny` cannot see). The pack is
+embedded in the binary (`include_bytes!`, documents plan DOC1c), so every way of installing
+or running Devagotchi has it; `documents.fonts_dirs` in `broker.json` adds fonts, never
+replaces the pack.
 
 **D9. The UI is dumb and parallel.** If a screen shows a document job, its route folder uses the
 same names (`ui/src/routes/machines/documents/`), its types come from the generated client

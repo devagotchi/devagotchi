@@ -17,8 +17,8 @@
 ## Decisions
 
 1. **Nine tools, verb first** (pattern D1): `read_`, `write_`, `edit_` for `pdf`, `xlsx`,
-   `docx`. Desktop Commander overloads `read_file` and `edit_block`; here each tool has one
-   closed schema, and `read_file` on a document refuses `use_document_tool` naming the right one.
+   `docx`, each with one closed schema. `read_file` also reads documents, as Desktop
+   Commander's does, with token-optimized representations (DOC7; operator, 2026-12-01).
 2. **One crate, `engine/documents`** (`devagotchi-documents`), bytes in and bytes out (D2).
 3. **Every job in the render child, outside the mutation gate, holding for its deadline** (D3).
 4. **Libraries** (pinned exactly; features as listed; each passes `cargo deny` before it lands):
@@ -43,6 +43,11 @@
    only check is that it loads and covers every role (operator, 2026-12-01: the sha256 and
    license allow-list machinery was more than the pack needs). Nothing downloaded at build or
    run time; nothing from the operator's `Fonts.zip` (no licenses).
+   **Embedded in the binary** (operator, 2026-12-01: "the correct work not the fastest"):
+   every install path then has the fonts (our installers, a hand-unpacked archive, the image,
+   self-update, a source build, later packages), with one source of truth instead of four
+   copy steps. About 5.3 MiB of binary; loaded only in the render child. DOC1c replaces the
+   delivery of increment 322.
 7. **Account hubs admit documents** (D10) in DOC6, with the same machinery P13 needs for search
    sessions; until then the hub tools refuse `not_granted` there.
 
@@ -103,12 +108,24 @@
   - Only a release proves: that dist's archives hold `fonts/fonts.json` (no local dist; CI's
     release build runs on tags), and the installers' CI checks run only in CI.
   - Not covered: the README's install line (dist's own installers) installs the binary alone,
-    so a machine installed that way has no pack until DOC2 decides how `devagotchi setup`
-    gets one.
+    so a machine installed that way has no pack. Resolved by DOC1c (embedded) and
+    free-edition D8 (one install line, ours).
   - Moves to DOC2: the broker's `render_timeout` and `render_failed` refusals and "the broker
     answers the next call" (`broker/tests/documents.rs`); DOC1 proves the child under the
     bounded primitive (a child past its deadline is a timeout, one past its memory cap
     fails, the next child answers).
+
+### DOC1c: the fonts embedded
+
+- `engine/documents/src/fonts/`: the pack's files and `fonts.json` embedded with
+  `include_bytes!`/`include_str!`; `fonts::load` returns the embedded faces plus any in
+  `documents.fonts_dirs`; `BUILT_IN`, the search order and `locate` removed.
+- Removed: dist `include` (`runtime/devagotchi/Cargo.toml`), `install_fonts` and
+  `Install-FontPack` with their CI checks, the Dockerfile's font copy, the archives in
+  `tests/machine_update_probe.py`. The UI's woff2 files are built into the UI bundle from
+  `engine/documents/fonts/web/` when the UI uses them.
+- Acceptance: a binary copied alone to an empty directory renders a PDF with every role's
+  font (DOC2's tests); the release binary's size before and after is recorded here.
 
 ### DOC2: PDF (`read_pdf`, `write_pdf`, `edit_pdf`), local surface
 
@@ -130,7 +147,7 @@
 - `engine/machine-engine/src/broker/documents/{mod.rs, pdf.rs}` and its rows in `Broker::handle`,
   `mutation()`, `answer()`.
 - `interfaces/mcp/src/adapter/documents_tools.rs`, registered in `adapter.rs`; `read_pdf` in
-  `UNTRUSTED` (`pattern.rs`); `read_file` on `.pdf` refuses `use_document_tool`.
+  `UNTRUSTED` (`pattern.rs`). `read_file` is unchanged here (DOC7).
 - Acceptance: the canonical three tests per verb; a Unicode round trip (Latin, Greek, Cyrillic)
   that the Go bridge printed as `?`; delete, insert, rotate and merge keep the expected page
   order; a measured compile time and peak memory for a 20-page document, written here.
@@ -185,6 +202,20 @@
   on the hub inputs.
 - Acceptance: the nine tools work through an account hub on Postgres; a revoked grant refuses
   the next call; P13's search sessions are admitted the same way or the row says why not.
+
+### DOC7: `read_file` reads documents, optimized for tokens
+
+- `read_file` on `.pdf`, `.xlsx`, `.docx` runs the format's reader in the render child and
+  answers in the cheapest representation that keeps what the model needs, with
+  `as: auto | text | images` and a page or range window:
+  - PDF, `auto`: text for pages with a usable text layer; a page image for scanned pages,
+    pages that are mostly charts or images, and pages whose extracted text is empty or
+    garbled; header and footer lines repeated on every page dropped once noted.
+  - Page images sized to a token budget (token-economy TOK5: ⌈w/28⌉ × ⌈h/28⌉, default 1,568).
+  - Excel: rows as a compact table, not JSON arrays of strings; Word: the outline or text.
+  - The answer names the representation chosen per page and its estimated tokens.
+- Acceptance: for a fixture set (prose, a scanned page, a chart page, a form), `auto` picks the
+  expected representation, and its tokens are at most the alternative's (TOK1's estimates).
 
 ## Risks
 

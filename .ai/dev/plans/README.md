@@ -32,6 +32,6 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 [Dormant machines and signing back in by a link](dormancy-and-reauth.md);
 [Connecting an AI: checkable permissions, and moving a guest account into yours](connect-scopes-and-guest-merge.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);
-[Documents on a machine: PDF, Excel and Word](documents.md); [PDF: write_pdf, read_pdf and the shared font pack (spec, approved 2026-11-30)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
+[Documents on a machine: PDF, Excel and Word](documents.md); [Token economy: every answer worth its tokens](token-economy.md); [PDF: write_pdf, read_pdf and the shared font pack (spec, approved 2026-11-30)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
 [v0.1.0 release readiness](v0.1-release-readiness.md).
 Broader product delivery remains in the [canonical release plan](../../../docs/implementation-and-release-plan.md).

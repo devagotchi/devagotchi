@@ -1,0 +1,108 @@
+# Token economy: every answer worth its tokens (ROTI)
+
+- Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json)
+- Issue / request: the operator, 2026-12-01: `read_file` reads documents with built-in
+  optimizations ("convert pdf to png and then send to AI"), devtools whose components show the
+  token processing, so tools are tuned for the user's return on token investment (ROTI), and an
+  MCP that "automatically filters fluff" with "clear concise instructions and information".
+- PR: not_created
+- Objective: measure what every tool call and the tool list cost in tokens, cut that cost
+  without losing what the model needs, and show it in a devtools page.
+- Non-goals: calling a provider's API to count tokens (the broker and `mcp` make no network
+  requests); per-client tuning beyond what clients document; billing.
+- Related: [documents.md](documents.md) (DOC7 is `read_file` on documents), the MCP tool
+  pattern ([mcp-tools.md](../../patterns/mcp-tools.md)), the typed UI API ([api.md](../../patterns/api.md)).
+
+## What was found (2026-12-01)
+
+Sources are cited; the claims marked "summary" came from a summary of a very long page and are
+re-checked when the milestone that relies on them is built.
+
+**In this code** (main at 8c79ef9):
+- **Every answer is sent twice.** rmcp's `CallToolResult::structured` (`rmcp-3.9.0/src/model.rs:4322`)
+  puts the compact JSON in a text block *and* in `structuredContent`, for every `Json<T>` tool
+  and every refusal. The repo's pattern requires it (`mcp-tools.md` O1).
+- **Process output is sent up to three times.** Each `OutputFrame` carries the bytes as
+  `bytes_base64` and as `text` (`platform/contracts/src/lib.rs:259`), every page also embeds a
+  full `OperationView`, and the whole answer is then doubled as above.
+- **The tool list is large.** Local `devagotchi mcp`: 32 tools, 11,935 characters of
+  descriptions plus 1,827 of instructions; the hub: 82 tools, 27,565 plus about 4,250. Input and
+  output schemas carry every field's doc comment and their own `$defs` copies: about 69,100
+  characters for the 27 broker tools, half of it descriptions. Several schema docs are notes
+  for developers (`engine/hub/src/mcp/schema.rs`), not for a model.
+- **Pages are generous:** `read_file` 24 KiB, `run` keeps 32 KiB, `read_multiple_files` has no
+  total cap (20 × 24 KiB), `read_image` returns the original image with no downscaling.
+- **Nothing measures size.** Usage stats count calls and failures; no bytes, no durations, no
+  token estimates, no tool-list size.
+
+**In the clients:**
+- Claude Code passes only the serialized `structuredContent` to the model when it is present;
+  the text block is dropped (anthropics/claude-code#79944, open, reproduced through 2.1.304).
+  Codex serializes `structured_content` to text and uses it instead of `content`
+  (openai/codex `codex-rs/protocol/src/models.rs`). A Cursor forum report says results with
+  only `structuredContent` are dropped. So the duplicate costs wire bytes everywhere, and the
+  two copies are not reliably the same thing to every client.
+- Claude Code (summary of code.claude.com/docs/en/mcp): a warning past 10,000 tokens, a
+  25,000-token default limit, text results past 50,000 characters saved to a file and replaced
+  by its path, descriptions and server instructions cut at 4,096 characters, tool search on by
+  default so only names and server instructions load at session start.
+- Images: Claude charges ⌈w/28⌉ × ⌈h/28⌉ visual tokens, capped at 1,568 tokens (1,568 px long
+  edge) on the standard tier and 4,784 (2,576 px) on the high-resolution tier of Claude 4.7 and
+  later (platform.claude.com/docs/en/build-with-claude/vision, read verbatim). A PDF page sent
+  to Claude costs its text (typically 1,500 to 3,000 tokens) plus an image (pdf-support page).
+  Embedded PDF blobs reach the model in Claude Code only as a saved path (claude-code#72271).
+- Anthropic's guidance (anthropic.com/engineering/writing-tools-for-agents): concise or
+  detailed responses chosen by the agent, sensible defaults, truncation that steers to narrower
+  calls, readable names over opaque ids. Tool definitions are part of the prompt cache prefix:
+  changing them mid-session invalidates it (prompt-caching docs), so the list stays stable
+  and in a fixed order.
+- No public Claude tokenizer exists offline; text tokens are estimated (about 4 characters per
+  token for English, more tokens per character on Claude 4.7's tokenizer and for non-Latin
+  scripts). Image tokens are exact from the formula.
+
+## Decisions
+
+1. **Measure before cutting** (TOK1). Every change below is judged by the numbers TOK1 records,
+   and each cut lands with its before and after.
+2. **One payload per answer** (TOK2). Recommended: the model-facing answer is one compact JSON
+   text block, and `structuredContent` and `outputSchema` are dropped. Every client then sees
+   the data exactly once, the wire halves, and the tool list loses its output schemas. Rust
+   keeps its typed answers; only the MCP wrapping changes. This changes `mcp-tools.md` O1 and
+   G4's "`structuredContent.code`" (refusals become `isError: true` with the same JSON in text),
+   so it waits for the operator's yes.
+3. **Concise by default, detail on request** (TOK4): heavy tools take `detail: concise | full`;
+   concise drops what the model rarely needs (base64 beside valid UTF-8 text, the embedded
+   `OperationView`, repeated paths); pages default smaller and say how to get more.
+4. **Images sized to their cost** (TOK5): the server downscales to a target token budget
+   (default: the standard tier's 1,568 px) and reports the exact visual tokens.
+5. **Estimates are labelled estimates**: text is `ceil(chars / 4)` scaled by a per-script
+   factor, images use the exact formula; nothing calls a provider.
+6. **The tool list has a budget** held by a shrink-only ratchet test (G12), per surface.
+
+## Milestones
+
+| Milestone | Task | Dependencies | Acceptance evidence | State |
+|---|---|---|---|---|
+| TOK1 | **Measure.** Each call records answer bytes, argument bytes, duration and estimated tokens (text and images separately) on both surfaces (`interfaces/mcp/src/recent.rs`, `ToolCall`, the hub's `ops/audit/details`, `UsageTally` sums); `get_usage_stats` and `get_recent_tool_calls` report them; the tools/list and instructions size per surface is measured and reported; a shrink-only budget test per surface (beside `pattern.rs::check_tools` and `engine/hub/src/mcp/output_schema.rs`) | none | the budget test fails when a description grows; a recorded baseline of every number in this plan | pending |
+| TOK2 | **One payload per answer** (decision 2, after the operator's yes): an answer wrapper replacing rmcp's `Json<T>` on both surfaces, refusals as `isError` with the same JSON text, `outputSchema` dropped; `mcp-tools.md` O1 and README G4 rewritten; `tests/mcp_protocol.py` updated | TOK1 | each tool's answer is one text block; bytes per answer halved in TOK1's numbers; Claude Code and Codex probes read the data | pending |
+| TOK3 | **Lean list:** schema field docs only where a field is not self-explaining, developer notes out of schemas, `$schema` keys and repeated `$defs` removed, each description at most 400 characters with its search words first, server instructions at most 2,000 characters and never repeating a description, tools in a fixed order | TOK1 | the budget test's baseline lowered with the before and after; no description over 400 characters | pending |
+| TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | pending |
+| TOK5 | **Images by budget:** `read_image` (and document page images) downscale to `max_tokens` (default 1,568) or `fidelity: high` (4,784), never upscale, report `width`, `height` and `visual_tokens` | TOK1 | a 4000×3000 image comes back at most 1,568 visual tokens; the reported count matches the formula | pending |
+| TOK6 | **Devtools:** an `ops` domain on the typed API (`ops/{model,http}.rs`: calls, tokens by tool and by session, tool-list cost) and a UI route `ui/src/routes/(app)/ops/tokens/` on ColdLight: a token meter, a cost table by tool, the tool-list cost, and a call's detail (arguments and output previews, bytes, estimated text tokens, visual tokens), every state in a story | TOK1 | the page renders the hub's real numbers; stories for loading, empty, full and refused | pending |
+
+## Risks
+
+- **Client behaviour changes without notice** (claude-code#79944 has no maintainer answer). TOK2's
+  single text block is the shape every client reads today; the MCP probes catch a regression.
+- **Estimates drift** from real counts (tokenizer changes, non-Latin text). They are labelled
+  estimates; images are exact.
+- **Concise defaults can hide something a model needed.** `detail: full` stays one call away,
+  and every truncation names it.
+
+## Verification receipts
+
+None yet.
+
+## Delivery
+
+Planned 2026-12-01. TOK1 can start at once; TOK2 waits for the operator's yes on decision 2.
