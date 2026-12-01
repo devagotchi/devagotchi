@@ -35,6 +35,25 @@ ignore = [
   # it comes in through rmcp 3.9 (the MCP SDK) and schemars 1's chrono support, so it leaves
   # when they move to jiff or time. Not a vulnerability.
   { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, transitive via rmcp 3.9 and schemars 1 only; tracked until they move off it" },
+  # The PDF writer (typst 0.15.1, engine/documents, documents plan decision 4) carries these;
+  # typst has no features to leave them out. Every one runs only in the render child, under
+  # its memory cap and deadline (pattern D3), and none reads what a request hands us: the
+  # writer's markup is generated, never calls bibliography() or a package, and every text
+  # run reaches Typst as a string in sys.inputs (`engine/documents/src/pdf/write.rs`).
+  # quick-xml 0.38 parses CSL citation styles (hayagriva's citationberg), reached only from
+  # bibliography(); the Excel and Word readers (DOC3, DOC4) take the fixed 0.42.
+  { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 via typst-library -> hayagriva -> citationberg, CSL styles only, reached only from bibliography(), which the generated PDF markup never calls; in the render child only" },
+  { id = "RUSTSEC-2026-0195", reason = "quick-xml 0.38 via typst-library -> hayagriva -> citationberg, CSL styles only, reached only from bibliography(), which the generated PDF markup never calls; in the render child only" },
+  # Unmaintained, not vulnerable: syntect's syntax dumps (bincode, yaml-rust; embedded data,
+  # for code highlighting), hayagriva's YAML bibliographies (unsafe-libyaml, never reached),
+  # biblatex's build-time macros (paste), and Typst's shaping and font parsing (rustybuzz,
+  # ttf-parser), which read only the committed font pack.
+  { id = "RUSTSEC-2025-0141", reason = "bincode unmaintained, via typst-library -> two-face -> syntect, decoding its embedded syntax dumps; render child only" },
+  { id = "RUSTSEC-2024-0320", reason = "yaml-rust unmaintained, via typst-library -> two-face -> syntect, embedded syntax definitions; render child only" },
+  { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained, via typst-library -> hayagriva -> serde_yaml, YAML bibliographies the generated markup never loads; render child only" },
+  { id = "RUSTSEC-2024-0436", reason = "paste unmaintained, a build-time proc macro via typst-library -> hayagriva -> biblatex" },
+  { id = "RUSTSEC-2026-0206", reason = "rustybuzz unmaintained, Typst's text shaping (typst-layout, krilla); shapes the committed font pack's faces only; render child only" },
+  { id = "RUSTSEC-2026-0192", reason = "ttf-parser unmaintained, Typst's font parsing (fontdb, typst-library); parses the committed font pack's faces only; render child only" },
 ]
 
 [licenses]
@@ -66,6 +85,13 @@ exceptions = [
   # Inflector for renames. BSD-2-Clause is BSD-3-Clause without the endorsement clause:
   # permissive, within the same policy (https://spdx.org/licenses/BSD-2-Clause.html).
   { crate = "Inflector", allow = ["BSD-2-Clause"] },
+  # The PDF writer (typst 0.15.1, documents plan decision 4) brings three BSD-2-Clause crates:
+  # arrayref (under tiny-skia, which krilla-svg and resvg draw with), and kamadak-exif with
+  # its helper mutate_once (typst-library reads a photo's orientation with them). The same
+  # permissive license and reasoning as Inflector's, for these crates only.
+  { crate = "arrayref", allow = ["BSD-2-Clause"] },
+  { crate = "kamadak-exif", allow = ["BSD-2-Clause"] },
+  { crate = "mutate_once", allow = ["BSD-2-Clause"] },
 ]
 
 [licenses.private]

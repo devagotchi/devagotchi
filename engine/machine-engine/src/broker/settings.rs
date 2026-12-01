@@ -17,6 +17,9 @@ use std::path::Path;
 /// the machine's processes and the web (`account_only` in `system.rs`). Its capabilities
 /// leave them out.
 const GRANTED_REFUSES: [&str; 4] = ["config_set", "process_list", "process_kill", "url_read"];
+/// The document jobs, which a broker whose operator switched them off (`documents.enabled`)
+/// refuses, so its capabilities leave them out.
+const DOCUMENT_REQUESTS: [&str; 3] = ["pdf_read", "pdf_write", "pdf_edit"];
 
 /// broker.json's limits when it leaves them out.
 pub(super) fn default_output_limit() -> usize {
@@ -153,6 +156,9 @@ impl Broker {
             supported_requests: REQUEST_METHODS
                 .iter()
                 .filter(|method| account || !GRANTED_REFUSES.contains(method))
+                .filter(|method| {
+                    self.shared.config.documents.enabled || !DOCUMENT_REQUESTS.contains(method)
+                })
                 .map(|method| method.to_string())
                 .collect(),
         })

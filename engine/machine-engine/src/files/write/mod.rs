@@ -292,6 +292,21 @@ impl Scope<'_> {
         })
     }
 
+    /// Whether a whole-file commit to `path` would pass its first checks (inside the reach,
+    /// a regular file or a new name in an existing directory, an existing file refused when
+    /// `existing` says so), without writing: a document job checks where it will commit
+    /// before it renders. `put` checks all of it again when it commits.
+    pub(crate) fn check_target(&self, path: &str, existing: Existing<'_>) -> BridgeResult<()> {
+        let (target, exists) = self.target(path, false)?;
+        if let (true, Existing::Refuse(hint)) = (exists, existing) {
+            return Err(BridgeError::new(
+                "already_exists",
+                format!("{} exists; {hint}", display(&target)?),
+            ));
+        }
+        Ok(())
+    }
+
     pub(crate) fn write(&self, input: FileWriteInput) -> BridgeResult<FileWritten> {
         let bytes = match (&input.text, &input.bytes_base64) {
             (Some(text), None) => text.as_bytes().to_vec(),

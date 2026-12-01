@@ -33,10 +33,9 @@ pub const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 /// Most faces one pack lists.
 pub const MAX_FACES: usize = 256;
 
-/// A pack that is unusable: no manifest, a listed file missing, or a role with no face.
-pub const REFUSAL_FONTS_MISSING: &str = "fonts_missing";
-/// A manifest that cannot be read: too large, not the schema, or naming a path outside the pack.
-pub const REFUSAL_FONTS_DAMAGED: &str = "fonts_damaged";
+/// A pack that is unusable (no manifest, a listed file missing, a role with no face), and a
+/// manifest that cannot be read: the contracts' codes, so both tool surfaces map their `next`.
+pub use devagotchi_contracts::{REFUSAL_FONTS_DAMAGED, REFUSAL_FONTS_MISSING};
 
 /// What a face is for; also the folder its file sits in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -241,6 +240,57 @@ pub fn load(dir: &Path) -> BridgeResult<Pack> {
         dir: dir.to_path_buf(),
         faces: manifest.faces,
     })
+}
+
+/// Largest font file read: 32 MiB. The pack's largest face (Inter's variable font) is under a
+/// tenth of it.
+pub const MAX_FACE_BYTES: u64 = 32 * 1024 * 1024;
+
+/// The pack in the first directory of `order` that holds one, loaded; refused
+/// `fonts_missing` naming every place looked in when none does.
+pub fn find(order: &[PathBuf]) -> BridgeResult<Pack> {
+    match locate(order) {
+        Some(dir) => load(dir),
+        None => Err(refused(
+            REFUSAL_FONTS_MISSING,
+            format!(
+                "no font pack ({MANIFEST}) in any of: {}",
+                order
+                    .iter()
+                    .map(|dir| dir.display().to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        )),
+    }
+}
+
+/// Every face of `roles` in `pack`, in the manifest's order, with its file's bytes.
+pub fn read_faces(pack: &Pack, roles: &[Role]) -> BridgeResult<Vec<(Face, Vec<u8>)>> {
+    let mut faces = Vec::new();
+    for face in pack.faces.iter().filter(|face| roles.contains(&face.role)) {
+        let path = pack.path(face);
+        let unreadable = |error: std::io::Error| {
+            refused(
+                REFUSAL_FONTS_MISSING,
+                format!("{}: {error}", path.display()),
+            )
+        };
+        let mut bytes = Vec::new();
+        std::fs::File::open(&path)
+            .map_err(unreadable)?
+            .take(MAX_FACE_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(unreadable)?;
+        if bytes.len() as u64 > MAX_FACE_BYTES {
+            return Err(refused(
+                REFUSAL_FONTS_DAMAGED,
+                format!("{} is larger than {MAX_FACE_BYTES} bytes", path.display()),
+            ));
+        }
+        faces.push((face.clone(), bytes));
+    }
+    Ok(faces)
 }
 
 #[cfg(test)]

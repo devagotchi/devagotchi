@@ -38,7 +38,10 @@ args = parser.parse_args()
 
 proc = subprocess.Popen(
     [*args.adapter, "--socket", args.socket],
+    # MCP's stdio is UTF-8 whatever the machine's locale (Windows' is cp1252): a PDF's Greek
+    # and Cyrillic text must come through as written.
     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1,
+    encoding="utf-8",
 )
 request_id = 0
 
@@ -244,6 +247,8 @@ if args.account:
         raise SystemExit("operation_list did not show the run")
     from adapter_system_probe import check_system
     check_system(call, rpc, args.cwd, args.git)
+    from adapter_documents_probe import check_documents
+    check_documents(call, rpc, args.cwd)
     recent = call("get_recent_tool_calls", {"max_results": 500})
     stats = call("get_usage_stats", {})
     if not recent["calls"] or stats["calls"] < len(called_tools) - 2:

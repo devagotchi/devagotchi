@@ -30,11 +30,24 @@ fn input(tool: &rmcp::model::Tool) -> Value {
     value
 }
 
+/// Local tools the hub does not serve yet: the PDF tools, which reach the hub with the
+/// documents plan's DOC5 (`.ai/dev/plans/documents.md`). This list only shrinks (G12); DOC5
+/// empties it.
+const HUB_LATER: [&str; 3] = ["read_pdf", "write_pdf", "edit_pdf"];
+
 #[test]
 fn every_local_tool_has_the_same_contract_and_words_on_the_hub() {
     let local = devagotchi_mcp::local_tools();
     let hub = crate::mcp::tools();
     for tool in &local {
+        if HUB_LATER.contains(&tool.name.as_ref()) {
+            assert!(
+                !hub.iter().any(|t| t.name == tool.name),
+                "{} is on the hub now: take it off HUB_LATER",
+                tool.name
+            );
+            continue;
+        }
         let name = if tool.name == "broker_capabilities" {
             "machine_inspect"
         } else {

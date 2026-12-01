@@ -329,7 +329,10 @@ impl Broker {
             | RequestBody::UrlRead(_)
             | RequestBody::OperationInput(_)
             | RequestBody::OperationResize(_)
-            | RequestBody::BrokerCapabilities(_) => (
+            | RequestBody::BrokerCapabilities(_)
+            | RequestBody::PdfRead(_)
+            | RequestBody::PdfWrite(_)
+            | RequestBody::PdfEdit(_) => (
                 "search request",
                 Err(BridgeError::new("internal_error", "not a search request")),
             ),

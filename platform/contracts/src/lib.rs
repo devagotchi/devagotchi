@@ -339,6 +339,9 @@ pub enum RequestBody {
     SearchRead(SearchReadInput),
     SearchStop(SearchStopInput),
     SearchList(SearchListInput),
+    PdfRead(PdfReadInput),
+    PdfWrite(PdfWriteInput),
+    PdfEdit(PdfEditInput),
 }
 
 impl RequestBody {
@@ -349,6 +352,13 @@ impl RequestBody {
             Self::OperationWait(WaitInput { timeout_ms, .. })
             | Self::OperationsChanged(ChangesInput { timeout_ms, .. }) => {
                 std::time::Duration::from_millis((*timeout_ms).min(MAX_WAIT_MS))
+            }
+            // A document job holds for its render deadline (pattern D3); the broker may
+            // shorten it, never lengthen it.
+            Self::PdfRead(PdfReadInput { deadline_ms, .. })
+            | Self::PdfWrite(PdfWriteInput { deadline_ms, .. })
+            | Self::PdfEdit(PdfEditInput { deadline_ms, .. }) => {
+                std::time::Duration::from_millis(render_deadline_ms(*deadline_ms))
             }
             Self::OperationStart(_)
             | Self::OperationGet(_)
@@ -414,6 +424,8 @@ pub enum ResponseBody {
     Capabilities(BrokerCapabilities),
     SearchResults(SearchResults),
     Searches(SearchList),
+    Pdf(PdfContent),
+    DocumentWritten(DocumentWritten),
 }
 
 impl ResponseBody {
@@ -440,6 +452,8 @@ impl ResponseBody {
             Self::Capabilities(_) => "capabilities",
             Self::SearchResults(_) => "search_results",
             Self::Searches(_) => "searches",
+            Self::Pdf(_) => "pdf",
+            Self::DocumentWritten(_) => "document_written",
         }
     }
 }

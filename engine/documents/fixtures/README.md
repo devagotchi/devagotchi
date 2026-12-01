@@ -1,8 +1,9 @@
 # Document fixtures
 
 Small sample files the format tests read, one folder per format: `pdf/`, `xlsx/`, `docx/`
-(`.ai/patterns/documents.md`, the folder picture). None is here yet; each arrives with its
-format (DOC2 to DOC4 of `.ai/dev/plans/documents.md`).
+(`.ai/patterns/documents.md`, the folder picture). No file is committed yet: the PDF tests
+(DOC2) make every PDF they read in memory, listed below; Excel and Word arrive with DOC3 and
+DOC4 (`.ai/dev/plans/documents.md`).
 
 Every fixture is listed below with where it came from and its license, in the same change
 that adds it. A fixture is either made by this repository's own tests or tools (say which),
@@ -11,5 +12,10 @@ is downloaded at build or test time.
 
 | File | Source | License |
 |---|---|---|
+| (in memory) PDFs from markdown | `pdf()` and `write_pdf` in `src/pdf/tests/`: this crate's writer (Typst), with the committed font pack | made by the tests; the fonts' licenses are in `fonts/LICENSES/` |
+| (in memory) hand-made PDFs | `by_hand()` in `src/pdf/tests/mod.rs`: lopdf, one Helvetica (WinAnsi) page per string under a nested page tree whose resources and media box are inherited, a producer other than Typst | made by the tests |
+| (in memory) an encrypted PDF | `an_encrypted_pdf_says_so_or_refuses_document_encrypted` in `src/pdf/tests/read.rs`: a hand-made PDF encrypted by lopdf (RC4 128-bit, user and owner passwords) | made by the test |
+| (in memory) damaged PDFs | `src/pdf/tests/read.rs` and `edit.rs`: a hand-made PDF cut at several lengths, a `%PDF` header with no body, plain text | made by the tests |
+| (in memory) a one-pixel PNG, and the same cut short | `png()` in `src/pdf/tests/write.rs` (and `runtime/devagotchi/tests/documents_broker.rs`): written byte by byte (IHDR, a stored zlib IDAT, IEND) | made by the tests |
 
 The package tests (`src/package/tests.rs`) build their zips in memory and need no fixture.

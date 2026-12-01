@@ -13,8 +13,12 @@ and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded ch
 (`engine/machine-engine/src/execution/platform/bounded/`, a folder of its own because the
 platform's `linux.rs` and `windows.rs` sit at their size-cap baselines), `devagotchi render`,
 and the font pack with its delivery (release archives, both installers, the hub image).
-Every format is planned. The first format built (PDF) becomes the exemplar,
-and this page then names its files instead of describing them.
+DOC2 built PDF on the local surface (`devagotchi mcp`): `read_pdf`, `write_pdf`, `edit_pdf`.
+It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `engine/documents/src/pdf/`
+(`read.rs`, `write.rs`, `edit.rs`, `world.rs`, the Typst `World`) with `src/markdown/` and
+`src/render/pdf.rs`; `engine/machine-engine/src/broker/documents/{mod.rs, pdf.rs}`;
+`interfaces/mcp/src/adapter/documents_tools.rs`. The hub tools (DOC5), Excel (DOC3), Word
+(DOC4) and account hubs (DOC6) are planned.
 
 ## The shape, in one picture
 
@@ -109,7 +113,8 @@ and `created`, like `FileWritten`, plus the format's counts (`pages`, `sheets`, 
 
 **D7. One refusal list for the family.** Shared codes: `document_too_large`, `document_damaged`,
 `document_encrypted`, `document_limit` (naming the bound), `format_unsupported` (naming the
-format), `render_failed`, `render_timeout`. A format adds a code only for a
+format), `render_failed`, `render_timeout`, and the font pack's `fonts_missing` and
+`fonts_damaged`. A format adds a code only for a
 meaning no other format has. The broker answers `{code, message}`; `next` comes from one table in
 the contracts, mapped on both surfaces, as `ConfigRefusal::of` does.
 
@@ -158,8 +163,9 @@ held up by it.
 | Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | planned (DOC5) |
 | Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `runtime/devagotchi/tests/documents_boundary.rs` |
 | A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `engine/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows |
-| The broker refuses `render_timeout` and `render_failed` and answers the next call | D3 | planned (DOC2): `broker/tests/documents.rs` |
+| The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `engine/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `runtime/devagotchi/tests/documents_broker.rs` and `tests/adapter_documents_probe.py` |
 | Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `engine/documents/src/package/tests.rs` |
-| Per-format round-trip, bound and damage tests | D4, D5, D7 | planned (DOC2 to DOC4) |
+| Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `engine/documents/src/pdf/tests/{read,write,edit}.rs`; Excel and Word planned (DOC3, DOC4) |
+| Markdown text reaches Typst only as `sys.inputs` strings; the compiler is asked for no file | D2 | in place (DOC2): `typst_syntax_in_markdown_renders_literally_and_reads_nothing` in `engine/documents/src/pdf/tests/write.rs` |
 | The committed pack loads and covers every role | D8 | in place (DOC1): `engine/documents/src/fonts/tests.rs` |
 | Account-hub admission tests on Postgres | D10 | planned (DOC6) |

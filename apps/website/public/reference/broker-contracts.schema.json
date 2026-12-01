@@ -244,6 +244,70 @@
       ],
       "type": "object"
     },
+    "DocumentRefusal": {
+      "additionalProperties": false,
+      "description": "A document tool's refusal: the broker's code and message, and what to do next. The broker\nanswers `{code, message}`; both tool surfaces take `next` from here ([`Self::of`]), as\nthey take a settings refusal's from `ConfigRefusal::of` (pattern D7).",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "next": {
+          "description": "What to do instead.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "DocumentWritten": {
+      "additionalProperties": false,
+      "description": "What `write_pdf` and `edit_pdf` wrote (and every document write and edit, pattern D6).",
+      "properties": {
+        "created": {
+          "description": "Whether the file was created.",
+          "type": "boolean"
+        },
+        "pages": {
+          "description": "Pages in the document written (PDF and Word).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "The file's canonical path.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the whole file: pass it as `expected_sha256` next time.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Its size in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "sha256",
+        "created"
+      ],
+      "type": "object"
+    },
     "FileContent": {
       "additionalProperties": false,
       "properties": {
@@ -1315,6 +1379,462 @@
       ],
       "type": "object"
     },
+    "PageImageWritten": {
+      "additionalProperties": false,
+      "description": "The PNG `page_image` wrote.",
+      "properties": {
+        "height": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "page": {
+          "description": "The page drawn, counted from 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "The PNG's canonical path: read it with read_image.",
+          "type": "string"
+        },
+        "size": {
+          "description": "Its size in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "width": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page",
+        "path",
+        "width",
+        "height",
+        "size"
+      ],
+      "type": "object"
+    },
+    "PdfContent": {
+      "additionalProperties": false,
+      "description": "What `read_pdf` read.",
+      "properties": {
+        "author": {
+          "description": "The document's author, when it names one and `include_metadata` asked.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "encrypted": {
+          "description": "Whether the file is encrypted (one that opens without a password is still read).",
+          "type": "boolean"
+        },
+        "from": {
+          "description": "The first page read, counted from 1 (0 when nothing was read).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "next_offset": {
+          "description": "Pass as `offset` to read on; absent once the last page was read.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "page_image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PageImageWritten"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The page drawn as a PNG, when `page_image` asked."
+        },
+        "pages": {
+          "description": "Each page read, in order, with its text.",
+          "items": {
+            "$ref": "#/$defs/PdfPage"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "The PDF's canonical path.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the whole file: pass it as `expected_sha256` to edit_pdf.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The document's title, when it names one and `include_metadata` asked.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "description": "The last page read, counted from 1 (0 when nothing was read).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total_pages": {
+          "description": "Pages in the whole document.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "total_pages",
+        "from",
+        "to",
+        "pages",
+        "encrypted",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "PdfEditInput": {
+      "additionalProperties": false,
+      "description": "`edit_pdf`: an existing PDF's pages changed, in place or into `output_path`.",
+      "properties": {
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 `path` was read at (read_pdf's `sha256`): a file changed since is not\nedited.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operations": {
+          "description": "What to do, in order: each operation applies to the result of the one before, so page\nnumbers in a later operation count the pages as the earlier ones left them. 1..=16.",
+          "items": {
+            "$ref": "#/$defs/PdfOperation"
+          },
+          "type": "array"
+        },
+        "output_path": {
+          "description": "Write the result here instead of replacing `path`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "description": "Replace a file already at `output_path`; without it an existing one is refused.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "The PDF to change (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "operations"
+      ],
+      "type": "object"
+    },
+    "PdfOperation": {
+      "description": "One change to a PDF's pages. Pages are counted from 1.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Remove these pages.",
+          "properties": {
+            "op": {
+              "const": "delete",
+              "type": "string"
+            },
+            "pages": {
+              "description": "The pages to remove, counted from 1.",
+              "items": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "pages"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Put new pages before page `at` (one past the last page appends them): markdown made\ninto pages, or every page of another PDF.",
+          "properties": {
+            "at": {
+              "description": "The page the new pages go before, counted from 1.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "markdown": {
+              "description": "Markdown to make the new pages from. Give this or `source_path`, not both.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "op": {
+              "const": "insert",
+              "type": "string"
+            },
+            "source_path": {
+              "description": "A PDF whose pages are inserted (absolute, `~/...`, or relative to the workspace).",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "at"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Turn these pages clockwise.",
+          "properties": {
+            "degrees": {
+              "description": "Degrees clockwise: 90, 180 or 270 (-90 is 270).",
+              "format": "int32",
+              "type": "integer"
+            },
+            "op": {
+              "const": "rotate",
+              "type": "string"
+            },
+            "pages": {
+              "description": "The pages to turn, counted from 1.",
+              "items": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "pages",
+            "degrees"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Add every page of another PDF at the end.",
+          "properties": {
+            "op": {
+              "const": "merge",
+              "type": "string"
+            },
+            "source_path": {
+              "description": "The PDF whose pages are added (absolute, `~/...`, or relative to the workspace).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "source_path"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PdfPage": {
+      "additionalProperties": false,
+      "description": "One page's text.",
+      "properties": {
+        "page": {
+          "description": "The page, counted from 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "text": {
+          "description": "Its text, as the PDF orders it.",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "The text was cut at the answer's size bound; the rest is not in this answer.",
+          "type": "boolean"
+        },
+        "unreadable": {
+          "description": "Why this page's text could not be read, when it could not; `text` is then empty.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "text"
+      ],
+      "type": "object"
+    },
+    "PdfPageImage": {
+      "additionalProperties": false,
+      "description": "One page drawn as a PNG, written to a new file.",
+      "properties": {
+        "into": {
+          "description": "The PNG file to write (absolute, `~/...`, or relative to the workspace); it must not\nexist yet.",
+          "type": "string"
+        },
+        "page": {
+          "description": "The page to draw, counted from 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "width": {
+          "default": 1600,
+          "description": "The image's width in pixels, 16..=4000 (default 1600); the height follows the page.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page",
+        "into"
+      ],
+      "type": "object"
+    },
+    "PdfReadInput": {
+      "additionalProperties": false,
+      "description": "`read_pdf`: text by page, the document's title and author, and optionally one page drawn\nas a PNG file.",
+      "properties": {
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "include_metadata": {
+          "default": true,
+          "description": "Also say the document's title and author (default true).",
+          "type": "boolean"
+        },
+        "length": {
+          "default": 10,
+          "description": "How many pages to read, 1..=50 (default 10). A page past the end is not an error:\n`to` says where the reading stopped and `next_offset` where to go on.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "The first page to read, counted from 0; negative counts from the end (-1 is the last\npage). Default 0.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "page_image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PdfPageImage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Draw one page as a PNG file, to look at with read_image."
+        },
+        "path": {
+          "description": "The PDF (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "PdfWriteInput": {
+      "additionalProperties": false,
+      "description": "`write_pdf`: a new PDF from markdown, given inline or as a file.",
+      "properties": {
+        "author": {
+          "description": "The document's author, in its metadata.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the render may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 the existing file was read at: a file changed since is not replaced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "markdown": {
+          "description": "The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,\nquotes, links and images (`![alt](path)`, read from the machine's files). Give this\nor `source_path`, not both.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "description": "Replace a file already at `path`; without it an existing file is refused.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "The PDF to write (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        },
+        "source_path": {
+          "description": "A markdown file to make the PDF from, for content larger than one call carries; an\nimage path in it is relative to that file's directory.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "The document's title, in its metadata.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
     "ProcessInfo": {
       "additionalProperties": false,
       "properties": {
@@ -2221,6 +2741,12 @@
     "directory_input": {
       "$ref": "#/$defs/DirectoryInput"
     },
+    "document_refusal": {
+      "$ref": "#/$defs/DocumentRefusal"
+    },
+    "document_written": {
+      "$ref": "#/$defs/DocumentWritten"
+    },
     "file_content": {
       "$ref": "#/$defs/FileContent"
     },
@@ -2280,6 +2806,18 @@
     },
     "output_page": {
       "$ref": "#/$defs/OutputPage"
+    },
+    "pdf_content": {
+      "$ref": "#/$defs/PdfContent"
+    },
+    "pdf_edit_input": {
+      "$ref": "#/$defs/PdfEditInput"
+    },
+    "pdf_read_input": {
+      "$ref": "#/$defs/PdfReadInput"
+    },
+    "pdf_write_input": {
+      "$ref": "#/$defs/PdfWriteInput"
     },
     "process_kill_input": {
       "$ref": "#/$defs/ProcessKillInput"
@@ -2390,6 +2928,12 @@
     "url_content",
     "capabilities_input",
     "broker_capabilities",
+    "pdf_read_input",
+    "pdf_content",
+    "pdf_write_input",
+    "pdf_edit_input",
+    "document_written",
+    "document_refusal",
     "bridge_error"
   ],
   "title": "BrokerContracts",
