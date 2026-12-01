@@ -31,6 +31,15 @@ pub(super) struct Documents {
     program: Mutex<Option<Program>>,
 }
 
+/// What the render child's environment always holds, before the program's own. Typst
+/// parallelises with rayon, whose pool starts a thread per core, and glibc gives each thread
+/// its own malloc arena; under the address-space cap (Linux `RLIMIT_AS`) every thread's stack
+/// and arena reserve address space, so on a many-core machine the pool could not start inside
+/// a 1 GiB cap (seen in a Linux container: `ThreadPoolBuildError`, `EAGAIN`). Two workers and
+/// two arenas keep a job inside its cap whatever the machine; a 21-page document takes well
+/// under a second with them (`.ai/dev/plans/documents.md`, DOC2).
+const CHILD_ENV: [(&str, &str); 2] = [("RAYON_NUM_THREADS", "2"), ("MALLOC_ARENA_MAX", "2")];
+
 /// Most bytes the child's answer may hold: a frame of the largest header and every file a
 /// frame may carry. One more ends the child (`render_failed`).
 const ANSWER_BYTES: usize =
@@ -120,8 +129,8 @@ impl Broker {
         done
     }
 
-    /// Runs document jobs with `program`, `args` and exactly `env` instead of the broker's own
-    /// binary with `render`: for a process whose binary is not `devagotchi` (a test, an
+    /// Runs document jobs with `program`, `args` and `env` (after [`CHILD_ENV`]) instead of the
+    /// broker's own binary with `render`: for a process whose binary is not `devagotchi` (a test, an
     /// embedder), which names one that serves `devagotchi_documents::render`.
     pub fn render_with(
         &self,
@@ -255,10 +264,15 @@ impl Broker {
         if left.is_zero() {
             return Err(timed_out(deadline.total));
         }
+        let env: Vec<(OsString, OsString)> = CHILD_ENV
+            .iter()
+            .map(|(name, value)| (OsString::from(name), OsString::from(value)))
+            .chain(program.2.iter().cloned())
+            .collect();
         let finished = run_bounded(BoundedChild {
             program: &program.0,
             args: &program.1,
-            env: &program.2,
+            env: &env,
             stdin: &stdin,
             memory_bytes: self.shared.config.documents.memory_mib * 1024 * 1024,
             deadline: left,
