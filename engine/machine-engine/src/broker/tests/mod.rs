@@ -42,6 +42,7 @@ fn open_broker(directory: &tempfile::TempDir, grants: &[&Path]) -> Arc<Broker> {
         output_limit_bytes: 65_536,
         max_operations: 8,
         max_concurrent: 4,
+        documents: Default::default(),
         exec_policy: ExecPolicy::Granted,
     };
     Broker::open(
@@ -59,6 +60,7 @@ fn limited_config(directory: &tempfile::TempDir, grants: &[&Path], max: usize) -
         output_limit_bytes: 8192,
         max_operations: max,
         max_concurrent: 1,
+        documents: Default::default(),
         exec_policy: ExecPolicy::Granted,
     }
 }

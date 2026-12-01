@@ -29,6 +29,7 @@ pub(super) fn account_broker(directory: &tempfile::TempDir) -> Arc<Broker> {
         output_limit_bytes: 65_536,
         max_operations: 8,
         max_concurrent: 4,
+        documents: Default::default(),
     };
     Broker::open(
         config,
@@ -242,6 +243,7 @@ fn batch_files_are_not_executable_grants() {
         output_limit_bytes: 8192,
         max_operations: 1,
         max_concurrent: 1,
+        documents: Default::default(),
         exec_policy: ExecPolicy::Granted,
     };
     let error = Broker::open(
@@ -269,6 +271,7 @@ fn unknown_config_fields_and_unsafe_limits_fail_closed() {
         output_limit_bytes: 8192,
         max_operations: 1,
         max_concurrent: 2,
+        documents: Default::default(),
         exec_policy: ExecPolicy::Granted,
     };
     assert!(Broker::open(config, directory.path()).is_err());
@@ -284,6 +287,7 @@ async fn critical_journal_failure_is_visible_and_blocks_new_execution() {
         output_limit_bytes: 8192,
         max_operations: 4,
         max_concurrent: 2,
+        documents: Default::default(),
         exec_policy: ExecPolicy::Granted,
     };
     let state = devagotchi_ipc::private_test_state(directory.path());
@@ -334,6 +338,7 @@ async fn recovery_never_replays_unsettled_admissions() {
         output_limit_bytes: 8192,
         max_operations: 4,
         max_concurrent: 2,
+        documents: Default::default(),
         exec_policy: ExecPolicy::Granted,
     };
     let input = StartInput {

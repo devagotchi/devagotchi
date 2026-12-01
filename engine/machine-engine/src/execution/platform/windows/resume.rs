@@ -153,8 +153,9 @@ pub(super) fn suspended_threads(process: HANDLE, pid: u32) -> io::Result<Vec<Own
 }
 
 /// Resumes the identity-checked threads of a suspended root already assigned to its Job
-/// Object. On any error the caller terminates the whole job.
-pub(super) fn resume_threads(process: HANDLE, pid: u32) -> io::Result<()> {
+/// Object (its own, or a bounded child's: `platform/bounded/windows.rs`). On any error the
+/// caller terminates the whole job.
+pub(in crate::execution::platform) fn resume_threads(process: HANDLE, pid: u32) -> io::Result<()> {
     for thread in suspended_threads(process, pid)? {
         // SAFETY: an owned, identity-checked thread handle of the job-owned root.
         let previous = unsafe { ResumeThread(thread.as_raw_handle()) };

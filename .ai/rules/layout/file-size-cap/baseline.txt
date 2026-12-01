@@ -40,7 +40,7 @@
 1086	engine/hub/src/workflows/web/mod.rs
 1017	engine/kernel/src/capture/mod.rs
 647	engine/kernel/src/capture/tests.rs
-661	engine/machine-engine/src/broker.rs
+636	engine/machine-engine/src/broker.rs
 519	engine/machine-engine/src/execution/platform/linux.rs
 583	engine/machine-engine/src/execution/platform/windows.rs
 802	interfaces/mcp/src/connect.rs

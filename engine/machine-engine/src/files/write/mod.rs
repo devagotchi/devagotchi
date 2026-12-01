@@ -1,5 +1,6 @@
 //! Owns: no persistent state; checked filesystem handles remain local to each call.
-//! Serves: guarded writes and exact text edits.
+//! Serves: guarded writes and exact text edits; `Scope::put`, the one whole-file commit
+//! (`write_file` and, from DOC2, the document jobs).
 //! Settings: the caller scope and existing file size/deadline bounds.
 //! Depends on: shared contracts, checked handles and checksum helpers.
 //! Changing files: write (overwrite, create, append) and edit (exact text replacement).
@@ -24,6 +25,32 @@ use crate::broker::ExecPolicy;
 
 /// Largest file an edit reads whole.
 const MAX_EDIT_BYTES: u64 = 8 * 1024 * 1024;
+
+/// What a whole-file commit ([`Scope::put`]) does with a file already at its path.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Existing<'a> {
+    /// Replace it.
+    Replace,
+    /// Refuse with `already_exists`; the text says how to replace it instead.
+    Refuse(&'a str),
+}
+
+/// One whole file's new bytes and the guards they are committed under.
+pub(crate) struct Put<'a> {
+    pub(crate) path: &'a str,
+    pub(crate) bytes: &'a [u8],
+    pub(crate) existing: Existing<'a>,
+    /// The SHA-256 the caller read the file at; another refuses `changed_since_read`.
+    pub(crate) expected_sha256: Option<&'a str>,
+    pub(crate) create_dirs: bool,
+}
+
+/// A target that passed every check before a commit.
+struct Prepared {
+    shown: String,
+    exists: bool,
+    entry: checked::Entry,
+}
 
 /// Replace through the held parent. Create uses a hard link so a concurrent new
 /// destination is never overwritten. The temporary handle supplies the receipt.
@@ -187,28 +214,26 @@ impl Scope<'_> {
         Ok((canonical, exists))
     }
 
-    pub(crate) fn write(&self, input: FileWriteInput) -> BridgeResult<FileWritten> {
-        let bytes = match (&input.text, &input.bytes_base64) {
-            (Some(text), None) => text.as_bytes().to_vec(),
-            (None, Some(encoded)) => BASE64
-                .decode(encoded)
-                .map_err(|_| invalid("bytes_base64 is not valid base64"))?,
-            _ => return Err(invalid("Give exactly one of text or bytes_base64")),
-        };
-        if bytes.len() > MAX_FILE_WRITE_BYTES {
-            return Err(invalid(format!(
-                "At most {MAX_FILE_WRITE_BYTES} bytes per call; write the rest with mode append"
-            )));
-        }
-        let (target, exists) = self.target(&input.path, input.create_dirs)?;
+    /// Everything a whole-file change checks before it commits, in this order: where `path`
+    /// lands (inside the reach), an existing file refused when `existing` says so, the
+    /// `expected_sha256` guard (`changed_since_read`; a file that does not exist matches no
+    /// checksum), then the missing directories made. A refusal changes nothing.
+    fn prepare(
+        &self,
+        path: &str,
+        create_dirs: bool,
+        existing: Existing<'_>,
+        expected_sha256: Option<&str>,
+    ) -> BridgeResult<Prepared> {
+        let (target, exists) = self.target(path, create_dirs)?;
         let shown = display(&target)?;
-        if exists && input.mode == WriteMode::Create {
+        if let (true, Existing::Refuse(hint)) = (exists, existing) {
             return Err(BridgeError::new(
                 "already_exists",
-                format!("{shown} exists; use mode overwrite to replace it"),
+                format!("{shown} exists; {hint}"),
             ));
         }
-        if let Some(expected) = &input.expected_sha256 {
+        if let Some(expected) = expected_sha256 {
             let current = if exists {
                 {
                     let entry = checked::Entry::at(&target).map_err(|e| io_error(&shown, e))?;
@@ -228,7 +253,7 @@ impl Scope<'_> {
             }
         }
         // All guards precede directory creation. A failed CAS creates nothing.
-        if input.create_dirs && !exists {
+        if create_dirs && !exists {
             self.make_dirs(
                 target
                     .parent()
@@ -238,37 +263,96 @@ impl Scope<'_> {
         }
         let entry = checked::Entry::at(&target).map_err(|e| io_error(&shown, e))?;
         self.check()?;
-        // Past the commit point (the rename, the link or the append) nothing may fail the
-        // call: the receipt comes from what is already known, never from another read under
-        // the caller's authority, so a change that happened is never reported as not made.
-        let (digest, size) = match input.mode {
-            WriteMode::Overwrite | WriteMode::Create => {
-                replace(self, &entry, &bytes, input.mode == WriteMode::Create)?;
-                (checksum::bytes(&bytes), bytes.len() as u64)
-            }
+        Ok(Prepared {
+            shown,
+            exists,
+            entry,
+        })
+    }
+
+    /// A whole file's new bytes, committed the one way every whole-file change is: checked
+    /// by [`Self::prepare`], written to a new file beside the target and renamed into place
+    /// (or linked, when an existing file is refused, so one that appears meanwhile is never
+    /// replaced). No size cap of its own: `write_file` bounds what one call carries, and a
+    /// document job (`.ai/patterns/documents.md`, D6) bounds what it renders.
+    pub(crate) fn put(&self, put: Put<'_>) -> BridgeResult<FileWritten> {
+        let prepared =
+            self.prepare(put.path, put.create_dirs, put.existing, put.expected_sha256)?;
+        // Past the commit point (the rename or the link) nothing may fail the call: the
+        // receipt comes from what is already known, never from another read under the
+        // caller's authority, so a change that happened is never reported as not made.
+        let refuse = matches!(put.existing, Existing::Refuse(_));
+        replace(self, &prepared.entry, put.bytes, refuse)?;
+        Ok(FileWritten {
+            path: prepared.shown,
+            size: put.bytes.len() as u64,
+            sha256: checksum::bytes(put.bytes),
+            created: !prepared.exists,
+            replacements: None,
+        })
+    }
+
+    pub(crate) fn write(&self, input: FileWriteInput) -> BridgeResult<FileWritten> {
+        let bytes = match (&input.text, &input.bytes_base64) {
+            (Some(text), None) => text.as_bytes().to_vec(),
+            (None, Some(encoded)) => BASE64
+                .decode(encoded)
+                .map_err(|_| invalid("bytes_base64 is not valid base64"))?,
+            _ => return Err(invalid("Give exactly one of text or bytes_base64")),
+        };
+        if bytes.len() > MAX_FILE_WRITE_BYTES {
+            return Err(invalid(format!(
+                "At most {MAX_FILE_WRITE_BYTES} bytes per call; write the rest with mode append"
+            )));
+        }
+        let existing = match input.mode {
+            WriteMode::Create => Existing::Refuse("use mode overwrite to replace it"),
+            WriteMode::Overwrite => Existing::Replace,
             WriteMode::Append => {
-                let mut file = entry
-                    .parent
-                    .file(
-                        &entry.name,
-                        OpenOptions::new().read(true).append(true).create(true),
-                    )
-                    .map_err(|e| io_error(&shown, e))?;
-                // The content so far, hashed before the commit point: a refusal here changes
-                // nothing. Another process appending in between shows up as
-                // `changed_since_read` on the next guarded write, which is the file's truth.
-                let (mut digest, before) = checksum::hasher(self, &mut file, &shown)?;
-                self.check()?;
-                file.write_all(&bytes).map_err(|e| io_error(&shown, e))?;
-                file.sync_all().map_err(|e| io_error(&shown, e))?;
-                sha2::Digest::update(&mut digest, &bytes);
-                (checksum::finish(digest), before + bytes.len() as u64)
+                return self.append(&input, &bytes);
             }
         };
+        self.put(Put {
+            path: &input.path,
+            bytes: &bytes,
+            existing,
+            expected_sha256: input.expected_sha256.as_deref(),
+            create_dirs: input.create_dirs,
+        })
+    }
+
+    /// `write_file` with mode `append`: the same checks, then the bytes added in place.
+    fn append(&self, input: &FileWriteInput, bytes: &[u8]) -> BridgeResult<FileWritten> {
+        let Prepared {
+            shown,
+            exists,
+            entry,
+        } = self.prepare(
+            &input.path,
+            input.create_dirs,
+            Existing::Replace,
+            input.expected_sha256.as_deref(),
+        )?;
+        let mut file = entry
+            .parent
+            .file(
+                &entry.name,
+                OpenOptions::new().read(true).append(true).create(true),
+            )
+            .map_err(|e| io_error(&shown, e))?;
+        // The content so far, hashed before the commit point: a refusal here changes
+        // nothing. Another process appending in between shows up as `changed_since_read` on
+        // the next guarded write, which is the file's truth.
+        let (mut digest, before) = checksum::hasher(self, &mut file, &shown)?;
+        self.check()?;
+        // Past the commit point (the append) nothing may fail the call, as in `put`.
+        file.write_all(bytes).map_err(|e| io_error(&shown, e))?;
+        file.sync_all().map_err(|e| io_error(&shown, e))?;
+        sha2::Digest::update(&mut digest, bytes);
         Ok(FileWritten {
             path: shown,
-            size,
-            sha256: digest,
+            size: before + bytes.len() as u64,
+            sha256: checksum::finish(digest),
             created: !exists,
             replacements: None,
         })

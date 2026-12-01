@@ -15,6 +15,33 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Documents, first part: the crate and the bounded child (increment 321)
+
+No document tool yet: this is what PDF, Excel and Word stand on
+([.ai/patterns/documents.md](.ai/patterns/documents.md), DOC1 of
+[the plan](.ai/dev/plans/documents.md)).
+
+- A new crate, `engine/documents` (`devagotchi-documents`): bytes in, bytes out, nothing about
+  the machine. It opens a zip package (`.xlsx`, `.docx`) under bounds (size, entry count read
+  before the directory is parsed, each part's declared and inflated size, the total) and
+  refuses `document_too_large`, `document_limit` naming the bound, or `document_damaged`
+  (a zip bomb, truncation, headers that disagree or overlap); it rewrites a package changing
+  only the named parts and copying every other part raw. It verifies a font pack's
+  `fonts.json` (each file's SHA-256, its role folder, an allowed license and its license
+  file). The font files themselves are not added yet.
+- `devagotchi render`, kept out of the help text: the child every document job will run in,
+  one job frame on stdin and one answer frame on stdout. Today it answers a `probe` job.
+- The broker can run a child under a memory cap and a deadline: on Linux `RLIMIT_AS`,
+  `RLIMIT_CPU` and its own process group; on Windows a Job Object with a process memory
+  limit, one active process and kill-on-close. A child past its deadline is killed and
+  reported as a timeout; one past its memory cap fails; the broker carries on.
+- broker.json takes an optional `documents` object (`enabled`, `deadline_ms`, `memory_mib`,
+  `fonts_dirs`, `system_fonts`); every key has a default, so existing files load unchanged,
+  and an unknown key or an out-of-range value is refused at start. `set_config_value`
+  refuses `documents` as the operator's setting.
+- `write_file`'s create and overwrite now commit through one helper with no size cap of its
+  own, which document writes will share; `write_file` keeps its 32 KiB per call.
+
 ### Search sessions, prompts, settings and recent calls (increment 312)
 
 - New tools on both surfaces: `search_start`, `search_read`, `search_stop`, `search_list`. The

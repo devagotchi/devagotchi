@@ -29,6 +29,21 @@ pub(super) fn default_max_concurrent() -> usize {
     4
 }
 
+/// broker.json's `documents` object when it leaves a key out (`config.rs`); the bounds are the
+/// contracts' (G3).
+pub(super) fn default_documents_enabled() -> bool {
+    true
+}
+pub(super) fn default_documents_deadline_ms() -> u64 {
+    default_render_deadline_ms()
+}
+pub(super) fn default_documents_memory_mib() -> u64 {
+    default_render_memory_mib()
+}
+pub(super) fn default_documents_system_fonts() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Limits {
     pub(crate) output_limit_bytes: usize,
@@ -37,7 +52,13 @@ pub(crate) struct Limits {
 }
 
 impl Limits {
+    /// The live limits broker.json starts with, once every bound it sets is in range (the
+    /// `documents` object's too, though only a restart changes those).
     pub(crate) fn from_config(config: &super::BrokerConfig) -> BridgeResult<Self> {
+        config
+            .documents
+            .checked()
+            .map_err(|message| BridgeError::new("invalid_config", message))?;
         Self {
             output_limit_bytes: config.output_limit_bytes,
             max_operations: config.max_operations,

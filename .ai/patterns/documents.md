@@ -8,7 +8,11 @@ The format's own code is a library that turns bytes into answers and answers int
 decides nothing about paths, people or permissions.
 
 Plan: [documents.md](../dev/plans/documents.md). Evidence: [documents-research.md](../dev/plans/documents-research.md).
-Status: **planned.** Nothing below exists yet. The first format built (PDF) becomes the exemplar,
+Status: **partly built.** DOC1's code exists: the crate with its front doors, `package/`,
+`fonts/` and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded child
+(`engine/machine-engine/src/execution/platform/bounded/`, a folder of its own because the
+platform's `linux.rs` and `windows.rs` sit at their size-cap baselines), and `devagotchi render`.
+The font pack and every format are planned. The first format built (PDF) becomes the exemplar,
 and this page then names its files instead of describing them.
 
 ## The shape, in one picture
@@ -40,7 +44,7 @@ engine/documents/                            crate devagotchi-documents: bytes i
 
 engine/machine-engine/src/broker/documents/  the broker: paths, grant, child, commit
   mod.rs  pdf.rs  xlsx.rs  docx.rs
-engine/machine-engine/src/execution/platform/{linux,windows}.rs   the bounded child (memory, CPU, wall clock)
+engine/machine-engine/src/execution/platform/bounded/{mod,linux,windows}.rs   the bounded child (memory, CPU, wall clock)
 interfaces/mcp/src/adapter/documents_tools.rs    the local tools (devagotchi mcp)
 engine/hub/src/machines/documents/{mod.rs, mcp.rs}  the hub tools
 runtime/devagotchi/src/main.rs               Some("render") => devagotchi_documents::render::cli
@@ -147,8 +151,10 @@ held up by it.
 | Check | Holds | Status |
 |---|---|---|
 | Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | planned (DOC5) |
-| Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`) | D2 | planned (DOC1) |
-| Render past its deadline or memory cap refuses and the broker answers the next call | D3 | planned (DOC1) |
+| Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `runtime/devagotchi/tests/documents_boundary.rs` |
+| A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `engine/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows |
+| The broker refuses `render_timeout` and `render_failed` and answers the next call | D3 | planned (DOC2): `broker/tests/documents.rs` |
+| Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `engine/documents/src/package/tests.rs` |
 | Per-format round-trip, bound and damage tests | D4, D5, D7 | planned (DOC2 to DOC4) |
-| `fonts.json` license and sha256 test | D8 | planned (DOC1) |
+| `fonts.json` license and sha256 checks | D8 | `verify` and its tests on a synthetic pack in place (DOC1, `engine/documents/src/fonts/tests.rs`); the test over the committed pack waits for the font files |
 | Account-hub admission tests on Postgres | D10 | planned (DOC6) |

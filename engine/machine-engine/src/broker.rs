@@ -11,7 +11,6 @@ use crate::trace;
 use access::{claim_writer, reach, reach_mut, visible};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use devagotchi_contracts::*;
-use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -34,33 +33,8 @@ const INPUT_WAIT: Duration = Duration::from_secs(5);
 /// Input requests queued for one operation at once.
 const INPUT_QUEUE: usize = 8;
 
-/// What a broker will run. `granted` (the default): only the operator's
-/// `allowed_executables`, with exact arguments, in the workspace. `account`: anything its
-/// own OS account can run, including a `command` line for the machine's shell, in any
-/// directory, with the account's environment; the account's permissions are the boundary.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ExecPolicy {
-    #[default]
-    Granted,
-    Account,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct BrokerConfig {
-    pub workspace: String,
-    #[serde(default)]
-    pub allowed_executables: Vec<String>,
-    #[serde(default)]
-    pub exec_policy: ExecPolicy,
-    #[serde(default = "settings::default_output_limit")]
-    pub output_limit_bytes: usize,
-    #[serde(default = "settings::default_max_operations")]
-    pub max_operations: usize,
-    #[serde(default = "settings::default_max_concurrent")]
-    pub max_concurrent: usize,
-}
+// broker.json's shape lives in `config.rs`; its limits are checked in `settings.rs`.
+pub use config::{BrokerConfig, DocumentSettings, ExecPolicy};
 
 struct Operation {
     record: JournalOperation,
@@ -641,6 +615,7 @@ impl Shared {
 mod tests;
 
 mod access;
+mod config;
 mod control;
 pub(crate) use remote::ControlPermit;
 mod files;
