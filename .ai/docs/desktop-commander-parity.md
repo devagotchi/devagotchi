@@ -97,6 +97,15 @@ broker, held from path resolution through the preconditions, the change and the 
   assuming it did not. At most 8 mutations wait at once; one more is refused `mutation_busy`
   at once, so queued changes (with the 16 held `operation_wait`s) never take all of the
   broker's 32 local connections.
+- **`file_busy`.** Windows replaces, renames or removes a file only when every handle open on
+  it shares deletion. A whole-file change closes its own handle on the target before it
+  renames onto it; another program (a scanner, the indexer, an editor) can still hold the file
+  for a moment, so the rename, the removal or the move is tried again for up to 688 ms
+  (`engine/machine-engine/src/files/busy.rs`, each retry a `retried` line in the broker's
+  log). One still held after that is refused `file_busy`; a refused replace, delete or move
+  has changed nothing, so try it again.
+  A refusal names what failed (`may not read`, `refused to replace`, `could not delete`), and
+  `permission_denied` is kept for the account's rights and a read-only file.
 - **MCP cancellation does not withdraw a change.** An MCP client that cancels a file call
   (through `devagotchi mcp` or a hub) gets `request_cancelled`: only that adapter stops
   waiting, and the request it already sent goes on in the broker. A change cancelled while it

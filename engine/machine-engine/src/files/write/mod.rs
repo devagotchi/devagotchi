@@ -20,7 +20,7 @@ use devagotchi_contracts::{
     WriteMode,
 };
 
-use super::{Scope, checked, checksum, display, invalid, io_error};
+use super::{Op, Scope, busy, checked, checksum, display, invalid, io_error};
 use crate::broker::ExecPolicy;
 
 /// Largest file an edit reads whole.
@@ -70,24 +70,29 @@ fn replace(
             &temporary,
             OpenOptions::new().read(true).write(true).create_new(true),
         )
-        .map_err(|e| io_error(&shown, e))?;
+        .map_err(|e| io_error(Op::Create, &shown, e))?;
     let written = (|| {
-        file.write_all(bytes).map_err(|e| io_error(&shown, e))?;
+        file.write_all(bytes)
+            .map_err(|e| io_error(Op::Write, &shown, e))?;
         match entry.parent.handle.symlink_metadata(&entry.name) {
             Ok(previous) => {
                 let permissions = previous
                     .permissions()
                     .into_std(&file)
-                    .map_err(|e| io_error(&shown, e))?;
+                    .map_err(|e| io_error(Op::Write, &shown, e))?;
                 file.set_permissions(permissions)
-                    .map_err(|e| io_error(&shown, e))?;
+                    .map_err(|e| io_error(Op::Write, &shown, e))?;
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => return Err(io_error(&shown, error)),
+            Err(error) => return Err(io_error(Op::Read, &shown, error)),
         }
-        file.sync_all().map_err(|e| io_error(&shown, e))?;
+        file.sync_all()
+            .map_err(|e| io_error(Op::Write, &shown, e))?;
         scope.check()?;
-        entry.parent.verify().map_err(|e| io_error(&shown, e))?;
+        entry
+            .parent
+            .verify()
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         if create {
             match entry
                 .parent
@@ -102,19 +107,23 @@ fn replace(
                 // links: create the file itself, exclusively, so an existing one is still
                 // never replaced. A reader there can see it before its last byte lands.
                 Err(e) if links_unsupported(&e) => create_exclusive(entry, bytes, &shown)?,
-                Err(e) => return Err(io_error(&shown, e)),
+                Err(e) => return Err(io_error(Op::Create, &shown, e)),
             }
-            entry
-                .parent
-                .handle
-                .remove_file(&temporary)
-                .map_err(|e| io_error(&shown, e))?;
+            let linked = entry.parent.path.join(&temporary);
+            busy::retry(Op::Delete, &linked, || {
+                entry.parent.handle.remove_file(&temporary)
+            })
+            .map_err(|e| io_error(Op::Delete, &linked.display().to_string(), e))?;
         } else {
-            entry
-                .parent
-                .handle
-                .rename(&temporary, &entry.parent.handle, &entry.name)
-                .map_err(|e| io_error(&shown, e))?;
+            // The commit. Windows refuses it while another program holds the target without
+            // sharing deletion (`files/busy`); no handle of this call is open on the target.
+            busy::retry(Op::Replace, &entry.parent.path.join(&entry.name), || {
+                entry
+                    .parent
+                    .handle
+                    .rename(&temporary, &entry.parent.handle, &entry.name)
+            })
+            .map_err(|e| io_error(Op::Replace, &shown, e))?;
         }
         Ok(())
     })();
@@ -155,13 +164,13 @@ fn create_exclusive(entry: &checked::Entry, bytes: &[u8], shown: &str) -> Bridge
             if e.kind() == std::io::ErrorKind::AlreadyExists {
                 appeared()
             } else {
-                io_error(shown, e)
+                io_error(Op::Create, shown, e)
             }
         })?;
     let written = file
         .write_all(bytes)
         .and_then(|()| file.sync_all())
-        .map_err(|e| io_error(shown, e));
+        .map_err(|e| io_error(Op::Write, shown, e));
     if written.is_err() {
         let _ = entry.parent.handle.remove_file(&entry.name);
     }
@@ -195,11 +204,11 @@ impl Scope<'_> {
                         missing.iter().fold(existing, |path, name| path.join(name))
                     }
                 } else {
-                    dunce::canonicalize(parent).map_err(|e| io_error(path, e))?
+                    dunce::canonicalize(parent).map_err(|e| io_error(Op::Read, path, e))?
                 };
                 (parent.join(name), false)
             }
-            Err(error) => return Err(io_error(path, error)),
+            Err(error) => return Err(io_error(Op::Read, path, error)),
         };
         if self.policy == ExecPolicy::Granted && !canonical.starts_with(self.workspace) {
             return Err(outside());
@@ -236,8 +245,9 @@ impl Scope<'_> {
         if let Some(expected) = expected_sha256 {
             let current = if exists {
                 {
-                    let entry = checked::Entry::at(&target).map_err(|e| io_error(&shown, e))?;
-                    let mut file = entry.read().map_err(|e| io_error(&shown, e))?;
+                    let entry =
+                        checked::Entry::at(&target).map_err(|e| io_error(Op::Read, &shown, e))?;
+                    let mut file = entry.read().map_err(|e| io_error(Op::Read, &shown, e))?;
                     checksum::file(self, &mut file, &shown)?
                 }
             } else {
@@ -261,7 +271,7 @@ impl Scope<'_> {
                     .ok_or_else(|| invalid("path must name a file"))?,
             )?;
         }
-        let entry = checked::Entry::at(&target).map_err(|e| io_error(&shown, e))?;
+        let entry = checked::Entry::at(&target).map_err(|e| io_error(Op::Read, &shown, e))?;
         self.check()?;
         Ok(Prepared {
             shown,
@@ -354,15 +364,17 @@ impl Scope<'_> {
                 &entry.name,
                 OpenOptions::new().read(true).append(true).create(true),
             )
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Write, &shown, e))?;
         // The content so far, hashed before the commit point: a refusal here changes
         // nothing. Another process appending in between shows up as `changed_since_read` on
         // the next guarded write, which is the file's truth.
         let (mut digest, before) = checksum::hasher(self, &mut file, &shown)?;
         self.check()?;
         // Past the commit point (the append) nothing may fail the call, as in `put`.
-        file.write_all(bytes).map_err(|e| io_error(&shown, e))?;
-        file.sync_all().map_err(|e| io_error(&shown, e))?;
+        file.write_all(bytes)
+            .map_err(|e| io_error(Op::Write, &shown, e))?;
+        file.sync_all()
+            .map_err(|e| io_error(Op::Write, &shown, e))?;
         sha2::Digest::update(&mut digest, bytes);
         Ok(FileWritten {
             path: shown,
@@ -390,9 +402,12 @@ impl Scope<'_> {
                 format!("{shown} does not exist"),
             ));
         }
-        let entry = checked::Entry::at(&target).map_err(|e| io_error(&shown, e))?;
-        let mut file = entry.read().map_err(|e| io_error(&shown, e))?;
-        let size = file.metadata().map_err(|e| io_error(&shown, e))?.len();
+        let entry = checked::Entry::at(&target).map_err(|e| io_error(Op::Read, &shown, e))?;
+        let mut file = entry.read().map_err(|e| io_error(Op::Read, &shown, e))?;
+        let size = file
+            .metadata()
+            .map_err(|e| io_error(Op::Read, &shown, e))?
+            .len();
         if size > MAX_EDIT_BYTES {
             return Err(invalid(format!(
                 "{shown} is larger than {MAX_EDIT_BYTES} bytes; edit it with run"
@@ -402,7 +417,12 @@ impl Scope<'_> {
         checked::Reader::new(&mut file, self)
             .take(MAX_EDIT_BYTES + 1)
             .read_to_end(&mut current)
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
+        // Closed before the commit: on Windows a rename onto a file with any handle open
+        // fails in MoveFileExW (ERROR_ACCESS_DENIED), and then only a POSIX-semantics rename
+        // can replace it, which not every volume, filter driver or share provides. Every
+        // whole-file commit renames onto a target no handle of the broker holds.
+        drop(file);
         if current.len() as u64 > MAX_EDIT_BYTES {
             return Err(invalid("file grew beyond the edit bound"));
         }

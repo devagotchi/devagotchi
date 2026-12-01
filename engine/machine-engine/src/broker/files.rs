@@ -46,6 +46,12 @@
 //! connections for up to [`MUTATION_WAIT`]: the running one, the queue and the 16 held
 //! `operation_wait`s together stay under that, so ordinary requests still get a connection.
 //!
+//! **Another program holding the file.** On Windows a rename onto a file, a removal or a move
+//! fails while another program holds the file without sharing deletion. The commit step is
+//! tried again for a bounded time (`files/busy`, well under [`MUTATION_WAIT`]), with the gate
+//! held; one still held after that is refused `file_busy`. A refused replace, delete or move
+//! has changed nothing.
+//!
 //! **Limits.** This orders file tools within one broker. It is not a filesystem-wide
 //! compare-and-swap: external editors, commands the broker runs and a second broker do not take
 //! the gate and can still race. Reads can see a move or append half way. A file change made

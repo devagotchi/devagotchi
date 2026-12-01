@@ -18,6 +18,7 @@ use devagotchi_contracts::{
 use crate::broker::ExecPolicy;
 use crate::execution::platform::file_identity::file_identity;
 
+mod busy;
 mod checked;
 mod checksum;
 mod delete;
@@ -25,11 +26,13 @@ pub(crate) mod given;
 mod lines;
 mod manage;
 mod projection;
+mod refusal;
 mod search;
 mod search_walk;
 mod whole;
 mod write;
 
+use refusal::{Op, io_error};
 pub(crate) use whole::Whole;
 pub(crate) use write::{Existing, Put};
 
@@ -42,25 +45,6 @@ pub(crate) struct Scope<'a> {
 
 fn invalid(message: impl Into<String>) -> BridgeError {
     BridgeError::new("invalid_request", message)
-}
-
-fn io_error(path: &str, error: std::io::Error) -> BridgeError {
-    if let Some(error) = error
-        .get_ref()
-        .and_then(|e| e.downcast_ref::<BridgeError>())
-    {
-        return error.clone();
-    }
-    match error.kind() {
-        std::io::ErrorKind::NotFound => {
-            BridgeError::new("path_not_found", format!("{path} does not exist"))
-        }
-        std::io::ErrorKind::PermissionDenied => BridgeError::new(
-            "permission_denied",
-            format!("The broker's account may not read {path}"),
-        ),
-        _ => BridgeError::new("io_error", format!("{path}: {error}")),
-    }
 }
 
 fn modified_ms(metadata: &Metadata) -> Option<u64> {
@@ -131,7 +115,8 @@ impl Scope<'_> {
     fn resolve(&self, path: &str) -> BridgeResult<PathBuf> {
         self.check()?;
         let given = self.given(path)?;
-        let canonical = dunce::canonicalize(&given).map_err(|error| io_error(path, error))?;
+        let canonical =
+            dunce::canonicalize(&given).map_err(|error| io_error(Op::Read, path, error))?;
         if self.policy == ExecPolicy::Granted && !canonical.starts_with(self.workspace) {
             return Err(BridgeError::new(
                 "path_outside_workspace",
@@ -150,20 +135,20 @@ impl Scope<'_> {
         }
         let path = self.resolve(&input.path)?;
         let shown = display(&path)?;
-        let entry = checked::Entry::at(&path).map_err(|e| io_error(&shown, e))?;
+        let entry = checked::Entry::at(&path).map_err(|e| io_error(Op::Read, &shown, e))?;
         let kind = entry
             .parent
             .handle
             .symlink_metadata(&entry.name)
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         if !kind.is_file() {
             return Err(BridgeError::new(
                 "not_a_file",
                 "read_file requires a regular file",
             ));
         }
-        let mut file = entry.read().map_err(|e| io_error(&shown, e))?;
-        let metadata = file.metadata().map_err(|e| io_error(&shown, e))?;
+        let mut file = entry.read().map_err(|e| io_error(Op::Read, &shown, e))?;
+        let metadata = file.metadata().map_err(|e| io_error(Op::Read, &shown, e))?;
         if !metadata.is_file() {
             return Err(BridgeError::new(
                 "not_a_file",
@@ -180,8 +165,11 @@ impl Scope<'_> {
             };
             let lines = lines::read_lines(&mut checked::Reader::new(&mut file, self), size, ask)?;
             self.check()?;
-            entry.parent.verify().map_err(|e| io_error(&shown, e))?;
-            let after = file.metadata().map_err(|e| io_error(&shown, e))?;
+            entry
+                .parent
+                .verify()
+                .map_err(|e| io_error(Op::Read, &shown, e))?;
+            let after = file.metadata().map_err(|e| io_error(Op::Read, &shown, e))?;
             if after.len() != size || after.modified().ok() != metadata.modified().ok() {
                 return Err(checksum::changed());
             }
@@ -212,12 +200,12 @@ impl Scope<'_> {
             (input.offset as u64).min(size)
         };
         file.seek(SeekFrom::Start(start))
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         let mut bytes = Vec::with_capacity(input.max_bytes);
         (&mut file)
             .take(input.max_bytes as u64)
             .read_to_end(&mut bytes)
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         // A text page that starts inside a UTF-8 character (a tail, or an offset chosen by
         // hand) starts at the next character instead; `offset` says where it really starts.
         // Binary pages are never shifted, so reading on from `next_offset` loses no byte.
@@ -247,8 +235,11 @@ impl Scope<'_> {
         };
         let next_offset = start + used as u64;
         self.check()?;
-        entry.parent.verify().map_err(|e| io_error(&shown, e))?;
-        let after = file.metadata().map_err(|e| io_error(&shown, e))?;
+        entry
+            .parent
+            .verify()
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
+        let after = file.metadata().map_err(|e| io_error(Op::Read, &shown, e))?;
         if after.len() != size || after.modified().ok() != metadata.modified().ok() {
             return Err(checksum::changed());
         }
@@ -281,11 +272,12 @@ impl Scope<'_> {
         }
         let root = self.resolve(&input.path)?;
         let shown = display(&root)?;
-        let directory = checked::Directory::open(&root).map_err(|e| io_error(&shown, e))?;
+        let directory =
+            checked::Directory::open(&root).map_err(|e| io_error(Op::List, &shown, e))?;
         let metadata = directory
             .handle
             .dir_metadata()
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::List, &shown, e))?;
         if !metadata.is_dir() {
             return Err(BridgeError::new(
                 "not_a_directory",
@@ -350,9 +342,13 @@ fn walk(
 ) -> BridgeResult<()> {
     use cap_std::fs::Metadata;
     scope.check()?;
-    dir.verify().map_err(|e| io_error("listing", e))?;
+    dir.verify().map_err(|e| io_error(Op::List, "listing", e))?;
     let mut children = Vec::new();
-    for entry in dir.handle.entries().map_err(|e| io_error("listing", e))? {
+    for entry in dir
+        .handle
+        .entries()
+        .map_err(|e| io_error(Op::List, "listing", e))?
+    {
         scope.check()?;
         if std::time::Instant::now() >= at.deadline {
             return Err(BridgeError::new(
@@ -360,7 +356,7 @@ fn walk(
                 "directory listing exceeded its IO deadline",
             ));
         }
-        let entry = entry.map_err(|e| io_error("listing", e))?;
+        let entry = entry.map_err(|e| io_error(Op::List, "listing", e))?;
         let native = entry.file_name();
         let name = native.to_string_lossy().into_owned();
         let metadata = dir.handle.symlink_metadata(&native).ok();
@@ -373,7 +369,7 @@ fn walk(
     });
     for (name, name_lossy, native, metadata) in children {
         scope.check()?;
-        dir.verify().map_err(|e| io_error("listing", e))?;
+        dir.verify().map_err(|e| io_error(Op::List, "listing", e))?;
         if std::time::Instant::now() >= at.deadline {
             return Err(BridgeError::new(
                 "file_timeout",

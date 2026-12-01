@@ -239,3 +239,66 @@ fn a_name_that_is_not_unicode_is_marked_as_shown_not_reachable() {
     assert!(lossy.contains(&("caf\u{FFFD}.txt", true)), "{lossy:?}");
     assert!(lossy.contains(&("plain.txt", false)), "{lossy:?}");
 }
+
+#[test]
+fn a_refusal_names_the_operation_that_failed() {
+    use std::io::{Error, ErrorKind};
+    // The OS's own access denied: ERROR_ACCESS_DENIED on Windows, EACCES elsewhere.
+    let os_denied = || Error::from_raw_os_error(if cfg!(windows) { 5 } else { 13 });
+    let denied = io_error(Op::Read, "a.txt", os_denied());
+    assert_eq!(denied.code, "permission_denied");
+    assert_eq!(denied.message, "The broker's account may not read a.txt");
+    let denied = io_error(Op::Write, "a.txt", os_denied());
+    assert_eq!(
+        denied.message,
+        "The broker's account may not write to a.txt"
+    );
+    // A checked handle's own refusal keeps its reason rather than blaming the account.
+    let changed = io_error(
+        Op::Read,
+        "a.txt",
+        Error::new(ErrorKind::PermissionDenied, "file changed while opening"),
+    );
+    assert_eq!(
+        (changed.code.as_str(), changed.message.as_str()),
+        (
+            "permission_denied",
+            "Refused to read a.txt: file changed while opening"
+        )
+    );
+    let other = io_error(Op::Delete, "a.txt", Error::other("disk on fire"));
+    assert_eq!(
+        (other.code.as_str(), other.message.as_str()),
+        ("io_error", "Could not delete a.txt: disk on fire")
+    );
+    let missing = io_error(Op::Move, "a.txt", Error::from(ErrorKind::NotFound));
+    assert_eq!(missing.code, "path_not_found");
+}
+
+#[cfg(windows)]
+#[test]
+fn windows_sharing_and_lock_violations_are_busy_and_access_denied_on_a_change_is_explained() {
+    use std::io::Error;
+    for code in [32, 33, 303] {
+        let busy = io_error(Op::Replace, "a.txt", Error::from_raw_os_error(code));
+        assert_eq!(busy.code, "file_busy", "{code}");
+        assert!(
+            busy.message
+                .starts_with("Could not replace a.txt: another program has it open"),
+            "{}",
+            busy.message
+        );
+        assert!(busy.message.ends_with("try again in a moment"));
+    }
+    let denied = io_error(Op::Replace, "a.txt", Error::from_raw_os_error(5));
+    assert_eq!(denied.code, "permission_denied");
+    assert!(
+        denied
+            .message
+            .starts_with("Windows refused to replace a.txt (access denied)"),
+        "{}",
+        denied.message
+    );
+    let denied = io_error(Op::Read, "a.txt", Error::from_raw_os_error(5));
+    assert_eq!(denied.message, "The broker's account may not read a.txt");
+}

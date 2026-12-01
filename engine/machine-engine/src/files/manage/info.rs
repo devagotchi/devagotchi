@@ -60,14 +60,16 @@ fn lines(
         return Ok(None);
     }
     let mut bytes = Vec::new();
-    let mut file = entry.read().map_err(|e| io_error("file line count", e))?;
+    let mut file = entry
+        .read()
+        .map_err(|e| io_error(Op::Read, "file line count", e))?;
     checked::Reader::new(&mut file, scope)
         .take(crate::files::lines::COUNTED_BYTES + 1)
         .read_to_end(&mut bytes)
-        .map_err(|e| io_error("file line count", e))?;
+        .map_err(|e| io_error(Op::Read, "file line count", e))?;
     let after = file
         .metadata()
-        .map_err(|e| io_error("file line count", e))?;
+        .map_err(|e| io_error(Op::Read, "file line count", e))?;
     if bytes.len() as u64 != metadata.len()
         || after.modified().ok() != metadata.modified().ok().map(|v| v.into_std())
     {
@@ -81,7 +83,7 @@ impl Scope<'_> {
         let shown = display(path)?;
         self.check()?;
         let entry = if path.file_name().is_some() {
-            Some(checked::Entry::at(path).map_err(|e| io_error(&shown, e))?)
+            Some(checked::Entry::at(path).map_err(|e| io_error(Op::Read, &shown, e))?)
         } else {
             None
         };
@@ -89,7 +91,7 @@ impl Scope<'_> {
             Some(entry) => entry.parent.handle.symlink_metadata(&entry.name),
             None => checked::Directory::open(path).and_then(|dir| dir.handle.dir_metadata()),
         }
-        .map_err(|e| io_error(&shown, e))?;
+        .map_err(|e| io_error(Op::Read, &shown, e))?;
         let link_target = if metadata.is_symlink() {
             self.checked_link(path)?;
             let entry = entry
@@ -100,7 +102,7 @@ impl Scope<'_> {
                     .parent
                     .handle
                     .read_link_contents(&entry.name)
-                    .map_err(|e| io_error(&shown, e))?,
+                    .map_err(|e| io_error(Op::Read, &shown, e))?,
             )
         } else {
             None
@@ -111,7 +113,10 @@ impl Scope<'_> {
         };
         self.check()?;
         if let Some(entry) = &entry {
-            entry.parent.verify().map_err(|e| io_error(&shown, e))?;
+            entry
+                .parent
+                .verify()
+                .map_err(|e| io_error(Op::Read, &shown, e))?;
         }
         Ok(FileInfo {
             sha256: None,
@@ -140,13 +145,16 @@ impl Scope<'_> {
                     "a checksum requires a regular file, not a link or directory",
                 ));
             }
-            let entry = checked::Entry::at(&path).map_err(|e| io_error(&input.path, e))?;
-            let mut file = entry.read().map_err(|e| io_error(&input.path, e))?;
+            let entry =
+                checked::Entry::at(&path).map_err(|e| io_error(Op::Read, &input.path, e))?;
+            let mut file = entry
+                .read()
+                .map_err(|e| io_error(Op::Read, &input.path, e))?;
             info.sha256 = Some(checksum::file(self, &mut file, &input.path)?);
             entry
                 .parent
                 .verify()
-                .map_err(|e| io_error(&input.path, e))?;
+                .map_err(|e| io_error(Op::Read, &input.path, e))?;
         }
         self.check()?;
         Ok(info)

@@ -7,7 +7,7 @@ use std::io::Read;
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
-use super::{Scope, checked, display, io_error};
+use super::{Op, Scope, checked, display, io_error};
 
 /// A file read whole: its canonical path and its bytes.
 pub(crate) struct Whole {
@@ -26,9 +26,9 @@ impl Scope<'_> {
     ) -> BridgeResult<Whole> {
         let canonical = self.resolve(path)?;
         let shown = display(&canonical)?;
-        let entry = checked::Entry::at(&canonical).map_err(|e| io_error(&shown, e))?;
-        let mut file = entry.read().map_err(|e| io_error(&shown, e))?;
-        let metadata = file.metadata().map_err(|e| io_error(&shown, e))?;
+        let entry = checked::Entry::at(&canonical).map_err(|e| io_error(Op::Read, &shown, e))?;
+        let mut file = entry.read().map_err(|e| io_error(Op::Read, &shown, e))?;
+        let metadata = file.metadata().map_err(|e| io_error(Op::Read, &shown, e))?;
         if !metadata.is_file() {
             return Err(BridgeError::new(
                 "not_a_file",
@@ -42,12 +42,15 @@ impl Scope<'_> {
         checked::Reader::new(&mut file, self)
             .take(cap + 1)
             .read_to_end(&mut bytes)
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         if bytes.len() as u64 > cap {
             return Err(too_large(bytes.len() as u64));
         }
         self.check()?;
-        entry.parent.verify().map_err(|e| io_error(&shown, e))?;
+        entry
+            .parent
+            .verify()
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         Ok(Whole { path: shown, bytes })
     }
 }

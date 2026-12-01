@@ -10,6 +10,13 @@ pub const MAX_LIST_ENTRIES: u32 = 1000;
 pub const MAX_LIST_DEPTH: u32 = 3;
 /// Largest page of file bytes one read returns, so the answer fits one wire frame.
 pub const MAX_FILE_READ_BYTES: usize = 24 * 1024;
+/// Another program holds the file, so the OS refused the change for now (Windows: a sharing
+/// or lock violation, or a replace refused while a handle on the target does not share
+/// deletion). The broker tried the step again for a moment first; a refused replace, delete or
+/// move changed nothing.
+pub const REFUSAL_FILE_BUSY: &str = "file_busy";
+/// What to do after [`REFUSAL_FILE_BUSY`].
+pub const FILE_BUSY_NEXT: &str = "Another program (often a virus scanner, the search indexer or an editor) has the file open; try again in a moment, or close that program.";
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

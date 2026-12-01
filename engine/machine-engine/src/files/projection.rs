@@ -1,5 +1,5 @@
 //! Read-only path projection for immutable remote admission material.
-use super::{Scope, display, invalid, io_error};
+use super::{Op, Scope, display, invalid, io_error};
 use devagotchi_contracts::{BridgeResult, FileInvocation, GrantCall, GrantLevel};
 use sha2::{Digest, Sha256};
 use std::path::{Component, Path, PathBuf};
@@ -20,7 +20,7 @@ fn projected(path: &Path) -> BridgeResult<(PathBuf, Vec<PathBuf>)> {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 // A dangling link is not an absent name. Do not reinterpret its target.
                 if std::fs::symlink_metadata(ancestor).is_ok_and(|m| m.file_type().is_symlink()) {
-                    return Err(io_error("file target", error));
+                    return Err(io_error(Op::Read, "file target", error));
                 }
                 let Some(Component::Normal(name)) = ancestor.components().next_back() else {
                     return Err(invalid("missing path components must be plain names"));
@@ -30,7 +30,7 @@ fn projected(path: &Path) -> BridgeResult<(PathBuf, Vec<PathBuf>)> {
                     .parent()
                     .ok_or_else(|| invalid("path has no existing ancestor"))?;
             }
-            Err(error) => return Err(io_error("file target", error)),
+            Err(error) => return Err(io_error(Op::Read, "file target", error)),
         }
     }
 }

@@ -1,6 +1,6 @@
 //! Search traversal through held directories. Ignore text is read only within the root;
 //! no global/parent ignore configuration or linked ignore file is opened ambiently.
-use super::{Scope, checked::Directory, checksum, io_error};
+use super::{Op, Scope, checked::Directory, checksum, io_error};
 use cap_std::fs::{Metadata, OpenOptions};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
@@ -30,11 +30,11 @@ impl Entry {
         super::checked::Reader::new(&mut file, scope)
             .take(limit + 1)
             .read_to_end(&mut bytes)
-            .map_err(|e| io_error("search file", e))?;
+            .map_err(|e| io_error(Op::Read, "search file", e))?;
         scope.check()?;
         self.parent
             .verify()
-            .map_err(|e| io_error("search file", e))?;
+            .map_err(|e| io_error(Op::Read, "search file", e))?;
         if bytes.len() as u64 > limit || bytes[..bytes.len().min(8192)].contains(&0) {
             return Ok(None);
         }
@@ -63,7 +63,8 @@ impl<'a, 's> Walk<'a, 's> {
         include_ignored: bool,
         after: Option<PathBuf>,
     ) -> BridgeResult<Self> {
-        let directory = Arc::new(Directory::open(root).map_err(|e| io_error("search root", e))?);
+        let directory =
+            Arc::new(Directory::open(root).map_err(|e| io_error(Op::List, "search root", e))?);
         let mut walk = Self {
             scope,
             root: root.to_path_buf(),
@@ -96,7 +97,7 @@ impl<'a, 's> Walk<'a, 's> {
         self.check()?;
         directory
             .verify()
-            .map_err(|e| io_error("search directory", e))?;
+            .map_err(|e| io_error(Op::List, "search directory", e))?;
         if !self.include_ignored {
             // Later/deeper patterns take precedence. add_line parses already checked text.
             for name in [".gitignore", ".ignore"] {
@@ -104,7 +105,7 @@ impl<'a, 's> Walk<'a, 's> {
                 let metadata = match directory.handle.symlink_metadata(name) {
                     Ok(metadata) => metadata,
                     Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
-                    Err(error) => return Err(io_error("search ignore file", error)),
+                    Err(error) => return Err(io_error(Op::Read, "search ignore file", error)),
                 };
                 if !metadata.is_file() {
                     continue;
@@ -117,12 +118,12 @@ impl<'a, 's> Walk<'a, 's> {
                 }
                 let mut file = directory
                     .file(name.as_ref(), OpenOptions::new().read(true))
-                    .map_err(|e| io_error("search ignore file", e))?;
+                    .map_err(|e| io_error(Op::Read, "search ignore file", e))?;
                 let mut bytes = Vec::new();
                 super::checked::Reader::new(&mut file, self.scope)
                     .take(256 * 1024 + 1)
                     .read_to_end(&mut bytes)
-                    .map_err(|e| io_error("search ignore file", e))?;
+                    .map_err(|e| io_error(Op::Read, "search ignore file", e))?;
                 if bytes.len() > 256 * 1024 {
                     return Err(BridgeError::new(
                         "too_large",
@@ -146,12 +147,12 @@ impl<'a, 's> Walk<'a, 's> {
         for entry in directory
             .handle
             .entries()
-            .map_err(|e| io_error("search directory", e))?
+            .map_err(|e| io_error(Op::List, "search directory", e))?
         {
             self.check()?;
             names.push(
                 entry
-                    .map_err(|e| io_error("search directory", e))?
+                    .map_err(|e| io_error(Op::List, "search directory", e))?
                     .file_name(),
             );
         }
@@ -170,7 +171,7 @@ impl<'a, 's> Walk<'a, 's> {
             if let Some((parent, name, ignores)) = self.pending.take() {
                 let child = parent
                     .child(&name)
-                    .map_err(|e| io_error("search subdirectory", e))?;
+                    .map_err(|e| io_error(Op::List, "search subdirectory", e))?;
                 self.push(Arc::new(child), ignores)?;
             }
             let Some(frame) = self.stack.last_mut() else {
@@ -183,7 +184,7 @@ impl<'a, 's> Walk<'a, 's> {
             frame
                 .directory
                 .verify()
-                .map_err(|e| io_error("search directory", e))?;
+                .map_err(|e| io_error(Op::List, "search directory", e))?;
             if !self.include_ignored && name.to_string_lossy().starts_with('.') {
                 continue;
             }
@@ -191,7 +192,7 @@ impl<'a, 's> Walk<'a, 's> {
             let metadata = match frame.directory.handle.symlink_metadata(&name) {
                 Ok(metadata) => metadata,
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
-                Err(error) => return Err(io_error("search entry", error)),
+                Err(error) => return Err(io_error(Op::Read, "search entry", error)),
             };
             if !self.include_ignored
                 && frame
