@@ -119,11 +119,12 @@ pub enum SettingOwner {
 
 const WORKSPACE_IS_THE_OPERATORS: &str = "The machine's operator sets `workspace` in broker.json (the file get_config names as config_file), with `exec_policy` `granted` to keep files and jobs inside it, then restarts the broker. Desktop Commander's allowed directories map to this workspace.";
 const POLICY_IS_THE_OPERATORS: &str = "The machine's operator sets `exec_policy` and `allowed_executables` in broker.json (the file get_config names as config_file), then restarts the broker: `granted` runs only the programs listed. There is no list of blocked commands: a broker runs what its policy grants, never less by a deny list.";
+const DOCUMENTS_ARE_THE_OPERATORS: &str = "The machine's operator sets the `documents` object (enabled, deadline_ms, memory_mib, fonts_dirs, system_fonts) in broker.json (the file get_config names as config_file), then restarts the broker: it bounds the child every document job runs in.";
 
 /// Every key `set_config_value` knows, by its snake_case name: Devagotchi's own, and Desktop
 /// Commander's names for its settings, each mapped to what holds here. A key not listed is
 /// not a setting.
-pub const SETTING_KEYS: [(&str, SettingOwner); 12] = [
+pub const SETTING_KEYS: [(&str, SettingOwner); 13] = [
     ("output_limit_bytes", SettingOwner::Agent),
     ("max_operations", SettingOwner::Agent),
     ("max_concurrent", SettingOwner::Agent),
@@ -147,6 +148,10 @@ pub const SETTING_KEYS: [(&str, SettingOwner); 12] = [
     (
         "blocked_commands",
         SettingOwner::Operator(POLICY_IS_THE_OPERATORS),
+    ),
+    (
+        "documents",
+        SettingOwner::Operator(DOCUMENTS_ARE_THE_OPERATORS),
     ),
     (
         "default_shell",

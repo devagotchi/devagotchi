@@ -434,7 +434,7 @@ fn owned_job(process: RawHandle) -> io::Result<(OwnedHandle, JobNotices)> {
 }
 
 mod process;
-mod resume;
+pub(super) mod resume;
 mod terminal;
 pub(crate) use process::{Root, piped};
 pub(crate) use terminal::{Signaller, Terminal, TerminalIo, configure_terminal, spawn};

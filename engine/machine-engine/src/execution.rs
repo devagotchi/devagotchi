@@ -26,6 +26,9 @@ mod input;
 mod output;
 pub(crate) mod platform;
 
+/// The bounded child every document job runs in (`.ai/patterns/documents.md`, D3).
+pub use platform::bounded::{BoundedChild, BoundedFailure, Finished, STDERR_KEPT, run_bounded};
+
 pub(crate) use input::{InputRequest, InputStep};
 use input::{InputSink, serve_input};
 use output::{PipeResult, drain_combined, drain_pipe, one_pipe};

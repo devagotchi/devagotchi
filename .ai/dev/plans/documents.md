@@ -73,6 +73,28 @@
   `render_failed`, and the broker answers the next call (Linux and Windows CI); the `fonts.json`
   test passes and fails on a removed license; the release archive lists
   `share/devagotchi/fonts/fonts.json`; `cargo deny check` passes.
+- State (increment 321, branch `increment-321/documents-crate`): the code half is built; the
+  font half waits for the operator's approval of the downloads.
+  - Done: the crate (`engine/documents`, front doors for `pdf`, `xlsx`, `docx`, `markdown`);
+    the bounds and shared refusal codes in `platform/contracts/src/documents/`; `package/`
+    (bounded open with the entry count read from the end record before the directory is
+    parsed, part read through `take`, rewrite that copies every other part raw; tests for a
+    zip bomb, too many entries, truncation, header disagreement and a byte-for-byte replace);
+    `fonts/` (`fonts.json` model, `verify`, the search order, faces by role; tests on a
+    synthetic pack); `render/` (`cli`, the frames, a `probe` job); the bounded child in
+    `engine/machine-engine/src/execution/platform/bounded/` (its own folder: `linux.rs` and
+    `windows.rs` are at their size-cap baselines), with real-OS tests that re-run the test
+    binary as the child; `BrokerConfig.documents` (now in `broker/config.rs`, split out of
+    `broker.rs` by subject); `Scope::put`, the one whole-file commit `write_file` now uses;
+    `devagotchi render`; the D2 source scan (`runtime/devagotchi/tests/documents_boundary.rs`).
+  - Waiting for the font downloads: `engine/documents/fonts/` (the pack, `fonts.json`,
+    `LICENSES/`, `web/` from `devtool/font-pack`), the test over the committed `fonts.json`,
+    and the delivery (`dist-workspace.toml` `include`, both installers, the Dockerfile and its
+    `BUILT_IN` const), so the release archive lists `share/devagotchi/fonts/fonts.json`.
+  - Moves to DOC2: the broker's `render_timeout` and `render_failed` refusals and "the broker
+    answers the next call" (`broker/tests/documents.rs`); DOC1 proves the child under the
+    bounded primitive (a child past its deadline is a timeout, one past its memory cap
+    fails, the next child answers).
 
 ### DOC2: PDF (`read_pdf`, `write_pdf`, `edit_pdf`), local surface
 
@@ -162,8 +184,17 @@
 
 ## Verification receipts
 
-None yet.
+- DOC1 code half (increment 321, 2026-11-30), on the maintainer's Windows 11 machine: the
+  workspace suite (desktop excluded) 1433 passed, 0 failed, 1 ignored (the bounded tests'
+  child); the Postgres-backed tests skipped there (no `DEVAGOTCHI_TEST_POSTGRES_URL`). The bounded-child tests also
+  ran on Linux, in a `rust:1.99.1-bookworm` container: 7 passed. On both, a child past its
+  deadline was killed and reported as a timeout, a child past a 512 MiB cap failed (the same
+  allocation run without the cap succeeds, checked by hand on Windows), and the next child
+  answered. `cargo deny check`: advisories, bans, licenses and sources ok. CI has not run
+  this branch yet.
 
 ## Delivery
 
 DOC0 merged as #315. This revision (research and corrections): implementation in progress.
+DOC1's code half: committed on `increment-321/documents-crate`, not pushed; the font half
+waits for the operator's approval of the downloads.

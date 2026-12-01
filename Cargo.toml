@@ -3,6 +3,7 @@ resolver = "3"
 members = [
     "platform/contracts",
     "engine/connectors",
+    "engine/documents",
     "platform/ipc",
     "engine/machine-engine",
     "engine/kernel",
@@ -22,6 +23,7 @@ members = [
 default-members = [
     "platform/contracts",
     "engine/connectors",
+    "engine/documents",
     "platform/ipc",
     "engine/machine-engine",
     "engine/kernel",
@@ -47,6 +49,7 @@ repository = "https://github.com/devagotchi/devagotchi"
 [workspace.dependencies]
 devagotchi-contracts = { path = "platform/contracts" }
 devagotchi-connectors = { path = "engine/connectors" }
+devagotchi-documents = { path = "engine/documents" }
 devagotchi-ipc = { path = "platform/ipc" }
 devagotchi-machine-engine = { path = "engine/machine-engine" }
 devagotchi-kernel = { path = "engine/kernel" }

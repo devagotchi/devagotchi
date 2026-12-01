@@ -66,6 +66,9 @@ fn run(args: Vec<OsString>) -> ExitCode {
             paths::config_dir().map(|d| d.join(devagotchi_hub::login::FILE_NAME)),
         ),
         Some("broker") => devagotchi_machine_engine::service::cli(args),
+        // The child every document job runs in, started by the broker with one job on
+        // stdin (`.ai/patterns/documents.md`, D3). Not for people, so not in USAGE.
+        Some("render") => devagotchi_documents::render::cli(args),
         Some("hub") => devagotchi_hub::cli(args),
         Some("link") => devagotchi_link::cli(args, env!("DEVAGOTCHI_BUILD")),
         Some(verb @ ("login" | "logout" | "whoami")) => account(verb, args),
@@ -284,6 +287,12 @@ mod tests {
             ExitCode::SUCCESS
         );
         assert_eq!(run(vec!["frobnicate".into()]), ExitCode::from(64));
+        // `render` is the broker's, not a person's: routed, never offered.
+        assert!(!USAGE.contains("render"));
+        assert_eq!(
+            run(vec!["render".into(), "--help".into()]),
+            ExitCode::from(64)
+        );
         assert_eq!(
             run(vec!["broker".into(), "run".into(), "--state-dir".into()]),
             ExitCode::from(64)

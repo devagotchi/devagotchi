@@ -74,6 +74,7 @@ mod tests {
                 output_limit_bytes: 8192,
                 max_operations: 8,
                 max_concurrent: 1,
+                documents: Default::default(),
                 exec_policy: ExecPolicy::Granted,
             },
             &state,

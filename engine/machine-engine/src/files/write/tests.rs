@@ -99,6 +99,58 @@ fn an_authority_ending_at_any_check_never_misreports_the_write() {
     }
 }
 
+/// The one whole-file commit, as a document job uses it: past `write_file`'s 32 KiB, never
+/// over an existing file unless asked, and guarded by the checksum the caller read.
+#[test]
+fn a_put_commits_any_size_and_keeps_the_existing_and_checksum_guards() {
+    let directory = tempfile::tempdir().unwrap();
+    let workspace = dunce::canonicalize(directory.path()).unwrap();
+    let scope = Scope {
+        workspace: &workspace,
+        policy: ExecPolicy::Granted,
+        authority: None,
+    };
+    let file = workspace.join("made").join("report.pdf");
+    let path = file.display().to_string();
+    let big = vec![7u8; MAX_FILE_WRITE_BYTES * 4];
+    let put = |bytes: &[u8], existing, expected_sha256, create_dirs| {
+        scope.put(Put {
+            path: &path,
+            bytes,
+            existing,
+            expected_sha256,
+            create_dirs,
+        })
+    };
+    let made = put(&big, Existing::Refuse("set overwrite"), None, true).unwrap();
+    assert!(made.created);
+    assert_eq!(made.size, big.len() as u64);
+    assert_eq!(made.sha256, checksum::bytes(&big));
+    assert_eq!(fs::read(&file).unwrap(), big);
+    let refused = put(b"other", Existing::Refuse("set overwrite"), None, false).unwrap_err();
+    assert_eq!(refused.code, "already_exists");
+    assert!(
+        refused.message.ends_with("exists; set overwrite"),
+        "{}",
+        refused.message
+    );
+    let zeros = "0".repeat(64);
+    let stale = put(b"other", Existing::Replace, Some(zeros.as_str()), false).unwrap_err();
+    assert_eq!(stale.code, "changed_since_read");
+    assert_eq!(fs::read(&file).unwrap(), big, "a refusal changes nothing");
+    let replaced = put(
+        b"other",
+        Existing::Replace,
+        Some(made.sha256.as_str()),
+        false,
+    )
+    .unwrap();
+    assert!(!replaced.created);
+    assert_eq!(fs::read(&file).unwrap(), b"other");
+    // Nothing is left beside it.
+    assert_eq!(fs::read_dir(file.parent().unwrap()).unwrap().count(), 1);
+}
+
 #[test]
 fn edits_replace_exact_text_only_at_the_expected_count() {
     let directory = tempfile::tempdir().unwrap();

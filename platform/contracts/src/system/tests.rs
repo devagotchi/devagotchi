@@ -98,6 +98,7 @@ fn every_config_key_names_who_changes_it_and_a_refusal_says_where() {
         ("workspace", "operator"),
         ("exec_policy", "operator"),
         ("max_concurrent", "agent"),
+        ("documents", "operator"),
     ] {
         let found = match setting_owner(given) {
             Some(SettingOwner::Agent) => "agent",
