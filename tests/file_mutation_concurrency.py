@@ -144,7 +144,12 @@ class Harness:
             barrier.wait(timeout=5)
             start = time.perf_counter_ns()
             result = self.clients[index].call(*calls[index])
-            return dict(result, client=index, start_ns=start, end_ns=time.perf_counter_ns())
+            tool, arguments = calls[index]
+            # The whole request rides with its answer, so a failure names the operation.
+            asked = {k: (v if not isinstance(v, str) or len(v) <= 80 else v[:80] + '...')
+                     for k, v in arguments.items()}
+            return dict(result, client=index, tool=tool, arguments=asked, start_ns=start,
+                        end_ns=time.perf_counter_ns())
 
         futures = [self.pool.submit(call, index) for index in range(2)]
         results = [future.result(timeout=40) for future in futures]
@@ -176,9 +181,24 @@ class Harness:
         if changed:
             self.receipt['status'] = 'failed'
             self.receipt['failure'] = 'Candidate binary changed during the run'
+        # The broker logs each refused file request and each commit step it tried again
+        # because another program held the file (engine/machine-engine/src/files/busy.rs).
+        log = self.work / 'broker.log'
+        lines = log.read_text(encoding='utf-8', errors='replace').splitlines() if log.exists() else []
+        self.receipt['broker_retried'] = [line for line in lines if ' retried ' in line]
+        self.receipt['broker_refused'] = [line for line in lines if ' refused ' in line]
+        if self.receipt.get('status') == 'failed':
+            print('BROKER LOG (last 40 lines of ' + str(log) + ')', flush=True)
+            for line in lines[-40:]:
+                print('  ' + line, flush=True)
         (self.work / 'receipt.json').write_text(json.dumps(self.receipt, indent=2) + '\n', encoding='utf-8',
                                                 newline='\n')
         print('RECEIPT ' + str(self.work / 'receipt.json'), flush=True)
+        if self.receipt['broker_retried']:
+            print(f'NOTE the broker retried {len(self.receipt["broker_retried"])} commit steps on a held file:',
+                  flush=True)
+            for line in self.receipt['broker_retried'][:10]:
+                print('  ' + line, flush=True)
         require(not changed, 'Candidate binary changed during the run')
 
 
@@ -232,6 +252,9 @@ def other_cases(h, iteration):
     path.write_bytes(seed)
     result = h.race(f'disjoint-edits-{iteration}', [('edit_file', {'path': str(path),
                   'old_text': side + '-OLD', 'new_text': side + '-NEW'}) for side in ['left', 'right']])
+    # Both must land. The broker tries a commit step again while another program (a scanner,
+    # the indexer) holds the file for a moment; it never holds the file itself while it
+    # replaces it (engine/machine-engine/src/files/busy.rs).
     require(all(r['ok'] for r in result), f'Disjoint edits failed: {result}')
     expected = seed.replace(b'-OLD', b'-NEW')
     require(path.read_bytes() == expected, 'A successful edit was lost')

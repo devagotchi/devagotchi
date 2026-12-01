@@ -122,6 +122,7 @@ fn every_document_refusal_says_what_to_do_next() {
         REFUSAL_RENDER_TIMEOUT,
         REFUSAL_FONTS_MISSING,
         REFUSAL_FONTS_DAMAGED,
+        crate::REFUSAL_FILE_BUSY,
     ] {
         assert!(next(code).is_some_and(|n| !n.is_empty()), "{code}");
     }

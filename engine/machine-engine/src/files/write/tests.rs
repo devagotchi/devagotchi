@@ -303,3 +303,114 @@ fn a_dangling_link_out_of_the_workspace_is_not_written_through() {
     assert_eq!(refused.code, "path_outside_workspace");
     assert!(!root.join("loot.txt").exists(), "nothing written outside");
 }
+
+/// Another program's handle on `path` (an antivirus or backup scan, the indexer, an editor),
+/// opened the way one that blocks a replace is: sharing reading and writing, not deletion.
+#[cfg(windows)]
+fn held(path: &Path) -> fs::File {
+    use std::os::windows::fs::OpenOptionsExt;
+    fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0x1 | 0x2)
+        .open(path)
+        .unwrap()
+}
+
+#[cfg(windows)]
+fn disjoint_edit(scope: &Scope<'_>, file: &Path, side: &str) -> BridgeResult<FileWritten> {
+    scope.edit(FileEditInput {
+        path: file.display().to_string(),
+        old_text: format!("{side}-OLD"),
+        new_text: format!("{side}-NEW"),
+        expected_replacements: 1,
+    })
+}
+
+#[cfg(windows)]
+#[test]
+fn an_edit_lands_when_another_program_lets_go_of_the_file_in_time() {
+    let directory = tempfile::tempdir().unwrap();
+    let workspace = dunce::canonicalize(directory.path()).unwrap();
+    let scope = Scope {
+        workspace: &workspace,
+        policy: ExecPolicy::Granted,
+        authority: None,
+    };
+    let file = workspace.join("edit-disjoint.txt");
+    fs::write(&file, "left-OLD\nright-OLD\n").unwrap();
+    for side in ["left", "right"] {
+        let holder = held(&file);
+        let release = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(60));
+            drop(holder);
+        });
+        disjoint_edit(&scope, &file, side).unwrap();
+        release.join().unwrap();
+    }
+    assert_eq!(fs::read_to_string(&file).unwrap(), "left-NEW\nright-NEW\n");
+}
+
+#[cfg(windows)]
+#[test]
+fn a_file_held_past_the_retries_is_refused_busy_and_left_as_it_was() {
+    let directory = tempfile::tempdir().unwrap();
+    let workspace = dunce::canonicalize(directory.path()).unwrap();
+    let scope = Scope {
+        workspace: &workspace,
+        policy: ExecPolicy::Granted,
+        authority: None,
+    };
+    let file = workspace.join("edit-disjoint.txt");
+    fs::write(&file, "left-OLD\nright-OLD\n").unwrap();
+    let _holder = held(&file);
+    let refused = disjoint_edit(&scope, &file, "left").unwrap_err();
+    assert_eq!(refused.code, "file_busy", "{refused:?}");
+    assert!(
+        refused
+            .message
+            .starts_with(&format!("Could not replace {}", file.display())),
+        "{}",
+        refused.message
+    );
+    let refused = scope
+        .write(input(&file, "whole", WriteMode::Overwrite))
+        .unwrap_err();
+    assert_eq!(refused.code, "file_busy");
+    assert_eq!(fs::read_to_string(&file).unwrap(), "left-OLD\nright-OLD\n");
+    let left: Vec<_> = fs::read_dir(&workspace)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(
+        left,
+        ["edit-disjoint.txt"],
+        "no temporary file is left behind"
+    );
+}
+
+#[cfg(windows)]
+#[test]
+fn a_read_only_file_is_refused_as_read_only_or_denied_not_as_unreadable() {
+    let directory = tempfile::tempdir().unwrap();
+    let workspace = dunce::canonicalize(directory.path()).unwrap();
+    let scope = Scope {
+        workspace: &workspace,
+        policy: ExecPolicy::Granted,
+        authority: None,
+    };
+    let file = workspace.join("locked.txt");
+    fs::write(&file, "left-OLD\n").unwrap();
+    let mut permissions = fs::metadata(&file).unwrap().permissions();
+    permissions.set_readonly(true);
+    fs::set_permissions(&file, permissions.clone()).unwrap();
+    let refused = disjoint_edit(&scope, &file, "left").unwrap_err();
+    #[allow(clippy::permissions_set_readonly_false)]
+    permissions.set_readonly(false);
+    fs::set_permissions(&file, permissions).unwrap();
+    assert_eq!(refused.code, "permission_denied", "{refused:?}");
+    assert!(
+        refused.message.contains("refused to replace"),
+        "{}",
+        refused.message
+    );
+}

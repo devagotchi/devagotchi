@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sha2::{Digest, Sha256};
 
-use super::{Scope, io_error};
+use super::{Op, Scope, io_error};
 
 pub(super) const IO_BUDGET: Duration =
     devagotchi_ipc::IO_TIMEOUT.saturating_sub(Duration::from_secs(2));
@@ -28,7 +28,7 @@ pub(super) fn hasher(
     file: &mut File,
     shown: &str,
 ) -> BridgeResult<(Sha256, u64)> {
-    let before = file.metadata().map_err(|e| io_error(shown, e))?;
+    let before = file.metadata().map_err(|e| io_error(Op::Read, shown, e))?;
     if !before.is_file() {
         return Err(BridgeError::new(
             "not_a_file",
@@ -36,7 +36,7 @@ pub(super) fn hasher(
         ));
     }
     file.seek(SeekFrom::Start(0))
-        .map_err(|e| io_error(shown, e))?;
+        .map_err(|e| io_error(Op::Read, shown, e))?;
     let started = Instant::now();
     let mut digest = Sha256::new();
     let mut buffer = [0u8; 64 * 1024];
@@ -49,7 +49,9 @@ pub(super) fn hasher(
                 "whole-file checksum exceeded its IO deadline",
             ));
         }
-        let read = file.read(&mut buffer).map_err(|e| io_error(shown, e))?;
+        let read = file
+            .read(&mut buffer)
+            .map_err(|e| io_error(Op::Read, shown, e))?;
         if read == 0 {
             break;
         }
@@ -59,7 +61,7 @@ pub(super) fn hasher(
             return Err(changed());
         }
     }
-    let after = file.metadata().map_err(|e| io_error(shown, e))?;
+    let after = file.metadata().map_err(|e| io_error(Op::Read, shown, e))?;
     if count != before.len()
         || before.len() != after.len()
         || before.modified().ok() != after.modified().ok()

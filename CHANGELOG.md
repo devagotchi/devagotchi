@@ -15,6 +15,21 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Windows: a file another program holds for a moment (increment 326)
+
+- `edit_file` closed its own handle on a file only after renaming the new content onto it.
+  On Windows that rename then always failed in `MoveFileExW` and relied on a POSIX-semantics
+  retry inside Rust's `std::fs::rename`, which fails too while another program holds the file
+  without sharing deletion, or where that rename is not supported. CI's windows-2022 leg saw
+  both edits of its disjoint-edit race refused as `permission_denied`. An edit and a guarded
+  delete now close their handle before the change.
+- On Windows a rename into place, a removal or a move that another program holds is tried
+  again for up to 688 ms (each retry a `retried` line in the broker's log), then refused with
+  the new code `file_busy` and a message saying so; a document job's refusal adds `next`.
+- A file refusal says what failed: `may not read`, `may not write to`, `Windows refused to
+  replace ... (access denied)`, `Could not delete ...`. Before, every access denied said the
+  broker's account `may not read` the file, even when a write, rename or removal failed.
+
 ### Documents: PDF on this machine (increment 323)
 
 - `devagotchi mcp` serves `read_pdf`, `write_pdf` and `edit_pdf`

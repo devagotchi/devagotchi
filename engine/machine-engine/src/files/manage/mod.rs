@@ -15,7 +15,7 @@ use std::path::{Component, Path, PathBuf};
 
 use devagotchi_contracts::{BridgeError, BridgeResult, DirectoryInput, FileInfo, FileMoveInput};
 
-use super::{Scope, display, invalid, io_error};
+use super::{Op, Scope, busy, display, invalid, io_error};
 use super::{checked, checksum};
 use crate::broker::ExecPolicy;
 mod info;
@@ -67,9 +67,9 @@ impl Scope<'_> {
         let given = self.given(path)?;
         let place = match (given.parent(), given.file_name()) {
             (Some(parent), Some(name)) => dunce::canonicalize(parent)
-                .map_err(|e| io_error(path, e))?
+                .map_err(|e| io_error(Op::Read, path, e))?
                 .join(name),
-            _ => dunce::canonicalize(&given).map_err(|e| io_error(path, e))?,
+            _ => dunce::canonicalize(&given).map_err(|e| io_error(Op::Read, path, e))?,
         };
         if self.policy == ExecPolicy::Granted && !place.starts_with(self.workspace) {
             return Err(outside());
@@ -114,12 +114,13 @@ impl Scope<'_> {
         if self.policy != ExecPolicy::Granted {
             return Ok(());
         }
-        let entry = checked::Entry::at(path).map_err(|e| io_error(&path.to_string_lossy(), e))?;
+        let entry =
+            checked::Entry::at(path).map_err(|e| io_error(Op::Read, &path.to_string_lossy(), e))?;
         let target = entry
             .parent
             .handle
             .read_link_contents(&entry.name)
-            .map_err(|e| io_error(&path.to_string_lossy(), e))?;
+            .map_err(|e| io_error(Op::Read, &path.to_string_lossy(), e))?;
         if self.lands_inside(&entry.parent.path, &target) {
             Ok(())
         } else {
@@ -142,7 +143,7 @@ impl Scope<'_> {
                 "the directories to make must be plain names, without . or ..",
             ));
         };
-        let current = dunce::canonicalize(existing).map_err(|e| io_error(path, e))?;
+        let current = dunce::canonicalize(existing).map_err(|e| io_error(Op::Read, path, e))?;
         if self.policy == ExecPolicy::Granted && !current.starts_with(self.workspace) {
             return Err(outside());
         }
@@ -160,11 +161,12 @@ impl Scope<'_> {
 
     pub(super) fn make_dirs(&self, path: &str) -> BridgeResult<(PathBuf, bool)> {
         let (existing, missing) = self.planned_dirs(path)?;
-        let mut current = checked::Directory::open(&existing).map_err(|e| io_error(path, e))?;
+        let mut current =
+            checked::Directory::open(&existing).map_err(|e| io_error(Op::Read, path, e))?;
         for name in &missing {
             self.check()?;
             self.check_path(&current.path.join(name))?;
-            current.verify().map_err(|e| io_error(path, e))?;
+            current.verify().map_err(|e| io_error(Op::Read, path, e))?;
             match current.handle.create_dir(name) {
                 Ok(()) => {}
                 Err(error)
@@ -173,9 +175,11 @@ impl Scope<'_> {
                             .handle
                             .symlink_metadata(name)
                             .is_ok_and(|m| m.is_dir()) => {}
-                Err(error) => return Err(io_error(path, error)),
+                Err(error) => return Err(io_error(Op::Create, path, error)),
             }
-            current = current.child(name).map_err(|e| io_error(path, e))?;
+            current = current
+                .child(name)
+                .map_err(|e| io_error(Op::Read, path, e))?;
         }
         // The directories exist now: no authority check after them.
         Ok((current.path, !missing.is_empty()))
@@ -197,16 +201,23 @@ impl Scope<'_> {
     /// Under `granted`, a directory moves only when no link inside it can point elsewhere
     /// once moved: none climbs with `..`, and every absolute one lands inside.
     fn links_stay_inside(&self, dir: &Path) -> BridgeResult<()> {
-        let mut pending =
-            vec![checked::Directory::open(dir).map_err(|e| io_error("move directory", e))?];
+        let mut pending = vec![
+            checked::Directory::open(dir).map_err(|e| io_error(Op::Read, "move directory", e))?,
+        ];
         let mut seen = 0;
         while let Some(next) = pending.pop() {
             let shown = next.path.to_string_lossy().into_owned();
             self.check()?;
-            next.verify().map_err(|e| io_error(&shown, e))?;
-            for entry in next.handle.entries().map_err(|e| io_error(&shown, e))? {
+            next.verify().map_err(|e| io_error(Op::Read, &shown, e))?;
+            for entry in next
+                .handle
+                .entries()
+                .map_err(|e| io_error(Op::Read, &shown, e))?
+            {
                 self.check()?;
-                let name = entry.map_err(|e| io_error(&shown, e))?.file_name();
+                let name = entry
+                    .map_err(|e| io_error(Op::Read, &shown, e))?
+                    .file_name();
                 seen += 1;
                 if seen > MAX_CHECKED_ENTRIES {
                     return Err(BridgeError::new(
@@ -219,14 +230,17 @@ impl Scope<'_> {
                 let metadata = next
                     .handle
                     .symlink_metadata(&name)
-                    .map_err(|e| io_error(&shown, e))?;
+                    .map_err(|e| io_error(Op::Read, &shown, e))?;
                 if metadata.is_dir() {
-                    pending.push(next.child(&name).map_err(|e| io_error(&shown, e))?);
+                    pending.push(
+                        next.child(&name)
+                            .map_err(|e| io_error(Op::Read, &shown, e))?,
+                    );
                 } else if metadata.file_type().is_symlink() {
                     let target = next
                         .handle
                         .read_link_contents(&name)
-                        .map_err(|e| io_error(&shown, e))?;
+                        .map_err(|e| io_error(Op::Read, &shown, e))?;
                     let climbs = target
                         .components()
                         .any(|part| matches!(part, Component::ParentDir));
@@ -242,12 +256,13 @@ impl Scope<'_> {
     pub(crate) fn moved(&self, input: FileMoveInput) -> BridgeResult<FileInfo> {
         let source = self.place(&input.source)?;
         let shown = display(&source)?;
-        let source_entry = checked::Entry::at(&source).map_err(|e| io_error(&shown, e))?;
+        let source_entry =
+            checked::Entry::at(&source).map_err(|e| io_error(Op::Read, &shown, e))?;
         let from = source_entry
             .parent
             .handle
             .symlink_metadata(&source_entry.name)
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         if from.is_symlink() {
             self.checked_link(&source)?;
         }
@@ -261,7 +276,9 @@ impl Scope<'_> {
                     "guarded move requires a regular file",
                 ));
             }
-            let mut file = source_entry.read().map_err(|e| io_error(&shown, e))?;
+            let mut file = source_entry
+                .read()
+                .map_err(|e| io_error(Op::Read, &shown, e))?;
             if !checksum::file(self, &mut file, &shown)?.eq_ignore_ascii_case(expected) {
                 return Err(checksum::changed());
             }
@@ -274,7 +291,8 @@ impl Scope<'_> {
             return Err(invalid("a directory cannot move inside itself"));
         }
         let to = display(&destination)?;
-        let destination_entry = checked::Entry::at(&destination).map_err(|e| io_error(&to, e))?;
+        let destination_entry =
+            checked::Entry::at(&destination).map_err(|e| io_error(Op::Read, &to, e))?;
         if self.policy == ExecPolicy::Granted {
             if from.file_type().is_symlink() {
                 // A relative link is followed from where it lands.
@@ -282,7 +300,7 @@ impl Scope<'_> {
                     .parent
                     .handle
                     .read_link_contents(&source_entry.name)
-                    .map_err(|e| io_error(&shown, e))?;
+                    .map_err(|e| io_error(Op::Read, &shown, e))?;
                 if !destination
                     .parent()
                     .is_some_and(|dir| self.lands_inside(dir, &target))
@@ -325,12 +343,11 @@ impl Scope<'_> {
                     source_entry
                         .parent
                         .verify()
-                        .map_err(|e| io_error(&shown, e))?;
-                    source_entry
-                        .parent
-                        .handle
-                        .remove_file(&source_entry.name)
-                        .map_err(|e| io_error(&shown, e))?;
+                        .map_err(|e| io_error(Op::Read, &shown, e))?;
+                    busy::retry(Op::Delete, &source, || {
+                        source_entry.parent.handle.remove_file(&source_entry.name)
+                    })
+                    .map_err(|e| io_error(Op::Delete, &shown, e))?;
                     let mut info = self.committed().describe(&destination)?;
                     info.replaced = Some(false);
                     return Ok(info);
@@ -354,25 +371,32 @@ impl Scope<'_> {
                 }
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-            Err(error) => return Err(io_error(&to, error)),
+            Err(error) => return Err(io_error(Op::Read, &to, error)),
         };
         self.check()?;
         source_entry
             .parent
             .verify()
-            .map_err(|e| io_error(&shown, e))?;
+            .map_err(|e| io_error(Op::Read, &shown, e))?;
         destination_entry
             .parent
             .verify()
-            .map_err(|e| io_error(&to, e))?;
-        source_entry.parent.handle.rename(&source_entry.name, &destination_entry.parent.handle, &destination_entry.name).map_err(|error| {
+            .map_err(|e| io_error(Op::Read, &to, e))?;
+        busy::retry(Op::Move, &destination, || {
+            source_entry.parent.handle.rename(
+                &source_entry.name,
+                &destination_entry.parent.handle,
+                &destination_entry.name,
+            )
+        })
+        .map_err(|error| {
             if error.kind() == std::io::ErrorKind::CrossesDevices {
                 BridgeError::new(
                     "cross_device",
                     format!("{shown} and {to} are on different filesystems; copy it with run, then remove the original"),
                 )
             } else {
-                io_error(&shown, error)
+                io_error(Op::Move, &shown, error)
             }
         })?;
         let mut info = self.committed().describe(&destination)?;

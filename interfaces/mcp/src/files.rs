@@ -104,6 +104,7 @@ where
                             | "not_a_file"
                             | "io_error"
                             | "permission_denied"
+                            | "file_busy"
                             | "changed_since_read"
                             | "changed_while_reading"
                             | "too_far"
