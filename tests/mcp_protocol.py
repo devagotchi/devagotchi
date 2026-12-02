@@ -48,7 +48,8 @@ TOOL_SCHEMAS = {
         {"command", "cwd", "wait_seconds", "timeout_seconds"},
         {"operation_id", "state", "exit_code", "output", "truncated"},
     ),
-    "read_file": ({"path", "offset", "max_bytes", "start_line", "line_count"}, {"path", "size", "offset", "next_offset", "eof"}),
+    # read_file answers documents with page images (DOC7), so it declares no structured output.
+    "read_file": ({"path", "offset", "max_bytes", "start_line", "line_count", "as", "range"}, None),
     "list_directory": ({"path", "depth", "max_entries", "cursor"}, {"path", "entries", "truncated"}),
     "write_file": (
         {"path", "text", "bytes_base64", "mode", "expected_sha256", "create_dirs"},
