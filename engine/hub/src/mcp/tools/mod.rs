@@ -10,7 +10,7 @@ mod access_caller;
 pub(super) use access_caller::AccessCaller;
 mod machines;
 
-pub(super) const ACCESS_INSTRUCTIONS: &str = "Machine access: use machines_list and capabilities_list, then request_access with a stable request_id and a reason of at least 20 characters. Use wait_for_access to read the human decision and my_grants for your current terms. A pending request or listed grant is not an execution permit. Check actual broker sandbox availability; unavailable confinement must be resolved before running. Never ask the operator for secrets.";
+pub(super) const ACCESS_INSTRUCTIONS: &str = "Machine access: machines_list and capabilities_list, then request_access with a stable request_id and a reason of at least 20 characters; wait_for_access reads the decision and my_grants your terms. A pending request or a grant is not an execution permit, and unavailable confinement is resolved before running. Never ask for secrets.";
 
 impl Hub {
     /// Every tool this hub serves, each answering one JSON text block and declaring no output

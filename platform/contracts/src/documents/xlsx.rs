@@ -39,8 +39,7 @@ pub struct XlsxReadInput {
     /// (Excel's day number, `46358`).
     #[serde(default)]
     pub dates: XlsxDates,
-    /// The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the read may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -171,8 +170,7 @@ pub struct XlsxWriteInput {
     /// The SHA-256 the existing file was read at: a file changed since is not replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the write may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -205,8 +203,7 @@ pub struct XlsxEditInput {
     /// edited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the edit may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }

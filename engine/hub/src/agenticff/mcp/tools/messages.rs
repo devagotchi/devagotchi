@@ -105,7 +105,7 @@ impl Hub {
 
     #[tool(
         name = "approval_request",
-        description = "Ask the user to approve one step before you take it: what will run or change, why, how to undo it, and the kind of step (kind: restart, deploy, edit-file …) with its target when that matters. When the user approved exactly that step ahead of time (the same kind, target and what) it comes back approved at once with `standing`: take the step, and only that step. Anything else waits for them. Otherwise it reaches them where they approve (their phone) and returns at once with the approval's id, status pending and phones (how many phones were notified; if 0, give the user the url yourself); then call approval_wait with that id and act only when it says approved. A denial means do not take the step.",
+        description = "Ask the user to approve one step before you take it: what will run or change, why, how to undo it, and its kind (restart, deploy, edit-file) and target. A step they approved ahead of time comes back approved at once (`standing`): take that step only. Otherwise it reaches their phone and returns pending with its id (if `phones` is 0, give them the url); call approval_wait and act only on approved.",
         title = "Ask the user to approve a step",
         annotations(
             title = "Ask the user to approve a step",

@@ -15,10 +15,14 @@ use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::model::{CallToolResponse, CallToolResult, ContentBlock};
 use serde_json::Value;
 
-/// `router` as the surface serves it: no tool declares an output schema.
+/// `router` as the surface serves it: no tool declares an output schema, and each input
+/// schema leaves out what a model never reads (`crate::inputs`, TOK3).
 pub fn lean<S>(mut router: ToolRouter<S>) -> ToolRouter<S> {
     for route in router.map.values_mut() {
         route.attr.output_schema = None;
+        let mut input = route.attr.input_schema.as_ref().clone();
+        crate::inputs::lean(&mut input);
+        route.attr.input_schema = std::sync::Arc::new(input);
     }
     router
 }

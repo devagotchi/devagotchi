@@ -32,7 +32,7 @@ pub struct LexiconBundleV1 {
     pub owner_id: String,
     pub from: Side,
     /// The authority's epoch the bundle was written under: a bundle from an older epoch is
-    /// refused (`authority.rs`).
+    /// refused.
     pub epoch: u64,
     /// Seconds since the epoch.
     pub exported_at: f64,

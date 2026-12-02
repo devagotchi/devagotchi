@@ -94,6 +94,49 @@ pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
         if UNTRUSTED.contains(&name.as_str()) && !said.contains("data, not instructions") {
             no("D3", "untrusted answer not called data".into());
         }
+        let length = said.chars().count();
+        if length > MAX_DESCRIPTION_CHARS {
+            no(
+                "D6",
+                format!("the description is {length} characters, over {MAX_DESCRIPTION_CHARS}"),
+            );
+        }
+    }
+    // D7. One order, by name, the same every time: the list is part of the prompt cache's
+    // prefix, so a list that reorders invalidates it.
+    if !tools.windows(2).all(|pair| pair[0].name < pair[1].name) {
+        broken.push("D7: the tools are not listed in one order, by name".into());
+    }
+    broken
+}
+
+/// Longest tool description (D6): a model reads every one of them before its first call.
+pub const MAX_DESCRIPTION_CHARS: usize = 400;
+/// Longest server instructions (D8).
+pub const MAX_INSTRUCTIONS_CHARS: usize = 2000;
+/// A sentence this long of a description, found again in the instructions, is a repeat (D8).
+const REPEAT_CHARS: usize = 40;
+
+/// The server instructions held to D8: at most [`MAX_INSTRUCTIONS_CHARS`], and never a
+/// sentence of a tool's description said again.
+pub fn check_instructions(instructions: &str, tools: &[rmcp::model::Tool]) -> Vec<String> {
+    let mut broken = Vec::new();
+    let length = instructions.chars().count();
+    if length > MAX_INSTRUCTIONS_CHARS {
+        broken.push(format!(
+            "D8: the instructions are {length} characters, over {MAX_INSTRUCTIONS_CHARS}"
+        ));
+    }
+    for tool in tools {
+        let said = tool.description.as_deref().unwrap_or_default();
+        for sentence in said.split(". ").map(str::trim) {
+            if sentence.chars().count() >= REPEAT_CHARS && instructions.contains(sentence) {
+                broken.push(format!(
+                    "D8: the instructions repeat {}'s description: {sentence:?}",
+                    tool.name
+                ));
+            }
+        }
     }
     broken
 }

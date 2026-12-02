@@ -242,7 +242,7 @@ impl Hub {
 
     #[tool(
         name = "lexicon_propose",
-        description = "Add a phrase to this person's words (or their project's, with `project_id`). `start` is `proposed` (default: a meaning you suggest, which the person confirms with lexicon_review), `inconclusive` (a phrase you saw and did not understand; meaning may be empty) or `confirmed`, only when the person said what it means in their own words. One live entry per phrase in a scope. Pass a fresh `request_id`; sending it again returns the first answer.",
+        description = "Add a phrase to this person's words (or their project's, with `project_id`). `start`: `proposed` (default; a meaning you suggest, confirmed with lexicon_review), `inconclusive` (a phrase you did not understand; meaning may be empty) or `confirmed` (only when the person said what it means in their own words). One live entry per phrase in a scope. Resending a `request_id` returns the first answer.",
         title = "Add a phrase",
         annotations(
             title = "Add a phrase",
@@ -288,7 +288,7 @@ impl Hub {
 
     #[tool(
         name = "lexicon_review",
-        description = "Review this person's words (or their project's, with `project_id`). `list` gives the entries (`filter`: confirmed, reviewable (default) or all) and `history` one entry's changes. `confirm` (once the person agrees), `dismiss`, `retire` (no longer used; old text still resolves), `delete` (erases its words) and `revise` (new phrase, meaning, concepts or examples) change one: name its `id`, the `expected_revision` you read and a fresh `request_id`.",
+        description = "Review this person's words (or their project's, with `project_id`). `list` gives entries (`filter`: confirmed, reviewable (default) or all), `history` one entry's changes. `confirm` (once the person agrees), `dismiss`, `retire` (old text still resolves), `delete` and `revise` change one: name its `id`, the `expected_revision` you read and a fresh `request_id`.",
         title = "Review your words",
         annotations(
             title = "Review your words",

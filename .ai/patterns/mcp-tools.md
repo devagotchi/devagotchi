@@ -274,10 +274,23 @@ it except on taking the subject. For MCP tools in particular:
 - **D4.** No tool text and no instructions name the product this one is compared with, outside
   the landing page's comparison. Naming services a connection reaches (Stripe, GitHub, ...) is
   fine.
-- **D5.** Server instructions name only tools the surface serves. The adapter's
-  (`#[tool_handler]` on `BridgeAdapter`) name every one of its tools. The hub's come from
-  `Site::mcp_instructions` (`engine/hub/src/site.rs`), plus the offers text only while offers
-  show (`engine/hub/src/mcp/handler.rs`, `get_info`).
+- **D5.** Server instructions name only tools the surface serves, and only to say when to use
+  them: the tool list already says what each does. The adapter's are `INSTRUCTIONS`
+  (`interfaces/mcp/src/adapter.rs`). The hub's come from `Site::mcp_instructions`
+  (`engine/hub/src/site/mod.rs`), plus the offers text only while offers show, plus
+  `ACCESS_INSTRUCTIONS` (`engine/hub/src/mcp/handler.rs`, `instructions`).
+- **D6.** A description is at most 400 characters (`pattern::MAX_DESCRIPTION_CHARS`), its search
+  words first: what it acts on and returns, then when to use it, then its limits. A detail a
+  model needs only once it calls the tool goes in the field's doc instead.
+- **D7.** Tools are listed in one order, by name (rmcp's `ToolRouter::list_all` sorts them): the
+  list is part of the prompt cache's prefix, and a list that reorders invalidates it.
+- **D8.** Server instructions are at most 2,000 characters (`pattern::MAX_INSTRUCTIONS_CHARS`)
+  and never say again a sentence of a tool's description (`pattern::check_instructions`).
+- **D9.** A field doc says what the name does not: the unit, the range, the default, where the
+  value comes from. A doc repeated on many tools is short (`project`, `idempotency_key`,
+  `deadline_ms`), and no doc is a note for developers (a file name, a crate, a batch). The
+  input schema a surface sends leaves out `$schema`, `$defs` used once (inlined), integer
+  `format`s and `"default": null` (`devagotchi_mcp::inputs::lean`, TOK3).
 
 ## Where files go
 
@@ -309,8 +322,9 @@ Layout is [G10][shared] and [layout.md](layout.md). For MCP tools in particular:
 Test shape is [G13][shared]. A new tool is covered at four levels:
 
 1. **The tool list (unit, no I/O).** `check_tools` (below) holds every tool on both surfaces to
-   N1, T1, A1, A2, I1, I2, O1, O5, D1 and D3, and `check_budget` holds each surface's tool
-   list to its shrink-only budget (token economy). The parity test holds A3 and D2.
+   N1, T1, A1, A2, I1, I2, O1, O5, D1, D3, D6 and D7; `check_instructions` holds D8 and
+   `check_budget` each surface's tool list to its shrink-only budget (token economy). The parity
+   test holds A3 and D2.
 2. **Source scan.** Every `#[tool(` name is defined once per surface (N1), and every hub tool body
    reaches an audit helper with no early return before it (AU1).
 3. **Behaviour (hosted harness, test Postgres).** The shape is
@@ -360,7 +374,7 @@ passes every check, with no exception.
 
 | Check | Holds | Lives in |
 |---|---|---|
-| `check_tools`, one shared function | N1 (form), T1, A1, A2 (stated), I1, I2, O1, O5, D1, D3 | `interfaces/mcp/src/pattern.rs` (new, B1), called by `interfaces/mcp/src/adapter/tests.rs` and `engine/hub/src/mcp/tests/tools.rs` (new, B1) |
+| `check_tools`, one shared function | N1 (form), T1, A1, A2 (stated), I1, I2, O1, O5, D1, D3, D6, D7; `check_instructions` D8 | `interfaces/mcp/src/pattern.rs` (new, B1), called by `interfaces/mcp/src/adapter/tests.rs` and `engine/hub/src/mcp/tests/tools.rs` (new, B1) |
 | Audit and uniqueness scan | N1 (unique), AU1 | `engine/hub/src/mcp/tests/scan.rs` (new, B1) |
 | Local/hub parity | A3, D2 | `engine/hub/src/machines/tests/parity.rs` (new, B1) |
 | Board-only checks: `READ_ONLY_TOOLS` against hints, `PER_CALLER_WRITES`, `next_for` coverage | board-operations | `engine/hub/src/agenticff/mcp/tests/contract.rs` (new, B3) |

@@ -40,15 +40,19 @@ fn every_local_tool_follows_the_pattern() {
         crate::pattern::check_tools(&crate::local_tools()),
         Vec::<String>::new()
     );
+    assert_eq!(
+        crate::pattern::check_instructions(INSTRUCTIONS, &crate::local_tools()),
+        Vec::<String>::new()
+    );
 }
 
 /// What `devagotchi mcp`'s tool list and instructions cost an AI before its first call
 /// (token economy, TOK1): the baseline only shrinks (G12).
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
     tools: 41,
-    tools_bytes: 66_551,
-    instructions_bytes: 2_454,
-    text_tokens: 36_290,
+    tools_bytes: 56_856,
+    instructions_bytes: 887,
+    text_tokens: 14_436,
 };
 
 #[test]

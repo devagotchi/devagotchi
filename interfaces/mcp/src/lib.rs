@@ -8,6 +8,7 @@ pub mod connect;
 pub mod cost;
 pub mod files;
 pub mod image;
+pub mod inputs;
 pub mod outputs;
 pub mod pattern;
 pub mod recent;

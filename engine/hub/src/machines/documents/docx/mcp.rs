@@ -43,8 +43,7 @@ pub struct ReadDocxOnMachine {
     /// go on.
     #[serde(default = "devagotchi_contracts::default_docx_read_items")]
     pub length: u32,
-    /// The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the read may take, 1000..=120000 (default 60000).
     #[serde(default = "devagotchi_contracts::default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -53,7 +52,7 @@ pub struct ReadDocxOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WriteDocxOnMachine {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -82,8 +81,7 @@ pub struct WriteDocxOnMachine {
     /// The SHA-256 the existing file was read at: a file changed since is not replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the write may take, 1000..=120000 (default 60000).
     #[serde(default = "devagotchi_contracts::default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -95,7 +93,7 @@ pub struct WriteDocxOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EditDocxOnMachine {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -128,8 +126,7 @@ pub struct EditDocxOnMachine {
     /// edited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the edit may take, 1000..=120000 (default 60000).
     #[serde(default = "devagotchi_contracts::default_render_deadline_ms")]
     pub deadline_ms: u64,
 }

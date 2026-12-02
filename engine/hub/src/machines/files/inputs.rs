@@ -62,7 +62,7 @@ pub struct ListDirectoryInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WriteFileInput {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -90,7 +90,7 @@ pub struct WriteFileInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EditFileInput {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -141,7 +141,7 @@ pub struct MoveFileInput {
     /// existing file/directory/link behavior.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -160,7 +160,7 @@ pub struct MoveFileInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DirectoryOnMachine {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
