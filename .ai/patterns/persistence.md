@@ -513,7 +513,7 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
   `Option`, e.g. `async fn store() -> Option<(TestStore, Accounts)> { let test = postgres().await?;
   let accounts = Accounts::open(test.store.clone()).await.unwrap(); Some((test, accounts)) }`;
   `before_tenants() -> Option<(String, TempDir)>` (B6).
-- Four `Vec<Option<String>>` helpers: `offers/tests.rs` (`stores` 22), `ops/tests.rs`
+- Four `Vec<Option<String>>` helpers: `offers/tests.rs` (`stores` 22), `ops/tests/visits.rs`
   (`stores` 20), `tenancy/tests/access.rs` (`stores` 69), `workflows/tests.rs` (`stores` 68)
   -> `let url = or_skip!(empty_postgres());` (B6).
 - 103 `for ... in ...stores...` lines (96 in tests, 7 inside the helpers above) in
@@ -522,7 +522,7 @@ Fixed in f13b8e1 (B0): `server_url()`, the REQUIRE flag, the `SKIPPED:` text, an
   `identity/accounts/claim/tests.rs` (9), `identity/accounts/sessions/tests.rs` (8),
   `tenancy/orgs/tests.rs` (5), `tenancy/access/tests.rs` (5), `store/tests.rs` (4: 43, 53,
   92, 200), `ops/analytics/tests.rs` (4), `offers/tests.rs` (3),
-  `tenancy/tests/access.rs` (2), `ops/tests.rs` (2), `web/operator_tests.rs` (1),
+  `tenancy/tests/access.rs` (2), `ops/tests/visits.rs` (2), `web/operator_tests.rs` (1),
   `web/analytics_tests.rs` (1), `tenancy/operator/tests.rs` (1),
   `identity/accounts/passwords/tests.rs` (1), `agenticff/tests/hosted.rs` (1), and AgenticFF's
   `src/tests/hosted.rs` (17, 294) and `src/tests/hosted_lifecycle.rs` (15, 152): each loop runs

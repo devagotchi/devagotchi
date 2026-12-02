@@ -112,6 +112,11 @@ impl Audit {
         self.details.costs_of(subject)
     }
 
+    /// Every call of `subject`'s whose detail this hub keeps, oldest first, by its line.
+    pub fn details_of(&self, subject: &str) -> Vec<(u64, details::Detail)> {
+        self.details.of_subject(subject)
+    }
+
     /// What the call whose line is `seq` said and answered, while this hub keeps it.
     pub fn detail(&self, seq: u64) -> Option<details::Detail> {
         self.details.of(seq)

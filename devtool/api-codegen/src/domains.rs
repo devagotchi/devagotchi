@@ -17,6 +17,15 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
                 .register::<identity::MoveGuestConfirm>()
                 .register::<identity::MoveGuestReceipt>())
         }
+        "ops" => {
+            use devagotchi_hub::api::models::ops;
+            Ok(specta::Types::default()
+                .register::<ops::TokensQuery>()
+                .register::<ops::TokensAnswer>()
+                .register::<ops::ToolListsAnswer>()
+                .register::<ops::CallQuery>()
+                .register::<ops::CallDetail>())
+        }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
              types for it: add a line registering its model's wire types"

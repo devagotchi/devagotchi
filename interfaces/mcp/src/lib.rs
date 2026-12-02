@@ -100,6 +100,11 @@ pub fn local_tools() -> Vec<rmcp::model::Tool> {
     adapter::BridgeAdapter::router().list_all()
 }
 
+/// The server instructions `devagotchi mcp` sends, for what its tool list costs (`cost`).
+pub fn local_instructions() -> &'static str {
+    adapter::INSTRUCTIONS
+}
+
 /// The kind of broker answer `actual` is, by name.
 pub fn response_kind(actual: &ResponseBody) -> &'static str {
     actual.kind()

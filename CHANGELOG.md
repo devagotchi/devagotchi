@@ -16,7 +16,7 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
-### Every answer worth its tokens (increment 333, token economy TOK1 to TOK5)
+### Every answer worth its tokens (increment 333, token economy TOK1 to TOK6)
 
 - **Measured.** Every tool call, through `devagotchi mcp` and through a hub, records what it
   cost: the answer's bytes as sent, the arguments' bytes, the time, the answer's text in
@@ -46,6 +46,18 @@ install, not a production promotion. The gap that is still open is in
   `max_tokens` (default 1,568 visual tokens) or `fidelity: high` (4,784, 2,576 pixels on a
   side). Its first block is JSON with the width, height, bytes and visual tokens, and the size
   it was scaled from.
+
+- **See what your calls cost.** A hub's `/ops/tokens` page shows a signed-in person what
+  their own AI calls cost over the last hour, day or week: calls, estimated text tokens, exact
+  image tokens and bytes in all; each tool's share of the tokens, costliest first; each AI
+  session's calls; what each tool list and its instructions cost before the first call; and
+  any recent call opened to its arguments and answer as kept (secrets taken out, long text
+  cut), with its bytes, time and tokens. The numbers come from the hub's memory of its newest
+  1,000 calls, never from a provider. The page reads three typed endpoints under
+  `/api/v1/ops/` (`tokens`, `tool-lists`, `calls/{seq}`); each answers only for the person the
+  browser is signed in as.
+- The public reference MCP on the website answers in the same one compact JSON text block,
+  without a `structuredContent` copy.
 
 ### A Mac installs, joins a hub and updates itself (increment 333, macOS MAC5 to MAC8)
 

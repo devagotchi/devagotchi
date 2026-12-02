@@ -35,12 +35,27 @@ pub(super) fn saw(seq: u64) {
     let _ = LINE.try_with(|line| line.set(Some(seq)));
 }
 
+/// A label for an MCP session: the first 12 hex digits of its id's SHA-256. Enough to tell a
+/// person's sessions apart; never the id, which admits requests to the session.
+pub fn session_label(id: &str) -> String {
+    use sha2::{Digest, Sha256};
+    hex::encode(Sha256::digest(id.as_bytes()))[..12].to_string()
+}
+
 /// What one call said and answered, and what it cost, as kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Detail {
     /// Who called, and which tool: what `get_usage_stats` sums a caller's costs by.
     pub subject: String,
     pub tool: String,
+    /// When it was answered, RFC 3339 UTC: what the token page's window reads (`ops::service`).
+    pub at: String,
+    /// The MCP session it came in on, as a label made from its id ([`session_label`]), and
+    /// the name its AI client registered with.
+    pub session: Option<String>,
+    pub client: Option<String>,
+    /// Whether it answered with an error.
+    pub failed: bool,
     pub arguments: Option<String>,
     pub output: Option<String>,
     pub cost: Option<devagotchi_contracts::CallCost>,
@@ -70,6 +85,15 @@ impl Details {
             .iter()
             .filter(|(_, detail)| detail.subject == subject)
             .filter_map(|(_, detail)| Some((detail.tool.clone(), detail.cost?)))
+            .collect()
+    }
+
+    /// Every kept call of `subject`'s, oldest first, by its line.
+    pub(super) fn of_subject(&self, subject: &str) -> Vec<(u64, Detail)> {
+        self.kept()
+            .iter()
+            .filter(|(_, detail)| detail.subject == subject)
+            .cloned()
             .collect()
     }
 

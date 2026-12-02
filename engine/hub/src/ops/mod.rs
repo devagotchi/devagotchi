@@ -1,6 +1,7 @@
 //! Ops: what the hub records about itself and reports to its operator: the audit chain of
-//! every routed call, first-party analytics, and AgenticFF's statistics from ClickHouse
-//! (structure-cleanup S4, `.ai/patterns/layout.md`).
+//! every routed call, first-party analytics, AgenticFF's statistics from ClickHouse
+//! (structure-cleanup S4, `.ai/patterns/layout.md`), and what each person's AI calls cost in
+//! tokens (token economy TOK6).
 //!
 //! # Owns
 //!
@@ -18,6 +19,9 @@
 //! - `/operator/analytics` and `/operator/analytics.csv`: the operator's numbers
 //!   (`crate::ops::web::analytics`, counted by `crate::ops::web::counted`).
 //! - `devagotchi hub analytics-resend`: every board event marked to be sent again.
+//! - The typed API ([`http::ENDPOINTS`]): `/api/v1/ops/tokens`, `/api/v1/ops/tool-lists` and
+//!   `/api/v1/ops/calls/{seq}`, a signed-in person's own calls and what they cost, read from
+//!   this hub's memory of its newest calls (`audit::details`), for the UI's `/ops/tokens`.
 //!
 //! # Settings
 //!
@@ -34,6 +38,9 @@ pub mod analytics;
 pub mod analytics_settings;
 pub mod audit;
 pub(crate) mod health;
+pub mod http;
+pub mod model;
+pub mod service;
 pub mod warehouse;
 
 #[cfg(test)]

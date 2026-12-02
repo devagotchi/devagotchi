@@ -226,8 +226,8 @@ terms:
   - term: ROTI
     plain: "return on token investment: what the user gets for every token a tool call costs"
     means: "measure tokens per call and per tool list (a shrink-only budget per surface), send each answer once as one JSON text block, keep the list lean, answer concisely by default and size images to their tokens"
-    where: [.ai/dev/plans/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs]
-    also: [token cost, token budget, "filter fluff", "concise answers", context cost]
+    where: [.ai/dev/plans/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
+    also: [token cost, token budget, "filter fluff", "concise answers", context cost, token devtools, token page]
 
   - term: test proves one claim
     plain: "a test's name says what it proves, and it fails if that is false"

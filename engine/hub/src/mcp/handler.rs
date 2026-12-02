@@ -70,6 +70,14 @@ impl ServerHandler for Hub {
             return Ok(answer.into());
         }
         let started = std::time::Instant::now();
+        // The session the call came in on, kept as a label (the token page groups by it).
+        let session = context
+            .extensions
+            .get::<http::request::Parts>()
+            .and_then(|parts| parts.headers.get("mcp-session-id"))
+            .and_then(|value| value.to_str().ok())
+            .filter(|id| !id.is_empty())
+            .map(crate::ops::audit::details::session_label);
         let tool = request.name.clone();
         let arguments = request.arguments.clone();
         let router = Self::router();
@@ -98,11 +106,22 @@ impl ServerHandler for Hub {
         // What the call said, answered and cost (as sent, the notes included), kept beside
         // its own audit line, never in it.
         if let (Some(line), Some(subject)) = (line, &subject) {
+            let failed = match &answer {
+                Ok(rmcp::model::CallToolResponse::Complete(result)) => {
+                    result.is_error == Some(true)
+                }
+                Ok(_) => false,
+                Err(_) => true,
+            };
             self.audit.keep_detail(
                 line,
                 crate::ops::audit::details::Detail {
                     subject: subject.id.clone(),
                     tool: tool.to_string(),
+                    at: devagotchi_contracts::utc_rfc3339(std::time::SystemTime::now()),
+                    session,
+                    client: subject.client.clone(),
+                    failed,
                     arguments: devagotchi_mcp::recent::arguments(arguments.as_ref()),
                     output,
                     cost: Some(devagotchi_mcp::cost::call(
@@ -201,6 +220,22 @@ impl Hub {
         devagotchi_mcp::cost::tool_list(
             &self.listed(context),
             &instructions(&site, &self.config.public_url, self.offered()),
+        )
+    }
+
+    /// What the tool list and the instructions cost an AI app let do everything: the list
+    /// the token page shows (`ops::http`), with no MCP request to narrow it.
+    pub(crate) fn full_list_cost(&self) -> devagotchi_contracts::ListCost {
+        let offered = self.offered();
+        let site = self.config.site();
+        let tools: Vec<rmcp::model::Tool> = Self::router()
+            .list_all()
+            .into_iter()
+            .filter(|tool| offered || !crate::offers::TOOLS.contains(&tool.name.as_ref()))
+            .collect();
+        devagotchi_mcp::cost::tool_list(
+            &tools,
+            &instructions(&site, &self.config.public_url, offered),
         )
     }
 }

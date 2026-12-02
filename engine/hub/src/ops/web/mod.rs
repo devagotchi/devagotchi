@@ -20,6 +20,8 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(audit_live::routes())
         .merge(hub_audit::routes())
+        // The typed API's endpoints (`ops/http.rs`), mounted from their declarations.
+        .merge(crate::ops::http::routes())
         .route("/operator/analytics", get(analytics::page))
         .route("/operator/analytics.csv", get(analytics::csv))
 }

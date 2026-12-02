@@ -15,6 +15,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
     vec![
         ("client_catalog", crate::client_catalog::http::ENDPOINTS),
         ("identity", crate::identity::http::ENDPOINTS),
+        ("ops", crate::ops::http::ENDPOINTS),
     ]
 }
 
@@ -22,6 +23,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
 /// `devtool/api-codegen` (its `src/domains.rs`).
 pub mod models {
     pub use crate::identity::model as identity;
+    pub use crate::ops::model as ops;
 }
 
 /// Every endpoint, across the domains.

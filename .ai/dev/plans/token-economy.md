@@ -88,7 +88,7 @@ re-checked when the milestone that relies on them is built.
 | TOK3 | **Lean list:** schema field docs only where a field is not self-explaining, developer notes out of schemas, `$schema` keys and repeated `$defs` removed, each description at most 400 characters with its search words first, server instructions at most 2,000 characters and never repeating a description, tools in a fixed order | TOK1 | the budget test's baseline lowered with the before and after; no description over 400 characters | done (B4) |
 | TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | done (B4) |
 | TOK5 | **Images by budget:** `read_image` (and document page images) downscale to `max_tokens` (default 1,568) or `fidelity: high` (4,784), never upscale, report `width`, `height` and `visual_tokens` | TOK1 | a 4000×3000 image comes back at most 1,568 visual tokens; the reported count matches the formula | done (B4) |
-| TOK6 | **Devtools:** an `ops` domain on the typed API (`ops/{model,http}.rs`: calls, tokens by tool and by session, tool-list cost) and a UI route `ui/src/routes/(app)/ops/tokens/` on ColdLight: a token meter, a cost table by tool, the tool-list cost, and a call's detail (arguments and output previews, bytes, estimated text tokens, visual tokens), every state in a story | TOK1 | the page renders the hub's real numbers; stories for loading, empty, full and refused | pending |
+| TOK6 | **Devtools:** an `ops` domain on the typed API (`ops/{model,http}.rs`: calls, tokens by tool and by session, tool-list cost) and a UI route `ui/src/routes/(app)/ops/tokens/` on ColdLight: a token meter, a cost table by tool, the tool-list cost, and a call's detail (arguments and output previews, bytes, estimated text tokens, visual tokens), every state in a story | TOK1 | the page renders the hub's real numbers; stories for loading, empty, full and refused | done (B5) |
 
 ## Risks
 
@@ -160,6 +160,29 @@ instructions 2,454 to 887 (36,290 to 14,398 estimated tokens); the hub 311,197 t
 the hub tests that need Postgres (the harness's `assert_result` on every call, the refusal
 codes read from the text block), the probes (`tests/mcp_protocol.py`, `adapter_probe.py`,
 `hub_probe.py` and the browser journeys) and the Linux and macOS builds.
+
+**TOK6, the token devtools** (B5): the `ops` domain on the typed API (`engine/hub/src/ops/`
+`model.rs`, `service.rs`, `http.rs`; generated `ui/src/api/generated/ops.ts`):
+`ops_tokens_get` (`GET /api/v1/ops/tokens?hours=`: the signed-in person's kept calls over the
+last hour, day or week, summed in all, by tool, costliest first, and by MCP session, latest
+first, with the newest 50 calls), `ops_tool_lists_get` (`GET /api/v1/ops/tool-lists`: the hub's
+list for an app let do everything, and `devagotchi mcp`'s) and `ops_call_get`
+(`GET /api/v1/ops/calls/{seq}`: one call's arguments and answer as kept, redacted and cut, its
+bytes, time, estimated text tokens and exact visual tokens). The person comes from the browser's
+session (G8); another person's call answers `call_not_kept`; every refusal carries `next`. Each
+kept call now also records when it was answered, its session (a 12-hex label of the
+`mcp-session-id`'s SHA-256, never the id), its AI client's name and whether it failed
+(`ops::audit::details`). The page is `ui/src/routes/(app)/ops/tokens/` (the `(app)` group's first
+domain, `ops/meta.ts`), served private under `/ops/` (noindex, kept out of robots.txt), on
+ColdLight with one new primitive, `Meter` (`role=meter`, tones accent, neutral, warning); stories
+for loading, empty, full, refused, an error, measuring again, a call opening, its detail and a
+call no longer kept. Proven locally: `ops::tests::tokens` (the window, the sums by tool and by
+session, the bounded list), `details` (oldest first, the session label), `TokensView.test.ts`
+and `Meter.test.ts`, the codegen drift check. Only CI proves `ops::tests::tokens_http` (the
+endpoints over HTTP on Postgres: a person's own numbers from a real call, another's call
+refused, each refusal's `next`), so "the page renders the hub's real numbers" is CI's claim.
+The website's reference MCP (`apps/website/lib/reference-mcp.ts`) now answers with one compact
+JSON text block too, without `structuredContent`.
 
 ## Delivery
 

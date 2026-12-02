@@ -11,8 +11,9 @@ use super::{File, HEAD_MARKER};
 use crate::{AppState, site::discovery};
 
 /// Where private pages live: behind sign-in, kept out of search results. `/account/` holds the
-/// account's own screens (`/account/move-guest`); robots.txt keeps crawlers out of both too.
-const PRIVATE_PREFIXES: [&str; 2] = ["/app/", "/account/"];
+/// account's own screens (`/account/move-guest`), `/ops/` a person's devtools (`/ops/tokens`);
+/// robots.txt keeps crawlers out of them too.
+const PRIVATE_PREFIXES: [&str; 3] = ["/app/", "/account/", "/ops/"];
 
 /// Whether the page at `path` is private: served with noindex and without a discovery head.
 pub(super) fn private(path: &str) -> bool {
