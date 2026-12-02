@@ -14,10 +14,10 @@
 //!   (`join`); `/dist`: the builds machines install and update from (`downloads`).
 //! - MCP tools, through `crate::hub`: `machines`, `machine_add`, `machine_update`, `run`,
 //!   `operation_*` and the file tools (`run`, `files`, `search`, `update`), search sessions
-//!   (`search_start`, `search_read`, `search_stop`, `search_list`: `searches`), and a machine's
-//!   settings, processes and whether its broker answers (`system`: `machine_inspect`), and
-//!   the caller's own calls to them (`history`, from the audit); `machine_router` puts the
-//!   routers here together.
+//!   (`search_start`, `search_read`, `search_stop`, `search_list`: `searches`), documents
+//!   (`read_pdf`, `write_pdf`, `edit_pdf`: `documents`), and a machine's settings, processes
+//!   and whether its broker answers (`system`: `machine_inspect`), and the caller's own calls
+//!   to them (`history`, from the audit); `machine_router` puts the routers here together.
 //! - `operation_heartbeat`: account-backed renewal of an existing interactive admission;
 //!   the local adapter has no hosted grant authority to renew.
 //! - Pages: Machines and a machine's page (`crate::machines::web::forms`, `crate::machines::web::machine`).
@@ -37,6 +37,7 @@
 pub(crate) mod access;
 pub(crate) mod cli;
 pub mod devices;
+pub mod documents;
 pub mod downloads;
 pub mod files;
 pub mod history;
@@ -58,7 +59,7 @@ pub(crate) use routes::routes;
 
 impl crate::mcp::Hub {
     /// The tools that work on one named machine: running commands, its files, searching them,
-    /// and its settings and processes; and the caller's own calls to machines.
+    /// its documents, and its settings and processes; and the caller's own calls to machines.
     pub(crate) fn machine_router() -> rmcp::handler::server::router::tool::ToolRouter<Self> {
         Self::manage_router()
             + Self::operations_router()
@@ -66,6 +67,7 @@ impl crate::mcp::Hub {
             + Self::files_router()
             + Self::search_router()
             + Self::searches_router()
+            + Self::documents_router()
             + Self::system_router()
             + Self::history_router()
     }

@@ -29,7 +29,7 @@ mod stored;
 #[cfg(test)]
 mod tests;
 
-pub use scope::{ALWAYS, Scope, scope_for};
+pub use scope::{ALWAYS, Scope, also_needs, scope_for};
 
 const PREFIX: &str = "dgk_";
 /// The keys one account may hold at once.
@@ -72,6 +72,14 @@ impl KeyLimits {
         };
         if !self.scopes.contains(&scope) {
             return Some(format!("this API key does not have {}", scope.as_str()));
+        }
+        if let Some(also) = also_needs(tool, arguments)
+            && !self.scopes.contains(&also)
+        {
+            return Some(format!(
+                "this API key does not have {}, which {tool} needs for what this call asks",
+                also.as_str()
+            ));
         }
         let named = |key: &str| arguments.and_then(|a| a.get(key)).and_then(Value::as_str);
         if !self.projects.is_empty()

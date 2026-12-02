@@ -107,9 +107,12 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         "read_file" | "read_multiple_files" | "read_image" => Scope::FilesRead,
         "list_directory" | "get_file_info" | "search_files" => Scope::FilesRead,
         "search_start" | "search_read" | "search_stop" | "search_list" => Scope::FilesRead,
+        // `read_pdf` with `page_image` writes a PNG too: `also_needs` asks for files.write then.
+        "read_pdf" => Scope::FilesRead,
         "write_file" | "edit_file" | "create_directory" | "move_file" | "delete_file" => {
             Scope::FilesWrite
         }
+        "write_pdf" | "edit_pdf" => Scope::FilesWrite,
         "approval_request" | "approval_wait" | "request_access" | "wait_for_access" => {
             Scope::ApprovalsRequest
         }
@@ -122,6 +125,24 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         tool if tool.starts_with("board_") => Scope::BoardsWrite,
         _ => return None,
     })
+}
+
+/// A second scope a call needs because of what its arguments ask, beyond `scope_for`'s:
+/// `read_pdf` with a `page_image` writes a new PNG file, so a key that may only read files
+/// may read a PDF's text but not draw its pages into files.
+pub fn also_needs(
+    tool: &str,
+    arguments: Option<&serde_json::Map<String, serde_json::Value>>,
+) -> Option<Scope> {
+    let asks = |key: &str| {
+        arguments
+            .and_then(|a| a.get(key))
+            .is_some_and(|value| !value.is_null())
+    };
+    match tool {
+        "read_pdf" if asks("page_image") => Some(Scope::FilesWrite),
+        _ => None,
+    }
 }
 
 /// A tool every key may call: it says who the key is and touches nothing.

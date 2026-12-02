@@ -30,10 +30,9 @@ fn input(tool: &rmcp::model::Tool) -> Value {
     value
 }
 
-/// Local tools the hub does not serve yet: the PDF tools, which reach the hub with the
-/// documents plan's DOC5 (`.ai/dev/plans/documents.md`). This list only shrinks (G12); DOC5
-/// empties it.
-const HUB_LATER: [&str; 3] = ["read_pdf", "write_pdf", "edit_pdf"];
+/// Local tools the hub does not serve yet: none. The PDF tools reached the hub with the
+/// documents plan's DOC5 (`.ai/dev/plans/documents.md`). This list only shrinks (G12).
+const HUB_LATER: [&str; 0] = [];
 
 #[test]
 fn every_local_tool_has_the_same_contract_and_words_on_the_hub() {

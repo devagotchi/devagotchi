@@ -166,9 +166,9 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
 broker_tools = ["approval_request", "approval_wait", "connection_call", "connections", "create_directory", "delete_file", "dictionary_get", "edit_file", "get_config", "get_file_info", "get_recent_tool_calls",
                 "get_usage_stats", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
-                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_url", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
+                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
-                "write_file"]
+                "write_file", "write_pdf", "edit_pdf"]
 board_tools = [t for t in tools if t.startswith("board_")]
 access_tools = ["capabilities_list", "machines_list", "my_grants", "request_access", "wait_for_access"]
 check("tools", [t for t in tools if not t.startswith("board_")] == sorted(broker_tools + access_tools) and len(board_tools) == 24,
@@ -402,6 +402,38 @@ if args.run_broker and args.run_dir:
               and any(s.get("search_id") == search["search_id"] for s in listed.get("searches", []))
               and page.get("search_id") == search["search_id"],
               json.dumps([search, stopped, listed, page])[:400])
+    # PDFs: the broker renders in its child and commits; the hub names the machine. This hub
+    # has no accounts of its own (a hub with them refuses the PDF tools not_granted, with a
+    # next step, until documents DOC6: engine/hub/src/machines/documents/tests.rs), so each
+    # call reaches the account broker, whose font pack tests/e2e.py names.
+    pdf_file = os.path.join(args.run_dir, "devagotchi-probe.pdf")
+    is_error, made = call("write_pdf", {"machine": args.run_broker, "path": pdf_file,
+                                        "markdown": "# Hub probe\n\nOne page, through the hub.\n", "title": "Hub probe"})
+    check("write_pdf makes a PDF through the hub", not is_error and made.get("created") is True
+          and made.get("pages") == 1 and os.path.exists(pdf_file), json.dumps(made)[:200])
+    is_error, again = call("write_pdf", {"machine": args.run_broker, "path": pdf_file, "markdown": "x"})
+    check("write_pdf never replaces without overwrite", is_error and again.get("code") == "already_exists",
+          json.dumps(again)[:200])
+    page_png = os.path.join(args.run_dir, "devagotchi-probe-page.png")
+    is_error, read = call("read_pdf", {"machine": args.run_broker, "path": pdf_file,
+                                       "page_image": {"page": 1, "into": page_png, "width": 200}})
+    check("read_pdf reads the text and draws a page", not is_error and read.get("total_pages") == 1
+          and read.get("title") == "Hub probe" and "through the hub" in " ".join(read["pages"][0]["text"].split())
+          and read.get("sha256") == made.get("sha256") and read.get("page_image", {}).get("width") == 200
+          and os.path.exists(page_png), json.dumps(read)[:300])
+    is_error, edited = call("edit_pdf", {"machine": args.run_broker, "path": pdf_file,
+                                         "operations": [{"op": "insert", "at": 1, "markdown": "# Cover"}],
+                                         "expected_sha256": read.get("sha256")})
+    check("edit_pdf inserts a page, guarded by the sha256 read_pdf gave", not is_error
+          and edited.get("pages") == 2 and edited.get("created") is False, json.dumps(edited)[:200])
+    is_error, stale = call("edit_pdf", {"machine": args.run_broker, "path": pdf_file,
+                                        "operations": [{"op": "delete", "pages": [1]}],
+                                        "expected_sha256": read.get("sha256")})
+    check("edit_pdf refuses a file changed since it was read", is_error
+          and stale.get("code") == "changed_since_read", json.dumps(stale)[:200])
+    is_error, damaged = call("read_pdf", {"machine": args.run_broker, "path": moved_file})
+    check("read_pdf refuses what is not a PDF, saying what to do next", is_error
+          and damaged.get("code") == "document_damaged" and damaged.get("next"), json.dumps(damaged)[:200])
     # The machine itself: its settings, and its processes.
     is_error, config = call("get_config", {"machine": args.run_broker})
     check("get_config reads the broker's settings", not is_error and config.get("exec_policy") == "account"

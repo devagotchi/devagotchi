@@ -97,6 +97,17 @@ impl Hub {
                 "not_granted",
                 "search sessions are not admitted through account access yet; use search_files, whose pages are",
             )),
+            // Account file access knows no document operation yet: every path a job names
+            // (output, sources, page image, markdown images) must be declared to it first
+            // (pattern D10; the documents plan's DOC6). The tool adds where to turn instead.
+            (_, RequestBody::PdfRead(_) | RequestBody::PdfWrite(_) | RequestBody::PdfEdit(_))
+                if account_backed =>
+            {
+                Err(BridgeError::new(
+                    "not_granted",
+                    "document tools are not admitted through account access yet",
+                ))
+            }
             (_, body) => self.send_hinted(route, body).await,
         }
     }
