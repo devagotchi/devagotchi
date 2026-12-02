@@ -17,6 +17,9 @@ test-support = []
 
 [dependencies]
 devagotchi-contracts = { workspace = true }
+# The call a request is part of (its trace), carried to the broker and its hops back.
+devagotchi-diagnostics = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
 

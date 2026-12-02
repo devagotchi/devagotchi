@@ -130,6 +130,7 @@ impl Links {
             build,
             container,
             remote_access,
+            trace,
         } = match self.admit(hello, &nonce).await {
             Ok(admitted) => admitted,
             Err(error) => {
@@ -169,6 +170,7 @@ impl Links {
                 pending: pending.clone(),
                 build: build.clone(),
                 container,
+                trace,
                 control: control_tx,
                 remote: remote_session,
                 capacity: Arc::new(tokio::sync::Semaphore::new(CALL_QUEUE)),
@@ -254,7 +256,7 @@ impl Links {
                             }
                             Err(error) => {
                                 if let Some(waiter) = pending.lock().expect("pending").remove(&id) {
-                                    let _ = waiter.send(WireResponse::Error(error));
+                                    let _ = waiter.send((WireResponse::Error(error), None));
                                 }
                             }
                         }
@@ -274,9 +276,9 @@ impl Links {
                                 if remote_access!=Some(devagotchi_contracts::REMOTE_ACCESS_VERSION) {break "protocol_error";}
                                 if let Some(waiter)=remote_pending.lock().expect("remote pending").remove(&id) {let _=waiter.send(response);}
                             }
-                            Ok(LinkFrame::Result { id, response }) => {
+                            Ok(LinkFrame::Result { id, response, hops }) => {
                                 if let Some(waiter) = pending.lock().expect("pending").remove(&id) {
-                                    let _ = waiter.send(response);
+                                    let _ = waiter.send((response, hops));
                                 }
                             }
                             Ok(LinkFrame::Heartbeat) => {}

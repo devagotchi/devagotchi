@@ -16,6 +16,7 @@ mod interactive;
 mod search;
 mod searches;
 mod system;
+mod trace;
 mod web;
 pub use ai::*;
 pub use api::*;
@@ -29,6 +30,7 @@ pub use interactive::*;
 pub use search::*;
 pub use searches::*;
 pub use system::*;
+pub use trace::*;
 pub use web::*;
 
 pub const API_VERSION: u32 = 1;
@@ -408,6 +410,10 @@ impl RequestBody {
 pub struct WireRequest {
     pub api_version: u32,
     pub request: RequestBody,
+    /// The call this request is part of (`trace.rs`): sent only to a broker or link that reads
+    /// it, and answered with a [`TracedWireResponse`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trace: Option<TraceContext>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

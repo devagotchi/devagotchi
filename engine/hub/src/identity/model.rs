@@ -176,6 +176,8 @@ pub const TOOLS: &[(&str, Needs)] = &[
     // The app's own calls, read back from the audit: they change nothing.
     ("get_recent_tool_calls", Always),
     ("get_usage_stats", Always),
+    // Your own diagnostics bundles: what you exported, read back.
+    ("diagnostics_get", Always),
     // machines.run
     ("run", Switch(MachinesRun)),
     ("operation_start", Switch(MachinesRun)),

@@ -26,6 +26,14 @@ const SHELL: &str = "shell.html";
 fn main() {
     println!("cargo:rerun-if-changed=migrations");
     println!("cargo:rerun-if-env-changed={EMBED_ENV}");
+    // The build's name, as `runtime/devagotchi/build.rs` reads it: what the hub's About says
+    // and which app (release or dev) its manifest installs (dev build and diagnostics, D3).
+    println!("cargo:rerun-if-env-changed=DEVAGOTCHI_BUILD");
+    let build = env::var("DEVAGOTCHI_BUILD")
+        .ok()
+        .filter(|build| !build.trim().is_empty())
+        .unwrap_or_else(|| "dev".to_owned());
+    println!("cargo:rustc-env=DEVAGOTCHI_BUILD={}", build.trim());
     let out = PathBuf::from(env::var("OUT_DIR").expect("cargo sets OUT_DIR"));
     let folder = match env::var(EMBED_ENV)
         .ok()

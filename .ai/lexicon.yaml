@@ -179,6 +179,30 @@ terms:
     where: [engine/documents/fonts/README.md, engine/documents/src/fonts/mod.rs]
     also: [fonts, typography, "fonts in the package"]
 
+  - term: request id
+    plain: "the one label a single AI call carries through every program it passes, so its log lines can be found together"
+    means: "made by the first process (the hub, or devagotchi mcp), carried hub to link to broker to render child as WireRequest.trace, and written on every JSON log line and history row of that call"
+    where: [platform/contracts/src/trace.rs, platform/diagnostics/src/trace/mod.rs]
+    also: [trace id, correlation id, "follow one call"]
+
+  - term: hop
+    plain: "one leg of a call's trip, like hub to machine or broker to render child, and how long it took"
+    means: "a Hop {name, micros}: hub, link, machine, adapter, ipc, broker, render; each process times its own and sends the inner ones back with the answer"
+    where: [platform/contracts/src/trace.rs, engine/hub/src/ops/audit/details/mod.rs]
+    also: [latency, span, waterfall, "where the time went"]
+
+  - term: dev stats
+    plain: "a switch in the app that logs your calls in detail everywhere and shows each one's hops, and turns itself off after a day"
+    means: "a per-account toggle on the hub (24 hours, in memory); its calls carry debug=true, which opens each process's debug window; the drawer and /ops/calls show the hops"
+    where: [engine/hub/src/ops/diagnostics/mod.rs, "ui/src/routes/(app)/ops/calls/CallsView.svelte"]
+    also: [debug mode, dev mode, diagnostics, "toggle dev stats"]
+
+  - term: diagnostics bundle
+    plain: "one zip of logs and calls, secrets taken out, that a person or an AI can read without help"
+    means: "README.md, manifest.json (build, window, redaction counts) and the JSON-lines parts; made by devagotchi diag export or the Export diagnostics button, read by diagnostics_get"
+    where: [platform/diagnostics/src/bundle/mod.rs, runtime/devagotchi/src/diag.rs]
+    also: [diag export, support bundle, "export everything", logs]
+
   # How the engine stays honest
 
   - term: closed input

@@ -100,6 +100,11 @@ describe("TokensView", () => {
     // Exactly as kept, its spaces and all.
     expect(document.body.textContent).toContain(call.output);
     expect(screen.getByText(content.duration(call.cost.duration_ms))).toBeTruthy();
+    // The hops' times stand beside the tokens, under the id the call's log lines carry (D4).
+    const hops = screen.getByRole("table", { name: content.call.hopsCaption });
+    expect(within(hops).getAllByRole("row")).toHaveLength(call.hops.length + 1);
+    expect(hops.textContent).toContain("50.0 ms");
+    expect(document.body.textContent).toContain(call.request_id);
     await userEvent.click(screen.getByRole("button", { name: content.call.close }));
     expect(onclose).toHaveBeenCalledOnce();
   });

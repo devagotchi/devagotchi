@@ -46,10 +46,15 @@ pub async fn script() -> Response {
     )
 }
 
-/// The installed app's manifest: the site's name, colours and icon.
+/// The installed app's manifest: the site's name, colours and icon; on a build that is not a
+/// release, the dev app's (`Site::manifest_for`, D3).
 pub async fn manifest(State(state): State<AppState>) -> Response {
     asset(
-        state.hub.config.site().manifest(),
+        state
+            .hub
+            .config
+            .site()
+            .manifest_for(crate::ops::diagnostics::channel()),
         "application/manifest+json",
         "no-cache",
     )

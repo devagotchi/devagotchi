@@ -9,7 +9,7 @@ it one step at a time; until a step lands, the code it covers stays where it is.
 
    | Layer | Holds | Crates today |
    |---|---|---|
-   | `platform/` | what every part stands on: wire contracts, the Postgres store, local IPC | `contracts`, `store`, `ipc` |
+   | `platform/` | what every part stands on: wire contracts, the Postgres store, local IPC, logs and diagnostics | `contracts`, `store`, `ipc`, `diagnostics` |
    | `engine/` | what the product does, a folder per domain | `machine-engine`, `hub`, `kernel`, `connectors` |
    | `interfaces/` | how the world reaches the engine: MCP, HTTP, CLI | `mcp` |
    | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link` |

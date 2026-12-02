@@ -64,6 +64,9 @@ pub struct ToolCall {
     /// What it cost: bytes, time, tokens. Absent when not kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost: Option<CallCost>,
+    /// The id its log lines carry in every process it passed (`devagotchi diag export`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

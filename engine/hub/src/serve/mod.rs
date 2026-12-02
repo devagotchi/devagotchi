@@ -38,8 +38,23 @@ pub(crate) async fn run(
     }
     // The state directory holds the hub's keys (VAPID, session, settings) and nothing else.
     config::prepare_state_dir(&state_dir)?;
+    // Its JSON-lines log, a file a day in `<state>/logs`, which a diagnostics bundle reads
+    // (dev build and diagnostics, D2 and D5).
+    let logs = match devagotchi_diagnostics::logs::init("hub", &state_dir) {
+        Ok(dir) => Some(dir),
+        Err(why) => {
+            eprintln!("devagotchi hub: no JSON-lines log: {why}");
+            None
+        }
+    };
     let devices = Arc::new(Devices::new(board_store.clone()));
     let audit = Arc::new(Audit::new(board_store.clone()));
+    audit
+        .diagnostics
+        .set_sources(crate::ops::diagnostics::Sources {
+            logs,
+            config: Some(config_path.clone()),
+        });
     // A hub with its own accounts knows its owner from them, and refuses another in config.
     let accounts = if config.has_accounts() {
         let accounts = Arc::new(identity::configured_accounts(board_store.clone(), &config).await?);

@@ -97,7 +97,7 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         }
         "operation_wait" | "operation_list" => Scope::MachinesRead,
         "get_config" | "list_processes" | "machine_inspect" => Scope::MachinesRead,
-        "get_recent_tool_calls" | "get_usage_stats" => Scope::MachinesRead,
+        "get_recent_tool_calls" | "get_usage_stats" | "diagnostics_get" => Scope::MachinesRead,
         "run" | "operation_start" | "operation_cancel" => Scope::MachinesRun,
         "operation_input" | "operation_resize" | "operation_heartbeat" => Scope::MachinesRun,
         "kill_process" | "read_url" => Scope::MachinesRun,

@@ -81,24 +81,68 @@ pub fn io_error(error: std::io::Error) -> BridgeError {
     BridgeError::new("ipc_io", error.to_string())
 }
 
-/// One framed request and response on an already authenticated connection.
+/// One request to the broker over a connection `connect` opens, carrying the call this task
+/// serves when it serves one (`devagotchi_diagnostics::trace`): then the round trip is
+/// recorded as the call's `ipc` hop and the broker's own hops beside it. A broker too old to
+/// read a trace refuses it before running anything, and is asked again without one.
+async fn request_on<S, F, C>(connect: C, body: RequestBody) -> BridgeResult<ResponseBody>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+    F: std::future::Future<Output = BridgeResult<S>>,
+    C: Fn() -> F,
+{
+    let Some(trace) = devagotchi_diagnostics::trace::context() else {
+        return exchange(&mut connect().await?, body, None).await.0;
+    };
+    let started = std::time::Instant::now();
+    let (answer, hops) = exchange(&mut connect().await?, body.clone(), Some(trace)).await;
+    let (answer, hops) = match answer {
+        Err(error) if error.code == "invalid_request" && error.message.contains("trace") => {
+            exchange(&mut connect().await?, body, None).await
+        }
+        answer => (answer, hops),
+    };
+    devagotchi_diagnostics::trace::record(Hop::since(HOP_IPC, started));
+    devagotchi_diagnostics::trace::extend(hops);
+    answer
+}
+
+/// The broker's answer to a request that carried a trace, or to one that did not.
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum Answer {
+    Traced(TracedWireResponse),
+    Plain(WireResponse),
+}
+
+/// One framed request and response on an already authenticated connection, and the hops the
+/// broker timed when the request carried `trace`.
 async fn exchange<S: AsyncRead + AsyncWrite + Unpin>(
     stream: &mut S,
     body: RequestBody,
-) -> BridgeResult<ResponseBody> {
+    trace: Option<TraceContext>,
+) -> (BridgeResult<ResponseBody>, Vec<Hop>) {
     let within = IO_TIMEOUT + body.held_for();
-    let bytes = serde_json::to_vec(&WireRequest {
-        api_version: API_VERSION,
-        request: body,
-    })
-    .map_err(|e| BridgeError::new("serialize", e.to_string()))?;
-    write_frame(stream, &bytes, MAX_FRAME_BYTES).await?;
-    let bytes = read_frame_within(stream, MAX_RESPONSE_BYTES, within).await?;
-    let response: WireResponse = serde_json::from_slice(&bytes)
-        .map_err(|e| BridgeError::new("invalid_response", e.to_string()))?;
+    let sent = async {
+        let bytes = serde_json::to_vec(&WireRequest {
+            api_version: API_VERSION,
+            request: body,
+            trace,
+        })
+        .map_err(|e| BridgeError::new("serialize", e.to_string()))?;
+        write_frame(stream, &bytes, MAX_FRAME_BYTES).await?;
+        let bytes = read_frame_within(stream, MAX_RESPONSE_BYTES, within).await?;
+        serde_json::from_slice::<Answer>(&bytes)
+            .map_err(|e| BridgeError::new("invalid_response", e.to_string()))
+    };
+    let (response, hops) = match sent.await {
+        Ok(Answer::Traced(traced)) => (traced.traced, traced.hops),
+        Ok(Answer::Plain(response)) => (response, Vec::new()),
+        Err(error) => return (Err(error), Vec::new()),
+    };
     match response {
-        WireResponse::Ok(body) => Ok(body),
-        WireResponse::Error(error) => Err(error),
+        WireResponse::Ok(body) => (Ok(body), hops),
+        WireResponse::Error(error) => (Err(error), hops),
     }
 }
 

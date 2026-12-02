@@ -118,6 +118,10 @@ async fn enroll(state_dir: PathBuf, config: LinkConfig, code: String) -> BridgeR
 
 async fn run(state_dir: PathBuf, build: &str) -> BridgeResult<()> {
     state::prepare(&state_dir)?;
+    // Its JSON-lines log, a file a day in `<state>/logs` (dev build and diagnostics, D2).
+    if let Err(why) = devagotchi_diagnostics::logs::init("link", &state_dir) {
+        eprintln!("devagotchi link: no JSON-lines log: {why}");
+    }
     let config = state::load_config(&state_dir)?;
     let key = state::device_key(&state_dir)?;
     let container = env::var(KIND_ENV).is_ok_and(|kind| kind == MACHINE_KIND_CONTAINER);

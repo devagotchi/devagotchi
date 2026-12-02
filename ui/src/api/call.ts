@@ -1,6 +1,9 @@
 // The one place the UI talks to the hub (ui.md U2). Every endpoint it can call is generated
 // from the hub's Rust (`generated/<domain>.ts`, by devtool/api-codegen); `call` sends it and
-// returns its typed answer, or throws an `ApiError` carrying the hub's refusal.
+// returns its typed answer, or throws an `ApiError` carrying the hub's refusal. Each call is
+// remembered in the browser's own buffer (`buffer.ts`) with its status and time.
+
+import { remember } from "./buffer.ts";
 
 /** One endpoint of the hub, as `devtool/api-codegen` generates it. */
 export interface Endpoint<Input, Output> {
@@ -73,6 +76,9 @@ export async function call<Input, Output>(
   const get = endpoint.method === "GET";
   const path = fill(endpoint.path, input) + (get ? query(endpoint.path, input) : "");
   const body = get || input === undefined ? undefined : JSON.stringify(input);
+  const started = performance.now();
+  const answered = (status: number, code?: string) =>
+    remember({ kind: "call", name: endpoint.name, status, ms: Math.round(performance.now() - started), code });
   let response: Response;
   try {
     response = await send(path, {
@@ -82,16 +88,19 @@ export async function call<Input, Output>(
       credentials: "same-origin",
     });
   } catch (cause) {
+    answered(0, CALL_REFUSALS.unreachable);
     throw new ApiError(CALL_REFUSALS.unreachable, String(cause), undefined, 0);
   }
   let answer: unknown;
   try {
     answer = await response.json();
   } catch (cause) {
+    answered(response.status, CALL_REFUSALS.unreadable);
     throw new ApiError(CALL_REFUSALS.unreadable, String(cause), undefined, response.status);
   }
   if (!response.ok) {
     const refusal = (answer as Refusal).error ?? {};
+    answered(response.status, typeof refusal.code === "string" ? refusal.code : undefined);
     throw new ApiError(
       typeof refusal.code === "string" ? refusal.code : `http_${response.status}`,
       typeof refusal.message === "string" ? refusal.message : response.statusText,
@@ -99,5 +108,6 @@ export async function call<Input, Output>(
       response.status,
     );
   }
+  answered(response.status);
   return answer as Output;
 }

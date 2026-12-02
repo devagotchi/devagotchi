@@ -16,6 +16,24 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Every call followed hop by hop (increment 334, B8)
+
+- **One id per call, everywhere.** Each AI call gets a request id at the hub (or in
+  `devagotchi mcp`), carried to the machine's link, its broker and a document's render child.
+  Every process now writes a JSON-lines log, one file a day in `<state>/logs`, seven kept;
+  `DEVAGOTCHI_LOG=debug` raises the level.
+- **Where the time went.** Each hop of a call (hub, link, machine, broker, render) is timed and
+  shown in milliseconds beside its tokens on Ops > Tokens, and on the new Ops > Calls page.
+- **Dev stats.** One switch on Ops > Calls logs your calls in detail on the hub, the link and
+  the broker for 24 hours, then turns itself off; while it is on, a drawer at the foot of the
+  app lists your newest calls and their hops.
+- **The dev app.** A hub that is not a release installs as "Devagotchi Dev", beside the release
+  app; Ops > Calls and `/healthz` say the build and channel.
+- **Export diagnostics.** One button (or `devagotchi diag export` on a machine) makes one zip an
+  AI can read: logs, calls, usage and settings, every secret replaced with `<redacted>` and
+  counted. `diagnostics_get` lets an AI read it through the hub; `devagotchi diag check` says
+  what is wrong on a machine, one line each.
+
 ### Friendly screens and real machine readiness (increment 334, B7)
 
 - **The approval screen is Svelte.** When an AI app connects, `/oauth/authorize` shows the

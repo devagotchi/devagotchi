@@ -30,6 +30,8 @@ fn details_are_kept_for_the_newest_calls_only() {
             answer_bytes: n,
             ..Default::default()
         }),
+        request_id: Some(format!("r-{n}")),
+        hops: Vec::new(),
     };
     for seq in 1..=(KEPT as u64 + 5) {
         details.keep(seq, detail(seq));

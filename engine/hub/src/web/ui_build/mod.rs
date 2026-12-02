@@ -229,9 +229,7 @@ impl UiBuild {
     /// [`UiBuild::open`].
     pub fn embedded() -> BridgeResult<Option<Self>> {
         let files: Vec<(String, std::borrow::Cow<'static, [u8]>)> = Embedded::iter()
-            .filter_map(|path| {
-                Embedded::get(&path).map(|file| (format!("/{path}"), file.data))
-            })
+            .filter_map(|path| Embedded::get(&path).map(|file| (format!("/{path}"), file.data)))
             .collect();
         if files.is_empty() {
             return Ok(None);

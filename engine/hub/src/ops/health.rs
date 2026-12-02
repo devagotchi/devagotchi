@@ -37,6 +37,9 @@ pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
     // links and confirmed sign-ins working (see identity/nomen/).
     let mut body = serde_json::json!({
         "ok": all_up && chain_ok,
+        // The build and its channel (dev build and diagnostics, D3).
+        "build": crate::ops::diagnostics::BUILD,
+        "channel": crate::ops::diagnostics::channel(),
         "brokers": brokers,
         "audit": audit.ok(),
         "operator_alerts": alert.into_iter().collect::<Vec<_>>(),

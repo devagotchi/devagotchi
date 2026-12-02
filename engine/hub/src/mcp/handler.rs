@@ -83,8 +83,18 @@ impl ServerHandler for Hub {
         let router = Self::router();
         let known = router.get(&tool).is_some();
         let call = rmcp::handler::server::tool::ToolCallContext::new(self, request, context);
+        // One request id for the call, carried to the machine it reaches and back with the
+        // hops it took (D2); at debug level everywhere while its account has dev stats on (D4).
+        let debug = subject
+            .as_ref()
+            .is_some_and(|subject| self.audit.diagnostics.dev_stats_on(&subject.id));
+        let traced = devagotchi_diagnostics::trace::Call::new(debug);
         // The call's own audit line names it, so its arguments and output are kept by it.
-        let (raw, line) = crate::ops::audit::details::watching(router.call(call)).await;
+        let (raw, line) = devagotchi_diagnostics::trace::scope(
+            traced.clone(),
+            crate::ops::audit::details::watching(router.call(call)),
+        )
+        .await;
         if devagotchi_mcp::arguments::refused_arguments(known, &raw).is_some()
             && let Some(subject) = &subject
         {
@@ -103,16 +113,28 @@ impl ServerHandler for Hub {
         {
             result.content.push(rmcp::model::ContentBlock::text(text));
         }
+        let failed = match &answer {
+            Ok(rmcp::model::CallToolResponse::Complete(result)) => result.is_error == Some(true),
+            Ok(_) => false,
+            Err(_) => true,
+        };
+        let mut hops = vec![devagotchi_contracts::Hop::since(
+            devagotchi_contracts::HOP_HUB,
+            started,
+        )];
+        hops.extend(traced.hops());
+        tracing::info!(
+            target: "hub",
+            request_id = traced.request_id(),
+            tool = tool.as_ref(),
+            ms = started.elapsed().as_secs_f64() * 1000.0,
+            outcome = if failed { "error" } else { "ok" },
+            hops = serde_json::to_string(&hops).unwrap_or_default(),
+            "call"
+        );
         // What the call said, answered and cost (as sent, the notes included), kept beside
         // its own audit line, never in it.
         if let (Some(line), Some(subject)) = (line, &subject) {
-            let failed = match &answer {
-                Ok(rmcp::model::CallToolResponse::Complete(result)) => {
-                    result.is_error == Some(true)
-                }
-                Ok(_) => false,
-                Err(_) => true,
-            };
             self.audit.keep_detail(
                 line,
                 crate::ops::audit::details::Detail {
@@ -129,6 +151,8 @@ impl ServerHandler for Hub {
                         &answer,
                         started.elapsed(),
                     )),
+                    request_id: Some(traced.request_id().to_string()),
+                    hops,
                 },
             );
         }

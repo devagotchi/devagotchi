@@ -155,6 +155,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Your own recent calls and how they went, so an AI picks up where it was. Never anyone else's.",
             ),
             (
+                &["diagnostics_get"],
+                "Reads the diagnostics you exported, secrets already taken out, so an AI can tell where a call went slow or wrong.",
+            ),
+            (
                 &["get_config", "set_config_value"],
                 "Reads the machine's settings, and changes how much output and how many jobs it keeps. What it may run stays yours to set.",
             ),

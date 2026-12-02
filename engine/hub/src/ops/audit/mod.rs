@@ -24,6 +24,9 @@ pub struct Audit {
     changed: tokio::sync::watch::Sender<u64>,
     /// The newest calls' arguments and output, by their line (`details`).
     details: details::Details,
+    /// Who has dev stats on, and the diagnostics bundles made, in this hub's memory beside
+    /// the details (`crate::ops::diagnostics`).
+    pub diagnostics: crate::ops::diagnostics::Diagnostics,
 }
 
 #[derive(Debug, Clone)]
@@ -94,6 +97,7 @@ impl Audit {
             write_failures: completion::WriteFailures::default(),
             changed: tokio::sync::watch::channel(0).0,
             details: details::Details::default(),
+            diagnostics: crate::ops::diagnostics::Diagnostics::default(),
         }
     }
 

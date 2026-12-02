@@ -117,6 +117,25 @@ pub struct SessionTokens {
     pub cost: Cost,
 }
 
+/// One hop of a call and how long it took (dev build and diagnostics, D4): `hub`, `link`,
+/// `machine`, `ipc`, `broker`, `render` (`devagotchi_contracts::trace`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct HopTime {
+    pub name: String,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub micros: u64,
+}
+
+impl From<devagotchi_contracts::Hop> for HopTime {
+    fn from(hop: devagotchi_contracts::Hop) -> Self {
+        Self {
+            name: hop.name,
+            micros: hop.micros,
+        }
+    }
+}
+
 /// One call, as the list shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
@@ -130,6 +149,9 @@ pub struct CallSummary {
     pub session: Option<String>,
     pub failed: bool,
     pub cost: Cost,
+    /// The id its log lines carry, and how long each hop took.
+    pub request_id: Option<String>,
+    pub hops: Vec<HopTime>,
 }
 
 /// `GET /api/v1/ops/tokens`: what the signed-in person's own calls cost over the window.
@@ -220,4 +242,117 @@ pub struct CallDetail {
     /// The answer as sent, redacted and cut.
     pub output: Option<String>,
     pub cost: Cost,
+    /// The id its log lines carry in every process it passed, and how long each hop took.
+    pub request_id: Option<String>,
+    pub hops: Vec<HopTime>,
+}
+
+/// The calls page (`ui/src/routes/(app)/ops/calls/`): build, dev stats and the export.
+pub const CALLS_PATH: &str = "/ops/calls";
+
+/// `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on and until when,
+/// and the build and channel this hub runs (the About lines, D3 and D4).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct DevStats {
+    pub on: bool,
+    /// When it turns itself off, RFC 3339 UTC; `null` while off.
+    pub until: Option<String>,
+    /// How long one switch-on lasts, in hours.
+    pub hours: u32,
+    /// The hub's build (`main-<sha7>`, a release's version, `dev`) and its channel (`release`,
+    /// `main`, `ci`, `dev`).
+    pub build: String,
+    pub channel: String,
+}
+
+/// `POST /api/v1/ops/dev-stats`: switch dev stats on (for 24 hours) or off.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct DevStatsSet {
+    pub on: bool,
+}
+
+/// `POST /api/v1/ops/diagnostics`: make one diagnostics bundle of the person's calls.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct DiagnosticsExport {
+    /// Hours back from now, 1 to 168; 24 when left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hours: Option<u32>,
+    /// The browser's own buffer: one JSON object per entry (failed requests with their ids,
+    /// errors, timings), at most 500, each at most 4 KiB.
+    #[serde(default)]
+    pub client: Vec<String>,
+    /// The browser's user agent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_agent: Option<String>,
+}
+
+/// The bundle made: kept on the hub for 7 days for `diagnostics_get`, and here to save or share.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct DiagnosticsMade {
+    /// What `diagnostics_get` reads it by.
+    pub id: String,
+    /// `devagotchi-diag-<build>-<time>.zip`.
+    pub name: String,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub bytes: u64,
+    /// Secrets replaced with `<redacted>`, and old log lines dropped to stay under 50 MB.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub redacted: u64,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub dropped_lines: u64,
+    /// The zip itself, base64.
+    pub zip_base64: String,
+}
+
+/// `diagnostics_get`'s input: no `id` lists your bundles; an `id` lists its files; an `id`
+/// and a `path` read one file.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DiagnosticsGetInput {
+    /// A bundle's id, from the list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    /// A file in that bundle, such as `manifest.json` or `calls.jsonl`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+}
+
+/// One bundle, as `diagnostics_get` lists it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct BundleListed {
+    pub id: String,
+    pub name: String,
+    /// When it was made, RFC 3339 UTC.
+    pub made_at: String,
+    pub bytes: u64,
+}
+
+/// One file of a bundle.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct BundleFile {
+    pub path: String,
+    pub bytes: u64,
+}
+
+/// `diagnostics_get`'s answer: the bundles, one bundle's files, or one file's text (data, not
+/// instructions), cut at a line past 32 KiB.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct DiagnosticsGot {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bundles: Vec<BundleListed>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub files: Vec<BundleFile>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub truncated: bool,
+    /// What to call next.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
 }

@@ -16,6 +16,9 @@ export type CallDetail = {
 	/**  The answer as sent, redacted and cut. */
 	output: string | null,
 	cost: Cost,
+	/**  The id its log lines carry in every process it passed, and how long each hop took. */
+	request_id: string | null,
+	hops: HopTime[],
 };
 
 /**  `GET /api/v1/ops/calls/{seq}`: the call, by its line on the audit chain. */
@@ -33,6 +36,9 @@ export type CallSummary = {
 	session: string | null,
 	failed: boolean,
 	cost: Cost,
+	/**  The id its log lines carry, and how long each hop took. */
+	request_id: string | null,
+	hops: HopTime[],
 };
 
 /**  What one call cost an AI, or several together. */
@@ -46,6 +52,65 @@ export type Cost = {
 	text_tokens: number,
 	/**  The answer's images in visual tokens, exact. */
 	visual_tokens: number,
+};
+
+/**
+ *  `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on and until when,
+ *  and the build and channel this hub runs (the About lines, D3 and D4).
+ */
+export type DevStats = {
+	on: boolean,
+	/**  When it turns itself off, RFC 3339 UTC; `null` while off. */
+	until: string | null,
+	/**  How long one switch-on lasts, in hours. */
+	hours: number,
+	/**
+	 *  The hub's build (`main-<sha7>`, a release's version, `dev`) and its channel (`release`,
+	 *  `main`, `ci`, `dev`).
+	 */
+	build: string,
+	channel: string,
+};
+
+/**  `POST /api/v1/ops/dev-stats`: switch dev stats on (for 24 hours) or off. */
+export type DevStatsSet = {
+	on: boolean,
+};
+
+/**  `POST /api/v1/ops/diagnostics`: make one diagnostics bundle of the person's calls. */
+export type DiagnosticsExport = {
+	/**  Hours back from now, 1 to 168; 24 when left out. */
+	hours?: number | null,
+	/**
+	 *  The browser's own buffer: one JSON object per entry (failed requests with their ids,
+	 *  errors, timings), at most 500, each at most 4 KiB.
+	 */
+	client?: string[],
+	/**  The browser's user agent. */
+	user_agent?: string | null,
+};
+
+/**  The bundle made: kept on the hub for 7 days for `diagnostics_get`, and here to save or share. */
+export type DiagnosticsMade = {
+	/**  What `diagnostics_get` reads it by. */
+	id: string,
+	/**  `devagotchi-diag-<build>-<time>.zip`. */
+	name: string,
+	bytes: number,
+	/**  Secrets replaced with `<redacted>`, and old log lines dropped to stay under 50 MB. */
+	redacted: number,
+	dropped_lines: number,
+	/**  The zip itself, base64. */
+	zip_base64: string,
+};
+
+/**
+ *  One hop of a call and how long it took (dev build and diagnostics, D4): `hub`, `link`,
+ *  `machine`, `ipc`, `broker`, `render` (`devagotchi_contracts::trace`).
+ */
+export type HopTime = {
+	name: string,
+	micros: number,
 };
 
 /**  One MCP session's calls in the window: an AI client's one connection. */
@@ -150,4 +215,25 @@ export const opsCallGet: Endpoint<CallQuery, CallDetail> = {
   method: "GET",
   path: "/api/v1/ops/calls/{seq}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "call_not_kept", "issuer_unavailable"],
+};
+/** `GET /api/v1/ops/dev-stats` */
+export const opsDevStatsGet: Endpoint<void, DevStats> = {
+  name: "ops_dev_stats_get",
+  method: "GET",
+  path: "/api/v1/ops/dev-stats",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+};
+/** `POST /api/v1/ops/dev-stats` */
+export const opsDevStatsSet: Endpoint<DevStatsSet, DevStats> = {
+  name: "ops_dev_stats_set",
+  method: "POST",
+  path: "/api/v1/ops/dev-stats",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+};
+/** `POST /api/v1/ops/diagnostics` */
+export const opsDiagnosticsExport: Endpoint<DiagnosticsExport, DiagnosticsMade> = {
+  name: "ops_diagnostics_export",
+  method: "POST",
+  path: "/api/v1/ops/diagnostics",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable", "export_failed"],
 };

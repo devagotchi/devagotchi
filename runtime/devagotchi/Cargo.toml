@@ -22,6 +22,9 @@ devagotchi-kernel = { workspace = true }
 devagotchi-hub = { path = "../../engine/hub" }
 devagotchi-link = { path = "../link" }
 devagotchi-mcp = { path = "../../interfaces/mcp" }
+# `devagotchi diag` and each process's JSON-lines log (dev build and diagnostics, D1 and D5).
+devagotchi-diagnostics = { workspace = true }
+devagotchi-contracts = { workspace = true }
 dunce = { workspace = true }
 serde_json = { workspace = true }
 
@@ -30,7 +33,6 @@ serde_json = { workspace = true }
 # Postgres database of their own per test.
 devagotchi-store = { workspace = true, features = ["testing"] }
 # `tests/documents_broker/main.rs`: a broker that runs this binary as its render child.
-devagotchi-contracts = { workspace = true }
 devagotchi-ipc = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
 tokio = { workspace = true }

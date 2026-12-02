@@ -10,8 +10,8 @@ use devagotchi_contracts::BridgeError;
 
 use super::audit::details::Detail;
 use super::model::{
-    CallDetail, CallSummary, Cost, DEFAULT_WINDOW, RECENT, SessionTokens, TokensAnswer, ToolTokens,
-    WINDOWS,
+    CallDetail, CallSummary, Cost, DEFAULT_WINDOW, HopTime, RECENT, SessionTokens, TokensAnswer,
+    ToolTokens, WINDOWS,
 };
 
 fn count(n: usize) -> u32 {
@@ -107,6 +107,8 @@ pub fn tokens(calls: &[(u64, Detail)], hours: u32, now: SystemTime, kept: usize)
             session: detail.session.clone(),
             failed: detail.failed,
             cost: detail.cost.map(Cost::from).unwrap_or_default(),
+            request_id: detail.request_id.clone(),
+            hops: detail.hops.iter().cloned().map(HopTime::from).collect(),
         })
         .collect();
     TokensAnswer {
@@ -135,5 +137,7 @@ pub fn call_detail(seq: u64, detail: Detail) -> CallDetail {
         arguments: detail.arguments,
         output: detail.output,
         cost: detail.cost.map(Cost::from).unwrap_or_default(),
+        request_id: detail.request_id,
+        hops: detail.hops.into_iter().map(HopTime::from).collect(),
     }
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { buffered } from "./buffer.ts";
 import { ApiError, CALL_REFUSALS, call, type Endpoint } from "./call.ts";
 import { connectorsList } from "./generated/client-catalog.ts";
 
@@ -57,5 +58,12 @@ describe("call", () => {
     });
     const error = await call(connectorsList, undefined, send).catch((e: unknown) => e);
     expect(error).toMatchObject({ code: CALL_REFUSALS.unreachable });
+  });
+  it("remembers each call's name, status and time in the browser's own buffer", async () => {
+    const send = vi.fn(async () => json(404, { error: { code: "thing_missing", message: "gone" } }));
+    await expect(call(one, { id: "x", note: "" }, send)).rejects.toBeInstanceOf(ApiError);
+    const last = JSON.parse(buffered().at(-1) ?? "{}") as Record<string, unknown>;
+    expect(last).toMatchObject({ kind: "call", name: "things_update", status: 404, code: "thing_missing" });
+    expect(typeof last.ms).toBe("number");
   });
 });

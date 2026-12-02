@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use crate::{RemoteWireRequest, RemoteWireResponse, WireRequest, WireResponse};
+use crate::{Hop, RemoteWireRequest, RemoteWireResponse, WireRequest, WireResponse};
 use serde::{Deserialize, Serialize};
 
 /// The machine link (plan N20): a broker on another machine is reached through one
@@ -98,10 +98,18 @@ pub enum LinkFrame {
         kind: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         remote_access: Option<u32>,
+        /// [`crate::TRACE_VERSION`] when this link reads a call's `trace` and answers it with
+        /// its hops; left out by an older device, which the hub then sends no trace.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        trace: Option<u32>,
     },
     Result {
         id: u64,
         response: WireResponse,
+        /// The hops the machine timed (`machine`, `ipc`, `broker`, `render`), only in answer to
+        /// a call that carried a trace.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        hops: Option<Vec<Hop>>,
     },
     RemoteResult {
         id: u64,

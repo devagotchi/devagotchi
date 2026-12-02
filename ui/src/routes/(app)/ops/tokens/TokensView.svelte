@@ -11,6 +11,7 @@
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import Table from "#coldlight/primitives/Table/Table.svelte";
   import { content } from "./content.ts";
+  import { hopWords, ms, took } from "../hops.ts";
 
   export type CallState =
     | { kind: "loading"; seq: number }
@@ -206,6 +207,7 @@
             { key: "at", label: content.recent.columns.at },
             { key: "tool", label: content.recent.columns.tool },
             { key: "tokens", label: content.recent.columns.tokens, align: "end" },
+            { key: "took", label: content.recent.columns.took, align: "end" },
             { key: "bytes", label: content.recent.columns.bytes, align: "end" },
             { key: "detail", label: content.recent.columns.detail },
           ]}
@@ -218,6 +220,7 @@
             {:else if key === "tool"}
               <code class="code">{call.tool}</code>{#if call.failed}&nbsp;<Badge tone="danger">{content.recent.failed}</Badge>{/if}
             {:else if key === "tokens"}{content.number(tokensOf(call.cost))}
+            {:else if key === "took"}{@const micros = took(call.hops)}{micros === undefined ? content.duration(call.cost.duration_ms) : ms(micros)}
             {:else if key === "bytes"}{content.bytes(call.cost.answer_bytes)}
             {:else}
               <Button
@@ -255,6 +258,27 @@
           {@render stat(content.call.facts.text, content.number(detail.cost.text_tokens))}
           {@render stat(content.call.facts.visual, content.number(detail.cost.visual_tokens))}
         </dl>
+        {#if detail.hops.length > 0}
+          <h3 class="label">{content.call.hops}</h3>
+          {#if detail.request_id}<p class="note">{content.call.requestId} <code class="code">{detail.request_id}</code></p>{/if}
+          <Table
+            caption={content.call.hopsCaption}
+            columns={[
+              { key: "name", label: content.call.hopColumns.name },
+              { key: "what", label: content.call.hopColumns.what },
+              { key: "ms", label: content.call.hopColumns.ms, align: "end" },
+            ]}
+            rows={detail.hops}
+            rowKey={(hop) => hop.name}
+            density="compact"
+          >
+            {#snippet cell(hop, key)}
+              {#if key === "name"}<code class="code">{hop.name}</code>
+              {:else if key === "what"}{hopWords[hop.name] ?? hop.name}
+              {:else}{ms(hop.micros)}{/if}
+            {/snippet}
+          </Table>
+        {/if}
         <h3 class="label">{content.call.arguments}</h3>
         {#if detail.arguments}<Code code={detail.arguments} display="block" />{:else}<p class="note">{content.call.none}</p>{/if}
         <h3 class="label">{content.call.output}</h3>

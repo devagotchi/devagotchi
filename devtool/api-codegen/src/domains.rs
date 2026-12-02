@@ -28,7 +28,11 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
                 .register::<ops::TokensAnswer>()
                 .register::<ops::ToolListsAnswer>()
                 .register::<ops::CallQuery>()
-                .register::<ops::CallDetail>())
+                .register::<ops::CallDetail>()
+                .register::<ops::DevStats>()
+                .register::<ops::DevStatsSet>()
+                .register::<ops::DiagnosticsExport>()
+                .register::<ops::DiagnosticsMade>())
         }
         "machines" => {
             use devagotchi_hub::api::models::machines;

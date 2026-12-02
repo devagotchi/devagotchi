@@ -64,11 +64,13 @@ impl Links {
             build,
             kind,
             remote_access,
+            trace,
         }) = hello
         else {
             return refuse("protocol_error", "expected a hello frame".into());
         };
         let container = kind.as_deref() == Some(MACHINE_KIND_CONTAINER);
+        let trace = trace == Some(devagotchi_contracts::TRACE_VERSION);
         if version != LINK_PROTOCOL_VERSION {
             return refuse(
                 "protocol_version",
@@ -132,6 +134,7 @@ impl Links {
                 build,
                 container,
                 remote_access,
+                trace,
             });
         }
         match self.devices.get(&device).await? {
@@ -156,6 +159,7 @@ impl Links {
                 build,
                 container,
                 remote_access,
+                trace,
             }),
         }
     }

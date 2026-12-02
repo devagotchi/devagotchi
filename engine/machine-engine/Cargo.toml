@@ -14,6 +14,9 @@ workspace = true
 [dependencies]
 devagotchi-contracts = { workspace = true }
 devagotchi-ipc = { workspace = true }
+# Request ids, hops and the JSON-lines log (dev build and diagnostics, D1).
+devagotchi-diagnostics = { workspace = true }
+tracing = { workspace = true }
 hex = { workspace = true }
 # The broker's SQLite journal.
 rusqlite = { workspace = true }

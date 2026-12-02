@@ -31,32 +31,37 @@ impl History {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    /// Keep one finished call of `tool` with `arguments`.
+    /// Keep one finished call of `tool` with `arguments`, under its `request_id` (the id its
+    /// log lines carry); answers its outcome.
     pub(super) fn record(
         &self,
         tool: &str,
         arguments: Option<&JsonObject>,
         answer: &Result<CallToolResponse, rmcp::ErrorData>,
         cost: CallCost,
-    ) {
+        request_id: &str,
+    ) -> String {
+        let outcome = outcome(tool, answer);
         if matches!(tool, "get_recent_tool_calls" | "get_usage_stats") {
-            return;
+            return outcome;
         }
         let call = ToolCall {
             at: utc_rfc3339(std::time::SystemTime::now()),
             tool: tool.into(),
             machine: None,
             target: arguments.and_then(target),
-            outcome: outcome(tool, answer),
+            outcome: outcome.clone(),
             arguments: crate::recent::arguments(arguments),
             output: crate::recent::output(answer),
             cost: Some(cost),
+            request_id: Some(request_id.to_string()),
         };
         let mut calls = self.calls();
         if calls.len() == KEPT {
             calls.pop_front();
         }
         calls.push_back(call);
+        outcome
     }
 }
 
@@ -219,9 +224,13 @@ mod details {
         let arguments = serde_json::json!({"command": "export API_TOKEN=abc123 && run"});
         let answer: Result<CallToolResponse, rmcp::ErrorData> =
             Ok(CallToolResult::structured(serde_json::json!({"output": "done"})).into());
-        adapter
-            .history
-            .record("run", arguments.as_object(), &answer, CallCost::default());
+        adapter.history.record(
+            "run",
+            arguments.as_object(),
+            &answer,
+            CallCost::default(),
+            "r-0123456789abcdef",
+        );
         let recent = |since: Option<&str>| RecentCallsInput {
             tool: None,
             since: since.map(str::to_owned),
@@ -232,6 +241,8 @@ mod details {
             .await
             .unwrap_or_else(|Json(error)| panic!("{error:?}"));
         let kept = &all.calls[0];
+        // The row carries the id the call's log lines carry (D1).
+        assert_eq!(kept.request_id.as_deref(), Some("r-0123456789abcdef"));
         assert!(kept.arguments.as_deref().unwrap().contains("[redacted]"));
         assert!(!kept.arguments.as_deref().unwrap().contains("abc123"));
         assert_eq!(kept.output.as_deref(), Some(r#"{"output":"done"}"#));

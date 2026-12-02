@@ -4,7 +4,7 @@
 // recorded after TOK5 (`.ai/dev/plans/token-economy.md`) and made-up calls and sessions.
 
 import { ApiError } from "../../../../api/call.ts";
-import type { CallDetail, Cost, ToolListsAnswer, TokensAnswer } from "../../../../api/generated/ops.ts";
+import type { CallDetail, Cost, HopTime, ToolListsAnswer, TokensAnswer } from "../../../../api/generated/ops.ts";
 
 const cost = (text: number, visual = 0, durationMs = 40): Cost => ({
   answer_bytes: text * 4 + (visual > 0 ? 180_000 : 0),
@@ -13,6 +13,15 @@ const cost = (text: number, visual = 0, durationMs = 40): Cost => ({
   text_tokens: text,
   visual_tokens: visual,
 });
+
+/** How long each hop of a call routed to a machine took, in microseconds, for `total` ms. */
+export const hops = (totalMs: number): HopTime[] => [
+  { name: "hub", micros: totalMs * 1000 },
+  { name: "link", micros: totalMs * 900 },
+  { name: "machine", micros: totalMs * 850 },
+  { name: "ipc", micros: totalMs * 600 },
+  { name: "broker", micros: totalMs * 550 },
+];
 
 /** A day of calls from two sessions of Claude and one call with no session. */
 export const tokens: TokensAnswer = {
@@ -61,12 +70,12 @@ export const tokens: TokensAnswer = {
     },
   ],
   recent: [
-    { seq: 412, at: "2026-12-02T11:52:10.004Z", tool: "write_file", session: null, failed: true, cost: cost(30, 0, 20) },
-    { seq: 409, at: "2026-12-02T11:40:44.530Z", tool: "operation_read", session: "4f0c2a9e71b3", failed: false, cost: cost(400, 0, 500) },
-    { seq: 405, at: "2026-12-02T11:02:18.771Z", tool: "operation_read", session: "4f0c2a9e71b3", failed: false, cost: cost(385, 0, 480) },
-    { seq: 401, at: "2026-12-02T10:15:02.118Z", tool: "read_file", session: "4f0c2a9e71b3", failed: false, cost: cost(1_000, 0, 50) },
-    { seq: 388, at: "2026-12-02T08:03:12.411Z", tool: "read_image", session: "b81d7e05c6aa", failed: false, cost: cost(40, 1_568, 220) },
-    { seq: 385, at: "2026-12-02T08:01:30.902Z", tool: "read_file", session: "b81d7e05c6aa", failed: false, cost: cost(2_200, 0, 40) },
+    { seq: 412, at: "2026-12-02T11:52:10.004Z", tool: "write_file", session: null, failed: true, cost: cost(30, 0, 20), request_id: "r-000000000000019c", hops: hops(20) },
+    { seq: 409, at: "2026-12-02T11:40:44.530Z", tool: "operation_read", session: "4f0c2a9e71b3", failed: false, cost: cost(400, 0, 500), request_id: "r-0000000000000199", hops: hops(500) },
+    { seq: 405, at: "2026-12-02T11:02:18.771Z", tool: "operation_read", session: "4f0c2a9e71b3", failed: false, cost: cost(385, 0, 480), request_id: "r-0000000000000195", hops: hops(480) },
+    { seq: 401, at: "2026-12-02T10:15:02.118Z", tool: "read_file", session: "4f0c2a9e71b3", failed: false, cost: cost(1_000, 0, 50), request_id: "r-0000000000000191", hops: hops(50) },
+    { seq: 388, at: "2026-12-02T08:03:12.411Z", tool: "read_image", session: "b81d7e05c6aa", failed: false, cost: cost(40, 1_568, 220), request_id: "r-0000000000000184", hops: hops(220) },
+    { seq: 385, at: "2026-12-02T08:01:30.902Z", tool: "read_file", session: "b81d7e05c6aa", failed: false, cost: cost(2_200, 0, 40), request_id: "r-0000000000000181", hops: hops(40) },
   ],
   kept: 1000,
 };
@@ -102,6 +111,8 @@ export const call: CallDetail = {
   output:
     '{"path":"/home/sam/project/src/main.rs","size":3912,"offset":0,"next_offset":3912,"eof":true,"text":"fn main() {\\n    println!(\\"hello\\");\\n}\\n…"}',
   cost: cost(1_000, 0, 50),
+  request_id: "r-0000000000000191",
+  hops: hops(50),
 };
 
 /** The browser is not signed in: `next` is the hub's sign-in page. */

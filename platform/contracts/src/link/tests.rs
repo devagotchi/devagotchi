@@ -11,6 +11,7 @@ fn hello_carries_its_build_and_an_old_hello_without_one_still_parses() {
         build: Some("main-abc1234".into()),
         kind: None,
         remote_access: None,
+        trace: None,
     };
     let text = serde_json::to_string(&hello).unwrap();
     assert!(text.contains(r#""build":"main-abc1234""#), "{text}");
@@ -97,6 +98,11 @@ const SEEN: &[&str] = &[
     r#"{"type":"remote_result","id":2,"response":{"status":"error","value":{"code":"authority_expired","message":"expired"}}}"#,
     r#"{"type":"welcome","device":"d","generation":"g-1"}"#,
     r#"{"type":"hello","version":1,"device":"d","public_key":"ab","signature":"cd","remote_access":1}"#,
+    // B8 (dev build and diagnostics, D2): a link that reads a call's trace, the traced call,
+    // and its answer with the hops the machine timed.
+    r#"{"type":"hello","version":1,"device":"d","public_key":"ab","signature":"cd","remote_access":1,"trace":1}"#,
+    r#"{"type":"call","id":3,"request":{"api_version":1,"request":{"method":"broker_capabilities","params":{}},"trace":{"request_id":"r-1","debug":true}}}"#,
+    r#"{"type":"result","id":3,"response":{"status":"ok","value":{"kind":"revision","value":{"revision":7}}},"hops":[{"name":"machine","micros":900},{"name":"broker","micros":400}]}"#,
 ];
 
 // No wildcard arms: a new variant does not compile until it is named here, and the golden
@@ -176,6 +182,7 @@ fn fields_added_after_v1_stay_off_the_wire_when_none() {
         build: None,
         kind: None,
         remote_access: None,
+        trace: None,
     };
     let text = serde_json::to_string(&hello).unwrap();
     assert!(

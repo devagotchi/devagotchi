@@ -146,6 +146,10 @@ pub async fn serve(state: PathBuf, config_path: PathBuf) -> Result<(), Box<dyn s
     // Bind before opening the journal, so a foreign endpoint prevents reconciliation.
     let mut listener = guard.bind().await?;
     let broker = Broker::open_at(config, &state, Some(config_path))?;
+    // Its JSON-lines log, a file a day in `<state>/logs` (dev build and diagnostics, D1).
+    if let Err(why) = devagotchi_diagnostics::logs::init("broker", &state) {
+        eprintln!("devagotchi broker: no JSON-lines log: {why}");
+    }
     write_endpoint_file(&state, guard.endpoint());
     eprintln!("devagotchi broker ready: {}", guard.endpoint().display());
 

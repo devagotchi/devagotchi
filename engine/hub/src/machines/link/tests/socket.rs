@@ -112,6 +112,7 @@ async fn join_mode(
         build: Some("main-aaaaaaa".into()),
         kind: None,
         remote_access,
+        trace: None,
     };
     say(&mut device, &hello).await;
     match next(&mut device).await {
@@ -186,6 +187,7 @@ async fn a_live_link_answers_calls_and_a_hello_mid_session_ends_it_as_protocol_e
         &LinkFrame::Result {
             id,
             response: answer,
+            hops: None,
         },
     )
     .await;
@@ -205,6 +207,7 @@ async fn a_live_link_answers_calls_and_a_hello_mid_session_ends_it_as_protocol_e
         build: None,
         kind: None,
         remote_access: None,
+        trace: None,
     };
     say(&mut device, &again).await;
     assert!(next(&mut device).await.is_none(), "the hub closed the link");

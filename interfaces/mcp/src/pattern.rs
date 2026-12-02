@@ -2,7 +2,7 @@
 use serde_json::Value;
 
 /// Answers that carry text from outside the AI and the hub's records (D3).
-const UNTRUSTED: [&str; 15] = [
+const UNTRUSTED: [&str; 16] = [
     "run",
     "read_file",
     "read_pdf",
@@ -18,6 +18,7 @@ const UNTRUSTED: [&str; 15] = [
     "operation_input",
     "connection_call",
     "board_issue_context",
+    "diagnostics_get",
 ];
 
 pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {

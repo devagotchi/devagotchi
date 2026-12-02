@@ -31,6 +31,7 @@ impl Hub {
             + Self::offers_router()
             + Self::connections_router()
             + Self::words_router()
+            + Self::diagnostics_router()
     }
 }
 

@@ -19,6 +19,9 @@ path = "src/lib.rs"
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true }
 devagotchi-ipc = { workspace = true }
+# Request ids, hops, the JSON-lines log and the diagnostics bundle (dev build and diagnostics).
+devagotchi-diagnostics = { workspace = true }
+tracing = { workspace = true }
 # The lexicon and the dictionary it hosts (`engine/kernel`, `src/kernel/`).
 devagotchi-kernel = { workspace = true }
 # The shared database (`platform/store`) and AgenticFF, the board (`agenticff`).

@@ -21,6 +21,9 @@ base64 = { workspace = true }
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true }
 devagotchi-ipc = { workspace = true }
+# Each tool call's request id and hops, and its JSON-lines log line (dev build and diagnostics, D1).
+devagotchi-diagnostics = { workspace = true }
+tracing = { workspace = true }
 # `read_image` scales an image over its token budget down (TOK5): decode, resize, encode as
 # PNG or JPEG. The version and features the documents engine and Typst already build.
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "gif", "webp"] }

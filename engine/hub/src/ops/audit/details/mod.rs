@@ -59,6 +59,11 @@ pub struct Detail {
     pub arguments: Option<String>,
     pub output: Option<String>,
     pub cost: Option<devagotchi_contracts::CallCost>,
+    /// The id the call's log lines carry in every process it passed, and how long each hop
+    /// took (dev build and diagnostics, D2): `hub`, then `link`, `machine`, `ipc`, `broker`,
+    /// `render` for a call routed to a machine.
+    pub request_id: Option<String>,
+    pub hops: Vec<devagotchi_contracts::Hop>,
 }
 
 #[derive(Default)]

@@ -415,11 +415,34 @@ impl ServerHandler for BridgeAdapter {
         let call = rmcp::handler::server::tool::ToolCallContext::new(self, request, context);
         let router = Self::router();
         let known = router.get(&tool).is_some();
-        let answer =
-            crate::outputs::one_payload(crate::arguments::coded(known, router.call(call).await));
+        // One request id for the call (D1): on its log line here, carried to the broker with
+        // every request it makes, and on its history row.
+        let traced = devagotchi_diagnostics::trace::Call::new(false);
+        let answer = devagotchi_diagnostics::trace::scope(traced.clone(), async {
+            crate::outputs::one_payload(crate::arguments::coded(known, router.call(call).await))
+        })
+        .await;
         let cost = crate::cost::call(arguments.as_ref(), &answer, started.elapsed());
-        self.history
-            .record(&tool, arguments.as_ref(), &answer, cost);
+        traced.record(devagotchi_contracts::Hop::since(
+            devagotchi_contracts::HOP_ADAPTER,
+            started,
+        ));
+        let outcome = self.history.record(
+            &tool,
+            arguments.as_ref(),
+            &answer,
+            cost,
+            traced.request_id(),
+        );
+        tracing::info!(
+            target: "mcp",
+            request_id = traced.request_id(),
+            tool = tool.as_ref(),
+            ms = started.elapsed().as_secs_f64() * 1000.0,
+            outcome = outcome.as_str(),
+            hops = serde_json::to_string(&traced.hops()).unwrap_or_default(),
+            "call"
+        );
         answer
     }
 }

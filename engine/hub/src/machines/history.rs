@@ -109,6 +109,7 @@ impl Hub {
                     outcome: row.outcome,
                     arguments: detail.as_ref().and_then(|d| d.arguments.clone()),
                     output: detail.as_ref().and_then(|d| d.output.clone()),
+                    request_id: detail.as_ref().and_then(|d| d.request_id.clone()),
                     cost: detail.and_then(|d| d.cost),
                 }
             })

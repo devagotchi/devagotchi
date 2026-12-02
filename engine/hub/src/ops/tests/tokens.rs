@@ -35,6 +35,11 @@ fn call(tool: &str, session: Option<&str>, minutes_before: u64, text: u64, visua
             text_tokens: text,
             visual_tokens: visual,
         }),
+        request_id: Some(format!("r-{tool}")),
+        hops: vec![devagotchi_contracts::Hop {
+            name: devagotchi_contracts::HOP_HUB.into(),
+            micros: 5_000,
+        }],
     }
 }
 
@@ -129,4 +134,8 @@ fn a_calls_detail_carries_what_was_kept_and_its_cost() {
     assert_eq!(detail.arguments.as_deref(), Some(r#"{"path":"/a"}"#));
     assert_eq!(detail.output.as_deref(), Some("ok"));
     assert_eq!(detail.client.as_deref(), Some("Claude"));
+    // The hop timings stand beside the token numbers (D4).
+    assert_eq!(detail.request_id.as_deref(), Some("r-read_image"));
+    assert_eq!(detail.hops[0].name, "hub");
+    assert_eq!(detail.hops[0].micros, 5_000);
 }

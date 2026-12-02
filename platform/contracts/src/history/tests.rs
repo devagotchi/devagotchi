@@ -10,6 +10,7 @@ fn call(at: &str, tool: &str, outcome: &str) -> ToolCall {
         arguments: None,
         output: None,
         cost: None,
+        request_id: None,
     }
 }
 

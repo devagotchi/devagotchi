@@ -139,3 +139,32 @@ fn an_app_icon_that_is_not_a_square_png_stops_the_start() {
         "{error}"
     );
 }
+
+/// A hub that is not a release serves a second app (D3): its own id and names, a DEV band on
+/// its first icon, and every release icon still there; a release serves the one app.
+#[test]
+fn a_dev_build_installs_beside_the_release_app() {
+    let site = builtin();
+    let release: Value = serde_json::from_str(&site.manifest_for("release")).unwrap();
+    assert_eq!(
+        release,
+        serde_json::from_str::<Value>(&site.manifest()).unwrap()
+    );
+    let dev: Value = serde_json::from_str(&site.manifest_for("main")).unwrap();
+    assert_eq!(dev["id"], super::pwa::DEV_APP_ID);
+    assert_ne!(dev["id"], release["id"]);
+    assert_eq!(
+        dev["name"].as_str().unwrap(),
+        format!("{} Dev", release["name"].as_str().unwrap())
+    );
+    assert!(dev["short_name"].as_str().unwrap().ends_with(" Dev"));
+    let icons = dev["icons"].as_array().unwrap();
+    assert_eq!(icons[0]["type"], "image/svg+xml");
+    assert!(
+        icons[0]["src"]
+            .as_str()
+            .unwrap()
+            .starts_with("data:image/svg+xml;base64,")
+    );
+    assert_eq!(icons.len(), release["icons"].as_array().unwrap().len() + 1);
+}

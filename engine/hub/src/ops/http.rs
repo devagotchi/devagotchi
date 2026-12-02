@@ -6,6 +6,7 @@
 //!   by session, with the newest calls.
 //! - [`OPS_TOOL_LISTS_GET`]: what each surface's tool list and instructions cost before any call.
 //! - [`OPS_CALL_GET`]: one of the person's calls: its arguments and answer as kept, and its cost.
+//! - Dev stats and the diagnostics export (`ops::diagnostics::http`), for `/ops/calls`.
 //!
 //! Who is asking comes from the browser's session, never from the request (G8): a person sees
 //! only their own calls, and another's call answers as one this hub does not keep.
@@ -24,6 +25,7 @@ use devagotchi_contracts::{Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::audit::details::KEPT;
+use super::diagnostics::http as diagnostics;
 use super::model::{Surface, SurfaceCost, TOKENS_PATH, TokensQuery, ToolListsAnswer};
 use super::service;
 use crate::AppState;
@@ -34,7 +36,7 @@ use crate::web::{
 };
 
 /// What every ops endpoint answers with, each with its `next` ([`refuse`]).
-const REFUSALS: &[&str] = &[
+pub(super) const REFUSALS: &[&str] = &[
     "not_found",
     "not_from_this_hub",
     "sign_in_required",
@@ -80,10 +82,17 @@ pub const OPS_CALL_GET: Endpoint = Endpoint {
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[OPS_TOKENS_GET, OPS_TOOL_LISTS_GET, OPS_CALL_GET];
+pub const ENDPOINTS: &[Endpoint] = &[
+    OPS_TOKENS_GET,
+    OPS_TOOL_LISTS_GET,
+    OPS_CALL_GET,
+    diagnostics::OPS_DEV_STATS_GET,
+    diagnostics::OPS_DEV_STATS_SET,
+    diagnostics::OPS_DIAGNOSTICS_EXPORT,
+];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
-fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
+pub(super) fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
     (
         status,
         [(header::CACHE_CONTROL, "no-store")],
@@ -92,12 +101,12 @@ fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response
         .into_response()
 }
 
-fn answer(body: impl serde::Serialize) -> Response {
+pub(super) fn answer(body: impl serde::Serialize) -> Response {
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
 }
 
 /// The person this browser is signed in to, asked from this hub's own pages only.
-async fn person(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
+pub(super) async fn person(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
     let site = headers
         .get("sec-fetch-site")
         .and_then(|value| value.to_str().ok());
@@ -224,4 +233,12 @@ pub(crate) fn routes() -> Router<AppState> {
         .route(OPS_TOKENS_GET.path, get(ops_tokens_get))
         .route(OPS_TOOL_LISTS_GET.path, get(ops_tool_lists_get))
         .route(OPS_CALL_GET.path, get(ops_call_get))
+        .route(
+            diagnostics::OPS_DEV_STATS_GET.path,
+            get(diagnostics::ops_dev_stats_get).post(diagnostics::ops_dev_stats_set),
+        )
+        .route(
+            diagnostics::OPS_DIAGNOSTICS_EXPORT.path,
+            axum::routing::post(diagnostics::ops_diagnostics_export),
+        )
 }
