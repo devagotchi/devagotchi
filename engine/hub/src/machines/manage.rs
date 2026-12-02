@@ -11,6 +11,44 @@ use crate::mcp::{
     schema::{MachineAdd, MachineAdded, MachineUpdate, MachineUpdated, Machines},
 };
 
+impl Hub {
+    /// Add `name` (already trimmed and lowercased) as one of `subject`'s machines: its lines
+    /// and code. What `machine_add` answers an AI and the add-a-machine screen
+    /// (`machines::http`) shows its person; each caller records it.
+    pub(crate) async fn machine_added(
+        &self,
+        subject: &crate::identity::Subject,
+        name: &str,
+    ) -> devagotchi_contracts::BridgeResult<MachineAdded> {
+        let (device, code) = self.add_own_machine(subject, name).await?;
+        let hub = self.config.public_url.trim_end_matches('/');
+        // A hub with its own accounts approves a machine in the browser (`/add`, no secret in
+        // the line); without them, the line carries the code.
+        let approved = self.config.has_accounts();
+        let line = |os: &str| {
+            if approved {
+                add_line(hub, os, name)
+            } else {
+                join_line(hub, os, &code)
+            }
+        };
+        Ok(MachineAdded {
+            name: name.to_string(),
+            code: code.clone(),
+            expires_at: crate::machines::now_secs() + crate::machines::devices::CODE_TTL_SECS,
+            linux: line("linux"),
+            windows: line("windows"),
+            approve: approved.then(|| format!("{hub}/device")),
+            server: Some(join_line(hub, "server", &code)),
+            docker: join_line(hub, "docker", &code),
+            host: join_line(hub, "host", &code),
+            manual: format!(
+                "Download the archive and SHA256SUMS from {hub}/dist/ for this machine, check the sum, unpack, then: printf '%s\\n' '{code}' | devagotchi link enroll --state-dir ~/.local/state/devagotchi-link --hub {hub} --device {device} --broker <broker-endpoint>"
+            ),
+        })
+    }
+}
+
 #[tool_router(router = manage_router, vis = "pub(crate)")]
 impl Hub {
     #[tool(
@@ -32,33 +70,7 @@ impl Hub {
     ) -> Result<Json<MachineAdded>, Json<BridgeError>> {
         let subject = self.subject(&context)?;
         let name = input.name.trim().to_ascii_lowercase();
-        let result = async {
-        let (device, code) = self.add_own_machine(&subject, &name).await?;
-        let hub = self.config.public_url.trim_end_matches('/');
-        // A hub with its own accounts approves a machine in the browser (`/add`, no secret in
-        // the line); without them, the line carries the code.
-        let approved = self.config.has_accounts();
-        let line = |os: &str| {
-            if approved {
-                add_line(hub, os, &name)
-            } else {
-                join_line(hub, os, &code)
-            }
-        };
-        Ok(MachineAdded {
-            name: name.clone(),
-            code: code.clone(),
-            expires_at: crate::machines::now_secs() + crate::machines::devices::CODE_TTL_SECS,
-            linux: line("linux"),
-            windows: line("windows"),
-            approve: approved.then(|| format!("{hub}/device")),
-            server: Some(join_line(hub, "server", &code)),
-            docker: join_line(hub, "docker", &code),
-            host: join_line(hub, "host", &code),
-            manual: format!(
-                "Download the archive and SHA256SUMS from {hub}/dist/ for this machine, check the sum, unpack, then: printf '%s\\n' '{code}' | devagotchi link enroll --state-dir ~/.local/state/devagotchi-link --hub {hub} --device {device} --broker <broker-endpoint>"
-            ),
-        }) }.await;
+        let result = self.machine_added(&subject, &name).await;
         self.recorded(&subject, "machine_add", "", &name, result)
             .await
     }

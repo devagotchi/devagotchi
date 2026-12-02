@@ -14,6 +14,8 @@ use std::time::Duration;
 
 use devagotchi_contracts::{CapabilitiesInput, RequestBody, ResponseBody};
 
+use crate::identity::Subject;
+use crate::machines::model::{MachineReady, ReadyState};
 use crate::mcp::Hub;
 
 /// How long a status waits for a linked machine's broker to answer: short, since every list
@@ -81,5 +83,63 @@ impl Hub {
             return Ready::plain(OFFLINE);
         }
         judged(answer)
+    }
+
+    /// Where `subject`'s machine `name` (as they know it) is, for the add-a-machine screen's
+    /// poll: one of their own machines, or a linked broker the hub's config grants them. A
+    /// name they hold no machine by is not enrolled yet, which says nothing of anyone else's.
+    pub(crate) async fn machine_ready(&self, subject: &Subject, name: &str) -> MachineReady {
+        let configured = self
+            .config
+            .brokers_for(&subject.id)
+            .into_iter()
+            .find(|broker| broker.name == name && broker.socket.is_none());
+        let device = match configured {
+            Some(broker) => self.links.device(&broker.name).await.ok().flatten(),
+            None => self
+                .owned(&subject.id)
+                .await
+                .into_iter()
+                .find(|device| self.shown_name(subject, &device.name) == name),
+        };
+        let state = match device {
+            None => ReadyState::NotEnrolled,
+            Some(device) if device.revoked_at.is_some() => ReadyState::Revoked,
+            Some(device) => match self.link_ready(&device.name).await.status {
+                ONLINE => ReadyState::Online,
+                LINK_UP_BROKER_SILENT => ReadyState::LinkUpBrokerSilent,
+                _ => ReadyState::Offline,
+            },
+        };
+        let (message, next) = said(state, name);
+        MachineReady {
+            name: name.to_string(),
+            state,
+            message,
+            next,
+        }
+    }
+}
+
+/// The hub's words for where a machine being added is, and what to do now.
+pub fn said(state: ReadyState, name: &str) -> (String, Option<String>) {
+    match state {
+        ReadyState::NotEnrolled => (
+            format!("{name} has not joined yet."),
+            Some("Run its line on the machine. Where it shows a code, approve that code here, signed in to this hub.".into()),
+        ),
+        ReadyState::Offline => (
+            format!("{name} joined, and its link is not connected yet."),
+            Some("It connects within a minute of joining. If it does not, check the machine is on and online.".into()),
+        ),
+        ReadyState::LinkUpBrokerSilent => (
+            format!("{name}: {SILENT_NOTE}"),
+            Some(SILENT_NEXT.into()),
+        ),
+        ReadyState::Online => (format!("{name} is online: its broker answered."), None),
+        ReadyState::Revoked => (
+            format!("{name} was revoked, so it will not come back under this name."),
+            Some("Add it again under another name.".into()),
+        ),
     }
 }

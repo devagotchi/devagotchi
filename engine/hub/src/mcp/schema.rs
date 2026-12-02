@@ -45,6 +45,7 @@ pub struct Machines {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct MachineAdd {
     /// Short name for the machine, `[a-z0-9][a-z0-9-]{0,62}`.
@@ -79,9 +80,11 @@ pub struct MachineUpdated {
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct MachineAdded {
     pub name: String,
     pub code: String,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub expires_at: u64,
     /// Linux or macOS (one line). No sudo: installs for the user who runs it and starts with
     /// the computer; the machine shows a code the user approves at `approve`, then `machines`

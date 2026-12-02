@@ -10,6 +10,9 @@
 //! # Serves
 //!
 //! - `/link`: the WebSocket each machine's `devagotchi link` holds open (`link`).
+//! - The typed API (`http`, `.ai/patterns/api.md`) of the add-a-machine screen
+//!   (`/machines/add`): `POST /api/v1/machines/add` and `GET /api/v1/machines/{name}/ready`.
+//! - Readiness (`readiness`): a linked machine is `online` only while its broker answers.
 //! - `/join/<code>` and `/join/<code>.ps1`: the one line that installs and joins a machine
 //!   (`join`); `/dist`: the builds machines install and update from (`downloads`).
 //! - MCP tools, through `crate::hub`: `machines`, `machine_add`, `machine_update`, `run`,
@@ -43,9 +46,11 @@ pub mod documents;
 pub mod downloads;
 pub mod files;
 pub mod history;
+pub(crate) mod http;
 pub mod join;
 pub mod link;
 mod manage;
+pub mod model;
 mod operations;
 pub mod readiness;
 mod routes;

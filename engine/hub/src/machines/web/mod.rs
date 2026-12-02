@@ -17,13 +17,19 @@ pub(crate) mod machine;
 #[cfg(test)]
 mod tests;
 
-/// The machines' pages and forms, and `POST /api/v1/machines`.
+/// The machines' pages and forms, `POST /api/v1/machines`, and the add-a-machine screen's
+/// typed API (`machines::http`). `/machines/add` is the screen (the UI's build) on GET and the
+/// Machines page's form on POST.
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(access::routes())
+        .merge(crate::machines::http::routes())
         .route("/app/machines/{name}", get(machine::page))
         .route("/app/machines/{name}/update", post(machine::update))
         .route("/api/v1/machines", post(forms::add_json))
-        .route("/machines/add", post(forms::add))
+        .route(
+            "/machines/add",
+            get(crate::web::ui_build::serve).post(forms::add),
+        )
         .route("/machines/revoke", post(forms::revoke))
 }
