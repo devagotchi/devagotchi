@@ -2,9 +2,9 @@
 //! one request to this user's broker; `read_multiple_files` and `read_image` are several.
 
 use devagotchi_contracts::{
-    BridgeError, DirectoryInput, FileDeleteInput, FileDeleted, FileEditInput, FileInfo,
-    FileInfoInput, FileListInput, FileListing, FileMoveInput, FileReadInput, FileSearchInput,
-    FileWriteInput, FileWritten, RequestBody, ResponseBody, SearchPage, describe,
+    AnswerDetail, BridgeError, DirectoryInput, FileDeleteInput, FileDeleted, FileEditInput,
+    FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput, FileReadInput,
+    FileSearchInput, FileWriteInput, FileWritten, RequestBody, ResponseBody, SearchPage, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, model::CallToolResult,
@@ -21,10 +21,16 @@ use crate::{files, image, shown, unexpected};
 pub struct ReadFilesInput {
     /// Paths (absolute, `~/...`, or relative to the workspace) of the files, 1 to 20.
     pub paths: Vec<String>,
-    /// Bytes to read from the start of each, 1 to 24576 (default 24576). Read on from a
+    /// Bytes to read from the start of each, 1 to 24576 (default 8192). Read on from a
     /// file's `next_offset` with read_file.
     #[serde(default)]
     pub max_bytes_each: Option<usize>,
+    /// `concise` (default) leaves out each file's modified time and identity; `full` keeps them.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: AnswerDetail,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -77,11 +83,13 @@ impl BridgeAdapter {
     )]
     async fn list_directory(
         &self,
-        Parameters(input): Parameters<FileListInput>,
+        Parameters(mut input): Parameters<FileListInput>,
         context: RequestContext<RoleServer>,
     ) -> Result<Json<FileListing>, Json<BridgeError>> {
+        // How much the answer says is this tool's to decide; the broker answers in full.
+        let detail = std::mem::take(&mut input.detail);
         match self.request(RequestBody::FileList(input), context).await? {
-            ResponseBody::Listing(listing) => Ok(Json(listing)),
+            ResponseBody::Listing(listing) => Ok(Json(crate::concise::listing(listing, detail))),
             other => Err(Json(unexpected("listing", &other))),
         }
     }
@@ -94,14 +102,15 @@ impl BridgeAdapter {
     )]
     async fn search_files(
         &self,
-        Parameters(input): Parameters<FileSearchInput>,
+        Parameters(mut input): Parameters<FileSearchInput>,
         context: RequestContext<RoleServer>,
     ) -> Result<Json<SearchPage>, Json<BridgeError>> {
+        let detail = std::mem::take(&mut input.detail);
         match self
             .request(RequestBody::FileSearch(input), context)
             .await?
         {
-            ResponseBody::Search(page) => Ok(Json(page)),
+            ResponseBody::Search(page) => Ok(Json(crate::concise::search(page, detail))),
             other => Err(Json(unexpected("search", &other))),
         }
     }
@@ -171,6 +180,7 @@ impl BridgeAdapter {
             |body| devagotchi_ipc::request(&self.socket, body),
             input.paths,
             input.max_bytes_each,
+            input.detail,
         );
         tokio::select! {
             biased;

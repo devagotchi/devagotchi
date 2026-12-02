@@ -102,6 +102,7 @@ impl Scope<'_> {
             complete: true,
             stopped_by: None,
             next_cursor: None,
+            next: None,
         };
         let started = Instant::now();
         let mut searched_one = false;

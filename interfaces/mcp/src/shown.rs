@@ -14,9 +14,16 @@ use crate::unexpected;
 /// The tool answer for what the broker answered a `read_file`.
 pub fn read_answer(answer: ResponseBody) -> Result<CallToolResult, Json<BridgeError>> {
     match answer {
-        ResponseBody::File(content) => serde_json::to_value(content)
-            .map(CallToolResult::structured)
-            .map_err(|error| Json(BridgeError::new("internal_error", error.to_string()))),
+        ResponseBody::File(content) => {
+            // A page that is not the whole file says how much is left and how to read it.
+            let next = crate::concise::file_next(&content);
+            let mut value = serde_json::to_value(content)
+                .map_err(|error| Json(BridgeError::new("internal_error", error.to_string())))?;
+            if let (Some(next), Some(fields)) = (next, value.as_object_mut()) {
+                fields.insert("next".into(), next.into());
+            }
+            Ok(CallToolResult::structured(value))
+        }
         ResponseBody::Shown(shown) => Ok(shown_result(shown)),
         other => Err(Json(unexpected("file", &other))),
     }

@@ -242,13 +242,13 @@ Those are historical local-adapter results. The separate Site reference MCP targ
 
 | Tool | Effect |
 |---|---|
-| `run` | Run a command line in one call: start it, wait up to 50 s for the answer (default 30), return its output and exit code. The command itself runs up to an hour unless you set a shorter or longer limit (a day at most). One still running keeps running and is followed with the operation tools |
-| `read_file` | Read a file (text as text, anything else as base64), 24 KiB a call: by lines (`start_line`, negative for the last lines, `line_count`; it gives `next_line` and `total_lines`) or by bytes (`offset`, negative for a log's end) |
+| `run` | Run a command line in one call: start it, wait up to 50 s for the answer (default 30), return the last 16 KiB of its output and its exit code. The command itself runs up to an hour unless you set a shorter or longer limit (a day at most). One still running keeps running and is followed with the operation tools |
+| `read_file` | Read a file (text as text, anything else as base64), 8 KiB a call by default and 24 KiB at most: by lines (`start_line`, negative for the last lines, `line_count`; it gives `next_line` and `total_lines`) or by bytes (`offset`, negative for a log's end) |
 | `list_directory` | List a directory, up to three levels deep |
 | `write_file` | Overwrite (atomically), create or append; returns the SHA-256 to guard the next write |
 | `edit_file` | Replace exact text an exact number of times, or change nothing |
 | `read_image` | Look at a PNG, JPEG, GIF or WebP up to 3.75 MB and 8000 px a side: it comes back as an image the AI can see (type and size from the file's own header) |
-| `read_multiple_files` | Read up to 20 files in one call; a file that cannot be read is reported beside the rest |
+| `read_multiple_files` | Read up to 20 files in one call, 64 KiB in all; a file that cannot be read is reported beside the rest |
 | `get_file_info` | Kind, size, times, read-only, Unix mode, a link's target, a text file's line count |
 | `create_directory` | Make a directory and its missing parents; an existing one is not an error |
 | `move_file` | Move or rename on the same filesystem; never replaces without `overwrite`, never a directory |

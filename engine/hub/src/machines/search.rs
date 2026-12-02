@@ -49,6 +49,12 @@ pub struct SearchFilesInput {
     /// Where to go on from: the previous page's `next_cursor`. Absent for the first page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    /// `concise` (default) names a file once for its run of content matches; `full` on each.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: devagotchi_contracts::AnswerDetail,
 }
 
 #[tool_router(router = search_router, vis = "pub(crate)")]
@@ -78,13 +84,16 @@ impl Hub {
             include_ignored: input.include_ignored,
             context_lines: input.context_lines,
             max_results: input.max_results,
+            detail: Default::default(),
             cursor: input.cursor,
         });
         match self
             .call("search_files", &input.machine, body, context)
             .await?
         {
-            ResponseBody::Search(page) => Ok(Json(page)),
+            ResponseBody::Search(page) => {
+                Ok(Json(devagotchi_mcp::concise::search(page, input.detail)))
+            }
             other => Err(unexpected_response("search", &other)),
         }
     }

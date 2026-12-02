@@ -102,11 +102,9 @@ pub struct BrokerCapabilities {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ConfigSetInput {
-    /// `output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or
-    /// `telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,
-    /// `exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,
-    /// `file_read_line_limit` and `file_write_line_limit` are refused with where they are set
-    /// or what to do instead. camelCase (`allowedDirectories`) is read as snake_case.
+    /// `output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only
+    /// 0. Any other key is refused with where it is set or what to do instead. camelCase is read as
+    /// snake_case.
     pub key: String,
     /// The new value, a whole number.
     pub value: u64,

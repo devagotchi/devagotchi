@@ -108,6 +108,8 @@ impl Search {
                 .error
                 .as_ref()
                 .map(|error| format!("{}: {}", error.code, error.message)),
+            // What to say of the rest is the tool's (`devagotchi_mcp::concise`).
+            next: None,
         })
     }
 
@@ -358,6 +360,7 @@ impl Broker {
                     context_lines: input.context_lines,
                     max_results: MAX_SEARCH_RESULTS,
                     cursor: None,
+                    detail: Default::default(),
                 },
                 max_results: input.max_results as usize,
                 started_at_ms: now_ms(),

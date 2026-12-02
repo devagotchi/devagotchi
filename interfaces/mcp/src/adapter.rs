@@ -6,9 +6,9 @@ use devagotchi_contracts::describe;
 use std::path::PathBuf;
 
 use devagotchi_contracts::{
-    BridgeError, Caller, GetInput, LOCAL_ACCOUNT, ListInput, OperationState, OperationView,
-    OperationsPage, OutputPage, ReadInput, RequestBody, ResponseBody, StartInput, StartOutput,
-    WaitInput,
+    AnswerDetail, BridgeError, Caller, Detailed, GetInput, LOCAL_ACCOUNT, ListInput,
+    OperationBrief, OperationState, OperationView, OperationsPage, OutputRead, ReadInput,
+    RequestBody, ResponseBody, StartInput, StartOutput, WaitInput,
 };
 use rmcp::{
     Json, RoleServer, ServerHandler, handler::server::wrapper::Parameters, service::RequestContext,
@@ -55,6 +55,41 @@ pub struct RunInput {
     pub timeout_seconds: Option<u64>,
 }
 
+/// `operation_get`'s input: `GetInput` and how much to say.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GetDetailed {
+    /// The operation ID returned by operation_start or run.
+    pub operation_id: String,
+    /// `concise` (default): where the job stands; `full`: its whole record.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: AnswerDetail,
+}
+
+/// `operation_read`'s input: `ReadInput` and how much to say.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ReadDetailed {
+    /// The operation ID returned by operation_start or run.
+    pub operation_id: String,
+    /// Last sequence consumed, starting at zero. Reading never advances another reader.
+    #[serde(default)]
+    pub cursor: u64,
+    /// Maximum raw bytes to return, 1024..=16384. Frames are at most 1024 bytes.
+    #[serde(default = "devagotchi_contracts::default_page_bytes")]
+    pub max_bytes: usize,
+    /// `concise` (default) leaves out the job record, and base64 where the text is the same
+    /// bytes; `full` keeps both.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: AnswerDetail,
+}
+
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct RunOutput {
     /// The broker's operation: follow it with operation_wait and operation_read, stop it
@@ -63,11 +98,11 @@ pub struct RunOutput {
     /// succeeded, failed, timed_out, cancelled, unknown; or running when the wait ended first.
     pub state: OperationState,
     pub exit_code: Option<i32>,
-    /// stdout and stderr together, in the order the command wrote them. At most 32 KiB:
-    /// when longer, the start is cut and `truncated` is true.
+    /// stdout and stderr together, in the order the command wrote them. At most 16 KiB:
+    /// when longer, the start is cut, `truncated` is true and `next` says how to read it.
     pub output: String,
     pub truncated: bool,
-    /// Present while the command is still running: how to follow it.
+    /// While the command is still running, or when its output was cut: what to do next.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<String>,
 }
@@ -159,12 +194,7 @@ impl BridgeAdapter {
         .await;
         match ran {
             Ok(ran) => Ok(Json(RunOutput {
-                next: (!ran.state.terminal()).then(|| {
-                    format!(
-                        "Still running after {wait} s. Follow it with operation_wait or operation_read (operation_id {}, cursor {}), or stop it with operation_cancel.",
-                        ran.operation_id, ran.cursor
-                    )
-                }),
+                next: run::next(&ran, wait, None),
                 operation_id: ran.operation_id,
                 state: ran.state,
                 exit_code: ran.exit_code,
@@ -243,14 +273,18 @@ impl BridgeAdapter {
     )]
     async fn operation_get(
         &self,
-        Parameters(input): Parameters<GetInput>,
+        Parameters(input): Parameters<GetDetailed>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<OperationView>, Json<BridgeError>> {
+    ) -> Result<Json<Detailed<OperationBrief, OperationView>>, Json<BridgeError>> {
+        let get = GetInput {
+            operation_id: input.operation_id,
+            caller: None,
+        };
         match self
-            .request(RequestBody::OperationGet(input), context)
+            .request(RequestBody::OperationGet(get), context)
             .await?
         {
-            ResponseBody::Operation(output) => Ok(Json(output)),
+            ResponseBody::Operation(output) => Ok(Json(Detailed::of(output, input.detail))),
             other => Err(Json(unexpected("operation", &other))),
         }
     }
@@ -291,14 +325,20 @@ impl BridgeAdapter {
     )]
     async fn operation_read(
         &self,
-        Parameters(input): Parameters<ReadInput>,
+        Parameters(input): Parameters<ReadDetailed>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<OutputPage>, Json<BridgeError>> {
+    ) -> Result<Json<OutputRead>, Json<BridgeError>> {
+        let read = ReadInput {
+            operation_id: input.operation_id,
+            cursor: input.cursor,
+            max_bytes: input.max_bytes,
+            caller: None,
+        };
         match self
-            .request(RequestBody::OperationRead(input), context)
+            .request(RequestBody::OperationRead(read), context)
             .await?
         {
-            ResponseBody::Output(output) => Ok(Json(output)),
+            ResponseBody::Output(output) => Ok(Json(crate::concise::output(output, input.detail))),
             other => Err(Json(unexpected("output", &other))),
         }
     }

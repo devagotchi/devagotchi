@@ -47,7 +47,7 @@ impl History {
             tool: tool.into(),
             machine: None,
             target: arguments.and_then(target),
-            outcome: outcome(answer),
+            outcome: outcome(tool, answer),
             arguments: crate::recent::arguments(arguments),
             output: crate::recent::output(answer),
             cost: Some(cost),
@@ -93,8 +93,8 @@ fn target(arguments: &JsonObject) -> Option<String> {
     })
 }
 
-/// `ok`, `running` for a command still going, or the error's code.
-fn outcome(answer: &Result<CallToolResponse, rmcp::ErrorData>) -> String {
+/// `ok`, `running` for a command `run` left going, or the error's code.
+fn outcome(tool: &str, answer: &Result<CallToolResponse, rmcp::ErrorData>) -> String {
     let result: &CallToolResult = match answer {
         Ok(CallToolResponse::Complete(result)) => result,
         Ok(_) => return "ok".into(),
@@ -108,7 +108,9 @@ fn outcome(answer: &Result<CallToolResponse, rmcp::ErrorData>) -> String {
             .unwrap_or("error")
             .into();
     }
-    if field("next").is_some_and(|next| !next.is_null()) {
+    // Any answer may carry `next` (how to read on); only `run`'s state says a command runs.
+    let state = field("state").and_then(|state| state.as_str());
+    if tool == "run" && matches!(state, Some("running" | "accepted")) {
         return "running".into();
     }
     "ok".into()

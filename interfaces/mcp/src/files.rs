@@ -1,12 +1,14 @@
 //! `read_multiple_files`: several files in one call, over whatever reaches the broker (this
 //! machine's local IPC, or the hub's link to a machine). Each is one bounded read; a file
-//! that cannot be read is reported beside the others, never failing the call.
+//! that cannot be read is reported beside the others, never failing the call. The answer holds
+//! at most [`MAX_BATCH_BYTES`] of contents in all (token economy, TOK4): a file past that is not
+//! read, and says so.
 
 use std::future::Future;
 
 use devagotchi_contracts::{
-    BridgeError, DocumentFormat, FileContent, FileReadInput, MAX_FILE_READ_BYTES, ReadAs,
-    RequestBody, ResponseBody,
+    AnswerDetail, BridgeError, DocumentFormat, FileContent, FileReadInput, MAX_FILE_READ_BYTES,
+    ReadAs, RequestBody, ResponseBody,
 };
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -15,6 +17,10 @@ use crate::unexpected;
 
 /// Most files one call reads.
 pub const MAX_FILES: usize = devagotchi_contracts::MAX_FILE_BATCH;
+/// Most bytes of contents one answer holds, all its files together.
+pub const MAX_BATCH_BYTES: usize = 64 * 1024;
+/// The code of a file left unread because the answer was full.
+pub const ANSWER_FULL: &str = "answer_full";
 
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct FileResult {
@@ -26,6 +32,9 @@ pub struct FileResult {
     /// Why this file could not be read.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<BridgeError>,
+    /// When the page is not the whole file: how much is left, and how to read it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
@@ -39,12 +48,13 @@ pub async fn read_many<C, F>(
     call: C,
     paths: Vec<String>,
     max_bytes: Option<usize>,
+    detail: AnswerDetail,
 ) -> Result<Files, BridgeError>
 where
     C: Fn(RequestBody) -> F,
     F: Future<Output = Result<ResponseBody, BridgeError>>,
 {
-    read_many_with(call, paths, max_bytes, false).await
+    read_many_with(call, paths, max_bytes, detail, false).await
 }
 
 /// A granted composite must abort on authority/transport failure, never return earlier
@@ -53,18 +63,26 @@ pub async fn read_many_authorized<C, F>(
     call: C,
     paths: Vec<String>,
     max_bytes: Option<usize>,
+    detail: AnswerDetail,
 ) -> Result<Files, BridgeError>
 where
     C: Fn(RequestBody) -> F,
     F: Future<Output = Result<ResponseBody, BridgeError>>,
 {
-    read_many_with(call, paths, max_bytes, true).await
+    read_many_with(call, paths, max_bytes, detail, true).await
+}
+
+/// The bytes of contents `content` puts in the answer.
+fn weight(content: &FileContent) -> usize {
+    content.text.as_ref().map_or(0, String::len)
+        + content.bytes_base64.as_ref().map_or(0, String::len)
 }
 
 async fn read_many_with<C, F>(
     call: C,
     paths: Vec<String>,
     max_bytes: Option<usize>,
+    detail: AnswerDetail,
     authorized: bool,
 ) -> Result<Files, BridgeError>
 where
@@ -85,6 +103,7 @@ where
         ));
     }
     let mut files = Vec::with_capacity(paths.len());
+    let mut used = 0;
     for path in paths {
         // A document is shown page by page by read_file (DOC7), not as bytes here.
         if DocumentFormat::of(&path).is_some() {
@@ -95,6 +114,21 @@ where
                     "invalid_request",
                     "a .pdf, .xlsx or .docx is read with read_file, which shows its pages, rows or outline",
                 )),
+                next: None,
+            });
+            continue;
+        }
+        if used >= MAX_BATCH_BYTES {
+            files.push(FileResult {
+                path,
+                content: None,
+                error: Some(BridgeError::new(
+                    ANSWER_FULL,
+                    format!(
+                        "not read: this answer already holds {MAX_BATCH_BYTES} bytes of files; read it with read_file, or ask for fewer files or a smaller max_bytes_each"
+                    ),
+                )),
+                next: None,
             });
             continue;
         }
@@ -131,7 +165,10 @@ where
                 (None, Some(error))
             }
         };
+        let content = content.map(|content| crate::concise::batch_file(content, detail));
+        used += content.as_ref().map_or(0, weight);
         files.push(FileResult {
+            next: content.as_ref().and_then(crate::concise::file_next),
             path,
             content,
             error,
@@ -178,7 +215,10 @@ mod tests {
             }
         };
         let paths = vec!["/a".to_owned(), "/missing".to_owned(), "/b".to_owned()];
-        let files = read_many(call, paths, Some(100)).await.unwrap().files;
+        let files = read_many(call, paths, Some(100), AnswerDetail::Concise)
+            .await
+            .unwrap()
+            .files;
         let asked: Vec<&str> = files.iter().map(|f| f.path.as_str()).collect();
         assert_eq!(asked, ["/a", "/missing", "/b"]);
         assert_eq!(
@@ -196,16 +236,21 @@ mod tests {
 
     #[tokio::test]
     async fn too_many_or_none_or_oversized_pages_are_refused() {
+        let concise = AnswerDetail::Concise;
         assert!(
-            read_many(nothing_is_read, Vec::new(), Some(100))
+            read_many(nothing_is_read, Vec::new(), Some(100), concise)
                 .await
                 .is_err()
         );
         let many = vec!["/a".to_owned(); MAX_FILES + 1];
-        assert!(read_many(nothing_is_read, many, Some(100)).await.is_err());
+        assert!(
+            read_many(nothing_is_read, many, Some(100), concise)
+                .await
+                .is_err()
+        );
         let one = vec!["/a".to_owned()];
         assert!(
-            read_many(nothing_is_read, one, Some(MAX_FILE_READ_BYTES + 1))
+            read_many(nothing_is_read, one, Some(MAX_FILE_READ_BYTES + 1), concise)
                 .await
                 .is_err()
         );
@@ -228,13 +273,67 @@ mod tests {
                     Err(BridgeError::new(code, "refused after first page"))
                 }
             };
-            let result =
-                read_many_authorized(call, vec!["/first".into(), "/second".into()], Some(100))
-                    .await;
+            let result = read_many_authorized(
+                call,
+                vec!["/first".into(), "/second".into()],
+                Some(100),
+                AnswerDetail::Concise,
+            )
+            .await;
             assert_eq!(
                 result.err().expect("no partial successful batch").code,
                 code
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod budget {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_batch_stops_reading_once_its_answer_is_full_and_says_why() {
+        let page = "x".repeat(MAX_FILE_READ_BYTES);
+        let call = |body: RequestBody| {
+            let page = page.clone();
+            async move {
+                let RequestBody::FileRead(input) = body else {
+                    panic!("only reads")
+                };
+                Ok(ResponseBody::File(FileContent {
+                    sha256: None,
+                    path: input.path,
+                    size: 2 * page.len() as u64,
+                    offset: 0,
+                    next_offset: page.len() as u64,
+                    text: Some(page),
+                    bytes_base64: None,
+                    eof: false,
+                    modified_ms: Some(1),
+                    identity: Some("1:2".into()),
+                    start_line: None,
+                    next_line: None,
+                    total_lines: None,
+                }))
+            }
+        };
+        let paths: Vec<String> = (0..MAX_FILES).map(|n| format!("/f{n}")).collect();
+        let files = read_many(
+            call,
+            paths,
+            Some(MAX_FILE_READ_BYTES),
+            AnswerDetail::Concise,
+        )
+        .await
+        .unwrap()
+        .files;
+        let read = files.iter().filter(|f| f.content.is_some()).count();
+        assert_eq!(read, MAX_BATCH_BYTES.div_ceil(MAX_FILE_READ_BYTES));
+        let unread = files.last().unwrap().error.as_ref().unwrap();
+        assert_eq!(unread.code, ANSWER_FULL);
+        let first = &files[0];
+        assert!(first.next.as_deref().unwrap().contains("more bytes"));
+        assert_eq!(first.content.as_ref().unwrap().identity, None, "concise");
     }
 }

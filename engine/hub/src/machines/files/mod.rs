@@ -79,12 +79,16 @@ impl Hub {
             depth: input.depth,
             max_entries: input.max_entries,
             cursor: input.cursor,
+            detail: Default::default(),
         });
         match self
             .call("list_directory", &input.machine, body, context)
             .await?
         {
-            ResponseBody::Listing(listing) => Ok(Json(listing)),
+            ResponseBody::Listing(listing) => Ok(Json(devagotchi_mcp::concise::listing(
+                listing,
+                input.detail,
+            ))),
             other => Err(unexpected_response("listing", &other)),
         }
     }
@@ -213,6 +217,7 @@ impl Hub {
                     |body| session.page(self, &context, body),
                     input.paths,
                     input.max_bytes_each,
+                    input.detail,
                 )
                 .await
             } else {
@@ -220,6 +225,7 @@ impl Hub {
                     |body| self.send(&route, body),
                     input.paths,
                     input.max_bytes_each,
+                    input.detail,
                 )
                 .await
             };

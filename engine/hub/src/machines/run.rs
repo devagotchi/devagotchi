@@ -45,11 +45,11 @@ pub struct RunOutput {
     /// succeeded, failed, timed_out, cancelled, unknown; or running when the wait ended first.
     pub state: OperationState,
     pub exit_code: Option<i32>,
-    /// stdout and stderr together, in the order the command wrote them. At most 32 KiB:
-    /// when longer, the start is cut and `truncated` is true.
+    /// stdout and stderr together, in the order the command wrote them. At most 16 KiB:
+    /// when longer, the start is cut, `truncated` is true and `next` says how to read it.
     pub output: String,
     pub truncated: bool,
-    /// Present while the command is still running: how to follow it.
+    /// While the command is still running, or when its output was cut: what to do next.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next: Option<String>,
 }
@@ -179,12 +179,7 @@ impl Hub {
         )
         .await;
         Ok(Json(RunOutput {
-            next: running.then(|| {
-                format!(
-                    "Still running after {wait} s. Follow it with operation_wait or operation_read (machine {}, operation_id {}, cursor {}) or stop it with operation_cancel.",
-                    input.machine, ran.operation_id, ran.cursor
-                )
-            }),
+            next: shared::next(&ran, wait, Some(&input.machine)),
             machine: input.machine,
             operation_id: ran.operation_id,
             state: ran.state,

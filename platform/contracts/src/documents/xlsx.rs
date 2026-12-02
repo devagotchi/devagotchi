@@ -30,9 +30,8 @@ pub struct XlsxReadInput {
     /// How many rows to read, 1..=1000 (default 100). `next_offset` says where to go on.
     #[serde(default = "default_xlsx_read_rows")]
     pub length: u32,
-    /// What a formula cell shows: its `cached` value (the default: what the file last
-    /// computed), its `formulas` text (`=SUM(A1:A3)`), or `both` (values in `rows`, formulas
-    /// listed in `formulas`).
+    /// A formula cell's `cached` value (default: what the file last computed), its `formulas` text,
+    /// or `both` (values in `rows`, formulas in `formulas`).
     #[serde(default)]
     pub values: XlsxValues,
     /// How a date shows: `iso` (`2026-12-02`, `2026-12-02T09:30:00`; the default) or `serial`
@@ -156,9 +155,8 @@ pub struct XlsxWriteInput {
     /// sheet the CSV fills.
     #[serde(default)]
     pub sheets: Vec<XlsxSheetRows>,
-    /// A CSV file (UTF-8, RFC 4180) whose rows fill the workbook's one sheet, for content
-    /// larger than one call carries. Its cells are text, numbers where a cell is a plain
-    /// number, and formulas where one starts with `=` (unless `literal_strings`).
+    /// A CSV file (UTF-8) whose rows fill the workbook's one sheet, for content larger than one
+    /// call carries; a cell starting with `=` is a formula unless `literal_strings`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_path: Option<String>,
     /// Write text starting with `=` as text, never as a formula.

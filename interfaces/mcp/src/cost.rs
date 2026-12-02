@@ -159,7 +159,8 @@ mod tests {
                 interactive: None,
             },
         };
-        let text = kib.repeat(24);
+        // The first page a read_file without max_bytes returns.
+        let text = kib.repeat(devagotchi_contracts::DEFAULT_FILE_READ_BYTES / 1024);
         let file = FileContent {
             path: "/home/me/project/src/main.rs".into(),
             size: 100_000,
@@ -189,11 +190,25 @@ mod tests {
                 .collect(),
             truncated: false,
             next_cursor: None,
+            next: None,
         };
+        let concise = devagotchi_contracts::AnswerDetail::Concise;
+        let file = crate::shown::read_answer(devagotchi_contracts::ResponseBody::File(file))
+            .map(Into::into)
+            .map_err(|_| rmcp::ErrorData::internal_error("read_file", None));
         let weighed = [
-            ("operation_read", sent(page)),
-            ("read_file", sent(file)),
-            ("list_directory", sent(listing)),
+            (
+                "operation_read",
+                sent(crate::concise::output(page, concise)),
+            ),
+            (
+                "read_file",
+                call(None, &crate::outputs::one_payload(file), Duration::ZERO).answer_bytes,
+            ),
+            (
+                "list_directory",
+                sent(crate::concise::listing(listing, concise)),
+            ),
         ];
         println!("answer bytes: {weighed:?}");
         assert!(weighed.iter().all(|(_, bytes)| *bytes > 0));

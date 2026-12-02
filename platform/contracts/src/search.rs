@@ -6,6 +6,8 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+use crate::AnswerDetail;
+
 /// Most matches one page returns.
 pub const MAX_SEARCH_RESULTS: u32 = 500;
 /// Most lines of context around a content match.
@@ -53,6 +55,9 @@ pub struct FileSearchInput {
     /// Where to go on from: the previous page's `next_cursor`. Absent for the first page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    /// `concise` (default) names a file once for its run of content matches; `full` on each.
+    #[serde(default, skip_serializing_if = "AnswerDetail::is_concise")]
+    pub detail: AnswerDetail,
 }
 
 /// Default for omitted search_results inputs on either tool surface.
@@ -64,7 +69,9 @@ pub fn default_search_results() -> u32 {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SearchMatch {
-    /// Path relative to the searched directory, `/`-separated.
+    /// Path relative to the searched directory, `/`-separated. Absent from a content match in
+    /// the same file as the match before it (`detail: concise`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub path: String,
     /// `file` or `dir`, for a name match.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -103,4 +110,7 @@ pub struct SearchPage {
     /// Pass as `cursor`, with the same other inputs, for the next page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
+    /// When there is more: how to go on, or narrow the search.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
 }

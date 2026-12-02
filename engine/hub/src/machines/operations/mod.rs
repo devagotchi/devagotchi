@@ -3,9 +3,9 @@
 use devagotchi_contracts::describe;
 
 use devagotchi_contracts::{
-    BridgeError, GetInput, InputSent, ListInput, OperationView, OperationsPage, OutputPage,
-    ReadInput, RequestBody, ResizeInput, ResponseBody, SendInput, StartInput, StartOutput,
-    WaitInput,
+    BridgeError, Detailed, GetInput, InputSent, ListInput, OperationBrief, OperationView,
+    OperationsPage, OutputRead, ReadInput, RequestBody, ResizeInput, ResponseBody, SendInput,
+    StartInput, StartOutput, WaitInput,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -109,9 +109,9 @@ impl Hub {
     )]
     async fn operation_get(
         &self,
-        Parameters(routed): Parameters<GetRouted>,
+        Parameters(routed): Parameters<GetDetailed>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<OperationView>, Json<BridgeError>> {
+    ) -> Result<Json<Detailed<OperationBrief, OperationView>>, Json<BridgeError>> {
         match self
             .call(
                 "operation_get",
@@ -124,7 +124,7 @@ impl Hub {
             )
             .await?
         {
-            ResponseBody::Operation(output) => Ok(Json(output)),
+            ResponseBody::Operation(output) => Ok(Json(Detailed::of(output, routed.detail))),
             other => Err(unexpected_response("operation", &other)),
         }
     }
@@ -177,7 +177,7 @@ impl Hub {
         &self,
         Parameters(routed): Parameters<ReadRouted>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<OutputPage>, Json<BridgeError>> {
+    ) -> Result<Json<OutputRead>, Json<BridgeError>> {
         match self
             .call(
                 "operation_read",
@@ -192,7 +192,9 @@ impl Hub {
             )
             .await?
         {
-            ResponseBody::Output(output) => Ok(Json(output)),
+            ResponseBody::Output(output) => {
+                Ok(Json(devagotchi_mcp::concise::output(output, routed.detail)))
+            }
             other => Err(unexpected_response("output", &other)),
         }
     }

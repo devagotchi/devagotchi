@@ -86,7 +86,7 @@ re-checked when the milestone that relies on them is built.
 | TOK1 | **Measure.** Each call records answer bytes, argument bytes, duration and estimated tokens (text and images separately) on both surfaces (`interfaces/mcp/src/recent.rs`, `ToolCall`, the hub's `ops/audit/details`, `UsageTally` sums); `get_usage_stats` and `get_recent_tool_calls` report them; the tools/list and instructions size per surface is measured and reported; a shrink-only budget test per surface (beside `pattern.rs::check_tools` and `engine/hub/src/mcp/output_schema.rs`) | none | the budget test fails when a description grows; a recorded baseline of every number in this plan | done (B4) |
 | TOK2 | **One payload per answer** (decision 2, after the operator's yes): an answer wrapper replacing rmcp's `Json<T>` on both surfaces, refusals as `isError` with the same JSON text, `outputSchema` dropped; `mcp-tools.md` O1 and README G4 rewritten; `tests/mcp_protocol.py` updated | TOK1 | each tool's answer is one text block; bytes per answer halved in TOK1's numbers; Claude Code and Codex probes read the data | done (B4) |
 | TOK3 | **Lean list:** schema field docs only where a field is not self-explaining, developer notes out of schemas, `$schema` keys and repeated `$defs` removed, each description at most 400 characters with its search words first, server instructions at most 2,000 characters and never repeating a description, tools in a fixed order | TOK1 | the budget test's baseline lowered with the before and after; no description over 400 characters | done (B4) |
-| TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | pending |
+| TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | done (B4) |
 | TOK5 | **Images by budget:** `read_image` (and document page images) downscale to `max_tokens` (default 1,568) or `fidelity: high` (4,784), never upscale, report `width`, `height` and `visual_tokens` | TOK1 | a 4000×3000 image comes back at most 1,568 visual tokens; the reported count matches the formula | pending |
 | TOK6 | **Devtools:** an `ops` domain on the typed API (`ops/{model,http}.rs`: calls, tokens by tool and by session, tool-list cost) and a UI route `ui/src/routes/(app)/ops/tokens/` on ColdLight: a token meter, a cost table by tool, the tool-list cost, and a call's detail (arguments and output previews, bytes, estimated text tokens, visual tokens), every state in a story | TOK1 | the page renders the hub's real numbers; stories for loading, empty, full and refused | pending |
 
@@ -131,6 +131,16 @@ one order, by name (D7). Before and after, the budget tests' baselines lowered:
 |---|---|---|---|
 | `devagotchi mcp` | 66,551 to 56,856 | 2,454 to 887 | 17,252 to 14,436 |
 | hub, offers shown | 141,667 to 123,125 | 5,118 to 1,958 | 36,695 to 31,270 |
+
+**TOK4, concise by default** (B4): `detail: concise | full` on `operation_read`,
+`operation_get`, `list_directory`, `search_files`, `search_start`, `search_read` and
+`read_multiple_files` (`devagotchi_mcp::concise`; the broker still answers in full and never
+sees `detail`); `read_file` 8 KiB by default, `run` the last 16 KiB, `read_multiple_files`
+64 KiB in all; every cut answer says in `next` how much is left and how to read on or narrow.
+Bytes per answer, TOK2 to TOK4: `operation_read` 10,621 to 4,653 (no job record, no base64
+beside the same text); `read_file`'s first page 25,557 to 8,799; `list_directory` 4,638 to
+3,138. The seven new `detail` fields were paid for by shorter field docs, so the lists still
+shrank: `devagotchi mcp` 56,856 to 56,738 bytes, the hub 123,125 to 123,007.
 
 ## Delivery
 

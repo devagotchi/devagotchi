@@ -4,6 +4,7 @@
 
 pub mod arguments;
 pub mod capabilities;
+pub mod concise;
 pub mod connect;
 pub mod cost;
 pub mod files;

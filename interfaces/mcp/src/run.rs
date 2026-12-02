@@ -25,7 +25,8 @@ pub const MAX_WAIT_S: u64 = 50;
 pub const DEFAULT_TIMEOUT_S: u64 = 60 * 60;
 pub const MAX_TIMEOUT_S: u64 = devagotchi_contracts::MAX_DEADLINE_MS / 1000;
 /// Output handed back in one answer: the end of it, which is where results and errors are.
-pub const OUTPUT_LIMIT: usize = 32 * 1024;
+/// 16 KiB (token economy, TOK4); the rest stays readable with operation_read.
+pub const OUTPUT_LIMIT: usize = 16 * 1024;
 
 /// An id no other in this process, or in another process, has used: a run's retry key, an
 /// adapter's client name.
@@ -73,6 +74,10 @@ pub struct Ran {
     pub output: String,
     /// The start of the output was cut, here or by the broker's retention.
     pub truncated: bool,
+    /// Bytes of output read and cut here, before what is kept.
+    pub cut: u64,
+    /// Older output the broker no longer kept.
+    pub gap: bool,
     /// The cursor after the last output read: where to follow a command still running
     /// without seeing that output again.
     pub cursor: u64,
@@ -172,6 +177,7 @@ where
         }
     }
     let mut text = String::new();
+    let mut seen = 0usize;
     let mut gap = false;
     let mut cursor = 0;
     let mut follow;
@@ -198,11 +204,11 @@ where
         gap |= page.gap;
         follow = page.next_cursor;
         for frame in &page.frames {
+            seen += frame.text.len();
             text.push_str(&frame.text);
         }
         if text.len() > 4 * OUTPUT_LIMIT {
             text = tail(text, OUTPUT_LIMIT).0;
-            gap = true;
         }
         let written = *until.get_or_insert(page.latest_sequence);
         if !page.has_more || page.next_cursor == cursor || page.next_cursor >= written {
@@ -210,15 +216,47 @@ where
         }
         cursor = page.next_cursor;
     }
-    let (output, cut) = tail(text, OUTPUT_LIMIT);
+    let output = tail(text, OUTPUT_LIMIT).0;
+    let cut = seen - output.len();
     Ok(Ran {
+        cut: cut as u64,
         operation_id: id,
         state,
         exit_code,
+        truncated: cut > 0 || gap,
+        gap,
         output,
-        truncated: cut || gap,
         cursor: follow,
     })
+}
+
+/// What `ran`'s answer says to do next: how to follow a command still running after the
+/// `wait_s` it was given, and how much output was cut and how to read it or print less.
+/// `machine` names where it runs, through a hub.
+pub fn next(ran: &Ran, wait_s: u64, machine: Option<&str>) -> Option<String> {
+    let at = machine.map_or(String::new(), |machine| format!("machine {machine}, "));
+    let running = (!ran.state.terminal()).then(|| {
+        format!(
+            "Still running after {wait_s} s. Follow it with operation_wait or operation_read ({at}operation_id {}, cursor {}), or stop it with operation_cancel.",
+            ran.operation_id, ran.cursor
+        )
+    });
+    let cut = ran.truncated.then(|| {
+        let older = if ran.gap {
+            ", and older output was no longer kept"
+        } else {
+            ""
+        };
+        format!(
+            "The first {} bytes of output were cut{older}: read them with operation_read ({at}operation_id {}, cursor 0), or print less (tail, grep, a quieter flag).",
+            ran.cut, ran.operation_id
+        )
+    });
+    match (running, cut) {
+        (None, None) => None,
+        (one, None) | (None, one) => one,
+        (Some(running), Some(cut)) => Some(format!("{running} {cut}")),
+    }
 }
 
 /// A broker that runs only granted programs refuses `run`'s command line; say what works.

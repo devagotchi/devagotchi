@@ -214,6 +214,16 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
 - **O3.** An answer that needs a follow-up says so in a `next` string naming the tool to call:
   `RunOutput.next`, `WorkflowStarted.next`, `BoardError.next`.
 - **O4.** An answer is a JSON object: a list answers inside one (`TicketsOut { tickets }`, B3).
+- **O6.** Concise by default (token economy TOK4). A tool whose answer is heavy takes
+  `detail: concise | full` (`devagotchi_contracts::AnswerDetail`): `operation_read`,
+  `operation_get`, `list_directory`, `search_files`, `search_start`, `search_read`,
+  `read_multiple_files`. Concise leaves out what a model rarely needs (a frame's base64 beside the
+  same text, the job record in every output page, modified times, a file's name on each of its
+  matches); the broker still answers in full, and each surface shapes the answer in
+  `devagotchi_mcp::concise`, never forwarding `detail` to the broker. Pages default small:
+  `read_file` 8 KiB (24 KiB at most), `run` the last 16 KiB, `read_multiple_files` 64 KiB in all.
+  An answer that was cut says how much more there is and how to read it or narrow the call, in
+  `next` (O3).
 - **O5.** No input schema holds a boolean where a schema goes (`additionalProperties: false`
   excepted: it closes an input). schemars writes `true` for an undocumented `serde_json::Value`,
   and the MCP TypeScript SDK refuses the whole tool list over one: in B3's first CI run every AI

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 mod ai;
 mod api;
+mod concise;
 mod cost;
 pub mod describe;
 mod documents;
@@ -18,6 +19,7 @@ mod system;
 mod web;
 pub use ai::*;
 pub use api::*;
+pub use concise::*;
 pub use cost::*;
 pub use documents::*;
 pub use files::*;
@@ -39,20 +41,16 @@ pub const MAX_OUTPUT_PAGE_BYTES: usize = 16 * 1024;
 pub struct StartInput {
     /// A caller-created retry key. The same key and inputs return the same operation.
     pub idempotency_key: String,
-    /// The program to run, with `args`: a name on PATH (`python3`, `cargo`), or a path,
-    /// absolute or relative to `cwd`. A script runs with its interpreter (its `#!` line, or
-    /// its extension: `.py` with Python, `.ps1` with PowerShell, `.sh` with bash, `.js` with
-    /// node), never through a file association; the operation's detail says what ran and why.
-    /// On a broker that runs only operator-granted programs the program must be granted.
-    /// Leave empty when `command` is given.
+    /// The program to run with `args`: a name on PATH or a path (absolute, or relative to `cwd`); a
+    /// script runs with its interpreter, never a file association. A broker that runs only granted
+    /// programs needs it granted. Empty when `command` is given.
     #[serde(default)]
     pub executable: String,
     /// Exact argument vector. No shell parsing, interpolation, or added command text.
     #[serde(default)]
     pub args: Vec<String>,
-    /// A command line for the machine's own shell (bash or sh on Linux, Windows PowerShell
-    /// on Windows), accepted by a broker that runs commands as its account. Give either
-    /// this or `executable` with `args`, not both.
+    /// A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a
+    /// broker that runs commands as its account. This or `executable`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
     /// Working directory (absolute, `~/...`, or relative to the workspace); defaults to the
@@ -61,14 +59,13 @@ pub struct StartInput {
     pub cwd: Option<String>,
     /// Execution deadline, not a client wait timeout. 1..=[`MAX_DEADLINE_MS`] milliseconds.
     pub deadline_ms: u64,
-    /// Keep the program's input open for `operation_input`: on a pseudo-terminal (`terminal`,
-    /// the default: prompts, REPLs, sign-ins, Ctrl-C) or on a plain pipe (`pipe`). Absent:
-    /// the program reads nothing (its stdin is the null device), as before.
+    /// Keep the program's input open for `operation_input`: a pseudo-terminal (`terminal`, the
+    /// default: prompts, REPLs, sign-ins) or a plain pipe (`pipe`). Absent: stdin is the null
+    /// device.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub interactive: Option<InteractiveInput>,
-    /// One pipe for stdout and stderr, so the output keeps the order the program wrote it
-    /// (as a terminal shows it); every frame is then `stdout`. `run` sets it. Ignored for an
-    /// interactive operation, whose terminal already merges them.
+    /// One pipe for stdout and stderr, in the order written; every frame is then `stdout`. Ignored
+    /// for an interactive operation.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub combined_output: bool,
     /// Who is starting it, set by the transport that carried the request (this machine's
@@ -145,9 +142,8 @@ pub struct ListInput {
     /// Most operations to return, 1..=64 (default 32).
     #[serde(default = "default_list_limit")]
     pub limit: u32,
-    /// With a caller: `account` (the default) lists what any of its account's conversations
-    /// started, also before a restart (for this machine's own account, everything here);
-    /// `mine` only what this conversation or client started. Without a caller: everything.
+    /// `account` (default): what any conversation of this account started, also before a restart;
+    /// `mine`: only what this conversation started.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<ListScope>,
     /// Set by the transport, never by an AI (see `StartInput::caller`).
@@ -261,7 +257,9 @@ pub struct StartOutput {
 pub struct OutputFrame {
     pub sequence: u64,
     pub stream: String,
-    /// Raw process bytes, losslessly encoded. Text below is a UTF-8 convenience view.
+    /// Raw process bytes, losslessly encoded. Text below is a UTF-8 convenience view. An
+    /// answer to an AI leaves it out when the text is the same bytes (`detail: concise`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub bytes_base64: String,
     /// Incrementally decoded per stream; split UTF-8 sequences are retained between chunks.
     pub text: String,

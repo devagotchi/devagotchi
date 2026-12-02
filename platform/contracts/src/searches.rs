@@ -13,7 +13,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{Caller, SearchMatch, SearchTarget};
+use crate::{AnswerDetail, Caller, SearchMatch, SearchTarget};
 
 /// Searches one broker holds at once, running or finished.
 pub const MAX_HELD_SEARCHES: usize = 8;
@@ -72,6 +72,9 @@ pub struct SearchStartInput {
     /// search_read.
     #[serde(default = "default_search_page")]
     pub page_size: u32,
+    /// `concise` (default) names a file once for its run of content matches; `full` on each.
+    #[serde(default, skip_serializing_if = "AnswerDetail::is_concise")]
+    pub detail: AnswerDetail,
     /// Set by the transport, never by an AI (see `StartInput::caller`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(skip)]
@@ -89,6 +92,9 @@ pub struct SearchReadInput {
     /// Most matches this answer carries, 1..=500 (default 100).
     #[serde(default = "default_search_page")]
     pub page_size: u32,
+    /// `concise` (default) names a file once for its run of content matches; `full` on each.
+    #[serde(default, skip_serializing_if = "AnswerDetail::is_concise")]
+    pub detail: AnswerDetail,
     /// Set by the transport, never by an AI (see `StartInput::caller`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(skip)]
@@ -146,6 +152,9 @@ pub struct SearchResults {
     /// The search's own failure, when `stopped_by` is `error`: its code and message.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
+    /// When more matches were found than this answer holds: how many, and how to read them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

@@ -25,10 +25,9 @@ pub struct ReadDocxOnMachine {
     pub machine: String,
     /// The document (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// What to show: `outline` (each block of the part with its index, kind, style and text;
-    /// the default), `text` (the part as plain text, a line per paragraph, headings with `#`,
-    /// list items with `-`, table rows as `| a | b |`), or `xml` (the part's XML, an element a
-    /// line: what edit_docx's old_xml matches).
+    /// `outline` (default: each block with its index, kind, style and text), `text` (plain text,
+    /// headings with `#`, list items with `-`, table rows as `| a | b |`) or `xml` (what
+    /// edit_docx's old_xml matches).
     #[serde(default)]
     pub mode: DocxMode,
     /// The part to read: `document` (the body, the default), or a header or footer by the
@@ -59,10 +58,9 @@ pub struct WriteDocxOnMachine {
     pub machine: String,
     /// The document to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// The content, as markdown: headings, paragraphs, emphasis, lists, tables, code, quotes,
-    /// links, images (`![alt](path)`, PNG, JPEG or GIF read from the machine's files) and page
-    /// breaks (`<div style="page-break-before: always"></div>`, `<!-- pagebreak -->` or a
-    /// line `\pagebreak`). Give this or `source_path`, not both.
+    /// The content as markdown: headings, emphasis, lists, tables, code, quotes, links,
+    /// images (`![alt](path)`, PNG, JPEG or GIF from the machine's files) and page breaks
+    /// (`<!-- pagebreak -->`). This or `source_path`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
     /// A markdown file to make the document from, for content larger than one call carries;
@@ -108,9 +106,8 @@ pub struct EditDocxOnMachine {
     /// lines, or text within a line; the indentation the view adds may be left out of a
     /// line's start).
     pub old_xml: String,
-    /// What replaces it, in the same form: a line break is dropped, and so is the indentation
-    /// after it before a tag, so the view's lines may be copied and changed. The part must
-    /// still be well-formed XML, or nothing is changed.
+    /// What replaces it, in the same form (a line break and the indentation after it are dropped,
+    /// so the view's lines may be copied). The part must stay well-formed XML.
     pub new_xml: String,
     /// How many times `old_xml` must occur in the part (default 1); any other count changes
     /// nothing.

@@ -181,6 +181,7 @@ fn results(id: &str, running: bool) -> FileOutcome {
         complete: !running,
         stopped_by: None,
         error: None,
+        next: None,
     }))
 }
 pub(super) fn operation(invocation: &FileInvocation) -> &FileOperation {

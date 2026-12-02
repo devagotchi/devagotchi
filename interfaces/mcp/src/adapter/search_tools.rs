@@ -30,14 +30,17 @@ impl BridgeAdapter {
     )]
     async fn search_start(
         &self,
-        Parameters(input): Parameters<SearchStartInput>,
+        Parameters(mut input): Parameters<SearchStartInput>,
         context: RequestContext<RoleServer>,
     ) -> Result<Json<SearchResults>, Json<BridgeError>> {
+        let detail = std::mem::take(&mut input.detail);
         match self
             .request(RequestBody::SearchStart(input), context)
             .await?
         {
-            ResponseBody::SearchResults(results) => Ok(Json(results)),
+            ResponseBody::SearchResults(results) => {
+                Ok(Json(crate::concise::results(results, detail)))
+            }
             other => Err(Json(unexpected("search_results", &other))),
         }
     }
@@ -54,14 +57,17 @@ impl BridgeAdapter {
     )]
     async fn search_read(
         &self,
-        Parameters(input): Parameters<SearchReadInput>,
+        Parameters(mut input): Parameters<SearchReadInput>,
         context: RequestContext<RoleServer>,
     ) -> Result<Json<SearchResults>, Json<BridgeError>> {
+        let detail = std::mem::take(&mut input.detail);
         match self
             .request(RequestBody::SearchRead(input), context)
             .await?
         {
-            ResponseBody::SearchResults(results) => Ok(Json(results)),
+            ResponseBody::SearchResults(results) => {
+                Ok(Json(crate::concise::results(results, detail)))
+            }
             other => Err(Json(unexpected("search_results", &other))),
         }
     }
