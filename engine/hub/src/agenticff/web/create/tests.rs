@@ -55,7 +55,7 @@ async fn browser_creation_is_atomic_and_visible_through_mcp() {
         )
         .await;
     assert!(!refused(&got), "{got}");
-    let ticket = &got["structuredContent"]["ticket"];
+    let ticket = &devagotchi_mcp::outputs::payload_of(&got)["ticket"];
     assert_eq!(ticket["title"], "Second <task>");
     assert_eq!(ticket["description"], "Keep <details>");
     assert_eq!(ticket["priority"], 1);
@@ -74,7 +74,10 @@ async fn browser_creation_is_atomic_and_visible_through_mcp() {
         )
         .await;
     assert!(!refused(&third), "{third}");
-    assert_eq!(third["structuredContent"]["blocked_by"], json!([second]));
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&third)["blocked_by"],
+        json!([second])
+    );
     let before = hub
         .call(&mut alice, "board_events", json!({"project":"new"}))
         .await;
@@ -95,7 +98,10 @@ async fn browser_creation_is_atomic_and_visible_through_mcp() {
     let after = hub
         .call(&mut alice, "board_events", json!({"project":"new"}))
         .await;
-    assert_eq!(before["structuredContent"], after["structuredContent"]);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&before),
+        devagotchi_mcp::outputs::payload_of(&after)
+    );
     assert_eq!(page(&hub, "/app/boards/new/new", &bob).await.0, 404);
     assert_eq!(
         hub.form(
@@ -127,7 +133,10 @@ async fn browser_creation_is_atomic_and_visible_through_mcp() {
     let after = hub
         .call(&mut alice, "board_events", json!({"project":"new"}))
         .await;
-    assert_eq!(before["structuredContent"], after["structuredContent"]);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&before),
+        devagotchi_mcp::outputs::payload_of(&after)
+    );
     assert_eq!(
         hub.form(
             &format!("/app/tickets/new/{first}/close"),

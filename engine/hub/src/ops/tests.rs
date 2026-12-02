@@ -227,10 +227,8 @@ async fn a_hub_that_does_not_count_keeps_nothing_and_says_so() {
     assert_eq!(visit(&hub, "/docs", &[("user-agent", DESKTOP)]).await, 200);
     let mut person = hub.first_connect("Claude").await;
     let who = hub.call(&mut person, "whoami", json!({})).await;
-    let tenant = who["structuredContent"]["tenant"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let tenant_payload = devagotchi_mcp::outputs::payload_of(&who);
+    let tenant = tenant_payload["tenant"].as_str().unwrap().to_string();
     for table in ["analytics_views", "analytics_events"] {
         let kept: i64 =
             sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT COUNT(*) FROM {table}")))
@@ -271,7 +269,8 @@ async fn each_milestone_is_written_once_where_it_happens() {
 async fn milestones_once(hub: Hosted) {
     // Made on first connect by Claude, and waiting.
     let mut person = hub.first_connect("Claude Desktop").await;
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     let tenant = who["tenant"].as_str().unwrap().to_string();
     let subject = who["subject"].as_str().unwrap().to_string();
     assert_eq!(milestones(&hub, &tenant).await, ["made:claude", "waiting:"]);

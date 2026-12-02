@@ -21,9 +21,9 @@ async fn claim_label_intersection_and_empty_field_retries_agree_between_http_and
     assert_eq!(claimed["lease"]["ticket"]["id"], target["id"]);
     let mcp = tool(&world.url, "tok-member", "board_claim", input).await;
     assert_ne!(mcp["isError"], true, "{mcp}");
-    assert_eq!(mcp["structuredContent"]["replayed"], true);
+    assert_eq!(devagotchi_mcp::outputs::payload_of(&mcp)["replayed"], true);
     assert_eq!(
-        mcp["structuredContent"]["lease"]["fence"],
+        devagotchi_mcp::outputs::payload_of(&mcp)["lease"]["fence"],
         claimed["lease"]["fence"]
     );
     let input = json!({"project":"demo","label":"api","request_id":"original-shape"});

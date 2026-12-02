@@ -138,10 +138,7 @@ pub struct WhoAmI {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub claim_code: Option<String>,
     /// Time left is under a seventh of the live provisional ttl (at least an hour).
-    /// Left out when false: `skip_serializing_if` keeps it out of the schema's `required`,
-    /// since clients check `structuredContent` against the output schema (the MCP
-    /// TypeScript SDK refuses the call otherwise); `default` lets an older answer
-    /// deserialize.
+    /// Left out when false; `default` lets an older answer deserialize.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub provisional_warning: bool,
     /// `{public_url}/claim?code=…` while the account is provisional.

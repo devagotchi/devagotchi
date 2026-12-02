@@ -110,7 +110,7 @@ pub struct TicketIn {
 }
 
 /// Tickets: as filtered (`board_list`), or ready for you, best first (`board_ready`). An
-/// answer is an object, so the list is inside one (MCP `structuredContent`).
+/// answer is an object, so the list is inside one.
 #[derive(Debug, Serialize, JsonSchema)]
 pub struct TicketsOut {
     pub tickets: Vec<crate::agenticff::Ticket>,

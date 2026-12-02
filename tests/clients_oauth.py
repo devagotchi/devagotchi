@@ -50,6 +50,7 @@ import secrets
 import socket
 import subprocess
 import sys
+from mcp_payload import payload
 
 
 def storage_url() -> str:
@@ -401,9 +402,9 @@ def protocol(url: str, page, steps: Steps, rec: Recorder) -> None:
     _, call = mcp(url, tokens["access_token"])
     tools = [tool["name"] for tool in call("tools/list")["tools"]]
     assert {"whoami", "machines"} <= set(tools), tools
-    who = call("tools/call", {"name": "whoami", "arguments": {}})["structuredContent"]
+    who = payload(call("tools/call", {"name": "whoami", "arguments": {}}))
     assert who["owner"] is True and who["via"] == "hub", who
-    machines = call("tools/call", {"name": "machines", "arguments": {}})["structuredContent"]
+    machines = payload(call("tools/call", {"name": "machines", "arguments": {}}))
     assert isinstance(machines["machines"], list), machines
     steps.ok(name, "initialize, tools/list, whoami and machines with the token",
              {"tools": len(tools), "whoami": {"owner": who["owner"], "via": who["via"]}})
@@ -561,7 +562,7 @@ def codex(url: str, page, steps: Steps, rec: Recorder, codex_bin: str, work: Pat
         thread_id = app.call("thread/start", {})["thread"]["id"]
         called = app.call("mcpServer/tool/call", {"server": "devagotchi", "threadId": thread_id,
                                                    "tool": "whoami", "arguments": {}})
-        who = called.get("structuredContent") or json.loads(called["content"][0]["text"])
+        who = payload(called)
         assert who["owner"] is owner and who["via"] == "hub", who
         if seen is not None:
             seen[name] = {"tenant": who.get("tenant"), "unsecured": bool(who.get("secure_url")),

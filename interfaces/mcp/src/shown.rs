@@ -1,9 +1,7 @@
 //! `read_file`'s answer on both surfaces (this machine's, a hub's). Any file but a document is
-//! what it always was: the file's content as structured JSON with the same text beside it. A
+//! the file's content as one JSON text block, as every answer is (`crate::outputs`, TOK2). A
 //! document (DOC7) answers its parts as one JSON text, every page image taken out of it and
-//! handed to the model as image content after it, each named by its page. A document's answer
-//! carries no structured content, so a client that shows only structured content (Claude Code,
-//! token-economy plan) still passes the images on.
+//! handed to the model as image content after it, each named by its page.
 
 use devagotchi_contracts::{BridgeError, DocumentShown, ResponseBody};
 use rmcp::{

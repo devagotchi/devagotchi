@@ -23,6 +23,7 @@ import sys
 import time
 import uuid
 from mcp_protocol import TOOL_SCHEMAS
+from mcp_payload import payload
 
 called_tools = set()
 
@@ -74,9 +75,9 @@ def call(tool, arguments):
     if "error" in reply:
         raise SystemExit(f"{tool} error: {reply['error']}")
     result = reply["result"]
-    structured = result.get("structuredContent")
-    if structured is None:
-        structured = json.loads(result["content"][0]["text"])
+    if "structuredContent" in result:
+        raise SystemExit(f"{tool}: the data travels once, as one text block: {result}")
+    structured = payload(result)
     if result.get("isError"):
         raise SystemExit(f"{tool} isError: {structured}")
     return structured
@@ -234,7 +235,7 @@ if args.account:
     start_text = (start_reply.get("content") or [{}])[0].get("text", "")
     if start_reply.get("isError"):
         raise SystemExit(f"interactive operation_start failed: {start_text[:300]}")
-    piped = (start_reply.get("structuredContent") or json.loads(start_text))["operation"]["operation_id"]
+    piped = (payload(start_reply) or json.loads(start_text))["operation"]["operation_id"]
     sent = call("operation_input", {"operation_id": piped, "text": "hello", "keys": ["enter"]})
     settled = call("operation_wait", {"operation_id": piped, "timeout_ms": 45000})
     page = call("operation_read", {"operation_id": piped, "cursor": 0, "max_bytes": 4096})

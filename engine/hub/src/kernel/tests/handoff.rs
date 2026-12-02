@@ -14,8 +14,8 @@ async fn handoff(hub: &Hosted, person: &mut Person, arguments: Value) -> Value {
     hub.call(person, "lexicon_handoff", arguments).await
 }
 
-fn out(answer: &Value) -> &Value {
-    &answer["structuredContent"]
+fn out(answer: &Value) -> Value {
+    devagotchi_mcp::outputs::payload_of(answer)
 }
 
 async fn propose(hub: &Hosted, person: &mut Person, request: &str, phrase: &str) -> Value {

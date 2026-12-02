@@ -1,8 +1,6 @@
 //! Every tool a surface serves, held to `.ai/patterns/mcp-tools.md`.
 use serde_json::Value;
 
-/// Media answers declare no output schema (O1).
-const UNSTRUCTURED: [&str; 2] = ["read_file", "read_image"];
 /// Answers that carry text from outside the AI and the hub's records (D3).
 const UNTRUSTED: [&str; 15] = [
     "run",
@@ -73,41 +71,21 @@ pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
                 }
             }
         }
-        if tool.output_schema.is_none() != UNSTRUCTURED.contains(&name.as_str()) {
+        // O1. An answer is one JSON text block: no tool declares an output schema
+        // (`outputs::lean`, TOK2).
+        if tool.output_schema.is_some() {
             no(
                 "O1",
-                "Json<T> answers declare an output schema; media answers do not".into(),
+                "declares an output schema; answers are one JSON text block".into(),
             );
         }
-        // O4. MCP: `structuredContent` is an object, and so is the schema that describes it.
-        // A list answers inside one (`{"tickets": [...]}`).
-        if let Some(schema) = &tool.output_schema
-            && schema.get("type") != Some(&Value::String("object".into()))
-        {
+        // O5. No boolean where a schema goes: the MCP TypeScript SDK refuses the whole tool
+        // list over one.
+        for at in crate::outputs::boolean_schemas(&input) {
             no(
-                "O4",
-                format!(
-                    "the output schema is {:?}, not an object",
-                    schema.get("type")
-                ),
+                "O5",
+                format!("a boolean schema in the input schema at {at}"),
             );
-        }
-        // O5. No boolean where a schema goes, in or out: the MCP TypeScript SDK refuses the
-        // whole tool list over one (`outputs::open` turns them into objects).
-        let output = tool
-            .output_schema
-            .as_ref()
-            .map(|schema| Value::Object(schema.as_ref().clone()));
-        for (side, schema) in [("input", Some(&input)), ("output", output.as_ref())] {
-            for at in schema
-                .map(crate::outputs::boolean_schemas)
-                .unwrap_or_default()
-            {
-                no(
-                    "O5",
-                    format!("a boolean schema in the {side} schema at {at}"),
-                );
-            }
         }
         let said = tool.description.as_deref().unwrap_or_default();
         if said.trim().is_empty() {

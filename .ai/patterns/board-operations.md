@@ -315,7 +315,8 @@ its atomicity shown by a refused outbox row). Fixture and skip shape are G13
 2. **Hub test** over HTTP-MCP when identity, seat or tenancy matters:
    `engine/hub/src/agenticff/tests/` with `serving::{hub_with, tool}`. Model: `tests/sourced.rs`
    `each_account_imports_its_own_and_a_repeat_from_another_session_is_the_same`, which checks
-   `isError`, `structuredContent.code` and `next`, events unchanged by refusals, and
+   `isError`, the refusal's `code` and `next` (read from its one text block,
+   `devagotchi_mcp::outputs::payload_of`), events unchanged by refusals, and
    cross-account `not_found`.
 3. **Page test** for a page action: `engine/hub/src/agenticff/web/tests/ticket.rs`, covering
    the chain and the audit line.

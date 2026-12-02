@@ -27,6 +27,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from mcp_payload import payload
 
 parser = argparse.ArgumentParser()
 parser.add_argument("base")
@@ -90,9 +91,9 @@ def rpc(method, params=None):
 
 def call(tool, arguments):
     result = rpc("tools/call", {"name": tool, "arguments": arguments})
-    structured = result.get("structuredContent")
-    if structured is None:
-        structured = json.loads(result["content"][0]["text"])
+    if "structuredContent" in result:
+        raise SystemExit(f"{tool}: the data travels once, as one text block: {result}")
+    structured = payload(result)
     return result.get("isError", False), structured
 
 

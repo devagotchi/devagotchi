@@ -6,6 +6,7 @@ import secrets
 import urllib.parse
 
 from operator_browser import call
+from mcp_payload import payload
 
 
 def owner_cookie(hub, link):
@@ -45,13 +46,13 @@ def form(person, path, fields):
 
 def refused(person, machine, code):
     result = person.tool("run", {"machine": machine, "command": "echo must-not-run"})
-    assert result.get("isError") and result["structuredContent"]["code"] == code, result
+    assert result.get("isError") and payload(result)["code"] == code, result
 
 
 def register(person, machine):
     """The signed-in person binds its actual OAuth client; registration alone grants nothing."""
     refused(person, machine, "not_granted")
-    subject = person.tool("whoami")["structuredContent"]["subject"]
+    subject = payload(person.tool("whoami"))["subject"]
     form(person, "/app/agents", {
         "account": subject, "id": "image-join", "name": "Image join agent",
         "kind": "service", "roles": "worker", "wip": "", "version": 0,
@@ -61,7 +62,7 @@ def register(person, machine):
         "account": subject, "client": person.client, "version": 0,
         "enabled": "true", "request_id": "image-join-bind",
     })
-    identity = person.tool("whoami")["structuredContent"]
+    identity = payload(person.tool("whoami"))
     assert identity["agent"] == f"@agent:{subject}:image-join", identity
     refused(person, machine, "grant_required")
     settings = human(person, "/api/v1/access-settings")
@@ -84,7 +85,7 @@ def approve(person, machine):
         "duration": "1h", "reason": "Run echo on this disposable image-install acceptance machine.",
     })
     assert not requested.get("isError"), requested
-    group = requested["structuredContent"]["result"]
+    group = payload(requested)["result"]
     assert len(group["request_ids"]) == 1, group
     found = human(person, f"/api/v1/access-requests/{group['group_id']}")
     assert found["status"] == "pending" and len(found["items"]) == 1, found
@@ -103,5 +104,5 @@ def approve(person, machine):
     approved = human(person, path, decision, key=f"image-join-approve-{machine}")
     assert approved["result"]["status"] == "approved", approved
     ready = person.tool("wait_for_access", {"request_id": group["group_id"], "timeout_s": 0})
-    assert not ready.get("isError") and ready["structuredContent"]["status"] == "approved", ready
+    assert not ready.get("isError") and payload(ready)["status"] == "approved", ready
     print(f"PASS agent self-approval refused; human approved command access on {machine}", flush=True)

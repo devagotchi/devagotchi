@@ -507,7 +507,7 @@ fn start_then_mcp_from_one_binary() {
             serde_json::json!({ "name": name, "arguments": arguments }),
         );
         assert_ne!(reply["result"]["isError"], true, "{name}: {reply}");
-        reply["result"]["structuredContent"].clone()
+        devagotchi_mcp::outputs::payload_of(&reply["result"])
     };
     let ran = tool(
         "run",

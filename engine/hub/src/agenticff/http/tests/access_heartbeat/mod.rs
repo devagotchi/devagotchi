@@ -65,21 +65,23 @@ async fn heartbeat_race(phase: &str) {
     );
     match phase {
         "prepare" | "receipt" => assert_eq!(
-            result["structuredContent"]["code"], "unauthenticated",
+            devagotchi_mcp::outputs::payload_of(&result)["code"],
+            "unauthenticated",
             "{result}"
         ),
         "mismatch" => assert_eq!(
-            result["structuredContent"]["code"], "invalid_response",
+            devagotchi_mcp::outputs::payload_of(&result)["code"],
+            "invalid_response",
             "{result}"
         ),
         _ => {
             assert_ne!(result["isError"], true, "{result}");
             assert_eq!(
-                result["structuredContent"]["operation_id"],
+                devagotchi_mcp::outputs::payload_of(&result)["operation_id"],
                 "observed-process"
             );
             assert_eq!(
-                result["structuredContent"]["expires_at_ms"],
+                devagotchi_mcp::outputs::payload_of(&result)["expires_at_ms"],
                 deadline(&admin, &grant).await
             );
         }
@@ -117,7 +119,11 @@ async fn access_heartbeat_mcp_unknown_operation_refuses_before_contacting_broker
         .hub
         .call(&mut person(bearer), "operation_heartbeat", input())
         .await;
-    assert_eq!(result["structuredContent"]["code"], "not_found", "{result}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "not_found",
+        "{result}"
+    );
     assert!(calls.try_recv().is_err());
 }
 
@@ -140,7 +146,8 @@ async fn access_heartbeat_mcp_expired_authority_is_not_revived() {
         broker
     );
     assert_eq!(
-        result["structuredContent"]["code"], "authority_expired",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "authority_expired",
         "{result}"
     );
     assert_eq!(deadline(&admin, &grant).await, 1);
@@ -168,7 +175,8 @@ async fn access_heartbeat_mcp_current_heartbeat_policy_is_checked_atomically() {
         broker
     );
     assert_eq!(
-        result["structuredContent"]["code"], "policy_denied",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "policy_denied",
         "{result}"
     );
     assert_eq!(deadline(&admin, &grant).await, before);

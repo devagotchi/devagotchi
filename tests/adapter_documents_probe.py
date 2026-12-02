@@ -2,6 +2,7 @@
 (`devagotchi render`), whose font pack is built in. Every file is made here, in the probe's own
 workspace."""
 import os
+from mcp_payload import payload
 
 
 def refusal(rpc, tool, arguments):
@@ -9,7 +10,7 @@ def refusal(rpc, tool, arguments):
     reply = rpc("tools/call", {"name": tool, "arguments": arguments})
     result = reply.get("result", {})
     assert result.get("isError"), reply
-    return result.get("structuredContent", {})
+    return payload(result)
 
 
 def check_documents(call, rpc, cwd):

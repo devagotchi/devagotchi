@@ -120,9 +120,9 @@ pub struct ThingInput {
     pub cursor: Option<String>,
 }
 
-/// A struct, never a bare Vec or enum: MCP restricts outputSchema to an object root.
+/// A struct, never a bare Vec or enum: an answer is a JSON object (mcp-tools.md O4).
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)] // closed on the wire; tools/list opens it (devagotchi_mcp::outputs)
+#[serde(deny_unknown_fields)] // closed on the wire; no output schema is advertised (O1)
 pub struct ThingPage {
     pub path: String,
     pub matches: Vec<ThingMatch>,
@@ -195,8 +195,8 @@ async fn set_config_value(
 on both surfaces (Known violations, rule 16).
 
 The family router is `#[tool_router(router = system_router, vis = "pub(super)")]`. It is added
-in `BridgeAdapter::router()` (`interfaces/mcp/src/adapter.rs:332-340`), which opens the output
-schemas (`devagotchi_mcp::outputs::open_outputs`).
+in `BridgeAdapter::router()` (`interfaces/mcp/src/adapter.rs`), which drops the output
+schemas (`devagotchi_mcp::outputs::lean`): every answer is one JSON text block.
 
 ### 4. Hub tool (from `engine/hub/src/machines/system.rs:122-144`, with C3 and C4 applied)
 

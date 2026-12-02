@@ -113,7 +113,8 @@ async fn shared_forms_edit_both_boards_detach_current_rules_and_keep_history() {
         )
         .await;
     assert!(!refused(&task), "{task}");
-    let id = task["structuredContent"]["id"].as_str().unwrap();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&task);
+    let id = id_payload["id"].as_str().unwrap();
     let held = hub
         .call(&mut alice, "board_claim", json!({"project":"beta","id":id}))
         .await;
@@ -129,9 +130,12 @@ async fn shared_forms_edit_both_boards_detach_current_rules_and_keep_history() {
         .clone();
     first.workflow.lanes[0].complete_to = done.clone();
     assert_eq!(edit(&hub, &alice, &first, "save").await.status(), 303);
-    let completed = hub.call(&mut alice, "board_complete", json!({"project":"beta","id":id,"fence":held["structuredContent"]["fence"],"summary":"Completed with the updated shared stage"})).await;
+    let completed = hub.call(&mut alice, "board_complete", json!({"project":"beta","id":id,"fence":devagotchi_mcp::outputs::payload_of(&held)["fence"],"summary":"Completed with the updated shared stage"})).await;
     assert!(!refused(&completed), "{completed}");
-    assert_eq!(completed["structuredContent"]["state"], done);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&completed)["state"],
+        done
+    );
     for name in ["alpha", "beta"] {
         let html = page(&hub, &format!("/app/boards/{name}/workflow"), &alice)
             .await
@@ -431,8 +435,12 @@ async fn a_task_on_the_second_board_prevents_an_incompatible_shared_form_save() 
         )
         .await;
     assert!(!refused(&task), "{task}");
-    assert_eq!(task["structuredContent"]["state"], "planned");
-    let task_id = task["structuredContent"]["id"].as_str().unwrap();
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&task)["state"],
+        "planned"
+    );
+    let task_id_payload = devagotchi_mcp::outputs::payload_of(&task);
+    let task_id = task_id_payload["id"].as_str().unwrap();
     let ticket_html = page(&hub, &format!("/app/tickets/beta/{task_id}"), &alice)
         .await
         .1;

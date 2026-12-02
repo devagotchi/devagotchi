@@ -59,7 +59,7 @@ async fn a_token_without_files_sees_no_file_tool_and_is_refused_one_with_where_t
         )
         .await;
     assert_eq!(answer["isError"], true, "{answer}");
-    let refusal = &answer["structuredContent"];
+    let refusal = &devagotchi_mcp::outputs::payload_of(&answer);
     assert_eq!(refusal["code"], "scope_missing", "{answer}");
     assert_eq!(
         refusal["message"],
@@ -67,7 +67,7 @@ async fn a_token_without_files_sees_no_file_tool_and_is_refused_one_with_where_t
     );
     assert_eq!(refusal["next"], format!("{}/account#apps", hub.url));
     let whoami: Value =
-        hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(
         whoami["scopes"],
         json!(["machines.run", "machines.manage", "agenticff", "approvals"])
@@ -89,7 +89,7 @@ async fn a_client_asking_for_mcp_gets_all_five_and_every_tool() {
         );
     }
     let whoami: Value =
-        hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(
         whoami["scopes"],
         json!(Scope::ALL.map(|scope| scope.as_str()))
@@ -109,7 +109,7 @@ async fn an_app_with_every_switch_off_still_says_who_it_is_and_what_it_is_missin
     assert!(names.iter().any(|name| name == "whoami"));
     assert!(!names.iter().any(|name| name == "run"));
     let whoami: Value =
-        hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(whoami["scopes"], json!([]));
     assert_eq!(
         whoami["scopes_missing"],

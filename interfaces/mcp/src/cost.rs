@@ -121,7 +121,7 @@ mod tests {
         use rmcp::handler::server::tool::IntoCallToolResult;
 
         fn sent<T: serde::Serialize + schemars::JsonSchema + 'static>(answer: T) -> u64 {
-            let answer = rmcp::Json(answer).into_call_tool_result();
+            let answer = crate::outputs::one_payload(rmcp::Json(answer).into_call_tool_result());
             call(None, &answer, Duration::ZERO).answer_bytes
         }
         let line = "test result: ok. 12 passed; 0 failed; 0 ignored; finished in 0.05s

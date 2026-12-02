@@ -189,14 +189,15 @@ pub(super) fn operation(invocation: &FileInvocation) -> &FileOperation {
     };
     operation
 }
-pub(super) fn ok(result: &Value) -> &Value {
+pub(super) fn ok(result: &Value) -> Value {
     assert_ne!(result["isError"], true, "{result}");
-    &result["structuredContent"]
+    devagotchi_mcp::outputs::payload_of(result)
 }
-pub(super) fn refused_with<'a>(result: &'a Value, code: &str) -> &'a Value {
+pub(super) fn refused_with(result: &Value, code: &str) -> Value {
     assert_eq!(result["isError"], true, "{result}");
-    assert_eq!(result["structuredContent"]["code"], code, "{result}");
-    &result["structuredContent"]
+    let refusal = devagotchi_mcp::outputs::payload_of(result);
+    assert_eq!(refusal["code"], code, "{result}");
+    refusal
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

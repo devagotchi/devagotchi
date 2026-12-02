@@ -1137,7 +1137,9 @@ mod first_connect {
         };
         let who = hub.call(&mut person, "whoami", json!({})).await;
         assert!(
-            who["structuredContent"].get("secure_url").is_none(),
+            devagotchi_mcp::outputs::payload_of(&who)
+                .get("secure_url")
+                .is_none(),
             "{who}"
         );
         // A second app later, same browser, no fresh sign-in: the Connect page, as today.

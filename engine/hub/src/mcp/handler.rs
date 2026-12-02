@@ -32,12 +32,10 @@ impl ServerHandler for Hub {
             self.record(subject, &request.name, "", "", missing.code)
                 .await
                 .map_err(|Json(error)| rmcp::ErrorData::internal_error(error.message, None))?;
-            return Ok(
-                rmcp::model::CallToolResult::structured_error(serde_json::json!({
-                    "code": missing.code, "message": missing.message, "next": missing.next,
-                }))
-                .into(),
-            );
+            return Ok(devagotchi_mcp::outputs::refused(&serde_json::json!({
+                "code": missing.code, "message": missing.message, "next": missing.next,
+            }))
+            .into());
         }
         // An API key may do only what it was made to do.
         let limits = context
@@ -55,8 +53,8 @@ impl ServerHandler for Hub {
             self.record(subject, &request.name, "", "", "key_denied")
                 .await
                 .map_err(|Json(error)| rmcp::ErrorData::internal_error(error.message, None))?;
-            return Ok(rmcp::model::CallToolResult::structured_error(
-                serde_json::json!({"code": "key_denied", "message": why}),
+            return Ok(devagotchi_mcp::outputs::refused(
+                &serde_json::json!({"code": "key_denied", "message": why}),
             )
             .into());
         }
@@ -85,7 +83,9 @@ impl ServerHandler for Hub {
             self.record_completion(subject, &tool, "", "", "invalid_arguments")
                 .await;
         }
-        let mut answer = devagotchi_mcp::arguments::coded(known, raw);
+        // One JSON text block, the data once (`devagotchi_mcp::outputs`, TOK2).
+        let mut answer =
+            devagotchi_mcp::outputs::one_payload(devagotchi_mcp::arguments::coded(known, raw));
         let output = devagotchi_mcp::recent::output(&answer);
         // Notes left for this caller ride the answer to whatever it just called.
         if delivers

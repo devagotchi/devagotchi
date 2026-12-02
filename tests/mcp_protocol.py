@@ -20,6 +20,8 @@ import sys
 import threading
 import time
 
+from mcp_payload import payload
+
 
 REQUEST_TIMEOUT = 5.0
 MAX_RESPONSE_BYTES = 256 * 1024
@@ -27,72 +29,49 @@ MODERN_VERSION = "2026-07-28"
 INITIALIZE_VERSION = "2025-11-25"
 UNSUPPORTED_VERSION = "2099-01-01"
 CLIENT_INFO = {"name": "desktop-bridge-raw-protocol-probe", "version": "0.1.0"}
+# Every tool and its arguments. No tool declares an output schema: every answer is one
+# compact JSON text block (token economy, TOK2), so the expected output is None for each.
 TOOL_SCHEMAS = {
-    "broker_capabilities": (set(), {"api_version", "version", "os", "arch", "exec_policy", "shell_commands",
-                                    "workspace_scope", "supported_requests"}),
-    "operation_start": (
-        {"idempotency_key", "executable", "args", "command", "cwd", "deadline_ms", "interactive", "combined_output"},
-        {"operation", "replayed"},
-    ),
-    "operation_get": ({"operation_id"}, {"operation_id", "state", "detail"}),
-    "operation_read": (
-        {"operation_id", "cursor", "max_bytes"},
-        {"operation_id", "frames", "next_cursor", "gap", "has_more", "operation"},
-    ),
-    "operation_cancel": ({"operation_id"}, {"operation_id", "state", "detail"}),
-    "operation_wait": ({"operation_id", "output_after", "timeout_ms"}, {"operation_id", "state", "detail"}),
-    "operation_list": ({"offset", "limit", "scope"}, {"operations"}),
-    "operation_input": ({"operation_id", "text", "keys", "take_over"}, {"operation", "cursor"}),
-    "operation_resize": ({"operation_id", "cols", "rows", "take_over"}, {"operation_id", "state", "detail"}),
-    "run": (
-        {"command", "cwd", "wait_seconds", "timeout_seconds"},
-        {"operation_id", "state", "exit_code", "output", "truncated"},
-    ),
-    # read_file answers documents with page images (DOC7), so it declares no structured output.
+    "broker_capabilities": (set(), None),
+    "operation_start": ({"idempotency_key", "executable", "args", "command", "cwd", "deadline_ms", "interactive", "combined_output"}, None),
+    "operation_get": ({"operation_id"}, None),
+    "operation_read": ({"operation_id", "cursor", "max_bytes"}, None),
+    "operation_cancel": ({"operation_id"}, None),
+    "operation_wait": ({"operation_id", "output_after", "timeout_ms"}, None),
+    "operation_list": ({"offset", "limit", "scope"}, None),
+    "operation_input": ({"operation_id", "text", "keys", "take_over"}, None),
+    "operation_resize": ({"operation_id", "cols", "rows", "take_over"}, None),
+    "run": ({"command", "cwd", "wait_seconds", "timeout_seconds"}, None),
     "read_file": ({"path", "offset", "max_bytes", "start_line", "line_count", "as", "range"}, None),
-    "list_directory": ({"path", "depth", "max_entries", "cursor"}, {"path", "entries", "truncated"}),
-    "write_file": (
-        {"path", "text", "bytes_base64", "mode", "expected_sha256", "create_dirs"},
-        {"path", "size", "sha256", "created"},
-    ),
-    "edit_file": ({"path", "old_text", "new_text", "expected_replacements"}, {"path", "size", "sha256", "created"}),
-    "read_multiple_files": ({"paths", "max_bytes_each"}, {"files"}),
-    "get_file_info": ({"path", "sha256"}, {"path", "kind", "size", "readonly"}),
-    "create_directory": ({"path"}, {"path", "kind", "size", "readonly"}),
-    "move_file": ({"source", "destination", "overwrite", "expected_sha256"}, {"path", "kind", "size", "readonly"}),
-    "delete_file": ({"path", "expected_sha256"}, {"path", "sha256"}),
-    "search_files": ({"path", "pattern", "target", "regex", "case_sensitive", "glob", "include_ignored", "context_lines", "max_results", "cursor"}, {"path", "matches", "complete"}),
-    "get_config": (set(), {"workspace", "exec_policy", "changeable"}),
-    "set_config_value": ({"key", "value"}, {"workspace", "exec_policy", "changeable"}),
-    "list_processes": ({"filter", "max_results"}, {"processes", "matched", "total"}),
-    "kill_process": ({"pid", "force"}, {"pid", "name", "signal", "exited"}),
-    "read_url": ({"url", "offset", "max_bytes"}, {"url", "status", "next_offset", "eof"}),
-    "search_start": ({"path", "pattern", "target", "regex", "case_sensitive", "glob", "include_ignored", "context_lines", "max_results", "page_size"},
-                     {"search_id", "path", "matches", "offset", "next_offset", "found", "running", "complete"}),
-    "search_read": ({"search_id", "offset", "page_size"}, {"search_id", "matches", "next_offset", "found", "running", "complete"}),
-    "search_stop": ({"search_id"}, {"search_id", "found", "running", "complete"}),
-    "search_list": (set(), {"searches"}),
-    "get_recent_tool_calls": ({"tool", "since", "max_results"}, {"calls", "matched"}),
-    "get_usage_stats": (set(), {"calls", "failed", "scope"}),
-    "read_pdf": ({"path", "offset", "length", "include_metadata", "page_image", "deadline_ms"},
-                 {"path", "total_pages", "from", "to", "pages", "encrypted", "sha256"}),
-    "write_pdf": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"},
-                  {"path", "size", "sha256", "created"}),
-    "edit_pdf": ({"path", "output_path", "operations", "overwrite", "expected_sha256", "deadline_ms"},
-                 {"path", "size", "sha256", "created"}),
-    "read_xlsx": ({"path", "sheet", "range", "offset", "length", "values", "dates", "deadline_ms"},
-                  {"path", "sheet", "sheets", "range", "from_row", "rows", "sha256"}),
-    "write_xlsx": ({"path", "sheets", "source_path", "literal_strings", "overwrite", "expected_sha256", "deadline_ms"},
-                   {"path", "size", "sha256", "created"}),
-    "edit_xlsx": ({"path", "range", "rows", "literal_strings", "output_path", "overwrite", "expected_sha256", "deadline_ms"},
-                  {"path", "size", "sha256", "created"}),
-    "read_docx": ({"path", "mode", "part", "offset", "length", "deadline_ms"},
-                  {"path", "part", "parts", "mode", "from", "total", "sha256"}),
-    "write_docx": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"},
-                   {"path", "size", "sha256", "created"}),
-    "edit_docx": ({"path", "part", "old_xml", "new_xml", "expected_replacements", "output_path", "overwrite", "expected_sha256", "deadline_ms"},
-                  {"path", "size", "sha256", "created"}),
-    # An image answers with an image block, so it declares no structured output.
+    "list_directory": ({"path", "depth", "max_entries", "cursor"}, None),
+    "write_file": ({"path", "text", "bytes_base64", "mode", "expected_sha256", "create_dirs"}, None),
+    "edit_file": ({"path", "old_text", "new_text", "expected_replacements"}, None),
+    "read_multiple_files": ({"paths", "max_bytes_each"}, None),
+    "get_file_info": ({"path", "sha256"}, None),
+    "create_directory": ({"path"}, None),
+    "move_file": ({"source", "destination", "overwrite", "expected_sha256"}, None),
+    "delete_file": ({"path", "expected_sha256"}, None),
+    "search_files": ({"path", "pattern", "target", "regex", "case_sensitive", "glob", "include_ignored", "context_lines", "max_results", "cursor"}, None),
+    "get_config": (set(), None),
+    "set_config_value": ({"key", "value"}, None),
+    "list_processes": ({"filter", "max_results"}, None),
+    "kill_process": ({"pid", "force"}, None),
+    "read_url": ({"url", "offset", "max_bytes"}, None),
+    "search_start": ({"path", "pattern", "target", "regex", "case_sensitive", "glob", "include_ignored", "context_lines", "max_results", "page_size"}, None),
+    "search_read": ({"search_id", "offset", "page_size"}, None),
+    "search_stop": ({"search_id"}, None),
+    "search_list": (set(), None),
+    "get_recent_tool_calls": ({"tool", "since", "max_results"}, None),
+    "get_usage_stats": (set(), None),
+    "read_pdf": ({"path", "offset", "length", "include_metadata", "page_image", "deadline_ms"}, None),
+    "write_pdf": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"}, None),
+    "edit_pdf": ({"path", "output_path", "operations", "overwrite", "expected_sha256", "deadline_ms"}, None),
+    "read_xlsx": ({"path", "sheet", "range", "offset", "length", "values", "dates", "deadline_ms"}, None),
+    "write_xlsx": ({"path", "sheets", "source_path", "literal_strings", "overwrite", "expected_sha256", "deadline_ms"}, None),
+    "edit_xlsx": ({"path", "range", "rows", "literal_strings", "output_path", "overwrite", "expected_sha256", "deadline_ms"}, None),
+    "read_docx": ({"path", "mode", "part", "offset", "length", "deadline_ms"}, None),
+    "write_docx": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"}, None),
+    "edit_docx": ({"path", "part", "old_xml", "new_xml", "expected_replacements", "output_path", "overwrite", "expected_sha256", "deadline_ms"}, None),
     "read_image": ({"path"}, None),
 }
 
@@ -236,13 +215,9 @@ def validate_catalog(response):
         require(isinstance(input_schema, dict) and input_schema.get("type") == "object", f"{name}: missing object inputSchema")
         require(set(input_schema.get("properties", {})) == expected_input, f"{name}: unexpected input properties")
         require(input_schema.get("additionalProperties") is False, f"{name}: input schema permits unknown fields")
-        if expected_output is None:
-            require(output_schema is None, f"{name}: an image tool declares no structured output")
-            continue
-        require(isinstance(output_schema, dict) and output_schema.get("type") == "object", f"{name}: missing object outputSchema")
-        require(expected_output <= set(output_schema.get("properties", {})), f"{name}: missing output properties")
-    structured = sum(1 for spec in TOOL_SCHEMAS.values() if spec[1] is not None)
-    return {"tools": sorted(names), "object_output_schemas": structured, "input_schemas_reject_unknown_fields": True}
+        require(expected_output is None and output_schema is None,
+                f"{name}: declares an output schema; every answer is one JSON text block")
+    return {"tools": sorted(names), "output_schemas": 0, "input_schemas_reject_unknown_fields": True}
 
 
 def error_code(response, expected):
@@ -305,7 +280,9 @@ def run_session(label, adapter, socket, checks):
                 params["_meta"] = modern_meta()
             result = result_of(peer.request("tools/call", params))
             require(result.get("isError") is True, "invalid arguments were not a tool error")
-            require(result.get("structuredContent", {}).get("code") == "invalid_arguments", "missing argument refusal code")
+            require("structuredContent" not in result, "a refusal travels once, as its text block")
+            require(len(result.get("content", [])) == 1, "a refusal is one text block")
+            require(payload(result).get("code") == "invalid_arguments", "missing argument refusal code")
             return {"code": "invalid_arguments"}
         check("known_tool_invalid_arguments", invalid_arguments)
     except Exception as error:

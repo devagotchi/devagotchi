@@ -35,6 +35,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True  # importing fake_nomen leaves no cache in the tree
 sys.path.insert(0, str(HERE))
 from fake_nomen import FakeNomen  # noqa: E402
+from mcp_payload import payload
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--devagotchi", required=True, help="the one binary; the hub is `devagotchi hub serve`")
@@ -95,9 +96,7 @@ class Mcp:
 
     def tool(self, name, arguments):
         _, _, result = self.rpc("tools/call", {"name": name, "arguments": arguments})
-        structured = result.get("structuredContent")
-        if structured is None:
-            structured = json.loads(result["content"][0]["text"])
+        structured = payload(result)
         return result.get("isError", False), structured
 
 
@@ -278,7 +277,7 @@ try:
     me_front = ask(2, "tools/call", {"name": "whoami", "arguments": {}})
     front.stdin.close()
     front.wait(10)
-    content = (me_front or {}).get("result", {}).get("structuredContent") or {}
+    content = payload((me_front or {}).get("result", {})) or {}
     check("devagotchi mcp --hub: the hub's whoami answers as the account", init and init.get("result", {}).get("serverInfo", {}).get("name") == "devagotchi-hub"
           and content.get("subject") == MEMBER and content.get("via") == "nomen" and front.returncode == 0,
           json.dumps(content) or front.stderr.read()[:200])

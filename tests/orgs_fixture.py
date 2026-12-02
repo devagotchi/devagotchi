@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 from operator_browser import Person, free_port, wait_ready
+from mcp_payload import payload
 
 
 def main():
@@ -61,7 +62,7 @@ def main():
                 process = start()
                 wait_ready(base, process, log_path)
                 people = {name: Person(base) for name in ("owner", "member", "operator")}
-                operator = people["operator"].tool("whoami")["structuredContent"]["subject"]
+                operator = payload(people["operator"].tool("whoami"))["subject"]
                 stop()
                 config["grants"] = [{"subject": operator, "boards": [args.shared], "human": True}]
                 process = start()

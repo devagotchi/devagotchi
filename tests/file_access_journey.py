@@ -18,12 +18,13 @@ from pathlib import Path
 from analytics_browser import start
 from operator_browser import Person, free_port, wait_ready
 from compose_join_access import human, owner_cookie, register
+from mcp_payload import payload
 
 
 def tool(person, name, **args):
     result = person.tool(name, {"machine": "files", **args})
     assert not result.get("isError"), (name, result)
-    return result.get("structuredContent", result)
+    return payload(result)
 
 
 def grant(person, key, capability="fs.write", duration="1h"):
@@ -69,7 +70,7 @@ def main():
             person = Person(url, cookie=owner_cookie(url, owner))
             added_result = person.tool("machine_add", {"name": "files"})
             assert not added_result.get("isError"), added_result
-            added = added_result["structuredContent"]
+            added = payload(added_result)
             code = added["code"]
             device = re.search(r"--device ([a-z0-9-]+) --broker", added["manual"]).group(1)
             workspace = work / "workspace"
@@ -93,20 +94,20 @@ def main():
             link, _ = start([binary, "link", "run", "--state-dir", str(work / "link-state")], "link", work)
             processes.append(link)
             for _ in range(60):
-                listed = person.tool("machines")["structuredContent"]["machines"]
+                listed = payload(person.tool("machines"))["machines"]
                 if any(row["name"] == "files" and row["status"] == "online" for row in listed):
                     break
                 time.sleep(.2)
             else:
                 raise AssertionError("machine never online")
             refused = person.tool("read_file", {"machine": "files", "path": "a.txt"})
-            assert refused.get("isError") and refused["structuredContent"]["code"] == "not_granted", refused
+            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
             register(person, "files")
             once = grant(person, "batch-once", "fs.read", "once")
             batch = tool(person, "read_multiple_files", paths=["a.txt", "b.txt"])
             assert [row["content"]["text"] for row in batch["files"]] == ["alpha\nbeta\n", "second"], batch
             refused = person.tool("read_file", {"machine": "files", "path": "a.txt"})
-            assert refused.get("isError") and refused["structuredContent"]["code"] == "grant_required", refused
+            assert refused.get("isError") and payload(refused)["code"] == "grant_required", refused
             print("PASS once-grant batch reads both files; next invocation refuses", flush=True)
             grant(person, "image-once", "fs.read", "once")
             result = person.tool("read_image", {"machine": "files", "path": "image.png"})
@@ -114,7 +115,7 @@ def main():
             actual = next(item for item in result["content"] if item["type"] == "image")
             assert base64.b64decode(actual["data"]) == image
             refused = person.tool("read_image", {"machine": "files", "path": "image.png"})
-            assert refused.get("isError") and refused["structuredContent"]["code"] == "grant_required", refused
+            assert refused.get("isError") and payload(refused)["code"] == "grant_required", refused
             print("PASS multi-page image spends one use and returns identical bytes", flush=True)
             live = grant(person, "file-work")
             assert tool(person, "read_file", path="a.txt", max_bytes=2).get("sha256") is None
@@ -139,7 +140,7 @@ def main():
             for name, arguments in [("read_file", {"path":"a.txt"}), ("read_multiple_files", {"paths":["a.txt","b.txt"]}),
                                     ("read_image", {"path":"image.png"}), ("write_file", {"path":"blocked", "text":"never", "mode":"create", "idempotency_key":"blocked"})]:
                 result = person.tool(name, {"machine":"files", **arguments})
-                assert result.get("isError") and result["structuredContent"]["code"] == "grant_required", (name,result)
+                assert result.get("isError") and payload(result)["code"] == "grant_required", (name,result)
             assert not (workspace / "blocked").exists()
             print("PASS revoked grant blocks ordinary/composite reads and mutation effects", flush=True)
         except BaseException:

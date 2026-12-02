@@ -96,9 +96,11 @@ pub(super) async fn bind(hub: &Hosted, person: &mut Person) {
     assert!(!refused(&r), "{r}");
 }
 pub(super) async fn events(hub: &Hosted, person: &mut Person) -> Value {
-    hub.call(person, "board_events", json!({"project":"alpha"}))
-        .await["structuredContent"]
-        .clone()
+    devagotchi_mcp::outputs::payload_of(
+        &hub.call(person, "board_events", json!({"project":"alpha"}))
+            .await,
+    )
+    .clone()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -141,15 +143,24 @@ async fn settings_forms_save_through_the_board_and_retain_conflicting_or_invalid
     let got = hub
         .call(&mut alice, "board_settings", json!({"project":"alpha"}))
         .await;
-    assert_eq!(got["structuredContent"]["default_priority"], 6);
-    assert_eq!(got["structuredContent"]["lease_ttl_ms"], 60_001);
-    assert_eq!(got["structuredContent"]["heartbeat_hint_ms"], 5_000);
     assert_eq!(
-        got["structuredContent"]["note_kinds"],
+        devagotchi_mcp::outputs::payload_of(&got)["default_priority"],
+        6
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&got)["lease_ttl_ms"],
+        60_001
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&got)["heartbeat_hint_ms"],
+        5_000
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&got)["note_kinds"],
         json!(["note", "triage"])
     );
     assert_eq!(
-        got["structuredContent"]["priority_labels"],
+        devagotchi_mcp::outputs::payload_of(&got)["priority_labels"],
         json!(["Urgent <work>", "Next"])
     );
     let made = hub
@@ -162,7 +173,8 @@ async fn settings_forms_save_through_the_board_and_retain_conflicting_or_invalid
         )
         .await;
     assert!(!refused(&made), "{made}");
-    let id = made["structuredContent"]["id"].as_str().unwrap();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap();
     for path in [
         "/app/boards/alpha".to_string(),
         format!("/app/tickets/alpha/{id}"),
@@ -343,7 +355,8 @@ async fn configuration_authority_is_checked_again_after_each_role_change() {
     let hub = or_skip!(hosted());
     let owner = hub.first_connect("Claude").await;
     let mut member = hub.first_connect("Codex").await;
-    let id = hub.call(&mut member, "whoami", json!({})).await["structuredContent"]["subject"]
+    let id = devagotchi_mcp::outputs::payload_of(&hub.call(&mut member, "whoami", json!({})).await)
+        ["subject"]
         .as_str()
         .unwrap()
         .to_string();

@@ -19,8 +19,9 @@ async fn isolation(hub: Hosted) {
     let mut bob = hub.first_connect("Codex").await;
 
     // Each is a new account, not secured, in a tenant of its own.
-    let who_a = hub.call(&mut alice, "whoami", json!({})).await["structuredContent"].clone();
-    let who_b = hub.call(&mut bob, "whoami", json!({})).await["structuredContent"].clone();
+    let who_a =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut alice, "whoami", json!({})).await);
+    let who_b = devagotchi_mcp::outputs::payload_of(&hub.call(&mut bob, "whoami", json!({})).await);
     let (tenant_a, tenant_b) = (
         who_a["tenant"].as_str().unwrap(),
         who_b["tenant"].as_str().unwrap(),
@@ -41,7 +42,7 @@ async fn isolation(hub: Hosted) {
     let added = hub
         .call(&mut bob, "machine_add", json!({ "name": "laptop" }))
         .await;
-    let added = &added["structuredContent"];
+    let added = &devagotchi_mcp::outputs::payload_of(&added);
     assert_eq!(added["name"], "laptop", "B sees the name it gave");
     let stored = added["manual"]
         .as_str()
@@ -71,10 +72,8 @@ async fn isolation(hub: Hosted) {
             json!({ "project": "secret-plans", "title": "BOB-PRIVATE-TICKET" }),
         )
         .await;
-    let ticket_id = ticket["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let ticket_id_payload = devagotchi_mcp::outputs::payload_of(&ticket);
+    let ticket_id = ticket_id_payload["id"].as_str().unwrap().to_string();
     let approval = hub
         .call(
             &mut bob,
@@ -82,20 +81,20 @@ async fn isolation(hub: Hosted) {
             json!({ "project": "secret-plans", "title": "BOB-PRIVATE-APPROVAL", "what": "x" }),
         )
         .await;
-    let approval_id = approval["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
-    let b_machines = hub.call(&mut bob, "machines", json!({})).await["structuredContent"].clone();
+    let approval_id_payload = devagotchi_mcp::outputs::payload_of(&approval);
+    let approval_id = approval_id_payload["id"].as_str().unwrap().to_string();
+    let b_machines =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut bob, "machines", json!({})).await);
     assert_eq!(b_machines["machines"][0]["name"], "laptop");
-    let b_ticket = hub
-        .call(
+    let b_ticket = devagotchi_mcp::outputs::payload_of(
+        &hub.call(
             &mut bob,
             "board_get",
             json!({ "project": "secret-plans", "id": ticket_id }),
         )
-        .await["structuredContent"]
-        .clone();
+        .await,
+    )
+    .clone();
 
     // What must never reach A.
     let secrets = [
@@ -222,7 +221,8 @@ async fn isolation(hub: Hosted) {
     assert!(refused(&answer), "{answer}");
     leaks("board_get", &answer.to_string());
     // A's own "laptop" is A's, beside B's: names are each tenant's own.
-    let a_machines = hub.call(&mut alice, "machines", json!({})).await["structuredContent"].clone();
+    let a_machines =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut alice, "machines", json!({})).await);
     leaks("machines", &a_machines.to_string());
     assert_eq!(
         a_machines["machines"].as_array().unwrap().len(),
@@ -294,16 +294,18 @@ async fn isolation(hub: Hosted) {
     assert!(device.revoked_at.is_none(), "B's machine is not revoked");
     assert_eq!(device.owner.as_deref(), who_b["subject"].as_str());
     assert_eq!(
-        hub.call(&mut bob, "machines", json!({})).await["structuredContent"],
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut bob, "machines", json!({})).await),
         b_machines
     );
     assert_eq!(
-        hub.call(
-            &mut bob,
-            "board_get",
-            json!({ "project": "secret-plans", "id": ticket_id })
-        )
-        .await["structuredContent"],
+        devagotchi_mcp::outputs::payload_of(
+            &hub.call(
+                &mut bob,
+                "board_get",
+                json!({ "project": "secret-plans", "id": ticket_id })
+            )
+            .await
+        ),
         b_ticket
     );
     let waiting = hub
@@ -314,7 +316,8 @@ async fn isolation(hub: Hosted) {
         )
         .await;
     assert_eq!(
-        waiting["structuredContent"]["status"], "pending",
+        devagotchi_mcp::outputs::payload_of(&waiting)["status"],
+        "pending",
         "{waiting}"
     );
 

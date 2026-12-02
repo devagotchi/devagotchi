@@ -100,8 +100,8 @@ fn outcome(answer: &Result<CallToolResponse, rmcp::ErrorData>) -> String {
         Ok(_) => return "ok".into(),
         Err(_) => return "invalid_request".into(),
     };
-    let structured = result.structured_content.as_ref();
-    let field = |key: &str| structured.and_then(|value| value.get(key));
+    let payload = crate::outputs::payload(result);
+    let field = |key: &str| payload.as_ref().and_then(|value| value.get(key));
     if result.is_error == Some(true) {
         return field("code")
             .and_then(|code| code.as_str())

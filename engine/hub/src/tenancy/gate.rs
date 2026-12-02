@@ -49,14 +49,12 @@ impl Hub {
     }
 
     /// What a tool call answers while the caller's tenant waits: a refusal like any other
-    /// tool's, `{code: "early_access", message}`, marked an error result because nothing ran.
-    /// A client checks structured content against a tool's output schema only on a result
-    /// that is not an error (MCP 2025-11-25, tool results), so the refusal's own shape is
-    /// read as a refusal; `message` is a plain sentence for the person.
+    /// tool's, `{code: "early_access", message}` as its one text block, marked an error result
+    /// because nothing ran; `message` is a plain sentence for the person.
     pub(crate) fn waiting_result(&self, subject: &Subject) -> Option<CallToolResult> {
         self.waiting_refusal(subject).map(|refused| {
-            CallToolResult::structured_error(
-                serde_json::json!({"code": refused.code, "message": refused.message}),
+            devagotchi_mcp::outputs::refused(
+                &serde_json::json!({"code": refused.code, "message": refused.message}),
             )
         })
     }

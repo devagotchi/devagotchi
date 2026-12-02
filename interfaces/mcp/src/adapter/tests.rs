@@ -18,21 +18,12 @@ fn the_adapter_names_no_other_product() {
     }
 }
 
-/// An answer may grow (`crate::outputs`): no output schema the adapter advertises refuses a
-/// field added later, and its arguments stay closed.
+/// An answer is one JSON text block (`crate::outputs`): no tool declares an output schema,
+/// so none can refuse a field added later, and every tool's arguments stay closed.
 #[test]
-fn every_output_schema_is_open_and_every_input_closed() {
-    let tools = BridgeAdapter::router().list_all();
-    assert!(tools.iter().any(|tool| tool.output_schema.is_some()));
-    for tool in tools {
-        if let Some(schema) = &tool.output_schema {
-            let text = serde_json::to_string(schema.as_ref()).unwrap();
-            assert!(
-                !text.contains("\"additionalProperties\":false"),
-                "{}: {text}",
-                tool.name
-            );
-        }
+fn no_tool_declares_an_output_schema_and_every_input_is_closed() {
+    for tool in BridgeAdapter::router().list_all() {
+        assert_eq!(tool.output_schema, None, "{}", tool.name);
         if tool.input_schema.get("properties").is_some() {
             assert_eq!(
                 tool.input_schema["additionalProperties"], false,
@@ -55,7 +46,7 @@ fn every_local_tool_follows_the_pattern() {
 /// (token economy, TOK1): the baseline only shrinks (G12).
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
     tools: 41,
-    tools_bytes: 142_702,
+    tools_bytes: 66_551,
     instructions_bytes: 2_454,
     text_tokens: 36_290,
 };

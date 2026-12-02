@@ -19,10 +19,8 @@ async fn audit_filters_pages_verifies_and_never_shows_another_accounts_history()
         )
         .await;
     assert!(!refused(&made), "{made}");
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
     let path = format!("/app/boards/audit/audit?ticket={id}&action=ticket.created");
     let (status, html) = page(&hub, &path, &alice).await;
     assert_eq!(status, 200, "{html}");
@@ -78,14 +76,15 @@ async fn audit_filters_pages_verifies_and_never_shows_another_accounts_history()
     assert!(older.contains("Evidence &lt;b&gt;private&lt;/b&gt;"));
     let listed = hub.call(&mut alice, "board_events", json!({"project":"audit", "ticket":id, "action_prefix":"note.", "descending":true, "limit":2})).await;
     assert!(!refused(&listed), "{listed}");
-    let events = listed["structuredContent"]["events"].as_array().unwrap();
+    let events_payload = devagotchi_mcp::outputs::payload_of(&listed);
+    let events = events_payload["events"].as_array().unwrap();
     assert_eq!(events.len(), 2);
     let before = events[1]["seq"].as_i64().unwrap();
     assert!(events[0]["seq"].as_i64().unwrap() > before);
     let previous = hub.call(&mut alice, "board_events", json!({"project":"audit", "ticket":id, "action_prefix":"note.", "actor":events[0]["actor"], "before_seq":before, "descending":true, "limit":2})).await;
     assert!(!refused(&previous), "{previous}");
     assert!(
-        previous["structuredContent"]["events"][0]["seq"]
+        devagotchi_mcp::outputs::payload_of(&previous)["events"][0]["seq"]
             .as_i64()
             .unwrap()
             < before
@@ -121,9 +120,8 @@ async fn a_waiting_audit_request_rechecks_a_signed_out_browser() {
             json!({"project":"audit","descending":true,"limit":1}),
         )
         .await;
-    let head = latest["structuredContent"]["events"][0]["seq"]
-        .as_i64()
-        .unwrap();
+    let head_payload = devagotchi_mcp::outputs::payload_of(&latest);
+    let head = head_payload["events"][0]["seq"].as_i64().unwrap();
     let client = hub.http.clone();
     let url = format!("{}/app/boards/audit/audit/changes?after={head}", hub.url);
     let cookie = person.cookie.clone();

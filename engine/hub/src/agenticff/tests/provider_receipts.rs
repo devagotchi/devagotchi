@@ -17,10 +17,14 @@ async fn externally_verified_subject_replays_tasks_and_settings_without_a_local_
     let first = tool(&url, "tok-member", "board_create", create.clone()).await;
     assert_ne!(first["isError"], true, "{first}");
     let repeat = tool(&url, "tok-member", "board_create", create).await;
-    assert_eq!(repeat["structuredContent"]["replayed"], true, "{repeat}");
     assert_eq!(
-        repeat["structuredContent"]["id"],
-        first["structuredContent"]["id"]
+        devagotchi_mcp::outputs::payload_of(&repeat)["replayed"],
+        true,
+        "{repeat}"
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&repeat)["id"],
+        devagotchi_mcp::outputs::payload_of(&first)["id"]
     );
     let settings = json!({"project":"provider","repo":"https://github.com/example/one","request_id":"settings-one"});
     let first = tool(&url, "tok-member", "board_settings", settings.clone()).await;
@@ -34,9 +38,13 @@ async fn externally_verified_subject_replays_tasks_and_settings_without_a_local_
     .await;
     assert_ne!(changed["isError"], true, "{changed}");
     let replay = tool(&url, "tok-member", "board_settings", settings).await;
-    assert_eq!(replay["structuredContent"]["replayed"], true, "{replay}");
     assert_eq!(
-        replay["structuredContent"]["repo"],
+        devagotchi_mcp::outputs::payload_of(&replay)["replayed"],
+        true,
+        "{replay}"
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&replay)["repo"],
         "https://github.com/example/one"
     );
     let current = tool(
@@ -47,7 +55,7 @@ async fn externally_verified_subject_replays_tasks_and_settings_without_a_local_
     )
     .await;
     assert_eq!(
-        current["structuredContent"]["repo"],
+        devagotchi_mcp::outputs::payload_of(&current)["repo"],
         "https://github.com/example/two"
     );
     let read_key = tool(
@@ -57,5 +65,8 @@ async fn externally_verified_subject_replays_tasks_and_settings_without_a_local_
         json!({"project":"provider","request_id":"read"}),
     )
     .await;
-    assert_eq!(read_key["structuredContent"]["code"], "invalid");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&read_key)["code"],
+        "invalid"
+    );
 }

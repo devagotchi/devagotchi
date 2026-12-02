@@ -97,13 +97,16 @@ async fn bound_credentials_share_fences_capacity_and_live_revocation_on_existing
             )
             .await;
         assert!(!refused(&replay), "{replay}");
-        assert_eq!(replay["structuredContent"]["replayed"], true);
         assert_eq!(
-            replay["structuredContent"]["id"],
-            made["structuredContent"]["id"]
+            devagotchi_mcp::outputs::payload_of(&replay)["replayed"],
+            true
+        );
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&replay)["id"],
+            devagotchi_mcp::outputs::payload_of(&made)["id"]
         );
         ids.push(
-            made["structuredContent"]["id"]
+            devagotchi_mcp::outputs::payload_of(&made)["id"]
                 .as_str()
                 .unwrap()
                 .to_string(),
@@ -118,7 +121,7 @@ async fn bound_credentials_share_fences_capacity_and_live_revocation_on_existing
         .await;
     assert!(!refused(&claim), "{claim}");
     assert_eq!(
-        claim["structuredContent"]["lease"]["ticket"]["holder"],
+        devagotchi_mcp::outputs::payload_of(&claim)["lease"]["ticket"]["holder"],
         agent.principal()
     );
     let denied = hub
@@ -129,7 +132,10 @@ async fn bound_credentials_share_fences_capacity_and_live_revocation_on_existing
         )
         .await;
     assert!(refused(&denied), "{denied}");
-    assert_eq!(denied["structuredContent"]["code"], "wip_limit");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&denied)["code"],
+        "wip_limit"
+    );
     // A different valid seat header and another credential still use the same fence memory.
     let response = hub
         .http
@@ -181,7 +187,8 @@ async fn bound_credentials_share_fences_capacity_and_live_revocation_on_existing
         .put_agent(&owner.id, &owner.id, &recipient)
         .await
         .unwrap();
-    let before = claimed["structuredContent"]["lease"]["ticket"]["version"].clone();
+    let before =
+        devagotchi_mcp::outputs::payload_of(&claimed)["lease"]["ticket"]["version"].clone();
     for to in [
         target.principal(),
         format!("@agent:{}:missing", owner.id),
@@ -195,12 +202,18 @@ async fn bound_credentials_share_fences_capacity_and_live_revocation_on_existing
             )
             .await;
         assert!(refused(&denied), "{denied}");
-        assert_eq!(denied["structuredContent"]["code"], "invalid");
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&denied)["code"],
+            "invalid"
+        );
     }
     let unchanged = hub
         .call(&mut b, "board_get", json!({"project":"shared","id":ids[1]}))
         .await;
-    assert_eq!(unchanged["structuredContent"]["ticket"]["version"], before);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&unchanged)["ticket"]["version"],
+        before
+    );
     recipient.version = target.version;
     recipient.enabled = true;
     hub.accounts
@@ -209,7 +222,10 @@ async fn bound_credentials_share_fences_capacity_and_live_revocation_on_existing
         .unwrap();
     let handed = hub.call(&mut b, "board_handoff", json!({"project":"shared","id":ids[1],"note":"Ready for another worker","to":target.principal()})).await;
     assert!(!refused(&handed), "{handed}");
-    assert_eq!(handed["structuredContent"]["assignee"], target.principal());
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&handed)["assignee"],
+        target.principal()
+    );
     edit.version = 1;
     edit.enabled = false;
     hub.accounts

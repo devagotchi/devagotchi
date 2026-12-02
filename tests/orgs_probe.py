@@ -19,6 +19,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from mcp_payload import payload
 
 parser = argparse.ArgumentParser()
 parser.add_argument("base")
@@ -114,7 +115,7 @@ class Mcp:
         """(refused, the error code or None, the structured result)"""
         answer = self.rpc("tools/call", {"name": tool, "arguments": arguments})
         result = answer.get("result", {})
-        content = result.get("structuredContent") or {}
+        content = payload(result) or {}
         if answer.get("error") or result.get("isError"):
             text = json.dumps(answer)
             code = content.get("code") if isinstance(content, dict) else None

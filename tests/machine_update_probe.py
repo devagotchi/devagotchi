@@ -34,6 +34,7 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from mcp_payload import payload
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -191,7 +192,7 @@ def call(tool, arguments, timeout=120):
     result = rpc(2, "tools/call", {"name": tool, "arguments": arguments})
     if "error" in result:
         raise SystemExit(f"{tool}: {result['error']}")
-    return result["result"].get("structuredContent") or {}
+    return payload(result["result"]) or {}
 
 
 def machine():

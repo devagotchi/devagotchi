@@ -293,7 +293,8 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
     let mut bob = hub.first_connect("ChatGPT").await;
 
     let all = hub.call(&mut alice, "dictionary_get", json!({})).await;
-    let concepts = all["structuredContent"]["concepts"].as_array().unwrap();
+    let concepts_payload = devagotchi_mcp::outputs::payload_of(&all);
+    let concepts = concepts_payload["concepts"].as_array().unwrap();
     assert!(concepts.len() >= 20, "{all}");
     let one = hub
         .call(
@@ -303,7 +304,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
         )
         .await;
     assert_eq!(
-        one["structuredContent"]["concepts"][0]["concept"]["id"],
+        devagotchi_mcp::outputs::payload_of(&one)["concepts"][0]["concept"]["id"],
         "boundary/iam"
     );
     assert!(refused(
@@ -323,7 +324,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
                     "project_id": "p1" }),
         )
         .await;
-    let entry = &proposed["structuredContent"]["entry"];
+    let entry = &devagotchi_mcp::outputs::payload_of(&proposed)["entry"];
     assert_eq!(entry["state"], "proposed", "{proposed}");
     let id = entry["id"].as_str().unwrap().to_string();
     // A proposal does not resolve ahead of the dictionary until the person confirms it.
@@ -335,7 +336,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
         )
         .await;
     assert_ne!(
-        before["structuredContent"]["resolution"]["origin"],
+        devagotchi_mcp::outputs::payload_of(&before)["resolution"]["origin"],
         "project"
     );
     let confirmed = hub
@@ -347,7 +348,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
         )
         .await;
     assert_eq!(
-        confirmed["structuredContent"]["entry"]["state"],
+        devagotchi_mcp::outputs::payload_of(&confirmed)["entry"]["state"],
         "confirmed"
     );
     let after = hub
@@ -357,7 +358,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
             json!({ "phrase": "The Board", "project_id": "p1" }),
         )
         .await;
-    let resolution = &after["structuredContent"]["resolution"];
+    let resolution = &devagotchi_mcp::outputs::payload_of(&after)["resolution"];
     assert_eq!(resolution["origin"], "project", "{after}");
     assert_eq!(resolution["meaning"], "our ticket board");
     let scanned = hub
@@ -367,7 +368,8 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
             json!({ "text": "Put it on the board, then wire up Next.js", "project_id": "p1" }),
         )
         .await;
-    let found = scanned["structuredContent"]["found"].as_array().unwrap();
+    let found_payload = devagotchi_mcp::outputs::payload_of(&scanned);
+    let found = found_payload["found"].as_array().unwrap();
     assert!(found.len() >= 2, "{scanned}");
     let history = hub
         .call(
@@ -377,7 +379,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
         )
         .await;
     assert_eq!(
-        history["structuredContent"]["events"]
+        devagotchi_mcp::outputs::payload_of(&history)["events"]
             .as_array()
             .unwrap()
             .len(),
@@ -393,7 +395,7 @@ async fn the_tools_keep_each_persons_words_to_themselves() {
         )
         .await;
     assert_eq!(
-        listed["structuredContent"]["entries"],
+        devagotchi_mcp::outputs::payload_of(&listed)["entries"],
         json!([]),
         "{listed}"
     );

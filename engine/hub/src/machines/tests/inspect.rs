@@ -35,11 +35,12 @@ async fn inspect(hub: &Hosted, person: &mut Person, machine: &str) -> Value {
         .await
 }
 
-fn code(answer: &Value) -> &str {
+fn code(answer: &Value) -> String {
     assert!(refused(answer), "{answer}");
-    answer["structuredContent"]["code"]
+    devagotchi_mcp::outputs::payload_of(answer)["code"]
         .as_str()
         .unwrap_or_default()
+        .to_owned()
 }
 
 /// The machine's broker answering the next call it is sent with `answer`; the calls back after.
@@ -71,7 +72,7 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
     let added = hub
         .call(&mut person, "machine_add", json!({ "name": "desk" }))
         .await;
-    let added = &added["structuredContent"];
+    let added = &devagotchi_mcp::outputs::payload_of(&added);
     let stored = added["manual"].as_str().unwrap();
     let stored = stored.split("--device ").nth(1).unwrap();
     let stored = stored.split(' ').next().unwrap().to_string();
@@ -86,7 +87,8 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
     let mut calls = hub.hub.links.connect_for_test(&stored);
     let listed = hub.call(&mut person, "machines", json!({})).await;
     assert_eq!(
-        listed["structuredContent"]["machines"][0]["status"], "online",
+        devagotchi_mcp::outputs::payload_of(&listed)["machines"][0]["status"],
+        "online",
         "{listed}"
     );
     let began = std::time::Instant::now();
@@ -107,7 +109,7 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
     let answer = inspect(&hub, &mut person, "desk").await;
     assert!(!refused(&answer), "{answer}");
     assert_eq!(
-        answer["structuredContent"],
+        devagotchi_mcp::outputs::payload_of(&answer),
         serde_json::to_value(capabilities()).unwrap()
     );
     let calls = broker.await.unwrap();
@@ -128,7 +130,8 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
             json!({ "tool": "machine_inspect", "max_results": 10 }),
         )
         .await;
-    let outcomes: Vec<&str> = recent["structuredContent"]["calls"]
+    let outcomes_payload = devagotchi_mcp::outputs::payload_of(&recent);
+    let outcomes: Vec<&str> = outcomes_payload["calls"]
         .as_array()
         .unwrap()
         .iter()

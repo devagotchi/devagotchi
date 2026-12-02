@@ -62,13 +62,15 @@ async fn control_race(revoke: bool) {
     if revoke {
         assert_eq!(result["isError"], true, "{result}");
         assert_eq!(
-            result["structuredContent"]["code"], "unauthenticated",
+            devagotchi_mcp::outputs::payload_of(&result)["code"],
+            "unauthenticated",
             "{result}"
         );
     } else {
         assert_ne!(result["isError"], true, "{result}");
         assert_eq!(
-            result["structuredContent"]["cancellation_requested"], true,
+            devagotchi_mcp::outputs::payload_of(&result)["cancellation_requested"],
+            true,
             "{result}"
         );
     }
@@ -106,7 +108,11 @@ async fn access_control_mcp_unknown_operation_never_reaches_broker() {
     ] {
         let result = admin.hub.call(&mut agent, tool, args).await;
         assert_eq!(result["isError"], true, "{result}");
-        assert_eq!(result["structuredContent"]["code"], "not_found", "{result}");
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&result)["code"],
+            "not_found",
+            "{result}"
+        );
     }
     assert!(calls.try_recv().is_err());
 }

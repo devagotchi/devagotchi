@@ -46,6 +46,7 @@ from operator_browser import call, free_port, wait_ready
 from workflow_browser import Connector, downloads
 from self_hosted_access_browser import grant_command_access
 from app_board_live_browser import live_board
+from mcp_payload import payload
 
 EMAIL, PASSWORD = "phone@example.com", "a good password"
 
@@ -211,9 +212,9 @@ def main() -> int:
             added = ai.tool("machine_add", {"name": "desk"})
             assert not added.get("isError"), added
             # The join code's line (`server`); the code-free Linux line is first_connect_browser.py's.
-            link_machine(args.devagotchi, url, added["structuredContent"]["server"], work, processes)
+            link_machine(args.devagotchi, url, payload(added)["server"], work, processes)
             for _ in range(60):
-                listed = ai.tool("machines")["structuredContent"]["machines"]
+                listed = payload(ai.tool("machines"))["machines"]
                 if any(m["name"] == "desk" and m["status"] == "online" for m in listed):
                     break
                 time.sleep(0.5)
@@ -226,8 +227,8 @@ def main() -> int:
             agent_principal = grant_command_access(page, ai, "desk")
             ran = ai.tool("run", {"machine": "desk", "command": "echo from-the-phone"})
             assert not ran.get("isError"), ran
-            assert ran["structuredContent"]["state"] == "succeeded", ran
-            assert ran["structuredContent"]["output"].strip() == "from-the-phone", ran
+            assert payload(ran)["state"] == "succeeded", ran
+            assert payload(ran)["output"].strip() == "from-the-phone", ran
             print("PASS self-hosted owner approved the registered AI; desk is online, alpha exists and a command ran")
 
             # 2. Home on the iPhone: the machine and the board, one frame, no sideways scroll.
@@ -327,8 +328,8 @@ def main() -> int:
             page.locator("#close").click()
             page.wait_for_url(re.compile(r".*\?done=close&from=ready$"))
             assert page.locator("#state").inner_text() == "Cancelled"
-            closed = ai.tool("board_get", {"project": "alpha", "id": made["structuredContent"]["id"]})
-            assert closed["structuredContent"]["ticket"]["state"] == "cancelled", closed
+            closed = ai.tool("board_get", {"project": "alpha", "id": payload(made)["id"]})
+            assert payload(closed)["ticket"]["state"] == "cancelled", closed
             history = iphone.new_page()
             history.goto(f"{url}/app/boards/alpha?state=cancelled")
             assert history.locator('.board-column[data-state="cancelled"]').is_visible()
@@ -340,8 +341,8 @@ def main() -> int:
             page.wait_for_url(re.compile(r".*\?done=undo$"))
             assert page.locator("#state").inner_text() == "Ready"
             assert page.locator("#flash").inner_text() == "Reopened."
-            ticket = ai.tool("board_get", {"project": "alpha", "id": made["structuredContent"]["id"]})
-            content = ticket["structuredContent"]
+            ticket = ai.tool("board_get", {"project": "alpha", "id": payload(made)["id"]})
+            content = payload(ticket)
             assert content["ticket"]["state"] == "ready", content
             assert [n["body"] for n in content["notes"]] == ["Looked at it from the phone"], content
             print("PASS a ticket from the board: commented, closed, undone; the AI sees it")
@@ -394,7 +395,7 @@ def main() -> int:
             no_sideways_scroll(page, 390)
             card.locator("form.allow button").click()
             page.wait_for_url(re.compile(r".*/approvals\?done="))
-            again = ai.tool("approval_request", restart)["structuredContent"]
+            again = payload(ai.tool("approval_request", restart))
             assert again["status"] == "approved", again
             print("PASS greeted by name; the count on the tab; a request at a glance; allowed ahead of time")
 

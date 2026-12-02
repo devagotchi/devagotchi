@@ -149,7 +149,11 @@ async fn issue_routes_require_board_grants_and_context_writes_are_versioned_appe
     let me = hub.call(&mut alice, "whoami", json!({})).await;
     assert!(!refused(&me), "{me}");
     hub.config
-        .learn_owner(me["structuredContent"]["subject"].as_str().unwrap())
+        .learn_owner(
+            devagotchi_mcp::outputs::payload_of(&me)["subject"]
+                .as_str()
+                .unwrap(),
+        )
         .unwrap();
     assert_eq!(
         deliver(
@@ -265,7 +269,11 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
     let mut bob = hub.first_connect("Codex").await;
     let me = hub.call(&mut alice, "whoami", json!({})).await;
     hub.config
-        .learn_owner(me["structuredContent"]["subject"].as_str().unwrap())
+        .learn_owner(
+            devagotchi_mcp::outputs::payload_of(&me)["subject"]
+                .as_str()
+                .unwrap(),
+        )
         .unwrap();
     assert_eq!(
         deliver(
@@ -287,7 +295,7 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
         .await;
     assert!(!refused(&attached), "{attached}");
     assert_eq!(
-        attached["structuredContent"]["prefix"],
+        devagotchi_mcp::outputs::payload_of(&attached)["prefix"],
         hub.hub.boards.open("source").unwrap().prefix()
     );
     let denied = hub
@@ -298,7 +306,7 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
         .call(&mut alice, "board_issue_context", lookup.clone())
         .await;
     assert!(!refused(&read), "{read}");
-    let context = &read["structuredContent"];
+    let context = &devagotchi_mcp::outputs::payload_of(&read);
     let write = json!({
         "repository":"acme/demo","issue_number":42,"request_id":"mcp-1",
         "expected_version":context["ticket"]["version"],
@@ -314,7 +322,10 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
     let retry = hub
         .call(&mut alice, "board_issue_checkpoint", write.clone())
         .await;
-    assert_eq!(receipt["structuredContent"], retry["structuredContent"]);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&receipt),
+        devagotchi_mcp::outputs::payload_of(&retry)
+    );
     let mut changed = write;
     changed["state_summary"] = json!("Changed content");
     let conflict = hub
@@ -339,7 +350,9 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
     let rest: IssueContext = response.json().await.unwrap();
     assert_eq!(
         rest.ticket.version,
-        receipt["structuredContent"]["revision"].as_i64().unwrap()
+        devagotchi_mcp::outputs::payload_of(&receipt)["revision"]
+            .as_i64()
+            .unwrap()
     );
     assert_eq!(
         rest.notes
@@ -390,7 +403,9 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
         &account_file,
         &crate::login::Stored::Account(crate::login::Account::for_tests(
             "https://id.example",
-            me["structuredContent"]["subject"].as_str().unwrap(),
+            devagotchi_mcp::outputs::payload_of(&me)["subject"]
+                .as_str()
+                .unwrap(),
             &alice.token,
             crate::login::unix_now() + 3600,
         )),
@@ -453,7 +468,9 @@ async fn mcp_issue_tools_share_rest_authority_receipts_and_refuse_shadow_boards(
     hub.hub
         .boards
         .bind(
-            me["structuredContent"]["subject"].as_str().unwrap(),
+            devagotchi_mcp::outputs::payload_of(&me)["subject"]
+                .as_str()
+                .unwrap(),
             "source",
             &[],
         )
@@ -480,7 +497,11 @@ async fn paged_context_retains_more_than_twenty_five_advice_records_across_check
     let mut alice = hub.first_connect("Claude").await;
     let me = hub.call(&mut alice, "whoami", json!({})).await;
     hub.config
-        .learn_owner(me["structuredContent"]["subject"].as_str().unwrap())
+        .learn_owner(
+            devagotchi_mcp::outputs::payload_of(&me)["subject"]
+                .as_str()
+                .unwrap(),
+        )
         .unwrap();
     assert_eq!(
         deliver(
@@ -496,9 +517,8 @@ async fn paged_context_retains_more_than_twenty_five_advice_records_across_check
     let read = hub
         .call(&mut alice, "board_issue_context", lookup.clone())
         .await;
-    let mut version = read["structuredContent"]["ticket"]["version"]
-        .as_i64()
-        .unwrap();
+    let version_payload = devagotchi_mcp::outputs::payload_of(&read);
+    let mut version = version_payload["ticket"]["version"].as_i64().unwrap();
     for batch in 0..2 {
         let decisions: Vec<Value> = (0..15).map(|i|json!({
             "id":format!("advice-{}",batch*15+i),"recommendation":format!("Verified recommendation {}",batch*15+i),
@@ -509,7 +529,9 @@ async fn paged_context_retains_more_than_twenty_five_advice_records_across_check
             "expected_version":version,"state_summary":format!("Batch {batch}"),"decisions":decisions
         })).await;
         assert!(!refused(&response), "{response}");
-        version = response["structuredContent"]["revision"].as_i64().unwrap();
+        version = devagotchi_mcp::outputs::payload_of(&response)["revision"]
+            .as_i64()
+            .unwrap();
     }
     let mut after = 0;
     let mut advice = Vec::new();
@@ -518,14 +540,17 @@ async fn paged_context_retains_more_than_twenty_five_advice_records_across_check
         query["after"] = json!(after);
         let read = hub.call(&mut alice, "board_issue_context", query).await;
         assert!(!refused(&read), "{read}");
-        for note in read["structuredContent"]["notes"].as_array().unwrap() {
+        for note in devagotchi_mcp::outputs::payload_of(&read)["notes"]
+            .as_array()
+            .unwrap()
+        {
             if note["kind"] == "issue.context" {
                 let context: ContextWrite =
                     serde_json::from_str(note["body"].as_str().unwrap()).unwrap();
                 advice.extend(context.decisions);
             }
         }
-        let Some(next) = read["structuredContent"]["next_after"].as_i64() else {
+        let Some(next) = devagotchi_mcp::outputs::payload_of(&read)["next_after"].as_i64() else {
             break;
         };
         assert!(next > after);

@@ -40,7 +40,7 @@ pub(crate) use hub::unexpected_response;
 pub(crate) use machines::join_line;
 pub use schema::{Machine, MachineUpdate};
 #[cfg(test)]
-pub(crate) use tools::{tool_names, tools};
+pub(crate) use tools::{tool_names, tools, typed_tools};
 
 #[cfg(test)]
 pub(crate) mod output_schema;

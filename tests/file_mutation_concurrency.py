@@ -22,6 +22,7 @@ import sys
 import tempfile
 import threading
 import time
+from mcp_payload import payload
 
 
 INITIALIZE_VERSION = '2025-11-25'
@@ -76,9 +77,7 @@ class Mcp:
 
     def call(self, name, arguments):
         result = self.rpc('tools/call', {'name': name, 'arguments': arguments})
-        body = result.get('structuredContent')
-        if body is None:
-            body = json.loads(result['content'][0]['text'])
+        body = payload(result)
         return {'ok': not result.get('isError', False), 'body': body}
 
     def stop(self):

@@ -51,6 +51,7 @@ from pathlib import Path
 from analytics_browser import start
 from clients_oauth import Callback
 from operator_browser import ROOT, Person, call, free_port, wait_ready
+from mcp_payload import payload
 
 
 class Connector:
@@ -155,7 +156,7 @@ def main() -> int:
         ai = Person(url)
         started = ai.tool("workflow_start", {"workflow": "get-started"})
         assert not started.get("isError"), started
-        workflow = started["structuredContent"]
+        workflow = payload(started)
         link, wid = workflow["link"], workflow["id"]
         assert link.startswith(f"{url}/go/dgw_"), link
         assert [s["kind"] for s in workflow["steps"]] == ["machine", "done"]
@@ -163,7 +164,7 @@ def main() -> int:
             status, _, preview = call(link)
             assert status == 200 and "<h1>Get started</h1>" in preview, preview
             assert "dvg-" not in preview and "/join/" not in preview, preview
-        listed = ai.tool("machines")["structuredContent"]["machines"]
+        listed = payload(ai.tool("machines"))["machines"]
         assert listed == [], listed
         print("PASS an AI started a workflow; previewing its link shows the steps and no code")
 
@@ -270,7 +271,7 @@ def main() -> int:
             # A second AI client: the AI starts "Connect ChatGPT"; the person, in the browser
             # ChatGPT will open, presses the page's button, and ChatGPT's own sign-in there
             # lands on this account. Its first call ticks the step on the open page.
-            second = ai.tool("workflow_start", {"workflow": "connect-chatgpt"})["structuredContent"]
+            second = payload(ai.tool("workflow_start", {"workflow": "connect-chatgpt"}))
             other = person.new_page()
             other.goto(second["link"])
             assert other.locator("#step-1").get_attribute("data-state") == "current"
@@ -292,7 +293,7 @@ def main() -> int:
             other.wait_for_selector("#step-1[data-state=done]", timeout=30_000)
             assert other.evaluate("window.__stayed") == "here", "the page reloaded"
             assert other.locator("#step-1 .fact").inner_text() == "ChatGPT is connected."
-            assert ai.tool("workflow_status", {"id": second["id"]})["structuredContent"]["state"] == "completed"
+            assert payload(ai.tool("workflow_status", {"id": second["id"]}))["state"] == "completed"
             consent.close()
             other.close()
             print("PASS a second AI client (ChatGPT) joined the same account from the page's steps; the step ticked in place")
@@ -303,13 +304,13 @@ def main() -> int:
             print("PASS a passkey kept the account, from the workflow's page")
 
             # 6. The AI sees it.
-            status = ai.tool("workflow_status", {"id": wid})["structuredContent"]
+            status = payload(ai.tool("workflow_status", {"id": wid}))
             states = [s["state"] for s in status["steps"]]
             assert states == ["done", "done"], status
             assert status["steps"][0]["fact"] == "desk is online.", status
             assert status["state"] == "completed", status
             refused = ai.tool("run", {"machine": "desk", "command": "echo from-the-link"})
-            assert refused.get("isError") and refused["structuredContent"]["code"] == "not_granted", refused
+            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
             print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
 
             # Without JavaScript: the finished link shows it is done, with no code; an open
@@ -320,7 +321,7 @@ def main() -> int:
             assert other.locator("#step-1").get_attribute("data-state") == "done"
             assert other.locator("#step-2").get_attribute("data-state") == "done"
             assert code not in other.content()
-            linux = ai.tool("workflow_start", {"workflow": "connect-linux"})["structuredContent"]["link"]
+            linux = payload(ai.tool("workflow_start", {"workflow": "connect-linux"}))["link"]
             other.goto(linux)
             assert other.locator("#check button").is_visible()
             other.locator("#check button").click()

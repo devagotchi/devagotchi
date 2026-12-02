@@ -31,7 +31,11 @@ async fn a_refused_board_call_leaves_one_line_with_its_code() {
         json!({"project": "alpha"}),
     )
     .await;
-    assert_eq!(bound["structuredContent"]["created"], true, "{bound}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&bound)["created"],
+        true,
+        "{bound}"
+    );
     let line = only_line(&audit, "board_bind").await;
     assert_eq!(
         (line.outcome.as_str(), line.operation_id.as_str()),
@@ -48,7 +52,10 @@ async fn a_refused_board_call_leaves_one_line_with_its_code() {
     )
     .await;
     assert_eq!(seated["isError"], true, "{seated}");
-    assert_eq!(seated["structuredContent"]["code"], "invalid");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&seated)["code"],
+        "invalid"
+    );
     assert_eq!(only_line(&audit, "board_list").await.outcome, "invalid");
 
     // No fence given and none known: `stale_fence`, with its line naming the ticket.
@@ -59,10 +66,8 @@ async fn a_refused_board_call_leaves_one_line_with_its_code() {
         json!({"project": "alpha", "title": "t"}),
     )
     .await;
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
     let done = tool(
         &url,
         "tok-member",
@@ -70,7 +75,11 @@ async fn a_refused_board_call_leaves_one_line_with_its_code() {
         json!({"project": "alpha", "id": id, "summary": "done"}),
     )
     .await;
-    assert_eq!(done["structuredContent"]["code"], "stale_fence", "{done}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&done)["code"],
+        "stale_fence",
+        "{done}"
+    );
     let line = only_line(&audit, "board_complete").await;
     assert_eq!(
         (line.outcome.as_str(), line.operation_id.as_str()),
@@ -85,7 +94,11 @@ async fn a_refused_board_call_leaves_one_line_with_its_code() {
         json!({"project": "alpha", "id": id, "depends_on": id, "kind": "sideways"}),
     )
     .await;
-    assert_eq!(dep["structuredContent"]["code"], "invalid", "{dep}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&dep)["code"],
+        "invalid",
+        "{dep}"
+    );
     assert_eq!(only_line(&audit, "board_dep").await.outcome, "invalid");
 
     // A wait on a board this account does not have: one line, with the refusal's code.
@@ -100,7 +113,9 @@ async fn a_refused_board_call_leaves_one_line_with_its_code() {
     let line = only_line(&audit, "board_wait").await;
     assert_eq!(
         line.outcome,
-        waited["structuredContent"]["code"].as_str().unwrap()
+        devagotchi_mcp::outputs::payload_of(&waited)["code"]
+            .as_str()
+            .unwrap()
     );
 }
 
@@ -123,12 +138,16 @@ async fn a_wait_is_one_line_however_long_it_held() {
         json!({"project": "alpha", "after_seq": 1000, "timeout_ms": 300}),
     )
     .await;
-    assert_eq!(waited["structuredContent"]["events"], json!([]), "{waited}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&waited)["events"],
+        json!([]),
+        "{waited}"
+    );
     assert_eq!(only_line(&audit, "board_wait").await.outcome, "ok");
     // A bind that made the board and a wait that answered are successes, never failures
     // (AU1: `created` and an approval's status go in the target, not the outcome).
     let usage = tool(&url, "tok-member", "get_usage_stats", json!({})).await;
-    let usage = &usage["structuredContent"];
+    let usage = &devagotchi_mcp::outputs::payload_of(&usage);
     assert_eq!(usage["calls"], 2, "{usage}");
     assert_eq!(usage["failed"], 0, "{usage}");
 }

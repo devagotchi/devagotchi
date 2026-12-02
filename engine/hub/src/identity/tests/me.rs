@@ -32,7 +32,7 @@ async fn ask(hub: &Hosted, ai: &mut Person, kind: &str) -> Value {
             }),
         )
         .await;
-    answer["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&answer)
 }
 
 async fn decide(hub: &Hosted, person: &Person, asked: &Value, allow: Option<&str>) {
@@ -76,7 +76,11 @@ async fn run(store: Option<&str>) {
     let bound = hub
         .call(&mut person, "board_bind", json!({ "project": "site" }))
         .await;
-    assert_eq!(bound["structuredContent"]["project"], "site", "{bound}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&bound)["project"],
+        "site",
+        "{bound}"
+    );
 
     // Signed out, the page is the sign-in that comes back to it.
     let out = hub.get("/app/me", None).await;

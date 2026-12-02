@@ -30,7 +30,7 @@ async fn each_account_imports_its_own_and_a_repeat_from_another_session_is_the_s
         assert_eq!(bound["isError"], false, "{bound}");
         let ticket = tool(&url, token, "board_create", create(origin())).await;
         assert_eq!(ticket["isError"], false, "{ticket}");
-        let ticket = ticket["structuredContent"].clone();
+        let ticket = devagotchi_mcp::outputs::payload_of(&ticket);
         let id = ticket["id"].as_str().unwrap().to_string();
         let view = tool(
             &url,
@@ -39,7 +39,7 @@ async fn each_account_imports_its_own_and_a_repeat_from_another_session_is_the_s
             json!({ "project": "demo", "id": id }),
         )
         .await;
-        let provenance = &view["structuredContent"]["provenance"];
+        let provenance = &devagotchi_mcp::outputs::payload_of(&view)["provenance"];
         assert_eq!(provenance["source"], origin(), "{view}");
         assert_eq!(
             provenance["recorded_by"], subject,
@@ -52,8 +52,15 @@ async fn each_account_imports_its_own_and_a_repeat_from_another_session_is_the_s
         let events = |token| tool(&url, token, "board_events", json!({ "project": "demo" }));
         let before = events(token).await;
         let again = tool(&url, token, "board_create", create(origin())).await;
-        assert_eq!(again["structuredContent"]["id"], id.as_str(), "{again}");
-        assert_eq!(again["structuredContent"]["version"], ticket["version"]);
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&again)["id"],
+            id.as_str(),
+            "{again}"
+        );
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&again)["version"],
+            ticket["version"]
+        );
 
         // Nobody names who recorded it, and a changed import is refused: nothing written.
         let mut forged = origin();
@@ -64,7 +71,7 @@ async fn each_account_imports_its_own_and_a_repeat_from_another_session_is_the_s
         changed["title"] = json!("A different scope");
         let refused = tool(&url, token, "board_create", changed).await;
         assert_eq!(refused["isError"], true, "{refused}");
-        let error = &refused["structuredContent"];
+        let error = &devagotchi_mcp::outputs::payload_of(&refused);
         assert_eq!(error["code"], "source_conflict", "{refused}");
         assert!(error["message"].as_str().unwrap().contains(&id), "{error}");
         assert!(
@@ -93,12 +100,17 @@ async fn each_account_imports_its_own_and_a_repeat_from_another_session_is_the_s
             let read = json!({ "project": "demo", "id": theirs });
             let read = tool(&url, token, "board_get", read).await;
             assert_eq!(read["isError"], true, "{read}");
-            assert_eq!(read["structuredContent"]["code"], "not_found", "{read}");
+            assert_eq!(
+                devagotchi_mcp::outputs::payload_of(&read)["code"],
+                "not_found",
+                "{read}"
+            );
         }
         let listed = tool(&url, token, "board_list", json!({ "project": "demo" })).await;
-        let sourced: Vec<&Value> = listed["structuredContent"]["tickets"]
+        let sourced_payload = devagotchi_mcp::outputs::payload_of(&listed);
+        let sourced: Vec<&Value> = sourced_payload["tickets"]
             .as_array()
-            .or_else(|| listed["structuredContent"].as_array())
+            .or_else(|| sourced_payload.as_array())
             .unwrap_or_else(|| panic!("{listed}"))
             .iter()
             .filter(|t| t["title"] == "Implement project scanner")

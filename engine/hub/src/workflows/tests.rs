@@ -115,7 +115,7 @@ fn site_dir(dir: &Path, edit: impl FnOnce(&mut Value)) -> PathBuf {
 async fn structured(hub: &Hosted, person: &mut Person, tool: &str, arguments: Value) -> Value {
     let answer = hub.call(person, tool, arguments).await;
     assert_ne!(answer["isError"], true, "{tool}: {answer}");
-    answer["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&answer)
 }
 
 async fn who(hub: &Hosted, person: &mut Person) -> (String, String) {
@@ -1291,7 +1291,11 @@ async fn a_waiting_tenant_gets_the_early_access_message() {
     ] {
         let answer = hub.call(&mut person, tool, arguments).await;
         assert_eq!(answer["isError"], true, "{tool}");
-        assert_eq!(answer["structuredContent"], expected, "{tool}");
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&answer),
+            expected,
+            "{tool}"
+        );
     }
 }
 

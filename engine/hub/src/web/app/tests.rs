@@ -32,7 +32,8 @@ async fn real_postgres_mcp_and_app_share_one_board_and_surface_storage_failures(
         .call(&mut alice, "board_list", json!({"project":"alpha"}))
         .await;
     assert!(!refused(&listed), "{listed}");
-    let id = listed["structuredContent"]["tickets"]
+    let id_payload = devagotchi_mcp::outputs::payload_of(&listed);
+    let id = id_payload["tickets"]
         .as_array()
         .unwrap_or_else(|| panic!("board_list shape: {listed}"))
         .iter()
@@ -79,7 +80,7 @@ pub(crate) async fn things_of(hub: &Hosted, person: &mut Person) -> String {
         .await;
     assert!(!refused(&added), "{added}");
     // It joins with its code, as `tenancy/tests/tenants.rs` enrolls one.
-    let added = &added["structuredContent"];
+    let added = &devagotchi_mcp::outputs::payload_of(&added);
     let stored = added["manual"]
         .as_str()
         .unwrap()
@@ -94,7 +95,8 @@ pub(crate) async fn things_of(hub: &Hosted, person: &mut Person) -> String {
         .call(person, "board_bind", json!({ "project": "alpha" }))
         .await;
     assert!(!refused(&bound), "{bound}");
-    let me: Value = hub.call(person, "whoami", json!({})).await["structuredContent"].clone();
+    let me: Value =
+        devagotchi_mcp::outputs::payload_of(&hub.call(person, "whoami", json!({})).await);
     let made = hub
         .call(
             person,

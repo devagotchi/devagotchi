@@ -39,7 +39,7 @@ async fn api(
 
 async fn subject_of(hub: &Hosted, person: &mut Person) -> String {
     let me = hub.call(person, "whoami", json!({})).await;
-    me["structuredContent"]["subject"]
+    devagotchi_mcp::outputs::payload_of(&me)["subject"]
         .as_str()
         .expect("whoami names the subject")
         .to_string()
@@ -146,7 +146,7 @@ async fn run(store: Option<&str>) {
 
     // Bob's AI sees the organisation and its project, and works it.
     let me = hub.call(&mut bob, "whoami", json!({})).await;
-    let seen = &me["structuredContent"];
+    let seen = &devagotchi_mcp::outputs::payload_of(&me);
     assert!(
         seen["boards"]
             .as_array()
@@ -226,7 +226,7 @@ async fn run(store: Option<&str>) {
     assert!(gone.to_string().contains("unknown_board"), "{gone}");
     let me = hub.call(&mut bob, "whoami", json!({})).await;
     assert!(
-        !me["structuredContent"]["boards"]
+        !devagotchi_mcp::outputs::payload_of(&me)["boards"]
             .as_array()
             .unwrap()
             .contains(&json!("acme/site"))
@@ -365,10 +365,8 @@ async fn pages(store: Option<&str>) {
             json!({ "project": "acme/site", "title": "Landing page" }),
         )
         .await;
-    let ticket = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let ticket_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let ticket = ticket_payload["id"].as_str().unwrap().to_string();
     let here = format!("/app/tickets/acme%2Fsite/{ticket}");
     let (status, _) = Hosted::text(hub.get(&here, Some(&bob.cookie)).await).await;
     assert_eq!(status, 200);

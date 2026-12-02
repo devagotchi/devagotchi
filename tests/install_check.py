@@ -37,6 +37,7 @@ import tempfile
 import threading
 import time
 import tomllib
+from mcp_payload import payload
 
 RELEASE = 'https://github.com/devagotchi/devagotchi/releases/latest/download/'
 WINDOWS = os.name == 'nt'
@@ -197,7 +198,7 @@ class Mcp:
     def tool(self, name, arguments):
         result = self.rpc('tools/call', {'name': name, 'arguments': arguments})
         assert not result.get('isError'), result
-        return result['structuredContent']
+        return payload(result)
 
     def why(self):
         return b''.join(l for l in self.stderr if l).decode(errors='replace')

@@ -84,7 +84,7 @@ re-checked when the milestone that relies on them is built.
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | TOK1 | **Measure.** Each call records answer bytes, argument bytes, duration and estimated tokens (text and images separately) on both surfaces (`interfaces/mcp/src/recent.rs`, `ToolCall`, the hub's `ops/audit/details`, `UsageTally` sums); `get_usage_stats` and `get_recent_tool_calls` report them; the tools/list and instructions size per surface is measured and reported; a shrink-only budget test per surface (beside `pattern.rs::check_tools` and `engine/hub/src/mcp/output_schema.rs`) | none | the budget test fails when a description grows; a recorded baseline of every number in this plan | done (B4) |
-| TOK2 | **One payload per answer** (decision 2, after the operator's yes): an answer wrapper replacing rmcp's `Json<T>` on both surfaces, refusals as `isError` with the same JSON text, `outputSchema` dropped; `mcp-tools.md` O1 and README G4 rewritten; `tests/mcp_protocol.py` updated | TOK1 | each tool's answer is one text block; bytes per answer halved in TOK1's numbers; Claude Code and Codex probes read the data | pending |
+| TOK2 | **One payload per answer** (decision 2, after the operator's yes): an answer wrapper replacing rmcp's `Json<T>` on both surfaces, refusals as `isError` with the same JSON text, `outputSchema` dropped; `mcp-tools.md` O1 and README G4 rewritten; `tests/mcp_protocol.py` updated | TOK1 | each tool's answer is one text block; bytes per answer halved in TOK1's numbers; Claude Code and Codex probes read the data | done (B4) |
 | TOK3 | **Lean list:** schema field docs only where a field is not self-explaining, developer notes out of schemas, `$schema` keys and repeated `$defs` removed, each description at most 400 characters with its search words first, server instructions at most 2,000 characters and never repeating a description, tools in a fixed order | TOK1 | the budget test's baseline lowered with the before and after; no description over 400 characters | pending |
 | TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | pending |
 | TOK5 | **Images by budget:** `read_image` (and document page images) downscale to `max_tokens` (default 1,568) or `fidelity: high` (4,784), never upscale, report `width`, `height` and `visual_tokens` | TOK1 | a 4000×3000 image comes back at most 1,568 visual tokens; the reported count matches the formula | pending |
@@ -112,6 +112,13 @@ instructions as sent, tokens estimated at four characters):
 Bytes per answer as sent (`representative_answers_weigh_what_the_plan_records`,
 `interfaces/mcp/src/cost.rs`): `operation_read` of four 1 KiB frames 21,010; `read_file`'s
 first page of a long text file (24 KiB default) 50,674; `list_directory` of 50 entries 8,610.
+
+**TOK2, one payload per answer** (B4, approved 2026-12-02): no `structuredContent`, no
+`outputSchema`. tools/list: `devagotchi mcp` 142,702 to 66,551 bytes, the hub 311,197 to
+141,667. Bytes per answer: `operation_read` 21,010 to 10,621; `read_file` 50,674 to 25,557;
+`list_directory` 8,610 to 4,638. Held by `check_tools` O1, both surfaces' schema tests, the hub
+harness (`assert_result`), `tests/mcp_protocol.py` (no tool declares an output schema; a refusal
+is one text block) and the adapter and hub probes (an answer with `structuredContent` fails).
 
 ## Delivery
 

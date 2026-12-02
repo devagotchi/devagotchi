@@ -1,5 +1,6 @@
 """Original AgenticFF live-board behavior through actual browser, MCP and owner forms."""
 import re
+from mcp_payload import payload
 
 
 def live_board(original, ai, url, email, password):
@@ -7,7 +8,7 @@ def live_board(original, ai, url, email, password):
     def tool(name, **args):
         answer = ai.tool(name, {"project": "alpha", **args})
         assert not answer.get("isError"), answer
-        return answer["structuredContent"]
+        return payload(answer)
 
     page = original.context.new_page()
     page.set_viewport_size({"width": 1280, "height": 600})

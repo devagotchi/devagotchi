@@ -10,10 +10,9 @@ async fn workflow_board_exposes_leases_dependencies_and_completed_work_without_c
     let hub = or_skip!(hosted());
     let mut alice = hub.first_connect("Claude").await;
     let bob = hub.first_connect("Codex").await;
-    let owner = hub.call(&mut alice, "whoami", json!({})).await["structuredContent"]["subject"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let owner_payload =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut alice, "whoami", json!({})).await);
+    let owner = owner_payload["subject"].as_str().unwrap().to_owned();
     let boards = hub.hub.boards.clone();
     let account = owner.clone();
     let board = tokio::task::spawn_blocking(move || {
