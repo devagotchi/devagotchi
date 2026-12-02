@@ -1,6 +1,7 @@
-//! `read_pdf`, `write_pdf` and `edit_pdf` end to end: a broker whose render child is this
-//! binary (`devagotchi render`), its grant, the font pack committed in the repository, and
-//! the commit. The broker's own refusals (deadline, memory cap, the gate) are tested with a
+//! `read_pdf`, `write_pdf` and `edit_pdf`, and `read_xlsx`, `write_xlsx` and `edit_xlsx`, end
+//! to end: a broker whose render child is this binary (`devagotchi render`), its grant, the
+//! font pack committed in the repository, and the commit. The broker's own refusals
+//! (deadline, memory cap, the gate) are tested with a
 //! stand-in child in `engine/machine-engine/src/broker/tests/documents.rs`; this proves the
 //! real child answers what the broker asks.
 //!
@@ -13,7 +14,8 @@ use std::path::Path;
 
 use devagotchi_contracts::{
     DocumentWritten, PdfContent, PdfEditInput, PdfOperation, PdfPageImage, PdfReadInput,
-    PdfWriteInput, RequestBody, ResponseBody,
+    PdfWriteInput, RequestBody, ResponseBody, XlsxCell, XlsxContent, XlsxDates, XlsxEditInput,
+    XlsxReadInput, XlsxSheetRows, XlsxValues, XlsxWriteInput,
 };
 use devagotchi_machine_engine::broker::Broker;
 
@@ -152,4 +154,162 @@ async fn a_pdf_is_written_read_drawn_and_edited_through_the_broker_and_its_child
     );
     assert!(merged.created);
     assert_eq!(merged.pages, Some(4));
+}
+
+// The Excel jobs, the same way (the documents plan's DOC3).
+
+async fn read_xlsx(broker: &Broker, path: &str, range: Option<&str>) -> XlsxContent {
+    let answer = broker
+        .handle(RequestBody::XlsxRead(XlsxReadInput {
+            path: path.into(),
+            sheet: None,
+            range: range.map(str::to_owned),
+            offset: 0,
+            length: 100,
+            values: XlsxValues::Both,
+            dates: XlsxDates::Iso,
+            deadline_ms: 60_000,
+        }))
+        .await
+        .unwrap();
+    match answer {
+        ResponseBody::Xlsx(content) => content,
+        other => panic!("{}", other.kind()),
+    }
+}
+
+fn edit_xlsx(path: &str, range: &str, value: f64, expected_sha256: Option<String>) -> RequestBody {
+    RequestBody::XlsxEdit(XlsxEditInput {
+        path: path.into(),
+        range: range.into(),
+        rows: vec![vec![Some(XlsxCell::Number(value))]],
+        literal_strings: false,
+        output_path: None,
+        overwrite: false,
+        expected_sha256,
+        deadline_ms: 60_000,
+    })
+}
+
+#[tokio::test]
+async fn a_workbook_is_written_read_and_edited_through_the_broker_and_its_child() {
+    let directory = tempfile::tempdir().unwrap();
+    let workspace = dunce::canonicalize(directory.path()).unwrap();
+    let broker = broker(&workspace);
+    let made = written(
+        broker
+            .handle(RequestBody::XlsxWrite(XlsxWriteInput {
+                path: "book.xlsx".into(),
+                sheets: vec![
+                    XlsxSheetRows {
+                        name: "Totals".into(),
+                        rows: vec![
+                            vec![
+                                Some(XlsxCell::Text("a".into())),
+                                Some(XlsxCell::Number(2.0)),
+                            ],
+                            vec![
+                                Some(XlsxCell::Text("b".into())),
+                                Some(XlsxCell::Text("=B1*3".into())),
+                            ],
+                        ],
+                    },
+                    XlsxSheetRows {
+                        name: "Notes".into(),
+                        rows: vec![vec![Some(XlsxCell::Text("Καλημέρα, Привет".into()))]],
+                    },
+                ],
+                source_path: None,
+                literal_strings: false,
+                overwrite: false,
+                expected_sha256: None,
+                deadline_ms: 60_000,
+            }))
+            .await
+            .unwrap(),
+    );
+    assert!(made.created);
+    assert_eq!(
+        (made.sheets, made.cells, made.pages),
+        (Some(2), Some(5), None)
+    );
+    let content = read_xlsx(&broker, "book.xlsx", None).await;
+    assert_eq!(content.sha256, made.sha256);
+    assert_eq!(content.sheet, "Totals");
+    let order: Vec<_> = content.sheets.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(order, ["Totals", "Notes"]);
+    assert_eq!(content.formulas[0].formula, "=B1*3");
+    assert_eq!(
+        read_xlsx(&broker, "book.xlsx", Some("Notes")).await.rows,
+        "\"Καλημέρα, Привет\""
+    );
+
+    // In place, guarded by what was read; a stale checksum changes nothing.
+    let stale = broker
+        .handle(edit_xlsx(
+            "book.xlsx",
+            "Totals!B1",
+            5.0,
+            Some("0".repeat(64)),
+        ))
+        .await
+        .unwrap_err();
+    assert_eq!(stale.code, "changed_since_read", "{stale}");
+    let changed = written(
+        broker
+            .handle(edit_xlsx(
+                "book.xlsx",
+                "Totals!B1",
+                5.0,
+                Some(made.sha256.clone()),
+            ))
+            .await
+            .unwrap(),
+    );
+    assert!(!changed.created);
+    assert_eq!(changed.cells, Some(1));
+    let after = read_xlsx(&broker, "book.xlsx", Some("Totals!A1:B1")).await;
+    assert_eq!(after.rows, "a,5");
+    assert_eq!(after.sha256, changed.sha256);
+
+    // From a CSV file, into a new workbook; a damaged workbook is refused, never a crash.
+    std::fs::write(workspace.join("rows.csv"), "id,name\n1,\"x, y\"\n").unwrap();
+    let from_csv = written(
+        broker
+            .handle(RequestBody::XlsxWrite(XlsxWriteInput {
+                path: "imported.xlsx".into(),
+                sheets: vec![XlsxSheetRows {
+                    name: "Imported".into(),
+                    rows: Vec::new(),
+                }],
+                source_path: Some("rows.csv".into()),
+                literal_strings: false,
+                overwrite: false,
+                expected_sha256: None,
+                deadline_ms: 60_000,
+            }))
+            .await
+            .unwrap(),
+    );
+    assert_eq!(from_csv.cells, Some(4));
+    let imported = read_xlsx(&broker, "imported.xlsx", None).await;
+    assert_eq!(
+        (imported.sheet.as_str(), imported.rows.as_str()),
+        ("Imported", "id,name\n1,\"x, y\"")
+    );
+    std::fs::write(workspace.join("broken.xlsx"), b"PK\x03\x04 not a workbook").unwrap();
+    let damaged = broker
+        .handle(RequestBody::XlsxRead(XlsxReadInput {
+            path: "broken.xlsx".into(),
+            sheet: None,
+            range: None,
+            offset: 0,
+            length: 10,
+            values: XlsxValues::Cached,
+            dates: XlsxDates::Iso,
+            deadline_ms: 60_000,
+        }))
+        .await
+        .unwrap_err();
+    assert_eq!(damaged.code, "document_damaged", "{damaged}");
 }

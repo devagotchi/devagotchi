@@ -166,9 +166,9 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
 broker_tools = ["approval_request", "approval_wait", "connection_call", "connections", "create_directory", "delete_file", "dictionary_get", "edit_file", "get_config", "get_file_info", "get_recent_tool_calls",
                 "get_usage_stats", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
-                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
+                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
-                "write_file", "write_pdf", "edit_pdf"]
+                "write_file", "write_pdf", "edit_pdf", "write_xlsx", "edit_xlsx"]
 board_tools = [t for t in tools if t.startswith("board_")]
 access_tools = ["capabilities_list", "machines_list", "my_grants", "request_access", "wait_for_access"]
 check("tools", [t for t in tools if not t.startswith("board_")] == sorted(broker_tools + access_tools) and len(board_tools) == 24,
@@ -432,6 +432,24 @@ if args.run_broker and args.run_dir:
     is_error, damaged = call("read_pdf", {"machine": args.run_broker, "path": moved_file})
     check("read_pdf refuses what is not a PDF, saying what to do next", is_error
           and damaged.get("code") == "document_damaged" and damaged.get("next"), json.dumps(damaged)[:200])
+    # Excel workbooks, the same way: the broker's child reads, writes and edits; the hub names
+    # the machine.
+    book_file = os.path.join(args.run_dir, "devagotchi-probe.xlsx")
+    is_error, book = call("write_xlsx", {"machine": args.run_broker, "path": book_file,
+                                         "sheets": [{"name": "Totals", "rows": [["item", "total"], ["a", 2]]}]})
+    check("write_xlsx makes a workbook through the hub", not is_error and book.get("created") is True
+          and book.get("sheets") == 1 and book.get("cells") == 4 and os.path.exists(book_file), json.dumps(book)[:200])
+    is_error, cells = call("read_xlsx", {"machine": args.run_broker, "path": book_file, "range": "Totals!A1:B2"})
+    check("read_xlsx reads the cells as a table", not is_error and cells.get("rows") == "item,total\na,2"
+          and cells.get("sha256") == book.get("sha256"), json.dumps(cells)[:200])
+    is_error, changed = call("edit_xlsx", {"machine": args.run_broker, "path": book_file, "range": "Totals!B2",
+                                           "rows": [[5]], "expected_sha256": cells.get("sha256")})
+    check("edit_xlsx writes a cell, guarded by the sha256 read_xlsx gave", not is_error
+          and changed.get("cells") == 1 and changed.get("created") is False, json.dumps(changed)[:200])
+    is_error, past = call("read_xlsx", {"machine": args.run_broker, "path": book_file, "range": "Totals!XFE1"})
+    check("read_xlsx refuses a cell past column XFD, naming the bound", is_error
+          and past.get("code") == "document_limit" and "MAX_XLSX_COLUMNS" in past.get("message", ""),
+          json.dumps(past)[:200])
     # The machine itself: its settings, and its processes.
     is_error, config = call("get_config", {"machine": args.run_broker})
     check("get_config reads the broker's settings", not is_error and config.get("exec_policy") == "account"

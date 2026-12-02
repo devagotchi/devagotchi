@@ -1,11 +1,12 @@
-//! Documents (`.ai/patterns/documents.md`): `read_pdf`, `write_pdf` and `edit_pdf`, each one
-//! request to this user's broker, which resolves every path, runs the job in its render child
+//! Documents (`.ai/patterns/documents.md`): `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`,
+//! `write_xlsx` and `edit_xlsx`, each one request to this user's broker, which resolves every path, runs the job in its render child
 //! and commits the result. A refusal carries `next` from the contracts' one table
 //! (`DocumentRefusal::of`), as the hub's tools will (DOC5).
 
 use devagotchi_contracts::{
     BridgeError, DocumentRefusal, DocumentWritten, PdfContent, PdfEditInput, PdfReadInput,
-    PdfWriteInput, RequestBody, ResponseBody, describe,
+    PdfWriteInput, RequestBody, ResponseBody, XlsxContent, XlsxEditInput, XlsxReadInput,
+    XlsxWriteInput, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -89,6 +90,78 @@ impl BridgeAdapter {
         context: RequestContext<RoleServer>,
     ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
         match self.request(RequestBody::PdfEdit(input), context).await {
+            Ok(ResponseBody::DocumentWritten(written)) => Ok(Json(written)),
+            Ok(other) => Err(refused(Json(unexpected("document_written", &other)))),
+            Err(error) => Err(refused(error)),
+        }
+    }
+
+    #[tool(
+        name = "read_xlsx",
+        description = describe::READ_XLSX,
+        title = "Read an Excel workbook",
+        annotations(
+            title = "Read an Excel workbook",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn read_xlsx(
+        &self,
+        Parameters(input): Parameters<XlsxReadInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<XlsxContent>, Json<DocumentRefusal>> {
+        match self.request(RequestBody::XlsxRead(input), context).await {
+            Ok(ResponseBody::Xlsx(content)) => Ok(Json(content)),
+            Ok(other) => Err(refused(Json(unexpected("xlsx", &other)))),
+            Err(error) => Err(refused(error)),
+        }
+    }
+
+    #[tool(
+        name = "write_xlsx",
+        description = describe::WRITE_XLSX,
+        title = "Write an Excel workbook",
+        annotations(
+            title = "Write an Excel workbook",
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = false
+        )
+    )]
+    async fn write_xlsx(
+        &self,
+        Parameters(input): Parameters<XlsxWriteInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
+        match self.request(RequestBody::XlsxWrite(input), context).await {
+            Ok(ResponseBody::DocumentWritten(written)) => Ok(Json(written)),
+            Ok(other) => Err(refused(Json(unexpected("document_written", &other)))),
+            Err(error) => Err(refused(error)),
+        }
+    }
+
+    #[tool(
+        name = "edit_xlsx",
+        description = describe::EDIT_XLSX,
+        title = "Edit an Excel workbook's cells",
+        annotations(
+            title = "Edit an Excel workbook's cells",
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = false
+        )
+    )]
+    async fn edit_xlsx(
+        &self,
+        Parameters(input): Parameters<XlsxEditInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
+        match self.request(RequestBody::XlsxEdit(input), context).await {
             Ok(ResponseBody::DocumentWritten(written)) => Ok(Json(written)),
             Ok(other) => Err(refused(Json(unexpected("document_written", &other)))),
             Err(error) => Err(refused(error)),

@@ -35,6 +35,15 @@ lopdf = { version = "=0.47.0", default-features = false }
 # One page drawn as a PNG (`src/pdf/read.rs`, `page_image`). Pure Rust; its README says a
 # hostile file can still time out or exhaust memory, so it runs in the render child only.
 hayro = { version = "=0.9.0" }
+# Cells, formulas, dates and merged ranges (`src/xlsx/read.rs`). No default features; `chrono`
+# turns a date cell into a date. A hardening release (RUSTSEC-2026-0436 fixed in 0.38).
+calamine = { version = "=0.39.0", default-features = false, features = ["chrono"] }
+# A new workbook (`src/xlsx/write.rs`). Write only; no default features.
+rust_xlsxwriter = { version = "=0.105.0", default-features = false }
+# The sheet and shared-strings parts an Excel edit patches (`src/xlsx/edit.rs`), through
+# `src/package/`. It resolves only predefined entities and has no depth limit: the edit counts
+# (`MAX_XML_DEPTH`). RUSTSEC-2026-0194/-0195 fixed in 0.41.
+quick-xml = { version = "=0.42.0" }
 
 [dev-dependencies]
 tempfile = { workspace = true }

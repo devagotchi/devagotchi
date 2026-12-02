@@ -185,6 +185,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Reads a PDF's text page by page, makes a new PDF from markdown, and deletes, inserts, rotates or merges its pages.",
             ),
             (
+                &["read_xlsx", "write_xlsx", "edit_xlsx"],
+                "Reads an Excel sheet's cells as a table, makes a new workbook, and writes cells into one, keeping its styles, charts and comments.",
+            ),
+            (
                 &["write_file", "edit_file"],
                 "Writes a file whole, never half-written, or replaces exact text in one.",
             ),

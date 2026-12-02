@@ -124,6 +124,10 @@ impl Broker {
             | FileOperation::Move(_)
             | FileOperation::Delete(_)
             | FileOperation::PdfRead(_)
+            // An Excel job names no file beyond what its input names (`FileOperation::paths`).
+            | FileOperation::XlsxRead(_)
+            | FileOperation::XlsxWrite(_)
+            | FileOperation::XlsxEdit(_)
             | FileOperation::SearchStart(_) => Ok(Named::default()),
         }
     }
@@ -247,7 +251,12 @@ impl Broker {
         }
         let mut request = checked.operation.clone().request();
         match &checked.operation {
-            FileOperation::PdfRead(_) | FileOperation::PdfWrite(_) | FileOperation::PdfEdit(_) => {
+            FileOperation::PdfRead(_)
+            | FileOperation::PdfWrite(_)
+            | FileOperation::PdfEdit(_)
+            | FileOperation::XlsxRead(_)
+            | FileOperation::XlsxWrite(_)
+            | FileOperation::XlsxEdit(_) => {
                 self.on_documents_granted(
                     request,
                     Granted {

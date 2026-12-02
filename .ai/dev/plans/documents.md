@@ -213,6 +213,68 @@
 - Acceptance: the canonical tests; the Go bridge's five fixed bugs each have a test (range
   sheet, sheet order, whole-sheet range, dimension, column bound); an edit keeps a chart and a
   comment byte for byte (fixture from rust_xlsxwriter).
+- State: built on `increment-330/documents-excel` (local commit, not pushed), on every surface
+  the PDF tools have: `devagotchi mcp`, a hub, and a hub with its own accounts (DOC5 and DOC6's
+  rows, done here for Excel).
+  - Contracts (`documents/xlsx.rs`): `XlsxReadInput`, `XlsxContent` (with `XlsxSheet`,
+    `XlsxFormula`), `XlsxWriteInput` (with `XlsxSheetRows`), `XlsxEditInput`; a cell is
+    `XlsxCell` (untagged: number, boolean, text; null for none). The bounds in `mod.rs`:
+    `MAX_XLSX_ROWS`, `MAX_XLSX_COLUMNS` (the grid, XFD), `MAX_XLSX_SHEETS` (256),
+    `MAX_XLSX_READ_ROWS` (1000, default 100), `MAX_XLSX_TEXT_BYTES` (128 KiB),
+    `MAX_XLSX_WRITE_CELLS` (1,000,000), `MAX_XLSX_CELL_CHARS` (32,767, Excel's own),
+    `MAX_XLSX_SOURCE_BYTES` (16 MiB). The variants in every table (`RequestBody`, `held_for`,
+    `ResponseBody::Xlsx`, `kind`, `REQUEST_METHODS`, `target`/`caller`/`caller_slot`,
+    `describe.rs` and `BROKER_TOOLS`, the exporter), regenerated; `FileOperation` gains
+    `XlsxRead`, `XlsxWrite`, `XlsxEdit` at remote file access 2 (pattern D10), with `paths()`
+    (`path`, a CSV `source_path`, `output_path`), `action()`, `require_guard()` (as the PDF
+    writes), `version()` and `held_for()`. `DocumentWritten` gains `sheets` and `cells`.
+  - `engine/documents/src/xlsx/`: `read.rs` (calamine's cell reader, streamed: no sheet is
+    held whole; every part calamine reads whole is first read through `package`'s `take`),
+    `write.rs` (rust_xlsxwriter; the creation date is the broker's `today`), `edit.rs` (the
+    shared strings, the calculation chain and the package rewrite) with `sheet.rs` (the sheet
+    part's layout by byte span, and the patch), `book.rs` (which part is which sheet, from the
+    relationships), `reference.rs` (cells and ranges), `table.rs` (CSV out and in), `xml.rs`
+    (quick-xml walked under `MAX_XML_DEPTH`); `render/xlsx.rs` (rows travel as a frame file,
+    never in the job's header). The broker: `broker/documents/xlsx.rs`. The local tools in
+    `adapter/documents_tools.rs` (`read_xlsx` in `UNTRUSTED`); the hub's in
+    `machines/documents/xlsx/` (a sub-domain, `mcp.rs` beside it holding the PDF three);
+    scopes (`read_xlsx` `FilesRead`, the other two `FilesWrite`), `identity/model.rs` rows,
+    `mcp/callers/start.rs`, and every list (landing popups, `site.json`, the machines skill,
+    `tests/hub_probe.py`, `tests/mcp_protocol.py`, `tests/adapter_documents_probe.py`, the
+    parity doc, `mcp-tools.md`, the lexicon, `CHANGELOG.md`).
+  - Where this differs from the list above, and why: every input carries `deadline_ms` (as at
+    DOC2); `XlsxContent` adds `range` (the cells answered), `formulas` (with `values: both`),
+    `next_offset` and `sha256`, and its `rows` is a CSV table (DOC7's compact table; a row's
+    trailing empty cells left out); `XlsxWriteInput` adds `expected_sha256` (the account guard
+    needs it, as `write_pdf`'s does) and its `source_path` is a CSV filling one sheet, which
+    `sheets` may name; `XlsxEditInput` adds `literal_strings`, `output_path`, `overwrite` and
+    `deadline_ms` (D1: in place or into `output_path`), and its range may also be one cell
+    (`Sheet!B2`), from which the rows go; a range must name its sheet. An edit touches two
+    parts besides the sheet and the shared strings, to drop the calculation chain's
+    references: the workbook's relationships and `[Content_Types].xml`. A workbook with no
+    shared strings part gets inline strings (`t="inlineStr"`) rather than a new part. An edit
+    that would split a shared or array formula from its cells is refused `invalid_request`. A
+    new cell takes its row's style (`customFormat`), else its column's.
+  - Tests: `src/xlsx/tests/{read,write,edit}.rs` (the canonical three per verb; the Go
+    bridge's five bugs: `the_sheet_named_in_a_range_wins_over_the_requests_sheet`,
+    `sheets_are_written_in_the_order_given`, `a_sheets_name_alone_is_the_whole_sheet_not_a_cell`,
+    `the_dimension_covers_the_cells_the_sheet_then_holds`,
+    `a_range_past_column_xfd_refuses_document_limit_naming_the_bound` and
+    `rows_past_column_xfd_or_past_their_range_are_refused`; a chart and a comment kept byte for
+    byte, by CRC, size and method, with every other part:
+    `an_edit_keeps_a_chart_a_comment_and_every_other_part_byte_for_byte`); the frames in
+    `render/tests.rs`; the broker's refusals before a child starts
+    (`broker/tests/documents.rs`); the real child end to end (`runtime/devagotchi/tests/documents_broker.rs`)
+    and through an account's grant (`documents_account.rs`); the contracts' tables and the
+    grant's paths and guards; the hub on Postgres (`agenticff/http/tests/access_documents_xlsx.rs`).
+  - Not done here: formulas are stored, never computed (a non-goal): a formula `edit_xlsx`
+    writes has no cached value until a spreadsheet program recalculates it, so read it with
+    `values: formulas`; `get_file_info` adding sheets (D1); `read_file` on `.xlsx` (DOC7).
+  - Remote file access stays at 2 for the Excel verbs, as pattern D10 says: a broker built
+    before this change answers 2 but cannot parse an Excel invocation, so an account hub
+    sending it one gets that broker's parse error, not `machine_update_required` (not tried
+    here). Nothing is released between DOC6 and this; a version 3 would be the change if the
+    operator wants the gate exact.
 
 ### DOC4: Word (`read_docx`, `write_docx`, `edit_docx`)
 
@@ -390,9 +452,23 @@
   --all-targets`, `cargo deny check`, `api-codegen --check`, `generate-contracts --check` and
   `bebop check --all` pass. CI has not run this branch.
 
+- DOC3 (increment 330, 2026-12-02), on the maintainer's Windows 11 machine, every build at
+  `-j 2`; the full workspace suite was not run here (CI runs it). `cargo test` of contracts
+  (56), documents (79), machine-engine (195 passed, 2 ignored: the re-run children) and mcp
+  (41) passed; the hub's `machines::` tests 130 passed, and its landing, `api_keys`,
+  `mcp::tests` and `identity::tests` filters passed; the runtime's `documents_broker` (2) and
+  `documents_account` (3), with the real `devagotchi render`, passed. No
+  `DEVAGOTCHI_TEST_POSTGRES_URL`: `access_documents_xlsx.rs` compiles and only CI runs it.
+  `cargo fmt --check`, `cargo check --workspace --all-targets` (desktop excluded),
+  `cargo deny check` (advisories, bans, licenses, sources ok; `cfb` now in two versions,
+  warned), `api-codegen --check`, `generate-contracts --check` and `bebop check --all`
+  pass. Python probes checked for syntax only; the e2e harness was not run. CI has not run
+  this branch.
+
 ## Delivery
 
-DOC6 (with the parity plan's P13): committed on `increment-328/account-hub-documents`, not
+DOC3 (Excel, on every surface): committed on `increment-330/documents-excel`, not pushed; no
+PR. DOC6 (with the parity plan's P13): committed on `increment-328/account-hub-documents`, not
 pushed; no PR. DOC0 merged as #315. This revision (research and corrections): implementation in progress.
 DOC1's code half merged as #321, the font half as #322. DOC2 merged as #324. DOC5 (the PDF
 three through a hub): committed on `increment-327/documents-hub-tools`, not pushed; no PR.

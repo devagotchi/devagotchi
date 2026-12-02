@@ -272,6 +272,15 @@
       "additionalProperties": false,
       "description": "What `write_pdf` and `edit_pdf` wrote (and every document write and edit, pattern D6).",
       "properties": {
+        "cells": {
+          "description": "Cells the write or edit put (Excel).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "created": {
           "description": "Whether the file was created.",
           "type": "boolean"
@@ -292,6 +301,15 @@
         "sha256": {
           "description": "SHA-256 of the whole file: pass it as `expected_sha256` next time.",
           "type": "string"
+        },
+        "sheets": {
+          "description": "Sheets in the workbook written (Excel).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "size": {
           "description": "Its size in bytes.",
@@ -2711,6 +2729,384 @@
           "type": "string"
         }
       ]
+    },
+    "XlsxCell": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "One cell a write or an edit puts: a number, a boolean, text, or null for none. Text that\nstarts with `=` is a formula unless `literal_strings`."
+    },
+    "XlsxContent": {
+      "additionalProperties": false,
+      "description": "What `read_xlsx` read.",
+      "properties": {
+        "formulas": {
+          "description": "With `values: both`, each formula among these cells, in order.",
+          "items": {
+            "$ref": "#/$defs/XlsxFormula"
+          },
+          "type": "array"
+        },
+        "from_row": {
+          "description": "The first row in `rows`, counted from 1 as Excel numbers rows (0 when none).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "merged": {
+          "description": "The merged ranges that touch these cells (`A1:B2`); a merged range's value is in its\nfirst cell.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_offset": {
+          "description": "Pass as `offset` to read on; absent once the range's last row was read.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "The workbook's canonical path.",
+          "type": "string"
+        },
+        "range": {
+          "description": "The cells this answer holds (`A1:C10`); empty when it holds none.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "The cells, a row per line, as CSV (RFC 4180): a cell holding a comma, a quote or a\nline break is quoted, a quote doubled; an empty cell is empty. Numbers are as stored\n(`3`, `0.25`), booleans `TRUE`/`FALSE`, errors as Excel shows them (`#DIV/0!`).",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the whole file: pass it as `expected_sha256` to edit_xlsx.",
+          "type": "string"
+        },
+        "sheet": {
+          "description": "The sheet read.",
+          "type": "string"
+        },
+        "sheets": {
+          "description": "Every sheet, in the workbook's order, with the rows and columns it uses (from A1 to\nits last cell holding a value).",
+          "items": {
+            "$ref": "#/$defs/XlsxSheet"
+          },
+          "type": "array"
+        },
+        "truncated": {
+          "description": "The answer stopped at its size bound inside a row: that row is cut, and `next_offset`\ngoes past it (read fewer columns to see all of it).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "sheet",
+        "sheets",
+        "range",
+        "from_row",
+        "rows",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "XlsxDates": {
+      "description": "How a date cell shows in a read.",
+      "oneOf": [
+        {
+          "const": "iso",
+          "description": "ISO 8601: a date alone when it has no time of day.",
+          "type": "string"
+        },
+        {
+          "const": "serial",
+          "description": "Excel's serial day number.",
+          "type": "string"
+        }
+      ]
+    },
+    "XlsxEditInput": {
+      "additionalProperties": false,
+      "description": "`edit_xlsx`: rows written into a range of an existing workbook, in place or into\n`output_path`. Only that sheet (and the shared strings) change; every other part of the\nfile (charts, comments, images, styles, other sheets) is kept byte for byte.",
+      "properties": {
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 `path` was read at (read_xlsx's `sha256`): a file changed since is not\nedited.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "literal_strings": {
+          "description": "Write text starting with `=` as text, never as a formula.",
+          "type": "boolean"
+        },
+        "output_path": {
+          "description": "Write the result here instead of replacing `path`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "description": "Replace a file already at `output_path`; without it an existing one is refused.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "The workbook to change (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        },
+        "range": {
+          "description": "Where the rows go: `Sheet!B2` (from that cell), `Sheet!A1:C10` (from its first cell,\nand no row or column past it), or a sheet's name alone (from A1). Quote a name with\nspaces: `'My sheet'!A1`.",
+          "type": "string"
+        },
+        "rows": {
+          "description": "The rows to write, from the range's first cell. A value replaces the cell's value and\nkeeps its style; null empties a cell, keeping its style.",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/XlsxCell"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "path",
+        "range",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "XlsxFormula": {
+      "additionalProperties": false,
+      "description": "A formula cell, as `values: both` lists it.",
+      "properties": {
+        "cell": {
+          "description": "The cell (`C4`).",
+          "type": "string"
+        },
+        "formula": {
+          "description": "The formula, with its `=`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cell",
+        "formula"
+      ],
+      "type": "object"
+    },
+    "XlsxReadInput": {
+      "additionalProperties": false,
+      "description": "`read_xlsx`: one sheet's cells, a window of rows at a time, as a compact table.",
+      "properties": {
+        "dates": {
+          "$ref": "#/$defs/XlsxDates",
+          "default": "iso",
+          "description": "How a date shows: `iso` (`2026-12-02`, `2026-12-02T09:30:00`; the default) or `serial`\n(Excel's day number, `46358`)."
+        },
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "length": {
+          "default": 100,
+          "description": "How many rows to read, 1..=1000 (default 100). `next_offset` says where to go on.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "The first row of the range to read, counted from 0 (default 0).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "The workbook (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        },
+        "range": {
+          "description": "The cells to read: `Sheet!A1:C10`, `'My sheet'!B2:D40`, `A1:C10` (in `sheet`), or a\nsheet's name alone for the whole sheet. Default: the whole sheet, from A1 to its last\ncell.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sheet": {
+          "description": "The sheet to read, by name (default the first). A sheet named in `range` wins.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "$ref": "#/$defs/XlsxValues",
+          "default": "cached",
+          "description": "What a formula cell shows: its `cached` value (the default: what the file last\ncomputed), its `formulas` text (`=SUM(A1:A3)`), or `both` (values in `rows`, formulas\nlisted in `formulas`)."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "XlsxSheet": {
+      "additionalProperties": false,
+      "description": "One sheet of a workbook, and the rows and columns it uses.",
+      "properties": {
+        "cols": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "rows": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "rows",
+        "cols"
+      ],
+      "type": "object"
+    },
+    "XlsxSheetRows": {
+      "additionalProperties": false,
+      "description": "A sheet a write makes: its name and its rows, from A1.",
+      "properties": {
+        "name": {
+          "description": "The sheet's name: 1 to 31 characters, none of `[ ] : * ? / \\`, unique in the workbook\nignoring case.",
+          "type": "string"
+        },
+        "rows": {
+          "default": [],
+          "description": "The rows, from row 1; each row's cells from column A. null leaves a cell empty.",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/XlsxCell"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "XlsxValues": {
+      "description": "What a formula cell shows in a read.",
+      "oneOf": [
+        {
+          "const": "cached",
+          "description": "The value the file last computed.",
+          "type": "string"
+        },
+        {
+          "const": "formulas",
+          "description": "The formula's text, with its `=`.",
+          "type": "string"
+        },
+        {
+          "const": "both",
+          "description": "Values in `rows`, and each formula in `formulas`.",
+          "type": "string"
+        }
+      ]
+    },
+    "XlsxWriteInput": {
+      "additionalProperties": false,
+      "description": "`write_xlsx`: a new workbook, its sheets in the order given.",
+      "properties": {
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 the existing file was read at: a file changed since is not replaced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "literal_strings": {
+          "description": "Write text starting with `=` as text, never as a formula.",
+          "type": "boolean"
+        },
+        "overwrite": {
+          "description": "Replace a file already at `path`; without it an existing file is refused.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "The workbook to write (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        },
+        "sheets": {
+          "default": [],
+          "description": "The sheets, in order. With `source_path`, at most one, with no rows: it names the\nsheet the CSV fills.",
+          "items": {
+            "$ref": "#/$defs/XlsxSheetRows"
+          },
+          "type": "array"
+        },
+        "source_path": {
+          "description": "A CSV file (UTF-8, RFC 4180) whose rows fill the workbook's one sheet, for content\nlarger than one call carries. Its cells are text, numbers where a cell is a plain\nnumber, and formulas where one starts with `=` (unless `literal_strings`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -2878,6 +3274,18 @@
     },
     "wait_input": {
       "$ref": "#/$defs/WaitInput"
+    },
+    "xlsx_content": {
+      "$ref": "#/$defs/XlsxContent"
+    },
+    "xlsx_edit_input": {
+      "$ref": "#/$defs/XlsxEditInput"
+    },
+    "xlsx_read_input": {
+      "$ref": "#/$defs/XlsxReadInput"
+    },
+    "xlsx_write_input": {
+      "$ref": "#/$defs/XlsxWriteInput"
     }
   },
   "required": [
@@ -2932,6 +3340,10 @@
     "pdf_content",
     "pdf_write_input",
     "pdf_edit_input",
+    "xlsx_read_input",
+    "xlsx_content",
+    "xlsx_write_input",
+    "xlsx_edit_input",
     "document_written",
     "document_refusal",
     "bridge_error"

@@ -245,6 +245,12 @@ impl crate::RequestBody {
                 Some(output) => format!("{} -> {output}", input.path),
                 None => input.path.clone(),
             },
+            Self::XlsxRead(input) => input.path.clone(),
+            Self::XlsxWrite(input) => input.path.clone(),
+            Self::XlsxEdit(input) => match &input.output_path {
+                Some(output) => format!("{} -> {output}", input.path),
+                None => input.path.clone(),
+            },
             Self::OperationList(_)
             | Self::OperationsChanged(_)
             | Self::ConfigGet(_)
@@ -286,7 +292,10 @@ impl crate::RequestBody {
             | Self::BrokerCapabilities(_)
             | Self::PdfRead(_)
             | Self::PdfWrite(_)
-            | Self::PdfEdit(_) => None,
+            | Self::PdfEdit(_)
+            | Self::XlsxRead(_)
+            | Self::XlsxWrite(_)
+            | Self::XlsxEdit(_) => None,
         }
     }
 
@@ -322,7 +331,10 @@ impl crate::RequestBody {
             | Self::BrokerCapabilities(_)
             | Self::PdfRead(_)
             | Self::PdfWrite(_)
-            | Self::PdfEdit(_) => None,
+            | Self::PdfEdit(_)
+            | Self::XlsxRead(_)
+            | Self::XlsxWrite(_)
+            | Self::XlsxEdit(_) => None,
         }
     }
 }

@@ -15,7 +15,8 @@
 //! - MCP tools, through `crate::hub`: `machines`, `machine_add`, `machine_update`, `run`,
 //!   `operation_*` and the file tools (`run`, `files`, `search`, `update`), search sessions
 //!   (`search_start`, `search_read`, `search_stop`, `search_list`: `searches`), documents
-//!   (`read_pdf`, `write_pdf`, `edit_pdf`: `documents`), and a machine's settings, processes
+//!   (`read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`: `documents`),
+//!   and a machine's settings, processes
 //!   and whether its broker answers (`system`: `machine_inspect`), and the caller's own calls
 //!   to them (`history`, from the audit); `machine_router` puts the routers here together.
 //! - `operation_heartbeat`: account-backed renewal of an existing interactive admission;
@@ -68,6 +69,7 @@ impl crate::mcp::Hub {
             + Self::search_router()
             + Self::searches_router()
             + Self::documents_router()
+            + Self::xlsx_router()
             + Self::system_router()
             + Self::history_router()
     }

@@ -91,6 +91,11 @@ export type Key =
   | "ctrl_l"
   | "ctrl_u"
   | "ctrl_backslash";
+/**
+ * One cell a write or an edit puts: a number, a boolean, text, or null for none. Text that
+ * starts with `=` is a formula unless `literal_strings`.
+ */
+export type XlsxCell = boolean | number | string;
 
 /**
  * Export-only schema root. These fields reference canonical Rust DTOs and are
@@ -151,6 +156,10 @@ export interface BrokerContracts {
   url_content: UrlContent;
   url_read_input: UrlReadInput;
   wait_input: WaitInput;
+  xlsx_content: XlsxContent;
+  xlsx_edit_input: XlsxEditInput;
+  xlsx_read_input: XlsxReadInput;
+  xlsx_write_input: XlsxWriteInput;
 }
 export interface BridgeError {
   code: string;
@@ -308,6 +317,10 @@ export interface DocumentRefusal {
  */
 export interface DocumentWritten {
   /**
+   * Cells the write or edit put (Excel).
+   */
+  cells?: number | null;
+  /**
    * Whether the file was created.
    */
   created: boolean;
@@ -323,6 +336,10 @@ export interface DocumentWritten {
    * SHA-256 of the whole file: pass it as `expected_sha256` next time.
    */
   sha256: string;
+  /**
+   * Sheets in the workbook written (Excel).
+   */
+  sheets?: number | null;
   /**
    * Its size in bytes.
    */
@@ -1483,4 +1500,217 @@ export interface WaitInput {
    * changes as asked, without polling; at the limit it comes back unchanged.
    */
   timeout_ms: number;
+}
+/**
+ * What `read_xlsx` read.
+ */
+export interface XlsxContent {
+  /**
+   * With `values: both`, each formula among these cells, in order.
+   */
+  formulas?: XlsxFormula[];
+  /**
+   * The first row in `rows`, counted from 1 as Excel numbers rows (0 when none).
+   */
+  from_row: number;
+  /**
+   * The merged ranges that touch these cells (`A1:B2`); a merged range's value is in its
+   * first cell.
+   */
+  merged?: string[];
+  /**
+   * Pass as `offset` to read on; absent once the range's last row was read.
+   */
+  next_offset?: number | null;
+  /**
+   * The workbook's canonical path.
+   */
+  path: string;
+  /**
+   * The cells this answer holds (`A1:C10`); empty when it holds none.
+   */
+  range: string;
+  /**
+   * The cells, a row per line, as CSV (RFC 4180): a cell holding a comma, a quote or a
+   * line break is quoted, a quote doubled; an empty cell is empty. Numbers are as stored
+   * (`3`, `0.25`), booleans `TRUE`/`FALSE`, errors as Excel shows them (`#DIV/0!`).
+   */
+  rows: string;
+  /**
+   * SHA-256 of the whole file: pass it as `expected_sha256` to edit_xlsx.
+   */
+  sha256: string;
+  /**
+   * The sheet read.
+   */
+  sheet: string;
+  /**
+   * Every sheet, in the workbook's order, with the rows and columns it uses (from A1 to
+   * its last cell holding a value).
+   */
+  sheets: XlsxSheet[];
+  /**
+   * The answer stopped at its size bound inside a row: that row is cut, and `next_offset`
+   * goes past it (read fewer columns to see all of it).
+   */
+  truncated?: boolean;
+}
+/**
+ * A formula cell, as `values: both` lists it.
+ */
+export interface XlsxFormula {
+  /**
+   * The cell (`C4`).
+   */
+  cell: string;
+  /**
+   * The formula, with its `=`.
+   */
+  formula: string;
+}
+/**
+ * One sheet of a workbook, and the rows and columns it uses.
+ */
+export interface XlsxSheet {
+  cols: number;
+  name: string;
+  rows: number;
+}
+/**
+ * `edit_xlsx`: rows written into a range of an existing workbook, in place or into
+ * `output_path`. Only that sheet (and the shared strings) change; every other part of the
+ * file (charts, comments, images, styles, other sheets) is kept byte for byte.
+ */
+export interface XlsxEditInput {
+  /**
+   * The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * The SHA-256 `path` was read at (read_xlsx's `sha256`): a file changed since is not
+   * edited.
+   */
+  expected_sha256?: string | null;
+  /**
+   * Write text starting with `=` as text, never as a formula.
+   */
+  literal_strings?: boolean;
+  /**
+   * Write the result here instead of replacing `path`.
+   */
+  output_path?: string | null;
+  /**
+   * Replace a file already at `output_path`; without it an existing one is refused.
+   */
+  overwrite?: boolean;
+  /**
+   * The workbook to change (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+  /**
+   * Where the rows go: `Sheet!B2` (from that cell), `Sheet!A1:C10` (from its first cell,
+   * and no row or column past it), or a sheet's name alone (from A1). Quote a name with
+   * spaces: `'My sheet'!A1`.
+   */
+  range: string;
+  /**
+   * The rows to write, from the range's first cell. A value replaces the cell's value and
+   * keeps its style; null empties a cell, keeping its style.
+   */
+  rows: (XlsxCell | null)[][];
+}
+/**
+ * `read_xlsx`: one sheet's cells, a window of rows at a time, as a compact table.
+ */
+export interface XlsxReadInput {
+  /**
+   * How a date shows: `iso` (`2026-12-02`, `2026-12-02T09:30:00`; the default) or `serial`
+   * (Excel's day number, `46358`).
+   */
+  dates?: "iso" | "serial";
+  /**
+   * The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * How many rows to read, 1..=1000 (default 100). `next_offset` says where to go on.
+   */
+  length?: number;
+  /**
+   * The first row of the range to read, counted from 0 (default 0).
+   */
+  offset?: number;
+  /**
+   * The workbook (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+  /**
+   * The cells to read: `Sheet!A1:C10`, `'My sheet'!B2:D40`, `A1:C10` (in `sheet`), or a
+   * sheet's name alone for the whole sheet. Default: the whole sheet, from A1 to its last
+   * cell.
+   */
+  range?: string | null;
+  /**
+   * The sheet to read, by name (default the first). A sheet named in `range` wins.
+   */
+  sheet?: string | null;
+  /**
+   * What a formula cell shows: its `cached` value (the default: what the file last
+   * computed), its `formulas` text (`=SUM(A1:A3)`), or `both` (values in `rows`, formulas
+   * listed in `formulas`).
+   */
+  values?: "cached" | "formulas" | "both";
+}
+/**
+ * `write_xlsx`: a new workbook, its sheets in the order given.
+ */
+export interface XlsxWriteInput {
+  /**
+   * The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * The SHA-256 the existing file was read at: a file changed since is not replaced.
+   */
+  expected_sha256?: string | null;
+  /**
+   * Write text starting with `=` as text, never as a formula.
+   */
+  literal_strings?: boolean;
+  /**
+   * Replace a file already at `path`; without it an existing file is refused.
+   */
+  overwrite?: boolean;
+  /**
+   * The workbook to write (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+  /**
+   * The sheets, in order. With `source_path`, at most one, with no rows: it names the
+   * sheet the CSV fills.
+   */
+  sheets?: XlsxSheetRows[];
+  /**
+   * A CSV file (UTF-8, RFC 4180) whose rows fill the workbook's one sheet, for content
+   * larger than one call carries. Its cells are text, numbers where a cell is a plain
+   * number, and formulas where one starts with `=` (unless `literal_strings`).
+   */
+  source_path?: string | null;
+}
+/**
+ * A sheet a write makes: its name and its rows, from A1.
+ */
+export interface XlsxSheetRows {
+  /**
+   * The sheet's name: 1 to 31 characters, none of `[ ] : * ? / \`, unique in the workbook
+   * ignoring case.
+   */
+  name: string;
+  /**
+   * The rows, from row 1; each row's cells from column A. null leaves a cell empty.
+   */
+  rows?: (XlsxCell | null)[][];
 }

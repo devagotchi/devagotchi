@@ -21,10 +21,10 @@ use crate::{
 use devagotchi_contracts::*;
 use tokio::sync::mpsc;
 
-type Calls = mpsc::Receiver<(u64, RemoteWireRequest)>;
+pub(super) type Calls = mpsc::Receiver<(u64, RemoteWireRequest)>;
 
 /// A grant to write under /work, approved for an hour, and a key bound to its agent.
-async fn granted(admin: &Admin) -> (String, String) {
+pub(super) async fn granted(admin: &Admin) -> (String, String) {
     let pending = requested_item(
         admin,
         json!({"capability":"fs.write","sandbox_level":"workspace-write",
@@ -58,7 +58,7 @@ async fn granted(admin: &Admin) -> (String, String) {
 /// prepares the paths the invocation names and those `named` in turn (a markdown's images, a
 /// session's root), answers `outcome`, and a read is finished. With an older `version` the
 /// hub refuses before it prepares anything: `None`.
-async fn broker(
+pub(super) async fn broker(
     admin: &Admin,
     calls: &mut Calls,
     version: u32,
@@ -152,6 +152,8 @@ fn written(path: &str) -> FileOutcome {
         sha256: "b".repeat(64),
         created: true,
         pages: Some(1),
+        sheets: None,
+        cells: None,
     }))
 }
 fn pages() -> FileOutcome {
@@ -179,17 +181,17 @@ fn results(id: &str, running: bool) -> FileOutcome {
         error: None,
     }))
 }
-fn operation(invocation: &FileInvocation) -> &FileOperation {
+pub(super) fn operation(invocation: &FileInvocation) -> &FileOperation {
     let FileIntent::Operation { operation } = &invocation.intent else {
         panic!("one operation: {invocation:?}")
     };
     operation
 }
-fn ok(result: &Value) -> &Value {
+pub(super) fn ok(result: &Value) -> &Value {
     assert_ne!(result["isError"], true, "{result}");
     &result["structuredContent"]
 }
-fn refused_with<'a>(result: &'a Value, code: &str) -> &'a Value {
+pub(super) fn refused_with<'a>(result: &'a Value, code: &str) -> &'a Value {
     assert_eq!(result["isError"], true, "{result}");
     assert_eq!(result["structuredContent"]["code"], code, "{result}");
     &result["structuredContent"]

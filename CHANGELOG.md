@@ -15,6 +15,32 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Excel workbooks: read_xlsx, write_xlsx, edit_xlsx (increment 330)
+
+- Three new tools (DOC3 of [the documents plan](.ai/dev/plans/documents.md)), on
+  `devagotchi mcp`, through a hub, and through a hub with its own accounts (each path checked
+  against the caller's grant, writes guarded and keyed with `idempotency_key`, as the PDF
+  tools are). Every job runs in the render child under the machine's `documents` deadline
+  and memory cap.
+- `read_xlsx` reads one sheet's cells as a compact CSV table, a window of rows at a time
+  (`offset`, `length`, `next_offset`), by `range` (`Sheet!A1:C10`, `'My sheet'!B2`, or a
+  sheet's name alone), with formulas as cached values, text or both, dates as ISO 8601 or
+  Excel serial numbers, every sheet's rows and columns, the merged ranges among the cells and
+  the file's `sha256`.
+- `write_xlsx` makes a new workbook from rows (numbers, booleans, text, null), its sheets in
+  the order given, or one sheet from a CSV file (`source_path`); text starting with `=` is a
+  formula unless `literal_strings`. An existing file is replaced only with `overwrite`.
+- `edit_xlsx` writes rows into a range of an existing workbook, guarded by `expected_sha256`,
+  in place or into `output_path`. Each overwritten cell keeps its style; only the sheet and the
+  shared strings change, and every other part (charts, comments, images, styles, other
+  sheets) is kept byte for byte. `<dimension>` is made to cover the sheet's cells, and the
+  calculation chain is dropped with its references, so the spreadsheet program rebuilds it.
+  An edit that would split a shared or array formula is refused.
+- Fixed from the Go bridge this replaces: the sheet named inside a range is the one read; a
+  sheet's name alone is that sheet, not a cell; sheets are written in the order given; a cell
+  past column XFD or row 1,048,576 is refused `document_limit`, naming the bound.
+- `DocumentWritten` now says a workbook's `sheets` and the `cells` a write or edit put.
+
 ### Documents and search sessions on a hub with its own accounts (increment 328)
 
 - A hub with its own accounts now admits `read_pdf`, `write_pdf` and `edit_pdf` (DOC6 of

@@ -1,5 +1,5 @@
-//! Documents on one of the user's machines (`read_pdf`, `write_pdf`, `edit_pdf`;
-//! `.ai/patterns/documents.md`): its broker resolves every path the request names through its
+//! Documents on one of the user's machines (`read_pdf`, `write_pdf`, `edit_pdf` here; the Excel
+//! three in `xlsx/`; `.ai/patterns/documents.md`): its broker resolves every path the request names through its
 //! grant, runs the job in its render child and commits the result; the hub names the machine
 //! and passes each request on through `Hub::call`, which writes the one audit line. A
 //! refusal carries `next` from the contracts' one table (`DocumentRefusal::of`), as the local
@@ -12,6 +12,7 @@
 //! # Serves
 //!
 //! - MCP tools `read_pdf`, `write_pdf`, `edit_pdf` (`mcp`), merged in `Hub::machine_router`.
+//! - `xlsx`: the Excel tools `read_xlsx`, `write_xlsx`, `edit_xlsx` (DOC3), a sub-domain.
 //!
 //! # Settings
 //!
@@ -26,6 +27,7 @@
 //! `idempotency_key`, and the broker keeps a receipt (pattern D10; the documents plan's DOC6).
 
 mod mcp;
+mod xlsx;
 
 #[cfg(test)]
 mod tests;

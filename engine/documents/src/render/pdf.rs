@@ -77,7 +77,7 @@ fn missing(name: &str) -> BridgeError {
     )
 }
 
-fn take(files: &mut Vec<(String, Vec<u8>)>, name: &str) -> BridgeResult<Vec<u8>> {
+pub(super) fn take(files: &mut Vec<(String, Vec<u8>)>, name: &str) -> BridgeResult<Vec<u8>> {
     let at = files
         .iter()
         .position(|(known, _)| known == name)
@@ -85,7 +85,7 @@ fn take(files: &mut Vec<(String, Vec<u8>)>, name: &str) -> BridgeResult<Vec<u8>>
     Ok(files.swap_remove(at).1)
 }
 
-fn get<'a>(files: &'a [(String, Vec<u8>)], name: &str) -> BridgeResult<&'a [u8]> {
+pub(super) fn get<'a>(files: &'a [(String, Vec<u8>)], name: &str) -> BridgeResult<&'a [u8]> {
     files
         .iter()
         .find(|(known, _)| known == name)

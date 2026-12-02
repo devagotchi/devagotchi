@@ -19,7 +19,9 @@ It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `engine/documents
 `src/render/pdf.rs`; `engine/machine-engine/src/broker/documents/{mod.rs, pdf.rs}`;
 `interfaces/mcp/src/adapter/documents_tools.rs`. DOC5 serves the three through a hub
 (`engine/hub/src/machines/documents/`); DOC6 admits them on a hub with its own accounts (D10).
-Excel (DOC3) and Word (DOC4) are planned.
+DOC3 built Excel the same way on every one of those surfaces: `read_xlsx`, `write_xlsx`,
+`edit_xlsx` (`documents/xlsx.rs`, `engine/documents/src/xlsx/`, `broker/documents/xlsx.rs`,
+`machines/documents/xlsx/`). Word (DOC4) is planned.
 
 ## The shape, in one picture
 
@@ -167,12 +169,12 @@ held up by it.
 
 | Check | Holds | Status |
 |---|---|---|
-| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | PDF in place (DOC5): `tests/hub_probe.py`, `tests/mcp_protocol.py`, `the_tool_list_is_the_tools_the_hub_serves` and the parity test (`engine/hub/src/machines/tests/parity.rs`); Excel and Word with DOC3, DOC4 |
+| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | PDF (DOC5) and Excel (DOC3) in place: `tests/hub_probe.py`, `tests/mcp_protocol.py`, `the_tool_list_is_the_tools_the_hub_serves` and the parity test (`engine/hub/src/machines/tests/parity.rs`); Word with DOC4 |
 | Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `runtime/devagotchi/tests/documents_boundary.rs` |
 | A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `engine/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows |
 | The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `engine/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `runtime/devagotchi/tests/documents_broker.rs` and `tests/adapter_documents_probe.py` |
 | Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `engine/documents/src/package/tests.rs` |
-| Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `engine/documents/src/pdf/tests/{read,write,edit}.rs`; Excel and Word planned (DOC3, DOC4) |
+| Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `engine/documents/src/pdf/tests/{read,write,edit}.rs`; Excel in place (DOC3): `engine/documents/src/xlsx/tests/{read,write,edit}.rs`, with the Go bridge's five Excel bugs and a chart and comment kept byte for byte; Word planned (DOC4) |
 | Markdown text reaches Typst only as `sys.inputs` strings; the compiler is asked for no file | D2 | in place (DOC2): `typst_syntax_in_markdown_renders_literally_and_reads_nothing` in `engine/documents/src/pdf/tests/write.rs` |
 | The committed pack loads and covers every role | D8 | in place (DOC1): `engine/documents/src/fonts/tests.rs` |
-| Account-hub admission tests on Postgres | D10 | PDF in place (DOC6): `engine/hub/src/agenticff/http/tests/access_documents.rs` (CI's Postgres); the broker's half with the real child in `runtime/devagotchi/tests/documents_account.rs`; `paths()` of every operation in `platform/contracts/src/grants/files/tests.rs` |
+| Account-hub admission tests on Postgres | D10 | PDF in place (DOC6): `engine/hub/src/agenticff/http/tests/access_documents.rs` (CI's Postgres); Excel (DOC3): `access_documents_xlsx.rs` beside it; the broker's half with the real child in `runtime/devagotchi/tests/documents_account.rs`; `paths()` of every operation in `platform/contracts/src/grants/files/tests.rs` |

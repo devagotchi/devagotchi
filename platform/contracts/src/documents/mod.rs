@@ -2,11 +2,13 @@
 //! reader checks before it trusts a file (D4), the render child's deadline and memory (D3),
 //! the refusal codes the family shares with what to do next (D7), and one answer for every
 //! write and edit ([`DocumentWritten`], D6). The format's own requests and answers are in its
-//! module: `pdf.rs` (DOC2); Excel and Word arrive with DOC3 and DOC4
+//! module: `pdf.rs` (DOC2), `xlsx.rs` (DOC3); Word arrives with DOC4
 //! (`.ai/dev/plans/documents.md`).
 
 mod pdf;
+mod xlsx;
 pub use pdf::*;
+pub use xlsx::*;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -85,6 +87,37 @@ pub const MAX_MARKDOWN_IMAGES: usize = 16;
 /// tree, so the bound keeps a hostile nesting from exhausting the stack.
 pub const MAX_MARKDOWN_DEPTH: usize = 32;
 
+/// Rows in a sheet, Excel's grid: 1,048,576. A cell past it does not exist; a write, an edit
+/// or a range that names one is refused `document_limit`.
+pub const MAX_XLSX_ROWS: u32 = 1_048_576;
+/// Columns in a sheet, Excel's grid: 16,384, A to XFD. A cell past XFD does not exist; a
+/// write, an edit or a range that names one is refused `document_limit`.
+pub const MAX_XLSX_COLUMNS: u32 = 16_384;
+/// Most sheets a workbook may have to be read or written: 256. A workbook people keep stays far
+/// under it; one of thousands of sheets (each costing the reader a part) is refused first.
+pub const MAX_XLSX_SHEETS: usize = 256;
+/// Most rows one `read_xlsx` answer reads: 1000.
+pub const MAX_XLSX_READ_ROWS: u32 = 1000;
+/// Rows a `read_xlsx` answer reads when the caller names no number: 100.
+pub const DEFAULT_XLSX_READ_ROWS: u32 = 100;
+/// Most bytes of table one `read_xlsx` answer carries: 128 KiB, half the answer frame, as
+/// for a PDF's text ([`MAX_PDF_TEXT_BYTES`]). The reading stops at the row that passes it; a
+/// single row past it is cut (`truncated`).
+pub const MAX_XLSX_TEXT_BYTES: usize = 128 * 1024;
+/// Most cells one write or edit puts: 1,000,000. A CSV at [`MAX_XLSX_SOURCE_BYTES`] of short
+/// cells stays under it; the writer holds every cell in memory until it saves, so the bound
+/// keeps a job inside its child.
+pub const MAX_XLSX_WRITE_CELLS: usize = 1_000_000;
+/// Most characters one cell's text may hold: 32,767, Excel's own limit.
+pub const MAX_XLSX_CELL_CHARS: usize = 32_767;
+/// Largest CSV a `write_xlsx` takes from `source_path`: 16 MiB. Inline rows are bounded first
+/// by the request (64 KiB, `MAX_FRAME_BYTES`).
+pub const MAX_XLSX_SOURCE_BYTES: u64 = 16 * 1024 * 1024;
+
+/// The rows a `read_xlsx` reads when the caller names no number (serde's default).
+pub fn default_xlsx_read_rows() -> u32 {
+    DEFAULT_XLSX_READ_ROWS
+}
 /// The pages a `read_pdf` reads when the caller names no number (serde's default).
 pub fn default_pdf_read_pages() -> u32 {
     DEFAULT_PDF_READ_PAGES
@@ -235,6 +268,8 @@ const _: () = assert!(MIN_PAGE_IMAGE_WIDTH <= DEFAULT_PAGE_IMAGE_WIDTH);
 const _: () = assert!(DEFAULT_PAGE_IMAGE_WIDTH <= MAX_PAGE_IMAGE_WIDTH);
 const _: () = assert!(MAX_PAGE_IMAGE_WIDTH <= MAX_PAGE_IMAGE_HEIGHT);
 const _: () = assert!(MAX_MARKDOWN_BYTES <= MAX_DOCUMENT_BYTES);
+const _: () = assert!(DEFAULT_XLSX_READ_ROWS <= MAX_XLSX_READ_ROWS);
+const _: () = assert!(MAX_XLSX_SOURCE_BYTES <= MAX_DOCUMENT_BYTES);
 
 #[cfg(test)]
 mod tests;

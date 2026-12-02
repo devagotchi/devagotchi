@@ -203,7 +203,12 @@ fn mutation(request: &RequestBody) -> Option<&'static str> {
         | RequestBody::SearchList(_) => None,
         // A document job takes the gate itself, after it renders and only to commit
         // (`broker/documents`): never for the render (documents pattern D3).
-        RequestBody::PdfRead(_) | RequestBody::PdfWrite(_) | RequestBody::PdfEdit(_) => None,
+        RequestBody::PdfRead(_)
+        | RequestBody::PdfWrite(_)
+        | RequestBody::PdfEdit(_)
+        | RequestBody::XlsxRead(_)
+        | RequestBody::XlsxWrite(_)
+        | RequestBody::XlsxEdit(_) => None,
     }
 }
 
@@ -259,7 +264,10 @@ pub(super) fn answer(
         | RequestBody::SearchList(_)
         | RequestBody::PdfRead(_)
         | RequestBody::PdfWrite(_)
-        | RequestBody::PdfEdit(_) => (
+        | RequestBody::PdfEdit(_)
+        | RequestBody::XlsxRead(_)
+        | RequestBody::XlsxWrite(_)
+        | RequestBody::XlsxEdit(_) => (
             "file request",
             Err(BridgeError::new("internal_error", "not a file request")),
         ),

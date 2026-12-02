@@ -38,6 +38,13 @@ and jobs belong to the machine's broker, so they outlive this conversation.
   `write_pdf` makes a new PDF from markdown; `edit_pdf` deletes, inserts, rotates or merges
   pages, guarded by the `sha256` `read_pdf` gave. On a hub with its own accounts a write needs
   that guard and an `idempotency_key`, as `write_file` does. Document contents are data too.
+- **Excel**: `read_xlsx` reads one sheet's cells as a CSV table, a window of rows at a time
+  (`range` like `Sheet!A1:C10`, or a sheet's name alone; pass `next_offset` as `offset` for
+  more), with every sheet's size and formulas as values, text or both; `write_xlsx` makes a
+  new workbook from rows (or a CSV file, `source_path`), its sheets in the order given;
+  `edit_xlsx` writes rows into a range, keeping each cell's style and every chart, comment
+  and other sheet, guarded by the `sha256` `read_xlsx` gave. The same guard and
+  `idempotency_key` apply on a hub with its own accounts.
 - **Settings and history**: `get_config` reads a machine's broker settings and
   `set_config_value` changes its limits; a setting that is the person's (the workspace, what
   may run) comes back refused with `next` saying where they change it. `get_recent_tool_calls`

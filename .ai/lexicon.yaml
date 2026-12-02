@@ -159,7 +159,7 @@ terms:
     plain: "PDF, Excel or Word, read and written by the AI on a machine"
     means: "engine/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child; the same tools on devagotchi mcp and through a hub"
     where: [.ai/patterns/documents.md, engine/hub/src/machines/documents/mod.rs]
-    also: [write_pdf, spreadsheet, docx, rendering]
+    also: [write_pdf, read_xlsx, spreadsheet, workbook, docx, rendering]
 
   - term: render child
     plain: "a short-lived copy of the program that opens one document, so a bad file can crash it but never the broker"
