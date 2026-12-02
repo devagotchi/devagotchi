@@ -3,7 +3,7 @@
 //! past its memory cap `render_failed`, the broker answers the next call, and a `write_file`
 //! during a render is not held up by it. The render child here is this test binary, started
 //! again (`the_render_child_these_tests_start`) with [`MODE`] naming what it does; the real
-//! `devagotchi render` is driven end to end in `runtime/devagotchi/tests/documents_broker.rs`.
+//! `devagotchi render` is driven end to end in `runtime/devagotchi/tests/documents_broker/main.rs`.
 
 use super::*;
 use std::ffi::OsString;

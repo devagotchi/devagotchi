@@ -66,13 +66,15 @@ fn no_output_schema_refuses_a_field_added_later() {
             );
         }
     }
-    let read_file =
-        crate::mcp::output_schema::declared("read_file").expect("read_file has an output schema");
+    // `read_file` declares none since it answers documents with page images (DOC7).
+    assert!(crate::mcp::output_schema::declared("read_file").is_none());
+    let info = crate::mcp::output_schema::declared("get_file_info")
+        .expect("get_file_info has an output schema");
     let answer = serde_json::json!({
-        "path": "/home/me/notes.txt", "size": 5, "offset": 0, "text": "hello",
-        "next_offset": 5, "eof": true, "modified_ms": null, "added_later": true
+        "path": "/home/me/notes.txt", "kind": "file", "size": 5, "modified_ms": null,
+        "readonly": false, "added_later": true
     });
-    crate::mcp::output_schema::assert_matches("read_file", &read_file, &answer);
+    crate::mcp::output_schema::assert_matches("get_file_info", &info, &answer);
     let write_file = crate::mcp::tools()
         .into_iter()
         .find(|tool| tool.name == "write_file")

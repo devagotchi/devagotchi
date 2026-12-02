@@ -184,3 +184,27 @@ pub fn read(bytes: &[u8], ask: &Ask) -> BridgeResult<Reading> {
     reading.next_offset = (end < lines.len()).then_some(end as i64);
     Ok(reading)
 }
+
+/// The body's paragraphs (with text or an image; headings and list items count) and tables,
+/// for `get_file_info` (DOC7).
+pub fn counts(bytes: &[u8]) -> BridgeResult<(u32, u32)> {
+    super::admit(bytes)?;
+    let mut package = Package::open(bytes)?;
+    let all = parts(&mut package)?;
+    let part = parts::named(&all, "document")?.clone();
+    let xml = parts::read(&mut package, &part)?;
+    tokens(&xml, &part.name)?;
+    let (mut paragraphs, mut tables) = (0u32, 0u32);
+    for block in blocks(&xml, &part.name)? {
+        match block.kind {
+            DocxBlockKind::Table => tables = tables.saturating_add(1),
+            DocxBlockKind::Paragraph | DocxBlockKind::Heading | DocxBlockKind::ListItem
+                if !(block.text.is_empty() && block.images == 0) =>
+            {
+                paragraphs = paragraphs.saturating_add(1);
+            }
+            _ => {}
+        }
+    }
+    Ok((paragraphs, tables))
+}

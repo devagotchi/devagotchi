@@ -39,6 +39,8 @@ fn read(path: &str, offset: i64, max_bytes: usize) -> FileReadInput {
         max_bytes,
         start_line: None,
         line_count: None,
+        read_as: Default::default(),
+        range: None,
     }
 }
 async fn wire(broker: &Broker, remote: RemoteRequest) -> BridgeResult<RemoteReply> {

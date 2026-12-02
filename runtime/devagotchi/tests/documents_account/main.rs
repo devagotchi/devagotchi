@@ -23,7 +23,7 @@ use devagotchi_contracts::{
 };
 use devagotchi_machine_engine::broker::Broker;
 
-// Shared with `documents_broker.rs`, one folder up.
+// Shared with `documents_broker/main.rs`.
 #[path = "../pdf_broker/mod.rs"]
 mod pdf_broker;
 use pdf_broker::{broker, png};
@@ -408,4 +408,5 @@ async fn excel_jobs_name_their_paths_to_the_grant_and_a_write_leaves_a_receipt()
     assert_ne!(edited.sha256, made.sha256);
 }
 
+mod read_file;
 mod word;

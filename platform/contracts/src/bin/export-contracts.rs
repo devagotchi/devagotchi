@@ -2,9 +2,9 @@
 
 use devagotchi_contracts::{
     BridgeError, BrokerCapabilities, CapabilitiesInput, ChangesInput, ConfigGetInput,
-    ConfigSetInput, ConfigView, DirectoryInput, DocumentRefusal, DocumentWritten, DocxContent,
-    DocxEditInput, DocxReadInput, DocxWriteInput, FileContent, FileDeleteInput, FileDeleted,
-    FileEditInput, FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput,
+    ConfigSetInput, ConfigView, DirectoryInput, DocumentRefusal, DocumentShown, DocumentWritten,
+    DocxContent, DocxEditInput, DocxReadInput, DocxWriteInput, FileContent, FileDeleteInput,
+    FileDeleted, FileEditInput, FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput,
     FileReadInput, FileSearchInput, FileWriteInput, FileWritten, GetInput, HeartbeatOutput,
     InputSent, ListInput, OperationView, OperationsPage, OutputPage, PdfContent, PdfEditInput,
     PdfReadInput, PdfWriteInput, ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage,
@@ -82,6 +82,7 @@ struct BrokerContracts {
     docx_content: DocxContent,
     docx_write_input: DocxWriteInput,
     docx_edit_input: DocxEditInput,
+    document_shown: DocumentShown,
     document_written: DocumentWritten,
     document_refusal: DocumentRefusal,
     bridge_error: BridgeError,

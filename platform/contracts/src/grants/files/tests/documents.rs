@@ -116,3 +116,31 @@ fn a_word_job_declares_its_paths_and_needs_its_guard() {
         into.paths()
     );
 }
+
+// `read_file` and `get_file_info` on a document are remote file access 5 (DOC7).
+
+#[test]
+fn a_document_read_is_a_read_of_its_one_path_that_needs_version_5_and_holds_for_a_render() {
+    let shown = FileOperation::Read(operation(
+        json!({"path":"/work/a.PDF","as":"images","line_count":2}),
+    ));
+    assert_eq!(shown.paths(), ["/work/a.PDF"]);
+    assert_eq!(shown.action(), GrantAction::FileRead);
+    shown.require_guard().unwrap();
+    let facts = FileOperation::Info(operation(json!({"path":"/work/b.xlsx"})));
+    for operation in [&shown, &facts] {
+        // A broker that speaks 4 would answer a PDF's bytes: it needs 5.
+        assert_eq!(operation.version(), REMOTE_FILE_ACCESS_DOCUMENT_FILES);
+        assert_eq!(
+            operation.held_for(),
+            std::time::Duration::from_millis(DEFAULT_RENDER_DEADLINE_MS)
+        );
+    }
+    // Any other file is read as before, by a broker of any version, and sends no `as`.
+    let plain = FileOperation::Read(operation(json!({"path":"/work/pdf/notes.txt"})));
+    assert_eq!(plain.version(), REMOTE_FILE_ACCESS_FIRST);
+    assert!(plain.held_for().is_zero());
+    let wire = serde_json::to_value(&plain).unwrap();
+    assert_eq!(wire["params"].get("as"), None);
+    assert_eq!(wire["params"].get("range"), None);
+}

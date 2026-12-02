@@ -15,6 +15,37 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### read_file reads PDF, Excel and Word documents (increment 332)
+
+- `read_file` on a `.pdf`, `.xlsx` or `.docx` now reads the document itself (DOC7 of
+  [the documents plan](.ai/dev/plans/documents.md)) in the render child, as the document
+  tools do, on `devagotchi mcp`, through a hub, and through a hub with its own accounts (as the
+  read of that one path). It used to answer a document's bytes as base64.
+- New input `as`: `auto` (the default) shows each PDF page as its text when the text layer is
+  usable, and as a page image when the page is scanned, mostly images, mostly drawing (a
+  chart, a form's boxes), has form fields, or its text is empty or garbled; `text` and
+  `images` force one. `offset` and `line_count` count pages, rows or blocks; `range` picks a
+  workbook's sheet or cells.
+- A page image is drawn to cost at most 1,568 visual tokens by the vision formula
+  (⌈w/28⌉ × ⌈h/28⌉, no side past 1,568 pixels), as PNG or JPEG, whichever is smaller, and is
+  handed over inline as image content (no file is written). An answer holds at most 192 KiB of
+  text and images; the rest is the next call (`next_offset`).
+- Lines repeated at the top or bottom of every text page (a running header, a page number)
+  are kept on the first page only, with a note saying so.
+- A workbook is its rows as CSV, a Word document its outline (or its text with `as: text`).
+  Every part says what it was shown as and its estimated tokens (text ⌈chars/4⌉, an image the
+  exact formula), and the answer their total.
+- `get_file_info` on a document adds `document`: a PDF's pages, a workbook's sheets with their
+  rows and columns, a Word document's paragraphs and tables, or why it could not be read.
+- A text file reads exactly as before. `read_file` no longer declares an output schema (a
+  document's answer is text and images, not structured content, so clients that show only
+  structured content still pass the images on). `read_multiple_files` refuses a document and
+  points to `read_file`; `read_image` refuses one and points to `read_file`.
+- The link: remote file access is now version 5. A hub with its own accounts sends `read_file`
+  or `get_file_info` on a document only to a machine whose broker answers 5; one that answers
+  4 or older is refused `machine_update_required`, naming `machine_update`. Any other file is
+  read by a broker of any version.
+
 ### Word documents: read_docx, write_docx, edit_docx (increment 331)
 
 - Three new tools (DOC4 of [the documents plan](.ai/dev/plans/documents.md)), on

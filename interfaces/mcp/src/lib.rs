@@ -11,6 +11,7 @@ pub mod outputs;
 pub mod pattern;
 pub mod recent;
 pub mod run;
+pub mod shown;
 
 use std::{ffi::OsString, path::PathBuf, process::ExitCode};
 

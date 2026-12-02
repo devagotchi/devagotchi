@@ -88,6 +88,8 @@ fn authority_ending_during_a_line_scan_aborts_the_read() {
             max_bytes: 100,
             start_line: Some(40_000),
             line_count: Some(1),
+            read_as: Default::default(),
+            range: None,
         })
         .unwrap_err();
     assert_eq!(error.code, "authority_revoked");

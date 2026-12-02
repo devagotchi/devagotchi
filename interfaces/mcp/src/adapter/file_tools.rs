@@ -2,9 +2,9 @@
 //! one request to this user's broker; `read_multiple_files` and `read_image` are several.
 
 use devagotchi_contracts::{
-    BridgeError, DirectoryInput, FileContent, FileDeleteInput, FileDeleted, FileEditInput,
-    FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput, FileReadInput,
-    FileSearchInput, FileWriteInput, FileWritten, RequestBody, ResponseBody, SearchPage, describe,
+    BridgeError, DirectoryInput, FileDeleteInput, FileDeleted, FileEditInput, FileInfo,
+    FileInfoInput, FileListInput, FileListing, FileMoveInput, FileReadInput, FileSearchInput,
+    FileWriteInput, FileWritten, RequestBody, ResponseBody, SearchPage, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, model::CallToolResult,
@@ -14,7 +14,7 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 
 use super::BridgeAdapter;
-use crate::{files, image, unexpected};
+use crate::{files, image, shown, unexpected};
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -61,11 +61,8 @@ impl BridgeAdapter {
         &self,
         Parameters(input): Parameters<FileReadInput>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<FileContent>, Json<BridgeError>> {
-        match self.request(RequestBody::FileRead(input), context).await? {
-            ResponseBody::File(content) => Ok(Json(content)),
-            other => Err(Json(unexpected("file", &other))),
-        }
+    ) -> Result<CallToolResult, Json<BridgeError>> {
+        shown::read_answer(self.request(RequestBody::FileRead(input), context).await?)
     }
 
     #[tool(

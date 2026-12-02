@@ -12,9 +12,15 @@
 //! Depends on: `crate::markdown` (the block model) and `crate::fonts` (faces by role, read by
 //! the render child); `devagotchi-contracts` for its bounds and refusal codes; lopdf, hayro,
 //! typst and typst-pdf (pinned in this crate's Cargo.toml).
+//!
+//! `read_file` on a PDF (DOC7) is [`shown::show`]: each page as its text or as an image
+//! ([`draw`]), as [`glance`] judges the page; `get_file_info`'s page count is [`read::pages`].
 
+pub mod draw;
 pub mod edit;
+pub mod glance;
 pub mod read;
+pub mod shown;
 pub mod world;
 pub mod write;
 

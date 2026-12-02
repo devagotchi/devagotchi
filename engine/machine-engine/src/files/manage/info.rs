@@ -131,6 +131,7 @@ impl Scope<'_> {
             lines,
             made: None,
             replaced: None,
+            document: None,
             path: shown,
         })
     }

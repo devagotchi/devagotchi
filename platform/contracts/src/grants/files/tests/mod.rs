@@ -9,6 +9,8 @@ fn read(path: &str, offset: i64, max_bytes: usize) -> FileStep {
             max_bytes,
             start_line: None,
             line_count: None,
+            read_as: ReadAs::Auto,
+            range: None,
         },
     }
 }
@@ -352,7 +354,11 @@ fn only_a_broker_that_speaks_version_2_is_sent_a_job_and_a_job_holds_for_its_dea
     const { assert!(REMOTE_FILE_ACCESS_FIRST < REMOTE_FILE_ACCESS_JOBS) };
     const { assert!(REMOTE_FILE_ACCESS_JOBS < REMOTE_FILE_ACCESS_XLSX) };
     const { assert!(REMOTE_FILE_ACCESS_XLSX < REMOTE_FILE_ACCESS_DOCX) };
-    assert_eq!(REMOTE_FILE_ACCESS_VERSION, REMOTE_FILE_ACCESS_DOCX);
+    const { assert!(REMOTE_FILE_ACCESS_DOCX < REMOTE_FILE_ACCESS_DOCUMENT_FILES) };
+    assert_eq!(
+        REMOTE_FILE_ACCESS_VERSION,
+        REMOTE_FILE_ACCESS_DOCUMENT_FILES
+    );
     let read = invocation(FileIntent::Operation {
         operation: FileOperation::Read(serde_json::from_value(json!({"path":"/a"})).unwrap()),
     });

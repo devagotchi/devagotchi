@@ -35,6 +35,9 @@ lopdf = { version = "=0.47.0", default-features = false }
 # One page drawn as a PNG (`src/pdf/read.rs`, `page_image`). Pure Rust; its README says a
 # hostile file can still time out or exhaust memory, so it runs in the render child only.
 hayro = { version = "=0.9.0" }
+# A drawn page encoded as PNG or JPEG, whichever is smaller, for `read_file`'s page images
+# (`src/pdf/draw.rs`). Already built for Typst with these features; no new crate.
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
 # Cells, formulas, dates and merged ranges (`src/xlsx/read.rs`). No default features; `chrono`
 # turns a date cell into a date. A hardening release (RUSTSEC-2026-0436 fixed in 0.38).
 calamine = { version = "=0.39.0", default-features = false, features = ["chrono"] }

@@ -24,7 +24,11 @@ DOC3 built Excel the same way on every one of those surfaces: `read_xlsx`, `writ
 `machines/documents/xlsx/`). DOC4 built Word likewise: `read_docx`, `write_docx`, `edit_docx`
 (`documents/docx.rs`, `engine/documents/src/docx/`, `broker/documents/docx.rs`,
 `machines/documents/docx/`); its writer is WordprocessingML written here with quick-xml's
-escaping, not a part library (the documents plan's DOC4 spike).
+escaping, not a part library (the documents plan's DOC4 spike). DOC7 made `read_file` read
+documents: the contract in `documents/shown.rs`; a PDF's pages as text or images in
+`engine/documents/src/pdf/{shown,glance,draw}.rs` (the read's own option, not a fourth verb),
+run by `render/shown.rs`; the broker's half in `broker/documents/shown.rs`; both surfaces'
+answer in `interfaces/mcp/src/shown.rs`.
 
 ## The shape, in one picture
 
@@ -110,7 +114,10 @@ XML depth, pages, sheets, rows, cells. Each bound is a `pub const MAX_*` in
 **D5. Answers fit the wire.** A request is at most 64 KiB and an answer at most 256 KiB.
 - Reads page: text by page, rows by range or offset, outline or XML lines by offset.
 - Large content goes in as a file (`source_path`), never inline past the frame.
-- A page image is written to a file the AI names, and `read_image` reads it.
+- `read_pdf`'s page image is written to a file the AI names, and `read_image` reads it.
+  `read_file`'s page images (DOC7) go inline as image content, never to a file, within the
+  answer's 192 KiB of text and images (`MAX_SHOWN_BYTES`); a page that does not fit is the
+  next call.
 
 **D6. Writes commit through the file domain's atomic write.** A new file beside the target,
 renamed into place; `expected_sha256` refuses `changed_since_read`; an existing file is not
@@ -146,7 +153,8 @@ it does locally, with every path it resolves checked against the admitted call a
 bound to the grant's authority (`Granted`). A new format's verbs join the same enum with a
 remote file access version of their own, since a broker built before them cannot parse them:
 PDF is 2 (`REMOTE_FILE_ACCESS_JOBS`), Excel 3 (`REMOTE_FILE_ACCESS_XLSX`), Word 4
-(`REMOTE_FILE_ACCESS_DOCX`). A
+(`REMOTE_FILE_ACCESS_DOCX`), and `read_file` and `get_file_info` on a document 5
+(`REMOTE_FILE_ACCESS_DOCUMENT_FILES`: still the read of one path, run in the child). A
 broker too old for a verb is refused `machine_update_required`, never sent it.
 
 ## The canonical test
@@ -177,7 +185,7 @@ held up by it.
 | Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | in place (PDF DOC5, Excel DOC3, Word DOC4): `tests/hub_probe.py`, `tests/mcp_protocol.py`, `the_tool_list_is_the_tools_the_hub_serves` and the parity test (`engine/hub/src/machines/tests/parity.rs`) |
 | Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `runtime/devagotchi/tests/documents_boundary.rs` |
 | A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `engine/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows |
-| The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `engine/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `runtime/devagotchi/tests/documents_broker.rs` and `tests/adapter_documents_probe.py` |
+| The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `engine/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `runtime/devagotchi/tests/documents_broker/main.rs` and `tests/adapter_documents_probe.py` |
 | Package bounds: zip bomb, entry count, truncation, header disagreement, raw copy | D4 | in place (DOC1): `engine/documents/src/package/tests.rs` |
 | Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `engine/documents/src/pdf/tests/{read,write,edit}.rs`; Excel in place (DOC3): `engine/documents/src/xlsx/tests/{read,write,edit}.rs`, with the Go bridge's five Excel bugs and a chart and comment kept byte for byte; Word in place (DOC4): `engine/documents/src/docx/tests/{read,write,edit}.rs`, with the Go bridge's docx test ported, its Word bugs each tested, a malformed `new_xml` refused `document_damaged`, and styles and every other part kept byte for byte |
 | Markdown text reaches Typst only as `sys.inputs` strings; the compiler is asked for no file | D2 | in place (DOC2): `typst_syntax_in_markdown_renders_literally_and_reads_nothing` in `engine/documents/src/pdf/tests/write.rs` |

@@ -372,16 +372,17 @@ impl RequestBody {
             | Self::DocxEdit(DocxEditInput { deadline_ms, .. }) => {
                 std::time::Duration::from_millis(render_deadline_ms(*deadline_ms))
             }
+            // `read_file` and `get_file_info` on a document run in the render child too (DOC7).
+            Self::FileRead(input) => input.held_for(),
+            Self::FileInfo(input) => input.held_for(),
             Self::OperationStart(_)
             | Self::OperationGet(_)
             | Self::OperationRead(_)
             | Self::OperationCancel(_)
             | Self::OperationList(_)
-            | Self::FileRead(_)
             | Self::FileList(_)
             | Self::FileWrite(_)
             | Self::FileEdit(_)
-            | Self::FileInfo(_)
             | Self::FileMkdir(_)
             | Self::FileMove(_)
             | Self::FileDelete(_)
@@ -440,6 +441,8 @@ pub enum ResponseBody {
     DocumentWritten(DocumentWritten),
     Xlsx(XlsxContent),
     Docx(DocxContent),
+    /// `read_file` on a PDF, workbook or Word document (DOC7).
+    Shown(DocumentShown),
 }
 
 impl ResponseBody {
@@ -470,6 +473,7 @@ impl ResponseBody {
             Self::DocumentWritten(_) => "document_written",
             Self::Xlsx(_) => "xlsx",
             Self::Docx(_) => "docx",
+            Self::Shown(_) => "shown",
         }
     }
 }

@@ -9,7 +9,8 @@
 //! answers), the PDF verbs ([`Job::PdfRead`], [`Job::PdfWrite`], [`Job::PdfEdit`], run in
 //! `pdf.rs`) and the Excel verbs ([`Job::XlsxRead`], [`Job::XlsxWrite`], [`Job::XlsxEdit`],
 //! run in `xlsx.rs`) and the Word verbs ([`Job::DocxRead`], [`Job::DocxWrite`],
-//! [`Job::DocxEdit`], run in `docx.rs`).
+//! [`Job::DocxEdit`], run in `docx.rs`); `read_file` on a PDF ([`Job::PdfShow`]) and
+//! `get_file_info`'s facts ([`Job::Facts`]), run in `shown.rs` (DOC7).
 //! Settings: none; the deadline and memory are the broker's `documents` settings, applied
 //! from outside the process.
 //! Depends on: [`frame`] for the framing, `devagotchi-contracts` for the refusal codes,
@@ -20,10 +21,12 @@
 mod docx;
 pub mod frame;
 mod pdf;
+mod shown;
 mod xlsx;
 
 pub use docx::EDIT;
 pub use pdf::{EditStep, ImageAsk, ImageSize, Setup, image_file, pages_file};
+pub use shown::{PICTURES, SHOWN};
 pub use xlsx::{ROWS, SHEETS, SOURCE};
 
 use std::ffi::OsString;
@@ -88,6 +91,13 @@ pub enum Job {
     /// Make the edit in the file [`EDIT`] (JSON) to the Word document in the file
     /// [`DOCUMENT`].
     DocxEdit {},
+    /// Show the PDF in the file [`DOCUMENT`] page by page, as `read_file` does: the answer's
+    /// files are [`SHOWN`] and [`PICTURES`].
+    PdfShow { ask: crate::pdf::shown::Ask },
+    /// What the document in the file [`DOCUMENT`] holds, for `get_file_info`.
+    Facts {
+        format: devagotchi_contracts::DocumentFormat,
+    },
 }
 
 /// The frame file holding the document a job reads or edits, or a write or edit answers.
@@ -121,6 +131,12 @@ pub enum Answer {
     DocxWritten {
         part: Option<String>,
         replacements: Option<u32>,
+    },
+    /// What a PDF showed: the files [`SHOWN`] and [`PICTURES`].
+    PdfShown {},
+    /// What a document holds.
+    Facts {
+        facts: devagotchi_contracts::DocumentFacts,
     },
     /// A coded refusal (`devagotchi-contracts`' document refusal codes): the job, or the
     /// frame it came in, could not be run.
@@ -189,6 +205,8 @@ fn run(job: Job, files: Vec<(String, Vec<u8>)>) -> devagotchi_contracts::BridgeR
             today,
         } => docx::write(title.as_deref(), author.as_deref(), &images, today, files),
         Job::DocxEdit {} => docx::edit(files),
+        Job::PdfShow { ask } => shown::show(ask, files),
+        Job::Facts { format } => shown::facts(format, files),
     }
 }
 
