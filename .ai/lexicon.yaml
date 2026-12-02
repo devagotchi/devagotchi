@@ -140,7 +140,7 @@ terms:
   - term: search session
     plain: "a search the machine keeps running in the background while the AI reads its results page by page"
     means: "a bounded registry in the broker (held, running and match caps, idle expiry), owned by the caller's account; search_files stays the stateless one-page way"
-    where: [engine/machine-engine/src/broker/searches.rs, platform/contracts/src/searches.rs]
+    where: [engine/machine-engine/src/broker/searches/mod.rs, platform/contracts/src/searches.rs]
     also: [start_search, background search, "keep searching"]
 
   - term: awaiting input
