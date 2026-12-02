@@ -66,7 +66,7 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
         &[
             (
                 &["machines"],
-                "Every machine your AI can work on, and whether its link is connected. It starts here.",
+                "Every machine your AI can work on, and whether its broker answers. It starts here.",
             ),
             (
                 &["machine_inspect"],

@@ -92,7 +92,7 @@ impl Hub {
 
     #[tool(
         name = "machines",
-        description = "Start here for anything on the user's own machines (servers, PCs, devspaces): every machine you can work on through this hub, and its status: online (its link is connected; machine_inspect asks whether its broker answers), offline (off, asleep or its link stopped: tell the user, do not retry), not_enrolled or revoked. Pass a machine's name as `machine` to the other tools.",
+        description = "Start here for anything on the user's own machines (servers, PCs, devspaces): every machine you can work on through this hub, and its status: online (its broker answered just now), link_up_broker_silent (follow its next), offline (off, asleep or its link stopped: tell the user, do not retry), not_enrolled or revoked. Pass a machine's name as `machine` to the other tools.",
         title = "List my machines",
         annotations(
             title = "List my machines",

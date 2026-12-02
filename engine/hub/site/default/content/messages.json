@@ -346,6 +346,7 @@
     "machines_title": "Machines",
     "machines_empty": "No machines yet.",
     "online": "Online",
+    "broker_silent": "Connected, not answering",
     "offline": "Offline",
     "revoked": "Revoked",
     "not_enrolled": "Not enrolled",

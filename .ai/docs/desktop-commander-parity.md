@@ -166,8 +166,10 @@ tools, which are not a desktop shell.
 
 Desktop Commander's remote device shows `online` only while its channel is joined and its
 local MCP child is alive ([teardown 3.5](../../docs/desktop-commander-teardown.md),
-`src/remote-device/remote-channel.ts:627-679`). Devagotchi's `machines` says `online` while a
-machine's link is connected, which does not show that its broker answers. That is a separate
+`src/remote-device/remote-channel.ts:627-679`). Devagotchi's `machines` says `online` only
+when a linked machine's broker answers the cheap capability probe within 2 seconds
+(`engine/hub/src/machines/readiness.rs`); with its link connected and its broker silent it
+says `link_up_broker_silent`, with a note and a `next`. What the broker can do is a separate
 call: `machine_inspect` through a hub, `broker_capabilities` through `devagotchi mcp`. It asks
 the broker itself, waits at most 3 seconds (`inspection_timeout`: readiness unknown), and
 returns its build, OS, policy and the requests it answers under that policy, with no paths or

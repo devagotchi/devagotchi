@@ -182,7 +182,8 @@ is_error, seen = call("machines", {})
 mine = [m for m in seen.get("machines", []) if m.get("name") == args.broker] if not is_error else []
 check("machines lists the broker online", len(mine) == 1 and mine[0].get("status") == "online", json.dumps(seen)[:200])
 
-# Online is the link; machine_inspect asks the broker itself, which says only what its policy serves.
+# Online is a broker that answered the readiness probe; machine_inspect asks the broker what it
+# can do, and it says only what its policy serves.
 fields = {"api_version", "version", "os", "arch", "exec_policy", "shell_commands", "workspace_scope", "supported_requests"}
 account_only = {"config_set", "process_list", "process_kill", "url_read"}
 is_error, caps = call("machine_inspect", {"machine": args.broker})

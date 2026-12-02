@@ -288,6 +288,7 @@ pub(crate) fn status_word(status: &str) -> String {
     let copy = &site.messages.app;
     match status {
         "online" => copy.online.clone(),
+        crate::machines::readiness::LINK_UP_BROKER_SILENT => copy.broker_silent.clone(),
         "offline" => copy.offline.clone(),
         "revoked" => copy.revoked.clone(),
         _ => copy.not_enrolled.clone(),

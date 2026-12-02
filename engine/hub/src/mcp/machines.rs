@@ -3,6 +3,7 @@
 use devagotchi_contracts::BridgeError;
 use rmcp::Json;
 
+use crate::machines::readiness::{NOT_ENROLLED, OFFLINE, ONLINE, REVOKED, Ready};
 use crate::{
     identity::Subject,
     mcp::{
@@ -12,63 +13,71 @@ use crate::{
 };
 
 impl Hub {
-    /// The machines `subject` reaches, each with its status (a linked machine is `online` while
-    /// its link is connected, which does not show its broker answers: `machine_inspect` asks
-    /// it), named as it knows them (on a hosted hub, its tenant's names: `tenancy/machines.rs`).
+    /// The machines `subject` reaches, each with its status, named as it knows them (on a
+    /// hosted hub, its tenant's names: `tenancy/machines.rs`). A linked machine is `online` only
+    /// when its broker answers the capability probe in time (`machines::readiness`); a local
+    /// broker when its endpoint answers. The probes run at once.
     pub async fn machine_status(&self, subject: &Subject) -> Vec<Machine> {
         let configured = self.config.brokers_for(&subject.id);
-        let owned: Vec<Machine> = self
+        let owned: Vec<_> = self
             .owned(&subject.id)
             .await
             .into_iter()
             .filter(|device| configured.iter().all(|b| b.name != device.name))
-            .map(|device| Machine {
-                status: if device.revoked_at.is_some() {
-                    "revoked"
-                } else if self.links.connected(&device.name) {
-                    "online"
-                } else {
-                    "offline"
-                },
+            .collect();
+        let owned = owned.into_iter().map(|device| async move {
+            let ready = if device.revoked_at.is_some() {
+                Ready::plain(REVOKED)
+            } else {
+                self.link_ready(&device.name).await
+            };
+            Machine {
+                status: ready.status,
+                note: ready.note,
+                next: ready.next,
                 name: self.shown_name(subject, &device.name),
                 kind: "linked",
                 enrolled_at: Some(device.enrolled_at),
                 owned: true,
                 build: self.links.build(&device.name),
                 update: self.update_shown(&device.name),
-            })
-            .collect();
+            }
+        });
         let checks = configured.into_iter().map(|broker| async move {
             match &broker.socket {
                 Some(socket) => Machine {
                     name: broker.name.clone(),
                     kind: "local",
                     status: if crate::ops::health::reachable(socket).await {
-                        "online"
+                        ONLINE
                     } else {
-                        "offline"
+                        OFFLINE
                     },
                     enrolled_at: None,
                     owned: false,
                     build: None,
                     update: None,
+                    note: None,
+                    next: None,
                 },
                 None => {
-                    let (status, enrolled_at) = match self.links.device(&broker.name).await {
+                    let (ready, enrolled_at) = match self.links.device(&broker.name).await {
                         Ok(Some(device)) if device.revoked_at.is_some() => {
-                            ("revoked", Some(device.enrolled_at))
+                            (Ready::plain(REVOKED), Some(device.enrolled_at))
                         }
-                        Ok(Some(device)) if self.links.connected(&broker.name) => {
-                            ("online", Some(device.enrolled_at))
-                        }
-                        Ok(Some(device)) => ("offline", Some(device.enrolled_at)),
-                        Ok(None) => ("not_enrolled", None),
-                        Err(_) => ("offline", None),
+                        Ok(Some(device)) => (
+                            self.link_ready(&broker.name).await,
+                            Some(device.enrolled_at),
+                        ),
+                        Ok(None) => (Ready::plain(NOT_ENROLLED), None),
+                        Err(_) => (Ready::plain(OFFLINE), None),
                     };
                     Machine {
                         name: broker.name.clone(),
                         kind: "linked",
-                        status,
+                        status: ready.status,
+                        note: ready.note,
+                        next: ready.next,
                         enrolled_at,
                         owned: false,
                         build: self.links.build(&broker.name),
@@ -77,7 +86,11 @@ impl Hub {
                 }
             }
         });
-        let mut machines = futures_util::future::join_all(checks).await;
+        let (mut machines, owned) = futures_util::future::join(
+            futures_util::future::join_all(checks),
+            futures_util::future::join_all(owned),
+        )
+        .await;
         machines.extend(owned);
         machines
     }

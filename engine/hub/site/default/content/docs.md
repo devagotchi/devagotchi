@@ -68,7 +68,7 @@ server; [/llms-full.txt](/llms-full.txt) is that with every page inlined.
 
 | Tool | What it does |
 |---|---|
-| `machines` | The machines you can use and whether each one's link is connected. Start here. |
+| `machines` | The machines you can use and whether each one's broker answers. Start here. |
 | `machine_inspect` | Asks a machine's broker itself, within 3 seconds, whether it answers and what it serves. No paths or secrets, and it starts nothing. |
 | `machines_list`, `capabilities_list` | Lists enrolled machines and available access-request choices, including the restrictions supported by a connected broker. |
 | `request_access`, `wait_for_access` | Requests a specific machine scope and duration with a reason, then follows the owner's decision on [Machine access](/app/access). A pending request grants no access. |

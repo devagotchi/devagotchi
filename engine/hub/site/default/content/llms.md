@@ -47,8 +47,9 @@ To give your user a server, do these four things in order:
    no code (`{add_linux}`, `{add_windows}`): the machine shows a code, and the user approves
    it on {hub}/device in the browser where they are signed in to this hub.
 4. Confirm it worked: `workflow_wait` or `workflow_status` says the step is done, and
-   `machines` lists the machine as online (its link is connected), and `machine_inspect`
-   answers from its broker. Then `run` a command there.
+   `machines` lists the machine as online (its broker answered just now; with its link up
+   and its broker silent it says `link_up_broker_silent` and what to do). Then `run` a
+   command there.
 
 Ask before a step the user should sign off on: `approval_request`, then `approval_wait`.
 For a machine access request, discover choices with `machines_list` and `capabilities_list`,

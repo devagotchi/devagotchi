@@ -11,10 +11,8 @@ pub struct Machine {
     pub name: String,
     /// `local`: a broker on the hub's own host. `linked`: a machine that dials in.
     pub kind: &'static str,
-    /// `online` (a linked machine's link is connected, a local broker's endpoint answers; that
-    /// a linked machine's broker answers too, `machine_inspect` asks), `offline` (off, asleep,
-    /// or its link is not running), `not_enrolled` (a linked machine that never enrolled) or
-    /// `revoked`.
+    /// `online` (its broker answered just now), `link_up_broker_silent` (linked, its broker
+    /// silent), `offline`, `not_enrolled` or `revoked`.
     pub status: &'static str,
     /// When the machine enrolled, in seconds since the Unix epoch (linked machines).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -33,6 +31,11 @@ pub struct Machine {
     /// on <build>` after one failed. Absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update: Option<String>,
+    /// Why it is not `online`, and what to do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<&'static str>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<&'static str>,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]

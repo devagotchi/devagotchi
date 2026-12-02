@@ -47,6 +47,7 @@ pub mod join;
 pub mod link;
 mod manage;
 mod operations;
+pub mod readiness;
 mod routes;
 pub mod run;
 pub mod search;

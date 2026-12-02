@@ -517,6 +517,7 @@ autocapitalize=\"none\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"
 fn status_label(status: &str) -> &'static str {
     match status {
         "online" => "Online",
+        crate::machines::readiness::LINK_UP_BROKER_SILENT => "Connected, not answering",
         "offline" => "Offline",
         "revoked" => "Revoked",
         _ => "Not enrolled",

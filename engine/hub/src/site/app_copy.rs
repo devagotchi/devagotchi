@@ -24,6 +24,8 @@ pub struct AppCopy {
     pub machines_title: String,
     pub machines_empty: String,
     pub online: String,
+    /// Linked, its broker not answering (`machines::readiness`).
+    pub broker_silent: String,
     pub offline: String,
     pub revoked: String,
     pub not_enrolled: String,
