@@ -87,6 +87,8 @@ async fn every_mutation_waits_on_the_gate_but_readers_and_queries_do_not() {
         max_bytes: 1024,
         start_line: None,
         line_count: None,
+        read_as: Default::default(),
+        range: None,
     }));
     let ResponseBody::File(content) = timeout_at(reads_by, read)
         .await

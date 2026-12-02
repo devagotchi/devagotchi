@@ -7,6 +7,14 @@
  */
 
 /**
+ * The documents `read_file` reads itself, by the path's extension.
+ */
+export type DocumentFormat = "pdf" | "xlsx" | "docx";
+/**
+ * What a part was shown as.
+ */
+export type ShownAs = ("text" | "image") | "rows" | "outline";
+/**
  * What a block is.
  */
 export type DocxBlockKind = ("paragraph" | "table") | "heading" | "list_item" | "other";
@@ -115,6 +123,7 @@ export interface BrokerContracts {
   config_view: ConfigView;
   directory_input: DirectoryInput;
   document_refusal: DocumentRefusal;
+  document_shown: DocumentShown;
   document_written: DocumentWritten;
   docx_content: DocxContent;
   docx_edit_input: DocxEditInput;
@@ -319,6 +328,101 @@ export interface DocumentRefusal {
    * What to do instead.
    */
   next?: string | null;
+}
+/**
+ * What `read_file` showed of a document.
+ */
+export interface DocumentShown {
+  format: DocumentFormat;
+  /**
+   * Pass as `offset` to read on; absent once the last was read.
+   */
+  next_offset?: number | null;
+  /**
+   * What the answer left out or changed, and why (a header repeated on every page).
+   */
+  notes?: string[];
+  /**
+   * What was shown, in order: a part per PDF page, one for a workbook's rows or a Word
+   * document's outline or text.
+   */
+  parts: ShownPart[];
+  /**
+   * The document's canonical path.
+   */
+  path: string;
+  /**
+   * A workbook: the cells shown (`A1:C10`).
+   */
+  range?: string | null;
+  /**
+   * SHA-256 of the whole file: the guard for edit_pdf, edit_xlsx or edit_docx.
+   */
+  sha256: string;
+  /**
+   * A workbook: the sheet read.
+   */
+  sheet?: string | null;
+  /**
+   * A workbook: every sheet, with the rows and columns it uses.
+   */
+  sheets?: XlsxSheet[];
+  /**
+   * The estimated tokens of every part together.
+   */
+  tokens: number;
+  /**
+   * Pages (PDF), rows the sheet uses (Excel), or blocks (outline) or lines (text) of the
+   * body (Word), in the whole document.
+   */
+  total: number;
+}
+/**
+ * One part of a document as shown.
+ */
+export interface ShownPart {
+  as: ShownAs;
+  image?: ShownImage | null;
+  /**
+   * The PDF page, counted from 1.
+   */
+  page?: number | null;
+  text?: string | null;
+  /**
+   * Its estimated tokens: text ⌈chars/4⌉, an image ⌈w/28⌉ × ⌈h/28⌉.
+   */
+  tokens: number;
+  /**
+   * The text was cut at the answer's size bound.
+   */
+  truncated?: boolean;
+  /**
+   * Why `auto` showed this page as an image.
+   */
+  why?: string | null;
+}
+/**
+ * A page image. The tool surfaces hand `data` to the model as image content, not as text.
+ */
+export interface ShownImage {
+  /**
+   * The image, base64; empty once a surface has moved it into its own content.
+   */
+  data?: string;
+  height: number;
+  /**
+   * `image/png` or `image/jpeg`.
+   */
+  mime_type: string;
+  width: number;
+}
+/**
+ * One sheet of a workbook, and the rows and columns it uses.
+ */
+export interface XlsxSheet {
+  cols: number;
+  name: string;
+  rows: number;
 }
 /**
  * What `write_pdf` and `edit_pdf` wrote (and every document write and edit, pattern D6).
@@ -668,6 +772,10 @@ export interface FileEditInput {
 export interface FileInfo {
   created_ms?: number | null;
   /**
+   * A .pdf, .xlsx or .docx: its pages, sheets, or paragraphs and tables.
+   */
+  document?: DocumentFacts | null;
+  /**
    * `file`, `dir`, `symlink` or `other`.
    */
   kind: string;
@@ -708,6 +816,32 @@ export interface FileInfo {
    * Size in bytes (for a link, the link's own).
    */
   size: number;
+}
+/**
+ * What a document holds, as `get_file_info` adds it.
+ */
+export interface DocumentFacts {
+  /**
+   * A PDF's pages.
+   */
+  pages?: number | null;
+  /**
+   * A Word document's paragraphs in its body (headings and list items count).
+   */
+  paragraphs?: number | null;
+  /**
+   * A workbook's sheets, with the rows and columns each uses.
+   */
+  sheets?: XlsxSheet[];
+  /**
+   * A Word document's tables in its body.
+   */
+  tables?: number | null;
+  /**
+   * Why the document could not be read for these (`code: message`); the rest of the
+   * file's information stands.
+   */
+  unreadable?: string | null;
 }
 export interface FileInfoInput {
   /**
@@ -801,8 +935,14 @@ export interface FileMoveInput {
 }
 export interface FileReadInput {
   /**
+   * A .pdf, .xlsx or .docx: `auto` (default; a page's text when it has usable text, else
+   * its image), `text`, or `images` (every PDF page drawn).
+   */
+  as?: "auto" | "text" | "images";
+  /**
    * With `start_line`: how many lines, 1..=5000 (default 1000; from a negative
-   * `start_line`, the lines to the end). Never more than `max_bytes` of text.
+   * `start_line`, the lines to the end). Never more than `max_bytes` of text. A document:
+   * how many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
    */
   line_count?: number | null;
   /**
@@ -812,13 +952,18 @@ export interface FileReadInput {
   /**
    * Byte offset to start at; negative counts back from the end (a tail). Default 0.
    * With a positive `start_line`: the `next_offset` that came with that `next_line`, so
-   * the line is not searched for again.
+   * the line is not searched for again. A document: the first page, row or block, from 0.
    */
   offset?: number;
   /**
    * Path (absolute, `~/...`, or relative to the workspace) of the file.
    */
   path: string;
+  /**
+   * A workbook: the sheet or cells (`Sheet!A1:C10`, or a sheet's name; default the first
+   * sheet).
+   */
+  range?: string | null;
   /**
    * Read by lines instead of bytes: the 1-based line to start at, or negative to count
    * back from the end (-50: the last 50 lines). `offset` is then not used.
@@ -1789,14 +1934,6 @@ export interface XlsxFormula {
    * The formula, with its `=`.
    */
   formula: string;
-}
-/**
- * One sheet of a workbook, and the rows and columns it uses.
- */
-export interface XlsxSheet {
-  cols: number;
-  name: string;
-  rows: number;
 }
 /**
  * `edit_xlsx`: rows written into a range of an existing workbook, in place or into

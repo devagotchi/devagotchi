@@ -5,7 +5,8 @@
 use std::future::Future;
 
 use devagotchi_contracts::{
-    BridgeError, FileContent, FileReadInput, MAX_FILE_READ_BYTES, RequestBody, ResponseBody,
+    BridgeError, DocumentFormat, FileContent, FileReadInput, MAX_FILE_READ_BYTES, ReadAs,
+    RequestBody, ResponseBody,
 };
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -85,12 +86,26 @@ where
     }
     let mut files = Vec::with_capacity(paths.len());
     for path in paths {
+        // A document is shown page by page by read_file (DOC7), not as bytes here.
+        if DocumentFormat::of(&path).is_some() {
+            files.push(FileResult {
+                path,
+                content: None,
+                error: Some(BridgeError::new(
+                    "invalid_request",
+                    "a .pdf, .xlsx or .docx is read with read_file, which shows its pages, rows or outline",
+                )),
+            });
+            continue;
+        }
         let read = call(RequestBody::FileRead(FileReadInput {
             path: path.clone(),
             offset: 0,
             max_bytes,
             start_line: None,
             line_count: None,
+            read_as: ReadAs::Auto,
+            range: None,
         }))
         .await;
         let (content, error) = match read {

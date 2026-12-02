@@ -5,13 +5,14 @@
 use devagotchi_contracts::describe;
 
 use devagotchi_contracts::{
-    BridgeError, DirectoryInput, FileContent, FileDeleteInput as DeleteInput, FileDeleted,
-    FileEditInput, FileInfo, FileInfoInput, FileIntent, FileInvocation, FileListInput, FileListing,
-    FileMoveInput, FileReadInput, FileWriteInput, FileWritten, RequestBody, ResponseBody,
+    BridgeError, DirectoryInput, FileDeleteInput as DeleteInput, FileDeleted, FileEditInput,
+    FileInfo, FileInfoInput, FileIntent, FileInvocation, FileListInput, FileListing, FileMoveInput,
+    FileReadInput, FileWriteInput, FileWritten, RequestBody, ResponseBody,
 };
 use devagotchi_mcp::{
     files::{Files, read_many, read_many_authorized},
     image::read_image,
+    shown::read_answer,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, model::CallToolResult,
@@ -39,19 +40,21 @@ impl Hub {
         &self,
         Parameters(input): Parameters<ReadFileInput>,
         context: RequestContext<RoleServer>,
-    ) -> Result<Json<FileContent>, Json<BridgeError>> {
+    ) -> Result<CallToolResult, Json<BridgeError>> {
         let body = RequestBody::FileRead(FileReadInput {
             path: input.path,
             offset: input.offset,
             max_bytes: input.max_bytes,
             start_line: input.start_line,
             line_count: input.line_count,
+            read_as: input.read_as,
+            range: input.range,
         });
         match self
             .call("read_file", &input.machine, body, context)
             .await?
         {
-            ResponseBody::File(content) => Ok(Json(content)),
+            answer @ (ResponseBody::File(_) | ResponseBody::Shown(_)) => read_answer(answer),
             other => Err(unexpected_response("file", &other)),
         }
     }

@@ -1,6 +1,8 @@
-//! Document jobs and search sessions through an account's grant: remote file access 2, 3 and
-//! 4 (`REMOTE_FILE_ACCESS_JOBS`, `REMOTE_FILE_ACCESS_XLSX`, `REMOTE_FILE_ACCESS_DOCX`; the
-//! documents plan's DOC6, DOC3 and DOC4, the parity plan's P13).
+//! Document jobs and search sessions through an account's grant: remote file access 2 to 5
+//! (`REMOTE_FILE_ACCESS_JOBS`, `REMOTE_FILE_ACCESS_XLSX`, `REMOTE_FILE_ACCESS_DOCX`,
+//! `REMOTE_FILE_ACCESS_DOCUMENT_FILES`; the documents plan's DOC6, DOC3, DOC4 and DOC7, the
+//! parity plan's P13). `read_file` and `get_file_info` on a document are admitted as the read
+//! of their one path they are, and run in the render child.
 //!
 //! Each is admitted as a file operation is (`admit`: the grant, the retry key, a receipt in the
 //! journal), then runs as the same request runs locally: a document job in the render child,
@@ -265,6 +267,19 @@ impl Broker {
             | FileOperation::DocxRead(_)
             | FileOperation::DocxWrite(_)
             | FileOperation::DocxEdit(_) => {
+                self.on_documents_granted(
+                    request,
+                    Granted {
+                        permit: Arc::clone(permit),
+                        until: checked.deadline,
+                    },
+                )
+                .await
+            }
+            // `read_file` and `get_file_info` on a document (version 5).
+            FileOperation::Read(_) | FileOperation::Info(_)
+                if checked.operation.version() > REMOTE_FILE_ACCESS_FIRST =>
+            {
                 self.on_documents_granted(
                     request,
                     Granted {

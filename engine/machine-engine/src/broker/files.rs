@@ -27,7 +27,8 @@
 //! nor an MCP cancellation drops it; only the broker's shutdown does.
 //!
 //! **No change after the IPC deadline.** A local client gives up on an answer after
-//! `devagotchi_ipc::IO_TIMEOUT` (5 s; `held_for` adds nothing for file requests) and reports
+//! `devagotchi_ipc::IO_TIMEOUT` (5 s; `held_for` adds nothing for file requests but a document's
+//! `read_file` or `get_file_info`, which runs in the render child) and reports
 //! `ipc_timeout`; the machine link forwards through that same client. A mutation that has not
 //! got the gate within [`MUTATION_WAIT`] is refused with `mutation_busy`, having changed
 //! nothing, so a queued mutation never lands after that deadline. A mutation that got the gate
@@ -97,6 +98,16 @@ const _: () = assert!(MAX_QUEUED_MUTATIONS + 1 + MAX_WAITERS < 32);
 
 impl Broker {
     pub(super) async fn on_files(&self, request: RequestBody) -> BridgeResult<ResponseBody> {
+        // A document is read in the render child, as the document tools read it (DOC7).
+        match &request {
+            RequestBody::FileRead(input) if input.document().is_some() => {
+                return self.on_documents(request).await;
+            }
+            RequestBody::FileInfo(input) if input.document().is_some() => {
+                return self.on_documents(request).await;
+            }
+            _ => {}
+        }
         let gate = match mutation(&request) {
             Some(tool) => match self.mutation_gate(MUTATION_WAIT).await {
                 Ok(gate) => Some(gate),

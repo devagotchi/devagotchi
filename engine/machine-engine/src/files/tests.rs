@@ -16,6 +16,8 @@ fn read(scope: &Scope<'_>, path: &Path, offset: i64, max_bytes: usize) -> FileCo
             max_bytes,
             start_line: None,
             line_count: None,
+            read_as: Default::default(),
+            range: None,
         })
         .unwrap()
 }
@@ -67,6 +69,8 @@ fn the_granted_policy_stays_inside_the_workspace() {
         max_bytes: 1024,
         start_line: None,
         line_count: None,
+        read_as: Default::default(),
+        range: None,
     };
     let refused = scope(&workspace, ExecPolicy::Granted)
         .read(input.clone())
@@ -81,6 +85,8 @@ fn the_granted_policy_stays_inside_the_workspace() {
             max_bytes: 1024,
             start_line: None,
             line_count: None,
+            read_as: Default::default(),
+            range: None,
         })
         .unwrap_err();
     assert_eq!(missing.code, "path_not_found");
@@ -196,6 +202,8 @@ fn a_read_says_which_file_object_it_read() {
                 max_bytes: 1024,
                 start_line: None,
                 line_count: None,
+                read_as: Default::default(),
+                range: None,
             })
             .unwrap()
             .identity

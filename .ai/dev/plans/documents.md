@@ -165,7 +165,7 @@
     The local tools in `adapter/documents_tools.rs`;
     `read_pdf` in `UNTRUSTED`. Tests: `broker/tests/documents.rs` (deadline, memory cap, the
     next call, a `write_file` during a render, the grant before any job, switched off), the
-    real child end to end in `runtime/devagotchi/tests/documents_broker.rs`, and
+    real child end to end in `runtime/devagotchi/tests/documents_broker/main.rs`, and
     `tests/adapter_documents_probe.py` in the e2e's account broker.
   - Where this differs from the list above, and why: every input carries `deadline_ms`
     (the read too: it runs in the child, and `held_for` must cover it); `PdfWriteInput` takes
@@ -265,7 +265,7 @@
     byte, by CRC, size and method, with every other part:
     `an_edit_keeps_a_chart_a_comment_and_every_other_part_byte_for_byte`); the frames in
     `render/tests.rs`; the broker's refusals before a child starts
-    (`broker/tests/documents.rs`); the real child end to end (`runtime/devagotchi/tests/documents_broker.rs`)
+    (`broker/tests/documents.rs`); the real child end to end (`runtime/devagotchi/tests/documents_broker/main.rs`)
     and through an account's grant (`documents_account/main.rs`); the contracts' tables and the
     grant's paths and guards; the hub on Postgres (`agenticff/http/tests/access_documents_xlsx.rs`).
   - Not done here: formulas are stored, never computed (a non-goal): a formula `edit_xlsx`
@@ -369,7 +369,7 @@
     `an_edit_keeps_untouched_styles_and_every_other_part_byte_for_byte`); the page break in
     `markdown/tests.rs`; the broker's refusals before a child starts
     (`broker/tests/documents_docx.rs`); the real child end to end, a malformed `new_xml`
-    leaving the file's sha256 as it was (`runtime/devagotchi/tests/documents_broker.rs`), and
+    leaving the file's sha256 as it was (`runtime/devagotchi/tests/documents_broker/main.rs`), and
     through an account's grant, a markdown image the grant misses refused
     (`documents_account/word.rs`); the contracts' tables and the grant's paths and guards;
     the version gate (`a_broker_older_than_file_access_4_is_never_sent_a_word_job`,
@@ -488,6 +488,52 @@
   - The answer names the representation chosen per page and its estimated tokens.
 - Acceptance: for a fixture set (prose, a scanned page, a chart page, a form), `auto` picks the
   expected representation, and its tokens are at most the alternative's (TOK1's estimates).
+- State: built on `increment-332/read-file-documents` (a local commit, not pushed; no PR).
+  - Done: the contract (`documents/shown.rs`): `ReadAs` (`as: auto | text | images`),
+    `DocumentFormat` (by extension), `DocumentShown` with a `ShownPart` per page (or one for a
+    workbook's rows or a Word outline or text) naming what it is shown `as`, `why` an image, and
+    its `tokens`, the answer's total, `notes`; `DocumentFacts` on `FileInfo.document`;
+    `visual_tokens` (⌈w/28⌉ × ⌈h/28⌉), `text_tokens` (⌈chars/4⌉), `MAX_VISUAL_TOKENS` (1,568),
+    `MAX_VISUAL_EDGE` (1,568 px), `MAX_SHOWN_BYTES` (192 KiB). `FileReadInput` gains `as` and
+    `range`; `offset` and `line_count` are the page, row or block window. `RequestBody::held_for`
+    and `FileOperation::held_for` hold a document read or info for the render deadline; remote
+    file access 5 (`REMOTE_FILE_ACCESS_DOCUMENT_FILES`) for `read_file` and `get_file_info` on a
+    document, admitted as the read of that one path. The engine: `pdf/glance.rs` (what a page
+    draws: image cover by the CTM at each `Do` and inline image, vector segments, text runs,
+    Widget annotations; the usable-text judgement), `pdf/draw.rs` (the widest drawing within
+    the token budget, drawn by hayro, PNG or JPEG whichever is smaller, grey when colourless),
+    `pdf/shown.rs` (the window, running header and footer lines dropped after the first page,
+    the byte budget: a later page that does not fit is the next call, a first page's text is
+    cut, a first page image is drawn smaller), `render/shown.rs` (`Job::PdfShow`, `Job::Facts`;
+    the pages travel as a frame file, since text can pass the 64 KiB header), `read::pages`,
+    `docx::read::counts`. The broker: `broker/documents/shown.rs` (a workbook through
+    `Job::XlsxRead`, a Word document through `Job::DocxRead`, shaped into `DocumentShown`; the
+    facts on `get_file_info`, a refusal kept in `unreadable`), routed from `on_files` and, on an
+    account's grant, from `run_job`. Both surfaces: `interfaces/mcp/src/shown.rs` (a text file's
+    answer unchanged; a document's is one JSON text with each image moved out into image
+    content after it, labelled by page, and no structured content).
+  - Usable text, one line: a page is its text unless it draws something and has no
+    extractable text, more than 10% of its characters are replacement, control or private-use
+    or fewer than 50% are letters or digits, images cover half the page or more, it has form
+    fields, or it draws at least 24 vector segments and one for every 4 characters.
+  - Measured on the fixtures (`pdf/tests/shown.rs`, `cargo test -p devagotchi-documents shown
+    -- --nocapture`): prose (Typst, A4) 2,336 characters besides spaces, 98% letters or digits, no drawing:
+    text, 720 tokens against 1,551 as an image; the scan: no text, images cover 100%: image,
+    1,551; the chart: 34 characters, 39 segments: image, 1,551 (its 12 tokens of text are
+    the labels alone); the form: 50 characters, 24 segments, one field: image, 1,551 (text
+    15). An A4 page draws at 924 by at most 1,308 pixels, 33 × 47 = 1,551 visual tokens.
+  - Where this differs from the list above, and why: the window is `offset` and `line_count`
+    (`read_file` has no `length`); a workbook's sheet and cells are `range`, as `read_xlsx`'s;
+    a scanned page whose text layer is an OCR layer still draws as an image (images cover it),
+    keeping what the scan shows at the image's cost; a dense text page stays text even when its
+    image would cost fewer tokens, since a drawn page of small type is read less reliably;
+    `read_file` drops its output schema (a document's answer is text and images, and Claude
+    Code passes only structured content when there is any); `read_multiple_files` refuses a
+    document and points to `read_file`; `get_file_info` on a document holds for the render
+    deadline. `as: images` on a workbook or Word document, `range` on anything but a workbook
+    and `start_line` on a document are `invalid_request`.
+  - Not done here: per-script token factors (TOK1 estimates ⌈chars/4⌉ alone); `fidelity: high`
+    (4,784 tokens); `read_image` downscaling (TOK5's other half).
 
 ## Risks
 
@@ -587,8 +633,25 @@
   list numbered from 3. LibreOffice is not installed here. Python probes checked for syntax
   only; the e2e harness was not run. CI has not run this branch.
 
+- DOC7 (increment 332, 2026-12-02), on the maintainer's Windows 11 machine, every build at
+  `-j 2`; the full workspace suite was not run here (CI runs it). `cargo test` of contracts
+  (61) and documents (107, the six `pdf/tests/shown.rs` among them) passed; mcp (42) passed;
+  the hub's whole lib suite (785, `machines::` 133 with the parity test and the version-5 gate)
+  passed; the runtime's `ai_lexicon` (1), `documents_broker` (4, `read_file` on each document
+  with the real `devagotchi render`) and `documents_account` (5, the read through a grant)
+  passed. `cargo test -p devagotchi-machine-engine` (`files::` and the broker's new
+  `documents_read_file.rs`) was stopped by the session for low system memory while it
+  compiled and was not run again: those tests are compiled (`cargo check --workspace
+  --all-targets`, desktop excluded, passes) and only CI runs them. `cargo fmt --check`,
+  `cargo deny check` (advisories, bans, licenses, sources ok; `image` was already in the
+  tree for Typst, no new crate), `api-codegen --check`, `generate-contracts --check` (after
+  regenerating; NODE_PATH to the live checkout's `node_modules`) and `bebop check --all` pass.
+  The desktop's TypeScript was not type-checked. CI has not run this branch.
+
 ## Delivery
 
+DOC7 (`read_file` reads documents, on every surface): committed on
+`increment-332/read-file-documents`, not pushed; no PR.
 DOC4 (Word, on every surface): committed on `increment-331/documents-word`, not pushed; no PR.
 DOC3 (Excel, on every surface): committed on `increment-330/documents-excel`, not pushed; no
 PR. DOC6 (with the parity plan's P13): committed on `increment-328/account-hub-documents`, not

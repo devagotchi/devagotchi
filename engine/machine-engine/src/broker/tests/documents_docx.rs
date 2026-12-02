@@ -2,7 +2,7 @@
 //! the grant, an existing file, a changed one and a malformed request refused before a child
 //! starts. The program named here does not exist, so a job that did start would be
 //! `render_failed`; the real `devagotchi render` runs them end to end in
-//! `runtime/devagotchi/tests/documents_broker.rs`.
+//! `runtime/devagotchi/tests/documents_broker/main.rs`.
 
 use super::*;
 

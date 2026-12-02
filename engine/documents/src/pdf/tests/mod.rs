@@ -6,6 +6,7 @@
 
 mod edit;
 mod read;
+mod shown;
 mod write;
 
 use std::path::PathBuf;

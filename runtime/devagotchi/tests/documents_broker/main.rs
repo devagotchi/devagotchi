@@ -20,8 +20,11 @@ use devagotchi_contracts::{
 };
 use devagotchi_machine_engine::broker::Broker;
 
+#[path = "../pdf_broker/mod.rs"]
 mod pdf_broker;
 use pdf_broker::{broker, png};
+
+mod read_file;
 
 async fn read(broker: &Broker, path: &Path, page_image: Option<PdfPageImage>) -> PdfContent {
     let answer = broker

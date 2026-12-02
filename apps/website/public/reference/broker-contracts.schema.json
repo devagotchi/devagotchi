@@ -244,6 +244,63 @@
       ],
       "type": "object"
     },
+    "DocumentFacts": {
+      "additionalProperties": false,
+      "description": "What a document holds, as `get_file_info` adds it.",
+      "properties": {
+        "pages": {
+          "description": "A PDF's pages.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "paragraphs": {
+          "description": "A Word document's paragraphs in its body (headings and list items count).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sheets": {
+          "description": "A workbook's sheets, with the rows and columns each uses.",
+          "items": {
+            "$ref": "#/$defs/XlsxSheet"
+          },
+          "type": "array"
+        },
+        "tables": {
+          "description": "A Word document's tables in its body.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "unreadable": {
+          "description": "Why the document could not be read for these (`code: message`); the rest of the\nfile's information stands.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "DocumentFormat": {
+      "description": "The documents `read_file` reads itself, by the path's extension.",
+      "enum": [
+        "pdf",
+        "xlsx",
+        "docx"
+      ],
+      "type": "string"
+    },
     "DocumentRefusal": {
       "additionalProperties": false,
       "description": "A document tool's refusal: the broker's code and message, and what to do next. The broker\nanswers `{code, message}`; both tool surfaces take `next` from here ([`Self::of`]), as\nthey take a settings refusal's from `ConfigRefusal::of` (pattern D7).",
@@ -265,6 +322,87 @@
       "required": [
         "code",
         "message"
+      ],
+      "type": "object"
+    },
+    "DocumentShown": {
+      "additionalProperties": false,
+      "description": "What `read_file` showed of a document.",
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/DocumentFormat"
+        },
+        "next_offset": {
+          "description": "Pass as `offset` to read on; absent once the last was read.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "notes": {
+          "description": "What the answer left out or changed, and why (a header repeated on every page).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "parts": {
+          "description": "What was shown, in order: a part per PDF page, one for a workbook's rows or a Word\ndocument's outline or text.",
+          "items": {
+            "$ref": "#/$defs/ShownPart"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "The document's canonical path.",
+          "type": "string"
+        },
+        "range": {
+          "description": "A workbook: the cells shown (`A1:C10`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "description": "SHA-256 of the whole file: the guard for edit_pdf, edit_xlsx or edit_docx.",
+          "type": "string"
+        },
+        "sheet": {
+          "description": "A workbook: the sheet read.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sheets": {
+          "description": "A workbook: every sheet, with the rows and columns it uses.",
+          "items": {
+            "$ref": "#/$defs/XlsxSheet"
+          },
+          "type": "array"
+        },
+        "tokens": {
+          "description": "The estimated tokens of every part together.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total": {
+          "description": "Pages (PDF), rows the sheet uses (Excel), or blocks (outline) or lines (text) of the\nbody (Word), in the whole document.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "total",
+        "parts",
+        "tokens",
+        "sha256"
       ],
       "type": "object"
     },
@@ -893,6 +1031,17 @@
             "null"
           ]
         },
+        "document": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DocumentFacts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A .pdf, .xlsx or .docx: its pages, sheets, or paragraphs and tables."
+        },
         "kind": {
           "description": "`file`, `dir`, `symlink` or `other`.",
           "type": "string"
@@ -1090,8 +1239,12 @@
     "FileReadInput": {
       "additionalProperties": false,
       "properties": {
+        "as": {
+          "$ref": "#/$defs/ReadAs",
+          "description": "A .pdf, .xlsx or .docx: `auto` (default; a page's text when it has usable text, else\nits image), `text`, or `images` (every PDF page drawn)."
+        },
         "line_count": {
-          "description": "With `start_line`: how many lines, 1..=5000 (default 1000; from a negative\n`start_line`, the lines to the end). Never more than `max_bytes` of text.",
+          "description": "With `start_line`: how many lines, 1..=5000 (default 1000; from a negative\n`start_line`, the lines to the end). Never more than `max_bytes` of text. A document:\nhow many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -1108,13 +1261,20 @@
         },
         "offset": {
           "default": 0,
-          "description": "Byte offset to start at; negative counts back from the end (a tail). Default 0.\nWith a positive `start_line`: the `next_offset` that came with that `next_line`, so\nthe line is not searched for again.",
+          "description": "Byte offset to start at; negative counts back from the end (a tail). Default 0.\nWith a positive `start_line`: the `next_offset` that came with that `next_line`, so\nthe line is not searched for again. A document: the first page, row or block, from 0.",
           "format": "int64",
           "type": "integer"
         },
         "path": {
           "description": "Path (absolute, `~/...`, or relative to the workspace) of the file.",
           "type": "string"
+        },
+        "range": {
+          "description": "A workbook: the sheet or cells (`Sheet!A1:C10`, or a sheet's name; default the first\nsheet).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "start_line": {
           "description": "Read by lines instead of bytes: the 1-based line to start at, or negative to count\nback from the end (-50: the last 50 lines). `offset` is then not used.",
@@ -2362,6 +2522,26 @@
       ],
       "type": "object"
     },
+    "ReadAs": {
+      "description": "How `read_file` shows a document; other files ignore it.",
+      "oneOf": [
+        {
+          "const": "auto",
+          "description": "The cheapest that keeps what is there: a PDF page's text when it is usable, else its\nimage; a workbook's rows; a Word document's outline.",
+          "type": "string"
+        },
+        {
+          "const": "text",
+          "description": "Text only: every PDF page's text, a Word document's text.",
+          "type": "string"
+        },
+        {
+          "const": "images",
+          "description": "Every PDF page as an image (a PDF only).",
+          "type": "string"
+        }
+      ]
+    },
     "ReadInput": {
       "additionalProperties": false,
       "properties": {
@@ -2848,6 +3028,114 @@
       },
       "required": [
         "operation_id"
+      ],
+      "type": "object"
+    },
+    "ShownAs": {
+      "description": "What a part was shown as.",
+      "oneOf": [
+        {
+          "enum": [
+            "text",
+            "image"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "rows",
+          "description": "A workbook's cells, a row per line, as CSV.",
+          "type": "string"
+        },
+        {
+          "const": "outline",
+          "description": "A Word document's blocks, one a line: `index kind/style: text`.",
+          "type": "string"
+        }
+      ]
+    },
+    "ShownImage": {
+      "additionalProperties": false,
+      "description": "A page image. The tool surfaces hand `data` to the model as image content, not as text.",
+      "properties": {
+        "data": {
+          "description": "The image, base64; empty once a surface has moved it into its own content.",
+          "type": "string"
+        },
+        "height": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mime_type": {
+          "description": "`image/png` or `image/jpeg`.",
+          "type": "string"
+        },
+        "width": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mime_type",
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "ShownPart": {
+      "additionalProperties": false,
+      "description": "One part of a document as shown.",
+      "properties": {
+        "as": {
+          "$ref": "#/$defs/ShownAs"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ShownImage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "page": {
+          "description": "The PDF page, counted from 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tokens": {
+          "description": "Its estimated tokens: text ⌈chars/4⌉, an image ⌈w/28⌉ × ⌈h/28⌉.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "The text was cut at the answer's size bound.",
+          "type": "boolean"
+        },
+        "why": {
+          "description": "Why `auto` showed this page as an image.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "as",
+        "tokens"
       ],
       "type": "object"
     },
@@ -3483,6 +3771,9 @@
     "document_refusal": {
       "$ref": "#/$defs/DocumentRefusal"
     },
+    "document_shown": {
+      "$ref": "#/$defs/DocumentShown"
+    },
     "document_written": {
       "$ref": "#/$defs/DocumentWritten"
     },
@@ -3703,6 +3994,7 @@
     "docx_content",
     "docx_write_input",
     "docx_edit_input",
+    "document_shown",
     "document_written",
     "document_refusal",
     "bridge_error"

@@ -29,7 +29,11 @@ and jobs belong to the machine's broker, so they outlive this conversation.
   at a prompt (`interactive.awaiting_input` names it). Never type a secret for the person:
   ask them.
 - **Files**: `read_file`, `read_multiple_files`, `read_image`, `list_directory`,
-  `get_file_info`, `write_file`, `edit_file`, `create_directory`, `move_file`.
+  `get_file_info`, `write_file`, `edit_file`, `create_directory`, `move_file`. `read_file`
+  reads a `.pdf`, `.xlsx` or `.docx` itself: a PDF page as text, or as an image when it is
+  scanned, a chart or a form (`as: auto`, the default; `text` or `images` to force one), a
+  workbook's rows as CSV, a Word document's outline; `offset` and `line_count` count pages or
+  rows, and each part says its estimated tokens.
 - **Search**: `search_files` finds files by name or lines inside them, a page a call. For a
   big tree, `search_start` searches in the background: read on with `search_read` from its
   `next_offset`, stop it with `search_stop`, and `search_list` shows yours.

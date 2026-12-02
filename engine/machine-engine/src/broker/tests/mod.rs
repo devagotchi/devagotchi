@@ -181,6 +181,7 @@ mod access;
 mod capabilities;
 mod documents;
 mod documents_docx;
+mod documents_read_file;
 mod file_mutations;
 mod interactive;
 mod lifecycle;

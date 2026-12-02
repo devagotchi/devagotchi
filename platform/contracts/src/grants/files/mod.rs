@@ -13,11 +13,13 @@ use serde::{Deserialize, Serialize};
 /// - 2 ([`REMOTE_FILE_ACCESS_JOBS`]): the PDF jobs (`read_pdf`, `write_pdf`, `edit_pdf`) and
 ///   search sessions (`search_start`, `search_read`, `search_stop`, `search_list`);
 /// - 3 ([`REMOTE_FILE_ACCESS_XLSX`]): the Excel jobs (`read_xlsx`, `write_xlsx`, `edit_xlsx`);
-/// - 4 ([`REMOTE_FILE_ACCESS_DOCX`]): the Word jobs (`read_docx`, `write_docx`, `edit_docx`).
+/// - 4 ([`REMOTE_FILE_ACCESS_DOCX`]): the Word jobs (`read_docx`, `write_docx`, `edit_docx`);
+/// - 5 ([`REMOTE_FILE_ACCESS_DOCUMENT_FILES`]): `read_file` and `get_file_info` on a `.pdf`,
+///   `.xlsx` or `.docx`, which run in the render child (DOC7).
 ///
 /// A hub sends an invocation only to a broker whose version is at least
 /// [`FileInvocation::version`], so an older link never receives a shape it cannot parse.
-pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_DOCX;
+pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_DOCUMENT_FILES;
 /// The first remote file access version: every broker that answers file capabilities speaks it.
 pub const REMOTE_FILE_ACCESS_FIRST: u32 = 1;
 /// The version that adds document jobs (PDF) and search sessions.
@@ -26,6 +28,10 @@ pub const REMOTE_FILE_ACCESS_JOBS: u32 = 2;
 pub const REMOTE_FILE_ACCESS_XLSX: u32 = 3;
 /// The version that adds the Word jobs: a broker that speaks 3 cannot read them.
 pub const REMOTE_FILE_ACCESS_DOCX: u32 = 4;
+/// The version that reads documents through `read_file` (and their facts through
+/// `get_file_info`): a broker that speaks 4 would answer a PDF's bytes as base64, and could not
+/// parse `as` or `range`.
+pub const REMOTE_FILE_ACCESS_DOCUMENT_FILES: u32 = 5;
 /// The broker's answer to `search_list` under an account grant when the account holds no
 /// search there: a list with no root names no path to admit, so the hub answers it as the
 /// empty list it is.
@@ -208,6 +214,8 @@ impl FileOperation {
     /// The remote file access version a broker needs to run this operation.
     pub fn version(&self) -> u32 {
         match self {
+            Self::Read(v) if v.document().is_some() => REMOTE_FILE_ACCESS_DOCUMENT_FILES,
+            Self::Info(v) if v.document().is_some() => REMOTE_FILE_ACCESS_DOCUMENT_FILES,
             Self::Read(_)
             | Self::List(_)
             | Self::Info(_)
@@ -243,9 +251,9 @@ impl FileOperation {
             | Self::DocxEdit(DocxEditInput { deadline_ms, .. }) => {
                 std::time::Duration::from_millis(render_deadline_ms(*deadline_ms))
             }
-            Self::Read(_)
-            | Self::List(_)
-            | Self::Info(_)
+            Self::Read(v) => v.held_for(),
+            Self::Info(v) => v.held_for(),
+            Self::List(_)
             | Self::Search(_)
             | Self::Write(_)
             | Self::Edit(_)

@@ -2,14 +2,16 @@
 //! reader checks before it trusts a file (D4), the render child's deadline and memory (D3),
 //! the refusal codes the family shares with what to do next (D7), and one answer for every
 //! write and edit ([`DocumentWritten`], D6). The format's own requests and answers are in its
-//! module: `pdf.rs` (DOC2), `xlsx.rs` (DOC3), `docx.rs` (DOC4)
-//! (`.ai/dev/plans/documents.md`).
+//! module: `pdf.rs` (DOC2), `xlsx.rs` (DOC3), `docx.rs` (DOC4); `read_file` on a document and
+//! `get_file_info`'s facts in `shown.rs` (DOC7) (`.ai/dev/plans/documents.md`).
 
 mod docx;
 mod pdf;
+mod shown;
 mod xlsx;
 pub use docx::*;
 pub use pdf::*;
+pub use shown::*;
 pub use xlsx::*;
 
 use schemars::JsonSchema;

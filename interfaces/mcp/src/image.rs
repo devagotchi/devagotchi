@@ -7,7 +7,8 @@ use std::future::Future;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use devagotchi_contracts::{
-    BridgeError, FileReadInput, MAX_FILE_READ_BYTES, RequestBody, ResponseBody,
+    BridgeError, DocumentFormat, FileReadInput, MAX_FILE_READ_BYTES, ReadAs, RequestBody,
+    ResponseBody,
 };
 
 use rmcp::model::{CallToolResult, ContentBlock};
@@ -158,6 +159,12 @@ where
     C: Fn(RequestBody) -> F,
     F: Future<Output = Result<ResponseBody, BridgeError>>,
 {
+    if DocumentFormat::of(&path).is_some() {
+        return Err(BridgeError::new(
+            "not_an_image",
+            "a .pdf, .xlsx or .docx is not an image file; read_file shows a PDF's pages as images",
+        ));
+    }
     let mut bytes = Vec::new();
     let mut offset = 0u64;
     let mut first: Option<(u64, Option<u64>, String)> = None;
@@ -169,6 +176,8 @@ where
             max_bytes: MAX_FILE_READ_BYTES,
             start_line: None,
             line_count: None,
+            read_as: ReadAs::Auto,
+            range: None,
         }))
         .await?
         {

@@ -224,3 +224,15 @@ pub fn page_image(bytes: &[u8], page: u32, width: u32) -> BridgeResult<Drawn> {
     })?;
     Ok(Drawn { png, width, height })
 }
+
+/// How many pages `bytes` holds, for `get_file_info` (DOC7).
+pub fn pages(bytes: &[u8]) -> BridgeResult<u32> {
+    let document = load(bytes)?;
+    if document.is_encrypted() {
+        return Err(BridgeError::new(
+            REFUSAL_DOCUMENT_ENCRYPTED,
+            "the PDF is encrypted and does not open without a password",
+        ));
+    }
+    page_count(&document.get_pages())
+}

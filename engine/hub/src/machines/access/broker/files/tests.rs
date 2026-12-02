@@ -169,6 +169,8 @@ async fn file_batch_uses_write_grant_coverage_once_and_finishes_one_intent() {
                 max_bytes: 10,
                 start_line: None,
                 line_count: None,
+                read_as: Default::default(),
+                range: None,
             },
         };
         // A missing file is still part of the same admitted batch, never another use.
@@ -392,4 +394,40 @@ fn a_broker_older_than_file_access_4_is_never_sent_a_word_job() {
     // The Excel tools still run on a broker that speaks 3.
     let excel = files(serde_json::json!({"method":"xlsx_read","params":{"path":"/work/a.xlsx"}}));
     excel.needs(REMOTE_FILE_ACCESS_XLSX, "lab").unwrap();
+}
+
+/// `read_file` and `get_file_info` on a document need remote file access 5 (DOC7): a broker
+/// that speaks 4 would answer a PDF's bytes, so it is refused naming `machine_update`; any
+/// other file is read by a broker of any version.
+#[test]
+fn a_broker_older_than_file_access_5_is_never_sent_a_document_read() {
+    let files = |operation: serde_json::Value| {
+        PreparedInput::Files(FileInvocation {
+            key: "gate".into(),
+            intent: FileIntent::Operation {
+                operation: serde_json::from_value(operation).unwrap(),
+            },
+        })
+    };
+    for document in [
+        serde_json::json!({"method":"read","params":{"path":"/work/a.pdf","as":"images"}}),
+        serde_json::json!({"method":"read","params":{"path":"/work/a.xlsx","range":"S!A1:B2"}}),
+        serde_json::json!({"method":"info","params":{"path":"/work/a.docx"}}),
+    ] {
+        let document = files(document);
+        document
+            .needs(REMOTE_FILE_ACCESS_DOCUMENT_FILES, "lab")
+            .unwrap();
+        let refused = document.needs(REMOTE_FILE_ACCESS_DOCX, "lab").unwrap_err();
+        assert_eq!(
+            refused.code, REFUSAL_MACHINE_UPDATE_REQUIRED,
+            "{document:?}"
+        );
+        assert!(
+            refused.message.contains("remote file access 5"),
+            "{refused}"
+        );
+    }
+    let text = files(serde_json::json!({"method":"read","params":{"path":"/work/a.txt"}}));
+    text.needs(REMOTE_FILE_ACCESS_FIRST, "lab").unwrap();
 }

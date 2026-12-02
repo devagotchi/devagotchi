@@ -11,8 +11,10 @@
 //! authority. The paths a job names are found in `named.rs`.
 //!
 //! Owns: the render program the broker starts (its own binary, `render`; replaced in tests).
-//! Serves: `Broker::on_documents`, from `Broker::handle`, and `Broker::on_documents_granted`;
-//! the PDF verbs are in `pdf.rs`, the Excel verbs in `xlsx.rs`, the Word verbs in `docx.rs`.
+//! Serves: `Broker::on_documents`, from `Broker::handle` (and from `on_files` for `read_file`
+//! and `get_file_info` on a document), and `Broker::on_documents_granted`; the PDF verbs are in
+//! `pdf.rs`, the Excel verbs in `xlsx.rs`, the Word verbs in `docx.rs`, `read_file` and
+//! `get_file_info` on a document in `shown.rs` (DOC7).
 //! Settings: broker.json's `documents` (`enabled`, `deadline_ms`, `memory_mib`, `fonts_dirs`),
 //! the operator's, read when the broker opens.
 //! Depends on: `devagotchi-documents` (the frames, the jobs, markdown's image paths),
@@ -22,6 +24,7 @@
 mod docx;
 mod named;
 mod pdf;
+mod shown;
 mod xlsx;
 
 use super::*;
@@ -185,6 +188,18 @@ impl Broker {
                 self.docx_edit(input, granted)
                     .await
                     .map(ResponseBody::DocumentWritten),
+            ),
+            RequestBody::FileRead(input) if input.document().is_some() => (
+                "read_file",
+                self.file_shown(input, granted)
+                    .await
+                    .map(ResponseBody::Shown),
+            ),
+            RequestBody::FileInfo(input) if input.document().is_some() => (
+                "get_file_info",
+                self.file_facts(input, granted)
+                    .await
+                    .map(ResponseBody::Info),
             ),
             RequestBody::OperationStart(_)
             | RequestBody::OperationGet(_)
@@ -447,4 +462,6 @@ struct Owned {
 }
 
 /// The names `render` gives the frame's files, re-exported for the verbs.
-use render::{DOCUMENT, EDIT, IMAGE, MARKDOWN, ROWS, SHEETS, SOURCE, image_file, pages_file};
+use render::{
+    DOCUMENT, EDIT, IMAGE, MARKDOWN, PICTURES, ROWS, SHEETS, SHOWN, SOURCE, image_file, pages_file,
+};

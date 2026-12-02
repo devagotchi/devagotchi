@@ -196,8 +196,9 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
 
 - **O1.** Success is `Json<T>` with `T: Serialize + JsonSchema`. rmcp derives the output schema,
   and `CallToolResult::structured` adds the TextContent copy. Only a tool whose answer is media
-  returns `CallToolResult` (`read_image`, through `interfaces/mcp/src/image.rs`); it declares no
-  output schema.
+  returns `CallToolResult` (`read_image`, through `interfaces/mcp/src/image.rs`, and `read_file`,
+  whose answer on a document holds page images, through `interfaces/mcp/src/shown.rs`); it
+  declares no output schema.
 - **O2.** Every router a surface serves goes through `devagotchi_mcp::outputs::open_outputs`
   (adapter.rs:333, `engine/hub/src/mcp/tools/mod.rs:15`), so a client holding an old tool list
   keeps accepting answers that gained a field (`interfaces/mcp/src/outputs.rs:1-10`). An optional
@@ -367,7 +368,7 @@ passes every check, with no exception.
 use serde_json::Value;
 
 /// Media answers declare no output schema (O1).
-const UNSTRUCTURED: [&str; 1] = ["read_image"];
+const UNSTRUCTURED: [&str; 2] = ["read_file", "read_image"];
 /// Answers that carry text from outside the AI and the hub's records (D3).
 const UNTRUSTED: [&str; 9] = ["run", "read_file", "read_multiple_files", "search_files", "read_url",
     "operation_read", "operation_input", "connection_call", "board_issue_context"];

@@ -245,3 +245,37 @@ fn a_word_request_holds_for_its_deadline_names_its_file_and_round_trips() {
         assert!(refused.is_err(), "{method} accepted {params}");
     }
 }
+
+#[test]
+fn visual_tokens_are_the_formula_and_text_tokens_a_quarter_of_the_characters() {
+    // ⌈w/28⌉ × ⌈h/28⌉: one token per started 28 by 28 patch.
+    assert_eq!(visual_tokens(28, 28), 1);
+    assert_eq!(visual_tokens(29, 28), 2);
+    assert_eq!(visual_tokens(924, 1308), 33 * 47);
+    assert!(visual_tokens(924, 1308) <= MAX_VISUAL_TOKENS);
+    assert_eq!(visual_tokens(1568, 1568), 56 * 56);
+    assert_eq!(text_tokens(""), 0);
+    assert_eq!(text_tokens("abcde"), 2);
+    // Characters, not bytes: Greek is two bytes a letter.
+    assert_eq!(text_tokens("αβγδ"), 1);
+}
+
+#[test]
+fn a_document_is_known_by_its_extension_in_any_case_and_nothing_else_is() {
+    assert_eq!(DocumentFormat::of("/w/a.pdf"), Some(DocumentFormat::Pdf));
+    assert_eq!(
+        DocumentFormat::of(r"C:\w\B.XLSX"),
+        Some(DocumentFormat::Xlsx)
+    );
+    assert_eq!(DocumentFormat::of("~/c.Docx"), Some(DocumentFormat::Docx));
+    for other in [
+        "/w/a.txt",
+        "/w/pdf",
+        "/w.pdf/notes",
+        r"C:\w.docx\a",
+        "/w/a.xlsm",
+        "x",
+    ] {
+        assert_eq!(DocumentFormat::of(other), None, "{other}");
+    }
+}

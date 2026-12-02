@@ -12,7 +12,7 @@ pub struct ReadFileInput {
     pub path: String,
     /// Byte offset to start at; negative counts back from the end (a tail). Default 0.
     /// With a positive `start_line`: the `next_offset` that came with that `next_line`, so
-    /// the line is not searched for again.
+    /// the line is not searched for again. A document: the first page, row or block, from 0.
     #[serde(default)]
     pub offset: i64,
     /// Bytes to read, 1..=24576 (default 24576). Read on from `next_offset` for more.
@@ -23,9 +23,22 @@ pub struct ReadFileInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_line: Option<i64>,
     /// With `start_line`: how many lines, 1..=5000 (default 1000; from a negative
-    /// `start_line`, the lines to the end). Never more than `max_bytes` of text.
+    /// `start_line`, the lines to the end). Never more than `max_bytes` of text. A document:
+    /// how many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_count: Option<u32>,
+    /// A .pdf, .xlsx or .docx: `auto` (default; a page's text when it has usable text, else
+    /// its image), `text`, or `images` (every PDF page drawn).
+    #[serde(
+        rename = "as",
+        default,
+        skip_serializing_if = "devagotchi_contracts::ReadAs::is_auto"
+    )]
+    pub read_as: devagotchi_contracts::ReadAs,
+    /// A workbook: the sheet or cells (`Sheet!A1:C10`, or a sheet's name; default the first
+    /// sheet).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range: Option<String>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
