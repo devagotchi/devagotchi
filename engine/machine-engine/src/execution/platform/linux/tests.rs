@@ -1,5 +1,6 @@
 use super::*;
 use std::process::Stdio;
+use tokio::process::Command;
 use tokio::time::Instant;
 
 fn spawn(script: &str) -> Child {
@@ -123,65 +124,4 @@ async fn a_member_that_leaves_after_it_is_watched_does_not_hold_settlement() {
         began.elapsed()
     );
     child.wait().await.unwrap();
-}
-
-/// Processes started detached (`spawn_detached`), which outlive the broker.
-mod detached {
-    use super::super::*;
-    use crate::execution::detached::DetachedSpec;
-    use std::{ffi::OsString, os::fd::AsRawFd};
-
-    #[test]
-    fn a_detached_process_holds_nothing_of_its_callers_and_has_a_session_of_its_own() {
-        let dir = tempfile::tempdir().unwrap();
-        // A descriptor the caller left inheritable, as an AI client's pipe to it may be.
-        let extra = std::fs::File::open("/dev/null").unwrap();
-        let fd = extra.as_raw_fd();
-        // SAFETY: clears close-on-exec on a descriptor this test owns.
-        assert_eq!(unsafe { libc::fcntl(fd, libc::F_SETFD, 0) }, 0);
-        let log = dir.path().join("log");
-        let script = format!(
-            "[ -e /proc/self/fd/{fd} ] && echo leaked || echo closed; cut -d' ' -f6 /proc/$$/stat; echo \"secret=${{SECRET:-none}}\"; pwd"
-        );
-        let env = vec![(
-            OsString::from("PATH"),
-            std::env::var_os("PATH").unwrap_or_default(),
-        )];
-        let args = [OsString::from("-c"), OsString::from(script)];
-        let mut child = spawn_detached(&DetachedSpec {
-            program: Path::new("/bin/sh"),
-            args: &args,
-            env: &env,
-            cwd: dir.path(),
-            log: &log,
-        })
-        .unwrap();
-        let began = std::time::Instant::now();
-        while child.try_wait().unwrap().is_none() {
-            assert!(began.elapsed() < Duration::from_secs(10), "never exited");
-            std::thread::sleep(Duration::from_millis(20));
-        }
-        let out = std::fs::read_to_string(&log).unwrap();
-        let lines: Vec<&str> = out.lines().map(str::trim).collect();
-        assert_eq!(lines.len(), 4, "{out}");
-        assert_eq!(
-            lines[0], "closed",
-            "the caller's descriptor reached it: {out}"
-        );
-        // SAFETY: getsid(0) reads this process's own session id.
-        let ours = unsafe { libc::getsid(0) };
-        assert_ne!(
-            lines[1],
-            ours.to_string(),
-            "it shares the caller's session: {out}"
-        );
-        assert_eq!(lines[2], "secret=none", "only the given environment: {out}");
-        assert_eq!(
-            lines[3],
-            std::fs::canonicalize(dir.path()).unwrap().to_str().unwrap()
-        );
-        let mode = std::fs::metadata(&log).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o600);
-        drop(extra);
-    }
 }

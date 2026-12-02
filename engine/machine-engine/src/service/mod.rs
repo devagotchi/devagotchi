@@ -74,10 +74,10 @@ pub async fn serve(_state: PathBuf, _config: PathBuf) -> Result<(), Box<dyn std:
 }
 
 /// Operating-system requests to stop, besides Ctrl+C.
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 struct Termination(tokio::signal::unix::Signal);
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 impl Termination {
     fn new() -> std::io::Result<Self> {
         tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).map(Self)

@@ -143,11 +143,15 @@ fn appeared() -> BridgeError {
 
 /// The OS said this filesystem makes no hard links (rather than that the name exists).
 fn links_unsupported(error: &std::io::Error) -> bool {
-    // Linux: EPERM, EOPNOTSUPP. Windows: ERROR_INVALID_FUNCTION, ERROR_NOT_SUPPORTED.
-    #[cfg(unix)]
-    const CODES: [i32; 2] = [1, 95];
+    // Each system's own numbers. Linux: EPERM, EOPNOTSUPP. macOS: EPERM, ENOTSUP,
+    // EOPNOTSUPP (two numbers there, one on Linux). Windows: ERROR_INVALID_FUNCTION,
+    // ERROR_NOT_SUPPORTED.
+    #[cfg(target_os = "linux")]
+    const CODES: &[i32] = &[1, 95];
+    #[cfg(target_os = "macos")]
+    const CODES: &[i32] = &[1, 45, 102];
     #[cfg(windows)]
-    const CODES: [i32; 2] = [1, 50];
+    const CODES: &[i32] = &[1, 50];
     error.kind() == std::io::ErrorKind::Unsupported
         || error
             .raw_os_error()

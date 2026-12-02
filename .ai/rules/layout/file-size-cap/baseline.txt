@@ -41,7 +41,6 @@
 1017	engine/kernel/src/capture/mod.rs
 647	engine/kernel/src/capture/tests.rs
 550	engine/machine-engine/src/broker.rs
-519	engine/machine-engine/src/execution/platform/linux.rs
 583	engine/machine-engine/src/execution/platform/windows.rs
 802	interfaces/mcp/src/connect.rs
 516	platform/ipc/src/windows/security.rs
