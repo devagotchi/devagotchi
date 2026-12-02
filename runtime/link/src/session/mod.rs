@@ -236,7 +236,7 @@ async fn connect_with(
                             });
                         }
                         Ok(HubFrame::RemoteCall {id,request})=> {
-                            let held=matches!(&request.remote,devagotchi_contracts::RemoteRequest::Execute {request,..} if !request.held_for().is_zero());
+                            let held=!request.remote.held_for().is_zero();
                             let pool=if held {&waits} else {&slots};
                             let Ok(slot)=pool.clone().try_acquire_owned() else {
                                 let response=devagotchi_contracts::RemoteWireResponse::Error(BridgeError::new("link_busy","machine call capacity is full"));

@@ -19,7 +19,8 @@
 //! # Depends on
 //!
 //! `crate::mcp` (`Hub::call`). A hub with its own accounts reaches files only through the
-//! account access admission (`mcp/callers/files`), which admits one file request at a time and
-//! holds no session, so it refuses these (`mcp/callers/start`): `search_files` pages there.
+//! account access admission (`mcp/callers/files`): each step of a session is admitted on its
+//! own, the session's root checked against the caller's grant every time, so a grant revoked
+//! while a search runs refuses the next `search_read` (the parity plan's P13).
 
 mod mcp;

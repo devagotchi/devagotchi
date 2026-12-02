@@ -97,7 +97,7 @@ impl Broker {
                 actor,
                 level,
                 invocation,
-            } => self.prepare_files(origin, actor, level, invocation),
+            } => self.prepare_files(origin, actor, level, invocation).await,
             RemoteRequest::ExecuteFiles {
                 authority,
                 client,

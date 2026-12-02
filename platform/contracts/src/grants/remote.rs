@@ -83,6 +83,27 @@ pub enum RemoteRequest {
         notice: GrantInterruption,
     },
 }
+impl RemoteRequest {
+    /// How long past the IPC deadline its answer may take: a process wait or a document job
+    /// holds for its own bound. Every hop that waits for the answer (the hub's link call, the
+    /// link's pool, the broker's IPC client) adds this to its deadline.
+    pub fn held_for(&self) -> std::time::Duration {
+        match self {
+            Self::Execute { request, .. } => request.held_for(),
+            Self::ExecuteFiles { invocation, .. } => invocation.held_for(),
+            Self::Capabilities {}
+            | Self::FileCapabilities {}
+            | Self::PrepareFiles { .. }
+            | Self::FinishFiles { .. }
+            | Self::Prepare { .. }
+            | Self::Refresh { .. }
+            | Self::Status { .. }
+            | Self::Observe { .. }
+            | Self::Control { .. }
+            | Self::Interrupt { .. } => std::time::Duration::ZERO,
+        }
+    }
+}
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(
     tag = "kind",

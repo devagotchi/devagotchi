@@ -36,16 +36,26 @@ fn projected(path: &Path) -> BridgeResult<(PathBuf, Vec<PathBuf>)> {
 }
 
 impl Scope<'_> {
+    /// The call an invocation asks the grant for, and its identity: every path it names
+    /// (`FileInvocation::paths`) and every path those name in turn (`named`: a markdown
+    /// file's images, a search session's root; found by the broker, `remote/files/jobs.rs`),
+    /// each as given and as it resolves. With nothing `named`, the identity is the one an
+    /// invocation of remote file access 1 had, so a receipt from before keeps matching.
     pub(crate) fn project(
         &self,
         invocation: &FileInvocation,
+        named: &[String],
         level: GrantLevel,
         config: &str,
     ) -> BridgeResult<(GrantCall, String)> {
         invocation.validate()?;
         let mut call = GrantCall::new(invocation.action().capability(), level);
         let mut material = Vec::new();
-        for path in invocation.paths() {
+        for path in invocation
+            .paths()
+            .into_iter()
+            .chain(named.iter().map(String::as_str))
+        {
             let given = self.given(path)?;
             let given_text = display(&given)?;
             call.paths.push(given_text.clone());

@@ -7,7 +7,23 @@ use super::{GrantAction, authority::token};
 use crate::*;
 use serde::{Deserialize, Serialize};
 
-pub const REMOTE_FILE_ACCESS_VERSION: u32 = 1;
+/// The remote file access this build speaks, answered to `RemoteRequest::FileCapabilities`.
+/// Each version adds to the one before it (`.ai/patterns/link.md`, rule 2):
+/// - 1 ([`REMOTE_FILE_ACCESS_FIRST`]): the file tools, batches and images;
+/// - 2 ([`REMOTE_FILE_ACCESS_JOBS`]): document jobs (`read_pdf`, `write_pdf`, `edit_pdf`) and
+///   search sessions (`search_start`, `search_read`, `search_stop`, `search_list`).
+///
+/// A hub sends an invocation only to a broker whose version is at least
+/// [`FileInvocation::version`], so an older link never receives a shape it cannot parse.
+pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_JOBS;
+/// The first remote file access version: every broker that answers file capabilities speaks it.
+pub const REMOTE_FILE_ACCESS_FIRST: u32 = 1;
+/// The version that adds document jobs and search sessions.
+pub const REMOTE_FILE_ACCESS_JOBS: u32 = 2;
+/// The broker's answer to `search_list` under an account grant when the account holds no
+/// search there: a list with no root names no path to admit, so the hub answers it as the
+/// empty list it is.
+pub const REFUSAL_NO_SEARCHES_HELD: &str = "search_none_held";
 pub const MAX_FILE_BATCH: usize = 20;
 pub const MAX_IMAGE_BYTES: u64 = 3_750_000;
 pub const MAX_IMAGE_SIDE: u32 = 8000;
@@ -30,6 +46,14 @@ pub enum FileOperation {
     Mkdir(DirectoryInput),
     Move(FileMoveInput),
     Delete(FileDeleteInput),
+    // Version 2 (`REMOTE_FILE_ACCESS_JOBS`): document jobs and search sessions.
+    PdfRead(PdfReadInput),
+    PdfWrite(PdfWriteInput),
+    PdfEdit(PdfEditInput),
+    SearchStart(SearchStartInput),
+    SearchRead(SearchReadInput),
+    SearchStop(SearchStopInput),
+    SearchList(SearchListInput),
 }
 impl FileOperation {
     pub fn from_request(request: RequestBody) -> BridgeResult<Self> {
@@ -43,6 +67,21 @@ impl FileOperation {
             RequestBody::FileMkdir(v) => Ok(Self::Mkdir(v)),
             RequestBody::FileMove(v) => Ok(Self::Move(v)),
             RequestBody::FileDelete(v) => Ok(Self::Delete(v)),
+            RequestBody::PdfRead(v) => Ok(Self::PdfRead(v)),
+            RequestBody::PdfWrite(v) => Ok(Self::PdfWrite(v)),
+            RequestBody::PdfEdit(v) => Ok(Self::PdfEdit(v)),
+            // The broker names who owns a search from the grant's authority, never from the
+            // invocation, so the invocation carries no caller.
+            RequestBody::SearchStart(v) => {
+                Ok(Self::SearchStart(SearchStartInput { caller: None, ..v }))
+            }
+            RequestBody::SearchRead(v) => {
+                Ok(Self::SearchRead(SearchReadInput { caller: None, ..v }))
+            }
+            RequestBody::SearchStop(v) => {
+                Ok(Self::SearchStop(SearchStopInput { caller: None, ..v }))
+            }
+            RequestBody::SearchList(_) => Ok(Self::SearchList(SearchListInput { caller: None })),
             other => Err(invalid(format!("not a file operation: {}", other.target()))),
         }
     }
@@ -57,18 +96,40 @@ impl FileOperation {
             Self::Mkdir(v) => RequestBody::FileMkdir(v),
             Self::Move(v) => RequestBody::FileMove(v),
             Self::Delete(v) => RequestBody::FileDelete(v),
+            Self::PdfRead(v) => RequestBody::PdfRead(v),
+            Self::PdfWrite(v) => RequestBody::PdfWrite(v),
+            Self::PdfEdit(v) => RequestBody::PdfEdit(v),
+            Self::SearchStart(v) => RequestBody::SearchStart(v),
+            Self::SearchRead(v) => RequestBody::SearchRead(v),
+            Self::SearchStop(v) => RequestBody::SearchStop(v),
+            Self::SearchList(v) => RequestBody::SearchList(v),
         }
     }
     pub fn action(&self) -> GrantAction {
         match self {
-            Self::Read(_) | Self::List(_) | Self::Info(_) | Self::Search(_) => {
-                GrantAction::FileRead
-            }
-            Self::Write(_) | Self::Edit(_) | Self::Mkdir(_) | Self::Move(_) | Self::Delete(_) => {
-                GrantAction::FileWrite
-            }
+            Self::Read(_)
+            | Self::List(_)
+            | Self::Info(_)
+            | Self::Search(_)
+            | Self::SearchStart(_)
+            | Self::SearchRead(_)
+            | Self::SearchStop(_)
+            | Self::SearchList(_) => GrantAction::FileRead,
+            // A page image is a new file: drawing one writes.
+            Self::PdfRead(v) if v.page_image.is_none() => GrantAction::FileRead,
+            Self::Write(_)
+            | Self::Edit(_)
+            | Self::Mkdir(_)
+            | Self::Move(_)
+            | Self::Delete(_)
+            | Self::PdfRead(_)
+            | Self::PdfWrite(_)
+            | Self::PdfEdit(_) => GrantAction::FileWrite,
         }
     }
+    /// Every path the input names, checked against the grant before admission. What a named
+    /// file names in turn (a markdown file's images, a search session's root) only the broker
+    /// can read; it adds those to the admitted call when it prepares it (`Scope::project`).
     pub fn paths(&self) -> Vec<&str> {
         match self {
             Self::Read(v) => vec![&v.path],
@@ -80,10 +141,94 @@ impl FileOperation {
             Self::Mkdir(v) => vec![&v.path],
             Self::Move(v) => vec![&v.source, &v.destination],
             Self::Delete(v) => vec![&v.path],
+            Self::PdfRead(v) => std::iter::once(v.path.as_str())
+                .chain(v.page_image.as_ref().map(|image| image.into.as_str()))
+                .collect(),
+            Self::PdfWrite(v) => std::iter::once(v.path.as_str())
+                .chain(v.source_path.as_deref())
+                .collect(),
+            Self::PdfEdit(v) => std::iter::once(v.path.as_str())
+                .chain(v.output_path.as_deref())
+                .chain(v.operations.iter().filter_map(|operation| match operation {
+                    PdfOperation::Insert { source_path, .. } => source_path.as_deref(),
+                    PdfOperation::Merge { source_path } => Some(source_path.as_str()),
+                    PdfOperation::Delete { .. } | PdfOperation::Rotate { .. } => None,
+                }))
+                .collect(),
+            Self::SearchStart(v) => vec![&v.path],
+            Self::SearchRead(_) | Self::SearchStop(_) | Self::SearchList(_) => Vec::new(),
+        }
+    }
+    /// The remote file access version a broker needs to run this operation.
+    pub fn version(&self) -> u32 {
+        match self {
+            Self::Read(_)
+            | Self::List(_)
+            | Self::Info(_)
+            | Self::Search(_)
+            | Self::Write(_)
+            | Self::Edit(_)
+            | Self::Mkdir(_)
+            | Self::Move(_)
+            | Self::Delete(_) => REMOTE_FILE_ACCESS_FIRST,
+            Self::PdfRead(_)
+            | Self::PdfWrite(_)
+            | Self::PdfEdit(_)
+            | Self::SearchStart(_)
+            | Self::SearchRead(_)
+            | Self::SearchStop(_)
+            | Self::SearchList(_) => REMOTE_FILE_ACCESS_JOBS,
+        }
+    }
+    /// How long past the IPC deadline its answer may take: a document job holds for its
+    /// render deadline, as the same request does locally (`RequestBody::held_for`).
+    pub fn held_for(&self) -> std::time::Duration {
+        match self {
+            Self::PdfRead(PdfReadInput { deadline_ms, .. })
+            | Self::PdfWrite(PdfWriteInput { deadline_ms, .. })
+            | Self::PdfEdit(PdfEditInput { deadline_ms, .. }) => {
+                std::time::Duration::from_millis(render_deadline_ms(*deadline_ms))
+            }
+            Self::Read(_)
+            | Self::List(_)
+            | Self::Info(_)
+            | Self::Search(_)
+            | Self::Write(_)
+            | Self::Edit(_)
+            | Self::Mkdir(_)
+            | Self::Move(_)
+            | Self::Delete(_)
+            | Self::SearchStart(_)
+            | Self::SearchRead(_)
+            | Self::SearchStop(_)
+            | Self::SearchList(_) => std::time::Duration::ZERO,
         }
     }
     /// Account grants require explicit guards. Local trusted IPC retains its own contract.
     pub fn require_guard(&self) -> BridgeResult<()> {
+        let document = match self {
+            // A new file is its own guard; replacing one needs the checksum it was read at.
+            Self::PdfWrite(v) => Some(match &v.expected_sha256 {
+                Some(sha) => whole_sha(sha),
+                None => !v.overwrite,
+            }),
+            // In place, the checksum of the PDF that was read; into `output_path`, never over
+            // a file nobody guarded (delete it with its sha256 first, as a move does).
+            Self::PdfEdit(v) => Some(match &v.output_path {
+                None => v.expected_sha256.as_deref().is_some_and(whole_sha),
+                Some(_) => !v.overwrite && v.expected_sha256.as_deref().is_none_or(whole_sha),
+            }),
+            _ => None,
+        };
+        if let Some(guarded) = document {
+            if !guarded {
+                return Err(BridgeError::new(
+                    "file_guard_required",
+                    "read_pdf (or get_file_info with sha256=true) gives a PDF's sha256: write_pdf replaces an existing file only with it as expected_sha256, edit_pdf changes a PDF in place only with it, and edit_pdf into output_path never overwrites (delete the old file with its sha256 first)",
+                ));
+            }
+            return Ok(());
+        }
         let guarded = match self {
             Self::Write(v) => match &v.expected_sha256 {
                 Some(sha) => whole_sha(sha),
@@ -94,9 +239,19 @@ impl FileOperation {
             Self::Move(v) => !v.overwrite && v.expected_sha256.as_deref().is_some_and(whole_sha),
             Self::Delete(v) => whole_sha(&v.expected_sha256),
             Self::Edit(v) => !v.old_text.is_empty() && v.expected_replacements > 0,
-            Self::Read(_) | Self::List(_) | Self::Info(_) | Self::Search(_) | Self::Mkdir(_) => {
-                true
-            }
+            // A page image must name a new file; the broker refuses an existing one.
+            Self::Read(_)
+            | Self::List(_)
+            | Self::Info(_)
+            | Self::Search(_)
+            | Self::Mkdir(_)
+            | Self::PdfRead(_)
+            | Self::PdfWrite(_)
+            | Self::PdfEdit(_)
+            | Self::SearchStart(_)
+            | Self::SearchRead(_)
+            | Self::SearchStop(_)
+            | Self::SearchList(_) => true,
         };
         if !guarded {
             return Err(BridgeError::new(
@@ -175,6 +330,20 @@ pub enum FileExecutionState {
     Retired {},
 }
 impl FileInvocation {
+    /// The remote file access version a broker needs to run this invocation.
+    pub fn version(&self) -> u32 {
+        match &self.intent {
+            FileIntent::Operation { operation } => operation.version(),
+            FileIntent::Batch { .. } | FileIntent::Image { .. } => REMOTE_FILE_ACCESS_FIRST,
+        }
+    }
+    /// How long past the IPC deadline its answer may take ([`FileOperation::held_for`]).
+    pub fn held_for(&self) -> std::time::Duration {
+        match &self.intent {
+            FileIntent::Operation { operation } => operation.held_for(),
+            FileIntent::Batch { .. } | FileIntent::Image { .. } => std::time::Duration::ZERO,
+        }
+    }
     pub fn action(&self) -> GrantAction {
         match &self.intent {
             FileIntent::Operation { operation } => operation.action(),

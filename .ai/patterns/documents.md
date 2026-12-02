@@ -18,8 +18,8 @@ It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `engine/documents
 (`read.rs`, `write.rs`, `edit.rs`, `world.rs`, the Typst `World`) with `src/markdown/` and
 `src/render/pdf.rs`; `engine/machine-engine/src/broker/documents/{mod.rs, pdf.rs}`;
 `interfaces/mcp/src/adapter/documents_tools.rs`. DOC5 serves the three through a hub
-(`engine/hub/src/machines/documents/`); a hub with its own accounts refuses them `not_granted`
-(D10). Excel (DOC3), Word (DOC4) and account hubs (DOC6) are planned.
+(`engine/hub/src/machines/documents/`); DOC6 admits them on a hub with its own accounts (D10).
+Excel (DOC3) and Word (DOC4) are planned.
 
 ## The shape, in one picture
 
@@ -133,8 +133,14 @@ same names (`ui/src/routes/machines/documents/`), its types come from the genera
 
 **D10. Account hubs admit documents like files, or refuse.** On a hub with its own accounts,
 a document tool goes through the account access admission with every path it names declared up
-front, its guard, and a receipt, as `read_file` and `write_file` do. Until that lands it
-refuses `not_granted` and the parity doc says so, as search sessions do (P13).
+front, its guard, and a receipt, as `read_file` and `write_file` do (DOC6). The verbs are
+`FileOperation` variants (`platform/contracts/src/grants/files/`); `paths()` names what the
+input names, and the broker adds what those files name in turn (a markdown's images:
+`broker/documents/named.rs` `named_images`) before the call goes to the grant. The job runs as
+it does locally, with every path it resolves checked against the admitted call and its end
+bound to the grant's authority (`Granted`). A new format's verbs join the same enum, need
+remote file access 2 (`REMOTE_FILE_ACCESS_JOBS`), and are refused by a broker too old for it,
+never sent.
 
 ## The canonical test
 
@@ -169,4 +175,4 @@ held up by it.
 | Per-format round-trip, bound and damage tests | D4, D5, D7 | PDF in place (DOC2): `engine/documents/src/pdf/tests/{read,write,edit}.rs`; Excel and Word planned (DOC3, DOC4) |
 | Markdown text reaches Typst only as `sys.inputs` strings; the compiler is asked for no file | D2 | in place (DOC2): `typst_syntax_in_markdown_renders_literally_and_reads_nothing` in `engine/documents/src/pdf/tests/write.rs` |
 | The committed pack loads and covers every role | D8 | in place (DOC1): `engine/documents/src/fonts/tests.rs` |
-| Account-hub admission tests on Postgres | D10 | planned (DOC6) |
+| Account-hub admission tests on Postgres | D10 | PDF in place (DOC6): `engine/hub/src/agenticff/http/tests/access_documents.rs` (CI's Postgres); the broker's half with the real child in `runtime/devagotchi/tests/documents_account.rs`; `paths()` of every operation in `platform/contracts/src/grants/files/tests.rs` |

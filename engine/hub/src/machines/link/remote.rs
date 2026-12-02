@@ -150,10 +150,7 @@ impl Links {
             .clone()
             .try_acquire_owned()
             .map_err(|_| BridgeError::new("link_busy", "machine call capacity is full"))?;
-        let held = match &remote {
-            RemoteRequest::Execute { request, .. } => request.held_for(),
-            _ => Duration::ZERO,
-        };
+        let held = remote.held_for();
         let started = match &remote {
             RemoteRequest::Execute { request, .. } => calls::command_of(request),
             _ => None,

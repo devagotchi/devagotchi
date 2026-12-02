@@ -31,7 +31,16 @@ impl Hub {
                 | RequestBody::FileEdit(_)
                 | RequestBody::FileMkdir(_)
                 | RequestBody::FileMove(_)
-                | RequestBody::FileDelete(_)),
+                | RequestBody::FileDelete(_)
+                // Every path a document job names, and a search session's root, is declared
+                // to the admission first (pattern D10; the documents plan's DOC6, parity P13).
+                | RequestBody::PdfRead(_)
+                | RequestBody::PdfWrite(_)
+                | RequestBody::PdfEdit(_)
+                | RequestBody::SearchStart(_)
+                | RequestBody::SearchRead(_)
+                | RequestBody::SearchStop(_)
+                | RequestBody::SearchList(_)),
             ) if account_backed => match route {
                 Route::Link(machine) => self.files_granted(machine, body, context).await,
                 Route::Local(_) => Err(BridgeError::new(
@@ -85,29 +94,6 @@ impl Hub {
                     "account process control requires the original enrolled admission",
                 )),
             },
-            // Account file access admits one file request at a time and holds no session
-            // (`callers/files`), so a search held between calls is not admitted there.
-            (
-                _,
-                RequestBody::SearchStart(_)
-                | RequestBody::SearchRead(_)
-                | RequestBody::SearchStop(_)
-                | RequestBody::SearchList(_),
-            ) if account_backed => Err(BridgeError::new(
-                "not_granted",
-                "search sessions are not admitted through account access yet; use search_files, whose pages are",
-            )),
-            // Account file access knows no document operation yet: every path a job names
-            // (output, sources, page image, markdown images) must be declared to it first
-            // (pattern D10; the documents plan's DOC6). The tool adds where to turn instead.
-            (_, RequestBody::PdfRead(_) | RequestBody::PdfWrite(_) | RequestBody::PdfEdit(_))
-                if account_backed =>
-            {
-                Err(BridgeError::new(
-                    "not_granted",
-                    "document tools are not admitted through account access yet",
-                ))
-            }
             (_, body) => self.send_hinted(route, body).await,
         }
     }

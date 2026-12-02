@@ -6,8 +6,12 @@ use devagotchi_documents::pdf::{edit as pdf_edit, read as pdf_read};
 use devagotchi_documents::render::{EditStep, ImageAsk};
 
 impl Broker {
-    pub(super) async fn pdf_read(&self, input: PdfReadInput) -> BridgeResult<PdfContent> {
-        let deadline = self.document_deadline(input.deadline_ms)?;
+    pub(super) async fn pdf_read(
+        &self,
+        input: PdfReadInput,
+        granted: Option<&Granted>,
+    ) -> BridgeResult<PdfContent> {
+        let deadline = self.document_deadline(input.deadline_ms, granted)?;
         pdf_read::check(
             input.length,
             input.page_image.as_ref().map(|asked| asked.width),
@@ -15,7 +19,7 @@ impl Broker {
         let image_into = input.page_image.as_ref().map(|asked| asked.into.clone());
         let path = input.path.clone();
         let read = self
-            .scoped(move |files| {
+            .scoped(granted, move |files| {
                 if let Some(into) = &image_into {
                     files.check_target(
                         into,
@@ -54,13 +58,16 @@ impl Broker {
         let page_image = match (input.page_image, image) {
             (Some(asked), Some(size)) => {
                 let written = self
-                    .commit(Owned {
-                        path: asked.into,
-                        bytes: answered(&mut files, IMAGE)?,
-                        replace: false,
-                        hint: "page_image.into must name a new file",
-                        expected_sha256: None,
-                    })
+                    .commit(
+                        Owned {
+                            path: asked.into,
+                            bytes: answered(&mut files, IMAGE)?,
+                            replace: false,
+                            hint: "page_image.into must name a new file",
+                            expected_sha256: None,
+                        },
+                        granted,
+                    )
                     .await?;
                 Some(PageImageWritten {
                     page: asked.page,
@@ -92,11 +99,15 @@ impl Broker {
         })
     }
 
-    pub(super) async fn pdf_write(&self, input: PdfWriteInput) -> BridgeResult<DocumentWritten> {
-        let deadline = self.document_deadline(input.deadline_ms)?;
+    pub(super) async fn pdf_write(
+        &self,
+        input: PdfWriteInput,
+        granted: Option<&Granted>,
+    ) -> BridgeResult<DocumentWritten> {
+        let deadline = self.document_deadline(input.deadline_ms, granted)?;
         let asked = input.clone();
         let (markdown, images) = self
-            .scoped(move |files| {
+            .scoped(granted, move |files| {
                 let existing = if asked.overwrite {
                     crate::files::Existing::Replace
                 } else {
@@ -146,23 +157,30 @@ impl Broker {
             ));
         };
         let written = self
-            .commit(Owned {
-                path: input.path,
-                bytes: answered(&mut files, DOCUMENT)?,
-                replace: input.overwrite,
-                hint: "pass overwrite to replace it",
-                expected_sha256: input.expected_sha256,
-            })
+            .commit(
+                Owned {
+                    path: input.path,
+                    bytes: answered(&mut files, DOCUMENT)?,
+                    replace: input.overwrite,
+                    hint: "pass overwrite to replace it",
+                    expected_sha256: input.expected_sha256,
+                },
+                granted,
+            )
             .await?;
         Ok(document_written(written, pages))
     }
 
-    pub(super) async fn pdf_edit(&self, input: PdfEditInput) -> BridgeResult<DocumentWritten> {
-        let deadline = self.document_deadline(input.deadline_ms)?;
+    pub(super) async fn pdf_edit(
+        &self,
+        input: PdfEditInput,
+        granted: Option<&Granted>,
+    ) -> BridgeResult<DocumentWritten> {
+        let deadline = self.document_deadline(input.deadline_ms, granted)?;
         pdf_edit::check(input.operations.len())?;
         let asked = input.clone();
         let (read, steps, sent, names) = self
-            .scoped(move |files| {
+            .scoped(granted, move |files| {
                 if let Some(output) = &asked.output_path {
                     let existing = if asked.overwrite {
                         crate::files::Existing::Replace
@@ -247,23 +265,29 @@ impl Broker {
         // caller's choice of `overwrite` decides.
         let written = match input.output_path {
             None => {
-                self.commit(Owned {
-                    path: read.path,
-                    bytes,
-                    replace: true,
-                    hint: "",
-                    expected_sha256: Some(sha256),
-                })
+                self.commit(
+                    Owned {
+                        path: read.path,
+                        bytes,
+                        replace: true,
+                        hint: "",
+                        expected_sha256: Some(sha256),
+                    },
+                    granted,
+                )
                 .await?
             }
             Some(output) => {
-                self.commit(Owned {
-                    path: output,
-                    bytes,
-                    replace: input.overwrite,
-                    hint: "pass overwrite to replace it",
-                    expected_sha256: None,
-                })
+                self.commit(
+                    Owned {
+                        path: output,
+                        bytes,
+                        replace: input.overwrite,
+                        hint: "pass overwrite to replace it",
+                        expected_sha256: None,
+                    },
+                    granted,
+                )
                 .await?
             }
         };

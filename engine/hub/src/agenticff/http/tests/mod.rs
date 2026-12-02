@@ -3,6 +3,7 @@ mod access_admin;
 mod access_browser;
 mod access_control;
 mod access_decisions;
+mod access_documents;
 mod access_execution;
 mod access_files;
 mod access_heartbeat;

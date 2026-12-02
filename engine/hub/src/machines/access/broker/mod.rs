@@ -11,6 +11,8 @@ use sha2::{Digest, Sha256};
 mod prepared;
 mod selection;
 use prepared::PreparedInput;
+#[cfg(test)]
+pub(crate) use prepared::REFUSAL_MACHINE_UPDATE_REQUIRED;
 mod files;
 pub(crate) use selection::StartSelection;
 
@@ -164,10 +166,17 @@ impl Access {
                 sandbox_levels,
                 ..
             } if matches!(&input, PreparedInput::Start(_)) => sandbox_levels,
+            // Any version a broker speaks holds the first one's operations; a later one is
+            // needed only by what it added (`PreparedInput::needs`).
             RemoteReply::FileCapabilities {
-                version: REMOTE_FILE_ACCESS_VERSION,
+                version,
                 sandbox_levels,
-            } if matches!(&input, PreparedInput::Files(_)) => sandbox_levels,
+            } if matches!(&input, PreparedInput::Files(_))
+                && version >= REMOTE_FILE_ACCESS_FIRST =>
+            {
+                input.needs(version, &target.machine.name)?;
+                sandbox_levels
+            }
             _ => {
                 return Err(BridgeError::new(
                     "invalid_response",
