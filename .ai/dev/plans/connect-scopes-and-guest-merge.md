@@ -228,6 +228,12 @@ once every 14 days keeps its machine enrolled.
   answers what it recorded. The person may turn a switch back on (`Scopes::switched`): the
   asked set is not stored, and every client asks for `mcp` today. The screen is `/apps`
   (`ui/src/routes/(app)/apps/`), and `scope_missing`'s `next` points there (`APPS_PATH`).
+- **Open, for the operator: the UI build ships only in the hub image.** A hub with no UI build
+  (`ui` unset, no `DEVAGOTCHI_HUB_UI`, not the image's `/usr/share/devagotchi/ui`) now answers
+  `/oauth/authorize` with 503: no AI app can connect to a hub a person runs from the one-line
+  install's binary until the release archives (or the binary) carry `ui/build`. CI's e2e job
+  builds it and sets `DEVAGOTCHI_HUB_UI` for every hub it starts, so the journey test passes
+  there without proving the installed path.
 - Not done: `notifications/tools/list_changed` when an app's switches change (rule 4): the
   change holds from the next call, and a client sees the new list when it lists again. The
   device page still has no switches. Nothing here ran against Postgres or in a browser on this
