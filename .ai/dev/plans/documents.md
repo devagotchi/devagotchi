@@ -578,6 +578,23 @@
 
 ## Verification receipts
 
+- DOC1c with free-edition D8 (increment 333, 2026-12-02), on the maintainer's Windows 11
+  machine, every build at `-j 2`: `cargo fmt --check`; `cargo check --workspace
+  --all-targets --exclude devagotchi-desktop` (no new warnings); `cargo test -p
+  devagotchi-documents` 106 passed; `cargo test -p devagotchi --test documents_broker --test
+  render_child --test ai_lexicon` all passed, the new empty-directory render among them;
+  `cargo deny check` advisories, bans, licenses and sources ok; `bebop check --all` no
+  violations; `bash -n` on the changed scripts and the PowerShell parser on both `.ps1`
+  files. The Linux installer's POSIX head was run from a pipe under dash and under bash
+  against a stamped copy served on 127.0.0.1 (`--print-target`, so nothing installed): it
+  fetched and checked its own copy; a tampered copy and an unstamped copy were refused. The
+  installers' CI checks, `tests/install_check.py` and `tests/machine_update_probe.py` install
+  for real and run only in CI. Binary size: not measured. The release build before needs a
+  checkout of `dbd31bc` beside this one, which this branch's work stays out of; the embedded
+  payload is 4,798,452 bytes (`fonts.json`, the eleven faces and the three licenses), which
+  is what the release binary grows by before compression. CI's release build records the
+  sizes.
+
 - DOC1 code half (increment 321, 2026-11-30), on the maintainer's Windows 11 machine: the
   workspace suite (desktop excluded) 1433 passed, 0 failed, 1 ignored (the bounded tests'
   child); the Postgres-backed tests skipped there (no `DEVAGOTCHI_TEST_POSTGRES_URL`). The bounded-child tests also
