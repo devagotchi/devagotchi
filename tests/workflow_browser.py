@@ -9,7 +9,8 @@ from this binary (`downloads`). Then, as a person and their AI would:
    for "Get started". A plain GET of the link (a chat app's preview) shows the workflow and
    no code, and spends nothing.
 2. The link opens in a browser that never signed in, at phone width: the steps, the OS to
-   pick (no Mac), no Sign in anywhere, never a `<meta refresh>`.
+   pick (only those this hub has a build for: no Mac here), no Sign in anywhere, never a
+   `<meta refresh>`.
 3. "Get my command" is pressed: the page shows the one line with a Copy button.
 4. A real machine enrolls through that line: with `--machine join` the line runs exactly as
    shown (`curl … | sh`, no sudo: it installs for the runner's user, CI); with `--machine link` (the default, for a machine without
@@ -201,12 +202,13 @@ def main() -> int:
             assert "http-equiv" not in html.lower(), html
             assert page.locator("#step-1").get_attribute("data-state") == "current"
             assert page.locator("input[name=os][value=linux]").is_checked()
-            assert page.locator("input[name=os][value=mac]").count() == 0
-            assert "not available yet" in page.locator("#step-1 .mac").inner_text()
+            # This hub hands out this machine's build alone: no Mac or Windows line to pick.
+            assert page.locator("input[name=os][value=macos]").count() == 0
+            assert page.locator("input[name=os][value=windows]").count() == 0
             assert page.locator("#check").is_hidden(), "the script follows the hub: no Check again"
             width = page.evaluate("document.documentElement.scrollWidth")
             assert width <= 390, f"the page scrolls sideways at phone width: {width}"
-            print("PASS the link opens with no sign-in, at phone width, the OS to pick and no Mac")
+            print("PASS the link opens with no sign-in, at phone width, the OS to pick, only those with a build")
 
             # 3. Get my command.
             page.locator("input[name=name]").fill("desk")

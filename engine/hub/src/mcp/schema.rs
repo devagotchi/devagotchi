@@ -80,8 +80,9 @@ pub struct MachineAdded {
     pub name: String,
     pub code: String,
     pub expires_at: u64,
-    /// No sudo: installs for the user who runs it and starts with the computer; the machine
-    /// shows a code the user approves at `approve`, then `machines` shows it online.
+    /// Linux or macOS (one line). No sudo: installs for the user who runs it and starts with
+    /// the computer; the machine shows a code the user approves at `approve`, then `machines`
+    /// shows it online.
     pub linux: String,
     /// No administrator: as `linux`, for Windows PowerShell.
     pub windows: String,

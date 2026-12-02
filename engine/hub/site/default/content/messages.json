@@ -149,21 +149,23 @@
       "docker": "Docker",
       "host": "Proxmox or Incus host",
       "linux": "Linux",
+      "macos": "Mac",
       "windows": "Windows"
     },
     "os_hint": {
       "docker": "Paste it into a terminal on a Linux machine with Docker Compose and press Enter.",
       "host": "Paste it into a root shell on the Proxmox or Incus host itself (not inside a guest) and press Enter.",
       "linux": "Paste it into a terminal on the machine and press Enter. No sudo needed: it installs for you and starts with the computer.",
+      "macos": "Open Terminal (Applications, then Utilities), paste it and press Enter. No sudo needed: it installs for you, runs now and starts again every time you log in.",
       "windows": "Open PowerShell (Start, type PowerShell, Enter), paste it and press Enter. No administrator needed."
     },
     "default_names": {
       "docker": "docker",
       "host": "host",
       "linux": "server",
+      "macos": "mac",
       "windows": "pc"
     },
-    "mac": "**Mac:** not available yet. There is no Mac build of {product}, so there is nothing to install on one.",
     "no_downloads": "This hub hands out no builds, so it has no one-line install to give. Its operator can turn that on.",
     "no_build_for": "This hub has no {os} build to hand out yet, so there is no line for it.",
     "no_push": "This hub sends no notifications, so there is no phone to turn on here.",

@@ -5,9 +5,10 @@ Runs against a deploy/compose stack already up from the hub image this commit bu
 (`DEVAGOTCHI_HUB_TENANCY=single`) with no `downloads` anywhere in its config or environment
 (image.yml, `hub image / build`). Then, on this runner, as a person would:
 
-1. `/healthz` reports the builds the image carries (its VERSION, six files), and `/dist`
+1. `/healthz` reports the builds the image carries (its VERSION, nine files), and `/dist`
    serves every file `SHA256SUMS` lists with that checksum: the Linux archive holds the
-   `devagotchi` binary and the Windows zip `devagotchi.exe`, for x86_64 and ARM64.
+   `devagotchi` binary (Linux and macOS) and the Windows zip `devagotchi.exe`, for x86_64 and
+   ARM64.
 2. The owner claims this environment with its host-issued link and a local password.
    Their AI client connects (dynamic registration, Connect, PKCE) and calls
    `machine_add`. The Windows line's script names the checksum of both Windows builds and
@@ -57,6 +58,8 @@ from compose_join_access import approve, owner_cookie, register  # noqa: E402
 ARCHIVES = {
     "devagotchi-x86_64-unknown-linux-gnu.tar.xz": "devagotchi",
     "devagotchi-aarch64-unknown-linux-gnu.tar.xz": "devagotchi",
+    "devagotchi-aarch64-apple-darwin.tar.xz": "devagotchi",
+    "devagotchi-x86_64-apple-darwin.tar.xz": "devagotchi",
     "devagotchi-x86_64-pc-windows-msvc.zip": "devagotchi.exe",
     "devagotchi-aarch64-pc-windows-msvc.zip": "devagotchi.exe",
 }
@@ -199,18 +202,19 @@ def main() -> int:
 
     # 1. The builds the image carries, with nothing configured.
     health = json.loads(reachable(hub))
-    assert health["downloads"] == {"version": args.version, "files": 6}, health["downloads"]
+    assert health["downloads"] == {"version": args.version, "files": 9}, health["downloads"]
     sums = {}
     for line in get(f"{hub}/dist/SHA256SUMS").decode().splitlines():
         digest, name = line.split()
         sums[name] = digest
-    assert set(sums) == set(ARCHIVES) | {"install-devagotchi.sh", "install-devagotchi.ps1"}, sums
+    assert set(sums) == set(ARCHIVES) | {"install-devagotchi.sh", "install-devagotchi-macos.sh",
+                                         "install-devagotchi.ps1"}, sums
     for name, digest in sums.items():
         data = get(f"{hub}/dist/{name}")
         assert hashlib.sha256(data).hexdigest() == digest, name
         if name in ARCHIVES:
             assert ARCHIVES[name] in names_in(name, data), (name, names_in(name, data))
-    ok(f"the image's hub hands out {args.version} with nothing configured: six files, each as listed")
+    ok(f"the image's hub hands out {args.version} with nothing configured: nine files, each as listed")
 
     # 2. A person's AI connects and adds a machine; the Windows line is ready to run.
     owner_link = subprocess.run([

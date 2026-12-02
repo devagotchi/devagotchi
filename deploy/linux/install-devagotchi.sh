@@ -59,6 +59,48 @@ RELEASE=''
 # a pipe is no file the self-update can keep. So this much is POSIX sh: a file of this script
 # runs again under bash; one that came through a pipe fetches its release's own copy, checks it
 # against SHA256SUMS and runs that.
+# On a Mac the one line is the same: this part hands it to the macOS installer (POSIX sh,
+# LaunchAgents; deploy/macos), the file beside this one in a checkout, else this release's own
+# install-devagotchi-macos.sh, fetched and checked against the release's SHA256SUMS.
+if [ "$(uname -s 2>/dev/null)" = Darwin ]; then
+    piped=0
+    if [ ! -f "$0" ] || case ${0##*/} in sh|bash|dash|zsh|ksh|-sh|-bash|-zsh) true ;; *) false ;; esac; then piped=1; fi
+    if [ -z "$RELEASE" ]; then
+        mac=${0%/*}/../macos/install-devagotchi.sh
+        if [ $piped = 0 ] && [ -f "$mac" ]; then exec sh "$mac" "$@"; fi
+        echo "install-devagotchi: on a Mac, run deploy/macos/install-devagotchi.sh" >&2
+        exit 1
+    fi
+    for tool in curl shasum mktemp; do
+        command -v "$tool" >/dev/null 2>&1 || { echo "install-devagotchi: needs $tool" >&2; exit 1; }
+    done
+    base=${DEVAGOTCHI_DOWNLOAD_URL:-https://github.com/devagotchi/devagotchi/releases/download/v$RELEASE}
+    proto='=https'
+    case $base in http://127.0.0.1[:/]*|http://localhost[:/]*) proto='=http,https' ;; esac
+    fetched=$(mktemp -d) || exit 1
+    if ! curl --proto "$proto" --tlsv1.2 -fsSL -o "$fetched/install-devagotchi-macos.sh" "$base/install-devagotchi-macos.sh" \
+        || ! curl --proto "$proto" --tlsv1.2 -fsSL -o "$fetched/SHA256SUMS" "$base/SHA256SUMS"; then
+        rm -rf "$fetched"
+        echo "install-devagotchi: could not download the macOS installer of $RELEASE from $base" >&2
+        exit 1
+    fi
+    want=$(awk '$2 == "install-devagotchi-macos.sh" || $2 == "*install-devagotchi-macos.sh" { print $1 }' "$fetched/SHA256SUMS")
+    got=$(shasum -a 256 "$fetched/install-devagotchi-macos.sh" | cut -d' ' -f1)
+    if [ -z "$want" ] || [ "$want" != "$got" ]; then
+        rm -rf "$fetched"
+        echo "install-devagotchi: the macOS installer from $base does not match its SHA256SUMS; nothing installed" >&2
+        exit 1
+    fi
+    # Through a pipe, stdin is this script's own text: the installer reads from the terminal.
+    input=/dev/stdin
+    if [ $piped = 1 ]; then
+        if (exec </dev/tty) 2>/dev/null; then input=/dev/tty; else input=/dev/null; fi
+    fi
+    sh "$fetched/install-devagotchi-macos.sh" "$@" <"$input"
+    status=$?
+    rm -rf "$fetched"
+    exit "$status"
+fi
 if [ -z "${BASH_VERSION:-}" ] || [ ! -f "$0" ] || case ${0##*/} in sh|bash|dash|ash|ksh|-sh|-bash) true ;; *) false ;; esac; then
     if [ -f "$0" ] && ! { case ${0##*/} in sh|bash|dash|ash|ksh|-sh|-bash) true ;; *) false ;; esac; }; then
         command -v bash >/dev/null 2>&1 || { echo "install-devagotchi: needs bash" >&2; exit 1; }

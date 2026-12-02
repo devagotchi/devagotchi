@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Lay down the directory a hub hands to joining machines (`"downloads"` in hub.json): GitHub's
-# build of one commit on main for every target, and that commit's installers.
+# build of one commit on main for every target (Linux, macOS, Windows), and that commit's
+# installers.
 #
 #   scripts/lay-down-dist.sh COMMIT OUT_DIR
 #
@@ -15,7 +16,8 @@ repo=${DEVAGOTCHI_REPO:-devagotchi/devagotchi}
 here=$(cd "$(dirname "$0")" && pwd)
 sha=$(gh api "repos/$repo/commits/$commit" --jq .sha)
 mkdir -p "$out"
-for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
+for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin \
+    x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
     got=$(mktemp -d)
     "$here/fetch-main-build.sh" "$sha" "$target" "$got" >/dev/null
     for archive in "$got"/devagotchi-"$target".tar.xz "$got"/devagotchi-"$target".zip; do
@@ -27,7 +29,10 @@ for installer in deploy/linux/install-devagotchi.sh deploy/windows/install-devag
     gh api "repos/$repo/contents/$installer?ref=$sha" -H 'Accept: application/vnd.github.raw' \
         > "$out/$(basename "$installer")"
 done
+# The Mac's installer, under the name the hub's scripts and the Linux installer fetch.
+gh api "repos/$repo/contents/deploy/macos/install-devagotchi.sh?ref=$sha" -H 'Accept: application/vnd.github.raw' \
+    > "$out/install-devagotchi-macos.sh"
 echo "main-${sha:0:7}" > "$out/VERSION"
-(cd "$out" && sha256sum -- devagotchi-* install-devagotchi.* > SHA256SUMS)
+(cd "$out" && sha256sum -- devagotchi-* install-devagotchi* > SHA256SUMS)
 echo "lay-down-dist: $(wc -l < "$out/SHA256SUMS") files for main-${sha:0:7} in $out" >&2
 cat "$out/SHA256SUMS" >&2

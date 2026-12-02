@@ -157,7 +157,6 @@ main [hidden] { display: none !important; }
 fieldset.os { border: 0; margin: 12px 0 0; padding: 0; }
 fieldset.os legend { color: var(--muted); font-size: .9rem; padding: 0; }
 .choice { display: inline-flex; align-items: center; gap: 6px; margin: 8px 16px 0 0; color: var(--text); }
-.mac { margin-top: 8px; }
 .get-command { margin-top: 12px; }
 .check { margin-top: 16px; }
 form.inline { margin-top: 8px; }

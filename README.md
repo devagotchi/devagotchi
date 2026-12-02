@@ -6,7 +6,8 @@ Devagotchi is the central point for a solo developer: a self-hosted Desktop Comm
 lets Claude, ChatGPT and Codex run commands, files and processes on your own machines through
 your own hub, plus AgenticFF (a ticket board your AI agents share, with approvals), an Android
 phone app, and plugins. The hub runs on Linux (x86_64, arm64); machines run on Windows and
-Linux today, and macOS is a target that does not work yet. It is alpha: pre-release.
+Linux, and on macOS (Apple silicon and Intel), whose support is built and is proven only by CI's
+macOS runners so far. It is alpha: pre-release.
 
 **[docs/product.md](docs/product.md) is the one description of what is being built and what
 works today, with the evidence for each.** Where another document disagrees, it holds.
@@ -33,7 +34,8 @@ account, nothing to start by hand.
 > ([Linux](#build-the-linux-core), [Windows](#build-and-run-on-windows)). Clone with
 > submodules (`git clone --recurse-submodules`), or `cargo build` cannot see AgenticFF.
 
-Linux (x86_64, ARM64; glibc 2.35 or later, e.g. Ubuntu 22.04, Debian 12), in a terminal:
+Linux (x86_64, ARM64; glibc 2.35 or later, e.g. Ubuntu 22.04, Debian 12) or macOS (Apple
+silicon, Intel), in a terminal:
 
 ```sh
 curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh
@@ -48,8 +50,9 @@ irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-de
 Each line fetches our installer from the latest release; the installer fetches the archive for
 your machine from that same release and checks it against the release's `SHA256SUMS` before
 installing anything. A failed download or check stops it before anything is installed or set
-up. Restart any AI client that was open. macOS is not supported yet (its execution provider is
-pending). A server for a dedicated account, a hub, or a machine joining a hub: see
+up. Restart any AI client that was open. On a Mac the same line hands over to the macOS
+installer (`install-devagotchi-macos.sh` from the same release, checked the same way). A server
+for a dedicated account, a hub, or a machine joining a hub: see
 [deploy/linux](deploy/linux/README.md) and the hub's own `/add` line.
 
 **Another MCP client** (Cursor, VS Code, Windsurf…): `setup` prints the server's full path
@@ -59,13 +62,16 @@ absolute path as its command and `mcp` as its argument. A client does not expand
 says so when it found none.
 
 **What it changes**, which an AI doing this for someone should tell them before running it:
-- the program: Linux `~/.local/share/devagotchi/versions/<version>`, with
+- the program: Linux and macOS `~/.local/share/devagotchi/versions/<version>`, with
   `~/.local/share/devagotchi/current` pointing at it and `devagotchi` linked on `~/.local/bin`
   (the installer says when that is not on your `PATH`); Windows
   `%LOCALAPPDATA%\Devagotchi\versions\<version>`, with `current` beside it;
 - your broker, which starts now and with the computer: Linux, as systemd user services
   (`devagotchi-broker`, and a path unit that applies updates a hub asks for), from boot where
-  the system lets a user's services linger, else at login; Windows, an entry in your user's
+  the system lets a user's services linger, else at login; macOS, as LaunchAgents in
+  `~/Library/LaunchAgents` (`com.devagotchi.broker`, and `com.devagotchi.update`, which applies
+  updates a hub asks for), loaded now and at every login, logs in `~/Library/Logs/devagotchi`;
+  Windows, an entry in your user's
   Run key (`HKCU\...\Run`, "Devagotchi Broker") and the user variables
   `DEVAGOTCHI_STATE_DIR` and `DEVAGOTCHI_BROKER_CONFIG`. Its config and state are in
   `~/.config/devagotchi` and `~/.local/state/devagotchi` (Windows `%LOCALAPPDATA%\Devagotchi`).
@@ -83,7 +89,8 @@ says so when it found none.
 **To update:** run the line again: it installs the latest release beside the one you have and
 moves `current` to it (the old version stays, for a rollback).
 
-**To undo:** Linux, `~/.local/share/devagotchi/libexec/install-devagotchi.sh --uninstall`;
+**To undo:** Linux, `~/.local/share/devagotchi/libexec/install-devagotchi.sh --uninstall`
+(macOS: `sh ~/.local/share/devagotchi/libexec/install-devagotchi.sh --uninstall`);
 Windows, download `install-devagotchi.ps1` from the release page and run
 `.\install-devagotchi.ps1 -Uninstall` in PowerShell. Both stop the broker and remove what starts it; then
 remove the `devagotchi` entries (`claude mcp remove --scope user devagotchi`, the
@@ -93,7 +100,9 @@ Desktop's config) and delete the directories above.
 **Checking what you run:** both installers check the archive's SHA-256 against the release's
 `SHA256SUMS`. Every release's archives also carry GitHub build attestations: download one from
 the release page and run `gh attestation verify <archive> --repo devagotchi/devagotchi` (the
-Linux installer does this itself when `gh` is installed).
+Linux and macOS installers do this themselves when `gh` is installed). The macOS binaries carry
+an ad-hoc code signature, not a Developer ID one, and are not notarized: a download with `curl`
+is not quarantined, so Gatekeeper does not stop it, but a copy downloaded with a browser is.
 
 ## Project status and source preview
 

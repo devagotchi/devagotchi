@@ -177,6 +177,15 @@ jobs:
           # Actually do builds and make zips and whatnot
           dist build ${{ needs.plan.outputs.tag-flag }} --print=linkage --output-format=json ${{ matrix.dist_args }} > dist-manifest.json
           echo "dist ran successfully"
+      # Hand-added beyond dist's template (MAC7), before the attestation so it covers the
+      # signed archives: dist's profile strips after linking, which leaves the linker's ad-hoc
+      # signature invalid, and Apple silicon runs only signed code. Every Mach-O file in the
+      # macOS archives is signed again ad hoc and checked with `codesign --verify --strict`;
+      # their .sha256 and dist's manifest follow. No Developer ID, no notarization: a curl
+      # download is not quarantined (.ai/dev/plans/macos.md, MAC7).
+      - name: Sign the macOS binaries ad hoc and verify them
+        if: ${{ runner.os == 'macOS' }}
+        run: sh scripts/macos-sign-archives.sh target/distrib dist-manifest.json
       - name: Attest
         # Main and tags, never a pull request (which gets no id-token): scripts/fetch-main-build.sh
         # refuses a main build without its attestation.
@@ -254,7 +263,7 @@ jobs:
   custom-release-installers:
     # Hand-added beyond dist's template (free-edition D8): our own installers, the only way
     # in (dist-workspace.toml `installers = []`), stamped with this build's version, and
-    # SHA256SUMS over every archive and both installers, uploaded as `artifacts-build-installers`
+    # SHA256SUMS over every archive and the three installers (Linux, macOS, Windows), uploaded as `artifacts-build-installers`
     # so install-check tests them and `host` publishes them beside dist's files. The one line
     # per OS fetches them from releases/latest/download/.
     needs:
@@ -292,8 +301,8 @@ jobs:
         run: |
           scripts/stage-downloads.sh --release "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/release"
           mkdir -p "$RUNNER_TEMP/installers"
-          cp "$RUNNER_TEMP/release/install-devagotchi.sh" "$RUNNER_TEMP/release/install-devagotchi.ps1" \
-             "$RUNNER_TEMP/release/SHA256SUMS" "$RUNNER_TEMP/installers/"
+          cp "$RUNNER_TEMP/release/install-devagotchi.sh" "$RUNNER_TEMP/release/install-devagotchi-macos.sh" \
+             "$RUNNER_TEMP/release/install-devagotchi.ps1" "$RUNNER_TEMP/release/SHA256SUMS" "$RUNNER_TEMP/installers/"
       - name: "Upload artifacts"
         uses: actions/upload-artifact@v7
         with:

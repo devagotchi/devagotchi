@@ -4,7 +4,8 @@ run's own installers and archives served on 127.0.0.1, then an AI client's `deva
 runs a job.
 
 1. The README's install line for this system (the same as llms.txt's) runs as a person or an
-   AI would run it: on Linux `curl … | sh` from bash, then sh (dash on Ubuntu); on Windows
+   AI would run it: on Linux and macOS `curl … | sh` from bash, then sh (dash on Ubuntu; on a
+   Mac the Linux installer's first part hands over to install-devagotchi-macos.sh); on Windows
    `irm … | iex` from Windows PowerShell, then PowerShell 7 where present. The release URL
    becomes the local server, and DEVAGOTCHI_DOWNLOAD_URL points our installer (stamped with
    this run's version, free-edition D8) at it too: it must fetch this system's own archive
@@ -44,7 +45,10 @@ TRIPLES = {
     ('Linux', 'ARM64'): 'aarch64-unknown-linux-gnu',
     ('Windows', 'X64'): 'x86_64-pc-windows-msvc',
     ('Windows', 'ARM64'): 'aarch64-pc-windows-msvc',
+    ('macOS', 'X64'): 'x86_64-apple-darwin',
+    ('macOS', 'ARM64'): 'aarch64-apple-darwin',
 }
+MACOS = sys.platform == 'darwin'
 
 
 def hosted():
@@ -69,7 +73,7 @@ def this_triple():
     if runner in TRIPLES:
         return TRIPLES[runner]
     arch = 'ARM64' if platform.machine().lower() in ('aarch64', 'arm64') else 'X64'
-    return TRIPLES[('Windows' if WINDOWS else 'Linux', arch)]
+    return TRIPLES[('Windows' if WINDOWS else 'macOS' if MACOS else 'Linux', arch)]
 
 
 def readme_line(readme, installer):
@@ -110,7 +114,7 @@ def stub_claude(directory, log):
 
 def shells(line, work):
     """(name, how to run `line` from that shell) for every shell the line is for: `curl | sh`
-    from bash and sh on Linux; `irm | iex` from Windows PowerShell and PowerShell 7."""
+    from bash and sh on Linux and macOS; `irm | iex` from Windows PowerShell and PowerShell 7."""
     if not WINDOWS:
         return [('bash', ['bash', '-c', line]), ('sh', ['sh', '-c', line])]
     script = work / 'line.ps1'
@@ -125,17 +129,20 @@ def shells(line, work):
 
 
 def installed():
-    """Where our installer puts the binary for the user: Linux's link on ~/.local/bin, or the
-    Windows root's `current` junction."""
+    """Where our installer puts the binary for the user: the link on ~/.local/bin (Linux and
+    macOS), or the Windows root's `current` junction."""
     if WINDOWS:
         return Path(os.environ['LOCALAPPDATA']) / 'Devagotchi' / 'current' / 'devagotchi.exe'
     return Path.home() / '.local' / 'bin' / 'devagotchi'
 
 
 def broker_config(desktop):
-    """The broker config our installer writes."""
+    """The broker config our installer writes: on a Mac in ~/.config, not beside Claude
+    Desktop's (~/Library/Application Support)."""
     if WINDOWS:
         return Path(os.environ['LOCALAPPDATA']) / 'Devagotchi' / 'config' / 'broker.json'
+    if MACOS:
+        return Path.home() / '.config' / 'devagotchi' / 'broker.json'
     return desktop / 'devagotchi' / 'broker.json'
 
 
@@ -244,6 +251,13 @@ def kill_brokers(exe):
     if WINDOWS:
         # PowerShell takes tens of seconds to start on the ARM64 runner: taskkill and tasklist.
         subprocess.run(['taskkill', '/F', '/IM', exe.name], capture_output=True)
+    elif MACOS:
+        # The installer's LaunchAgent restarts a killed broker (KeepAlive): unload it first,
+        # as logging out would.
+        subprocess.run(['launchctl', 'bootout', f'gui/{os.getuid()}/com.devagotchi.broker'],
+                       capture_output=True)
+        subprocess.run(['pkill', '-KILL', '-f', '--', 'devagotchi (broker run|start)'],
+                       capture_output=True)
     else:
         # The installer's user service restarts a killed broker: stop it first, where the
         # runner has a user manager.
@@ -295,8 +309,12 @@ def main():
     # also where the broker's config goes.
     (home / '.codex').mkdir(exist_ok=True)
     xdg = os.environ.get('XDG_CONFIG_HOME', '')
-    desktop = Path(os.environ['APPDATA']) if WINDOWS else (
-        Path(xdg) if os.path.isabs(xdg) else home / '.config')
+    if WINDOWS:
+        desktop = Path(os.environ['APPDATA'])
+    elif MACOS:
+        desktop = home / 'Library' / 'Application Support'
+    else:
+        desktop = Path(xdg) if os.path.isabs(xdg) else home / '.config'
     (desktop / 'Claude').mkdir(parents=True, exist_ok=True)
 
     published = readme_line(options.readme, 'install-devagotchi.ps1' if WINDOWS
@@ -336,7 +354,8 @@ def main():
     # setup already installed and report success: here the release's archives are gone.
     broken = options.served / 'broken'
     broken.mkdir()
-    for name in ('install-devagotchi.sh', 'install-devagotchi.ps1', 'SHA256SUMS'):
+    for name in ('install-devagotchi.sh', 'install-devagotchi-macos.sh', 'install-devagotchi.ps1',
+                 'SHA256SUMS'):
         shutil.copy(options.served / name, broken / name)
     gone = published.replace(RELEASE, base + 'broken/')
     gone_env = {**env, 'DEVAGOTCHI_DOWNLOAD_URL': base + 'broken'}

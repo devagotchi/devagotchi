@@ -68,8 +68,13 @@ the broker owns cannot outlive the broker it stops), and the first try failed an
        `devagotchi-update.path` unit (installed by `deploy/linux/install-devagotchi.sh`)
        starts `devagotchi-update.service`, which runs the installer in upgrade mode from the
        verified dir. The link never gets root.
+     - macOS (MAC5): the same `<state>/update-request.json`; the user's
+       `com.devagotchi.update` LaunchAgent (installed by `deploy/macos/install-devagotchi.sh`)
+       watches it (`WatchPaths`) and runs the installed installer's `--apply-update`, outside
+       the link's job. The hub hands out `install-devagotchi-macos.sh` and
+       `devagotchi-<arch>-apple-darwin.tar.xz` for it.
   4. **Rollback** is the installer's: it already keeps `versions/<v>` and `current`; the
-     updater script (Windows) / the service (Linux) re-runs the installer with the previous
+     updater script (Windows) / the service (Linux) / the LaunchAgent (macOS) re-runs the installer with the previous
      version when the new broker or link does not report ready within 60 s.
   5. The new link reconnects and its hello carries the new build; the hub compares and marks
      the update `done`, or `failed` with the log's last line if the build did not change.

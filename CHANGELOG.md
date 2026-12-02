@@ -1,8 +1,8 @@
 # Changelog
 
 Releases are the operator's act: a tag `vX.Y.Z` on `main` runs `.github/workflows/release.yml`
-(cargo-dist: archives for x86_64/aarch64 Linux and Windows, GitHub attestations; our two
-installers and `SHA256SUMS` beside them).
+(cargo-dist: archives for x86_64/aarch64 Linux, macOS and Windows, GitHub attestations; our
+three installers and `SHA256SUMS` beside them).
 The version in `Cargo.toml` is bumped by the operator in the same commit as this file's next
 heading. Agents draft the fragments below; they never tag.
 
@@ -15,6 +15,34 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 ([.ai/project.json](.ai/project.json)); this tag is a public pre-release a solo user can
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
+
+### A Mac installs, joins a hub and updates itself (increment 333, macOS MAC5 to MAC8)
+
+- The same line installs on a Mac: `curl -fsSL …/releases/latest/download/install-devagotchi.sh | sh`.
+  On Darwin the Linux installer's first part fetches the release's own macOS installer
+  (`install-devagotchi-macos.sh`, from `deploy/macos/install-devagotchi.sh`), checks it with
+  `shasum -a 256` against the release's `SHA256SUMS` and runs it. It is POSIX sh (macOS ships
+  bash 3.2), installs for the user with no sudo (`~/.local/share/devagotchi`, `~/.local/bin`),
+  and starts the broker and, once the Mac has joined a hub, the link as LaunchAgents in
+  `~/Library/LaunchAgents` (`com.devagotchi.broker`, `com.devagotchi.link`: `RunAtLoad`,
+  `KeepAlive`, `AbandonProcessGroup`), loaded with `launchctl bootstrap gui/<uid>`, restarted
+  with `launchctl kickstart -k` when their binaries change, removed with `bootout` by
+  `--uninstall`. A link the hub refused (exit 2) is unloaded, not restarted.
+- Updates on a Mac: the link writes `update-request.json` as on Linux; the
+  `com.devagotchi.update` LaunchAgent watches it (`WatchPaths`) and runs the installed
+  installer, which rolls back when the new build does not come up.
+- The hub's `/add` and `/join` lines are the same for Linux and macOS: their script picks the
+  Mac's installer and its `*-apple-darwin` archive on Darwin, checks them with `shasum`, needs
+  no `xz` (macOS's tar unpacks it) and refuses `sudo` on a Mac. `macos` is a machine OS for
+  workflows; "Connect a Mac" is a workflow, offered where the hub hands out a Mac build.
+- Releases carry `aarch64-apple-darwin` and `x86_64-apple-darwin` archives, built natively on
+  `macos-15` and `macos-15-intel`, each binary signed again ad hoc after dist's strip and
+  checked with `codesign --verify --strict` before the attestation. Not Developer ID signed or
+  notarized: a `curl` download is not quarantined, so Gatekeeper does not assess it.
+- CI: the install check runs the line on both Mac runners; host-install runs the macOS
+  installer for real on `macos-15` (`deploy/macos/ci-install-check.sh`, with a hub on
+  Homebrew's Postgres); e2e runs the broker, adapter and concurrent-file probes on `macos-15`.
+- Proven only by CI's macOS runners and a tagged release: no Mac was at hand.
 
 ### The broker on macOS (increment 333, macOS MAC1 to MAC4)
 
@@ -32,9 +60,8 @@ install, not a production promotion. The gap that is still open is in
   CPU limit stay the backstops.
 - A filesystem with no hard links is now recognised by macOS's own error numbers (`ENOTSUP`,
   `EOPNOTSUPP`), not Linux's.
-- Not yet: a Mac cannot be installed or joined to a hub (no LaunchAgent installer, no Darwin
-  branch in `/add` and `/join`, no Apple release archive: MAC5 to MAC7). macOS is proven only
-  by CI's macOS runner; no Mac was at hand.
+- Installing and joining a Mac: the section above (MAC5 to MAC8). macOS is proven only by
+  CI's macOS runner; no Mac was at hand.
 
 ### One install line per system; the fonts built into the binary (increment 333)
 

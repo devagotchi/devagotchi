@@ -2,8 +2,9 @@
 //! the `/add` scripts, then the device grant their link asks for.
 //!
 //! `/add`: the one line that adds a machine with no join code, as Desktop Commander's
-//! remote device is added. `curl -fsSL <hub>/add/<name> | sh` (Linux)
-//! and `irm <hub>/add/<name>.ps1 | iex` (Windows) install for the user who runs them, with no
+//! remote device is added. `curl -fsSL <hub>/add/<name> | sh` (Linux and macOS: the script
+//! picks the Mac's installer and archive on Darwin) and `irm <hub>/add/<name>.ps1 | iex`
+//! (Windows) install for the user who runs them, with no
 //! sudo and no administrator, start with the computer, and join once the machine's person
 //! approves the code it shows on `/device` (below). Without a name (`/add`, `/add.ps1`)
 //! the machine asks to join under its own host name. The line carries no secret: what lets
@@ -80,7 +81,8 @@ pub fn add_script(
     ))
 }
 
-/// The one line `machine_add` and the pages hand out for `os` (`linux` or `windows`).
+/// The one line `machine_add` and the pages hand out for `os` (`linux`, `macos` or `windows`):
+/// Linux and macOS share one, which picks its installer by `uname -s`.
 pub(crate) fn add_line(hub: &str, os: &str, name: &str) -> String {
     let hub = hub.trim_end_matches('/');
     match os {
@@ -115,7 +117,7 @@ async fn serve(state: &AppState, shell: Shell, name: Option<&str>) -> Response {
     }
 }
 
-/// `/add`: this Linux machine, by its host name.
+/// `/add`: this Linux machine or Mac, by its host name.
 pub async fn this_machine(State(state): State<AppState>) -> Response {
     serve(&state, Shell::Sh, None).await
 }
@@ -125,7 +127,7 @@ pub async fn this_pc(State(state): State<AppState>) -> Response {
     serve(&state, Shell::PowerShell, None).await
 }
 
-/// `/add/<name>` (Linux) and `/add/<name>.ps1` (Windows).
+/// `/add/<name>` (Linux and macOS) and `/add/<name>.ps1` (Windows).
 pub async fn named(State(state): State<AppState>, Path(asked): Path<String>) -> Response {
     let (name, shell) = match asked.strip_suffix(".ps1") {
         Some(name) => (name, Shell::PowerShell),

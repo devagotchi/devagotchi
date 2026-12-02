@@ -69,7 +69,8 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
         "device='t0123456789ab-web-1'",
         "version='main-9842d39'",
         "--proto '=https'",
-        &format!("printf '%s\\n' '{CODE}' | bash"),
+        &format!("printf '%s\\n' '{CODE}' | \"$runner\""),
+        "installer=install-devagotchi.sh; installer_sum='",
         downloads
             .sha256("devagotchi-x86_64-unknown-linux-gnu.tar.xz")
             .unwrap(),
@@ -77,8 +78,11 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
     ] {
         assert!(sh.contains(wanted), "{wanted} missing:\n{sh}");
     }
-    // No aarch64 build here: the script says so on such a machine instead of guessing.
+    // No aarch64 build here, nor any Mac's: the script says so on such a machine instead of
+    // guessing.
     assert!(sh.contains("target=aarch64-unknown-linux-gnu; sum=''"));
+    assert!(sh.contains("target=aarch64-apple-darwin; sum=''"));
+    assert!(sh.contains("installer=install-devagotchi-macos.sh; installer_sum=''"));
     // The code reaches the installer on stdin only, never as an argument.
     assert_eq!(sh.matches(CODE).count(), 1);
     let ps = script(
@@ -291,4 +295,108 @@ fn the_add_script_parses_needs_no_root_and_names_the_machine_after_its_host() {
         .output()
         .unwrap();
     assert_eq!(String::from_utf8_lossy(&out.stdout), "my-box");
+}
+
+/// The macOS branch of both scripts: the Mac's own installer and archives, checked with the
+/// `shasum` stock macOS has (it has no `sha256sum` or `xz`), run with `sh` for the user, never
+/// as root.
+#[test]
+fn a_mac_gets_its_own_installer_and_archive_checked_with_shasum() {
+    let (_dir, downloads) = downloads(&[
+        "install-devagotchi.sh",
+        "install-devagotchi-macos.sh",
+        "devagotchi-x86_64-unknown-linux-gnu.tar.xz",
+        "devagotchi-aarch64-apple-darwin.tar.xz",
+        "devagotchi-x86_64-apple-darwin.tar.xz",
+    ]);
+    let hub = "https://app.devagotchi.com";
+    let join = script(Shell::Sh, hub, "mac-1", "mac-1", CODE, &downloads).unwrap();
+    let add = http::add_script(Shell::Sh, hub, Some("mac-1"), &downloads).unwrap();
+    for sh in [&join, &add] {
+        assert!(!unfilled(sh), "every placeholder is filled:\n{sh}");
+        for wanted in [
+            "Darwin) os=macos ;;",
+            "need curl shasum tar\n",
+            "shasum -a 256 \"$1\"",
+            "sysctl -n sysctl.proc_translated",
+            "runner=sh",
+            &format!(
+                "installer=install-devagotchi-macos.sh; installer_sum='{}'",
+                downloads.sha256("install-devagotchi-macos.sh").unwrap()
+            ),
+            &format!(
+                "arm64) target=aarch64-apple-darwin; sum='{}'",
+                downloads
+                    .sha256("devagotchi-aarch64-apple-darwin.tar.xz")
+                    .unwrap()
+            ),
+            &format!(
+                "x86_64) target=x86_64-apple-darwin; sum='{}'",
+                downloads
+                    .sha256("devagotchi-x86_64-apple-darwin.tar.xz")
+                    .unwrap()
+            ),
+            // Linux keeps its own: sha256sum, xz and bash.
+            "need curl sha256sum tar xz bash\n",
+            "runner=bash",
+            "\"$runner\" \"$work/$installer\" --scope",
+        ] {
+            assert!(sh.contains(wanted), "{wanted} missing:\n{sh}");
+        }
+        // The Mac's branch needs no xz: macOS's tar unpacks .xz itself.
+        let mac = sh
+            .split("if [ \"$os\" = macos ]; then")
+            .nth(1)
+            .and_then(|rest| rest.split("\nelse\n").next())
+            .unwrap();
+        let needs: Vec<&str> = mac
+            .lines()
+            .map(str::trim)
+            .filter(|line| line.starts_with("need "))
+            .collect();
+        assert_eq!(needs, ["need curl shasum tar"], "{mac}");
+        assert!(
+            !mac.contains("sha256sum") && !mac.contains("runner=bash"),
+            "{mac}"
+        );
+    }
+    // The code line on a Mac refuses root (a Mac has no dedicated account; its LaunchAgents
+    // are the user's) and installs for the user; the code still goes in once, on stdin.
+    assert!(join.contains("on a Mac, run the same line without sudo"));
+    assert!(join.contains("scope=user\n"));
+    assert_eq!(join.matches(CODE).count(), 1);
+    assert!(add.contains("--connect") && !add.contains("dvg-"));
+    // One line for Linux and macOS, from machine_add and the pages alike.
+    assert_eq!(
+        http::add_line(hub, "macos", "mac-1"),
+        http::add_line(hub, "linux", "mac-1")
+    );
+    assert_eq!(
+        crate::mcp::join_line(hub, "macos", CODE),
+        format!("curl -fsSL {hub}/join/{CODE} | sh")
+    );
+}
+
+/// The installer the Mac's branch runs takes what the scripts hand it:
+/// deploy/macos/install-devagotchi.sh accepts `--scope user` and the rest, refuses root, and
+/// is POSIX sh with LF line ends (macOS ships bash 3.2; a CR breaks sh).
+#[test]
+fn the_mac_installer_takes_what_the_scripts_hand_it() {
+    let installer = include_str!("../../../../../deploy/macos/install-devagotchi.sh");
+    for option in [
+        "--scope)",
+        "--version)",
+        "--artifact-dir)",
+        "--hub)",
+        "--device)",
+        "--connect)",
+        "--enroll)",
+        "--exec-policy)",
+    ] {
+        assert!(installer.contains(option), "{option}");
+    }
+    assert!(installer.contains("run it without sudo"));
+    assert!(installer.contains("launchctl bootstrap"));
+    assert!(installer.contains("shasum -a 256"));
+    assert!(installer.starts_with("#!/bin/sh\n") && !installer.contains('\r'));
 }

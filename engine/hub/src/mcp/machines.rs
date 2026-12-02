@@ -152,10 +152,11 @@ impl Hub {
     }
 }
 
-/// The one line that joins a machine with `code`, for `os` (`linux`, `windows`, `docker`,
-/// `host` or `server`): what `machine_add` hands an AI and a workflow's page hands its person.
-/// `linux` installs for the user who runs it (no sudo); `server`, run with sudo, installs for
-/// a dedicated account that runs from boot.
+/// The one line that joins a machine with `code`, for `os` (`linux`, `macos`, `windows`,
+/// `docker`, `host` or `server`): what `machine_add` hands an AI and a workflow's page hands its
+/// person. `linux` and `macos` are one line, which installs for the user who runs it (no sudo)
+/// and picks its installer by `uname -s`; `server`, run with sudo, installs for a dedicated
+/// Linux account that runs from boot.
 pub(crate) fn join_line(hub: &str, os: &str, code: &str) -> String {
     let hub = hub.trim_end_matches('/');
     match os {

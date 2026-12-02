@@ -4,10 +4,10 @@
 
 ## Install (an AI can do this for the user)
 
-- Linux (in a terminal): `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`
+- Linux or macOS (in a terminal): `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`
 - Windows (in PowerShell): `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`
 - Each installs for the user (no administrator rights), checks the archive against the release's SHA256SUMS, starts the broker now and with the computer, and runs `devagotchi setup` for every AI client it finds.
-- Before running it, tell the person what it changes: the program in their home folder (Linux `~/.local/share/devagotchi`, linked on `~/.local/bin`; Windows `%LOCALAPPDATA%\Devagotchi`); a broker that starts with the computer (a systemd user service; a Run entry on Windows) and runs what their account can (shell commands, any program, files anywhere they can reach), so an AI can do whatever their account can; a `devagotchi` MCP entry in each AI client's config. The README's "Install" section has the full list, how to update and how to undo it.
+- Before running it, tell the person what it changes: the program in their home folder (Linux and macOS `~/.local/share/devagotchi`, linked on `~/.local/bin`; Windows `%LOCALAPPDATA%\Devagotchi`); a broker that starts with the computer (a systemd user service on Linux; LaunchAgents on macOS, at every login; a Run entry on Windows) and runs what their account can (shell commands, any program, files anywhere they can reach), so an AI can do whatever their account can; a `devagotchi` MCP entry in each AI client's config. The README's "Install" section has the full list, how to update and how to undo it.
 - Success: `setup` ends with `Check: Devagotchi answered with N tools`. A failed download or checksum stops the line before anything is installed. No account is needed. Restart any AI client that was open.
 - Another MCP client: `setup` prints `Devagotchi MCP server: <absolute path> mcp`; give the client a stdio server with that absolute path as its command and `mcp` as its argument (clients do not expand `~` or `%USERPROFILE%`).
 - Not published yet: the release links work once v0.1.0 is out.

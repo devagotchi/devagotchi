@@ -30,4 +30,4 @@ before the merge.
 
 ## Delivery
 
-Planned 2026-12-02. B1 committed (cd10da1f, f59787b8). B2 committed (350d1af4, MAC1; the MAC2 to MAC4 commit after it): its macOS code is proven only by the CI run after B6.
+Planned 2026-12-02. B1 committed (cd10da1f, f59787b8). B2 committed (350d1af4, MAC1; ab94a38d, MAC2 to MAC4). B3 committed (MAC5 to MAC8, the commit after 82a4da3c): the Mac installer, updater, hub scripts, release targets and CI legs. Every macOS claim of B2 and B3 is proven only by the CI run after B6, and B3's release legs (ad-hoc signing, the install check on both Macs) only by a release run.

@@ -8,12 +8,15 @@ cargo-dist-version = "0.33.0"
 # CI backends to support
 ci = "github"
 # None of dist's own installers (free-edition D8): ours (deploy/linux/install-devagotchi.sh,
+# deploy/macos/install-devagotchi.sh as install-devagotchi-macos.sh, and
 # deploy/windows/install-devagotchi.ps1) are the one way in. release.yml's
 # custom-release-installers job stamps them with the release's version and writes SHA256SUMS
 # (scripts/stage-downloads.sh --release); `host` publishes them beside the archives.
 installers = []
 # Target platforms to build apps for (Rust target-triple syntax)
-targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]
+# macOS (MAC7): Apple silicon and Intel, each given an ad-hoc signature after dist's strip and
+# checked with `codesign --verify` (release.yml, scripts/macos-sign-archives.sh).
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin"]
 # Where to host releases
 hosting = "github"
 # Whether to install an updater program
@@ -44,6 +47,10 @@ allow-dirty = ["ci"]
 
 # ARM64 builds run on native ARM runners, not cross-compiled. Linux uses the 22.04 image so the
 # aarch64 binaries need the same glibc (2.35) as the x86_64 ones, which dist builds on ubuntu-22.04.
+# macOS: Apple silicon on macos-15, Intel on macos-15-intel (GitHub's last Intel image), each
+# native, so the signature is made and checked (`codesign --verify`) where the binary runs.
 [dist.github-custom-runners]
 aarch64-unknown-linux-gnu = "ubuntu-22.04-arm"
 aarch64-pc-windows-msvc = "windows-11-arm"
+aarch64-apple-darwin = "macos-15"
+x86_64-apple-darwin = "macos-15-intel"

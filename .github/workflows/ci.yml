@@ -44,10 +44,10 @@ jobs:
       matrix:
         # Each native execution provider runs its lifecycle tests on its own OS.
         # windows-2022 keeps the pre-24H2 console path; windows-2025 (build 26100)
-        # has ReleasePseudoConsole. macOS has no provider yet: the contracts, the
-        # IPC crate and the adapter build and test there, and the broker binary
-        # reports unsupported_platform. ubuntu-24.04-arm and windows-11-arm run the same
-        # tests natively on 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
+        # has ReleasePseudoConsole. macos-latest runs the macOS provider's own tests (kqueue
+        # exits, libproc members, the pseudo-terminal, the bounded child's memory watchdog)
+        # with the rest. ubuntu-24.04-arm and windows-11-arm run the same tests natively on
+        # 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
         os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-24.04", "windows-2025"]') || fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -177,12 +177,14 @@ jobs:
 
   e2e:
     # The built binaries, end to end: broker, stdio adapter, hub over HTTP MCP.
-    # Unix socket on Linux, named pipe on Windows; same probes (tests/e2e.py).
+    # Unix socket on Linux and macOS, named pipe on Windows; same probes (tests/e2e.py).
+    # macos-15 (Apple silicon, MAC8) runs the broker and adapter probes (--no-hub) and the
+    # concurrent file mutations; its hub and link are host-install's macOS leg.
     name: e2e (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-24.04"]') || fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm"]') }}
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-24.04"]') || fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
@@ -190,8 +192,8 @@ jobs:
       # and a database holds one hub (migration 0007): a throwaway server on Linux
       # (tests/throwaway_postgres.sh), the runner image's own PostgreSQL on windows-2022 and
       # windows-2025 (installed, disabled, user postgres/root), with an empty database under
-      # it for each step's hubs. windows-11-arm has none, so it runs the broker and adapter
-      # only.
+      # it for each step's hubs. windows-11-arm and macos-15 have none here, so they run the
+      # broker and adapter only.
       DEVAGOTCHI_PG: ${{ startsWith(matrix.os, 'ubuntu') && 'postgres://postgres@127.0.0.1:55432' || 'postgres://postgres:root@127.0.0.1:5432' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -219,7 +221,7 @@ jobs:
           }
       - run: cargo build --locked --bins
       - name: Account-backed file journey
-        if: matrix.os != 'windows-11-arm'
+        if: matrix.os != 'windows-11-arm' && runner.os != 'macOS'
         run: python tests/file_access_journey.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}"
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/file_access
@@ -244,7 +246,7 @@ jobs:
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/e2e
       - run: python tests/e2e.py --bin-dir target/debug --no-hub
-        if: matrix.os == 'windows-11-arm'
+        if: matrix.os == 'windows-11-arm' || runner.os == 'macOS'
       # The export of board events to ClickHouse, stopped and started mid-run (R1 step 9).
       - name: Start a throwaway ClickHouse
         if: runner.os == 'Linux'
@@ -321,12 +323,16 @@ jobs:
     # The Linux server installer on a real systemd host: a dedicated account with lingering,
     # user services from root-owned binaries, the link joining a hub with a piped code, upgrade,
     # crash recovery, a revoke that leaves the link down, and uninstall. x86_64 and aarch64.
+    # The macOS installer on a real Mac (MAC5, MAC8): LaunchAgents in the runner user's GUI
+    # session, the broker through them, kill -9, upgrade, the link joining a hub on Homebrew's
+    # Postgres, an update applied by com.devagotchi.update and a broken one rolled back, a
+    # revoke that leaves the link down, and uninstall (deploy/macos/ci-install-check.sh).
     name: host-install (${{ matrix.os }})
     if: github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -334,14 +340,27 @@ jobs:
         with:
           persist-credentials: false
           submodules: true
-      - run: shellcheck deploy/linux/*.sh engine/hub/src/machines/join/join.sh
+      # The macOS scripts too, as POSIX sh (they run under macOS's /bin/sh).
+      - if: runner.os == 'Linux'
+        run: |
+          shellcheck deploy/linux/*.sh engine/hub/src/machines/join/join.sh
+          shellcheck -s sh deploy/macos/*.sh scripts/macos-sign-archives.sh
       - run: rustup toolchain install
       - run: cargo build --locked --bins
+      - name: macOS installer
+        if: runner.os == 'macOS'
+        run: |
+          tests/throwaway_postgres.sh install_mac
+          sh deploy/macos/ci-install-check.sh
+        env:
+          DEVAGOTCHI_HUB_STORAGE_URL: postgres://postgres@127.0.0.1:55432/install_mac
       - name: Start a throwaway Postgres
+        if: runner.os == 'Linux'
         run: tests/throwaway_postgres.sh install install_join install_update install_role install_idp
       # The installer gets Caddy from apt. GitHub's x64 runners use an Azure mirror whose name
       # has stopped resolving for minutes at a time; Ubuntu's own archive serves the same files.
       - name: Ubuntu's own mirror when the runner's does not resolve
+        if: runner.os == 'Linux'
         run: |
           if [ -f /etc/apt/apt-mirrors.txt ] && grep -q azure.archive.ubuntu.com /etc/apt/apt-mirrors.txt \
             && ! getent hosts azure.archive.ubuntu.com >/dev/null; then
@@ -349,6 +368,7 @@ jobs:
             sudo sed -i 's|azure.archive.ubuntu.com|archive.ubuntu.com|g' /etc/apt/apt-mirrors.txt
           fi
       - run: deploy/linux/ci-install-check.sh
+        if: runner.os == 'Linux'
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: postgres://postgres@127.0.0.1:55432/install
           DEVAGOTCHI_HUB_JOIN_STORAGE_URL: postgres://postgres@127.0.0.1:55432/install_join

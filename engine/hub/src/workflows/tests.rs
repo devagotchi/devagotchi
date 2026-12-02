@@ -25,7 +25,7 @@ use crate::{
 /// A browser that never signed in: only the cookies a workflow's page gave it.
 const NOBODY: Option<&str> = None;
 
-/// A build to hand out, as `/dist` serves one: both installers and an archive for each OS.
+/// A build to hand out, as `/dist` serves one: the installers and an archive for each OS.
 fn dist(dir: &Path) -> PathBuf {
     let dist = dir.join("dist");
     std::fs::create_dir_all(&dist).unwrap();
@@ -33,8 +33,10 @@ fn dist(dir: &Path) -> PathBuf {
     for name in [
         "install-devagotchi.sh",
         "install-devagotchi.ps1",
+        "install-devagotchi-macos.sh",
         "devagotchi-x86_64-unknown-linux-gnu.tar.xz",
         "devagotchi-x86_64-pc-windows-msvc.zip",
+        "devagotchi-aarch64-apple-darwin.tar.xz",
     ] {
         std::fs::write(dist.join(name), name).unwrap();
         sums.push_str(&format!(
@@ -266,6 +268,7 @@ async fn the_list_offers_each_workflow_and_says_plainly_what_cannot_be_done_here
             "get-started",
             "connect-linux",
             "connect-windows",
+            "connect-mac",
             "phone-approvals",
             "connect-claude",
             "connect-chatgpt",
@@ -282,27 +285,8 @@ async fn the_list_offers_each_workflow_and_says_plainly_what_cannot_be_done_here
             .map(|s| s["kind"].as_str().unwrap().to_string())
             .collect();
         assert_eq!(kinds, ["machine", "done"]);
-        let mac = offer("connect-mac");
-        assert_eq!(mac["available"], false);
-        assert!(
-            mac["why"]
-                .as_str()
-                .unwrap()
-                .contains("A Mac build of Devagotchi is not available yet"),
-            "{mac}"
-        );
-        assert_eq!(mac["steps"], json!([]));
         assert_eq!(offer("connect-linux")["steps"][0]["os"], "linux");
-        // A Mac is never started: there is nothing to install on one.
-        let answer = hub
-            .call(
-                &mut person,
-                "workflow_start",
-                json!({ "workflow": "connect-mac" }),
-            )
-            .await;
-        assert_eq!(answer["isError"], true, "{answer}");
-        assert!(answer.to_string().contains("not available yet"), "{answer}");
+        assert_eq!(offer("connect-mac")["steps"][0]["os"], "macos");
         for arguments in [
             json!({ "workflow": "connect-nothing" }),
             json!({ "workflow": "connect-linux", "machine_name": "Not A Name!" }),
@@ -318,7 +302,7 @@ async fn the_list_offers_each_workflow_and_says_plainly_what_cannot_be_done_here
     for workflow in listed["workflows"].as_array().unwrap() {
         let id = workflow["id"].as_str().unwrap();
         match id {
-            "connect-linux" | "connect-windows" | "get-started" => {
+            "connect-linux" | "connect-windows" | "connect-mac" | "get-started" => {
                 assert_eq!(workflow["available"], false, "{id}");
                 assert!(
                     workflow["why"]
@@ -1036,16 +1020,15 @@ async fn each_step_kind_is_done_when_the_hub_sees_it_and_a_wait_returns_the_mome
             step(&started, 2)["fact"],
             "Your account is not secured yet."
         );
-        // The page: the OS to pick, no Mac to pick and why, the phone's button.
+        // The page: the OS to pick, a Mac among them, the phone's button.
         let (_, body) = page(&hub, &path, NOBODY).await;
-        for os in ["linux", "windows", "docker", "host"] {
+        for os in ["linux", "macos", "windows", "docker", "host"] {
             assert!(
                 body.contains(&format!("name=\"os\" value=\"{os}\"")),
                 "{os}: {body}"
             );
         }
-        assert!(!body.contains("value=\"mac\""));
-        assert!(body.contains("not available yet"), "{body}");
+        assert!(!body.contains("not available yet"), "{body}");
         assert!(
             body.contains(&format!(
                 "data-subscribe=\"{path}/phone\" data-auto=\"off\""

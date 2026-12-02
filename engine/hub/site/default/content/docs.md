@@ -39,21 +39,22 @@ operator set up.
 Ask your AI to add one: a server, a PC or a laptop. It calls `workflow_start` and hands you
 one setup link that needs no sign-in: press one button, paste one line on that machine, and
 your AI follows each step until the machine is online. Or it calls `machine_add`, which
-returns the line for each system: Linux (x86_64 and ARM64, no sudo) and Windows
-(PowerShell, no administrator), which show a code on the machine that you approve on this
+returns the line for each system: Linux and macOS (one line; x86_64 and ARM64, Apple silicon
+and Intel; no sudo) and Windows (PowerShell, no administrator), which show a code on the machine that you approve on this
 hub's `/device` page, signed in; and a one-time code for Docker Compose and for a server
 that runs {product} as a dedicated account from boot (with sudo). Signed in, you can also
 add one from your account page.
 
 The line installs {product} for the user who runs it, gives the machine its own key, and
 starts the broker and its link, now and with the computer (on Linux through a systemd user
-service; where the system lets a user's services run with nobody logged in, from boot).
+service; where the system lets a user's services run with nobody logged in, from boot; on a Mac
+through LaunchAgents, now and at every login).
 Nothing on the machine listens on the network.
 
 ## One computer, without a hub
 
 {product} also works on one computer alone, for the AI apps on it, with no hub and no
-account. On Linux, in a terminal: `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`. On Windows, in PowerShell: `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`.
+account. On Linux or macOS, in a terminal: `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`. On Windows, in PowerShell: `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`.
 Either installs the latest release for the user who runs it, after checking it against the
 release's `SHA256SUMS`, starts the broker now and with the computer, and sets up the AI apps
 it finds there (Claude Code, Codex, Claude Desktop).

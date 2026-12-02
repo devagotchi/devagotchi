@@ -11,6 +11,10 @@
 //! Linux: the services run as an unprivileged account and the binaries are root's, so the
 //! link only writes `<state>/update-request.json`; the root `devagotchi-update.path` unit the
 //! installer put in place starts `devagotchi-update.service`, which does the rest.
+//!
+//! macOS: the same request file; the `com.devagotchi.update` LaunchAgent the installer put in
+//! place (deploy/macos) watches it and runs the installed installer, outside this link's job,
+//! so it outlives the link and the broker it restarts.
 
 use std::path::{Path, PathBuf};
 
@@ -93,6 +97,11 @@ pub fn files() -> Option<(String, &'static str)> {
             format!("devagotchi-{arch}-unknown-linux-gnu.tar.xz"),
             "install-devagotchi.sh",
         ))
+    } else if cfg!(target_os = "macos") {
+        Some((
+            format!("devagotchi-{arch}-apple-darwin.tar.xz"),
+            "install-devagotchi-macos.sh",
+        ))
     } else {
         None
     }
@@ -105,10 +114,14 @@ fn root(state_dir: &Path) -> Option<&Path> {
     state_dir.parent()
 }
 
-/// The prefix on Linux: this binary runs from `<prefix>/versions/<version>/devagotchi`.
-#[cfg(target_os = "linux")]
+/// The prefix on Linux and macOS: this binary runs from `<prefix>/versions/<version>/devagotchi`.
+/// macOS names the path it was started by (`<prefix>/current/devagotchi`, the LaunchAgent's),
+/// so the links in it are followed first; Linux already names the real file.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn prefix() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
+    #[cfg(target_os = "macos")]
+    let exe = std::fs::canonicalize(exe).ok()?;
     Some(exe.parent()?.parent()?.parent()?.to_path_buf())
 }
 
@@ -118,12 +131,12 @@ pub fn log_path(state_dir: &Path, version: &str) -> Option<PathBuf> {
     root(state_dir).map(|root| root.join("logs").join(format!("update-{version}.log")))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn log_path(_state_dir: &Path, version: &str) -> Option<PathBuf> {
     prefix().map(|prefix| prefix.join("update").join(format!("update-{version}.log")))
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 pub fn log_path(_state_dir: &Path, _version: &str) -> Option<PathBuf> {
     None
 }
@@ -178,7 +191,7 @@ pub fn start(state_dir: &Path, dir: &Path, version: &str) -> Result<(), String> 
         .map_err(|e| format!("start the updater: {e}"))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub fn start(state_dir: &Path, dir: &Path, version: &str) -> Result<(), String> {
     let request = serde_json::json!({ "version": version, "dir": dir });
     let path = state_dir.join("update-request.json");
@@ -188,7 +201,7 @@ pub fn start(state_dir: &Path, dir: &Path, version: &str) -> Result<(), String> 
     std::fs::rename(&tmp, &path).map_err(|e| format!("write {}: {e}", path.display()))
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 pub fn start(_state_dir: &Path, _dir: &Path, _version: &str) -> Result<(), String> {
     Err("this machine has no updater; reinstall it to update".into())
 }

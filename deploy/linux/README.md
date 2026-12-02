@@ -5,6 +5,10 @@ a Devagotchi hub, the same way on every Linux machine (plan §11b, step 1), and
 with `--role hub` puts the hub itself on a server (below). It is tested on Ubuntu 24.04 in CI,
 on x86_64 and on 64-bit ARM (aarch64), and targets Debian 12 and 13 too. It picks the release
 build from the machine (`--print-target` shows which); release binaries need glibc 2.35 or newer.
+On a Mac it hands over to [`deploy/macos/install-devagotchi.sh`](../macos/install-devagotchi.sh)
+(POSIX sh, LaunchAgents for the user, no system scope); the release publishes that one as
+`install-devagotchi-macos.sh`, and the same one line and the hub's `/add` and `/join` lines
+pick it on Darwin.
 
 It has two scopes (free-edition plan, D2):
 
