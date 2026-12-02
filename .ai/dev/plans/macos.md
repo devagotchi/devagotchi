@@ -106,8 +106,15 @@
 
 ## Verification receipts
 
-None yet. B2 was built on Windows with no Mac at hand: its macOS code is proven only when
-CI's `macos-latest` runner runs it (the solo release's one CI run); see the solo-release plan.
+B2 was built on Windows with no Mac at hand: its macOS code is proven only when CI's
+`macos-latest` runner runs it (the solo release's one CI run); see the solo-release plan.
+
+- 2026-12-02, compile only, on Windows: `cargo +1.97.1 check --ignore-rust-version
+  --all-targets` for `aarch64-apple-darwin` (`-p devagotchi-machine-engine` and
+  `-p devagotchi`) and for `aarch64-unknown-linux-gnu` (`-p devagotchi-machine-engine`), with
+  the C compiler and archiver replaced by a stand-in that writes empty outputs (`check` links
+  nothing). All finished with no warning or error in the changed crates. No macOS or Linux
+  test ran.
 
 ## Delivery
 
