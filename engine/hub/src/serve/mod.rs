@@ -131,23 +131,10 @@ pub(crate) async fn run(
         },
         None => None,
     };
-    // The UI's build, like the downloads: one that does not check out is logged and left out.
-    let ui = match &config.ui {
-        Some(dir) => match crate::web::ui_build::UiBuild::open(std::path::Path::new(dir)) {
-            Ok(build) => {
-                eprintln!(
-                    "devagotchi hub: serving the UI ({} files in {dir})",
-                    build.len()
-                );
-                Some(Arc::new(build))
-            }
-            Err(error) => {
-                eprintln!("devagotchi hub: the UI is off: {error}");
-                None
-            }
-        },
-        None => None,
-    };
+    // The UI's build: a directory the config or the environment names (the development
+    // override), else the one built into this binary; one that does not check out is logged
+    // and left out, and the approval screen then says how to fix it.
+    let ui = crate::web::ui_build::load(config.ui.as_deref()).map(Arc::new);
     // What a workflow's wait wakes on: a machine connecting or dropping, a phone turned on.
     let changes = Arc::new(tokio::sync::Notify::new());
     let links = Links::new(config.clone(), devices.clone(), audit.clone())

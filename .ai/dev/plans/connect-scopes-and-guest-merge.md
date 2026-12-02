@@ -228,12 +228,20 @@ once every 14 days keeps its machine enrolled.
   answers what it recorded. The person may turn a switch back on (`Scopes::switched`): the
   asked set is not stored, and every client asks for `mcp` today. The screen is `/apps`
   (`ui/src/routes/(app)/apps/`), and `scope_missing`'s `next` points there (`APPS_PATH`).
-- **Open, for the operator: the UI build ships only in the hub image.** A hub with no UI build
-  (`ui` unset, no `DEVAGOTCHI_HUB_UI`, not the image's `/usr/share/devagotchi/ui`) now answers
-  `/oauth/authorize` with 503: no AI app can connect to a hub a person runs from the one-line
-  install's binary until the release archives (or the binary) carry `ui/build`. CI's e2e job
-  builds it and sets `DEVAGOTCHI_HUB_UI` for every hub it starts, so the journey test passes
-  there without proving the installed path.
+- **The UI is embedded in the binary** (decided 2026-12-02, as the font pack, DOC1c): every
+  install path must serve the approval screen. `engine/hub/build.rs` writes one
+  `include_bytes!` per file of the build `DEVAGOTCHI_UI_EMBED` names (no new crate); a plain
+  `cargo build` embeds nothing. The release (`release.yml`), the hub image (the Dockerfile,
+  whose `/usr/share/devagotchi/ui` copy and `ui_build::BUILT_IN` are gone) and CI's e2e build
+  `ui/` first and embed it; e2e no longer sets `DEVAGOTCHI_HUB_UI`. The hub serves, in order:
+  `DEVAGOTCHI_HUB_UI` or `ui` in its config (a development override), the embedded build, else
+  none, and `/oauth/authorize` answers 503 saying the build has no UI and how to fix it
+  (`ui_build::load`). The embedded build is 262,568 bytes in 49 files today, the bytes it adds
+  to the binary; a release build was not run here. Tests: `web::ui_build` (a table held to what a
+  directory is, and the embedded build holding the approval screen and `/connect`, run here with
+  `DEVAGOTCHI_UI_EMBED` set) and `runtime/devagotchi/tests/embedded_ui.rs` (the binary alone, no
+  UI directory, serves both: Postgres and an embedded UI, so it runs in CI's e2e step with
+  `DEVAGOTCHI_TEST_REQUIRE_UI=1` and says SKIPPED here).
 - Not done: `notifications/tools/list_changed` when an app's switches change (rule 4): the
   change holds from the next call, and a client sees the new list when it lists again. The
   device page still has no switches. Nothing here ran against Postgres or in a browser on this

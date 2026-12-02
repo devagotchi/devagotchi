@@ -172,6 +172,19 @@ jobs:
           esac
           [ -n "$build" ] || { echo "no version in dist's plan" >&2; exit 1; }
           echo "DEVAGOTCHI_BUILD=$build" >> "$GITHUB_ENV"
+      # The UI's build, embedded in every released binary (engine/hub/build.rs,
+      # DEVAGOTCHI_UI_EMBED): each install serves the approval screen with nothing beside it.
+      # A hand edit dist keeps (allow-dirty). No dependency runs an install script (ui.yml).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: The UI's build, embedded in the binary
+        shell: bash
+        working-directory: ui
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
       - name: Build artifacts
         run: |
           # Actually do builds and make zips and whatnot

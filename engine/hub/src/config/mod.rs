@@ -107,8 +107,9 @@ pub struct HubConfig {
     #[serde(default)]
     pub downloads: Option<String>,
     /// The UI's build (`ui/`, `npm run build`), which the hub serves for every path its own
-    /// routes do not answer (`web/ui_build`). `DEVAGOTCHI_HUB_UI` overrides it. Absent: the
-    /// build the hub image carries (`/usr/share/devagotchi/ui`); with neither, no UI pages.
+    /// routes do not answer (`web/ui_build`): a development override, as `DEVAGOTCHI_HUB_UI`
+    /// over it. Absent: the build embedded in the binary (`DEVAGOTCHI_UI_EMBED` at build time);
+    /// with neither, no UI pages, and the approval screen answers 503 with how to fix it.
     #[serde(default)]
     pub ui: Option<String>,
     /// The hub's Postgres (`store/mod.rs`): its URL and the schema its tables live in. A
@@ -223,11 +224,8 @@ impl HubConfig {
             env(crate::machines::downloads::DOWNLOADS_ENV),
             crate::machines::downloads::built_in(),
         );
-        config.ui = crate::web::ui_build::choose(
-            config.ui.take(),
-            env(crate::web::ui_build::UI_ENV),
-            crate::web::ui_build::built_in(),
-        );
+        config.ui =
+            crate::web::ui_build::choose(config.ui.take(), env(crate::web::ui_build::UI_ENV));
         config.validate(&env)?;
         if let Some(dir) = env(crate::site::SITE_ENV).filter(|dir| !dir.trim().is_empty()) {
             config.site.dir = Some(dir.trim().to_string());

@@ -252,13 +252,13 @@ pub async fn authorize(
 /// Where the approval screen is in the UI's build: this route's own path.
 const APPROVAL_SCREEN: &str = "/oauth/authorize";
 
-/// A hub serving without the UI's build has no approval screen: it says so rather than grant
-/// anything without one.
+/// A hub built without the UI's build, and given none, has no approval screen: it says so,
+/// and how to fix it, rather than grant anything without one.
 fn no_screen() -> Response {
     pages::message(
         StatusCode::SERVICE_UNAVAILABLE,
-        "This hub's approval screen is not installed",
-        "Connecting an app needs the hub's screens (the UI build, `ui` in its config). Ask the hub's operator to install them, then connect from the app again.",
+        "This hub was built without its screens",
+        "Connecting an app needs the approval screen, which this build of the hub does not carry. Install a released build, or build ui/ (npm run build) and rebuild the hub with DEVAGOTCHI_UI_EMBED naming ui/build, or start it with DEVAGOTCHI_HUB_UI naming that directory. Then connect from the app again.",
         None,
     )
 }

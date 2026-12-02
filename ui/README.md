@@ -75,4 +75,7 @@ any text colour that falls below WCAG AA contrast (4.5:1) on its background in e
   unchanged. Remove it when Style Dictionary depends on a patched `glob` itself.
 - **Windows:** `npm run test` goes through `scripts/vitest.ts`, which gives Vitest one spelling of
   the drive letter (`D:` and `d:` otherwise load it twice).
-- The hub serves the static build (U1); that arrives with the first domain's screens.
+- The hub serves the static build (U1). A hub built with `DEVAGOTCHI_UI_EMBED` naming `ui/build`
+  carries it in its binary, as the release, the image and CI's e2e do (`engine/hub/build.rs`);
+  while developing, `DEVAGOTCHI_HUB_UI=<ui/build>` serves a fresh `npm run build` without a
+  rebuild of the hub.

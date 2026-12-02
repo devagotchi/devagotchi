@@ -201,9 +201,6 @@ jobs:
       # only; macos-15 runs those without a hub, and the journey on Homebrew's Postgres
       # (tests/throwaway_postgres.sh, the same address as Linux's).
       DEVAGOTCHI_PG: ${{ (startsWith(matrix.os, 'ubuntu') || startsWith(matrix.os, 'macos')) && 'postgres://postgres@127.0.0.1:55432' || 'postgres://postgres:root@127.0.0.1:5432' }}
-      # The approval screen an AI app's person sees is the UI's build (ui/, B7): every hub these
-      # probes start serves the one built below (engine/hub/src/web/ui_build, UI_ENV).
-      DEVAGOTCHI_HUB_UI: ${{ github.workspace }}/ui/build
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -219,13 +216,18 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: ui/package-lock.json
-      # No dependency runs an install script (ui.yml).
-      - name: The UI's build, for the hubs' approval screen
+      # The approval screen an AI app's person sees is the UI's build (ui/, B7), embedded in
+      # the binary built below (engine/hub/build.rs, DEVAGOTCHI_UI_EMBED), as a release embeds
+      # it: every hub these probes start serves it with no directory named. No dependency runs
+      # an install script (ui.yml).
+      - name: The UI's build, embedded in the binary
         if: matrix.os != 'windows-11-arm'
         working-directory: ui
+        shell: bash
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
+          echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
       - name: Start a throwaway Postgres
         if: runner.os == 'Linux'
         run: tests/throwaway_postgres.sh file_access e2e claim passkey device_login operator analytics workflow first_connect app android clients orgs journey
@@ -245,6 +247,14 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "createdb $db failed" }
           }
       - run: cargo build --locked --bins
+      # The binary alone serves the approval screen and /connect from the UI it carries.
+      - name: The binary serves its own UI
+        if: runner.os == 'Linux'
+        run: cargo test --locked -p devagotchi --test embedded_ui
+        env:
+          DEVAGOTCHI_TEST_POSTGRES_URL: ${{ env.DEVAGOTCHI_PG }}/postgres
+          DEVAGOTCHI_TEST_REQUIRE_POSTGRES: "1"
+          DEVAGOTCHI_TEST_REQUIRE_UI: "1"
       - name: Account-backed file journey
         if: matrix.os != 'windows-11-arm' && runner.os != 'macOS'
         run: python tests/file_access_journey.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}"

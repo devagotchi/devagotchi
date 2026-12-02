@@ -115,23 +115,68 @@ fn a_directory_that_is_not_a_build_or_has_an_odd_name_is_refused() {
 }
 
 #[test]
-fn the_environment_then_the_config_then_the_image_s_own_build() {
-    let image = lay_down();
-    let built = Some(image.path());
+fn the_environment_then_the_config_then_the_build_in_the_binary() {
     assert_eq!(
-        choose(Some("/c".into()), Some("/e".into()), built).as_deref(),
+        choose(Some("/c".into()), Some("/e".into())).as_deref(),
         Some("/e")
     );
     assert_eq!(
-        choose(Some("/c".into()), Some("  ".into()), built).as_deref(),
+        choose(Some("/c".into()), Some("  ".into())).as_deref(),
         Some("/c")
     );
+    // Neither: the build embedded in the binary, when it has one (`load`).
+    assert_eq!(choose(None, None), None);
+    let missing = tempfile::tempdir().unwrap();
+    let fallen_back = load(Some(&missing.path().display().to_string()));
     assert_eq!(
-        choose(None, None, built),
-        Some(image.path().display().to_string())
+        fallen_back.is_some(),
+        UiBuild::embedded().unwrap().is_some(),
+        "a directory that is not a build falls back to the embedded one"
     );
-    let empty = tempfile::tempdir().unwrap();
-    assert_eq!(choose(None, None, Some(empty.path())), None);
+}
+
+/// A build as `build.rs` embeds it: its files by served path, held to what a directory is.
+#[test]
+fn an_embedded_build_serves_its_pages_and_refuses_what_a_directory_would() {
+    let shell = b"<!doctype html>".as_slice();
+    let page = format!("<title>Connect an app</title><script>{START}</script>");
+    let table: [(&str, &[u8]); 3] = [
+        ("/shell.html", shell),
+        ("/oauth/authorize.html", page.as_bytes()),
+        ("/_app/immutable/entry/start.js", b"export {};"),
+    ];
+    let build = UiBuild::from_table(&table).unwrap();
+    let (key, approval) = build.find("/oauth/authorize").unwrap();
+    assert_eq!(key, "/oauth/authorize.html");
+    assert_eq!(approval.content_type, "text/html; charset=utf-8");
+    assert_eq!(
+        approval.script_hashes.len(),
+        1,
+        "its start-up script is hashed for its CSP"
+    );
+    for odd in [
+        &[("/shell.html", shell), ("/.env", b"SECRET=1".as_slice())][..],
+        &[("/connect.html", shell)][..],
+        &[("relative.html", shell), ("/shell.html", shell)][..],
+    ] {
+        assert_eq!(
+            UiBuild::from_table(odd).err().unwrap().code,
+            "invalid_ui_build"
+        );
+    }
+}
+
+/// When the hub crate was built with `DEVAGOTCHI_UI_EMBED` (the release, the image, CI's e2e),
+/// what it carries is a whole build: the approval screen and `/connect` among it.
+#[test]
+fn the_embedded_build_when_there_is_one_holds_the_approval_screen() {
+    match UiBuild::embedded().unwrap() {
+        Some(build) => {
+            assert!(build.find("/oauth/authorize").is_some());
+            assert!(build.find("/connect").is_some());
+        }
+        None => eprintln!("SKIPPED: this build embeds no UI (DEVAGOTCHI_UI_EMBED unset)"),
+    }
 }
 
 #[test]

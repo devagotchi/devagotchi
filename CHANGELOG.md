@@ -29,6 +29,10 @@ install, not a production promotion. The gap that is still open is in
   lacks is sent here.
 - **Add a machine, guided.** `/machines/add` asks which system, gives its one line to copy,
   says to approve the code the machine prints, and watches until the machine is online.
+- **The screens are in the binary.** Released builds and the hub image carry the UI built in
+  (about 260 KB), so a hub installed with the one line serves the approval screen with nothing
+  beside it. `DEVAGOTCHI_HUB_UI` still overrides it for development; a hub built without its UI
+  says so on the approval page, with how to fix it.
 - **Online means ready.** A linked machine is `online` only when its broker answers a quick
   capability probe within 2 seconds; with its link up and its broker silent, `machines` says
   `link_up_broker_silent` and what to do.
