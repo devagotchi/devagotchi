@@ -15,6 +15,22 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Documents: the PDF tools through a hub (increment 327)
+
+- The hub serves `read_pdf`, `write_pdf` and `edit_pdf` on a named `machine`, with the same
+  inputs, words and hints as `devagotchi mcp` (DOC5 of
+  [the documents plan](.ai/dev/plans/documents.md)); the parity test now holds every local
+  tool to its hub twin, with no exception left. A refusal carries `next`, as locally.
+- A hub with its own accounts refuses the three `not_granted`, before anything reaches the
+  machine, with a `next` naming where they work instead: account access does not admit
+  document operations yet (DOC6), as it does not admit search sessions.
+- Scopes: the three need the machines-files switch; an API key needs `files.read` for
+  `read_pdf` and `files.write` for `write_pdf` and `edit_pdf`, and for `read_pdf` with
+  `page_image` too, since that draws a page into a new file.
+- Lists: the landing page's tools, the hub's MCP instructions, the machines skill,
+  `tests/hub_probe.py` (its tool list, and write, read with a page image, a guarded edit, a
+  stale checksum and a non-PDF through the hub) and the parity doc name the three.
+
 ### Windows: a file another program holds for a moment (increment 326)
 
 - `edit_file` closed its own handle on a file only after renaming the new content onto it.

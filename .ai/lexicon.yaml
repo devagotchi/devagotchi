@@ -157,8 +157,8 @@ terms:
 
   - term: document format
     plain: "PDF, Excel or Word, read and written by the AI on a machine"
-    means: "engine/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child"
-    where: [.ai/patterns/documents.md]
+    means: "engine/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child; the same tools on devagotchi mcp and through a hub"
+    where: [.ai/patterns/documents.md, engine/hub/src/machines/documents/mod.rs]
     also: [write_pdf, spreadsheet, docx, rendering]
 
   - term: render child

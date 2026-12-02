@@ -10,8 +10,10 @@ from upstream. Devagotchi's side is the tools `devagotchi mcp` registers
 (`interfaces/mcp/src/adapter/`) and the same calls through a hub
 (`engine/hub/src/machines/`, `engine/hub/src/mcp/`). The earlier working notes are
 [the parity plan](../dev/plans/desktop-commander-parity.md). `write_pdf` (P10) is built for
-`devagotchi mcp` (with `read_pdf` and `edit_pdf`, DOC2 of [the documents plan](../dev/plans/documents.md));
-through a hub it is still open (DOC5).
+`devagotchi mcp` (with `read_pdf` and `edit_pdf`, DOC2 of [the documents plan](../dev/plans/documents.md))
+and through a hub (DOC5). A hub with its own accounts refuses the three `not_granted`, with a
+`next` naming where they work instead, until DOC6 admits them through account access, as it
+refuses search sessions (P13).
 
 Devagotchi names a job by `operation_id`. Desktop Commander names a terminal session by pid.
 That is a different shape, not a missing stop or read.
@@ -43,10 +45,10 @@ External editors do not join the broker mutation gate; these guards are not file
 |---|---|---|---|
 | `get_config` | Server config: shell, blocked commands, allowed directories, limits, telemetry | `get_config` | Different keys: workspace, exec policy, grants, output and operation limits. Desktop Commander's keys are answered by `set_config_value` (next row) |
 | `set_config_value` | Change one config key, including clearing allowed directories | `set_config_value` | Every Desktop Commander key has an answer (camelCase or snake_case, table `SETTING_KEYS` in `platform/contracts/src/system.rs`): `max_concurrent`, `max_operations`, `output_limit_bytes` change live; `telemetry_enabled` takes only 0 (the broker sends nothing on its own); `allowed_directories`/`workspace`, `blocked_commands`/`exec_policy`/`allowed_executables` are the operator's and refuse `setting_not_changeable` with `next` naming broker.json; `default_shell`, `file_read_line_limit`, `file_write_line_limit` refuse `setting_not_supported` with what to do instead. The refusal is `{code, message, next}` on both surfaces (`ConfigRefusal`). No line limits as settings: reads and writes are bounded per call |
-| `read_file` | A local path or a URL, line pages, and PDF, Excel, DOCX and images | `read_file`, plus `read_url`, `read_image` and `read_pdf` | Text, bytes and images. No URL inside `read_file`, and a PDF comes back as its bytes (base64), as any file; `read_file` reading documents itself (text or page images sized for tokens) is a later milestone. `read_pdf` reads a PDF's text by page (offset from the start or, negative, the end; `length` pages), title, author, encryption and `sha256`, and draws a page into a PNG for `read_image` (`page_image`); on `devagotchi mcp` only until DOC5. No Excel or DOCX yet (DOC3, DOC4) |
+| `read_file` | A local path or a URL, line pages, and PDF, Excel, DOCX and images | `read_file`, plus `read_url`, `read_image` and `read_pdf` | Text, bytes and images. No URL inside `read_file`, and a PDF comes back as its bytes (base64), as any file; `read_file` reading documents itself (text or page images sized for tokens) is a later milestone. `read_pdf` reads a PDF's text by page (offset from the start or, negative, the end; `length` pages), title, author, encryption and `sha256`, and draws a page into a PNG for `read_image` (`page_image`), on `devagotchi mcp` and through a hub; a hub with its own accounts refuses it `not_granted` until DOC6, and an API key needs `files.write` as well to ask for `page_image`. No Excel or DOCX yet (DOC3, DOC4) |
 | `read_multiple_files` | Many paths; one failure does not fail the batch | `read_multiple_files` | Present. Images come back from `read_image`, not inline in this call |
 | `write_file` | Write or append text, including a DOCX from markdown headings | `write_file` | Text or base64, with a SHA-256 guard. No DOCX-from-markdown |
-| `write_pdf` | Create or change a PDF | `write_pdf`, `edit_pdf` | `write_pdf` makes a new PDF from markdown (inline or `source_path`; images from the machine's files; Latin, Greek and Cyrillic in the font pack), refusing an existing file without `overwrite`. Desktop Commander's page operations in `write_pdf` are `edit_pdf` here: delete, insert (markdown or another PDF), rotate and merge, in order, guarded by `expected_sha256`, in place or into `output_path`. Every job runs in the render child under the machine's `documents` deadline and memory cap. On `devagotchi mcp` only until DOC5; on a hub with its own accounts until DOC6 |
+| `write_pdf` | Create or change a PDF | `write_pdf`, `edit_pdf` | `write_pdf` makes a new PDF from markdown (inline or `source_path`; images from the machine's files; Latin, Greek and Cyrillic in the font pack), refusing an existing file without `overwrite`. Desktop Commander's page operations in `write_pdf` are `edit_pdf` here: delete, insert (markdown or another PDF), rotate and merge, in order, guarded by `expected_sha256`, in place or into `output_path`. Every job runs in the render child under the machine's `documents` deadline and memory cap. On `devagotchi mcp` and through a hub; a hub with its own accounts refuses both `not_granted` (with a `next`) until DOC6 |
 | `create_directory` | Create a directory tree inside allowed directories | `create_directory` | Present. Bounds are the workspace and exec policy, not an allowed-directory list |
 | `list_directory` | A listing, depth 2 by default, 100 entries under each directory | `list_directory` | Depth 1–3 and a cursor. Not Desktop Commander's text listing |
 | `move_file` | Move or rename inside allowed directories | `move_file` | Present. Replacing an existing file needs `overwrite` |
@@ -154,6 +156,7 @@ grants.
 
 Search sessions (`search_start`, `search_read`, `search_stop`, `search_list`, increment
 312) hold a search in the broker; `search_files` stays stateless. PDF is built for `devagotchi mcp`
-(DOC2); the PDF tools through a hub and Office formats are the large gap left, built under
-[the documents plan](../dev/plans/documents.md) (DOC3 to DOC6). On a hub with its own accounts,
-search sessions are not admitted yet (the parity plan, P13).
+(DOC2) and through a hub (DOC5); Office formats are the large gap left, built under
+[the documents plan](../dev/plans/documents.md) (DOC3, DOC4, DOC6). On a hub with its own
+accounts, search sessions (the parity plan, P13) and the PDF tools (DOC6) are not admitted yet:
+both refuse `not_granted`, the PDF tools with a `next` naming where they work instead.

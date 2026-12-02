@@ -239,6 +239,27 @@
   `.ai/patterns/mcp-tools.md` N2 exceptions, `CHANGELOG.md`, `.ai/lexicon.yaml`.
 - Acceptance: the served-tool tests and probes list the nine; `generate-contracts --check`
   passes (run by hand; no workflow runs it).
+- State: the PDF three built on `increment-327/documents-hub-tools` (local commit, not
+  pushed); Excel and Word reach the hub with DOC3 and DOC4, in the same places.
+  - Done: `machines/documents/{mod.rs, mcp.rs, tests.rs}` with `ReadPdfOnMachine`,
+    `WritePdfOnMachine`, `EditPdfOnMachine` (the contracts' fields, flat, `machine` first) and
+    `documents_router` merged in `machine_router`; a refusal is a `DocumentRefusal` with `next`
+    from `DocumentRefusal::of`, and the hub adds one for `not_granted`. `HUB_LATER` in
+    `machines/tests/parity.rs` is empty, so the three are held to the local tools' schemas,
+    words and hints. `mcp/callers/start.rs`: on a hub with its own accounts the three refuse
+    `not_granted` before anything reaches the machine, as search sessions do (pattern D10),
+    until DOC6. Scopes: `scope_for` gives `read_pdf` `FilesRead` and `write_pdf`/`edit_pdf`
+    `FilesWrite`; a new `also_needs` asks `FilesWrite` too of `read_pdf` with `page_image`
+    (it writes a PNG), checked in `KeyLimits::check`; `identity/model.rs` `TOOLS` rows under
+    the machines-files switch. `jobs_saw` already named `Pdf` and `DocumentWritten` (DOC2),
+    and the hub has no other table over request or answer variants. Lists: the landing
+    page's `TOOLS`, `site.json`'s instructions, the machines skill, `tests/hub_probe.py`
+    (`broker_tools`, and a PDF probe on e2e's hub, which has no accounts: write, a refused
+    second write, read with a page image, a guarded edit, a stale checksum, a non-PDF), the
+    parity doc, the lexicon, `CHANGELOG.md`. `tests/mcp_protocol.py` probes the local adapter
+    only and already named the three (DOC2); `mcp-tools.md` N2 already named them.
+  - Not done here: the account-hub refusal's test (`documents/tests.rs`) and the hub probe
+    need Postgres and the e2e harness: CI runs them.
 
 ### DOC6: documents on account hubs (and search sessions, P13)
 
@@ -304,8 +325,16 @@
   `MALLOC_ARENA_MAX=2` (`CHILD_ENV` in `broker/documents/mod.rs`). CI has not run this
   branch.
 
+- DOC5 (increment 327, 2026-12-01), on the maintainer's Windows 11 machine: the workspace
+  suite (desktop excluded) 1480 passed, 0 failed, 2 ignored, over 43 test binaries; no
+  `DEVAGOTCHI_TEST_POSTGRES_URL`, so the store tests, the account-hub refusal test among them,
+  took their skip path. The parity test runs with `HUB_LATER` empty. `cargo fmt --check`,
+  `cargo check --workspace --all-targets`, `cargo deny check`, `api-codegen --check` and
+  `bebop check --all` pass. `tests/hub_probe.py` was checked for syntax only: the e2e
+  harness, and so the hub-side PDF probe, was not run. CI has not run this branch.
+
 ## Delivery
 
 DOC0 merged as #315. This revision (research and corrections): implementation in progress.
-DOC1's code half merged as #321, the font half as #322. DOC2: committed on
-`increment-323/documents-pdf`, not pushed; no PR.
+DOC1's code half merged as #321, the font half as #322. DOC2 merged as #324. DOC5 (the PDF
+three through a hub): committed on `increment-327/documents-hub-tools`, not pushed; no PR.

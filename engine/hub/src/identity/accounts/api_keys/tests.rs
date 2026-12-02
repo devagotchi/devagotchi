@@ -78,6 +78,44 @@ fn a_key_does_only_what_it_was_given() {
 }
 
 #[test]
+fn a_key_that_reads_files_reads_a_pdf_but_draws_no_page_into_a_file() {
+    let reads = KeyLimits {
+        id: "k".into(),
+        scopes: vec![Scope::FilesRead],
+        projects: vec![],
+        machines: vec![],
+    };
+    let text = args(json!({"machine":"web-1","path":"a.pdf"}));
+    let drawn =
+        args(json!({"machine":"web-1","path":"a.pdf","page_image":{"page":1,"into":"a.png"}}));
+    let none = args(json!({"machine":"web-1","path":"a.pdf","page_image":null}));
+    assert_eq!(reads.check("read_pdf", Some(&text)), None);
+    assert_eq!(reads.check("read_pdf", Some(&none)), None);
+    assert!(
+        reads
+            .check("read_pdf", Some(&drawn))
+            .unwrap()
+            .contains("files.write")
+    );
+    for tool in ["write_pdf", "edit_pdf"] {
+        assert!(
+            reads
+                .check(tool, Some(&text))
+                .unwrap()
+                .contains("files.write"),
+            "{tool}"
+        );
+    }
+    let writes = KeyLimits {
+        scopes: vec![Scope::FilesRead, Scope::FilesWrite],
+        ..reads
+    };
+    assert_eq!(writes.check("read_pdf", Some(&drawn)), None);
+    assert_eq!(writes.check("write_pdf", Some(&text)), None);
+    assert_eq!(writes.check("edit_pdf", Some(&text)), None);
+}
+
+#[test]
 fn what_a_person_asks_for_is_checked() {
     let ok = new("hermes", &[Scope::BoardsRead]);
     assert!(ok.check().is_ok());

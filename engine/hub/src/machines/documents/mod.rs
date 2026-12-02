@@ -1,0 +1,31 @@
+//! Documents on one of the user's machines (`read_pdf`, `write_pdf`, `edit_pdf`;
+//! `.ai/patterns/documents.md`): its broker resolves every path the request names through its
+//! grant, runs the job in its render child and commits the result; the hub names the machine
+//! and passes each request on through `Hub::call`, which writes the one audit line. A
+//! refusal carries `next` from the contracts' one table (`DocumentRefusal::of`), as the local
+//! tools' do.
+//!
+//! # Owns
+//!
+//! Nothing: the jobs are the broker's (`engine/machine-engine/src/broker/documents/`).
+//!
+//! # Serves
+//!
+//! - MCP tools `read_pdf`, `write_pdf`, `edit_pdf` (`mcp`), merged in `Hub::machine_router`.
+//!
+//! # Settings
+//!
+//! None. The bounds are the contracts' (`platform/contracts/src/documents/`), the render
+//! deadline and memory the machine's (`documents` in its broker.json).
+//!
+//! # Depends on
+//!
+//! `crate::mcp` (`Hub::call`). A hub with its own accounts reaches files only through the
+//! account access admission (`mcp/callers/files`), which does not know document operations
+//! yet, so it refuses these `not_granted` (`mcp/callers/start`) until the documents plan's
+//! DOC6 admits them (pattern D10).
+
+mod mcp;
+
+#[cfg(test)]
+mod tests;

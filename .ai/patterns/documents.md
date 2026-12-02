@@ -17,8 +17,9 @@ DOC2 built PDF on the local surface (`devagotchi mcp`): `read_pdf`, `write_pdf`,
 It is the exemplar: `platform/contracts/src/documents/pdf.rs`; `engine/documents/src/pdf/`
 (`read.rs`, `write.rs`, `edit.rs`, `world.rs`, the Typst `World`) with `src/markdown/` and
 `src/render/pdf.rs`; `engine/machine-engine/src/broker/documents/{mod.rs, pdf.rs}`;
-`interfaces/mcp/src/adapter/documents_tools.rs`. The hub tools (DOC5), Excel (DOC3), Word
-(DOC4) and account hubs (DOC6) are planned.
+`interfaces/mcp/src/adapter/documents_tools.rs`. DOC5 serves the three through a hub
+(`engine/hub/src/machines/documents/`); a hub with its own accounts refuses them `not_granted`
+(D10). Excel (DOC3), Word (DOC4) and account hubs (DOC6) are planned.
 
 ## The shape, in one picture
 
@@ -160,7 +161,7 @@ held up by it.
 
 | Check | Holds | Status |
 |---|---|---|
-| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | planned (DOC5) |
+| Served tool lists (hub probe, `mcp_protocol.py`, landing popups) contain the nine tools | D1 | PDF in place (DOC5): `tests/hub_probe.py`, `tests/mcp_protocol.py`, `the_tool_list_is_the_tools_the_hub_serves` and the parity test (`engine/hub/src/machines/tests/parity.rs`); Excel and Word with DOC3, DOC4 |
 | Source scan of `engine/documents` (no `std::fs`/`std::env` outside `fonts/` and `render/`; no network, process or clock) | D2 | in place (DOC1): `runtime/devagotchi/tests/documents_boundary.rs` |
 | A child past its deadline is killed as a timeout, one past its memory cap fails, the next answers | D3 | in place (DOC1): `engine/machine-engine/src/execution/platform/bounded/tests.rs`, Linux and Windows |
 | The broker refuses `render_timeout` and `render_failed` and answers the next call; a `write_file` during a render is not held up; every path is refused by the grant before a job starts | D2, D3 | in place (DOC2): `engine/machine-engine/src/broker/tests/documents.rs`; the real child end to end in `runtime/devagotchi/tests/documents_broker.rs` and `tests/adapter_documents_probe.py` |

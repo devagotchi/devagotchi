@@ -181,6 +181,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Runs a big search in the background, read a page at a time while it goes on.",
             ),
             (
+                &["read_pdf", "write_pdf", "edit_pdf"],
+                "Reads a PDF's text page by page, makes a new PDF from markdown, and deletes, inserts, rotates or merges its pages.",
+            ),
+            (
                 &["write_file", "edit_file"],
                 "Writes a file whole, never half-written, or replaces exact text in one.",
             ),
