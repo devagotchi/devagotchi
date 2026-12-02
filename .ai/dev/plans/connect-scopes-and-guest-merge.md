@@ -229,9 +229,13 @@ once every 14 days keeps its machine enrolled.
   asked set is not stored, and every client asks for `mcp` today. The screen is `/apps`
   (`ui/src/routes/(app)/apps/`), and `scope_missing`'s `next` points there (`APPS_PATH`).
 - **The UI is embedded in the binary** (decided 2026-12-02, as the font pack, DOC1c): every
-  install path must serve the approval screen. `engine/hub/build.rs` writes one
-  `include_bytes!` per file of the build `DEVAGOTCHI_UI_EMBED` names (no new crate); a plain
-  `cargo build` embeds nothing. The release (`release.yml`), the hub image (the Dockerfile,
+  install path must serve the approval screen. `rust-embed` (=8.14.0, MIT, the canonical
+  crate for it, the operator's choice of 2026-12-02 over the first hand-written
+  `include_bytes!` table) embeds the folder `engine/hub/build.rs` names: the build
+  `DEVAGOTCHI_UI_EMBED` names, checked to be one, else an empty folder, so a plain
+  `cargo build` compiles and embeds nothing. A release build carries the files; a debug build
+  reads the folder from disk at start (`rust-embed`'s default), so a fresh `npm run build`
+  shows on a restart without rebuilding. The release (`release.yml`), the hub image (the Dockerfile,
   whose `/usr/share/devagotchi/ui` copy and `ui_build::BUILT_IN` are gone) and CI's e2e build
   `ui/` first and embed it; e2e no longer sets `DEVAGOTCHI_HUB_UI`. The hub serves, in order:
   `DEVAGOTCHI_HUB_UI` or `ui` in its config (a development override), the embedded build, else

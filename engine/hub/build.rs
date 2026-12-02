@@ -1,12 +1,15 @@
 //! The migrations are embedded at compile time (`sqlx::migrate!`); a new or changed file there
 //! rebuilds this crate.
 //!
-//! The UI's build (`ui/build`, from `npm run build`) is embedded too when `DEVAGOTCHI_UI_EMBED`
-//! names it (`web/ui_build`): every way of installing the hub then serves its screens, the
-//! approval screen first, with nothing to copy beside the binary (as the font pack, DOC1c). The
-//! release, the hub image and CI's e2e set it after building `ui/`; a plain `cargo build`
-//! leaves it unset and embeds nothing, and a directory that is not a build of `ui/` stops the
-//! build with what to do. This writes `$OUT_DIR/ui_embedded.rs`: one `include_bytes!` per file.
+//! The UI's build (`ui/build`, from `npm run build`) is embedded too, by `rust-embed`
+//! (`web/ui_build`), when `DEVAGOTCHI_UI_EMBED` names it: every way of installing the hub then
+//! serves its screens, the approval screen first, with nothing to copy beside the binary (as
+//! the font pack, DOC1c). The release, the hub image and CI's e2e set it after building `ui/`.
+//! This checks the directory and hands `rust-embed` its folder in [`FOLDER_ENV`]: the build it
+//! names, else an empty folder of its own, so a plain `cargo build` without a built `ui/`
+//! compiles and embeds nothing. A directory that is not a build of `ui/` stops the build with
+//! what to do. A release build carries the files; a debug build reads that folder from disk
+//! when the hub starts (`rust-embed`'s default), so a fresh `npm run build` shows on a restart.
 
 use std::{
     env, fs,
@@ -15,6 +18,8 @@ use std::{
 
 /// The variable that names the UI build to embed.
 const EMBED_ENV: &str = "DEVAGOTCHI_UI_EMBED";
+/// The folder `rust-embed` embeds (`#[folder = "$DEVAGOTCHI_UI_EMBEDDED_DIR"]`), always set.
+const FOLDER_ENV: &str = "DEVAGOTCHI_UI_EMBEDDED_DIR";
 /// The file every build of `ui/` has (`web/ui_build` `SHELL`).
 const SHELL: &str = "shell.html";
 
@@ -22,29 +27,23 @@ fn main() {
     println!("cargo:rerun-if-changed=migrations");
     println!("cargo:rerun-if-env-changed={EMBED_ENV}");
     let out = PathBuf::from(env::var("OUT_DIR").expect("cargo sets OUT_DIR"));
-    let files = match env::var(EMBED_ENV)
+    let folder = match env::var(EMBED_ENV)
         .ok()
         .filter(|dir| !dir.trim().is_empty())
     {
-        Some(dir) => embedded(Path::new(dir.trim())),
-        None => Vec::new(),
+        Some(dir) => checked(Path::new(dir.trim())),
+        None => {
+            let none = out.join("ui-none");
+            fs::create_dir_all(&none).expect("create the empty UI folder");
+            none
+        }
     };
-    let mut table = String::from(
-        "// Written by build.rs from DEVAGOTCHI_UI_EMBED: the UI build's files, by served path.\n\
-         pub(super) static FILES: &[(&str, &[u8])] = &[\n",
-    );
-    for (key, path) in &files {
-        table.push_str(&format!(
-            "    ({key:?}, include_bytes!({:?})),\n",
-            path.display().to_string()
-        ));
-    }
-    table.push_str("];\n");
-    fs::write(out.join("ui_embedded.rs"), table).expect("write ui_embedded.rs");
+    println!("cargo:rustc-env={FOLDER_ENV}={}", folder.display());
 }
 
-/// Every file under `dir`, by the path the hub serves it at (`/connect.html`), sorted.
-fn embedded(dir: &Path) -> Vec<(String, PathBuf)> {
+/// `dir`, checked to be a build of `ui/` and watched for new files (a changed file rebuilds
+/// through the `include_bytes!` `rust-embed` writes for it).
+fn checked(dir: &Path) -> PathBuf {
     let dir = dir.canonicalize().unwrap_or_else(|error| {
         panic!(
             "{EMBED_ENV}={}: {error}; run `npm run build` in ui/ first, or unset it to embed no UI",
@@ -57,25 +56,25 @@ fn embedded(dir: &Path) -> Vec<(String, PathBuf)> {
             dir.display()
         );
     }
-    println!("cargo:rerun-if-changed={}", dir.display());
-    let mut files = Vec::new();
-    let mut pending = vec![(dir.clone(), String::new())];
-    while let Some((folder, prefix)) = pending.pop() {
+    let mut pending = vec![dir.clone()];
+    while let Some(folder) = pending.pop() {
+        println!("cargo:rerun-if-changed={}", folder.display());
         let entries = fs::read_dir(&folder)
             .unwrap_or_else(|error| panic!("{EMBED_ENV}: {}: {error}", folder.display()));
         for entry in entries {
-            let entry = entry.unwrap_or_else(|error| panic!("{EMBED_ENV}: {error}"));
-            let name = entry.file_name().to_string_lossy().into_owned();
-            let key = format!("{prefix}/{name}");
-            let path = entry.path();
+            let path = entry
+                .unwrap_or_else(|error| panic!("{EMBED_ENV}: {error}"))
+                .path();
             if path.is_dir() {
-                println!("cargo:rerun-if-changed={}", path.display());
-                pending.push((path, key));
-            } else {
-                files.push((key, path));
+                pending.push(path);
             }
         }
     }
-    files.sort();
-    files
+    // A Windows `\\?\` prefix from `canonicalize` reads fine to `rust-embed`, but keep the
+    // plain form where there is one, for the messages that name it.
+    let shown = dir.display().to_string();
+    match shown.strip_prefix(r"\\?\") {
+        Some(plain) if !plain.starts_with("UNC") => PathBuf::from(plain),
+        _ => dir,
+    }
 }

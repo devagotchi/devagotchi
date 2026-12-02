@@ -25,10 +25,12 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// The build embedded at compile time (`build.rs`), by served path; empty when it had none.
-mod embedded {
-    include!(concat!(env!("OUT_DIR"), "/ui_embedded.rs"));
-}
+/// The UI build embedded by `rust-embed` from the folder `build.rs` names: the build
+/// `DEVAGOTCHI_UI_EMBED` named, else an empty folder. A release build carries the files; a
+/// debug build reads the folder from disk when [`UiBuild::embedded`] runs.
+#[derive(rust_embed::RustEmbed)]
+#[folder = "$DEVAGOTCHI_UI_EMBEDDED_DIR"]
+struct Embedded;
 
 use base64::Engine;
 use devagotchi_contracts::{BridgeError, BridgeResult};
@@ -222,13 +224,23 @@ impl UiBuild {
         Ok(Self { files })
     }
 
-    /// The build embedded in this binary (`build.rs`, `DEVAGOTCHI_UI_EMBED`): `None` when it
-    /// was built without one. Held to the same names, shell and bounds as [`UiBuild::open`].
+    /// The build embedded in this binary (`build.rs`, `DEVAGOTCHI_UI_EMBED`, [`Embedded`]):
+    /// `None` when it was built without one. Held to the same names, shell and bounds as
+    /// [`UiBuild::open`].
     pub fn embedded() -> BridgeResult<Option<Self>> {
-        if embedded::FILES.is_empty() {
+        let files: Vec<(String, std::borrow::Cow<'static, [u8]>)> = Embedded::iter()
+            .filter_map(|path| {
+                Embedded::get(&path).map(|file| (format!("/{path}"), file.data))
+            })
+            .collect();
+        if files.is_empty() {
             return Ok(None);
         }
-        Self::from_table(embedded::FILES).map(Some)
+        let table: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(key, bytes)| (key.as_str(), bytes.as_ref()))
+            .collect();
+        Self::from_table(&table).map(Some)
     }
 
     /// A build from its files by served path (`/connect.html`).
