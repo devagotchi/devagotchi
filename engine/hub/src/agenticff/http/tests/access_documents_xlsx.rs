@@ -2,13 +2,15 @@
 //! D10): admitted as the PDF tools are (`access_documents.rs`), every path a job names
 //! declared and checked against the caller's grant, the CSV a write reads included. A path
 //! outside the grant, a write without its guard and a machine too old for remote file access
-//! 2 are each refused with their code, and none of them sends the machine a job. The
+//! 3 (one that speaks 2 included) are each refused with their code, and none of them sends
+//! the machine a job. The
 //! machine's broker is played here; the broker's own half runs for real in
 //! `runtime/devagotchi/tests/documents_account.rs`.
 use super::{
-    access_documents::{broker, granted, ok, operation, refused_with},
+    access_documents::{Calls, broker, granted, ok, operation, refused_with},
     access_execution::person,
     access_requests::connect,
+    access_run::{answer, next},
     principals::Admin,
     *,
 };
@@ -153,4 +155,64 @@ async fn the_excel_tools_work_through_an_account_hub_and_refuse_what_they_must()
     assert!(prepared.is_none());
     refused_with(&result, REFUSAL_MACHINE_UPDATE_REQUIRED);
     assert!(calls.try_recv().is_err(), "an older broker got a job");
+}
+
+/// A broker that speaks remote file access 2 (the PDF jobs, built before the Excel ones) is
+/// asked only its capabilities: every Excel tool is refused `machine_update_required`, naming
+/// `machine_update`, before anything it cannot parse is sent.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_broker_that_speaks_version_2_is_never_sent_an_excel_job() {
+    let admin = or_skip!(Admin::new());
+    let (_, bearer) = granted(&admin).await;
+    let mut agent = person(bearer);
+    let mut calls = connect(&admin).await;
+    let hub = &admin.hub;
+    let capabilities_only = async |calls: &mut Calls| {
+        let (id, request) = next(calls).await;
+        assert!(
+            matches!(request, RemoteRequest::FileCapabilities {}),
+            "{request:?}"
+        );
+        answer(
+            &admin,
+            id,
+            RemoteReply::FileCapabilities {
+                version: REMOTE_FILE_ACCESS_JOBS,
+                sandbox_levels: vec![GrantLevel::WorkspaceWrite],
+            },
+        );
+    };
+    for (tool, arguments) in [
+        (
+            "read_xlsx",
+            json!({"machine":"lab","path":"/work/book.xlsx"}),
+        ),
+        (
+            "write_xlsx",
+            json!({"machine":"lab","path":"/work/new.xlsx","sheets":[{"name":"S"}],
+                "idempotency_key":"v2-write"}),
+        ),
+        (
+            "edit_xlsx",
+            json!({"machine":"lab","path":"/work/book.xlsx","range":"S!A1","rows":[[1]],
+                "expected_sha256":"c".repeat(64),"idempotency_key":"v2-edit"}),
+        ),
+    ] {
+        let (result, ()) = tokio::join!(
+            hub.call(&mut agent, tool, arguments),
+            capabilities_only(&mut calls)
+        );
+        let refusal = refused_with(&result, REFUSAL_MACHINE_UPDATE_REQUIRED);
+        assert!(
+            refusal["message"]
+                .as_str()
+                .unwrap()
+                .contains("machine_update lab"),
+            "{tool}: {refusal}"
+        );
+        assert!(
+            calls.try_recv().is_err(),
+            "{tool} reached a version 2 broker"
+        );
+    }
 }

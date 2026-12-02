@@ -40,6 +40,10 @@ install, not a production promotion. The gap that is still open is in
   sheet's name alone is that sheet, not a cell; sheets are written in the order given; a cell
   past column XFD or row 1,048,576 is refused `document_limit`, naming the bound.
 - `DocumentWritten` now says a workbook's `sheets` and the `cells` a write or edit put.
+- The link: remote file access is now version 3. A hub with its own accounts sends an Excel
+  tool only to a machine whose broker answers 3; one that answers 2 (or 1) is refused
+  `machine_update_required`, naming `machine_update`, and is never sent a shape it cannot
+  read. Version 2 still serves the PDF tools and search sessions, 1 the file tools.
 
 ### Documents and search sessions on a hub with its own accounts (increment 328)
 

@@ -350,7 +350,8 @@ fn document_writes_need_a_guard_and_a_page_image_writes() {
 #[test]
 fn only_a_broker_that_speaks_version_2_is_sent_a_job_and_a_job_holds_for_its_deadline() {
     const { assert!(REMOTE_FILE_ACCESS_FIRST < REMOTE_FILE_ACCESS_JOBS) };
-    assert_eq!(REMOTE_FILE_ACCESS_VERSION, REMOTE_FILE_ACCESS_JOBS);
+    const { assert!(REMOTE_FILE_ACCESS_JOBS < REMOTE_FILE_ACCESS_XLSX) };
+    assert_eq!(REMOTE_FILE_ACCESS_VERSION, REMOTE_FILE_ACCESS_XLSX);
     let read = invocation(FileIntent::Operation {
         operation: FileOperation::Read(serde_json::from_value(json!({"path":"/a"})).unwrap()),
     });
@@ -410,7 +411,7 @@ fn only_a_broker_that_speaks_version_2_is_sent_a_job_and_a_job_holds_for_its_dea
     assert_eq!(back.paths(), job.paths());
 }
 
-// The Excel jobs join the same version (the documents plan's DOC3, pattern D10).
+// The Excel jobs are remote file access 3 (the documents plan's DOC3, pattern D10).
 
 #[test]
 fn an_excel_job_declares_its_paths_and_needs_its_guard() {
@@ -431,7 +432,8 @@ fn an_excel_job_declares_its_paths_and_needs_its_guard() {
     assert_eq!(into.paths(), ["/work/a.xlsx", "/work/c.xlsx"]);
     into.require_guard().unwrap();
     for operation in [&read, &from_csv, &into] {
-        assert_eq!(operation.version(), REMOTE_FILE_ACCESS_JOBS);
+        // A broker that speaks 2 (the PDF jobs) cannot read an Excel job: it needs 3.
+        assert_eq!(operation.version(), REMOTE_FILE_ACCESS_XLSX);
         assert_eq!(
             operation.held_for(),
             std::time::Duration::from_millis(DEFAULT_RENDER_DEADLINE_MS)

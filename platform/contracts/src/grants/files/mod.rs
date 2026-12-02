@@ -10,17 +10,19 @@ use serde::{Deserialize, Serialize};
 /// The remote file access this build speaks, answered to `RemoteRequest::FileCapabilities`.
 /// Each version adds to the one before it (`.ai/patterns/link.md`, rule 2):
 /// - 1 ([`REMOTE_FILE_ACCESS_FIRST`]): the file tools, batches and images;
-/// - 2 ([`REMOTE_FILE_ACCESS_JOBS`]): document jobs (`read_pdf`, `write_pdf`, `edit_pdf`, and
-///   `read_xlsx`, `write_xlsx`, `edit_xlsx` from DOC3) and search sessions (`search_start`,
-///   `search_read`, `search_stop`, `search_list`).
+/// - 2 ([`REMOTE_FILE_ACCESS_JOBS`]): the PDF jobs (`read_pdf`, `write_pdf`, `edit_pdf`) and
+///   search sessions (`search_start`, `search_read`, `search_stop`, `search_list`);
+/// - 3 ([`REMOTE_FILE_ACCESS_XLSX`]): the Excel jobs (`read_xlsx`, `write_xlsx`, `edit_xlsx`).
 ///
 /// A hub sends an invocation only to a broker whose version is at least
 /// [`FileInvocation::version`], so an older link never receives a shape it cannot parse.
-pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_JOBS;
+pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_XLSX;
 /// The first remote file access version: every broker that answers file capabilities speaks it.
 pub const REMOTE_FILE_ACCESS_FIRST: u32 = 1;
-/// The version that adds document jobs and search sessions.
+/// The version that adds document jobs (PDF) and search sessions.
 pub const REMOTE_FILE_ACCESS_JOBS: u32 = 2;
+/// The version that adds the Excel jobs: a broker that speaks 2 cannot read them.
+pub const REMOTE_FILE_ACCESS_XLSX: u32 = 3;
 /// The broker's answer to `search_list` under an account grant when the account holds no
 /// search there: a list with no root names no path to admit, so the hub answers it as the
 /// empty list it is.
@@ -55,6 +57,7 @@ pub enum FileOperation {
     PdfRead(PdfReadInput),
     PdfWrite(PdfWriteInput),
     PdfEdit(PdfEditInput),
+    // Version 3 (`REMOTE_FILE_ACCESS_XLSX`): the Excel jobs.
     XlsxRead(XlsxReadInput),
     XlsxWrite(XlsxWriteInput),
     XlsxEdit(XlsxEditInput),
@@ -198,13 +201,11 @@ impl FileOperation {
             Self::PdfRead(_)
             | Self::PdfWrite(_)
             | Self::PdfEdit(_)
-            | Self::XlsxRead(_)
-            | Self::XlsxWrite(_)
-            | Self::XlsxEdit(_)
             | Self::SearchStart(_)
             | Self::SearchRead(_)
             | Self::SearchStop(_)
             | Self::SearchList(_) => REMOTE_FILE_ACCESS_JOBS,
+            Self::XlsxRead(_) | Self::XlsxWrite(_) | Self::XlsxEdit(_) => REMOTE_FILE_ACCESS_XLSX,
         }
     }
     /// How long past the IPC deadline its answer may take: a document job holds for its

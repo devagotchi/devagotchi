@@ -313,3 +313,43 @@ async fn file_mutation_finished_retry_reuses_original_authority_and_revocation_s
     );
     assert!(rx.try_recv().is_err());
 }
+
+/// The version gate (`PreparedInput::needs`): a broker is sent only what its remote file access
+/// version reads. One that speaks 2 (the PDF jobs) is refused every Excel tool, naming
+/// `machine_update`; 1 still serves the plain file tools and 2 the PDF tools.
+#[test]
+fn a_broker_is_sent_only_what_its_file_access_version_reads() {
+    let files = |operation: serde_json::Value| {
+        PreparedInput::Files(FileInvocation {
+            key: "gate".into(),
+            intent: FileIntent::Operation {
+                operation: serde_json::from_value(operation).unwrap(),
+            },
+        })
+    };
+    let read = files(serde_json::json!({"method":"read","params":{"path":"/work/a"}}));
+    let pdf = files(serde_json::json!({"method":"pdf_read","params":{"path":"/work/a.pdf"}}));
+    read.needs(REMOTE_FILE_ACCESS_FIRST, "lab").unwrap();
+    pdf.needs(REMOTE_FILE_ACCESS_JOBS, "lab").unwrap();
+    let old = pdf.needs(REMOTE_FILE_ACCESS_FIRST, "lab").unwrap_err();
+    assert_eq!(old.code, REFUSAL_MACHINE_UPDATE_REQUIRED);
+    for excel in [
+        serde_json::json!({"method":"xlsx_read","params":{"path":"/work/a.xlsx"}}),
+        serde_json::json!({"method":"xlsx_write","params":{"path":"/work/a.xlsx",
+            "sheets":[{"name":"S"}]}}),
+        serde_json::json!({"method":"xlsx_edit","params":{"path":"/work/a.xlsx",
+            "range":"S!A1","rows":[[1]],"expected_sha256":"a".repeat(64)}}),
+    ] {
+        let excel = files(excel);
+        excel.needs(REMOTE_FILE_ACCESS_XLSX, "lab").unwrap();
+        for older in [REMOTE_FILE_ACCESS_FIRST, REMOTE_FILE_ACCESS_JOBS] {
+            let refused = excel.needs(older, "lab").unwrap_err();
+            assert_eq!(refused.code, REFUSAL_MACHINE_UPDATE_REQUIRED, "{excel:?}");
+            assert!(
+                refused.message.contains("machine_update lab")
+                    && refused.message.contains("remote file access 3"),
+                "{refused}"
+            );
+        }
+    }
+}

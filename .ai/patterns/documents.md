@@ -140,9 +140,10 @@ front, its guard, and a receipt, as `read_file` and `write_file` do (DOC6). The 
 input names, and the broker adds what those files name in turn (a markdown's images:
 `broker/documents/named.rs` `named_images`) before the call goes to the grant. The job runs as
 it does locally, with every path it resolves checked against the admitted call and its end
-bound to the grant's authority (`Granted`). A new format's verbs join the same enum, need
-remote file access 2 (`REMOTE_FILE_ACCESS_JOBS`), and are refused by a broker too old for it,
-never sent.
+bound to the grant's authority (`Granted`). A new format's verbs join the same enum with a
+remote file access version of their own, since a broker built before them cannot parse them:
+PDF is 2 (`REMOTE_FILE_ACCESS_JOBS`), Excel 3 (`REMOTE_FILE_ACCESS_XLSX`), Word will be 4. A
+broker too old for a verb is refused `machine_update_required`, never sent it.
 
 ## The canonical test
 

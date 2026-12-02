@@ -53,12 +53,12 @@ runs in the render child, and also ends when the grant's authority does (`author
 10 s by default). The Excel tools are admitted the same way: `read_xlsx` names its workbook,
 `write_xlsx` its workbook and a CSV `source_path`, `edit_xlsx` its workbook and `output_path`;
 `write_xlsx` replaces a file only with its `expected_sha256`, `edit_xlsx` in place needs one,
-and both take `idempotency_key`. A search session is its account's; `search_start` is admitted on its root,
+and both take `idempotency_key`; they are remote file access 3. A search session is its account's; `search_start` is admitted on its root,
 and every `search_read`, `search_stop` and `search_list` again on the root the broker names, so
 a grant revoked while a search runs refuses the next read (the held search runs on in the
 broker until it ends or idles out, and shows nothing more). A machine whose Devagotchi predates
-remote file access 2 is never sent these: the hub refuses `machine_update_required`, naming
-`machine_update`.
+remote file access 2 (or 3, for the Excel tools) is never sent these: the hub refuses
+`machine_update_required`, naming `machine_update`.
 
 ## Tool by tool
 

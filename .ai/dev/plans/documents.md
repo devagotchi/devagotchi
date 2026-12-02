@@ -225,7 +225,8 @@
     `MAX_XLSX_SOURCE_BYTES` (16 MiB). The variants in every table (`RequestBody`, `held_for`,
     `ResponseBody::Xlsx`, `kind`, `REQUEST_METHODS`, `target`/`caller`/`caller_slot`,
     `describe.rs` and `BROKER_TOOLS`, the exporter), regenerated; `FileOperation` gains
-    `XlsxRead`, `XlsxWrite`, `XlsxEdit` at remote file access 2 (pattern D10), with `paths()`
+    `XlsxRead`, `XlsxWrite`, `XlsxEdit` at remote file access 3 (`REMOTE_FILE_ACCESS_XLSX`,
+    now `REMOTE_FILE_ACCESS_VERSION`; pattern D10), with `paths()`
     (`path`, a CSV `source_path`, `output_path`), `action()`, `require_guard()` (as the PDF
     writes), `version()` and `held_for()`. `DocumentWritten` gains `sheets` and `cells`.
   - `engine/documents/src/xlsx/`: `read.rs` (calamine's cell reader, streamed: no sheet is
@@ -270,11 +271,18 @@
   - Not done here: formulas are stored, never computed (a non-goal): a formula `edit_xlsx`
     writes has no cached value until a spreadsheet program recalculates it, so read it with
     `values: formulas`; `get_file_info` adding sheets (D1); `read_file` on `.xlsx` (DOC7).
-  - Remote file access stays at 2 for the Excel verbs, as pattern D10 says: a broker built
-    before this change answers 2 but cannot parse an Excel invocation, so an account hub
-    sending it one gets that broker's parse error, not `machine_update_required` (not tried
-    here). Nothing is released between DOC6 and this; a version 3 would be the change if the
-    operator wants the gate exact.
+  - The link change, additive and gated (`link.md` rule 3), as DOC6's was: remote file access
+    is now 3 (`REMOTE_FILE_ACCESS_XLSX`). A broker built after DOC6 and before this answers 2
+    and could not parse an Excel invocation, so the hub (`access/broker/prepared.rs` `needs`)
+    refuses every Excel tool `machine_update_required`, naming `machine_update`, after asking
+    only its capabilities; version 1 still serves the plain file tools and 2 the PDF tools and
+    search sessions. Tests: `a_broker_is_sent_only_what_its_file_access_version_reads`
+    (`machines/access/broker/files/tests.rs`, no database) and
+    `a_broker_that_speaks_version_2_is_never_sent_an_excel_job`
+    (`agenticff/http/tests/access_documents_xlsx.rs`, Postgres, CI). A hub from before this
+    change accepts version 3 file capabilities (it asks `>= 1`), so the order is the same as
+    DOC6's: update hubs first. (Pattern D10 said the Excel verbs would join version 2; it now
+    gives each format a version of its own.)
 
 ### DOC4: Word (`read_docx`, `write_docx`, `edit_docx`)
 
