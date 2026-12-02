@@ -85,6 +85,12 @@ TOOL_SCHEMAS = {
                    {"path", "size", "sha256", "created"}),
     "edit_xlsx": ({"path", "range", "rows", "literal_strings", "output_path", "overwrite", "expected_sha256", "deadline_ms"},
                   {"path", "size", "sha256", "created"}),
+    "read_docx": ({"path", "mode", "part", "offset", "length", "deadline_ms"},
+                  {"path", "part", "parts", "mode", "from", "total", "sha256"}),
+    "write_docx": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"},
+                   {"path", "size", "sha256", "created"}),
+    "edit_docx": ({"path", "part", "old_xml", "new_xml", "expected_replacements", "output_path", "overwrite", "expected_sha256", "deadline_ms"},
+                  {"path", "size", "sha256", "created"}),
     # An image answers with an image block, so it declares no structured output.
     "read_image": ({"path"}, None),
 }

@@ -1,4 +1,4 @@
-"""The PDF and Excel tools through `devagotchi mcp`, on a broker whose render child is the same binary
+"""The PDF, Excel and Word tools through `devagotchi mcp`, on a broker whose render child is the same binary
 (`devagotchi render`) and whose font pack is the repository's (`documents.fonts_dirs`, set by
 tests/e2e.py). Every file is made here, in the probe's own workspace."""
 import os
@@ -48,6 +48,7 @@ def check_documents(call, rpc, cwd):
                                       "expected_sha256": read["sha256"]})
     assert stale.get("code") == "changed_since_read", stale
     check_workbooks(call, rpc, cwd)
+    check_word(call, rpc, cwd)
 
 
 def check_workbooks(call, rpc, cwd):
@@ -79,4 +80,35 @@ def check_workbooks(call, rpc, cwd):
     assert stale.get("code") == "changed_since_read", stale
     past = refusal(rpc, "read_xlsx", {"path": path, "range": "Totals!XFE1"})
     assert past.get("code") == "document_limit" and "MAX_XLSX_COLUMNS" in past.get("message", ""), past
+
+
+def check_word(call, rpc, cwd):
+    path = os.path.join(cwd, "probe-report.docx")
+    made = call("write_docx", {"path": path, "markdown": "# Report\n\nΚαλημέρα, Привет.\n\n1. one\n2. two\n"})
+    assert made["created"], made
+    again = refusal(rpc, "write_docx", {"path": path, "markdown": "# Again"})
+    assert again.get("code") == "already_exists", again
+
+    outline = call("read_docx", {"path": path})
+    assert outline["parts"] == ["document"], outline
+    assert [b["kind"] for b in outline["outline"]] == ["heading", "paragraph", "list_item", "list_item"], outline
+    assert outline["outline"][1]["text"] == "Καλημέρα, Привет.", outline
+    assert outline["sha256"] == made["sha256"], outline
+    xml = call("read_docx", {"path": path, "mode": "xml", "offset": -3})
+    assert xml["lines"].endswith("</w:document>\n"), xml
+
+    edited = call("edit_docx", {"path": path, "old_xml": ">Report</w:t>", "new_xml": ">Summary</w:t>",
+                                "expected_sha256": outline["sha256"]})
+    assert edited["replacements"] == 1 and not edited["created"], edited
+    text = call("read_docx", {"path": path, "mode": "text"})
+    assert text["lines"].startswith("# Summary\n"), text
+    stale = refusal(rpc, "edit_docx", {"path": path, "old_xml": ">Summary</w:t>", "new_xml": ">X</w:t>",
+                                       "expected_sha256": outline["sha256"]})
+    assert stale.get("code") == "changed_since_read", stale
+    broken = refusal(rpc, "edit_docx", {"path": path, "old_xml": ">Summary</w:t>", "new_xml": ">X",
+                                        "expected_sha256": edited["sha256"]})
+    assert broken.get("code") == "document_damaged", broken
+    missed = refusal(rpc, "edit_docx", {"path": path, "old_xml": ">Sumary</w:t>", "new_xml": ">X</w:t>",
+                                        "expected_sha256": edited["sha256"]})
+    assert missed.get("code") == "edit_mismatch" and "Summary" in missed.get("message", ""), missed
 

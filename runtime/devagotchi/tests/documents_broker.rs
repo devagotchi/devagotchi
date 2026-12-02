@@ -1,5 +1,5 @@
-//! `read_pdf`, `write_pdf` and `edit_pdf`, and `read_xlsx`, `write_xlsx` and `edit_xlsx`, end
-//! to end: a broker whose render child is this binary (`devagotchi render`), its grant, the
+//! `read_pdf`, `write_pdf` and `edit_pdf`, `read_xlsx`, `write_xlsx` and `edit_xlsx`, and
+//! `read_docx`, `write_docx` and `edit_docx`, end to end: a broker whose render child is this binary (`devagotchi render`), its grant, the
 //! font pack committed in the repository, and the commit. The broker's own refusals
 //! (deadline, memory cap, the gate) are tested with a
 //! stand-in child in `engine/machine-engine/src/broker/tests/documents.rs`; this proves the
@@ -13,9 +13,10 @@
 use std::path::Path;
 
 use devagotchi_contracts::{
-    DocumentWritten, PdfContent, PdfEditInput, PdfOperation, PdfPageImage, PdfReadInput,
-    PdfWriteInput, RequestBody, ResponseBody, XlsxCell, XlsxContent, XlsxDates, XlsxEditInput,
-    XlsxReadInput, XlsxSheetRows, XlsxValues, XlsxWriteInput,
+    DocumentWritten, DocxContent, DocxEditInput, DocxMode, DocxReadInput, DocxWriteInput,
+    PdfContent, PdfEditInput, PdfOperation, PdfPageImage, PdfReadInput, PdfWriteInput, RequestBody,
+    ResponseBody, XlsxCell, XlsxContent, XlsxDates, XlsxEditInput, XlsxReadInput, XlsxSheetRows,
+    XlsxValues, XlsxWriteInput,
 };
 use devagotchi_machine_engine::broker::Broker;
 
@@ -307,6 +308,130 @@ async fn a_workbook_is_written_read_and_edited_through_the_broker_and_its_child(
             length: 10,
             values: XlsxValues::Cached,
             dates: XlsxDates::Iso,
+            deadline_ms: 60_000,
+        }))
+        .await
+        .unwrap_err();
+    assert_eq!(damaged.code, "document_damaged", "{damaged}");
+}
+
+// The Word jobs, the same way (the documents plan's DOC4).
+
+async fn read_docx(broker: &Broker, path: &str, mode: DocxMode) -> DocxContent {
+    let answer = broker
+        .handle(RequestBody::DocxRead(DocxReadInput {
+            path: path.into(),
+            mode,
+            part: "document".into(),
+            offset: 0,
+            length: 200,
+            deadline_ms: 60_000,
+        }))
+        .await
+        .unwrap();
+    match answer {
+        ResponseBody::Docx(content) => content,
+        other => panic!("{}", other.kind()),
+    }
+}
+
+fn edit_docx(path: &str, old: &str, new: &str, expected_sha256: Option<String>) -> RequestBody {
+    RequestBody::DocxEdit(DocxEditInput {
+        path: path.into(),
+        part: "document".into(),
+        old_xml: old.into(),
+        new_xml: new.into(),
+        expected_replacements: 1,
+        output_path: None,
+        overwrite: false,
+        expected_sha256,
+        deadline_ms: 60_000,
+    })
+}
+
+#[tokio::test]
+async fn a_word_document_is_written_read_and_edited_through_the_broker_and_its_child() {
+    let directory = tempfile::tempdir().unwrap();
+    let workspace = dunce::canonicalize(directory.path()).unwrap();
+    let broker = broker(&workspace);
+    std::fs::write(workspace.join("chart.png"), png()).unwrap();
+    let made = written(
+        broker
+            .handle(RequestBody::DocxWrite(DocxWriteInput {
+                path: "report.docx".into(),
+                markdown: Some(
+                    "# Report\n\nΚαλημέρα, Привет.\n\n1. one\n2. two\n\n![chart](chart.png)\n"
+                        .into(),
+                ),
+                source_path: None,
+                title: Some("Report".into()),
+                author: None,
+                overwrite: false,
+                expected_sha256: None,
+                deadline_ms: 60_000,
+            }))
+            .await
+            .unwrap(),
+    );
+    assert!(made.created);
+    let outline = read_docx(&broker, "report.docx", DocxMode::Outline).await;
+    assert_eq!(outline.sha256, made.sha256);
+    assert_eq!(outline.outline[0].style.as_deref(), Some("Heading1"));
+    assert_eq!(outline.outline[1].text, "Καλημέρα, Привет.");
+    assert_eq!(outline.outline.last().unwrap().images, 1);
+    let xml = read_docx(&broker, "report.docx", DocxMode::Xml).await;
+    assert!(xml.lines.unwrap().contains(">Report</w:t>"));
+
+    // In place, guarded by what was read; a stale checksum changes nothing.
+    let old = "<w:t xml:space=\"preserve\">Report</w:t>";
+    let new = "<w:t xml:space=\"preserve\">Summary</w:t>";
+    let stale = broker
+        .handle(edit_docx("report.docx", old, new, Some("0".repeat(64))))
+        .await
+        .unwrap_err();
+    assert_eq!(stale.code, "changed_since_read", "{stale}");
+    // A new_xml that would break the part is refused, and the file is as it was.
+    let broken = broker
+        .handle(edit_docx(
+            "report.docx",
+            old,
+            "<w:t>Summary",
+            Some(made.sha256.clone()),
+        ))
+        .await
+        .unwrap_err();
+    assert_eq!(broken.code, "document_damaged", "{broken}");
+    let unchanged = read_docx(&broker, "report.docx", DocxMode::Outline).await;
+    assert_eq!(unchanged.sha256, made.sha256);
+    let changed = written(
+        broker
+            .handle(edit_docx(
+                "report.docx",
+                old,
+                new,
+                Some(made.sha256.clone()),
+            ))
+            .await
+            .unwrap(),
+    );
+    assert!(!changed.created);
+    assert_eq!(
+        (changed.part.as_deref(), changed.replacements),
+        (Some("document"), Some(1))
+    );
+    let after = read_docx(&broker, "report.docx", DocxMode::Text).await;
+    assert!(after.lines.unwrap().starts_with("# Summary\n"));
+    assert_eq!(after.sha256, changed.sha256);
+
+    // A damaged document is refused, never a crash.
+    std::fs::write(workspace.join("broken.docx"), b"PK\x03\x04 not a document").unwrap();
+    let damaged = broker
+        .handle(RequestBody::DocxRead(DocxReadInput {
+            path: "broken.docx".into(),
+            mode: DocxMode::Outline,
+            part: "document".into(),
+            offset: 0,
+            length: 10,
             deadline_ms: 60_000,
         }))
         .await

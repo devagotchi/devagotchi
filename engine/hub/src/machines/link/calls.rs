@@ -158,7 +158,8 @@ impl Links {
             | ResponseBody::Searches(_)
             | ResponseBody::Pdf(_)
             | ResponseBody::DocumentWritten(_)
-            | ResponseBody::Xlsx(_) => return,
+            | ResponseBody::Xlsx(_)
+            | ResponseBody::Docx(_) => return,
         };
         let state = serde_json::to_value(&view.state)
             .ok()

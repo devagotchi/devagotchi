@@ -194,3 +194,54 @@ fn an_excel_request_holds_for_its_deadline_names_its_file_and_round_trips() {
         assert!(refused.is_err(), "{method} accepted {params}");
     }
 }
+
+#[test]
+fn a_word_request_holds_for_its_deadline_names_its_file_and_round_trips() {
+    let read = request(serde_json::json!({"method": "docx_read", "params": {"path": "a.docx"}}));
+    assert_eq!(
+        read.held_for(),
+        std::time::Duration::from_millis(DEFAULT_RENDER_DEADLINE_MS)
+    );
+    assert_eq!(read.target(), "a.docx");
+    let crate::RequestBody::DocxRead(input) = &read else {
+        panic!("{read:?}")
+    };
+    assert_eq!(
+        (input.mode, input.part.as_str(), input.offset, input.length),
+        (DocxMode::Outline, "document", 0, DEFAULT_DOCX_READ_ITEMS)
+    );
+    let edit = serde_json::json!({"method": "docx_edit", "params": {"path": "a.docx",
+        "part": "footer1", "old_xml": "<w:t>a</w:t>", "new_xml": "<w:t>b</w:t>",
+        "expected_replacements": 2, "output_path": "b.docx", "deadline_ms": 5000}});
+    let parsed = request(edit.clone());
+    assert_eq!(parsed.target(), "a.docx -> b.docx");
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), edit);
+    let crate::RequestBody::DocxEdit(input) = request(serde_json::json!({"method": "docx_edit",
+        "params": {"path": "a.docx", "old_xml": "x", "new_xml": "y"}}))
+    else {
+        panic!("not an edit")
+    };
+    assert_eq!(
+        (input.part.as_str(), input.expected_replacements),
+        ("document", 1)
+    );
+    for (method, params) in [
+        (
+            "docx_read",
+            serde_json::json!({"path": "a.docx", "mode": "html"}),
+        ),
+        (
+            "docx_write",
+            serde_json::json!({"path": "a.docx", "content": "# a"}),
+        ),
+        (
+            "docx_edit",
+            serde_json::json!({"path": "a.docx", "old_xml": "x"}),
+        ),
+    ] {
+        let refused = serde_json::from_value::<crate::RequestBody>(
+            serde_json::json!({"method": method, "params": params}),
+        );
+        assert!(refused.is_err(), "{method} accepted {params}");
+    }
+}

@@ -229,4 +229,10 @@ pub struct DocumentWritten {
     /// Cells the write or edit put (Excel).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cells: Option<u64>,
+    /// The part the edit changed (Word: `document`, `header1`, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<String>,
+    /// How many times the edit replaced its text (Word).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replacements: Option<u32>,
 }

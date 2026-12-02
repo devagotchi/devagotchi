@@ -2,15 +2,15 @@
 
 use devagotchi_contracts::{
     BridgeError, BrokerCapabilities, CapabilitiesInput, ChangesInput, ConfigGetInput,
-    ConfigSetInput, ConfigView, DirectoryInput, DocumentRefusal, DocumentWritten, FileContent,
-    FileDeleteInput, FileDeleted, FileEditInput, FileInfo, FileInfoInput, FileListInput,
-    FileListing, FileMoveInput, FileReadInput, FileSearchInput, FileWriteInput, FileWritten,
-    GetInput, HeartbeatOutput, InputSent, ListInput, OperationView, OperationsPage, OutputPage,
-    PdfContent, PdfEditInput, PdfReadInput, PdfWriteInput, ProcessKillInput, ProcessKilled,
-    ProcessListInput, ProcessPage, ReadInput, ResizeInput, Revision, SearchList, SearchListInput,
-    SearchPage, SearchReadInput, SearchResults, SearchStartInput, SearchStopInput, SendInput,
-    StartInput, StartOutput, UrlContent, UrlReadInput, WaitInput, XlsxContent, XlsxEditInput,
-    XlsxReadInput, XlsxWriteInput,
+    ConfigSetInput, ConfigView, DirectoryInput, DocumentRefusal, DocumentWritten, DocxContent,
+    DocxEditInput, DocxReadInput, DocxWriteInput, FileContent, FileDeleteInput, FileDeleted,
+    FileEditInput, FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput,
+    FileReadInput, FileSearchInput, FileWriteInput, FileWritten, GetInput, HeartbeatOutput,
+    InputSent, ListInput, OperationView, OperationsPage, OutputPage, PdfContent, PdfEditInput,
+    PdfReadInput, PdfWriteInput, ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage,
+    ReadInput, ResizeInput, Revision, SearchList, SearchListInput, SearchPage, SearchReadInput,
+    SearchResults, SearchStartInput, SearchStopInput, SendInput, StartInput, StartOutput,
+    UrlContent, UrlReadInput, WaitInput, XlsxContent, XlsxEditInput, XlsxReadInput, XlsxWriteInput,
 };
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::Value;
@@ -78,6 +78,10 @@ struct BrokerContracts {
     xlsx_content: XlsxContent,
     xlsx_write_input: XlsxWriteInput,
     xlsx_edit_input: XlsxEditInput,
+    docx_read_input: DocxReadInput,
+    docx_content: DocxContent,
+    docx_write_input: DocxWriteInput,
+    docx_edit_input: DocxEditInput,
     document_written: DocumentWritten,
     document_refusal: DocumentRefusal,
     bridge_error: BridgeError,

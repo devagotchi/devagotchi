@@ -15,6 +15,39 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Word documents: read_docx, write_docx, edit_docx (increment 331)
+
+- Three new tools (DOC4 of [the documents plan](.ai/dev/plans/documents.md)), on
+  `devagotchi mcp`, through a hub, and through a hub with its own accounts (each path checked
+  against the caller's grant, the markdown a write reads and the images it shows included;
+  writes guarded and keyed with `idempotency_key`, as the PDF and Excel tools are). Every job
+  runs in the render child under the machine's `documents` deadline and memory cap.
+- `read_docx` shows one part of a document, the body or a header or footer (`parts` lists
+  them): as an `outline` of its blocks with each one's true index, kind (paragraph, heading,
+  list item, table), style and text; as `text` (headings with `#`, list items with `-`, table
+  rows as `| a | b |`); or as `xml`, an element a line, which is what `edit_docx` matches.
+  The text leaves out field codes and tracked deletions. Paged by `offset` (negative from the
+  end) and `length`, with the file's `sha256`.
+- `write_docx` makes a new document from markdown, through the same block model as
+  `write_pdf`: Word's Heading 1 to 6 styles, real numbered and bulleted lists (a numbered list
+  starts at its first number, nested lists are list levels), tables with a repeating header
+  row, code, quotes, links, page breaks (`<!-- pagebreak -->`, a page-break `<div>`, or
+  `\pagebreak`; `write_pdf` reads them too now) and PNG, JPEG or GIF images embedded from the
+  machine's files. Title and author go in the document's properties.
+- `edit_docx` replaces exact XML in one part, guarded by `expected_sha256`, in place or into
+  `output_path`: `old_xml` must occur `expected_replacements` times (default 1) in the XML
+  view, a miss names the closest line, and the part must still be well-formed XML, or nothing
+  is written (`document_damaged`). Only the bytes the match shows change; every other byte of
+  the part, and every other part (styles, numbering, images), is kept as it was.
+- Fixed from the Go bridge this replaces: a negative offset no longer panics; an edit changes
+  only the part it names (the bridge fell through to headers and footers its reader never
+  showed); the XML is checked after a replace; the outline's index counts empty paragraphs;
+  field codes and tracked deletions are not shown as text.
+- `DocumentWritten` now says the `part` an edit changed and its `replacements`.
+- The link: remote file access is now version 4. A hub with its own accounts sends a Word
+  tool only to a machine whose broker answers 4; one that answers 3 or older is refused
+  `machine_update_required`, naming `machine_update`. Version 3 still serves the Excel tools.
+
 ### Excel workbooks: read_xlsx, write_xlsx, edit_xlsx (increment 330)
 
 - Three new tools (DOC3 of [the documents plan](.ai/dev/plans/documents.md)), on

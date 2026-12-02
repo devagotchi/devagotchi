@@ -294,9 +294,25 @@
             "null"
           ]
         },
+        "part": {
+          "description": "The part the edit changed (Word: `document`, `header1`, ...).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "path": {
           "description": "The file's canonical path.",
           "type": "string"
+        },
+        "replacements": {
+          "description": "How many times the edit replaced its text (Word).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "sha256": {
           "description": "SHA-256 of the whole file: pass it as `expected_sha256` next time.",
@@ -323,6 +339,333 @@
         "size",
         "sha256",
         "created"
+      ],
+      "type": "object"
+    },
+    "DocxBlock": {
+      "additionalProperties": false,
+      "description": "One block of a part, as the outline shows it.",
+      "properties": {
+        "images": {
+          "description": "Images it shows.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "index": {
+          "description": "Its place among the part's blocks, counted from 0 (empty paragraphs count).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/DocxBlockKind"
+        },
+        "style": {
+          "description": "The paragraph or table style it names (`Heading1`, `ListParagraph`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "Its text: what the document shows, without field codes or tracked deletions. A table\nis a row a line, `| a | b |`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "index",
+        "kind",
+        "text"
+      ],
+      "type": "object"
+    },
+    "DocxBlockKind": {
+      "description": "What a block is.",
+      "oneOf": [
+        {
+          "enum": [
+            "paragraph",
+            "table"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "heading",
+          "description": "A paragraph with a heading or title style, or an outline level.",
+          "type": "string"
+        },
+        {
+          "const": "list_item",
+          "description": "A paragraph in a numbered or bulleted list.",
+          "type": "string"
+        },
+        {
+          "const": "other",
+          "description": "A content control or another block that holds paragraphs.",
+          "type": "string"
+        }
+      ]
+    },
+    "DocxContent": {
+      "additionalProperties": false,
+      "description": "What `read_docx` read.",
+      "properties": {
+        "from": {
+          "description": "The first block (of those the outline lists) or line read, counted from 0.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "lines": {
+          "description": "With `text` or `xml`, the lines read, each ending in a line break.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mode": {
+          "$ref": "#/$defs/DocxMode",
+          "description": "What this answer shows."
+        },
+        "next_offset": {
+          "description": "Pass as `offset` to read on; absent once the last was read.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "outline": {
+          "description": "With `outline`, the blocks read, in order. An empty paragraph is left out, and the\nindex still counts it: index is the block's place among the part's blocks.",
+          "items": {
+            "$ref": "#/$defs/DocxBlock"
+          },
+          "type": "array"
+        },
+        "part": {
+          "description": "The part read (`document`, `header1`, ...).",
+          "type": "string"
+        },
+        "parts": {
+          "description": "Every part read_docx shows and edit_docx changes: `document`, then each header and\nfooter.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "path": {
+          "description": "The document's canonical path.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the whole file: pass it as `expected_sha256` to edit_docx.",
+          "type": "string"
+        },
+        "total": {
+          "description": "Blocks the outline lists (empty paragraphs left out), or lines (text, xml), in the\nwhole part.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "truncated": {
+          "description": "The answer stopped at its size bound inside a block or line: it is cut, and\n`next_offset` goes past it.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "part",
+        "parts",
+        "mode",
+        "from",
+        "total",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "DocxEditInput": {
+      "additionalProperties": false,
+      "description": "`edit_docx`: exact XML replaced in one part of an existing document, in place or into\n`output_path`. Only that part changes; every other part (styles, numbering, images,\nthe other headers and footers) is kept byte for byte, and so is every byte of the part\noutside the text replaced.",
+      "properties": {
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_replacements": {
+          "default": 1,
+          "description": "How many times `old_xml` must occur in the part (default 1); any other count changes\nnothing.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 `path` was read at (read_docx's `sha256`): a file changed since is not\nedited.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "new_xml": {
+          "description": "What replaces it, in the same form: a line break is dropped, and so is the indentation\nafter it before a tag, so the view's lines may be copied and changed. The part must\nstill be well-formed XML, or nothing is changed.",
+          "type": "string"
+        },
+        "old_xml": {
+          "description": "The XML to replace, exactly as read_docx shows it with `mode: xml` (one or more whole\nlines, or text within a line; the indentation the view adds may be left out of a\nline's start).",
+          "type": "string"
+        },
+        "output_path": {
+          "description": "Write the result here instead of replacing `path`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "description": "Replace a file already at `output_path`; without it an existing one is refused.",
+          "type": "boolean"
+        },
+        "part": {
+          "default": "document",
+          "description": "The part to change: `document` (the body, the default), or a header or footer by the\nname read_docx's `parts` lists.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The document to change (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "old_xml",
+        "new_xml"
+      ],
+      "type": "object"
+    },
+    "DocxMode": {
+      "description": "What a `read_docx` shows.",
+      "oneOf": [
+        {
+          "const": "outline",
+          "description": "Each block with its index in the part, its kind, style and text.",
+          "type": "string"
+        },
+        {
+          "const": "text",
+          "description": "The text, a line per paragraph.",
+          "type": "string"
+        },
+        {
+          "const": "xml",
+          "description": "The XML, an element a line, as edit_docx matches it.",
+          "type": "string"
+        }
+      ]
+    },
+    "DocxReadInput": {
+      "additionalProperties": false,
+      "description": "`read_docx`: one part of a document, a window at a time.",
+      "properties": {
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "length": {
+          "default": 200,
+          "description": "How many blocks or lines to read, 1..=1000 (default 200). `next_offset` says where to\ngo on.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mode": {
+          "$ref": "#/$defs/DocxMode",
+          "default": "outline",
+          "description": "What to show: `outline` (each block of the part with its index, kind, style and text;\nthe default), `text` (the part as plain text, a line per paragraph, headings with `#`,\nlist items with `-`, table rows as `| a | b |`), or `xml` (the part's XML, an element a\nline: what edit_docx's old_xml matches)."
+        },
+        "offset": {
+          "default": 0,
+          "description": "The first block the outline lists (not its index) or line (text, xml) to read, counted\nfrom 0; negative counts from the end (-1 is the last). Default 0.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "part": {
+          "default": "document",
+          "description": "The part to read: `document` (the body, the default), or a header or footer by the\nname `parts` lists (`header1`, `footer2`).",
+          "type": "string"
+        },
+        "path": {
+          "description": "The document (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "DocxWriteInput": {
+      "additionalProperties": false,
+      "description": "`write_docx`: a new Word document from markdown, given inline or as a file.",
+      "properties": {
+        "author": {
+          "description": "The document's author, in its properties.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deadline_ms": {
+          "default": 60000,
+          "description": "The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 the existing file was read at: a file changed since is not replaced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "markdown": {
+          "description": "The content, as markdown: headings, paragraphs, emphasis, lists, tables, code, quotes,\nlinks, images (`![alt](path)`, PNG, JPEG or GIF read from the machine's files) and page\nbreaks (`<div style=\"page-break-before: always\"></div>`, `<!-- pagebreak -->` or a\nline `\\pagebreak`). Give this or `source_path`, not both.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overwrite": {
+          "description": "Replace a file already at `path`; without it an existing file is refused.",
+          "type": "boolean"
+        },
+        "path": {
+          "description": "The document to write (absolute, `~/...`, or relative to the workspace).",
+          "type": "string"
+        },
+        "source_path": {
+          "description": "A markdown file to make the document from, for content larger than one call carries;\nan image path in it is relative to that file's directory.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "The document's title, in its properties.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path"
       ],
       "type": "object"
     },
@@ -3143,6 +3486,18 @@
     "document_written": {
       "$ref": "#/$defs/DocumentWritten"
     },
+    "docx_content": {
+      "$ref": "#/$defs/DocxContent"
+    },
+    "docx_edit_input": {
+      "$ref": "#/$defs/DocxEditInput"
+    },
+    "docx_read_input": {
+      "$ref": "#/$defs/DocxReadInput"
+    },
+    "docx_write_input": {
+      "$ref": "#/$defs/DocxWriteInput"
+    },
     "file_content": {
       "$ref": "#/$defs/FileContent"
     },
@@ -3344,6 +3699,10 @@
     "xlsx_content",
     "xlsx_write_input",
     "xlsx_edit_input",
+    "docx_read_input",
+    "docx_content",
+    "docx_write_input",
+    "docx_edit_input",
     "document_written",
     "document_refusal",
     "bridge_error"

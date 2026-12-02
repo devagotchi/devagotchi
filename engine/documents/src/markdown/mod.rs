@@ -37,6 +37,9 @@ pub enum Block {
         text: String,
     },
     Rule,
+    /// A page break: `<!-- pagebreak -->`, a `<div>` whose style breaks the page (as Desktop
+    /// Commander and the Go bridge write one), or a paragraph of `\pagebreak` alone.
+    PageBreak,
     /// A table: its header cells and its rows of cells, each cell inlines.
     Table {
         columns: Vec<Align>,
@@ -104,6 +107,32 @@ pub fn images(markdown: &str) -> BridgeResult<Vec<String>> {
     Ok(found)
 }
 
+/// A paragraph that holds only this is a page break (as LaTeX and pandoc write one).
+const PAGE_BREAK_COMMAND: &str = r"\pagebreak";
+
+/// Whether raw HTML is a page break: `<!-- pagebreak -->`, or a `<div>` whose style breaks the
+/// page before or after it (`page-break-before: always`, `break-after: page`).
+fn page_break(html: &str) -> bool {
+    let squeezed: String = html
+        .chars()
+        .filter(|ch| !ch.is_whitespace())
+        .collect::<String>()
+        .to_ascii_lowercase();
+    if squeezed == "<!--pagebreak-->" {
+        return true;
+    }
+    squeezed.starts_with("<div")
+        && (squeezed.ends_with("</div>") || squeezed.ends_with("/>"))
+        && [
+            "page-break-before:always",
+            "page-break-after:always",
+            "break-before:page",
+            "break-after:page",
+        ]
+        .iter()
+        .any(|style| squeezed.contains(style))
+}
+
 /// What an open container is.
 #[derive(Debug)]
 enum Kind {
@@ -114,6 +143,8 @@ enum Kind {
     List(Option<u64>),
     Item,
     Code(Option<String>),
+    /// Raw HTML, kept as preformatted text unless it is a page break.
+    Html,
     Table(Vec<Align>),
     Head,
     Row,
@@ -215,7 +246,22 @@ fn plain_block(block: &Block) -> String {
 fn close(kind: Kind, parts: Vec<Part>) -> Part {
     match kind {
         Kind::Document | Kind::Plain | Kind::Item => Part::Item(blocks(parts)),
-        Kind::Paragraph => Part::Block(Block::Paragraph(inlines(parts))),
+        Kind::Paragraph => {
+            let inlines = inlines(parts);
+            if plain(&inlines).trim() == PAGE_BREAK_COMMAND {
+                Part::Block(Block::PageBreak)
+            } else {
+                Part::Block(Block::Paragraph(inlines))
+            }
+        }
+        Kind::Html => {
+            let text = plain(&inlines(parts));
+            if page_break(&text) {
+                Part::Block(Block::PageBreak)
+            } else {
+                Part::Block(Block::Code { lang: None, text })
+            }
+        }
         Kind::Heading(level) => Part::Block(Block::Heading {
             level,
             inlines: inlines(parts),
@@ -285,7 +331,8 @@ fn kind(tag: Tag<'_>) -> Kind {
             let lang = lang.split_whitespace().next().unwrap_or_default();
             Kind::Code((!lang.is_empty()).then(|| lang.to_owned()))
         }
-        Tag::CodeBlock(CodeBlockKind::Indented) | Tag::HtmlBlock => Kind::Code(None),
+        Tag::CodeBlock(CodeBlockKind::Indented) => Kind::Code(None),
+        Tag::HtmlBlock => Kind::Html,
         Tag::List(start) => Kind::List(start),
         Tag::Item => Kind::Item,
         Tag::Table(aligns) => Kind::Table(

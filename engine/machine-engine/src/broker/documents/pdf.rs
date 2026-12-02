@@ -304,5 +304,7 @@ fn document_written(written: FileWritten, pages: u32) -> DocumentWritten {
         pages: Some(pages),
         sheets: None,
         cells: None,
+        part: None,
+        replacements: None,
     }
 }

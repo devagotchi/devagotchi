@@ -1,5 +1,5 @@
-//! `read_pdf`, `write_pdf` and `edit_pdf` (and the Excel three) through an account's grant,
-//! end to end: the broker's
+//! `read_pdf`, `write_pdf` and `edit_pdf` (and the Excel and Word threes) through an
+//! account's grant, end to end: the broker's
 //! remote envelope (`PrepareFiles`, `ExecuteFiles`, as a hub with its own accounts sends them;
 //! the documents plan's DOC6), the real render child (`devagotchi render`) and the commit.
 //! Every path a job names is in the call the grant is asked for, markdown images included; a
@@ -23,6 +23,8 @@ use devagotchi_contracts::{
 };
 use devagotchi_machine_engine::broker::Broker;
 
+// Shared with `documents_broker.rs`, one folder up.
+#[path = "../pdf_broker/mod.rs"]
 mod pdf_broker;
 use pdf_broker::{broker, png};
 
@@ -405,3 +407,5 @@ async fn excel_jobs_name_their_paths_to_the_grant_and_a_write_leaves_a_receipt()
     assert_eq!(edited.cells, Some(1));
     assert_ne!(edited.sha256, made.sha256);
 }
+
+mod word;

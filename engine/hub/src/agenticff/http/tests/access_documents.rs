@@ -4,7 +4,7 @@
 //! grant, a write without its guard, a revoked grant (the next call and the next
 //! `search_read`) and a machine too old for remote file access 2 are each refused with their
 //! code, and none of them sends the machine a job. The machine's broker is played here; the
-//! broker's own half runs for real in `runtime/devagotchi/tests/documents_account.rs` and
+//! broker's own half runs for real in `runtime/devagotchi/tests/documents_account/main.rs` and
 //! `engine/machine-engine/src/broker/tests/remote_files/sessions.rs`.
 use super::{
     access_execution::person,
@@ -154,6 +154,8 @@ fn written(path: &str) -> FileOutcome {
         pages: Some(1),
         sheets: None,
         cells: None,
+        part: None,
+        replacements: None,
     }))
 }
 fn pages() -> FileOutcome {

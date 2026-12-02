@@ -1,6 +1,6 @@
-//! Document jobs and search sessions through an account's grant: remote file access 2 and 3
-//! (`REMOTE_FILE_ACCESS_JOBS`, `REMOTE_FILE_ACCESS_XLSX`; the documents plan's DOC6 and DOC3,
-//! the parity plan's P13).
+//! Document jobs and search sessions through an account's grant: remote file access 2, 3 and
+//! 4 (`REMOTE_FILE_ACCESS_JOBS`, `REMOTE_FILE_ACCESS_XLSX`, `REMOTE_FILE_ACCESS_DOCX`; the
+//! documents plan's DOC6, DOC3 and DOC4, the parity plan's P13).
 //!
 //! Each is admitted as a file operation is (`admit`: the grant, the retry key, a receipt in the
 //! journal), then runs as the same request runs locally: a document job in the render child,
@@ -68,7 +68,8 @@ impl Broker {
             return Ok(Named::default());
         };
         match operation {
-            FileOperation::PdfWrite(_) | FileOperation::PdfEdit(_) => {
+            // A markdown's images: a PDF's, an inserted page's, a Word document's.
+            FileOperation::PdfWrite(_) | FileOperation::PdfEdit(_) | FileOperation::DocxWrite(_) => {
                 let request = operation.clone().request();
                 let workspace = self.shared.workspace.clone();
                 let policy = self.shared.config.exec_policy;
@@ -129,6 +130,9 @@ impl Broker {
             | FileOperation::XlsxRead(_)
             | FileOperation::XlsxWrite(_)
             | FileOperation::XlsxEdit(_)
+            // A Word read or edit names no file beyond its input's.
+            | FileOperation::DocxRead(_)
+            | FileOperation::DocxEdit(_)
             | FileOperation::SearchStart(_) => Ok(Named::default()),
         }
     }
@@ -257,7 +261,10 @@ impl Broker {
             | FileOperation::PdfEdit(_)
             | FileOperation::XlsxRead(_)
             | FileOperation::XlsxWrite(_)
-            | FileOperation::XlsxEdit(_) => {
+            | FileOperation::XlsxEdit(_)
+            | FileOperation::DocxRead(_)
+            | FileOperation::DocxWrite(_)
+            | FileOperation::DocxEdit(_) => {
                 self.on_documents_granted(
                     request,
                     Granted {

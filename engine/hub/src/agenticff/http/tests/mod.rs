@@ -4,6 +4,7 @@ mod access_browser;
 mod access_control;
 mod access_decisions;
 mod access_documents;
+mod access_documents_docx;
 mod access_documents_xlsx;
 mod access_execution;
 mod access_files;

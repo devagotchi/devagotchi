@@ -4,11 +4,12 @@ use serde_json::Value;
 /// Media answers declare no output schema (O1).
 const UNSTRUCTURED: [&str; 1] = ["read_image"];
 /// Answers that carry text from outside the AI and the hub's records (D3).
-const UNTRUSTED: [&str; 14] = [
+const UNTRUSTED: [&str; 15] = [
     "run",
     "read_file",
     "read_pdf",
     "read_xlsx",
+    "read_docx",
     "read_multiple_files",
     "search_files",
     "search_start",

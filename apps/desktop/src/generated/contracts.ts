@@ -7,6 +7,10 @@
  */
 
 /**
+ * What a block is.
+ */
+export type DocxBlockKind = ("paragraph" | "table") | "heading" | "list_item" | "other";
+/**
  * How an interactive operation takes input.
  */
 export type InputMode = "terminal" | "pipe";
@@ -112,6 +116,10 @@ export interface BrokerContracts {
   directory_input: DirectoryInput;
   document_refusal: DocumentRefusal;
   document_written: DocumentWritten;
+  docx_content: DocxContent;
+  docx_edit_input: DocxEditInput;
+  docx_read_input: DocxReadInput;
+  docx_write_input: DocxWriteInput;
   file_content: FileContent;
   file_delete_input: FileDeleteInput;
   file_deleted: FileDeleted;
@@ -329,9 +337,17 @@ export interface DocumentWritten {
    */
   pages?: number | null;
   /**
+   * The part the edit changed (Word: `document`, `header1`, ...).
+   */
+  part?: string | null;
+  /**
    * The file's canonical path.
    */
   path: string;
+  /**
+   * How many times the edit replaced its text (Word).
+   */
+  replacements?: number | null;
   /**
    * SHA-256 of the whole file: pass it as `expected_sha256` next time.
    */
@@ -344,6 +360,212 @@ export interface DocumentWritten {
    * Its size in bytes.
    */
   size: number;
+}
+/**
+ * What `read_docx` read.
+ */
+export interface DocxContent {
+  /**
+   * The first block (of those the outline lists) or line read, counted from 0.
+   */
+  from: number;
+  /**
+   * With `text` or `xml`, the lines read, each ending in a line break.
+   */
+  lines?: string | null;
+  /**
+   * What this answer shows.
+   */
+  mode: "outline" | "text" | "xml";
+  /**
+   * Pass as `offset` to read on; absent once the last was read.
+   */
+  next_offset?: number | null;
+  /**
+   * With `outline`, the blocks read, in order. An empty paragraph is left out, and the
+   * index still counts it: index is the block's place among the part's blocks.
+   */
+  outline?: DocxBlock[];
+  /**
+   * The part read (`document`, `header1`, ...).
+   */
+  part: string;
+  /**
+   * Every part read_docx shows and edit_docx changes: `document`, then each header and
+   * footer.
+   */
+  parts: string[];
+  /**
+   * The document's canonical path.
+   */
+  path: string;
+  /**
+   * SHA-256 of the whole file: pass it as `expected_sha256` to edit_docx.
+   */
+  sha256: string;
+  /**
+   * Blocks the outline lists (empty paragraphs left out), or lines (text, xml), in the
+   * whole part.
+   */
+  total: number;
+  /**
+   * The answer stopped at its size bound inside a block or line: it is cut, and
+   * `next_offset` goes past it.
+   */
+  truncated?: boolean;
+}
+/**
+ * One block of a part, as the outline shows it.
+ */
+export interface DocxBlock {
+  /**
+   * Images it shows.
+   */
+  images?: number;
+  /**
+   * Its place among the part's blocks, counted from 0 (empty paragraphs count).
+   */
+  index: number;
+  kind: DocxBlockKind;
+  /**
+   * The paragraph or table style it names (`Heading1`, `ListParagraph`).
+   */
+  style?: string | null;
+  /**
+   * Its text: what the document shows, without field codes or tracked deletions. A table
+   * is a row a line, `| a | b |`.
+   */
+  text: string;
+}
+/**
+ * `edit_docx`: exact XML replaced in one part of an existing document, in place or into
+ * `output_path`. Only that part changes; every other part (styles, numbering, images,
+ * the other headers and footers) is kept byte for byte, and so is every byte of the part
+ * outside the text replaced.
+ */
+export interface DocxEditInput {
+  /**
+   * The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * How many times `old_xml` must occur in the part (default 1); any other count changes
+   * nothing.
+   */
+  expected_replacements?: number;
+  /**
+   * The SHA-256 `path` was read at (read_docx's `sha256`): a file changed since is not
+   * edited.
+   */
+  expected_sha256?: string | null;
+  /**
+   * What replaces it, in the same form: a line break is dropped, and so is the indentation
+   * after it before a tag, so the view's lines may be copied and changed. The part must
+   * still be well-formed XML, or nothing is changed.
+   */
+  new_xml: string;
+  /**
+   * The XML to replace, exactly as read_docx shows it with `mode: xml` (one or more whole
+   * lines, or text within a line; the indentation the view adds may be left out of a
+   * line's start).
+   */
+  old_xml: string;
+  /**
+   * Write the result here instead of replacing `path`.
+   */
+  output_path?: string | null;
+  /**
+   * Replace a file already at `output_path`; without it an existing one is refused.
+   */
+  overwrite?: boolean;
+  /**
+   * The part to change: `document` (the body, the default), or a header or footer by the
+   * name read_docx's `parts` lists.
+   */
+  part?: string;
+  /**
+   * The document to change (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+}
+/**
+ * `read_docx`: one part of a document, a window at a time.
+ */
+export interface DocxReadInput {
+  /**
+   * The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * How many blocks or lines to read, 1..=1000 (default 200). `next_offset` says where to
+   * go on.
+   */
+  length?: number;
+  /**
+   * What to show: `outline` (each block of the part with its index, kind, style and text;
+   * the default), `text` (the part as plain text, a line per paragraph, headings with `#`,
+   * list items with `-`, table rows as `| a | b |`), or `xml` (the part's XML, an element a
+   * line: what edit_docx's old_xml matches).
+   */
+  mode?: "outline" | "text" | "xml";
+  /**
+   * The first block the outline lists (not its index) or line (text, xml) to read, counted
+   * from 0; negative counts from the end (-1 is the last). Default 0.
+   */
+  offset?: number;
+  /**
+   * The part to read: `document` (the body, the default), or a header or footer by the
+   * name `parts` lists (`header1`, `footer2`).
+   */
+  part?: string;
+  /**
+   * The document (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+}
+/**
+ * `write_docx`: a new Word document from markdown, given inline or as a file.
+ */
+export interface DocxWriteInput {
+  /**
+   * The document's author, in its properties.
+   */
+  author?: string | null;
+  /**
+   * The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
+   * machine's own `documents.deadline_ms` may shorten it.
+   */
+  deadline_ms?: number;
+  /**
+   * The SHA-256 the existing file was read at: a file changed since is not replaced.
+   */
+  expected_sha256?: string | null;
+  /**
+   * The content, as markdown: headings, paragraphs, emphasis, lists, tables, code, quotes,
+   * links, images (`![alt](path)`, PNG, JPEG or GIF read from the machine's files) and page
+   * breaks (`<div style="page-break-before: always"></div>`, `<!-- pagebreak -->` or a
+   * line `\pagebreak`). Give this or `source_path`, not both.
+   */
+  markdown?: string | null;
+  /**
+   * Replace a file already at `path`; without it an existing file is refused.
+   */
+  overwrite?: boolean;
+  /**
+   * The document to write (absolute, `~/...`, or relative to the workspace).
+   */
+  path: string;
+  /**
+   * A markdown file to make the document from, for content larger than one call carries;
+   * an image path in it is relative to that file's directory.
+   */
+  source_path?: string | null;
+  /**
+   * The document's title, in its properties.
+   */
+  title?: string | null;
 }
 export interface FileContent {
   /**

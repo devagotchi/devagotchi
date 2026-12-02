@@ -163,6 +163,7 @@ impl Markup {
                 }
             }
             Block::Rule => self.out.push_str("#line(length: 100%)"),
+            Block::PageBreak => self.out.push_str("#pagebreak(weak: true)"),
             Block::Table {
                 columns,
                 header,
