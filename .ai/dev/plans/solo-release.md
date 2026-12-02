@@ -30,4 +30,4 @@ before the merge.
 
 ## Delivery
 
-Planned 2026-12-02. B1 committed (cd10da1f, f59787b8). B2 committed (350d1af4, MAC1; ab94a38d, MAC2 to MAC4). B3 committed (MAC5 to MAC8, the commit after 82a4da3c): the Mac installer, updater, hub scripts, release targets and CI legs. Every macOS claim of B2 and B3 is proven only by the CI run after B6, and B3's release legs (ad-hoc signing, the install check on both Macs) only by a release run.
+Planned 2026-12-02. B1 committed (cd10da1f, f59787b8). B2 committed (350d1af4, MAC1; ab94a38d, MAC2 to MAC4). B3 committed (MAC5 to MAC8, the commit after 82a4da3c): the Mac installer, updater, hub scripts, release targets and CI legs. Every macOS claim of B2 and B3 is proven only by the CI run after B6, and B3's release legs (ad-hoc signing, the install check on both Macs) only by a release run. B4 committed (8a36ff49 TOK1, 2b226917 TOK2, 018759d8 TOK3, c885a9a8 TOK4, 200bb0a2 TOK5; receipts in [token-economy.md](token-economy.md)); its Postgres hub tests and probes are proven only by that CI run.
