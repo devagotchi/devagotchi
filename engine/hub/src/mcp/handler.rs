@@ -71,6 +71,7 @@ impl ServerHandler for Hub {
                 .map_err(|Json(error)| rmcp::ErrorData::internal_error(error.message, None))?;
             return Ok(answer.into());
         }
+        let started = std::time::Instant::now();
         let tool = request.name.clone();
         let arguments = request.arguments.clone();
         let router = Self::router();
@@ -84,24 +85,33 @@ impl ServerHandler for Hub {
             self.record_completion(subject, &tool, "", "", "invalid_arguments")
                 .await;
         }
-        let answer = devagotchi_mcp::arguments::coded(known, raw);
-        if let Some(line) = line {
-            self.audit.keep_detail(
-                line,
-                crate::ops::audit::details::Detail {
-                    arguments: devagotchi_mcp::recent::arguments(arguments.as_ref()),
-                    output: devagotchi_mcp::recent::output(&answer),
-                },
-            );
-        }
+        let mut answer = devagotchi_mcp::arguments::coded(known, raw);
+        let output = devagotchi_mcp::recent::output(&answer);
         // Notes left for this caller ride the answer to whatever it just called.
-        let mut answer = answer;
         if delivers
             && let Ok(rmcp::model::CallToolResponse::Complete(result)) = &mut answer
             && let Some(subject) = &subject
             && let Some(text) = self.inbox_banner(subject, seat.as_deref()).await
         {
             result.content.push(rmcp::model::ContentBlock::text(text));
+        }
+        // What the call said, answered and cost (as sent, the notes included), kept beside
+        // its own audit line, never in it.
+        if let (Some(line), Some(subject)) = (line, &subject) {
+            self.audit.keep_detail(
+                line,
+                crate::ops::audit::details::Detail {
+                    subject: subject.id.clone(),
+                    tool: tool.to_string(),
+                    arguments: devagotchi_mcp::recent::arguments(arguments.as_ref()),
+                    output,
+                    cost: Some(devagotchi_mcp::cost::call(
+                        arguments.as_ref(),
+                        &answer,
+                        started.elapsed(),
+                    )),
+                },
+            );
         }
         // A successful call from an AI client of a known family: what a workflow's
         // `ai_client` step waits on (`workflows.rs`).
@@ -126,16 +136,8 @@ impl ServerHandler for Hub {
         let supports_cache_hints = context
             .protocol_version()
             .is_some_and(|version| version >= rmcp::model::ProtocolVersion::V_2026_07_28);
-        let offered = self.offered();
         let scopes = self.scopes(&context);
-        let mut listed = rmcp::model::ListToolsResult::with_all_items(
-            Self::router()
-                .list_all()
-                .into_iter()
-                .filter(|tool| offered || !crate::offers::TOOLS.contains(&tool.name.as_ref()))
-                .filter(|tool| scopes.allows(&tool.name))
-                .collect(),
-        );
+        let mut listed = rmcp::model::ListToolsResult::with_all_items(self.listed(&context));
         listed.ttl_ms = supports_cache_hints.then_some(0);
         listed.cache_scope = supports_cache_hints.then_some(if scopes.is_all() {
             rmcp::model::CacheScope::Public
@@ -162,16 +164,43 @@ impl ServerHandler for Hub {
                 .build(),
         )
         .with_server_info(site.mcp_info())
-        .with_instructions(format!(
-            "{} {}",
-            match site.offers_instructions().filter(|_| self.offered()) {
-                Some(offers) => format!(
-                    "{} {offers}",
-                    site.mcp_instructions(&self.config.public_url)
-                ),
-                None => site.mcp_instructions(&self.config.public_url),
-            },
-            super::tools::ACCESS_INSTRUCTIONS,
-        ))
+        .with_instructions(instructions(&site, &self.config.public_url, self.offered()))
+    }
+}
+
+/// What every AI client is told when it connects: the site's words, the offers' while they
+/// show, and how machine access is asked for.
+pub(crate) fn instructions(site: &crate::site::Site, public_url: &str, offered: bool) -> String {
+    let mut said = site.mcp_instructions(public_url);
+    if let Some(offers) = site.offers_instructions().filter(|_| offered) {
+        said = format!("{said} {offers}");
+    }
+    format!("{said} {}", super::tools::ACCESS_INSTRUCTIONS)
+}
+
+impl Hub {
+    /// The tools this caller's list holds: every tool its token's scopes allow, but the
+    /// offers' while the site's offers do not show.
+    pub(crate) fn listed(&self, context: &RequestContext<RoleServer>) -> Vec<rmcp::model::Tool> {
+        let offered = self.offered();
+        let scopes = self.scopes(context);
+        Self::router()
+            .list_all()
+            .into_iter()
+            .filter(|tool| offered || !crate::offers::TOOLS.contains(&tool.name.as_ref()))
+            .filter(|tool| scopes.allows(&tool.name))
+            .collect()
+    }
+
+    /// What this caller's tool list and the instructions cost, read once per session.
+    pub(crate) fn list_cost(
+        &self,
+        context: &RequestContext<RoleServer>,
+    ) -> devagotchi_contracts::ListCost {
+        let site = self.config.site();
+        devagotchi_mcp::cost::tool_list(
+            &self.listed(context),
+            &instructions(&site, &self.config.public_url, self.offered()),
+        )
     }
 }

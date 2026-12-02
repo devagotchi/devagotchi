@@ -8,8 +8,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use devagotchi_contracts::{
-    BridgeError, MAX_RECENT_CALLS, RecentCalls, RecentCallsInput, ToolCall, UsageInput, UsageStats,
-    UsageTally, describe, since_text, utc_rfc3339,
+    BridgeError, CallCost, MAX_RECENT_CALLS, RecentCalls, RecentCallsInput, ToolCall, UsageInput,
+    UsageStats, UsageTally, describe, since_text, utc_rfc3339,
 };
 use rmcp::model::{CallToolResponse, CallToolResult, JsonObject};
 use rmcp::{Json, handler::server::wrapper::Parameters, tool, tool_router};
@@ -37,6 +37,7 @@ impl History {
         tool: &str,
         arguments: Option<&JsonObject>,
         answer: &Result<CallToolResponse, rmcp::ErrorData>,
+        cost: CallCost,
     ) {
         if matches!(tool, "get_recent_tool_calls" | "get_usage_stats") {
             return;
@@ -49,6 +50,7 @@ impl History {
             outcome: outcome(answer),
             arguments: crate::recent::arguments(arguments),
             output: crate::recent::output(answer),
+            cost: Some(cost),
         };
         let mut calls = self.calls();
         if calls.len() == KEPT {
@@ -165,9 +167,12 @@ impl BridgeAdapter {
             .calls()
             .iter()
             .for_each(|call| tally.call(call));
-        Ok(Json(tally.finish(
-            "this connection's calls, since it started (the newest 1000)",
-        )))
+        let mut stats = tally.finish("this connection's calls, since it started (the newest 1000)");
+        stats.tool_list = Some(crate::cost::tool_list(
+            &BridgeAdapter::router().list_all(),
+            super::INSTRUCTIONS,
+        ));
+        Ok(Json(stats))
     }
 }
 
@@ -214,7 +219,7 @@ mod details {
             Ok(CallToolResult::structured(serde_json::json!({"output": "done"})).into());
         adapter
             .history
-            .record("run", arguments.as_object(), &answer);
+            .record("run", arguments.as_object(), &answer, CallCost::default());
         let recent = |since: Option<&str>| RecentCallsInput {
             tool: None,
             since: since.map(str::to_owned),

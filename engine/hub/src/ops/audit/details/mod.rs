@@ -1,4 +1,5 @@
-//! A call's arguments and output, for `get_recent_tool_calls`: kept beside the audit line the
+//! A call's arguments, output and cost, for `get_recent_tool_calls` and `get_usage_stats`:
+//! kept beside the audit line the
 //! call wrote, in this hub's memory only, for its newest [`KEPT`] calls. Never in the chain
 //! (the chain holds what was done, not what was said) and never in Postgres: a hub restart or
 //! another hub instance shows the call without them. Each is redacted and cut before it is
@@ -34,11 +35,15 @@ pub(super) fn saw(seq: u64) {
     let _ = LINE.try_with(|line| line.set(Some(seq)));
 }
 
-/// What one call said and answered, as kept.
+/// What one call said and answered, and what it cost, as kept.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Detail {
+    /// Who called, and which tool: what `get_usage_stats` sums a caller's costs by.
+    pub subject: String,
+    pub tool: String,
     pub arguments: Option<String>,
     pub output: Option<String>,
+    pub cost: Option<devagotchi_contracts::CallCost>,
 }
 
 #[derive(Default)]
@@ -57,6 +62,15 @@ impl Details {
             kept.pop_front();
         }
         kept.push_back((seq, detail));
+    }
+
+    /// Every kept cost of `subject`'s calls, by tool.
+    pub(super) fn costs_of(&self, subject: &str) -> Vec<(String, devagotchi_contracts::CallCost)> {
+        self.kept()
+            .iter()
+            .filter(|(_, detail)| detail.subject == subject)
+            .filter_map(|(_, detail)| Some((detail.tool.clone(), detail.cost?)))
+            .collect()
     }
 
     pub(super) fn of(&self, seq: u64) -> Option<Detail> {

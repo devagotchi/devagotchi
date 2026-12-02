@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 mod ai;
 mod api;
+mod cost;
 pub mod describe;
 mod documents;
 mod files;
@@ -17,6 +18,7 @@ mod system;
 mod web;
 pub use ai::*;
 pub use api::*;
+pub use cost::*;
 pub use documents::*;
 pub use files::*;
 pub use grants::*;

@@ -107,6 +107,11 @@ impl Audit {
         self.details.keep(seq, detail);
     }
 
+    /// What `subject`'s calls this hub still keeps cost, by tool.
+    pub fn costs_of(&self, subject: &str) -> Vec<(String, devagotchi_contracts::CallCost)> {
+        self.details.costs_of(subject)
+    }
+
     /// What the call whose line is `seq` said and answered, while this hub keeps it.
     pub fn detail(&self, seq: u64) -> Option<details::Detail> {
         self.details.of(seq)

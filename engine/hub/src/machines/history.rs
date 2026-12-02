@@ -108,7 +108,8 @@ impl Hub {
                     target,
                     outcome: row.outcome,
                     arguments: detail.as_ref().and_then(|d| d.arguments.clone()),
-                    output: detail.and_then(|d| d.output),
+                    output: detail.as_ref().and_then(|d| d.output.clone()),
+                    cost: detail.and_then(|d| d.cost),
                 }
             })
             .collect();
@@ -130,6 +131,9 @@ impl Hub {
         let rows = self.audit.usage_of(&subject.id).await.map_err(Json)?;
         let machines = self.machine_names(&subject).await;
         let mut tally = UsageTally::default();
+        for (tool, cost) in self.audit.costs_of(&subject.id) {
+            tally.measure(&tool, &cost);
+        }
         for row in &rows {
             let machine =
                 Some(row.broker.as_str()).filter(|name| machines.iter().any(|own| own == name));
@@ -142,8 +146,10 @@ impl Hub {
                 &row.last_at,
             );
         }
-        Ok(Json(tally.finish(
-            "every call you made through this hub, from every session and AI client signed in as you",
-        )))
+        let mut stats = tally.finish(
+            "every call you made through this hub, from every session and AI client signed in as you; costs for the calls this hub still keeps",
+        );
+        stats.tool_list = Some(self.list_cost(&context));
+        Ok(Json(stats))
     }
 }

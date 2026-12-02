@@ -119,3 +119,35 @@ pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
     }
     broken
 }
+
+/// How far under its budget a list may fall before the budget must come down to it (G12: a
+/// baseline only shrinks, and it follows what was cut).
+pub const BUDGET_SLACK_PERCENT: u64 = 2;
+
+/// A surface's tool list and instructions held to their budget (token economy, TOK1): over it
+/// fails, and well under it asks for the budget to be lowered to what was measured.
+pub fn check_budget(
+    measured: &devagotchi_contracts::ListCost,
+    budget: &devagotchi_contracts::ListCost,
+) -> Vec<String> {
+    let mut broken = Vec::new();
+    for (what, now, most) in [
+        ("tools_bytes", measured.tools_bytes, budget.tools_bytes),
+        (
+            "instructions_bytes",
+            measured.instructions_bytes,
+            budget.instructions_bytes,
+        ),
+    ] {
+        if now > most {
+            broken.push(format!(
+                "{what}: {now} is over its budget of {most}; cut words elsewhere first"
+            ));
+        } else if now * 100 < most * (100 - BUDGET_SLACK_PERCENT) {
+            broken.push(format!(
+                "{what}: {now} is well under its budget of {most}; lower the budget to {now}"
+            ));
+        }
+    }
+    broken
+}

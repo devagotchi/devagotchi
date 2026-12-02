@@ -83,7 +83,7 @@ re-checked when the milestone that relies on them is built.
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| TOK1 | **Measure.** Each call records answer bytes, argument bytes, duration and estimated tokens (text and images separately) on both surfaces (`interfaces/mcp/src/recent.rs`, `ToolCall`, the hub's `ops/audit/details`, `UsageTally` sums); `get_usage_stats` and `get_recent_tool_calls` report them; the tools/list and instructions size per surface is measured and reported; a shrink-only budget test per surface (beside `pattern.rs::check_tools` and `engine/hub/src/mcp/output_schema.rs`) | none | the budget test fails when a description grows; a recorded baseline of every number in this plan | pending |
+| TOK1 | **Measure.** Each call records answer bytes, argument bytes, duration and estimated tokens (text and images separately) on both surfaces (`interfaces/mcp/src/recent.rs`, `ToolCall`, the hub's `ops/audit/details`, `UsageTally` sums); `get_usage_stats` and `get_recent_tool_calls` report them; the tools/list and instructions size per surface is measured and reported; a shrink-only budget test per surface (beside `pattern.rs::check_tools` and `engine/hub/src/mcp/output_schema.rs`) | none | the budget test fails when a description grows; a recorded baseline of every number in this plan | done (B4) |
 | TOK2 | **One payload per answer** (decision 2, after the operator's yes): an answer wrapper replacing rmcp's `Json<T>` on both surfaces, refusals as `isError` with the same JSON text, `outputSchema` dropped; `mcp-tools.md` O1 and README G4 rewritten; `tests/mcp_protocol.py` updated | TOK1 | each tool's answer is one text block; bytes per answer halved in TOK1's numbers; Claude Code and Codex probes read the data | pending |
 | TOK3 | **Lean list:** schema field docs only where a field is not self-explaining, developer notes out of schemas, `$schema` keys and repeated `$defs` removed, each description at most 400 characters with its search words first, server instructions at most 2,000 characters and never repeating a description, tools in a fixed order | TOK1 | the budget test's baseline lowered with the before and after; no description over 400 characters | pending |
 | TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | pending |
@@ -101,7 +101,17 @@ re-checked when the milestone that relies on them is built.
 
 ## Verification receipts
 
-None yet.
+**TOK1 baseline** (B4, measured by the budget tests, `cargo test`; tools/list as JSON, the
+instructions as sent, tokens estimated at four characters):
+
+| Surface | Tools | tools/list bytes | Instructions bytes | Estimated tokens |
+|---|---|---|---|---|
+| `devagotchi mcp` (`the_tool_list_stays_within_its_budget`, `interfaces/mcp/src/adapter/tests.rs`) | 41 | 142,702 | 2,454 | 36,290 |
+| hub, every tool, offers shown (`engine/hub/src/mcp/tests/tools.rs`) | 91 | 311,197 | 5,118 | 79,077 |
+
+Bytes per answer as sent (`representative_answers_weigh_what_the_plan_records`,
+`interfaces/mcp/src/cost.rs`): `operation_read` of four 1 KiB frames 21,010; `read_file`'s
+first page of a long text file (24 KiB default) 50,674; `list_directory` of 50 entries 8,610.
 
 ## Delivery
 
