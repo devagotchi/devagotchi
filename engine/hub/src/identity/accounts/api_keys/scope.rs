@@ -108,11 +108,11 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         "list_directory" | "get_file_info" | "search_files" => Scope::FilesRead,
         "search_start" | "search_read" | "search_stop" | "search_list" => Scope::FilesRead,
         // `read_pdf` with `page_image` writes a PNG too: `also_needs` asks for files.write then.
-        "read_pdf" => Scope::FilesRead,
+        "read_pdf" | "read_xlsx" => Scope::FilesRead,
         "write_file" | "edit_file" | "create_directory" | "move_file" | "delete_file" => {
             Scope::FilesWrite
         }
-        "write_pdf" | "edit_pdf" => Scope::FilesWrite,
+        "write_pdf" | "edit_pdf" | "write_xlsx" | "edit_xlsx" => Scope::FilesWrite,
         "approval_request" | "approval_wait" | "request_access" | "wait_for_access" => {
             Scope::ApprovalsRequest
         }

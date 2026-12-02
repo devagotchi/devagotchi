@@ -6,18 +6,22 @@
 //! Owns: no state; one job per process.
 //! Serves: `devagotchi render` ([`cli`]), hidden from the usage text: the broker runs it, not
 //! a person. Jobs: [`Job::Probe`] (the crate's version, to check the child starts and
-//! answers), and the PDF verbs ([`Job::PdfRead`], [`Job::PdfWrite`], [`Job::PdfEdit`], run in
-//! `pdf.rs`); Excel and Word arrive with DOC3 and DOC4.
+//! answers), the PDF verbs ([`Job::PdfRead`], [`Job::PdfWrite`], [`Job::PdfEdit`], run in
+//! `pdf.rs`) and the Excel verbs ([`Job::XlsxRead`], [`Job::XlsxWrite`], [`Job::XlsxEdit`],
+//! run in `xlsx.rs`); Word arrives with DOC4.
 //! Settings: none; the deadline and memory are the broker's `documents` settings, applied
 //! from outside the process.
 //! Depends on: [`frame`] for the framing, `devagotchi-contracts` for the refusal codes,
-//! `crate::pdf` for the PDF jobs and `crate::fonts` for their faces; stdin and stdout, here
+//! `crate::pdf` for the PDF jobs and `crate::fonts` for their faces, `crate::xlsx` for the
+//! Excel jobs; stdin and stdout, here
 //! and in `crate::fonts` only (pattern D2).
 
 pub mod frame;
 mod pdf;
+mod xlsx;
 
 pub use pdf::{EditStep, ImageAsk, ImageSize, Setup, image_file, pages_file};
+pub use xlsx::{ROWS, SHEETS, SOURCE};
 
 use std::ffi::OsString;
 use std::io::{Read, Write};
@@ -53,6 +57,21 @@ pub enum Job {
         images: Vec<String>,
         setup: Setup,
     },
+    /// Read the workbook in the file [`DOCUMENT`].
+    XlsxRead { ask: crate::xlsx::read::Ask },
+    /// Make a workbook from the sheets in the file [`SHEETS`] (JSON), or from the CSV in the
+    /// file [`SOURCE`] as one sheet named `sheet`; `today` is its creation date.
+    XlsxWrite {
+        literal_strings: bool,
+        sheet: Option<String>,
+        today: crate::pdf::world::Day,
+    },
+    /// Write the rows in the file [`ROWS`] (JSON) into `range` of the workbook in the file
+    /// [`DOCUMENT`].
+    XlsxEdit {
+        range: String,
+        literal_strings: bool,
+    },
 }
 
 /// The frame file holding the document a job reads or edits, or a write or edit answers.
@@ -75,6 +94,10 @@ pub enum Answer {
     },
     /// A PDF written or edited: the file [`DOCUMENT`], and its page count.
     Written { pages: u32 },
+    /// What a workbook read found.
+    XlsxRead { reading: crate::xlsx::read::Reading },
+    /// A workbook written or edited: the file [`DOCUMENT`], its sheets and the cells put.
+    XlsxWritten { sheets: u32, cells: u64 },
     /// A coded refusal (`devagotchi-contracts`' document refusal codes): the job, or the
     /// frame it came in, could not be run.
     Refused { code: String, message: String },
@@ -124,6 +147,16 @@ fn run(job: Job, files: Vec<(String, Vec<u8>)>) -> devagotchi_contracts::BridgeR
             images,
             setup,
         } => pdf::edit(&steps, &images, &setup, files),
+        Job::XlsxRead { ask } => xlsx::read(&ask, files),
+        Job::XlsxWrite {
+            literal_strings,
+            sheet,
+            today,
+        } => xlsx::write(literal_strings, sheet.as_deref(), today, files),
+        Job::XlsxEdit {
+            range,
+            literal_strings,
+        } => xlsx::edit(&range, literal_strings, files),
     }
 }
 

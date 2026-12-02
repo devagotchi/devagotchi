@@ -85,7 +85,10 @@ impl Broker {
             | RequestBody::SearchList(_)
             | RequestBody::PdfRead(_)
             | RequestBody::PdfWrite(_)
-            | RequestBody::PdfEdit(_) => (
+            | RequestBody::PdfEdit(_)
+            | RequestBody::XlsxRead(_)
+            | RequestBody::XlsxWrite(_)
+            | RequestBody::XlsxEdit(_) => (
                 "system request",
                 Err(BridgeError::new("internal_error", "not a system request")),
             ),

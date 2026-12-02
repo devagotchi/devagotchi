@@ -223,4 +223,10 @@ pub struct DocumentWritten {
     /// Pages in the document written (PDF and Word).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pages: Option<u32>,
+    /// Sheets in the workbook written (Excel).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sheets: Option<u32>,
+    /// Cells the write or edit put (Excel).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cells: Option<u64>,
 }

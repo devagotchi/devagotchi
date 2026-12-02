@@ -132,3 +132,79 @@ fn a_frame_that_would_break_a_bound_is_not_written() {
 fn the_cli_refuses_arguments() {
     assert_eq!(cli(vec!["--now".into()]), ExitCode::from(64));
 }
+
+/// The Excel jobs through the child's frames: a write from sheets and from a CSV, a read, an
+/// edit, and rows the job cannot parse refused, never a panic.
+#[test]
+fn the_excel_jobs_write_read_and_edit_through_their_frames() {
+    let run = |job: &Job, files: &[(&str, &[u8])]| {
+        let mut output = Vec::new();
+        serve(&mut &job_frame(job, files)[..], &mut output).unwrap();
+        frame::read::<Answer>(&mut &output[..]).unwrap()
+    };
+    let today = crate::pdf::world::Day {
+        year: 2026,
+        month: 12,
+        day: 2,
+    };
+    let write = Job::XlsxWrite {
+        literal_strings: false,
+        sheet: None,
+        today,
+    };
+    let sheets = br#"[{"name":"S","rows":[["a",1],[null,true]]}]"#;
+    let (answer, files) = run(&write, &[(SHEETS, sheets)]);
+    assert_eq!(
+        answer,
+        Answer::XlsxWritten {
+            sheets: 1,
+            cells: 3
+        }
+    );
+    let book = files[0].1.clone();
+    let named = Job::XlsxWrite {
+        literal_strings: false,
+        sheet: Some("Csv".into()),
+        today,
+    };
+    let (answer, _) = run(&named, &[(SOURCE, b"x,2\n")]);
+    assert_eq!(
+        answer,
+        Answer::XlsxWritten {
+            sheets: 1,
+            cells: 2
+        }
+    );
+    let read = Job::XlsxRead {
+        ask: crate::xlsx::read::Ask {
+            sheet: None,
+            range: None,
+            offset: 0,
+            length: 10,
+            values: devagotchi_contracts::XlsxValues::Cached,
+            dates: devagotchi_contracts::XlsxDates::Iso,
+        },
+    };
+    let (Answer::XlsxRead { reading }, _) = run(&read, &[(DOCUMENT, &book)]) else {
+        panic!("a read answers a reading")
+    };
+    assert_eq!(reading.rows, "a,1\n,TRUE");
+    let edit = Job::XlsxEdit {
+        range: "S!B1".into(),
+        literal_strings: false,
+    };
+    let (answer, files) = run(&edit, &[(DOCUMENT, &book), (ROWS, b"[[5]]")]);
+    assert_eq!(
+        answer,
+        Answer::XlsxWritten {
+            sheets: 1,
+            cells: 1
+        }
+    );
+    let (Answer::XlsxRead { reading }, _) = run(&read, &[(DOCUMENT, &files[0].1)]) else {
+        panic!("a read answers a reading")
+    };
+    assert_eq!(reading.rows, "a,5\n,TRUE");
+    let (answer, _) = run(&edit, &[(DOCUMENT, &book), (ROWS, b"[[{}]]")]);
+    assert!(matches!(answer, Answer::Refused { code, .. } if code == "invalid_request"));
+}

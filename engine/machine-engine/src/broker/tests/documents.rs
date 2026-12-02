@@ -294,8 +294,119 @@ async fn documents_switched_off_are_refused_and_left_out_of_capabilities() {
         !caps
             .supported_requests
             .iter()
-            .any(|m| m.starts_with("pdf_"))
+            .any(|m| m.starts_with("pdf_") || m.starts_with("xlsx_"))
     );
+}
+
+fn xlsx_write(path: &Path, source: Option<&Path>, sheets: Vec<XlsxSheetRows>) -> RequestBody {
+    RequestBody::XlsxWrite(XlsxWriteInput {
+        path: path.display().to_string(),
+        sheets,
+        source_path: source.map(|source| source.display().to_string()),
+        literal_strings: false,
+        overwrite: false,
+        expected_sha256: None,
+        deadline_ms: 5_000,
+    })
+}
+
+fn xlsx_edit(path: &Path, output: Option<&Path>, expected_sha256: Option<String>) -> RequestBody {
+    RequestBody::XlsxEdit(XlsxEditInput {
+        path: path.display().to_string(),
+        range: "Sheet1!A1".into(),
+        rows: vec![vec![Some(XlsxCell::Number(1.0))]],
+        literal_strings: false,
+        output_path: output.map(|output| output.display().to_string()),
+        overwrite: false,
+        expected_sha256,
+        deadline_ms: 5_000,
+    })
+}
+
+/// The Excel jobs as the PDF ones: every path through the grant, an existing file, a changed
+/// one and a malformed request refused before a child starts (the program named here does
+/// not exist, so a started job would be `render_failed`).
+#[tokio::test]
+async fn excel_paths_guards_and_inputs_are_refused_before_any_job_starts() {
+    let directory = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    let broker = open_broker(&directory, &[]);
+    broker.render_with(
+        directory.path().join("no-such-program.exe"),
+        Vec::new(),
+        Vec::new(),
+    );
+    let inside = directory.path().join("a.xlsx");
+    std::fs::write(&inside, b"PK").unwrap();
+    let foreign = outside.path().join("b.xlsx");
+    std::fs::write(&foreign, b"PK").unwrap();
+    let csv = outside.path().join("rows.csv");
+    std::fs::write(&csv, b"a,b\n").unwrap();
+    let one = || {
+        vec![XlsxSheetRows {
+            name: "S".into(),
+            rows: vec![vec![Some(XlsxCell::Bool(true))]],
+        }]
+    };
+    for request in [
+        RequestBody::XlsxRead(XlsxReadInput {
+            path: foreign.display().to_string(),
+            sheet: None,
+            range: None,
+            offset: 0,
+            length: 10,
+            values: XlsxValues::Cached,
+            dates: XlsxDates::Iso,
+            deadline_ms: 5_000,
+        }),
+        xlsx_write(&outside.path().join("new.xlsx"), None, one()),
+        xlsx_write(&directory.path().join("new.xlsx"), Some(&csv), Vec::new()),
+        xlsx_edit(&inside, Some(&outside.path().join("out.xlsx")), None),
+        xlsx_edit(&foreign, None, None),
+    ] {
+        let refused = broker.handle(request).await.unwrap_err();
+        assert_eq!(refused.code, "path_outside_workspace", "{refused}");
+    }
+    let exists = broker
+        .handle(xlsx_write(&inside, None, one()))
+        .await
+        .unwrap_err();
+    assert_eq!(exists.code, "already_exists", "{exists}");
+    let stale = broker
+        .handle(xlsx_edit(&inside, None, Some("0".repeat(64))))
+        .await
+        .unwrap_err();
+    assert_eq!(stale.code, "changed_since_read", "{stale}");
+    let local_csv = directory.path().join("rows.csv");
+    std::fs::write(&local_csv, b"a,b\n").unwrap();
+    let both = broker
+        .handle(xlsx_write(
+            &directory.path().join("c.xlsx"),
+            Some(&local_csv),
+            one(),
+        ))
+        .await
+        .unwrap_err();
+    assert_eq!(both.code, "invalid_request", "{both}");
+    let unnamed = broker
+        .handle(xlsx_write(
+            &directory.path().join("d.xlsx"),
+            None,
+            Vec::new(),
+        ))
+        .await
+        .unwrap_err();
+    assert_eq!(unnamed.code, "invalid_request", "{unnamed}");
+    // Inside the grant, the same broker does start its (missing) child.
+    let started = broker
+        .handle(xlsx_write(
+            &directory.path().join("e.xlsx"),
+            Some(&local_csv),
+            Vec::new(),
+        ))
+        .await
+        .unwrap_err();
+    assert_eq!(started.code, "render_failed", "{started}");
 }
 
 /// Not a test of its own: the child the tests above start. Run alone it has no [`MODE`] and

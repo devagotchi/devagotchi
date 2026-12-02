@@ -302,5 +302,7 @@ fn document_written(written: FileWritten, pages: u32) -> DocumentWritten {
         sha256: written.sha256,
         created: written.created,
         pages: Some(pages),
+        sheets: None,
+        cells: None,
     }
 }

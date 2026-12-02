@@ -134,3 +134,63 @@ fn every_document_refusal_says_what_to_do_next() {
     );
     assert!(other.next.is_none());
 }
+
+#[test]
+fn an_excel_request_holds_for_its_deadline_names_its_file_and_round_trips() {
+    let read = request(serde_json::json!({"method": "xlsx_read", "params": {"path": "a.xlsx"}}));
+    assert_eq!(
+        read.held_for(),
+        std::time::Duration::from_millis(DEFAULT_RENDER_DEADLINE_MS)
+    );
+    assert_eq!(read.target(), "a.xlsx");
+    let crate::RequestBody::XlsxRead(input) = &read else {
+        panic!("{read:?}")
+    };
+    assert_eq!((input.offset, input.length), (0, DEFAULT_XLSX_READ_ROWS));
+    assert_eq!(
+        (input.values, input.dates),
+        (XlsxValues::Cached, XlsxDates::Iso)
+    );
+    let edit = serde_json::json!({"method": "xlsx_edit", "params": {"path": "a.xlsx",
+        "range": "'My sheet'!B2", "rows": [[1.5, "text", null, true, "=A1*2"]],
+        "output_path": "b.xlsx", "deadline_ms": 5000}});
+    let parsed = request(edit.clone());
+    assert_eq!(parsed.target(), "a.xlsx -> b.xlsx");
+    let crate::RequestBody::XlsxEdit(input) = &parsed else {
+        panic!("{parsed:?}")
+    };
+    assert_eq!(
+        input.rows[0],
+        [
+            Some(XlsxCell::Number(1.5)),
+            Some(XlsxCell::Text("text".into())),
+            None,
+            Some(XlsxCell::Bool(true)),
+            Some(XlsxCell::Text("=A1*2".into())),
+        ]
+    );
+    assert_eq!(serde_json::to_value(&parsed).unwrap(), edit);
+    for (method, params) in [
+        (
+            "xlsx_read",
+            serde_json::json!({"path": "a.xlsx", "sheets": "all"}),
+        ),
+        (
+            "xlsx_write",
+            serde_json::json!({"path": "a.xlsx", "sheets": [{"name": "S", "cols": 2}]}),
+        ),
+        (
+            "xlsx_edit",
+            serde_json::json!({"path": "a.xlsx", "rows": [[1]]}),
+        ),
+        (
+            "xlsx_read",
+            serde_json::json!({"path": "a.xlsx", "values": "computed"}),
+        ),
+    ] {
+        let refused = serde_json::from_value::<crate::RequestBody>(
+            serde_json::json!({"method": method, "params": params}),
+        );
+        assert!(refused.is_err(), "{method} accepted {params}");
+    }
+}

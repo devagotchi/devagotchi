@@ -97,7 +97,9 @@ fn a_key_that_reads_files_reads_a_pdf_but_draws_no_page_into_a_file() {
             .unwrap()
             .contains("files.write")
     );
-    for tool in ["write_pdf", "edit_pdf"] {
+    // A workbook read never writes; its write and edit do.
+    assert_eq!(reads.check("read_xlsx", Some(&text)), None);
+    for tool in ["write_pdf", "edit_pdf", "write_xlsx", "edit_xlsx"] {
         assert!(
             reads
                 .check(tool, Some(&text))
@@ -113,6 +115,7 @@ fn a_key_that_reads_files_reads_a_pdf_but_draws_no_page_into_a_file() {
     assert_eq!(writes.check("read_pdf", Some(&drawn)), None);
     assert_eq!(writes.check("write_pdf", Some(&text)), None);
     assert_eq!(writes.check("edit_pdf", Some(&text)), None);
+    assert_eq!(writes.check("edit_xlsx", Some(&text)), None);
 }
 
 #[test]

@@ -292,7 +292,10 @@ impl Broker {
             | RequestBody::SearchList(_)) => self.on_searches(request).await,
             request @ (RequestBody::PdfRead(_)
             | RequestBody::PdfWrite(_)
-            | RequestBody::PdfEdit(_)) => self.on_documents(request).await,
+            | RequestBody::PdfEdit(_)
+            | RequestBody::XlsxRead(_)
+            | RequestBody::XlsxWrite(_)
+            | RequestBody::XlsxEdit(_)) => self.on_documents(request).await,
         }
     }
 }
@@ -316,32 +319,6 @@ fn check_size(cols: u16, rows: u16) -> BridgeResult<()> {
         return Err(invalid("cols must be 2..=500 and rows 1..=200"));
     }
     Ok(())
-}
-
-impl State {
-    fn fault(&mut self, error: BridgeError) {
-        if self.persistence_fault.is_none() {
-            eprintln!("Broker admission blocked: {error}");
-            self.persistence_fault = Some(error.clone());
-        }
-        for operation in self
-            .operations
-            .values_mut()
-            .filter(|operation| operation.active)
-        {
-            operation.persistence_fault = Some(error.to_string());
-            operation.record.view.state = OperationState::Unknown;
-            operation.record.view.updated_at_ms = now_ms();
-            operation.record.view.output_complete = false;
-            operation.record.view.cancellation_requested = true;
-            operation.record.view.detail = Some(format!(
-                "Critical persistence failure: {error}. Further starts are blocked; cancellation has been requested. Durable effects and execution status cannot be certified."
-            ));
-            if let Some(control) = &operation.control {
-                let _ = control.send(Some(StopReason::PersistenceFailure));
-            }
-        }
-    }
 }
 
 impl Shared {
@@ -555,6 +532,7 @@ mod access;
 mod config;
 mod control;
 mod documents;
+mod fault;
 pub(crate) use remote::ControlPermit;
 mod files;
 mod history;

@@ -1,5 +1,6 @@
-//! Document jobs and search sessions through an account's grant: remote file access 2
-//! (`REMOTE_FILE_ACCESS_JOBS`; the documents plan's DOC6, the parity plan's P13).
+//! Document jobs and search sessions through an account's grant: remote file access 2 and 3
+//! (`REMOTE_FILE_ACCESS_JOBS`, `REMOTE_FILE_ACCESS_XLSX`; the documents plan's DOC6 and DOC3,
+//! the parity plan's P13).
 //!
 //! Each is admitted as a file operation is (`admit`: the grant, the retry key, a receipt in the
 //! journal), then runs as the same request runs locally: a document job in the render child,
@@ -124,6 +125,10 @@ impl Broker {
             | FileOperation::Move(_)
             | FileOperation::Delete(_)
             | FileOperation::PdfRead(_)
+            // An Excel job names no file beyond what its input names (`FileOperation::paths`).
+            | FileOperation::XlsxRead(_)
+            | FileOperation::XlsxWrite(_)
+            | FileOperation::XlsxEdit(_)
             | FileOperation::SearchStart(_) => Ok(Named::default()),
         }
     }
@@ -247,7 +252,12 @@ impl Broker {
         }
         let mut request = checked.operation.clone().request();
         match &checked.operation {
-            FileOperation::PdfRead(_) | FileOperation::PdfWrite(_) | FileOperation::PdfEdit(_) => {
+            FileOperation::PdfRead(_)
+            | FileOperation::PdfWrite(_)
+            | FileOperation::PdfEdit(_)
+            | FileOperation::XlsxRead(_)
+            | FileOperation::XlsxWrite(_)
+            | FileOperation::XlsxEdit(_) => {
                 self.on_documents_granted(
                     request,
                     Granted {

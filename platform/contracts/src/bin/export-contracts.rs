@@ -9,7 +9,8 @@ use devagotchi_contracts::{
     PdfContent, PdfEditInput, PdfReadInput, PdfWriteInput, ProcessKillInput, ProcessKilled,
     ProcessListInput, ProcessPage, ReadInput, ResizeInput, Revision, SearchList, SearchListInput,
     SearchPage, SearchReadInput, SearchResults, SearchStartInput, SearchStopInput, SendInput,
-    StartInput, StartOutput, UrlContent, UrlReadInput, WaitInput,
+    StartInput, StartOutput, UrlContent, UrlReadInput, WaitInput, XlsxContent, XlsxEditInput,
+    XlsxReadInput, XlsxWriteInput,
 };
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::Value;
@@ -73,6 +74,10 @@ struct BrokerContracts {
     pdf_content: PdfContent,
     pdf_write_input: PdfWriteInput,
     pdf_edit_input: PdfEditInput,
+    xlsx_read_input: XlsxReadInput,
+    xlsx_content: XlsxContent,
+    xlsx_write_input: XlsxWriteInput,
+    xlsx_edit_input: XlsxEditInput,
     document_written: DocumentWritten,
     document_refusal: DocumentRefusal,
     bridge_error: BridgeError,

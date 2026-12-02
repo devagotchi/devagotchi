@@ -19,7 +19,14 @@ use std::path::Path;
 const GRANTED_REFUSES: [&str; 4] = ["config_set", "process_list", "process_kill", "url_read"];
 /// The document jobs, which a broker whose operator switched them off (`documents.enabled`)
 /// refuses, so its capabilities leave them out.
-const DOCUMENT_REQUESTS: [&str; 3] = ["pdf_read", "pdf_write", "pdf_edit"];
+const DOCUMENT_REQUESTS: [&str; 6] = [
+    "pdf_read",
+    "pdf_write",
+    "pdf_edit",
+    "xlsx_read",
+    "xlsx_write",
+    "xlsx_edit",
+];
 
 /// broker.json's limits when it leaves them out.
 pub(super) fn default_output_limit() -> usize {

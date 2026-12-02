@@ -43,7 +43,7 @@ impl PreparedInput {
         Err(BridgeError::new(
             REFUSAL_MACHINE_UPDATE_REQUIRED,
             format!(
-                "the machine {machine} runs an older build (remote file access {version}): through a hub with accounts, document tools and search sessions need {needed}. Update the machine (machine_update {machine}), then try again"
+                "the machine {machine} runs an older build (remote file access {version}): through a hub with accounts, this tool needs remote file access {needed}. Update the machine (machine_update {machine}), then try again"
             ),
         ))
     }

@@ -29,7 +29,7 @@ mutation guards, bounded pages and durable non-repeating receipts are required.
 The broker's existing private journal may retain mutation receipts and read diagnostic
 codes, never read contents. Account and grant records remain in PostgreSQL.
 Document jobs and search sessions are file operations too (remote file access 2,
-`REMOTE_FILE_ACCESS_JOBS`): a capability whose input names a file that names other files
+`REMOTE_FILE_ACCESS_JOBS`; the Excel jobs 3, `REMOTE_FILE_ACCESS_XLSX`): a capability whose input names a file that names other files
 (a markdown's images, a session's root) has the broker add those to the prepared call
 (`Scope::project`'s `named`), so the grant is asked for every path before admission. The hub
 sends an invocation only to a broker whose `FileCapabilities` version covers it

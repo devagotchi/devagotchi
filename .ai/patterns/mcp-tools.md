@@ -134,8 +134,8 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
   - `run` and the file and system tools, which keep their parity names
     (`.ai/docs/desktop-commander-parity.md`);
   - the document tools, verb first like the file tools (`read_file`), from Desktop
-    Commander's `write_pdf`: `read_pdf`, `write_pdf`, `edit_pdf`, and with DOC3 and DOC4 the
-    same three for `xlsx` and `docx` (`.ai/patterns/documents.md`, D1);
+    Commander's `write_pdf`: `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`,
+    `edit_xlsx`, and with DOC4 the same three for `docx` (`.ai/patterns/documents.md`, D1);
   - `get_recent_tool_calls`, `get_usage_stats`, `dictionary_get`;
   - `whoami`, `machines`, `connections`, `offers`, `offers_accept`, which the site
     instructions, plugins and API-key scopes name.
