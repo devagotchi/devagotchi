@@ -16,6 +16,18 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### The whole solo journey as one test (increment 333, plugins F7)
+
+- `tests/first_connect.py` walks what one person does, on this build, and CI's e2e job runs
+  it last on Linux, Windows and macOS: the README's one install line into a throwaway home
+  against the build staged as a release; a self-hosted hub claimed by its owner; an AI client
+  connecting as the plugin's connect skill does, signing in, then choosing 1 hour on the
+  approval page; that session's end enforced (moved into the past, the next call is refused
+  and the refresh says to sign in again); a machine added with the code-free `/add` line and
+  approved on `/device`; Desktop Commander's file, search, run, interactive and process tools
+  and the PDF, Excel and Word tools through the hub; and `get_usage_stats` and the ops token
+  API counting those calls. Each step prints PASS or FAIL with the answer that failed.
+
 ### Every answer worth its tokens (increment 333, token economy TOK1 to TOK6)
 
 - **Measured.** Every tool call, through `devagotchi mcp` and through a hub, records what it

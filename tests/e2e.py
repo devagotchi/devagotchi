@@ -14,6 +14,8 @@ the link stops, back after it restarts, and a revoke that closes it and makes it
 Last, Shippin sign-in: a hub in `nomen` mode against a fake Nomen (tests/nomen_probe.py),
 and people signing in with a browser to see their machines (tests/web_probe.py).
 Linux uses a Unix socket, Windows a named pipe. Exit 0 only when every step passes.
+The solo journey from the install line on (tests/first_connect.py) is the e2e job's own step,
+after this one: its hub needs a database of its own, and its machine a throwaway home.
 """
 import argparse
 import json
