@@ -303,8 +303,10 @@ def approve(page, url: str, authorize: str, sign_in: bool) -> str:
         page.locator("details.ways summary").click()
         page.click("#passkey-sign-in")
         page.wait_for_url(re.compile(re.escape(url) + r"/oauth/authorize\?.*"), timeout=15_000)
+    # The approval screen draws the consent JSON once it has read it.
+    page.wait_for_selector("button[value=approve]", timeout=15_000)
     heading = page.inner_text("h1")
-    assert heading.startswith("Connect "), page.inner_text("main")
+    assert heading.startswith("Connect "), page.inner_text("body")
     page.click("button[value=approve]")
     page.wait_for_url(lambda now: not now.startswith(url), timeout=15_000)
     return heading.removeprefix("Connect ").rstrip("?")

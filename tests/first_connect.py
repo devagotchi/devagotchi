@@ -41,7 +41,6 @@ import argparse
 import base64
 import glob
 import hashlib
-import html
 import http.cookies
 import json
 import os
@@ -218,18 +217,24 @@ def step_install(args, work, env, release):
 
 
 def connect(browser: Browser, ai: Client, hours: int):
-    """The approval page in a signed-in browser, `hours` chosen: the client's tokens."""
-    status, _, page = browser.go(ai.authorize_url())
-    check(status == 200 and "<h1>Connect Claude?</h1>" in page, "the signed-in browser shows the approval page", page)
-    inputs = [dict(re.findall(r'(\w+)="([^"]*)"', tag)) | {"checked": " checked" in tag}
-              for tag in re.findall(r"<input\b[^>]*>", page)]
-    offered = [i["value"] for i in inputs if i.get("name") == "session_hours"]
-    default = [i["value"] for i in inputs if i.get("name") == "session_hours" and i["checked"]]
-    check(offered == ["1", "8", "24"] and default == ["8"], "it offers 1, 8 or 24 hours, 8 chosen", offered)
-    form = {i["name"]: html.unescape(i.get("value", "")) for i in inputs
-            if i.get("name") and (i.get("type") == "hidden" or (i.get("type") == "checkbox" and i["checked"]))}
-    form.update(session_hours=str(hours), decision="approve")
-    status, answer, page = browser.go("/oauth/authorize", form)
+    """The approval screen in a signed-in browser, `hours` chosen: the client's tokens. The
+    screen is the UI's build (DEVAGOTCHI_HUB_UI); what it draws, and the form it posts, are the
+    consent JSON's (`identity_consent_get`), read here as the screen reads it."""
+    authorize = ai.authorize_url()
+    status, _, page = browser.go(authorize)
+    check(status == 200 and "<title>Connect an app</title>" in page,
+          "the signed-in browser gets the approval screen", page[:600])
+    query = urllib.parse.urlsplit(authorize).query
+    status, _, body = browser.go(f"/api/v1/identity/consent?{query}")
+    shown = json.loads(body) if status == 200 else {}
+    check(shown.get("app") == "Claude" and shown.get("account"), "it asks to connect Claude as the owner", body)
+    hours_offered = shown.get("session_hours", {})
+    check(hours_offered.get("offered") == [1, 8, 24] and hours_offered.get("default") == 8,
+          "it offers 1, 8 or 24 hours, 8 chosen", body)
+    form = {field["name"]: field["value"] for field in shown["form"]["hidden"]}
+    form.update({scope["field"]: "on" for scope in shown["scopes"] if scope["on"]})
+    form.update({hours_offered["field"]: str(hours), shown["form"]["decision"]: shown["form"]["approve"]})
+    status, answer, page = browser.go(shown["form"]["action"], form)
     check(status == 303, f"Connect with {hours} hours chosen", page)
     return ai.redeem(answer["Location"])
 

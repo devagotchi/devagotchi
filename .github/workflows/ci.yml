@@ -201,6 +201,9 @@ jobs:
       # only; macos-15 runs those without a hub, and the journey on Homebrew's Postgres
       # (tests/throwaway_postgres.sh, the same address as Linux's).
       DEVAGOTCHI_PG: ${{ (startsWith(matrix.os, 'ubuntu') || startsWith(matrix.os, 'macos')) && 'postgres://postgres@127.0.0.1:55432' || 'postgres://postgres:root@127.0.0.1:5432' }}
+      # The approval screen an AI app's person sees is the UI's build (ui/, B7): every hub these
+      # probes start serves the one built below (engine/hub/src/web/ui_build, UI_ENV).
+      DEVAGOTCHI_HUB_UI: ${{ github.workspace }}/ui/build
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -210,6 +213,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.os != 'windows-11-arm'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      # No dependency runs an install script (ui.yml).
+      - name: The UI's build, for the hubs' approval screen
+        if: matrix.os != 'windows-11-arm'
+        working-directory: ui
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
       - name: Start a throwaway Postgres
         if: runner.os == 'Linux'
         run: tests/throwaway_postgres.sh file_access e2e claim passkey device_login operator analytics workflow first_connect app android clients orgs journey

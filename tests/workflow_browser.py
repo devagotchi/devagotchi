@@ -284,8 +284,10 @@ def main() -> int:
             chatgpt = Connector(url, "ChatGPT")
             consent = person.new_page()
             consent.goto(chatgpt.authorize_url)
+            # The approval screen draws the consent JSON once it has read it.
+            consent.wait_for_selector("button[value=approve]")
             assert consent.locator("h1").inner_text() == "Connect ChatGPT?"
-            assert "your new" not in consent.inner_text("main"), consent.inner_text("main")
+            assert "your new" not in consent.inner_text("body"), consent.inner_text("body")
             consent.click("button[value=approve]")
             chatgpt.finish()
             me = chatgpt.tool("whoami")

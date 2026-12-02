@@ -121,7 +121,10 @@ class Person:
             cookies = "; ".join(f"{name}={jar[name].value}" for name in ("dg_session", "dvg_fresh"))
             status, headers, _ = call(hub + back, headers={"Cookie": cookies})
         else:
-            assert status == 200 and "Connect Claude?" in page, page
+            # The approval screen (the UI's build) draws the consent JSON for this request.
+            assert status == 200 and "<title>Connect an app</title>" in page, page[:600]
+            status, _, shown = call(f"{hub}/api/v1/identity/consent?{query}", headers=cookies)
+            assert status == 200 and json.loads(shown)["app"] == "Claude", shown
             status, headers, _ = call(
                 f"{hub}/oauth/authorize",
                 urllib.parse.urlencode({
