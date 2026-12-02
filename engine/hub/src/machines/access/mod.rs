@@ -22,6 +22,9 @@ mod admissions;
 pub(crate) use admissions::{AdmissionMachine, Admitted};
 mod broker;
 pub(crate) use broker::{LinkExecution, PreparedCall, StartSelection};
+// Only tests compare the refusal; the hub writes it (`broker/prepared.rs`).
+#[cfg(test)]
+pub(crate) use broker::REFUSAL_MACHINE_UPDATE_REQUIRED;
 #[cfg(test)]
 mod broker_tests;
 mod continuation;

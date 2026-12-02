@@ -8,7 +8,14 @@ fn input(tool: &rmcp::model::Tool) -> Value {
         properties.remove("machine");
         if matches!(
             tool.name.as_ref(),
-            "write_file" | "edit_file" | "move_file" | "delete_file" | "create_directory"
+            "write_file"
+                | "edit_file"
+                | "move_file"
+                | "delete_file"
+                | "create_directory"
+                | "read_pdf"
+                | "write_pdf"
+                | "edit_pdf"
         ) {
             // The account hub binds durable retry identity; local direct IPC has no admission.
             properties.remove("idempotency_key");

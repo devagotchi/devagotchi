@@ -3,7 +3,10 @@ use super::*;
 use crate::identity::{accounts::api_keys::Scope, bearer::BearerVerifier};
 use crate::machines::access::{Access, Admitted, LinkExecution, PreparedCall, StartSelection};
 use crate::mcp::tools::AccessCaller;
-use devagotchi_contracts::{FileIntent, FileInvocation, FileOperation, FileStep, GrantAction};
+use devagotchi_contracts::{
+    FileIntent, FileInvocation, FileOperation, FileStep, GrantAction, REFUSAL_NO_SEARCHES_HELD,
+    SearchList,
+};
 use std::sync::Arc;
 
 #[derive(Clone)]
@@ -223,13 +226,14 @@ impl Hub {
     ) -> Result<ResponseBody, BridgeError> {
         let operation = FileOperation::from_request(body)?;
         let mutation = operation.action() == GrantAction::FileWrite;
+        let listing = matches!(operation, FileOperation::SearchList(_));
         let key = if mutation {
             context.extensions.get::<FileRetryKey>().and_then(|v| v.0.clone())
                 .ok_or_else(|| BridgeError::new("retry_key_required", "account file mutations require idempotency_key; reuse it after a lost response"))?
         } else {
             read_key()?
         };
-        let session = self
+        let session = match self
             .prepare_file_session(
                 machine,
                 FileInvocation {
@@ -238,7 +242,17 @@ impl Hub {
                 },
                 context,
             )
-            .await?;
+            .await
+        {
+            // The broker holds no search for this account: no root to admit, and nothing to
+            // list. Every other refusal stands.
+            Err(error) if listing && error.code == REFUSAL_NO_SEARCHES_HELD => {
+                return Ok(ResponseBody::Searches(SearchList {
+                    searches: Vec::new(),
+                }));
+            }
+            prepared => prepared?,
+        };
         let result = session.send(self, context, FileStep::Operation {}).await;
         if !mutation {
             session.finish(self, context).await?;

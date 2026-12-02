@@ -1,6 +1,7 @@
 //! The PDF tools: each names the machine and passes the request to its broker through
-//! `Hub::call`. The inputs are the contracts' fields, flat, with `machine` first; the parity
-//! test (`machines/tests/parity.rs`) holds them to the local tools' schemas and words.
+//! `Hub::call`. The inputs are the contracts' fields, flat, with `machine` first, and the
+//! account hub's `idempotency_key`, as the file tools have it; the parity test
+//! (`machines/tests/parity.rs`) holds them to the local tools' schemas and words.
 
 use devagotchi_contracts::{
     BridgeError, DocumentRefusal, DocumentWritten, PdfContent, PdfEditInput, PdfOperation,
@@ -13,20 +14,11 @@ use rmcp::{
 use schemars::JsonSchema;
 use serde::Deserialize;
 
-use crate::mcp::{Hub, unexpected_response};
-
-/// What to do after `not_granted`: on a hub with its own accounts the document tools are
-/// refused until account access admits them (DOC6, pattern D10); on any hub the caller may
-/// hold no grant on the machine at all.
-pub(super) const NOT_GRANTED_NEXT: &str = "A hub with its own accounts does not admit read_pdf, write_pdf or edit_pdf yet: use them through the machine's own MCP server (devagotchi mcp on that machine). On a hub without accounts, you hold no grant on this machine: ask its owner for one.";
+use crate::mcp::{FileRetryKey, Hub, unexpected_response};
 
 /// `error`, with its next step.
 pub(super) fn refused(Json(error): Json<BridgeError>) -> Json<DocumentRefusal> {
-    let mut refusal = DocumentRefusal::of(error);
-    if refusal.next.is_none() && refusal.code == "not_granted" {
-        refusal.next = Some(NOT_GRANTED_NEXT.to_owned());
-    }
-    Json(refusal)
+    Json(DocumentRefusal::of(error))
 }
 
 /// `read_pdf`: text by page, the document's title and author, and optionally one page drawn
@@ -34,6 +26,10 @@ pub(super) fn refused(Json(error): Json<BridgeError>) -> Json<DocumentRefusal> {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadPdfOnMachine {
+    /// Stable retry key required for account-backed mutations (a `page_image`); reuse after a
+    /// lost response.
+    #[serde(default)]
+    pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
     pub machine: String,
     /// The PDF (absolute, `~/...`, or relative to the workspace).
@@ -62,6 +58,9 @@ pub struct ReadPdfOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WritePdfOnMachine {
+    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    #[serde(default)]
+    pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
     pub machine: String,
     /// The PDF to write (absolute, `~/...`, or relative to the workspace).
@@ -97,6 +96,9 @@ pub struct WritePdfOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EditPdfOnMachine {
+    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    #[serde(default)]
+    pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
     pub machine: String,
     /// The PDF to change (absolute, `~/...`, or relative to the workspace).
@@ -138,8 +140,11 @@ impl Hub {
     async fn read_pdf(
         &self,
         Parameters(input): Parameters<ReadPdfOnMachine>,
-        context: RequestContext<RoleServer>,
+        mut context: RequestContext<RoleServer>,
     ) -> Result<Json<PdfContent>, Json<DocumentRefusal>> {
+        context
+            .extensions
+            .insert(FileRetryKey(input.idempotency_key));
         let body = RequestBody::PdfRead(PdfReadInput {
             path: input.path,
             offset: input.offset,
@@ -173,8 +178,11 @@ impl Hub {
     async fn write_pdf(
         &self,
         Parameters(input): Parameters<WritePdfOnMachine>,
-        context: RequestContext<RoleServer>,
+        mut context: RequestContext<RoleServer>,
     ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
+        context
+            .extensions
+            .insert(FileRetryKey(input.idempotency_key));
         let body = RequestBody::PdfWrite(PdfWriteInput {
             path: input.path,
             markdown: input.markdown,
@@ -210,8 +218,11 @@ impl Hub {
     async fn edit_pdf(
         &self,
         Parameters(input): Parameters<EditPdfOnMachine>,
-        context: RequestContext<RoleServer>,
+        mut context: RequestContext<RoleServer>,
     ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
+        context
+            .extensions
+            .insert(FileRetryKey(input.idempotency_key));
         let body = RequestBody::PdfEdit(PdfEditInput {
             path: input.path,
             output_path: input.output_path,

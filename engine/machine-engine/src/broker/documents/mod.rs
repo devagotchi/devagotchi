@@ -5,20 +5,28 @@
 //! `expected_sha256` and commit through the file domain's atomic write (D6). The gate is
 //! never held while a job renders, so a `write_file` during a render is not held up by it.
 //!
+//! Through an account's grant (`remote/files/jobs.rs`) the same job runs with a [`Granted`]:
+//! every path it resolves is checked against the admitted call, and it ends with the grant's
+//! authority. The paths a job names are found in `named.rs`.
+//!
 //! Owns: the render program the broker starts (its own binary, `render`; replaced in tests).
-//! Serves: `Broker::on_documents`, from `Broker::handle`; the PDF verbs are in `pdf.rs`.
+//! Serves: `Broker::on_documents`, from `Broker::handle`, and `Broker::on_documents_granted`;
+//! the PDF verbs are in `pdf.rs`.
 //! Settings: broker.json's `documents` (`enabled`, `deadline_ms`, `memory_mib`, `fonts_dirs`),
 //! the operator's, read when the broker opens.
 //! Depends on: `devagotchi-documents` (the frames, the jobs, markdown's image paths),
 //! `crate::execution::run_bounded` (the bounded child), `crate::files` (`Scope::whole`,
 //! `Scope::check_target`, `Scope::put`), and the broker's `MutationGate` (`files.rs`).
 
+mod named;
 mod pdf;
 
 use super::*;
 use crate::execution::{BoundedChild, BoundedFailure, run_bounded};
 use crate::files::{Put, Scope};
 use devagotchi_documents::render::{self, Answer, Job, Setup, frame};
+pub(in crate::broker) use named::named_images;
+use named::{answered, document, images, markdown_file, unchanged};
 use std::ffi::OsString;
 
 /// The program a document job runs: its path, its arguments and its whole environment.
@@ -45,11 +53,40 @@ const CHILD_ENV: [(&str, &str); 2] = [("RAYON_NUM_THREADS", "2"), ("MALLOC_ARENA
 const ANSWER_BYTES: usize =
     8 + frame::MAX_HEADER_BYTES as usize + frame::MAX_FRAME_FILE_BYTES as usize;
 
+/// The check every path a job resolves passes, and every step it takes: the grant's.
+pub(in crate::broker) type Permit = Arc<dyn Fn(Option<&Path>) -> BridgeResult<()> + Send + Sync>;
+
+/// What an account's grant adds to a document job (`remote/files/jobs.rs`): `permit` checks
+/// each path the job resolves against the admitted call, and that the grant still holds; the
+/// job ends by `until`, when the grant's authority does.
+#[derive(Clone)]
+pub(in crate::broker) struct Granted {
+    pub(in crate::broker) permit: Permit,
+    pub(in crate::broker) until: Instant,
+}
+
+impl Granted {
+    /// `permit` as a file scope's authority.
+    fn authority(&self) -> &(dyn Fn(Option<&Path>) -> BridgeResult<()> + Sync) {
+        authority_of(&self.permit)
+    }
+}
+
+/// A permit as a file scope's authority (`Scope::authority`).
+pub(in crate::broker) fn authority_of(
+    permit: &Permit,
+) -> &(dyn Fn(Option<&Path>) -> BridgeResult<()> + Sync) {
+    &**permit
+}
+
 /// A request's render deadline: what it asked (within the contract's bounds), no longer than
-/// the operator's `documents.deadline_ms`, counted from when the request arrived.
+/// the operator's `documents.deadline_ms`, nor than a grant's authority, counted from when the
+/// request arrived.
 struct Deadline {
     began: Instant,
     total: Duration,
+    /// The grant's authority set `total`, not what was asked.
+    by_authority: bool,
 }
 
 impl Deadline {
@@ -58,12 +95,17 @@ impl Deadline {
     }
 }
 
-fn timed_out(total: Duration) -> BridgeError {
+fn timed_out(deadline: &Deadline) -> BridgeError {
     BridgeError::new(
         REFUSAL_RENDER_TIMEOUT,
         format!(
-            "the document job did not finish within its deadline ({} ms) and was stopped; nothing was changed",
-            total.as_millis()
+            "the document job did not finish within its deadline ({} ms{}) and was stopped; nothing was changed",
+            deadline.total.as_millis(),
+            if deadline.by_authority {
+                ", what was left of the grant's authority"
+            } else {
+                ""
+            }
         ),
     )
 }
@@ -74,20 +116,38 @@ fn failed(message: impl Into<String>) -> BridgeError {
 
 impl Broker {
     pub(super) async fn on_documents(&self, request: RequestBody) -> BridgeResult<ResponseBody> {
+        self.document_job(request, None).await
+    }
+
+    /// A document job through an account's grant: every path it resolves is checked by
+    /// `granted`, and it ends with the grant's authority.
+    pub(in crate::broker) async fn on_documents_granted(
+        &self,
+        request: RequestBody,
+        granted: Granted,
+    ) -> BridgeResult<ResponseBody> {
+        self.document_job(request, Some(&granted)).await
+    }
+
+    async fn document_job(
+        &self,
+        request: RequestBody,
+        granted: Option<&Granted>,
+    ) -> BridgeResult<ResponseBody> {
         let (what, done) = match request {
             RequestBody::PdfRead(input) => (
                 "read_pdf",
-                self.pdf_read(input).await.map(ResponseBody::Pdf),
+                self.pdf_read(input, granted).await.map(ResponseBody::Pdf),
             ),
             RequestBody::PdfWrite(input) => (
                 "write_pdf",
-                self.pdf_write(input)
+                self.pdf_write(input, granted)
                     .await
                     .map(ResponseBody::DocumentWritten),
             ),
             RequestBody::PdfEdit(input) => (
                 "edit_pdf",
-                self.pdf_edit(input)
+                self.pdf_edit(input, granted)
                     .await
                     .map(ResponseBody::DocumentWritten),
             ),
@@ -147,7 +207,11 @@ impl Broker {
     }
 
     /// Refused when the operator switched document jobs off; otherwise the request's deadline.
-    fn document_deadline(&self, asked_ms: u64) -> BridgeResult<Deadline> {
+    fn document_deadline(
+        &self,
+        asked_ms: u64,
+        granted: Option<&Granted>,
+    ) -> BridgeResult<Deadline> {
         let settings = &self.shared.config.documents;
         if !settings.enabled {
             return Err(BridgeError::new(
@@ -155,27 +219,31 @@ impl Broker {
                 "this machine's operator switched document jobs off (documents.enabled in broker.json)",
             ));
         }
-        let ms = render_deadline_ms(asked_ms).min(settings.deadline_ms);
+        let began = Instant::now();
+        let asked = Duration::from_millis(render_deadline_ms(asked_ms).min(settings.deadline_ms));
+        let left = granted.map(|granted| granted.until.saturating_duration_since(began));
         Ok(Deadline {
-            began: Instant::now(),
-            total: Duration::from_millis(ms),
+            began,
+            total: left.map_or(asked, |left| asked.min(left)),
+            by_authority: left.is_some_and(|left| left < asked),
         })
     }
 
-    /// `work` on the blocking pool with this broker's file scope, holding no gate: resolving
-    /// and reading what a job names.
-    async fn scoped<T, F>(&self, work: F) -> BridgeResult<T>
+    /// `work` on the blocking pool with this broker's file scope (and the grant's check),
+    /// holding no gate: resolving and reading what a job names.
+    async fn scoped<T, F>(&self, granted: Option<&Granted>, work: F) -> BridgeResult<T>
     where
         T: Send + 'static,
         F: FnOnce(&Scope<'_>) -> BridgeResult<T> + Send + 'static,
     {
         let workspace = self.shared.workspace.clone();
         let policy = self.shared.config.exec_policy;
+        let granted = granted.cloned();
         tokio::task::spawn_blocking(move || {
             work(&Scope {
                 workspace: &workspace,
                 policy,
-                authority: None,
+                authority: granted.as_ref().map(Granted::authority),
             })
         })
         .await
@@ -262,7 +330,7 @@ impl Broker {
             .map_err(|error| failed(format!("the job could not be framed: {error}")))?;
         let left = deadline.left();
         if left.is_zero() {
-            return Err(timed_out(deadline.total));
+            return Err(timed_out(deadline));
         }
         let env: Vec<(OsString, OsString)> = CHILD_ENV
             .iter()
@@ -280,7 +348,7 @@ impl Broker {
         })
         .await
         .map_err(|failure| match failure {
-            BoundedFailure::Timeout => timed_out(deadline.total),
+            BoundedFailure::Timeout => timed_out(deadline),
             BoundedFailure::Failed { code, stderr } => failed(format!(
                 "the render child failed (exit {}), often past its memory cap of {} MiB: {}",
                 code.map_or_else(|| "by a signal".to_owned(), |code| code.to_string()),
@@ -302,17 +370,19 @@ impl Broker {
         }
     }
 
-    /// `put` committed under the mutation gate, which is taken only now, after the render.
-    async fn commit(&self, put: Owned) -> BridgeResult<FileWritten> {
+    /// `put` committed under the mutation gate, which is taken only now, after the render,
+    /// and under the grant's check when there is one.
+    async fn commit(&self, put: Owned, granted: Option<&Granted>) -> BridgeResult<FileWritten> {
         let gate = self.mutation_gate(files::MUTATION_WAIT).await?;
         let workspace = self.shared.workspace.clone();
         let policy = self.shared.config.exec_policy;
+        let granted = granted.cloned();
         tokio::task::spawn_blocking(move || {
             let _gate = gate;
             Scope {
                 workspace: &workspace,
                 policy,
-                authority: None,
+                authority: granted.as_ref().map(Granted::authority),
             }
             .put(Put {
                 path: &put.path,
@@ -339,86 +409,6 @@ struct Owned {
     /// What an `already_exists` refusal says to do instead.
     hint: &'static str,
     expected_sha256: Option<String>,
-}
-
-/// The file `name` the child's answer carries.
-fn answered(files: &mut Vec<(String, Vec<u8>)>, name: &str) -> BridgeResult<Vec<u8>> {
-    let at = files
-        .iter()
-        .position(|(known, _)| known == name)
-        .ok_or_else(|| failed(format!("the render child's answer lacks its file {name}")))?;
-    Ok(files.swap_remove(at).1)
-}
-
-/// A frame file name and the job's markdown images: a markdown text's images, resolved
-/// against `base` (a markdown file's directory; the workspace for inline markdown) and read
-/// through the grant. An image named by a web address is refused: nothing is fetched.
-fn images(
-    files: &Scope<'_>,
-    markdown: &str,
-    base: Option<&Path>,
-) -> BridgeResult<Vec<(String, Vec<u8>)>> {
-    let mut found = Vec::new();
-    for source in devagotchi_documents::markdown::images(markdown)? {
-        if source.contains("://") || source.starts_with("data:") {
-            return Err(BridgeError::new(
-                "invalid_request",
-                format!(
-                    "the image {source} is not a file on this machine; documents show only the machine's files (read_url does not save images)"
-                ),
-            ));
-        }
-        let path = match base {
-            Some(base) if !Path::new(&source).is_absolute() && !source.starts_with('~') => {
-                base.join(&source).display().to_string()
-            }
-            _ => source.clone(),
-        };
-        let whole = files.whole(&path, MAX_DOCUMENT_BYTES, &|size| {
-            BridgeError::new(
-                REFUSAL_DOCUMENT_TOO_LARGE,
-                format!("the image {source} is {size} bytes; at most {MAX_DOCUMENT_BYTES} (MAX_DOCUMENT_BYTES)"),
-            )
-        })?;
-        found.push((source, whole.bytes));
-    }
-    Ok(found)
-}
-
-/// The document at `path`, read whole through the grant, refused past `MAX_DOCUMENT_BYTES`.
-fn document(files: &Scope<'_>, path: &str) -> BridgeResult<crate::files::Whole> {
-    files.whole(path, MAX_DOCUMENT_BYTES, &|size| {
-        BridgeError::new(
-            REFUSAL_DOCUMENT_TOO_LARGE,
-            format!("{path} is {size} bytes; at most {MAX_DOCUMENT_BYTES} (MAX_DOCUMENT_BYTES)"),
-        )
-    })
-}
-
-/// A markdown file, read whole through the grant, refused past `MAX_MARKDOWN_BYTES`.
-fn markdown_file(files: &Scope<'_>, path: &str) -> BridgeResult<crate::files::Whole> {
-    files.whole(path, MAX_MARKDOWN_BYTES, &|size| {
-        BridgeError::new(
-            REFUSAL_DOCUMENT_LIMIT,
-            format!("{path} is {size} bytes; markdown is at most {MAX_MARKDOWN_BYTES} (MAX_MARKDOWN_BYTES)"),
-        )
-    })
-}
-
-/// `expected`, compared with the SHA-256 of what was read: a file changed since is refused
-/// before anything renders.
-fn unchanged(shown: &str, bytes: &[u8], expected: Option<&str>) -> BridgeResult<()> {
-    match expected {
-        Some(expected) if !hex::encode(Sha256::digest(bytes)).eq_ignore_ascii_case(expected) => {
-            Err(BridgeError::new(
-                "changed_since_read",
-                format!(
-                    "{shown} changed since that SHA-256 was taken; read it again before editing"
-                ),
-            ))
-        }
-        _ => Ok(()),
-    }
 }
 
 /// The names `render` gives the frame's files, re-exported for the verbs.

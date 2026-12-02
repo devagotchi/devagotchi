@@ -17,6 +17,14 @@ pub(super) async fn requested(admin: &Admin) -> Requested {
     requested_for(admin, "exec").await
 }
 pub(super) async fn requested_for(admin: &Admin, capability: &str) -> Requested {
+    requested_item(
+        admin,
+        json!({"capability":capability,"sandbox_level":"read-only","selector":{}}),
+    )
+    .await
+}
+/// An access request for one grant `item`, by the agent `worker`, on the machine `lab`.
+pub(super) async fn requested_item(admin: &Admin, item: Value) -> Requested {
     let accounts = &admin.hub.accounts;
     let agent = accounts
         .put_agent(
@@ -59,7 +67,7 @@ pub(super) async fn requested_for(admin: &Admin, capability: &str) -> Requested 
     };
     let input =
         serde_json::from_value(json!({"machine":"lab","selection":{"kind":"items","items":[
-        {"capability":capability,"sandbox_level":"read-only","selector":{}}]},"duration":"1h",
+        item]},"duration":"1h",
         "reason":"Inspect the source repository to prepare the requested change."}))
         .unwrap();
     Access::new(accounts.clone())

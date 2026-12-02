@@ -386,14 +386,12 @@ if args.run_broker and args.run_dir:
     check("search_files finds a line with its context", found.get("complete") is True
           and any(h.get("line") == 2 and h.get("text") == "gamma" and h.get("before") == ["alpha"] for h in hits),
           json.dumps(found)[:300])
-    # A search session: the broker holds it, the hub names the machine; a hub with its own
-    # accounts refuses sessions (not_granted) and pages search_files instead.
+    # A search session: the broker holds it, the hub names the machine (a hub with its own
+    # accounts admits each step through the caller's grant: agenticff/http/tests/access_documents.rs).
     is_error, search = call("search_start", {"machine": args.run_broker, "path": args.run_dir,
                                               "pattern": "GAMMA", "target": "contents"})
-    if is_error:
-        check("search_start refused only where account access holds no session",
-              search.get("code") == "not_granted", json.dumps(search)[:200])
-    else:
+    check("search_start starts a session", not is_error, json.dumps(search)[:200])
+    if not is_error:
         is_error, stopped = call("search_stop", {"machine": args.run_broker, "search_id": search["search_id"]})
         is_error2, listed = call("search_list", {"machine": args.run_broker})
         is_error3, page = call("search_read", {"machine": args.run_broker, "search_id": search["search_id"]})
@@ -403,9 +401,9 @@ if args.run_broker and args.run_dir:
               and page.get("search_id") == search["search_id"],
               json.dumps([search, stopped, listed, page])[:400])
     # PDFs: the broker renders in its child and commits; the hub names the machine. This hub
-    # has no accounts of its own (a hub with them refuses the PDF tools not_granted, with a
-    # next step, until documents DOC6: engine/hub/src/machines/documents/tests.rs), so each
-    # call reaches the account broker, whose font pack tests/e2e.py names.
+    # has no accounts of its own (a hub with them admits the PDF tools through the caller's
+    # grant: agenticff/http/tests/access_documents.rs), so each call reaches the account
+    # broker, whose font pack tests/e2e.py names.
     pdf_file = os.path.join(args.run_dir, "devagotchi-probe.pdf")
     is_error, made = call("write_pdf", {"machine": args.run_broker, "path": pdf_file,
                                         "markdown": "# Hub probe\n\nOne page, through the hub.\n", "title": "Hub probe"})

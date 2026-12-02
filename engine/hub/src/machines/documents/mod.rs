@@ -20,10 +20,10 @@
 //!
 //! # Depends on
 //!
-//! `crate::mcp` (`Hub::call`). A hub with its own accounts reaches files only through the
-//! account access admission (`mcp/callers/files`), which does not know document operations
-//! yet, so it refuses these `not_granted` (`mcp/callers/start`) until the documents plan's
-//! DOC6 admits them (pattern D10).
+//! `crate::mcp` (`Hub::call`). A hub with its own accounts runs them through the account
+//! access admission (`mcp/callers/files`), as `read_file` and `write_file`: every path a job
+//! names is declared and checked against the caller's grant, a write needs its guard and its
+//! `idempotency_key`, and the broker keeps a receipt (pattern D10; the documents plan's DOC6).
 
 mod mcp;
 

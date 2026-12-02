@@ -15,6 +15,31 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Documents and search sessions on a hub with its own accounts (increment 328)
+
+- A hub with its own accounts now admits `read_pdf`, `write_pdf` and `edit_pdf` (DOC6 of
+  [the documents plan](.ai/dev/plans/documents.md)) and `search_start`, `search_read`,
+  `search_stop` and `search_list` (the parity plan's P13) through account access, as it admits
+  `read_file` and `write_file`, instead of refusing `not_granted`. Every path a call names is
+  checked against the caller's grant first: the PDF, `output_path`, every `source_path`, every
+  PDF inserted or merged, a page image's file and every image its markdown shows (the machine's
+  broker reads a markdown file to name them).
+- Writes are guarded: `write_pdf` replaces a file only with its `expected_sha256`, `edit_pdf`
+  in place needs one, and into `output_path` never overwrites. The three PDF tools take
+  `idempotency_key` on the hub; a write (and a `read_pdf` that draws a page image) needs it,
+  and a retry with it is answered from the broker's receipt, never rendered twice.
+- A search session stays its account's. Each `search_read`, `search_stop` and `search_list`
+  is admitted again on the session's root, so a grant revoked while a search runs refuses the
+  next read.
+- A document job through an account's grant also ends when the grant's authority does
+  (`authority_ttl_ms`, 10 s by default), within the machine's own `documents` deadline.
+- The link: remote file access is now version 2. A hub sends a document job or a search
+  session step only to a machine whose broker answers 2; an older one is refused
+  `machine_update_required`, naming `machine_update`, and is never sent a shape it cannot
+  read. A hub accepts version 1 and 2 for the file tools, so update the hub first: a hub from
+  before this change refuses a version 2 machine's file capabilities.
+- The `not_granted` refusals and the `next` text DOC5 gave the PDF tools there are gone.
+
 ### Documents: the PDF tools through a hub (increment 327)
 
 - The hub serves `read_pdf`, `write_pdf` and `edit_pdf` on a named `machine`, with the same

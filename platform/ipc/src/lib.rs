@@ -107,10 +107,7 @@ async fn remote_exchange<S: AsyncRead + AsyncWrite + Unpin>(
     stream: &mut S,
     wire: RemoteWireRequest,
 ) -> BridgeResult<RemoteReply> {
-    let held = match &wire.remote {
-        RemoteRequest::Execute { request, .. } => request.held_for(),
-        _ => Duration::ZERO,
-    };
+    let held = wire.remote.held_for();
     let bytes =
         serde_json::to_vec(&wire).map_err(|e| BridgeError::new("serialize", e.to_string()))?;
     write_frame(stream, &bytes, MAX_FRAME_BYTES).await?;

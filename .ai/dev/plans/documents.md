@@ -49,7 +49,7 @@
    copy steps. About 5.3 MiB of binary; loaded only in the render child. DOC1c replaces the
    delivery of increment 322.
 7. **Account hubs admit documents** (D10) in DOC6, with the same machinery P13 needs for search
-   sessions; until then the hub tools refuse `not_granted` there.
+   sessions (built at DOC6: remote file access 2; DOC5's `not_granted` refusal is gone).
 
 ## Milestones
 
@@ -270,6 +270,52 @@
   on the hub inputs.
 - Acceptance: the nine tools work through an account hub on Postgres; a revoked grant refuses
   the next call; P13's search sessions are admitted the same way or the row says why not.
+- State: the PDF three and P13's four built on `increment-328/account-hub-documents` (local
+  commit, not pushed); Excel and Word join the same enum with DOC3 and DOC4.
+  - Contracts (`grants/files/mod.rs`): `FileOperation` gains `PdfRead`, `PdfWrite`, `PdfEdit`,
+    `SearchStart`, `SearchRead`, `SearchStop`, `SearchList`. `paths()` names `path`, a page
+    image's `into`, `source_path`, `output_path` and every inserted or merged PDF; a session's
+    later steps name none. `action()`: `read_pdf` with a page image writes. `require_guard()`:
+    `write_pdf` replaces only with `expected_sha256`, `edit_pdf` in place only with it, into
+    `output_path` never over a file. `version()` and `held_for()` per operation;
+    `RemoteRequest::held_for()` is the one rule every hop (hub link call, link pool, IPC client)
+    waits by. A search input's `caller` is cleared: the broker names it from the authority.
+  - The link change, additive and gated (`link.md` rule 3): `REMOTE_FILE_ACCESS_VERSION` is 2
+    (`REMOTE_FILE_ACCESS_JOBS`; 1 is `REMOTE_FILE_ACCESS_FIRST`). The hub accepts any version
+    from 1 for the file tools and asks `FileInvocation::version()` of the rest
+    (`access/broker/prepared.rs` `needs`): an older broker is refused
+    `machine_update_required`, naming `machine_update`, before a `PrepareFiles` it could not
+    parse is sent. A hub from before this change refuses a version 2 machine's file
+    capabilities (it matched version 1 exactly): hubs update first, as `link.md` says.
+  - The broker: `Scope::project` takes `named` paths, the ones a named file names in turn
+    (`broker/remote/files/jobs.rs` `Broker::named`: a markdown's images through
+    `broker/documents/named.rs` `named_images`, which reads a `write_pdf` source file; a
+    session's root from the account's own `search_list`). With none named the identity is
+    version 1's, so older receipts still match. `remote/files/mod.rs` shares admission
+    (`admit`), the grant's check (`checker`) and the receipt (`journal`) between file
+    operations and jobs. A job runs in a task of its own (a dropped wait never drops a
+    pending mutation): admitted, then the documents path with a `Granted` (every path it
+    resolves checked against the admitted call, the gate only to commit, the render ended by
+    the authority), or the broker's searches with the caller set from the authority; a
+    `search_list` shows only the sessions named at admission, and with none held the broker
+    answers `search_none_held`, which the hub returns as the empty list. A `read_pdf` receipt
+    keeps no page text (the journal holds no read contents).
+  - The hub: `mcp/callers/start.rs` sends the seven to `files_granted`; the two `not_granted`
+    arms and DOC5's `NOT_GRANTED_NEXT` are gone. The PDF tools take `idempotency_key`
+    (`documents/mcp.rs`; the parity test drops it as it does for the file tools).
+  - Tests: `paths()`, action, guard, version and `held_for` of every new operation
+    (`grants/files/tests.rs`); the broker's sessions through remote envelopes
+    (`broker/tests/remote_files/sessions.rs`: the root named, another account refused, a grant
+    narrowed or interrupted after the start refusing the next read); the real render child
+    through remote envelopes (`runtime/devagotchi/tests/documents_account.rs`: every named
+    path in the call, an image outside the grant refused before a render, a markdown file
+    changed after admission refused, a receipt answering the retry); the hub on Postgres
+    (`agenticff/http/tests/access_documents.rs`: the seven through an account hub, a path and
+    a markdown image outside the grant, writes without their guard or key, a revoked grant
+    refusing the next `search_read` and `read_pdf`, an older broker's coded refusal).
+  - Not done here: a held search's background run keeps no grant authority, as locally (it
+    shows nothing except through an admitted read); a job's deadline is at most the grant's
+    authority (`authority_ttl_ms`, 10 s by default), with no refresh during a render.
 
 ### DOC7: `read_file` reads documents, optimized for tokens
 
@@ -333,8 +379,20 @@
   `bebop check --all` pass. `tests/hub_probe.py` was checked for syntax only: the e2e
   harness, and so the hub-side PDF probe, was not run. CI has not run this branch.
 
+- DOC6 (increment 328, 2026-12-01), on the maintainer's Windows 11 machine: the workspace
+  suite (desktop excluded) over 44 test binaries ran 1489 passed, 1 failed, 2 ignored; the one
+  failure was the hub's brand scan finding a product name in the new refusal's words, which
+  were changed, and the hub's suite then ran 778 passed, 0 failed (the hub's own count in
+  the first run was 777 and 1). No `DEVAGOTCHI_TEST_POSTGRES_URL`, so the store tests, the new
+  `access_documents.rs` among them, took their skip path: they compile, and only CI runs them.
+  The broker's session tests and the real child through remote envelopes
+  (`documents_account.rs`) ran and passed. `cargo fmt --check`, `cargo check --workspace
+  --all-targets`, `cargo deny check`, `api-codegen --check`, `generate-contracts --check` and
+  `bebop check --all` pass. CI has not run this branch.
+
 ## Delivery
 
-DOC0 merged as #315. This revision (research and corrections): implementation in progress.
+DOC6 (with the parity plan's P13): committed on `increment-328/account-hub-documents`, not
+pushed; no PR. DOC0 merged as #315. This revision (research and corrections): implementation in progress.
 DOC1's code half merged as #321, the font half as #322. DOC2 merged as #324. DOC5 (the PDF
 three through a hub): committed on `increment-327/documents-hub-tools`, not pushed; no PR.

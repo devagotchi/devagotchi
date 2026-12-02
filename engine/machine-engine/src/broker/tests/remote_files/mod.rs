@@ -465,3 +465,4 @@ async fn substituted_link_is_refused_before_read_or_write() {
 }
 
 mod lifecycle;
+mod sessions;
