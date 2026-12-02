@@ -16,6 +16,23 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Friendly screens and real machine readiness (increment 334, B7)
+
+- **The approval screen is Svelte.** When an AI app connects, `/oauth/authorize` shows the
+  UI's screen: the app and the account, one switch per permission with a tooltip, what it can
+  never do in a popover, and 1, 8 or 24 hours (8 chosen). The hub still checks the request,
+  the origin of the answer and that the switches and a length came with it; the server-rendered
+  page is gone.
+- **Connected apps.** `/apps` lists the AI apps connected to your account, what each may do and
+  when its session ends. Turn a switch on or off (it holds from the app's next call) or end a
+  session now; each change is recorded on your account. An app refused a tool for a switch it
+  lacks is sent here.
+- **Add a machine, guided.** `/machines/add` asks which system, gives its one line to copy,
+  says to approve the code the machine prints, and watches until the machine is online.
+- **Online means ready.** A linked machine is `online` only when its broker answers a quick
+  capability probe within 2 seconds; with its link up and its broker silent, `machines` says
+  `link_up_broker_silent` and what to do.
+
 ### The whole solo journey as one test (increment 333, plugins F7)
 
 - `tests/first_connect.py` walks what one person does, on this build, and CI's e2e job runs

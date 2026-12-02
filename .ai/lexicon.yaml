@@ -213,9 +213,21 @@ terms:
 
   - term: scope
     plain: "a switch for one kind of thing a connected AI may do"
-    means: "coarse checkable OAuth scopes chosen on the consent page and carried by the token"
-    where: [engine/hub/src/identity/model.rs]
-    also: [permission switch, "what the AI can do"]
+    means: "coarse checkable OAuth scopes chosen on the approval screen and carried by the token"
+    where: [engine/hub/src/identity/model.rs, engine/hub/src/identity/consent.rs, ui/src/routes/oauth/authorize/ApproveView.svelte]
+    also: [permission switch, "what the AI can do", consent page, approval page]
+
+  - term: connected app
+    plain: "an AI app you let into your account, which you can rein in or cut off later"
+    means: "one OAuth token family; its claim is changed on every token at once, or the family deleted, from the person's own session"
+    where: [engine/hub/src/identity/apps/http.rs, engine/hub/src/identity/accounts/oauth/connected.rs]
+    also: [connected apps, my apps, disconnect an app, "turn it on later"]
+
+  - term: online
+    plain: "a machine your AI can use right now: its broker answered a moment ago"
+    means: "the broker answered the capability probe within 2 seconds; a connected link with a silent broker is link_up_broker_silent, never online"
+    where: [engine/hub/src/machines/readiness.rs]
+    also: [ready, readiness, link_up_broker_silent, "is my machine up"]
 
   - term: AI session
     plain: "how long an AI may keep working after you approve it: 1, 8 or 24 hours"
