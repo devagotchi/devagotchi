@@ -13,32 +13,6 @@ use tokio::process::{Child, Command};
 /// The child, owned as the root of its process group.
 pub(super) struct Owned(OwnedTree);
 
-/// Sets `resource` to at most `soft` and `hard`, never above the limit this process already
-/// has (an unprivileged process may only lower a hard limit). A macro, not a function: the
-/// resource's type differs between C libraries.
-macro_rules! lower {
-    ($resource:expr, $soft:expr, $hard:expr) => {{
-        let mut current = libc::rlimit {
-            rlim_cur: 0,
-            rlim_max: 0,
-        };
-        // SAFETY: getrlimit and setrlimit are async-signal-safe and only read or write the
-        // struct on this stack frame.
-        if unsafe { libc::getrlimit($resource, &mut current) } != 0 {
-            return Err(std::io::Error::last_os_error());
-        }
-        let hard: libc::rlim_t = std::cmp::min($hard, current.rlim_max);
-        let soft: libc::rlim_t = std::cmp::min($soft, hard);
-        let next = libc::rlimit {
-            rlim_cur: soft,
-            rlim_max: hard,
-        };
-        if unsafe { libc::setrlimit($resource, &next) } != 0 {
-            return Err(std::io::Error::last_os_error());
-        }
-    }};
-}
-
 /// Starts `command` in its own process group with its limits set before it runs, and owns
 /// it. The CPU limit is the deadline rounded up plus one second (SIGXCPU), and SIGKILL a
 /// second later: a backstop should the wall-clock kill not come.

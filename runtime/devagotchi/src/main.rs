@@ -175,7 +175,7 @@ fn dunce_path(path: std::path::PathBuf) -> std::path::PathBuf {
 /// This user's broker for `devagotchi mcp`: the one answering at `<state>/endpoint`, or,
 /// when none answers, one started in the background (`devagotchi start --background`, run as
 /// its own process so the broker is not left a child of the AI client's adapter).
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn local_broker(state: &std::path::Path) -> Result<std::path::PathBuf, String> {
     if let Some(endpoint) = devagotchi_machine_engine::service::background::answering(state) {
         return Ok(endpoint);
@@ -200,7 +200,7 @@ fn local_broker(state: &std::path::Path) -> Result<std::path::PathBuf, String> {
 }
 
 /// Where no execution provider exists yet there is no broker to start.
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 fn local_broker(state: &std::path::Path) -> Result<std::path::PathBuf, String> {
     let file = state.join(devagotchi_machine_engine::service::ENDPOINT_FILE);
     match std::fs::read_to_string(&file) {

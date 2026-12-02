@@ -16,6 +16,26 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### The broker on macOS (increment 333, macOS MAC1 to MAC4)
+
+- The broker builds and runs on macOS (Apple silicon and Intel): commands, files, processes,
+  terminal sessions and the document tools, as on Linux. `devagotchi mcp` starts this user's
+  broker in the background there too, instead of answering `unsupported_platform`.
+- Linux and macOS share one POSIX core (`execution/platform/posix/`: the root's own process
+  group, `waitid` without reaping, `kill(-pgid)`, the pseudo-terminal, detached processes).
+  macOS waits for exits with kqueue (`EVFILT_PROC`, `NOTE_EXIT`), lists a group with libproc,
+  and names a held file with `fcntl(F_GETPATH)`, which answers its real path
+  (`/private/var/...`, the case it has on disk).
+- macOS does not enforce an address-space limit, so a document job's memory cap is a watchdog:
+  the broker adds up the physical footprint of the render child's group every 20 ms and kills
+  the group past the cap. An allocation can overshoot between two looks; the deadline and the
+  CPU limit stay the backstops.
+- A filesystem with no hard links is now recognised by macOS's own error numbers (`ENOTSUP`,
+  `EOPNOTSUPP`), not Linux's.
+- Not yet: a Mac cannot be installed or joined to a hub (no LaunchAgent installer, no Darwin
+  branch in `/add` and `/join`, no Apple release archive: MAC5 to MAC7). macOS is proven only
+  by CI's macOS runner; no Mac was at hand.
+
 ### One install line per system; the fonts built into the binary (increment 333)
 
 - Install with one line, from the latest GitHub release (free-edition D8): Linux

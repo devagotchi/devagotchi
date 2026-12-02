@@ -1,7 +1,7 @@
 //! Interactive operations: the input rules on every platform; programs on a pipe and on a
-//! terminal typed into for real and resized (a pseudo-terminal on Linux, a pseudo-console on
-//! Windows), and on Linux driven only by their own account (the rule is the broker's, not the
-//! platform's).
+//! terminal typed into for real and resized (a pseudo-terminal on Linux and macOS, a
+//! pseudo-console on Windows), and on Linux and macOS driven only by their own account (the
+//! rule is the broker's, not the platform's).
 
 use super::*;
 
@@ -134,7 +134,7 @@ fn typed(id: &str, who: &Caller, text: &str, keys: Vec<Key>, take_over: bool) ->
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 #[tokio::test]
 async fn a_program_on_a_pipe_reads_the_line_typed_into_it() {
     let directory = tempfile::tempdir().unwrap();
@@ -167,7 +167,7 @@ async fn a_program_on_a_pipe_reads_the_line_typed_into_it() {
     assert_eq!(late.code, "input_closed");
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 #[tokio::test]
 async fn a_shell_on_a_terminal_answers_what_is_typed_and_ends_on_ctrl_d() {
     let directory = tempfile::tempdir().unwrap();
@@ -214,7 +214,7 @@ async fn a_shell_on_a_terminal_answers_what_is_typed_and_ends_on_ctrl_d() {
     assert!(settled.state.terminal(), "{settled:?}");
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 #[tokio::test]
 async fn only_its_account_drives_it_and_two_clients_never_type_at_once() {
     let directory = tempfile::tempdir().unwrap();

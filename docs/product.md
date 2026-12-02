@@ -38,7 +38,8 @@ The hub's image is built for `linux/amd64` and `linux/arm64` (`.github/workflows
 CI's `e2e` job also starts a hub on Windows to drive its probes. That is a test setup, not a
 supported platform.
 
-macOS is a target, but it does not work today. See the table under "What works today".
+macOS is a target: its broker is built, but a Mac cannot be installed or joined yet. See the
+table under "What works today".
 
 ## Editions
 
@@ -93,7 +94,7 @@ exists and CI is set up to run it. It does not mean this check ran the test.
 |---|---|---|
 | Commands, files and processes through the hub, on Linux machines | built | `tests/e2e.py` drives `tests/adapter_probe.py` (local MCP) and `tests/hub_probe.py` (through the hub). The CI `e2e` job runs it on `ubuntu-24.04` and `ubuntu-24.04-arm` (`.github/workflows/ci.yml`). Gaps: reading PDF, DOCX and XLSX, Office writes, and `write_pdf` ([one-user edition](../.ai/dev/plans/one-user-edition.md) increments 221, 222 and 223; [parity](../.ai/docs/desktop-commander-parity.md)) |
 | The same, on Windows machines | built | Provider in `engine/machine-engine/src/execution/platform/windows.rs`. CI runs `tests/e2e.py` with the hub on `windows-2022` and `windows-2025`. `windows-11-arm` runs it with `--no-hub` |
-| macOS machines | absent | `spawn` in `engine/machine-engine/src/service/background.rs` and `serve` in `engine/machine-engine/src/service/mod.rs` return `unsupported_platform` on any OS that is not Linux or Windows. `engine/machine-engine/src/execution/platform/` has providers only for Linux (`linux`) and Windows (`windows`). `dist-workspace.toml` `targets` lists no Apple target. CI `core` on `macos-latest` builds the workspace and runs its tests, but no broker runs there: the broker binary reports `unsupported_platform` |
+| macOS machines | partial | The broker runs on macOS: `engine/machine-engine/src/execution/platform/macos/` (kqueue exits, libproc groups) on the POSIX core in `posix/`, terminal sessions, and the bounded child with a memory watchdog (`bounded/macos.rs`), so documents too ([macos.md](../.ai/dev/plans/macos.md) MAC1 to MAC4). Its tests run only on CI's `macos-latest` runner. The gap: no installer or updater for a Mac (MAC5), no Darwin branch in the hub's `/add` and `/join` (MAC6), and `dist-workspace.toml` `targets` lists no Apple target (MAC7) |
 | Docker machine join | built | `engine/hub/src/machines/join/compose.yml`, served by `engine/hub/src/machines/join/compose.rs`. Test `a_container_is_never_asked_to_update_and_is_told_how_to_move` (`engine/hub/src/machines/link/tests/container.rs`). The Docker leg of `tests/compose_join.py` (`--docker`) runs only in `.github/workflows/image.yml` |
 | Self-hosted users share one environment | local-user administration implemented; release acceptance tracked separately | `web::people` lets the owner add, edit, disable and reset local users through existing PostgreSQL accounts. `web::one_user` hides organization/invite pages and APIs in single mode. Domain and HTTP tests cover authority, versions and session revocation; hosted build separation remains open in [free edition](../.ai/dev/plans/free-edition.md) R4. |
 | AgenticFF board: claim, notes, handoff, approvals | built | `agenticff/src/tests/hosted.rs` `native_board_graph_filters_versions_handoff_and_approval_rules`; `agenticff/src/tests/approvals.rs` `an_approval_waits_for_a_person_and_records_the_verdict`. The hub serves the board tools from `engine/hub/src/agenticff/mcp/`. `tests/e2e.py` runs `tests/board_probe.py` |

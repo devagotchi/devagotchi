@@ -5,10 +5,9 @@
 //! stand-in child in `engine/machine-engine/src/broker/tests/documents.rs`; this proves the
 //! real child answers what the broker asks.
 //!
-//! Linux and Windows only, as the broker itself is (`engine/machine-engine/src/lib.rs`): macOS
-//! builds and tests the crates around it, and has no broker yet.
+//! Linux, macOS and Windows, where the broker itself is (`engine/machine-engine/src/lib.rs`).
 
-#![cfg(any(target_os = "linux", windows))]
+#![cfg(any(target_os = "linux", target_os = "macos", windows))]
 
 use std::path::Path;
 

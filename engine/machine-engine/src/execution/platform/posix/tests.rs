@@ -1,5 +1,5 @@
-//! Processes started detached (`spawn_detached`), which outlive the broker: on Linux and
-//! macOS alike.
+//! The POSIX core on the real OS, Linux and macOS alike: processes started detached
+//! (`spawn_detached`), which outlive the broker, and a program on a pseudo-terminal.
 
 use super::*;
 use crate::execution::detached::DetachedSpec;
@@ -11,7 +11,8 @@ use std::{ffi::OsString, os::fd::AsRawFd};
 #[cfg(target_os = "linux")]
 const SESSION_LINE: &str = "cut -d' ' -f6 /proc/$$/stat";
 #[cfg(target_os = "macos")]
-const SESSION_LINE: &str = "[ \"$(ps -o pgid= -p $$ | tr -d ' ')\" = \"$$\" ] && echo leader || echo member";
+const SESSION_LINE: &str =
+    "[ \"$(ps -o pgid= -p $$ | tr -d ' ')\" = \"$$\" ] && echo leader || echo member";
 
 /// Where the shell's own descriptors are listed.
 #[cfg(target_os = "linux")]
@@ -76,4 +77,30 @@ fn a_detached_process_holds_nothing_of_its_callers_and_has_a_session_of_its_own(
     let mode = std::fs::metadata(&log).unwrap().permissions().mode();
     assert_eq!(mode & 0o777, 0o600);
     drop(extra);
+}
+
+/// A program on a broker-owned pseudo-terminal: it sees the size set, the terminal is its
+/// session's controlling terminal (`/dev/tty` opens), and once it exits the master reads to an
+/// end (EIO on Linux; EIO or end of file on macOS) rather than failing.
+#[tokio::test]
+async fn a_program_on_the_terminal_sees_its_size_and_its_exit_ends_the_output() {
+    use tokio::io::AsyncReadExt;
+    let (terminal, program_side) = Terminal::open(100, 30).await.unwrap();
+    let mut command = Command::new("/bin/sh");
+    command.args(["-c", "stty size; : < /dev/tty && echo controlling; exit 0"]);
+    configure_terminal(&mut command, &program_side).unwrap();
+    drop(program_side);
+    let mut child = spawn(&mut command, Some(&terminal), false).unwrap();
+    // The broker's copies of the program side close with the command, as after any spawn.
+    drop(command);
+    let mut output = Vec::new();
+    let mut io = terminal.io();
+    tokio::time::timeout(Duration::from_secs(20), io.read_to_end(&mut output))
+        .await
+        .expect("the output ended")
+        .unwrap();
+    let text = String::from_utf8_lossy(&output);
+    assert!(text.contains("30 100"), "{text}");
+    assert!(text.contains("controlling"), "{text}");
+    assert!(child.wait().await.unwrap().success());
 }

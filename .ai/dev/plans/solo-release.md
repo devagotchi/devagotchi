@@ -30,4 +30,4 @@ before the merge.
 
 ## Delivery
 
-Planned 2026-12-02. B1 committed (cd10da1f, f59787b8); B2 in progress.
+Planned 2026-12-02. B1 committed (cd10da1f, f59787b8). B2 committed (350d1af4, MAC1; the MAC2 to MAC4 commit after it): its macOS code is proven only by the CI run after B6.
