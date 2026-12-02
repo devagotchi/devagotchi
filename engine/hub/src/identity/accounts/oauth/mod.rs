@@ -18,7 +18,9 @@ use super::*;
 use crate::{config::AiSession, store::Lookup};
 
 mod access;
+mod connected;
 mod device;
+pub use connected::Connection;
 pub use device::{DevicePoll, MACHINE_CLIENT, MachinePoll, normalize_user_code};
 
 /// A registered client.

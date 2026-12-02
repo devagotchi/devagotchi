@@ -6,6 +6,8 @@
 //!   the form it posts. The browser posts that form itself to `POST /oauth/authorize`
 //!   (`web/oauth.rs` `decide`), which reads the same switches and answers with the redirect to
 //!   the app (`connect-scopes-and-guest-merge.md` M4).
+//! - The connected apps (`identity::apps::http`): the person's AI apps, their switches and when
+//!   each session ends; changing the switches and ending a session (rule 7).
 //! - [`IDENTITY_MOVE_GUEST_PREVIEW`] and [`IDENTITY_MOVE_GUEST_CONFIRM`]: moving the guest
 //!   account a browser is signed in to into the account its proven sign-in reached (§B). The
 //!   decisions are `service::move_guest`'s; the browser needs its session and the move cookie
@@ -59,6 +61,9 @@ pub const ENDPOINTS: &[Endpoint] = &[
     IDENTITY_CONSENT_GET,
     IDENTITY_MOVE_GUEST_PREVIEW,
     IDENTITY_MOVE_GUEST_CONFIRM,
+    super::apps::http::IDENTITY_APPS_LIST,
+    super::apps::http::IDENTITY_APP_SCOPES_SET,
+    super::apps::http::IDENTITY_APP_END,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
@@ -364,6 +369,7 @@ pub async fn identity_move_guest_confirm(
 
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
+        .merge(super::apps::http::routes())
         .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
         .route(
             IDENTITY_MOVE_GUEST_PREVIEW.path,

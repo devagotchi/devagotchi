@@ -113,6 +113,13 @@ impl Scopes {
         }
     }
 
+    /// A connected app's switches set again by its person (rule 7): exactly `on`, its refresh
+    /// kept as it was. Unlike [`Scopes::narrowed`] this may turn a switch back on: the person
+    /// owns the account the app acts as, and turns on later what they left off at Connect.
+    pub fn switched(&self, on: &[Scope]) -> Self {
+        Self::of(on.to_vec(), self.offline)
+    }
+
     /// The claim a token family keeps and the token endpoint answers with (RFC 6749 §3.3):
     /// each scope by name, then `offline_access` when it was asked for.
     pub fn claim(&self) -> String {

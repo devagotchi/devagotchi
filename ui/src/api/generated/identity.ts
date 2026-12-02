@@ -3,6 +3,35 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**  What a change answers: what the account's chain recorded (ui.md U11), and the apps now. */
+export type AppChanged = {
+	/**  The line on the account's chain: "Claude: machines.run, approvals". */
+	recorded: string,
+	apps: ConnectedApps,
+};
+
+/**  `POST /api/v1/identity/apps/end`: end a connection's session now. */
+export type AppEnd = {
+	id: string,
+};
+
+/**  `POST /api/v1/identity/apps/scopes`: the switches a connection holds from now on. */
+export type AppScopesSet = {
+	id: string,
+	/**  Every switch left on; the others are off. */
+	scopes: Scope[],
+};
+
+/**  One switch of a connected app. */
+export type AppSwitch = {
+	id: Scope,
+	/**  The switch's words. */
+	label: string,
+	/**  Its tooltip. */
+	tip: string,
+	on: boolean,
+};
+
 /**
  *  The approval form: posted by the browser itself (not `fetch`), so the hub's answer, a
  *  redirect to the app, is followed where the person is.
@@ -80,6 +109,29 @@ export type ClashChoice =
 "keep_both";
 
 export type ClashKind = "machine" | "board";
+
+/**  One connection: what one Connect started, with every token its refreshes made since. */
+export type ConnectedApp = {
+	/**  What a change names it by. */
+	id: string,
+	/**  The name the app registered with: "Claude". */
+	name: string,
+	/**  All five switches, each on when the app holds it, with its words. */
+	switches: AppSwitch[],
+	/**  When it last refreshed its tokens: about when it was last at work. */
+	active_at: string,
+	/**
+	 *  When the session its person chose ends; `null` for a terminal's sign-in, which ends
+	 *  only when it goes unused.
+	 */
+	session_ends_at: string | null,
+};
+
+/**  `GET /api/v1/identity/apps`: the AI apps connected to the signed-in person's account. */
+export type ConnectedApps = {
+	/**  Each live connection, the latest used first. */
+	apps: ConnectedApp[],
+};
 
 /**
  *  `GET /api/v1/identity/consent`: what the connect screen shows a person before they let
@@ -239,4 +291,25 @@ export const identityMoveGuestConfirm: Endpoint<MoveGuestConfirm, MoveGuestRecei
   method: "POST",
   path: "/api/v1/identity/move-guest",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
+};
+/** `GET /api/v1/identity/apps` */
+export const identityAppsList: Endpoint<void, ConnectedApps> = {
+  name: "identity_apps_list",
+  method: "GET",
+  path: "/api/v1/identity/apps",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
+};
+/** `POST /api/v1/identity/apps/scopes` */
+export const identityAppScopesSet: Endpoint<AppScopesSet, AppChanged> = {
+  name: "identity_app_scopes_set",
+  method: "POST",
+  path: "/api/v1/identity/apps/scopes",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
+};
+/** `POST /api/v1/identity/apps/end` */
+export const identityAppEnd: Endpoint<AppEnd, AppChanged> = {
+  name: "identity_app_end",
+  method: "POST",
+  path: "/api/v1/identity/apps/end",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
 };

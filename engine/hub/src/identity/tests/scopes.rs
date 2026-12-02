@@ -179,7 +179,7 @@ fn a_token_without_files_is_refused_every_file_tool_with_where_to_turn_it_on() {
                 refusal.message,
                 "This app was not allowed to read and change files on your machines."
             );
-            assert_eq!(refusal.next, "https://hub.test/account#apps");
+            assert_eq!(refusal.next, "https://hub.test/apps");
         }
     }
     assert!(scopes.allows("run") && scopes.allows("board_list"));

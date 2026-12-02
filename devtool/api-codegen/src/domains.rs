@@ -15,7 +15,11 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
                 .register::<identity::MoveGuestConfirm>()
-                .register::<identity::MoveGuestReceipt>())
+                .register::<identity::MoveGuestReceipt>()
+                .register::<identity::ConnectedApps>()
+                .register::<identity::AppScopesSet>()
+                .register::<identity::AppEnd>()
+                .register::<identity::AppChanged>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;

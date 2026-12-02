@@ -90,8 +90,9 @@ pub fn supported() -> Vec<&'static str> {
 /// The refusal a call outside its token's scopes gets, as a tool execution error.
 pub const SCOPE_MISSING: &str = "scope_missing";
 
-/// Where, on this hub, a person turns an app's switches on: the account's connected apps.
-pub const APPS_PATH: &str = "/account#apps";
+/// Where, on this hub, a person turns an app's switches on: their connected apps
+/// (`ui/src/routes/(app)/apps/`, `identity::apps`).
+pub const APPS_PATH: &str = "/apps";
 
 /// The words a person reads for one switch.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -269,6 +270,10 @@ pub fn needs(tool: &str) -> Option<Needs> {
         .map(|(_, needs)| *needs)
 }
 
+/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
+pub use super::apps::model::{
+    AppChanged, AppEnd, AppScopesSet, AppSwitch, ConnectedApp, ConnectedApps,
+};
 /// The consent JSON's wire types live in `identity::consent`; the codegen reads them here.
 pub use super::consent::{
     ApprovalForm, AuthorizeQuery, ConsentAnswer, ConsentScope, FormField, SessionHours,

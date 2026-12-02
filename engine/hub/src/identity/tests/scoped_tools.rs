@@ -65,7 +65,7 @@ async fn a_token_without_files_sees_no_file_tool_and_is_refused_one_with_where_t
         refusal["message"],
         "This app was not allowed to read and change files on your machines."
     );
-    assert_eq!(refusal["next"], format!("{}/account#apps", hub.url));
+    assert_eq!(refusal["next"], format!("{}/apps", hub.url));
     let whoami: Value =
         devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(
