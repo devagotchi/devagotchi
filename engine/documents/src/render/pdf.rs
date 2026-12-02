@@ -1,5 +1,6 @@
 //! The PDF jobs as the render child runs them: the frame's named files to the `crate::pdf`
-//! verbs and back. The fonts are read here, from the pack the job's `setup` points to.
+//! verbs and back. The fonts are the embedded pack's, plus any directories the job's `setup`
+//! adds.
 
 use std::path::PathBuf;
 
@@ -13,12 +14,13 @@ use crate::pdf::read::{self, Ask};
 use crate::pdf::world::Day;
 use crate::pdf::write::{self, ROLES, Write};
 
-/// What a job that sets text needs from the broker: where the font pack may be (in search
-/// order) and today's date (this crate reads no clock, pattern D2).
+/// What a job that sets text needs from the broker: the directories whose faces are added to
+/// the embedded pack (`documents.fonts_dirs`) and today's date (this crate reads no clock,
+/// pattern D2).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Setup {
-    pub fonts: Vec<String>,
+    pub fonts_dirs: Vec<String>,
     pub today: Day,
 }
 
@@ -98,10 +100,10 @@ fn text(bytes: &[u8], what: &str) -> BridgeResult<String> {
         .map_err(|_| BridgeError::new("invalid_request", format!("the {what} is not UTF-8 text")))
 }
 
-/// The pack's faces for a PDF's text, from the first place in `setup` that holds a pack.
+/// The faces for a PDF's text: the embedded pack's, then those `setup` adds.
 fn faces(setup: &Setup) -> BridgeResult<Vec<(Face, Vec<u8>)>> {
-    let order: Vec<PathBuf> = setup.fonts.iter().map(PathBuf::from).collect();
-    fonts::read_faces(&fonts::find(&order)?, &ROLES)
+    let added: Vec<PathBuf> = setup.fonts_dirs.iter().map(PathBuf::from).collect();
+    Ok(fonts::read_faces(&fonts::load(&added)?, &ROLES))
 }
 
 /// The markdown images the frame carries, by the path the markdown names.

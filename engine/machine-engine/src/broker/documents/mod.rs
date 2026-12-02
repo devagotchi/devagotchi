@@ -320,20 +320,12 @@ impl Broker {
         Ok((program, vec![OsString::from("render")], Vec::new()))
     }
 
-    /// What a job that sets text needs: where the font pack may be, and today's date.
-    fn setup(&self, program: &Path) -> Setup {
-        let configured: Vec<PathBuf> = self
-            .shared
-            .config
-            .documents
-            .fonts_dirs
-            .iter()
-            .map(PathBuf::from)
-            .collect();
-        let order = devagotchi_documents::fonts::search_order(&configured, None, program.parent());
+    /// What a job that sets text needs: the operator's added font directories (the pack
+    /// itself is built into the render child), and today's date.
+    fn setup(&self) -> Setup {
         let (year, month, day) = trace::today();
         Setup {
-            fonts: order.iter().map(|dir| dir.display().to_string()).collect(),
+            fonts_dirs: self.shared.config.documents.fonts_dirs.clone(),
             today: devagotchi_documents::pdf::world::Day {
                 year: year as i32,
                 month: month as u8,

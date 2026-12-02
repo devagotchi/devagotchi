@@ -1,7 +1,8 @@
 # Changelog
 
 Releases are the operator's act: a tag `vX.Y.Z` on `main` runs `.github/workflows/release.yml`
-(cargo-dist: archives for x86_64/aarch64 Linux and Windows, installers, GitHub attestations).
+(cargo-dist: archives for x86_64/aarch64 Linux and Windows, GitHub attestations; our two
+installers and `SHA256SUMS` beside them).
 The version in `Cargo.toml` is bumped by the operator in the same commit as this file's next
 heading. Agents draft the fragments below; they never tag.
 
@@ -14,6 +15,35 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 ([.ai/project.json](.ai/project.json)); this tag is a public pre-release a solo user can
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
+
+### One install line per system; the fonts built into the binary (increment 333)
+
+- Install with one line, from the latest GitHub release (free-edition D8): Linux
+  `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`,
+  Windows (PowerShell)
+  `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`.
+  Each release publishes our installers (`install-devagotchi.sh`, `install-devagotchi.ps1`),
+  stamped with its version, and `SHA256SUMS` over every archive and both installers. Run with
+  no arguments, the installer installs that release for the user who runs it (no sudo, no
+  administrator), checks the archive against `SHA256SUMS`, starts the broker now and with the
+  computer, and runs `devagotchi setup` for every AI client it finds. cargo-dist's own shell
+  and PowerShell installers (`devagotchi-installer.sh`, `.ps1`) are gone: there is one way in.
+- Behaviour that changed with it: the program now lives where our installers put it (Linux
+  `~/.local/share/devagotchi`, linked on `~/.local/bin`; Windows `%LOCALAPPDATA%\Devagotchi`),
+  not in `~/.local/bin` alone, and the installers no longer edit shell startup files or the
+  user `Path`. The broker is the installer's service, started with the computer, with
+  `exec_policy` `account` as before. The Windows line runs in PowerShell only. `--version` from GitHub (both
+  installers) checks `SHA256SUMS` instead of each archive's `.sha256`, so it installs only
+  releases that have one.
+- `install-devagotchi.sh` run as `curl … | sh` works where `sh` is dash: its first part is
+  POSIX sh, and fetches its release's own copy (checked against `SHA256SUMS`) to run with bash,
+  so the self-update keeps a real file.
+- The font pack is built into the `devagotchi` binary (documents DOC1c): every way of getting it
+  (our installers, an archive unpacked by hand, the image, a self-update, a source build) can
+  write a PDF. `documents.fonts_dirs` in `broker.json` now adds packs to the built-in one and
+  never replaces it; a directory there that is not a pack is refused `fonts_missing`. The
+  installers, the release archives and the hub image no longer carry a `fonts/` directory, and
+  `DEVAGOTCHI_FONTS_DIR` and `/usr/share/devagotchi/fonts` are no longer looked at.
 
 ### read_file reads PDF, Excel and Word documents (increment 332)
 

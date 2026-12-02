@@ -62,8 +62,9 @@ pub struct DocumentSettings {
     /// default `DEFAULT_RENDER_MEMORY_MIB`.
     #[serde(default = "settings::default_documents_memory_mib")]
     pub memory_mib: u64,
-    /// Directories searched for the font pack before the built-in places, in order (at most
-    /// [`MAX_FONTS_DIRS`]; default none).
+    /// Directories whose packs (`fonts.json` and the faces it lists) add faces to the one
+    /// built into the binary, in order; they never replace it (at most [`MAX_FONTS_DIRS`];
+    /// default none).
     #[serde(default)]
     pub fonts_dirs: Vec<String>,
     /// Whether the machine's own fonts may fill in what the pack lacks (default true).

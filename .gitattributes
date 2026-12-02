@@ -7,6 +7,6 @@
 # - the compose file a Docker machine joins with is served as its bytes are.
 engine/hub/src/machines/join/*.yml text eol=lf
 # Files that ship exactly as their upstream released them are never converted at all:
-# - the font pack (its fonts, their license texts, fonts.json), copied into every release
-#   archive and image, so a build from any checkout carries the same bytes.
+# - the font pack (its fonts, their license texts, fonts.json), built into the binary
+#   (engine/documents/src/fonts), so a build from any checkout carries the same bytes.
 engine/documents/fonts/** -text

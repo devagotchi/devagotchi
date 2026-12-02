@@ -90,9 +90,6 @@ account_config.write_text(json.dumps({
     "output_limit_bytes": 262144,
     "max_operations": 64,
     "max_concurrent": 4,
-    # The PDF tools set text in the repository's font pack (a built binary has none beside
-    # it; an install puts it at share/devagotchi/fonts): tests/adapter_documents_probe.py.
-    "documents": {"fonts_dirs": [str(HERE.parent / "engine" / "documents" / "fonts")]},
 }))
 processes = []
 

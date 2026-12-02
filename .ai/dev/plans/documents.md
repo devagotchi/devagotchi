@@ -73,7 +73,8 @@
 - `engine/machine-engine/src/files/write/mod.rs`: a `pub(crate)` put-bytes commit factored out
   of `replace()`, without the 32 KiB inline cap, still checking `expected_sha256`.
 - `runtime/devagotchi/src/main.rs`: `Some("render")`, kept out of `USAGE`, with a test.
-- Delivery of the pack: dist's `include` (`runtime/devagotchi/Cargo.toml`
+- Delivery of the pack (replaced by DOC1c, the pack embedded; kept as the record of what
+  increment 322 built): dist's `include` (`runtime/devagotchi/Cargo.toml`
   `[package.metadata.dist]`, where the repo keeps its dist package settings), which puts it at
   the archive's top as `fonts/` beside the binary (an include keeps its directory's name, so
   `share/devagotchi/fonts` cannot be made by `include` alone); `deploy/linux/install-devagotchi.sh`
@@ -126,6 +127,32 @@
   `engine/documents/fonts/web/` when the UI uses them.
 - Acceptance: a binary copied alone to an empty directory renders a PDF with every role's
   font (DOC2's tests); the release binary's size before and after is recorded here.
+- State: built on `increment-333/fonts-embedded-one-install` (local commit, not pushed), with
+  free-edition D8.
+  - Done: `src/fonts/mod.rs` embeds `fonts.json` (`include_str!`), the eleven faces it lists
+    (`include_bytes!`, `EMBEDDED_FILES`) and the three license texts (`LICENSES`, so the
+    binary that carries the fonts carries their licenses); `fonts::embedded()` is the built-in
+    pack, `fonts::load(added)` the built-in faces then each `documents.fonts_dirs` pack's
+    (an added pack need not cover every role; a directory that is not a pack is refused
+    `fonts_missing`, a broken one `fonts_damaged`), and `read_faces` serves bytes, never
+    paths. The render frame's `Setup.fonts` became `Setup.fonts_dirs`, the operator's added
+    directories only; the broker no longer passes its own program's directory. Removed:
+    `BUILT_IN`, `search_order`, `locate`, `find`, `Pack::dir`/`path`, `WEB_DIR` (nothing in
+    the binary serves the woff2 copies, so `web/` is not embedded); dist's `include`;
+    `install_fonts` and `Install-FontPack` and their checks in both `ci-install-check`
+    scripts; the Dockerfile's copy; the archives' `fonts/` in `tests/machine_update_probe.py`;
+    `tests/e2e.py`'s `documents.fonts_dirs`, and `tests/pdf_broker`'s. The `fonts_missing`
+    and `fonts_damaged` refusals now name the operator's added directories (contracts'
+    `next`).
+  - Acceptance test: `runtime/devagotchi/tests/render_child.rs`
+    `the_binary_alone_in_an_empty_directory_renders_a_pdf_in_the_built_in_fonts` copies the
+    built `devagotchi` alone into an empty temporary directory, checks the copy holds bytes
+    of a face of every role (text, math, mono, ui), runs `render` there with no font
+    directory, and reads the PDF's font dictionaries (lopdf, dev-only, the crate's own pin):
+    Libertinus Serif regular, italic and bold, and DejaVu Sans Mono. The PDF writer sets no
+    math (markdown math stays text, `src/markdown/`) and the UI role is not a PDF's, so those two
+    are proven built in by their bytes, not by a rendered page.
+  - Binary size: see Verification receipts (DOC1c).
 
 ### DOC2: PDF (`read_pdf`, `write_pdf`, `edit_pdf`), local surface
 
@@ -177,9 +204,10 @@
     `use_document_tool` code. The pack is found with `fonts::find`, which is DOC1's
     `fonts::locate` and `fonts::load` unchanged, over DOC1's `fonts::search_order`; the pack
     is to be embedded in the binary in a change of its own, so nothing new is built on the
-    install paths.
-  - Not done here: the `DEVAGOTCHI_FONTS_DIR` read (the broker passes the configured
-    directories and the binary's own; no entry point reads the variable yet);
+    install paths. (DOC1c did: `fonts::load` is now the embedded pack plus
+    `documents.fonts_dirs`.)
+  - Not done here: the `DEVAGOTCHI_FONTS_DIR` read (dropped at DOC1c: the pack is built
+    in, and `documents.fonts_dirs` adds to it);
     `documents.system_fonts` is not used (the pack alone sets text, so a script the pack
     lacks, CJK for one, has no glyphs); `get_file_info` adding pages (D1); markdown images
     named with backslashes (markdown reads `\` as an escape: write `/`). The hub tools and
@@ -650,6 +678,8 @@
 
 ## Delivery
 
+DOC1c (the fonts embedded, with free-edition D8): committed on
+`increment-333/fonts-embedded-one-install`, the integration branch, not pushed; no PR.
 DOC7 (`read_file` reads documents, on every surface): committed on
 `increment-332/read-file-documents`, not pushed; no PR.
 DOC4 (Word, on every surface): committed on `increment-331/documents-word`, not pushed; no PR.

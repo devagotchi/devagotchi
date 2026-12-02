@@ -28,6 +28,14 @@
 #   sudo ./install-devagotchi.sh --uninstall                     # ./install-devagotchi.sh --uninstall: the user scope's
 #   ./install-devagotchi.sh --print-target                       # the release build this machine takes
 #
+# The one line (free-edition D8), this script as a release asset, with no arguments:
+#   curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh
+# installs that release for the user who runs it (no sudo), starts the broker now and with the
+# computer, and runs `devagotchi setup` for every AI client it finds. The release's copy knows
+# its own version (RELEASE below, set by scripts/stage-downloads.sh --release), fetches the
+# archive for this machine from the same release and checks it against the release's
+# SHA256SUMS. DEVAGOTCHI_DOWNLOAD_URL replaces the release's download address (tests).
+#
 # --connect joins with no code: the machine shows a code and the hub's /device page, its
 # person approves it there in the browser where they are signed in, and the link enrolls with
 # the join code the hub then issues their account (`devagotchi link connect`).
@@ -45,8 +53,48 @@
 # (root-owned in the system scope); <prefix>/current points at one of them, so a rollback is one
 # re-run with the previous --version. Releases exist for x86_64 and aarch64 (64-bit ARM).
 # shellcheck disable=SC2016  # the `sh -c '...'` scripts take their arguments as $1 and $2
+# The release this copy belongs to: empty in the repository; the version on a release's copy.
+RELEASE=''
+# `curl … | sh`: sh may be dash, which cannot run the rest of this file, and a script read from
+# a pipe is no file the self-update can keep. So this much is POSIX sh: a file of this script
+# runs again under bash; one that came through a pipe fetches its release's own copy, checks it
+# against SHA256SUMS and runs that.
+if [ -z "${BASH_VERSION:-}" ] || [ ! -f "$0" ] || case ${0##*/} in sh|bash|dash|ash|ksh|-sh|-bash) true ;; *) false ;; esac; then
+    if [ -f "$0" ] && ! { case ${0##*/} in sh|bash|dash|ash|ksh|-sh|-bash) true ;; *) false ;; esac; }; then
+        command -v bash >/dev/null 2>&1 || { echo "install-devagotchi: needs bash" >&2; exit 1; }
+        exec bash "$0" "$@"
+    fi
+    [ -n "$RELEASE" ] || { echo "install-devagotchi: save this script as a file and run it with bash" >&2; exit 1; }
+    for tool in bash curl sha256sum mktemp; do
+        command -v "$tool" >/dev/null 2>&1 || { echo "install-devagotchi: needs $tool" >&2; exit 1; }
+    done
+    base=${DEVAGOTCHI_DOWNLOAD_URL:-https://github.com/devagotchi/devagotchi/releases/download/v$RELEASE}
+    proto='=https'
+    case $base in http://127.0.0.1[:/]*|http://localhost[:/]*) proto='=http,https' ;; esac
+    fetched=$(mktemp -d) || exit 1
+    if ! curl --proto "$proto" --tlsv1.2 -fsSL -o "$fetched/install-devagotchi.sh" "$base/install-devagotchi.sh" \
+        || ! curl --proto "$proto" --tlsv1.2 -fsSL -o "$fetched/SHA256SUMS" "$base/SHA256SUMS"; then
+        rm -rf "$fetched"
+        echo "install-devagotchi: could not download the installer of $RELEASE from $base" >&2
+        exit 1
+    fi
+    if ! (cd "$fetched" && grep '[ *]install-devagotchi\.sh$' SHA256SUMS | sha256sum -c --status -); then
+        rm -rf "$fetched"
+        echo "install-devagotchi: the installer from $base does not match its SHA256SUMS; nothing installed" >&2
+        exit 1
+    fi
+    # The pipe is this script's own text: the installer reads from the terminal, if any.
+    if (exec </dev/tty) 2>/dev/null; then input=/dev/tty; else input=/dev/null; fi
+    bash "$fetched/install-devagotchi.sh" "$@" <"$input"
+    status=$?
+    rm -rf "$fetched"
+    exit "$status"
+fi
 set -euo pipefail
 umask 022
+# No arguments: the one line, for a person (setup at the end).
+ONE_LINE=0
+[ $# -gt 0 ] || ONE_LINE=1
 
 REPO=devagotchi/devagotchi
 # The release build for this machine: the kernel's architecture, and a 64-bit userland (a
@@ -140,6 +188,9 @@ case $PREFIX in /*) ;; *) die "--prefix must be absolute" ;; esac
 [ -z "$VERSION" ] || [[ $VERSION =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "--version $VERSION is not a version"
 case $ROLE in machine|hub) ;; *) die "--role must be machine or hub" ;; esac
 case $EXEC_POLICY in ''|granted|account) ;; *) die "--exec-policy must be granted or account" ;; esac
+# The one line's broker runs what its user can, as `devagotchi start`'s and the hub's /add
+# line's do (a new config only; an existing broker.json is kept).
+[ $ONE_LINE = 0 ] || EXEC_POLICY=account
 if [ "$ROLE" = hub ]; then
     { [ -z "$HUB$DEVICE" ] && [ $ENROLL = 0 ] && [ $CONNECT = 0 ]; } || die "--hub, --device, --enroll and --connect belong to the machine role"
     [ -z "$PUBLIC_URL" ] || [[ $PUBLIC_URL =~ ^https?://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] \
@@ -192,20 +243,6 @@ fi
 # install(1): root's ownership in the system scope, the user's own in the user scope.
 own_install() {
     if [ "$SCOPE" = system ]; then install -o root -g root "$@"; else install "$@"; fi
-}
-# install_fonts FROM DEST: the font pack the document jobs use (engine/documents/fonts), from
-# FROM (the directory holding its fonts.json) to DEST/share/devagotchi/fonts, beside the binary
-# where `devagotchi render` looks for it, owned as the binaries are. No FROM: said, not fatal.
-install_fonts() {
-    local from=$1 to=$2/share/devagotchi/fonts rel
-    if [ -z "$from" ] || [ ! -f "$from/fonts.json" ]; then
-        echo "    no font pack beside the binaries: document jobs use documents.fonts_dirs or DEVAGOTCHI_FONTS_DIR"
-        return 0
-    fi
-    own_install -d -m 0755 "$to"
-    while IFS= read -r rel; do own_install -d -m 0755 "$to/$rel"; done < <(cd "$from" && find . -mindepth 1 -type d -printf '%P\n')
-    while IFS= read -r rel; do own_install -m 0644 "$from/$rel" "$to/$rel"; done < <(cd "$from" && find . -type f -printf '%P\n')
-    echo "    font pack: $to"
 }
 # The user scope with no systemd user manager runs the broker and the link in the background:
 # start_background NAME LOG COMMAND... (its pid kept in RUN_DIR), stop_background NAME.
@@ -339,6 +376,8 @@ if [ $APPLY_UPDATE = 1 ]; then
     exit 1
 fi
 
+# A release's copy installs its own release unless told otherwise.
+if [ -z "$VERSION" ] && [ -z "$BIN_DIR" ] && [ -n "$RELEASE" ]; then VERSION=$RELEASE; fi
 [ -n "$VERSION" ] || [ -n "$BIN_DIR" ] || [ -L "$PREFIX/current" ] \
     || die "give --version or --bin-dir for the first install"
 
@@ -398,25 +437,33 @@ if [ -n "$BIN_DIR" ]; then
         [ -f "$BIN_DIR/$bin" ] || die "missing $BIN_DIR/$bin (cargo build --locked --bins)"
         own_install -m 0755 "$BIN_DIR/$bin" "$dest/$bin"
     done
-    # An installed version directory (a rollback) or a staged build carries the pack there.
-    install_fonts "$BIN_DIR/share/devagotchi/fonts" "$dest"
 elif [ -n "$VERSION" ]; then
     need_target
     step "Devagotchi $VERSION for $TARGET"
     dest=$PREFIX/versions/$VERSION
     work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+    # The release: its archives and SHA256SUMS, which lists every archive and both installers
+    # (scripts/stage-downloads.sh --release). --artifact-dir: an archive and its .sha256, as
+    # the hub's join script and the link's update hand them over.
+    base=${DEVAGOTCHI_DOWNLOAD_URL:-https://github.com/$REPO/releases/download/v$VERSION}
+    proto='=https'
+    case $base in http://127.0.0.1[:/]*|http://localhost[:/]*) proto='=http,https' ;; esac
     for app in "${BINARIES[@]}"; do
         archive=$app-$TARGET.tar.xz
-        for name in "$archive" "$archive.sha256"; do
-            if [ -n "$ARTIFACT_DIR" ]; then
-                cp "$ARTIFACT_DIR/$name" "$work/$name"
-            else
-                command -v curl >/dev/null || die "missing curl (or pass --artifact-dir)"
-                curl --proto '=https' --tlsv1.2 -fsSL -o "$work/$name" \
-                    "https://github.com/$REPO/releases/download/v$VERSION/$name"
+        if [ -n "$ARTIFACT_DIR" ]; then
+            cp "$ARTIFACT_DIR/$archive" "$ARTIFACT_DIR/$archive.sha256" "$work/"
+            expected=$(cut -d' ' -f1 < "$work/$archive.sha256" | tr 'A-F' 'a-f')
+        else
+            command -v curl >/dev/null || die "missing curl (or pass --artifact-dir)"
+            if [ ! -f "$work/SHA256SUMS" ]; then
+                curl --proto "$proto" --tlsv1.2 -fsSL -o "$work/SHA256SUMS" "$base/SHA256SUMS" \
+                    || die "could not download SHA256SUMS from $base"
             fi
-        done
-        expected=$(cut -d' ' -f1 < "$work/$archive.sha256" | tr 'A-F' 'a-f')
+            curl --proto "$proto" --tlsv1.2 -fsSL -o "$work/$archive" "$base/$archive" \
+                || die "could not download $archive from $base"
+            expected=$(awk -v file="$archive" '$2 == file || $2 == "*" file { print $1 }' "$work/SHA256SUMS" | tr 'A-F' 'a-f')
+            [ -n "$expected" ] || die "SHA256SUMS at $base lists no $archive"
+        fi
         actual=$(sha256sum "$work/$archive" | cut -d' ' -f1)
         [ "$expected" = "$actual" ] || die "checksum mismatch for $archive: expected $expected, got $actual"
         echo "    sha256 ok: $archive"
@@ -435,9 +482,6 @@ elif [ -n "$VERSION" ]; then
         [ -n "$found" ] || die "$bin is not in the release archives"
         own_install -m 0755 "$found" "$dest/$bin"
     done
-    # The release archive carries the pack as fonts/ beside the binary (dist's include).
-    pack=$(find "$work" -type f -name fonts.json | head -n 1)
-    install_fonts "${pack%/fonts.json}" "$dest"
 else
     dest=$(readlink -f "$PREFIX/current")
     VERSION=$(basename "$dest")
@@ -941,6 +985,20 @@ systemctl daemon-reload
 systemctl enable devagotchi-update.path >/dev/null 2>&1
 systemctl start devagotchi-update.path
 echo "    devagotchi-update.path watches $LINK_STATE/update-request.json; $PREFIX/libexec/install-devagotchi.sh applies it"
+fi
+
+# ------------------------------------------------------------------ AI clients
+# The one line ends with `devagotchi setup`: every AI client found here gets the MCP server
+# `devagotchi`. Not finding one is said, not fatal: the machine is installed.
+if [ $ONE_LINE = 1 ] && [ "$SCOPE" = user ]; then
+    step "Your AI clients (devagotchi setup)"
+    if ! "$PREFIX/current/devagotchi" setup </dev/null; then
+        echo "    setup did not finish (above); once your AI client is installed, run: devagotchi setup"
+    fi
+elif [ $ONE_LINE = 1 ]; then
+    echo
+    echo "    As root this installed a server for the account $ACCOUNT; each person whose AI clients"
+    echo "    should use a machine installs it as themselves (the same line, without sudo)."
 fi
 
 step "Done"

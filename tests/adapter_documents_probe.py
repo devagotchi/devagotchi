@@ -1,6 +1,6 @@
 """The PDF, Excel and Word tools through `devagotchi mcp`, on a broker whose render child is the same binary
-(`devagotchi render`) and whose font pack is the repository's (`documents.fonts_dirs`, set by
-tests/e2e.py). Every file is made here, in the probe's own workspace."""
+(`devagotchi render`), whose font pack is built in. Every file is made here, in the probe's own
+workspace."""
 import os
 
 

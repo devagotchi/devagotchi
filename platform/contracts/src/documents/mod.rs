@@ -266,7 +266,7 @@ impl DocumentRefusal {
             // Documents commit through the file domain's write, so its busy refusal reaches here.
             crate::REFUSAL_FILE_BUSY => Some(crate::FILE_BUSY_NEXT.to_owned()),
             REFUSAL_FONTS_MISSING | REFUSAL_FONTS_DAMAGED => Some(
-                "The machine's font pack is missing or broken: ask the machine's operator to reinstall Devagotchi, or to name the pack's directory in broker.json's documents.fonts_dirs."
+                "A font directory the machine's operator added in broker.json's documents.fonts_dirs is missing or broken: ask them to fix or remove it (the built-in fonts need nothing)."
                     .to_owned(),
             ),
             _ => None,

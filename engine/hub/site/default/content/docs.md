@@ -50,6 +50,14 @@ starts the broker and its link, now and with the computer (on Linux through a sy
 service; where the system lets a user's services run with nobody logged in, from boot).
 Nothing on the machine listens on the network.
 
+## One computer, without a hub
+
+{product} also works on one computer alone, for the AI apps on it, with no hub and no
+account. On Linux, in a terminal: `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`. On Windows, in PowerShell: `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`.
+Either installs the latest release for the user who runs it, after checking it against the
+release's `SHA256SUMS`, starts the broker now and with the computer, and sets up the AI apps
+it finds there (Claude Code, Codex, Claude Desktop).
+
 ## For AI agents
 
 [/llms.txt](/llms.txt) says what this hub is and the steps an AI follows to give its user a

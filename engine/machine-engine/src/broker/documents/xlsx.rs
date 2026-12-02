@@ -120,7 +120,7 @@ impl Broker {
         let job = Job::XlsxWrite {
             literal_strings: input.literal_strings,
             sheet,
-            today: self.setup(&program.0).today,
+            today: self.setup().today,
         };
         let (answer, mut files) = self
             .render(&program, &job, &[(sent_name.to_owned(), sent)], &deadline)

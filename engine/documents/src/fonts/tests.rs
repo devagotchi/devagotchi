@@ -1,23 +1,28 @@
-//! The committed pack loads; and a pack built in a temporary directory from made-up bytes,
-//! for what a broken one is refused with (the checks are on paths and roles, so no real font
-//! is needed).
+//! The embedded pack is the committed one and covers every role; and an added pack built in a
+//! temporary directory from made-up bytes, for what a broken one is refused with (the checks
+//! are on paths and roles, so no real font is needed).
 
 use super::*;
 
 const FAKE_FONT: &[u8] = b"OTTO not a real font";
 
-/// A pack of one face per role, written into `dir`, with `edit` applied to its manifest first.
-fn pack(dir: &Path, edit: impl FnOnce(&mut Manifest)) {
+fn committed() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts")
+}
+
+/// A pack of one face per role in `roles`, written into `dir`, with `edit` applied to its
+/// manifest first.
+fn pack(dir: &Path, roles: &[Role], edit: impl FnOnce(&mut Manifest)) {
     let mut faces = Vec::new();
-    for role in Role::ALL {
+    for role in roles {
         std::fs::create_dir_all(dir.join(role.folder())).unwrap();
         let file = format!("{}/Face.otf", role.folder());
         std::fs::write(dir.join(&file), FAKE_FONT).unwrap();
         faces.push(Face {
             file,
-            family: "Libertinus Serif".into(),
+            family: "Added Face".into(),
             style: Style::Regular,
-            role,
+            role: *role,
         });
     }
     let mut manifest = Manifest { faces };
@@ -30,52 +35,80 @@ fn pack(dir: &Path, edit: impl FnOnce(&mut Manifest)) {
 }
 
 #[test]
-fn the_committed_pack_loads_and_covers_every_role() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fonts");
-    let pack = load(&dir).unwrap();
+fn the_embedded_pack_is_the_committed_one_and_covers_every_role() {
+    let pack = embedded().unwrap();
     for role in Role::ALL {
         assert!(pack.faces(role).count() > 0, "no {} face", role.folder());
     }
-    for license in [
-        "Libertinus-OFL.txt",
-        "DejaVu-LICENSE.txt",
-        "Inter-LICENSE.txt",
-    ] {
-        assert!(dir.join("LICENSES").join(license).is_file(), "{license}");
+    let listed: Manifest =
+        serde_json::from_slice(&std::fs::read(committed().join(MANIFEST)).unwrap()).unwrap();
+    let mut built_in: Vec<&str> = EMBEDDED_FILES.iter().map(|(file, _)| *file).collect();
+    let mut on_disk: Vec<&str> = listed.faces.iter().map(|face| face.file.as_str()).collect();
+    built_in.sort_unstable();
+    on_disk.sort_unstable();
+    assert_eq!(
+        built_in, on_disk,
+        "EMBEDDED_FILES and fonts.json list different files"
+    );
+    for (file, bytes) in EMBEDDED_FILES {
+        assert_eq!(
+            bytes,
+            std::fs::read(committed().join(file)).unwrap(),
+            "{file}"
+        );
     }
+    for (name, text) in LICENSES {
+        let path = committed().join("LICENSES").join(name);
+        // The text as committed, whatever line endings this checkout gave it (`-text` keeps
+        // upstream's).
+        assert_eq!(text.as_bytes(), std::fs::read(&path).unwrap(), "{name}");
+    }
+    let licenses = std::fs::read_dir(committed().join("LICENSES"))
+        .unwrap()
+        .count();
+    assert_eq!(licenses, LICENSES.len(), "a license file is not built in");
 }
 
 #[test]
-fn a_pack_whose_files_are_there_loads_and_serves_faces_by_role() {
-    let dir = tempfile::tempdir().unwrap();
-    pack(dir.path(), |_| {});
-    let loaded = load(dir.path()).unwrap();
-    let text: Vec<_> = loaded.faces(Role::Text).collect();
-    assert_eq!(text.len(), 1);
-    assert_eq!(text[0].file, "text/Face.otf");
-    assert!(loaded.path(text[0]).is_file());
+fn load_with_no_added_directory_is_the_embedded_pack_with_bytes() {
+    let pack = load(&[]).unwrap();
+    let faces = read_faces(&pack, &[Role::Text]);
+    assert_eq!(faces.len(), 4);
+    assert!(
+        faces
+            .iter()
+            .all(|(face, bytes)| face.role == Role::Text && !bytes.is_empty())
+    );
 }
 
 #[test]
-fn a_missing_listed_file_or_a_role_without_a_face_is_refused() {
+fn an_added_directory_adds_faces_after_the_embedded_ones() {
     let dir = tempfile::tempdir().unwrap();
-    pack(dir.path(), |_| {});
+    pack(dir.path(), &[Role::Text], |_| {});
+    let pack = load(&[dir.path().to_path_buf()]).unwrap();
+    let text: Vec<_> = pack.faces(Role::Text).collect();
+    assert_eq!(text.len(), 5);
+    assert_eq!(
+        text[0].family, "Libertinus Serif",
+        "the embedded face comes first"
+    );
+    assert_eq!(text[4].file, "text/Face.otf");
+    let faces = read_faces(&pack, &[Role::Text]);
+    assert_eq!(faces[4].1, FAKE_FONT);
+}
+
+#[test]
+fn a_missing_manifest_or_listed_file_in_an_added_directory_is_refused() {
+    let empty = tempfile::tempdir().unwrap();
+    let refused = load(&[empty.path().to_path_buf()]).unwrap_err();
+    assert_eq!(refused.code, REFUSAL_FONTS_MISSING);
+
+    let dir = tempfile::tempdir().unwrap();
+    pack(dir.path(), &[Role::Mono], |_| {});
     std::fs::remove_file(dir.path().join("mono/Face.otf")).unwrap();
-    let refused = load(dir.path()).unwrap_err();
+    let refused = load(&[dir.path().to_path_buf()]).unwrap_err();
     assert_eq!(refused.code, REFUSAL_FONTS_MISSING);
     assert!(refused.message.contains("missing"), "{}", refused.message);
-
-    let dir = tempfile::tempdir().unwrap();
-    pack(dir.path(), |manifest| {
-        manifest.faces.retain(|face| face.role != Role::Math)
-    });
-    let refused = load(dir.path()).unwrap_err();
-    assert_eq!(refused.code, REFUSAL_FONTS_MISSING);
-    assert!(
-        refused.message.contains("no math face"),
-        "{}",
-        refused.message
-    );
 }
 
 #[test]
@@ -89,8 +122,10 @@ fn a_file_outside_its_role_folder_or_the_pack_is_refused() {
         "text",
     ] {
         let dir = tempfile::tempdir().unwrap();
-        pack(dir.path(), |manifest| manifest.faces[0].file = file.into());
-        let refused = load(dir.path()).unwrap_err();
+        pack(dir.path(), &[Role::Text], |manifest| {
+            manifest.faces[0].file = file.into()
+        });
+        let refused = load(&[dir.path().to_path_buf()]).unwrap_err();
         assert_eq!(refused.code, REFUSAL_FONTS_DAMAGED, "{file}");
     }
 }
@@ -98,49 +133,16 @@ fn a_file_outside_its_role_folder_or_the_pack_is_refused() {
 #[test]
 fn a_manifest_with_an_unknown_field_or_role_is_refused() {
     let dir = tempfile::tempdir().unwrap();
-    pack(dir.path(), |_| {});
+    pack(dir.path(), &[Role::Text], |_| {});
     let path = dir.path().join(MANIFEST);
     let mut value: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     value["faces"][0]["weight"] = 400.into();
     std::fs::write(&path, value.to_string()).unwrap();
-    assert_eq!(load(dir.path()).unwrap_err().code, REFUSAL_FONTS_DAMAGED);
+    let added = [dir.path().to_path_buf()];
+    assert_eq!(load(&added).unwrap_err().code, REFUSAL_FONTS_DAMAGED);
     value["faces"][0].as_object_mut().unwrap().remove("weight");
     value["faces"][0]["role"] = "core".into();
     std::fs::write(&path, value.to_string()).unwrap();
-    assert_eq!(load(dir.path()).unwrap_err().code, REFUSAL_FONTS_DAMAGED);
-}
-
-#[test]
-fn a_directory_without_a_manifest_is_missing_and_not_located() {
-    let empty = tempfile::tempdir().unwrap();
-    assert_eq!(load(empty.path()).unwrap_err().code, REFUSAL_FONTS_MISSING);
-    let full = tempfile::tempdir().unwrap();
-    pack(full.path(), |_| {});
-    let order = [empty.path().to_path_buf(), full.path().to_path_buf()];
-    assert_eq!(locate(&order), Some(full.path()));
-    assert_eq!(locate(&order[..1]), None);
-}
-
-#[test]
-fn the_search_order_is_configured_then_environment_then_beside_the_binary() {
-    let configured = [PathBuf::from("first"), PathBuf::from("second")];
-    let order = search_order(
-        &configured,
-        Some(PathBuf::from("from-env")),
-        Some(Path::new("bin")),
-    );
-    let share = Path::new("share").join("devagotchi").join("fonts");
-    let mut expected = vec![
-        PathBuf::from("first"),
-        PathBuf::from("second"),
-        PathBuf::from("from-env"),
-        Path::new("bin").join(&share),
-        Path::new("bin").join("..").join(&share),
-        Path::new("bin").join("fonts"),
-    ];
-    if cfg!(target_os = "linux") {
-        expected.push(PathBuf::from(BUILT_IN));
-    }
-    assert_eq!(order, expected);
+    assert_eq!(load(&added).unwrap_err().code, REFUSAL_FONTS_DAMAGED);
 }

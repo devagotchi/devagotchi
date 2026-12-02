@@ -48,9 +48,6 @@ COPY --from=build /out/devagotchi /usr/local/bin/devagotchi
 COPY --from=downloads / /usr/share/devagotchi/downloads/
 # The UI's build, read-only to the hub, served when its config names no other (ui_build BUILT_IN).
 COPY --from=ui /ui/build/ /usr/share/devagotchi/ui/
-# The font pack the document jobs use, read-only, found where no other directory is named
-# (engine/documents/src/fonts BUILT_IN).
-COPY engine/documents/fonts/ /usr/share/devagotchi/fonts/
 # The state directory, owned by nonroot so a fresh named volume takes its ownership.
 COPY --from=build --chown=65532:65532 --chmod=700 /out/state/ /var/lib/devagotchi/
 USER nonroot

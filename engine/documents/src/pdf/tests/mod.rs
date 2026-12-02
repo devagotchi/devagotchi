@@ -2,14 +2,13 @@
 //! bound one past its `MAX_*`, and damage that refuses `document_damaged` rather than
 //! panicking. Every PDF here is made by the tests themselves, with this crate's writer (Typst)
 //! or by hand with lopdf (`engine/documents/fixtures/README.md` lists them), and the fonts are
-//! the committed pack.
+//! the embedded pack.
 
 mod edit;
 mod read;
 mod shown;
 mod write;
 
-use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use devagotchi_contracts::{BridgeError, MAX_PDF_READ_PAGES};
@@ -27,13 +26,10 @@ pub(super) const TODAY: Day = Day {
     day: 1,
 };
 
-/// The committed pack's faces for a PDF, read once.
+/// The embedded pack's faces for a PDF, read once.
 pub(super) fn faces() -> &'static [(Face, Vec<u8>)] {
     static FACES: OnceLock<Vec<(Face, Vec<u8>)>> = OnceLock::new();
-    FACES.get_or_init(|| {
-        let pack = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fonts");
-        fonts::read_faces(&fonts::find(&[pack]).unwrap(), &ROLES).unwrap()
-    })
+    FACES.get_or_init(|| fonts::read_faces(&fonts::load(&[]).unwrap(), &ROLES))
 }
 
 /// A write with the pack's faces and `images`.
