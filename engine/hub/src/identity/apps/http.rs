@@ -21,8 +21,8 @@ use axum::{
 use devagotchi_contracts::{Endpoint, HttpMethod};
 
 use super::model::{AppChanged, AppEnd, AppScopesSet, AppSwitch, ConnectedApp, ConnectedApps};
+use super::store::Connection;
 use crate::AppState;
-use crate::identity::accounts::oauth::Connection;
 use crate::identity::http::{refuse, unavailable};
 use crate::identity::model::{APPS_PATH, Scope};
 use crate::identity::service::Scopes;

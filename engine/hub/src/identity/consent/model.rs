@@ -13,9 +13,9 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::model::{NEVER, Scope};
-use super::service::Scopes;
-use super::web::{
+use crate::identity::model::{NEVER, Scope};
+use crate::identity::service::Scopes;
+use crate::identity::web::{
     ai_session,
     consent::{SHOWN, field},
 };

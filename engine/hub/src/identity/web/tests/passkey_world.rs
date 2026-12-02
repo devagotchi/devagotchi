@@ -157,6 +157,15 @@ impl World {
         request.send().await.unwrap()
     }
 
+    /// The app and the account the approval screen shows for `authorize`
+    /// (`/oauth/authorize?…`), from the consent JSON the browser holding `cookie` reads.
+    pub(crate) async fn consent(&self, authorize: &str, cookie: &str) -> serde_json::Value {
+        let asked = authorize.trim_start_matches("/oauth/authorize?");
+        let path = format!("/api/v1/identity/consent?{asked}");
+        let answer: serde_json::Value = self.get(&path, Some(cookie)).await.json().await.unwrap();
+        serde_json::json!([answer["app"], answer["account"]])
+    }
+
     /// A POST as the hub's own page makes it: same origin, JSON.
     pub(crate) async fn post(
         &self,

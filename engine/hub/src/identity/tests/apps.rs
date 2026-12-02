@@ -7,11 +7,11 @@ use axum::http::header;
 use serde_json::{Value, json};
 
 use super::consent::connect_with;
-use crate::identity::accounts::oauth::Connection;
 use crate::identity::apps::http::{
     IDENTITY_APP_END, IDENTITY_APP_SCOPES_SET, IDENTITY_APPS_LIST, shown,
 };
 use crate::identity::apps::model::{AppChanged, ConnectedApps};
+use crate::identity::apps::store::Connection;
 use crate::identity::model::Scope;
 use crate::tenancy::tests::tenants::{Hosted, hosted_with};
 

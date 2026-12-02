@@ -1,5 +1,5 @@
 //! `machine_inspect` over HTTP on a hosted hub, on the test Postgres: a machine with its link
-//! up and its broker silent is `link_up_broker_silent` in `machines` (`readiness.rs` asked it);
+//! up and its broker silent is `link_up_broker_silent` in `machines` (`machines::readiness` asked it);
 //! what its broker can do is the broker's to say, within 3 seconds, and every way it does not
 //! is named and audited as it happened.
 

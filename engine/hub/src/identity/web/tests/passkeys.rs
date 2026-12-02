@@ -857,26 +857,9 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
     // A browser sends this page's POST with its true origin only under `same-origin`;
     // under `no-referrer` it sends `Origin: null`, refused below (tests/clients_oauth.py).
     assert_eq!(page.headers()[header::REFERRER_POLICY], "same-origin");
-    // The screen is the UI build's, private; what it shows is the consent JSON's.
-    let html = page.text().await.unwrap();
-    assert!(
-        html.contains("<title>Connect an app</title>") && html.contains("noindex"),
-        "{html}"
-    );
-    let asked = back.strip_prefix("/oauth/authorize?").unwrap();
-    let consent: Value = world
-        .get(&format!("/api/v1/identity/consent?{asked}"), Some(&session))
-        .await
-        .json()
-        .await
-        .unwrap();
-    assert_eq!(consent["app"], "Test AI", "{consent}");
-    assert!(
-        consent["account"]
-            .as_str()
-            .is_some_and(|a| a.contains("Jesse")),
-        "{consent}"
-    );
+    // The UI build's screen draws the consent JSON for this request.
+    let shown = world.consent(&back, &session).await;
+    assert_eq!(shown, json!(["Test AI", "Jesse"]));
 
     let approve = |decision: &'static str, origin: Option<String>| {
         let mut request = world

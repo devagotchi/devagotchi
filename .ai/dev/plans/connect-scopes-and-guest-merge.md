@@ -217,12 +217,12 @@ once every 14 days keeps its machine enrolled.
   (`session_hours.field`, 1, 8 or 24, 8 chosen) and `decision` approve or deny. What the app can
   never do is a Popover. `POST /oauth/authorize` is unchanged: origin checked, a form without
   the switches or a length refused, never granted by default.
-- The consent wire types moved to `identity/consent.rs`, which builds the answer (`answer`);
+- The consent wire types moved to `identity/consent/`, which builds the answer (`answer`);
   the Rust HTML (`consent::switches`, `ai_session::choices`) is deleted. The tests that read the
   page read the consent JSON now, and the UI fixture build carries `oauth/authorize.html`.
 - **Connected apps** (rule 7) are `identity/apps/`: `identity_apps_list`,
   `identity_app_scopes_set` and `identity_app_end`, over token families
-  (`accounts/oauth/connected.rs`). A change sets the claim on every token of the family at once
+  (`identity/apps/store.rs`). A change sets the claim on every token of the family at once
   (the app's next call is held to it), or deletes the family; it needs this hub's origin, writes
   a line on the account's chain (`client.switches`, `client.disconnected`) and the audit, and
   answers what it recorded. The person may turn a switch back on (`Scopes::switched`): the

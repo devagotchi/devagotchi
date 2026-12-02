@@ -1,9 +1,15 @@
-//! The AI apps an account has connected, as their person manages them (connect-scopes rule 7,
-//! `identity::apps`): each live token family, its switches set again, or its session ended.
-//! A family is one connection: what one Connect (or one `devagotchi login`) started, and every
-//! token its refreshes made since. Only the account's own families are ever read or changed.
+//! The connected apps' persistence (connect-scopes rule 7): each live token family of an
+//! account's in `oauth_tokens` (the OAuth server's, `identity::accounts::oauth`), its switches
+//! set again, or its session ended. A family is one connection: what one Connect (or one
+//! `devagotchi login`) started, and every token its refreshes made since. Only the account's
+//! own families are ever read or changed.
 
-use super::*;
+use devagotchi_contracts::BridgeResult;
+use sqlx::Row;
+
+use crate::identity::accounts::Accounts;
+use crate::machines::now_secs;
+use crate::store::{Failed, Lookup, secs, transaction, unsecs};
 
 /// One live connection of an account's.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,6 +1,6 @@
 // The answers the add-a-machine screen's stories and tests show, typed against the generated
 // machines types: a change to the Rust shape stops these from compiling. They are shaped as
-// `engine/hub/src/machines/manage.rs` `machine_added` and `machines/readiness.rs`
+// `engine/hub/src/machines/manage.rs` `machine_added` and `machines/readiness/`
 // `machine_ready` write them, on a hub with its own accounts (its lines carry no code).
 
 import { ApiError } from "../../../../api/call.ts";

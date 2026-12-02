@@ -3,8 +3,8 @@
 //!
 //! # Owns
 //!
-//! Nothing of its own: a connection is a token family in `oauth_tokens`
-//! (`accounts::oauth::connected`), changed there.
+//! Nothing of its own: a connection is a token family in `oauth_tokens`, the OAuth server's
+//! table, read and changed here (`store`).
 //!
 //! # Serves
 //!
@@ -20,3 +20,4 @@
 
 pub(crate) mod http;
 pub mod model;
+pub mod store;

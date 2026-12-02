@@ -1,6 +1,6 @@
 // The answers the approval screen's stories and tests show, typed against the generated
 // `ConsentAnswer`: a change to the Rust shape stops these from compiling. They are shaped as
-// `engine/hub/src/identity/consent.rs` `answer` writes them, with the words of
+// `engine/hub/src/identity/consent/model.rs` `answer` writes them, with the words of
 // `identity/model.rs` `WORDS` and `NEVER`.
 
 import { ApiError } from "../../../api/call.ts";
