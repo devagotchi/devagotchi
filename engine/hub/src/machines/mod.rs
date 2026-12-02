@@ -15,7 +15,8 @@
 //! - MCP tools, through `crate::hub`: `machines`, `machine_add`, `machine_update`, `run`,
 //!   `operation_*` and the file tools (`run`, `files`, `search`, `update`), search sessions
 //!   (`search_start`, `search_read`, `search_stop`, `search_list`: `searches`), documents
-//!   (`read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`: `documents`),
+//!   (`read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`, `read_docx`,
+//!   `write_docx`, `edit_docx`: `documents`),
 //!   and a machine's settings, processes
 //!   and whether its broker answers (`system`: `machine_inspect`), and the caller's own calls
 //!   to them (`history`, from the audit); `machine_router` puts the routers here together.
@@ -70,6 +71,7 @@ impl crate::mcp::Hub {
             + Self::searches_router()
             + Self::documents_router()
             + Self::xlsx_router()
+            + Self::docx_router()
             + Self::system_router()
             + Self::history_router()
     }

@@ -67,7 +67,16 @@ pub(in crate::broker) fn named_images(
     request: &RequestBody,
 ) -> BridgeResult<Vec<String>> {
     let named = match request {
-        RequestBody::PdfWrite(input) => match (&input.markdown, &input.source_path) {
+        RequestBody::PdfWrite(PdfWriteInput {
+            markdown,
+            source_path,
+            ..
+        })
+        | RequestBody::DocxWrite(DocxWriteInput {
+            markdown,
+            source_path,
+            ..
+        }) => match (markdown, source_path) {
             (Some(markdown), None) => image_paths(markdown, None)?,
             (None, Some(source)) => {
                 let whole = markdown_file(files, source)?;

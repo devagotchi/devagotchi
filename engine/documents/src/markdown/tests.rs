@@ -143,3 +143,16 @@ fn nesting_past_the_bound_is_refused_not_a_stack_overflow() {
     // Just under the bound is read.
     assert!(parse(&(">".repeat(MAX_MARKDOWN_DEPTH - 3) + " ok")).is_ok());
 }
+
+#[test]
+fn a_page_break_is_a_block_of_its_own_and_other_html_stays_text() {
+    let blocks = parse(
+        "one\n\n<!-- pagebreak -->\n\ntwo\n\n<div style=\"page-break-before: always;\"></div>\n\nthree\n\n<div>kept</div>\n",
+    )
+    .unwrap();
+    assert_eq!(blocks[1], Block::PageBreak);
+    assert_eq!(blocks[3], Block::PageBreak);
+    assert!(matches!(&blocks[5], Block::Code { lang: None, text } if text.contains("kept")));
+    let blocks = parse("one\n\n\\pagebreak\n\ntwo\n").unwrap();
+    assert_eq!(blocks[1], Block::PageBreak);
+}

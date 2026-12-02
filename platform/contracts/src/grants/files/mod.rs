@@ -12,17 +12,20 @@ use serde::{Deserialize, Serialize};
 /// - 1 ([`REMOTE_FILE_ACCESS_FIRST`]): the file tools, batches and images;
 /// - 2 ([`REMOTE_FILE_ACCESS_JOBS`]): the PDF jobs (`read_pdf`, `write_pdf`, `edit_pdf`) and
 ///   search sessions (`search_start`, `search_read`, `search_stop`, `search_list`);
-/// - 3 ([`REMOTE_FILE_ACCESS_XLSX`]): the Excel jobs (`read_xlsx`, `write_xlsx`, `edit_xlsx`).
+/// - 3 ([`REMOTE_FILE_ACCESS_XLSX`]): the Excel jobs (`read_xlsx`, `write_xlsx`, `edit_xlsx`);
+/// - 4 ([`REMOTE_FILE_ACCESS_DOCX`]): the Word jobs (`read_docx`, `write_docx`, `edit_docx`).
 ///
 /// A hub sends an invocation only to a broker whose version is at least
 /// [`FileInvocation::version`], so an older link never receives a shape it cannot parse.
-pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_XLSX;
+pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_DOCX;
 /// The first remote file access version: every broker that answers file capabilities speaks it.
 pub const REMOTE_FILE_ACCESS_FIRST: u32 = 1;
 /// The version that adds document jobs (PDF) and search sessions.
 pub const REMOTE_FILE_ACCESS_JOBS: u32 = 2;
 /// The version that adds the Excel jobs: a broker that speaks 2 cannot read them.
 pub const REMOTE_FILE_ACCESS_XLSX: u32 = 3;
+/// The version that adds the Word jobs: a broker that speaks 3 cannot read them.
+pub const REMOTE_FILE_ACCESS_DOCX: u32 = 4;
 /// The broker's answer to `search_list` under an account grant when the account holds no
 /// search there: a list with no root names no path to admit, so the hub answers it as the
 /// empty list it is.
@@ -31,10 +34,6 @@ pub const MAX_FILE_BATCH: usize = 20;
 pub const MAX_IMAGE_BYTES: u64 = 3_750_000;
 pub const MAX_IMAGE_SIDE: u32 = 8000;
 pub const MAX_FILE_PATH_BYTES: usize = 4096;
-/// What a PDF write or edit without its guard is told, under an account grant.
-const PDF_GUARD: &str = "read_pdf (or get_file_info with sha256=true) gives a PDF's sha256: write_pdf replaces an existing file only with it as expected_sha256, edit_pdf changes a PDF in place only with it, and edit_pdf into output_path never overwrites (delete the old file with its sha256 first)";
-/// What an Excel write or edit without its guard is told, under an account grant.
-const XLSX_GUARD: &str = "read_xlsx (or get_file_info with sha256=true) gives a workbook's sha256: write_xlsx replaces an existing file only with it as expected_sha256, edit_xlsx changes a workbook in place only with it, and edit_xlsx into output_path never overwrites (delete the old file with its sha256 first)";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(
@@ -61,6 +60,10 @@ pub enum FileOperation {
     XlsxRead(XlsxReadInput),
     XlsxWrite(XlsxWriteInput),
     XlsxEdit(XlsxEditInput),
+    // Version 4 (`REMOTE_FILE_ACCESS_DOCX`): the Word jobs.
+    DocxRead(DocxReadInput),
+    DocxWrite(DocxWriteInput),
+    DocxEdit(DocxEditInput),
     SearchStart(SearchStartInput),
     SearchRead(SearchReadInput),
     SearchStop(SearchStopInput),
@@ -84,6 +87,9 @@ impl FileOperation {
             RequestBody::XlsxRead(v) => Ok(Self::XlsxRead(v)),
             RequestBody::XlsxWrite(v) => Ok(Self::XlsxWrite(v)),
             RequestBody::XlsxEdit(v) => Ok(Self::XlsxEdit(v)),
+            RequestBody::DocxRead(v) => Ok(Self::DocxRead(v)),
+            RequestBody::DocxWrite(v) => Ok(Self::DocxWrite(v)),
+            RequestBody::DocxEdit(v) => Ok(Self::DocxEdit(v)),
             // The broker names who owns a search from the grant's authority, never from the
             // invocation, so the invocation carries no caller.
             RequestBody::SearchStart(v) => {
@@ -116,6 +122,9 @@ impl FileOperation {
             Self::XlsxRead(v) => RequestBody::XlsxRead(v),
             Self::XlsxWrite(v) => RequestBody::XlsxWrite(v),
             Self::XlsxEdit(v) => RequestBody::XlsxEdit(v),
+            Self::DocxRead(v) => RequestBody::DocxRead(v),
+            Self::DocxWrite(v) => RequestBody::DocxWrite(v),
+            Self::DocxEdit(v) => RequestBody::DocxEdit(v),
             Self::SearchStart(v) => RequestBody::SearchStart(v),
             Self::SearchRead(v) => RequestBody::SearchRead(v),
             Self::SearchStop(v) => RequestBody::SearchStop(v),
@@ -132,7 +141,8 @@ impl FileOperation {
             | Self::SearchRead(_)
             | Self::SearchStop(_)
             | Self::SearchList(_)
-            | Self::XlsxRead(_) => GrantAction::FileRead,
+            | Self::XlsxRead(_)
+            | Self::DocxRead(_) => GrantAction::FileRead,
             // A page image is a new file: drawing one writes.
             Self::PdfRead(v) if v.page_image.is_none() => GrantAction::FileRead,
             Self::Write(_)
@@ -144,7 +154,9 @@ impl FileOperation {
             | Self::PdfWrite(_)
             | Self::PdfEdit(_)
             | Self::XlsxWrite(_)
-            | Self::XlsxEdit(_) => GrantAction::FileWrite,
+            | Self::XlsxEdit(_)
+            | Self::DocxWrite(_)
+            | Self::DocxEdit(_) => GrantAction::FileWrite,
         }
     }
     /// Every path the input names, checked against the grant before admission. What a named
@@ -182,6 +194,13 @@ impl FileOperation {
             Self::XlsxEdit(v) => std::iter::once(v.path.as_str())
                 .chain(v.output_path.as_deref())
                 .collect(),
+            Self::DocxRead(v) => vec![&v.path],
+            Self::DocxWrite(v) => std::iter::once(v.path.as_str())
+                .chain(v.source_path.as_deref())
+                .collect(),
+            Self::DocxEdit(v) => std::iter::once(v.path.as_str())
+                .chain(v.output_path.as_deref())
+                .collect(),
             Self::SearchStart(v) => vec![&v.path],
             Self::SearchRead(_) | Self::SearchStop(_) | Self::SearchList(_) => Vec::new(),
         }
@@ -206,6 +225,7 @@ impl FileOperation {
             | Self::SearchStop(_)
             | Self::SearchList(_) => REMOTE_FILE_ACCESS_JOBS,
             Self::XlsxRead(_) | Self::XlsxWrite(_) | Self::XlsxEdit(_) => REMOTE_FILE_ACCESS_XLSX,
+            Self::DocxRead(_) | Self::DocxWrite(_) | Self::DocxEdit(_) => REMOTE_FILE_ACCESS_DOCX,
         }
     }
     /// How long past the IPC deadline its answer may take: a document job holds for its
@@ -217,7 +237,10 @@ impl FileOperation {
             | Self::PdfEdit(PdfEditInput { deadline_ms, .. })
             | Self::XlsxRead(XlsxReadInput { deadline_ms, .. })
             | Self::XlsxWrite(XlsxWriteInput { deadline_ms, .. })
-            | Self::XlsxEdit(XlsxEditInput { deadline_ms, .. }) => {
+            | Self::XlsxEdit(XlsxEditInput { deadline_ms, .. })
+            | Self::DocxRead(DocxReadInput { deadline_ms, .. })
+            | Self::DocxWrite(DocxWriteInput { deadline_ms, .. })
+            | Self::DocxEdit(DocxEditInput { deadline_ms, .. }) => {
                 std::time::Duration::from_millis(render_deadline_ms(*deadline_ms))
             }
             Self::Read(_)
@@ -234,75 +257,6 @@ impl FileOperation {
             | Self::SearchStop(_)
             | Self::SearchList(_) => std::time::Duration::ZERO,
         }
-    }
-    /// Account grants require explicit guards. Local trusted IPC retains its own contract.
-    pub fn require_guard(&self) -> BridgeResult<()> {
-        // A new file is its own guard; replacing one needs the checksum it was read at. An
-        // edit in place needs the checksum of the file that was read; into `output_path`, it
-        // never goes over a file nobody guarded (delete it with its sha256 first, as a move
-        // does).
-        let written = |expected: &Option<String>, overwrite: bool| match expected {
-            Some(sha) => whole_sha(sha),
-            None => !overwrite,
-        };
-        let edited =
-            |output: &Option<String>, expected: &Option<String>, overwrite: bool| match output {
-                None => expected.as_deref().is_some_and(whole_sha),
-                Some(_) => !overwrite && expected.as_deref().is_none_or(whole_sha),
-            };
-        let document = match self {
-            Self::PdfWrite(v) => Some((written(&v.expected_sha256, v.overwrite), PDF_GUARD)),
-            Self::PdfEdit(v) => Some((
-                edited(&v.output_path, &v.expected_sha256, v.overwrite),
-                PDF_GUARD,
-            )),
-            Self::XlsxWrite(v) => Some((written(&v.expected_sha256, v.overwrite), XLSX_GUARD)),
-            Self::XlsxEdit(v) => Some((
-                edited(&v.output_path, &v.expected_sha256, v.overwrite),
-                XLSX_GUARD,
-            )),
-            _ => None,
-        };
-        if let Some((guarded, guard)) = document {
-            if !guarded {
-                return Err(BridgeError::new("file_guard_required", guard));
-            }
-            return Ok(());
-        }
-        let guarded = match self {
-            Self::Write(v) => match &v.expected_sha256 {
-                Some(sha) => whole_sha(sha),
-                None => v.mode == WriteMode::Create,
-            },
-            // A move that overwrites would replace a destination nobody guarded: under an
-            // account grant, delete the destination with its own sha256 first, then move.
-            Self::Move(v) => !v.overwrite && v.expected_sha256.as_deref().is_some_and(whole_sha),
-            Self::Delete(v) => whole_sha(&v.expected_sha256),
-            Self::Edit(v) => !v.old_text.is_empty() && v.expected_replacements > 0,
-            // A page image must name a new file; the broker refuses an existing one.
-            Self::Read(_)
-            | Self::List(_)
-            | Self::Info(_)
-            | Self::Search(_)
-            | Self::Mkdir(_)
-            | Self::PdfRead(_)
-            | Self::PdfWrite(_)
-            | Self::PdfEdit(_)
-            | Self::XlsxRead(_)
-            | Self::XlsxWrite(_)
-            | Self::XlsxEdit(_)
-            | Self::SearchStart(_)
-            | Self::SearchRead(_)
-            | Self::SearchStop(_)
-            | Self::SearchList(_) => true,
-        };
-        if !guarded {
-            return Err(BridgeError::new(
-                "file_guard_required",
-                "get_file_info with sha256=true supplies a whole-file guard; create uses mode=create, an edit needs nonempty exact text and a positive replacement count, and a move never overwrites (delete the destination with its sha256 first)",
-            ));
-        }
-        Ok(())
     }
 }
 
@@ -480,6 +434,8 @@ pub fn whole_sha(value: &str) -> bool {
 fn invalid(message: impl Into<String>) -> BridgeError {
     BridgeError::new("invalid_request", message)
 }
+
+mod guard;
 
 #[cfg(test)]
 mod tests;

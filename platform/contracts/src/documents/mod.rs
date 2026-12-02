@@ -2,11 +2,13 @@
 //! reader checks before it trusts a file (D4), the render child's deadline and memory (D3),
 //! the refusal codes the family shares with what to do next (D7), and one answer for every
 //! write and edit ([`DocumentWritten`], D6). The format's own requests and answers are in its
-//! module: `pdf.rs` (DOC2), `xlsx.rs` (DOC3); Word arrives with DOC4
+//! module: `pdf.rs` (DOC2), `xlsx.rs` (DOC3), `docx.rs` (DOC4)
 //! (`.ai/dev/plans/documents.md`).
 
+mod docx;
 mod pdf;
 mod xlsx;
+pub use docx::*;
 pub use pdf::*;
 pub use xlsx::*;
 
@@ -114,6 +116,27 @@ pub const MAX_XLSX_CELL_CHARS: usize = 32_767;
 /// by the request (64 KiB, `MAX_FRAME_BYTES`).
 pub const MAX_XLSX_SOURCE_BYTES: u64 = 16 * 1024 * 1024;
 
+/// Most blocks (outline) or lines (text, XML) one `read_docx` answer reads: 1000.
+pub const MAX_DOCX_READ_ITEMS: u32 = 1000;
+/// Blocks or lines a `read_docx` answer reads when the caller names no number: 200.
+pub const DEFAULT_DOCX_READ_ITEMS: u32 = 200;
+/// Most bytes of text one `read_docx` answer carries: 128 KiB, half the answer frame, as for
+/// a PDF's text ([`MAX_PDF_TEXT_BYTES`]). The reading stops at the block or line that passes
+/// it; a single one past it is cut (`truncated`).
+pub const MAX_DOCX_TEXT_BYTES: usize = 128 * 1024;
+/// Most bytes one image a `write_docx` embeds may hold: 16 MiB. The images travel to the
+/// render child with the markdown, all of them under the frame's bound.
+pub const MAX_DOCX_IMAGE_BYTES: u64 = 16 * 1024 * 1024;
+
+/// The blocks or lines a `read_docx` reads when the caller names no number (serde's
+/// default).
+pub fn default_docx_read_items() -> u32 {
+    DEFAULT_DOCX_READ_ITEMS
+}
+/// The part a `read_docx` or `edit_docx` names when the caller names none: the body.
+pub fn default_docx_part() -> String {
+    "document".to_owned()
+}
 /// The rows a `read_xlsx` reads when the caller names no number (serde's default).
 pub fn default_xlsx_read_rows() -> u32 {
     DEFAULT_XLSX_READ_ROWS
@@ -270,6 +293,8 @@ const _: () = assert!(MAX_PAGE_IMAGE_WIDTH <= MAX_PAGE_IMAGE_HEIGHT);
 const _: () = assert!(MAX_MARKDOWN_BYTES <= MAX_DOCUMENT_BYTES);
 const _: () = assert!(DEFAULT_XLSX_READ_ROWS <= MAX_XLSX_READ_ROWS);
 const _: () = assert!(MAX_XLSX_SOURCE_BYTES <= MAX_DOCUMENT_BYTES);
+const _: () = assert!(DEFAULT_DOCX_READ_ITEMS <= MAX_DOCX_READ_ITEMS);
+const _: () = assert!(MAX_DOCX_IMAGE_BYTES <= MAX_DOCUMENT_BYTES);
 
 #[cfg(test)]
 mod tests;

@@ -5,7 +5,7 @@
 //! 3 (one that speaks 2 included) are each refused with their code, and none of them sends
 //! the machine a job. The
 //! machine's broker is played here; the broker's own half runs for real in
-//! `runtime/devagotchi/tests/documents_account.rs`.
+//! `runtime/devagotchi/tests/documents_account/main.rs`.
 use super::{
     access_documents::{Calls, broker, granted, ok, operation, refused_with},
     access_execution::person,
@@ -26,6 +26,8 @@ fn written(path: &str) -> FileOutcome {
         pages: None,
         sheets: Some(1),
         cells: Some(4),
+        part: None,
+        replacements: None,
     }))
 }
 

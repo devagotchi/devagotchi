@@ -8,18 +8,21 @@
 //! a person. Jobs: [`Job::Probe`] (the crate's version, to check the child starts and
 //! answers), the PDF verbs ([`Job::PdfRead`], [`Job::PdfWrite`], [`Job::PdfEdit`], run in
 //! `pdf.rs`) and the Excel verbs ([`Job::XlsxRead`], [`Job::XlsxWrite`], [`Job::XlsxEdit`],
-//! run in `xlsx.rs`); Word arrives with DOC4.
+//! run in `xlsx.rs`) and the Word verbs ([`Job::DocxRead`], [`Job::DocxWrite`],
+//! [`Job::DocxEdit`], run in `docx.rs`).
 //! Settings: none; the deadline and memory are the broker's `documents` settings, applied
 //! from outside the process.
 //! Depends on: [`frame`] for the framing, `devagotchi-contracts` for the refusal codes,
 //! `crate::pdf` for the PDF jobs and `crate::fonts` for their faces, `crate::xlsx` for the
-//! Excel jobs; stdin and stdout, here
+//! Excel jobs, `crate::docx` for the Word jobs; stdin and stdout, here
 //! and in `crate::fonts` only (pattern D2).
 
+mod docx;
 pub mod frame;
 mod pdf;
 mod xlsx;
 
+pub use docx::EDIT;
 pub use pdf::{EditStep, ImageAsk, ImageSize, Setup, image_file, pages_file};
 pub use xlsx::{ROWS, SHEETS, SOURCE};
 
@@ -72,6 +75,19 @@ pub enum Job {
         range: String,
         literal_strings: bool,
     },
+    /// Read the Word document in the file [`DOCUMENT`].
+    DocxRead { ask: crate::docx::read::Ask },
+    /// Make a Word document from the markdown in the file [`MARKDOWN`], whose images are the
+    /// files [`image_file`]`(n)`, in `images`' order; `today` is its creation date.
+    DocxWrite {
+        title: Option<String>,
+        author: Option<String>,
+        images: Vec<String>,
+        today: crate::pdf::world::Day,
+    },
+    /// Make the edit in the file [`EDIT`] (JSON) to the Word document in the file
+    /// [`DOCUMENT`].
+    DocxEdit {},
 }
 
 /// The frame file holding the document a job reads or edits, or a write or edit answers.
@@ -98,6 +114,14 @@ pub enum Answer {
     XlsxRead { reading: crate::xlsx::read::Reading },
     /// A workbook written or edited: the file [`DOCUMENT`], its sheets and the cells put.
     XlsxWritten { sheets: u32, cells: u64 },
+    /// What a Word read found.
+    DocxRead { reading: crate::docx::read::Reading },
+    /// A Word document written or edited: the file [`DOCUMENT`]; an edit says the part it
+    /// changed and how many times.
+    DocxWritten {
+        part: Option<String>,
+        replacements: Option<u32>,
+    },
     /// A coded refusal (`devagotchi-contracts`' document refusal codes): the job, or the
     /// frame it came in, could not be run.
     Refused { code: String, message: String },
@@ -157,6 +181,14 @@ fn run(job: Job, files: Vec<(String, Vec<u8>)>) -> devagotchi_contracts::BridgeR
             range,
             literal_strings,
         } => xlsx::edit(&range, literal_strings, files),
+        Job::DocxRead { ask } => docx::read(&ask, files),
+        Job::DocxWrite {
+            title,
+            author,
+            images,
+            today,
+        } => docx::write(title.as_deref(), author.as_deref(), &images, today, files),
+        Job::DocxEdit {} => docx::edit(files),
     }
 }
 

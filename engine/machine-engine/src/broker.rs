@@ -295,7 +295,10 @@ impl Broker {
             | RequestBody::PdfEdit(_)
             | RequestBody::XlsxRead(_)
             | RequestBody::XlsxWrite(_)
-            | RequestBody::XlsxEdit(_)) => self.on_documents(request).await,
+            | RequestBody::XlsxEdit(_)
+            | RequestBody::DocxRead(_)
+            | RequestBody::DocxWrite(_)
+            | RequestBody::DocxEdit(_)) => self.on_documents(request).await,
         }
     }
 }
@@ -312,13 +315,6 @@ fn validate_id(id: &str) -> BridgeResult<String> {
     uuid::Uuid::parse_str(id)
         .map(|id| id.to_string())
         .map_err(|_| invalid("operation_id must be a valid UUID"))
-}
-
-fn check_size(cols: u16, rows: u16) -> BridgeResult<()> {
-    if !(2..=500).contains(&cols) || !(1..=200).contains(&rows) {
-        return Err(invalid("cols must be 2..=500 and rows 1..=200"));
-    }
-    Ok(())
 }
 
 impl Shared {
@@ -531,6 +527,7 @@ mod tests;
 mod access;
 mod config;
 mod control;
+use control::check_size;
 mod documents;
 mod fault;
 pub(crate) use remote::ControlPermit;

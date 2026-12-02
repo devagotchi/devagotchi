@@ -2,8 +2,8 @@
 
 Small sample files the format tests read, one folder per format: `pdf/`, `xlsx/`, `docx/`
 (`.ai/patterns/documents.md`, the folder picture). No file is committed yet: the PDF tests
-(DOC2) and the Excel tests (DOC3) make every file they read in memory, listed below; Word
-arrives with DOC4 (`.ai/dev/plans/documents.md`).
+(DOC2), the Excel tests (DOC3) and the Word tests (DOC4) make every file they read in memory,
+listed below (`.ai/dev/plans/documents.md`).
 
 Every fixture is listed below with where it came from and its license, in the same change
 that adds it. A fixture is either made by this repository's own tests or tools (say which),
@@ -19,6 +19,10 @@ is downloaded at build or test time.
 | (in memory) workbooks from rows | `workbook()` in `src/xlsx/tests/mod.rs`: this crate's writer (rust_xlsxwriter) | made by the tests |
 | (in memory) a workbook with a bold cell, a chart and a comment; dates, a formula with its result, a merged range, an array formula; 257 sheets | `decorated()` in `src/xlsx/tests/edit.rs` and the tests in `src/xlsx/tests/read.rs` and `edit.rs`: rust_xlsxwriter directly | made by the tests |
 | (in memory) damaged workbooks | `src/xlsx/tests/read.rs` and `edit.rs`: a workbook cut at several lengths, plain text, a Compound File header, a sheet part replaced by broken, out-of-order or too-deep XML, a calculation chain added by hand | made by the tests |
+| (in memory) Word documents from markdown | `written()` in `src/docx/tests/mod.rs`: this crate's writer | made by the tests |
+| (in memory) a hand-made Word document: a heading, an empty paragraph, a field and a tracked deletion beside an insertion, a list item, a table, a header and a footer, whitespace between the blocks and a CRLF after the declaration | `hand_made()` in `src/docx/tests/mod.rs`: its parts written as text and zipped by the test | made by the tests |
+| (in memory) damaged Word documents | `src/docx/tests/read.rs` and `edit.rs`: a document cut at several lengths, a body whose tags do not match, an undefined entity, a body nested past `MAX_XML_DEPTH`, a package with no main document, a Compound File header with and without `EncryptedPackage` | made by the tests |
+| (in memory) PNG headers of a given size, and bytes that are no image | `png()` in `src/docx/tests/write.rs`: the signature and an IHDR, written byte by byte | made by the tests |
 | (in memory) a one-pixel PNG, and the same cut short | `png()` in `src/pdf/tests/write.rs` (and `runtime/devagotchi/tests/documents_broker.rs`): written byte by byte (IHDR, a stored zlib IDAT, IEND) | made by the tests |
 
 The package tests (`src/package/tests.rs`) build their zips in memory and need no fixture.

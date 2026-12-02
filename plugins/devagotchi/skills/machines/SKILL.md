@@ -45,6 +45,14 @@ and jobs belong to the machine's broker, so they outlive this conversation.
   `edit_xlsx` writes rows into a range, keeping each cell's style and every chart, comment
   and other sheet, guarded by the `sha256` `read_xlsx` gave. The same guard and
   `idempotency_key` apply on a hub with its own accounts.
+- **Word**: `read_docx` shows one part (`document`, or a header or footer named in `parts`)
+  as an `outline` (each block's index, kind, style and text), as `text`, or as `xml` (an
+  element a line, what `edit_docx` matches); `write_docx` makes a new document from markdown
+  (Word's heading styles, real lists, tables, code, page breaks with `<!-- pagebreak -->`,
+  embedded images); `edit_docx` replaces exact XML copied from the `xml` view, in the one part
+  named, guarded by the `sha256` `read_docx` gave; a miss names the closest line, and XML that
+  would break the part is refused with nothing written. The same guard and
+  `idempotency_key` apply on a hub with its own accounts.
 - **Settings and history**: `get_config` reads a machine's broker settings and
   `set_config_value` changes its limits; a setting that is the person's (the workspace, what
   may run) comes back refused with `next` saying where they change it. `get_recent_tool_calls`

@@ -294,7 +294,7 @@ async fn documents_switched_off_are_refused_and_left_out_of_capabilities() {
         !caps
             .supported_requests
             .iter()
-            .any(|m| m.starts_with("pdf_") || m.starts_with("xlsx_"))
+            .any(|m| ["pdf_", "xlsx_", "docx_"].iter().any(|p| m.starts_with(p)))
     );
 }
 

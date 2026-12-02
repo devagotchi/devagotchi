@@ -189,6 +189,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Reads an Excel sheet's cells as a table, makes a new workbook, and writes cells into one, keeping its styles, charts and comments.",
             ),
             (
+                &["read_docx", "write_docx", "edit_docx"],
+                "Reads a Word document as an outline, text or XML, makes a new one from markdown, and replaces exact XML in one, keeping everything else.",
+            ),
+            (
                 &["write_file", "edit_file"],
                 "Writes a file whole, never half-written, or replaces exact text in one.",
             ),

@@ -32,7 +32,7 @@
    | Excel read | `calamine =0.39.0` | `default-features = false, features = ["chrono"]` |
    | Excel write | `rust_xlsxwriter =0.105.0` | `default-features = false` |
    | Excel edit, Word read and edit | `zip =9.9.0`, `quick-xml =0.42.0` | `zip`: `default-features = false, features = ["deflate"]` |
-   | Word write | `ooxmlsdk =0.15.0`, or quick-xml parts if DOC4's spike says so | default |
+   | Word write | WordprocessingML parts written here with `quick-xml`'s escaping (DOC4's spike: not `ooxmlsdk =0.15.0`) | as above |
 
 5. **Edits patch only the parts they change** and copy every other zip part byte for byte
    (`src/package/`): no library round-trips a whole workbook or document.
@@ -266,7 +266,7 @@
     `an_edit_keeps_a_chart_a_comment_and_every_other_part_byte_for_byte`); the frames in
     `render/tests.rs`; the broker's refusals before a child starts
     (`broker/tests/documents.rs`); the real child end to end (`runtime/devagotchi/tests/documents_broker.rs`)
-    and through an account's grant (`documents_account.rs`); the contracts' tables and the
+    and through an account's grant (`documents_account/main.rs`); the contracts' tables and the
     grant's paths and guards; the hub on Postgres (`agenticff/http/tests/access_documents_xlsx.rs`).
   - Not done here: formulas are stored, never computed (a non-goal): a formula `edit_xlsx`
     writes has no cached value until a spreadsheet program recalculates it, so read it with
@@ -298,6 +298,94 @@
   (build time, binary size, output opened by Word and LibreOffice); the result is written here.
 - Acceptance: the canonical tests; the Go bridge's docx tests ported; a malformed `new_xml`
   refuses `document_damaged` and leaves the file unchanged.
+- The writer spike (2026-12-02, the maintainer's Windows 11 machine, release builds at `-j 2`,
+  each from an empty target directory): a program that opens a `.docx` and saves it with
+  `ooxmlsdk =0.15.0` (the README's round trip, nothing typed) took 7 min 49 s (470 s, 34
+  crates) to build and is 31,379,968 bytes; the same round trip with `zip =9.9.0` and
+  `quick-xml =0.42.0` alone took 15.7 s and is 806,400 bytes. So ooxmlsdk adds about 7.5
+  minutes to a clean release build and about 30.6 MB to the binary before any typed
+  WordprocessingML is used (a writer building typed elements would keep more of it), and it
+  brings `quick-xml 0.41` beside the pinned 0.42 (two versions) and `zip` with its zlib-rs
+  backend. **Decision: WordprocessingML parts written with quick-xml's escaping**
+  (`docx/write/`): a new document is five fixed parts (content types, relationships, styles,
+  numbering, settings, core properties) and one body, which a typed tree does not make
+  safer, and the release binary already grew 45.9 MB at DOC2. ooxmlsdk's round-trip corpus
+  is no gain here either: an edit never round-trips a document (decision 5). The binary
+  without ooxmlsdk was not rebuilt to measure DOC4's own size (only the documents crate's own
+  code was added). The output opens in Word (Verification receipts, DOC4); LibreOffice is
+  not installed on this machine, so whether it opens there is not yet known.
+- State: built on `increment-331/documents-word` (local commit, not pushed), on every surface
+  the PDF and Excel tools have: `devagotchi mcp`, a hub, and a hub with its own accounts.
+  - Contracts (`documents/docx.rs`): `DocxReadInput`, `DocxMode`, `DocxContent` with
+    `DocxBlock` and `DocxBlockKind`, `DocxWriteInput`, `DocxEditInput`. The bounds in `mod.rs`:
+    `MAX_DOCX_READ_ITEMS` (1000, default 200), `MAX_DOCX_TEXT_BYTES` (128 KiB),
+    `MAX_DOCX_IMAGE_BYTES` (16 MiB). The variants in every table (`RequestBody`, `held_for`,
+    `ResponseBody::Docx`, `kind`, `REQUEST_METHODS`, `target`/`caller`/`caller_slot`,
+    `describe.rs` and `BROKER_TOOLS`, the exporter), regenerated; `FileOperation` gains
+    `DocxRead`, `DocxWrite`, `DocxEdit` at remote file access 4 (`REMOTE_FILE_ACCESS_DOCX`, now
+    `REMOTE_FILE_ACCESS_VERSION`), with `paths()` (`path`, a markdown `source_path`,
+    `output_path`; the images a markdown shows are added by the broker, `named_images`),
+    `action()`, `require_guard()` (as the PDF and Excel writes; the guards moved to
+    `grants/files/guard.rs` to keep `mod.rs` under the size cap), `version()` and
+    `held_for()`. `DocumentWritten` gains `part` and `replacements`.
+  - `engine/documents/src/docx/`: `parts.rs` (the main document from the package's
+    relationships, then its headers and footers: the one list both the reader and the edit
+    use), `xml.rs` (tokens with byte spans, checked well-formed: end names, attributes,
+    entities, one root, `MAX_XML_DEPTH`), `view.rs` (the Go bridge's XML view, an element a
+    line, with where each byte came from), `blocks.rs` (the outline), `read.rs`, `edit.rs`,
+    `write/` (`body.rs` from the block model, `package.rs` the fixed parts, `image.rs` PNG,
+    JPEG and GIF sizes from their headers); `render/docx.rs` (an edit's XML travels as a
+    frame file, never in the job's header). The block model gains `Block::PageBreak`
+    (`<!-- pagebreak -->`, a page-break `<div>`, a paragraph `\pagebreak`), which the PDF
+    writer places as `#pagebreak(weak: true)`. The broker: `broker/documents/docx.rs`. The
+    local tools in `adapter/documents_tools.rs` (`read_docx` in `UNTRUSTED`); the hub's in
+    `machines/documents/docx/`; scopes (`read_docx` `FilesRead`, the other two
+    `FilesWrite`), `identity/model.rs` rows, `mcp/callers/start.rs`, `link/calls.rs`, and every
+    list (landing popups, `site.json`, the machines skill, `tests/hub_probe.py`,
+    `tests/mcp_protocol.py`, `tests/adapter_documents_probe.py`, the parity doc,
+    `mcp-tools.md`, the lexicon, `CHANGELOG.md`).
+  - Where this differs from the list above, and why: every input carries `deadline_ms` (as at
+    DOC2 and DOC3); `DocxReadInput.offset` is signed (negative from the end) and counts the
+    blocks the outline lists, not their index; `DocxContent` answers `part`, `mode`, `from`,
+    `total`, `next_offset` and `truncated`, and its `lines` (text and xml modes) is one string
+    of whole lines; an outline leaves out empty paragraphs while its `index` still counts
+    them, and counts paragraphs, tables and content controls (not bookmarks or the section
+    properties); `DocxWriteInput` adds `title`, `author` and `expected_sha256` (the account
+    guard needs it, as `write_pdf`'s does); `DocxEditInput` adds `output_path`, `overwrite`
+    and `deadline_ms` (D1: in place or into `output_path`). A miss is `edit_mismatch` (the
+    code `edit_file` answers), naming the closest line of the view. The view drops only
+    whitespace between tags; an edit copies every byte of the part outside what it matched,
+    so nothing else moves, the declaration's CRLF included. `new_xml`'s line breaks, and the
+    indentation after one before a tag, are dropped; text keeps its spaces. A part not in
+    UTF-8 is `format_unsupported`; a legacy `.doc` too, and an encrypted document
+    `document_encrypted`.
+  - Tests: `src/docx/tests/{read,write,edit}.rs` (21: the canonical three per verb; the Go
+    bridge's docx test ported, `the_go_bridges_create_outline_replace_test_passes`; its Word
+    bugs: `a_negative_offset_counts_from_the_end_and_never_panics`,
+    `an_edit_reaches_only_the_part_it_names`, `a_malformed_new_xml_refuses_document_damaged`,
+    `the_outline_index_counts_empty_paragraphs`,
+    `field_codes_and_tracked_deletions_are_not_text`; styles and every other part kept byte
+    for byte by CRC, method and compressed bytes,
+    `an_edit_keeps_untouched_styles_and_every_other_part_byte_for_byte`); the page break in
+    `markdown/tests.rs`; the broker's refusals before a child starts
+    (`broker/tests/documents_docx.rs`); the real child end to end, a malformed `new_xml`
+    leaving the file's sha256 as it was (`runtime/devagotchi/tests/documents_broker.rs`), and
+    through an account's grant, a markdown image the grant misses refused
+    (`documents_account/word.rs`); the contracts' tables and the grant's paths and guards;
+    the version gate (`a_broker_older_than_file_access_4_is_never_sent_a_word_job`,
+    `machines/access/broker/files/tests.rs`, no database); the hub on Postgres
+    (`agenticff/http/tests/access_documents_docx.rs`: the three through an account hub, and
+    `a_broker_that_speaks_version_3_is_never_sent_a_word_job`; CI runs them).
+  - Not done here: `get_file_info` adding parts (D1); `read_file` on `.docx` (DOC7); footnotes,
+    endnotes and comments are not parts the tools show or change; `write_docx` sets text in
+    Calibri and Consolas by name (Word's own fonts), not the pack's (D8 is the PDF writer's:
+    a `.docx` names fonts, it does not embed them); an image in another format (SVG, WebP) is
+    refused `format_unsupported`.
+  - The link change, additive and gated (`link.md` rule 3), as DOC3's was: remote file access
+    is now 4 (`REMOTE_FILE_ACCESS_DOCX`). A broker that answers 3 could not parse a Word
+    invocation, so the hub refuses every Word tool `machine_update_required`, naming
+    `machine_update`, after asking only its capabilities; 3 still serves the Excel tools, 2
+    the PDF tools and search sessions, 1 the file tools. Hubs update first, as before.
 
 ### DOC5: the hub tools and every list that names a tool
 
@@ -374,10 +462,10 @@
     arms and DOC5's `NOT_GRANTED_NEXT` are gone. The PDF tools take `idempotency_key`
     (`documents/mcp.rs`; the parity test drops it as it does for the file tools).
   - Tests: `paths()`, action, guard, version and `held_for` of every new operation
-    (`grants/files/tests.rs`); the broker's sessions through remote envelopes
+    (`grants/files/tests/mod.rs`); the broker's sessions through remote envelopes
     (`broker/tests/remote_files/sessions.rs`: the root named, another account refused, a grant
     narrowed or interrupted after the start refusing the next read); the real render child
-    through remote envelopes (`runtime/devagotchi/tests/documents_account.rs`: every named
+    through remote envelopes (`runtime/devagotchi/tests/documents_account/main.rs`: every named
     path in the call, an image outside the grant refused before a render, a markdown file
     changed after admission refused, a receipt answering the retry); the hub on Postgres
     (`agenticff/http/tests/access_documents.rs`: the seven through an account hub, a path and
@@ -409,7 +497,8 @@
 - **Hostile files:** held by D3 (the child) and D4 (bounds before trust), each with a test.
   hayro and Typst both have known timeout and memory paths; the child is the answer, not trust.
 - **Unverified:** Typst compile time and memory (measured at DOC2); lopdf's text quality on
-  real-world PDFs (sources disagree; a fixture set at DOC2); ooxmlsdk build cost (DOC4 spike).
+  real-world PDFs (sources disagree; a fixture set at DOC2); ooxmlsdk build cost (measured at
+  DOC4's spike, and not taken).
 - **Two `hayro-syntax` versions** (typst-library pins 0.7): accepted, noted in `deny.toml`'s
   duplicates if the bans check flags it.
 
@@ -456,7 +545,7 @@
   the first run was 777 and 1). No `DEVAGOTCHI_TEST_POSTGRES_URL`, so the store tests, the new
   `access_documents.rs` among them, took their skip path: they compile, and only CI runs them.
   The broker's session tests and the real child through remote envelopes
-  (`documents_account.rs`) ran and passed. `cargo fmt --check`, `cargo check --workspace
+  (`documents_account/main.rs`) ran and passed. `cargo fmt --check`, `cargo check --workspace
   --all-targets`, `cargo deny check`, `api-codegen --check`, `generate-contracts --check` and
   `bebop check --all` pass. CI has not run this branch.
 
@@ -473,8 +562,34 @@
   pass. Python probes checked for syntax only; the e2e harness was not run. CI has not run
   this branch.
 
+- DOC4 (increment 331, 2026-12-02), on the maintainer's Windows 11 machine, every build at
+  `-j 2`; the full workspace suite was not run here (CI runs it). The Word tests in
+  `engine/documents` (`cargo test -p devagotchi-documents docx`: 21 passed) ran before the
+  rest was wired. `cargo test` of contracts, documents, machine-engine and mcp together was
+  stopped by the session for low system memory while it compiled, before any test ran, and was
+  not run again: the contracts' new tests (the Word request, `a_word_job_declares_its_paths_and_needs_its_guard`),
+  the broker's (`documents_docx.rs`), the markdown page break and mcp's tool list are compiled
+  (`cargo check --workspace --all-targets`, desktop excluded, passes) and only CI runs them.
+  The hub's `machines::` tests 132 passed (the Word version gate and the parity test among
+  them); the runtime's `ai_lexicon` (1), `documents_broker` (3) and `documents_account` (4),
+  with the real `devagotchi render`, passed. No `DEVAGOTCHI_TEST_POSTGRES_URL`:
+  `access_documents_docx.rs` compiles and only CI runs it. `cargo fmt --check`, `cargo deny
+  check` (advisories, bans, licenses, sources ok; no new crate), `api-codegen --check`,
+  `generate-contracts --check` (its TypeScript generator taken from the live checkout's
+  `node_modules` by `NODE_PATH`, nothing downloaded) and `bebop check --all` pass (bebop found
+  two modules in two homes, fixed: `grants/files/tests/mod.rs`,
+  `runtime/devagotchi/tests/documents_account/main.rs`; `broker.rs`'s size-cap baseline was
+  lowered to 550 by moving `check_size` to `broker/control.rs`). Word itself (Microsoft 365, by
+  COM, read-only, no repair) opened a document `devagotchi render` wrote from markdown (two
+  headings, a numbered list from 3 with a nested bullet list, code, a quote, a page break, a
+  table, a PNG) and the same document after an `edit_docx` job: 20 paragraphs, one table, one
+  inline picture, two lists, the headings in Word's own Heading 1 and Heading 2 styles, the
+  list numbered from 3. LibreOffice is not installed here. Python probes checked for syntax
+  only; the e2e harness was not run. CI has not run this branch.
+
 ## Delivery
 
+DOC4 (Word, on every surface): committed on `increment-331/documents-word`, not pushed; no PR.
 DOC3 (Excel, on every surface): committed on `increment-330/documents-excel`, not pushed; no
 PR. DOC6 (with the parity plan's P13): committed on `increment-328/account-hub-documents`, not
 pushed; no PR. DOC0 merged as #315. This revision (research and corrections): implementation in progress.

@@ -18,6 +18,8 @@ fn input(tool: &rmcp::model::Tool) -> Value {
                 | "edit_pdf"
                 | "write_xlsx"
                 | "edit_xlsx"
+                | "write_docx"
+                | "edit_docx"
         ) {
             // The account hub binds durable retry identity; local direct IPC has no admission.
             properties.remove("idempotency_key");

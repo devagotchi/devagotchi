@@ -287,7 +287,10 @@ impl Broker {
             | RequestBody::PdfEdit(_)
             | RequestBody::XlsxRead(_)
             | RequestBody::XlsxWrite(_)
-            | RequestBody::XlsxEdit(_) => (
+            | RequestBody::XlsxEdit(_)
+            | RequestBody::DocxRead(_)
+            | RequestBody::DocxWrite(_)
+            | RequestBody::DocxEdit(_) => (
                 "search request",
                 Err(BridgeError::new("internal_error", "not a search request")),
             ),

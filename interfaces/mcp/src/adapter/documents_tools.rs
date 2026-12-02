@@ -1,12 +1,13 @@
 //! Documents (`.ai/patterns/documents.md`): `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`,
-//! `write_xlsx` and `edit_xlsx`, each one request to this user's broker, which resolves every path, runs the job in its render child
+//! `write_xlsx`, `edit_xlsx`, `read_docx`, `write_docx` and `edit_docx`, each one request to
+//! this user's broker, which resolves every path, runs the job in its render child
 //! and commits the result. A refusal carries `next` from the contracts' one table
 //! (`DocumentRefusal::of`), as the hub's tools will (DOC5).
 
 use devagotchi_contracts::{
-    BridgeError, DocumentRefusal, DocumentWritten, PdfContent, PdfEditInput, PdfReadInput,
-    PdfWriteInput, RequestBody, ResponseBody, XlsxContent, XlsxEditInput, XlsxReadInput,
-    XlsxWriteInput, describe,
+    BridgeError, DocumentRefusal, DocumentWritten, DocxContent, DocxEditInput, DocxReadInput,
+    DocxWriteInput, PdfContent, PdfEditInput, PdfReadInput, PdfWriteInput, RequestBody,
+    ResponseBody, XlsxContent, XlsxEditInput, XlsxReadInput, XlsxWriteInput, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -162,6 +163,78 @@ impl BridgeAdapter {
         context: RequestContext<RoleServer>,
     ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
         match self.request(RequestBody::XlsxEdit(input), context).await {
+            Ok(ResponseBody::DocumentWritten(written)) => Ok(Json(written)),
+            Ok(other) => Err(refused(Json(unexpected("document_written", &other)))),
+            Err(error) => Err(refused(error)),
+        }
+    }
+
+    #[tool(
+        name = "read_docx",
+        description = describe::READ_DOCX,
+        title = "Read a Word document",
+        annotations(
+            title = "Read a Word document",
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
+    )]
+    async fn read_docx(
+        &self,
+        Parameters(input): Parameters<DocxReadInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<DocxContent>, Json<DocumentRefusal>> {
+        match self.request(RequestBody::DocxRead(input), context).await {
+            Ok(ResponseBody::Docx(content)) => Ok(Json(content)),
+            Ok(other) => Err(refused(Json(unexpected("docx", &other)))),
+            Err(error) => Err(refused(error)),
+        }
+    }
+
+    #[tool(
+        name = "write_docx",
+        description = describe::WRITE_DOCX,
+        title = "Write a Word document",
+        annotations(
+            title = "Write a Word document",
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = false
+        )
+    )]
+    async fn write_docx(
+        &self,
+        Parameters(input): Parameters<DocxWriteInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
+        match self.request(RequestBody::DocxWrite(input), context).await {
+            Ok(ResponseBody::DocumentWritten(written)) => Ok(Json(written)),
+            Ok(other) => Err(refused(Json(unexpected("document_written", &other)))),
+            Err(error) => Err(refused(error)),
+        }
+    }
+
+    #[tool(
+        name = "edit_docx",
+        description = describe::EDIT_DOCX,
+        title = "Edit a Word document's XML",
+        annotations(
+            title = "Edit a Word document's XML",
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = false
+        )
+    )]
+    async fn edit_docx(
+        &self,
+        Parameters(input): Parameters<DocxEditInput>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<DocumentWritten>, Json<DocumentRefusal>> {
+        match self.request(RequestBody::DocxEdit(input), context).await {
             Ok(ResponseBody::DocumentWritten(written)) => Ok(Json(written)),
             Ok(other) => Err(refused(Json(unexpected("document_written", &other)))),
             Err(error) => Err(refused(error)),

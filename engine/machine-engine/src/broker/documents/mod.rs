@@ -1,5 +1,6 @@
 //! Document jobs (`read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`,
-//! `edit_xlsx`; `.ai/patterns/documents.md`): the broker's half. Every path the request names is resolved through the grant and read
+//! `edit_xlsx`, `read_docx`, `write_docx`, `edit_docx`; `.ai/patterns/documents.md`): the
+//! broker's half. Every path the request names is resolved through the grant and read
 //! before the job starts (D2); the job runs in the render child (`devagotchi render`) under
 //! the operator's `documents` bounds (D3); then the mutation gate is taken only to check
 //! `expected_sha256` and commit through the file domain's atomic write (D6). The gate is
@@ -11,13 +12,14 @@
 //!
 //! Owns: the render program the broker starts (its own binary, `render`; replaced in tests).
 //! Serves: `Broker::on_documents`, from `Broker::handle`, and `Broker::on_documents_granted`;
-//! the PDF verbs are in `pdf.rs`, the Excel verbs in `xlsx.rs`.
+//! the PDF verbs are in `pdf.rs`, the Excel verbs in `xlsx.rs`, the Word verbs in `docx.rs`.
 //! Settings: broker.json's `documents` (`enabled`, `deadline_ms`, `memory_mib`, `fonts_dirs`),
 //! the operator's, read when the broker opens.
 //! Depends on: `devagotchi-documents` (the frames, the jobs, markdown's image paths),
 //! `crate::execution::run_bounded` (the bounded child), `crate::files` (`Scope::whole`,
 //! `Scope::check_target`, `Scope::put`), and the broker's `MutationGate` (`files.rs`).
 
+mod docx;
 mod named;
 mod pdf;
 mod xlsx;
@@ -165,6 +167,22 @@ impl Broker {
             RequestBody::XlsxEdit(input) => (
                 "edit_xlsx",
                 self.xlsx_edit(input, granted)
+                    .await
+                    .map(ResponseBody::DocumentWritten),
+            ),
+            RequestBody::DocxRead(input) => (
+                "read_docx",
+                self.docx_read(input, granted).await.map(ResponseBody::Docx),
+            ),
+            RequestBody::DocxWrite(input) => (
+                "write_docx",
+                self.docx_write(input, granted)
+                    .await
+                    .map(ResponseBody::DocumentWritten),
+            ),
+            RequestBody::DocxEdit(input) => (
+                "edit_docx",
+                self.docx_edit(input, granted)
                     .await
                     .map(ResponseBody::DocumentWritten),
             ),
@@ -429,4 +447,4 @@ struct Owned {
 }
 
 /// The names `render` gives the frame's files, re-exported for the verbs.
-use render::{DOCUMENT, IMAGE, MARKDOWN, ROWS, SHEETS, SOURCE, image_file, pages_file};
+use render::{DOCUMENT, EDIT, IMAGE, MARKDOWN, ROWS, SHEETS, SOURCE, image_file, pages_file};

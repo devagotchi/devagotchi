@@ -227,5 +227,7 @@ fn workbook_written(written: FileWritten, sheets: u32, cells: u64) -> DocumentWr
         pages: None,
         sheets: Some(sheets),
         cells: Some(cells),
+        part: None,
+        replacements: None,
     }
 }

@@ -353,3 +353,43 @@ fn a_broker_is_sent_only_what_its_file_access_version_reads() {
         }
     }
 }
+
+/// The Word tools need remote file access 4: a broker that speaks 3 (the Excel jobs) or older
+/// is refused each of them, naming `machine_update`, and is never sent one it cannot parse.
+#[test]
+fn a_broker_older_than_file_access_4_is_never_sent_a_word_job() {
+    let files = |operation: serde_json::Value| {
+        PreparedInput::Files(FileInvocation {
+            key: "gate".into(),
+            intent: FileIntent::Operation {
+                operation: serde_json::from_value(operation).unwrap(),
+            },
+        })
+    };
+    for word in [
+        serde_json::json!({"method":"docx_read","params":{"path":"/work/a.docx"}}),
+        serde_json::json!({"method":"docx_write","params":{"path":"/work/a.docx",
+            "markdown":"# a"}}),
+        serde_json::json!({"method":"docx_edit","params":{"path":"/work/a.docx",
+            "old_xml":"<w:t>a</w:t>","new_xml":"<w:t>b</w:t>","expected_sha256":"a".repeat(64)}}),
+    ] {
+        let word = files(word);
+        word.needs(REMOTE_FILE_ACCESS_DOCX, "lab").unwrap();
+        for older in [
+            REMOTE_FILE_ACCESS_FIRST,
+            REMOTE_FILE_ACCESS_JOBS,
+            REMOTE_FILE_ACCESS_XLSX,
+        ] {
+            let refused = word.needs(older, "lab").unwrap_err();
+            assert_eq!(refused.code, REFUSAL_MACHINE_UPDATE_REQUIRED, "{word:?}");
+            assert!(
+                refused.message.contains("machine_update lab")
+                    && refused.message.contains("remote file access 4"),
+                "{refused}"
+            );
+        }
+    }
+    // The Excel tools still run on a broker that speaks 3.
+    let excel = files(serde_json::json!({"method":"xlsx_read","params":{"path":"/work/a.xlsx"}}));
+    excel.needs(REMOTE_FILE_ACCESS_XLSX, "lab").unwrap();
+}

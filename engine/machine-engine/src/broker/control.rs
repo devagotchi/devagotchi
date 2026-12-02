@@ -132,3 +132,12 @@ impl Broker {
         Ok(view)
     }
 }
+
+/// A terminal's size within what a resize or an interactive start may ask: 2 to 500 columns,
+/// 1 to 200 rows.
+pub(super) fn check_size(cols: u16, rows: u16) -> BridgeResult<()> {
+    if !(2..=500).contains(&cols) || !(1..=200).contains(&rows) {
+        return Err(invalid("cols must be 2..=500 and rows 1..=200"));
+    }
+    Ok(())
+}

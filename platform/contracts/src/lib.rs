@@ -345,6 +345,9 @@ pub enum RequestBody {
     XlsxRead(XlsxReadInput),
     XlsxWrite(XlsxWriteInput),
     XlsxEdit(XlsxEditInput),
+    DocxRead(DocxReadInput),
+    DocxWrite(DocxWriteInput),
+    DocxEdit(DocxEditInput),
 }
 
 impl RequestBody {
@@ -363,7 +366,10 @@ impl RequestBody {
             | Self::PdfEdit(PdfEditInput { deadline_ms, .. })
             | Self::XlsxRead(XlsxReadInput { deadline_ms, .. })
             | Self::XlsxWrite(XlsxWriteInput { deadline_ms, .. })
-            | Self::XlsxEdit(XlsxEditInput { deadline_ms, .. }) => {
+            | Self::XlsxEdit(XlsxEditInput { deadline_ms, .. })
+            | Self::DocxRead(DocxReadInput { deadline_ms, .. })
+            | Self::DocxWrite(DocxWriteInput { deadline_ms, .. })
+            | Self::DocxEdit(DocxEditInput { deadline_ms, .. }) => {
                 std::time::Duration::from_millis(render_deadline_ms(*deadline_ms))
             }
             Self::OperationStart(_)
@@ -433,6 +439,7 @@ pub enum ResponseBody {
     Pdf(PdfContent),
     DocumentWritten(DocumentWritten),
     Xlsx(XlsxContent),
+    Docx(DocxContent),
 }
 
 impl ResponseBody {
@@ -462,6 +469,7 @@ impl ResponseBody {
             Self::Pdf(_) => "pdf",
             Self::DocumentWritten(_) => "document_written",
             Self::Xlsx(_) => "xlsx",
+            Self::Docx(_) => "docx",
         }
     }
 }

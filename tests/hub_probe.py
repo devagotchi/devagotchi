@@ -166,9 +166,9 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
 broker_tools = ["approval_request", "approval_wait", "connection_call", "connections", "create_directory", "delete_file", "dictionary_get", "edit_file", "get_config", "get_file_info", "get_recent_tool_calls",
                 "get_usage_stats", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
-                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
+                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_docx", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
-                "write_file", "write_pdf", "edit_pdf", "write_xlsx", "edit_xlsx"]
+                "write_file", "write_pdf", "edit_pdf", "write_xlsx", "edit_xlsx", "write_docx", "edit_docx"]
 board_tools = [t for t in tools if t.startswith("board_")]
 access_tools = ["capabilities_list", "machines_list", "my_grants", "request_access", "wait_for_access"]
 check("tools", [t for t in tools if not t.startswith("board_")] == sorted(broker_tools + access_tools) and len(board_tools) == 24,
@@ -450,6 +450,25 @@ if args.run_broker and args.run_dir:
     check("read_xlsx refuses a cell past column XFD, naming the bound", is_error
           and past.get("code") == "document_limit" and "MAX_XLSX_COLUMNS" in past.get("message", ""),
           json.dumps(past)[:200])
+    # Word documents, the same way.
+    word_file = os.path.join(args.run_dir, "devagotchi-probe.docx")
+    is_error, word = call("write_docx", {"machine": args.run_broker, "path": word_file,
+                                         "markdown": "# Probe\n\nThrough the hub.\n"})
+    check("write_docx makes a Word document through the hub", not is_error and word.get("created") is True
+          and os.path.exists(word_file), json.dumps(word)[:200])
+    is_error, outline = call("read_docx", {"machine": args.run_broker, "path": word_file})
+    check("read_docx reads its outline", not is_error and outline.get("outline", [{}])[0].get("style") == "Heading1"
+          and outline.get("sha256") == word.get("sha256"), json.dumps(outline)[:200])
+    is_error, changed = call("edit_docx", {"machine": args.run_broker, "path": word_file,
+                                           "old_xml": ">Probe</w:t>", "new_xml": ">Changed</w:t>",
+                                           "expected_sha256": outline.get("sha256")})
+    check("edit_docx replaces exact XML, guarded by the sha256 read_docx gave", not is_error
+          and changed.get("replacements") == 1 and changed.get("created") is False, json.dumps(changed)[:200])
+    is_error, broken = call("edit_docx", {"machine": args.run_broker, "path": word_file,
+                                          "old_xml": ">Changed</w:t>", "new_xml": ">Changed",
+                                          "expected_sha256": changed.get("sha256")})
+    check("edit_docx refuses XML that would break the part", is_error
+          and broken.get("code") == "document_damaged", json.dumps(broken)[:200])
     # The machine itself: its settings, and its processes.
     is_error, config = call("get_config", {"machine": args.run_broker})
     check("get_config reads the broker's settings", not is_error and config.get("exec_policy") == "account"

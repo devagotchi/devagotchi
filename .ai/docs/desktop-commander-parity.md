@@ -13,8 +13,9 @@ from upstream. Devagotchi's side is the tools `devagotchi mcp` registers
 `devagotchi mcp` (with `read_pdf` and `edit_pdf`, DOC2 of [the documents plan](../dev/plans/documents.md))
 and through a hub (DOC5). A hub with its own accounts admits the three through account access
 (DOC6), as it admits search sessions (P13): every path a call names is checked against the
-caller's grant first. Excel (`read_xlsx`, `write_xlsx`, `edit_xlsx`, DOC3) is built the same
-way on every one of those surfaces.
+caller's grant first. Excel (`read_xlsx`, `write_xlsx`, `edit_xlsx`, DOC3) and Word
+(`read_docx`, `write_docx`, `edit_docx`, DOC4) are built the same way on every one of those
+surfaces.
 
 Devagotchi names a job by `operation_id`. Desktop Commander names a terminal session by pid.
 That is a different shape, not a missing stop or read.
@@ -53,11 +54,14 @@ runs in the render child, and also ends when the grant's authority does (`author
 10 s by default). The Excel tools are admitted the same way: `read_xlsx` names its workbook,
 `write_xlsx` its workbook and a CSV `source_path`, `edit_xlsx` its workbook and `output_path`;
 `write_xlsx` replaces a file only with its `expected_sha256`, `edit_xlsx` in place needs one,
-and both take `idempotency_key`; they are remote file access 3. A search session is its account's; `search_start` is admitted on its root,
+and both take `idempotency_key`; they are remote file access 3. The Word tools are too:
+`read_docx` names its document, `write_docx` its document and a markdown `source_path` (and
+the images that markdown shows, which the broker reads to name), `edit_docx` its document and
+`output_path`, with the same guards and keys; they are remote file access 4. A search session is its account's; `search_start` is admitted on its root,
 and every `search_read`, `search_stop` and `search_list` again on the root the broker names, so
 a grant revoked while a search runs refuses the next read (the held search runs on in the
 broker until it ends or idles out, and shows nothing more). A machine whose Devagotchi predates
-remote file access 2 (or 3, for the Excel tools) is never sent these: the hub refuses
+remote file access 2 (or 3 for the Excel tools, 4 for the Word tools) is never sent these: the hub refuses
 `machine_update_required`, naming `machine_update`.
 
 ## Tool by tool
@@ -66,9 +70,9 @@ remote file access 2 (or 3, for the Excel tools) is never sent these: the hub re
 |---|---|---|---|
 | `get_config` | Server config: shell, blocked commands, allowed directories, limits, telemetry | `get_config` | Different keys: workspace, exec policy, grants, output and operation limits. Desktop Commander's keys are answered by `set_config_value` (next row) |
 | `set_config_value` | Change one config key, including clearing allowed directories | `set_config_value` | Every Desktop Commander key has an answer (camelCase or snake_case, table `SETTING_KEYS` in `platform/contracts/src/system.rs`): `max_concurrent`, `max_operations`, `output_limit_bytes` change live; `telemetry_enabled` takes only 0 (the broker sends nothing on its own); `allowed_directories`/`workspace`, `blocked_commands`/`exec_policy`/`allowed_executables` are the operator's and refuse `setting_not_changeable` with `next` naming broker.json; `default_shell`, `file_read_line_limit`, `file_write_line_limit` refuse `setting_not_supported` with what to do instead. The refusal is `{code, message, next}` on both surfaces (`ConfigRefusal`). No line limits as settings: reads and writes are bounded per call |
-| `read_file` | A local path or a URL, line pages, and PDF, Excel, DOCX and images | `read_file`, plus `read_url`, `read_image` and `read_pdf` | Text, bytes and images. No URL inside `read_file`, and a PDF comes back as its bytes (base64), as any file; `read_file` reading documents itself (text or page images sized for tokens) is a later milestone. `read_pdf` reads a PDF's text by page (offset from the start or, negative, the end; `length` pages), title, author, encryption and `sha256`, and draws a page into a PNG for `read_image` (`page_image`), on `devagotchi mcp` and through a hub, a hub with its own accounts included (through the caller's grant), and an API key needs `files.write` as well to ask for `page_image`. `read_xlsx` reads one sheet's cells as a CSV table, a window of rows at a time, by range (`Sheet!A1:C10`, or a sheet's name), with formulas as cached values, text or both, dates as ISO or serial numbers, every sheet's size, merged ranges and `sha256`, on the same surfaces. No DOCX yet (DOC4) |
+| `read_file` | A local path or a URL, line pages, and PDF, Excel, DOCX and images | `read_file`, plus `read_url`, `read_image` and `read_pdf` | Text, bytes and images. No URL inside `read_file`, and a PDF comes back as its bytes (base64), as any file; `read_file` reading documents itself (text or page images sized for tokens) is a later milestone. `read_pdf` reads a PDF's text by page (offset from the start or, negative, the end; `length` pages), title, author, encryption and `sha256`, and draws a page into a PNG for `read_image` (`page_image`), on `devagotchi mcp` and through a hub, a hub with its own accounts included (through the caller's grant), and an API key needs `files.write` as well to ask for `page_image`. `read_xlsx` reads one sheet's cells as a CSV table, a window of rows at a time, by range (`Sheet!A1:C10`, or a sheet's name), with formulas as cached values, text or both, dates as ISO or serial numbers, every sheet's size, merged ranges and `sha256`, on the same surfaces. `read_docx` reads a Word document's body, a header or a footer as an outline (each block's true index, kind, style and text, without field codes or tracked deletions), as text, or as the XML view `edit_docx` matches, with `sha256`, on the same surfaces |
 | `read_multiple_files` | Many paths; one failure does not fail the batch | `read_multiple_files` | Present. Images come back from `read_image`, not inline in this call |
-| `write_file` | Write or append text, including a DOCX from markdown headings | `write_file` | Text or base64, with a SHA-256 guard. No DOCX-from-markdown |
+| `write_file` | Write or append text, including a DOCX from markdown headings | `write_file`, `write_docx` | Text or base64, with a SHA-256 guard. A DOCX from markdown is `write_docx`: Word's heading styles, real numbered and bulleted lists, tables, code, quotes, links, page breaks and embedded PNG, JPEG or GIF images |
 | `write_pdf` | Create or change a PDF | `write_pdf`, `edit_pdf` | `write_pdf` makes a new PDF from markdown (inline or `source_path`; images from the machine's files; Latin, Greek and Cyrillic in the font pack), refusing an existing file without `overwrite`. Desktop Commander's page operations in `write_pdf` are `edit_pdf` here: delete, insert (markdown or another PDF), rotate and merge, in order, guarded by `expected_sha256`, in place or into `output_path`. Every job runs in the render child under the machine's `documents` deadline and memory cap. On `devagotchi mcp` and through a hub, a hub with its own accounts included: every path checked against the caller's grant, a write guarded and keyed (`idempotency_key`) |
 | `create_directory` | Create a directory tree inside allowed directories | `create_directory` | Present. Bounds are the workspace and exec policy, not an allowed-directory list |
 | `list_directory` | A listing, depth 2 by default, 100 entries under each directory | `list_directory` | Depth 1–3 and a cursor. Not Desktop Commander's text listing |
@@ -78,7 +82,7 @@ remote file access 2 (or 3, for the Excel tools) is never sent these: the hub re
 | `stop_search` | Cancel a search session | `search_stop` | Present. What was found stays readable until idle expiry |
 | `list_searches` | Active search sessions | `search_list` | The caller's account's searches only |
 | `get_file_info` | Metadata, including a text file's line count and Excel sheets | `get_file_info` | Kind, size, times, mode, link target, line count up to 8 MiB. No Excel sheet table there: `read_xlsx` lists every sheet with its rows and columns |
-| `edit_block` | Edit text, an Excel range, or DOCX XML | `edit_file`, `edit_xlsx` | Exact text, including the file's own line endings. An Excel range is `edit_xlsx` (rows written from a range's first cell, each cell's style kept, every other part of the workbook kept byte for byte, guarded by `expected_sha256`); `write_xlsx` makes a new workbook from rows or a CSV. No DOCX (DOC4) |
+| `edit_block` | Edit text, an Excel range, or DOCX XML | `edit_file`, `edit_xlsx` | Exact text, including the file's own line endings. An Excel range is `edit_xlsx` (rows written from a range's first cell, each cell's style kept, every other part of the workbook kept byte for byte, guarded by `expected_sha256`); `write_xlsx` makes a new workbook from rows or a CSV. DOCX XML is `edit_docx`: exact XML from `read_docx`'s view, an expected count, a miss naming the closest line, the part checked well-formed before anything is written, only the named part changed and every other byte kept |
 | `start_process` | A shell command or a REPL, with `timeout_ms` required | `operation_start`, and `run` for one shot | `operation_id` and `deadline_ms` or `interactive`. An interactive operation's `interactive.awaiting_input` names the prompt it waits at (python, node, shell, PowerShell, cmd, `[y/N]`, `password:`, named REPLs; table `PROMPTS` in `broker/prompt.rs`) after 500 ms of quiet. `run` waits up to 50 s for the answer; the command itself defaults to an hour and can be asked to run up to a day |
 | `read_process_output` | Output by pid, by line offset | `operation_read`, `operation_wait` | A byte cursor on the operation, not a line offset on a pid |
 | `interact_with_process` | Type into a pid; optional wait for a prompt | `operation_input`, then `operation_wait` | Text and named keys for the operation. The caller has to own it (`take_over` for another conversation). `operation_wait` answers when the program waits at a prompt again |
@@ -177,7 +181,8 @@ grants.
 
 Search sessions (`search_start`, `search_read`, `search_stop`, `search_list`, increment
 312) hold a search in the broker; `search_files` stays stateless. PDF is built for `devagotchi mcp`
-(DOC2) and through a hub (DOC5), Excel likewise (DOC3); Word is the large gap left, built
-under [the documents plan](../dev/plans/documents.md) (DOC4). On a hub with its own accounts,
-search sessions (the parity plan, P13), the PDF tools (DOC6) and the Excel tools (DOC3) are
-admitted through account access; Word will be the same way when it is built.
+(DOC2) and through a hub (DOC5), Excel (DOC3) and Word (DOC4) likewise, under
+[the documents plan](../dev/plans/documents.md). On a hub with its own accounts, search
+sessions (the parity plan, P13), the PDF tools (DOC6), the Excel tools (DOC3) and the Word
+tools (DOC4) are admitted through account access. What is left of documents is `read_file`
+reading them itself (DOC7).

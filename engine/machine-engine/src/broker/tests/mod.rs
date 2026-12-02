@@ -180,6 +180,7 @@ fn output_text(broker: &Broker, id: &str) -> String {
 mod access;
 mod capabilities;
 mod documents;
+mod documents_docx;
 mod file_mutations;
 mod interactive;
 mod lifecycle;
