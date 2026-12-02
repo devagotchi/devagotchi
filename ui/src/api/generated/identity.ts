@@ -4,6 +4,21 @@
 import type { Endpoint } from "../call.ts";
 
 /**
+ *  The approval form: posted by the browser itself (not `fetch`), so the hub's answer, a
+ *  redirect to the app, is followed where the person is.
+ */
+export type ApprovalForm = {
+	/**  Where it posts. */
+	action: string,
+	/**  The fields it sends as they are: the checked request, and `switches` (`SHOWN`). */
+	hidden: FormField[],
+	/**  The field the pressed button sends, with `approve` or `deny`. */
+	decision: string,
+	approve: string,
+	deny: string,
+};
+
+/**
  *  An authorization request, as the AI client sent it to `/oauth/authorize`: the input of
  *  the consent JSON as well, which the connect screen passes on unchanged. Unknown
  *  parameters are ignored, not refused: OAuth requires it of an authorization server
@@ -86,6 +101,10 @@ export type ConsentAnswer = {
 	never: string[],
 	/**  How long the connection may last. */
 	session_hours: SessionHours,
+	/**  The form the screen posts: where, and every field it sends besides the person's choices. */
+	form: ApprovalForm,
+	/**  Where someone who already has an account signs in first, then comes back here. */
+	sign_in: string,
 };
 
 /**  One switch on the connect screen. */
@@ -97,6 +116,14 @@ export type ConsentScope = {
 	tip: string,
 	/**  Whether it starts on. */
 	on: boolean,
+	/**  The form field the switch sends, as `on`, while it is on: `allow.machines.run`. */
+	field: string,
+};
+
+/**  One form field and its value. */
+export type FormField = {
+	name: string,
+	value: string,
 };
 
 /**  How many of each. */
@@ -188,6 +215,8 @@ export type Scope =
 export type SessionHours = {
 	offered: number[],
 	default: number,
+	/**  The form field the chosen length is sent in. */
+	field: string,
 };
 
 /** `GET /api/v1/identity/consent` */

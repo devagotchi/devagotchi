@@ -15,8 +15,9 @@ fn page(title: &str, description: &str) -> String {
     )
 }
 
-/// A build of `ui/` as the hub reads one: a public page (`/connect`), two private ones
-/// (`/app/boards`, `/account/move-guest`), an immutable asset and the shell.
+/// A build of `ui/` as the hub reads one: a public page (`/connect`), three private ones
+/// (`/app/boards`, `/account/move-guest`, the approval screen `/oauth/authorize`), an
+/// immutable asset and the shell.
 pub(crate) fn lay_down() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let write = |path: &str, text: &str| {
@@ -33,6 +34,7 @@ pub(crate) fn lay_down() -> tempfile::TempDir {
         ),
     );
     write("app/boards.html", &page("Boards", ""));
+    write("oauth/authorize.html", &page("Connect an app", ""));
     write(
         "account/move-guest.html",
         &page("Move your guest account into yours", ""),
@@ -52,7 +54,7 @@ pub(crate) fn fixture() -> Arc<UiBuild> {
 fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
     let dir = lay_down();
     let build = UiBuild::open(dir.path()).unwrap();
-    assert_eq!(build.len(), 5);
+    assert_eq!(build.len(), 6);
     assert_eq!(build.find("/connect").unwrap().0, "/connect.html");
     assert_eq!(build.find("/connect/").unwrap().0, "/connect.html");
     assert_eq!(build.find("/app/boards").unwrap().0, "/app/boards.html");
@@ -86,12 +88,18 @@ fn each_page_s_inline_script_is_hashed_for_its_policy_and_a_linked_one_is_not() 
     assert_eq!(hashes, [format!("'sha256-{expected}'")]);
     let build = fixture();
     let (_, page) = build.find("/connect").unwrap();
-    let policy = http::policy(page);
+    let policy = http::policy(page, None);
     assert!(
         policy.contains(&format!("script-src 'self' 'sha256-{expected}'")),
         "{policy}"
     );
     assert!(!policy.contains("unsafe-inline"), "{policy}");
+    assert!(policy.contains("form-action 'self';"), "{policy}");
+    let leading = http::policy(page, Some("http://127.0.0.1:9"));
+    assert!(
+        leading.contains("form-action 'self' http://127.0.0.1:9;"),
+        "{leading}"
+    );
 }
 
 #[test]
@@ -148,10 +156,19 @@ fn the_app_s_pages_and_the_account_s_own_screens_are_private_and_the_public_ones
         crate::identity::model::MOVE_GUEST_PATH,
         "/account/move-guest/",
         crate::ops::model::TOKENS_PATH,
+        crate::identity::model::APPS_PATH,
+        "/machines/add",
+        "/oauth/authorize",
     ] {
         assert!(http::private(path), "{path}");
     }
-    for path in ["/connect", "/docs", "/accounts", "/application"] {
+    for path in [
+        "/connect",
+        "/docs",
+        "/accounts",
+        "/application",
+        "/apps-guide",
+    ] {
         assert!(!http::private(path), "{path}");
     }
 }

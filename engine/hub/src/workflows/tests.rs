@@ -1425,10 +1425,17 @@ async fn connect_in(hub: &Hosted, app: &str, cookie: &str) -> Person {
     )
     .await;
     assert_eq!(status, 200, "{page}");
-    assert!(page.contains(&format!("<h1>Connect {app}?</h1>")), "{page}");
+    assert!(page.contains("<title>Connect an app</title>"), "{page}");
+    let consent: Value = hub
+        .get(&format!("/api/v1/identity/consent?{query}"), Some(cookie))
+        .await
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(consent["app"], app, "{consent}");
     assert!(
-        !page.contains("your new"),
-        "it joins the account this browser is in: {page}"
+        !consent["account"].is_null(),
+        "it joins the account this browser is in: {consent}"
     );
     let answer = hub
         .form(

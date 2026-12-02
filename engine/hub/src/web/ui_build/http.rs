@@ -11,15 +11,17 @@ use super::{File, HEAD_MARKER};
 use crate::{AppState, site::discovery};
 
 /// Where private pages live: behind sign-in, kept out of search results. `/account/` holds the
-/// account's own screens (`/account/move-guest`), `/ops/` a person's devtools (`/ops/tokens`);
-/// robots.txt keeps crawlers out of them too.
-const PRIVATE_PREFIXES: [&str; 3] = ["/app/", "/account/", "/ops/"];
+/// account's own screens (`/account/move-guest`), `/ops/` a person's devtools (`/ops/tokens`),
+/// `/apps` their connected AI apps, `/machines/` adding a machine (`/machines/add`) and `/oauth/`
+/// the approval screen (`/oauth/authorize`); robots.txt keeps crawlers out of them too.
+const PRIVATE_ROOTS: [&str; 6] = ["/app", "/account", "/ops", "/apps", "/machines", "/oauth"];
 
 /// Whether the page at `path` is private: served with noindex and without a discovery head.
 pub(super) fn private(path: &str) -> bool {
-    PRIVATE_PREFIXES
-        .iter()
-        .any(|prefix| path.starts_with(prefix))
+    PRIVATE_ROOTS.iter().any(|root| {
+        path.strip_prefix(root)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    })
 }
 
 pub async fn serve(State(state): State<AppState>, method: Method, uri: Uri) -> Response {
@@ -34,7 +36,7 @@ pub async fn serve(State(state): State<AppState>, method: Method, uri: Uri) -> R
         return StatusCode::NOT_FOUND.into_response();
     };
     if file.content_type.starts_with("text/html") {
-        page(&state, path, file)
+        page(&state, path, file, None)
     } else {
         asset(key, file)
     }
@@ -62,17 +64,48 @@ fn asset(key: &str, file: &File) -> Response {
 }
 
 /// The policy for a page: scripts from this hub, and the page's own inline start-up scripts
-/// by their hashes; nothing inline otherwise.
-pub(super) fn policy(file: &File) -> String {
+/// by their hashes; nothing inline otherwise. Its forms post to this hub, and to `form_to` too
+/// when a page's form leads on there (the approval screen's, to the app it approves).
+pub(super) fn policy(file: &File, form_to: Option<&str>) -> String {
+    let form_action = match form_to {
+        Some(origin) => format!("'self' {origin}"),
+        None => "'self'".to_string(),
+    };
     format!(
         "default-src 'none'; script-src 'self' {}; style-src 'self'; img-src 'self' data:; \
-font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'self'; \
+font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action {form_action}; \
 frame-ancestors 'none'; base-uri 'none'",
         file.script_hashes.join(" ")
     )
 }
 
-fn page(state: &AppState, path: &str, file: &File) -> Response {
+/// The build's page for `path`, answered by a route of the hub's own that checked the request
+/// first (`/oauth/authorize`), its form allowed to lead on to `form_to`: an origin the caller
+/// took from a registered redirect address. `None` when the hub has no UI build, the build has
+/// no such page, or `form_to` is not a plain origin.
+pub(crate) fn page_leading_to(state: &AppState, path: &str, form_to: &str) -> Option<Response> {
+    let build = state.hub.ui.clone()?;
+    let (_, file) = build.find(path)?;
+    if !file.content_type.starts_with("text/html") || !plain_origin(form_to) {
+        return None;
+    }
+    Some(page(state, path, file, Some(form_to)))
+}
+
+/// `http(s)://host[:port]`, with nothing that could end the policy's directive early.
+fn plain_origin(origin: &str) -> bool {
+    let rest = origin
+        .strip_prefix("https://")
+        .or_else(|| origin.strip_prefix("http://"));
+    rest.is_some_and(|rest| {
+        !rest.is_empty()
+            && rest
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b':' | b'[' | b']'))
+    })
+}
+
+fn page(state: &AppState, path: &str, file: &File, form_to: Option<&str>) -> Response {
     let html = String::from_utf8_lossy(&file.bytes).into_owned();
     let html = if private(path) {
         html.replace(HEAD_MARKER, "<meta name=\"robots\" content=\"noindex\">")
@@ -94,7 +127,7 @@ fn page(state: &AppState, path: &str, file: &File) -> Response {
         header::REFERRER_POLICY,
         HeaderValue::from_static("same-origin"),
     );
-    if let Ok(csp) = HeaderValue::from_str(&policy(file)) {
+    if let Ok(csp) = HeaderValue::from_str(&policy(file, form_to)) {
         headers.insert(header::CONTENT_SECURITY_POLICY, csp);
     }
     response

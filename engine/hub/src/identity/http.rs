@@ -1,10 +1,11 @@
 //! Identity's typed endpoints (`.ai/patterns/api.md`): each one declared in [`ENDPOINTS`],
 //! served by its handler here, and mounted from its declaration, so its path is written once.
 //!
-//! - [`IDENTITY_CONSENT_GET`]: what the connect screen shows before a person lets an AI app
-//!   in. The answer is applied by the approval form (`POST /oauth/authorize`, `web/oauth.rs`
-//!   `decide`), which reads the same switches; the connect screen's own POST comes with it
-//!   (`connect-scopes-and-guest-merge.md` M4).
+//! - [`IDENTITY_CONSENT_GET`]: what the approval screen (`/oauth/authorize`, served from the
+//!   UI's build: `ui/src/routes/oauth/authorize/`) shows before a person lets an AI app in, and
+//!   the form it posts. The browser posts that form itself to `POST /oauth/authorize`
+//!   (`web/oauth.rs` `decide`), which reads the same switches and answers with the redirect to
+//!   the app (`connect-scopes-and-guest-merge.md` M4).
 //! - [`IDENTITY_MOVE_GUEST_PREVIEW`] and [`IDENTITY_MOVE_GUEST_CONFIRM`]: moving the guest
 //!   account a browser is signed in to into the account its proven sign-in reached (§B). The
 //!   decisions are `service::move_guest`'s; the browser needs its session and the move cookie
@@ -23,20 +24,18 @@ use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::accounts::sessions::SESSION_MAX_SECS;
-use super::model::{
-    AuthorizeQuery, ConsentAnswer, ConsentScope, MOVE_GUEST_PATH, MoveGuestConfirm, NEVER,
-    SessionHours,
-};
+use super::consent::{self, Asked};
+use super::model::{AuthorizeQuery, MOVE_GUEST_PATH, MoveGuestConfirm};
 use super::service;
 use super::web::authorize::{self, Refused};
 use super::web::{move_guest, passkeys::HubSignIn};
 use crate::AppState;
-use crate::config::{AI_SESSION_HOURS, DEFAULT_AI_SESSION_HOURS};
 use crate::ops::audit::AuditEntry;
 use crate::web::encode;
 
 /// `identity_consent_get`: the app asking, the account it would act as, one switch per scope
-/// it asked for, what it can never do, and the connection lengths offered.
+/// it asked for, what it can never do, the connection lengths offered, and the approval form
+/// the screen posts (`identity::consent`).
 pub const IDENTITY_CONSENT_GET: Endpoint = Endpoint {
     name: "identity_consent_get",
     method: HttpMethod::Get,
@@ -63,7 +62,7 @@ pub const ENDPOINTS: &[Endpoint] = &[
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
-fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
+pub(crate) fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
     (
         status,
         [(header::CACHE_CONTROL, "no-store")],
@@ -72,7 +71,7 @@ fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response
         .into_response()
 }
 
-fn unavailable() -> Response {
+pub(crate) fn unavailable() -> Response {
     refuse(
         StatusCode::SERVICE_UNAVAILABLE,
         "issuer_unavailable",
@@ -120,16 +119,19 @@ pub async fn identity_consent_get(
     // As the approval page: on a hosted hub with `anonymous_connect`, Connect makes the
     // account of someone with no session; elsewhere they sign in or up first.
     let anonymous = state.hub.config.multi_tenant() && state.hub.config.live().anonymous_connect;
+    let sign_in = format!(
+        "/auth/login?return_to={}",
+        encode(&authorize::this_request(&query))
+    );
     let account = match hub.who(&headers).await {
         Ok(Some(person)) => Some(person.name.clone().unwrap_or(person.id)),
         Ok(None) if anonymous => None,
         Ok(None) => {
-            let back = authorize::this_request(&query);
             return refuse(
                 StatusCode::UNAUTHORIZED,
                 "sign_in_required",
                 "Sign in to connect this app to your account.",
-                &format!("/auth/login?return_to={}", encode(&back)),
+                &sign_in,
             );
         }
         Err(()) => return unavailable(),
@@ -140,28 +142,21 @@ pub async fn identity_consent_get(
             why: "Its redirect address has no origin.",
         });
     };
-    let hours = |hours: u64| u32::try_from(hours).expect("a session is a few hours");
-    let answer = ConsentAnswer {
-        app: checked.client.name.clone(),
+    let answer = consent::answer(Asked {
+        app: &checked.client.name,
         origin,
         account,
-        scopes: checked
-            .scopes
-            .list()
-            .into_iter()
-            .map(|scope| ConsentScope {
-                id: scope,
-                label: scope.words().label.to_string(),
-                tip: scope.words().tip.to_string(),
-                on: true,
-            })
-            .collect(),
-        never: NEVER.iter().map(|line| line.to_string()).collect(),
-        session_hours: SessionHours {
-            offered: AI_SESSION_HOURS.into_iter().map(hours).collect(),
-            default: hours(DEFAULT_AI_SESSION_HOURS),
-        },
-    };
+        scopes: &checked.scopes,
+        request: [
+            ("client_id", checked.client.id.clone()),
+            ("redirect_uri", checked.redirect_uri.clone()),
+            ("code_challenge", checked.challenge.clone()),
+            ("resource", checked.resource.clone()),
+            ("scope", checked.scopes.claim()),
+            ("state", checked.state.clone().unwrap_or_default()),
+        ],
+        sign_in,
+    });
     ([(header::CACHE_CONTROL, "no-store")], Json(answer)).into_response()
 }
 

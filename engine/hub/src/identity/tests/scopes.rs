@@ -244,23 +244,61 @@ async fn the_approval_form_reads_its_switches_beside_its_own_fields() {
     );
 }
 
-/// The page draws one checked switch per scope asked for, its tooltip, and the never-lines.
+/// The consent JSON offers one switch per scope asked for, each on and named by the field the
+/// approval form reads, its tooltip, the never-lines, and a form whose hidden fields end with
+/// the one that says the switches were shown.
 #[test]
-fn the_approval_page_shows_a_switch_per_scope_asked_for() {
+fn the_approval_screen_is_offered_a_switch_per_scope_asked_for() {
+    use crate::identity::consent::{Asked, answer};
     let asked = Scopes::asked(Some("machines.files approvals"));
-    let html = consent::switches("Claude", &asked);
-    assert!(html.contains("What may Claude do?"), "{html}");
-    assert!(html.contains(&format!("name=\"{}\"", consent::SHOWN)));
-    for scope in [Scope::MachinesFiles, Scope::Approvals] {
-        assert!(
-            html.contains(&format!(
-                "name=\"{}\" value=\"on\" checked",
-                consent::field(scope)
-            )),
-            "{html}"
-        );
-        assert!(html.contains(scope.words().label));
+    let request = [
+        "client_id",
+        "redirect_uri",
+        "code_challenge",
+        "resource",
+        "scope",
+        "state",
+    ]
+    .map(|name| (name, format!("{name}-value")));
+    let answer = answer(Asked {
+        app: "Claude",
+        origin: "http://127.0.0.1:9".into(),
+        account: Some("Jesse".into()),
+        scopes: &asked,
+        request,
+        sign_in: "/auth/login?return_to=x".into(),
+    });
+    assert_eq!(
+        answer.scopes.iter().map(|s| s.id).collect::<Vec<_>>(),
+        [Scope::MachinesFiles, Scope::Approvals]
+    );
+    for each in &answer.scopes {
+        assert!(each.on);
+        assert_eq!(each.field, consent::field(each.id));
+        assert_eq!(each.label, each.id.words().label);
+        assert_eq!(each.tip, each.id.words().tip);
     }
-    assert!(!html.contains(&consent::field(Scope::MachinesRun)));
-    assert!(html.contains("never reaches another person"));
+    assert!(
+        answer
+            .never
+            .iter()
+            .any(|line| line.contains("never reaches another person"))
+    );
+    let hidden: Vec<(&str, &str)> = answer
+        .form
+        .hidden
+        .iter()
+        .map(|field| (field.name.as_str(), field.value.as_str()))
+        .collect();
+    assert_eq!(hidden.last(), Some(&(consent::SHOWN, "1")));
+    assert_eq!(hidden[0], ("client_id", "client_id-value"));
+    assert_eq!(hidden.len(), 7);
+    assert_eq!(
+        (answer.form.action.as_str(), answer.form.decision.as_str()),
+        ("/oauth/authorize", "decision")
+    );
+    assert_eq!(
+        (answer.form.approve.as_str(), answer.form.deny.as_str()),
+        ("approve", "deny")
+    );
 }

@@ -47,6 +47,7 @@ pub mod auth;
 pub(crate) mod bearer;
 pub(crate) mod cli;
 pub mod connect;
+pub mod consent;
 pub(crate) mod http;
 pub mod model;
 pub mod nomen;

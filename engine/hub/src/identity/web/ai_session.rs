@@ -1,11 +1,11 @@
-//! The approval page's question "How long may {app} work for you?" (`oauth::authorize`):
-//! the lengths it offers, the default checked, and the page Connect gets for any other
-//! answer. The lengths are `AI_SESSION_HOURS` (`config/auth.rs`); the store ends the
-//! connection at the time chosen (`identity/accounts/oauth/mod.rs`).
+//! The approval screen's question "How long may {app} work for you?": the field its answer
+//! comes in (the lengths offered are in the consent JSON, `identity::consent`), and the page
+//! Connect gets for any other answer. The lengths are `AI_SESSION_HOURS` (`config/auth.rs`);
+//! the store ends the connection at the time chosen (`identity/accounts/oauth/mod.rs`).
 
 use axum::{http::StatusCode, response::Response};
 
-use crate::config::{AI_SESSION_HOURS, DEFAULT_AI_SESSION_HOURS};
+use crate::config::AI_SESSION_HOURS;
 use crate::web::pages;
 
 /// The form field the choice is sent in.
@@ -19,27 +19,6 @@ pub fn hours_said(hours: u64) -> String {
 /// What an approved connection is recorded as in the audit: "Claude for 8 hours".
 pub fn connected(app: &str, session: crate::config::AiSession) -> String {
     format!("{app} for {}", hours_said(session.hours()))
-}
-
-/// The choice, for the app named `app` (already escaped), the default checked.
-pub fn choices(app: &str) -> String {
-    let choices: String = AI_SESSION_HOURS
-        .iter()
-        .map(|&hours| {
-            format!(
-                "<label class=\"choice\"><input type=\"radio\" name=\"{FIELD}\" value=\"{hours}\"{}> {}</label>",
-                if hours == DEFAULT_AI_SESSION_HOURS {
-                    " checked"
-                } else {
-                    ""
-                },
-                hours_said(hours)
-            )
-        })
-        .collect();
-    format!(
-        "<fieldset class=\"os\"><legend>How long may {app} work for you?</legend>{choices}</fieldset>"
-    )
 }
 
 /// Connect with no length, or one the page does not offer: refused, never a default. `back`

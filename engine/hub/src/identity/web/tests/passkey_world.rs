@@ -88,7 +88,8 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
         ),
         hub: Hub {
             downloads: None,
-            ui: None,
+            // The approval screen is the UI build's (`/oauth/authorize`).
+            ui: Some(crate::web::ui_build::tests::fixture()),
             analytics: None,
             workflows: None,
             offers: None,

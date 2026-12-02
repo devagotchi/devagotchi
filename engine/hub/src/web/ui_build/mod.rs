@@ -8,7 +8,9 @@
 //! [`UI_ENV`] over it, names another directory.
 //!
 //! - **Owns:** reading the build and answering for its files.
-//! - **Serves:** browsers, for every converted page (`/connect` first) and its assets.
+//! - **Serves:** browsers, for every converted page (`/connect` first) and its assets, and the
+//!   pages a route of the hub's own answers with once it checked the request
+//!   ([`page_leading_to`]: the approval screen at `/oauth/authorize`).
 //! - **Settings:** `ui` (a directory), [`UI_ENV`].
 //! - **Depends on:** `site::discovery` for a public page's head.
 
@@ -25,6 +27,7 @@ use base64::Engine;
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sha2::{Digest, Sha256};
 
+pub(crate) use http::page_leading_to;
 pub use http::serve;
 
 /// Where the hub image keeps the UI's build (`deploy/compose/Dockerfile`).

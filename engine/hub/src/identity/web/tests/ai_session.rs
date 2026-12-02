@@ -1,5 +1,5 @@
-//! The approval page's "How long may {app} work for you?": the lengths it offers, what
-//! Connect does with each answer, and the session the code then carries.
+//! The approval screen's "How long may {app} work for you?": the lengths the consent JSON
+//! offers, what Connect does with each answer, and the session the code then carries.
 
 use axum::http::{StatusCode, header};
 use serde_json::{Value, json};
@@ -14,39 +14,29 @@ use crate::tenancy::tests::tenants::query_param;
 use crate::web::tests::location;
 
 #[test]
-fn the_page_offers_one_eight_and_twenty_four_hours_with_eight_checked() {
-    let html = ai_session::choices("Test AI");
-    assert!(
-        html.contains("<legend>How long may Test AI work for you?</legend>"),
-        "{html}"
-    );
-    let radios: Vec<&str> = html
-        .split("<input ")
-        .skip(1)
-        .map(|input| &input[..input.find('>').unwrap()])
+fn the_screen_offers_one_eight_and_twenty_four_hours_with_eight_chosen() {
+    let scopes = crate::identity::service::Scopes::asked(Some("mcp"));
+    let answer = crate::identity::consent::answer(crate::identity::consent::Asked {
+        app: "Test AI",
+        origin: "http://127.0.0.1:9".into(),
+        account: None,
+        scopes: &scopes,
+        request: std::array::from_fn(|_| ("x", String::new())),
+        sign_in: "/auth/login".into(),
+    });
+    let offered: Vec<u64> = answer
+        .session_hours
+        .offered
+        .iter()
+        .map(|&hours| u64::from(hours))
         .collect();
-    assert_eq!(radios.len(), AI_SESSION_HOURS.len(), "{html}");
-    for (radio, hours) in radios.iter().zip(AI_SESSION_HOURS) {
-        assert!(
-            radio.contains(&format!(
-                "type=\"radio\" name=\"{FIELD}\" value=\"{hours}\""
-            )),
-            "{radio}"
-        );
-        assert_eq!(
-            radio.ends_with(" checked"),
-            hours == DEFAULT_AI_SESSION_HOURS,
-            "{radio}"
-        );
-    }
+    assert_eq!(offered, AI_SESSION_HOURS);
+    assert_eq!(
+        u64::from(answer.session_hours.default),
+        DEFAULT_AI_SESSION_HOURS
+    );
     assert_eq!(DEFAULT_AI_SESSION_HOURS, 8);
-    for label in [
-        "> 1 hour</label>",
-        "> 8 hours</label>",
-        "> 24 hours</label>",
-    ] {
-        assert!(html.contains(label), "{label}: {html}");
-    }
+    assert_eq!(answer.session_hours.field, FIELD);
 }
 
 #[test]
@@ -97,9 +87,27 @@ async fn connect_refuses_a_length_the_page_did_not_offer_and_keeps_the_one_chose
         )
         .await;
     assert_eq!(page.status(), 200);
-    let html = page.text().await.unwrap();
-    assert!(html.contains(&ai_session::choices("Test AI")), "{html}");
-    assert!(!html.contains("goes unused for"), "{html}");
+    let consent: Value = world
+        .get(
+            &format!(
+                "/api/v1/identity/consent?response_type=code&client_id={client_id}&redirect_uri={}&code_challenge={}&code_challenge_method=S256&resource={}",
+                crate::web::encode(redirect),
+                s256(verifier),
+                crate::web::encode(&resource),
+            ),
+            Some(&session),
+        )
+        .await
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(
+        consent["session_hours"]["offered"],
+        json!([1, 8, 24]),
+        "{consent}"
+    );
+    assert_eq!(consent["session_hours"]["default"], 8, "{consent}");
+    assert_eq!(consent["session_hours"]["field"], FIELD, "{consent}");
 
     let decide = |decision: &'static str, hours: Option<&'static str>| {
         let mut form = vec![
