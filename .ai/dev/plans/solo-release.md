@@ -1,0 +1,33 @@
+# The solo release: every remaining item, built on one branch, tested once
+
+- Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json)
+- Issue / request: the operator, 2026-12-02: plan the remaining work and implement all of it;
+  no CI until the entire thing is done.
+- Branch: `increment-333/fonts-embedded-one-install`, the one integration branch. Nothing is
+  pushed until every batch below is committed; then one push, one PR, one CI run.
+- Objective: Desktop Commander parity for a solo founder, self-hosted, on Linux, Windows and
+  macOS, installed in one line by a non-technical user, with token-efficient answers and a
+  devtools view of their cost.
+- This file orders the work; each item's detail stays in its own plan row.
+
+## Batches, in build order (one build at a time: this machine's memory allows no more)
+
+| Batch | Items | Plan rows |
+|---|---|---|
+| B1 | Fonts embedded in the binary; our installers on the release, one line per OS everywhere, cargo-dist's installers retired | [documents.md](documents.md) DOC1c, [free-edition.md](free-edition.md) D8 |
+| B2 | macOS engine: the POSIX core split, the macOS provider (kqueue exit, `proc_listpids`, `F_GETPATH`), terminal sessions, the bounded child with a `phys_footprint` watchdog, documents on macOS | [macos.md](macos.md) MAC1 to MAC4 |
+| B3 | macOS delivery: the LaunchAgent installer and updater, the hub's `/add` and `/join` for Darwin, `*-apple-darwin` release targets with ad-hoc signing, macOS in the install check and e2e matrix | [macos.md](macos.md) MAC5 to MAC8 |
+| B4 | Token economy, engine: measure every call and the tool list (TOK1), one payload per answer (TOK2, approved 2026-12-02 with this plan), a lean tool list under a ratchet (TOK3), concise defaults (TOK4), images sized to their cost (TOK5) | [token-economy.md](token-economy.md) TOK1 to TOK5 |
+| B5 | Token devtools: the `ops` domain on the typed API and the token page on ColdLight | [token-economy.md](token-economy.md) TOK6 |
+| B6 | The whole journey as one test: install, connect a client, add a machine, the Desktop Commander tools including documents, the session ending | [free-edition.md](free-edition.md) V1 and the plugins plan's F7 |
+
+## How each batch is verified before the next starts
+
+Locally, at `-j 2`: format, the workspace check, the changed crates' tests, `cargo deny`, the
+generated-code checks and bebop. macOS, Linux, the Postgres tests and the full matrix are
+proven once, by the single CI run after B6; every failure it finds is fixed on this branch
+before the merge.
+
+## Delivery
+
+Planned 2026-12-02. B1 committed (cd10da1f, f59787b8); B2 in progress.
