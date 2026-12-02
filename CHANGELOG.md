@@ -16,6 +16,37 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Every answer worth its tokens (increment 333, token economy TOK1 to TOK5)
+
+- **Measured.** Every tool call, through `devagotchi mcp` and through a hub, records what it
+  cost: the answer's bytes as sent, the arguments' bytes, the time, the answer's text in
+  estimated tokens (four characters a token) and its images in exact visual tokens.
+  `get_recent_tool_calls` shows each call's `cost`; `get_usage_stats` sums it per tool and in
+  all, and says what the surface's tool list and instructions cost. On a hub the cost is kept
+  beside the call's audit line in its memory, never in the hashed chain. A test per surface
+  holds the tool list and the instructions to a budget that only comes down.
+- **One payload per answer.** A tool's answer is one compact JSON text block and nothing
+  else: no `structuredContent` copy and no `outputSchema` (approved by the operator on
+  2026-12-02). A refusal is `isError: true` with its `{code, message}` in that block. A client
+  that read `structuredContent` reads the text block instead (`devagotchi login`'s client, the
+  probes); a hub from before this release still sends both. Answers and the tool list halve.
+- **A lean tool list.** Input schemas leave out `$schema`, `$defs` used once, integer formats
+  and `"default": null`; every description is at most 400 characters, search words first; the
+  server instructions are at most 2,000 characters and repeat no description; tools are listed
+  in one order, by name. `devagotchi mcp`'s list went from 142,702 to 56,703 bytes and its
+  instructions from 2,454 to 887; the hub's from 311,197 to about 123,000 and 5,118 to 1,958.
+- **Concise by default.** `operation_read`, `operation_get`, `list_directory`, `search_files`,
+  `search_start`, `search_read` and `read_multiple_files` take `detail: concise | full`.
+  Concise leaves out an output frame's base64 when its text is the same bytes, the job record
+  inside every output page, modified times and a file's name on each of its matches.
+  `read_file` reads 8 KiB by default (24 KiB at most), `run` returns the last 16 KiB of output,
+  and `read_multiple_files` holds 64 KiB in all. An answer that was cut says in `next` how much
+  is left and how to read it or narrow the call.
+- **Images by budget.** `read_image` scales an image over its budget down, never up:
+  `max_tokens` (default 1,568 visual tokens) or `fidelity: high` (4,784, 2,576 pixels on a
+  side). Its first block is JSON with the width, height, bytes and visual tokens, and the size
+  it was scaled from.
+
 ### A Mac installs, joins a hub and updates itself (increment 333, macOS MAC5 to MAC8)
 
 - The same line installs on a Mac: `curl -fsSL …/releases/latest/download/install-devagotchi.sh | sh`.

@@ -657,7 +657,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
   to `Option`, so the hub's `inputSchema` differs. The contract defaults are private
   (`default_file_read_bytes`, `default_list_entries`, `default_replacements` in `files.rs`,
   `default_search_results` in `search.rs`, `default_process_results` in `system.rs`,
-  `default_recent_calls` in `platform/contracts/src/history.rs`). -> `pub const DEFAULT_*` and `pub fn default_*`
+  `default_recent_calls` in `platform/contracts/src/history/mod.rs`). -> `pub const DEFAULT_*` and `pub fn default_*`
   (G3, C4); the hub fields take the contract's type with
   `#[serde(default = "devagotchi_contracts::default_*")]` and pass through unchanged.
 - `engine/hub/src/machines/search.rs`, `engine/hub/src/machines/system.rs` and

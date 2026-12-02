@@ -64,9 +64,8 @@ pub struct WritePdfOnMachine {
     pub machine: String,
     /// The PDF to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,
-    /// quotes, links and images (`![alt](path)`, read from the machine's files). Give this
-    /// or `source_path`, not both.
+    /// The content as markdown, images (`![alt](path)`) from the machine's files. This or
+    /// `source_path`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
     /// A markdown file to make the PDF from, for content larger than one call carries; an
@@ -104,8 +103,7 @@ pub struct EditPdfOnMachine {
     /// Write the result here instead of replacing `path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_path: Option<String>,
-    /// What to do, in order: each operation applies to the result of the one before, so page
-    /// numbers in a later operation count the pages as the earlier ones left them. 1..=16.
+    /// What to do, 1..=16, in order: a later operation counts pages as the earlier ones left them.
     pub operations: Vec<PdfOperation>,
     /// Replace a file already at `output_path`; without it an existing one is refused.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

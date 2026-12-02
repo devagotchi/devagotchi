@@ -38,6 +38,13 @@ pub struct ReadFilesInput {
 pub struct ImageInput {
     /// Path (absolute, `~/...`, or relative to the workspace) of a PNG, JPEG, GIF or WebP image, up to 3.75 MB.
     pub path: String,
+    /// Most visual tokens it may cost, 1..=4784 (default 1568; 4784 with `fidelity: high`): a
+    /// larger image is scaled down, never up.
+    #[serde(default)]
+    pub max_tokens: Option<u64>,
+    /// `high`: sized for a model that reads high-resolution images (2576 px on a side).
+    #[serde(default)]
+    pub fidelity: devagotchi_contracts::ImageFidelity,
 }
 
 #[tool_router(router = files_router, vis = "pub(super)")]
@@ -207,9 +214,11 @@ impl BridgeAdapter {
         Parameters(input): Parameters<ImageInput>,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResult, Json<BridgeError>> {
-        let read = image::read_image(
+        let budget = image::scale::budget(input.max_tokens, input.fidelity).map_err(Json)?;
+        let read = image::read_image_within(
             |body| devagotchi_ipc::request(&self.socket, body),
             input.path,
+            budget,
         );
         tokio::select! {
             biased;

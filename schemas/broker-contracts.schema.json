@@ -1,5 +1,13 @@
 {
   "$defs": {
+    "AnswerDetail": {
+      "description": "How much an answer says: `concise`, what a model needs to go on (the default), or `full`,\neverything the broker answered. The variants carry no doc comment, so a schema writes them\nas a plain `enum` (each field's doc says what its tool leaves out).",
+      "enum": [
+        "concise",
+        "full"
+      ],
+      "type": "string"
+    },
     "BridgeError": {
       "additionalProperties": false,
       "properties": {
@@ -106,7 +114,7 @@
       "additionalProperties": false,
       "properties": {
         "key": {
-          "description": "`output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or\n`telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,\n`exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,\n`file_read_line_limit` and `file_write_line_limit` are refused with where they are set\nor what to do instead. camelCase (`allowedDirectories`) is read as snake_case.",
+          "description": "`output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only\n0. Any other key is refused with where it is set or what to do instead. camelCase is read as\nsnake_case.",
           "type": "string"
         },
         "value": {
@@ -628,7 +636,7 @@
       "properties": {
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the edit may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -648,11 +656,11 @@
           ]
         },
         "new_xml": {
-          "description": "What replaces it, in the same form: a line break is dropped, and so is the indentation\nafter it before a tag, so the view's lines may be copied and changed. The part must\nstill be well-formed XML, or nothing is changed.",
+          "description": "What replaces it, in the same form (a line break and the indentation after it are dropped,\nso the view's lines may be copied). The part must stay well-formed XML.",
           "type": "string"
         },
         "old_xml": {
-          "description": "The XML to replace, exactly as read_docx shows it with `mode: xml` (one or more whole\nlines, or text within a line; the indentation the view adds may be left out of a\nline's start).",
+          "description": "The XML to replace, as read_docx shows it with `mode: xml`: whole lines, or text within one.",
           "type": "string"
         },
         "output_path": {
@@ -709,7 +717,7 @@
       "properties": {
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the read may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -724,7 +732,7 @@
         "mode": {
           "$ref": "#/$defs/DocxMode",
           "default": "outline",
-          "description": "What to show: `outline` (each block of the part with its index, kind, style and text;\nthe default), `text` (the part as plain text, a line per paragraph, headings with `#`,\nlist items with `-`, table rows as `| a | b |`), or `xml` (the part's XML, an element a\nline: what edit_docx's old_xml matches)."
+          "description": "`outline` (default: each block with its index, kind, style and text), `text` (plain text,\nheadings with `#`, list items with `-`, table rows as `| a | b |`) or `xml` (what\nedit_docx's old_xml matches)."
         },
         "offset": {
           "default": 0,
@@ -760,7 +768,7 @@
         },
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the write may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -773,7 +781,7 @@
           ]
         },
         "markdown": {
-          "description": "The content, as markdown: headings, paragraphs, emphasis, lists, tables, code, quotes,\nlinks, images (`![alt](path)`, PNG, JPEG or GIF read from the machine's files) and page\nbreaks (`<div style=\"page-break-before: always\"></div>`, `<!-- pagebreak -->` or a\nline `\\pagebreak`). Give this or `source_path`, not both.",
+          "description": "The content as markdown: headings, emphasis, lists, tables, code, quotes, links,\nimages (`![alt](path)`, PNG, JPEG or GIF from the machine's files) and page breaks\n(`<!-- pagebreak -->`). This or `source_path`, not both.",
           "type": [
             "string",
             "null"
@@ -1156,6 +1164,10 @@
           "minimum": 0,
           "type": "integer"
         },
+        "detail": {
+          "$ref": "#/$defs/AnswerDetail",
+          "description": "`concise` (default) leaves out modified times; `full` keeps them."
+        },
         "max_entries": {
           "default": 200,
           "description": "Most entries to return, 1..=1000 (default 200).",
@@ -1182,6 +1194,13 @@
             "$ref": "#/$defs/FileEntry"
           },
           "type": "array"
+        },
+        "next": {
+          "description": "When it did: how to go on, or narrow the listing.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "next_cursor": {
           "description": "When it did: pass this as `cursor` for the entries after these, in the same order.",
@@ -1214,7 +1233,7 @@
           "type": "string"
         },
         "expected_sha256": {
-          "description": "Move only if the regular source file still has this whole-file SHA-256.\nRequired for account-backed grant execution; omitted local moves keep their\nexisting file/directory/link behavior.",
+          "description": "Move only if the source file still has this whole-file SHA-256. Required on a hub with\naccounts.",
           "type": [
             "string",
             "null"
@@ -1244,7 +1263,7 @@
           "description": "A .pdf, .xlsx or .docx: `auto` (default; a page's text when it has usable text, else\nits image), `text`, or `images` (every PDF page drawn)."
         },
         "line_count": {
-          "description": "With `start_line`: how many lines, 1..=5000 (default 1000; from a negative\n`start_line`, the lines to the end). Never more than `max_bytes` of text. A document:\nhow many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.",
+          "description": "With `start_line`: lines to read, 1..=5000 (default 1000), within `max_bytes`. A document:\npages (1..=50, default 10), rows (1..=1000, default 100) or blocks.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -1253,15 +1272,15 @@
           ]
         },
         "max_bytes": {
-          "default": 24576,
-          "description": "Bytes to read, 1..=24576 (default 24576). Read on from `next_offset` for more.",
+          "default": 8192,
+          "description": "Bytes to read, 1..=24576 (default 8192). Read on from `next_offset` for more.",
           "format": "uint",
           "minimum": 0,
           "type": "integer"
         },
         "offset": {
           "default": 0,
-          "description": "Byte offset to start at; negative counts back from the end (a tail). Default 0.\nWith a positive `start_line`: the `next_offset` that came with that `next_line`, so\nthe line is not searched for again. A document: the first page, row or block, from 0.",
+          "description": "Byte offset to start at; negative counts back from the end. With `start_line`: the\n`next_offset` that came with it. A document: the first page, row or block, from 0.",
           "format": "int64",
           "type": "integer"
         },
@@ -1310,6 +1329,10 @@
             "string",
             "null"
           ]
+        },
+        "detail": {
+          "$ref": "#/$defs/AnswerDetail",
+          "description": "`concise` (default) names a file once for its run of content matches; `full` on each."
         },
         "glob": {
           "description": "Only files whose name matches this glob, such as `*.rs` or `*.{ts,tsx}`.",
@@ -1579,7 +1602,7 @@
       "type": "object"
     },
     "Key": {
-      "description": "A named key for `operation_input`. On a terminal each is the bytes a terminal sends;\non a pipe `enter` is a newline, `ctrl_c` and `ctrl_backslash` signal the program (on\nLinux; Windows refuses them on a pipe), and `ctrl_d` closes its input.",
+      "description": "A named key: on a terminal, the bytes a terminal sends; on a pipe `enter` is a newline, `ctrl_c`\nand `ctrl_backslash` signal the program (Linux only) and `ctrl_d` closes its input.",
       "enum": [
         "enter",
         "tab",
@@ -1630,7 +1653,7 @@
               "type": "null"
             }
           ],
-          "description": "With a caller: `account` (the default) lists what any of its account's conversations\nstarted, also before a restart (for this machine's own account, everything here);\n`mine` only what this conversation or client started. Without a caller: everything."
+          "description": "`account` (default): what any conversation of this account started, also before a restart;\n`mine`: only what this conversation started."
         }
       },
       "type": "object"
@@ -1826,7 +1849,7 @@
       "additionalProperties": false,
       "properties": {
         "bytes_base64": {
-          "description": "Raw process bytes, losslessly encoded. Text below is a UTF-8 convenience view.",
+          "description": "Raw process bytes, losslessly encoded. Text below is a UTF-8 convenience view. An\nanswer to an AI leaves it out when the text is the same bytes (`detail: concise`).",
           "type": "string"
         },
         "sequence": {
@@ -1845,7 +1868,6 @@
       "required": [
         "sequence",
         "stream",
-        "bytes_base64",
         "text"
       ],
       "type": "object"
@@ -2032,7 +2054,7 @@
       "properties": {
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the edit may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -2045,7 +2067,7 @@
           ]
         },
         "operations": {
-          "description": "What to do, in order: each operation applies to the result of the one before, so page\nnumbers in a later operation count the pages as the earlier ones left them. 1..=16.",
+          "description": "What to do, 1..=16, in order: a later operation counts pages as the earlier ones left them.",
           "items": {
             "$ref": "#/$defs/PdfOperation"
           },
@@ -2252,7 +2274,7 @@
       "properties": {
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the read may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -2309,7 +2331,7 @@
         },
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the render may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the render may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -2322,7 +2344,7 @@
           ]
         },
         "markdown": {
-          "description": "The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,\nquotes, links and images (`![alt](path)`, read from the machine's files). Give this\nor `source_path`, not both.",
+          "description": "The content as markdown, images (`![alt](path)`) from the machine's files. This or\n`source_path`, not both.",
           "type": [
             "string",
             "null"
@@ -2671,7 +2693,7 @@
           ]
         },
         "path": {
-          "description": "Path relative to the searched directory, `/`-separated.",
+          "description": "Path relative to the searched directory, `/`-separated. Absent from a content match in\nthe same file as the match before it (`detail: concise`).",
           "type": "string"
         },
         "text": {
@@ -2682,9 +2704,6 @@
           ]
         }
       },
-      "required": [
-        "path"
-      ],
       "type": "object"
     },
     "SearchPage": {
@@ -2712,6 +2731,13 @@
             "$ref": "#/$defs/SearchMatch"
           },
           "type": "array"
+        },
+        "next": {
+          "description": "When there is more: how to go on, or narrow the search.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "next_cursor": {
           "description": "Pass as `cursor`, with the same other inputs, for the next page.",
@@ -2744,6 +2770,10 @@
     "SearchReadInput": {
       "additionalProperties": false,
       "properties": {
+        "detail": {
+          "$ref": "#/$defs/AnswerDetail",
+          "description": "`concise` (default) names a file once for its run of content matches; `full` on each."
+        },
         "offset": {
           "default": 0,
           "description": "The first match to return, counted from 0: the last answer's `next_offset` (default 0).",
@@ -2807,6 +2837,13 @@
           },
           "type": "array"
         },
+        "next": {
+          "description": "When more matches were found than this answer holds: how many, and how to read them.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "next_offset": {
           "description": "Pass as `offset` to search_read for the matches after these.",
           "format": "uint64",
@@ -2866,6 +2903,10 @@
           "format": "uint32",
           "minimum": 0,
           "type": "integer"
+        },
+        "detail": {
+          "$ref": "#/$defs/AnswerDetail",
+          "description": "`concise` (default) names a file once for its run of content matches; `full` on each."
         },
         "glob": {
           "description": "Only files whose name matches this glob, such as `*.rs` or `*.{ts,tsx}`.",
@@ -3151,11 +3192,11 @@
           "type": "array"
         },
         "combined_output": {
-          "description": "One pipe for stdout and stderr, so the output keeps the order the program wrote it\n(as a terminal shows it); every frame is then `stdout`. `run` sets it. Ignored for an\ninteractive operation, whose terminal already merges them.",
+          "description": "One pipe for stdout and stderr, in the order written; every frame is then `stdout`. Ignored\nfor an interactive operation.",
           "type": "boolean"
         },
         "command": {
-          "description": "A command line for the machine's own shell (bash or sh on Linux, Windows PowerShell\non Windows), accepted by a broker that runs commands as its account. Give either\nthis or `executable` with `args`, not both.",
+          "description": "A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a\nbroker that runs commands as its account. This or `executable`, not both.",
           "type": [
             "string",
             "null"
@@ -3176,7 +3217,7 @@
         },
         "executable": {
           "default": "",
-          "description": "The program to run, with `args`: a name on PATH (`python3`, `cargo`), or a path,\nabsolute or relative to `cwd`. A script runs with its interpreter (its `#!` line, or\nits extension: `.py` with Python, `.ps1` with PowerShell, `.sh` with bash, `.js` with\nnode), never through a file association; the operation's detail says what ran and why.\nOn a broker that runs only operator-granted programs the program must be granted.\nLeave empty when `command` is given.",
+          "description": "The program to run with `args`: a name on PATH or a path (absolute, or relative to `cwd`); a\nscript runs with its interpreter, never a file association. A broker that runs only granted\nprograms needs it granted. Empty when `command` is given.",
           "type": "string"
         },
         "idempotency_key": {
@@ -3192,7 +3233,7 @@
               "type": "null"
             }
           ],
-          "description": "Keep the program's input open for `operation_input`: on a pseudo-terminal (`terminal`,\nthe default: prompts, REPLs, sign-ins, Ctrl-C) or on a plain pipe (`pipe`). Absent:\nthe program reads nothing (its stdin is the null device), as before."
+          "description": "Keep the program's input open for `operation_input`: a pseudo-terminal (`terminal`, the\ndefault: prompts, REPLs, sign-ins) or a plain pipe (`pipe`). Absent: stdin is the null\ndevice."
         }
       },
       "required": [
@@ -3473,7 +3514,7 @@
       "properties": {
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the edit may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -3505,7 +3546,7 @@
           "type": "string"
         },
         "range": {
-          "description": "Where the rows go: `Sheet!B2` (from that cell), `Sheet!A1:C10` (from its first cell,\nand no row or column past it), or a sheet's name alone (from A1). Quote a name with\nspaces: `'My sheet'!A1`.",
+          "description": "Where the rows go: `Sheet!B2`, `Sheet!A1:C10` (no row or column past it) or a sheet's name\n(from A1); quote a name with spaces: `'My sheet'!A1`.",
           "type": "string"
         },
         "rows": {
@@ -3563,7 +3604,7 @@
         },
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the read may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -3587,7 +3628,7 @@
           "type": "string"
         },
         "range": {
-          "description": "The cells to read: `Sheet!A1:C10`, `'My sheet'!B2:D40`, `A1:C10` (in `sheet`), or a\nsheet's name alone for the whole sheet. Default: the whole sheet, from A1 to its last\ncell.",
+          "description": "The cells to read: `Sheet!A1:C10`, `A1:C10` (in `sheet`) or a sheet's name; default the\nwhole sheet.",
           "type": [
             "string",
             "null"
@@ -3603,7 +3644,7 @@
         "values": {
           "$ref": "#/$defs/XlsxValues",
           "default": "cached",
-          "description": "What a formula cell shows: its `cached` value (the default: what the file last\ncomputed), its `formulas` text (`=SUM(A1:A3)`), or `both` (values in `rows`, formulas\nlisted in `formulas`)."
+          "description": "A formula cell's `cached` value (default: what the file last computed), its `formulas` text,\nor `both` (values in `rows`, formulas in `formulas`)."
         }
       },
       "required": [
@@ -3694,7 +3735,7 @@
       "properties": {
         "deadline_ms": {
           "default": 60000,
-          "description": "The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the\nmachine's own `documents.deadline_ms` may shorten it.",
+          "description": "Milliseconds the write may take, 1000..=120000 (default 60000).",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
@@ -3727,7 +3768,7 @@
           "type": "array"
         },
         "source_path": {
-          "description": "A CSV file (UTF-8, RFC 4180) whose rows fill the workbook's one sheet, for content\nlarger than one call carries. Its cells are text, numbers where a cell is a plain\nnumber, and formulas where one starts with `=` (unless `literal_strings`).",
+          "description": "A CSV file (UTF-8) whose rows fill the workbook's one sheet, for content larger than one\ncall carries; a cell starting with `=` is a formula unless `literal_strings`.",
           "type": [
             "string",
             "null"

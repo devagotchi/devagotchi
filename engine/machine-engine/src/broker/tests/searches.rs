@@ -40,6 +40,7 @@ fn start_input(directory: &tempfile::TempDir, pattern: &str) -> SearchStartInput
         max_results: DEFAULT_SESSION_RESULTS,
         page_size: 5,
         caller: who("local"),
+        detail: Default::default(),
     }
 }
 
@@ -56,6 +57,7 @@ fn read(id: &str, offset: u64, page_size: u32, account: &str) -> RequestBody {
         offset,
         page_size,
         caller: who(account),
+        detail: Default::default(),
     })
 }
 
@@ -128,6 +130,7 @@ async fn a_session_finds_what_search_files_finds_and_reads_on_from_an_offset() {
             context_lines: 0,
             max_results: MAX_SEARCH_RESULTS,
             cursor: None,
+            detail: Default::default(),
         }))
         .await
         .unwrap()

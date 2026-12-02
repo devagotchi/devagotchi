@@ -11,7 +11,7 @@ use devagotchi_contracts::{
 };
 use devagotchi_mcp::{
     files::{Files, read_many, read_many_authorized},
-    image::read_image,
+    image::{read_image_within, scale},
     shown::read_answer,
 };
 use rmcp::{
@@ -404,6 +404,7 @@ impl Hub {
             }
         };
         let read = async {
+            let budget = scale::budget(input.max_tokens, input.fidelity)?;
             let session = self
                 .file_session_for_route(
                     &route,
@@ -417,13 +418,14 @@ impl Hub {
                 )
                 .await?;
             let result = if let Some(session) = &session {
-                read_image(
+                read_image_within(
                     |body| session.page(self, &context, body),
                     input.path.clone(),
+                    budget,
                 )
                 .await
             } else {
-                read_image(|body| self.send(&route, body), input.path.clone()).await
+                read_image_within(|body| self.send(&route, body), input.path.clone(), budget).await
             };
             if let Some(session) = &session {
                 session.finish(self, &context).await?;

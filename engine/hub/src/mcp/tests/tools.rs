@@ -20,9 +20,9 @@ fn every_hub_tool_follows_the_pattern() {
 /// tool listed and the offers shown (token economy, TOK1): the baseline only shrinks (G12).
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
     tools: 91,
-    tools_bytes: 123_007,
+    tools_bytes: 122_972,
     instructions_bytes: 1_958,
-    text_tokens: 31_240,
+    text_tokens: 31_231,
 };
 
 #[test]

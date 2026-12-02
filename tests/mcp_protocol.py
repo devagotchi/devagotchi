@@ -72,7 +72,7 @@ TOOL_SCHEMAS = {
     "read_docx": ({"path", "mode", "part", "offset", "length", "deadline_ms"}, None),
     "write_docx": ({"path", "markdown", "source_path", "title", "author", "overwrite", "expected_sha256", "deadline_ms"}, None),
     "edit_docx": ({"path", "part", "old_xml", "new_xml", "expected_replacements", "output_path", "overwrite", "expected_sha256", "deadline_ms"}, None),
-    "read_image": ({"path"}, None),
+    "read_image": ({"path", "max_tokens", "fidelity"}, None),
 }
 
 

@@ -296,6 +296,7 @@ mod tests {
             context_lines: 0,
             max_results: 100,
             cursor: None,
+            detail: Default::default(),
         }
     }
 

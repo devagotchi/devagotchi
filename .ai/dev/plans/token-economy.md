@@ -87,7 +87,7 @@ re-checked when the milestone that relies on them is built.
 | TOK2 | **One payload per answer** (decision 2, after the operator's yes): an answer wrapper replacing rmcp's `Json<T>` on both surfaces, refusals as `isError` with the same JSON text, `outputSchema` dropped; `mcp-tools.md` O1 and README G4 rewritten; `tests/mcp_protocol.py` updated | TOK1 | each tool's answer is one text block; bytes per answer halved in TOK1's numbers; Claude Code and Codex probes read the data | done (B4) |
 | TOK3 | **Lean list:** schema field docs only where a field is not self-explaining, developer notes out of schemas, `$schema` keys and repeated `$defs` removed, each description at most 400 characters with its search words first, server instructions at most 2,000 characters and never repeating a description, tools in a fixed order | TOK1 | the budget test's baseline lowered with the before and after; no description over 400 characters | done (B4) |
 | TOK4 | **Concise by default:** `detail` on `operation_read`, `operation_get`, `list_directory`, `search_*`, `read_multiple_files`; `OutputFrame` drops `bytes_base64` when the text is valid UTF-8 (concise); pages: `read_file` 8 KiB default (24 KiB max), `run` 16 KiB, `read_multiple_files` a total cap; every truncation says how much more and how to narrow | TOK1, TOK2 | per-tool before and after in TOK1's numbers; probes pass | done (B4) |
-| TOK5 | **Images by budget:** `read_image` (and document page images) downscale to `max_tokens` (default 1,568) or `fidelity: high` (4,784), never upscale, report `width`, `height` and `visual_tokens` | TOK1 | a 4000×3000 image comes back at most 1,568 visual tokens; the reported count matches the formula | pending |
+| TOK5 | **Images by budget:** `read_image` (and document page images) downscale to `max_tokens` (default 1,568) or `fidelity: high` (4,784), never upscale, report `width`, `height` and `visual_tokens` | TOK1 | a 4000×3000 image comes back at most 1,568 visual tokens; the reported count matches the formula | done (B4) |
 | TOK6 | **Devtools:** an `ops` domain on the typed API (`ops/{model,http}.rs`: calls, tokens by tool and by session, tool-list cost) and a UI route `ui/src/routes/(app)/ops/tokens/` on ColdLight: a token meter, a cost table by tool, the tool-list cost, and a call's detail (arguments and output previews, bytes, estimated text tokens, visual tokens), every state in a story | TOK1 | the page renders the hub's real numbers; stories for loading, empty, full and refused | pending |
 
 ## Risks
@@ -141,6 +141,25 @@ Bytes per answer, TOK2 to TOK4: `operation_read` 10,621 to 4,653 (no job record,
 beside the same text); `read_file`'s first page 25,557 to 8,799; `list_directory` 4,638 to
 3,138. The seven new `detail` fields were paid for by shorter field docs, so the lists still
 shrank: `devagotchi mcp` 56,856 to 56,738 bytes, the hub 123,125 to 123,007.
+
+**TOK5, images by budget** (B4): `read_image` takes `max_tokens` (1 to 4,784, default 1,568)
+and `fidelity: high` (4,784 tokens, 2,576 px on a side); an image over the budget is decoded,
+scaled down in its proportions and encoded again (PNG, or JPEG for a JPEG), never scaled up
+(`interfaces/mcp/src/image/scale.rs`, on the blocking pool, decode bounded to 8000 px a side and
+300 MiB). Its first block is JSON: width, height, bytes, `visual_tokens` and `scaled_from`.
+`a_large_image_fits_its_budget_and_a_small_one_is_never_scaled_up`: 4000×3000 comes back at
+most 1,568 visual tokens; `a_scaled_image_reports_the_size_and_tokens_it_now_has`: the reported
+count is the formula's for the bytes' own size. Document page images are already drawn to
+1,568 tokens (DOC7) and are not scaled again. Lists after TOK5: `devagotchi mcp` 56,703 bytes,
+the hub 122,972 (the two new fields paid for by shorter document field docs).
+
+**Overall, TOK1 to TOK5:** `devagotchi mcp` tools/list 142,702 to 56,703 bytes and
+instructions 2,454 to 887 (36,290 to 14,398 estimated tokens); the hub 311,197 to 122,972 and
+5,118 to 1,958 (79,077 to 31,231). Bytes per answer: `operation_read` 21,010 to 4,653,
+`read_file`'s first page 50,674 to 8,799, `list_directory` 8,610 to 3,138. What only CI proves:
+the hub tests that need Postgres (the harness's `assert_result` on every call, the refusal
+codes read from the text block), the probes (`tests/mcp_protocol.py`, `adapter_probe.py`,
+`hub_probe.py` and the browser journeys) and the Linux and macOS builds.
 
 ## Delivery
 

@@ -102,9 +102,7 @@ pub struct EditDocxOnMachine {
     /// name read_docx's `parts` lists.
     #[serde(default = "devagotchi_contracts::default_docx_part")]
     pub part: String,
-    /// The XML to replace, exactly as read_docx shows it with `mode: xml` (one or more whole
-    /// lines, or text within a line; the indentation the view adds may be left out of a
-    /// line's start).
+    /// The XML to replace, as read_docx shows it with `mode: xml`: whole lines, or text within one.
     pub old_xml: String,
     /// What replaces it, in the same form (a line break and the indentation after it are dropped,
     /// so the view's lines may be copied). The part must stay well-formed XML.

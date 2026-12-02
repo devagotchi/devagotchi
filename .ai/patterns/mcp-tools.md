@@ -223,7 +223,9 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
   `devagotchi_mcp::concise`, never forwarding `detail` to the broker. Pages default small:
   `read_file` 8 KiB (24 KiB at most), `run` the last 16 KiB, `read_multiple_files` 64 KiB in all.
   An answer that was cut says how much more there is and how to read it or narrow the call, in
-  `next` (O3).
+  `next` (O3). An image is sized to its cost (TOK5): `read_image` scales one over `max_tokens`
+  (default 1,568; `fidelity: high`, 4,784) down, never up (`devagotchi_mcp::image::scale`), and
+  its first block is JSON with its width, height and visual tokens.
 - **O5.** No input schema holds a boolean where a schema goes (`additionalProperties: false`
   excepted: it closes an input). schemars writes `true` for an undocumented `serde_json::Value`,
   and the MCP TypeScript SDK refuses the whole tool list over one: in B3's first CI run every AI
@@ -258,7 +260,7 @@ it except on taking the subject. For MCP tools in particular:
   in `engine/hub/src/ops/audit.rs`; B4 replaces `record_workflow`, `record_offers` and the inline
   copies with it. `Hub::recorded` takes the whole `Result` and has no outcome-taking variant. The
   outcome vocabulary is the one `devagotchi_contracts::history::failed` reads
-  (`platform/contracts/src/history.rs:95-98`): anything but `ok` or `running` counts as a failure
+  (`platform/contracts/src/history/mod.rs`, `failed`): anything but `ok` or `running` counts as a failure
   in `get_usage_stats`. Exempt: `get_recent_tool_calls` and `get_usage_stats`.
 - **AU2.** A failed audit write follows G7: it refuses (`audit_write`) only before the effect.
   After a committed effect the caller gets the real result, and the failure is logged and raised

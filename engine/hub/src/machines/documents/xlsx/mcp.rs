@@ -28,9 +28,8 @@ pub struct ReadXlsxOnMachine {
     /// The sheet to read, by name (default the first). A sheet named in `range` wins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<String>,
-    /// The cells to read: `Sheet!A1:C10`, `'My sheet'!B2:D40`, `A1:C10` (in `sheet`), or a
-    /// sheet's name alone for the whole sheet. Default: the whole sheet, from A1 to its last
-    /// cell.
+    /// The cells to read: `Sheet!A1:C10`, `A1:C10` (in `sheet`) or a sheet's name; default the
+    /// whole sheet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub range: Option<String>,
     /// The first row of the range to read, counted from 0 (default 0).
@@ -98,9 +97,8 @@ pub struct EditXlsxOnMachine {
     pub machine: String,
     /// The workbook to change (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// Where the rows go: `Sheet!B2` (from that cell), `Sheet!A1:C10` (from its first cell,
-    /// and no row or column past it), or a sheet's name alone (from A1). Quote a name with
-    /// spaces: `'My sheet'!A1`.
+    /// Where the rows go: `Sheet!B2`, `Sheet!A1:C10` (no row or column past it) or a sheet's name
+    /// (from A1); quote a name with spaces: `'My sheet'!A1`.
     pub range: String,
     /// The rows to write, from the range's first cell. A value replaces the cell's value and
     /// keeps its style; null empties a cell, keeping its style.

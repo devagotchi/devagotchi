@@ -247,7 +247,7 @@ Those are historical local-adapter results. The separate Site reference MCP targ
 | `list_directory` | List a directory, up to three levels deep |
 | `write_file` | Overwrite (atomically), create or append; returns the SHA-256 to guard the next write |
 | `edit_file` | Replace exact text an exact number of times, or change nothing |
-| `read_image` | Look at a PNG, JPEG, GIF or WebP up to 3.75 MB and 8000 px a side: it comes back as an image the AI can see (type and size from the file's own header) |
+| `read_image` | Look at a PNG, JPEG, GIF or WebP up to 3.75 MB and 8000 px a side: it comes back as an image the AI can see, scaled down (never up) to `max_tokens` visual tokens (default 1,568) or `fidelity: high` (4,784), with its size and visual tokens |
 | `read_multiple_files` | Read up to 20 files in one call, 64 KiB in all; a file that cannot be read is reported beside the rest |
 | `get_file_info` | Kind, size, times, read-only, Unix mode, a link's target, a text file's line count |
 | `create_directory` | Make a directory and its missing parents; an existing one is not an error |

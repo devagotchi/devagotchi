@@ -1136,12 +1136,8 @@ mod first_connect {
             session: None,
         };
         let who = hub.call(&mut person, "whoami", json!({})).await;
-        assert!(
-            devagotchi_mcp::outputs::payload_of(&who)
-                .get("secure_url")
-                .is_none(),
-            "{who}"
-        );
+        let seen = devagotchi_mcp::outputs::payload_of(&who);
+        assert!(seen.get("secure_url").is_none(), "{who}");
         // A second app later, same browser, no fresh sign-in: the Connect page, as today.
         let (_, second) = app(&hub, "Codex").await;
         let (status, page) = Hosted::text(hub.get(&second, Some(&session)).await).await;

@@ -1,7 +1,8 @@
 //! `read_image`: an image file handed to the AI as an image it can see, over whatever
 //! reaches the broker (this machine's local IPC, or the hub's link to a machine). The
 //! broker reads bounded pages; this reads them in order, checks the bytes are a PNG, JPEG,
-//! GIF or WebP image, and returns them as one MCP image block.
+//! GIF or WebP image, scales one over its token budget down (`scale`, TOK5), and returns it
+//! as one MCP image block after one JSON text block saying what it is and what it costs.
 
 use std::future::Future;
 
@@ -21,7 +22,9 @@ pub const MAX_IMAGE_BYTES: u64 = devagotchi_contracts::MAX_IMAGE_BYTES;
 /// refused stays in the conversation and fails every later request.
 pub const MAX_IMAGE_SIDE: u32 = devagotchi_contracts::MAX_IMAGE_SIDE;
 
-/// An image as read: its bytes, base64, and what it is.
+pub mod scale;
+
+/// An image as read, or as scaled: its bytes and what it is.
 #[derive(Debug)]
 pub struct Image {
     pub path: String,
@@ -29,20 +32,49 @@ pub struct Image {
     pub size: u64,
     pub width: u32,
     pub height: u32,
-    pub base64: String,
+    /// The size it was read at, when it was scaled down to its budget.
+    pub scaled_from: Option<(u32, u32)>,
+    pub bytes: Vec<u8>,
 }
 
 impl Image {
-    /// The tool's answer: a line saying what it is, then the image itself.
+    /// What the image costs a model to see, exactly.
+    pub fn visual_tokens(&self) -> u64 {
+        devagotchi_contracts::visual_tokens(self.width, self.height)
+    }
+
+    /// The tool's answer: one JSON text block saying what it is and what it costs, then the
+    /// image itself.
     pub fn into_result(self) -> CallToolResult {
+        let mut said = serde_json::json!({
+            "path": self.path,
+            "mime_type": self.mime_type,
+            "width": self.width,
+            "height": self.height,
+            "bytes": self.size,
+            "visual_tokens": self.visual_tokens(),
+        });
+        if let Some((width, height)) = self.scaled_from {
+            said["scaled_from"] = serde_json::json!({ "width": width, "height": height });
+        }
         CallToolResult::success(vec![
-            ContentBlock::text(format!(
-                "{}: {}, {}x{}, {} bytes",
-                self.path, self.mime_type, self.width, self.height, self.size
-            )),
-            ContentBlock::image(self.base64, self.mime_type),
+            ContentBlock::text(said.to_string()),
+            ContentBlock::image(BASE64.encode(&self.bytes), self.mime_type),
         ])
     }
+}
+
+/// Read the image at `path` through `call` and fit it to `budget` (`scale`).
+pub async fn read_image_within<C, F>(
+    call: C,
+    path: String,
+    budget: scale::Budget,
+) -> Result<Image, BridgeError>
+where
+    C: Fn(RequestBody) -> F,
+    F: Future<Output = Result<ResponseBody, BridgeError>>,
+{
+    scale::fit(read_image(call, path).await?, budget).await
 }
 
 /// The image type from the file's first bytes, never from its name.
@@ -265,7 +297,8 @@ where
             size,
             width,
             height,
-            base64: BASE64.encode(&bytes),
+            scaled_from: None,
+            bytes,
         });
     }
 }
