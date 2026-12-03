@@ -78,8 +78,15 @@ def found(value, key):
 def tools(ai, browser, machine: str) -> None:
     print(f"== 4. Desktop Commander's tools through the hub on {machine}", flush=True)
     seat = Seat(ai, browser)
+    # Every tool that takes an idempotency_key (each mutation; an account's file changes
+    # require one) gets a fresh one per call, as an AI sends it, so a lost answer can be
+    # asked again without doing the work twice.
+    keyed = {listed["name"] for listed in ai.mcp("tools/list", {})["tools"]
+             if "idempotency_key" in (listed.get("inputSchema") or {}).get("properties", {})}
 
     def use(tool: str, **arguments) -> dict:
+        if tool in keyed:
+            arguments.setdefault("idempotency_key", str(uuid.uuid4()))
         result = ai.tool(tool, {"machine": machine, **arguments})
         if result.get("isError"):
             raise Failed(f"{tool} was refused\n{shown(result)}")
