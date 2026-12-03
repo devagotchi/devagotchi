@@ -75,10 +75,10 @@ def request(method, path, who, body=None, headers=None, accept=None):
 def api(method, path, who, body=None, headers=None):
     status, _, raw = request(method, path, who, body, headers)
     try:
-        payload = json.loads(raw) if raw else {}
+        reply = json.loads(raw) if raw else {}
     except json.JSONDecodeError:
-        payload = {"raw": raw.decode(errors="replace")}
-    return status, payload
+        reply = {"raw": raw.decode(errors="replace")}
+    return status, reply
 
 
 class Mcp:
@@ -158,8 +158,8 @@ check("a member's AI works the project", not refused, f"{code} {created}")
 
 
 def set_role(role):
-    status, payload = api("PUT", f"/api/v1/orgs/{ORG}/members/{member_id}", "owner", {"role": role})
-    check(f"the owner makes the member {role}", status == 200, f"{status} {payload}")
+    status, reply = api("PUT", f"/api/v1/orgs/{ORG}/members/{member_id}", "owner", {"role": role})
+    check(f"the owner makes the member {role}", status == 200, f"{status} {reply}")
 
 
 # Each change holds from the AI's next call, on the session it already has.
@@ -180,8 +180,8 @@ status, _ = api("POST", f"/api/v1/orgs/{ORG}/teams", "owner", {"team": "core", "
 check("a team", status == 201, str(status))
 status, _ = api("PUT", f"/api/v1/orgs/{ORG}/teams/core/members/{member_id}", "owner")
 check("the member on it", status == 200, str(status))
-status, payload = api("PUT", f"/api/v1/orgs/{ORG}/projects/web/members/team/core", "owner", {"role": "agent"})
-check("the team made agent on the project", status == 200, f"{status} {payload}")
+status, reply = api("PUT", f"/api/v1/orgs/{ORG}/projects/web/members/team/core", "owner", {"role": "agent"})
+check("the team made agent on the project", status == 200, f"{status} {reply}")
 refused, code, _ = ai.call("board_create", {"project": PROJECT, "title": "the team's work"})
 check("the AI works it again, through its team", not refused, str(code))
 
@@ -199,16 +199,16 @@ check("and whoami lists neither", PROJECT not in me.get("boards", []) and not me
 
 # A configured board's members, kept in the store by a person granted on it.
 shared = args.shared
-status, payload = api("PUT", f"/api/v1/projects/{shared}/members/subject/{member_id}", "owner", {"role": "agent"})
-check("a stranger to the configured board gives nobody a role on it", status == 403, f"{status} {payload}")
+status, reply = api("PUT", f"/api/v1/projects/{shared}/members/subject/{member_id}", "owner", {"role": "agent"})
+check("a stranger to the configured board gives nobody a role on it", status == 403, f"{status} {reply}")
 refused, code, _ = ai.call("board_list", {"project": shared})
 check("the member holds no grant on it", refused and code == "not_granted", str(code))
-status, payload = api("PUT", f"/api/v1/projects/{shared}/members/subject/{member_id}", "operator", {"role": "agent"})
-check("its operator gives the member agent there", status == 200, f"{status} {payload}")
+status, reply = api("PUT", f"/api/v1/projects/{shared}/members/subject/{member_id}", "operator", {"role": "agent"})
+check("its operator gives the member agent there", status == 200, f"{status} {reply}")
 refused, code, _ = ai.call("board_list", {"project": shared})
 check("the member's AI works it from its next call", not refused, str(code))
-status, payload = api("DELETE", f"/api/v1/projects/{shared}/members/subject/{member_id}", "operator")
-check("and takes it back", status == 200, f"{status} {payload}")
+status, reply = api("DELETE", f"/api/v1/projects/{shared}/members/subject/{member_id}", "operator")
+check("and takes it back", status == 200, f"{status} {reply}")
 refused, code, _ = ai.call("board_list", {"project": shared})
 check("the member's AI is refused from its next call", refused and code == "not_granted", str(code))
 

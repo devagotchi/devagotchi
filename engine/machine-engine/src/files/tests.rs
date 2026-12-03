@@ -240,6 +240,7 @@ fn a_name_that_is_not_unicode_is_marked_as_shown_not_reachable() {
             depth: 0,
             max_entries: 10,
             cursor: None,
+            detail: Default::default(),
         })
         .unwrap();
     let lossy: Vec<_> = listing
