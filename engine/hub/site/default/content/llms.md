@@ -48,7 +48,7 @@ To give your user a server, do these four things in order:
    it on {hub}/device in the browser where they are signed in to this hub.
 4. Confirm it worked: `workflow_wait` or `workflow_status` says the step is done, and
    `machines` lists the machine as online (its broker answered just now; with its link up
-   and its broker silent it says `link_up_broker_silent` and what to do). Then `run` a
+   and its broker silent its status is "link_up_broker_silent", with what to do). Then `run` a
    command there.
 
 Ask before a step the user should sign off on: `approval_request`, then `approval_wait`.

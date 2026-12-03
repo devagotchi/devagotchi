@@ -22,6 +22,9 @@ use crate::{
 };
 
 mod remote;
+mod traced;
+
+use traced::traced;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
@@ -306,45 +309,6 @@ fn refusal(code: String, message: String) -> Ended {
     } else {
         Ended::Refused(BridgeError::new(&code, message))
     }
-}
-
-/// [`handle`], as part of the call the request carries when it carries one (D2): the request
-/// id goes on to the broker and on this link's log line, and the hops the machine timed
-/// (`machine`, then the broker's `ipc`, `broker`, `render`) go back with the answer. An
-/// untraced request is answered as before, with no hops.
-async fn traced(
-    broker: &std::path::Path,
-    mut request: WireRequest,
-) -> (WireResponse, Option<Vec<devagotchi_contracts::Hop>>) {
-    let method = request.request.method();
-    let Some(context) = devagotchi_diagnostics::trace::accepted(request.trace.take()) else {
-        return (handle(broker, request).await, None);
-    };
-    let call = devagotchi_diagnostics::trace::Call::of(context);
-    let started = std::time::Instant::now();
-    let response = devagotchi_diagnostics::trace::scope(call.clone(), async {
-        tracing::debug!(target: "link", tool = method, "call");
-        let response = handle(broker, request).await;
-        let outcome = match &response {
-            WireResponse::Ok(_) => "ok",
-            WireResponse::Error(error) => error.code.as_str(),
-        };
-        tracing::info!(
-            target: "link",
-            tool = method,
-            ms = started.elapsed().as_secs_f64() * 1000.0,
-            outcome,
-            "call"
-        );
-        response
-    })
-    .await;
-    let mut hops = vec![devagotchi_contracts::Hop::since(
-        devagotchi_contracts::HOP_MACHINE,
-        started,
-    )];
-    hops.extend(call.hops());
-    (response, Some(hops))
 }
 
 /// Hand one request to the local broker. The broker's own validation and executable

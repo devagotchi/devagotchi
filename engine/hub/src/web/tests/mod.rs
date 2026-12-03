@@ -987,6 +987,7 @@ mod first_connect {
     use serde_json::{Value, json};
 
     use crate::identity::accounts::oauth::s256;
+    use crate::identity::http::IDENTITY_CONSENT_GET;
     use crate::tenancy::tests::tenants::*;
 
     const REDIRECT: &str = "http://127.0.0.1:9/callback";
@@ -1138,16 +1139,29 @@ mod first_connect {
         let who = hub.call(&mut person, "whoami", json!({})).await;
         let seen = devagotchi_mcp::outputs::payload_of(&who);
         assert!(seen.get("secure_url").is_none(), "{who}");
-        // A second app later, same browser, no fresh sign-in: the Connect page, as today.
+        // A second app later, same browser, no fresh sign-in: the approval screen, as today,
+        // and the fresh cookie of one request does not skip another's. The screen is the UI's
+        // page (M4); the app it names comes from the consent JSON it reads.
         let (_, second) = app(&hub, "Codex").await;
-        let (status, page) = Hosted::text(hub.get(&second, Some(&session)).await).await;
-        assert_eq!(status, 200);
-        assert!(page.contains("<h1>Connect Codex?</h1>"), "{page}");
-        // The fresh cookie of one request does not skip another's Connect page.
-        let (status, page) =
-            Hosted::text(hub.get(&second, Some(&format!("{session}; {fresh}"))).await).await;
-        assert_eq!(status, 200);
-        assert!(page.contains("<h1>Connect Codex?</h1>"), "{page}");
+        let asked = second.trim_start_matches("/oauth/authorize?");
+        for cookie in [session.clone(), format!("{session}; {fresh}")] {
+            let shown = hub.get(&second, Some(&cookie)).await;
+            assert_eq!(
+                shown.status(),
+                200,
+                "the approval screen, not back to the app"
+            );
+            let consent: Value = hub
+                .get(
+                    &format!("{}?{asked}", IDENTITY_CONSENT_GET.path),
+                    Some(&cookie),
+                )
+                .await
+                .json()
+                .await
+                .unwrap();
+            assert_eq!(consent["app"], "Codex", "{consent}");
+        }
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

@@ -249,8 +249,18 @@ async fn the_app_installs_at_app_and_opens_offline() {
         .json()
         .await
         .unwrap();
-    assert_eq!(manifest["start_url"], "/app");
-    assert_eq!(manifest["id"], "/app");
+    // The hub installs its own build's app (D3). A test build is not a release (`dev`, or `ci-*`
+    // in CI), so it serves the dev app beside the release one; both forms are checked in
+    // site/assets_tests.rs.
+    let (start_url, id) = match crate::ops::diagnostics::channel() {
+        "release" => ("/app".to_owned(), "/app"),
+        channel => (
+            format!("/app?channel={channel}"),
+            crate::site::pwa::DEV_APP_ID,
+        ),
+    };
+    assert_eq!(manifest["start_url"], start_url.as_str());
+    assert_eq!(manifest["id"], id);
     assert_eq!(manifest["display"], "standalone");
     assert_eq!(manifest["orientation"], "portrait");
     let purposes: Vec<&str> = manifest["icons"]
