@@ -294,7 +294,9 @@ class C:
         return r["result"]
     def call(self, tool, args):
         r = self.rpc("tools/call", {"name": tool, "arguments": args})
-        return r.get("isError", False), r.get("structuredContent")
+        # One compact JSON text block per answer (TOK2), refusals included.
+        c = (r.get("content") or [{}])[0]
+        return r.get("isError", False), (json.loads(c["text"]) if c.get("type") == "text" else None)
 person, bot = C(op), C(agent)
 _, me = person.call("whoami", {}); assert me["human"] and me["boards"] == ["ci-project"], me
 _, me = bot.call("whoami", {}); assert not me["human"] and me["boards"] == ["ci-project"], me
