@@ -14,7 +14,8 @@ runs without TLS). Then:
    jobs, and Update now saying it is already on the hub's build (the hub hands out this
    binary's own build).
    Then the board, from Home: open the ticket, comment, close it (Undo shows), undo.
-3. The manifest starts the installed app at `/app`, standalone.
+3. The manifest starts the installed app at `/app` (`/app?channel=` on a build that is not a
+   release, the dev app beside the release one), standalone.
 4. The same on a Pixel 7 (emulated), signed in there with the email and password.
 5. With the hub gone, reloading the app shows its offline page, not a browser error.
 
@@ -423,12 +424,16 @@ def main() -> int:
             assert page.locator("#hello h1").inner_text() == "Hi Grace"
             print("PASS their own page: a name, dark and a shorter allow, and every screen follows")
 
-            # 3. The installed app starts at /app, standalone.
+            # 3. The installed app starts at /app, standalone. A build that is not a release
+            # (this one, built without DEVAGOTCHI_BUILD) installs the dev app beside it (D3).
+            _, _, health = call(f"{url}/healthz")
+            channel = json.loads(health)["channel"]
+            start = "/app" if channel == "release" else f"/app?channel={channel}"
             status, _, body = call(f"{url}/manifest.webmanifest")
             manifest = json.loads(body)
-            assert status == 200 and manifest["start_url"] == "/app", manifest
+            assert status == 200 and manifest["start_url"] == start, manifest
             assert manifest["display"] == "standalone", manifest
-            print("PASS the manifest has start_url /app and display standalone")
+            print(f"PASS the manifest has start_url {start} ({channel} build) and display standalone")
 
             # 4. A Pixel 7, signed in with the email and password.
             pixel = browser.new_context(**device(p, "Pixel 7"))
