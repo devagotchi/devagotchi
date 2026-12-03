@@ -545,7 +545,7 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
 - `engine/hub/src/identity/web/sign_in.rs` (`FRESH`, `fresh_cookie`, `fresh`): `dvg_fresh` has no
   `__Host-` name and a different prefix, against the `web/mod.rs` doc and MDN -> `__Host-dg_fresh`
   on https and `dg_fresh` on loopback, through the helper below; update
-  `engine/hub/src/web/tests/mod.rs` and `tests/operator_browser.py`, which read `dvg_fresh`.
+  `engine/hub/src/web/tests/first_connect.rs` and `tests/operator_browser.py`, which read `dvg_fresh`.
 - `engine/hub/src/identity/web/passkeys.rs` (`HubSignIn::session_cookie`, `challenge_cookie`, `cookie`),
   `web/nomen_login.rs` (`session_cookie`, `login_cookie`, `cookie`), `web/workflow.rs`
   (`code_cookie`, `browser_cookie`, `cookie`) and `web/providers.rs` (`signin_cookie`,

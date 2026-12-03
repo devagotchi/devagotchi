@@ -60,16 +60,21 @@ describe("ApproveView", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(answer.session_hours.offered.length);
   });
 
-  it("sends Connect and Cancel as the decision the hub reads", () => {
-    render(ApproveView, { view: { kind: "ready", answer } });
+  it("sends Connect and Cancel as the decision the hub reads, even once the buttons are disabled", () => {
+    const sending = vi.fn();
+    const { container } = render(ApproveView, { view: { kind: "ready", answer }, onsending: sending });
+    const form = container.querySelector("form") as HTMLFormElement;
+    form.addEventListener("submit", (event) => event.preventDefault());
     const connect = screen.getByRole("button", { name: content.approve });
     const cancel = screen.getByRole("button", { name: content.deny });
-    expect([connect.getAttribute("type"), connect.getAttribute("name"), connect.getAttribute("value")]).toEqual([
-      "submit",
-      "decision",
-      "approve",
-    ]);
-    expect([cancel.getAttribute("name"), cancel.getAttribute("value")]).toEqual(["decision", "deny"]);
+    // Not on the buttons: the browser leaves a disabled button out of what it posts.
+    expect([connect.getAttribute("type"), connect.getAttribute("name")]).toEqual(["submit", null]);
+    expect(posted(form)).toContainEqual([answer.form.decision, ""]);
+    form.requestSubmit(connect);
+    expect(posted(form)).toContainEqual([answer.form.decision, answer.form.approve]);
+    form.requestSubmit(cancel);
+    expect(posted(form)).toContainEqual([answer.form.decision, answer.form.deny]);
+    expect(sending).toHaveBeenCalledTimes(2);
   });
 
   it("opens what the app can never do in a popover", async () => {

@@ -31,7 +31,7 @@
 1082	engine/hub/src/tenancy/web/orgs.rs
 532	engine/hub/src/web/pages.rs
 622	engine/hub/src/web/routes.rs
-1202	engine/hub/src/web/tests/mod.rs
+982	engine/hub/src/web/tests/mod.rs
 525	engine/hub/src/workflows/mcp.rs
 521	engine/hub/src/workflows/mod.rs
 625	engine/hub/src/workflows/stored/mod.rs

@@ -1,5 +1,6 @@
 <!-- ApproveView: the approval screen an AI app sends its person to, in each state it can be in. Its form is posted by the browser itself, so the hub's answer (a redirect to the app) is followed where the person is. -->
 <script lang="ts">
+  import { flushSync } from "svelte";
   import type { ApiError } from "../../../api/call.ts";
   import type { ConsentAnswer } from "../../../api/generated/identity.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -28,6 +29,18 @@
   let { view, onsending, onretry, onnext }: Props = $props();
 
   const id = $props.id();
+
+  /** The pressed button's decision. It is posted from a hidden field, not from the button: the
+   * screen disables its buttons while the browser posts, and the browser leaves a disabled
+   * button out of the form, so the hub would hear no decision. No button pressed, no decision. */
+  let decision = $state("");
+
+  function submit(event: SubmitEvent) {
+    const pressed = event.submitter instanceof HTMLButtonElement ? event.submitter.value : "";
+    // In the field before the browser reads the form, whatever else this submit changes.
+    flushSync(() => (decision = pressed));
+    onsending?.();
+  }
 
   /** A `next` that is one of the hub's pages. */
   const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
@@ -65,10 +78,11 @@
     <p class="intro">{content.intro(answer.app, answer.account ?? content.newAccount)}</p>
     <p class="note">{content.sendsBack(answer.origin)}</p>
 
-    <form method="post" action={form.action} class="form" onsubmit={() => onsending?.()}>
+    <form method="post" action={form.action} class="form" onsubmit={submit}>
       {#each form.hidden as field (field.name)}
         <input type="hidden" name={field.name} value={field.value} />
       {/each}
+      <input type="hidden" name={form.decision} value={decision} />
 
       <Card title={content.switches.legend(answer.app)} headingLevel={2}>
         <p class="note" id="{id}-switches-hint">{content.switches.hint}</p>
@@ -120,10 +134,10 @@
       {/if}
 
       <div class="actions">
-        <Button type="submit" tone="accent" emphasis="solid" name={form.decision} value={form.approve} busy={view.sending}>
+        <Button type="submit" tone="accent" emphasis="solid" value={form.approve} busy={view.sending}>
           {view.sending ? content.sending : content.approve}
         </Button>
-        <Button type="submit" name={form.decision} value={form.deny} disabled={view.sending}>{content.deny}</Button>
+        <Button type="submit" value={form.deny} disabled={view.sending}>{content.deny}</Button>
       </div>
     </form>
   {/if}
