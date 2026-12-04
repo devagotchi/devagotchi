@@ -1,5 +1,5 @@
 //! A tenant's connections to outside services, kept in the store under its row-level security
-//! (`crate::connections` makes the calls). The key arrives sealed (`crate::sealed`) and is
+//! (`super::service` makes the calls). The key arrives sealed (`crate::identity::Sealer`) and is
 //! never read back out to a person; each add and removal is on the tenant's chain, naming the
 //! connection and its service, never the key.
 
@@ -8,21 +8,32 @@ use sqlx::Row;
 
 use crate::identity::accounts::{Accounts, tenants};
 use crate::machines::now_secs;
-use crate::store::secs;
 use crate::store::transaction;
+use crate::store::{secs, unsecs};
 
 /// A connection as stored.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoredConnection {
     pub name: String,
-    /// Its service in the catalog (`crate::connections::catalog::CATALOG`).
+    /// Its service in the catalog (`super::catalog::CATALOG`).
     pub service: String,
+    /// The key, sealed; empty when the secret is read from Vaultix.
     pub sealed_key: String,
-    /// The key's last four characters.
+    /// The key's last four characters; empty when the secret is read from Vaultix.
     pub hint: String,
+    /// Where Vaultix keeps the secret (`vaultix://…`), read at each call (X5).
+    pub secret_ref: Option<String>,
     pub created_by: String,
     pub created_at: u64,
     pub last_used_at: Option<u64>,
+}
+
+/// A connection's secret as it is kept: its key sealed here, with the key's last four
+/// characters, or a Vaultix reference, the value read at each call and never kept.
+#[derive(Debug, Clone, Copy)]
+pub enum Held<'a> {
+    Sealed { key: &'a str, hint: &'a str },
+    Vaultix(&'a str),
 }
 
 fn stored(row: &sqlx::any::AnyRow) -> Result<StoredConnection, sqlx::Error> {
@@ -31,15 +42,15 @@ fn stored(row: &sqlx::any::AnyRow) -> Result<StoredConnection, sqlx::Error> {
         service: row.try_get("service")?,
         sealed_key: row.try_get("sealed_key")?,
         hint: row.try_get("hint")?,
+        secret_ref: row.try_get("secret_ref")?,
         created_by: row.try_get("created_by")?,
-        created_at: row.try_get::<i64, _>("created_at")?.max(0) as u64,
-        last_used_at: row
-            .try_get::<Option<i64>, _>("last_used_at")?
-            .map(|at| at.max(0) as u64),
+        created_at: unsecs(row.try_get("created_at")?),
+        last_used_at: row.try_get::<Option<i64>, _>("last_used_at")?.map(unsecs),
     })
 }
 
-const COLUMNS: &str = "name, service, sealed_key, hint, created_by, created_at, last_used_at";
+const COLUMNS: &str =
+    "name, service, sealed_key, hint, secret_ref, created_by, created_at, last_used_at";
 
 impl Accounts {
     /// The tenant's connections, by name.
@@ -75,26 +86,30 @@ impl Accounts {
         })
     }
 
-    /// Add a connection, or give one of the same name a new key.
+    /// Add a connection, or give one of the same name a new secret.
     pub async fn save_connection(
         &self,
         tenant: &str,
         by: &str,
         name: &str,
         service: &str,
-        sealed_key: &str,
-        hint: &str,
+        held: Held<'_>,
     ) -> BridgeResult<()> {
         let now = now_secs();
+        let (sealed_key, hint, secret_ref, from) = match held {
+            Held::Sealed { key, hint } => (key, hint, None, ""),
+            Held::Vaultix(reference) => ("", "", Some(reference), ", from Vaultix"),
+        };
         transaction!(&self.store, |connection| {
             self.store.scope(connection, tenant).await?;
             sqlx::query(
                 "INSERT INTO connector_keys
-                   (tenant_id, name, service, sealed_key, hint, created_by, created_at, updated_at)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+                   (tenant_id, name, service, sealed_key, hint, created_by, created_at, updated_at,
+                    secret_ref)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $7, $8)
                  ON CONFLICT (tenant_id, name) DO UPDATE SET service = excluded.service,
                    sealed_key = excluded.sealed_key, hint = excluded.hint,
-                   updated_at = excluded.updated_at",
+                   secret_ref = excluded.secret_ref, updated_at = excluded.updated_at",
             )
             .bind(tenant)
             .bind(name)
@@ -103,6 +118,7 @@ impl Accounts {
             .bind(hint)
             .bind(by)
             .bind(secs(now))
+            .bind(secret_ref)
             .execute(&mut *connection)
             .await?;
             tenants::record_in(
@@ -110,7 +126,7 @@ impl Accounts {
                 tenant,
                 by,
                 "connection.saved",
-                &format!("{name}: {service}"),
+                &format!("{name}: {service}{from}"),
                 now,
             )
             .await?;

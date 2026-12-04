@@ -10,7 +10,6 @@
 
 use base64::Engine as _;
 use devagotchi_contracts::{BridgeError, BridgeResult};
-use serde_json::Value;
 use sqlx::{AnyConnection, Row};
 
 use super::{Accounts, account_columns_a, account_row, hash, now_secs, secs, tenants};
@@ -23,156 +22,20 @@ mod access;
 #[cfg(test)]
 mod corruption_tests;
 mod managed;
+mod model;
 mod revocation;
 mod scope;
 mod stored;
 #[cfg(test)]
 mod tests;
 
-pub use scope::{ALWAYS, Scope, also_needs, scope_for};
+pub use model::{ApiKey, DURATIONS, KeyLimits, NewKey};
+use model::{MAX_NAMED, invalid};
+pub use scope::{ALWAYS, Scope, scope_for};
 
 const PREFIX: &str = "dgk_";
 /// The keys one account may hold at once.
 const MAX_LIVE: i64 = 25;
-const MAX_NAME: usize = 60;
-const MAX_NAMED: usize = 100;
-/// How long a key may be made for, in hours.
-pub const DURATIONS: [(u64, &str); 6] = [
-    (1, "1 hour"),
-    (24, "1 day"),
-    (168, "7 days"),
-    (720, "30 days"),
-    (2160, "90 days"),
-    (8760, "1 year"),
-];
-
-/// What a key was limited to, carried on its request.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct KeyLimits {
-    pub id: String,
-    pub scopes: Vec<Scope>,
-    /// Empty: every project the account can reach.
-    pub projects: Vec<String>,
-    /// Empty: every machine the account can reach.
-    pub machines: Vec<String>,
-}
-
-impl KeyLimits {
-    /// Why this key may not make this call, or nothing when it may.
-    pub fn check(
-        &self,
-        tool: &str,
-        arguments: Option<&serde_json::Map<String, Value>>,
-    ) -> Option<String> {
-        if ALWAYS.contains(&tool) {
-            return None;
-        }
-        let Some(scope) = scope_for(tool) else {
-            return Some(format!("an API key cannot call {tool}"));
-        };
-        if !self.scopes.contains(&scope) {
-            return Some(format!("this API key does not have {}", scope.as_str()));
-        }
-        if let Some(also) = also_needs(tool, arguments)
-            && !self.scopes.contains(&also)
-        {
-            return Some(format!(
-                "this API key does not have {}, which {tool} needs for what this call asks",
-                also.as_str()
-            ));
-        }
-        let named = |key: &str| arguments.and_then(|a| a.get(key)).and_then(Value::as_str);
-        if !self.projects.is_empty()
-            && let Some(project) = named("project")
-            && !self.projects.iter().any(|allowed| allowed == project)
-        {
-            return Some(format!(
-                "this API key is not allowed on project {project:?}"
-            ));
-        }
-        if !self.machines.is_empty() {
-            for key in ["machine", "broker"] {
-                if let Some(machine) = named(key)
-                    && !self.machines.iter().any(|allowed| allowed == machine)
-                {
-                    return Some(format!(
-                        "this API key is not allowed on machine {machine:?}"
-                    ));
-                }
-            }
-        }
-        None
-    }
-}
-
-/// A key as its owner sees it.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
-pub struct ApiKey {
-    pub id: String,
-    pub name: String,
-    /// The key's last four characters.
-    pub hint: String,
-    pub scopes: Vec<Scope>,
-    pub projects: Vec<String>,
-    pub machines: Vec<String>,
-    /// Immutable credential binding, preserved when the key is replaced.
-    pub agent_id: Option<String>,
-    /// Unix seconds.
-    pub created_at: u64,
-    pub expires_at: u64,
-    pub last_used_at: Option<u64>,
-    pub revoked_at: Option<u64>,
-}
-
-impl ApiKey {
-    pub fn live(&self, now: u64) -> bool {
-        self.revoked_at.is_none() && now < self.expires_at
-    }
-}
-
-/// What a person asks for.
-#[derive(Debug, Clone, Default)]
-pub struct NewKey {
-    pub name: String,
-    pub scopes: Vec<Scope>,
-    pub projects: Vec<String>,
-    pub machines: Vec<String>,
-    pub agent_id: Option<String>,
-    pub hours: u64,
-}
-
-fn invalid(message: impl Into<String>) -> BridgeError {
-    BridgeError::new("invalid", message)
-}
-
-impl NewKey {
-    fn check(&self) -> BridgeResult<()> {
-        let name = self.name.trim();
-        if name.is_empty() || name.chars().count() > MAX_NAME || name.chars().any(char::is_control)
-        {
-            return Err(invalid(format!(
-                "a key's name is 1 to {MAX_NAME} characters"
-            )));
-        }
-        if self.scopes.is_empty() {
-            return Err(invalid("choose at least one thing this key may do"));
-        }
-        if !DURATIONS.iter().any(|(hours, _)| *hours == self.hours) {
-            return Err(invalid("that is not one of the durations"));
-        }
-        if self.projects.len() > MAX_NAMED || self.machines.len() > MAX_NAMED {
-            return Err(invalid(format!(
-                "name at most {MAX_NAMED} projects or machines"
-            )));
-        }
-        for name in self.projects.iter().chain(&self.machines) {
-            if name.is_empty() || name.len() > 128 || name.chars().any(char::is_control) {
-                return Err(invalid(format!("{name:?} is not a name")));
-            }
-        }
-        Ok(())
-    }
-}
 
 fn fresh_secret() -> String {
     format!(
@@ -198,13 +61,15 @@ fn key_from_row(row: &sqlx::any::AnyRow) -> Result<ApiKey, sqlx::Error> {
             .try_get::<Option<i64>, _>(name)?
             .map(|value| value.max(0) as u64))
     };
+    let (scopes, connections) = stored::scopes_and_connections(row)?;
     Ok(ApiKey {
         id: row.try_get("id")?,
         name: row.try_get("name")?,
         hint: row.try_get("hint")?,
-        scopes: stored::scopes(row)?,
+        scopes,
         projects: stored::names(row, "projects")?,
         machines: stored::names(row, "machines")?,
+        connections,
         agent_id: row.try_get("agent_id")?,
         created_at: at("created_at")?.unwrap_or(0),
         expires_at: at("expires_at")?.unwrap_or(0),
@@ -215,7 +80,7 @@ fn key_from_row(row: &sqlx::any::AnyRow) -> Result<ApiKey, sqlx::Error> {
 
 macro_rules! key_columns {
     () => {
-        "id, name, hint, scopes, projects, machines, agent_id, created_at, expires_at, last_used_at, revoked_at"
+        "id, name, hint, scopes, projects, machines, connections, agent_id, created_at, expires_at, last_used_at, revoked_at"
     };
 }
 
@@ -253,6 +118,7 @@ impl Accounts {
             scopes: new.scopes.clone(),
             projects: new.projects.clone(),
             machines: new.machines.clone(),
+            connections: new.connections.clone(),
             agent_id: new.agent_id.clone(),
             created_at: now,
             expires_at: now + new.hours * 3600,
@@ -262,8 +128,8 @@ impl Accounts {
         let json = |value: &[String]| serde_json::to_string(value).expect("names json");
         sqlx::query(
             "INSERT INTO auth_api_keys (tenant_id, id, account, name, hash, hint, scopes, projects,
-               machines, created_at, expires_at, agent_id)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+               machines, created_at, expires_at, agent_id, connections)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)",
         )
         .bind(tenant)
         .bind(&key.id)
@@ -277,17 +143,16 @@ impl Accounts {
         .bind(secs(now))
         .bind(secs(key.expires_at))
         .bind(&key.agent_id)
+        .bind(json(&key.connections))
         .execute(&mut *connection)
         .await?;
+        let mut may: Vec<String> = key.scopes.iter().map(|s| s.as_str().to_string()).collect();
+        may.extend(key.connections.iter().map(|c| format!("connection {c}")));
         let detail = format!(
             "{} ({}): {}; ends {}",
             key.id,
             key.name,
-            key.scopes
-                .iter()
-                .map(|s| s.as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
+            may.join(", "),
             key.expires_at
         );
         tenants::record_in(connection, tenant, account, "api_key.created", &detail, now).await?;
@@ -396,6 +261,7 @@ impl Accounts {
                 scopes: old.scopes,
                 projects: old.projects,
                 machines: old.machines,
+                connections: old.connections,
                 agent_id: old.agent_id,
                 hours: old.expires_at.saturating_sub(old.created_at) / 3600,
             };
@@ -426,7 +292,8 @@ impl Accounts {
             let row = sqlx::query(concat!(
                 "SELECT ",
                 account_columns_a!(),
-                ", k.id AS key_id, k.name AS key_name, k.scopes, k.projects, k.machines, k.agent_id
+                ", k.id AS key_id, k.name AS key_name, k.scopes, k.projects, k.machines, k.connections,
+                   k.agent_id
                  FROM auth_api_keys k JOIN auth_accounts a ON a.id = k.account
                  WHERE k.hash = $1 AND k.revoked_at IS NULL AND k.expires_at > $2
                    AND a.disabled_at IS NULL"
@@ -439,11 +306,13 @@ impl Accounts {
                 return Ok(None);
             };
             let mut account = account_row(&row)?;
+            let (scopes, connections) = stored::scopes_and_connections(&row)?;
             let limits = KeyLimits {
                 id: row.try_get("key_id")?,
-                scopes: stored::scopes(&row)?,
+                scopes,
                 projects: stored::names(&row, "projects")?,
                 machines: stored::names(&row, "machines")?,
+                connections,
             };
             let name: String = row.try_get("key_name")?;
             if self.lapsed(&account, now) {

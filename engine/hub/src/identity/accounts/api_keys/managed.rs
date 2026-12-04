@@ -44,7 +44,7 @@ impl Accounts {
             let manager = self.agent_manager_in(connection, actor, account).await?;
             super::super::agents::agent_in(connection, &manager.tenant, account, agent).await?;
             let rows = sqlx::query(
-                "SELECT id,name,hint,scopes,projects,machines,agent_id,created_at,expires_at,last_used_at,revoked_at
+                "SELECT id,name,hint,scopes,projects,machines,connections,agent_id,created_at,expires_at,last_used_at,revoked_at
                  FROM auth_api_keys WHERE tenant_id=$1 AND account=$2 AND agent_id=$3
                  AND ($4::text IS NULL OR id>$4) ORDER BY id LIMIT 101",
             )

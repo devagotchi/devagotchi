@@ -233,7 +233,7 @@ pub async fn page(
         String::new()
     };
     let leave = format!(
-        "<section class=\"card leave\" id=\"leave\"><p><a href=\"/app/agents\" id=\"agents-link\">{}</a></p><p><a href=\"/app/keys\" id=\"keys-link\">API keys</a></p><p><a href=\"/app/connections\" id=\"connections-link\">Connections</a></p>{admin}<p><a href=\"/account\">{}</a></p>\
+        "<section class=\"card leave\" id=\"leave\"><p><a href=\"/app/agents\" id=\"agents-link\">{}</a></p><p><a href=\"/app/keys\" id=\"keys-link\">API keys</a></p><p><a href=\"/connections\" id=\"connections-link\">Connections</a></p>{admin}<p><a href=\"/account\">{}</a></p>\
 <form method=\"post\" action=\"/auth/logout\"><button type=\"submit\">{}</button></form></section>",
         escape(&words().messages.app.agents.title),
         escape(&copy.account_link),

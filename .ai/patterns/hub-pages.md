@@ -370,12 +370,11 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
   `web/routes.rs:426` (`account`): re-implementations of `app::person`. -> machines: call
   `app::person(state, headers, "/account")` (the layer does the origin). orgs: delete
   `signed_in`; `changer` calls `super::app::person`. account: `match app::person(..)`.
-- `web/app/connections.rs:155-175, 232-246` (`add`, `remove`), `web/app/machine.rs:157-177`
-  (`update`), `web/app/agenticff/ticket_actions.rs:52-69` (`act`), `web/app/me.rs:310-322`
-  (`save`), `web/app/keys.rs:199-209` (`gate`): six copies, in five files, of the origin check
-  and the person guard. Only `machine.rs` and `ticket_actions.rs` add the waiting gate.
-  `connections.rs` runs person before origin, with its own English refusals. No write happens
-  before the check. -> Add `pub(super) async fn change(state, headers, here)` in
+- `web/app/machine.rs:157-177` (`update`), `web/app/agenticff/ticket_actions.rs:52-69`
+  (`act`), `web/app/me.rs:310-322` (`save`), `web/app/keys.rs:199-209` (`gate`): four copies,
+  in four files, of the origin check and the person guard (the connections page, a fifth, was
+  replaced by the Svelte screen, connections gateway plan). Only `machine.rs` and
+  `ticket_actions.rs` add the waiting gate. No write happens before the check. -> Add `pub(super) async fn change(state, headers, here)` in
   `web/app/mod.rs`: person, then `waiting_refusal` where `gate.rs` names the action. Make it
   the first statement of each handler and delete `keys::gate`.
 - `web/hub_settings.rs:280-294, 391-410`, `web/hub_settings_live.rs:155-170`,
@@ -418,12 +417,12 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 ### Rule 5 (one render path, `same-origin` by default)
 
 - `web/pages/head.rs:143-146` (`render`): the default is `no-referrer`, so every form
-  navigation POST carries `Origin: null`. 13 places opt in to `same-origin` by hand:
-  `app/agenticff/ticket.rs:410`, `app/connections.rs:144`, `app/keys.rs:177`,
+  navigation POST carries `Origin: null`. 12 places opt in to `same-origin` by hand:
+  `app/agenticff/ticket.rs:410`, `app/keys.rs:177`,
   `app/machine.rs:140`, `device.rs:148`, `hub_settings.rs:268`, `oauth.rs:477`,
   `offers.rs:65`, `pages.rs:388`, `pages.rs:591`, `passkeys.rs:471`, `providers.rs:824`,
   `sign_in.rs:45`. Missing it once broke OAuth Connect (`oauth.rs:472-475`). -> Set
-  `same-origin` in `render` and delete the 13 inserts.
+  `same-origin` in `render` and delete the 12 inserts.
 - Pages with a POST form still under `no-referrer`: `approvals.rs` (`list`), `app/me.rs`
   (`page`), `operator.rs` (`page`), the `/orgs*` pages (`orgs.rs`), `pages.rs` (`account`
   when secured, and the bar's Sign out in `bar_html`), `email.rs` (`page`), `passkeys.rs`
@@ -436,7 +435,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 
 ### Rule 6 (escape and encode)
 
-- `web/app/connections.rs:98` (connection name), `web/app/keys.rs:75-77` (key id),
+- `web/app/keys.rs:75-77` (key id),
   `web/app/me.rs:178` (org slug), `web/hub_settings_sinks.rs:154` (sink name),
   `web/sign_in_cards.rs:260` (provider name): path segments in `action` or `href` go through
   `escape` instead of `encode`. Safe today only because the names use a narrow character
@@ -445,11 +444,12 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 
 ### Rule 7 (every word is the site's)
 
-- `web/approvals.rs`, `web/app/keys.rs`, `web/app/connections.rs`: the phone app's Approvals,
-  API keys and Connections pages hardcode English (for example `approvals.rs:108-113`,
-  `keys.rs:190-206`, `connections.rs:162-174`), though `app/mod.rs` promises "Every word is
-  the site's". -> Add `approvals`, `keys` and `connections` sections: structs in
-  `site/model.rs`, text in `messages.json`, rendered through `copy` and `Ctx`.
+- `web/approvals.rs`, `web/app/keys.rs`: the phone app's Approvals and API keys pages
+  hardcode English (for example `approvals.rs:108-113`, `keys.rs:190-206`), though
+  `app/mod.rs` promises "Every word is the site's". -> Add `approvals` and `keys` sections:
+  structs in `site/model.rs`, text in `messages.json`, rendered through `copy` and `Ctx`.
+  (The Connections page this named is now the Svelte screen, whose words are its
+  `content.ts`.)
 - The shell, account, admin and sign-in pages: `web/routes.rs:179-195`, `web/pages.rs`
   (`bar_html`, `account`), `machines.rs`, `hub_settings*.rs`, `sign_in_cards.rs`,
   `sign_in.rs:192-196`, `passkeys.rs`, `providers.rs`, `email.rs`, `device.rs`, `oauth.rs`,

@@ -252,8 +252,8 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
     (
         "Call your services",
         &[(
-            &["connections", "connection_call"],
-            "Calls the services you connected (Resend, Stripe, GitHub, Slack and more) through the hub: your agent never sees their keys.",
+            &["connections", "connection_call", "email_send"],
+            "Calls the services you connected (Resend, Stripe, GitHub, Slack and more) through the hub, and sends email through Resend: your agent never sees their keys.",
         )],
     ),
     (

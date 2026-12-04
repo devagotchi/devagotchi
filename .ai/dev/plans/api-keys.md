@@ -6,7 +6,9 @@
 - PR: not_created
 - Branch / baseline: `increment-125/api-keys`, stacked on `increment-124/connectors`
 - Objective: a person can issue an agent a credential limited to exact capabilities and a time.
-- Non-goals: keys on the REST API; organisation-owned keys; the network layer, planned separately.
+- Non-goals: keys on the REST API (one exception since connections gateway X3: a key that names
+  connections calls them at `POST /api/v1/connections/call`); organisation-owned keys; the
+  network layer, planned separately.
 - Canonical architecture / related plan: [connectors](connectors.md)
 
 ## Milestones and tasks
@@ -23,7 +25,10 @@
 
 A key is a bearer credential, so it is limited, expiring, hashed at rest and revocable, reaches only
 the MCP endpoint, and can never act as the person. A key limited to some machines can still list the
-names of the others.
+names of the others. Since connections gateway X3 (increment 337), a key may also name the
+account's connections it calls from an app's server code at `POST /api/v1/connections/call`;
+there, unlike projects and machines, naming none means none, and a session cookie is never a
+credential. A key may name connections and no scope.
 
 ## Verification receipts
 

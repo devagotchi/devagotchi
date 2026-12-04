@@ -18,12 +18,12 @@ G9 (one clock, nothing outside the store inside `transaction!`), G10 (where test
 
 ## Exemplars
 
-- A domain store: `engine/hub/src/connections/stored.rs` (`stored`, `COLUMNS`,
-  `Accounts::connections`, `connection`, `save_connection`, `remove_connection`, `touch_connection`,
-  lines 28-160). Each method is one `transaction!`, scopes first and still names
+- A domain store: `engine/hub/src/connections/store.rs` (`stored`, `COLUMNS`,
+  `Accounts::connections`, `connection`, `save_connection`, `remove_connection`,
+  `touch_connection`). Each method is one `transaction!`, scopes first and still names
   `tenant_id = $1`. The three writes take `now` before the block, and `save_connection` and
   `remove_connection` write the chain record with `tenants::record_in` in the same transaction.
-  Do not copy its `.max(0) as u64` at lines 35 and 38 (rule 19).
+  Its row times cross with `unsecs` (rule 19).
 - A hub-wide store: `engine/hub/src/settings/store.rs` (`Accounts::hub_settings` and the
   writes after it).
 - The engine: `platform/store/src/lib.rs` (`transaction!` 111-139, `Store::open_in` 165-289,
@@ -273,8 +273,9 @@ pub(crate) async fn thing_in(connection: &mut AnyConnection, tenant: &str) -> Re
 - The hub's handle: `engine/hub/src/store/mod.rs` (`MIGRATIONS`, `DATABASE`, `open_in`,
   `for_command`, `testing`).
 - A table's SQL lives in the domain that owns the table (layout rules 2 and 7), named under
-  **Owns** in `<domain>/mod.rs`. A domain that splits its rows from its logic uses `stored.rs`
-  or `stored/`, as connections, kernel, offers and workflows do.
+  **Owns** in `<domain>/mod.rs`. A domain that splits its rows from its logic uses the role
+  file `store.rs` (layout N5), as connections does; kernel, offers and workflows still use
+  `stored.rs` or `stored/`, on the role-files baseline.
 - A domain's store tests follow G10, with the fixture beside the code under `#[cfg(test)]`.
 - Schema-wide tests (prefixes, LF, and after B6 RLS, grants and migration names):
   `engine/hub/src/store/tests.rs`; AgenticFF's in `agenticff/src/migrations/tests.rs`.
@@ -377,7 +378,7 @@ yet. Each lands green with the fixes it guards (G12).
    - (a) A `devagotchi.<prefix>_<name>` inside a string literal that is not followed by `(`.
      Function calls such as `devagotchi.machine_pushes_of(` stay qualified (rule 18).
    - (b) `AssertSqlSafe(` outside an allow-list: `platform/store/src/lib.rs`,
-     `platform/store/src/testing.rs`, `engine/hub/src/connections/stored.rs`,
+     `platform/store/src/testing.rs`, `engine/hub/src/connections/store.rs`,
      `engine/hub/src/machines/devices/mod.rs`, `agenticff/src/clickhouse.rs`.
    - (c) `QueryBuilder` anywhere while the store is Any.
    - (d) `.begin()` or `.finish(` on a `Store` outside `platform/store`. `pool()` and `admin()`
@@ -484,8 +485,7 @@ rewrite plan's batches.
 
 ### Rule 19 (stored times)
 
-- `engine/hub/src/connections/stored.rs` (`stored`, 35 and 38),
-  `identity/accounts/api_keys/mod.rs` (190), `identity/accounts/sign_in_settings.rs` (62),
+- `identity/accounts/api_keys/mod.rs` (`key_from_row`), `identity/accounts/sign_in_settings.rs` (62),
   `ops/analytics_settings.rs` (49), `web/sessions.rs` (181): row times decoded with
   `.max(0) as u64` -> `unsecs(row.try_get("created_at")?)`, and `.map(unsecs)` for an
   `Option` (B6).

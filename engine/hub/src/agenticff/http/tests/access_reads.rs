@@ -107,6 +107,7 @@ pub(super) async fn token(
                 scopes,
                 machines: machine.map(|m| vec![m.into()]).unwrap_or_default(),
                 projects: project.map(|p| vec![p.into()]).unwrap_or_default(),
+                connections: vec![],
                 agent_id: bound.then(|| "worker".into()),
                 hours: 24,
             },

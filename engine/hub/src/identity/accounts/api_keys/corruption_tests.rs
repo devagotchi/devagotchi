@@ -24,6 +24,7 @@ async fn malformed_key_restrictions_never_become_unrestricted() {
         scopes: vec![Scope::BoardsRead],
         projects: vec!["alpha".into()],
         machines: vec!["desk".into()],
+        connections: vec!["resend".into()],
         agent_id: None,
         hours: 24,
     };
@@ -34,12 +35,34 @@ async fn malformed_key_restrictions_never_become_unrestricted() {
     let events = accounts.events(&account.tenant, 100).await.unwrap().len();
     let too_many = serde_json::to_string(&vec!["alpha"; MAX_NAMED + 1]).unwrap();
     let too_long = serde_json::to_string(&vec!["x".repeat(129)]).unwrap();
-    for column in ["scopes", "projects", "machines"] {
+    // A key that may call nothing at all: no scope and no connection. Never made, so damaged.
+    sqlx::query(
+        "UPDATE auth_api_keys SET scopes = '[]', connections = '[]' WHERE tenant_id = $1 AND id = $2",
+    )
+        .bind(&account.tenant)
+        .bind(&key.id)
+        .execute(test.store.admin())
+        .await
+        .unwrap();
+    assert!(accounts.verify_key(&secret).await.is_err());
+    assert!(accounts.keys(&account.tenant, &account.id).await.is_err());
+    sqlx::query(
+        "UPDATE auth_api_keys SET scopes = $1, connections = $2 WHERE tenant_id = $3 AND id = $4",
+    )
+    .bind(serde_json::to_string(&new.scopes).unwrap())
+    .bind(serde_json::to_string(&new.connections).unwrap())
+    .bind(&account.tenant)
+    .bind(&key.id)
+    .execute(test.store.admin())
+    .await
+    .unwrap();
+    for column in ["scopes", "projects", "machines", "connections"] {
         let mut invalid = vec!["not-json", "null", "{}", "[1]", "[\"\"]"];
-        if column == "scopes" {
-            invalid.extend(["[]", "[\"unknown.scope\"]"]);
-        } else {
-            invalid.extend(["[\"bad\\nname\"]", &too_many, &too_long]);
+        match column {
+            // Empty scopes are a key for connections only; this one names one.
+            "scopes" => invalid.extend(["[\"unknown.scope\"]"]),
+            "connections" => invalid.extend(["[\"Not A Name\"]", &too_many]),
+            _ => invalid.extend(["[\"bad\\nname\"]", &too_many, &too_long]),
         }
         for raw in invalid {
             // The column is one of the three literal names above; values remain bound.
@@ -78,6 +101,7 @@ async fn malformed_key_restrictions_never_become_unrestricted() {
         let original = match column {
             "scopes" => serde_json::to_string(&new.scopes).unwrap(),
             "projects" => serde_json::to_string(&new.projects).unwrap(),
+            "connections" => serde_json::to_string(&new.connections).unwrap(),
             _ => serde_json::to_string(&new.machines).unwrap(),
         };
         let sql =
@@ -93,6 +117,7 @@ async fn malformed_key_restrictions_never_become_unrestricted() {
     let (_, limits) = accounts.verify_key(&secret).await.unwrap().unwrap();
     assert_eq!(limits.projects, new.projects);
     assert_eq!(limits.machines, new.machines);
+    assert_eq!(limits.connections, new.connections);
     let (rotated, fresh) = accounts
         .rotate_key(&account.tenant, &account.id, &key.id)
         .await
@@ -100,6 +125,7 @@ async fn malformed_key_restrictions_never_become_unrestricted() {
     assert_eq!(rotated.scopes, new.scopes);
     assert_eq!(rotated.projects, new.projects);
     assert_eq!(rotated.machines, new.machines);
+    assert_eq!(rotated.connections, new.connections);
     assert!(accounts.verify_key(&secret).await.unwrap().is_none());
     assert!(accounts.verify_key(&fresh).await.unwrap().is_some());
 }

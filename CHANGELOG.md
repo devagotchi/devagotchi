@@ -16,6 +16,27 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Connections: apps, email and Vaultix (increment 337)
+
+- **Your apps call your services through the hub.** An app's server code (a Lovable server
+  function or Edge Function, any backend) posts a call to `/api/v1/connections/call` with a
+  Devagotchi API key. The key reaches only the connections it names: on API keys, tick the
+  ones the app may call; a key that names none calls none. Browsers are refused: a session
+  never counts, and no cross-site request is answered. Each call is in the audit, under the
+  key.
+- **Send email.** AIs get `email_send`: one email through your Resend connection, with
+  Resend's id back. A sending-only Resend key, the one an app should hold, is now accepted.
+- **The Connections screen is new** (`/connections`, from You and from Hub settings): your
+  connections, connecting one (its key is checked with the service first), removing one, and
+  a guide for an app with ready snippets for a server function and an Edge Function.
+- **Keys from your Vaultix.** The hub's owner sets a Vaultix and its machine identity on Hub
+  settings → AI access → Vaultix. A connection can then point at a secret there
+  (`vaultix://<project id>/<environment>/<path>#<name>`) instead of holding a key: the hub
+  reads it at each call and keeps nothing. Only the hub's own environment reads through it.
+- **More services:** SendGrid, GitLab, Cloudflare, npm, Sentry, PagerDuty, Google Gemini,
+  Mistral, Cohere, Groq, OpenRouter, DeepSeek, xAI, Together AI, Fireworks AI and Perplexity,
+  27 in all.
+
 ### Fixed after the merge (increment 335, B9)
 
 - **The Windows one line installs.** `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`

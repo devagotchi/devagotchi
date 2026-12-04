@@ -36,16 +36,26 @@ fn tenant(subject: &Subject) -> Option<&str> {
 }
 
 fn shown_key(key: &ApiKey, secret: &str, public_url: &str) -> String {
+    let url = escape(public_url.trim_end_matches('/'));
+    let apps = if key.connections.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "<p class=\"meta\">Your app's server code calls <code>{url}{call}</code> with it \
+(never from a browser page). <a href=\"{guide}\">The guide</a></p>",
+            call = crate::connections::model::CALL_PATH,
+            guide = crate::connections::model::ADD_PATH,
+        )
+    };
     format!(
         "<section class=\"card key-once\" id=\"new-key\"><h2>Copy this key now</h2>\
 <p class=\"note\">It is shown this one time. {name} ends {ends}.</p>\
 <div class=\"command\"><pre><code id=\"key-secret\">{secret}</code></pre></div>\
 <p class=\"meta\">Connect at <code>{url}/mcp</code> with the header \
-<code>Authorization: Bearer</code> and this key. <a href=\"/connect\">Steps for each client</a></p></section>",
+<code>Authorization: Bearer</code> and this key. <a href=\"/connect\">Steps for each client</a></p>{apps}</section>",
         name = escape(&key.name),
         ends = pages::utc(key.expires_at),
         secret = escape(secret),
-        url = escape(public_url.trim_end_matches('/')),
     )
 }
 
@@ -101,11 +111,17 @@ fn row(key: &ApiKey, now: u64) -> String {
         "<li id=\"{id}\"><strong>{name}</strong> <span class=\"meta\">…{hint}</span>\
 <p>{binding}</p><p class=\"ask-tags\">{scopes}</p>\
 <p class=\"meta\">{state} · last used {used}</p>\
-<p class=\"meta\">Projects: {projects} · Machines: {machines}</p>{actions}</li>",
+<p class=\"meta\">Projects: {projects} · Machines: {machines} · Connections: {connections}</p>{actions}</li>",
         name = escape(&key.name),
         hint = escape(&key.hint),
         projects = limited("project", &key.projects),
         machines = limited("machine", &key.machines),
+        // Unlike the others, no connection named means none (connections gateway X3).
+        connections = if key.connections.is_empty() {
+            "none".to_string()
+        } else {
+            escape(&key.connections.join(", "))
+        },
     )
 }
 
@@ -217,6 +233,7 @@ Copy your new key above now. Reload this page later to see your keys.</p>"
         .into_iter()
         .map(|machine| machine.name)
         .collect();
+    let connections = connection_names(state, tenant).await;
     let limit = |title: &str, field: &str, values: &[String]| {
         if values.is_empty() {
             String::new()
@@ -236,10 +253,11 @@ Copy your new key above now. Reload this page later to see your keys.</p>"
 <label>Name<input type=\"text\" name=\"name\" required maxlength=\"60\" placeholder=\"hermes\"></label>\
 {agents}\
 <label>Lasts<select name=\"hours\">{durations}</select></label>\
-<h3>What it may do</h3>{scopes}{projects}{machines}\
+<h3>What it may do</h3>{scopes}{projects}{machines}{connections}\
 <p class=\"actions\"><button class=\"approve\" type=\"submit\">Make key</button></p></form>",
             projects = limit("Only these projects", "project", &projects),
             machines = limit("Only these machines", "machine", &machines),
+            connections = connection_choice(&connections),
         ),
         Err(e) => {
             eprintln!("devagotchi hub: key agent choices: {e}");
@@ -298,7 +316,39 @@ async fn gate(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response
     person(state, headers, "/app/keys").await
 }
 
-/// Repeated fields (`scope`, `project`, `machine`) are why this reads the raw form.
+/// The names of the account's connections, for a key to be allowed to call; none on a hub
+/// that keeps no connections, and none (logged) when the store cannot say.
+async fn connection_names(state: &AppState, tenant: &str) -> Vec<String> {
+    let Some(connections) = &state.hub.connections else {
+        return Vec::new();
+    };
+    match connections.accounts().connections(tenant).await {
+        Ok(stored) => stored.into_iter().map(|c| c.name).collect(),
+        Err(error) => {
+            eprintln!("devagotchi hub: key connection choices: {error}");
+            Vec::new()
+        }
+    }
+}
+
+/// The connections a key may call from an app's server code. Ticking none means none, never
+/// every one (connections gateway X3).
+fn connection_choice(names: &[String]) -> String {
+    if names.is_empty() {
+        return format!(
+            "<h3>Connections an app may call</h3><p class=\"note help\">None yet. Add one on \
+<a href=\"{add}\">Connections</a>, then make a key for your app here.</p>",
+            add = crate::connections::model::ADD_PATH
+        );
+    }
+    format!(
+        "<h3>Connections an app may call</h3><p class=\"note help\">With this key, your app's \
+server code calls only the ones ticked; tick none for none.</p>{}",
+        checks("connection", names)
+    )
+}
+
+/// Repeated fields (`scope`, `project`, `machine`, `connection`) are why this reads the raw form.
 fn parse(raw: &[u8]) -> Result<NewKey, String> {
     let mut new = NewKey::default();
     for (name, value) in form_urlencoded::parse(raw) {
@@ -315,6 +365,7 @@ fn parse(raw: &[u8]) -> Result<NewKey, String> {
                 .push(Scope::parse(&value).ok_or_else(|| format!("{value:?} is not a scope"))?),
             "project" => new.projects.push(value),
             "machine" => new.machines.push(value),
+            "connection" => new.connections.push(value),
             "agent_id" => new.agent_id = (!value.is_empty()).then_some(value),
             _ => {}
         }

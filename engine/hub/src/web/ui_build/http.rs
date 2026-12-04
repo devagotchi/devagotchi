@@ -12,9 +12,18 @@ use crate::{AppState, site::discovery};
 
 /// Where private pages live: behind sign-in, kept out of search results. `/account/` holds the
 /// account's own screens (`/account/move-guest`), `/ops/` a person's devtools (`/ops/tokens`),
-/// `/apps` their connected AI apps, `/machines/` adding a machine (`/machines/add`) and `/oauth/`
-/// the approval screen (`/oauth/authorize`); robots.txt keeps crawlers out of them too.
-const PRIVATE_ROOTS: [&str; 6] = ["/app", "/account", "/ops", "/apps", "/machines", "/oauth"];
+/// `/apps` their connected AI apps, `/machines/` adding a machine (`/machines/add`),
+/// `/connections` their outside services and `/oauth/` the approval screen
+/// (`/oauth/authorize`); robots.txt keeps crawlers out of them too.
+const PRIVATE_ROOTS: [&str; 7] = [
+    "/app",
+    "/account",
+    "/ops",
+    "/apps",
+    "/machines",
+    "/connections",
+    "/oauth",
+];
 
 /// Whether the page at `path` is private: served with noindex and without a discovery head.
 pub(super) fn private(path: &str) -> bool {
