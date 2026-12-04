@@ -1,5 +1,9 @@
 # Preserved-source inventory
 
+> **The Go sources are not ported** (operator, 2026-12-04): S1 to S4 are the Go agent-hub, which
+> stays Go in its own repository; the packets below record what it holds, not work to re-author
+> it in Rust. See [the program](../program.md) §1 and [operator rules](../../../operator-rules.md) 5 and 6.
+
 Parent: [complete absorption plan](../absorb-preserved-sources.md).
 Execution: [implementation packets](implementation.md).
 

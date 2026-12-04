@@ -1,6 +1,11 @@
 # Complete preserved-source absorption before the self-hosted prerelease
 
 > **Order and layout replaced** by [the program](program.md) (2026-11-25). This page keeps its detail and history.
+>
+> **The Go sources are not ported** (operator, 2026-12-04, holding [operator rules](../../operator-rules.md)
+> 5 and 6): S1 to S4 are the Go agent-hub, which stays Go in its own repository; nothing on
+> this page means re-authoring its packages or tests in Rust. AgenticFF is authored in Rust as
+> its own design ([program](program.md) §1). S5, Devagotchi's own Rust, is absorbed as before.
 
 ## Current delivery, 2026-11-23
 
