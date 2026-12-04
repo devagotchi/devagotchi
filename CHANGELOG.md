@@ -39,6 +39,11 @@ install, not a production promotion. The gap that is still open is in
 
 ### Fixed after the merge (increment 335, B9)
 
+- **The Windows one line, run by a program PowerShell 7 started.** An AI client or agent
+  started from a PowerShell 7 terminal hands PowerShell 7's module path to the Windows
+  PowerShell that runs the line, and the install stopped at checking the download
+  ("The term 'Get-FileHash' is not recognized"). The installer now takes its modules from
+  Windows PowerShell's own folder (increment 337).
 - **The Windows one line with GitHub's CLI installed.** When `gh` was installed but not signed
   in, its complaint stopped the install under Windows PowerShell 5.1; the provenance check is
   best effort again, as on Linux and macOS (increment 336).
