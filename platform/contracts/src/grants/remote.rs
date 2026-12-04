@@ -89,7 +89,10 @@ impl RemoteRequest {
     /// link's pool, the broker's IPC client) adds this to its deadline.
     pub fn held_for(&self) -> std::time::Duration {
         match self {
-            Self::Execute { request, .. } => request.held_for(),
+            // An observation carries a wait too (`run`'s operation_wait, a hub user's): every
+            // hop waits for it as for an executed one, or an answer at its own limit loses the
+            // race against the bare IPC deadline (`ipc_timeout` on a command slower than that).
+            Self::Execute { request, .. } | Self::Observe { request, .. } => request.held_for(),
             Self::ExecuteFiles { invocation, .. } => invocation.held_for(),
             Self::Capabilities {}
             | Self::FileCapabilities {}
@@ -98,7 +101,6 @@ impl RemoteRequest {
             | Self::Prepare { .. }
             | Self::Refresh { .. }
             | Self::Status { .. }
-            | Self::Observe { .. }
             | Self::Control { .. }
             | Self::Interrupt { .. } => std::time::Duration::ZERO,
         }

@@ -187,6 +187,17 @@ async fn remote_observation_wait_reports_partial_wait_and_validates_original_tim
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
     until_output(&broker, id).await;
+    // Every hop waits as long for an observed wait as the wait may hold (the link's IPC read
+    // among them): one answered at its limit must not lose a race against the bare deadline.
+    let observed = RemoteRequest::Observe {
+        observation: proof(&auth),
+        client: actor().client,
+        request: wait(id, MAX_WAIT_MS, None),
+    };
+    assert_eq!(
+        observed.held_for(),
+        std::time::Duration::from_millis(MAX_WAIT_MS)
+    );
     for timeout in [0, MAX_WAIT_MS + 1] {
         assert!(
             observe(&broker, proof(&auth), wait(id, timeout, None))
