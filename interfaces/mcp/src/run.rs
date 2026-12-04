@@ -42,11 +42,13 @@ pub fn unique(prefix: &str) -> String {
     )
 }
 
-/// The start request of one `run`: a shell line, stdout and stderr on one pipe so the output
-/// keeps the order it was written, stopped after `timeout_s` seconds.
+/// The start request of one `run`: a shell line (in `shell`, else the machine's default), stdout
+/// and stderr on one pipe so the output keeps the order it was written, stopped after
+/// `timeout_s` seconds.
 pub fn start(
     idempotency_key: String,
     command: String,
+    shell: Option<String>,
     cwd: Option<String>,
     timeout_s: u64,
     caller: Caller,
@@ -56,6 +58,7 @@ pub fn start(
         executable: String::new(),
         args: Vec::new(),
         command: Some(command),
+        shell,
         cwd,
         deadline_ms: timeout_s * 1000,
         caller: Some(caller),

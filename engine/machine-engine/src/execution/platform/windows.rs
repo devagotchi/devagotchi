@@ -92,49 +92,6 @@ pub(crate) enum Scope {
     Session,
 }
 
-/// The shell a `command` line runs in. A line that runs a shell script (see
-/// [`super::git_bash`]) runs in Git for Windows' bash.exe as `-c <line>`, and fails here,
-/// before anything is spawned, when this machine has no Git Bash. Every other line runs
-/// in Windows PowerShell from System32, given as `-EncodedCommand` (UTF-16LE, base64) so
-/// no quoting layer can change it. Progress records are silenced first: with its output
-/// redirected, PowerShell otherwise writes them to stderr as `#< CLIXML` serialization
-/// around the command's real output.
-pub(crate) fn shell_command(command: &str) -> BridgeResult<(std::path::PathBuf, Vec<String>)> {
-    if let Some(line) = super::git_bash::bash_line(command) {
-        let bash = super::git_bash::find_bash(
-            |name| std::env::var(name).ok(),
-            |path| Path::new(path).is_file(),
-        )
-        .ok_or_else(|| BridgeError::new("shell_unavailable", super::git_bash::NO_GIT_BASH))?;
-        return Ok((bash.into(), vec!["-c".to_owned(), line]));
-    }
-    let command = format!("$ProgressPreference='SilentlyContinue';{command}");
-    use base64::Engine as _;
-    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-    let shell = std::path::Path::new(&root)
-        .join("System32")
-        .join("WindowsPowerShell")
-        .join("v1.0")
-        .join("powershell.exe");
-    let utf16: Vec<u8> = command.encode_utf16().flat_map(u16::to_le_bytes).collect();
-    let encoded = base64::engine::general_purpose::STANDARD.encode(utf16);
-    Ok((
-        shell,
-        [
-            "-NoLogo",
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-EncodedCommand",
-        ]
-        .into_iter()
-        .map(str::to_owned)
-        .chain(std::iter::once(encoded))
-        .collect(),
-    ))
-}
-
 pub(crate) const EXECUTABLE_RULE: &str = " (Windows grants must be .exe or .com images; batch files run through cmd.exe parsing, so grant cmd.exe explicitly)";
 
 /// Exit code given to members the broker terminates.

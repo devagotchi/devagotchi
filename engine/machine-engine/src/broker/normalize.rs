@@ -29,9 +29,16 @@ impl Broker {
             return Err(invalid("cwd must be an existing directory"));
         }
         let cwd_text = path_string(&cwd)?;
-        // What runs is decided once, here: the program spawned, the arguments, and the
-        // sentence the operation's detail and the broker log carry.
-        let (executable, canonical_executable, args, launch) = match &input.command {
+        // A shell named as "" is no shell named.
+        let named_shell = input
+            .shell
+            .as_deref()
+            .filter(|shell| !shell.trim().is_empty());
+        // What runs is decided once, here: the program spawned, the arguments (and cmd's line,
+        // given verbatim), the shell a command runs in, and the sentence the operation's
+        // detail and the broker log carry.
+        let (executable, canonical_executable, args, raw_tail, shell, launch) = match &input.command
+        {
             Some(command) => {
                 if !account {
                     return Err(BridgeError::new(
@@ -50,15 +57,27 @@ impl Broker {
                         "command must be 1..=16384 UTF-8 bytes without NUL bytes",
                     ));
                 }
-                let (line, launch) =
-                    match launch::line::route(command, &cwd_text, Os::HERE, &launch::Machine)? {
-                        Some((line, how)) => (line, Some(how)),
-                        None => (command.clone(), None),
-                    };
-                let (shell, args) = platform::shell_command(&line)?;
-                (shell.clone(), shell, args, launch)
+                // The request's shell, else the machine's default_shell, else the OS's own.
+                let chosen = named_shell.or_else(|| self.shared.lock().limits.default_shell);
+                let (run, launch) = platform::shells::launch_here(chosen, command, |line| {
+                    launch::line::route(line, &cwd_text, Os::HERE, &launch::Machine)
+                })?;
+                let program = PathBuf::from(run.program);
+                (
+                    program.clone(),
+                    program,
+                    run.args,
+                    run.raw_tail,
+                    Some(run.name),
+                    launch,
+                )
             }
             None => {
+                if named_shell.is_some() {
+                    return Err(invalid(
+                        "shell is for a command line only: an executable runs as itself, with exactly its args",
+                    ));
+                }
                 let found =
                     launch::resolve(&input.executable, &cwd_text, Os::HERE, &launch::Machine)?;
                 let canonical =
@@ -82,6 +101,8 @@ impl Broker {
                     PathBuf::from(found.program),
                     canonical,
                     args,
+                    None,
+                    None,
                     Some(found.how),
                 )
             }
@@ -107,20 +128,28 @@ impl Broker {
             }
         }
         // The request half: what runs, with which arguments, where, for how long, and whether
-        // it takes input.
-        let bytes = serde_json::to_vec(&(
+        // it takes input; for a command also its shell and cmd's verbatim tail. An
+        // executable's bytes are what they were before shells could be named, so its retry
+        // keys still match after an update.
+        let request = (
             &self.shared.config_identity,
             path_string(&canonical_executable)?,
             &args,
             path_string(&cwd)?,
             input.deadline_ms,
             &input.interactive,
-        ))
+        );
+        let bytes = match shell {
+            None => serde_json::to_vec(&request),
+            Some(shell) => serde_json::to_vec(&(request, shell, &raw_tail)),
+        }
         .map_err(|error| invalid(error.to_string()))?;
         Ok((
             ExecutionSpec {
                 executable,
                 args,
+                raw_tail,
+                shell,
                 cwd,
                 deadline_ms: input.deadline_ms,
                 account_environment: account,

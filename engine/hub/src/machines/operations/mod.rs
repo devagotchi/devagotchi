@@ -82,6 +82,7 @@ impl Hub {
                     executable: routed.executable,
                     args: routed.args,
                     command: routed.command,
+                    shell: routed.shell,
                     cwd: routed.cwd,
                     deadline_ms: routed.deadline_ms,
                     interactive: routed.interactive,

@@ -43,6 +43,7 @@ fn open_broker(directory: &tempfile::TempDir, grants: &[&Path]) -> Arc<Broker> {
         max_operations: 8,
         max_concurrent: 4,
         documents: Default::default(),
+        default_shell: None,
         exec_policy: ExecPolicy::Granted,
     };
     Broker::open(
@@ -61,6 +62,7 @@ fn limited_config(directory: &tempfile::TempDir, grants: &[&Path], max: usize) -
         max_operations: max,
         max_concurrent: 1,
         documents: Default::default(),
+        default_shell: None,
         exec_policy: ExecPolicy::Granted,
     }
 }
@@ -71,6 +73,7 @@ fn input(key: &str, executable: &Path, args: Vec<String>) -> StartInput {
         executable: executable.display().to_string(),
         args,
         command: None,
+        shell: None,
         cwd: None,
         deadline_ms: 5_000,
         interactive: None,
@@ -92,6 +95,7 @@ fn start(
             executable: executable.display().to_string(),
             args,
             command: None,
+            shell: None,
             cwd: None,
             deadline_ms,
             interactive: None,
@@ -189,6 +193,7 @@ mod prompts;
 mod retry;
 mod searches;
 mod settings;
+mod shells;
 mod waits;
 
 mod processes;

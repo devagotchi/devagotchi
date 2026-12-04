@@ -43,8 +43,10 @@ pub(super) fn start_call(spec: &ExecutionSpec, level: GrantLevel) -> BridgeResul
         level,
     );
     call.argv = std::iter::once(path_string(&spec.executable)?)
-        .chain(spec.args.iter().cloned())
+        .chain(spec.args.iter().chain(&spec.raw_tail).cloned())
         .collect();
+    // A grant that names a shell profile matches the shell the command actually runs in.
+    call.shell_profile = spec.shell.map(str::to_owned);
     call.paths = vec![path_string(&spec.cwd)?];
     call.runtime_s = Some(
         spec.deadline_ms

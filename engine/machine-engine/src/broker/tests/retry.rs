@@ -156,7 +156,7 @@ fn from_file(directory: &tempfile::TempDir, file: &Path) -> (Arc<Broker>, PathBu
 fn set(broker: &Broker, key: &str, value: u64) -> BridgeResult<ConfigView> {
     broker.set_config(ConfigSetInput {
         key: key.into(),
-        value,
+        value: SettingValue::Number(value),
     })
 }
 

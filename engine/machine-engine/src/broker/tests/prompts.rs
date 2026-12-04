@@ -37,6 +37,7 @@ async fn a_wait_answers_when_the_program_waits_at_its_prompt() {
             executable: program.display().to_string(),
             args,
             command: None,
+            shell: None,
             cwd: None,
             deadline_ms: 60_000,
             interactive: Some(InteractiveInput {

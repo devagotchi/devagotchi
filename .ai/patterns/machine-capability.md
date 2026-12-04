@@ -46,7 +46,7 @@ is the only capability with a test at every layer.
 | Contract | `platform/contracts/src/system.rs:53-80` (`CapabilitiesInput`, `BrokerCapabilities` with field docs); `REQUEST_METHODS` at `system.rs:21-47` |
 | Contract tests | `platform/contracts/src/system/tests.rs`: `capabilities_request_is_read_only_and_takes_nothing` (wire shape, unknown param refused, `held_for`, `target`, `caller`), `request_methods_are_every_request_the_wire_reads`, `capabilities_carry_no_path_grant_or_account` (an allow-list of answer fields) |
 | Broker dispatch | `engine/machine-engine/src/broker/system.rs:32-35`, in `Broker::on_system` |
-| Broker implementation | `engine/machine-engine/src/broker/settings.rs:107-137` (`Broker::capabilities`): policy only; a closing or faulted broker refuses. `GRANTED_REFUSES` at `settings.rs:22` |
+| Broker implementation | `engine/machine-engine/src/broker/settings/mod.rs` (`Broker::capabilities`): policy only; a closing or faulted broker refuses. `GRANTED_REFUSES` in the same file |
 | Broker tests | `engine/machine-engine/src/broker/tests/capabilities.rs`: `capabilities_describe_both_policies_without_work_or_private_configuration`, `capabilities_refuse_a_closing_or_faulted_broker` |
 | Shared bounded helper | `interfaces/mcp/src/capabilities.rs` (`response`), tested in `interfaces/mcp/src/capabilities/tests.rs`; used by both surfaces |
 | Local tool | `interfaces/mcp/src/adapter/system_tools.rs:36-57`, description `describe::INSPECT` |
@@ -268,7 +268,7 @@ composites move to it in B4).
    `WriteMode`, `ListScope`, `InputMode`, `Key`), so `inputSchema` lists the values. One
    exception: `ConfigSetInput.key` stays a string, so the broker can say why `workspace`,
    `exec_policy` and `allowed_executables` are the operator's (`Broker::set_config` in
-   `broker/settings.rs`).
+   `broker/settings/mod.rs`).
 5. **The transport sets `caller` (G8).** A caller-carrying variant is named in `caller_slot()`
    and `caller()`, and its input is in the schema loop of
    `platform/contracts/src/interactive/tests.rs`.

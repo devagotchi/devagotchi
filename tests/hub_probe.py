@@ -20,6 +20,7 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -230,6 +231,50 @@ if args.run_broker:
     check("run returns output and exit code in one call",
           not is_error and ran.get("state") == "failed" and ran.get("exit_code") == 3
           and "devagotchi-run" in ran.get("output", ""), json.dumps(ran)[:240])
+    # Every shell the machine has, named per call: each prints what only it prints, and the
+    # operation's program is that shell. Then one as the machine's default_shell, and back.
+    is_error, config = call("get_config", {"machine": args.run_broker})
+    shells = config.get("shells", []) if not is_error else []
+    original_default = config.get("default_shell")
+    check("get_config lists the machine's shells and the default one", not is_error and len(shells) > 0
+          and original_default in shells and "default_shell" in config.get("changeable", []), json.dumps(config)[:300])
+    shell_markers = {
+        "powershell": ("$PSVersionTable.PSEdition", lambda out: out.strip() == "Desktop"),
+        "pwsh": ("$PSVersionTable.PSEdition", lambda out: out.strip() == "Core"),
+        "cmd": ("echo %OS%", lambda out: out.strip() == "Windows_NT"),
+        "bash": ('echo "bash=$BASH_VERSION"', lambda out: out.strip().startswith("bash=") and len(out.strip()) > 5),
+        "zsh": ('echo "zsh=$ZSH_VERSION"', lambda out: out.strip().startswith("zsh=") and len(out.strip()) > 4),
+    }
+
+    def ran_in(shell, named):
+        """Run `shell`'s marker (naming the shell, or not): whether it printed the marker and
+        ran that shell, and what to show when it did not."""
+        line, printed = shell_markers.get(shell, ("echo ok", lambda out: out.strip() == "ok"))
+        arguments = {"machine": args.run_broker, "command": line}
+        if named:
+            arguments["shell"] = shell
+        is_error, answer = call("run", arguments)
+        if is_error or answer.get("state") != "succeeded":
+            return False, json.dumps(answer)[:240]
+        _, view = call("operation_get", {"machine": args.run_broker, "operation_id": answer["operation_id"], "detail": "full"})
+        program = re.split(r"[\\/]", view.get("executable", ""))[-1].lower().removesuffix(".exe")
+        return printed(answer.get("output", "")) and program == shell, f"{program}: {answer.get('output', '')[:120]!r}"
+
+    for shell in shells:
+        ok, detail = ran_in(shell, named=True)
+        check(f"run in {shell}", ok, detail)
+    is_error, unknown = call("run", {"machine": args.run_broker, "command": "echo hi", "shell": "no-such-shell"})
+    check("run in a shell this OS has not got is refused", is_error and unknown.get("code") == "invalid_request",
+          json.dumps(unknown)[:200])
+    if len(shells) > 1:
+        is_error, changed = call("set_config_value", {"machine": args.run_broker, "key": "defaultShell", "value": shells[1]})
+        check("set_config_value sets the machine's default shell", not is_error and changed.get("default_shell") == shells[1],
+              json.dumps(changed)[:240])
+        ok, detail = ran_in(shells[1], named=False)
+        check(f"run with no shell runs in the default, {shells[1]}", ok, detail)
+        is_error, back = call("set_config_value", {"machine": args.run_broker, "key": "default_shell", "value": ""})
+        check("set_config_value \"\" returns to the OS's default shell", not is_error
+              and back.get("default_shell") == original_default, json.dumps(back)[:240])
     # Longer than the wait: still running, with how to follow it; then stopped explicitly.
     is_error, slow = call("run", {"machine": args.run_broker, "command": "sleep 20", "wait_seconds": 1})
     check("run hands back a still-running command", not is_error and slow.get("state") in ("accepted", "running")

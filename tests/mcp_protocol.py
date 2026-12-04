@@ -33,7 +33,7 @@ CLIENT_INFO = {"name": "desktop-bridge-raw-protocol-probe", "version": "0.1.0"}
 # compact JSON text block (token economy, TOK2), so the expected output is None for each.
 TOOL_SCHEMAS = {
     "broker_capabilities": (set(), None),
-    "operation_start": ({"idempotency_key", "executable", "args", "command", "cwd", "deadline_ms", "interactive", "combined_output"}, None),
+    "operation_start": ({"idempotency_key", "executable", "args", "command", "shell", "cwd", "deadline_ms", "interactive", "combined_output"}, None),
     "operation_get": ({"operation_id", "detail"}, None),
     "operation_read": ({"operation_id", "cursor", "max_bytes", "detail"}, None),
     "operation_cancel": ({"operation_id"}, None),
@@ -41,7 +41,7 @@ TOOL_SCHEMAS = {
     "operation_list": ({"offset", "limit", "scope"}, None),
     "operation_input": ({"operation_id", "text", "keys", "take_over"}, None),
     "operation_resize": ({"operation_id", "cols", "rows", "take_over"}, None),
-    "run": ({"command", "cwd", "wait_seconds", "timeout_seconds"}, None),
+    "run": ({"command", "shell", "cwd", "wait_seconds", "timeout_seconds"}, None),
     "read_file": ({"path", "offset", "max_bytes", "start_line", "line_count", "as", "range"}, None),
     "list_directory": ({"path", "depth", "max_entries", "cursor", "detail"}, None),
     "write_file": ({"path", "text", "bytes_base64", "mode", "expected_sha256", "create_dirs"}, None),

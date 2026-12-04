@@ -211,12 +211,17 @@ pub(crate) fn configure_terminal(command: &mut Command, program_side: &OwnedFd) 
 pub(crate) type Root = Child;
 
 /// Spawn the root `command` describes; on Linux and macOS a terminal is already in `command`
-/// (`configure_terminal`).
+/// (`configure_terminal`). A `raw_tail` (Windows' cmd sets one; nothing here does) is one more
+/// argument: an argument vector reaches the program exactly as given.
 pub(crate) fn spawn(
     command: &mut Command,
     _terminal: Option<&Terminal>,
     _account_environment: bool,
+    raw_tail: Option<&str>,
 ) -> io::Result<Root> {
+    if let Some(tail) = raw_tail {
+        command.arg(tail);
+    }
     command.spawn()
 }
 

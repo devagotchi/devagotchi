@@ -1,6 +1,6 @@
-//! broker.json: what the operator writes and the broker is opened with. Its limits are
-//! checked, and the changeable ones changed live, in `settings.rs`; the rest (the workspace,
-//! the exec policy, the grants and the `documents` object) change only in the file.
+//! broker.json: what the operator writes and the broker is opened with. Its limits and default
+//! shell are checked, and changed live, in `settings.rs`; the rest (the workspace, the exec
+//! policy, the grants and the `documents` object) change only in the file.
 
 use super::settings;
 use devagotchi_contracts::{
@@ -34,6 +34,10 @@ pub struct BrokerConfig {
     pub max_operations: usize,
     #[serde(default = "settings::default_max_concurrent")]
     pub max_concurrent: usize,
+    /// The shell a `command` with no `shell` runs in, by its name (get_config's `shells`).
+    /// Absent: this OS's default. `set_config_value` changes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_shell: Option<String>,
     /// PDF, Excel and Word jobs (`.ai/patterns/documents.md`). Optional: a broker.json
     /// without it gets every default, so files written before documents keep loading.
     #[serde(default)]

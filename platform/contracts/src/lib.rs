@@ -9,6 +9,7 @@ mod concise;
 mod cost;
 pub mod describe;
 mod documents;
+mod error;
 mod files;
 mod grants;
 mod history;
@@ -23,6 +24,7 @@ pub use api::*;
 pub use concise::*;
 pub use cost::*;
 pub use documents::*;
+pub use error::*;
 pub use files::*;
 pub use grants::*;
 pub use history::*;
@@ -51,10 +53,16 @@ pub struct StartInput {
     /// Exact argument vector. No shell parsing, interpolation, or added command text.
     #[serde(default)]
     pub args: Vec<String>,
-    /// A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a
-    /// broker that runs commands as its account. This or `executable`, not both.
+    /// A command line for the machine's shell (see `shell`), on a broker that runs commands as
+    /// its account. This or `executable`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
+    /// The shell `command` runs in: powershell, pwsh, cmd or bash (Git Bash) on Windows; bash,
+    /// zsh, sh, dash, ksh or fish on Linux and macOS. get_config lists this machine's. Absent:
+    /// the machine's default_shell, else PowerShell on Windows (Git Bash for a .sh script or bash
+    /// line) and the account's shell, bash or sh elsewhere. Only with `command`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shell: Option<String>,
     /// Working directory (absolute, `~/...`, or relative to the workspace); defaults to the
     /// workspace. A broker that runs only
     /// granted programs keeps it within the workspace.
@@ -280,30 +288,6 @@ pub struct OutputPage {
     pub has_more: bool,
     pub operation: OperationView,
 }
-
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct BridgeError {
-    pub code: String,
-    pub message: String,
-}
-
-impl BridgeError {
-    pub fn new(code: &str, message: impl Into<String>) -> Self {
-        Self {
-            code: code.into(),
-            message: message.into(),
-        }
-    }
-}
-impl std::fmt::Display for BridgeError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}: {}", self.code, self.message)
-    }
-}
-impl std::error::Error for BridgeError {}
-
-pub type BridgeResult<T> = Result<T, BridgeError>;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(

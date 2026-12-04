@@ -7,7 +7,7 @@
 use devagotchi_contracts::{
     BridgeError, BrokerCapabilities, CapabilitiesInput, ConfigGetInput, ConfigRefusal,
     ConfigSetInput, ConfigView, ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage,
-    RequestBody, ResponseBody, UrlContent, UrlReadInput, describe,
+    RequestBody, ResponseBody, SettingValue, UrlContent, UrlReadInput, describe,
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -30,12 +30,13 @@ pub struct MachineInput {
 pub struct SetConfigInput {
     /// The machine, by its name from `machines`.
     pub machine: String,
-    /// `output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only
-    /// 0. Any other key is refused with where it is set or what to do instead. camelCase is read as
-    /// snake_case.
+    /// `output_limit_bytes`, `max_operations`, `max_concurrent` or `default_shell`;
+    /// `telemetry_enabled` takes only 0. Any other key is refused with where it is set or what to
+    /// do instead. camelCase is read as snake_case.
     pub key: String,
-    /// The new value, a whole number.
-    pub value: u64,
+    /// The new value: a whole number for a limit; for default_shell a name from get_config's
+    /// `shells`, or "" for the OS's default.
+    pub value: SettingValue,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]

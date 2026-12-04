@@ -29,9 +29,10 @@ pub(crate) fn refused(what: &str, error: &BridgeError) {
 
 /// What an operation was asked to run, short enough for one log line.
 pub(crate) fn asked(input: &StartInput) -> String {
-    let asked = match &input.command {
-        Some(command) => format!("command {command:?}"),
-        None => format!("executable {:?} args {:?}", input.executable, input.args),
+    let asked = match (&input.command, &input.shell) {
+        (Some(command), Some(shell)) => format!("command {command:?} for shell {shell:?}"),
+        (Some(command), None) => format!("command {command:?}"),
+        (None, _) => format!("executable {:?} args {:?}", input.executable, input.args),
     };
     let cwd = input
         .cwd
