@@ -345,7 +345,9 @@ def main() -> int:
     if refused:
         sys.exit(f"first_connect.py: {refused}")
     psql = psql_binary(args.psql)
-    work = Path(tempfile.mkdtemp(prefix="journey-")).resolve()
+    # On macOS under /tmp: the throwaway home holds the broker's Unix socket, and a path under
+    # macOS's temporary folder (/var/folders/...) is past the 104 bytes a socket path may be.
+    work = Path(tempfile.mkdtemp(prefix="journey-", dir="/tmp" if setup.MACOS else None)).resolve()
     args.triple, release, hub_files = setup.stage(work, binary)
     env = setup.home_env(work)
     processes, ok = [], False

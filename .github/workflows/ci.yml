@@ -1,10 +1,10 @@
 name: ci
 
-# Until alpha (operator, 2026-11-24): a pull request runs the owner check, core on
-# ubuntu-24.04 and windows-2025, the Postgres hub tests and e2e on ubuntu-24.04 (with the
-# browser and AI-client steps). Every push to main runs everything below: the ARM, Windows
-# 2022, Windows ARM and macOS legs, the compose stack, the deploy scripts and the host
-# installer. A red main is fixed on main.
+# Every pull request and every push to main runs everything below: every OS leg (ARM,
+# Windows 2022, Windows ARM, macOS), the compose stack, the deploy scripts and the host
+# installer (since 2026-12-03; from 2026-11-24 a pull request ran Ubuntu and Windows 2025
+# only, and the legs it skipped broke main after each merge). e2e runs each test step even
+# when an earlier one failed, so one run shows every failure.
 on:
   pull_request:
   push:
@@ -48,7 +48,7 @@ jobs:
         # exits, libproc members, the pseudo-terminal, the bounded child's memory watchdog)
         # with the rest. ubuntu-24.04-arm and windows-11-arm run the same tests natively on
         # 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-24.04", "windows-2025"]') || fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]') }}
+        os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -106,7 +106,6 @@ jobs:
     # Postgres over a Unix socket and Caddy for TLS, brought up as a user would, then
     # checked through Caddy by deploy/compose/check.sh.
     name: hub (compose)
-    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -152,7 +151,6 @@ jobs:
     # against a stand-in Proxmox host. Not the image GHCR publishes: that exists only once
     # the commit is on main (release.yml, image.yml).
     name: hub (deploy scripts)
-    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -188,7 +186,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-24.04"]') || fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15"]') }}
+        os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15"]') }}
     runs-on: ${{ matrix.os }}
     # The journey's two installs and its tools add minutes to the longest leg (ubuntu-24.04).
     timeout-minutes: 40
@@ -246,28 +244,31 @@ jobs:
             & "$env:PGBIN\createdb.exe" -h 127.0.0.1 -p 5432 -U postgres $db
             if ($LASTEXITCODE -ne 0) { throw "createdb $db failed" }
           }
-      - run: cargo build --locked --bins
+      - name: Build
+        id: build
+        run: cargo build --locked --bins
       # The binary alone serves the approval screen and /connect from the UI it carries.
       - name: The binary serves its own UI
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Linux') }}
         run: cargo test --locked -p devagotchi --test embedded_ui
         env:
           DEVAGOTCHI_TEST_POSTGRES_URL: ${{ env.DEVAGOTCHI_PG }}/postgres
           DEVAGOTCHI_TEST_REQUIRE_POSTGRES: "1"
           DEVAGOTCHI_TEST_REQUIRE_UI: "1"
       - name: Account-backed file journey
-        if: matrix.os != 'windows-11-arm' && runner.os != 'macOS'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os != 'windows-11-arm' && runner.os != 'macOS') }}
         run: python tests/file_access_journey.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}"
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/file_access
       # Two MCP adapters race file changes on one broker (no hub, no Postgres): both answers and
       # the bytes on disk are checked; every scenario must overlap at least once.
       - name: Concurrent file mutations
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python tests/file_mutation_concurrency.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}" --work-root target --source-commit ${{ github.sha }}
       # Two builds of this commit by name (runtime/devagotchi/build.rs), for machine_update
       # from one to the other (tests/machine_update_probe.py); then target/debug as it was.
       - name: Builds ci-a and ci-b
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Linux') }}
         run: |
           for build in a b; do
             DEVAGOTCHI_BUILD=ci-$build cargo build --locked --bin devagotchi
@@ -277,17 +278,17 @@ jobs:
       # e2e.py runs the hub, broker, link and sign-in probes; on Linux, machine_update from
       # ci-a to ci-b. The hub's own OAuth (DCR, PKCE) is tests/clients_oauth.py, below.
       - run: python tests/e2e.py --bin-dir target/debug
-        if: runner.os == 'Windows' && matrix.os != 'windows-11-arm'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Windows' && matrix.os != 'windows-11-arm') }}
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/e2e
       - run: python tests/e2e.py --bin-dir target/debug --no-hub
-        if: matrix.os == 'windows-11-arm' || runner.os == 'macOS'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-11-arm' || runner.os == 'macOS') }}
       # The export of board events to ClickHouse, stopped and started mid-run (R1 step 9).
       - name: Start a throwaway ClickHouse
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Linux') }}
         run: tests/throwaway_clickhouse.sh
       - run: python tests/e2e.py --bin-dir target/debug --update-builds "$RUNNER_TEMP/build-a" "$RUNNER_TEMP/build-b" --clickhouse-container dvg-ch
-        if: runner.os == 'Linux'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Linux') }}
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/e2e
           DEVAGOTCHI_CLICKHOUSE_URL: http://127.0.0.1:18123
@@ -303,25 +304,28 @@ jobs:
       # And the one-user hub on Android: the owner claims it on a Pixel 7 and the app's pages fit.
       # Playwright is pinned by hash (tests/requirements-browser.txt) and downloads nothing.
       - name: Sign-in pages in Chrome
-        if: matrix.os == 'ubuntu-24.04'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'ubuntu-24.04') }}
         run: |
           python -m pip install --require-hashes --no-deps -r tests/requirements-browser.txt
+          # Every script runs; the step fails at the end and names each one that failed.
+          failed=""
           # Each script's hub starts on an empty database of its own (a database holds one hub).
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/claim python tests/claim_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/passkey python tests/passkey_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/device_login python tests/device_login_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/operator python tests/operator_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/analytics python tests/analytics_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/workflow python tests/workflow_browser.py --channel chrome --machine join --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/first_connect python tests/first_connect_browser.py --channel chrome --machine join --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/app python tests/app_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/android python tests/android_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
-          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/orgs python tests/orgs_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/claim python tests/claim_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed claim"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/passkey python tests/passkey_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed passkey"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/device_login python tests/device_login_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed device_login"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/operator python tests/operator_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed operator"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/analytics python tests/analytics_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed analytics"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/workflow python tests/workflow_browser.py --channel chrome --machine join --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed workflow"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/first_connect python tests/first_connect_browser.py --channel chrome --machine join --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed first_connect"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/app python tests/app_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed app"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/android python tests/android_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed android"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/orgs python tests/orgs_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed orgs"
+          [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
       # Real AI clients connect through the hub's own OAuth server as a person connects them:
       # the official MCP TypeScript SDK and the Codex CLI (locked in tests/clients), each
       # registering, approved on the consent page in Chrome, then listing and calling tools.
       - name: AI clients connect (MCP SDK, Codex)
-        if: matrix.os == 'ubuntu-24.04'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'ubuntu-24.04') }}
         run: |
           npm ci --prefix tests/clients --ignore-scripts --no-audit --no-fund
           DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/clients python tests/clients_oauth.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
@@ -330,7 +334,7 @@ jobs:
       # then use exactly the registered command. PowerShell 7 on 2025 and on Arm64
       # (windows-11-arm), 5.1 on 2022.
       - name: Windows installer (PowerShell 7)
-        if: matrix.os == 'windows-2025'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-2025') }}
         shell: pwsh
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/install
@@ -340,13 +344,13 @@ jobs:
       # No Postgres on the Arm64 image: the installer, broker and uninstall are checked; the
       # script skips the hub, link and join parts when the storage URL is empty.
       - name: Windows installer (PowerShell 7, Arm64, no hub)
-        if: matrix.os == 'windows-11-arm'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-11-arm') }}
         shell: pwsh
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ''
         run: ./deploy/windows/ci-install-check.ps1
       - name: Windows installer (Windows PowerShell 5.1)
-        if: matrix.os == 'windows-2022'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-2022') }}
         shell: powershell
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/install
@@ -358,7 +362,7 @@ jobs:
       # psql is the runner's (PGBIN on Windows, the server packages' on Linux, Homebrew's on
       # macOS), to move a session's end into the past.
       - name: The solo journey (install, connect, add a machine, tools, tokens)
-        if: matrix.os != 'windows-11-arm'
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os != 'windows-11-arm') }}
         run: python tests/first_connect.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}"
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/journey
@@ -372,7 +376,6 @@ jobs:
     # Postgres, an update applied by com.devagotchi.update and a broken one rolled back, a
     # revoke that leaves the link down, and uninstall (deploy/macos/ci-install-check.sh).
     name: host-install (${{ matrix.os }})
-    if: github.event_name == 'push'
     strategy:
       fail-fast: false
       matrix:

@@ -301,8 +301,13 @@ if ($BinDir) {
         if ($expected -ne $actual) { throw "checksum mismatch for ${zip}: expected $expected, got $actual" }
         Write-Host "    sha256 ok: $zip"
         if (-not $ArtifactDir -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+            # Best effort, as in install-devagotchi.sh: a gh that is not signed in says so on
+            # stderr, which Windows PowerShell 5.1 turns into a terminating error under 'Stop'.
+            $ErrorActionPreference = 'Continue'
             & gh attestation verify (Join-Path $download $zip) --repo $Repo *> $null
-            if ($LASTEXITCODE -eq 0) { Write-Host "    provenance verified: $zip" } else { Write-Host "    (provenance not verified for $zip)" }
+            $verified = $LASTEXITCODE -eq 0
+            $ErrorActionPreference = 'Stop'
+            if ($verified) { Write-Host "    provenance verified: $zip" } else { Write-Host "    (provenance not verified for $zip)" }
         }
         $unpack = Join-Path $download $app
         Expand-Archive -Force -Path (Join-Path $download $zip) -DestinationPath $unpack
