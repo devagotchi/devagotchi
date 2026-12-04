@@ -19,12 +19,15 @@ fn every_hub_tool_follows_the_pattern() {
 /// What the hub's tool list and instructions cost an AI before its first call, with every
 /// tool listed and the offers shown (token economy, TOK1): the baseline only shrinks (G12).
 /// It grew once, by `diagnostics_get` alone (703 bytes), the tool the dev build and
-/// diagnostics spec's D6 adds, approved by the operator on 2026-12-02.
+/// diagnostics spec's D6 adds, approved by the operator on 2026-12-02. It grew again by
+/// `email_send` alone (977 bytes), the typed email tool the operator asked for in the
+/// connections gateway's X4 (2026-12-03), after `connections` and `connection_call` were cut
+/// to make room (236 bytes).
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
-    tools: 92,
-    tools_bytes: 123_675,
+    tools: 93,
+    tools_bytes: 124_652,
     instructions_bytes: 1_958,
-    text_tokens: 31_407,
+    text_tokens: 31_651,
 };
 
 #[test]

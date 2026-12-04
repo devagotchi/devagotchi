@@ -20,8 +20,14 @@ use crate::tenancy::tests::tenants::Hosted;
 
 mod agents;
 mod apps;
+mod email;
 
 pub(super) const GOOD: &str = "re_good_key_123456";
+/// A key that may only send email, as Resend makes them: every other call is refused 401
+/// `restricted_api_key` (https://resend.com/docs/api-reference/errors).
+pub(super) const SEND_ONLY: &str = "re_send_only_7890";
+/// A subject the stand-in refuses, as Resend refuses an email (422, with its reason).
+pub(super) const REFUSED_SUBJECT: &str = "please refuse this";
 
 /// What the stand-in service was asked: method, path and query, and the key it was sent.
 #[derive(Clone, Default)]
@@ -44,11 +50,30 @@ async fn service(
         .unwrap()
         .push((method.to_string(), uri.to_string(), auth.clone()));
     let json = [("content-type", "application/json")];
-    if auth != format!("Bearer {GOOD}") {
+    let sends = method == Method::POST && uri.path() == "/emails";
+    if auth == format!("Bearer {SEND_ONLY}") && !sends {
+        return (
+            StatusCode::UNAUTHORIZED,
+            json,
+            json!({ "name": "restricted_api_key",
+                    "message": "This API key is restricted to only send emails" })
+            .to_string(),
+        );
+    }
+    if auth != format!("Bearer {GOOD}") && auth != format!("Bearer {SEND_ONLY}") {
         return (
             StatusCode::UNAUTHORIZED,
             json,
             json!({ "message": "API key is invalid" }).to_string(),
+        );
+    }
+    if sends && body.contains(REFUSED_SUBJECT) {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            json,
+            json!({ "name": "validation_error",
+                    "message": "The example.com domain is not verified" })
+            .to_string(),
         );
     }
     // It echoes what it was sent, the key included, as a careless service might.

@@ -211,7 +211,13 @@ async fn every_tool_is_either_scoped_or_deliberately_closed_to_keys() {
     // A key reaches a connection over HTTP only, and only one it names
     // (`POST /api/v1/connections/call`, connections-gateway.md X3); over MCP the connection
     // tools stay closed to keys.
-    const CLOSED: [&str; 4] = ["offers", "offers_accept", "connections", "connection_call"];
+    const CLOSED: [&str; 5] = [
+        "offers",
+        "offers_accept",
+        "connections",
+        "connection_call",
+        "email_send",
+    ];
     for tool in tools {
         let name = tool["name"].as_str().unwrap();
         assert!(

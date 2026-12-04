@@ -14,7 +14,8 @@
 //!
 //! # Serves
 //!
-//! - MCP: `connections` and `connection_call` (`mcp`).
+//! - MCP: `connections`, `connection_call` and `email_send`, an email through a Resend
+//!   connection (X4) (`mcp`).
 //! - `POST /api/v1/connections/call` (`http`): an app's server code calls a connection with an
 //!   API key that names it (X3).
 //! - The page `/app/connections`: add, check and remove a connection (`web`).
@@ -37,7 +38,7 @@ mod service;
 pub mod store;
 pub(crate) mod web;
 
-pub use model::{CallAnswer, CallIn, ConnectionsView};
+pub use model::{CallAnswer, CallIn, ConnectionsView, EmailSendIn, EmailSent};
 pub use service::Connections;
 pub(crate) use service::refuse;
 
