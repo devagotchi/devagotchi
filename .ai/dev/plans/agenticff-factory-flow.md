@@ -43,7 +43,7 @@ the same for one vibecoder with one AI and for a team with five.
 | Plan before code | The Plan station; its note is the plan | A lane whose `complete_to` is the build queue | content only: a workflow preset (F8) |
 | Done means proven | Done needs a receipt (tests, a command's output, a screenshot) | `board_verify` and the completion summary | partial: evidence not required by the lane (F9) |
 | Someone else reviews | The Check station only lets a different badge in | `distinct_from_previous` (reviewer ≠ author) | built |
-| A second opinion from a different AI | The Second-opinion station asks for another vendor's badge | Distinct by AI family, not only by principal | absent (F9; D1 decided: a different provider when one is available) |
+| A second opinion from a different AI | The Second-opinion station asks for another vendor's badge | A different AI provider when one is on the board, else a different principal | absent (F9; D1 decided: a different provider when one is available) |
 | Hand off with notes | A handoff card with the note on it | `handoff` note + release | built |
 | Everything is on the record | A timeline you can replay | Hash-chained events | built |
 | Stuck work gets a person | The card turns to "needs you" | Attention state after `max_lease_expiries` | built |
@@ -288,8 +288,6 @@ provenance; the person approves a Take as the Shot's chosen one.
 
 - Approved: trust by default, irreversible asks (2026-10-30); coarse scopes (2026-11-29);
   Svelte on ColdLight (2026-11-25); AgenticFF's meaning (2026-11-29).
-- Open, **D1**: the second-opinion lane: a different principal (today's rule) or a different
-  AI family by default?
 - Decided 2026-12-03, **D1**: both rules are supported. By default the Second-opinion station
   asks for a different AI provider when the board has one available, and accepts a different
   principal when it has none; a board can require either.
