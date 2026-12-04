@@ -9,8 +9,8 @@ use serde_json::Value;
 
 use super::catalog::{self, Service};
 use super::model::{
-    ADD_PATH, CallAnswer, CallIn, ConnectionView, ConnectionsView, EmailSendIn, EmailSent,
-    MAX_RECIPIENTS,
+    ADD_PATH, CALL_PATH, CallAnswer, CallIn, ConnectionAdd, ConnectionRow, ConnectionView,
+    ConnectionsAnswer, ConnectionsView, KEYS_PATH, ServiceOffer,
 };
 use crate::{identity::Sealer, identity::accounts::Accounts};
 
@@ -18,6 +18,8 @@ use crate::{identity::Sealer, identity::accounts::Accounts};
 const MAX_ANSWER: usize = 256 * 1024;
 /// The largest body a call may send.
 const MAX_BODY: usize = 1024 * 1024;
+/// The longest key a connection keeps.
+const MAX_KEY: usize = 4096;
 
 /// A tenant's connections and the calls through them.
 pub struct Connections {
@@ -63,10 +65,6 @@ impl Connections {
 
     pub fn accounts(&self) -> &Accounts {
         &self.accounts
-    }
-
-    pub fn sealer(&self) -> &Sealer {
-        &self.sealer
     }
 
     /// The name a key is sealed under: the tenant and the connection, so a sealed key moved
@@ -139,9 +137,10 @@ impl Connections {
         })
     }
 
-    /// Whether `key` works on `service`: its check call answers 2xx. What the service said
-    /// when it does not, with the key taken out.
-    pub async fn check(&self, service: &Service, key: &str) -> Result<(), String> {
+    /// Whether `key` works on `service`: its check call answers 2xx (or the answer its
+    /// catalog entry says a limited key gets). When not: `key_refused` (401 or 403),
+    /// `check_failed` (any other answer) or `service_unreachable`, the key taken out.
+    pub async fn check(&self, service: &Service, key: &str) -> Result<(), BridgeError> {
         let (method, path, body) = service.check;
         let limited = |answer: &CallAnswer| {
             service.limited.is_some_and(|(status, word)| {
@@ -150,16 +149,119 @@ impl Connections {
         };
         match self.send(service, key, method, path, &[], body).await {
             Ok(answer) if (200..300).contains(&answer.status) || limited(&answer) => Ok(()),
-            Ok(answer) if matches!(answer.status, 401 | 403) => Err(format!(
-                "{} refused this key ({}). Make a new one at {}.",
-                service.title, answer.status, service.keys_at
+            Ok(answer) if matches!(answer.status, 401 | 403) => Err(refuse(
+                "key_refused",
+                format!(
+                    "{} refused this key ({}). Make a new one at {}.",
+                    service.title, answer.status, service.keys_at
+                ),
             )),
-            Ok(answer) => Err(format!(
-                "{} answered {} to the check.",
-                service.title, answer.status
+            Ok(answer) => Err(refuse(
+                "check_failed",
+                format!(
+                    "{} answered {} to the check, so the key could not be proven.",
+                    service.title, answer.status
+                ),
             )),
-            Err(error) => Err(error.message),
+            Err(error) => Err(error),
         }
+    }
+
+    /// Connect a service for the tenant: its key checked against the service first, then
+    /// sealed under the tenant and the name, and kept with its last four characters. A
+    /// connection of the same name gets the new key. What the account's chain recorded.
+    pub async fn add(
+        &self,
+        tenant: &str,
+        by: &str,
+        input: &ConnectionAdd,
+    ) -> Result<String, BridgeError> {
+        let service = catalog::find(input.service.trim())
+            .ok_or_else(|| refuse("unknown_service", "Pick a service from the list."))?;
+        let name = match input.name.trim() {
+            "" => service.id,
+            name => name,
+        };
+        if !crate::agenticff::valid_name(name) {
+            return Err(refuse(
+                "invalid_name",
+                "A name is lowercase letters, digits and dashes, like resend or resend-staging.",
+            ));
+        }
+        let key = input.key.trim();
+        if key.len() < 8
+            || key.len() > MAX_KEY
+            || key.chars().any(|c| c.is_control() || c.is_whitespace())
+        {
+            return Err(refuse(
+                "invalid_key",
+                "Paste the whole key, with nothing around it.",
+            ));
+        }
+        self.check(service, key).await?;
+        let sealed = self.sealer.seal(&Self::sealed_as(tenant, name), key);
+        self.accounts
+            .save_connection(tenant, by, name, service.id, &sealed, &catalog::hint(key))
+            .await?;
+        Ok(format!("{name}: {}", service.id))
+    }
+
+    /// End the tenant's connection `name`. What the account's chain recorded.
+    pub async fn remove(&self, tenant: &str, by: &str, name: &str) -> Result<String, BridgeError> {
+        if self.accounts.remove_connection(tenant, by, name).await? {
+            Ok(name.to_string())
+        } else {
+            Err(refuse(
+                "connection_not_found",
+                format!("No connection {name:?} on this account."),
+            ))
+        }
+    }
+
+    /// The tenant's connections as its person sees them, with the services they can add and
+    /// where an app calls them on this hub (`public_url`).
+    pub async fn list(
+        &self,
+        tenant: &str,
+        public_url: &str,
+    ) -> Result<ConnectionsAnswer, BridgeError> {
+        let at = |secs: u64| {
+            devagotchi_contracts::utc_rfc3339(
+                std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs),
+            )
+        };
+        let connections = self
+            .accounts
+            .connections(tenant)
+            .await?
+            .into_iter()
+            .map(|c| ConnectionRow {
+                title: catalog::find(&c.service)
+                    .map(|s| s.title.to_string())
+                    .unwrap_or_else(|| c.service.clone()),
+                created_at: at(c.created_at),
+                last_used_at: c.last_used_at.map(at),
+                name: c.name,
+                service: c.service,
+                hint: c.hint,
+            })
+            .collect();
+        let services = catalog::CATALOG
+            .iter()
+            .map(|s| ServiceOffer {
+                id: s.id.to_string(),
+                title: s.title.to_string(),
+                keys_at: s.keys_at.to_string(),
+                key_hint: s.key_hint.to_string(),
+            })
+            .collect();
+        let hub = public_url.trim_end_matches('/');
+        Ok(ConnectionsAnswer {
+            connections,
+            services,
+            call_url: format!("{hub}{CALL_PATH}"),
+            keys_url: format!("{hub}{KEYS_PATH}"),
+        })
     }
 
     /// A call through the tenant's connection `name`.
@@ -222,116 +324,6 @@ impl Connections {
             eprintln!("devagotchi hub: connection last used: {error}");
         }
         Ok(answer)
-    }
-
-    /// One email through the tenant's Resend connection: the one named, else its only one.
-    /// The same call as `call` (`POST /emails`), shaped and checked first, and Resend's id
-    /// back; a refusal from Resend is `email_refused` with what Resend said.
-    pub async fn send_email(
-        &self,
-        tenant: &str,
-        input: &EmailSendIn,
-    ) -> Result<EmailSent, BridgeError> {
-        let one_line = |text: &str, most: usize| {
-            !text.trim().is_empty() && text.len() <= most && !text.chars().any(char::is_control)
-        };
-        if !one_line(&input.from, 320) || !input.from.contains('@') {
-            return Err(refuse("invalid", "from is one address, or Name <address>"));
-        }
-        if input.to.is_empty()
-            || input.to.len() > MAX_RECIPIENTS
-            || !input
-                .to
-                .iter()
-                .all(|to| one_line(to, 320) && to.contains('@'))
-        {
-            return Err(refuse(
-                "invalid",
-                format!("to is 1 to {MAX_RECIPIENTS} addresses"),
-            ));
-        }
-        if !one_line(&input.subject, 998) {
-            return Err(refuse("invalid", "subject is one line"));
-        }
-        if input.text.trim().is_empty() && input.html.trim().is_empty() {
-            return Err(refuse("invalid", "give text, html, or both"));
-        }
-        let name = self.resend_connection(tenant, &input.connection).await?;
-        let mut body = serde_json::json!({
-            "from": input.from.trim(),
-            "to": input.to.iter().map(|to| to.trim()).collect::<Vec<_>>(),
-            "subject": input.subject,
-        });
-        for (field, value) in [("text", &input.text), ("html", &input.html)] {
-            if !value.trim().is_empty() {
-                body[field] = Value::String(value.clone());
-            }
-        }
-        let sent = CallIn {
-            connection: name.clone(),
-            method: "POST".into(),
-            path: "/emails".into(),
-            query: Default::default(),
-            body: Some(body),
-        };
-        let answer = self.call(tenant, &sent).await?;
-        if !(200..300).contains(&answer.status) {
-            let said = answer
-                .body
-                .get("message")
-                .and_then(Value::as_str)
-                .unwrap_or("it gave no reason");
-            return Err(refuse(
-                "email_refused",
-                format!("Resend refused the email ({}): {said}", answer.status),
-            ));
-        }
-        let id = answer
-            .body
-            .get("id")
-            .and_then(Value::as_str)
-            .ok_or_else(|| refuse("email_refused", "Resend answered without an email id"))?;
-        Ok(EmailSent {
-            connection: name,
-            id: id.to_string(),
-        })
-    }
-
-    /// The Resend connection an email goes through: `named`, which must be one, else the
-    /// tenant's only one.
-    async fn resend_connection(&self, tenant: &str, named: &str) -> Result<String, BridgeError> {
-        let all = self.accounts.connections(tenant).await?;
-        let resend: Vec<&str> = all
-            .iter()
-            .filter(|c| c.service == "resend")
-            .map(|c| c.name.as_str())
-            .collect();
-        match (named.trim(), resend.as_slice()) {
-            ("", []) => Err(refuse(
-                "not_connected",
-                format!(
-                    "this account connected no Resend: a person adds one on {ADD_PATH}, with a Resend key"
-                ),
-            )),
-            ("", [one]) => Ok(one.to_string()),
-            ("", many) => Err(refuse(
-                "invalid",
-                format!(
-                    "this account has {} Resend connections: name one in connection ({})",
-                    many.len(),
-                    many.join(", ")
-                ),
-            )),
-            (name, _) if resend.contains(&name) => Ok(name.to_string()),
-            (name, _) if all.iter().any(|c| c.name == name) => Err(refuse(
-                "invalid",
-                format!("{name:?} is not a Resend connection"),
-            )),
-            (name, _) => Err(refuse(
-                "not_found",
-                format!("no connection {name:?}: connections lists them"),
-            )),
-        }
     }
 
     /// The tenant's connections, as an agent sees them.

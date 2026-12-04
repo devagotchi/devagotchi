@@ -8,8 +8,8 @@ use sqlx::Row;
 
 use crate::identity::accounts::{Accounts, tenants};
 use crate::machines::now_secs;
-use crate::store::secs;
 use crate::store::transaction;
+use crate::store::{secs, unsecs};
 
 /// A connection as stored.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -32,10 +32,8 @@ fn stored(row: &sqlx::any::AnyRow) -> Result<StoredConnection, sqlx::Error> {
         sealed_key: row.try_get("sealed_key")?,
         hint: row.try_get("hint")?,
         created_by: row.try_get("created_by")?,
-        created_at: row.try_get::<i64, _>("created_at")?.max(0) as u64,
-        last_used_at: row
-            .try_get::<Option<i64>, _>("last_used_at")?
-            .map(|at| at.max(0) as u64),
+        created_at: unsecs(row.try_get("created_at")?),
+        last_used_at: row.try_get::<Option<i64>, _>("last_used_at")?.map(unsecs),
     })
 }
 

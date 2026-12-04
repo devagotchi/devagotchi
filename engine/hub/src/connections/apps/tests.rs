@@ -7,8 +7,8 @@
 use axum::http::header;
 use serde_json::{Value, json};
 
-use super::{GOOD, stand_in, tenant};
-use crate::connections::http::CONNECTIONS_CALL;
+use super::http::CONNECTIONS_CALL;
+use crate::connections::tests::{GOOD, connect, stand_in, tenant};
 use crate::tenancy::tests::tenants::{Hosted, Person, hosted_with};
 
 /// A key made on the keys page, as a person makes one: the secret shown once.
@@ -73,14 +73,11 @@ async fn an_app_key_calls_only_the_connections_it_names() {
     let mut alice = hub.first_connect("Claude").await;
     let bob = hub.first_connect("Claude").await;
     for name in ["resend", "other"] {
-        let added = hub
-            .form(
-                "/app/connections",
-                Some(&alice.cookie),
-                &[("service", "resend"), ("name", name), ("key", GOOD)],
-            )
-            .await;
-        assert_eq!(added.status(), 303, "{name}");
+        assert_eq!(
+            connect(&hub, &alice.cookie, "resend", name, GOOD).await,
+            200,
+            "{name}"
+        );
     }
 
     // The keys page offers the account's connections; one key names resend only, another

@@ -1,12 +1,13 @@
-//! Agents call through the hub, against a stand-in service: a person adds a connection on its
-//! page (checked first, sealed, never shown again), an agent lists it and calls it with
-//! `connection_call`, the key reaches the service and never comes back, a call cannot leave the
-//! service, another account cannot see or use it, and removing it ends it.
+//! Agents call through the hub, against a stand-in service: a person connects a service, an
+//! agent lists it and calls it with `connection_call`, the key reaches the service and never
+//! comes back, a call cannot leave the service, another account cannot see or use it, and
+//! removing it ends it.
 
 use serde_json::json;
 
-use super::{GOOD, stand_in, tenant};
-use crate::tenancy::tests::tenants::{Hosted, hosted_with, refused};
+use super::{GOOD, connect, screen_post, stand_in, tenant};
+use crate::connections::http::CONNECTIONS_REMOVE;
+use crate::tenancy::tests::tenants::{hosted_with, refused};
 
 async fn run(store: Option<&str>) {
     let hub = or_skip!(hosted_with(store, |_, _| json!({})));
@@ -19,91 +20,14 @@ async fn run(store: Option<&str>) {
     let mut alice = hub.first_connect("Claude").await;
     let mut bob = hub.first_connect("Claude").await;
 
-    // The page: every service in the catalog, nothing connected yet; the You page links it.
-    let (status, page) = Hosted::text(hub.get("/app/connections", Some(&alice.cookie)).await).await;
-    assert_eq!(status, 200, "{page}");
-    for service in ["resend", "stripe", "github", "slack", "anthropic"] {
-        assert!(
-            page.contains(&format!("<option value=\"{service}\">")),
-            "{service}"
-        );
-    }
-    assert!(page.contains("Nothing connected yet"), "{page}");
-    let (_, me) = Hosted::text(hub.get("/app/me", Some(&alice.cookie)).await).await;
-    assert!(me.contains("href=\"/app/connections\""), "{me}");
+    // Nothing connected: the agent is told where a person adds one.
+    let none = hub.call(&mut alice, "connections", json!({})).await;
+    let listed = devagotchi_mcp::outputs::payload_of(&none);
+    assert_eq!(listed["connections"], json!([]));
+    assert_eq!(listed["add_at"], format!("{}/connections", hub.url));
 
-    // A key the service refuses is not kept.
-    let bad = hub
-        .form(
-            "/app/connections",
-            Some(&alice.cookie),
-            &[("service", "resend"), ("key", "re_wrong_key_000")],
-        )
-        .await;
-    assert_eq!(bad.status(), 400);
-    let (_, body) = Hosted::text(bad).await;
-    assert!(
-        body.contains("Resend (email) refused this key (401)"),
-        "{body}"
-    );
-    assert!(!body.contains("re_wrong_key_000"));
-    assert!(
-        hub.accounts
-            .connections(&tenant(&hub, &mut alice).await)
-            .await
-            .unwrap()
-            .is_empty()
-    );
-    // Nor from another site, nor a service that is not in the catalog, nor a bad name.
-    let cross = hub
-        .http
-        .post(format!("{}/app/connections", hub.url))
-        .header(axum::http::header::COOKIE, &alice.cookie)
-        .header(axum::http::header::ORIGIN, "https://elsewhere.example")
-        .form(&[("service", "resend"), ("key", GOOD)])
-        .send()
-        .await
-        .unwrap();
-    assert_eq!(cross.status(), 403);
-    for form in [
-        vec![("service", "evil"), ("key", GOOD)],
-        vec![("service", "resend"), ("name", "Not A Name"), ("key", GOOD)],
-    ] {
-        let response = hub
-            .form("/app/connections", Some(&alice.cookie), &form)
-            .await;
-        assert_eq!(response.status(), 400, "{form:?}");
-    }
-
-    // A good key: checked against the service, kept sealed, shown only as its last four.
-    let added = hub
-        .form(
-            "/app/connections",
-            Some(&alice.cookie),
-            &[("service", "resend"), ("key", GOOD)],
-        )
-        .await;
-    assert_eq!(added.status(), 303);
-    let checked = seen.0.lock().unwrap().last().cloned().unwrap();
-    assert_eq!(
-        (checked.0.as_str(), checked.1.as_str()),
-        ("GET", "/domains")
-    );
-    let stored = hub
-        .accounts
-        .connections(&tenant(&hub, &mut alice).await)
-        .await
-        .unwrap();
-    assert_eq!(stored.len(), 1);
-    assert_eq!(stored[0].name, "resend");
-    assert_eq!(stored[0].hint, "…3456");
-    assert!(!stored[0].sealed_key.contains(GOOD));
-    let (_, page) = Hosted::text(hub.get("/app/connections", Some(&alice.cookie)).await).await;
-    assert!(
-        page.contains("id=\"connection-resend\"") && page.contains("…3456"),
-        "{page}"
-    );
-    assert!(!page.contains(GOOD), "the key is never shown again");
+    // The person connects Resend on the screen (`screen.rs` holds the screen to its rules).
+    assert_eq!(connect(&hub, &alice.cookie, "resend", "", GOOD).await, 200);
 
     // The agent sees the connection by name, never the key.
     let listed = hub.call(&mut alice, "connections", json!({})).await;
@@ -214,10 +138,14 @@ async fn run(store: Option<&str>) {
     assert!(refused(&use_it), "{use_it}");
 
     // Removed: gone from the page and from the agent.
-    let removed = hub
-        .form("/app/connections/resend/remove", Some(&alice.cookie), &[])
-        .await;
-    assert_eq!(removed.status(), 303);
+    let removed = screen_post(
+        &hub,
+        &alice.cookie,
+        CONNECTIONS_REMOVE.path,
+        json!({ "name": "resend" }),
+    )
+    .await;
+    assert_eq!(removed.status(), 200);
     let gone = hub
         .call(
             &mut alice,

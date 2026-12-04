@@ -30,6 +30,7 @@ impl Hub {
             + Self::workflow_router()
             + Self::offers_router()
             + Self::connections_router()
+            + Self::email_router()
             + Self::words_router()
             + Self::diagnostics_router()
     }

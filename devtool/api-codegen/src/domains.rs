@@ -45,6 +45,10 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
         "connections" => {
             use devagotchi_hub::api::models::connections;
             Ok(specta::Types::default()
+                .register::<connections::ConnectionsAnswer>()
+                .register::<connections::ConnectionAdd>()
+                .register::<connections::ConnectionRemove>()
+                .register::<connections::ConnectionsChanged>()
                 .register::<connections::CallIn>()
                 .register::<connections::CallAnswer>())
         }

@@ -12,11 +12,9 @@ use serde_json::Value;
 pub const CALL_PATH: &str = "/api/v1/connections/call";
 /// Where a person makes an API key, and names the connections it may call.
 pub const KEYS_PATH: &str = "/app/keys";
-/// Where a person adds, checks and removes their connections.
-pub const ADD_PATH: &str = "/app/connections";
-/// The most recipients one email takes: Resend's own bound
-/// (https://resend.com/docs/api-reference/emails/send-email, `to`: "Max 50").
-pub const MAX_RECIPIENTS: usize = 50;
+/// Where a person adds, checks and removes their connections: the screen
+/// (`ui/src/routes/(app)/connections/`), and where signing in returns to.
+pub const ADD_PATH: &str = "/connections";
 
 /// What a call answered.
 #[derive(Debug, Serialize, JsonSchema)]
@@ -49,36 +47,6 @@ pub struct ConnectionsView {
     pub add_at: String,
 }
 
-/// One email through a Resend connection (`email_send`, connections gateway X4).
-#[derive(Debug, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct EmailSendIn {
-    /// The sender, on a domain verified in Resend.
-    pub from: String,
-    /// Recipients, 1 to 50.
-    pub to: Vec<String>,
-    /// One line.
-    pub subject: String,
-    /// Plain-text body; give it, html or both.
-    #[serde(default)]
-    pub text: String,
-    /// HTML body.
-    #[serde(default)]
-    pub html: String,
-    /// A Resend connection (default: the only one).
-    #[serde(default)]
-    pub connection: String,
-}
-
-/// An email Resend took.
-#[derive(Debug, Serialize, JsonSchema)]
-pub struct EmailSent {
-    /// The Resend connection it went through.
-    pub connection: String,
-    /// Resend's id for the email.
-    pub id: String,
-}
-
 /// One call through a connection: `connection_call`'s arguments, and the body an app's server
 /// code posts to `POST /api/v1/connections/call`.
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -101,4 +69,81 @@ pub struct CallIn {
         specta(type = Option<specta_typescript::Unknown>)
     )]
     pub body: Option<Value>,
+}
+
+/// `GET /api/v1/connections`: the account's connections, the services it can connect, and
+/// where an app calls them, for the connections screen. No key is in it.
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ConnectionsAnswer {
+    /// The account's connections, by name.
+    pub connections: Vec<ConnectionRow>,
+    /// The services a connection can be made to, in the order the screen offers them.
+    pub services: Vec<ServiceOffer>,
+    /// Where an app's server code calls a connection: this hub's address and the call's path.
+    pub call_url: String,
+    /// Where a person makes the API key an app calls with, naming the connections it may call.
+    pub keys_url: String,
+}
+
+/// One connection, as its person sees it: its key never, only the key's last four characters.
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ConnectionRow {
+    pub name: String,
+    /// Its service's id in the catalog.
+    pub service: String,
+    /// Its service's name.
+    pub title: String,
+    /// The key's last four characters (`…1234`).
+    pub hint: String,
+    /// When it was added, RFC 3339, UTC.
+    pub created_at: String,
+    /// When an agent or an app last called it, RFC 3339, UTC; `null` if never.
+    pub last_used_at: Option<String>,
+}
+
+/// A service a connection can be made to, and how to make its key.
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ServiceOffer {
+    pub id: String,
+    pub title: String,
+    /// Where a person makes the key.
+    pub keys_at: String,
+    /// What its keys look like.
+    pub key_hint: String,
+}
+
+/// `POST /api/v1/connections/add`: connect a service. The key is checked against the service
+/// before anything is kept, then sealed and never shown again.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct ConnectionAdd {
+    /// The service's id, from `services`.
+    pub service: String,
+    /// The connection's name, `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's own id.
+    #[serde(default)]
+    pub name: String,
+    /// The service's key, pasted whole.
+    #[serde(default)]
+    pub key: String,
+}
+
+/// `POST /api/v1/connections/remove`: end a connection; agents and apps can no longer call it.
+#[derive(Debug, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct ConnectionRemove {
+    pub name: String,
+}
+
+/// A change made: what was recorded on the account, and the connections as they are now.
+#[derive(Debug, Clone, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ConnectionsChanged {
+    /// The line the change wrote on the account's chain and in the audit.
+    pub recorded: String,
+    pub list: ConnectionsAnswer,
 }

@@ -6,21 +6,14 @@
 
 use serde_json::{Value, json};
 
-use super::{GOOD, REFUSED_SUBJECT, SEND_ONLY, stand_in};
-use crate::tenancy::tests::tenants::{Hosted, Person, hosted_with};
+use crate::connections::tests::{GOOD, REFUSED_SUBJECT, SEND_ONLY, connect, stand_in};
+use crate::tenancy::tests::tenants::hosted_with;
 
 fn code(answer: &Value) -> String {
     devagotchi_mcp::outputs::payload_of(answer)["code"]
         .as_str()
         .unwrap_or_default()
         .to_string()
-}
-
-async fn add(hub: &Hosted, person: &Person, fields: &[(&str, &str)]) -> u16 {
-    hub.form("/app/connections", Some(&person.cookie), fields)
-        .await
-        .status()
-        .as_u16()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -39,17 +32,12 @@ async fn email_send_sends_through_resend_and_refuses_without_it() {
     // Nothing connected: refused, and the answer says where to add one.
     let none = hub.call(&mut alice, "email_send", email.clone()).await;
     assert_eq!(code(&none), "not_connected", "{none}");
-    assert!(none.to_string().contains("/app/connections"), "{none}");
+    assert!(none.to_string().contains("/connections"), "{none}");
 
     // A connection that is not Resend is not used for email.
     assert_eq!(
-        add(
-            &hub,
-            &alice,
-            &[("service", "openai"), ("name", "models"), ("key", GOOD)]
-        )
-        .await,
-        303
+        connect(&hub, &alice.cookie, "openai", "models", GOOD).await,
+        200
     );
     let mut named = email.clone();
     named["connection"] = json!("models");
@@ -58,20 +46,11 @@ async fn email_send_sends_through_resend_and_refuses_without_it() {
 
     // A sending-only key: its check is refused as restricted, which proves it, so it is kept.
     assert_eq!(
-        add(&hub, &alice, &[("service", "resend"), ("key", SEND_ONLY)]).await,
-        303
+        connect(&hub, &alice.cookie, "resend", "", SEND_ONLY).await,
+        200
     );
     assert_eq!(
-        add(
-            &hub,
-            &alice,
-            &[
-                ("service", "resend"),
-                ("name", "bad"),
-                ("key", "re_wrong_0000")
-            ]
-        )
-        .await,
+        connect(&hub, &alice.cookie, "resend", "bad", "re_wrong_0000").await,
         400,
         "a key the service refuses outright is not kept"
     );
@@ -125,13 +104,8 @@ async fn email_send_sends_through_resend_and_refuses_without_it() {
 
     // Two Resend connections: the email names which.
     assert_eq!(
-        add(
-            &hub,
-            &alice,
-            &[("service", "resend"), ("name", "resend-two"), ("key", GOOD)]
-        )
-        .await,
-        303
+        connect(&hub, &alice.cookie, "resend", "resend-two", GOOD).await,
+        200
     );
     let which = hub.call(&mut alice, "email_send", email.clone()).await;
     assert_eq!(code(&which), "invalid", "{which}");

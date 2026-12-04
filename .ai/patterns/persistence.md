@@ -19,11 +19,11 @@ G9 (one clock, nothing outside the store inside `transaction!`), G10 (where test
 ## Exemplars
 
 - A domain store: `engine/hub/src/connections/store.rs` (`stored`, `COLUMNS`,
-  `Accounts::connections`, `connection`, `save_connection`, `remove_connection`, `touch_connection`,
-  lines 28-160). Each method is one `transaction!`, scopes first and still names
+  `Accounts::connections`, `connection`, `save_connection`, `remove_connection`,
+  `touch_connection`). Each method is one `transaction!`, scopes first and still names
   `tenant_id = $1`. The three writes take `now` before the block, and `save_connection` and
   `remove_connection` write the chain record with `tenants::record_in` in the same transaction.
-  Do not copy its `.max(0) as u64` at lines 35 and 38 (rule 19).
+  Its row times cross with `unsecs` (rule 19).
 - A hub-wide store: `engine/hub/src/settings/store.rs` (`Accounts::hub_settings` and the
   writes after it).
 - The engine: `platform/store/src/lib.rs` (`transaction!` 111-139, `Store::open_in` 165-289,
@@ -485,8 +485,7 @@ rewrite plan's batches.
 
 ### Rule 19 (stored times)
 
-- `engine/hub/src/connections/store.rs` (`stored`, 35 and 38),
-  `identity/accounts/api_keys/mod.rs` (190), `identity/accounts/sign_in_settings.rs` (62),
+- `identity/accounts/api_keys/mod.rs` (`key_from_row`), `identity/accounts/sign_in_settings.rs` (62),
   `ops/analytics_settings.rs` (49), `web/sessions.rs` (181): row times decoded with
   `.max(0) as u64` -> `unsecs(row.try_get("created_at")?)`, and `.map(unsecs)` for an
   `Option` (B6).

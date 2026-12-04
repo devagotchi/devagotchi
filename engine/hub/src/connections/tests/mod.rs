@@ -2,10 +2,13 @@
 //! (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it), against a stand-in service that echoes what
 //! it was sent, the key included, as a careless service might:
 //!
-//! - `agents`: a person adds a connection; an agent lists it and calls it through the hub, and
-//!   its key never leaves the hub.
-//! - `apps`: an app's server code calls a connection with an API key that names it, and only
-//!   that one.
+//! - `screen`: the connections screen's endpoints: a person lists, adds (the key checked
+//!   first, sealed, never shown again) and removes connections, from this hub's pages only.
+//! - `agents`: an agent lists a connection and calls it through the hub, and its key never
+//!   leaves the hub.
+//!
+//! `apps/tests.rs` (an app's key calls only the connections it names) and `email/tests.rs`
+//! use the same stand-in.
 
 use std::sync::{Arc, Mutex};
 
@@ -19,8 +22,7 @@ use serde_json::{Value, json};
 use crate::tenancy::tests::tenants::Hosted;
 
 mod agents;
-mod apps;
-mod email;
+mod screen;
 
 pub(super) const GOOD: &str = "re_good_key_123456";
 /// A key that may only send email, as Resend makes them: every other call is refused 401
@@ -91,6 +93,60 @@ pub(super) async fn stand_in() -> (String, Seen) {
     let url = format!("http://{}", listener.local_addr().unwrap());
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     (url, seen)
+}
+
+/// A change from the connections screen, as its `call()` posts it: the session's cookie, this
+/// hub's origin, a same-origin fetch.
+pub(super) async fn screen_post(
+    hub: &Hosted,
+    cookie: &str,
+    path: &str,
+    body: Value,
+) -> reqwest::Response {
+    hub.http
+        .post(format!("{}{path}", hub.url))
+        .header(axum::http::header::COOKIE, cookie)
+        .header(axum::http::header::ORIGIN, &hub.url)
+        .header("sec-fetch-site", "same-origin")
+        .json(&body)
+        .send()
+        .await
+        .unwrap()
+}
+
+/// The screen's list, a same-origin `GET`.
+pub(super) async fn screen_list(hub: &Hosted, cookie: &str) -> reqwest::Response {
+    hub.http
+        .get(format!(
+            "{}{}",
+            hub.url,
+            crate::connections::http::CONNECTIONS_LIST.path
+        ))
+        .header(axum::http::header::COOKIE, cookie)
+        .header("sec-fetch-site", "same-origin")
+        .send()
+        .await
+        .unwrap()
+}
+
+/// Connect `service` as `name` with `key` from the screen: the answer's status.
+pub(super) async fn connect(
+    hub: &Hosted,
+    cookie: &str,
+    service: &str,
+    name: &str,
+    key: &str,
+) -> u16 {
+    let path = crate::connections::http::CONNECTIONS_ADD.path;
+    screen_post(
+        hub,
+        cookie,
+        path,
+        json!({ "service": service, "name": name, "key": key }),
+    )
+    .await
+    .status()
+    .as_u16()
 }
 
 /// The tenant a person's account is in.

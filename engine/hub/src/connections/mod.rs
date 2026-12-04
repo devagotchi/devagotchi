@@ -1,10 +1,10 @@
 //! Connections: a tenant's outside services, called through the hub (plan
-//! `.ai/dev/plans/connections-gateway.md`, X1 and X2). A person adds one on `/app/connections`
-//! with its key, which is checked against the service, sealed, and never shown again. Their
-//! agents then call the service with `connection_call`: the hub attaches the key, sends the
+//! `.ai/dev/plans/connections-gateway.md`). A person adds one on the connections screen
+//! (`/connections`) with its key, which is checked against the service, sealed, and never shown
+//! again. Their agents then call the service with `connection_call` (or `email_send`), and
+//! their apps' server code with an API key that names it: the hub attaches the key, sends the
 //! request to that service's own host and nowhere else, takes the key out of whatever comes
-//! back, and audits the call under the agent's name. `connections` lists what may be called,
-//! by name only.
+//! back, and audits the call. `connections` lists what may be called, by name only.
 //!
 //! # Owns
 //!
@@ -14,31 +14,34 @@
 //!
 //! # Serves
 //!
-//! - MCP: `connections`, `connection_call` and `email_send`, an email through a Resend
-//!   connection (X4) (`mcp`).
-//! - `POST /api/v1/connections/call` (`http`): an app's server code calls a connection with an
-//!   API key that names it (X3).
-//! - The page `/app/connections`: add, check and remove a connection (`web`).
+//! - MCP: `connections` and `connection_call` (`mcp`); `email_send`, an email through a Resend
+//!   connection (X4, `email`).
+//! - `GET /api/v1/connections`, `POST /api/v1/connections/add` and
+//!   `POST /api/v1/connections/remove` (`http`), for the connections screen
+//!   (`ui/src/routes/(app)/connections/`, at `model::ADD_PATH`).
+//! - `POST /api/v1/connections/call`: an app's server code calls a connection with an API key
+//!   that names it (X3, `apps`).
 //!
 //! # Settings
 //!
-//! None: each connection's key is set on its page; the sealing key is the hub's
-//! `settings.key` (deploy-time, in the state directory).
+//! None: each connection's key is set on the connections screen; the sealing key is the
+//! hub's `settings.key` (deploy-time, in the state directory).
 //!
 //! # Depends on
 //!
 //! `identity` (the accounts store, the tenant's chain, the sealer and API keys with their
-//! `KeyLimits`), `mcp` (the hub's tool surface and its audit), `web` (the page kit).
+//! `KeyLimits`), `mcp` (the hub's tool surface and its audit), `web` (the browser's session).
 
+pub(crate) mod apps;
 pub(crate) mod catalog;
+pub mod email;
 pub(crate) mod http;
 mod mcp;
 pub mod model;
 mod service;
 pub mod store;
-pub(crate) mod web;
 
-pub use model::{CallAnswer, CallIn, ConnectionsView, EmailSendIn, EmailSent};
+pub use model::{CallAnswer, CallIn, ConnectionsView};
 pub use service::Connections;
 pub(crate) use service::refuse;
 

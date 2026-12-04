@@ -18,11 +18,13 @@ use super::{Front, Site, text::Ctx, text::attr};
 /// The public pages besides `/`, in the order `/llms-full.txt` inlines them.
 pub const PAGES: [&str; 4] = ["docs", "support", "privacy", "terms"];
 
-/// What no crawler reads: accounts, their connected apps, the operator, setup and offers
-/// links, sign-in and OAuth, the API, joining and downloads, and the MCP and link endpoints.
-pub const PRIVATE: [&str; 21] = [
+/// What no crawler reads: accounts, their connected apps and connections, the operator, setup
+/// and offers links, sign-in and OAuth, the API, joining and downloads, and the MCP and link
+/// endpoints.
+pub const PRIVATE: [&str; 22] = [
     "/account",
     "/apps",
+    "/connections",
     "/ops/",
     "/operator",
     "/go/",

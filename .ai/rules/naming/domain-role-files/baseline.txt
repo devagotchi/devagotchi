@@ -68,7 +68,6 @@ engine/hub/src/config/storage.rs
 engine/hub/src/config/tenancy.rs
 engine/hub/src/config/urls.rs
 engine/hub/src/config/workflows.rs
-engine/hub/src/connections/web.rs
 engine/hub/src/identity/accounts/account.rs
 engine/hub/src/identity/accounts/agents/bindings.rs
 engine/hub/src/identity/accounts/agents/concurrency_tests.rs

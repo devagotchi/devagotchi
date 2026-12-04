@@ -1,54 +1,106 @@
 //! Connections' typed endpoints (`.ai/patterns/api.md`), each declared in [`ENDPOINTS`],
 //! served by its handler here and mounted from its declaration.
 //!
-//! - [`CONNECTIONS_CALL`]: an app's server code (a Lovable server function or Edge Function,
-//!   any backend) calls one of its account's connections through the hub, with an API key
-//!   that names that connection (`KeyLimits::connection`). The same call as `connection_call`
-//!   (`Connections::call`), the same answer with the key taken out, one audit line.
+//! For the connections screen (`ui/src/routes/(app)/connections/`), as the signed-in person:
 //!
-//! The call takes an API key and nothing else: a browser's session is never a credential
-//! here, and the hub answers no CORS preflight, so a page on another site cannot call it
-//! (connections gateway X3: server to server).
+//! - [`CONNECTIONS_LIST`]: the account's connections (never a key), the services it can add,
+//!   and where an app calls them.
+//! - [`CONNECTIONS_ADD`]: connect a service; its key is checked against the service before
+//!   anything is kept (`Connections::add`).
+//! - [`CONNECTIONS_REMOVE`]: end a connection.
+//!
+//! Who is asking comes from the browser's session, never from the request (G8), from this hub's
+//! own pages only; a change must also carry this hub's origin. Each change is on the account's
+//! chain and in the audit (G7).
+//!
+//! For an app: `connections_call` (`super::apps::http`), listed here with the domain's others.
+
+use std::sync::Arc;
 
 use axum::{
     Json, Router,
     extract::{State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
-    routing::post,
+    routing::{get, post},
 };
 use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
 use serde_json::json;
 
-use super::model::{ADD_PATH, CALL_PATH, CallIn, KEYS_PATH};
+use super::model::{ADD_PATH, ConnectionAdd, ConnectionRemove, ConnectionsChanged};
+use super::service::Connections;
 use crate::AppState;
+use crate::identity::Subject;
+use crate::web::{
+    encode,
+    routes::{Who, who},
+};
 
-/// `connections_call`: one call through a connection, by an app's server code with an API key
-/// that names the connection.
-pub const CONNECTIONS_CALL: Endpoint = Endpoint {
-    name: "connections_call",
-    method: HttpMethod::Post,
-    path: CALL_PATH,
-    input: Some("CallIn"),
-    output: "CallAnswer",
+/// `connections_list`: the account's connections, the services it can add, and where an app
+/// calls them.
+pub const CONNECTIONS_LIST: Endpoint = Endpoint {
+    name: "connections_list",
+    method: HttpMethod::Get,
+    path: "/api/v1/connections",
+    input: None,
+    output: "ConnectionsAnswer",
     refusals: &[
-        "not_offered",
-        "key_required",
-        "key_limited",
-        "invalid_request",
         "not_found",
-        "invalid",
-        "connection_key",
+        "not_from_this_hub",
+        "sign_in_required",
+        "issuer_unavailable",
+    ],
+};
+
+/// `connections_add`: connect a service, its key checked first.
+pub const CONNECTIONS_ADD: Endpoint = Endpoint {
+    name: "connections_add",
+    method: HttpMethod::Post,
+    path: "/api/v1/connections/add",
+    input: Some("ConnectionAdd"),
+    output: "ConnectionsChanged",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "sign_in_required",
+        "invalid_request",
+        "unknown_service",
+        "invalid_name",
+        "invalid_key",
+        "key_refused",
+        "check_failed",
         "service_unreachable",
         "issuer_unavailable",
     ],
 };
 
+/// `connections_remove`: end a connection.
+pub const CONNECTIONS_REMOVE: Endpoint = Endpoint {
+    name: "connections_remove",
+    method: HttpMethod::Post,
+    path: "/api/v1/connections/remove",
+    input: Some("ConnectionRemove"),
+    output: "ConnectionsChanged",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "sign_in_required",
+        "invalid_request",
+        "connection_not_found",
+        "issuer_unavailable",
+    ],
+};
+
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[CONNECTIONS_CALL];
+pub const ENDPOINTS: &[Endpoint] = &[
+    CONNECTIONS_LIST,
+    CONNECTIONS_ADD,
+    CONNECTIONS_REMOVE,
+    super::apps::http::CONNECTIONS_CALL,
+];
 
 /// A refusal as a client reads it: `{error: {code, message, next}}`.
-fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
+pub(super) fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
     (
         status,
         [(header::CACHE_CONTROL, "no-store")],
@@ -57,11 +109,11 @@ fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response
         .into_response()
 }
 
-fn answer(body: impl serde::Serialize) -> Response {
+pub(super) fn answer(body: impl serde::Serialize) -> Response {
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
 }
 
-fn unavailable() -> Response {
+pub(super) fn unavailable() -> Response {
     refuse(
         StatusCode::SERVICE_UNAVAILABLE,
         "issuer_unavailable",
@@ -70,137 +122,181 @@ fn unavailable() -> Response {
     )
 }
 
-/// The bearer token of `Authorization: Bearer <token>`, if the request carries one.
-fn bearer(headers: &HeaderMap) -> Option<&str> {
-    let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
-    let (scheme, token) = value.split_once(' ')?;
-    scheme
-        .eq_ignore_ascii_case("bearer")
-        .then(|| token.trim())
-        .filter(|token| !token.is_empty())
+fn not_from_this_hub() -> Response {
+    refuse(
+        StatusCode::FORBIDDEN,
+        "not_from_this_hub",
+        "Only this hub's own pages show or change your connections.",
+        ADD_PATH,
+    )
 }
 
-/// A call refused after the key was checked, with its status and what to do next.
-fn call_refused(error: &BridgeError) -> Response {
-    let (status, next) = match error.code.as_str() {
-        "key_limited" => (
-            StatusCode::FORBIDDEN,
-            format!("Make a key that names this connection on {KEYS_PATH}, and call with it."),
-        ),
-        "not_found" => (
+/// The person this browser is signed in to, with the connections and their tenant, asked from
+/// this hub's own pages only; a change (`changing`) must also carry this hub's origin.
+async fn person(
+    state: &AppState,
+    headers: &HeaderMap,
+    changing: bool,
+) -> Result<(Arc<Connections>, Subject, String), Box<Response>> {
+    let site = headers
+        .get("sec-fetch-site")
+        .and_then(|value| value.to_str().ok());
+    if site.is_some_and(|site| site != "same-origin") {
+        return Err(Box::new(not_from_this_hub()));
+    }
+    if changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url) {
+        return Err(Box::new(not_from_this_hub()));
+    }
+    let not_here = || {
+        refuse(
             StatusCode::NOT_FOUND,
-            format!("Check the connection's name on {ADD_PATH}, or add it there."),
-        ),
-        "invalid" => (
-            StatusCode::BAD_REQUEST,
-            "Send a method, a path on the service and a JSON body, as the service's API says."
-                .to_string(),
-        ),
-        "connection_key" => (
-            StatusCode::CONFLICT,
-            format!("Add the connection again on {ADD_PATH} with a working key."),
-        ),
-        "service_unreachable" => (
+            "not_found",
+            "This hub keeps no accounts of its own, so it holds no connections.",
+            "Ask the hub's operator where your connections are kept.",
+        )
+    };
+    let Some(connections) = state.hub.connections.clone() else {
+        return Err(Box::new(not_here()));
+    };
+    match who(state, headers).await {
+        Who::Person(subject) => match subject.tenant.clone() {
+            Some(tenant) => Ok((connections, subject, tenant)),
+            None => Err(Box::new(not_here())),
+        },
+        Who::SignedOut => Err(Box::new(refuse(
+            StatusCode::UNAUTHORIZED,
+            "sign_in_required",
+            "Sign in to see and change your connections.",
+            &format!("/auth/login?return_to={}", encode(ADD_PATH)),
+        ))),
+        Who::NotSetUp => Err(Box::new(not_here())),
+        Who::Unavailable => Err(Box::new(unavailable())),
+    }
+}
+
+/// A change refused, with what to do next.
+fn change_refused(error: &BridgeError) -> Response {
+    let (status, next) = match error.code.as_str() {
+        "unknown_service" | "invalid_name" | "invalid_key" | "key_refused" => {
+            (StatusCode::BAD_REQUEST, ADD_PATH)
+        }
+        "connection_not_found" => (StatusCode::NOT_FOUND, ADD_PATH),
+        "check_failed" | "service_unreachable" => (
             StatusCode::BAD_GATEWAY,
-            "Try again in a moment; the service did not answer the hub.".to_string(),
+            "Try again in a moment; nothing was kept.",
         ),
         _ => {
             eprintln!("devagotchi-hub: connections: {}", error.message);
             return unavailable();
         }
     };
-    refuse(status, &error.code, &error.message, &next)
+    refuse(status, &error.code, &error.message, next)
 }
 
-/// [`CONNECTIONS_CALL`].
-pub async fn connections_call(
+fn invalid(rejection: &JsonRejection, shape: &str) -> Response {
+    refuse(
+        StatusCode::BAD_REQUEST,
+        "invalid_request",
+        &format!("{} The answer is `{shape}`.", rejection.body_text()),
+        ADD_PATH,
+    )
+}
+
+/// The change's answer: what it recorded, and the connections as they are now.
+async fn changed(
+    state: &AppState,
+    connections: &Connections,
+    tenant: &str,
+    recorded: String,
+) -> Response {
+    match connections.list(tenant, &state.hub.config.public_url).await {
+        Ok(list) => answer(ConnectionsChanged { recorded, list }),
+        Err(error) => change_refused(&error),
+    }
+}
+
+/// [`CONNECTIONS_LIST`].
+pub async fn connections_list(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let (connections, _, tenant) = match person(&state, &headers, false).await {
+        Ok(found) => found,
+        Err(refusal) => return *refusal,
+    };
+    match connections
+        .list(&tenant, &state.hub.config.public_url)
+        .await
+    {
+        Ok(list) => answer(list),
+        Err(error) => change_refused(&error),
+    }
+}
+
+/// [`CONNECTIONS_ADD`]. Audited as the connection's name and its service, never the key.
+pub async fn connections_add(
     State(state): State<AppState>,
     headers: HeaderMap,
-    input: Result<Json<CallIn>, JsonRejection>,
+    input: Result<Json<ConnectionAdd>, JsonRejection>,
 ) -> Response {
-    let Some(connections) = state.hub.connections.clone() else {
-        return refuse(
-            StatusCode::NOT_FOUND,
-            "not_offered",
-            "This hub keeps no accounts, so it holds no connections.",
-            "Call the hub that holds your account's connections.",
-        );
-    };
-    // The key is the one credential: a session cookie, from any site, never is.
-    let Some(token) = bearer(&headers) else {
-        return refuse(
-            StatusCode::UNAUTHORIZED,
-            "key_required",
-            "Call with an API key in the header Authorization: Bearer <key>, from your app's server code.",
-            KEYS_PATH,
-        );
-    };
-    let (subject, limits) = match connections.accounts().verify_key(token).await {
-        Ok(Some(found)) => found,
-        Ok(None) => {
-            return refuse(
-                StatusCode::UNAUTHORIZED,
-                "key_required",
-                "This API key is unknown, revoked or past its time.",
-                KEYS_PATH,
-            );
-        }
-        Err(error) => {
-            eprintln!("devagotchi-hub: connections: an API key: {}", error.message);
-            return unavailable();
-        }
+    let (connections, subject, tenant) = match person(&state, &headers, true).await {
+        Ok(found) => found,
+        Err(refusal) => return *refusal,
     };
     let input = match input {
         Ok(Json(input)) => input,
-        Err(rejection) => {
-            return refuse(
-                StatusCode::BAD_REQUEST,
-                "invalid_request",
-                &format!(
-                    "{} The call is `{{connection, method, path, query, body}}`.",
-                    rejection.body_text()
-                ),
-                "Send the call as JSON, as connection_call takes it.",
-            );
-        }
+        Err(rejection) => return invalid(&rejection, "{service, name, key}"),
     };
-    let result = match (limits.connection(&input.connection), &subject.tenant) {
-        (Some(why), _) => Err(BridgeError::new("key_limited", why)),
-        (None, None) => Err(BridgeError::new(
-            "not_offered",
-            "connections belong to an account",
-        )),
-        (None, Some(tenant)) => connections.call(tenant, &input).await,
-    };
-    // One audit line, as `connection_call` writes it, with the key that called leading the
-    // target: the connection is the place; the method, path and the service's status follow.
-    let method = input.method.to_ascii_uppercase();
-    let what = match &result {
-        Ok(called) => format!("{}: {method} {} {}", limits.id, input.path, called.status),
-        Err(_) => format!("{}: {method} {}", limits.id, input.path),
+    let added = connections.add(&tenant, &subject.id, &input).await;
+    let name = match input.name.trim() {
+        "" => input.service.trim(),
+        name => name,
     };
     match state
         .hub
         .recorded(
             &subject,
-            CONNECTIONS_CALL.name,
-            &input.connection,
-            &what,
-            result,
+            CONNECTIONS_ADD.name,
+            name,
+            input.service.trim(),
+            added,
         )
         .await
     {
-        Ok(rmcp::Json(called)) => answer(called),
-        Err(rmcp::Json(error)) if error.code == "not_offered" => refuse(
-            StatusCode::NOT_FOUND,
-            "not_offered",
-            &error.message,
-            "Call the hub that holds your account's connections.",
-        ),
-        Err(rmcp::Json(error)) => call_refused(&error),
+        Ok(rmcp::Json(recorded)) => changed(&state, &connections, &tenant, recorded).await,
+        Err(rmcp::Json(error)) => change_refused(&error),
+    }
+}
+
+/// [`CONNECTIONS_REMOVE`].
+pub async fn connections_remove(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<ConnectionRemove>, JsonRejection>,
+) -> Response {
+    let (connections, subject, tenant) = match person(&state, &headers, true).await {
+        Ok(found) => found,
+        Err(refusal) => return *refusal,
+    };
+    let input = match input {
+        Ok(Json(input)) => input,
+        Err(rejection) => return invalid(&rejection, "{name}"),
+    };
+    let removed = connections
+        .remove(&tenant, &subject.id, &input.name)
+        .await
+        .map(|name| format!("{name}: removed"));
+    match state
+        .hub
+        .recorded(&subject, CONNECTIONS_REMOVE.name, &input.name, "", removed)
+        .await
+    {
+        Ok(rmcp::Json(recorded)) => changed(&state, &connections, &tenant, recorded).await,
+        Err(rmcp::Json(error)) => change_refused(&error),
     }
 }
 
 pub(crate) fn routes() -> Router<AppState> {
-    Router::new().route(CONNECTIONS_CALL.path, post(connections_call))
+    Router::new()
+        .route(CONNECTIONS_LIST.path, get(connections_list))
+        .route(CONNECTIONS_ADD.path, post(connections_add))
+        .route(CONNECTIONS_REMOVE.path, post(connections_remove))
+        .merge(super::apps::http::routes())
 }
