@@ -247,6 +247,24 @@ terms:
     where: [engine/hub/src/identity/apps/http.rs, engine/hub/src/identity/apps/store.rs]
     also: [connected apps, my apps, disconnect an app, "turn it on later"]
 
+  - term: connection
+    plain: "an outside service, like Resend or Stripe, you connect once so your agents and apps can call it through the hub without ever seeing its key"
+    means: "a tenant's row in connector_keys, its key sealed or a Vaultix reference; every call goes to that service's own origin only, the hub adds the key and takes it out of the answer, one audit line"
+    where: [engine/hub/src/connections/mod.rs, .ai/dev/plans/connections-gateway.md]
+    also: [connector, integration, gateway, "connect a service"]
+
+  - term: app key
+    plain: "the API key an app's server code calls your connections with, naming only the ones it may call"
+    means: "an API key whose KeyLimits.connections names connections; POST /api/v1/connections/call takes it and nothing else, and naming none means none"
+    where: [engine/hub/src/connections/apps/http.rs, engine/hub/src/identity/accounts/api_keys/model.rs]
+    also: [Lovable key, DEVAGOTCHI_API_KEY, "call from my app"]
+
+  - term: Vaultix reference
+    plain: "where a connection's key lives in your Vaultix, which the hub keeps instead of the key"
+    means: "vaultix://<project id>/<environment>/<path>#<secret name>; the hub signs in with its machine identity, set on /admin, and reads the value at each call, keeping it nowhere"
+    where: [engine/hub/src/connections/vaultix/model.rs]
+    also: [secret reference, "keep the key in Vaultix", "vaultix://"]
+
   - term: online
     plain: "a machine your AI can use right now: its broker answered a moment ago"
     means: "the broker answered the capability probe within 2 seconds; a connected link with a silent broker is link_up_broker_silent, never online"
