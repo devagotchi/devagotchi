@@ -10,7 +10,7 @@ This is how every MCP tool in this workspace is written, on both surfaces:
 - the local stdio adapter (`devagotchi mcp`): `interfaces/mcp/src/adapter.rs` and `interfaces/mcp/src/adapter/*.rs`;
 - the hub's `/mcp`: `engine/hub/src/mcp/`, `engine/hub/src/machines/`,
   `engine/hub/src/agenticff/mcp/tools/`, `engine/hub/src/workflows/mcp.rs`,
-  `engine/hub/src/offers/mcp.rs`, `engine/hub/src/connections/mod.rs`,
+  `engine/hub/src/offers/mcp.rs`, `engine/hub/src/connections/mcp.rs`,
   `engine/hub/src/kernel/mcp.rs` and `engine/hub/src/kernel/handoff.rs`.
 
 The tools are written with rmcp 3.9.0 (`#[tool]`, `#[tool_router]`, `#[tool_handler]`), pinned

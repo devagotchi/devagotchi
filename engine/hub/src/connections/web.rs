@@ -87,7 +87,7 @@ pub async fn page(
     let rows: String = stored
         .iter()
         .map(|c| {
-            let title = catalog::service(&c.service).map_or(c.service.as_str(), |s| s.title);
+            let title = catalog::find(&c.service).map_or(c.service.as_str(), |s| s.title);
             let used = c
                 .last_used_at
                 .map(pages::ago)
@@ -173,7 +173,7 @@ pub async fn add(
             "Connect a service from this hub's own page.",
         );
     }
-    let Some(service) = catalog::service(form.service.trim()) else {
+    let Some(service) = catalog::find(form.service.trim()) else {
         return refused(StatusCode::BAD_REQUEST, "Pick a service from the list.");
     };
     let name = match form.name.trim() {

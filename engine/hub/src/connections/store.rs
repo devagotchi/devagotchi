@@ -1,5 +1,5 @@
 //! A tenant's connections to outside services, kept in the store under its row-level security
-//! (`crate::connections` makes the calls). The key arrives sealed (`crate::sealed`) and is
+//! (`super::service` makes the calls). The key arrives sealed (`crate::identity::Sealer`) and is
 //! never read back out to a person; each add and removal is on the tenant's chain, naming the
 //! connection and its service, never the key.
 
@@ -15,7 +15,7 @@ use crate::store::transaction;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoredConnection {
     pub name: String,
-    /// Its service in the catalog (`crate::connections::catalog::CATALOG`).
+    /// Its service in the catalog (`super::catalog::CATALOG`).
     pub service: String,
     pub sealed_key: String,
     /// The key's last four characters.
