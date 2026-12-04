@@ -205,6 +205,6 @@ for agent in com.devagotchi.broker com.devagotchi.link com.devagotchi.update; do
     [ ! -e "$AGENTS/$agent.plist" ] || fail "$agent.plist is still there"
 done
 wait_for 20 "no devagotchi process left" no_processes_left
-[ ! -e "$HOME/.local/bin/devagotchi" ] || fail "~/.local/bin/devagotchi is still there"
+[ ! -e "$HOME/.local/bin/devagotchi" ] || fail "$HOME/.local/bin/devagotchi is still there"
 ok "every agent unloaded and removed; no process left"
 echo "MACOS INSTALL CHECK PASSED"
