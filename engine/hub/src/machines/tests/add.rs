@@ -1,0 +1,158 @@
+//! The add-a-machine screen's typed API over HTTP, as the screen calls it: adding a machine
+//! from the hub's own page gives `machine_add`'s lines and is audited; the readiness poll walks
+//! not joined, joined and not connected, online while its broker answers, and connected with its
+//! broker silent; and the refusals: another site, no session, a bad name. Another person's poll
+//! for the same name learns nothing. On the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`).
+
+use axum::http::header;
+use serde_json::{Value, json};
+
+use super::readiness::answers_the_probe;
+use crate::machines::http::{MACHINES_ADD, MACHINES_READY_GET};
+use crate::machines::model::{MachineReady, ReadyState};
+use crate::tenancy::tests::tenants::{Hosted, hosted_with};
+
+/// The add, as `call()` posts it from the screen; `from_page: false` is another site's.
+async fn add(
+    hub: &Hosted,
+    cookie: Option<&str>,
+    from_page: bool,
+    body: Value,
+) -> reqwest::Response {
+    let mut request = hub
+        .http
+        .post(format!("{}{}", hub.url, MACHINES_ADD.path))
+        .header(header::ACCEPT, "application/json")
+        .json(&body);
+    if let Some(cookie) = cookie {
+        request = request.header(header::COOKIE, cookie);
+    }
+    request = if from_page {
+        request
+            .header(header::ORIGIN, &hub.url)
+            .header("sec-fetch-site", "same-origin")
+    } else {
+        request
+            .header(header::ORIGIN, "https://elsewhere.example")
+            .header("sec-fetch-site", "cross-site")
+    };
+    request.send().await.unwrap()
+}
+
+/// The readiness poll, a same-origin `GET` from the screen.
+async fn ready(hub: &Hosted, cookie: &str, name: &str) -> MachineReady {
+    let response = hub
+        .http
+        .get(format!(
+            "{}{}",
+            hub.url,
+            MACHINES_READY_GET.path.replace("{name}", name)
+        ))
+        .header(header::COOKIE, cookie)
+        .header(header::ACCEPT, "application/json")
+        .header("sec-fetch-site", "same-origin")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    assert_eq!(response.headers()["cache-control"], "no-store");
+    response.json().await.unwrap()
+}
+
+async fn refusal(response: reqwest::Response) -> (u16, String) {
+    let status = response.status().as_u16();
+    let body: Value = response.json().await.unwrap();
+    let code = body["error"]["code"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
+    assert!(MACHINES_ADD.refusals.contains(&code.as_str()), "{body}");
+    assert!(
+        body["error"]["next"]
+            .as_str()
+            .is_some_and(|next| !next.is_empty()),
+        "{body}"
+    );
+    (status, code)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_machine_added_on_the_screen_is_watched_until_its_broker_answers() {
+    let hub = or_skip!(hosted_with(None, |_, _| json!({})));
+    let person = hub.first_connect("Claude").await;
+    let cookie = person.cookie.clone();
+
+    // Refused: another site, no session, a name the hub does not take.
+    let body = json!({ "name": "desk" });
+    assert_eq!(
+        refusal(add(&hub, Some(&cookie), false, body.clone()).await).await,
+        (403, "not_from_this_hub".into())
+    );
+    assert_eq!(
+        refusal(add(&hub, None, true, body.clone()).await).await,
+        (401, "sign_in_required".into())
+    );
+    assert_eq!(
+        refusal(add(&hub, Some(&cookie), true, json!({ "name": "-no-" })).await).await,
+        (400, "invalid_name".into())
+    );
+
+    // Added: the lines machine_add gives, with no secret in the one a person runs.
+    let added = add(&hub, Some(&cookie), true, body).await;
+    assert_eq!(added.status(), 200);
+    let added: Value = added.json().await.unwrap();
+    let linux = added["linux"].as_str().unwrap();
+    assert!(linux.ends_with("/add/desk | sh"), "{added}");
+    assert!(
+        added["windows"].as_str().unwrap().contains("/add/desk.ps1"),
+        "{added}"
+    );
+    assert_eq!(added["approve"], format!("{}/device", hub.url));
+    let audited = hub.hub.audit.after(0, 1000).await.unwrap();
+    assert_eq!(
+        audited
+            .iter()
+            .filter(|entry| entry.tool == MACHINES_ADD.name && entry.outcome == "ok")
+            .count(),
+        1
+    );
+
+    // Not joined yet: what to do next.
+    let now = ready(&hub, &cookie, "desk").await;
+    assert_eq!(now.state, ReadyState::NotEnrolled);
+    assert!(now.next.is_some());
+
+    // Joined, no link: offline.
+    let stored = added["manual"].as_str().unwrap();
+    let stored = stored.split("--device ").nth(1).unwrap();
+    let stored = stored.split(' ').next().unwrap().to_string();
+    hub.enroll(&stored, added["code"].as_str().unwrap(), "desk-key")
+        .await
+        .unwrap();
+    assert_eq!(
+        ready(&hub, &cookie, "desk").await.state,
+        ReadyState::Offline
+    );
+
+    // Its link up and its broker answering: online, nothing left to do.
+    let links = hub.hub.links.clone();
+    let calls = links.connect_for_test(&stored);
+    let broker = answers_the_probe(links.clone(), stored.clone(), calls);
+    let online = ready(&hub, &cookie, "desk").await;
+    assert_eq!(online.state, ReadyState::Online, "{online:?}");
+    assert_eq!(online.next, None);
+    let mut calls = broker.await.unwrap();
+
+    // Its broker silent: said so, with what to do.
+    let silent = ready(&hub, &cookie, "desk").await;
+    assert_eq!(silent.state, ReadyState::LinkUpBrokerSilent);
+    assert!(silent.next.is_some());
+    calls.recv().await.unwrap();
+
+    // Someone else asking after the same name learns nothing about this one.
+    let other = hub.first_connect("Codex").await;
+    assert_eq!(
+        ready(&hub, &other.cookie, "desk").await.state,
+        ReadyState::NotEnrolled
+    );
+}

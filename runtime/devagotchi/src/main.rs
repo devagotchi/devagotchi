@@ -12,9 +12,11 @@
 //! devagotchi broker run …          the broker with explicit paths
 //! devagotchi hub serve|enroll|revoke|devices …
 //! devagotchi link enroll|run …
+//! devagotchi diag export|check     this machine's diagnostics, one redacted zip
 //! devagotchi version
 //! ```
 
+mod diag;
 mod paths;
 mod start;
 
@@ -36,6 +38,7 @@ Usage: devagotchi <command> [options]
   broker       the broker with explicit paths: broker run --state-dir DIR --config FILE
   hub          the hub: hub serve | enroll | revoke | devices (hub --help)
   link         this machine's outbound link to a hub: link enroll | run (link --help)
+  diag         this machine's diagnostics: diag export (one redacted zip) | check (diag --help)
   login        sign in with your Shippin account (login --local: no account, this machine only)
   logout       revoke the tokens and forget the account
   whoami       who this machine is signed in as
@@ -71,6 +74,7 @@ fn run(args: Vec<OsString>) -> ExitCode {
         Some("render") => devagotchi_documents::render::cli(args),
         Some("hub") => devagotchi_hub::cli(args),
         Some("link") => devagotchi_link::cli(args, env!("DEVAGOTCHI_BUILD")),
+        Some("diag") => diag::cli(args, env!("DEVAGOTCHI_BUILD")),
         Some(verb @ ("login" | "logout" | "whoami")) => account(verb, args),
         Some("version" | "--version" | "-V") => {
             println!(
@@ -175,7 +179,7 @@ fn dunce_path(path: std::path::PathBuf) -> std::path::PathBuf {
 /// This user's broker for `devagotchi mcp`: the one answering at `<state>/endpoint`, or,
 /// when none answers, one started in the background (`devagotchi start --background`, run as
 /// its own process so the broker is not left a child of the AI client's adapter).
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn local_broker(state: &std::path::Path) -> Result<std::path::PathBuf, String> {
     if let Some(endpoint) = devagotchi_machine_engine::service::background::answering(state) {
         return Ok(endpoint);
@@ -200,7 +204,7 @@ fn local_broker(state: &std::path::Path) -> Result<std::path::PathBuf, String> {
 }
 
 /// Where no execution provider exists yet there is no broker to start.
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 fn local_broker(state: &std::path::Path) -> Result<std::path::PathBuf, String> {
     let file = state.join(devagotchi_machine_engine::service::ENDPOINT_FILE);
     match std::fs::read_to_string(&file) {
@@ -257,9 +261,23 @@ fn mcp(args: Vec<OsString>) -> ExitCode {
                 return ExitCode::from(69);
             }
         };
+        log_mcp(&state);
         return devagotchi_mcp::cli(vec![OsString::from("--socket"), endpoint.into_os_string()]);
     }
+    // Only into a state directory the broker already made: never create it here, with
+    // permissions other than the private ones the broker gives it.
+    if let Some(state) = paths::state_dir().filter(|state| state.is_dir()) {
+        log_mcp(&state);
+    }
     devagotchi_mcp::cli(args)
+}
+
+/// `devagotchi mcp`'s JSON-lines log, beside the broker's (D1). stdout is the MCP stream, so
+/// a failure is said on stderr only.
+fn log_mcp(state: &std::path::Path) {
+    if let Err(why) = devagotchi_diagnostics::logs::init("mcp", state) {
+        eprintln!("devagotchi mcp: no JSON-lines log: {why}");
+    }
 }
 
 #[cfg(test)]
@@ -279,6 +297,8 @@ mod tests {
             ExitCode::SUCCESS
         );
         assert_eq!(run(vec!["mcp".into(), "--help".into()]), ExitCode::SUCCESS);
+        assert_eq!(run(vec!["diag".into(), "--help".into()]), ExitCode::SUCCESS);
+        assert_eq!(run(vec!["diag".into(), "frob".into()]), ExitCode::from(64));
         for verb in ["login", "logout", "whoami"] {
             assert_eq!(run(vec![verb.into(), "--help".into()]), ExitCode::SUCCESS);
         }

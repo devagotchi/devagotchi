@@ -150,7 +150,7 @@ async fn start_race(revoke: bool) {
     );
     assert_eq!(result["isError"], true, "{result}");
     assert_eq!(
-        result["structuredContent"]["code"],
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
         if revoke {
             "unauthenticated"
         } else {
@@ -189,7 +189,7 @@ async fn access_start_mcp_pending_request_and_unbound_owner_key_cannot_run() {
             .await;
         assert_eq!(result["isError"], true, "{result}");
         assert_eq!(
-            result["structuredContent"]["code"],
+            devagotchi_mcp::outputs::payload_of(&result)["code"],
             if bound {
                 "grant_required"
             } else {
@@ -236,11 +236,12 @@ async fn access_start_mcp_configured_local_socket_cannot_bypass_account_grants()
         .await;
     assert_eq!(result["isError"], true, "{result}");
     assert_eq!(
-        result["structuredContent"]["code"], "not_granted",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "not_granted",
         "{result}"
     );
     assert!(
-        result["structuredContent"]["message"]
+        devagotchi_mcp::outputs::payload_of(&result)["message"]
             .as_str()
             .unwrap()
             .contains("local IPC")

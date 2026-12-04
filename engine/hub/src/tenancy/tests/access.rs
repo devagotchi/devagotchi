@@ -62,7 +62,7 @@ fn serve_site(hub: &Hosted, name: &str, edit: impl FnOnce(&mut Value)) {
 }
 
 async fn whoami(hub: &Hosted, person: &mut Person) -> Value {
-    hub.call(person, "whoami", json!({})).await["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&hub.call(person, "whoami", json!({})).await)
 }
 
 async fn stores() -> Vec<Option<String>> {
@@ -112,7 +112,7 @@ async fn waiting(hub: Hosted) {
         let answer = hub.call(&mut person, name, arguments).await;
         assert_eq!(answer["isError"], true, "{name}: {answer}");
         assert_eq!(
-            answer["structuredContent"],
+            devagotchi_mcp::outputs::payload_of(&answer),
             json!({ "code": "early_access", "message": note }),
             "{name}: {answer}"
         );
@@ -259,10 +259,12 @@ async fn limits(hub: Hosted) {
     let plans = format!("{}/#plans", hub.url);
     let limited = |answer: &Value, words: &[&str]| {
         assert_eq!(
-            answer["structuredContent"]["code"], "plan_limit",
+            devagotchi_mcp::outputs::payload_of(&answer)["code"],
+            "plan_limit",
             "{answer}"
         );
-        let message = answer["structuredContent"]["message"].as_str().unwrap();
+        let message_payload = devagotchi_mcp::outputs::payload_of(&answer);
+        let message = message_payload["message"].as_str().unwrap();
         for word in words.iter().chain([&plans.as_str()]) {
             assert!(message.contains(word), "{word:?} in {message}");
         }

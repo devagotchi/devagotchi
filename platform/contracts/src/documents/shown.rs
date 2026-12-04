@@ -19,6 +19,21 @@ pub const VISUAL_PATCH_PIXELS: u32 = 28;
 pub const MAX_VISUAL_TOKENS: u64 = 1568;
 /// Longest side of a page image: 1,568 pixels, past which the model scales an image down.
 pub const MAX_VISUAL_EDGE: u32 = 1568;
+/// Most visual tokens and longest side of an image on the high-resolution tier (Claude 4.7 and
+/// later): what `read_image` with `fidelity: high` allows (TOK5).
+pub const HIGH_VISUAL_TOKENS: u64 = 4784;
+pub const HIGH_VISUAL_EDGE: u32 = 2576;
+
+/// What an image is sized for: the `standard` tier (1,568 visual tokens, the default) or the
+/// `high`-resolution one (4,784). The variants carry no doc comment, so a schema writes them as
+/// a plain `enum`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ImageFidelity {
+    #[default]
+    Standard,
+    High,
+}
 /// Most bytes of text and base64 image one `read_file` on a document answers: 192 KiB of the
 /// answer frame's 256 KiB (`MAX_RESPONSE_BYTES`), leaving room for JSON escaping and the rest.
 /// A page that does not fit is left for the next call (`next_offset`); a first page image too

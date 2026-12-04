@@ -320,20 +320,12 @@ impl Broker {
         Ok((program, vec![OsString::from("render")], Vec::new()))
     }
 
-    /// What a job that sets text needs: where the font pack may be, and today's date.
-    fn setup(&self, program: &Path) -> Setup {
-        let configured: Vec<PathBuf> = self
-            .shared
-            .config
-            .documents
-            .fonts_dirs
-            .iter()
-            .map(PathBuf::from)
-            .collect();
-        let order = devagotchi_documents::fonts::search_order(&configured, None, program.parent());
+    /// What a job that sets text needs: the operator's added font directories (the pack
+    /// itself is built into the render child), and today's date.
+    fn setup(&self) -> Setup {
         let (year, month, day) = trace::today();
         Setup {
-            fonts: order.iter().map(|dir| dir.display().to_string()).collect(),
+            fonts_dirs: self.shared.config.documents.fonts_dirs.clone(),
             today: devagotchi_documents::pdf::world::Day {
                 year: year as i32,
                 month: month as u8,
@@ -382,11 +374,16 @@ impl Broker {
         if left.is_zero() {
             return Err(timed_out(deadline));
         }
+        // The call's request id goes with the job, so the child's words carry it (D2).
+        let request_id = devagotchi_diagnostics::trace::request_id()
+            .map(|id| (OsString::from(REQUEST_ID_ENV), OsString::from(id)));
         let env: Vec<(OsString, OsString)> = CHILD_ENV
             .iter()
             .map(|(name, value)| (OsString::from(name), OsString::from(value)))
+            .chain(request_id)
             .chain(program.2.iter().cloned())
             .collect();
+        let started = Instant::now();
         let finished = run_bounded(BoundedChild {
             program: &program.0,
             args: &program.1,
@@ -396,8 +393,10 @@ impl Broker {
             deadline: left,
             stdout_limit: ANSWER_BYTES,
         })
-        .await
-        .map_err(|failure| match failure {
+        .await;
+        devagotchi_diagnostics::trace::record(Hop::since(HOP_RENDER, started.into_std()));
+        tracing::debug!(target: "broker", tool = "render", ms = started.elapsed().as_secs_f64() * 1000.0, "render child");
+        let finished = finished.map_err(|failure| match failure {
             BoundedFailure::Timeout => timed_out(deadline),
             BoundedFailure::Failed { code, stderr } => failed(format!(
                 "the render child failed (exit {}), often past its memory cap of {} MiB: {}",

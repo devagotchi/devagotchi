@@ -14,6 +14,8 @@ the link stops, back after it restarts, and a revoke that closes it and makes it
 Last, Shippin sign-in: a hub in `nomen` mode against a fake Nomen (tests/nomen_probe.py),
 and people signing in with a browser to see their machines (tests/web_probe.py).
 Linux uses a Unix socket, Windows a named pipe. Exit 0 only when every step passes.
+The solo journey from the install line on (tests/first_connect.py) is the e2e job's own step,
+after this one: its hub needs a database of its own, and its machine a throwaway home.
 """
 import argparse
 import json
@@ -90,9 +92,6 @@ account_config.write_text(json.dumps({
     "output_limit_bytes": 262144,
     "max_operations": 64,
     "max_concurrent": 4,
-    # The PDF tools set text in the repository's font pack (a built binary has none beside
-    # it; an install puts it at share/devagotchi/fonts): tests/adapter_documents_probe.py.
-    "documents": {"fonts_dirs": [str(HERE.parent / "engine" / "documents" / "fonts")]},
 }))
 processes = []
 

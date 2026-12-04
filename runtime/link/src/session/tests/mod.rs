@@ -267,3 +267,41 @@ async fn a_hub_that_only_answers_pings_keeps_the_link() {
     .unwrap();
     assert!(pings >= 3, "the link pings on every heartbeat: {pings}");
 }
+
+/// A traced call is answered with the machine's hops, the link's own first; an untraced one
+/// with none, as an older hub expects (D2).
+#[tokio::test]
+async fn a_traced_call_answers_with_the_machine_s_hops_and_an_untraced_one_with_none() {
+    let nowhere = std::path::Path::new("/nonexistent/devagotchi/broker.sock");
+    let request = |trace| WireRequest {
+        api_version: API_VERSION,
+        request: RequestBody::BrokerCapabilities(devagotchi_contracts::CapabilitiesInput {}),
+        trace,
+    };
+    let (answer, hops) = traced(
+        nowhere,
+        request(Some(devagotchi_contracts::TraceContext {
+            request_id: "r-0123456789abcdef".into(),
+            debug: false,
+        })),
+    )
+    .await;
+    assert!(
+        matches!(answer, WireResponse::Error(_)),
+        "no broker answers there"
+    );
+    let hops = hops.expect("a traced call brings its hops back");
+    assert_eq!(hops[0].name, devagotchi_contracts::HOP_MACHINE);
+    let (_, none) = traced(nowhere, request(None)).await;
+    assert!(none.is_none());
+    // An id no log should carry is not taken: the call is answered as an untraced one.
+    let (_, odd) = traced(
+        nowhere,
+        request(Some(devagotchi_contracts::TraceContext {
+            request_id: "two words".into(),
+            debug: false,
+        })),
+    )
+    .await;
+    assert!(odd.is_none());
+}

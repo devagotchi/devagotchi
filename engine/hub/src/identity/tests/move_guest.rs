@@ -45,7 +45,8 @@ pub(super) fn sam() -> Proven {
 
 /// The machine name `machine_add` stored, from its manual join line.
 fn stored_name(added: &Value) -> String {
-    let manual = added["structuredContent"]["manual"].as_str().unwrap();
+    let manual_payload = devagotchi_mcp::outputs::payload_of(&added);
+    let manual = manual_payload["manual"].as_str().unwrap();
     let stored = manual.split("--device ").nth(1).unwrap();
     stored.split(' ').next().unwrap().to_string()
 }
@@ -54,16 +55,15 @@ pub(super) async fn moving() -> Option<Moving> {
     let hub = hosted_with(None, |_, _| json!({})).await?;
     let (mut ai, tokens, client) = connect_tokens(&hub, "Claude", "mcp offline_access", &ON).await;
     let who = hub.call(&mut ai, "whoami", json!({})).await;
-    let guest = who["structuredContent"]["subject"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let guest_payload = devagotchi_mcp::outputs::payload_of(&who);
+    let guest = guest_payload["subject"].as_str().unwrap().to_string();
     let added = hub
         .call(&mut ai, "machine_add", json!({ "name": "laptop" }))
         .await;
     assert!(!refused(&added), "{added}");
     let stored = stored_name(&added);
-    let code = added["structuredContent"]["code"].as_str().unwrap();
+    let code_payload = devagotchi_mcp::outputs::payload_of(&added);
+    let code = code_payload["code"].as_str().unwrap();
     hub.enroll(&stored, code, "laptop-key").await.unwrap();
     let bound = hub
         .call(&mut ai, "board_bind", json!({ "project": "notes" }))
@@ -146,10 +146,11 @@ async fn family_of(hub: &Hosted, refresh: &str) -> (String, String, String, Opti
     .unwrap()
 }
 
-fn code(answer: &Value) -> &str {
-    answer["structuredContent"]["code"]
+fn code(answer: &Value) -> String {
+    devagotchi_mcp::outputs::payload_of(answer)["code"]
         .as_str()
         .unwrap_or_default()
+        .to_owned()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -225,7 +226,10 @@ async fn a_guest_moves_into_a_real_account_and_its_ais_next_refresh_is_the_accou
         session: None,
     };
     let who = hub.call(&mut ai, "whoami", json!({})).await;
-    assert_eq!(who["structuredContent"]["subject"], m.into.id.as_str());
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&who)["subject"],
+        m.into.id.as_str()
+    );
     let inspected = hub
         .call(&mut ai, "machine_inspect", json!({ "machine": "laptop" }))
         .await;

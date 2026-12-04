@@ -104,7 +104,7 @@ impl Broker {
             title: input.title,
             author: input.author,
             images: names,
-            today: self.setup(&program.0).today,
+            today: self.setup().today,
         };
         let (answer, mut files) = self.render(&program, &job, &sent, &deadline).await?;
         let Answer::DocxWritten { .. } = answer else {

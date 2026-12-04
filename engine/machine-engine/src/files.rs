@@ -316,6 +316,7 @@ impl Scope<'_> {
             entries,
             truncated,
             next_cursor,
+            next: None,
         })
     }
 }

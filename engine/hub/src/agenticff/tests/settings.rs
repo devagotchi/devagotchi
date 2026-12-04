@@ -29,11 +29,15 @@ async fn an_account_names_its_boards_repo_and_environments_and_nobody_else_can()
     )
     .await;
     assert!(!refused(&set), "{set}");
-    let set = set["structuredContent"].clone();
+    let set = devagotchi_mcp::outputs::payload_of(&set);
     assert_eq!(set["repo"], "https://github.com/x/alpha");
     assert_eq!(set["environments"], json!(["dev", "prod"]));
     let read = settings(&hub, &mut alice, json!({ "project": "alpha" })).await;
-    assert_eq!(read["structuredContent"], set, "read back as set");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&read),
+        set,
+        "read back as set"
+    );
 
     // A ticket made afterwards carries the repo (P2c) and picks from the environments.
     let made = hub
@@ -45,7 +49,7 @@ async fn an_account_names_its_boards_repo_and_environments_and_nobody_else_can()
         .await;
     assert!(!refused(&made), "{made}");
     assert_eq!(
-        made["structuredContent"]["repo"],
+        devagotchi_mcp::outputs::payload_of(&made)["repo"],
         "https://github.com/x/alpha"
     );
     let staging = hub
@@ -76,13 +80,7 @@ async fn an_account_names_its_boards_repo_and_environments_and_nobody_else_can()
         assert!(refused(&answer), "{arguments}: {answer}");
         let text = answer.to_string();
         assert!(text.contains("invalid_settings"), "{answer}");
-        let error: Value = answer
-            .get("structuredContent")
-            .cloned()
-            .filter(|v| !v.is_null())
-            .unwrap_or_else(|| {
-                serde_json::from_str(answer["content"][0]["text"].as_str().unwrap()).unwrap()
-            });
+        let error: Value = devagotchi_mcp::outputs::payload_of(&answer);
         let next = error["next"].as_str().unwrap();
         assert!(
             next.contains(says) && next.contains("board_settings again"),
@@ -104,7 +102,7 @@ async fn an_account_names_its_boards_repo_and_environments_and_nobody_else_can()
     }
     let read = settings(&hub, &mut alice, json!({ "project": "alpha" })).await;
     assert_eq!(
-        read["structuredContent"]["repo"],
+        devagotchi_mcp::outputs::payload_of(&read)["repo"],
         "https://github.com/x/alpha"
     );
 
@@ -124,5 +122,9 @@ async fn an_account_names_its_boards_repo_and_environments_and_nobody_else_can()
     let verified = hub
         .call(&mut alice, "board_verify", json!({ "project": "alpha" }))
         .await;
-    assert_eq!(verified["structuredContent"]["ok"], true, "{verified}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&verified)["ok"],
+        true,
+        "{verified}"
+    );
 }

@@ -8,8 +8,8 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 use devagotchi_contracts::{
-    BridgeError, MAX_RECENT_CALLS, RecentCalls, RecentCallsInput, ToolCall, UsageInput, UsageStats,
-    UsageTally, describe, since_text, utc_rfc3339,
+    BridgeError, CallCost, MAX_RECENT_CALLS, RecentCalls, RecentCallsInput, ToolCall, UsageInput,
+    UsageStats, UsageTally, describe, since_text, utc_rfc3339,
 };
 use rmcp::model::{CallToolResponse, CallToolResult, JsonObject};
 use rmcp::{Json, handler::server::wrapper::Parameters, tool, tool_router};
@@ -31,30 +31,37 @@ impl History {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    /// Keep one finished call of `tool` with `arguments`.
+    /// Keep one finished call of `tool` with `arguments`, under its `request_id` (the id its
+    /// log lines carry); answers its outcome.
     pub(super) fn record(
         &self,
         tool: &str,
         arguments: Option<&JsonObject>,
         answer: &Result<CallToolResponse, rmcp::ErrorData>,
-    ) {
+        cost: CallCost,
+        request_id: &str,
+    ) -> String {
+        let outcome = outcome(tool, answer);
         if matches!(tool, "get_recent_tool_calls" | "get_usage_stats") {
-            return;
+            return outcome;
         }
         let call = ToolCall {
             at: utc_rfc3339(std::time::SystemTime::now()),
             tool: tool.into(),
             machine: None,
             target: arguments.and_then(target),
-            outcome: outcome(answer),
+            outcome: outcome.clone(),
             arguments: crate::recent::arguments(arguments),
             output: crate::recent::output(answer),
+            cost: Some(cost),
+            request_id: Some(request_id.to_string()),
         };
         let mut calls = self.calls();
         if calls.len() == KEPT {
             calls.pop_front();
         }
         calls.push_back(call);
+        outcome
     }
 }
 
@@ -91,22 +98,24 @@ fn target(arguments: &JsonObject) -> Option<String> {
     })
 }
 
-/// `ok`, `running` for a command still going, or the error's code.
-fn outcome(answer: &Result<CallToolResponse, rmcp::ErrorData>) -> String {
+/// `ok`, `running` for a command `run` left going, or the error's code.
+fn outcome(tool: &str, answer: &Result<CallToolResponse, rmcp::ErrorData>) -> String {
     let result: &CallToolResult = match answer {
         Ok(CallToolResponse::Complete(result)) => result,
         Ok(_) => return "ok".into(),
         Err(_) => return "invalid_request".into(),
     };
-    let structured = result.structured_content.as_ref();
-    let field = |key: &str| structured.and_then(|value| value.get(key));
+    let payload = crate::outputs::payload(result);
+    let field = |key: &str| payload.as_ref().and_then(|value| value.get(key));
     if result.is_error == Some(true) {
         return field("code")
             .and_then(|code| code.as_str())
             .unwrap_or("error")
             .into();
     }
-    if field("next").is_some_and(|next| !next.is_null()) {
+    // Any answer may carry `next` (how to read on); only `run`'s state says a command runs.
+    let state = field("state").and_then(|state| state.as_str());
+    if tool == "run" && matches!(state, Some("running" | "accepted")) {
         return "running".into();
     }
     "ok".into()
@@ -165,9 +174,12 @@ impl BridgeAdapter {
             .calls()
             .iter()
             .for_each(|call| tally.call(call));
-        Ok(Json(tally.finish(
-            "this connection's calls, since it started (the newest 1000)",
-        )))
+        let mut stats = tally.finish("this connection's calls, since it started (the newest 1000)");
+        stats.tool_list = Some(crate::cost::tool_list(
+            &BridgeAdapter::router().list_all(),
+            super::INSTRUCTIONS,
+        ));
+        Ok(Json(stats))
     }
 }
 
@@ -212,9 +224,13 @@ mod details {
         let arguments = serde_json::json!({"command": "export API_TOKEN=abc123 && run"});
         let answer: Result<CallToolResponse, rmcp::ErrorData> =
             Ok(CallToolResult::structured(serde_json::json!({"output": "done"})).into());
-        adapter
-            .history
-            .record("run", arguments.as_object(), &answer);
+        adapter.history.record(
+            "run",
+            arguments.as_object(),
+            &answer,
+            CallCost::default(),
+            "r-0123456789abcdef",
+        );
         let recent = |since: Option<&str>| RecentCallsInput {
             tool: None,
             since: since.map(str::to_owned),
@@ -225,6 +241,8 @@ mod details {
             .await
             .unwrap_or_else(|Json(error)| panic!("{error:?}"));
         let kept = &all.calls[0];
+        // The row carries the id the call's log lines carry (D1).
+        assert_eq!(kept.request_id.as_deref(), Some("r-0123456789abcdef"));
         assert!(kept.arguments.as_deref().unwrap().contains("[redacted]"));
         assert!(!kept.arguments.as_deref().unwrap().contains("abc123"));
         assert_eq!(kept.output.as_deref(), Some(r#"{"output":"done"}"#));

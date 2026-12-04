@@ -6,7 +6,7 @@
 //! - Still one broker per user: the state directory is made by the IPC layer that checks
 //!   it, exactly as the broker makes it, and a start finds a broker that already holds it
 //!   (starting up, or running and not answering yet) and waits for that one instead.
-//! - Detached (`crate::execution::detached`): a session of its own (Linux), or no
+//! - Detached (`crate::execution::detached`): a session of its own (Linux and macOS), or no
 //!   console, its own process group and out of the caller's job where allowed (Windows);
 //!   it inherits nothing but the null device and its log, so an AI client's pipes are never
 //!   held open; it runs in its state directory with a pared-down environment. The process
@@ -168,7 +168,7 @@ pub fn start_and_wait(
     }
 }
 
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn spawn(
     program: &Path,
     args: &[OsString],
@@ -186,17 +186,17 @@ fn spawn(
 }
 
 /// Where no execution provider exists there is no broker to start in the background.
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 fn spawn(_program: &Path, _args: &[OsString], _state: &Path) -> std::io::Result<Never> {
     Err(std::io::Error::other(
-        "unsupported_platform: the macOS provider is pending",
+        "unsupported_platform: native execution providers exist for Linux, macOS and Windows only",
     ))
 }
 
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 enum Never {}
 
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 impl Never {
     fn try_wait(&mut self) -> std::io::Result<Option<i32>> {
         match *self {}
@@ -240,7 +240,7 @@ mod tests {
         assert_eq!(answering(dir.path()), None, "a stale file after a reboot");
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     #[test]
     fn a_broker_that_stops_at_once_is_reported_at_once_with_its_log() {
         let dir = tempfile::tempdir().unwrap();
@@ -267,7 +267,7 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     #[test]
     fn an_earlier_lost_race_in_the_log_does_not_hide_a_new_failure() {
         let dir = tempfile::tempdir().unwrap();
@@ -303,7 +303,7 @@ mod tests {
         );
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     #[test]
     fn nothing_is_started_while_a_broker_holds_the_state_directory() {
         let dir = tempfile::tempdir().unwrap();
@@ -322,7 +322,7 @@ mod tests {
         drop(held);
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     #[test]
     fn the_state_and_its_log_are_the_users_alone_and_the_process_runs_there() {
         use std::os::unix::fs::PermissionsExt;

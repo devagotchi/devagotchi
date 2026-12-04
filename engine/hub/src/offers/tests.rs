@@ -31,7 +31,7 @@ async fn stores() -> Vec<Option<String>> {
 async fn structured(hub: &Hosted, person: &mut Person, tool: &str, arguments: Value) -> Value {
     let answer = hub.call(person, tool, arguments).await;
     assert_ne!(answer["isError"], true, "{tool}: {answer}");
-    answer["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&answer)
 }
 
 async fn who(hub: &Hosted, person: &mut Person) -> (String, String) {
@@ -823,7 +823,7 @@ async fn a_blank_offering_is_left_out_and_offers_matches_its_output_schema() {
         )
         .await;
     assert_ne!(answer["isError"], true, "{answer}");
-    let structured = &answer["structuredContent"];
+    let structured = &devagotchi_mcp::outputs::payload_of(&answer);
     // The blank one is not sent at all, and the one sent is whole.
     let offerings = structured["offerings"].as_array().unwrap();
     assert_eq!(offerings.len(), 1, "{structured}");

@@ -13,7 +13,7 @@ async fn ticket(hub: &Hosted, alice: &mut Person, id: &str) -> Value {
         .call(alice, "board_get", json!({ "project": "alpha", "id": id }))
         .await;
     assert!(!refused(&got), "{got}");
-    got["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&got)
 }
 
 /// Press one of the ticket page's buttons; where it sends the browser next.
@@ -45,7 +45,8 @@ async fn a_person_works_a_ticket_from_the_phone_and_the_board_records_it() {
     let mut alice = hub.first_connect("Claude").await;
     let bob = hub.first_connect("Claude").await;
     things_of(&hub, &mut alice).await;
-    let me = hub.call(&mut alice, "whoami", json!({})).await["structuredContent"]["subject"]
+    let me = devagotchi_mcp::outputs::payload_of(&hub.call(&mut alice, "whoami", json!({})).await)
+        ["subject"]
         .as_str()
         .unwrap()
         .to_string();
@@ -57,10 +58,8 @@ async fn a_person_works_a_ticket_from_the_phone_and_the_board_records_it() {
                     "description": "Nightly <b>backups</b> on desk." }),
         )
         .await;
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
 
     // The board: every open ticket, chips for its states, assignees and labels, a search box.
     let (status, html) = page(&hub, "/app", &alice).await;
@@ -274,10 +273,8 @@ async fn undo_lasts_ten_seconds() {
             json!({ "project": "alpha", "title": "Closed for good" }),
         )
         .await;
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
     let view = ticket(&hub, &mut alice, &id).await;
     press(&hub, &alice, &id, "close", &[("version", &version(&view))]).await;
     tokio::time::sleep(std::time::Duration::from_millis(
@@ -320,10 +317,8 @@ async fn the_board_filters_by_anchor_chips_and_the_ticket_shows_its_anchors() {
                     "environment": "prod", "repo": "https://github.com/x/y" }),
         )
         .await;
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
 
     let (status, html) = page(&hub, "/app/boards/alpha", &alice).await;
     assert_eq!(status, 200, "{html}");
@@ -391,10 +386,8 @@ async fn close_and_undo(hub: &Hosted, alice: &mut Person) -> (String, String) {
         )
         .await;
     assert!(!refused(&made), "{made}");
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
     let view = ticket(hub, alice, &id).await;
     let to = press(hub, alice, &id, "close", &[("version", &version(&view))]).await;
     assert!(to.ends_with("?done=close&from=ready"), "{to}");
@@ -446,10 +439,8 @@ async fn a_person_assigns_a_ticket_to_an_agent_and_the_agent_is_told() {
             json!({ "project": "alpha", "title": "Rotate the keys" }),
         )
         .await;
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
 
     // The page offers the board's roster: Claude, which this account connected, and the
     // well-known clients; any other name can be typed.

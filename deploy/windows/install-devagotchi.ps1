@@ -37,6 +37,14 @@
 
   Stopping the broker ends its jobs (Windows default, plan N1: KILL_ON_JOB_CLOSE).
 
+  The one line (free-edition D8), this script as a release asset, with no arguments:
+    irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex
+  installs that release for the current user, starts the broker now and at logon (-Autostart),
+  and runs `devagotchi setup` for every AI client it finds. The release's copy knows its own
+  version ($Release below, set by scripts/stage-downloads.sh --release), fetches the archive for
+  this machine from the same release and checks it against the release's SHA256SUMS.
+  DEVAGOTCHI_DOWNLOAD_URL replaces the release's download address (tests).
+
 .EXAMPLE
   .\install-devagotchi.ps1 -Version 0.1.0 -Autostart -RegisterClaudeDesktop
 .EXAMPLE
@@ -71,6 +79,19 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+# The release this copy belongs to: empty in the repository; the version on a release's copy.
+$Release = ''
+# No arguments: the one line, for a person (autostart, and setup at the end).
+$OneLine = -not ($Version -or $ArtifactDir -or $BinDir -or $Root -or $Workspace -or $Autostart -or
+    $RegisterClaudeDesktop -or $RegisterClaudeCode -or $Hub -or $Device -or $EnrollCode -or $Connect -or
+    $ExecPolicy -or $Uninstall -or $Developer -or $PrintTarget)
+# The one line's broker runs what its user can, as `devagotchi start`'s and the hub's /add
+# line's do (a new config only; an existing broker.json is kept).
+if ($OneLine) { $Autostart = [switch]$true; $ExecPolicy = 'account' }
+# A release's copy installs its own release unless told otherwise.
+if (-not $Version -and -not $BinDir -and $Release) { $Version = $Release }
+# Windows PowerShell 5.1 may not offer TLS 1.2 by default; GitHub requires it.
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 if (-not $Root) {
     # No machine- or person-specific default (.ai/patterns/link.md rule 11): the variable,
     # else the user's local app data.
@@ -107,20 +128,6 @@ function Step([string]$Message) { Write-Host "`n==> $Message" }
 function Write-Utf8([string]$Path, [string]$Text) {
     # Set-Content -Encoding UTF8 writes a BOM on Windows PowerShell 5.1; JSON readers choke on it.
     [System.IO.File]::WriteAllText($Path, $Text, $Utf8NoBom)
-}
-
-# The font pack the document jobs use (engine/documents/fonts), from $From (the directory
-# holding its fonts.json) to $Dest\share\devagotchi\fonts, beside the binary where
-# `devagotchi render` looks for it. No pack: said, not fatal.
-function Install-FontPack([string]$From, [string]$Dest) {
-    if (-not $From -or -not (Test-Path -LiteralPath (Join-Path $From 'fonts.json') -PathType Leaf)) {
-        Write-Host '    no font pack beside the binaries: document jobs use documents.fonts_dirs or DEVAGOTCHI_FONTS_DIR'
-        return
-    }
-    $to = Join-Path $Dest 'share\devagotchi\fonts'
-    New-Item -ItemType Directory -Force -Path $to | Out-Null
-    Copy-Item -Recurse -Force -Path (Join-Path $From '*') -Destination $to
-    Write-Host "    font pack: $to"
 }
 
 # One binary plays every role, so a role is told apart by its command line, not its name.
@@ -255,8 +262,6 @@ if ($BinDir) {
         if (-not (Test-Path $source)) { throw "missing $source (cargo build --locked --bins)" }
         Copy-Item -Force $source $dest
     }
-    # An installed version folder or a staged build carries the pack there.
-    Install-FontPack (Join-Path $BinDir 'share\devagotchi\fonts') $dest
 } else {
     Assert-Target
     if (-not $Version) {
@@ -268,14 +273,26 @@ if ($BinDir) {
     $dest = Join-Path $Root "versions\$Version"
     $download = Join-Path $Root "downloads\$Version"
     New-Item -ItemType Directory -Force -Path $dest, $download | Out-Null
+    # The release: its archives and SHA256SUMS, which lists every archive and both installers
+    # (scripts/stage-downloads.sh --release). -ArtifactDir: an archive and its .sha256, as the
+    # hub's join script and the link's update hand them over.
+    $base = if ($env:DEVAGOTCHI_DOWNLOAD_URL) { $env:DEVAGOTCHI_DOWNLOAD_URL.TrimEnd('/') } else { "https://github.com/$Repo/releases/download/v$Version" }
     foreach ($app in @('devagotchi')) {
         $zip = "$app-$Target.zip"
-        foreach ($name in $zip, "$zip.sha256") {
-            $out = Join-Path $download $name
-            if ($ArtifactDir) { Copy-Item -Force (Join-Path $ArtifactDir $name) $out }
-            else { Invoke-WebRequest -UseBasicParsing "https://github.com/$Repo/releases/download/v$Version/$name" -OutFile $out }
+        if ($ArtifactDir) {
+            foreach ($name in $zip, "$zip.sha256") { Copy-Item -Force (Join-Path $ArtifactDir $name) (Join-Path $download $name) }
+            $expected = ((Get-Content -Raw (Join-Path $download "$zip.sha256")).Trim() -split '\s+')[0].ToLowerInvariant()
+        } else {
+            # No progress bar: Windows PowerShell 5.1 downloads many times slower with one.
+            $ProgressPreference = 'SilentlyContinue'
+            foreach ($name in 'SHA256SUMS', $zip) {
+                try { Invoke-WebRequest -UseBasicParsing "$base/$name" -OutFile (Join-Path $download $name) }
+                catch { throw "could not download $name from ${base}: $($_.Exception.Message)" }
+            }
+            $line = @(Get-Content (Join-Path $download 'SHA256SUMS') | Where-Object { ($_ -split '\s+')[-1].TrimStart('*') -eq $zip })
+            if ($line.Count -ne 1) { throw "SHA256SUMS at $base lists no $zip" }
+            $expected = ($line[0].Trim() -split '\s+')[0].ToLowerInvariant()
         }
-        $expected = ((Get-Content -Raw (Join-Path $download "$zip.sha256")).Trim() -split '\s+')[0].ToLowerInvariant()
         $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $download $zip)).Hash.ToLowerInvariant()
         if ($expected -ne $actual) { throw "checksum mismatch for ${zip}: expected $expected, got $actual" }
         Write-Host "    sha256 ok: $zip"
@@ -285,10 +302,11 @@ if ($BinDir) {
         }
         $unpack = Join-Path $download $app
         Expand-Archive -Force -Path (Join-Path $download $zip) -DestinationPath $unpack
+        # Running the same version again (the one line, run twice): Windows cannot replace a
+        # program that runs, so ours stop before its copy is replaced.
+        Stop-OurLink
+        Stop-OurBroker
         Get-ChildItem -Recurse -File -Path $unpack -Include $exes | ForEach-Object { Copy-Item -Force $_.FullName $dest }
-        # The release archive carries the pack as fonts\ beside the binary (dist's include).
-        $pack = Get-ChildItem -Recurse -File -Path $unpack -Filter 'fonts.json' | Select-Object -First 1
-        if ($pack) { Install-FontPack $pack.DirectoryName $dest } else { Install-FontPack '' $dest }
     }
 }
 foreach ($exe in $exes) {
@@ -451,6 +469,15 @@ if ($RegisterClaudeCode) {
     } else {
         Write-Host '    claude is not on PATH; skipped'
     }
+}
+
+# ---------------------------------------------------------------- AI clients
+# The one line ends with `devagotchi setup`: every AI client found here gets the MCP server
+# `devagotchi`. Not finding one is said, not fatal: the machine is installed.
+if ($OneLine) {
+    Step 'Your AI clients (devagotchi setup)'
+    & $mcpExe setup
+    if ($LASTEXITCODE -ne 0) { Write-Host "    setup did not finish (above); once your AI client is installed, run: & `"$mcpExe`" setup" }
 }
 
 Step 'Done'

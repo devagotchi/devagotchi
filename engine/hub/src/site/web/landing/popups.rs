@@ -66,7 +66,7 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
         &[
             (
                 &["machines"],
-                "Every machine your AI can work on, and whether its link is connected. It starts here.",
+                "Every machine your AI can work on, and whether its broker answers. It starts here.",
             ),
             (
                 &["machine_inspect"],
@@ -153,6 +153,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
             (
                 &["get_recent_tool_calls", "get_usage_stats"],
                 "Your own recent calls and how they went, so an AI picks up where it was. Never anyone else's.",
+            ),
+            (
+                &["diagnostics_get"],
+                "Reads the diagnostics you exported, secrets already taken out, so an AI can tell where a call went slow or wrong.",
             ),
             (
                 &["get_config", "set_config_value"],

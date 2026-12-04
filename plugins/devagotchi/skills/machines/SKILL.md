@@ -11,8 +11,9 @@ and jobs belong to the machine's broker, so they outlive this conversation.
 ## Start
 
 - Call `machines` first: it says what you can reach and which machines are online. Online
-  means the machine's link is connected, not that its broker answers: `machine_inspect`
-  asks the broker itself, within 3 seconds. `whoami` says who you are signed in as.
+  means the machine's broker answered just now; `link_up_broker_silent` means its link is
+  connected but its broker did not answer: follow its `next`. `machine_inspect` asks the
+  broker what it can do, within 3 seconds. `whoami` says who you are signed in as.
 - No machine yet? Call `machine_add` and give the person its one line for their system (or
   run it yourself if you have a shell on that computer).
 

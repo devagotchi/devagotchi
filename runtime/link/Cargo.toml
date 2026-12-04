@@ -18,6 +18,9 @@ path = "src/lib.rs"
 [dependencies]
 devagotchi-contracts = { workspace = true }
 devagotchi-ipc = { workspace = true }
+# A call's request id and hops, and the link's JSON-lines log (dev build and diagnostics, D2).
+devagotchi-diagnostics = { workspace = true }
+tracing = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

@@ -10,21 +10,19 @@ pub struct ReadFileInput {
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of the file.
     pub path: String,
-    /// Byte offset to start at; negative counts back from the end (a tail). Default 0.
-    /// With a positive `start_line`: the `next_offset` that came with that `next_line`, so
-    /// the line is not searched for again. A document: the first page, row or block, from 0.
+    /// Byte offset to start at; negative counts back from the end. With `start_line`: the
+    /// `next_offset` that came with it. A document: the first page, row or block, from 0.
     #[serde(default)]
     pub offset: i64,
-    /// Bytes to read, 1..=24576 (default 24576). Read on from `next_offset` for more.
+    /// Bytes to read, 1..=24576 (default 8192). Read on from `next_offset` for more.
     #[serde(default = "devagotchi_contracts::default_file_read_bytes")]
     pub max_bytes: usize,
     /// Read by lines instead of bytes: the 1-based line to start at, or negative to count
     /// back from the end (-50: the last 50 lines). `offset` is then not used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_line: Option<i64>,
-    /// With `start_line`: how many lines, 1..=5000 (default 1000; from a negative
-    /// `start_line`, the lines to the end). Never more than `max_bytes` of text. A document:
-    /// how many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
+    /// With `start_line`: lines to read, 1..=5000 (default 1000), within `max_bytes`. A document:
+    /// pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_count: Option<u32>,
     /// A .pdf, .xlsx or .docx: `auto` (default; a page's text when it has usable text, else
@@ -57,12 +55,18 @@ pub struct ListDirectoryInput {
     /// Where to go on from: the previous page's `next_cursor`. Absent for the first page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    /// `concise` (default) leaves out modified times; `full` keeps them.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: devagotchi_contracts::AnswerDetail,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WriteFileInput {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -90,7 +94,7 @@ pub struct WriteFileInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EditFileInput {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -114,10 +118,16 @@ pub struct ReadFilesInput {
     pub machine: String,
     /// Paths (absolute, `~/...`, or relative to the workspace) of the files, 1 to 20.
     pub paths: Vec<String>,
-    /// Bytes to read from the start of each, 1 to 24576 (default 24576). Read on from a
+    /// Bytes to read from the start of each, 1 to 24576 (default 8192). Read on from a
     /// file's `next_offset` with read_file.
     #[serde(default)]
     pub max_bytes_each: Option<usize>,
+    /// `concise` (default) leaves out each file's modified time and identity; `full` keeps them.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: devagotchi_contracts::AnswerDetail,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -136,12 +146,11 @@ pub struct PathOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MoveFileInput {
-    /// Move only if the regular source file still has this whole-file SHA-256.
-    /// Required for account-backed grant execution; omitted local moves keep their
-    /// existing file/directory/link behavior.
+    /// Move only if the source file still has this whole-file SHA-256. Required on a hub with
+    /// accounts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -160,7 +169,7 @@ pub struct MoveFileInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct DirectoryOnMachine {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -177,6 +186,13 @@ pub struct ImageOnMachine {
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of a PNG, JPEG, GIF or WebP image, up to 3.75 MB.
     pub path: String,
+    /// Most visual tokens it may cost, 1..=4784 (default 1568; 4784 with `fidelity: high`): a
+    /// larger image is scaled down, never up.
+    #[serde(default)]
+    pub max_tokens: Option<u64>,
+    /// `high`: sized for a model that reads high-resolution images (2576 px on a side).
+    #[serde(default)]
+    pub fidelity: devagotchi_contracts::ImageFidelity,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]

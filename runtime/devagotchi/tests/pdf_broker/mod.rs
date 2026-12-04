@@ -1,5 +1,5 @@
 //! What the document tests share: a broker whose render child is this binary
-//! (`devagotchi render`) with the font pack committed in the repository, and a PNG to show.
+//! (`devagotchi render`), whose font pack is built in, and a PNG to show.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -9,14 +9,12 @@ use devagotchi_machine_engine::broker::{Broker, BrokerConfig, ExecPolicy};
 
 /// A granted broker over `workspace` whose document jobs run this binary's `render`.
 pub fn broker(workspace: &Path) -> Arc<Broker> {
-    let mut config: BrokerConfig = serde_json::from_value(serde_json::json!({
+    let config: BrokerConfig = serde_json::from_value(serde_json::json!({
         "workspace": workspace.display().to_string(),
         "exec_policy": "granted",
     }))
     .unwrap();
     assert_eq!(config.exec_policy, ExecPolicy::Granted);
-    let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine/documents/fonts");
-    config.documents.fonts_dirs = vec![dunce::canonicalize(pack).unwrap().display().to_string()];
     let broker = Broker::open(config, &devagotchi_ipc::private_test_state(workspace)).unwrap();
     broker.render_with(
         PathBuf::from(env!("CARGO_BIN_EXE_devagotchi")),

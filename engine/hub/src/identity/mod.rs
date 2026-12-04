@@ -27,8 +27,10 @@
 //!   what it holds, the decisions and the one transaction (`accounts::merge`, through
 //!   `service::move_guest`), offered when a guest's browser proves a sign-in of another
 //!   account (`web::move_guest`).
-//! - The typed API (`http`, `.ai/patterns/api.md`): `GET /api/v1/identity/consent`, and
-//!   `GET` and `POST /api/v1/identity/move-guest`.
+//! - The typed API (`http`, `.ai/patterns/api.md`): `GET /api/v1/identity/consent` (the
+//!   approval screen's, `consent`), `GET` and `POST /api/v1/identity/move-guest`, and the
+//!   connected apps (`apps`): `GET /api/v1/identity/apps`, `POST .../apps/scopes` and
+//!   `POST .../apps/end`.
 //! - `devagotchi hub owner` and `devagotchi hub connect-nomen` (`crate::lib`).
 //!
 //! # Settings
@@ -43,10 +45,12 @@
 //! words), `crate::notify::mail` (sign-in links), `crate::ops` (milestones), `crate::config`.
 
 pub mod accounts;
+pub mod apps;
 pub mod auth;
 pub(crate) mod bearer;
 pub(crate) mod cli;
 pub mod connect;
+pub mod consent;
 pub(crate) mod http;
 pub mod model;
 pub mod nomen;

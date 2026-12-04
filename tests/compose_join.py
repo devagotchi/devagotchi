@@ -5,9 +5,10 @@ Runs against a deploy/compose stack already up from the hub image this commit bu
 (`DEVAGOTCHI_HUB_TENANCY=single`) with no `downloads` anywhere in its config or environment
 (image.yml, `hub image / build`). Then, on this runner, as a person would:
 
-1. `/healthz` reports the builds the image carries (its VERSION, six files), and `/dist`
+1. `/healthz` reports the builds the image carries (its VERSION, nine files), and `/dist`
    serves every file `SHA256SUMS` lists with that checksum: the Linux archive holds the
-   `devagotchi` binary and the Windows zip `devagotchi.exe`, for x86_64 and ARM64.
+   `devagotchi` binary (Linux and macOS) and the Windows zip `devagotchi.exe`, for x86_64 and
+   ARM64.
 2. The owner claims this environment with its host-issued link and a local password.
    Their AI client connects (dynamic registration, Connect, PKCE) and calls
    `machine_add`. The Windows line's script names the checksum of both Windows builds and
@@ -53,10 +54,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from operator_browser import Person, call  # noqa: E402
 from compose_join_access import approve, owner_cookie, register  # noqa: E402
+from mcp_payload import payload
 
 ARCHIVES = {
     "devagotchi-x86_64-unknown-linux-gnu.tar.xz": "devagotchi",
     "devagotchi-aarch64-unknown-linux-gnu.tar.xz": "devagotchi",
+    "devagotchi-aarch64-apple-darwin.tar.xz": "devagotchi",
+    "devagotchi-x86_64-apple-darwin.tar.xz": "devagotchi",
     "devagotchi-x86_64-pc-windows-msvc.zip": "devagotchi.exe",
     "devagotchi-aarch64-pc-windows-msvc.zip": "devagotchi.exe",
 }
@@ -111,7 +115,7 @@ def online(person: Person, name: str, seconds: int = 180) -> None:
     while True:
         result = person.tool("machines")
         assert not result.get("isError"), result
-        listed = result["structuredContent"]["machines"]
+        listed = payload(result)["machines"]
         if any(m["name"] == name and m["status"] == "online" for m in listed):
             return
         if time.monotonic() > deadline:
@@ -122,15 +126,15 @@ def online(person: Person, name: str, seconds: int = 180) -> None:
 def command(person: Person, name: str) -> None:
     ran = person.tool("run", {"machine": name, "command": f"echo hi-from-{name}"})
     assert not ran.get("isError"), ran
-    assert ran["structuredContent"]["state"] == "succeeded", ran
-    assert ran["structuredContent"]["output"].strip() == f"hi-from-{name}", ran
+    assert payload(ran)["state"] == "succeeded", ran
+    assert payload(ran)["output"].strip() == f"hi-from-{name}", ran
 
 
 def docker_leg(person: Person, hub: str, version: str) -> None:
     """5. The Docker line leaves a running machine, and a second `up -d` changes nothing."""
     added = person.tool("machine_add", {"name": "docked"})
     assert not added.get("isError"), added
-    machine = added["structuredContent"]
+    machine = payload(added)
     code = machine["code"]
     assert machine["docker"] == (
         f"curl -fsSL {hub}/join/{code}.compose.yml -o compose.yml && docker compose -f compose.yml up -d"
@@ -156,7 +160,7 @@ def docker_leg(person: Person, hub: str, version: str) -> None:
         online(person, "docked")
         approve(person, "docked")
         command(person, "docked")
-        listed = person.tool("machines")["structuredContent"]["machines"]
+        listed = payload(person.tool("machines"))["machines"]
         assert any(m["name"] == "docked" and m["status"] == "online" for m in listed), listed
         ok("the Docker machine is online and the AI ran a command on it")
 
@@ -176,7 +180,7 @@ def docker_leg(person: Person, hub: str, version: str) -> None:
         refused = person.tool("machine_update", {"machine": "docked"})
         assert refused.get("isError"), refused
         assert "container:" in json.dumps(refused), refused
-        listed = person.tool("machines")["structuredContent"]["machines"]
+        listed = payload(person.tool("machines"))["machines"]
         docked = next(m for m in listed if m["name"] == "docked")
         assert docked["status"] == "online" and not docked.get("update"), docked
         ok("machine_update on the Docker machine is refused as a container's; no update started")
@@ -199,18 +203,19 @@ def main() -> int:
 
     # 1. The builds the image carries, with nothing configured.
     health = json.loads(reachable(hub))
-    assert health["downloads"] == {"version": args.version, "files": 6}, health["downloads"]
+    assert health["downloads"] == {"version": args.version, "files": 9}, health["downloads"]
     sums = {}
     for line in get(f"{hub}/dist/SHA256SUMS").decode().splitlines():
         digest, name = line.split()
         sums[name] = digest
-    assert set(sums) == set(ARCHIVES) | {"install-devagotchi.sh", "install-devagotchi.ps1"}, sums
+    assert set(sums) == set(ARCHIVES) | {"install-devagotchi.sh", "install-devagotchi-macos.sh",
+                                         "install-devagotchi.ps1"}, sums
     for name, digest in sums.items():
         data = get(f"{hub}/dist/{name}")
         assert hashlib.sha256(data).hexdigest() == digest, name
         if name in ARCHIVES:
             assert ARCHIVES[name] in names_in(name, data), (name, names_in(name, data))
-    ok(f"the image's hub hands out {args.version} with nothing configured: six files, each as listed")
+    ok(f"the image's hub hands out {args.version} with nothing configured: nine files, each as listed")
 
     # 2. A person's AI connects and adds a machine; the Windows line is ready to run.
     owner_link = subprocess.run([
@@ -222,7 +227,7 @@ def main() -> int:
     ok("the self-hosted owner claimed the environment and connected the AI with PKCE")
     added = person.tool("machine_add", {"name": "joined"})
     assert not added.get("isError"), added
-    machine = added["structuredContent"]
+    machine = payload(added)
     # The person's own lines carry no code: the machine shows one to approve on /device.
     assert machine["linux"] == f"curl -fsSL {hub}/add/joined | sh", machine
     assert machine["windows"] == f"irm {hub}/add/joined.ps1 | iex", machine
@@ -253,7 +258,7 @@ def main() -> int:
     current = subprocess.run(["sudo", "readlink", "/opt/devagotchi/current"],
                              capture_output=True, text=True, check=True).stdout.strip()
     assert current == f"versions/{args.version}", current
-    listed = person.tool("machines")["structuredContent"]["machines"]
+    listed = payload(person.tool("machines"))["machines"]
     assert any(m.get("status") == "online" for m in listed), listed
     ok(f"the machine is online, runs {args.version}, and the AI ran a command on it")
 

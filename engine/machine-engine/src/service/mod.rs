@@ -4,10 +4,10 @@
 use std::{ffi::OsString, path::PathBuf, process::ExitCode};
 
 pub mod background;
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 mod wire;
 
-pub const USAGE: &str = "Usage: devagotchi broker run --state-dir ABS_PATH --config ABS_JSON\n\nStarts a private per-user local broker. The state parent directory must exist.\nExecutable grants authorize process execution as your OS user, not a sandbox.\nThe ready line names the endpoint clients pass to `devagotchi mcp --socket`: a Unix socket path\non Linux, or a \\\\.\\pipe\\ named-pipe path on Windows; the same endpoint is written to\n<state>/endpoint for `devagotchi mcp` to find on its own. The macOS provider is pending.";
+pub const USAGE: &str = "Usage: devagotchi broker run --state-dir ABS_PATH --config ABS_JSON\n\nStarts a private per-user local broker. The state parent directory must exist.\nExecutable grants authorize process execution as your OS user, not a sandbox.\nThe ready line names the endpoint clients pass to `devagotchi mcp --socket`: a Unix socket path\non Linux and macOS, or a \\\\.\\pipe\\ named-pipe path on Windows; the same endpoint is written to\n<state>/endpoint for `devagotchi mcp` to find on its own.";
 
 /// The file beside the socket that names the endpoint, for clients that know only the
 /// state directory (`devagotchi mcp` with no `--socket`).
@@ -68,16 +68,19 @@ pub fn serve_blocking(state: PathBuf, config: PathBuf) -> Result<(), Box<dyn std
     runtime.block_on(serve(state, config))
 }
 
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 pub async fn serve(_state: PathBuf, _config: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
-    Err("unsupported_platform: native execution providers exist for Linux and Windows; the macOS provider is pending".into())
+    Err(
+        "unsupported_platform: native execution providers exist for Linux, macOS and Windows only"
+            .into(),
+    )
 }
 
 /// Operating-system requests to stop, besides Ctrl+C.
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 struct Termination(tokio::signal::unix::Signal);
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 impl Termination {
     fn new() -> std::io::Result<Self> {
         tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).map(Self)
@@ -120,7 +123,7 @@ impl Termination {
 /// Serve one broker: bind the endpoint, open the journal, answer IPC until Ctrl+C or a
 /// termination signal, then settle the jobs. The endpoint is also written to
 /// `<state>/endpoint` once bound.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub async fn serve(state: PathBuf, config_path: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     use crate::broker::{Broker, BrokerConfig};
     use devagotchi_contracts::*;
@@ -143,6 +146,10 @@ pub async fn serve(state: PathBuf, config_path: PathBuf) -> Result<(), Box<dyn s
     // Bind before opening the journal, so a foreign endpoint prevents reconciliation.
     let mut listener = guard.bind().await?;
     let broker = Broker::open_at(config, &state, Some(config_path))?;
+    // Its JSON-lines log, a file a day in `<state>/logs` (dev build and diagnostics, D1).
+    if let Err(why) = devagotchi_diagnostics::logs::init("broker", &state) {
+        eprintln!("devagotchi broker: no JSON-lines log: {why}");
+    }
     write_endpoint_file(&state, guard.endpoint());
     eprintln!("devagotchi broker ready: {}", guard.endpoint().display());
 
@@ -182,7 +189,7 @@ pub async fn serve(state: PathBuf, config_path: PathBuf) -> Result<(), Box<dyn s
 }
 
 /// Best effort, owner-only: a stale file only ever points at an endpoint that refuses.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn write_endpoint_file(state: &std::path::Path, endpoint: &std::path::Path) {
     let path = state.join(ENDPOINT_FILE);
     let tmp = state.join(".endpoint.tmp");

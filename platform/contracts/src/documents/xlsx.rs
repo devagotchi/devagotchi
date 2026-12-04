@@ -19,9 +19,8 @@ pub struct XlsxReadInput {
     /// The sheet to read, by name (default the first). A sheet named in `range` wins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<String>,
-    /// The cells to read: `Sheet!A1:C10`, `'My sheet'!B2:D40`, `A1:C10` (in `sheet`), or a
-    /// sheet's name alone for the whole sheet. Default: the whole sheet, from A1 to its last
-    /// cell.
+    /// The cells to read: `Sheet!A1:C10`, `A1:C10` (in `sheet`) or a sheet's name; default the
+    /// whole sheet.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub range: Option<String>,
     /// The first row of the range to read, counted from 0 (default 0).
@@ -30,17 +29,15 @@ pub struct XlsxReadInput {
     /// How many rows to read, 1..=1000 (default 100). `next_offset` says where to go on.
     #[serde(default = "default_xlsx_read_rows")]
     pub length: u32,
-    /// What a formula cell shows: its `cached` value (the default: what the file last
-    /// computed), its `formulas` text (`=SUM(A1:A3)`), or `both` (values in `rows`, formulas
-    /// listed in `formulas`).
+    /// A formula cell's `cached` value (default: what the file last computed), its `formulas` text,
+    /// or `both` (values in `rows`, formulas in `formulas`).
     #[serde(default)]
     pub values: XlsxValues,
     /// How a date shows: `iso` (`2026-12-02`, `2026-12-02T09:30:00`; the default) or `serial`
     /// (Excel's day number, `46358`).
     #[serde(default)]
     pub dates: XlsxDates,
-    /// The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the read may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -157,9 +154,8 @@ pub struct XlsxWriteInput {
     /// sheet the CSV fills.
     #[serde(default)]
     pub sheets: Vec<XlsxSheetRows>,
-    /// A CSV file (UTF-8, RFC 4180) whose rows fill the workbook's one sheet, for content
-    /// larger than one call carries. Its cells are text, numbers where a cell is a plain
-    /// number, and formulas where one starts with `=` (unless `literal_strings`).
+    /// A CSV file (UTF-8) whose rows fill the workbook's one sheet, for content larger than one
+    /// call carries; a cell starting with `=` is a formula unless `literal_strings`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_path: Option<String>,
     /// Write text starting with `=` as text, never as a formula.
@@ -171,8 +167,7 @@ pub struct XlsxWriteInput {
     /// The SHA-256 the existing file was read at: a file changed since is not replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the write may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -185,9 +180,8 @@ pub struct XlsxWriteInput {
 pub struct XlsxEditInput {
     /// The workbook to change (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// Where the rows go: `Sheet!B2` (from that cell), `Sheet!A1:C10` (from its first cell,
-    /// and no row or column past it), or a sheet's name alone (from A1). Quote a name with
-    /// spaces: `'My sheet'!A1`.
+    /// Where the rows go: `Sheet!B2`, `Sheet!A1:C10` (no row or column past it) or a sheet's name
+    /// (from A1); quote a name with spaces: `'My sheet'!A1`.
     pub range: String,
     /// The rows to write, from the range's first cell. A value replaces the cell's value and
     /// keeps its style; null empties a cell, keeping its style.
@@ -205,8 +199,7 @@ pub struct XlsxEditInput {
     /// edited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the edit may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }

@@ -19,7 +19,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         let added = hub
             .call(&mut person, "machine_add", json!({ "name": name }))
             .await;
-        let added = &added["structuredContent"];
+        let added = &devagotchi_mcp::outputs::payload_of(&added);
         let stored = added["manual"]
             .as_str()
             .unwrap()
@@ -39,7 +39,8 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         .call(&mut person, "board_bind", json!({ "project": "fills" }))
         .await;
     assert!(!refused(&bound), "{bound}");
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     let subject = who["subject"].as_str().unwrap();
     let board = hub
         .hub
@@ -62,15 +63,20 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         )
         .await;
     assert!(refused(&ran), "{ran}");
-    assert_eq!(ran["structuredContent"]["code"], "not_granted", "{ran}");
-    let first = hub
-        .call(
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&ran)["code"],
+        "not_granted",
+        "{ran}"
+    );
+    let first = devagotchi_mcp::outputs::payload_of(
+        &hub.call(
             &mut person,
             "board_create",
             json!({ "project": "fills", "title": "after web-1" }),
         )
-        .await["structuredContent"]
-        .clone();
+        .await,
+    )
+    .clone();
     assert_eq!(first["machine"], "web-1", "{first}");
     assert_eq!(first["repo"], "https://github.com/x/y");
     // A hub-connected AI's token names no seat of its own: it is the account's "ai".
@@ -82,8 +88,8 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         "{first}"
     );
 
-    let given = hub
-        .call(
+    let given = devagotchi_mcp::outputs::payload_of(
+        &hub.call(
             &mut person,
             "board_create",
             json!({
@@ -91,8 +97,9 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
                 "repo": "https://github.com/a/b", "agent": "codex", "session": "s-9",
             }),
         )
-        .await["structuredContent"]
-        .clone();
+        .await,
+    )
+    .clone();
     assert_eq!(given["machine"], "other");
     assert_eq!(given["repo"], "https://github.com/a/b");
     assert_eq!(given["agent"], "codex");
@@ -106,15 +113,20 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         )
         .await;
     assert!(refused(&ran), "{ran}");
-    assert_eq!(ran["structuredContent"]["code"], "not_granted", "{ran}");
-    let second = hub
-        .call(
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&ran)["code"],
+        "not_granted",
+        "{ran}"
+    );
+    let second = devagotchi_mcp::outputs::payload_of(
+        &hub.call(
             &mut person,
             "board_create",
             json!({ "project": "fills", "title": "after both" }),
         )
-        .await["structuredContent"]
-        .clone();
+        .await,
+    )
+    .clone();
     assert!(
         second["machine"].is_null(),
         "two machines: none is guessed: {second}"
@@ -136,8 +148,8 @@ async fn ticket_results_match_their_schemas_with_anchors_present_and_absent() {
         .call(&mut person, "board_bind", json!({ "project": "anchors" }))
         .await;
     assert!(!refused(&bound), "{bound}");
-    let anchored = hub
-        .call(
+    let anchored = devagotchi_mcp::outputs::payload_of(
+        &hub.call(
             &mut person,
             "board_create",
             json!({
@@ -146,20 +158,22 @@ async fn ticket_results_match_their_schemas_with_anchors_present_and_absent() {
                 "session": "s-1", "fingerprint": "fp-1",
             }),
         )
-        .await["structuredContent"]
-        .clone();
+        .await,
+    )
+    .clone();
     assert_eq!(anchored["machine"], "web-1", "{anchored}");
     assert_eq!(anchored["environment"], "prod");
     assert_eq!(anchored["fingerprint"], "fp-1");
     let id = anchored["id"].as_str().unwrap().to_string();
-    let plain = hub
-        .call(
+    let plain = devagotchi_mcp::outputs::payload_of(
+        &hub.call(
             &mut person,
             "board_create",
             json!({ "project": "anchors", "title": "plain" }),
         )
-        .await["structuredContent"]
-        .clone();
+        .await,
+    )
+    .clone();
     assert!(plain["machine"].is_null(), "{plain}");
     for project_id in [&id, plain["id"].as_str().unwrap()] {
         let got = hub
@@ -187,13 +201,13 @@ async fn ticket_results_match_their_schemas_with_anchors_present_and_absent() {
         text.contains(&id) && !text.contains(plain["id"].as_str().unwrap()),
         "{text}"
     );
-    let updated = hub
+    let updated = devagotchi_mcp::outputs::payload_of(&hub
         .call(
             &mut person,
             "board_update",
             json!({ "project": "anchors", "id": id, "version": 1, "machine": "", "environment": "dev" }),
         )
-        .await["structuredContent"]
+        .await)
         .clone();
     assert!(
         updated["machine"].is_null(),

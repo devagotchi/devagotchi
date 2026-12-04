@@ -172,11 +172,33 @@ jobs:
           esac
           [ -n "$build" ] || { echo "no version in dist's plan" >&2; exit 1; }
           echo "DEVAGOTCHI_BUILD=$build" >> "$GITHUB_ENV"
+      # The UI's build, embedded in every released binary (engine/hub/build.rs,
+      # DEVAGOTCHI_UI_EMBED): each install serves the approval screen with nothing beside it.
+      # A hand edit dist keeps (allow-dirty). No dependency runs an install script (ui.yml).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: The UI's build, embedded in the binary
+        shell: bash
+        working-directory: ui
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
       - name: Build artifacts
         run: |
           # Actually do builds and make zips and whatnot
           dist build ${{ needs.plan.outputs.tag-flag }} --print=linkage --output-format=json ${{ matrix.dist_args }} > dist-manifest.json
           echo "dist ran successfully"
+      # Hand-added beyond dist's template (MAC7), before the attestation so it covers the
+      # signed archives: dist's profile strips after linking, which leaves the linker's ad-hoc
+      # signature invalid, and Apple silicon runs only signed code. Every Mach-O file in the
+      # macOS archives is signed again ad hoc and checked with `codesign --verify --strict`;
+      # their .sha256 and dist's manifest follow. No Developer ID, no notarization: a curl
+      # download is not quarantined (.ai/dev/plans/macos.md, MAC7).
+      - name: Sign the macOS binaries ad hoc and verify them
+        if: ${{ runner.os == 'macOS' }}
+        run: sh scripts/macos-sign-archives.sh target/distrib dist-manifest.json
       - name: Attest
         # Main and tags, never a pull request (which gets no id-token): scripts/fetch-main-build.sh
         # refuses a main build without its attestation.
@@ -251,14 +273,64 @@ jobs:
           path: |
             ${{ steps.cargo-dist.outputs.paths }}
             ${{ env.BUILD_MANIFEST_NAME }}
+  custom-release-installers:
+    # Hand-added beyond dist's template (free-edition D8): our own installers, the only way
+    # in (dist-workspace.toml `installers = []`), stamped with this build's version, and
+    # SHA256SUMS over every archive and the three installers (Linux, macOS, Windows), uploaded as `artifacts-build-installers`
+    # so install-check tests them and `host` publishes them beside dist's files. The one line
+    # per OS fetches them from releases/latest/download/.
+    needs:
+      - plan
+      - build-local-artifacts
+    runs-on: "ubuntu-22.04"
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The release's own version on a tag; main-<short> otherwise, as image.yml names a build.
+      - name: Version
+        id: version
+        env:
+          PLAN: ${{ needs.plan.outputs.val }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+        run: |
+          case $REF in
+            refs/tags/*) version=$(jq -r '.releases[0].app_version // empty' <<<"$PLAN") ;;
+            refs/heads/main) version="main-${SHA::7}" ;;
+            *) version="ci-${SHA::7}" ;;
+          esac
+          [ -n "$version" ] || { echo "no version in dist's plan" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: artifacts-build-local-*
+          path: ${{ runner.temp }}/dist
+          merge-multiple: true
+      - name: Stamp the installers and write SHA256SUMS
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          scripts/stage-downloads.sh --release "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/release"
+          mkdir -p "$RUNNER_TEMP/installers"
+          cp "$RUNNER_TEMP/release/install-devagotchi.sh" "$RUNNER_TEMP/release/install-devagotchi-macos.sh" \
+             "$RUNNER_TEMP/release/install-devagotchi.ps1" "$RUNNER_TEMP/release/SHA256SUMS" "$RUNNER_TEMP/installers/"
+      - name: "Upload artifacts"
+        uses: actions/upload-artifact@v7
+        with:
+          name: artifacts-build-installers
+          path: ${{ runner.temp }}/installers/
+          if-no-files-found: error
   custom-install-check:
-    # Hand-added beyond dist's template: it also needs build-global-artifacts, so the gate
-    # tests the very installers `host` publishes. Without it the gate would find no
-    # installers and fail, never pass untested.
+    # Hand-added beyond dist's template: it also needs build-global-artifacts and our
+    # installers, so the gate tests the very files `host` publishes. Without them the gate
+    # would find no installers and fail, never pass untested.
     needs:
       - plan
       - build-local-artifacts
       - build-global-artifacts
+      - custom-release-installers
     uses: ./.github/workflows/install-check.yml
     with:
       plan: ${{ needs.plan.outputs.val }}
@@ -287,9 +359,11 @@ jobs:
       - plan
       - build-local-artifacts
       - build-global-artifacts
+      - custom-release-installers
       - custom-install-check
-    # Only run if we're "publishing", and only if plan, local and global didn't fail (skipped is fine)
-    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && (needs.custom-install-check.result == 'skipped' || needs.custom-install-check.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success') }}
+    # Only run if we're "publishing", and only if plan, local and global didn't fail (skipped is fine).
+    # Hand-added: our installers must have been built, never skipped, for a release.
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && needs.custom-release-installers.result == 'success' && (needs.custom-install-check.result == 'skipped' || needs.custom-install-check.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success') }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     runs-on: "ubuntu-22.04"

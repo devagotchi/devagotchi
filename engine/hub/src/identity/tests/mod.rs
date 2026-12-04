@@ -1,3 +1,4 @@
+mod apps;
 mod consent;
 mod keys;
 mod me;

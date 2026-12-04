@@ -14,6 +14,9 @@ workspace = true
 [dependencies]
 devagotchi-contracts = { workspace = true }
 devagotchi-ipc = { workspace = true }
+# Request ids, hops and the JSON-lines log (dev build and diagnostics, D1).
+devagotchi-diagnostics = { workspace = true }
+tracing = { workspace = true }
 hex = { workspace = true }
 # The broker's SQLite journal.
 rusqlite = { workspace = true }
@@ -27,7 +30,7 @@ libc = { workspace = true }
 
 # The broker, journal, and execution lifecycle build where a native execution
 # provider exists.
-[target.'cfg(any(target_os = "linux", windows))'.dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 base64 = { workspace = true }
 dunce = { workspace = true }
 # Handle-relative file IO; 4.0.3 includes the trailing-slash confinement fix.

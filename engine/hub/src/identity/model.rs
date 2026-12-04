@@ -90,8 +90,9 @@ pub fn supported() -> Vec<&'static str> {
 /// The refusal a call outside its token's scopes gets, as a tool execution error.
 pub const SCOPE_MISSING: &str = "scope_missing";
 
-/// Where, on this hub, a person turns an app's switches on: the account's connected apps.
-pub const APPS_PATH: &str = "/account#apps";
+/// Where, on this hub, a person turns an app's switches on: their connected apps
+/// (`ui/src/routes/(app)/apps/`, `identity::apps`).
+pub const APPS_PATH: &str = "/apps";
 
 /// The words a person reads for one switch.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -175,6 +176,8 @@ pub const TOOLS: &[(&str, Needs)] = &[
     // The app's own calls, read back from the audit: they change nothing.
     ("get_recent_tool_calls", Always),
     ("get_usage_stats", Always),
+    // Your own diagnostics bundles: what you exported, read back.
+    ("diagnostics_get", Always),
     // machines.run
     ("run", Switch(MachinesRun)),
     ("operation_start", Switch(MachinesRun)),
@@ -269,72 +272,14 @@ pub fn needs(tool: &str) -> Option<Needs> {
         .map(|(_, needs)| *needs)
 }
 
-/// An authorization request, as the AI client sent it to `/oauth/authorize`: the input of
-/// the consent JSON as well, which the connect screen passes on unchanged. Unknown
-/// parameters are ignored, not refused: OAuth requires it of an authorization server
-/// (RFC 6749 §3.1), so this one input is open where G2 closes the others.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-pub struct AuthorizeQuery {
-    #[serde(default)]
-    pub response_type: Option<String>,
-    #[serde(default)]
-    pub client_id: Option<String>,
-    #[serde(default)]
-    pub redirect_uri: Option<String>,
-    #[serde(default)]
-    pub code_challenge: Option<String>,
-    #[serde(default)]
-    pub code_challenge_method: Option<String>,
-    #[serde(default)]
-    pub state: Option<String>,
-    /// Space-separated: the five ([`Scope`]), `offline_access`, or `mcp` for all five.
-    #[serde(default)]
-    pub scope: Option<String>,
-    #[serde(default)]
-    pub resource: Option<String>,
-}
-
-/// `GET /api/v1/identity/consent`: what the connect screen shows a person before they let
-/// an AI app in, and the choices it offers them.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-pub struct ConsentAnswer {
-    /// The name the app registered with: "Claude".
-    pub app: String,
-    /// Where approving sends the person back to: the app's redirect address's origin.
-    pub origin: String,
-    /// The account the app will act as, by its name; `null` when Connect makes a new one.
-    pub account: Option<String>,
-    /// One switch per scope the app asked for, each on to start with: the person can turn
-    /// any off, never one on that the app did not ask for.
-    pub scopes: Vec<ConsentScope>,
-    /// What the app can never do, whatever its switches say.
-    pub never: Vec<String>,
-    /// How long the connection may last.
-    pub session_hours: SessionHours,
-}
-
-/// One switch on the connect screen.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-pub struct ConsentScope {
-    pub id: Scope,
-    /// The switch's words.
-    pub label: String,
-    /// Its tooltip.
-    pub tip: String,
-    /// Whether it starts on.
-    pub on: bool,
-}
-
-/// The connection lengths offered, in hours, and the one chosen to start with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-pub struct SessionHours {
-    pub offered: Vec<u32>,
-    pub default: u32,
-}
+/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
+pub use super::apps::model::{
+    AppChanged, AppEnd, AppScopesSet, AppSwitch, ConnectedApp, ConnectedApps,
+};
+/// The consent JSON's wire types live in `identity::consent`; the codegen reads them here.
+pub use super::consent::{
+    ApprovalForm, AuthorizeQuery, ConsentAnswer, ConsentScope, FormField, SessionHours,
+};
 
 // Moving a guest account into a real one (`connect-scopes-and-guest-merge.md` §B).
 

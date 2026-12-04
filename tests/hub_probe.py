@@ -12,8 +12,8 @@ capabilities for its policy; operation_start of `git --version` on that broker s
 its output reads back; a broker the subject holds no grant for is refused with `not_granted`.
 With --expect-error CODE it instead checks that `machine_inspect` and one routed call to the
 broker fail with exactly CODE (a linked machine that is offline or revoked). With
---expect-inspect-error CODE the machine's link is up but its broker is not: `machines` still
-says online, and `machine_inspect` fails with CODE, within its bound. Exit 0 only when every
+--expect-inspect-error CODE the machine's link is up but its broker is not: `machines` says
+link_up_broker_silent (readiness P11), and `machine_inspect` fails with CODE, within its bound. Exit 0 only when every
 step holds.
 """
 import argparse
@@ -27,6 +27,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from mcp_payload import payload
 
 parser = argparse.ArgumentParser()
 parser.add_argument("base")
@@ -90,9 +91,9 @@ def rpc(method, params=None):
 
 def call(tool, arguments):
     result = rpc("tools/call", {"name": tool, "arguments": arguments})
-    structured = result.get("structuredContent")
-    if structured is None:
-        structured = json.loads(result["content"][0]["text"])
+    if "structuredContent" in result:
+        raise SystemExit(f"{tool}: the data travels once, as one text block: {result}")
+    structured = payload(result)
     return result.get("isError", False), structured
 
 
@@ -146,7 +147,7 @@ if args.expect_inspect_error:
     check("machine_inspect is bounded", time.monotonic() - began < 6, f"{time.monotonic() - began:.1f}s")
     is_error, seen = call("machines", {})
     mine = [m for m in seen.get("machines", []) if m.get("name") == args.broker] if not is_error else []
-    check("machines still says online: the link is up", len(mine) == 1 and mine[0].get("status") == "online",
+    check("machines says the link is up and the broker silent", len(mine) == 1 and mine[0].get("status") == "link_up_broker_silent",
           json.dumps(seen)[:200])
     sys.exit(1 if failures else 0)
 if args.expect_error:
@@ -164,7 +165,7 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
     "readOnlyHint" in t.get("annotations", {}) and "openWorldHint" in t.get("annotations", {})
     and (t["annotations"]["readOnlyHint"] or "destructiveHint" in t["annotations"]))]
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
-broker_tools = ["approval_request", "approval_wait", "connection_call", "connections", "create_directory", "delete_file", "dictionary_get", "edit_file", "get_config", "get_file_info", "get_recent_tool_calls",
+broker_tools = ["approval_request", "approval_wait", "connection_call", "connections", "create_directory", "delete_file", "diagnostics_get", "dictionary_get", "edit_file", "get_config", "get_file_info", "get_recent_tool_calls",
                 "get_usage_stats", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
                 "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_docx", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
@@ -181,7 +182,8 @@ is_error, seen = call("machines", {})
 mine = [m for m in seen.get("machines", []) if m.get("name") == args.broker] if not is_error else []
 check("machines lists the broker online", len(mine) == 1 and mine[0].get("status") == "online", json.dumps(seen)[:200])
 
-# Online is the link; machine_inspect asks the broker itself, which says only what its policy serves.
+# Online is a broker that answered the readiness probe; machine_inspect asks the broker what it
+# can do, and it says only what its policy serves.
 fields = {"api_version", "version", "os", "arch", "exec_policy", "shell_commands", "workspace_scope", "supported_requests"}
 account_only = {"config_set", "process_list", "process_kill", "url_read"}
 is_error, caps = call("machine_inspect", {"machine": args.broker})

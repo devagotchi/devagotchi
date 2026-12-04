@@ -15,7 +15,32 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
                 .register::<identity::MoveGuestConfirm>()
-                .register::<identity::MoveGuestReceipt>())
+                .register::<identity::MoveGuestReceipt>()
+                .register::<identity::ConnectedApps>()
+                .register::<identity::AppScopesSet>()
+                .register::<identity::AppEnd>()
+                .register::<identity::AppChanged>())
+        }
+        "ops" => {
+            use devagotchi_hub::api::models::ops;
+            Ok(specta::Types::default()
+                .register::<ops::TokensQuery>()
+                .register::<ops::TokensAnswer>()
+                .register::<ops::ToolListsAnswer>()
+                .register::<ops::CallQuery>()
+                .register::<ops::CallDetail>()
+                .register::<ops::DevStats>()
+                .register::<ops::DevStatsSet>()
+                .register::<ops::DiagnosticsExport>()
+                .register::<ops::DiagnosticsMade>())
+        }
+        "machines" => {
+            use devagotchi_hub::api::models::machines;
+            Ok(specta::Types::default()
+                .register::<machines::MachineAdd>()
+                .register::<machines::MachineAdded>()
+                .register::<machines::MachineReadyQuery>()
+                .register::<machines::MachineReady>())
         }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \

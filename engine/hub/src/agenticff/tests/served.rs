@@ -381,7 +381,10 @@ mod bound {
         let ask = json!({ "project": "shared" });
         let read = tool(&url, "tok-person", "board_settings", ask).await;
         assert_eq!(read["isError"], false, "{read}");
-        assert!(read["structuredContent"]["repo"].is_null(), "{read}");
+        assert!(
+            devagotchi_mcp::outputs::payload_of(&read)["repo"].is_null(),
+            "{read}"
+        );
         // And the member's own board is not the agent's to reach at all.
         let refused = tool(
             &url,

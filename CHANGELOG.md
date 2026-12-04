@@ -1,7 +1,8 @@
 # Changelog
 
 Releases are the operator's act: a tag `vX.Y.Z` on `main` runs `.github/workflows/release.yml`
-(cargo-dist: archives for x86_64/aarch64 Linux and Windows, installers, GitHub attestations).
+(cargo-dist: archives for x86_64/aarch64 Linux, macOS and Windows, GitHub attestations; our
+three installers and `SHA256SUMS` beside them).
 The version in `Cargo.toml` is bumped by the operator in the same commit as this file's next
 heading. Agents draft the fragments below; they never tag.
 
@@ -14,6 +15,176 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 ([.ai/project.json](.ai/project.json)); this tag is a public pre-release a solo user can
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
+
+### Every call followed hop by hop (increment 334, B8)
+
+- **One id per call, everywhere.** Each AI call gets a request id at the hub (or in
+  `devagotchi mcp`), carried to the machine's link, its broker and a document's render child.
+  Every process now writes a JSON-lines log, one file a day in `<state>/logs`, seven kept;
+  `DEVAGOTCHI_LOG=debug` raises the level.
+- **Where the time went.** Each hop of a call (hub, link, machine, broker, render) is timed and
+  shown in milliseconds beside its tokens on Ops > Tokens, and on the new Ops > Calls page.
+- **Dev stats.** One switch on Ops > Calls logs your calls in detail on the hub, the link and
+  the broker for 24 hours, then turns itself off; while it is on, a drawer at the foot of the
+  app lists your newest calls and their hops.
+- **The dev app.** A hub that is not a release installs as "Devagotchi Dev", beside the release
+  app; Ops > Calls and `/healthz` say the build and channel.
+- **Export diagnostics.** One button (or `devagotchi diag export` on a machine) makes one zip an
+  AI can read: logs, calls, usage and settings, every secret replaced with `<redacted>` and
+  counted. `diagnostics_get` lets an AI read it through the hub; `devagotchi diag check` says
+  what is wrong on a machine, one line each.
+
+### Friendly screens and real machine readiness (increment 334, B7)
+
+- **The approval screen is Svelte.** When an AI app connects, `/oauth/authorize` shows the
+  UI's screen: the app and the account, one switch per permission with a tooltip, what it can
+  never do in a popover, and 1, 8 or 24 hours (8 chosen). The hub still checks the request,
+  the origin of the answer and that the switches and a length came with it; the server-rendered
+  page is gone.
+- **Connected apps.** `/apps` lists the AI apps connected to your account, what each may do and
+  when its session ends. Turn a switch on or off (it holds from the app's next call) or end a
+  session now; each change is recorded on your account. An app refused a tool for a switch it
+  lacks is sent here.
+- **Add a machine, guided.** `/machines/add` asks which system, gives its one line to copy,
+  says to approve the code the machine prints, and watches until the machine is online.
+- **The screens are in the binary.** Released builds and the hub image carry the UI built in
+  (about 260 KB, embedded with `rust-embed`), so a hub installed with the one line serves the
+  approval screen with nothing beside it. `DEVAGOTCHI_HUB_UI` still overrides it for development; a hub built without its UI
+  says so on the approval page, with how to fix it.
+- **Online means ready.** A linked machine is `online` only when its broker answers a quick
+  capability probe within 2 seconds; with its link up and its broker silent, `machines` says
+  `link_up_broker_silent` and what to do.
+
+### The whole solo journey as one test (increment 333, plugins F7)
+
+- `tests/first_connect.py` walks what one person does, on this build, and CI's e2e job runs
+  it last on Linux, Windows and macOS: the README's one install line into a throwaway home
+  against the build staged as a release; a self-hosted hub claimed by its owner; an AI client
+  connecting as the plugin's connect skill does, signing in, then choosing 1 hour on the
+  approval page; that session's end enforced (moved into the past, the next call is refused
+  and the refresh says to sign in again); a machine added with the code-free `/add` line and
+  approved on `/device`; Desktop Commander's file, search, run, interactive and process tools
+  and the PDF, Excel and Word tools through the hub; and `get_usage_stats` and the ops token
+  API counting those calls. Each step prints PASS or FAIL with the answer that failed.
+
+### Every answer worth its tokens (increment 333, token economy TOK1 to TOK6)
+
+- **Measured.** Every tool call, through `devagotchi mcp` and through a hub, records what it
+  cost: the answer's bytes as sent, the arguments' bytes, the time, the answer's text in
+  estimated tokens (four characters a token) and its images in exact visual tokens.
+  `get_recent_tool_calls` shows each call's `cost`; `get_usage_stats` sums it per tool and in
+  all, and says what the surface's tool list and instructions cost. On a hub the cost is kept
+  beside the call's audit line in its memory, never in the hashed chain. A test per surface
+  holds the tool list and the instructions to a budget that only comes down.
+- **One payload per answer.** A tool's answer is one compact JSON text block and nothing
+  else: no `structuredContent` copy and no `outputSchema` (approved by the operator on
+  2026-12-02). A refusal is `isError: true` with its `{code, message}` in that block. A client
+  that read `structuredContent` reads the text block instead (`devagotchi login`'s client, the
+  probes); a hub from before this release still sends both. Answers and the tool list halve.
+- **A lean tool list.** Input schemas leave out `$schema`, `$defs` used once, integer formats
+  and `"default": null`; every description is at most 400 characters, search words first; the
+  server instructions are at most 2,000 characters and repeat no description; tools are listed
+  in one order, by name. `devagotchi mcp`'s list went from 142,702 to 56,703 bytes and its
+  instructions from 2,454 to 887; the hub's from 311,197 to about 123,000 and 5,118 to 1,958.
+- **Concise by default.** `operation_read`, `operation_get`, `list_directory`, `search_files`,
+  `search_start`, `search_read` and `read_multiple_files` take `detail: concise | full`.
+  Concise leaves out an output frame's base64 when its text is the same bytes, the job record
+  inside every output page, modified times and a file's name on each of its matches.
+  `read_file` reads 8 KiB by default (24 KiB at most), `run` returns the last 16 KiB of output,
+  and `read_multiple_files` holds 64 KiB in all. An answer that was cut says in `next` how much
+  is left and how to read it or narrow the call.
+- **Images by budget.** `read_image` scales an image over its budget down, never up:
+  `max_tokens` (default 1,568 visual tokens) or `fidelity: high` (4,784, 2,576 pixels on a
+  side). Its first block is JSON with the width, height, bytes and visual tokens, and the size
+  it was scaled from.
+
+- **See what your calls cost.** A hub's `/ops/tokens` page shows a signed-in person what
+  their own AI calls cost over the last hour, day or week: calls, estimated text tokens, exact
+  image tokens and bytes in all; each tool's share of the tokens, costliest first; each AI
+  session's calls; what each tool list and its instructions cost before the first call; and
+  any recent call opened to its arguments and answer as kept (secrets taken out, long text
+  cut), with its bytes, time and tokens. The numbers come from the hub's memory of its newest
+  1,000 calls, never from a provider. The page reads three typed endpoints under
+  `/api/v1/ops/` (`tokens`, `tool-lists`, `calls/{seq}`); each answers only for the person the
+  browser is signed in as.
+- The public reference MCP on the website answers in the same one compact JSON text block,
+  without a `structuredContent` copy.
+
+### A Mac installs, joins a hub and updates itself (increment 333, macOS MAC5 to MAC8)
+
+- The same line installs on a Mac: `curl -fsSL …/releases/latest/download/install-devagotchi.sh | sh`.
+  On Darwin the Linux installer's first part fetches the release's own macOS installer
+  (`install-devagotchi-macos.sh`, from `deploy/macos/install-devagotchi.sh`), checks it with
+  `shasum -a 256` against the release's `SHA256SUMS` and runs it. It is POSIX sh (macOS ships
+  bash 3.2), installs for the user with no sudo (`~/.local/share/devagotchi`, `~/.local/bin`),
+  and starts the broker and, once the Mac has joined a hub, the link as LaunchAgents in
+  `~/Library/LaunchAgents` (`com.devagotchi.broker`, `com.devagotchi.link`: `RunAtLoad`,
+  `KeepAlive`, `AbandonProcessGroup`), loaded with `launchctl bootstrap gui/<uid>`, restarted
+  with `launchctl kickstart -k` when their binaries change, removed with `bootout` by
+  `--uninstall`. A link the hub refused (exit 2) is unloaded, not restarted.
+- Updates on a Mac: the link writes `update-request.json` as on Linux; the
+  `com.devagotchi.update` LaunchAgent watches it (`WatchPaths`) and runs the installed
+  installer, which rolls back when the new build does not come up.
+- The hub's `/add` and `/join` lines are the same for Linux and macOS: their script picks the
+  Mac's installer and its `*-apple-darwin` archive on Darwin, checks them with `shasum`, needs
+  no `xz` (macOS's tar unpacks it) and refuses `sudo` on a Mac. `macos` is a machine OS for
+  workflows; "Connect a Mac" is a workflow, offered where the hub hands out a Mac build.
+- Releases carry `aarch64-apple-darwin` and `x86_64-apple-darwin` archives, built natively on
+  `macos-15` and `macos-15-intel`, each binary signed again ad hoc after dist's strip and
+  checked with `codesign --verify --strict` before the attestation. Not Developer ID signed or
+  notarized: a `curl` download is not quarantined, so Gatekeeper does not assess it.
+- CI: the install check runs the line on both Mac runners; host-install runs the macOS
+  installer for real on `macos-15` (`deploy/macos/ci-install-check.sh`, with a hub on
+  Homebrew's Postgres); e2e runs the broker, adapter and concurrent-file probes on `macos-15`.
+- Proven only by CI's macOS runners and a tagged release: no Mac was at hand.
+
+### The broker on macOS (increment 333, macOS MAC1 to MAC4)
+
+- The broker builds and runs on macOS (Apple silicon and Intel): commands, files, processes,
+  terminal sessions and the document tools, as on Linux. `devagotchi mcp` starts this user's
+  broker in the background there too, instead of answering `unsupported_platform`.
+- Linux and macOS share one POSIX core (`execution/platform/posix/`: the root's own process
+  group, `waitid` without reaping, `kill(-pgid)`, the pseudo-terminal, detached processes).
+  macOS waits for exits with kqueue (`EVFILT_PROC`, `NOTE_EXIT`), lists a group with libproc,
+  and names a held file with `fcntl(F_GETPATH)`, which answers its real path
+  (`/private/var/...`, the case it has on disk).
+- macOS does not enforce an address-space limit, so a document job's memory cap is a watchdog:
+  the broker adds up the physical footprint of the render child's group every 20 ms and kills
+  the group past the cap. An allocation can overshoot between two looks; the deadline and the
+  CPU limit stay the backstops.
+- A filesystem with no hard links is now recognised by macOS's own error numbers (`ENOTSUP`,
+  `EOPNOTSUPP`), not Linux's.
+- Installing and joining a Mac: the section above (MAC5 to MAC8). macOS is proven only by
+  CI's macOS runner; no Mac was at hand.
+
+### One install line per system; the fonts built into the binary (increment 333)
+
+- Install with one line, from the latest GitHub release (free-edition D8): Linux
+  `curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh`,
+  Windows (PowerShell)
+  `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`.
+  Each release publishes our installers (`install-devagotchi.sh`, `install-devagotchi.ps1`),
+  stamped with its version, and `SHA256SUMS` over every archive and both installers. Run with
+  no arguments, the installer installs that release for the user who runs it (no sudo, no
+  administrator), checks the archive against `SHA256SUMS`, starts the broker now and with the
+  computer, and runs `devagotchi setup` for every AI client it finds. cargo-dist's own shell
+  and PowerShell installers (`devagotchi-installer.sh`, `.ps1`) are gone: there is one way in.
+- Behaviour that changed with it: the program now lives where our installers put it (Linux
+  `~/.local/share/devagotchi`, linked on `~/.local/bin`; Windows `%LOCALAPPDATA%\Devagotchi`),
+  not in `~/.local/bin` alone, and the installers no longer edit shell startup files or the
+  user `Path`. The broker is the installer's service, started with the computer, with
+  `exec_policy` `account` as before. The Windows line runs in PowerShell only. `--version` from GitHub (both
+  installers) checks `SHA256SUMS` instead of each archive's `.sha256`, so it installs only
+  releases that have one.
+- `install-devagotchi.sh` run as `curl … | sh` works where `sh` is dash: its first part is
+  POSIX sh, and fetches its release's own copy (checked against `SHA256SUMS`) to run with bash,
+  so the self-update keeps a real file.
+- The font pack is built into the `devagotchi` binary (documents DOC1c): every way of getting it
+  (our installers, an archive unpacked by hand, the image, a self-update, a source build) can
+  write a PDF. `documents.fonts_dirs` in `broker.json` now adds packs to the built-in one and
+  never replaces it; a directory there that is not a pack is refused `fonts_missing`. The
+  installers, the release archives and the hub image no longer carry a `fonts/` directory, and
+  `DEVAGOTCHI_FONTS_DIR` and `/usr/share/devagotchi/fonts` are no longer looked at.
 
 ### read_file reads PDF, Excel and Word documents (increment 332)
 

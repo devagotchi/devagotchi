@@ -112,7 +112,7 @@ once every 14 days keeps its machine enrolled.
 | M1 | This spec and the path rows | none | operator decisions 2026-11-29; this PR | in review |
 | M2 | §A engine: tool → scope map, `scope` claim, filtered `tools/list`, `scope_missing`, `whoami`, consent JSON | plugins F3 | identity tests: a token without `machines.files` sees no file tools and gets `scope_missing` with `next`; a tool with no map row fails a test | implemented on `increment-309/connect-scopes` (notes below); CI not yet run |
 | M3 | §B engine: `move_guest` preview, confirm, conflicts, refusals, chain events | plugins F3 | identity tests: a guest with a machine, a client and a board moves into a real account; the AI's next refresh is B's; a clash writes nothing until chosen | implemented on `increment-310/guest-merge` (notes below); its Postgres tests run in CI |
-| M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | in progress: Tooltip, Popover and the move screen on `increment-311/move-guest-screen` (notes below) |
+| M4 | Screens: ColdLight Tooltip and Popover primitives, the glossary, `identity/connect`, connected apps, the move popup | plugins F3, M2, M3 | stories for every state (U7); the Rust Connect page deleted | implemented: Tooltip, Popover and the move screen on `increment-311/move-guest-screen`; the approval screen (Rust page deleted) and connected apps on `increment-334/friendly-screens` (notes below); their Postgres tests and the browser run only in CI |
 | M5 | Proof on the operator's own server and phone | M4 | the operator connects Claude with Files off, sees the refusal and turns it on; their guest connector moves into their own account and its machine stays online | pending |
 
 ### M2 notes (what the engine does, and what it left for later)
@@ -134,7 +134,7 @@ once every 14 days keeps its machine enrolled.
   a token without `agenticff` the same way. Other REST routes are not held to scopes yet.
 - Left for M4: rule 7 (changing an app's switches later, from the account's connected
   apps), with `notifications/tools/list_changed` when they change; `next` points at
-  `/account#apps`, which that screen makes real. Rule 8: the words are data in
+  `/account#apps`, which that screen makes real (now `/apps`: M4 notes, second part). Rule 8: the words are data in
   `identity/model.rs` (`WORDS`, `NEVER`), ready to move to content files.
 
 ### M3 notes (what the engine does, and what it left for later)
@@ -201,6 +201,55 @@ once every 14 days keeps its machine enrolled.
   way to: the move cookie opens nothing but the move, so the screen offers only "Not now" (the
   account page, still as the guest). Still to come in M4: the consent screen, the connected
   apps (rule 7), and deleting the Rust Connect page.
+
+### M4 notes, second part (`increment-334/friendly-screens`)
+
+- **The approval screen** is `ui/src/routes/oauth/authorize/`, served by the hub's own
+  `GET /oauth/authorize` once the request checks out (`web/oauth.rs` `authorize`): a request
+  that does not check out, someone who must sign in first and someone just signed in for it
+  are still answered there, and everyone else gets the UI build's page, private, with its CSP
+  `form-action 'self' <the app's origin>` (`web/ui_build/http.rs` `page_leading_to`). A hub
+  without the UI build answers 503 with what to do, never a grant without a screen.
+- The screen reads `identity_consent_get` for the same request and posts, as a browser form
+  (so the hub's redirect to the app is followed where the person is), exactly the form the
+  answer describes: `form.hidden` (the checked request and the `switches` field), one checkbox
+  per scope asked (`scopes[].field`, each with its ColdLight Tooltip), the session length
+  (`session_hours.field`, 1, 8 or 24, 8 chosen) and `decision` approve or deny. What the app can
+  never do is a Popover. `POST /oauth/authorize` is unchanged: origin checked, a form without
+  the switches or a length refused, never granted by default.
+- The consent wire types moved to `identity/consent/`, which builds the answer (`answer`);
+  the Rust HTML (`consent::switches`, `ai_session::choices`) is deleted. The tests that read the
+  page read the consent JSON now, and the UI fixture build carries `oauth/authorize.html`.
+- **Connected apps** (rule 7) are `identity/apps/`: `identity_apps_list`,
+  `identity_app_scopes_set` and `identity_app_end`, over token families
+  (`identity/apps/store.rs`). A change sets the claim on every token of the family at once
+  (the app's next call is held to it), or deletes the family; it needs this hub's origin, writes
+  a line on the account's chain (`client.switches`, `client.disconnected`) and the audit, and
+  answers what it recorded. The person may turn a switch back on (`Scopes::switched`): the
+  asked set is not stored, and every client asks for `mcp` today. The screen is `/apps`
+  (`ui/src/routes/(app)/apps/`), and `scope_missing`'s `next` points there (`APPS_PATH`).
+- **The UI is embedded in the binary** (decided 2026-12-02, as the font pack, DOC1c): every
+  install path must serve the approval screen. `rust-embed` (=8.14.0, MIT, the canonical
+  crate for it, the operator's choice of 2026-12-02 over the first hand-written
+  `include_bytes!` table) embeds the folder `engine/hub/build.rs` names: the build
+  `DEVAGOTCHI_UI_EMBED` names, checked to be one, else an empty folder, so a plain
+  `cargo build` compiles and embeds nothing. A release build carries the files; a debug build
+  reads the folder from disk at start (`rust-embed`'s default), so a fresh `npm run build`
+  shows on a restart without rebuilding. The release (`release.yml`), the hub image (the Dockerfile,
+  whose `/usr/share/devagotchi/ui` copy and `ui_build::BUILT_IN` are gone) and CI's e2e build
+  `ui/` first and embed it; e2e no longer sets `DEVAGOTCHI_HUB_UI`. The hub serves, in order:
+  `DEVAGOTCHI_HUB_UI` or `ui` in its config (a development override), the embedded build, else
+  none, and `/oauth/authorize` answers 503 saying the build has no UI and how to fix it
+  (`ui_build::load`). The embedded build is 262,568 bytes in 49 files today, the bytes it adds
+  to the binary; a release build was not run here. Tests: `web::ui_build` (a table held to what a
+  directory is, and the embedded build holding the approval screen and `/connect`, run here with
+  `DEVAGOTCHI_UI_EMBED` set) and `runtime/devagotchi/tests/embedded_ui.rs` (the binary alone, no
+  UI directory, serves both: Postgres and an embedded UI, so it runs in CI's e2e step with
+  `DEVAGOTCHI_TEST_REQUIRE_UI=1` and says SKIPPED here).
+- Not done: `notifications/tools/list_changed` when an app's switches change (rule 4): the
+  change holds from the next call, and a client sees the new list when it lists again. The
+  device page still has no switches. Nothing here ran against Postgres or in a browser on this
+  machine: `identity/tests/apps.rs` and the adapted consent tests run in CI's hub-postgres job.
 
 ## Risks and approved decisions
 

@@ -22,6 +22,9 @@ use crate::{
 };
 
 mod remote;
+mod traced;
+
+use traced::traced;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
@@ -153,6 +156,10 @@ async fn connect_with(
             Mode::Serve { updater, .. } => updater.kind().map(str::to_string),
             Mode::Enroll { .. } => None,
         },
+        trace: match &mode {
+            Mode::Serve { .. } => Some(devagotchi_contracts::TRACE_VERSION),
+            Mode::Enroll { .. } => None,
+        },
     };
     if let Err(why) = send(&mut sink, &hello, liveness.send).await {
         return Ended::Retry(why);
@@ -225,13 +232,13 @@ async fn connect_with(
                                     "link_busy",
                                     format!("this machine is already handling {limit} {}", if held { "waits" } else { "calls" }),
                                 ));
-                                let _ = answers.try_send(LinkFrame::Result { id, response: busy });
+                                let _ = answers.try_send(LinkFrame::Result { id, response: busy, hops: None });
                                 continue;
                             };
                             let broker = broker.clone();
                             tokio::spawn(async move {
-                                let response = handle(&broker, request).await;
-                                let _ = answers.send(LinkFrame::Result { id, response }).await;
+                                let (response, hops) = traced(&broker, request).await;
+                                let _ = answers.send(LinkFrame::Result { id, response, hops }).await;
                                 drop(slot);
                             });
                         }

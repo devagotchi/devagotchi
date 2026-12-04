@@ -34,8 +34,9 @@ pub const AI_CLIENT: &str = "ai_client";
 pub const AI_CLIENTS: [&str; 4] = ["claude", "chatgpt", "grok", "cursor"];
 /// The closing step: done when every step before it is.
 pub const DONE: &str = "done";
-/// What a machine step installs on: the hub's one-line joins.
-pub const MACHINE_OS: [&str; 4] = ["linux", "windows", "docker", "host"];
+/// What a machine step installs on: the hub's one-line joins. `linux` and `macos` share one
+/// line (`curl … | sh`), whose script picks its installer by `uname -s`.
+pub const MACHINE_OS: [&str; 5] = ["linux", "macos", "windows", "docker", "host"];
 
 /// The longest workflow id, and the most steps and workflows a site has.
 const ID_MAX: usize = 40;
@@ -242,8 +243,6 @@ pub struct WorkflowCopy {
     pub os_hint: BTreeMap<String, String>,
     /// The name a machine gets unless the AI or the person gives one (keys: [`MACHINE_OS`]).
     pub default_names: BTreeMap<String, String>,
-    /// Inline markup: why there is no Mac to pick.
-    pub mac: String,
     /// Inline markup: a hub that hands out no builds has no one-line install.
     pub no_downloads: String,
     /// Inline markup; `{os}`: a hub without a build for that OS.
@@ -394,7 +393,6 @@ impl Site {
             ("command_note".into(), &copy.command_note, vec![], true),
             ("name_label".into(), &copy.name_label, vec![], false),
             ("os_label".into(), &copy.os_label, vec![], false),
-            ("mac".into(), &copy.mac, vec![], true),
             ("no_downloads".into(), &copy.no_downloads, vec![], true),
             (
                 "no_build_for".into(),

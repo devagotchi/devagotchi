@@ -34,11 +34,10 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+from mcp_payload import payload
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-# The font pack every release archive carries (runtime/devagotchi/Cargo.toml, dist include).
-FONTS = ROOT / "engine" / "documents" / "fonts"
 WINDOWS = os.name == "nt"
 EXE = ".exe" if WINDOWS else ""
 
@@ -90,8 +89,6 @@ def lay_down(name, binary):
         archive = f"devagotchi-{target()}.zip"
         with zipfile.ZipFile(dist / archive, "w") as z:
             z.write(binary, "devagotchi.exe")
-            for font in sorted(f for f in FONTS.rglob("*") if f.is_file()):  # as dist lays it out: fonts/ beside the binary
-                z.write(font, Path("fonts", font.relative_to(FONTS)).as_posix())
     else:
         archive = f"devagotchi-{target()}.tar.xz"
         with tarfile.open(dist / archive, "w:xz", preset=0) as t:  # fast: debug builds are large
@@ -99,7 +96,6 @@ def lay_down(name, binary):
             info.mode = 0o755
             with open(binary, "rb") as f:
                 t.addfile(info, f)
-            t.add(str(FONTS), f"devagotchi-{target()}/fonts")
     shutil.copy(installer_path(), dist / installer_path().name)
     (dist / f"{archive}.sha256").write_text(f"{sha256(dist / archive)}  {archive}\n")
     (dist / "VERSION").write_text(f"{name}\n")
@@ -196,7 +192,7 @@ def call(tool, arguments, timeout=120):
     result = rpc(2, "tools/call", {"name": tool, "arguments": arguments})
     if "error" in result:
         raise SystemExit(f"{tool}: {result['error']}")
-    return result["result"].get("structuredContent") or {}
+    return payload(result["result"]) or {}
 
 
 def machine():
@@ -242,8 +238,6 @@ def install_windows(dist_a):
             stdin=subprocess.DEVNULL, stdout=log, stderr=log)  # a file: the broker inherits it
     check("the installer put ci-a in place and joined the hub", result.returncode == 0,
           (work / "install-a.log").read_text(errors="replace")[-2000:])
-    check("the archive's font pack is beside the binary",
-          (root / "versions" / "ci-a" / "share" / "devagotchi" / "fonts" / "fonts.json").is_file())
     # Then as logon starts them: stop the ones the installer started, run the Run entries.
     stop = (f"Get-CimInstance Win32_Process -Filter \"Name = 'devagotchi.exe'\" | Where-Object {{ $_.ExecutablePath -and "
             f"$_.ExecutablePath.StartsWith('{root}', [System.StringComparison]::OrdinalIgnoreCase) }} | "
@@ -270,8 +264,6 @@ def install_linux(dist_a):
                                 input=enroll_code() + "\n", text=True, stdout=log, stderr=log)
     check("the installer put ci-a in place and joined the hub", result.returncode == 0,
           (work / "install-a.log").read_text(errors="replace")[-2000:])
-    check("the archive's font pack is beside the binary",
-          Path("/opt/dvgupdate/versions/ci-a/share/devagotchi/fonts/fonts.json").is_file())
     unit = Path("/etc/systemd/system/devagotchi-update.path").read_text()
     check("devagotchi-update.path watches the link's request", "update-request.json" in unit, unit)
     return lambda: subprocess.run(["bash", str(installer_path()), "--uninstall", *LINUX_ACCOUNT])

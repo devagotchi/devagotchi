@@ -39,7 +39,7 @@ async fn labelled_restart(hub: &Hosted, ai: &mut Person, what: &str) -> Value {
             }),
         )
         .await;
-    answer["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&answer)
 }
 
 async fn run(store: Option<&str>) {
@@ -48,7 +48,11 @@ async fn run(store: Option<&str>) {
     let bound = hub
         .call(&mut alice, "board_bind", json!({ "project": "site" }))
         .await;
-    assert_eq!(bound["structuredContent"]["project"], "site", "{bound}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&bound)["project"],
+        "site",
+        "{bound}"
+    );
 
     // The AI asks; it waits for the person, and the approvals page names its kind.
     let first = restart(&hub, &mut alice).await;

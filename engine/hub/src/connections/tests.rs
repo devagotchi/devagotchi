@@ -163,7 +163,7 @@ async fn run(store: Option<&str>) {
     let listed = hub.call(&mut alice, "connections", json!({})).await;
     assert!(!refused(&listed), "{listed}");
     assert_eq!(
-        listed["structuredContent"]["connections"][0]["name"],
+        devagotchi_mcp::outputs::payload_of(&listed)["connections"][0]["name"],
         "resend"
     );
     assert!(!listed.to_string().contains(GOOD));
@@ -179,17 +179,15 @@ async fn run(store: Option<&str>) {
         )
         .await;
     assert!(!refused(&called), "{called}");
-    let answer = &called["structuredContent"];
+    let answer = &devagotchi_mcp::outputs::payload_of(&called);
     assert_eq!(answer["status"], 200, "{answer}");
     assert_eq!(answer["body"]["auth"], "Bearer [redacted]");
     assert_eq!(answer["body"]["path"], "/emails?dry+run=yes");
     // One audit line, outcome `ok`; the method, path and the service's status in the target
     // (AU1: a call made is never counted a failure).
     let whoami = hub.call(&mut alice, "whoami", json!({})).await;
-    let subject = whoami["structuredContent"]["subject"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let subject_payload = devagotchi_mcp::outputs::payload_of(&whoami);
+    let subject = subject_payload["subject"].as_str().unwrap().to_string();
     let (lines, matched) = hub
         .hub
         .audit
@@ -256,7 +254,10 @@ async fn run(store: Option<&str>) {
 
     // Another account sees none of it and cannot use it.
     let theirs = hub.call(&mut bob, "connections", json!({})).await;
-    assert_eq!(theirs["structuredContent"]["connections"], json!([]));
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&theirs)["connections"],
+        json!([])
+    );
     let use_it = hub
         .call(
             &mut bob,
@@ -291,10 +292,8 @@ async fn run(store: Option<&str>) {
 /// The tenant a person's account is in.
 async fn tenant(hub: &Hosted, person: &mut crate::tenancy::tests::tenants::Person) -> String {
     let who: Value = hub.call(person, "whoami", json!({})).await;
-    let subject = who["structuredContent"]["subject"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let subject_payload = devagotchi_mcp::outputs::payload_of(&who);
+    let subject = subject_payload["subject"].as_str().unwrap().to_string();
     let store = hub.accounts.store();
     let mut connection = store.read().await.unwrap();
     store

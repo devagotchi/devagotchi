@@ -88,7 +88,8 @@ async fn access_start_selection_mcp_filters_projects_and_keeps_retry_affinity() 
         )
         .await;
     assert_eq!(
-        result["structuredContent"]["code"], "key_denied",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "key_denied",
         "{result}"
     );
     assert_eq!(counts(&admin, &allowed.grant).await, (1, 1));
@@ -191,7 +192,8 @@ async fn access_start_selection_mcp_out_of_scope_never_prepares() {
         )
         .await;
     assert_eq!(
-        result["structuredContent"]["code"], "grant_required",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "grant_required",
         "{result}"
     );
     assert_eq!(counts(&admin, &unbound).await, (0, 0));
@@ -223,7 +225,8 @@ async fn access_start_selection_mcp_corrupt_task_identity_is_not_a_fallback() {
         )
         .await;
     assert_eq!(
-        result["structuredContent"]["code"], "authority_mismatch",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "authority_mismatch",
         "{result}"
     );
     assert_eq!(counts(&admin, &corrupt.grant).await, (0, 0));

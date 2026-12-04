@@ -20,10 +20,10 @@ fn person(token: String) -> Person {
         session: None,
     }
 }
-fn success(value: &Value) -> &Value {
+fn success(value: &Value) -> Value {
     assert_ne!(value["isError"], true, "{value}");
     assert!(value.get("error").is_none(), "{value}");
-    &value["structuredContent"]
+    devagotchi_mcp::outputs::payload_of(value)
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -153,7 +153,10 @@ async fn access_mcp_wait_rechecks_revoked_key_within_the_existing_session() {
         }
     );
     assert_eq!(result["isError"], true, "{result}");
-    assert_eq!(result["structuredContent"]["code"], "unauthenticated");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "unauthenticated"
+    );
     let entries = admin.hub.hub.audit.after(0, 1000).await.unwrap();
     assert_eq!(
         entries
@@ -173,7 +176,10 @@ async fn access_mcp_scopes_closed_arguments_and_other_principal_history_are_refu
     let mut agent = person(bearer);
     let denied = admin.hub.call(&mut agent, "my_grants", json!({})).await;
     assert_eq!(denied["isError"], true, "{denied}");
-    assert_eq!(denied["structuredContent"]["code"], "key_denied");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&denied)["code"],
+        "key_denied"
+    );
     let denied = admin
         .hub
         .call(&mut agent, "capabilities_list", json!({}))
@@ -185,7 +191,8 @@ async fn access_mcp_scopes_closed_arguments_and_other_principal_history_are_refu
     draft["request_id"] = "not-project-bound".into();
     let denied = admin.hub.call(&mut agent, "request_access", draft).await;
     assert_eq!(
-        denied["structuredContent"]["code"], "key_denied",
+        devagotchi_mcp::outputs::payload_of(&denied)["code"],
+        "key_denied",
         "{denied}"
     );
     let (_, bearer) = token(&admin, Scope::ALL.to_vec(), None, None, true).await;
@@ -242,7 +249,10 @@ async fn access_mcp_scopes_closed_arguments_and_other_principal_history_are_refu
         )
         .await;
     assert_eq!(denied["isError"], true, "{denied}");
-    assert_eq!(denied["structuredContent"]["code"], "not_found");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&denied)["code"],
+        "not_found"
+    );
     let grants = admin.hub.call(&mut other, "my_grants", json!({})).await;
     assert_eq!(success(&grants)["rows"], json!([]));
 }

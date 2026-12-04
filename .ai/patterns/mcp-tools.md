@@ -194,28 +194,43 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
 
 ### Outputs
 
-- **O1.** Success is `Json<T>` with `T: Serialize + JsonSchema`. rmcp derives the output schema,
-  and `CallToolResult::structured` adds the TextContent copy. Only a tool whose answer is media
-  returns `CallToolResult` (`read_image`, through `interfaces/mcp/src/image.rs`, and `read_file`,
-  whose answer on a document holds page images, through `interfaces/mcp/src/shown.rs`); it
-  declares no output schema.
-- **O2.** Every router a surface serves goes through `devagotchi_mcp::outputs::open_outputs`
-  (adapter.rs:333, `engine/hub/src/mcp/tools/mod.rs:15`), so a client holding an old tool list
-  keeps accepting answers that gained a field (`interfaces/mcp/src/outputs.rs:1-10`). An optional
-  answer field follows [G2][shared]: under rmcp 3.9 it is `skip_serializing_if`, not
-  `default`, that keeps it out of the output schema's `required`.
+- **O1.** An answer is one compact JSON text block, and nothing else (token economy TOK2,
+  approved 2026-12-02): no `structuredContent`, and no tool declares an `outputSchema`. A tool
+  body still returns `Json<T>` with `T: Serialize + JsonSchema`, so Rust keeps its typed answers;
+  each surface's router drops the output schema rmcp derives (`devagotchi_mcp::outputs::lean`),
+  and each surface's `call_tool` drops the `structuredContent` copy rmcp adds
+  (`outputs::one_payload`). Every client then reads the data once and the same way (Claude Code
+  passed only `structuredContent` to the model, Codex serialized it, claude-code#79944), the wire
+  halves, and no advertised schema can refuse an answer that gained a field. A tool whose answer
+  is media returns `CallToolResult` (`read_image`, through `interfaces/mcp/src/image.rs`, and
+  `read_file`, whose answer on a document holds page images, through
+  `interfaces/mcp/src/shown.rs`): its first block is the JSON or a line naming the image.
+- **O2.** Every router a surface serves goes through `outputs::lean` (`interfaces/mcp/src/adapter.rs`,
+  `BridgeAdapter::router`; `engine/hub/src/mcp/tools/mod.rs`, `Hub::router`). The hub's tests
+  still hold each answer's JSON to the schema of its type (`Hub::typed_router`,
+  `engine/hub/src/mcp/output_schema.rs`), so an answer that leaves out what its type says it
+  always writes is caught. An optional answer field follows [G2][shared]
+  (`skip_serializing_if`), which also keeps it out of the JSON when absent.
 - **O3.** An answer that needs a follow-up says so in a `next` string naming the tool to call:
   `RunOutput.next`, `WorkflowStarted.next`, `BoardError.next`.
-- **O4.** An answer is an object, and so is its output schema (MCP `structuredContent`): a list
-  answers inside one (`TicketsOut { tickets }`, B3). rmcp writes the schema from the return type
-  as written, so a tool spells out `Json<T>` or `Result<Json<T>, E>`; an alias hides it and the
-  tool declares none.
-- **O5.** No schema, in or out, holds a boolean where a schema goes (`additionalProperties:
-  false` excepted: it closes an input). schemars writes `true` for an undocumented
-  `serde_json::Value` (`Ticket.progress`), and the MCP TypeScript SDK refuses the whole tool
-  list over one: in B3's first CI run every AI client on the SDK would have failed to connect
-  (`tools[5].outputSchema.properties.progress: Invalid input`). `outputs::open` writes each as
-  the object that means the same (`{}`, `{"not": {}}`); `outputs::boolean_schemas` finds any.
+- **O4.** An answer is a JSON object: a list answers inside one (`TicketsOut { tickets }`, B3).
+- **O6.** Concise by default (token economy TOK4). A tool whose answer is heavy takes
+  `detail: concise | full` (`devagotchi_contracts::AnswerDetail`): `operation_read`,
+  `operation_get`, `list_directory`, `search_files`, `search_start`, `search_read`,
+  `read_multiple_files`. Concise leaves out what a model rarely needs (a frame's base64 beside the
+  same text, the job record in every output page, modified times, a file's name on each of its
+  matches); the broker still answers in full, and each surface shapes the answer in
+  `devagotchi_mcp::concise`, never forwarding `detail` to the broker. Pages default small:
+  `read_file` 8 KiB (24 KiB at most), `run` the last 16 KiB, `read_multiple_files` 64 KiB in all.
+  An answer that was cut says how much more there is and how to read it or narrow the call, in
+  `next` (O3). An image is sized to its cost (TOK5): `read_image` scales one over `max_tokens`
+  (default 1,568; `fidelity: high`, 4,784) down, never up (`devagotchi_mcp::image::scale`), and
+  its first block is JSON with its width, height and visual tokens.
+- **O5.** No input schema holds a boolean where a schema goes (`additionalProperties: false`
+  excepted: it closes an input). schemars writes `true` for an undocumented `serde_json::Value`,
+  and the MCP TypeScript SDK refuses the whole tool list over one: in B3's first CI run every AI
+  client on the SDK would have failed to connect (`tools[5].outputSchema.properties.progress:
+  Invalid input`). `outputs::boolean_schemas` finds any.
 
 ### Refusals
 
@@ -228,9 +243,10 @@ The shape and honesty of a refusal are [G4][shared]. For MCP tools in particular
   request. rmcp 3.9.0 also answers -32602 when serde refuses a known tool's arguments
   (`Parameters::from_context_part`, `handler/server/tool.rs`), so each surface's `call_tool`
   turns that into a tool execution error with code `invalid_arguments` (MCP 2025-11-25, C2).
-  A refusal made around the tools (an API-key limit, early access) is a
-  `CallToolResult::structured_error` of a `BridgeError` too. The adapter's history and the tests'
-  `code()` read `structuredContent.code`.
+  A refusal made around the tools (an API-key limit, early access) is `outputs::refused` of a
+  `BridgeError`: `isError: true` with the same `{code, message}` JSON as its one text block. The
+  adapter's history, the tests' `code()` and the probes read the code from that text
+  (`outputs::payload`, `outputs::payload_of`, `tests/mcp_payload.py`).
 - **E3.** A broker answer of the wrong kind is `unexpected(kind, &other)`
   (`devagotchi_mcp::unexpected`, `interfaces/mcp/src/lib.rs`), never a panic.
 
@@ -244,7 +260,7 @@ it except on taking the subject. For MCP tools in particular:
   in `engine/hub/src/ops/audit.rs`; B4 replaces `record_workflow`, `record_offers` and the inline
   copies with it. `Hub::recorded` takes the whole `Result` and has no outcome-taking variant. The
   outcome vocabulary is the one `devagotchi_contracts::history::failed` reads
-  (`platform/contracts/src/history.rs:95-98`): anything but `ok` or `running` counts as a failure
+  (`platform/contracts/src/history/mod.rs`, `failed`): anything but `ok` or `running` counts as a failure
   in `get_usage_stats`. Exempt: `get_recent_tool_calls` and `get_usage_stats`.
 - **AU2.** A failed audit write follows G7: it refuses (`audit_write`) only before the effect.
   After a committed effect the caller gets the real result, and the failure is logged and raised
@@ -270,10 +286,23 @@ it except on taking the subject. For MCP tools in particular:
 - **D4.** No tool text and no instructions name the product this one is compared with, outside
   the landing page's comparison. Naming services a connection reaches (Stripe, GitHub, ...) is
   fine.
-- **D5.** Server instructions name only tools the surface serves. The adapter's
-  (`#[tool_handler]` on `BridgeAdapter`) name every one of its tools. The hub's come from
-  `Site::mcp_instructions` (`engine/hub/src/site.rs`), plus the offers text only while offers
-  show (`engine/hub/src/mcp/handler.rs`, `get_info`).
+- **D5.** Server instructions name only tools the surface serves, and only to say when to use
+  them: the tool list already says what each does. The adapter's are `INSTRUCTIONS`
+  (`interfaces/mcp/src/adapter.rs`). The hub's come from `Site::mcp_instructions`
+  (`engine/hub/src/site/mod.rs`), plus the offers text only while offers show, plus
+  `ACCESS_INSTRUCTIONS` (`engine/hub/src/mcp/handler.rs`, `instructions`).
+- **D6.** A description is at most 400 characters (`pattern::MAX_DESCRIPTION_CHARS`), its search
+  words first: what it acts on and returns, then when to use it, then its limits. A detail a
+  model needs only once it calls the tool goes in the field's doc instead.
+- **D7.** Tools are listed in one order, by name (rmcp's `ToolRouter::list_all` sorts them): the
+  list is part of the prompt cache's prefix, and a list that reorders invalidates it.
+- **D8.** Server instructions are at most 2,000 characters (`pattern::MAX_INSTRUCTIONS_CHARS`)
+  and never say again a sentence of a tool's description (`pattern::check_instructions`).
+- **D9.** A field doc says what the name does not: the unit, the range, the default, where the
+  value comes from. A doc repeated on many tools is short (`project`, `idempotency_key`,
+  `deadline_ms`), and no doc is a note for developers (a file name, a crate, a batch). The
+  input schema a surface sends leaves out `$schema`, `$defs` used once (inlined), integer
+  `format`s and `"default": null` (`devagotchi_mcp::inputs::lean`, TOK3).
 
 ## Where files go
 
@@ -305,24 +334,29 @@ Layout is [G10][shared] and [layout.md](layout.md). For MCP tools in particular:
 Test shape is [G13][shared]. A new tool is covered at four levels:
 
 1. **The tool list (unit, no I/O).** `check_tools` (below) holds every tool on both surfaces to
-   N1, T1, A1, A2, I1, I2, O1, O4, O5, D1 and D3. The parity test holds A3 and D2.
+   N1, T1, A1, A2, I1, I2, O1, O5, D1, D3, D6 and D7; `check_instructions` holds D8 and
+   `check_budget` each surface's tool list to its shrink-only budget (token economy). The parity
+   test holds A3 and D2.
 2. **Source scan.** Every `#[tool(` name is defined once per surface (N1), and every hub tool body
    reaches an audit helper with no early return before it (AU1).
 3. **Behaviour (hosted harness, test Postgres).** The shape is
    `inspection_asks_the_broker_and_says_why_not_without_guessing`
    (`engine/hub/src/machines/tests/inspect.rs:61-171`):
    - `let hub = or_skip!(hosted_with(..));` then `hub.call(&mut person, "<tool>", json!({..}))`.
-     Every successful result is held to its output schema by the harness
-     (`engine/hub/src/tenancy/tests/tenants.rs:367-380`, calling
+     Every result is held by the harness to one JSON text block, and a success to its answer
+     type's schema (`engine/hub/src/tenancy/tests/hosted.rs`, `call`, calling
      `engine/hub/src/mcp/output_schema.rs`, `assert_result`);
-   - assert each refusal's `structuredContent.code` with `code()` (inspect.rs:38-43);
+   - assert each refusal's code with `code()` (inspect.rs), which reads the text block
+     (`devagotchi_mcp::outputs::payload_of`);
    - assert the audit rows (`hub.hub.audit.after(0, 1000)`), their outcome vocabulary, and
      `hub.hub.audit.verify()`.
 4. **The real binary.** `tests/mcp_protocol.py` checks the adapter's catalog over raw JSON-RPC
    and that an unknown tool gets -32602. B1 adds a known tool called with an unknown argument
    (`isError`, code `invalid_arguments`) and runs it from `tests/e2e.py`, so it runs on Linux and
    Windows (C16). `tests/hub_probe.py`, run from `tests/e2e.py`, calls the hub's tools over
-   Streamable HTTP; it reads `structuredContent` but does not hold it to the advertised schemas.
+   Streamable HTTP and refuses an answer that still carries `structuredContent`;
+   `tests/mcp_protocol.py` holds every adapter tool to declaring no output schema and a refusal
+   to one text block.
 
 ## Anti-patterns
 
@@ -352,14 +386,15 @@ passes every check, with no exception.
 
 | Check | Holds | Lives in |
 |---|---|---|
-| `check_tools`, one shared function | N1 (form), T1, A1, A2 (stated), I1, I2, O1, O4, O5, D1, D3 | `interfaces/mcp/src/pattern.rs` (new, B1), called by `interfaces/mcp/src/adapter/tests.rs` and `engine/hub/src/mcp/tests/tools.rs` (new, B1) |
+| `check_tools`, one shared function | N1 (form), T1, A1, A2 (stated), I1, I2, O1, O5, D1, D3, D6, D7; `check_instructions` D8 | `interfaces/mcp/src/pattern.rs` (new, B1), called by `interfaces/mcp/src/adapter/tests.rs` and `engine/hub/src/mcp/tests/tools.rs` (new, B1) |
 | Audit and uniqueness scan | N1 (unique), AU1 | `engine/hub/src/mcp/tests/scan.rs` (new, B1) |
 | Local/hub parity | A3, D2 | `engine/hub/src/machines/tests/parity.rs` (new, B1) |
 | Board-only checks: `READ_ONLY_TOOLS` against hints, `PER_CALLER_WRITES`, `next_for` coverage | board-operations | `engine/hub/src/agenticff/mcp/tests/contract.rs` (new, B3) |
 | Instructions name only served tools | D5 | the token scan of `every_tool_a_skill_names_is_one_the_hub_serves` (`engine/hub/src/mcp/tests/plugins.rs`), run on `get_info().instructions` with offers shown and hidden (B4) |
 | Scope or closed to keys | W4 | `engine/hub/src/identity/tests/keys.rs` |
 | No compared product named | D4 | `engine/hub/src/web/tests/naming.rs`, `the_adapter_names_no_other_product` (`interfaces/mcp/src/adapter/tests.rs`) |
-| Answers open | O2 | `no_output_schema_refuses_a_field_added_later` (`engine/hub/src/mcp/tests/schema.rs`) |
+| One payload per answer | O1, O2 | `no_tool_advertises_an_output_schema_and_arguments_stay_closed` (`engine/hub/src/mcp/tests/schema.rs`), `no_tool_declares_an_output_schema_and_every_input_is_closed` (`interfaces/mcp/src/adapter/tests.rs`), `assert_result` (`engine/hub/src/mcp/output_schema.rs`), `tests/mcp_protocol.py` |
+| Tool-list budget, shrink-only | token economy (G12) | `the_tool_list_stays_within_its_budget` (`interfaces/mcp/src/adapter/tests.rs`, `engine/hub/src/mcp/tests/tools.rs`), through `pattern::check_budget` |
 
 `check_tools`:
 
@@ -367,8 +402,6 @@ passes every check, with no exception.
 //! Every tool a surface serves, held to `.ai/patterns/mcp-tools.md`.
 use serde_json::Value;
 
-/// Media answers declare no output schema (O1).
-const UNSTRUCTURED: [&str; 2] = ["read_file", "read_image"];
 /// Answers that carry text from outside the AI and the hub's records (D3).
 const UNTRUSTED: [&str; 9] = ["run", "read_file", "read_multiple_files", "search_files", "read_url",
     "operation_read", "operation_input", "connection_call", "board_issue_context"];
@@ -410,8 +443,8 @@ pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
                 }
             }
         }
-        if tool.output_schema.is_none() != UNSTRUCTURED.contains(&name.as_str()) {
-            no("O1", "Json<T> answers declare an output schema; media answers do not".into());
+        if tool.output_schema.is_some() {
+            no("O1", "declares an output schema; answers are one JSON text block".into());
         }
         let said = tool.description.as_deref().unwrap_or_default();
         if said.trim().is_empty() {
@@ -480,8 +513,11 @@ returned code, and `get_usage_stats` counts no success as a failure.
 ### Where this repo departs from upstream, and why
 
 - **Structured refusals.** Upstream examples return `CallToolResult::error` or `String`. This
-  repo returns `Json<BridgeError>`: rmcp marks it `isError` with `structuredContent`, the TS SDK
-  does not hold it to the success schema, and the code stays machine-readable.
+  repo returns `Json<BridgeError>`: rmcp marks it `isError`, and its `{code, message}` JSON is
+  the answer's one text block, so the code stays machine-readable.
+- **One payload, no output schema.** Upstream's `Json<T>` writes the answer as
+  `structuredContent` and as text, and advertises an `outputSchema`. This repo drops both extras
+  (O1): clients disagree on which copy they read, and the copy and the schema cost tokens.
 - **Closed inputs.** Upstream examples leave inputs open. The spec says servers MUST validate
   inputs, and Anthropic's guide asks for strict data models.
 - **Open outputs.** schemars would close the `deny_unknown_fields` answer types. This repo opens

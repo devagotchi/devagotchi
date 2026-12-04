@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "platform/contracts",
+    "platform/diagnostics",
     "engine/connectors",
     "engine/documents",
     "platform/ipc",
@@ -22,6 +23,7 @@ members = [
 # member (one lockfile, one toolchain) but built explicitly with `-p`.
 default-members = [
     "platform/contracts",
+    "platform/diagnostics",
     "engine/connectors",
     "engine/documents",
     "platform/ipc",
@@ -48,6 +50,7 @@ repository = "https://github.com/devagotchi/devagotchi"
 
 [workspace.dependencies]
 devagotchi-contracts = { path = "platform/contracts" }
+devagotchi-diagnostics = { path = "platform/diagnostics" }
 devagotchi-connectors = { path = "engine/connectors" }
 devagotchi-documents = { path = "engine/documents" }
 devagotchi-ipc = { path = "platform/ipc" }
@@ -80,6 +83,8 @@ rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "any", "migrate", "macros"] }
 sha2 = "0.11.1"
 uuid = { version = "1", features = ["v4"] }
+# The logging facade every process writes through (`platform/diagnostics`).
+tracing = "0.1.44"
 tempfile = "3"
 windows-sys = { version = "0.61.2", features = [
     "Win32_Foundation",
@@ -102,6 +107,7 @@ windows-sys = { version = "0.61.2", features = [
 # takes these crates from this repository by git; built here, they are this workspace's own.
 [patch."https://github.com/devagotchi/devagotchi"]
 devagotchi-contracts = { path = "platform/contracts" }
+devagotchi-diagnostics = { path = "platform/diagnostics" }
 devagotchi-connectors = { path = "engine/connectors" }
 devagotchi-store = { path = "platform/store" }
 

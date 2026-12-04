@@ -16,10 +16,9 @@ use super::{default_docx_part, default_docx_read_items, default_render_deadline_
 pub struct DocxReadInput {
     /// The document (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// What to show: `outline` (each block of the part with its index, kind, style and text;
-    /// the default), `text` (the part as plain text, a line per paragraph, headings with `#`,
-    /// list items with `-`, table rows as `| a | b |`), or `xml` (the part's XML, an element a
-    /// line: what edit_docx's old_xml matches).
+    /// `outline` (default: each block with its index, kind, style and text), `text` (plain text,
+    /// headings with `#`, list items with `-`, table rows as `| a | b |`) or `xml` (what
+    /// edit_docx's old_xml matches).
     #[serde(default)]
     pub mode: DocxMode,
     /// The part to read: `document` (the body, the default), or a header or footer by the
@@ -34,8 +33,7 @@ pub struct DocxReadInput {
     /// go on.
     #[serde(default = "default_docx_read_items")]
     pub length: u32,
-    /// The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the read may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -131,10 +129,9 @@ pub enum DocxBlockKind {
 pub struct DocxWriteInput {
     /// The document to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// The content, as markdown: headings, paragraphs, emphasis, lists, tables, code, quotes,
-    /// links, images (`![alt](path)`, PNG, JPEG or GIF read from the machine's files) and page
-    /// breaks (`<div style="page-break-before: always"></div>`, `<!-- pagebreak -->` or a
-    /// line `\pagebreak`). Give this or `source_path`, not both.
+    /// The content as markdown: headings, emphasis, lists, tables, code, quotes, links,
+    /// images (`![alt](path)`, PNG, JPEG or GIF from the machine's files) and page breaks
+    /// (`<!-- pagebreak -->`). This or `source_path`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
     /// A markdown file to make the document from, for content larger than one call carries;
@@ -153,8 +150,7 @@ pub struct DocxWriteInput {
     /// The SHA-256 the existing file was read at: a file changed since is not replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the write may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -172,13 +168,10 @@ pub struct DocxEditInput {
     /// name read_docx's `parts` lists.
     #[serde(default = "default_docx_part")]
     pub part: String,
-    /// The XML to replace, exactly as read_docx shows it with `mode: xml` (one or more whole
-    /// lines, or text within a line; the indentation the view adds may be left out of a
-    /// line's start).
+    /// The XML to replace, as read_docx shows it with `mode: xml`: whole lines, or text within one.
     pub old_xml: String,
-    /// What replaces it, in the same form: a line break is dropped, and so is the indentation
-    /// after it before a tag, so the view's lines may be copied and changed. The part must
-    /// still be well-formed XML, or nothing is changed.
+    /// What replaces it, in the same form (a line break and the indentation after it are dropped,
+    /// so the view's lines may be copied). The part must stay well-formed XML.
     pub new_xml: String,
     /// How many times `old_xml` must occur in the part (default 1); any other count changes
     /// nothing.
@@ -194,8 +187,7 @@ pub struct DocxEditInput {
     /// edited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the edit may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }

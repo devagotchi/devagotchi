@@ -27,6 +27,7 @@ import sys
 import tempfile
 import threading
 import time
+from mcp_payload import payload
 
 
 def require(ok, message):
@@ -82,9 +83,7 @@ class Mcp:
 
     def call(self, name, arguments, error=None):
         result = self.rpc("tools/call", {"name": name, "arguments": arguments})
-        body = result.get("structuredContent")
-        if body is None:
-            body = json.loads(result["content"][0]["text"])
+        body = payload(result)
         if error:
             actual = body.get("code", body.get("error", {}).get("code"))
             require(result.get("isError") and actual == error,
@@ -106,9 +105,7 @@ class Mcp:
                 continue
             require("error" not in response, f"JSON-RPC pipeline error: {response.get('error')}")
             result = response["result"]
-            body = result.get("structuredContent")
-            if body is None:
-                body = json.loads(result["content"][0]["text"])
+            body = payload(result)
             require(not result.get("isError"), f"{name} pipeline call failed: {body}")
             results[seq] = body
             pending.remove(seq)

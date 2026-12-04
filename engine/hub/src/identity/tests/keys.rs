@@ -116,8 +116,16 @@ async fn run(store: Option<&str>) {
             json!({ "project": "site", "title": "Restart", "what": "restart", "why": "b", "undo": "c" }),
         )
         .await;
-    assert_eq!(asked["structuredContent"]["status"], "pending", "{asked}");
-    assert_eq!(asked["structuredContent"]["requested_by"], "ai", "{asked}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&asked)["status"],
+        "pending",
+        "{asked}"
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&asked)["requested_by"],
+        "ai",
+        "{asked}"
+    );
 
     // The MCP endpoint is all it reaches.
     let me = hub

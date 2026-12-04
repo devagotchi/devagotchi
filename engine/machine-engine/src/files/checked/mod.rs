@@ -58,7 +58,7 @@ impl Directory {
     pub(super) fn file(&self, name: &OsStr, options: &mut OpenOptions) -> io::Result<File> {
         self.verify()?;
         options.follow(FollowSymlinks::No);
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         {
             use cap_std::fs::OpenOptionsExt;
             // A replaced regular file must not block the broker by becoming a FIFO.

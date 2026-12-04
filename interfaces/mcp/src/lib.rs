@@ -4,9 +4,12 @@
 
 pub mod arguments;
 pub mod capabilities;
+pub mod concise;
 pub mod connect;
+pub mod cost;
 pub mod files;
 pub mod image;
+pub mod inputs;
 pub mod outputs;
 pub mod pattern;
 pub mod recent;
@@ -95,6 +98,11 @@ mod adapter;
 /// Every local tool, for schema/parity checks without starting a broker.
 pub fn local_tools() -> Vec<rmcp::model::Tool> {
     adapter::BridgeAdapter::router().list_all()
+}
+
+/// The server instructions `devagotchi mcp` sends, for what its tool list costs (`cost`).
+pub fn local_instructions() -> &'static str {
+    adapter::INSTRUCTIONS
 }
 
 /// The kind of broker answer `actual` is, by name.

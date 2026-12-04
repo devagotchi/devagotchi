@@ -197,7 +197,9 @@ pub async fn register(State(state): State<AppState>, body: axum::body::Bytes) ->
     }
 }
 
-/// The approval page: which app, for which account, sending you back where.
+/// The approval page: which app, for which account, sending you back where. A request that
+/// does not check out, someone who must sign in first, and someone just signed in for it are
+/// answered here; everyone else gets the approval screen.
 pub async fn authorize(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -237,64 +239,28 @@ pub async fn authorize(
     let Some(origin) = super::passkeys::origin_of(&checked.redirect_uri) else {
         return refuse_page("Its redirect address has no origin.");
     };
-    let hidden = |name: &str, value: &str| {
-        format!(
-            "<input type=\"hidden\" name=\"{name}\" value=\"{}\">",
-            pages::escape(value)
-        )
-    };
-    let who = match &person {
-        Some(person) => pages::escape(person.name.as_deref().unwrap_or(&person.id)),
-        None => format!(
-            "your new {} account",
-            pages::escape(state.hub.config.site().name())
-        ),
-    };
-    let body = format!(
-        "<h1>Connect {app}?</h1>\
-<p><strong>{app}</strong> asks to use this hub as <strong>{who}</strong>: what you leave on below, on the machines \
-you reach, for as long as you choose here. Then it stops and asks you to sign in again; you can disconnect it sooner.</p>\
-<p class=\"meta\">It sends you back to {origin}.</p>\
-<form method=\"post\" action=\"/oauth/authorize\">{fields}{switches}{lengths}\
-<p><button class=\"button primary\" name=\"decision\" value=\"approve\">Connect</button> \
-<button class=\"button\" name=\"decision\" value=\"deny\">Cancel</button></p></form>{new}",
-        app = pages::escape(&checked.client.name),
-        new = if person.is_none() {
-            hosted::new_account_note(&sign_in)
-        } else {
-            String::new()
-        },
-        switches = consent::switches(&pages::escape(&checked.client.name), &checked.scopes),
-        lengths = ai_session::choices(&pages::escape(&checked.client.name)),
-        origin = pages::escape(&origin),
-        fields = [
-            hidden("client_id", &checked.client.id),
-            hidden("redirect_uri", &checked.redirect_uri),
-            hidden("code_challenge", &checked.challenge),
-            hidden("resource", &checked.resource),
-            hidden("scope", &checked.scopes.claim()),
-            hidden("state", checked.state.as_deref().unwrap_or("")),
-        ]
-        .concat(),
-    );
-    let mut response = pages::html(StatusCode::OK, "Connect an app", &body);
-    // The approval redirects to the app: the form may lead there and nowhere else.
-    if let Ok(csp) = HeaderValue::from_str(&format!(
-        "default-src 'none'; style-src 'self'; form-action 'self' {origin}; frame-ancestors 'none'; base-uri 'none'"
-    )) {
-        response
-            .headers_mut()
-            .insert(header::CONTENT_SECURITY_POLICY, csp);
+    // The approval screen is the UI's (`ui/src/routes/oauth/authorize/`): it reads the consent
+    // JSON for this same request and posts its form here. Approving redirects to the app, so
+    // its form may lead there and nowhere else; its POST keeps its true origin under the UI
+    // pages' `same-origin` referrer policy (`decide` refuses `Origin: null`).
+    match crate::web::ui_build::page_leading_to(&state, APPROVAL_SCREEN, &origin) {
+        Some(page) => page,
+        None => no_screen(),
     }
-    // Under the pages' `no-referrer`, a browser sends a form POST with `Origin: null`
-    // (Fetch, "append a request `Origin` header"), which `decide` refuses as not from this
-    // page: Connect never worked in a real browser. `same-origin` keeps the true origin on
-    // this page's own POST and still sends nothing to any other site, the client included.
-    response.headers_mut().insert(
-        header::REFERRER_POLICY,
-        HeaderValue::from_static("same-origin"),
-    );
-    response
+}
+
+/// Where the approval screen is in the UI's build: this route's own path.
+const APPROVAL_SCREEN: &str = "/oauth/authorize";
+
+/// A hub built without the UI's build, and given none, has no approval screen: it says so,
+/// and how to fix it, rather than grant anything without one.
+fn no_screen() -> Response {
+    pages::message(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "This hub was built without its screens",
+        "Connecting an app needs the approval screen, which this build of the hub does not carry. Install a released build, or build ui/ (npm run build) and rebuild the hub with DEVAGOTCHI_UI_EMBED naming ui/build, or start it with DEVAGOTCHI_HUB_UI naming that directory. Then connect from the app again.",
+        None,
+    )
 }
 
 #[derive(Deserialize)]

@@ -39,6 +39,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from mcp_payload import payload
 
 
 def free_port() -> int:
@@ -193,7 +194,7 @@ def main() -> int:
                 ]) + "\n", capture_output=True, text=True, timeout=60)
             answers = [json.loads(line) for line in relay.stdout.splitlines() if line.strip()]
             called = next(a for a in answers if a.get("id") == 2)
-            seen = called["result"]["structuredContent"]
+            seen = payload(called["result"])
             assert seen["subject"] == who["subject"] and seen["via"] == "hub" and seen["owner"], seen
             print("PASS devagotchi mcp --hub relays as the account (whoami on the hub, via hub)")
 

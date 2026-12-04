@@ -258,12 +258,16 @@ impl Hosted {
         let (status, page) =
             Self::text(self.get(&format!("/oauth/authorize?{query}"), None).await).await;
         assert_eq!(status, 200, "{page}");
-        assert!(page.contains(&format!("<h1>Connect {app}?</h1>")), "{page}");
-        assert!(
-            page.contains(&format!("your new {} account", self.config.site().name())),
-            "{page}"
-        );
-        assert!(page.contains("nothing can recover it"), "{page}");
+        assert!(page.contains("<title>Connect an app</title>"), "{page}");
+        // What the screen shows: this app, for a new account Connect makes.
+        let consent: Value = self
+            .get(&format!("/api/v1/identity/consent?{query}"), None)
+            .await
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(consent["app"], app, "{consent}");
+        assert!(consent["account"].is_null(), "{consent}");
         let answer = self
             .form(
                 "/oauth/authorize",

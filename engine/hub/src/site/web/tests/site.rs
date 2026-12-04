@@ -74,11 +74,16 @@ async fn every_page_of_a_hub_with_a_neutral_site_names_only_that_site() {
         .json()
         .await
         .unwrap();
-    assert_eq!(manifest["name"], "Lumen Relay");
-    assert_eq!(manifest["short_name"], "Lumen");
+    // A build that is not a release (as a test build is) installs the dev app beside the release
+    // one (D3): " Dev" after the site's names and a DEV-banded icon ahead of the site's own.
+    let release = crate::ops::diagnostics::channel() == "release";
+    let dev = if release { "" } else { " Dev" };
+    assert_eq!(manifest["name"], format!("Lumen Relay{dev}"));
+    assert_eq!(manifest["short_name"], format!("Lumen{dev}"));
     assert_eq!(manifest["theme_color"], "#7a3cff");
     let icon = world.config.site().assets["icon.svg"].clone();
-    assert_eq!(manifest["icons"][0]["src"], icon.url());
+    let first_own = if release { 0 } else { 1 };
+    assert_eq!(manifest["icons"][first_own]["src"], icon.url());
     let (_, worker) = text(&world, "/sw.js", None).await;
     assert!(worker.contains("data.title || \"Lumen Relay\""), "{worker}");
     assert!(worker.contains(&format!("icon: \"{}\"", icon.url())));

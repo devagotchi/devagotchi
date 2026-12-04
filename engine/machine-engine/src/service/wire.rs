@@ -37,11 +37,24 @@ async fn dispatch(broker: &Broker, bytes: &[u8]) -> BridgeResult<Vec<u8>> {
                     "unsupported broker API version",
                 ));
             }
-            let response = match broker.handle(request.request).await {
-                Ok(body) => WireResponse::Ok(body),
-                Err(error) => WireResponse::Error(error),
+            let method = request.request.method();
+            let Some(context) = devagotchi_diagnostics::trace::accepted(request.trace) else {
+                let response = settled(method, broker.handle(request.request)).await;
+                return serde_json::to_vec(&response).map_err(serialization);
             };
-            serde_json::to_vec(&response).map_err(serialization)
+            // A traced call (D1, D2): its id on every line it logs here and in the render
+            // child, and the broker's hops back with the answer.
+            let call = devagotchi_diagnostics::trace::Call::of(context);
+            let traced = devagotchi_diagnostics::trace::scope(
+                call.clone(),
+                settled(method, broker.handle(request.request)),
+            )
+            .await;
+            serde_json::to_vec(&TracedWireResponse {
+                traced,
+                hops: call.hops(),
+            })
+            .map_err(serialization)
         }
         Request::Remote(request) => {
             let response = match broker.handle_remote(request).await {
@@ -52,6 +65,34 @@ async fn dispatch(broker: &Broker, bytes: &[u8]) -> BridgeResult<Vec<u8>> {
         }
     }
 }
+/// `handling` answered, with one log line saying how it went and how long it took, and the
+/// broker's hop recorded into the call it serves.
+async fn settled(
+    method: &'static str,
+    handling: impl std::future::Future<Output = BridgeResult<ResponseBody>>,
+) -> WireResponse {
+    let started = std::time::Instant::now();
+    tracing::debug!(target: "broker", tool = method, "request");
+    let answer = handling.await;
+    let hop = Hop::since(HOP_BROKER, started);
+    let outcome = match &answer {
+        Ok(_) => "ok",
+        Err(error) => error.code.as_str(),
+    };
+    tracing::info!(
+        target: "broker",
+        tool = method,
+        ms = hop.micros as f64 / 1000.0,
+        outcome,
+        "settled"
+    );
+    devagotchi_diagnostics::trace::record(hop);
+    match answer {
+        Ok(body) => WireResponse::Ok(body),
+        Err(error) => WireResponse::Error(error),
+    }
+}
+
 fn serialization(error: serde_json::Error) -> BridgeError {
     BridgeError::new("serialize", error.to_string())
 }
@@ -134,6 +175,68 @@ mod tests {
             RemoteReply::Interrupted { count: 0 }
         ));
         server.await.unwrap();
+        broker.shutdown().await;
+    }
+
+    /// One call followed into the broker (D1, D2): the request carries its id, the broker's
+    /// log line names it, and the answer brings the broker's hop back beside the client's.
+    #[tokio::test]
+    async fn a_traced_request_is_logged_under_its_id_and_answered_with_its_hops() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = dir.path().canonicalize().unwrap().join("state");
+        let mut guard = ipc::StateGuard::acquire(&state).unwrap();
+        let mut listener = guard.bind().await.unwrap();
+        let broker = Broker::open(
+            BrokerConfig {
+                workspace: dir.path().display().to_string(),
+                allowed_executables: vec![],
+                output_limit_bytes: 8192,
+                max_operations: 8,
+                max_concurrent: 1,
+                documents: Default::default(),
+                exec_policy: ExecPolicy::Granted,
+            },
+            &state,
+        )
+        .unwrap();
+        let (_logging, log) = devagotchi_diagnostics::logs::capture("broker", "info");
+        let serving = broker.clone();
+        let server = tokio::spawn(async move {
+            for _ in 0..2 {
+                let mut connection = listener.accept().await.unwrap();
+                exchange(&serving, &mut connection).await.unwrap();
+            }
+        });
+        let capabilities = || RequestBody::BrokerCapabilities(CapabilitiesInput {});
+        let call = devagotchi_diagnostics::trace::Call::new(false);
+        let answer = devagotchi_diagnostics::trace::scope(
+            call.clone(),
+            ipc::request(guard.endpoint(), capabilities()),
+        )
+        .await
+        .unwrap();
+        assert!(matches!(answer, ResponseBody::Capabilities(_)));
+        let hops: Vec<String> = call.hops().into_iter().map(|hop| hop.name).collect();
+        assert_eq!(
+            hops,
+            [HOP_IPC, HOP_BROKER],
+            "the client's hop, then the broker's"
+        );
+        // Without a call to serve, the request carries no trace and the answer is the old one.
+        ipc::request(guard.endpoint(), capabilities())
+            .await
+            .unwrap();
+        server.await.unwrap();
+        let lines = log.lines();
+        let settled: Vec<&serde_json::Value> = lines
+            .iter()
+            .filter(|line| line["message"] == "settled")
+            .collect();
+        assert_eq!(settled.len(), 2, "{lines:?}");
+        assert_eq!(settled[0]["request_id"], call.request_id());
+        assert_eq!(settled[0]["tool"], "broker_capabilities");
+        assert_eq!(settled[0]["outcome"], "ok");
+        assert!(settled[1].get("request_id").is_none(), "{:?}", settled[1]);
         broker.shutdown().await;
     }
 

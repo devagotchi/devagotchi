@@ -50,6 +50,7 @@ import secrets
 import socket
 import subprocess
 import sys
+from mcp_payload import payload
 
 
 def storage_url() -> str:
@@ -302,8 +303,10 @@ def approve(page, url: str, authorize: str, sign_in: bool) -> str:
         page.locator("details.ways summary").click()
         page.click("#passkey-sign-in")
         page.wait_for_url(re.compile(re.escape(url) + r"/oauth/authorize\?.*"), timeout=15_000)
+    # The approval screen draws the consent JSON once it has read it.
+    page.wait_for_selector("button[value=approve]", timeout=15_000)
     heading = page.inner_text("h1")
-    assert heading.startswith("Connect "), page.inner_text("main")
+    assert heading.startswith("Connect "), page.inner_text("body")
     page.click("button[value=approve]")
     page.wait_for_url(lambda now: not now.startswith(url), timeout=15_000)
     return heading.removeprefix("Connect ").rstrip("?")
@@ -401,9 +404,9 @@ def protocol(url: str, page, steps: Steps, rec: Recorder) -> None:
     _, call = mcp(url, tokens["access_token"])
     tools = [tool["name"] for tool in call("tools/list")["tools"]]
     assert {"whoami", "machines"} <= set(tools), tools
-    who = call("tools/call", {"name": "whoami", "arguments": {}})["structuredContent"]
+    who = payload(call("tools/call", {"name": "whoami", "arguments": {}}))
     assert who["owner"] is True and who["via"] == "hub", who
-    machines = call("tools/call", {"name": "machines", "arguments": {}})["structuredContent"]
+    machines = payload(call("tools/call", {"name": "machines", "arguments": {}}))
     assert isinstance(machines["machines"], list), machines
     steps.ok(name, "initialize, tools/list, whoami and machines with the token",
              {"tools": len(tools), "whoami": {"owner": who["owner"], "via": who["via"]}})
@@ -561,7 +564,7 @@ def codex(url: str, page, steps: Steps, rec: Recorder, codex_bin: str, work: Pat
         thread_id = app.call("thread/start", {})["thread"]["id"]
         called = app.call("mcpServer/tool/call", {"server": "devagotchi", "threadId": thread_id,
                                                    "tool": "whoami", "arguments": {}})
-        who = called.get("structuredContent") or json.loads(called["content"][0]["text"])
+        who = payload(called)
         assert who["owner"] is owner and who["via"] == "hub", who
         if seen is not None:
             seen[name] = {"tenant": who.get("tenant"), "unsecured": bool(who.get("secure_url")),

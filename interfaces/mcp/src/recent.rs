@@ -83,13 +83,16 @@ pub fn arguments(arguments: Option<&JsonObject>) -> Option<String> {
     Some(cut(redact(&text), MAX_CALL_ARGUMENTS_BYTES))
 }
 
-/// A call's answer as kept: its structured answer as JSON, else its text (an image as its
-/// type), or a protocol error's message; secrets redacted, cut.
+/// A call's answer as kept: its JSON answer with secret fields redacted, else its text (an
+/// image as its type), or a protocol error's message; secrets redacted, cut.
 pub fn output(answer: &Result<CallToolResponse, rmcp::ErrorData>) -> Option<String> {
     let text = match answer {
-        Ok(CallToolResponse::Complete(result)) => match &result.structured_content {
-            Some(structured) => {
-                let mut value = structured.clone();
+        Ok(CallToolResponse::Complete(result)) => match result
+            .structured_content
+            .clone()
+            .or_else(|| crate::outputs::payload(result).filter(|_| result.content.len() == 1))
+        {
+            Some(mut value) => {
                 redact_fields(&mut value);
                 serde_json::to_string(&value).ok()?
             }

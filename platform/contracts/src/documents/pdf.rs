@@ -33,8 +33,7 @@ pub struct PdfReadInput {
     /// Draw one page as a PNG file, to look at with read_image.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page_image: Option<PdfPageImage>,
-    /// The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the read may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -121,9 +120,8 @@ pub struct PageImageWritten {
 pub struct PdfWriteInput {
     /// The PDF to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,
-    /// quotes, links and images (`![alt](path)`, read from the machine's files). Give this
-    /// or `source_path`, not both.
+    /// The content as markdown, images (`![alt](path)`) from the machine's files. This or
+    /// `source_path`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
     /// A markdown file to make the PDF from, for content larger than one call carries; an
@@ -142,8 +140,7 @@ pub struct PdfWriteInput {
     /// The SHA-256 the existing file was read at: a file changed since is not replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the render may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the render may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -157,8 +154,7 @@ pub struct PdfEditInput {
     /// Write the result here instead of replacing `path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_path: Option<String>,
-    /// What to do, in order: each operation applies to the result of the one before, so page
-    /// numbers in a later operation count the pages as the earlier ones left them. 1..=16.
+    /// What to do, 1..=16, in order: a later operation counts pages as the earlier ones left them.
     pub operations: Vec<PdfOperation>,
     /// Replace a file already at `output_path`; without it an existing one is refused.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -167,8 +163,7 @@ pub struct PdfEditInput {
     /// edited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the edit may take, 1000..=120000 (default 60000).
     #[serde(default = "default_render_deadline_ms")]
     pub deadline_ms: u64,
 }

@@ -1,6 +1,10 @@
 # Dev build on the phone, dev stats, and one-step diagnostics export (spec)
 
-Status: **proposed, waiting on hades's review. Nothing is built until it is approved.**
+Status: **approved by hades on 2026-12-02** ("an internal build where we have the ability to
+toggle dev stats for tracking hops, and its execution so we can optimize and improve"); **D1 to
+D6 built** as batch B8 of the [solo release](solo-release.md) on `increment-334/friendly-screens`
+(section 7 has what was built, where the code moved on since this spec, and what proves it).
+D7 is pending: it runs on hades's phone.
 Issue: not_created. PR: not_created (no PR ceremony on this work, by the user's instruction).
 
 Asked by hades on 2026-11-19: install and test the dev build on the phone, switch on dev
@@ -126,3 +130,26 @@ touches it:
 | D7 | Real-device check (increment 253, `tests/android_device.py`) runs the D3 to D5 steps over adb | The script passes on hades's phone |
 
 No CI work until the working alpha, as the user said. Each step lands on main when it works.
+
+## 7. What was built (B8, 2026-12-02)
+
+Main had moved far past c9f6271 when this was built: the `ops` domain and its token page
+(B5, TOK6), TOK1's per-call measurements kept beside each audit line, and the UI embedded in the
+hub binary (B7, now with `rust-embed`). The milestones were adapted to that code, as follows.
+
+| Step | Built | Where it differs from the spec, and why |
+|---|---|---|
+| D1 | `platform/diagnostics` (`devagotchi-diagnostics`): `trace` (the call a task serves, its id and hops, the debug window), `logs` (JSON lines with `ts`, `level`, `target`, `process`, `request_id` and the event's fields; `<state>/logs/<process>.<YYYY-MM-DD>.jsonl` via `tracing-appender`, 7 kept; `DEVAGOTCHI_LOG` in `RUST_LOG` syntax). The broker logs each request it settles (`service/wire.rs`), and every readable `broker.log` line is mirrored (`trace.rs`). `devagotchi mcp` makes one id per call, logs it and puts it on the history row (`ToolCall.request_id`) | `broker.log` keeps its readable lines and its name; the JSON log is a separate file a day, so nothing that reads `broker.log` changes. There is no config key for the level yet: `DEVAGOTCHI_LOG`, then the debug window. `eprintln!` stays where a file was not otherwise touched |
+| D2 | One id carried in `WireRequest.trace` (`platform/contracts/src/trace.rs`): hub (`mcp/handler.rs`) → link (`HubFrame::Call`, only to a link whose hello said `trace: 1`) → broker (local IPC, `platform/ipc`) → render child (`DEVAGOTCHI_REQUEST_ID`). Each process times its hop and the inner ones ride back: the broker's in `TracedWireResponse`, the machine's in `LinkFrame::Result.hops`. The hub keeps them beside the call (`audit::details::Detail.hops`) | The link's hello gained `trace` (rule 3 of the link pattern) and the golden list three lines. A broker too old for a trace refuses it before running anything, and the IPC client asks again without one |
+| D3 | `Site::manifest_for(channel)`: a build that is not a release serves "<name> Dev" with its own `id` (`/app-dev`), `start_url` and a DEV band across an SVG icon listed first; `/healthz` and the calls page say the build and channel (`engine/hub/build.rs` reads `DEVAGOTCHI_BUILD`) | The PNG icons carry no band: the hub has no image crate, so the band is on an SVG data URL. Whether Android's install uses it is D7's to show. The service worker's version is not shown |
+| D4 | Dev stats per account on the hub (`ops/diagnostics`, 24 hours, in memory): its calls carry `debug: true`, which opens the debug window in the hub, the link and the broker for 2 minutes after each. The hops' times sit beside TOK1's tokens on `/ops/tokens` (the recent list and a call's detail) and on the new `/ops/calls` (About, the switch, each call's id and hops). While it is on, every app page has the dev stats drawer | The switch is on `/ops/calls`, not a Settings page (the UI has none yet), and lives in the hub's memory: a restart turns it off. The drawer lists the last hour's calls from `ops_tokens_get`; Web Vitals, memory and push state are not in it |
+| D5 | `devagotchi diag export` (this machine's broker, mcp, link and hub logs, the calls among them, the broker's config and the link's enrollment) and the "Export diagnostics" button (`POST /api/v1/ops/diagnostics`: the person's calls with their hops and cost, `usage.json`, the hub's log lines of those calls, or the whole log and the hub's config for its owner, and the browser's own buffer from `ui/src/api/buffer.ts`). Both go through `bundle::build`, which redacts with five counted rules and holds the parts to 50 MB, oldest lines first. The button saves the zip or offers the share sheet (Web Share API with a file) | A hub does not fetch a machine's broker log through its link: the bundle says to run `devagotchi diag export` on the machine. No `capture.jsonl` and no AgenticFF source yet (section 5); the manifest says so |
+| D5b | `devagotchi diag check`: build and channel, each log folder and its size, whether the broker answers, whether an enrolled link has logged, whether the font pack loads, one line each, exit 1 on any problem | — |
+| D6 | `diagnostics_get` (`ops/diagnostics/mcp.rs`): no id lists the caller's bundles (kept 7 days, 16 at most, in memory), an id lists its files, an id and a path read one, cut at 32 KiB. It needs no switch, and an API key needs `machines.read` | The hub's tool-list budget grew by this one tool |
+| D7 | Pending: the operator's, on the phone over adb | — |
+
+Proof: the tests named in each file's `tests` module, run at `-j 2` on Windows: the diagnostics
+crate (13), the broker's traced request over real IPC (`service::wire`), the hub's
+`ops::diagnostics` and `site` tests, `diag` in the binary, and the UI's `CallsView`,
+`DevStatsDrawer` and `TokensView` tests. The hub's link test of a traced call
+(`machines::link::tests::calls`) needs Postgres and runs in CI only.

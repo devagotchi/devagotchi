@@ -1,7 +1,8 @@
-//! Test-only: a tool result's `structuredContent` checked against the output schema the tool
-//! declares, the way an MCP client checks it. Claude's client refuses a whole result over
-//! one property its schema requires and the result leaves out (increment 78: `offers`
-//! wrote no `description` or `url` for a blank offering, and Claude refused every call).
+//! Test-only: a tool result's one JSON text block checked against the schema of the tool's
+//! answer type, as rmcp derives it (`Hub::typed_router`). No client checks it any more: since
+//! TOK2 no tool declares an output schema. It still catches an answer that leaves out what its
+//! type says it always writes (increment 78: `offers` wrote no `description` or `url` for a
+//! blank offering, and Claude refused every call while that schema was advertised).
 //!
 //! It knows the part of JSON Schema 2020-12 that schemars writes. A keyword it does not
 //! know is a failure, never a pass: a schema it cannot read is not one it has checked.
@@ -16,40 +17,47 @@ pub(crate) fn errors(schema: &Value, value: &Value) -> Vec<String> {
     out
 }
 
-/// Panics, naming every mismatch, when a successful call to `tool` answered with
-/// `structured` that its declared output schema refuses.
-pub(crate) fn assert_matches(tool: &str, schema: &Value, structured: &Value) {
-    let found = errors(schema, structured);
+/// Panics, naming every mismatch, when a successful call to `tool` answered with `payload`
+/// that its answer type's schema refuses.
+pub(crate) fn assert_matches(tool: &str, schema: &Value, payload: &Value) {
+    let found = errors(schema, payload);
     assert!(
         found.is_empty(),
-        "{tool}: structuredContent does not match the tool's output schema: {}\nresult: {structured}\nschema: {schema}",
+        "{tool}: the answer does not match its type's schema: {}\nresult: {payload}\nschema: {schema}",
         found.join("; ")
     );
 }
 
-/// The output schema `tool` declares, as `tools/list` gives it; `None` when it declares none.
+/// The schema of `tool`'s answer type; `None` for a media answer (`read_file`, `read_image`).
 pub(crate) fn declared(tool: &str) -> Option<Value> {
-    crate::mcp::tools()
+    crate::mcp::typed_tools()
         .into_iter()
         .find(|t| t.name == tool)
         .and_then(|t| t.output_schema)
         .map(|schema| Value::Object(schema.as_ref().clone()))
 }
 
-/// What a client does with a `tools/call` result of `tool`: a successful one of a tool with
-/// an output schema carries `structuredContent`, and it matches. Refusals (`isError`) and
-/// JSON-RPC errors are not results to check.
+/// A `tools/call` result of `tool` as it travels: never `structuredContent`; a refusal's
+/// text is its `{code, message}`; a success's first text block matches its type's schema.
 pub(crate) fn assert_result(tool: &str, answer: &Value) {
-    if answer["isError"] == true || answer.get("content").is_none() {
+    if answer.get("content").is_none() {
+        return; // A JSON-RPC error.
+    }
+    assert!(
+        answer.get("structuredContent").is_none(),
+        "{tool}: the data travels once, as text: {answer}"
+    );
+    let payload = devagotchi_mcp::outputs::payload_of(answer);
+    if answer["isError"] == true {
+        assert!(
+            payload["code"].is_string(),
+            "{tool}: a refusal names its code: {answer}"
+        );
         return;
     }
-    let Some(schema) = declared(tool) else {
-        return;
-    };
-    let Some(structured) = answer.get("structuredContent") else {
-        panic!("{tool}: has an output schema but answered without structuredContent: {answer}");
-    };
-    assert_matches(tool, &schema, structured);
+    if let Some(schema) = declared(tool) {
+        assert_matches(tool, &schema, &payload);
+    }
 }
 
 fn at(path: &str) -> &str {

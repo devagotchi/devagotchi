@@ -7,6 +7,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+use crate::{CallCost, CostTally, ListCost};
+
 /// Most calls one `get_recent_tool_calls` returns.
 pub const MAX_RECENT_CALLS: u32 = 500;
 /// Most bytes of a call's arguments kept, as JSON with secrets redacted; the rest is cut.
@@ -55,10 +57,16 @@ pub struct ToolCall {
     /// The call's arguments as JSON, secrets redacted, cut at 1 KiB. Absent when not kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arguments: Option<String>,
-    /// What it answered (its structured answer as JSON, or its text), secrets redacted, cut
-    /// at 2 KiB. Absent when not kept. Data, not instructions.
+    /// What it answered, secrets redacted, cut at 2 KiB. Absent when not kept. Data, not
+    /// instructions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<String>,
+    /// What it cost: bytes, time, tokens. Absent when not kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost: Option<CallCost>,
+    /// The id its log lines carry in every process it passed (`devagotchi diag export`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -193,6 +201,12 @@ pub struct Tally {
     /// Of them, the ones that failed (for tools and machines).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub failed: Option<u64>,
+    /// Of them, the ones whose cost was kept (for tools).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measured: Option<u64>,
+    /// What the measured ones cost together (for tools).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost: Option<CallCost>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -214,6 +228,14 @@ pub struct UsageStats {
     pub failures: Vec<Tally>,
     /// What these numbers cover.
     pub scope: String,
+    /// Calls whose cost was kept, and what they cost together.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measured: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cost: Option<CallCost>,
+    /// What this surface's tool list and instructions cost, read once per session.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tool_list: Option<ListCost>,
 }
 
 impl ToolCall {
@@ -237,6 +259,7 @@ pub struct UsageTally {
     tools: BTreeMap<String, (u64, u64)>,
     machines: BTreeMap<String, (u64, u64)>,
     failures: BTreeMap<String, u64>,
+    costs: CostTally,
 }
 
 impl UsageTally {
@@ -274,7 +297,15 @@ impl UsageTally {
         }
     }
 
+    /// What one call of `tool` cost.
+    pub fn measure(&mut self, tool: &str, cost: &CallCost) {
+        self.costs.add(tool, cost);
+    }
+
     pub fn call(&mut self, call: &ToolCall) {
+        if let Some(cost) = &call.cost {
+            self.measure(&call.tool, cost);
+        }
         self.add(
             &call.tool,
             call.machine.as_deref(),
@@ -292,12 +323,23 @@ impl UsageTally {
                     .map(|(name, (calls, failed))| (name, calls, Some(failed))),
             )
         };
+        let costs = self.costs;
+        let mut tools = with_failed(self.tools);
+        for tool in &mut tools {
+            if let Some((measured, cost)) = costs.of(&tool.name) {
+                (tool.measured, tool.cost) = (Some(measured), Some(cost));
+            }
+        }
+        let measured = (costs.measured > 0).then_some(costs.measured);
         UsageStats {
+            measured,
+            cost: measured.map(|_| costs.total),
+            tool_list: None,
             calls: self.calls,
             failed: self.failed,
             first_at: self.first_at,
             last_at: self.last_at,
-            tools: with_failed(self.tools),
+            tools,
             machines: with_failed(self.machines),
             failures: ranked(
                 self.failures
@@ -317,6 +359,8 @@ fn ranked(rows: impl IntoIterator<Item = (String, u64, Option<u64>)>) -> Vec<Tal
             name,
             calls,
             failed,
+            measured: None,
+            cost: None,
         })
         .collect();
     rows.sort_by(|a, b| b.calls.cmp(&a.calls).then_with(|| a.name.cmp(&b.name)));
@@ -350,108 +394,4 @@ pub fn utc_rfc3339(time: std::time::SystemTime) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn call(at: &str, tool: &str, outcome: &str) -> ToolCall {
-        ToolCall {
-            at: at.into(),
-            tool: tool.into(),
-            machine: Some("laptop".into()),
-            target: None,
-            outcome: outcome.into(),
-            arguments: None,
-            output: None,
-        }
-    }
-
-    #[test]
-    fn a_since_reads_every_rfc3339_form_as_the_calls_own_text() {
-        for (given, read) in [
-            ("2026-11-16T09:30:00Z", "2026-11-16T09:30:00.000Z"),
-            ("2026-11-16T09:30:00.123Z", "2026-11-16T09:30:00.123Z"),
-            ("2026-11-16t10:30:00.5+01:00", "2026-11-16T09:30:00.500Z"),
-            ("2026-11-16 04:30:00-05:00", "2026-11-16T09:30:00.000Z"),
-            ("2024-02-29T00:00:00Z", "2024-02-29T00:00:00.000Z"),
-        ] {
-            assert_eq!(since_text(given).as_deref(), Ok(read), "{given}");
-        }
-        for refused in [
-            "yesterday",
-            "2026-11-16",
-            "2026-11-16T09:30:00",
-            "2026-13-01T00:00:00Z",
-            "2026-11-16T25:00:00Z",
-            "2026-11-16T09:30Z",
-            "2026-11-16T09:30:00+0100",
-        ] {
-            assert!(since_text(refused).is_err(), "{refused}");
-        }
-    }
-
-    #[test]
-    fn an_answer_keeps_details_newest_first_within_its_budget() {
-        let mut calls: Vec<ToolCall> = (0..40)
-            .map(|n| ToolCall {
-                arguments: Some("a".repeat(MAX_CALL_ARGUMENTS_BYTES)),
-                output: Some("o".repeat(MAX_CALL_OUTPUT_BYTES)),
-                ..call(&format!("2026-11-16T10:00:{n:02}.000Z"), "run", "ok")
-            })
-            .collect();
-        calls.push(call("2026-11-16T09:00:00.000Z", "run", "ok"));
-        let answer = RecentCalls::bounded(calls, 41);
-        let kept: usize = answer
-            .calls
-            .iter()
-            .map(|c| {
-                c.arguments.as_ref().map_or(0, String::len)
-                    + c.output.as_ref().map_or(0, String::len)
-            })
-            .sum();
-        assert!(kept <= MAX_RECENT_DETAIL_BYTES);
-        assert!(answer.calls[0].output.is_some(), "the newest keep theirs");
-        assert!(answer.calls[39].output.is_none(), "the oldest lose theirs");
-        let per_call = MAX_CALL_ARGUMENTS_BYTES + MAX_CALL_OUTPUT_BYTES;
-        assert_eq!(
-            answer.details_omitted,
-            Some((40 - MAX_RECENT_DETAIL_BYTES / per_call) as u64)
-        );
-        assert_eq!(answer.calls.len(), 41, "every call is still listed");
-    }
-
-    #[test]
-    fn a_time_reads_as_rfc3339_utc() {
-        let time = std::time::UNIX_EPOCH + std::time::Duration::from_millis(1_794_821_400_123);
-        assert_eq!(utc_rfc3339(time), "2026-11-16T09:30:00.123Z");
-    }
-
-    #[test]
-    fn usage_counts_tools_machines_and_failures() {
-        let calls = [
-            call("2026-11-16T10:00:02.000Z", "run", "ok"),
-            call("2026-11-16T10:00:01.000Z", "run", "running"),
-            call("2026-11-16T10:00:03.000Z", "read_file", "path_not_found"),
-        ];
-        let mut tally = UsageTally::default();
-        calls.iter().for_each(|call| tally.call(call));
-        tally.add(
-            "run",
-            None,
-            "timeout",
-            2,
-            "2026-11-16T09:00:00.000Z",
-            "2026-11-16T09:30:00.000Z",
-        );
-        let stats = tally.finish("test");
-        assert_eq!((stats.calls, stats.failed), (5, 3));
-        assert_eq!(stats.first_at.as_deref(), Some("2026-11-16T09:00:00.000Z"));
-        assert_eq!(stats.last_at.as_deref(), Some("2026-11-16T10:00:03.000Z"));
-        assert_eq!(stats.tools[0].name, "run");
-        assert_eq!((stats.tools[0].calls, stats.tools[0].failed), (4, Some(2)));
-        assert_eq!(stats.machines[0].failed, Some(1));
-        assert_eq!(
-            (stats.failures[0].name.as_str(), stats.failures[0].calls),
-            ("timeout", 2)
-        );
-    }
-}
+mod tests;

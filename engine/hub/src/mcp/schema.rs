@@ -11,10 +11,8 @@ pub struct Machine {
     pub name: String,
     /// `local`: a broker on the hub's own host. `linked`: a machine that dials in.
     pub kind: &'static str,
-    /// `online` (a linked machine's link is connected, a local broker's endpoint answers; that
-    /// a linked machine's broker answers too, `machine_inspect` asks), `offline` (off, asleep,
-    /// or its link is not running), `not_enrolled` (a linked machine that never enrolled) or
-    /// `revoked`.
+    /// `online` (its broker answered just now), `link_up_broker_silent` (linked, its broker
+    /// silent), `offline`, `not_enrolled` or `revoked`.
     pub status: &'static str,
     /// When the machine enrolled, in seconds since the Unix epoch (linked machines).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -33,6 +31,11 @@ pub struct Machine {
     /// on <build>` after one failed. Absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update: Option<String>,
+    /// Why it is not `online`, and what to do.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<&'static str>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<&'static str>,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
@@ -42,6 +45,7 @@ pub struct Machines {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct MachineAdd {
     /// Short name for the machine, `[a-z0-9][a-z0-9-]{0,62}`.
@@ -76,12 +80,15 @@ pub struct MachineUpdated {
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct MachineAdded {
     pub name: String,
     pub code: String,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub expires_at: u64,
-    /// No sudo: installs for the user who runs it and starts with the computer; the machine
-    /// shows a code the user approves at `approve`, then `machines` shows it online.
+    /// Linux or macOS (one line). No sudo: installs for the user who runs it and starts with
+    /// the computer; the machine shows a code the user approves at `approve`, then `machines`
+    /// shows it online.
     pub linux: String,
     /// No administrator: as `linux`, for Windows PowerShell.
     pub windows: String,
@@ -137,10 +144,7 @@ pub struct WhoAmI {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub claim_code: Option<String>,
     /// Time left is under a seventh of the live provisional ttl (at least an hour).
-    /// Left out when false: `skip_serializing_if` keeps it out of the schema's `required`,
-    /// since clients check `structuredContent` against the output schema (the MCP
-    /// TypeScript SDK refuses the call otherwise); `default` lets an older answer
-    /// deserialize.
+    /// Left out when false; `default` lets an older answer deserialize.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub provisional_warning: bool,
     /// `{public_url}/claim?code=…` while the account is provisional.

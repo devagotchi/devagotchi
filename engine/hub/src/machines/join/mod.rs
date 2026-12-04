@@ -1,8 +1,9 @@
 //! `/join/<code>`: the one line that adds a machine with a join code (increment 29b), and
 //! `/add`: the one line that adds one with no code, approved in the browser (`http.rs`; free-edition plan D2).
 //!
-//! "Add a machine" hands a person `curl -fsSL <hub>/join/<code> | sh` (Linux: for the user
-//! who runs it, no sudo; with `sudo` the server install, a dedicated account from boot) or
+//! "Add a machine" hands a person `curl -fsSL <hub>/join/<code> | sh` (Linux and macOS: for
+//! the user who runs it, no sudo; on Linux with `sudo` the server install, a dedicated account
+//! from boot; the script picks the Mac's installer and archive on Darwin) or
 //! `irm <hub>/join/<code>.ps1 | iex` (Windows). The hub answers with a script made for that
 //! code: the hub's URL, the machine's name, the build version, the SHA-256 of every file it
 //! will download from this hub's `/dist`, and the code itself, which the script hands to the
@@ -125,6 +126,7 @@ pub(super) fn fill(
         ("@VERSION@", downloads.version.clone()),
         ("@SHA_INSTALLER@", sum("install-devagotchi.sh")),
         ("@SHA_INSTALLER_PS1@", sum("install-devagotchi.ps1")),
+        ("@SHA_INSTALLER_MACOS@", sum("install-devagotchi-macos.sh")),
         (
             "@SHA_LINUX_X86_64@",
             sum("devagotchi-x86_64-unknown-linux-gnu.tar.xz"),
@@ -132,6 +134,14 @@ pub(super) fn fill(
         (
             "@SHA_LINUX_AARCH64@",
             sum("devagotchi-aarch64-unknown-linux-gnu.tar.xz"),
+        ),
+        (
+            "@SHA_MACOS_X86_64@",
+            sum("devagotchi-x86_64-apple-darwin.tar.xz"),
+        ),
+        (
+            "@SHA_MACOS_AARCH64@",
+            sum("devagotchi-aarch64-apple-darwin.tar.xz"),
         ),
         (
             "@SHA_WINDOWS_X86_64@",

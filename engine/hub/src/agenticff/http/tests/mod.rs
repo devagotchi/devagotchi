@@ -96,7 +96,9 @@ impl World {
             json!({"project":"demo"}),
         )
         .await;
-        result["structuredContent"]["entries"].as_u64().unwrap()
+        devagotchi_mcp::outputs::payload_of(&result)["entries"]
+            .as_u64()
+            .unwrap()
     }
 }
 
@@ -117,8 +119,15 @@ async fn rest_create_replays_across_transports_and_scopes_reads() {
     assert_eq!(left.1["id"], right.1["id"]);
     assert_eq!(world.entries().await, baseline + 1);
     let mcp = tool(&world.url, "tok-member", "board_create", body.clone()).await;
-    assert_eq!(mcp["structuredContent"]["replayed"], true, "{mcp}");
-    assert_eq!(mcp["structuredContent"]["id"], left.1["id"]);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&mcp)["replayed"],
+        true,
+        "{mcp}"
+    );
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&mcp)["id"],
+        left.1["id"]
+    );
     let id = left.1["id"].as_str().unwrap();
     let detail = world.get(&format!("/api/v1/tasks/{id}?project=demo")).await;
     assert_eq!(detail["task"]["id"], id);

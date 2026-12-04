@@ -122,3 +122,23 @@ fn a_child_replaced_mid_walk_cannot_disclose_outside_names() {
         b"private"
     );
 }
+
+/// macOS names a held file by its real path: `/private/var/...` for one reached through `/var`
+/// (where the temporary directory is), in the case it has on disk. A canonical path is in that
+/// same form, so a checked handle holds it; on a case-insensitive volume (the default) a name
+/// in another case is canonicalised to the file's own before anything is compared.
+#[cfg(target_os = "macos")]
+#[test]
+fn a_canonical_path_under_private_var_and_in_its_disk_case_is_the_handles_own() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = dunce::canonicalize(directory.path()).unwrap();
+    assert!(root.starts_with("/private"), "{}", root.display());
+    std::fs::write(root.join("Data.txt"), b"held").unwrap();
+    let mut held = Entry::at(&root.join("Data.txt")).unwrap().read().unwrap();
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut held, &mut text).unwrap();
+    assert_eq!(text, "held");
+    let other_case = dunce::canonicalize(directory.path().join("data.txt")).unwrap();
+    assert_eq!(other_case, root.join("Data.txt"));
+    assert!(Entry::at(&other_case).unwrap().read().is_ok());
+}

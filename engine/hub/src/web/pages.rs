@@ -413,7 +413,7 @@ pub fn account(viewer: &Viewer<'_>, machines: &[Machine]) -> Response {
                     "Linked machine"
                 },
                 m.status,
-                status_label(m.status),
+                escape(&crate::web::app::home::status_word(m.status)),
                 m.enrolled_at.map(utc).unwrap_or_else(|| "—".into()),
                 n = escape(&m.name),
             )
@@ -511,15 +511,6 @@ autocapitalize=\"none\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"
         response
     } else {
         html(StatusCode::OK, "Your account", &body)
-    }
-}
-
-fn status_label(status: &str) -> &'static str {
-    match status {
-        "online" => "Online",
-        "offline" => "Offline",
-        "revoked" => "Revoked",
-        _ => "Not enrolled",
     }
 }
 

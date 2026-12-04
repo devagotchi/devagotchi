@@ -15,7 +15,7 @@ where the repo follows it, and where the repo departs from it the pattern says w
 |---|---|---|
 | 1 | [layout.md](layout.md) | Where Rust code lives: a crate per boundary, a folder per domain, front doors, the 500-line ratchet, table prefixes. |
 | 2 | The shared rules below | What holds in every pattern. Each pattern states only what is particular to it. |
-| 3 | [mcp-tools.md](mcp-tools.md) | Every MCP tool on both surfaces: names, titles, hints, closed inputs, `Json<T>` answers, coded refusals, one audit line, one description. |
+| 3 | [mcp-tools.md](mcp-tools.md) | Every MCP tool on both surfaces: names, titles, hints, closed inputs, one JSON text block per answer, coded refusals, one audit line, one description. |
 | 4 | [machine-capability.md](machine-capability.md) | One thing an AI can do on a machine, end to end: contract, broker, local tool, hub tool, probes. Exemplar `broker_capabilities` / `machine_inspect`. |
 | 5 | [link.md](link.md) | The machine-to-hub WebSocket: frames in contracts, additive protocol 1, gated hub frames, bounded loops, join templates. |
 | 6 | [board-operations.md](board-operations.md) | An AgenticFF operation: one `HostedBoard` transaction, one chain event, one refusal code, one call from every surface. Exemplar `HostedBoard::handoff` (`agenticff/src/hosted/operations.rs`). |
@@ -64,7 +64,7 @@ Two writes for one intent means a missing operation in the owner.
   (https://serde.rs/container-attrs.html#deny_unknown_fields).
 - Answers only ever gain fields, and each added field is `Option<T>` with
   `#[serde(default, skip_serializing_if = "Option::is_none")]`. That keeps it off the wire for
-  older peers and out of the output schema's `required`.
+  older peers, and out of the answer when absent.
 - A field is never renamed, removed or made required on a released wire. Released wires are the
   link frames, MCP tool schemas, outbox kinds and the hash chain.
 
@@ -84,8 +84,9 @@ and `"container"` written on both sides.
 - No success-shaped fallbacks: no `.ok()` or `unwrap_or_default()` on stored data that is shown
   or decided on. Use `decode` (`agenticff/src/hosted.rs`), which refuses with
   `board_damaged`.
-- An MCP tool returns refusals as a tool execution error (`isError: true` with
-  `structuredContent.code`). That includes refusals made around the tools (API-key limits,
+- An MCP tool returns refusals as a tool execution error: `isError: true`, with the
+  `{code, message}` JSON as the answer's one text block, the same shape as every answer
+  ([mcp-tools.md](mcp-tools.md) O1, token economy TOK2). That includes refusals made around the tools (API-key limits,
   early access) and arguments serde refuses for a known tool (`invalid_arguments`, MCP
   2025-11-25; B1 adds the code). JSON-RPC errors are only for an unknown or hidden tool and a
   malformed request.

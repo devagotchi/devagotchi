@@ -116,6 +116,7 @@ fn read_session(id: &str) -> FileOperation {
         offset: 0,
         page_size: DEFAULT_SEARCH_PAGE,
         caller: None,
+        detail: Default::default(),
     })
 }
 

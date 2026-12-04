@@ -4,7 +4,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::ReadAs;
+use crate::{AnswerDetail, ReadAs};
 
 /// Most entries one `list_directory` page returns.
 pub const MAX_LIST_ENTRIES: u32 = 1000;
@@ -25,21 +25,19 @@ pub const FILE_BUSY_NEXT: &str = "Another program (often a virus scanner, the se
 pub struct FileReadInput {
     /// Path (absolute, `~/...`, or relative to the workspace) of the file.
     pub path: String,
-    /// Byte offset to start at; negative counts back from the end (a tail). Default 0.
-    /// With a positive `start_line`: the `next_offset` that came with that `next_line`, so
-    /// the line is not searched for again. A document: the first page, row or block, from 0.
+    /// Byte offset to start at; negative counts back from the end. With `start_line`: the
+    /// `next_offset` that came with it. A document: the first page, row or block, from 0.
     #[serde(default)]
     pub offset: i64,
-    /// Bytes to read, 1..=24576 (default 24576). Read on from `next_offset` for more.
+    /// Bytes to read, 1..=24576 (default 8192). Read on from `next_offset` for more.
     #[serde(default = "default_file_read_bytes")]
     pub max_bytes: usize,
     /// Read by lines instead of bytes: the 1-based line to start at, or negative to count
     /// back from the end (-50: the last 50 lines). `offset` is then not used.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_line: Option<i64>,
-    /// With `start_line`: how many lines, 1..=5000 (default 1000; from a negative
-    /// `start_line`, the lines to the end). Never more than `max_bytes` of text. A document:
-    /// how many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
+    /// With `start_line`: lines to read, 1..=5000 (default 1000), within `max_bytes`. A document:
+    /// pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_count: Option<u32>,
     /// A .pdf, .xlsx or .docx: `auto` (default; a page's text when it has usable text, else
@@ -55,8 +53,9 @@ pub struct FileReadInput {
 /// Most lines one read by lines returns.
 pub const MAX_READ_LINES: u32 = 5000;
 
-/// Default for omitted file_read_bytes inputs on either tool surface.
-pub const DEFAULT_FILE_READ_BYTES: usize = MAX_FILE_READ_BYTES;
+/// Default for omitted file_read_bytes inputs on either tool surface: 8 KiB, a third of the
+/// most, so a first look costs a third of the tokens (token economy, TOK4).
+pub const DEFAULT_FILE_READ_BYTES: usize = 8 * 1024;
 pub fn default_file_read_bytes() -> usize {
     DEFAULT_FILE_READ_BYTES
 }
@@ -120,6 +119,9 @@ pub struct FileListInput {
     /// Where to go on from: the previous page's `next_cursor`. Absent for the first page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    /// `concise` (default) leaves out modified times; `full` keeps them.
+    #[serde(default, skip_serializing_if = "AnswerDetail::is_concise")]
+    pub detail: AnswerDetail,
 }
 
 /// Default for omitted list_entries inputs on either tool surface.
@@ -160,6 +162,9 @@ pub struct FileListing {
     /// When it did: pass this as `cursor` for the entries after these, in the same order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
+    /// When it did: how to go on, or narrow the listing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next: Option<String>,
 }
 
 /// Largest content one write or edit carries, so the request fits one wire frame.
@@ -283,9 +288,8 @@ pub struct FileMoveInput {
     pub source: String,
     /// Path (absolute, `~/...`, or relative to the workspace) it moves to, on the same filesystem. Its parent directory must exist.
     pub destination: String,
-    /// Move only if the regular source file still has this whole-file SHA-256.
-    /// Required for account-backed grant execution; omitted local moves keep their
-    /// existing file/directory/link behavior.
+    /// Move only if the source file still has this whole-file SHA-256. Required on a hub with
+    /// accounts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
     /// Replace a file already at the destination (never a directory). Default false: an

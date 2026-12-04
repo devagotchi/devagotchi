@@ -58,16 +58,19 @@ async fn browser_creation_and_ticket_actions_retry_once_with_original_close_redi
         .call(&mut person, "board_get", json!({"project":"alpha","id":id}))
         .await;
     assert_eq!(
-        view["structuredContent"]["notes"].as_array().unwrap().len(),
+        devagotchi_mcp::outputs::payload_of(&view)["notes"]
+            .as_array()
+            .unwrap()
+            .len(),
         1
     );
-    let version = view["structuredContent"]["ticket"]["version"]
+    let version_payload = devagotchi_mcp::outputs::payload_of(&view);
+    let version = version_payload["ticket"]["version"]
         .as_i64()
         .unwrap()
         .to_string();
-    let from = view["structuredContent"]["ticket"]["state"]
-        .as_str()
-        .unwrap();
+    let from_payload = devagotchi_mcp::outputs::payload_of(&view);
+    let from = from_payload["ticket"]["state"].as_str().unwrap();
     let close = [
         ("version", version.as_str()),
         ("from", from),
@@ -88,7 +91,8 @@ async fn browser_creation_and_ticket_actions_retry_once_with_original_close_redi
     let view = hub
         .call(&mut person, "board_get", json!({"project":"alpha","id":id}))
         .await;
-    let version = view["structuredContent"]["ticket"]["version"]
+    let version_payload = devagotchi_mcp::outputs::payload_of(&view);
+    let version = version_payload["ticket"]["version"]
         .as_i64()
         .unwrap()
         .to_string();
@@ -116,7 +120,10 @@ async fn browser_creation_and_ticket_actions_retry_once_with_original_close_redi
     let view = hub
         .call(&mut person, "board_get", json!({"project":"alpha","id":id}))
         .await;
-    assert_eq!(view["structuredContent"]["ticket"]["state"], from);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&view)["ticket"]["state"],
+        from
+    );
     let history = hub
         .call(
             &mut person,
@@ -124,7 +131,8 @@ async fn browser_creation_and_ticket_actions_retry_once_with_original_close_redi
             json!({"project":"alpha","ticket":id}),
         )
         .await;
-    let requests: Vec<_> = history["structuredContent"]["events"]
+    let requests_payload = devagotchi_mcp::outputs::payload_of(&history);
+    let requests: Vec<_> = requests_payload["events"]
         .as_array()
         .unwrap()
         .iter()

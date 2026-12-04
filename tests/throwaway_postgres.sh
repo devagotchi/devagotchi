@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A throwaway PostgreSQL for a CI job on Linux: the runner image's own server binaries, a
+# A throwaway PostgreSQL for a CI job on Linux (or macOS, below): the runner image's own server binaries, a
 # cluster of its own on 127.0.0.1:55432 (trust authentication, user postgres), and one empty
 # database per name given. A hub keeps its accounts and boards in Postgres (docs/adr/0001)
 # and a database holds one hub (platform/store/migrations/postgres/0007_tenant_rls.sql), so
@@ -7,6 +7,21 @@
 #   tests/throwaway_postgres.sh e2e claim passkey
 #   DEVAGOTCHI_HUB_STORAGE_URL=postgres://postgres@127.0.0.1:55432/e2e python tests/e2e.py …
 set -euo pipefail
+# On a macOS runner: Homebrew's PostgreSQL, as the runner's own user, the same address.
+if [ "$(uname -s)" = Darwin ]; then
+  formula=postgresql@17
+  brew list "$formula" >/dev/null 2>&1 || brew install -q "$formula"
+  bin=$(brew --prefix "$formula")/bin
+  data=${RUNNER_TEMP:-/tmp}/dvg-pg
+  rm -rf "$data" && mkdir -p "$data"
+  "$bin/initdb" -D "$data/data" -U postgres --auth=trust -E UTF8 >/dev/null
+  "$bin/pg_ctl" -D "$data/data" -l "$data/log" -w -o "-k $data -p 55432 -c listen_addresses=127.0.0.1" start
+  for db in "$@"; do
+    "$bin/createdb" -h 127.0.0.1 -p 55432 -U postgres "$db"
+  done
+  echo "postgres://postgres@127.0.0.1:55432 is up; databases: ${*:-(none, the default 'postgres' only)}"
+  exit 0
+fi
 if ! ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
   sudo apt-get update -q && sudo apt-get install -yq postgresql
 fi

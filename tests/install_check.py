@@ -4,14 +4,15 @@ run's own installers and archives served on 127.0.0.1, then an AI client's `deva
 runs a job.
 
 1. The README's install line for this system (the same as llms.txt's) runs as a person or an
-   AI would run it: on Linux from bash, then sh; on Windows from Command Prompt, then Windows
-   PowerShell, PowerShell 7 and Git Bash where present. The release URL becomes the local
-   server (Linux also drops curl's https-only flags, which a local server cannot meet); the
-   installer must fetch this system's own archive from it. The line's second half is
-   `devagotchi setup`.
+   AI would run it: on Linux and macOS `curl … | sh` from bash, then sh (dash on Ubuntu; on a
+   Mac the Linux installer's first part hands over to install-devagotchi-macos.sh); on Windows
+   `irm … | iex` from Windows PowerShell, then PowerShell 7 where present. The release URL
+   becomes the local server, and DEVAGOTCHI_DOWNLOAD_URL points our installer (stamped with
+   this run's version, free-edition D8) at it too: it must fetch this system's own archive
+   and check it against SHA256SUMS. The installer ends with `devagotchi setup`.
 2. `setup` sets up Claude Code (a stub `claude` records the call), Codex and Claude Desktop,
    and its own check says the server answered.
-3. The broker that check started is killed, as a reboot would, leaving its endpoint file.
+3. Every broker is killed, as a reboot would, leaving its endpoint file.
 4. The exact command Codex was given starts as an MCP server, starts the broker again on its
    own, lists the tools and runs `git --version` to the end.
 
@@ -36,17 +37,19 @@ import tempfile
 import threading
 import time
 import tomllib
+from mcp_payload import payload
 
 RELEASE = 'https://github.com/devagotchi/devagotchi/releases/latest/download/'
-# curl's https-only flags, which a local server cannot meet.
-LINUX_TLS = '--proto =https --tlsv1.2 '
 WINDOWS = os.name == 'nt'
 TRIPLES = {
     ('Linux', 'X64'): 'x86_64-unknown-linux-gnu',
     ('Linux', 'ARM64'): 'aarch64-unknown-linux-gnu',
     ('Windows', 'X64'): 'x86_64-pc-windows-msvc',
     ('Windows', 'ARM64'): 'aarch64-pc-windows-msvc',
+    ('macOS', 'X64'): 'x86_64-apple-darwin',
+    ('macOS', 'ARM64'): 'aarch64-apple-darwin',
 }
+MACOS = sys.platform == 'darwin'
 
 
 def hosted():
@@ -71,13 +74,13 @@ def this_triple():
     if runner in TRIPLES:
         return TRIPLES[runner]
     arch = 'ARM64' if platform.machine().lower() in ('aarch64', 'arm64') else 'X64'
-    return TRIPLES[('Windows' if WINDOWS else 'Linux', arch)]
+    return TRIPLES[('Windows' if WINDOWS else 'macOS' if MACOS else 'Linux', arch)]
 
 
 def readme_line(readme, installer):
-    """The one line in the README that runs `installer`."""
+    """The one line in the README that fetches `installer` from the latest release."""
     lines = [l.strip() for l in readme.read_text(encoding='utf-8').splitlines()
-             if installer in l and 'setup' in l]
+             if RELEASE + installer in l and l.strip().startswith(('curl ', 'irm '))]
     assert len(lines) == 1, f'README has {len(lines)} install lines for {installer}: {lines}'
     return lines[0]
 
@@ -111,28 +114,41 @@ def stub_claude(directory, log):
 
 
 def shells(line, work):
-    """(name, how to run `line` from that shell) for every shell here a person or AI uses."""
+    """(name, how to run `line` from that shell) for every shell the line is for: `curl | sh`
+    from bash and sh on Linux and macOS; `irm | iex` from Windows PowerShell and PowerShell 7."""
     if not WINDOWS:
         return [('bash', ['bash', '-c', line]), ('sh', ['sh', '-c', line])]
     script = work / 'line.ps1'
     script.write_text(line + '\r\nexit $LASTEXITCODE\r\n', encoding='utf-8')
-    found = []
-    # Git Bash first: on ARM64 Windows it installs the x64 build, and the native build the
-    # shells after it install is the one the reboot below runs.
-    program_files = Path(os.environ.get('ProgramFiles', r'C:\Program Files'))
-    git_bash = program_files / 'Git' / 'bin' / 'bash.exe'
-    if git_bash.is_file():
-        sh = work / 'line.sh'
-        sh.write_text(line + '\n', encoding='utf-8')
-        found.append(('Git Bash', [str(git_bash), str(sh)]))
-    found += [('Command Prompt', f'cmd /d /s /c "{line}"'),
-              ('Windows PowerShell', ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass',
-                                      '-File', str(script)])]
+    found = [('Windows PowerShell', ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+                                     '-File', str(script)])]
     if shutil.which('pwsh'):
-        found.append(('PowerShell 7', ['pwsh', '-NoProfile', '-File', str(script)]))
-    # Git Bash is the shell Claude Code uses on Windows: a runner without it proves less.
-    assert not hosted() or len(found) == 4, f'missing a shell: {[name for name, _ in found]}'
+        found.append(('PowerShell 7', ['pwsh', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+                                       '-File', str(script)]))
+    assert not hosted() or len(found) == 2, f'missing a shell: {[name for name, _ in found]}'
     return found
+
+
+def installed():
+    """Where our installer puts the binary for the user: the link on ~/.local/bin (Linux and
+    macOS), or the Windows root's `current` junction."""
+    if WINDOWS:
+        return Path(os.environ['LOCALAPPDATA']) / 'Devagotchi' / 'current' / 'devagotchi.exe'
+    return Path.home() / '.local' / 'bin' / 'devagotchi'
+
+
+def broker_config(desktop):
+    """The broker config our installer writes: on a Mac in ~/.config, not beside Claude
+    Desktop's (~/Library/Application Support)."""
+    if WINDOWS:
+        return Path(os.environ['LOCALAPPDATA']) / 'Devagotchi' / 'config' / 'broker.json'
+    if MACOS:
+        return Path.home() / '.config' / 'devagotchi' / 'broker.json'
+    return desktop / 'devagotchi' / 'broker.json'
+
+
+def same_file(a, b):
+    return Path(a).resolve() == Path(b).resolve()
 
 
 def run(argv, env):
@@ -182,7 +198,7 @@ class Mcp:
     def tool(self, name, arguments):
         result = self.rpc('tools/call', {'name': name, 'arguments': arguments})
         assert not result.get('isError'), result
-        return result['structuredContent']
+        return payload(result)
 
     def why(self):
         return b''.join(l for l in self.stderr if l).decode(errors='replace')
@@ -206,20 +222,17 @@ def powershell(script):
     return done.stdout.strip()
 
 
-def ours(exe):
-    """PowerShell for the processes running this very `exe` (not another install's)."""
-    path = str(exe).replace("'", "''")
-    return f"Get-CimInstance Win32_Process | Where-Object {{ $_.ExecutablePath -eq '{path}' }}"
-
-
 def brokers(exe):
-    """Whether a broker started from `exe` (`devagotchi start …`) is running."""
+    """Whether a broker of this install runs: the installer's (`broker run`) or one an MCP
+    client started (`start`)."""
     if WINDOWS:
-        started = "Where-Object { $_.CommandLine -match '\\sstart(\\s|$)' }"
-        count = powershell(f'@({ours(exe)} | {started}).Count')
+        started = ("Where-Object { $_.Name -eq 'devagotchi.exe' -and "
+                   "$_.CommandLine -match '\\s(broker\\s+run|start)(\\s|$)' }")
+        count = powershell(f'@(Get-CimInstance Win32_Process | {started}).Count')
         assert count.isdigit(), f'counting brokers printed {count!r}'
         return count != '0'
-    found = subprocess.run(['pgrep', '-f', '--', f'{exe} start'], capture_output=True)
+    found = subprocess.run(['pgrep', '-f', '--', 'devagotchi (broker run|start)'],
+                           capture_output=True)
     return found.returncode == 0
 
 
@@ -235,12 +248,24 @@ def running(exe):
 
 
 def kill_brokers(exe):
-    """What a reboot does to the broker `setup` started: gone, its endpoint file left."""
+    """What a reboot does to the broker: gone, its endpoint file left."""
     if WINDOWS:
         # PowerShell takes tens of seconds to start on the ARM64 runner: taskkill and tasklist.
         subprocess.run(['taskkill', '/F', '/IM', exe.name], capture_output=True)
+    elif MACOS:
+        # The installer's LaunchAgent restarts a killed broker (KeepAlive): unload it first,
+        # as logging out would.
+        subprocess.run(['launchctl', 'bootout', f'gui/{os.getuid()}/com.devagotchi.broker'],
+                       capture_output=True)
+        subprocess.run(['pkill', '-KILL', '-f', '--', 'devagotchi (broker run|start)'],
+                       capture_output=True)
     else:
-        subprocess.run(['pkill', '-KILL', '-f', '--', f'{exe} start'], capture_output=True)
+        # The installer's user service restarts a killed broker: stop it first, where the
+        # runner has a user manager.
+        subprocess.run(['systemctl', '--user', 'stop', 'devagotchi-broker.service'],
+                       capture_output=True)
+        subprocess.run(['pkill', '-KILL', '-f', '--', 'devagotchi (broker run|start)'],
+                       capture_output=True)
     deadline = time.monotonic() + 15
     while running(exe) and time.monotonic() < deadline:
         time.sleep(0.2)
@@ -272,7 +297,7 @@ def main():
                  'the same throwaway directory')
 
     home = Path.home()
-    exe = home / '.local' / 'bin' / ('devagotchi.exe' if WINDOWS else 'devagotchi')
+    exe = installed()
     assert not exe.exists(), f'{exe} exists already: this machine is not fresh'
     triple = this_triple()
     base, asked = serve(options.served)
@@ -285,19 +310,20 @@ def main():
     # also where the broker's config goes.
     (home / '.codex').mkdir(exist_ok=True)
     xdg = os.environ.get('XDG_CONFIG_HOME', '')
-    desktop = Path(os.environ['APPDATA']) if WINDOWS else (
-        Path(xdg) if os.path.isabs(xdg) else home / '.config')
+    if WINDOWS:
+        desktop = Path(os.environ['APPDATA'])
+    elif MACOS:
+        desktop = home / 'Library' / 'Application Support'
+    else:
+        desktop = Path(xdg) if os.path.isabs(xdg) else home / '.config'
     (desktop / 'Claude').mkdir(parents=True, exist_ok=True)
 
-    published = readme_line(options.readme, 'devagotchi-installer.ps1' if WINDOWS
-                            else 'devagotchi-installer.sh')
+    published = readme_line(options.readme, 'install-devagotchi.ps1' if WINDOWS
+                            else 'install-devagotchi.sh')
     assert f'`{published}`' in options.llms.read_text(encoding='utf-8'), \
         'llms.txt and the README give different install lines'
     assert published.count(RELEASE) == 1, f'the line no longer fetches {RELEASE}: {published}'
     line = published.replace(RELEASE, base)
-    if not WINDOWS:
-        assert LINUX_TLS in line, line
-        line = line.replace(LINUX_TLS, '')
     assert 'github.com' not in line, line
     env = {**os.environ, 'DEVAGOTCHI_DOWNLOAD_URL': base.rstrip('/'),
            'PATH': str(stubs) + os.pathsep + os.environ['PATH']}
@@ -310,33 +336,32 @@ def main():
         print(f'--- from {shell}: exit {done.returncode} in {time.monotonic() - began:.1f} s',
               done.stdout, done.stderr, sep='\n', flush=True)
         set_up(done)
-        archives = [p for p in asked if p.startswith('/devagotchi-') and 'installer' not in p]
-        expected = [triple]
-        if shell == 'Git Bash' and triple == TRIPLES[('Windows', 'ARM64')]:
-            # Git for Windows is an x64 program on ARM64 Windows, so the PowerShell it starts
-            # reports x64 and dist's installer takes the x64 build, which runs under emulation
-            # (dist's own note; the README says so).
-            expected.append(TRIPLES[('Windows', 'X64')])
-        assert archives and all(any(p.startswith(f'/devagotchi-{t}.') for t in expected)
-                                for p in archives), \
+        archives = [p for p in asked if p.startswith('/devagotchi-')]
+        assert archives and all(p.startswith(f'/devagotchi-{triple}.') for p in archives), \
             f'the installer fetched {asked}, not this system\'s {triple} archive'
+        assert '/SHA256SUMS' in asked, f'the installer did not fetch SHA256SUMS: {asked}'
         print(f'    fetched {", ".join(archives)}', flush=True)
         assert exe.is_file(), f'{exe} was not installed'
         if n == 0:
             calls = claude_log.read_text(encoding='utf-8', errors='replace')
-            assert f'mcp add --scope user devagotchi -- {exe} mcp' in calls, calls
-            assert brokers(exe), 'setup\'s check left no broker running'
+            added = re.search(r'mcp add --scope user devagotchi -- (.+) mcp\s*$', calls, re.M)
+            assert added and same_file(added.group(1), exe), calls
+            assert brokers(exe), 'no broker runs after the install line'
         # Windows cannot replace a running executable: stop it before the next shell
         # installs over it (and before the reboot below).
         kill_brokers(exe)
 
     # A download that fails (a network blip, a rate limit) must fail the line, not run the
-    # setup already installed and report success.
-    gone = published.replace(RELEASE, base + 'gone/')
-    if not WINDOWS:
-        gone = gone.replace(LINUX_TLS, '')
+    # setup already installed and report success: here the release's archives are gone.
+    broken = options.served / 'broken'
+    broken.mkdir()
+    for name in ('install-devagotchi.sh', 'install-devagotchi-macos.sh', 'install-devagotchi.ps1',
+                 'SHA256SUMS'):
+        shutil.copy(options.served / name, broken / name)
+    gone = published.replace(RELEASE, base + 'broken/')
+    gone_env = {**env, 'DEVAGOTCHI_DOWNLOAD_URL': base + 'broken'}
     for shell, argv in shells(gone, work):
-        done = run(argv, env)
+        done = run(argv, gone_env)
         print(f'--- failed download, from {shell}: exit {done.returncode}', flush=True)
         assert done.returncode != 0 and 'Check:' not in done.stdout, \
             f'from {shell}, a failed download still ran setup:\n{done.stdout}{done.stderr}'
@@ -344,14 +369,20 @@ def main():
 
     codex = tomllib.loads((home / '.codex' / 'config.toml').read_text(encoding='utf-8'))
     server = codex['mcp_servers']['devagotchi']
-    assert Path(server['command']) == exe and server['args'] == ['mcp'], server
+    assert same_file(server['command'], exe) and server['args'] == ['mcp'], server
     desktop_config = json.loads((desktop / 'Claude' / 'claude_desktop_config.json')
                                 .read_text(encoding='utf-8'))
-    assert Path(desktop_config['mcpServers']['devagotchi']['command']) == exe, desktop_config
+    assert same_file(desktop_config['mcpServers']['devagotchi']['command'], exe), desktop_config
 
     # After a reboot: nothing running, and a client starts the server with its own
-    # environment, not the installer's shell's.
+    # environment, not the installer's shell's: on Windows, the user variables the installer
+    # set (a new logon has them), and nothing else of ours.
     client_env = {k: v for k, v in os.environ.items() if not k.startswith('DEVAGOTCHI_')}
+    if WINDOWS:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment') as key:
+            for name in ('DEVAGOTCHI_STATE_DIR', 'DEVAGOTCHI_BROKER_CONFIG'):
+                client_env[name] = winreg.QueryValueEx(key, name)[0]
     began = time.monotonic()
     mcp = Mcp([server['command'], *server['args']], client_env)
     try:
@@ -364,7 +395,7 @@ def main():
         names = {t['name'] for t in mcp.rpc('tools/list', {})['tools']}
         assert {'operation_start', 'operation_wait', 'operation_read'} <= names, names
         # The broker's first start granted the toolchains it found on PATH, git among them.
-        grants = json.loads((desktop / 'devagotchi' / 'broker.json')
+        grants = json.loads(broker_config(desktop)
                             .read_text(encoding='utf-8'))['allowed_executables']
         git = next((g for g in grants if Path(g).stem.lower() == 'git'), None)
         assert git, f'git was not granted: {grants}'

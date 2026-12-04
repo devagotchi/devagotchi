@@ -5,7 +5,7 @@
 //! vouch for; only listed names are served (`/dist/<file>`). `/join/<code>` writes those
 //! sums into the script it serves, and the script checks each download against them.
 //!
-//! The hub image carries the Linux and Windows builds of its own commit in [`BUILT_IN`]
+//! The hub image carries the Linux, macOS and Windows builds of its own commit in [`BUILT_IN`]
 //! (increment 71), so a hub from the image hands out builds with nothing configured;
 //! `downloads` in the config, or [`DOWNLOADS_ENV`] over it, names another directory.
 
@@ -156,6 +156,38 @@ impl Downloads {
     pub fn files(&self) -> impl Iterator<Item = &str> {
         self.sums.keys().map(String::as_str)
     }
+
+    /// Whether a machine on `os` (a workflow's `MACHINE_OS`) can join with this build: its
+    /// line's installers and at least one archive for it. Linux, Docker and a Proxmox or Incus
+    /// host all run the Linux join script; a Mac the same script, which hands it the macOS
+    /// installer; Windows its PowerShell one.
+    pub fn builds_for(&self, os: &str) -> bool {
+        let (installers, archives): (&[&str], [&str; 2]) = match os {
+            "windows" => (
+                &["install-devagotchi.ps1"],
+                [
+                    "devagotchi-x86_64-pc-windows-msvc.zip",
+                    "devagotchi-aarch64-pc-windows-msvc.zip",
+                ],
+            ),
+            "macos" => (
+                &["install-devagotchi.sh", "install-devagotchi-macos.sh"],
+                [
+                    "devagotchi-aarch64-apple-darwin.tar.xz",
+                    "devagotchi-x86_64-apple-darwin.tar.xz",
+                ],
+            ),
+            _ => (
+                &["install-devagotchi.sh"],
+                [
+                    "devagotchi-x86_64-unknown-linux-gnu.tar.xz",
+                    "devagotchi-aarch64-unknown-linux-gnu.tar.xz",
+                ],
+            ),
+        };
+        installers.iter().all(|name| self.sha256(name).is_some())
+            && archives.iter().any(|name| self.sha256(name).is_some())
+    }
 }
 
 #[cfg(test)]
@@ -172,6 +204,32 @@ mod tests {
         std::fs::write(dir.path().join("SHA256SUMS"), sums).unwrap();
         std::fs::write(dir.path().join("VERSION"), format!("{version}\n")).unwrap();
         dir
+    }
+
+    #[test]
+    fn a_mac_needs_both_shell_installers_and_a_mac_archive() {
+        let files = |names: &[&'static str]| -> Vec<(&'static str, &'static [u8])> {
+            names.iter().map(|name| (*name, name.as_bytes())).collect()
+        };
+        let linux = [
+            "install-devagotchi.sh",
+            "devagotchi-x86_64-unknown-linux-gnu.tar.xz",
+        ];
+        let dir = lay_down(&files(&linux), "v1");
+        let downloads = Downloads::open(dir.path()).unwrap();
+        assert!(downloads.builds_for("linux") && downloads.builds_for("docker"));
+        assert!(!downloads.builds_for("macos") && !downloads.builds_for("windows"));
+        // The Mac's installer and archive, but its line is the Linux script's: both needed.
+        let mac_only = [
+            "install-devagotchi-macos.sh",
+            "devagotchi-aarch64-apple-darwin.tar.xz",
+        ];
+        let dir = lay_down(&files(&mac_only), "v1");
+        assert!(!Downloads::open(dir.path()).unwrap().builds_for("macos"));
+        let both = [linux[0], linux[1], mac_only[0], mac_only[1]];
+        let dir = lay_down(&files(&both), "v1");
+        let downloads = Downloads::open(dir.path()).unwrap();
+        assert!(downloads.builds_for("macos") && downloads.builds_for("linux"));
     }
 
     #[test]

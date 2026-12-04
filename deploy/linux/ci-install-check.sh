@@ -70,10 +70,10 @@ link_connected() {
 config_hash() { sudo sha256sum "$HOME_DIR/.config/devagotchi/broker.json" | cut -d' ' -f1; }
 
 sudo install -d -m 0755 "$PROBES"
-# adapter_probe.py imports the catalog (mcp_protocol.py) and the account-policy checks
-# (adapter_system_probe.py) from beside it.
+# adapter_probe.py imports the catalog (mcp_protocol.py), the account-policy checks
+# (adapter_system_probe.py) and how an answer is read (mcp_payload.py) from beside it.
 sudo install -m 0644 tests/adapter_probe.py tests/adapter_system_probe.py tests/mcp_protocol.py \
-  tests/hub_probe.py tests/fake_nomen.py "$PROBES/"
+  tests/mcp_payload.py tests/hub_probe.py tests/fake_nomen.py "$PROBES/"
 
 echo "--- the release build this machine takes"
 want=$(rustc -vV | sed -n 's/^host: //p')
@@ -146,16 +146,8 @@ echo "--- an upgrade keeps the config and the enrollment"
 before=$(config_hash)
 old=$(readlink "$PREFIX/current")
 link_pid=$(prop devagotchi-link.service MainPID)
-# The build staged with the font pack beside it, as an installed version directory holds it.
-STAGED=$WORK/staged
-mkdir -p "$STAGED/share/devagotchi"
-cp "$BIN/devagotchi" "$STAGED/"
-cp -R engine/documents/fonts "$STAGED/share/devagotchi/fonts"
-sudo "$INSTALL" --bin-dir "$STAGED" "${COMMON[@]}"
+sudo "$INSTALL" --bin-dir "$BIN" "${COMMON[@]}"
 [ "$(readlink "$PREFIX/current")" != "$old" ] || fail "current did not move to the new version"
-diff -r engine/documents/fonts "$PREFIX/current/share/devagotchi/fonts" || fail "the font pack beside the binary differs from the build's"
-[ "$(stat -c '%U %a' "$PREFIX/current/share/devagotchi/fonts/fonts.json")" = "root 644" ] || fail "the font pack is not root-owned 0644"
-ok "--bin-dir put the font pack at share/devagotchi/fonts beside the binary, root's"
 [ -x "$PREFIX/$old/devagotchi" ] || fail "the previous version is gone; no rollback target"
 [ "$before" = "$(config_hash)" ] || fail "the upgrade changed the config"
 wait_for 30 "link restarted on the new version" new_main_pid devagotchi-link.service "$link_pid"
@@ -176,8 +168,6 @@ LINK_STATE=$HOME_DIR/.local/state/devagotchi-link
 target=$("$INSTALL" --print-target)
 mkdir -p "$WORK/ci-path/devagotchi-$target"
 cp "$BIN/devagotchi" "$WORK/ci-path/devagotchi-$target/"
-# As dist lays out a release archive: the pack as fonts/ beside the binary (its `include`).
-cp -R engine/documents/fonts "$WORK/ci-path/devagotchi-$target/fonts"
 XZ_OPT=-0 tar -C "$WORK/ci-path" -cJf "$WORK/ci-path/devagotchi-$target.tar.xz" "devagotchi-$target"
 as_account mkdir -p "$LINK_STATE/updates/ci-path"
 # shellcheck disable=SC2016  # the sh -c script takes its file as $1
@@ -192,7 +182,6 @@ wait_for 120 "the update service put ci-path in place" update_done ci-path
 on_version ci-path || fail "current is $(readlink "$PREFIX/current"), want versions/ci-path"
 as_account test ! -e "$LINK_STATE/update-request.json" || fail "the request was not used up"
 [ "$(stat -c '%U' "$PREFIX/versions/ci-path/devagotchi")" = root ] || fail "the updated binary is not root's"
-diff -r engine/documents/fonts "$PREFIX/versions/ci-path/share/devagotchi/fonts" || fail "the archive's font pack is not at share/devagotchi/fonts"
 wait_for 30 "link restarted on ci-path" new_main_pid devagotchi-link.service "$link_pid"
 wait_for 30 "link back after the update" link_connected
 ok "the link's request made root install ci-path from its checked download; the link is back"
@@ -305,7 +294,9 @@ class C:
         return r["result"]
     def call(self, tool, args):
         r = self.rpc("tools/call", {"name": tool, "arguments": args})
-        return r.get("isError", False), r.get("structuredContent")
+        # One compact JSON text block per answer (TOK2), refusals included.
+        c = (r.get("content") or [{}])[0]
+        return r.get("isError", False), (json.loads(c["text"]) if c.get("type") == "text" else None)
 person, bot = C(op), C(agent)
 _, me = person.call("whoami", {}); assert me["human"] and me["boards"] == ["ci-project"], me
 _, me = bot.call("whoami", {}); assert not me["human"] and me["boards"] == ["ci-project"], me

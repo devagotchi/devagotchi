@@ -37,6 +37,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from mcp_payload import payload
 
 ROOT = Path(__file__).resolve().parent.parent
 REDIRECT = "http://127.0.0.1:9/callback"
@@ -120,7 +121,10 @@ class Person:
             cookies = "; ".join(f"{name}={jar[name].value}" for name in ("dg_session", "dvg_fresh"))
             status, headers, _ = call(hub + back, headers={"Cookie": cookies})
         else:
-            assert status == 200 and "Connect Claude?" in page, page
+            # The approval screen (the UI's build) draws the consent JSON for this request.
+            assert status == 200 and "<title>Connect an app</title>" in page, page[:600]
+            status, _, shown = call(f"{hub}/api/v1/identity/consent?{query}", headers=cookies)
+            assert status == 200 and json.loads(shown)["app"] == "Claude", shown
             status, headers, _ = call(
                 f"{hub}/oauth/authorize",
                 urllib.parse.urlencode({
@@ -259,14 +263,14 @@ def main() -> int:
 
             # 2. A person connects an AI client, and waits.
             person = Person(url)
-            who = person.tool("whoami")["structuredContent"]
+            who = payload(person.tool("whoami"))
             assert who["access"] == "waiting", who
             tenant = who["tenant"]
             answer = person.tool("machines")
             # A refusal like any other tool's (B4): `{code: early_access, message}`.
             assert answer.get("isError") is True, answer
-            assert answer["structuredContent"]["code"] == "early_access", answer
-            note = answer["structuredContent"]["message"]
+            assert payload(answer)["code"] == "early_access", answer
+            note = payload(answer)["message"]
             assert "early-access list" in note and f"{url}/account" in note, note
             status, _, missing = call(f"{url}/no-such-page")
             assert (status, missing) == (404, ""), (status, missing)
@@ -295,8 +299,8 @@ def main() -> int:
             # 4. Their next call works, on the Pro plan.
             answer = person.tool("machines")
             assert not answer.get("isError"), answer
-            assert answer["structuredContent"]["machines"] == [], answer
-            who = person.tool("whoami")["structuredContent"]
+            assert payload(answer)["machines"] == [], answer
+            who = payload(person.tool("whoami"))
             assert (who["access"], who["plan"]) == ("admitted", "pro"), who
             print("PASS their next MCP call works, on the Pro plan")
 
@@ -306,7 +310,7 @@ def main() -> int:
             row.get_by_role("button", name="Change plan").click()
             page.wait_for_url(f"{url}/operator?done=plan#admitted")
             assert "Plan changed." in page.inner_text("main")
-            assert person.tool("whoami")["structuredContent"]["plan"] == "free"
+            assert payload(person.tool("whoami"))["plan"] == "free"
             print("PASS the operator changed their plan from their row")
             browser.close()
     finally:

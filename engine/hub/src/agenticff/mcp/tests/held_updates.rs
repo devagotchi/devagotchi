@@ -18,7 +18,8 @@ async fn held_update_mcp_preserves_fences_and_progress() {
             json!({"project":"edits", "title":"work"}),
         )
         .await;
-    let id = made["structuredContent"]["id"].as_str().unwrap();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap();
     let claimed = hub
         .call(
             &mut person,
@@ -27,8 +28,12 @@ async fn held_update_mcp_preserves_fences_and_progress() {
         )
         .await;
     assert!(!refused(&claimed), "{claimed}");
-    assert_eq!(claimed["structuredContent"]["claimed"], true, "{claimed}");
-    let lease = &claimed["structuredContent"]["lease"];
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&claimed)["claimed"],
+        true,
+        "{claimed}"
+    );
+    let lease = &devagotchi_mcp::outputs::payload_of(&claimed)["lease"];
     let version = &lease["ticket"]["version"];
     let fence = lease["fence"].as_i64().unwrap();
     let rejected = hub
@@ -42,7 +47,10 @@ async fn held_update_mcp_preserves_fences_and_progress() {
         )
         .await;
     assert!(refused(&rejected), "{rejected}");
-    assert_eq!(rejected["structuredContent"]["code"], "stale_fence");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&rejected)["code"],
+        "stale_fence"
+    );
     let changed = hub
         .call(
             &mut person,
@@ -54,7 +62,7 @@ async fn held_update_mcp_preserves_fences_and_progress() {
         )
         .await;
     assert!(!refused(&changed), "{changed}");
-    let ticket = &changed["structuredContent"];
+    let ticket = &devagotchi_mcp::outputs::payload_of(&changed);
     assert_eq!(ticket["title"], "current worker");
     assert_eq!(ticket["progress"]["step"], 3);
     let page = hub
@@ -81,20 +89,23 @@ async fn held_update_mcp_preserves_fences_and_progress() {
         )
         .await;
     assert!(!refused(&unchanged), "{unchanged}");
-    assert_eq!(unchanged["structuredContent"]["progress"]["step"], 3);
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&unchanged)["progress"]["step"],
+        3
+    );
     let cleared = hub
         .call(
             &mut person,
             "board_update",
             json!({
                 "project":"edits", "id":id,
-                "version":unchanged["structuredContent"]["version"], "progress":null
+                "version":devagotchi_mcp::outputs::payload_of(&unchanged)["version"], "progress":null
             }),
         )
         .await;
     assert!(!refused(&cleared), "{cleared}");
     assert!(
-        cleared["structuredContent"]["progress"].is_null(),
+        devagotchi_mcp::outputs::payload_of(&cleared)["progress"].is_null(),
         "{cleared}"
     );
 }

@@ -55,6 +55,7 @@ async fn a_full_queue_answers_busy_and_leaves_no_waiters() {
         let request = WireRequest {
             api_version: API_VERSION,
             request: list(),
+            trace: None,
         };
         calls.try_send((u64::MAX - i, request)).unwrap();
     }
@@ -97,7 +98,7 @@ async fn an_unanswered_inspection_leaves_no_waiter_and_keeps_the_link() {
         let (id, _) = received.recv().await.unwrap();
         let waiter = answering.lock().unwrap().remove(&id).unwrap();
         let answer = ResponseBody::Revision(Revision { revision: 7 });
-        waiter.send(WireResponse::Ok(answer)).unwrap();
+        waiter.send((WireResponse::Ok(answer), None)).unwrap();
     });
     let answer = links.call("gus", list()).await.unwrap();
     assert!(matches!(
@@ -105,4 +106,44 @@ async fn an_unanswered_inspection_leaves_no_waiter_and_keeps_the_link() {
         ResponseBody::Revision(Revision { revision: 7 })
     ));
     device.await.unwrap();
+}
+
+/// One call through a link that reads a trace (D2): the request carries the call's id, and the
+/// hub records its `link` hop and the machine's hops that came back with the answer.
+#[tokio::test]
+async fn a_traced_call_carries_its_id_to_the_machine_and_brings_its_hops_back() {
+    let links = or_skip!(test_links());
+    let key = SigningKey::from_bytes(&[9; 32]);
+    let code = links.devices.issue_code("gus", [6; 16]).await.unwrap();
+    links
+        .admit(hello(&key, HUB, "gus", "n", Some(&code)), "n")
+        .await
+        .unwrap();
+    let (pending, (mut received, _frames)) = connect(&links, "gus", 1, None, false);
+    let device = tokio::spawn(async move {
+        let (id, asked) = received.recv().await.unwrap();
+        let waiter = pending.lock().unwrap().remove(&id).unwrap();
+        let answer = ResponseBody::Revision(Revision { revision: 7 });
+        let hops = vec![
+            devagotchi_contracts::Hop {
+                name: "machine".into(),
+                micros: 900,
+            },
+            devagotchi_contracts::Hop {
+                name: "broker".into(),
+                micros: 400,
+            },
+        ];
+        waiter.send((WireResponse::Ok(answer), Some(hops))).unwrap();
+        asked.trace
+    });
+    let call = devagotchi_diagnostics::trace::Call::new(true);
+    devagotchi_diagnostics::trace::scope(call.clone(), links.call("gus", list()))
+        .await
+        .unwrap();
+    let carried = device.await.unwrap().expect("the call carried its trace");
+    assert_eq!(carried.request_id, call.request_id());
+    assert!(carried.debug);
+    let names: Vec<String> = call.hops().into_iter().map(|hop| hop.name).collect();
+    assert_eq!(names, ["link", "machine", "broker"]);
 }

@@ -1,7 +1,8 @@
 //! The broker's own log: one line for each operation it refused, admitted or settled, and
 //! for each file request it refused, with the reason. In the foreground it goes to the
 //! terminal; `devagotchi start --background` and `devagotchi mcp` send it to
-//! `<state>/broker.log`, where `read_file` reaches it. Never the command's output.
+//! `<state>/broker.log`, where `read_file` reaches it. Never the command's output. Each line
+//! also goes to the broker's JSON-lines log (`<state>/logs/broker.<day>.jsonl`, D1).
 
 use devagotchi_contracts::{BridgeError, StartInput};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -13,6 +14,9 @@ pub(crate) fn line(subject: &str, text: &str) {
         .map(|c| if c == '\n' || c == '\r' { ' ' } else { c })
         .collect();
     eprintln!("devagotchi broker: {} {subject} {text}", stamp());
+    // The same line in the JSON-lines log (`devagotchi_diagnostics::logs`), under the request
+    // id of the call it belongs to.
+    tracing::info!(target: "broker", subject, "{text}");
 }
 
 /// A refused request, with what was asked.

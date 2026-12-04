@@ -3,7 +3,8 @@
 use std::{sync::atomic::Ordering, time::Duration};
 
 use devagotchi_contracts::{
-    API_VERSION, BridgeError, BridgeResult, RequestBody, ResponseBody, WireRequest, WireResponse,
+    API_VERSION, BridgeError, BridgeResult, HOP_LINK, Hop, RequestBody, ResponseBody, WireRequest,
+    WireResponse,
 };
 use tokio::sync::{mpsc, oneshot};
 
@@ -68,10 +69,15 @@ impl Links {
         // A wait is answered when the operation changes or its own timeout passes.
         let within = CALL_TIMEOUT + body.held_for();
         let started = command_of(&body);
+        // The call this request is part of goes with it to a link that reads it (D2).
+        let trace = devagotchi_diagnostics::trace::context().filter(|_| session.trace);
+        let traced = trace.is_some();
         let request = WireRequest {
             api_version: API_VERSION,
             request: body,
+            trace,
         };
+        let sent = std::time::Instant::now();
         match session.calls.try_send((id, request)) {
             Ok(()) => {}
             Err(mpsc::error::TrySendError::Full(_)) => {
@@ -83,7 +89,13 @@ impl Links {
             Err(mpsc::error::TrySendError::Closed(_)) => return Err(offline(device)),
         }
         let response = match tokio::time::timeout(within, rx).await {
-            Ok(Ok(response)) => response,
+            Ok(Ok((response, hops))) => {
+                if traced {
+                    devagotchi_diagnostics::trace::record(Hop::since(HOP_LINK, sent));
+                    devagotchi_diagnostics::trace::extend(hops.unwrap_or_default());
+                }
+                response
+            }
             Ok(Err(_)) => return Err(offline(device)),
             Err(_) => {
                 return Err(BridgeError::new(
@@ -125,7 +137,7 @@ impl Links {
         let waiter =
             session.and_then(|session| session.pending.lock().expect("pending").remove(&id));
         if let Some(waiter) = waiter {
-            let _ = waiter.send(response);
+            let _ = waiter.send((response, None));
         }
     }
 

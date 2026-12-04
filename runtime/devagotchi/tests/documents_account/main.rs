@@ -7,9 +7,9 @@
 //! retry answers from, never a second render. The hub's half (selection, scopes, revocation,
 //! the version gate) is `engine/hub/src/agenticff/http/tests/access_documents.rs`.
 //!
-//! Linux and Windows only, as the broker itself is (`engine/machine-engine/src/lib.rs`).
+//! Linux, macOS and Windows, where the broker itself is (`engine/machine-engine/src/lib.rs`).
 
-#![cfg(any(target_os = "linux", windows))]
+#![cfg(any(target_os = "linux", target_os = "macos", windows))]
 
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};

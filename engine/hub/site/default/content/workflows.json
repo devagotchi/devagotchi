@@ -56,8 +56,20 @@
     {
       "id": "connect-mac",
       "title": "Connect a Mac",
-      "intro": "A Mac would join the same way as a Linux server or a Windows PC.",
-      "unavailable": "A Mac build of {product} is not available yet, so there is nothing to install on a Mac. Linux and Windows machines connect today."
+      "intro": "One line in Terminal installs {product} for your user on the Mac (no sudo), joins it to your account, runs it now and starts it again every time you log in. Apple silicon or Intel.",
+      "steps": [
+        {
+          "kind": "machine",
+          "os": "macos",
+          "title": "Run one line in Terminal",
+          "text": "Press the button for your line. Open Terminal on the Mac (Applications, then Utilities), paste it and press Enter. No sudo needed."
+        },
+        {
+          "kind": "done",
+          "title": "Connected",
+          "text": "Your Mac is online. Go back to your AI: it can work on it now."
+        }
+      ]
     },
     {
       "id": "phone-approvals",

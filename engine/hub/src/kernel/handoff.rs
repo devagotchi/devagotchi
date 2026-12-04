@@ -169,7 +169,7 @@ async fn step(stored: &Stored, owner: &str, input: HandoffInput) -> Answer<Hando
 impl Hub {
     #[tool(
         name = "lexicon_handoff",
-        description = "Move this person's lexicon between this hub and Clyffy, one writer at a time. `status`: who holds it, its epoch, and the owner_id a bundle carries. `preview` (Clyffy's `bundle`): what a handover would merge and the phrases with two confirmed meanings the person settles first. `begin` stops this hub writing; `export` (with Clyffy's own `bundle` if it had one) returns the merged lexicon for Clyffy; `complete` (`epoch`) hands it to Clyffy, `abort` takes it back. While Clyffy holds it, `mirror` (Clyffy's `bundle`) keeps this hub's read-only copy current. `restore` (Clyffy's last `bundle`, or none to keep the copy) gives it back to this hub.",
+        description = "Move this person's lexicon between this hub and Clyffy, one writer at a time. `status`: who holds it, its epoch and owner_id. `preview` (Clyffy's `bundle`): what a handover merges and what to settle first. `begin` stops this hub writing; `export` returns the merged lexicon; `complete` (`epoch`) hands it over; `abort` takes it back. `mirror` keeps a read-only copy here; `restore` returns it.",
         title = "Hand your words to Clyffy or take them back",
         annotations(
             title = "Hand your words to Clyffy or take them back",

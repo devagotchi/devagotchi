@@ -1,19 +1,30 @@
 #!/usr/bin/env bash
 # Lay down the builds a hub hands to joining machines (`/join`, `/dist`) from one commit's
-# release artifacts, in the layout downloads.rs reads: the archive for every target, both
-# installers, SHA256SUMS listing them all, and VERSION.
+# release artifacts, in the layout downloads.rs reads: the archive for every target, the three
+# installers (Linux, macOS as install-devagotchi-macos.sh, Windows), SHA256SUMS listing them
+# all, and VERSION. The same set is what a GitHub release
+# publishes beside dist's files (release.yml, free-edition D8).
 #
-#   scripts/stage-downloads.sh ARTIFACTS_DIR VERSION OUT_DIR
+#   scripts/stage-downloads.sh [--release] ARTIFACTS_DIR VERSION OUT_DIR
 #
 # ARTIFACTS_DIR holds dist's archives and their .sha256 files, as the release workflow's
 # `artifacts-build-local-*` artifacts unpack (image.yml, before the hub image is built); each
 # archive is checked against its .sha256 and every target must be there, so an image never
 # carries a partial set. The installers come from this checkout, the same commit. OUT_DIR is
 # made, and must be new or empty.
+#
+# --release: the installers are a GitHub release's own, run with no arguments by the one line
+# per OS (`curl -fsSL …/releases/latest/download/install-devagotchi.sh | sh` on Linux and macOS,
+# `irm …ps1 | iex`). Each is stamped with VERSION (its `RELEASE=''` and `$Release = ''` lines), so it fetches the
+# archive of that very release and checks it against that release's SHA256SUMS. A hub's copies
+# are not stamped: its join script always names the version.
 set -euo pipefail
-artifacts=${1:?usage: stage-downloads.sh ARTIFACTS_DIR VERSION OUT_DIR}
-version=${2:?usage: stage-downloads.sh ARTIFACTS_DIR VERSION OUT_DIR}
-out=${3:?usage: stage-downloads.sh ARTIFACTS_DIR VERSION OUT_DIR}
+release=0
+if [ "${1:-}" = --release ]; then release=1; shift; fi
+usage='usage: stage-downloads.sh [--release] ARTIFACTS_DIR VERSION OUT_DIR'
+artifacts=${1:?$usage}
+version=${2:?$usage}
+out=${3:?$usage}
 root=$(cd "$(dirname "$0")/.." && pwd)
 die() { echo "stage-downloads: $*" >&2; exit 1; }
 
@@ -24,6 +35,7 @@ mkdir -p "$out"
 [ -z "$(ls -A "$out")" ] || die "$out is not empty"
 
 for archive in devagotchi-x86_64-unknown-linux-gnu.tar.xz devagotchi-aarch64-unknown-linux-gnu.tar.xz \
+    devagotchi-aarch64-apple-darwin.tar.xz devagotchi-x86_64-apple-darwin.tar.xz \
     devagotchi-x86_64-pc-windows-msvc.zip devagotchi-aarch64-pc-windows-msvc.zip; do
     found=$(find "$artifacts" -type f -name "$archive" | head -n 1)
     [ -n "$found" ] || die "no $archive in $artifacts"
@@ -34,8 +46,19 @@ for archive in devagotchi-x86_64-unknown-linux-gnu.tar.xz devagotchi-aarch64-unk
     cp "$found" "$out/$archive"
 done
 cp "$root/deploy/linux/install-devagotchi.sh" "$root/deploy/windows/install-devagotchi.ps1" "$out/"
+# The Mac's installer under its own name: the Linux one hands a Mac to it (and the hub's
+# scripts fetch it on Darwin).
+cp "$root/deploy/macos/install-devagotchi.sh" "$out/install-devagotchi-macos.sh"
+if [ $release = 1 ]; then
+    # The version is plain (checked above), so it goes into sed's replacement as is.
+    sed -i "s/^RELEASE=''\$/RELEASE='$version'/" "$out/install-devagotchi.sh" "$out/install-devagotchi-macos.sh"
+    sed -i "s/^\\\$Release = ''/\$Release = '$version'/" "$out/install-devagotchi.ps1"
+    grep -qx "RELEASE='$version'" "$out/install-devagotchi.sh" || die "install-devagotchi.sh has no RELEASE='' line to stamp"
+    grep -qx "RELEASE='$version'" "$out/install-devagotchi-macos.sh" || die "install-devagotchi-macos.sh has no RELEASE='' line to stamp"
+    grep -q "^\\\$Release = '$version'" "$out/install-devagotchi.ps1" || die "install-devagotchi.ps1 has no \$Release = '' line to stamp"
+fi
 printf '%s\n' "$version" > "$out/VERSION"
-(cd "$out" && sha256sum -- devagotchi-* install-devagotchi.* > SHA256SUMS)
+(cd "$out" && sha256sum -- devagotchi-* install-devagotchi* > SHA256SUMS)
 chmod 0755 "$out"
 chmod 0644 "$out"/*
 echo "stage-downloads: $(wc -l < "$out/SHA256SUMS") files for $version in $out" >&2

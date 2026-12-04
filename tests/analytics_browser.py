@@ -32,6 +32,7 @@ import time
 from pathlib import Path
 
 from operator_browser import Person, call, free_port, wait_ready
+from mcp_payload import payload
 
 # A person's browser. Headless Chrome names itself in its User-Agent, and robots are not
 # counted, so the visitor's browser says what a person's would.
@@ -155,7 +156,7 @@ def main() -> int:
             person = Person(url)
             added = person.tool("machine_add", {"name": "desk"})
             assert not added.get("isError"), added
-            machine = added["structuredContent"]
+            machine = payload(added)
             device = re.search(r"--device (\S+)", machine["manual"]).group(1)
             workspace = work / "workspace"
             workspace.mkdir()
@@ -179,7 +180,7 @@ def main() -> int:
                                str(work / "link-state")], "link", work)
             processes.append(linked)
             refused = person.tool("run", {"machine": "desk", "command": "echo counted"})
-            assert refused.get("isError") and refused["structuredContent"]["code"] == "not_granted", refused
+            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
             print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
 
             # 3. Nobody but the operator gets the page or its CSV.

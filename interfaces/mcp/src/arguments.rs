@@ -4,7 +4,7 @@
 //! (`handler/server/router/tool.rs`); this gives it the code every other refusal carries. An
 //! unknown or hidden tool stays a protocol error.
 use devagotchi_contracts::BridgeError;
-use rmcp::model::{CallToolResponse, CallToolResult, ErrorCode};
+use rmcp::model::{CallToolResponse, ErrorCode};
 
 /// How rmcp begins the message of an argument deserialization failure.
 const RMCP_ARGUMENT_FAILURE: &str = "failed to deserialize parameters:";
@@ -42,11 +42,9 @@ pub fn coded(
     result: Result<CallToolResponse, rmcp::ErrorData>,
 ) -> Result<CallToolResponse, rmcp::ErrorData> {
     match refused_arguments(known, &result) {
-        Some(why) => Ok(CallToolResult::structured_error(
-            serde_json::to_value(BridgeError::new("invalid_arguments", why))
-                .expect("BridgeError serializes"),
-        )
-        .into()),
+        Some(why) => {
+            Ok(crate::outputs::refused(&BridgeError::new("invalid_arguments", why)).into())
+        }
         None => result,
     }
 }
@@ -54,15 +52,12 @@ pub fn coded(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rmcp::model::ContentBlock;
+    use rmcp::model::{CallToolResult, ContentBlock};
 
     fn code(answer: &Result<CallToolResponse, rmcp::ErrorData>) -> Option<String> {
         match answer {
-            Ok(CallToolResponse::Complete(done)) => done
-                .structured_content
-                .as_ref()
-                .and_then(|value| value["code"].as_str())
-                .map(str::to_owned),
+            Ok(CallToolResponse::Complete(done)) => crate::outputs::payload(done)
+                .and_then(|value| value["code"].as_str().map(str::to_owned)),
             _ => None,
         }
     }

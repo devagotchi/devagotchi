@@ -225,10 +225,23 @@ pub fn cli(args: Vec<OsString>) -> ExitCode {
     match serve(&mut input, &mut output) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("devagotchi render: the answer could not be written: {error}");
+            eprintln!(
+                "devagotchi render{}: the answer could not be written: {error}",
+                request_id()
+            );
             ExitCode::from(74)
         }
     }
+}
+
+/// ` <request id>` when the broker gave the job its call's id (D2), so what the child says
+/// reaches the broker's log under that call.
+fn request_id() -> String {
+    std::env::var(devagotchi_contracts::REQUEST_ID_ENV)
+        .ok()
+        .filter(|id| devagotchi_contracts::valid_request_id(id))
+        .map(|id| format!(" {id}"))
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

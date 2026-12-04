@@ -13,7 +13,7 @@ use std::{
     time::Duration,
 };
 
-use devagotchi_contracts::{BridgeError, HubFrame, WireRequest, WireResponse};
+use devagotchi_contracts::{BridgeError, Hop, HubFrame, WireRequest, WireResponse};
 use sha2::{Digest, Sha256};
 use tokio::sync::{Semaphore, mpsc, oneshot};
 
@@ -40,7 +40,9 @@ const MAX_HANDSHAKES: usize = 32;
 /// Calls queued for one device beyond those in flight; more answer `link_busy`.
 const CALL_QUEUE: usize = 64;
 
-type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<WireResponse>>>>;
+/// A call's answer, and the hops the machine timed when the call carried a trace.
+type Answer = (WireResponse, Option<Vec<Hop>>);
+type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Answer>>>>;
 
 #[derive(Clone)]
 struct Session {
@@ -51,6 +53,8 @@ struct Session {
     build: Option<String>,
     /// Its hello said it runs in a container: it updates with its image, never on request.
     container: bool,
+    /// Its hello said it reads a call's trace (`TRACE_VERSION`): only then does a call carry one.
+    trace: bool,
     /// Frames the hub sends on its own: `update` (`updates.rs`).
     control: mpsc::Sender<HubFrame>,
     remote: RemoteSession,
@@ -75,6 +79,7 @@ impl Session {
             pending: Pending::default(),
             build: build.map(str::to_string),
             container,
+            trace: true,
             control,
             remote: RemoteSession::unavailable(),
             capacity: Arc::new(Semaphore::new(CALL_QUEUE)),
@@ -182,6 +187,7 @@ struct Admitted {
     build: Option<String>,
     container: bool,
     remote_access: Option<u32>,
+    trace: bool,
 }
 
 fn offline(device: &str) -> BridgeError {

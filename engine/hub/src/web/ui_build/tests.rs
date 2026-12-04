@@ -15,8 +15,9 @@ fn page(title: &str, description: &str) -> String {
     )
 }
 
-/// A build of `ui/` as the hub reads one: a public page (`/connect`), two private ones
-/// (`/app/boards`, `/account/move-guest`), an immutable asset and the shell.
+/// A build of `ui/` as the hub reads one: a public page (`/connect`), three private ones
+/// (`/app/boards`, `/account/move-guest`, the approval screen `/oauth/authorize`), an
+/// immutable asset and the shell.
 pub(crate) fn lay_down() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let write = |path: &str, text: &str| {
@@ -33,6 +34,7 @@ pub(crate) fn lay_down() -> tempfile::TempDir {
         ),
     );
     write("app/boards.html", &page("Boards", ""));
+    write("oauth/authorize.html", &page("Connect an app", ""));
     write(
         "account/move-guest.html",
         &page("Move your guest account into yours", ""),
@@ -52,7 +54,7 @@ pub(crate) fn fixture() -> Arc<UiBuild> {
 fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
     let dir = lay_down();
     let build = UiBuild::open(dir.path()).unwrap();
-    assert_eq!(build.len(), 5);
+    assert_eq!(build.len(), 6);
     assert_eq!(build.find("/connect").unwrap().0, "/connect.html");
     assert_eq!(build.find("/connect/").unwrap().0, "/connect.html");
     assert_eq!(build.find("/app/boards").unwrap().0, "/app/boards.html");
@@ -86,12 +88,18 @@ fn each_page_s_inline_script_is_hashed_for_its_policy_and_a_linked_one_is_not() 
     assert_eq!(hashes, [format!("'sha256-{expected}'")]);
     let build = fixture();
     let (_, page) = build.find("/connect").unwrap();
-    let policy = http::policy(page);
+    let policy = http::policy(page, None);
     assert!(
         policy.contains(&format!("script-src 'self' 'sha256-{expected}'")),
         "{policy}"
     );
     assert!(!policy.contains("unsafe-inline"), "{policy}");
+    assert!(policy.contains("form-action 'self';"), "{policy}");
+    let leading = http::policy(page, Some("http://127.0.0.1:9"));
+    assert!(
+        leading.contains("form-action 'self' http://127.0.0.1:9;"),
+        "{leading}"
+    );
 }
 
 #[test]
@@ -107,23 +115,68 @@ fn a_directory_that_is_not_a_build_or_has_an_odd_name_is_refused() {
 }
 
 #[test]
-fn the_environment_then_the_config_then_the_image_s_own_build() {
-    let image = lay_down();
-    let built = Some(image.path());
+fn the_environment_then_the_config_then_the_build_in_the_binary() {
     assert_eq!(
-        choose(Some("/c".into()), Some("/e".into()), built).as_deref(),
+        choose(Some("/c".into()), Some("/e".into())).as_deref(),
         Some("/e")
     );
     assert_eq!(
-        choose(Some("/c".into()), Some("  ".into()), built).as_deref(),
+        choose(Some("/c".into()), Some("  ".into())).as_deref(),
         Some("/c")
     );
+    // Neither: the build embedded in the binary, when it has one (`load`).
+    assert_eq!(choose(None, None), None);
+    let missing = tempfile::tempdir().unwrap();
+    let fallen_back = load(Some(&missing.path().display().to_string()));
     assert_eq!(
-        choose(None, None, built),
-        Some(image.path().display().to_string())
+        fallen_back.is_some(),
+        UiBuild::embedded().unwrap().is_some(),
+        "a directory that is not a build falls back to the embedded one"
     );
-    let empty = tempfile::tempdir().unwrap();
-    assert_eq!(choose(None, None, Some(empty.path())), None);
+}
+
+/// A build as `build.rs` embeds it: its files by served path, held to what a directory is.
+#[test]
+fn an_embedded_build_serves_its_pages_and_refuses_what_a_directory_would() {
+    let shell = b"<!doctype html>".as_slice();
+    let page = format!("<title>Connect an app</title><script>{START}</script>");
+    let table: [(&str, &[u8]); 3] = [
+        ("/shell.html", shell),
+        ("/oauth/authorize.html", page.as_bytes()),
+        ("/_app/immutable/entry/start.js", b"export {};"),
+    ];
+    let build = UiBuild::from_table(&table).unwrap();
+    let (key, approval) = build.find("/oauth/authorize").unwrap();
+    assert_eq!(key, "/oauth/authorize.html");
+    assert_eq!(approval.content_type, "text/html; charset=utf-8");
+    assert_eq!(
+        approval.script_hashes.len(),
+        1,
+        "its start-up script is hashed for its CSP"
+    );
+    for odd in [
+        &[("/shell.html", shell), ("/.env", b"SECRET=1".as_slice())][..],
+        &[("/connect.html", shell)][..],
+        &[("relative.html", shell), ("/shell.html", shell)][..],
+    ] {
+        assert_eq!(
+            UiBuild::from_table(odd).err().unwrap().code,
+            "invalid_ui_build"
+        );
+    }
+}
+
+/// When the hub crate was built with `DEVAGOTCHI_UI_EMBED` (the release, the image, CI's e2e),
+/// what it carries is a whole build: the approval screen and `/connect` among it.
+#[test]
+fn the_embedded_build_when_there_is_one_holds_the_approval_screen() {
+    match UiBuild::embedded().unwrap() {
+        Some(build) => {
+            assert!(build.find("/oauth/authorize").is_some());
+            assert!(build.find("/connect").is_some());
+        }
+        None => eprintln!("SKIPPED: this build embeds no UI (DEVAGOTCHI_UI_EMBED unset)"),
+    }
 }
 
 #[test]
@@ -147,10 +200,20 @@ fn the_app_s_pages_and_the_account_s_own_screens_are_private_and_the_public_ones
         "/app/boards",
         crate::identity::model::MOVE_GUEST_PATH,
         "/account/move-guest/",
+        crate::ops::model::TOKENS_PATH,
+        crate::identity::model::APPS_PATH,
+        "/machines/add",
+        "/oauth/authorize",
     ] {
         assert!(http::private(path), "{path}");
     }
-    for path in ["/connect", "/docs", "/accounts", "/application"] {
+    for path in [
+        "/connect",
+        "/docs",
+        "/accounts",
+        "/application",
+        "/apps-guide",
+    ] {
         assert!(!http::private(path), "{path}");
     }
 }

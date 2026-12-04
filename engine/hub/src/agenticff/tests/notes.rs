@@ -33,7 +33,11 @@ async fn run(store: Option<&str>) {
     let bound = hub
         .call(&mut claude, "board_bind", json!({ "project": "site" }))
         .await;
-    assert_eq!(bound["structuredContent"]["project"], "site", "{bound}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&bound)["project"],
+        "site",
+        "{bound}"
+    );
     let made = hub
         .call(
             &mut claude,
@@ -41,10 +45,8 @@ async fn run(store: Option<&str>) {
             json!({ "project": "site", "title": "Move the database" }),
         )
         .await;
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
     assert_eq!(
         extra_text(&list(&hub, &mut claude).await),
         "",
@@ -88,7 +90,8 @@ async fn run(store: Option<&str>) {
     let inbox = hub
         .call(&mut claude, "board_inbox", json!({ "project": "site" }))
         .await;
-    let notes = inbox["structuredContent"]["notes"].as_array().unwrap();
+    let notes_payload = devagotchi_mcp::outputs::payload_of(&inbox);
+    let notes = notes_payload["notes"].as_array().unwrap();
     assert_eq!(notes.len(), 1, "{inbox}");
     assert_eq!(notes[0]["kind"], "question");
     let seq = notes[0]["seq"].as_i64().unwrap();
@@ -100,7 +103,7 @@ async fn run(store: Option<&str>) {
         )
         .await;
     assert_eq!(
-        cleared["structuredContent"]["notes"],
+        devagotchi_mcp::outputs::payload_of(&cleared)["notes"],
         json!([]),
         "{cleared}"
     );
@@ -130,7 +133,11 @@ async fn run(store: Option<&str>) {
     let bound = hub
         .call(&mut other, "board_bind", json!({ "project": "theirs" }))
         .await;
-    assert_eq!(bound["structuredContent"]["project"], "theirs", "{bound}");
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&bound)["project"],
+        "theirs",
+        "{bound}"
+    );
     assert_eq!(extra_text(&bound), "", "{bound}");
 }
 

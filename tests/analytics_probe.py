@@ -24,6 +24,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from mcp_payload import payload
 
 parser = argparse.ArgumentParser()
 parser.add_argument("base")
@@ -101,9 +102,7 @@ class Mcp:
     def call(self, tool, arguments):
         answer = self.rpc("tools/call", {"name": tool, "arguments": arguments})
         result = answer.get("result", {})
-        structured = result.get("structuredContent")
-        if structured is None and result.get("content"):
-            structured = json.loads(result["content"][0]["text"])
+        structured = payload(result)
         return not (answer.get("error") or result.get("isError")), structured
 
 

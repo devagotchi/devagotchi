@@ -75,11 +75,20 @@ pub(super) async fn connect_tokens(
         .await;
     let (status, page) = Hosted::text(page).await;
     assert_eq!(status, 200, "{page}");
+    // The screen draws the consent JSON's switches, each named by the field the form sends.
+    let answer: ConsentAnswer = consent_for(hub, &request(hub, &client, scope))
+        .await
+        .json()
+        .await
+        .unwrap();
     let asked = Scopes::asked(Some(scope));
     for each in asked.list() {
         assert!(
-            page.contains(&consent::field(each)),
-            "a switch for {each:?}: {page}"
+            answer
+                .scopes
+                .iter()
+                .any(|shown| shown.id == each && shown.field == consent::field(each)),
+            "a switch for {each:?}: {answer:?}"
         );
     }
     let mcp = format!("{}/mcp", hub.url);

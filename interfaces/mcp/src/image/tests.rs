@@ -120,7 +120,7 @@ async fn an_image_over_many_pages_comes_back_whole() {
         (image.mime_type, image.width, image.height),
         ("image/png", 10, 10)
     );
-    assert_eq!(BASE64.decode(image.base64).unwrap(), bytes);
+    assert_eq!(image.bytes, bytes);
 }
 
 /// Long runs of readable text (an XMP block with é) come back from the broker as text
@@ -134,7 +134,7 @@ async fn text_inside_an_image_across_a_page_edge_is_joined_exactly() {
         let image = read_image(broker(bytes.clone(), 64), "/img".into())
             .await
             .unwrap();
-        assert_eq!(BASE64.decode(image.base64).unwrap(), bytes, "shift {shift}");
+        assert_eq!(image.bytes, bytes, "shift {shift}");
     }
 }
 

@@ -33,7 +33,7 @@ alone (your sign-in stays in the config directory).";
 
 /// Executables worth granting when they are on PATH, in the order they are listed
 /// (`python` is what Windows installs; a Store alias for both resolves to one grant).
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 const TOOLCHAINS: &[&str] = &[
     "git", "rg", "python3", "python", "node", "npm", "npx", "cargo", "rustup", "go", "uv",
 ];
@@ -120,7 +120,7 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
     }
     // Where no native execution provider exists there is nothing to prepare: the broker
     // answers `unsupported_platform` itself, before any config is written.
-    #[cfg(any(target_os = "linux", windows))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     {
         // The broker makes the state directory itself (owner-only, through the IPC layer
         // that checks it); only its parent is made here. On Windows a directory made here
@@ -237,7 +237,7 @@ fn background(
 
 /// One line about the account: who this machine is signed in as, that it runs without
 /// one, or — neither on file — the two commands that settle it.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn account_line(path: &Path) {
     use devagotchi_hub::login::{Stored, read};
     match read(path) {
@@ -254,7 +254,7 @@ fn account_line(path: &Path) {
     }
 }
 
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn private_dir(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     #[cfg(unix)]
@@ -268,7 +268,7 @@ fn private_dir(dir: &Path) -> std::io::Result<()> {
 /// The first config: the workspace, the toolchains on PATH and the explicit grants, all
 /// as canonical paths in the broker's own form (so a grant must exist now, and must be
 /// what the broker runs directly — its rule, `devagotchi_machine_engine::broker::is_directly_executable`).
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn write_config(
     path: &Path,
     workspace: Option<PathBuf>,
@@ -351,12 +351,12 @@ fn write_config(
 /// The first `name` on PATH that the broker would run directly, canonical, or none. On
 /// Windows that is `name.exe` or `name.com`: a `.cmd` or `.bat` on PATH is not a grant the
 /// broker accepts, so it is not one `start` writes.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 pub fn find_on_path(name: &str) -> Option<PathBuf> {
     find_in(name, &env::var_os("PATH")?)
 }
 
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn find_in(name: &str, path: &std::ffi::OsStr) -> Option<PathBuf> {
     use devagotchi_machine_engine::broker::is_directly_executable;
 
@@ -382,7 +382,7 @@ fn find_in(name: &str, path: &std::ffi::OsStr) -> Option<PathBuf> {
     None
 }
 
-#[cfg(all(test, any(target_os = "linux", windows)))]
+#[cfg(all(test, any(target_os = "linux", target_os = "macos", windows)))]
 mod tests {
     use super::*;
     use devagotchi_machine_engine::broker::is_directly_executable;

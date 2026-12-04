@@ -179,6 +179,30 @@ terms:
     where: [engine/documents/fonts/README.md, engine/documents/src/fonts/mod.rs]
     also: [fonts, typography, "fonts in the package"]
 
+  - term: request id
+    plain: "the one label a single AI call carries through every program it passes, so its log lines can be found together"
+    means: "made by the first process (the hub, or devagotchi mcp), carried hub to link to broker to render child as WireRequest.trace, and written on every JSON log line and history row of that call"
+    where: [platform/contracts/src/trace.rs, platform/diagnostics/src/trace/mod.rs]
+    also: [trace id, correlation id, "follow one call"]
+
+  - term: hop
+    plain: "one leg of a call's trip, like hub to machine or broker to render child, and how long it took"
+    means: "a Hop {name, micros}: hub, link, machine, adapter, ipc, broker, render; each process times its own and sends the inner ones back with the answer"
+    where: [platform/contracts/src/trace.rs, engine/hub/src/ops/audit/details/mod.rs]
+    also: [latency, span, waterfall, "where the time went"]
+
+  - term: dev stats
+    plain: "a switch in the app that logs your calls in detail everywhere and shows each one's hops, and turns itself off after a day"
+    means: "a per-account toggle on the hub (24 hours, in memory); its calls carry debug=true, which opens each process's debug window; the drawer and /ops/calls show the hops"
+    where: [engine/hub/src/ops/diagnostics/mod.rs, "ui/src/routes/(app)/ops/calls/CallsView.svelte"]
+    also: [debug mode, dev mode, diagnostics, "toggle dev stats"]
+
+  - term: diagnostics bundle
+    plain: "one zip of logs and calls, secrets taken out, that a person or an AI can read without help"
+    means: "README.md, manifest.json (build, window, redaction counts) and the JSON-lines parts; made by devagotchi diag export or the Export diagnostics button, read by diagnostics_get"
+    where: [platform/diagnostics/src/bundle/mod.rs, runtime/devagotchi/src/diag.rs]
+    also: [diag export, support bundle, "export everything", logs]
+
   # How the engine stays honest
 
   - term: closed input
@@ -213,9 +237,21 @@ terms:
 
   - term: scope
     plain: "a switch for one kind of thing a connected AI may do"
-    means: "coarse checkable OAuth scopes chosen on the consent page and carried by the token"
-    where: [engine/hub/src/identity/model.rs]
-    also: [permission switch, "what the AI can do"]
+    means: "coarse checkable OAuth scopes chosen on the approval screen and carried by the token"
+    where: [engine/hub/src/identity/model.rs, engine/hub/src/identity/consent/model.rs, ui/src/routes/oauth/authorize/ApproveView.svelte]
+    also: [permission switch, "what the AI can do", consent page, approval page]
+
+  - term: connected app
+    plain: "an AI app you let into your account, which you can rein in or cut off later"
+    means: "one OAuth token family; its claim is changed on every token at once, or the family deleted, from the person's own session"
+    where: [engine/hub/src/identity/apps/http.rs, engine/hub/src/identity/apps/store.rs]
+    also: [connected apps, my apps, disconnect an app, "turn it on later"]
+
+  - term: online
+    plain: "a machine your AI can use right now: its broker answered a moment ago"
+    means: "the broker answered the capability probe within 2 seconds; a connected link with a silent broker is link_up_broker_silent, never online"
+    where: [engine/hub/src/machines/readiness/mod.rs]
+    also: [ready, readiness, link_up_broker_silent, "is my machine up"]
 
   - term: AI session
     plain: "how long an AI may keep working after you approve it: 1, 8 or 24 hours"
@@ -225,9 +261,9 @@ terms:
 
   - term: ROTI
     plain: "return on token investment: what the user gets for every token a tool call costs"
-    means: "measure tokens per call and per tool list, then cut duplicates, fluff and oversized pages and images; shown in the devtools page"
-    where: [.ai/dev/plans/token-economy.md]
-    also: [token cost, token budget, "filter fluff", "concise answers", context cost]
+    means: "measure tokens per call and per tool list (a shrink-only budget per surface), send each answer once as one JSON text block, keep the list lean, answer concisely by default and size images to their tokens"
+    where: [.ai/dev/plans/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
+    also: [token cost, token budget, "filter fluff", "concise answers", context cost, token devtools, token page]
 
   - term: test proves one claim
     plain: "a test's name says what it proves, and it fails if that is false"

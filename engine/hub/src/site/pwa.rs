@@ -7,6 +7,25 @@ use serde_json::{Value, json};
 
 use super::{Asset, Site};
 
+/// The dev app's manifest `id`: a second app on the same hub, never the release one.
+pub const DEV_APP_ID: &str = "/app-dev";
+
+/// `icon` with a DEV band across its foot, as an SVG data URL (the picture inside it).
+fn dev_icon(icon: &Asset) -> Value {
+    use base64::Engine;
+    let picture = base64::engine::general_purpose::STANDARD.encode(&icon.bytes);
+    let svg = format!(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><image href=\"data:{};base64,{picture}\" width=\"512\" height=\"512\"/><rect y=\"372\" width=\"512\" height=\"140\" fill=\"#c62828\"/><text x=\"256\" y=\"474\" font-family=\"sans-serif\" font-size=\"110\" font-weight=\"700\" fill=\"#ffffff\" text-anchor=\"middle\">DEV</text></svg>",
+        icon.mime
+    );
+    json!({
+        "src": format!("data:image/svg+xml;base64,{}", base64::engine::general_purpose::STANDARD.encode(svg)),
+        "sizes": "any",
+        "type": "image/svg+xml",
+        "purpose": "any",
+    })
+}
+
 impl Site {
     /// The installed app's manifest.
     pub fn manifest(&self) -> String {
@@ -44,6 +63,37 @@ impl Site {
             "theme_color": self.style.theme_color,
             "icons": icons,
         });
+        serde_json::to_string_pretty(&manifest).unwrap_or_default()
+    }
+
+    /// The manifest a hub on `channel` serves (dev build and diagnostics, D3): the release
+    /// one, or for any other channel (`main`, `ci`, `dev`) a second app beside it, with its
+    /// own `id`, " Dev" after its names and a DEV band across its first icon, so a phone keeps
+    /// both installed and tells them apart.
+    pub fn manifest_for(&self, channel: &str) -> String {
+        if channel == "release" {
+            return self.manifest();
+        }
+        let mut manifest: Value = serde_json::from_str(&self.manifest()).unwrap_or_default();
+        for key in ["name", "short_name"] {
+            if let Some(name) = manifest[key].as_str() {
+                manifest[key] = Value::String(format!("{name} Dev"));
+            }
+        }
+        manifest["id"] = Value::String(DEV_APP_ID.into());
+        manifest["start_url"] = Value::String(format!("/app?channel={channel}"));
+        let badged = self
+            .info
+            .assets
+            .app_icons
+            .iter()
+            .filter_map(|name| self.assets.get(name))
+            .chain(self.named(self.info.assets.icon.as_ref()))
+            .max_by_key(|icon| icon.png_size().map_or(0, |(width, _)| width))
+            .map(dev_icon);
+        if let (Some(icon), Some(icons)) = (badged, manifest["icons"].as_array_mut()) {
+            icons.insert(0, icon);
+        }
         serde_json::to_string_pretty(&manifest).unwrap_or_default()
     }
 

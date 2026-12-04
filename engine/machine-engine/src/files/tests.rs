@@ -108,6 +108,7 @@ fn listings_put_directories_first_and_respect_depth_and_limits() {
                 depth,
                 max_entries,
                 cursor: None,
+                detail: Default::default(),
             })
             .unwrap()
     };
@@ -154,6 +155,7 @@ fn a_cursor_goes_on_where_the_last_page_stopped_and_every_entry_comes_once() {
             depth: 1,
             max_entries: 4,
             cursor,
+            detail: Default::default(),
         })
     };
     let everything = scope
@@ -162,6 +164,7 @@ fn a_cursor_goes_on_where_the_last_page_stopped_and_every_entry_comes_once() {
             depth: 1,
             max_entries: 1000,
             cursor: None,
+            detail: Default::default(),
         })
         .unwrap();
     assert!(!everything.truncated && everything.next_cursor.is_none());
@@ -237,6 +240,7 @@ fn a_name_that_is_not_unicode_is_marked_as_shown_not_reachable() {
             depth: 0,
             max_entries: 10,
             cursor: None,
+            detail: Default::default(),
         })
         .unwrap();
     let lossy: Vec<_> = listing

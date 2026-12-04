@@ -1,0 +1,31 @@
+[package]
+name = "devagotchi-diagnostics"
+description = "What every process logs and how one call is followed across them: request ids, the hops a call took, JSON-lines logs that rotate daily, redaction, and the diagnostics bundle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+devagotchi-contracts = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The call a task serves (`trace`), as a task-local.
+tokio = { workspace = true }
+uuid = { workspace = true }
+# The logging every process shares (dev build and diagnostics spec, section 3): the facade,
+# its registry and RUST_LOG-style filter, and the daily-rotating file appender. MIT, tokio-rs.
+tracing = { workspace = true }
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["std", "registry", "env-filter"] }
+tracing-appender = "=0.2.5"
+# The bundle (`devagotchi-diag-<build>-<time>.zip`): the same pinned zip, deflate alone, that
+# the documents crate reads Office files with, so no new crate.
+zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }

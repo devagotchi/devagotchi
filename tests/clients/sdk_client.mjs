@@ -19,6 +19,17 @@ import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 const [mcpUrl, port] = process.argv.slice(2);
 const redirect = `http://127.0.0.1:${port}/callback`;
 const emit = (value) => process.stdout.write(JSON.stringify(value) + "\n");
+// A tool's answer as an AI client reads it: one compact JSON text block (token economy TOK2,
+// tests/mcp_payload.py), with no structuredContent.
+const payload = (result) => {
+  const first = result?.content?.[0];
+  if (first?.type !== "text") return {};
+  try {
+    return JSON.parse(first.text);
+  } catch {
+    return {};
+  }
+};
 
 class Provider {
   sentState = randomUUID();
@@ -102,13 +113,13 @@ await transport.finishAuth(params.get("code"));
 
 const client = await connected(provider);
 const tools = (await client.listTools()).tools.map((tool) => tool.name);
-const whoami = (await client.callTool({ name: "whoami", arguments: {} })).structuredContent;
+const whoami = payload(await client.callTool({ name: "whoami", arguments: {} }));
 
 // A spent access token: the SDK refreshes by itself on the hub's 401 and goes on.
 const saves = provider.saves;
 provider.saved = { ...provider.saved, access_token: "dgh_spent" };
 const again = await connected(provider);
-const machines = (await again.callTool({ name: "machines", arguments: {} })).structuredContent;
+const machines = payload(await again.callTool({ name: "machines", arguments: {} }));
 await again.close();
 await client.close();
 

@@ -25,10 +25,8 @@ async fn browser_and_mcp_find_task_ids_notes_and_words_without_crossing_accounts
         )
         .await;
     assert!(!refused(&made), "{made}");
-    let id = made["structuredContent"]["id"]
-        .as_str()
-        .unwrap()
-        .to_string();
+    let id_payload = devagotchi_mcp::outputs::payload_of(&made);
+    let id = id_payload["id"].as_str().unwrap().to_string();
     let response = hub
         .form(
             &format!("/app/tickets/search/{id}/comment"),
@@ -54,7 +52,8 @@ async fn browser_and_mcp_find_task_ids_notes_and_words_without_crossing_accounts
             )
             .await;
         assert!(!refused(&found), "{found}");
-        let tickets = found["structuredContent"]["tickets"].as_array().unwrap();
+        let tickets_payload = devagotchi_mcp::outputs::payload_of(&found);
+        let tickets = tickets_payload["tickets"].as_array().unwrap();
         assert_eq!(tickets.len(), 1);
         assert_eq!(tickets[0]["id"], id);
         let (_, foreign) = page(&hub, &path, &bob).await;
@@ -67,7 +66,10 @@ async fn browser_and_mcp_find_task_ids_notes_and_words_without_crossing_accounts
             )
             .await;
         assert!(!refused(&absent), "{absent}");
-        assert_eq!(absent["structuredContent"]["tickets"], json!([]));
+        assert_eq!(
+            devagotchi_mcp::outputs::payload_of(&absent)["tickets"],
+            json!([])
+        );
     }
     let (_, filtered) = page(&hub, "/app/boards/search?q=migration&label=missing", &alice).await;
     assert!(filtered.contains("No tasks match."));

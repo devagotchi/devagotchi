@@ -78,9 +78,8 @@ export type PdfOperation =
     };
 export type SearchTarget = "names" | "contents";
 /**
- * A named key for `operation_input`. On a terminal each is the bytes a terminal sends;
- * on a pipe `enter` is a newline, `ctrl_c` and `ctrl_backslash` signal the program (on
- * Linux; Windows refuses them on a pipe), and `ctrl_d` closes its input.
+ * A named key: on a terminal, the bytes a terminal sends; on a pipe `enter` is a newline, `ctrl_c`
+ * and `ctrl_backslash` signal the program (Linux only) and `ctrl_d` closes its input.
  */
 export type Key =
   | "enter"
@@ -240,11 +239,9 @@ export interface ChangesInput {
 export interface ConfigGetInput {}
 export interface ConfigSetInput {
   /**
-   * `output_limit_bytes`, `max_operations` or `max_concurrent` (changed here), or
-   * `telemetry_enabled` (0: already off). `workspace`, `allowed_directories`,
-   * `exec_policy`, `allowed_executables`, `blocked_commands`, `default_shell`,
-   * `file_read_line_limit` and `file_write_line_limit` are refused with where they are set
-   * or what to do instead. camelCase (`allowedDirectories`) is read as snake_case.
+   * `output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only
+   * 0. Any other key is refused with where it is set or what to do instead. camelCase is read as
+   * snake_case.
    */
   key: string;
   /**
@@ -549,8 +546,7 @@ export interface DocxBlock {
  */
 export interface DocxEditInput {
   /**
-   * The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the edit may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -564,15 +560,12 @@ export interface DocxEditInput {
    */
   expected_sha256?: string | null;
   /**
-   * What replaces it, in the same form: a line break is dropped, and so is the indentation
-   * after it before a tag, so the view's lines may be copied and changed. The part must
-   * still be well-formed XML, or nothing is changed.
+   * What replaces it, in the same form (a line break and the indentation after it are dropped,
+   * so the view's lines may be copied). The part must stay well-formed XML.
    */
   new_xml: string;
   /**
-   * The XML to replace, exactly as read_docx shows it with `mode: xml` (one or more whole
-   * lines, or text within a line; the indentation the view adds may be left out of a
-   * line's start).
+   * The XML to replace, as read_docx shows it with `mode: xml`: whole lines, or text within one.
    */
   old_xml: string;
   /**
@@ -598,8 +591,7 @@ export interface DocxEditInput {
  */
 export interface DocxReadInput {
   /**
-   * The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the read may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -608,10 +600,9 @@ export interface DocxReadInput {
    */
   length?: number;
   /**
-   * What to show: `outline` (each block of the part with its index, kind, style and text;
-   * the default), `text` (the part as plain text, a line per paragraph, headings with `#`,
-   * list items with `-`, table rows as `| a | b |`), or `xml` (the part's XML, an element a
-   * line: what edit_docx's old_xml matches).
+   * `outline` (default: each block with its index, kind, style and text), `text` (plain text,
+   * headings with `#`, list items with `-`, table rows as `| a | b |`) or `xml` (what
+   * edit_docx's old_xml matches).
    */
   mode?: "outline" | "text" | "xml";
   /**
@@ -638,8 +629,7 @@ export interface DocxWriteInput {
    */
   author?: string | null;
   /**
-   * The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the write may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -647,10 +637,9 @@ export interface DocxWriteInput {
    */
   expected_sha256?: string | null;
   /**
-   * The content, as markdown: headings, paragraphs, emphasis, lists, tables, code, quotes,
-   * links, images (`![alt](path)`, PNG, JPEG or GIF read from the machine's files) and page
-   * breaks (`<div style="page-break-before: always"></div>`, `<!-- pagebreak -->` or a
-   * line `\pagebreak`). Give this or `source_path`, not both.
+   * The content as markdown: headings, emphasis, lists, tables, code, quotes, links,
+   * images (`![alt](path)`, PNG, JPEG or GIF from the machine's files) and page breaks
+   * (`<!-- pagebreak -->`). This or `source_path`, not both.
    */
   markdown?: string | null;
   /**
@@ -864,6 +853,10 @@ export interface FileListInput {
    */
   depth?: number;
   /**
+   * `concise` (default) leaves out modified times; `full` keeps them.
+   */
+  detail?: "concise" | "full";
+  /**
    * Most entries to return, 1..=1000 (default 200).
    */
   max_entries?: number;
@@ -877,6 +870,10 @@ export interface FileListing {
    * Directories first at each level, then by name.
    */
   entries: FileEntry[];
+  /**
+   * When it did: how to go on, or narrow the listing.
+   */
+  next?: string | null;
   /**
    * When it did: pass this as `cursor` for the entries after these, in the same order.
    */
@@ -917,9 +914,8 @@ export interface FileMoveInput {
    */
   destination: string;
   /**
-   * Move only if the regular source file still has this whole-file SHA-256.
-   * Required for account-backed grant execution; omitted local moves keep their
-   * existing file/directory/link behavior.
+   * Move only if the source file still has this whole-file SHA-256. Required on a hub with
+   * accounts.
    */
   expected_sha256?: string | null;
   /**
@@ -940,19 +936,17 @@ export interface FileReadInput {
    */
   as?: "auto" | "text" | "images";
   /**
-   * With `start_line`: how many lines, 1..=5000 (default 1000; from a negative
-   * `start_line`, the lines to the end). Never more than `max_bytes` of text. A document:
-   * how many pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
+   * With `start_line`: lines to read, 1..=5000 (default 1000), within `max_bytes`. A document:
+   * pages (1..=50, default 10), rows (1..=1000, default 100) or blocks.
    */
   line_count?: number | null;
   /**
-   * Bytes to read, 1..=24576 (default 24576). Read on from `next_offset` for more.
+   * Bytes to read, 1..=24576 (default 8192). Read on from `next_offset` for more.
    */
   max_bytes?: number;
   /**
-   * Byte offset to start at; negative counts back from the end (a tail). Default 0.
-   * With a positive `start_line`: the `next_offset` that came with that `next_line`, so
-   * the line is not searched for again. A document: the first page, row or block, from 0.
+   * Byte offset to start at; negative counts back from the end. With `start_line`: the
+   * `next_offset` that came with it. A document: the first page, row or block, from 0.
    */
   offset?: number;
   /**
@@ -983,6 +977,10 @@ export interface FileSearchInput {
    * Where to go on from: the previous page's `next_cursor`. Absent for the first page.
    */
   cursor?: string | null;
+  /**
+   * `concise` (default) names a file once for its run of content matches; `full` on each.
+   */
+  detail?: "concise" | "full";
   /**
    * Only files whose name matches this glob, such as `*.rs` or `*.{ts,tsx}`.
    */
@@ -1149,9 +1147,8 @@ export interface ListInput {
    */
   offset?: number;
   /**
-   * With a caller: `account` (the default) lists what any of its account's conversations
-   * started, also before a restart (for this machine's own account, everything here);
-   * `mine` only what this conversation or client started. Without a caller: everything.
+   * `account` (default): what any conversation of this account started, also before a restart;
+   * `mine`: only what this conversation started.
    */
   scope?: ListScope | null;
 }
@@ -1193,9 +1190,10 @@ export interface OutputPage {
 }
 export interface OutputFrame {
   /**
-   * Raw process bytes, losslessly encoded. Text below is a UTF-8 convenience view.
+   * Raw process bytes, losslessly encoded. Text below is a UTF-8 convenience view. An
+   * answer to an AI leaves it out when the text is the same bytes (`detail: concise`).
    */
-  bytes_base64: string;
+  bytes_base64?: string;
   sequence: number;
   stream: string;
   /**
@@ -1297,8 +1295,7 @@ export interface PdfPage {
  */
 export interface PdfEditInput {
   /**
-   * The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the edit may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -1307,8 +1304,7 @@ export interface PdfEditInput {
    */
   expected_sha256?: string | null;
   /**
-   * What to do, in order: each operation applies to the result of the one before, so page
-   * numbers in a later operation count the pages as the earlier ones left them. 1..=16.
+   * What to do, 1..=16, in order: a later operation counts pages as the earlier ones left them.
    */
   operations: PdfOperation[];
   /**
@@ -1330,8 +1326,7 @@ export interface PdfEditInput {
  */
 export interface PdfReadInput {
   /**
-   * The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the read may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -1384,8 +1379,7 @@ export interface PdfWriteInput {
    */
   author?: string | null;
   /**
-   * The longest the render may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the render may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -1393,9 +1387,8 @@ export interface PdfWriteInput {
    */
   expected_sha256?: string | null;
   /**
-   * The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,
-   * quotes, links and images (`![alt](path)`, read from the machine's files). Give this
-   * or `source_path`, not both.
+   * The content as markdown, images (`![alt](path)`) from the machine's files. This or
+   * `source_path`, not both.
    */
   markdown?: string | null;
   /**
@@ -1570,6 +1563,10 @@ export interface SearchPage {
    */
   matches: SearchMatch[];
   /**
+   * When there is more: how to go on, or narrow the search.
+   */
+  next?: string | null;
+  /**
    * Pass as `cursor`, with the same other inputs, for the next page.
    */
   next_cursor?: string | null;
@@ -1600,15 +1597,20 @@ export interface SearchMatch {
    */
   line?: number | null;
   /**
-   * Path relative to the searched directory, `/`-separated.
+   * Path relative to the searched directory, `/`-separated. Absent from a content match in
+   * the same file as the match before it (`detail: concise`).
    */
-  path: string;
+  path?: string;
   /**
    * The matching line, without its line ending; a very long line is cut.
    */
   text?: string | null;
 }
 export interface SearchReadInput {
+  /**
+   * `concise` (default) names a file once for its run of content matches; `full` on each.
+   */
+  detail?: "concise" | "full";
   /**
    * The first match to return, counted from 0: the last answer's `next_offset` (default 0).
    */
@@ -1649,6 +1651,10 @@ export interface SearchResults {
    */
   matches: SearchMatch[];
   /**
+   * When more matches were found than this answer holds: how many, and how to read them.
+   */
+  next?: string | null;
+  /**
    * Pass as `offset` to search_read for the matches after these.
    */
   next_offset: number;
@@ -1683,6 +1689,10 @@ export interface SearchStartInput {
    * Lines of context before and after each content match, 0..=5.
    */
   context_lines?: number;
+  /**
+   * `concise` (default) names a file once for its run of content matches; `full` on each.
+   */
+  detail?: "concise" | "full";
   /**
    * Only files whose name matches this glob, such as `*.rs` or `*.{ts,tsx}`.
    */
@@ -1750,15 +1760,13 @@ export interface StartInput {
    */
   args?: string[];
   /**
-   * One pipe for stdout and stderr, so the output keeps the order the program wrote it
-   * (as a terminal shows it); every frame is then `stdout`. `run` sets it. Ignored for an
-   * interactive operation, whose terminal already merges them.
+   * One pipe for stdout and stderr, in the order written; every frame is then `stdout`. Ignored
+   * for an interactive operation.
    */
   combined_output?: boolean;
   /**
-   * A command line for the machine's own shell (bash or sh on Linux, Windows PowerShell
-   * on Windows), accepted by a broker that runs commands as its account. Give either
-   * this or `executable` with `args`, not both.
+   * A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a
+   * broker that runs commands as its account. This or `executable`, not both.
    */
   command?: string | null;
   /**
@@ -1772,12 +1780,9 @@ export interface StartInput {
    */
   deadline_ms: number;
   /**
-   * The program to run, with `args`: a name on PATH (`python3`, `cargo`), or a path,
-   * absolute or relative to `cwd`. A script runs with its interpreter (its `#!` line, or
-   * its extension: `.py` with Python, `.ps1` with PowerShell, `.sh` with bash, `.js` with
-   * node), never through a file association; the operation's detail says what ran and why.
-   * On a broker that runs only operator-granted programs the program must be granted.
-   * Leave empty when `command` is given.
+   * The program to run with `args`: a name on PATH or a path (absolute, or relative to `cwd`); a
+   * script runs with its interpreter, never a file association. A broker that runs only granted
+   * programs needs it granted. Empty when `command` is given.
    */
   executable?: string;
   /**
@@ -1785,9 +1790,9 @@ export interface StartInput {
    */
   idempotency_key: string;
   /**
-   * Keep the program's input open for `operation_input`: on a pseudo-terminal (`terminal`,
-   * the default: prompts, REPLs, sign-ins, Ctrl-C) or on a plain pipe (`pipe`). Absent:
-   * the program reads nothing (its stdin is the null device), as before.
+   * Keep the program's input open for `operation_input`: a pseudo-terminal (`terminal`, the
+   * default: prompts, REPLs, sign-ins) or a plain pipe (`pipe`). Absent: stdin is the null
+   * device.
    */
   interactive?: InteractiveInput | null;
 }
@@ -1942,8 +1947,7 @@ export interface XlsxFormula {
  */
 export interface XlsxEditInput {
   /**
-   * The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the edit may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -1968,9 +1972,8 @@ export interface XlsxEditInput {
    */
   path: string;
   /**
-   * Where the rows go: `Sheet!B2` (from that cell), `Sheet!A1:C10` (from its first cell,
-   * and no row or column past it), or a sheet's name alone (from A1). Quote a name with
-   * spaces: `'My sheet'!A1`.
+   * Where the rows go: `Sheet!B2`, `Sheet!A1:C10` (no row or column past it) or a sheet's name
+   * (from A1); quote a name with spaces: `'My sheet'!A1`.
    */
   range: string;
   /**
@@ -1989,8 +1992,7 @@ export interface XlsxReadInput {
    */
   dates?: "iso" | "serial";
   /**
-   * The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the read may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -2006,9 +2008,8 @@ export interface XlsxReadInput {
    */
   path: string;
   /**
-   * The cells to read: `Sheet!A1:C10`, `'My sheet'!B2:D40`, `A1:C10` (in `sheet`), or a
-   * sheet's name alone for the whole sheet. Default: the whole sheet, from A1 to its last
-   * cell.
+   * The cells to read: `Sheet!A1:C10`, `A1:C10` (in `sheet`) or a sheet's name; default the
+   * whole sheet.
    */
   range?: string | null;
   /**
@@ -2016,9 +2017,8 @@ export interface XlsxReadInput {
    */
   sheet?: string | null;
   /**
-   * What a formula cell shows: its `cached` value (the default: what the file last
-   * computed), its `formulas` text (`=SUM(A1:A3)`), or `both` (values in `rows`, formulas
-   * listed in `formulas`).
+   * A formula cell's `cached` value (default: what the file last computed), its `formulas` text,
+   * or `both` (values in `rows`, formulas in `formulas`).
    */
   values?: "cached" | "formulas" | "both";
 }
@@ -2027,8 +2027,7 @@ export interface XlsxReadInput {
  */
 export interface XlsxWriteInput {
   /**
-   * The longest the write may take, in milliseconds, 1000..=120000 (default 60000); the
-   * machine's own `documents.deadline_ms` may shorten it.
+   * Milliseconds the write may take, 1000..=120000 (default 60000).
    */
   deadline_ms?: number;
   /**
@@ -2053,9 +2052,8 @@ export interface XlsxWriteInput {
    */
   sheets?: XlsxSheetRows[];
   /**
-   * A CSV file (UTF-8, RFC 4180) whose rows fill the workbook's one sheet, for content
-   * larger than one call carries. Its cells are text, numbers where a cell is a plain
-   * number, and formulas where one starts with `=` (unless `literal_strings`).
+   * A CSV file (UTF-8) whose rows fill the workbook's one sheet, for content larger than one
+   * call carries; a cell starting with `=` is a formula unless `literal_strings`.
    */
   source_path?: string | null;
 }

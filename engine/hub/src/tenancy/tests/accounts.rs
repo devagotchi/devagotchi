@@ -44,7 +44,8 @@ async fn a_hosted_hub_offers_no_claim_and_says_so_everywhere() {
         "{page}"
     );
     // whoami says the same to the AI.
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert!(
         who["secure_url"]
             .as_str()
@@ -105,7 +106,8 @@ async fn a_terminal_signs_in_to_a_new_account_with_one_approve() {
         token: tokens["access_token"].as_str().expect("tokens").to_string(),
         session: None,
     };
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert!(who["tenant"].as_str().unwrap().starts_with("t-"));
     // The browser that approved is that account's.
     let (_, page) = Hosted::text(hub.get("/account", Some(&person.cookie)).await).await;

@@ -1,7 +1,7 @@
 //! The one binary, driven as a person would: `devagotchi start` with nothing but an
 //! environment, then `devagotchi mcp` finding that broker on its own (the board: `board.rs`).
-//! Linux only for the broker (the macOS provider is pending; Windows has its own install
-//! check); the help tree runs everywhere.
+//! `mcp`'s first broker start runs on Linux, macOS and Windows, the rest of the broker's
+//! journey on Linux (the others have install checks); the help tree runs everywhere.
 
 use std::process::Command;
 
@@ -140,7 +140,7 @@ fn mcp_hub_without_an_account_answers_on_the_wire_and_refuses_bad_flags() {
 }
 
 /// Where no execution provider exists yet, `mcp` says so instead of starting a broker.
-#[cfg(not(any(target_os = "linux", windows)))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 #[test]
 fn mcp_without_a_broker_says_what_to_run() {
     let dir = tempfile::tempdir().unwrap();
@@ -156,7 +156,7 @@ fn mcp_without_a_broker_says_what_to_run() {
 /// The whole of an AI client's setup is `devagotchi mcp`, as with Desktop Commander's
 /// `npx`: with no broker running and nothing configured, the first call starts this user's
 /// broker in the background. The broker outlives the adapter, and the next agent finds it.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[test]
 fn mcp_starts_this_users_broker_when_none_is_running() {
     let home = tempfile::tempdir().unwrap();
@@ -262,14 +262,14 @@ fn killing_the_clients_whole_process_group_leaves_the_broker_running() {
 
 /// Stops the broker a test started in the background (found by its state directory,
 /// which it was started with), however the test ends.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 struct Broker(std::path::PathBuf);
 
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 impl Drop for Broker {
     fn drop(&mut self) {
         let state = self.0.display().to_string();
-        #[cfg(target_os = "linux")]
+        #[cfg(unix)]
         let _ = Command::new("pkill").args(["-INT", "-f", &state]).status();
         #[cfg(windows)]
         let _ = Command::new("powershell")
@@ -286,7 +286,7 @@ impl Drop for Broker {
 }
 
 /// Run `devagotchi mcp` as an AI client does: initialize, list the tools, hang up.
-#[cfg(any(target_os = "linux", windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn tools_of_a_fresh_adapter(env: &[(&str, std::ffi::OsString)]) -> Vec<String> {
     use std::{
         io::{BufRead, BufReader, Write},
@@ -507,7 +507,7 @@ fn start_then_mcp_from_one_binary() {
             serde_json::json!({ "name": name, "arguments": arguments }),
         );
         assert_ne!(reply["result"]["isError"], true, "{name}: {reply}");
-        reply["result"]["structuredContent"].clone()
+        devagotchi_mcp::outputs::payload_of(&reply["result"])
     };
     let ran = tool(
         "run",

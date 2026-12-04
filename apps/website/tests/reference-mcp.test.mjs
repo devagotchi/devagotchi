@@ -97,15 +97,19 @@ test("the public catalog exposes only the two reference tools", async () => {
   protocolError(await call(rpc("tools/call", { name: "operation_start", arguments: {} })), 400, -32602);
 });
 
-test("a Base64 Mcp-Name is decoded and compared; structured/text results agree", async () => {
+test("a Base64 Mcp-Name is decoded and compared; the answer is one compact JSON text block", async () => {
   const name = "devagotchi_get_capabilities";
   const result = await call(rpc("tools/call", { name, arguments: {} }), {
     "mcp-name": `=?base64?${Buffer.from(name).toString("base64")}?=`,
   });
   assert.equal(result.response.status, 200);
   assert.equal(result.body.result.isError, false);
-  assert.deepEqual(JSON.parse(result.body.result.content[0].text), result.body.result.structuredContent);
-  assert.equal(result.body.result.structuredContent.workspace.remote_execution_available, false);
+  assert.equal(result.body.result.content.length, 1);
+  assert.equal(Object.hasOwn(result.body.result, "structuredContent"), false);
+  const text = result.body.result.content[0].text;
+  const data = JSON.parse(text);
+  assert.equal(text, JSON.stringify(data), "compact, as sent once");
+  assert.equal(data.workspace.remote_execution_available, false);
 });
 
 test("required, mismatched, malformed, and duplicate mirrored headers fail", async () => {

@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 import uuid
+from mcp_payload import payload
 
 
 def check_system(call, rpc, cwd, git):
@@ -29,7 +30,7 @@ def check_system(call, rpc, cwd, git):
     assert changed["max_concurrent"] == config["max_concurrent"], changed
     refused = rpc("tools/call", {"name": "set_config_value",
                                  "arguments": {"key": "allowedDirectories", "value": 1}})
-    content = refused.get("result", {}).get("structuredContent", {})
+    content = payload(refused.get("result", {}))
     assert content.get("code") == "setting_not_changeable" and "broker.json" in content.get("next", ""), refused
 
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"],

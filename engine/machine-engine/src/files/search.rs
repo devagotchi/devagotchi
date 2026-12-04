@@ -102,6 +102,7 @@ impl Scope<'_> {
             complete: true,
             stopped_by: None,
             next_cursor: None,
+            next: None,
         };
         let started = Instant::now();
         let mut searched_one = false;
@@ -295,6 +296,7 @@ mod tests {
             context_lines: 0,
             max_results: 100,
             cursor: None,
+            detail: Default::default(),
         }
     }
 

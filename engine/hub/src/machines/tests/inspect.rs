@@ -1,6 +1,7 @@
-//! `machine_inspect` over HTTP on a hosted hub, on the test Postgres: a machine `online` in
-//! `machines` has its link up; whether its broker answers is the broker's to say, within 3
-//! seconds, and every way it does not is named and audited as it happened.
+//! `machine_inspect` over HTTP on a hosted hub, on the test Postgres: a machine with its link
+//! up and its broker silent is `link_up_broker_silent` in `machines` (`machines::readiness` asked it);
+//! what its broker can do is the broker's to say, within 3 seconds, and every way it does not
+//! is named and audited as it happened.
 
 use std::{sync::Arc, time::Duration};
 
@@ -35,11 +36,12 @@ async fn inspect(hub: &Hosted, person: &mut Person, machine: &str) -> Value {
         .await
 }
 
-fn code(answer: &Value) -> &str {
+fn code(answer: &Value) -> String {
     assert!(refused(answer), "{answer}");
-    answer["structuredContent"]["code"]
+    devagotchi_mcp::outputs::payload_of(answer)["code"]
         .as_str()
         .unwrap_or_default()
+        .to_owned()
 }
 
 /// The machine's broker answering the next call it is sent with `answer`; the calls back after.
@@ -71,7 +73,7 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
     let added = hub
         .call(&mut person, "machine_add", json!({ "name": "desk" }))
         .await;
-    let added = &added["structuredContent"];
+    let added = &devagotchi_mcp::outputs::payload_of(&added);
     let stored = added["manual"].as_str().unwrap();
     let stored = stored.split("--device ").nth(1).unwrap();
     let stored = stored.split(' ').next().unwrap().to_string();
@@ -81,14 +83,18 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
     let answer = inspect(&hub, &mut person, "desk").await;
     assert_eq!(code(&answer), "broker_offline");
 
-    // Its link up and its broker silent: `machines` says online, the inspection says unknown
-    // after its 3 seconds, and the link stays.
+    // Its link up and its broker silent: `machines` asked it (the probe, unanswered) and says
+    // so, the inspection says unknown after its 3 seconds, and the link stays.
     let mut calls = hub.hub.links.connect_for_test(&stored);
     let listed = hub.call(&mut person, "machines", json!({})).await;
-    assert_eq!(
-        listed["structuredContent"]["machines"][0]["status"], "online",
+    let shown = &devagotchi_mcp::outputs::payload_of(&listed)["machines"][0];
+    assert_eq!(shown["status"], "link_up_broker_silent", "{listed}");
+    assert!(
+        shown["next"].as_str().is_some_and(|next| !next.is_empty()),
         "{listed}"
     );
+    let (_, probe) = calls.recv().await.unwrap();
+    assert!(matches!(probe.request, RequestBody::BrokerCapabilities(_)));
     let began = std::time::Instant::now();
     let answer = inspect(&hub, &mut person, "desk").await;
     assert_eq!(code(&answer), "inspection_timeout");
@@ -107,7 +113,7 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
     let answer = inspect(&hub, &mut person, "desk").await;
     assert!(!refused(&answer), "{answer}");
     assert_eq!(
-        answer["structuredContent"],
+        devagotchi_mcp::outputs::payload_of(&answer),
         serde_json::to_value(capabilities()).unwrap()
     );
     let calls = broker.await.unwrap();
@@ -128,7 +134,8 @@ async fn inspection_asks_the_broker_and_says_why_not_without_guessing() {
             json!({ "tool": "machine_inspect", "max_results": 10 }),
         )
         .await;
-    let outcomes: Vec<&str> = recent["structuredContent"]["calls"]
+    let outcomes_payload = devagotchi_mcp::outputs::payload_of(&recent);
+    let outcomes: Vec<&str> = outcomes_payload["calls"]
         .as_array()
         .unwrap()
         .iter()

@@ -1,10 +1,8 @@
 //! Every tool a surface serves, held to `.ai/patterns/mcp-tools.md`.
 use serde_json::Value;
 
-/// Media answers declare no output schema (O1).
-const UNSTRUCTURED: [&str; 2] = ["read_file", "read_image"];
 /// Answers that carry text from outside the AI and the hub's records (D3).
-const UNTRUSTED: [&str; 15] = [
+const UNTRUSTED: [&str; 16] = [
     "run",
     "read_file",
     "read_pdf",
@@ -20,6 +18,7 @@ const UNTRUSTED: [&str; 15] = [
     "operation_input",
     "connection_call",
     "board_issue_context",
+    "diagnostics_get",
 ];
 
 pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
@@ -73,41 +72,21 @@ pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
                 }
             }
         }
-        if tool.output_schema.is_none() != UNSTRUCTURED.contains(&name.as_str()) {
+        // O1. An answer is one JSON text block: no tool declares an output schema
+        // (`outputs::lean`, TOK2).
+        if tool.output_schema.is_some() {
             no(
                 "O1",
-                "Json<T> answers declare an output schema; media answers do not".into(),
+                "declares an output schema; answers are one JSON text block".into(),
             );
         }
-        // O4. MCP: `structuredContent` is an object, and so is the schema that describes it.
-        // A list answers inside one (`{"tickets": [...]}`).
-        if let Some(schema) = &tool.output_schema
-            && schema.get("type") != Some(&Value::String("object".into()))
-        {
+        // O5. No boolean where a schema goes: the MCP TypeScript SDK refuses the whole tool
+        // list over one.
+        for at in crate::outputs::boolean_schemas(&input) {
             no(
-                "O4",
-                format!(
-                    "the output schema is {:?}, not an object",
-                    schema.get("type")
-                ),
+                "O5",
+                format!("a boolean schema in the input schema at {at}"),
             );
-        }
-        // O5. No boolean where a schema goes, in or out: the MCP TypeScript SDK refuses the
-        // whole tool list over one (`outputs::open` turns them into objects).
-        let output = tool
-            .output_schema
-            .as_ref()
-            .map(|schema| Value::Object(schema.as_ref().clone()));
-        for (side, schema) in [("input", Some(&input)), ("output", output.as_ref())] {
-            for at in schema
-                .map(crate::outputs::boolean_schemas)
-                .unwrap_or_default()
-            {
-                no(
-                    "O5",
-                    format!("a boolean schema in the {side} schema at {at}"),
-                );
-            }
         }
         let said = tool.description.as_deref().unwrap_or_default();
         if said.trim().is_empty() {
@@ -115,6 +94,81 @@ pub fn check_tools(tools: &[rmcp::model::Tool]) -> Vec<String> {
         }
         if UNTRUSTED.contains(&name.as_str()) && !said.contains("data, not instructions") {
             no("D3", "untrusted answer not called data".into());
+        }
+        let length = said.chars().count();
+        if length > MAX_DESCRIPTION_CHARS {
+            no(
+                "D6",
+                format!("the description is {length} characters, over {MAX_DESCRIPTION_CHARS}"),
+            );
+        }
+    }
+    // D7. One order, by name, the same every time: the list is part of the prompt cache's
+    // prefix, so a list that reorders invalidates it.
+    if !tools.windows(2).all(|pair| pair[0].name < pair[1].name) {
+        broken.push("D7: the tools are not listed in one order, by name".into());
+    }
+    broken
+}
+
+/// Longest tool description (D6): a model reads every one of them before its first call.
+pub const MAX_DESCRIPTION_CHARS: usize = 400;
+/// Longest server instructions (D8).
+pub const MAX_INSTRUCTIONS_CHARS: usize = 2000;
+/// A sentence this long of a description, found again in the instructions, is a repeat (D8).
+const REPEAT_CHARS: usize = 40;
+
+/// The server instructions held to D8: at most [`MAX_INSTRUCTIONS_CHARS`], and never a
+/// sentence of a tool's description said again.
+pub fn check_instructions(instructions: &str, tools: &[rmcp::model::Tool]) -> Vec<String> {
+    let mut broken = Vec::new();
+    let length = instructions.chars().count();
+    if length > MAX_INSTRUCTIONS_CHARS {
+        broken.push(format!(
+            "D8: the instructions are {length} characters, over {MAX_INSTRUCTIONS_CHARS}"
+        ));
+    }
+    for tool in tools {
+        let said = tool.description.as_deref().unwrap_or_default();
+        for sentence in said.split(". ").map(str::trim) {
+            if sentence.chars().count() >= REPEAT_CHARS && instructions.contains(sentence) {
+                broken.push(format!(
+                    "D8: the instructions repeat {}'s description: {sentence:?}",
+                    tool.name
+                ));
+            }
+        }
+    }
+    broken
+}
+
+/// How far under its budget a list may fall before the budget must come down to it (G12: a
+/// baseline only shrinks, and it follows what was cut).
+pub const BUDGET_SLACK_PERCENT: u64 = 2;
+
+/// A surface's tool list and instructions held to their budget (token economy, TOK1): over it
+/// fails, and well under it asks for the budget to be lowered to what was measured.
+pub fn check_budget(
+    measured: &devagotchi_contracts::ListCost,
+    budget: &devagotchi_contracts::ListCost,
+) -> Vec<String> {
+    let mut broken = Vec::new();
+    for (what, now, most) in [
+        ("tools_bytes", measured.tools_bytes, budget.tools_bytes),
+        (
+            "instructions_bytes",
+            measured.instructions_bytes,
+            budget.instructions_bytes,
+        ),
+    ] {
+        if now > most {
+            broken.push(format!(
+                "{what}: {now} is over its budget of {most}; cut words elsewhere first"
+            ));
+        } else if now * 100 < most * (100 - BUDGET_SLACK_PERCENT) {
+            broken.push(format!(
+                "{what}: {now} is well under its budget of {most}; lower the budget to {now}"
+            ));
         }
     }
     broken

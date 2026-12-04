@@ -22,7 +22,7 @@ async fn asked(hub: &Hosted, person: &mut Person) -> Value {
         )
         .await;
     assert!(!refused(&asked), "{asked}");
-    asked["structuredContent"].clone()
+    devagotchi_mcp::outputs::payload_of(&asked)
 }
 
 async fn decide(hub: &Hosted, cookie: Option<&str>, asked: &Value, verdict: &str) -> (u16, String) {
@@ -56,7 +56,7 @@ async fn status(hub: &Hosted, person: &mut Person, asked: &Value) -> Value {
         )
         .await;
     assert!(!refused(&waited), "{waited}");
-    waited["structuredContent"]["status"].clone()
+    devagotchi_mcp::outputs::payload_of(&waited)["status"].clone()
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

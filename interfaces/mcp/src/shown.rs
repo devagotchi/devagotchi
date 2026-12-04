@@ -1,9 +1,7 @@
 //! `read_file`'s answer on both surfaces (this machine's, a hub's). Any file but a document is
-//! what it always was: the file's content as structured JSON with the same text beside it. A
+//! the file's content as one JSON text block, as every answer is (`crate::outputs`, TOK2). A
 //! document (DOC7) answers its parts as one JSON text, every page image taken out of it and
-//! handed to the model as image content after it, each named by its page. A document's answer
-//! carries no structured content, so a client that shows only structured content (Claude Code,
-//! token-economy plan) still passes the images on.
+//! handed to the model as image content after it, each named by its page.
 
 use devagotchi_contracts::{BridgeError, DocumentShown, ResponseBody};
 use rmcp::{
@@ -16,9 +14,16 @@ use crate::unexpected;
 /// The tool answer for what the broker answered a `read_file`.
 pub fn read_answer(answer: ResponseBody) -> Result<CallToolResult, Json<BridgeError>> {
     match answer {
-        ResponseBody::File(content) => serde_json::to_value(content)
-            .map(CallToolResult::structured)
-            .map_err(|error| Json(BridgeError::new("internal_error", error.to_string()))),
+        ResponseBody::File(content) => {
+            // A page that is not the whole file says how much is left and how to read it.
+            let next = crate::concise::file_next(&content);
+            let mut value = serde_json::to_value(content)
+                .map_err(|error| Json(BridgeError::new("internal_error", error.to_string())))?;
+            if let (Some(next), Some(fields)) = (next, value.as_object_mut()) {
+                fields.insert("next".into(), next.into());
+            }
+            Ok(CallToolResult::structured(value))
+        }
         ResponseBody::Shown(shown) => Ok(shown_result(shown)),
         other => Err(Json(unexpected("file", &other))),
     }

@@ -27,6 +27,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from mcp_payload import payload
 
 RESULTS = []
 # Python's default User-Agent is refused by some edges (Cloudflare answers 403); say who we are.
@@ -175,7 +176,7 @@ def mcp_session(hub, token):
         _, _, called = rpc("tools/call", {"name": name, "arguments": {}}, ident, session)
         result = called.get("result", {})
         check(f"{name} answers", "result" in called and not result.get("isError"),
-              json.dumps(result.get("structuredContent", result))[:200])
+              json.dumps(payload(result))[:200])
 
 
 def main():

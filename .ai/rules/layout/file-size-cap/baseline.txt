@@ -4,8 +4,7 @@
 # not listed may not exceed the cap. Lower a number with `bebop baseline tighten`; never add
 # a line or raise a number to make the check pass: see .ai/patterns/layout.md.
 588	agenticff/src/clickhouse.rs
-623	engine/hub/src/agenticff/issue_lifecycle/tests.rs
-509	engine/hub/src/agenticff/web/tests/ticket.rs
+619	engine/hub/src/agenticff/issue_lifecycle/tests.rs
 566	engine/hub/src/identity/accounts/oauth/mod.rs
 506	engine/hub/src/identity/accounts/tenants/mod.rs
 761	engine/hub/src/identity/accounts/tenants/tests.rs
@@ -14,10 +13,10 @@
 696	engine/hub/src/identity/nomen/mod.rs
 711	engine/hub/src/identity/nomen/tests/mod.rs
 764	engine/hub/src/identity/tests/providers.rs
-584	engine/hub/src/identity/web/oauth.rs
+550	engine/hub/src/identity/web/oauth.rs
 1112	engine/hub/src/identity/web/passkeys.rs
 756	engine/hub/src/identity/web/providers.rs
-1323	engine/hub/src/identity/web/tests/passkeys.rs
+1321	engine/hub/src/identity/web/tests/passkeys.rs
 539	engine/hub/src/notify/mail.rs
 564	engine/hub/src/notify/signals/mod.rs
 844	engine/hub/src/offers/tests.rs
@@ -28,20 +27,19 @@
 813	engine/hub/src/site/tests.rs
 654	engine/hub/src/site/web/landing/mod.rs
 622	engine/hub/src/site/web/tests/discovery.rs
-564	engine/hub/src/site/workflows.rs
+562	engine/hub/src/site/workflows.rs
 1082	engine/hub/src/tenancy/web/orgs.rs
-541	engine/hub/src/web/pages.rs
+532	engine/hub/src/web/pages.rs
 622	engine/hub/src/web/routes.rs
-1204	engine/hub/src/web/tests/mod.rs
+982	engine/hub/src/web/tests/mod.rs
 525	engine/hub/src/workflows/mcp.rs
-541	engine/hub/src/workflows/mod.rs
+521	engine/hub/src/workflows/mod.rs
 625	engine/hub/src/workflows/stored/mod.rs
-1761	engine/hub/src/workflows/tests.rs
-1086	engine/hub/src/workflows/web/mod.rs
+1752	engine/hub/src/workflows/tests.rs
+1085	engine/hub/src/workflows/web/mod.rs
 1017	engine/kernel/src/capture/mod.rs
 647	engine/kernel/src/capture/tests.rs
 550	engine/machine-engine/src/broker.rs
-519	engine/machine-engine/src/execution/platform/linux.rs
 583	engine/machine-engine/src/execution/platform/windows.rs
 802	interfaces/mcp/src/connect.rs
 516	platform/ipc/src/windows/security.rs

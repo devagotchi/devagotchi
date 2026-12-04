@@ -3,7 +3,7 @@
 // Native OS calls live here and nowhere else in this crate's dependents.
 #![allow(unsafe_code)]
 
-use super::{IO_TIMEOUT, exchange, io_error, remote_exchange};
+use super::{IO_TIMEOUT, io_error, remote_exchange, request_on};
 use devagotchi_contracts::*;
 use std::{
     path::{Path, PathBuf},
@@ -73,7 +73,7 @@ async fn connect(socket: &Path) -> BridgeResult<Connection> {
 }
 
 pub async fn request(socket: &Path, body: RequestBody) -> BridgeResult<ResponseBody> {
-    exchange(&mut connect(socket).await?, body).await
+    request_on(|| connect(socket), body).await
 }
 
 pub async fn remote_request(socket: &Path, wire: RemoteWireRequest) -> BridgeResult<RemoteReply> {

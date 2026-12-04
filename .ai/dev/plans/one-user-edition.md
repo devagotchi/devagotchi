@@ -243,7 +243,7 @@ Three more constraints shape the program:
   - **Default chosen: in memory, not in Postgres.** A bounded per-owner table (1,000 entries, 15-minute expiry) in the hub. A hub restart drops every link anyway, so durable rows buy nothing and would deepen the Postgres dependency.
   - A call past its synchronous budget answers `{call_id, state: running}`. For `run` and `operation_start` the call_id is the operation_id.
   - The adapter keeps the same table locally.
-- **Files:** `engine/hub/src/machines/calls.rs` (new), `engine/hub/src/machines/history.rs`, `engine/hub/src/mcp/hub.rs`, `interfaces/mcp/src/adapter/history.rs`, `platform/contracts/src/history.rs`.
+- **Files:** `engine/hub/src/machines/calls.rs` (new), `engine/hub/src/machines/history.rs`, `engine/hub/src/mcp/hub.rs`, `interfaces/mcp/src/adapter/history.rs`, `platform/contracts/src/history/mod.rs`.
 - **Acceptance:** Hub test with a stub link that answers after the budget:
   - `write_file` returns a call_id;
   - `get_tool_result` later returns its `FileWritten` and `list_remote_tool_calls` lists it;

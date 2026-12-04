@@ -30,7 +30,7 @@ const SHARED_WORDS: [&str; 5] = [
     "\"installing\"",
 ];
 /// What a person runs to join a machine, and the installers it downloads.
-const JOIN_ARTIFACTS: [&str; 7] = [
+const JOIN_ARTIFACTS: [&str; 8] = [
     "engine/hub/src/machines/join/join.sh",
     "engine/hub/src/machines/join/join.ps1",
     "engine/hub/src/machines/join/add.sh",
@@ -38,6 +38,7 @@ const JOIN_ARTIFACTS: [&str; 7] = [
     "engine/hub/src/machines/join/compose.yml",
     "deploy/windows/install-devagotchi.ps1",
     "deploy/linux/install-devagotchi.sh",
+    "deploy/macos/install-devagotchi.sh",
 ];
 
 /// A file's code without its tests: test files are skipped, and so is everything after a

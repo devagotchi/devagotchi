@@ -24,6 +24,9 @@ pub struct Audit {
     changed: tokio::sync::watch::Sender<u64>,
     /// The newest calls' arguments and output, by their line (`details`).
     details: details::Details,
+    /// Who has dev stats on, and the diagnostics bundles made, in this hub's memory beside
+    /// the details (`crate::ops::diagnostics`).
+    pub diagnostics: crate::ops::diagnostics::Diagnostics,
 }
 
 #[derive(Debug, Clone)]
@@ -94,6 +97,7 @@ impl Audit {
             write_failures: completion::WriteFailures::default(),
             changed: tokio::sync::watch::channel(0).0,
             details: details::Details::default(),
+            diagnostics: crate::ops::diagnostics::Diagnostics::default(),
         }
     }
 
@@ -105,6 +109,16 @@ impl Audit {
     /// Keep the arguments and output of the call whose line is `seq` (`details`).
     pub fn keep_detail(&self, seq: u64, detail: details::Detail) {
         self.details.keep(seq, detail);
+    }
+
+    /// What `subject`'s calls this hub still keeps cost, by tool.
+    pub fn costs_of(&self, subject: &str) -> Vec<(String, devagotchi_contracts::CallCost)> {
+        self.details.costs_of(subject)
+    }
+
+    /// Every call of `subject`'s whose detail this hub keeps, oldest first, by its line.
+    pub fn details_of(&self, subject: &str) -> Vec<(u64, details::Detail)> {
+        self.details.of_subject(subject)
     }
 
     /// What the call whose line is `seq` said and answered, while this hub keeps it.

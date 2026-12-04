@@ -298,13 +298,9 @@ impl Session {
             ));
         }
         let result = &reply["result"];
-        let content = match result.get("structuredContent") {
-            Some(structured) => structured.clone(),
-            None => result["content"][0]["text"]
-                .as_str()
-                .and_then(|text| serde_json::from_str(text).ok())
-                .unwrap_or(Value::Null),
-        };
+        // The answer is one JSON text block (`devagotchi_mcp::outputs`); a hub from before
+        // TOK2 also sent `structuredContent`, the same JSON.
+        let content = devagotchi_mcp::outputs::payload_of(result);
         if result.get("isError").and_then(Value::as_bool) == Some(true) {
             let code = content["code"].as_str().unwrap_or("refused").to_string();
             // A refusal in plain words (early access) is the message itself.

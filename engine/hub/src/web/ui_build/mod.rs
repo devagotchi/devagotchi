@@ -4,11 +4,15 @@
 //! names are taken, and each page's inline start-up scripts are hashed for its CSP, so the
 //! hub never serves a script its policy does not name.
 //!
-//! The hub image carries the build of its own commit in [`BUILT_IN`]; `ui` in the config, or
-//! [`UI_ENV`] over it, names another directory.
+//! Which build: `ui` in the config, or [`UI_ENV`] over it (a directory: the development
+//! override), else the build embedded in the binary when it was built with one
+//! (`DEVAGOTCHI_UI_EMBED`, `build.rs`: the release, the hub image and CI's e2e), else none, and
+//! the approval screen answers 503 with how to fix it (`identity/web/oauth.rs`).
 //!
 //! - **Owns:** reading the build and answering for its files.
-//! - **Serves:** browsers, for every converted page (`/connect` first) and its assets.
+//! - **Serves:** browsers, for every converted page (`/connect` first) and its assets, and the
+//!   pages a route of the hub's own answers with once it checked the request
+//!   ([`page_leading_to`]: the approval screen at `/oauth/authorize`).
 //! - **Settings:** `ui` (a directory), [`UI_ENV`].
 //! - **Depends on:** `site::discovery` for a public page's head.
 
@@ -21,14 +25,20 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// The UI build embedded by `rust-embed` from the folder `build.rs` names: the build
+/// `DEVAGOTCHI_UI_EMBED` named, else an empty folder. A release build carries the files; a
+/// debug build reads the folder from disk when [`UiBuild::embedded`] runs.
+#[derive(rust_embed::RustEmbed)]
+#[folder = "$DEVAGOTCHI_UI_EMBEDDED_DIR"]
+struct Embedded;
+
 use base64::Engine;
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sha2::{Digest, Sha256};
 
+pub(crate) use http::page_leading_to;
 pub use http::serve;
 
-/// Where the hub image keeps the UI's build (`deploy/compose/Dockerfile`).
-pub const BUILT_IN: &str = "/usr/share/devagotchi/ui";
 /// The environment variable that names the UI's build over the config's.
 pub const UI_ENV: &str = "DEVAGOTCHI_HUB_UI";
 /// The file every SvelteKit build of `ui/` has; a directory without it is not one.
@@ -39,27 +49,49 @@ pub const HEAD_MARKER: &str = "<!--devagotchi:head-->";
 pub const MAX_FILES: usize = 4096;
 pub const MAX_BYTES: u64 = 64 * 1024 * 1024;
 
-/// The directory the UI is served from: the environment's, else the config's, else
-/// `built_in` when it holds a build, else none.
-pub fn choose(
-    configured: Option<String>,
-    from_env: Option<String>,
-    built_in: Option<&Path>,
-) -> Option<String> {
+/// The directory the UI is served from, over the embedded build: the environment's, else the
+/// config's, else none (the embedded build, [`UiBuild::embedded`], when there is one).
+pub fn choose(configured: Option<String>, from_env: Option<String>) -> Option<String> {
     from_env
         .map(|dir| dir.trim().to_string())
         .filter(|dir| !dir.is_empty())
         .or(configured)
-        .or_else(|| {
-            built_in
-                .filter(|dir| dir.join(SHELL).is_file())
-                .map(|dir| dir.display().to_string())
-        })
 }
 
-/// [`BUILT_IN`] where the image runs (Linux); elsewhere there is none.
-pub fn built_in() -> Option<&'static Path> {
-    cfg!(unix).then(|| Path::new(BUILT_IN))
+/// The build the hub serves: the directory `dir` names when it checks out, else the one built
+/// into this binary, else none. Each choice is logged with what it is.
+pub fn load(dir: Option<&str>) -> Option<UiBuild> {
+    if let Some(dir) = dir {
+        match UiBuild::open(Path::new(dir)) {
+            Ok(build) => {
+                eprintln!(
+                    "devagotchi hub: serving the UI ({} files in {dir})",
+                    build.len()
+                );
+                return Some(build);
+            }
+            Err(error) => eprintln!("devagotchi hub: the UI in {dir} is off: {error}"),
+        }
+    }
+    match UiBuild::embedded() {
+        Ok(Some(build)) => {
+            eprintln!(
+                "devagotchi hub: serving the UI built into this binary ({} files)",
+                build.len()
+            );
+            Some(build)
+        }
+        Ok(None) => {
+            eprintln!(
+                "devagotchi hub: this build has no UI: build ui/ (npm run build) and rebuild with DEVAGOTCHI_UI_EMBED=<ui/build>, or set DEVAGOTCHI_HUB_UI"
+            );
+            None
+        }
+        Err(error) => {
+            eprintln!("devagotchi hub: the UI built into this binary is off: {error}");
+            None
+        }
+    }
 }
 
 /// One file of the build.
@@ -68,6 +100,23 @@ pub struct File {
     pub content_type: &'static str,
     /// For a page: the CSP sources of its inline scripts (`'sha256-…'`).
     pub script_hashes: Vec<String>,
+}
+
+impl File {
+    /// The file `name` with `bytes`: its type by its extension, and a page's script hashes.
+    fn of(name: &str, bytes: Vec<u8>) -> Self {
+        let content_type = content_type(name);
+        let script_hashes = if content_type.starts_with("text/html") {
+            inline_script_hashes(&String::from_utf8_lossy(&bytes))
+        } else {
+            Vec::new()
+        };
+        Self {
+            bytes,
+            content_type,
+            script_hashes,
+        }
+    }
 }
 
 pub struct UiBuild {
@@ -169,21 +218,50 @@ impl UiBuild {
                         format!("more than {MAX_FILES} files or {MAX_BYTES} bytes"),
                     ));
                 }
-                let content_type = content_type(&name);
-                let script_hashes = if content_type.starts_with("text/html") {
-                    inline_script_hashes(&String::from_utf8_lossy(&bytes))
-                } else {
-                    Vec::new()
-                };
-                files.insert(
-                    key,
-                    File {
-                        bytes,
-                        content_type,
-                        script_hashes,
-                    },
-                );
+                files.insert(key, File::of(&name, bytes));
             }
+        }
+        Ok(Self { files })
+    }
+
+    /// The build embedded in this binary (`build.rs`, `DEVAGOTCHI_UI_EMBED`, [`Embedded`]):
+    /// `None` when it was built without one. Held to the same names, shell and bounds as
+    /// [`UiBuild::open`].
+    pub fn embedded() -> BridgeResult<Option<Self>> {
+        let files: Vec<(String, std::borrow::Cow<'static, [u8]>)> = Embedded::iter()
+            .filter_map(|path| Embedded::get(&path).map(|file| (format!("/{path}"), file.data)))
+            .collect();
+        if files.is_empty() {
+            return Ok(None);
+        }
+        let table: Vec<(&str, &[u8])> = files
+            .iter()
+            .map(|(key, bytes)| (key.as_str(), bytes.as_ref()))
+            .collect();
+        Self::from_table(&table).map(Some)
+    }
+
+    /// A build from its files by served path (`/connect.html`).
+    pub fn from_table(table: &[(&str, &[u8])]) -> BridgeResult<Self> {
+        let refused =
+            |why: String| BridgeError::new("invalid_ui_build", format!("embedded UI: {why}"));
+        let mut files = BTreeMap::new();
+        let mut total = 0u64;
+        for (key, bytes) in table {
+            let name = key.rsplit('/').next().unwrap_or_default();
+            if !key.starts_with('/') || !key.split('/').skip(1).all(servable) {
+                return Err(refused(format!("{key}: a name the hub will not serve")));
+            }
+            total += bytes.len() as u64;
+            if files.len() >= MAX_FILES || total > MAX_BYTES {
+                return Err(refused(format!(
+                    "more than {MAX_FILES} files or {MAX_BYTES} bytes"
+                )));
+            }
+            files.insert(key.to_string(), File::of(name, bytes.to_vec()));
+        }
+        if !files.contains_key(&format!("/{SHELL}")) {
+            return Err(refused(format!("no {SHELL}: not a build of ui/")));
         }
         Ok(Self { files })
     }

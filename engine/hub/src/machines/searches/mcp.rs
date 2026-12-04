@@ -49,6 +49,12 @@ pub struct SearchStartOnMachine {
     /// search_read.
     #[serde(default = "devagotchi_contracts::default_search_page")]
     pub page_size: u32,
+    /// `concise` (default) names a file once for its run of content matches; `full` on each.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: devagotchi_contracts::AnswerDetail,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -64,6 +70,12 @@ pub struct SearchReadOnMachine {
     /// Most matches this answer carries, 1..=500 (default 100).
     #[serde(default = "devagotchi_contracts::default_search_page")]
     pub page_size: u32,
+    /// `concise` (default) names a file once for its run of content matches; `full` on each.
+    #[serde(
+        default,
+        skip_serializing_if = "devagotchi_contracts::AnswerDetail::is_concise"
+    )]
+    pub detail: devagotchi_contracts::AnswerDetail,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -113,12 +125,16 @@ impl Hub {
             max_results: input.max_results,
             page_size: input.page_size,
             caller: None,
+            detail: Default::default(),
         });
         match self
             .call("search_start", &input.machine, body, context)
             .await?
         {
-            ResponseBody::SearchResults(results) => Ok(Json(results)),
+            ResponseBody::SearchResults(results) => Ok(Json(devagotchi_mcp::concise::results(
+                results,
+                input.detail,
+            ))),
             other => Err(unexpected_response("search_results", &other)),
         }
     }
@@ -143,12 +159,16 @@ impl Hub {
             offset: input.offset,
             page_size: input.page_size,
             caller: None,
+            detail: Default::default(),
         });
         match self
             .call("search_read", &input.machine, body, context)
             .await?
         {
-            ResponseBody::SearchResults(results) => Ok(Json(results)),
+            ResponseBody::SearchResults(results) => Ok(Json(devagotchi_mcp::concise::results(
+                results,
+                input.detail,
+            ))),
             other => Err(unexpected_response("search_results", &other)),
         }
     }

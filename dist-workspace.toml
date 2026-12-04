@@ -7,12 +7,16 @@ members = ["cargo:."]
 cargo-dist-version = "0.33.0"
 # CI backends to support
 ci = "github"
-# The installers to generate for each app
-installers = ["shell", "powershell"]
+# None of dist's own installers (free-edition D8): ours (deploy/linux/install-devagotchi.sh,
+# deploy/macos/install-devagotchi.sh as install-devagotchi-macos.sh, and
+# deploy/windows/install-devagotchi.ps1) are the one way in. release.yml's
+# custom-release-installers job stamps them with the release's version and writes SHA256SUMS
+# (scripts/stage-downloads.sh --release); `host` publishes them beside the archives.
+installers = []
 # Target platforms to build apps for (Rust target-triple syntax)
-targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"]
-# Path that installers should place binaries in
-install-path = "~/.local/bin"
+# macOS (MAC7): Apple silicon and Intel, each given an ad-hoc signature after dist's strip and
+# checked with `codesign --verify` (release.yml, scripts/macos-sign-archives.sh).
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin"]
 # Where to host releases
 hosting = "github"
 # Whether to install an updater program
@@ -21,10 +25,10 @@ install-updater = false
 github-attestations = true
 
 # The release gate (.github/workflows/install-check.yml): on a fresh runner of each kind the
-# README's install line installs from this run's own installers and archives, `devagotchi
+# README's install line installs from this run's own installers and archives, its `devagotchi
 # setup` sets up the AI clients, and a job runs after a simulated reboot. `host` publishes only
-# when it passed. dist writes this job into release.yml; release.yml also makes it wait for the
-# global build (a hand edit allow-dirty keeps), so it tests the very installers host publishes.
+# when it passed. dist writes this job into release.yml; release.yml also makes it wait for our
+# installers (a hand edit allow-dirty keeps), so it tests the very installers host publishes.
 global-artifacts-jobs = ["./install-check"]
 
 # Build each released package on its own (the Tauri desktop crate needs GTK and is not released here)
@@ -43,6 +47,10 @@ allow-dirty = ["ci"]
 
 # ARM64 builds run on native ARM runners, not cross-compiled. Linux uses the 22.04 image so the
 # aarch64 binaries need the same glibc (2.35) as the x86_64 ones, which dist builds on ubuntu-22.04.
+# macOS: Apple silicon on macos-15, Intel on macos-15-intel (GitHub's last Intel image), each
+# native, so the signature is made and checked (`codesign --verify`) where the binary runs.
 [dist.github-custom-runners]
 aarch64-unknown-linux-gnu = "ubuntu-22.04-arm"
 aarch64-pc-windows-msvc = "windows-11-arm"
+aarch64-apple-darwin = "macos-15"
+x86_64-apple-darwin = "macos-15-intel"

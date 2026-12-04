@@ -14,6 +14,7 @@ import time
 import uuid
 
 from mcp_protocol import validate_catalog
+from mcp_payload import payload
 
 
 class McpClient:
@@ -60,8 +61,8 @@ class McpClient:
     def tool(self, name, arguments, *, error=False):
         result = self.rpc('tools/call', {'name': name, 'arguments': arguments})
         assert bool(result.get('isError', False)) == error, result
-        assert isinstance(result.get('structuredContent'), dict), result
-        return result['structuredContent']
+        assert isinstance(payload(result), dict), result
+        return payload(result)
 
     def close(self):
         if self.process.poll() is None:

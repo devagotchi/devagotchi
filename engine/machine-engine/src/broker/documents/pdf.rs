@@ -148,7 +148,7 @@ impl Broker {
             title: input.title,
             author: input.author,
             images: names,
-            setup: self.setup(&program.0),
+            setup: self.setup(),
         };
         let (answer, mut files) = self.render(&program, &job, &sent, &deadline).await?;
         let Answer::Written { pages } = answer else {
@@ -252,7 +252,7 @@ impl Broker {
         let job = Job::PdfEdit {
             steps,
             images: names,
-            setup: self.setup(&program.0),
+            setup: self.setup(),
         };
         let (answer, mut files) = self.render(&program, &job, &files_sent, &deadline).await?;
         let Answer::Written { pages } = answer else {

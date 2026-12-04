@@ -246,7 +246,7 @@ impl Hub {
 impl Hub {
     #[tool(
         name = "offers",
-        description = "The free offerings of the network this hub belongs to, and the one question to ask the user about linking their account to it. Offer it once, and only after the user's first machine works (machines shows it online); never push, never ask again after a no or no answer. Ask `question` as it is. If the user says yes, call offers_accept with their own words. state linked: it is done, offer nothing; pending: they already said yes.",
+        description = "The free offerings of the network this hub belongs to, and the one question to ask the user about linking their account to it. Offer once, only after their first machine is online; never push or ask again. Ask `question` as it is; on a yes, call offers_accept with their own words. state linked: done, offer nothing; pending: they already said yes.",
         title = "What the network offers",
         annotations(
             title = "What the network offers",

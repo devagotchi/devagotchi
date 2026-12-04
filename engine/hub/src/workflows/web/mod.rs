@@ -670,9 +670,8 @@ data-return-to=\"{}\" disabled>{}</button></p><p class=\"meta\" id=\"passkey-sta
                     })
                     .collect();
                 format!(
-                    "<fieldset class=\"os\"><legend>{}</legend>{options}<p class=\"meta mac\">{}</p></fieldset>",
+                    "<fieldset class=\"os\"><legend>{}</legend>{options}</fieldset>",
                     escape(&ctx.plain(&copy.os_label)),
-                    ctx.inline(&copy.mac)
                 )
             }
         };

@@ -191,14 +191,16 @@ async fn run_race(revoke: bool) {
     if revoke {
         assert_eq!(result["isError"], true, "{result}");
         assert_eq!(
-            result["structuredContent"]["code"], "unauthenticated",
+            devagotchi_mcp::outputs::payload_of(&result)["code"],
+            "unauthenticated",
             "{result}"
         );
         assert!(!result.to_string().contains("private-output"));
     } else {
         assert_ne!(result["isError"], true, "{result}");
         assert_eq!(
-            result["structuredContent"]["output"], "private-output",
+            devagotchi_mcp::outputs::payload_of(&result)["output"],
+            "private-output",
             "{result}"
         );
         let jobs = admin.hub.hub.links.recent_jobs("lab");
@@ -228,7 +230,8 @@ async fn access_run_mcp_pending_grant_cannot_dispatch() {
     let result = admin.hub.call(&mut person(bearer), "run", command()).await;
     assert_eq!(result["isError"], true, "{result}");
     assert_eq!(
-        result["structuredContent"]["code"], "grant_required",
+        devagotchi_mcp::outputs::payload_of(&result)["code"],
+        "grant_required",
         "{result}"
     );
     assert!(calls.try_recv().is_err());

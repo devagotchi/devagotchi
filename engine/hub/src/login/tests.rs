@@ -356,7 +356,7 @@ mod front {
                 [("Content-Type", "text/event-stream")],
                 format!(
                     "event: message\ndata: {}\n\n",
-                    json!({ "jsonrpc": "2.0", "id": message["id"], "result": { "structuredContent": { "subject": "395290028818825218" } } })
+                    json!({ "jsonrpc": "2.0", "id": message["id"], "result": { "content": [{ "type": "text", "text": json!({ "subject": "395290028818825218" }).to_string() }] } })
                 ),
             )
                 .into_response(),
@@ -425,7 +425,7 @@ mod front {
         let reply: Value = serde_json::from_str(&call[0]).unwrap();
         assert_eq!(reply["id"], 2);
         assert_eq!(
-            reply["result"]["structuredContent"]["subject"],
+            devagotchi_mcp::outputs::payload_of(&reply["result"])["subject"],
             "395290028818825218"
         );
         assert_eq!(

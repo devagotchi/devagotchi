@@ -142,33 +142,13 @@ impl Hub {
     }
 
     /// Why a machine step on `os` (any, when `None`) cannot be done on this hub: no builds
-    /// to hand out, or none for that OS. Linux, Docker and a Proxmox or Incus host all run
-    /// the Linux join script; Windows its PowerShell one. Each needs its installer and at
-    /// least one archive, or its line could not work.
+    /// to hand out, or none for that OS (`Downloads::builds_for`: its line's installers and an
+    /// archive), so its line could not work.
     pub(crate) fn machine_unavailable(&self, site: &Site, os: Option<&str>) -> Option<String> {
         let builds = |os: &str| {
-            self.downloads.as_ref().is_some_and(|downloads| {
-                let (installer, archives) = match os {
-                    "windows" => (
-                        "install-devagotchi.ps1",
-                        [
-                            "devagotchi-x86_64-pc-windows-msvc.zip",
-                            "devagotchi-aarch64-pc-windows-msvc.zip",
-                        ],
-                    ),
-                    _ => (
-                        "install-devagotchi.sh",
-                        [
-                            "devagotchi-x86_64-unknown-linux-gnu.tar.xz",
-                            "devagotchi-aarch64-unknown-linux-gnu.tar.xz",
-                        ],
-                    ),
-                };
-                downloads.sha256(installer).is_some()
-                    && archives
-                        .iter()
-                        .any(|archive| downloads.sha256(archive).is_some())
-            })
+            self.downloads
+                .as_ref()
+                .is_some_and(|downloads| downloads.builds_for(os))
         };
         let ok = match os {
             Some(os) => builds(os),

@@ -6,7 +6,7 @@
 // Native OS calls live here and nowhere else in this crate's dependents.
 #![allow(unsafe_code)]
 
-use super::{IO_TIMEOUT, exchange, io_error, remote_exchange};
+use super::{IO_TIMEOUT, io_error, remote_exchange, request_on};
 use devagotchi_contracts::*;
 use security::{Entry, Operator, SecurityDescriptor};
 use sha2::{Digest, Sha256};
@@ -187,7 +187,7 @@ async fn connect(endpoint: &Path) -> BridgeResult<NamedPipeClient> {
 }
 
 pub async fn request(endpoint: &Path, body: RequestBody) -> BridgeResult<ResponseBody> {
-    exchange(&mut connect(endpoint).await?, body).await
+    request_on(|| connect(endpoint), body).await
 }
 
 pub async fn remote_request(endpoint: &Path, wire: RemoteWireRequest) -> BridgeResult<RemoteReply> {

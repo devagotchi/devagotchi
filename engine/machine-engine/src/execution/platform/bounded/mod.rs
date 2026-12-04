@@ -16,7 +16,9 @@
 //! `documents.deadline_ms` and `documents.memory_mib`, broker.json, deploy-time).
 //! Depends on: tokio's process and pipes; `linux.rs` (`RLIMIT_AS`, `RLIMIT_CPU` and
 //! `RLIMIT_CORE` set in the child before it runs, its own process group, observed and
-//! killed through the platform's `OwnedTree`); `windows.rs` (a Job Object with
+//! killed through the platform's `OwnedTree`); `macos.rs` (the same without `RLIMIT_AS`,
+//! which macOS accepts and does not enforce, and a watchdog on the group's physical footprint
+//! in its place); `windows.rs` (a Job Object with
 //! `JOB_OBJECT_LIMIT_PROCESS_MEMORY`, one active process and `KILL_ON_JOB_CLOSE`, assigned
 //! while the child is still suspended).
 
@@ -27,10 +29,42 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 
+/// Sets `resource` to at most `soft` and `hard`, never above the limit this process already
+/// has (an unprivileged process may only lower a hard limit), in a child between fork and
+/// exec (Linux and macOS). A macro, not a function: the resource's type differs between C
+/// libraries.
+#[cfg(unix)]
+macro_rules! lower {
+    ($resource:expr, $soft:expr, $hard:expr) => {{
+        let mut current = libc::rlimit {
+            rlim_cur: 0,
+            rlim_max: 0,
+        };
+        // SAFETY: getrlimit and setrlimit are async-signal-safe and only read or write the
+        // struct on this stack frame.
+        if unsafe { libc::getrlimit($resource, &mut current) } != 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        let hard: libc::rlim_t = std::cmp::min($hard, current.rlim_max);
+        let soft: libc::rlim_t = std::cmp::min($soft, hard);
+        let next = libc::rlimit {
+            rlim_cur: soft,
+            rlim_max: hard,
+        };
+        if unsafe { libc::setrlimit($resource, &next) } != 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+    }};
+}
+
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "linux")]
 use linux as os;
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(target_os = "macos")]
+use macos as os;
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
@@ -49,7 +83,8 @@ pub struct BoundedChild<'a> {
     pub env: &'a [(OsString, OsString)],
     /// Written to the child's stdin, which is then closed.
     pub stdin: &'a [u8],
-    /// The most memory the child may use (Linux: address space; Windows: committed memory).
+    /// The most memory the child may use (Linux: address space; macOS: the physical footprint
+    /// of its process group, polled; Windows: committed memory).
     pub memory_bytes: u64,
     /// The longest the child may run, from its start to the end of its output.
     pub deadline: Duration,

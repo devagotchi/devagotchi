@@ -43,7 +43,8 @@ offline, and the link reconnects. The hub answers every Ping, so a hub that went
 without closing is noticed within a minute, not when TCP gives up. Every write times out
 after `LINK_SEND_TIMEOUT` (10 s). All three are in `devagotchi_contracts`. It handles at most
 16 calls and 8 waits at once and answers `link_busy` beyond that. The installers start it at
-login (`deploy/linux/install-devagotchi.sh`, `deploy/windows/install-devagotchi.ps1`), and
+login (`deploy/linux/install-devagotchi.sh`, `deploy/macos/install-devagotchi.sh`,
+`deploy/windows/install-devagotchi.ps1`), and
 the hub's one-line join runs them. Exit code 2 means the hub refused this machine: a supervisor should not restart
 it blindly. The hub tells a refused peer only `refused`; the reason (revoked, not enrolled,
 wrong key, unknown name) is in the hub's audit log. A hub that briefly cannot check

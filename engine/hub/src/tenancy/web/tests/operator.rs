@@ -100,7 +100,8 @@ async fn the_operator_lets_a_waiting_person_in_and_their_next_call_works() {
 
 async fn operator_page(hub: Hosted) {
     let mut person = hub.first_connect("Claude").await;
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(who["access"], "waiting");
     let tenant = who["tenant"].as_str().unwrap().to_string();
     let waiting = hub.call(&mut person, "machines", json!({})).await;
@@ -209,7 +210,8 @@ async fn operator_page(hub: Hosted) {
     );
     let machines = hub.call(&mut person, "machines", json!({})).await;
     assert!(!refused(&machines), "their next call works: {machines}");
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(
         (who["access"].as_str(), who["plan"].as_str()),
         (Some("admitted"), Some("pro"))
@@ -245,7 +247,8 @@ async fn operator_page(hub: Hosted) {
         changed.headers()["location"],
         "/operator?done=plan#admitted"
     );
-    let who = hub.call(&mut person, "whoami", json!({})).await["structuredContent"].clone();
+    let who =
+        devagotchi_mcp::outputs::payload_of(&hub.call(&mut person, "whoami", json!({})).await);
     assert_eq!(who["plan"], "free");
     let (_, html) = Hosted::text(hub.get("/operator?done=plan", Some(&operator)).await).await;
     assert!(

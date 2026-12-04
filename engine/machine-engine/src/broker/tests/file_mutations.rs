@@ -157,6 +157,7 @@ async fn listing_searching_and_file_info_never_take_the_gate() {
             depth: 1,
             max_entries: 10,
             cursor: None,
+            detail: Default::default(),
         }),
         RequestBody::FileInfo(FileInfoInput {
             sha256: false,

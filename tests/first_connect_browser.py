@@ -38,6 +38,7 @@ from pathlib import Path
 from analytics_browser import start
 from operator_browser import ROOT, free_port, wait_ready
 from workflow_browser import Connector, downloads
+from mcp_payload import payload
 
 
 # The user code a machine shows (RFC 8628 §6.1's consonants, `XXXX-XXXX`).
@@ -137,13 +138,13 @@ def main() -> int:
             ai.finish()
             me = ai.tool("whoami")
             assert not me.get("isError"), me
-            assert "secure_url" not in me["structuredContent"], me
+            assert "secure_url" not in payload(me), me
             print("PASS the app's token works and whoami has no secure_url")
 
             # 4. machine_add: no code and no sudo in the Linux line; the machine shows a code.
             added = ai.tool("machine_add", {"name": "desk"})
             assert not added.get("isError"), added
-            result = added["structuredContent"]
+            result = payload(added)
             line = result["linux"]
             assert line == f"curl -fsSL {url}/add/desk | sh", line
             assert result["approve"] == f"{url}/device", result
@@ -192,14 +193,14 @@ def main() -> int:
         # 5. Enrollment is visible but does not grant execution authority.
         online = []
         for _ in range(60):
-            listed = ai.tool("machines")["structuredContent"]["machines"]
+            listed = payload(ai.tool("machines"))["machines"]
             online = [m for m in listed if m.get("name") == "desk" and m.get("status") == "online"]
             if online:
                 break
             time.sleep(0.5)
         assert online, listed
         refused = ai.tool("run", {"machine": "desk", "command": "echo ok"})
-        assert refused.get("isError") and refused["structuredContent"]["code"] == "not_granted", refused
+        assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
         print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
     finally:
         for process in reversed(processes):

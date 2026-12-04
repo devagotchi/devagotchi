@@ -48,8 +48,7 @@ pub struct ReadPdfOnMachine {
     /// Draw one page as a PNG file, to look at with read_image.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub page_image: Option<PdfPageImage>,
-    /// The longest the read may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the read may take, 1000..=120000 (default 60000).
     #[serde(default = "devagotchi_contracts::default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -58,16 +57,15 @@ pub struct ReadPdfOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WritePdfOnMachine {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
     pub machine: String,
     /// The PDF to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
-    /// The content, as markdown: headings, paragraphs, emphasis, lists, tables, code,
-    /// quotes, links and images (`![alt](path)`, read from the machine's files). Give this
-    /// or `source_path`, not both.
+    /// The content as markdown, images (`![alt](path)`) from the machine's files. This or
+    /// `source_path`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
     /// A markdown file to make the PDF from, for content larger than one call carries; an
@@ -86,8 +84,7 @@ pub struct WritePdfOnMachine {
     /// The SHA-256 the existing file was read at: a file changed since is not replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the render may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the render may take, 1000..=120000 (default 60000).
     #[serde(default = "devagotchi_contracts::default_render_deadline_ms")]
     pub deadline_ms: u64,
 }
@@ -96,7 +93,7 @@ pub struct WritePdfOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EditPdfOnMachine {
-    /// Stable retry key required for account-backed mutations; reuse after a lost response.
+    /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
     /// The machine, by its name from `machines`.
@@ -106,8 +103,7 @@ pub struct EditPdfOnMachine {
     /// Write the result here instead of replacing `path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output_path: Option<String>,
-    /// What to do, in order: each operation applies to the result of the one before, so page
-    /// numbers in a later operation count the pages as the earlier ones left them. 1..=16.
+    /// What to do, 1..=16, in order: a later operation counts pages as the earlier ones left them.
     pub operations: Vec<PdfOperation>,
     /// Replace a file already at `output_path`; without it an existing one is refused.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -116,8 +112,7 @@ pub struct EditPdfOnMachine {
     /// edited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_sha256: Option<String>,
-    /// The longest the edit may take, in milliseconds, 1000..=120000 (default 60000); the
-    /// machine's own `documents.deadline_ms` may shorten it.
+    /// Milliseconds the edit may take, 1000..=120000 (default 60000).
     #[serde(default = "devagotchi_contracts::default_render_deadline_ms")]
     pub deadline_ms: u64,
 }

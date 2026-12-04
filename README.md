@@ -6,7 +6,8 @@ Devagotchi is the central point for a solo developer: a self-hosted Desktop Comm
 lets Claude, ChatGPT and Codex run commands, files and processes on your own machines through
 your own hub, plus AgenticFF (a ticket board your AI agents share, with approvals), an Android
 phone app, and plugins. The hub runs on Linux (x86_64, arm64); machines run on Windows and
-Linux today, and macOS is a target that does not work yet. It is alpha: pre-release.
+Linux, and on macOS (Apple silicon and Intel), whose support is built and is proven only by CI's
+macOS runners so far. It is alpha: pre-release.
 
 **[docs/product.md](docs/product.md) is the one description of what is being built and what
 works today, with the evidence for each.** Where another document disagrees, it holds.
@@ -21,10 +22,10 @@ source branch and its acceptance requirements. The prerelease is not yet complet
 ## Install: one line, for you or your AI
 
 Tell your AI "install Devagotchi from github.com/devagotchi/devagotchi", or paste the line
-for your system into any terminal. It installs the `devagotchi` binary for your user (no
-administrator rights), then `setup` gives every AI client it finds (Claude Code, Codex, Claude
-Desktop) an MCP server named `devagotchi`. No account, nothing to start by hand: your broker
-starts in the background on an AI's first call, and again on the first call after a reboot.
+for your system into a terminal. It installs Devagotchi for your user (no administrator rights),
+starts your broker now and with the computer, then runs `devagotchi setup`, which gives every AI
+client it finds (Claude Code, Codex, Claude Desktop) an MCP server named `devagotchi`. No
+account, nothing to start by hand.
 
 > The first release is **v0.1.0**. The operator re-cuts that tag at the release commit
 > on `main`. The notes are under Unreleased in [CHANGELOG.md](CHANGELOG.md). `Cargo.toml`
@@ -33,69 +34,75 @@ starts in the background on an AI's first call, and again on the first call afte
 > ([Linux](#build-the-linux-core), [Windows](#build-and-run-on-windows)). Clone with
 > submodules (`git clone --recurse-submodules`), or `cargo build` cannot see AgenticFF.
 
-Linux (x86_64, ARM64; glibc 2.35 or later, e.g. Ubuntu 22.04, Debian 12):
+Linux (x86_64, ARM64; glibc 2.35 or later, e.g. Ubuntu 22.04, Debian 12) or macOS (Apple
+silicon, Intel), in a terminal:
 
 ```sh
-bash -o pipefail -c 'curl --proto =https --tlsv1.2 -LsSf https://github.com/devagotchi/devagotchi/releases/latest/download/devagotchi-installer.sh | sh' && ~/.local/bin/devagotchi setup
+curl -fsSL https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.sh | sh
 ```
 
-Windows (x64, ARM64), from PowerShell, Command Prompt or Git Bash alike:
+Windows (x64, ARM64), in PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -c "[Environment]::SetEnvironmentVariable('PSModulePath', [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')); try { irm https://github.com/devagotchi/devagotchi/releases/latest/download/devagotchi-installer.ps1 -ErrorAction Stop | iex } catch { throw }; & ((Get-Variable HOME -ValueOnly) + '\.local\bin\devagotchi.exe') setup"
+irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex
 ```
 
-Either line stops before `setup` if the download or the install fails. Restart any AI client
-that was open. macOS is not supported yet (its execution provider is pending). On ARM64
-Windows, the line run from Git Bash (an x64 program there) installs the x64 build, which runs
-under emulation; run it from PowerShell or Command Prompt for the ARM64 one.
+Each line fetches our installer from the latest release; the installer fetches the archive for
+your machine from that same release and checks it against the release's `SHA256SUMS` before
+installing anything. A failed download or check stops it before anything is installed or set
+up. Restart any AI client that was open. On a Mac the same line hands over to the macOS
+installer (`install-devagotchi-macos.sh` from the same release, checked the same way). A server
+for a dedicated account, a hub, or a machine joining a hub: see
+[deploy/linux](deploy/linux/README.md) and the hub's own `/add` line.
 
 **Another MCP client** (Cursor, VS Code, Windsurf…): `setup` prints the server's full path
-first (`Devagotchi MCP server: /home/you/.local/bin/devagotchi mcp`); give your client a stdio
-server with that absolute path as its command and `mcp` as its argument. A client does not
-expand `~` or `%USERPROFILE%`. `setup` ends with an error when it finds none of the three
-clients above, after printing that line.
+first (`Devagotchi MCP server: <path> mcp`); give your client a stdio server with that
+absolute path as its command and `mcp` as its argument. A client does not expand `~` or
+`%USERPROFILE%`. Run `devagotchi setup` again once you have installed an AI client: the line
+says so when it found none.
 
 **What it changes**, which an AI doing this for someone should tell them before running it:
-- the binary, in `.local/bin` in your home folder (`setup` prints its full path);
-- your `PATH`, when `.local/bin` was not on it: on Linux the installer writes
-  `~/.config/devagotchi/env.sh` (and `env.fish`) and adds the line
-  `. "$HOME/.config/devagotchi/env.sh"` to `~/.profile`, your bash and zsh startup files, and
-  `~/.config/fish/conf.d/devagotchi.env.fish`; on Windows it adds that folder to your user
-  `Path`;
+- the program: Linux and macOS `~/.local/share/devagotchi/versions/<version>`, with
+  `~/.local/share/devagotchi/current` pointing at it and `devagotchi` linked on `~/.local/bin`
+  (the installer says when that is not on your `PATH`); Windows
+  `%LOCALAPPDATA%\Devagotchi\versions\<version>`, with `current` beside it;
+- your broker, which starts now and with the computer: Linux, as systemd user services
+  (`devagotchi-broker`, and a path unit that applies updates a hub asks for), from boot where
+  the system lets a user's services linger, else at login; macOS, as LaunchAgents in
+  `~/Library/LaunchAgents` (`com.devagotchi.broker`, and `com.devagotchi.update`, which applies
+  updates a hub asks for), loaded now and at every login, logs in `~/Library/Logs/devagotchi`;
+  Windows, an entry in your user's
+  Run key (`HKCU\...\Run`, "Devagotchi Broker") and the user variables
+  `DEVAGOTCHI_STATE_DIR` and `DEVAGOTCHI_BROKER_CONFIG`. Its config and state are in
+  `~/.config/devagotchi` and `~/.local/state/devagotchi` (Windows `%LOCALAPPDATA%\Devagotchi`).
+  It runs what your account can: shell commands, any program, and files anywhere you can
+  reach. So an AI client with Devagotchi can do whatever your account can, including
+  administrator rights when you install from an elevated (Run as administrator) window. To
+  narrow it to the developer tools it found on your `PATH`, inside its workspace, set
+  `"exec_policy": "granted"` in `broker.json` and restart the broker;
 - the `devagotchi` entry in each AI client's config: Codex's and Claude Desktop's files are
-  backed up beside themselves first (`.bak-<time>`), Claude Code's is set with `claude mcp`;
-- your broker, a background process that keeps running, with its config and state in
-  `~/.config/devagotchi` and `~/.local/state/devagotchi` (Windows `%APPDATA%\devagotchi` and
-  `%LOCALAPPDATA%\devagotchi`). It runs what your account can:
-  shell commands, any program, and files anywhere you can reach, starting in your home
-  directory. So an AI client with Devagotchi can do whatever your account can, including root
-  or administrator rights when you install it as root or from an elevated (Run as
-  administrator) window. To narrow it to the developer tools it found on your `PATH`, inside
-  your home directory, set `"exec_policy": "granted"` in `broker.json`.
+  backed up beside themselves first (`.bak-<time>`), Claude Code's is set with `claude mcp`.
 
 `setup` ends with `Check: Devagotchi answered with N tools` when it works;
 `devagotchi setup --help` lists the choices (one client, `--local` or `--hub`).
 
-**To update:** close your AI clients (an open one starts the broker again), stop the broker,
-then run the line again. Windows cannot replace the program while anything still runs it.
+**To update:** run the line again: it installs the latest release beside the one you have and
+moves `current` to it (the old version stays, for a rollback).
 
-**To undo**, in this order:
-1. Close your AI clients, then stop the broker: `pkill -f '.local/bin/devagotchi start'`
-   (Windows: `Get-Process devagotchi | Stop-Process`).
-2. Remove the `devagotchi` entries: `claude mcp remove --scope user devagotchi`, the
-   `[mcp_servers.devagotchi]` table in `~/.codex/config.toml`, `mcpServers.devagotchi` in
-   Claude Desktop's config.
-3. Linux: remove the installer's line from your startup files, then its fish file:
-   `sed -i '\#devagotchi/env.sh#d' ~/.profile ~/.bashrc ~/.bash_profile ~/.bash_login ~/.zshrc ~/.zshenv 2>/dev/null; rm -f ~/.config/fish/conf.d/devagotchi.env.fish`.
-   Windows: remove `.local\bin` in your home folder from your user `Path` (System Properties >
-   Environment Variables), unless other tools you use live there too.
-4. Delete the binary and the two directories above.
+**To undo:** Linux, `~/.local/share/devagotchi/libexec/install-devagotchi.sh --uninstall`
+(macOS: `sh ~/.local/share/devagotchi/libexec/install-devagotchi.sh --uninstall`);
+Windows, download `install-devagotchi.ps1` from the release page and run
+`.\install-devagotchi.ps1 -Uninstall` in PowerShell. Both stop the broker and remove what starts it; then
+remove the `devagotchi` entries (`claude mcp remove --scope user devagotchi`, the
+`[mcp_servers.devagotchi]` table in `~/.codex/config.toml`, `mcpServers.devagotchi` in Claude
+Desktop's config) and delete the directories above.
 
-**Checking what you run:** the Linux installer checks the archive's SHA-256 before installing;
-the Windows installer does not. Every release's archives carry GitHub build attestations:
-download one from the release page and run
-`gh attestation verify <archive> --repo devagotchi/devagotchi`.
+**Checking what you run:** both installers check the archive's SHA-256 against the release's
+`SHA256SUMS`. Every release's archives also carry GitHub build attestations: download one from
+the release page and run `gh attestation verify <archive> --repo devagotchi/devagotchi` (the
+Linux and macOS installers do this themselves when `gh` is installed). The macOS binaries carry
+an ad-hoc code signature, not a Developer ID one, and are not notarized: a download with `curl`
+is not quarantined, so Gatekeeper does not stop it, but a copy downloaded with a browser is.
 
 ## Project status and source preview
 
@@ -235,13 +242,13 @@ Those are historical local-adapter results. The separate Site reference MCP targ
 
 | Tool | Effect |
 |---|---|
-| `run` | Run a command line in one call: start it, wait up to 50 s for the answer (default 30), return its output and exit code. The command itself runs up to an hour unless you set a shorter or longer limit (a day at most). One still running keeps running and is followed with the operation tools |
-| `read_file` | Read a file (text as text, anything else as base64), 24 KiB a call: by lines (`start_line`, negative for the last lines, `line_count`; it gives `next_line` and `total_lines`) or by bytes (`offset`, negative for a log's end) |
+| `run` | Run a command line in one call: start it, wait up to 50 s for the answer (default 30), return the last 16 KiB of its output and its exit code. The command itself runs up to an hour unless you set a shorter or longer limit (a day at most). One still running keeps running and is followed with the operation tools |
+| `read_file` | Read a file (text as text, anything else as base64), 8 KiB a call by default and 24 KiB at most: by lines (`start_line`, negative for the last lines, `line_count`; it gives `next_line` and `total_lines`) or by bytes (`offset`, negative for a log's end) |
 | `list_directory` | List a directory, up to three levels deep |
 | `write_file` | Overwrite (atomically), create or append; returns the SHA-256 to guard the next write |
 | `edit_file` | Replace exact text an exact number of times, or change nothing |
-| `read_image` | Look at a PNG, JPEG, GIF or WebP up to 3.75 MB and 8000 px a side: it comes back as an image the AI can see (type and size from the file's own header) |
-| `read_multiple_files` | Read up to 20 files in one call; a file that cannot be read is reported beside the rest |
+| `read_image` | Look at a PNG, JPEG, GIF or WebP up to 3.75 MB and 8000 px a side: it comes back as an image the AI can see, scaled down (never up) to `max_tokens` visual tokens (default 1,568) or `fidelity: high` (4,784), with its size and visual tokens |
+| `read_multiple_files` | Read up to 20 files in one call, 64 KiB in all; a file that cannot be read is reported beside the rest |
 | `get_file_info` | Kind, size, times, read-only, Unix mode, a link's target, a text file's line count |
 | `create_directory` | Make a directory and its missing parents; an existing one is not an error |
 | `move_file` | Move or rename on the same filesystem; never replaces without `overwrite`, never a directory |

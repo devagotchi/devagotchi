@@ -5,12 +5,13 @@ acknowledges the current native-execution risks, then approves the agent's reque
 """
 
 import re
+from mcp_payload import payload
 
 
 def grant_command_access(page, ai, machine: str) -> str:
     url = ai.hub
     denied = ai.tool("run", {"machine": machine, "command": "echo not-authorized"})
-    assert denied.get("isError") and denied["structuredContent"]["code"] == "not_granted", denied
+    assert denied.get("isError") and payload(denied)["code"] == "not_granted", denied
 
     page.goto(f"{url}/app/agents/new")
     page.locator("input[name=id]").fill("phone-agent")
@@ -46,15 +47,15 @@ def grant_command_access(page, ai, machine: str) -> str:
         "duration": "1h", "reason": "Run the owner's phone acceptance command on this test machine.",
     })
     assert not requested.get("isError"), requested
-    group = requested["structuredContent"]["result"]
+    group = payload(requested)["result"]
     assert len(group["request_ids"]) == 1, group
     page.goto(f"{url}/app/access/requests/{group['request_ids'][0]}")
     assert "Phone agent" in page.inner_text("main"), page.inner_text("main")
     page.locator("button[name=action][value=approve]").click()
     approved = ai.tool("wait_for_access", {"request_id": group["group_id"], "timeout_s": 0})
     assert not approved.get("isError"), approved
-    assert approved["structuredContent"]["status"] == "approved", approved
+    assert payload(approved)["status"] == "approved", approved
     print("PASS unbound execution refused; owner registered, bound and approved the real agent")
-    identity = ai.tool("whoami")["structuredContent"]
+    identity = payload(ai.tool("whoami"))
     assert identity["agent"] == f"@agent:{identity['subject']}:phone-agent", identity
     return identity["agent"]
