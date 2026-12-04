@@ -52,7 +52,10 @@ def main():
     assert os.environ.get("DEVAGOTCHI_HUB_STORAGE_URL", "").startswith(("postgres://", "postgresql://")), "disposable PostgreSQL required"
     binary = str(Path(args.devagotchi).resolve())
     with tempfile.TemporaryDirectory(prefix="dvg-file-access-") as temporary:
-        work = Path(temporary)
+        # Resolved, as tests/e2e.py does: macOS's temporary folder is under /var, a symbolic
+        # link to /private/var, and the broker refuses a state directory with a symbolic-link
+        # ancestor.
+        work = Path(temporary).resolve()
         port = free_port()
         url = f"http://localhost:{port}"
         config, state = work / "hub.json", work / "hub-state"

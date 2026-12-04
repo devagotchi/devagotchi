@@ -23,20 +23,20 @@ map below, but the complaint ledger and the operator's own lessons
 §11) were linked from no plan row or test, and their acceptances were never run. This table is
 the one checklist. A row is done only when its proof has run on every machine kind: Linux x64
 and Arm64 (Lx, La), Windows x64 and Arm64 (Wx, Wa), macOS Apple silicon and Intel (Ma, Mi).
-"Proven" names what CI shows passing through a hub as of 2fb86447 (2026-12-04).
+"Proven" names what CI shows passing through a hub: on 2fb86447 for Lx La Wx, and on B12's first run (47401707989, 2026-12-04) for every kind.
 
 ### A. Desktop Commander's offering (teardown §1.3)
 
 | # | Capability | Devagotchi | Proven through a hub | Open |
 |---|---|---|---|---|
-| A1 | Files: read, read many, write, create directory, list, move, info, `edit_block` | `read_file`, `read_multiple_files`, `write_file`, `create_directory`, `list_directory`, `move_file`, `delete_file`, `get_file_info`, `edit_file` | Lx La Wx (hub_probe, file journey); Ma only read, write, edit (journey) | Wa Ma Mi: B12 (1) |
-| A2 | Documents: PDF, Excel, Word, images | `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`, `read_docx`, `write_docx`, `edit_docx`, `read_image`, `read_file` on a document | Lx La Wx; Ma write and read of each kind, not `read_pdf`, `edit_pdf`, `read_image` | Wa Ma Mi: B12 (1) |
-| A3 | Search sessions | `search_start`, `search_read`, `search_stop`, `search_list`, `search_files` | Lx La Wx; Ma sessions, not `search_files` | Wa Ma Mi: B12 (1) |
-| A4 | Processes and terminal sessions | `run`, `operation_start`, `operation_read`, `operation_wait`, `operation_input`, `operation_cancel`, `operation_list` | Lx La Wx; Ma `run` and an interactive prompt, not cancel or list | Wa Ma Mi: B12 (1). The shell per process (`shell`): not built, B12 (2) |
-| A5 | The machine's processes | `list_processes`, `kill_process` | Lx La Wx Ma | Wa Mi: B12 (1) |
-| A6 | Configuration | `get_config`, `set_config_value` | Lx La Wx | `defaultShell`: not built, B12 (2). Wa Ma Mi: B12 (1) |
-| A7 | History | `get_usage_stats`, `get_recent_tool_calls` | Lx La Wx; Ma usage only | Wa Ma Mi: B12 (1) |
-| A8 | A URL read (`read_file` with `isUrl`) | `read_url` | Lx La Wx | Wa Ma Mi: B12 (1) |
+| A1 | Files: read, read many, write, create directory, list, move, info, `edit_block` | `read_file`, `read_multiple_files`, `write_file`, `create_directory`, `list_directory`, `move_file`, `delete_file`, `get_file_info`, `edit_file` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989); the account file journey on Lx La Wx Wa | The account file journey on Ma Mi (its work folder under macOS's symbolic-linked /var, fixed in B12) |
+| A2 | Documents: PDF, Excel, Word, images | `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`, `read_docx`, `write_docx`, `edit_docx`, `read_image`, `read_file` on a document | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
+| A3 | Search sessions | `search_start`, `search_read`, `search_stop`, `search_list`, `search_files` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
+| A4 | Processes and terminal sessions | `run`, `operation_start`, `operation_read`, `operation_wait`, `operation_input`, `operation_cancel`, `operation_list` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | The shell per process (`shell`): B12 (2) |
+| A5 | The machine's processes | `list_processes`, `kill_process` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
+| A6 | Configuration | `get_config`, `set_config_value` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | `defaultShell`: B12 (2) |
+| A7 | History | `get_usage_stats`, `get_recent_tool_calls` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
+| A8 | A URL read (`read_file` with `isUrl`) | `read_url` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
 | A9 | Feedback (`give_feedback_to_desktop_commander`) | none | none | B12 (4) |
 | A10 | Views in the chat: file preview with a markdown editor, config editor (MCP Apps and OpenAI Apps SDK keys; `track_ui_event`) | none | none | B12 (3); plugins G3 |
 
