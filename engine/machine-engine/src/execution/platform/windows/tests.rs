@@ -333,3 +333,48 @@ mod detached {
         }
     }
 }
+
+/// A job without its account's environment (a remote caller's `run`) still starts a Windows
+/// program: PowerShell given only `system_environment()` runs and answers, where with an
+/// empty environment it fails at once ("Loading managed Windows PowerShell failed"). None of
+/// the account's own variables is among what it keeps.
+#[test]
+fn a_program_given_only_the_system_environment_starts() {
+    let out = std::process::Command::new(system32(r"WindowsPowerShell\v1.0\powershell.exe"))
+        .args([
+            "-NoLogo",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "echo started",
+        ])
+        .env_clear()
+        .envs(system_environment())
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{:?}: {}",
+        out.status,
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "started");
+    let names: Vec<String> = system_environment()
+        .into_iter()
+        .map(|(name, _)| name.to_string_lossy().to_ascii_uppercase())
+        .collect();
+    assert!(names.contains(&"SYSTEMROOT".to_string()), "{names:?}");
+    for private in [
+        "USERPROFILE",
+        "USERNAME",
+        "APPDATA",
+        "LOCALAPPDATA",
+        "HOMEPATH",
+    ] {
+        assert!(
+            !names.iter().any(|name| name == private),
+            "{private}: {names:?}"
+        );
+    }
+}

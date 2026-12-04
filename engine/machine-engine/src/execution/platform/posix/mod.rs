@@ -89,6 +89,13 @@ pub(crate) fn shell_command(command: &str) -> BridgeResult<(std::path::PathBuf, 
 }
 
 /// A grant or request target must be a regular file with an execute bit.
+/// What a job without its account's environment keeps on Linux and macOS: nothing. A POSIX
+/// program starts with an empty environment (its shell falls back to the system's search
+/// path); only Windows needs its system variables (`windows.rs`).
+pub(crate) fn system_environment() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
+    Vec::new()
+}
+
 pub(crate) fn is_directly_executable(_path: &Path, metadata: &Metadata) -> bool {
     metadata.is_file() && metadata.permissions().mode() & 0o111 != 0
 }

@@ -147,6 +147,42 @@ const STOP_KEY: usize = 2;
 /// the job is also queried this often.
 const MISSED_NOTICE_BACKSTOP: Duration = Duration::from_secs(1);
 
+/// The variables a Windows process needs to start at all, for a job that does not get its
+/// account's environment (a remote caller's): without `SystemRoot` and its kin a program such
+/// as PowerShell cannot load its system libraries, and a remote `run` never started. They name
+/// this machine's own folders and settings, never the account's own variables or secrets; the
+/// search path is the system's, built from `SystemRoot`, not the account's `PATH`.
+pub(crate) fn system_environment() -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
+    const SYSTEM: [&str; 10] = [
+        "SystemRoot",
+        "SystemDrive",
+        "windir",
+        "ComSpec",
+        "PATHEXT",
+        "TEMP",
+        "TMP",
+        "NUMBER_OF_PROCESSORS",
+        "PROCESSOR_ARCHITECTURE",
+        "OS",
+    ];
+    let mut kept: Vec<(std::ffi::OsString, std::ffi::OsString)> = SYSTEM
+        .iter()
+        .filter_map(|name| std::env::var_os(name).map(|value| ((*name).into(), value)))
+        .collect();
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+    let root = Path::new(&root);
+    let search = [
+        root.join("System32"),
+        root.to_path_buf(),
+        root.join("System32").join("Wbem"),
+        root.join("System32").join("WindowsPowerShell").join("v1.0"),
+    ];
+    if let Ok(path) = std::env::join_paths(search) {
+        kept.push(("PATH".into(), path));
+    }
+    kept
+}
+
 /// A Windows grant or request target must be a regular file that
 /// `CreateProcessW` runs directly as an image.
 pub(crate) fn is_directly_executable(path: &Path, metadata: &Metadata) -> bool {
