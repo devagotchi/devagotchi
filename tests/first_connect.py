@@ -56,7 +56,7 @@ import urllib.parse
 from pathlib import Path
 
 import first_connect_install as setup
-from first_connect_tools import Failed, check, numbers, tools
+from first_connect_tools import SOFT_FAILURES, Failed, check, numbers, tools
 from mcp_payload import payload
 from operator_browser import call, free_port, wait_ready
 
@@ -194,12 +194,13 @@ def family_of(token: str) -> str:
     return f"family = (SELECT family FROM devagotchi.oauth_tokens WHERE hash = '{digest}')"
 
 
-def lasts(psql: str, token: str, hours: int) -> bool:
+def lasts(psql: str, token: str, hours: int) -> tuple[bool, str]:
     """Whether the session of `token`'s family lasts `hours`, as the store keeps it (to the
-    few seconds between the code and its exchange)."""
+    few seconds between the code and its exchange), and what the store said."""
     length = sql(psql, "SELECT family_ends_at - created_at FROM devagotchi.oauth_tokens "
                        f"WHERE kind = 'access' AND {family_of(token)}")
-    return length.lstrip("-").isdigit() and abs(int(length) - hours * 3600) <= 5
+    held = length.lstrip("-").isdigit() and abs(int(length) - hours * 3600) <= 5
+    return held, f"the store's family_ends_at - created_at: {length!r}"
 
 
 def step_install(args, work, env, release):
@@ -269,13 +270,16 @@ def step_connect(url, psql):
     status, answer, page = fresh.go(back)
     check(status == 303, "back at authorize, the code goes at once", page)
     tokens = ai.redeem(answer["Location"])
-    check(lasts(psql, tokens["access_token"], 8), "a first connect lasts the default 8 hours", tokens.get("expires_in"))
+    held, said = lasts(psql, tokens["access_token"], 8)
+    check(held, "a first connect lasts the default 8 hours", f"{said}; expires_in {tokens.get('expires_in')}",
+          soft=True)
 
     # Signed in already: the approval page, and the person chooses 1 hour.
     tokens = connect(fresh, ai, 1)
     check(tokens.get("expires_in", 0) <= 3600 and tokens.get("refresh_token"),
           "the tokens say the 1-hour end, with a refresh token", {k: v for k, v in tokens.items() if "token" not in k})
-    check(lasts(psql, ai.token, 1), "the store ends this session 1 hour after it began", ai.token[:8])
+    held, said = lasts(psql, ai.token, 1)
+    check(held, "the store ends this session 1 hour after it began", said, soft=True)
     who = payload(ai.tool("whoami"))
     check(who.get("owner") is True and who.get("via") == "hub", "whoami: the owner, through the hub", who)
 
@@ -294,7 +298,8 @@ def step_connect(url, psql):
           "and no refresh carries it past the end: the client is told to sign in again", body)
 
     connect(fresh, ai, 24)
-    check(lasts(psql, ai.token, 24), "connected again, for 24 hours", ai.token[:8])
+    held, said = lasts(psql, ai.token, 24)
+    check(held, "connected again, for 24 hours", said, soft=True)
     return ai, fresh
 
 
@@ -377,7 +382,9 @@ def main() -> int:
         step_machine(url, env, work, ai, browser)
         tools(ai, browser, MACHINE)
         numbers(ai, browser, url)
-        ok = True
+        ok = not SOFT_FAILURES
+        for what in SOFT_FAILURES:
+            print(f"FAIL {what} (above; the journey went on)", flush=True)
     except Failed as failure:
         print(f"FAIL {failure}", flush=True)
     except Exception:
