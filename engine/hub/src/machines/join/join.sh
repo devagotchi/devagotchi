@@ -27,7 +27,7 @@ if [ "$os" = macos ]; then
     scope=user
     # Stock macOS: shasum for SHA-256, and its tar unpacks .xz itself.
     need curl shasum tar
-    installer=install-devagotchi-macos.sh; installer_sum='@SHA_INSTALLER_MACOS@'; runner=sh
+    installer=install-devagotchi-macos.sh; installer_sum='@SHA_INSTALLER_MACOS@'; runner='sh'
     arch=$(uname -m)
     # A shell under Rosetta says x86_64 on Apple silicon.
     [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" != 1 ] || arch=arm64
@@ -39,7 +39,7 @@ if [ "$os" = macos ]; then
 else
     if [ "$(id -u)" = 0 ]; then scope=system; else scope=user; fi
     need curl sha256sum tar xz bash
-    installer=install-devagotchi.sh; installer_sum='@SHA_INSTALLER@'; runner=bash
+    installer=install-devagotchi.sh; installer_sum='@SHA_INSTALLER@'; runner='bash'
     case "$(uname -m)" in
         x86_64|amd64) target=x86_64-unknown-linux-gnu; sum='@SHA_LINUX_X86_64@' ;;
         aarch64|arm64) target=aarch64-unknown-linux-gnu; sum='@SHA_LINUX_AARCH64@' ;;

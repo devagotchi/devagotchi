@@ -33,7 +33,7 @@ the broker owns cannot outlive the broker it stops), and the first try failed an
 - Set `DEVAGOTCHI_BUILD` in every workflow that builds release/download artifacts
   (`.github/workflows/release.yml`, `image.yml`, wherever `VERSION` is written today — the
   agent finds the one writer and uses the same value).
-- Test: `runtime/devagotchi/tests/one_binary.rs` asserts the `--version` shape.
+- Test: `runtime/devagotchi/tests/one_binary/main.rs` asserts the `--version` shape.
 
 ### U2 — the link says its build; the hub can ask it to update (contracts)
 `platform/contracts/src/lib.rs` (only place contracts change; regenerate with

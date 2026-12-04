@@ -25,7 +25,7 @@ esac
 if [ "$os" = macos ]; then
     # Stock macOS: shasum for SHA-256, and its tar unpacks .xz itself.
     need curl shasum tar
-    installer=install-devagotchi-macos.sh; installer_sum='@SHA_INSTALLER_MACOS@'; runner=sh
+    installer=install-devagotchi-macos.sh; installer_sum='@SHA_INSTALLER_MACOS@'; runner='sh'
     arch=$(uname -m)
     # A shell under Rosetta says x86_64 on Apple silicon.
     [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" != 1 ] || arch=arm64
@@ -36,7 +36,7 @@ if [ "$os" = macos ]; then
     esac
 else
     need curl sha256sum tar xz bash
-    installer=install-devagotchi.sh; installer_sum='@SHA_INSTALLER@'; runner=bash
+    installer=install-devagotchi.sh; installer_sum='@SHA_INSTALLER@'; runner='bash'
     case "$(uname -m)" in
         x86_64|amd64) target=x86_64-unknown-linux-gnu; sum='@SHA_LINUX_X86_64@' ;;
         aarch64|arm64) target=aarch64-unknown-linux-gnu; sum='@SHA_LINUX_AARCH64@' ;;
@@ -47,7 +47,7 @@ if [ -z "$name" ]; then
     # No name in the line: this machine's host name, as a machine name (a-z, 0-9, dashes).
     name=$(uname -n)
     name=${name%%.*}
-    name=$(printf '%s' "$name" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/^-*//' | cut -c1-40 | sed 's/-*$//')
+    name=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | sed 's/^-*//' | cut -c1-40 | sed 's/-*$//')
     [ -n "$name" ] || name=$os
 fi
 [ -n "$installer_sum" ] || { say "$hub has no $os installer"; exit 1; }

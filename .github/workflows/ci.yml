@@ -387,7 +387,7 @@ jobs:
       # The macOS scripts too, as POSIX sh (they run under macOS's /bin/sh).
       - if: runner.os == 'Linux'
         run: |
-          shellcheck deploy/linux/*.sh engine/hub/src/machines/join/join.sh
+          shellcheck deploy/linux/*.sh engine/hub/src/machines/join/join.sh engine/hub/src/machines/join/add.sh
           shellcheck -s sh deploy/macos/*.sh scripts/macos-sign-archives.sh
       - run: rustup toolchain install
       - run: cargo build --locked --bins

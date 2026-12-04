@@ -289,7 +289,7 @@ fn the_add_script_parses_needs_no_root_and_names_the_machine_after_its_host() {
         );
     }
     // The host name, as a machine name: what the script computes.
-    let derive = "name='My_Box.example.com'; name=${name%%.*}; name=$(printf '%s' \"$name\" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9-' '-' | sed 's/^-*//' | cut -c1-40 | sed 's/-*$//'); printf '%s' \"$name\"";
+    let derive = "name='My_Box.example.com'; name=${name%%.*}; name=$(printf '%s' \"$name\" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | sed 's/^-*//' | cut -c1-40 | sed 's/-*$//'); printf '%s' \"$name\"";
     let out = std::process::Command::new("sh")
         .args(["-c", derive])
         .output()
@@ -319,7 +319,7 @@ fn a_mac_gets_its_own_installer_and_archive_checked_with_shasum() {
             "need curl shasum tar\n",
             "shasum -a 256 \"$1\"",
             "sysctl -n sysctl.proc_translated",
-            "runner=sh",
+            "runner='sh'",
             &format!(
                 "installer=install-devagotchi-macos.sh; installer_sum='{}'",
                 downloads.sha256("install-devagotchi-macos.sh").unwrap()
@@ -338,7 +338,7 @@ fn a_mac_gets_its_own_installer_and_archive_checked_with_shasum() {
             ),
             // Linux keeps its own: sha256sum, xz and bash.
             "need curl sha256sum tar xz bash\n",
-            "runner=bash",
+            "runner='bash'",
             "\"$runner\" \"$work/$installer\" --scope",
         ] {
             assert!(sh.contains(wanted), "{wanted} missing:\n{sh}");
@@ -356,7 +356,7 @@ fn a_mac_gets_its_own_installer_and_archive_checked_with_shasum() {
             .collect();
         assert_eq!(needs, ["need curl shasum tar"], "{mac}");
         assert!(
-            !mac.contains("sha256sum") && !mac.contains("runner=bash"),
+            !mac.contains("sha256sum") && !mac.contains("runner='bash'"),
             "{mac}"
         );
     }

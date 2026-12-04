@@ -70,7 +70,6 @@ param(
     [string]$Device = '',
     [string]$EnrollCode = '',
     [switch]$Connect,
-    [ValidateSet('granted', 'account')]
     [string]$ExecPolicy = '',
     [switch]$Uninstall,
     [switch]$Developer,
@@ -79,6 +78,11 @@ param(
 
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+# Checked here, not by a ValidateSet attribute: `irm ... | iex` runs this text with no
+# parameters, and the attribute rejects the empty default before anything runs.
+if ($ExecPolicy -and $ExecPolicy -notin @('granted', 'account')) {
+    throw "-ExecPolicy is granted or account, not '$ExecPolicy'"
+}
 # The release this copy belongs to: empty in the repository; the version on a release's copy.
 $Release = ''
 # No arguments: the one line, for a person (autostart, and setup at the end).

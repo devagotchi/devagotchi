@@ -43,4 +43,3 @@
 583	engine/machine-engine/src/execution/platform/windows.rs
 802	interfaces/mcp/src/connect.rs
 516	platform/ipc/src/windows/security.rs
-855	runtime/devagotchi/tests/one_binary.rs
