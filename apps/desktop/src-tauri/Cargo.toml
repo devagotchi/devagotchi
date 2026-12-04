@@ -20,14 +20,14 @@ name = "devagotchi"
 path = "src/main.rs"
 
 [build-dependencies]
-tauri-build = { version = "=2.7.6", features = [] }
+tauri-build = { version = "=2.8.0", features = [] }
 
 [dependencies]
 # The inspector links only the contracts and the typed client, never the broker.
 devagotchi-contracts = { workspace = true }
 devagotchi-ipc = { workspace = true }
 serde = { workspace = true }
-tauri = { version = "=2.12.7", features = [] }
+tauri = { version = "=2.13.0", features = [] }
 
 [dev-dependencies]
 serde_json = { workspace = true }

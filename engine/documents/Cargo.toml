@@ -31,7 +31,7 @@ typst-pdf = { version = "=0.15.1" }
 typst-layout = { version = "=0.15.1" }
 # Pages, text, metadata and page edits (`src/pdf/read.rs`, `src/pdf/edit.rs`). Its defaults
 # pull rayon and a clock (`chrono`, `time`); none are needed to read or rewrite a file.
-lopdf = { version = "=0.47.0", default-features = false }
+lopdf = { version = "=0.48.0", default-features = false }
 # One page drawn as a PNG (`src/pdf/read.rs`, `page_image`). Pure Rust; its README says a
 # hostile file can still time out or exhaust memory, so it runs in the render child only.
 hayro = { version = "=0.9.0" }

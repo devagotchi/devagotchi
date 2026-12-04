@@ -38,7 +38,7 @@ tempfile = { workspace = true }
 tokio = { workspace = true }
 # `tests/render_child.rs`: the font names in a PDF the binary made (documents plan, DOC1c).
 # The documents crate's own pin.
-lopdf = { version = "=0.47.0", default-features = false }
+lopdf = { version = "=0.48.0", default-features = false }
 
 [package.metadata.dist]
 dist = true
