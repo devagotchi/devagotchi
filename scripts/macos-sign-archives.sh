@@ -17,6 +17,9 @@ dir=${1:?usage: macos-sign-archives.sh DISTRIB_DIR [MANIFEST...]}
 shift
 die() { echo "macos-sign-archives: $*" >&2; exit 1; }
 [ "$(uname -s)" = Darwin ] || die "runs on macOS (it needs codesign)"
+# Absolute: each archive is packed again from inside its unpacked copy (cd below).
+absolute=$(cd "$dir" && pwd) || die "no directory $dir"
+dir=$absolute
 found=0
 for archive in "$dir"/*-apple-darwin.tar.xz; do
     [ -f "$archive" ] || continue
