@@ -118,7 +118,7 @@ fn killing_the_clients_whole_process_group_leaves_the_broker_running() {
 /// Stops the broker a test started in the background (found by its state directory,
 /// which it was started with), however the test ends.
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
-struct Broker(std::path::PathBuf);
+pub(super) struct Broker(pub(super) std::path::PathBuf);
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 impl Drop for Broker {

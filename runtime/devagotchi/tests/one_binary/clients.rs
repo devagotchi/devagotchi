@@ -1,7 +1,7 @@
 //! `devagotchi connect` and `devagotchi setup`: every client wired to a real broker,
 //! and what to give a client it does not know.
 
-use super::devagotchi;
+use super::{devagotchi, mcp_broker::Broker};
 
 /// `devagotchi connect` against a real broker: every client's config is written, Claude
 /// Code through its own `claude mcp add` (a stand-in records the call; no real client is
