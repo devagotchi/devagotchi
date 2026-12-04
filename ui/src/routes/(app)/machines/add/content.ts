@@ -78,6 +78,17 @@ export const content = {
     early_access: { title: "This hub is still letting people in", action: "Open your account" },
     issuer_unavailable: { title: "The hub could not do that just now", action: "Try again" },
   } as Record<string, { title: string; action: string } | undefined>,
+  /** The help beside the screen, by the ids of the hub's knowledge (.ai/patterns/knowledge.md). */
+  knowledge: {
+    words: "Words here:",
+    terms: ["machines.machine.term", "machines.broker.term"],
+    why: "machines.join.one-line",
+    close: "Close",
+    factsHeading: "While you wait: did you know?",
+    factDomains: ["machines", "agenticff"],
+    source: "Source",
+    next: "Another",
+  },
   /** The screen's own address (the engine's `ADD_PATH`). */
   paths: {
     here: "/machines/add",

@@ -1,0 +1,94 @@
+{
+  "entries": {
+    "agenticff.handoff.term": {
+      "kind": "term",
+      "title": "Handoff",
+      "text": "Passing a piece of work to someone else, person or AI, with a note that says where it got to and what is left."
+    },
+    "agenticff.lease.one-owner": {
+      "kind": "drop",
+      "title": "One owner at a time",
+      "text": "When an AI takes a ticket it holds it for a few minutes and keeps saying it is still working. While it holds it, nobody else can change that work, so two AIs never undo each other. If it goes quiet, its hold runs out and the ticket goes back on the board: nothing it recorded is lost.",
+      "refs": [{ "label": "How the board works", "href": "/docs" }]
+    },
+    "agenticff.review.second-opinion": {
+      "kind": "drop",
+      "title": "Someone else checks the work",
+      "text": "Good teams never ship work only its author has looked at. On the board, the check is done by someone other than whoever did the work, and when another AI provider is connected, by a different AI: a second opinion that does not share the first one's blind spots.",
+      "refs": [{ "label": "How the board works", "href": "/docs" }],
+      "level": "grow"
+    },
+    "agenticff.review.every-change": {
+      "kind": "did_you_know",
+      "text": "At Google, almost every change to the codebase, however small, is reviewed by someone else before it goes in.",
+      "source": "https://abseil.io/resources/swe-book/html/ch09.html"
+    },
+    "agenticff.ticket.term": {
+      "kind": "term",
+      "title": "Ticket",
+      "text": "One piece of work on the board, small enough to finish and check, with everything said and done about it kept together."
+    },
+    "agenticff.wip.finish-first": {
+      "kind": "drop",
+      "title": "Finish before you start more",
+      "text": "A station on the board holds only so many tickets at once. Work that is half done helps nobody, and an AI juggling five things does each one worse. When a station is full, finish or hand something off first.",
+      "level": "grow"
+    },
+    "agenticff.wip.kanban": {
+      "kind": "did_you_know",
+      "text": "Limits on work in progress come from Kanban, which began in Toyota's factories: cards controlled how much was made at a time.",
+      "source": "https://en.wikipedia.org/wiki/Kanban"
+    },
+    "agenticff.batches.small": {
+      "kind": "did_you_know",
+      "text": "Google's DORA research finds that working in small batches predicts better software delivery: feedback comes sooner and problems are easier to fix.",
+      "source": "https://dora.dev/capabilities/working-in-small-batches/",
+      "level": "grow"
+    },
+    "identity.guest.move": {
+      "kind": "drop",
+      "title": "A guest account",
+      "text": "An AI that connected before you signed in works in a guest account. When you sign in, you can move the guest's machines, connected apps and boards into your own account in one step. A guest you never move ends after a while unused.",
+      "refs": [{ "label": "Accounts and sign-in", "href": "/docs" }]
+    },
+    "identity.passkey.public-key": {
+      "kind": "did_you_know",
+      "text": "With a passkey, a site keeps only a public key, so a leaked database holds nothing anyone can sign in with.",
+      "source": "https://fidoalliance.org/passkeys/"
+    },
+    "identity.scope.term": {
+      "kind": "term",
+      "title": "Permission",
+      "text": "Something a connected AI app may do for you, such as run programs or change files; you can turn each one off."
+    },
+    "identity.secret.never-seen": {
+      "kind": "drop",
+      "title": "Why your AI never sees your keys",
+      "text": "API keys and passwords are typed only into this hub's own page, in your browser, and stored sealed. Your AI is told that a key is set, never what it is, so it cannot leak it into a chat, a log or someone else's hands.",
+      "refs": [{ "label": "The MCP rule for secrets", "href": "https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation" }],
+      "level": "grow"
+    },
+    "machines.broker.term": {
+      "kind": "term",
+      "title": "Broker",
+      "text": "The small program on each machine that runs what your AI asks and keeps a job going even when the AI disconnects."
+    },
+    "machines.join.one-line": {
+      "kind": "drop",
+      "title": "Why one line is enough",
+      "text": "The line holds a code that works once. It installs the program, joins this machine to your account and starts it with the computer. The machine connects out to the hub, so you open no port and share no password.",
+      "refs": [{ "label": "Adding machines", "href": "/docs" }]
+    },
+    "machines.machine.term": {
+      "kind": "term",
+      "title": "Machine",
+      "text": "A computer your AI can work on through this hub: a server, a PC, a laptop or a container."
+    },
+    "machines.ssh.origin": {
+      "kind": "did_you_know",
+      "text": "SSH was written in 1995 by Tatu Ylönen, after a password-sniffing attack on his university's network.",
+      "source": "https://en.wikipedia.org/wiki/Secure_Shell",
+      "level": "deep"
+    }
+  }
+}

@@ -30,6 +30,7 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 [Server baseline: installed the way a public customer would](server-baseline.md);
 [The landing page: layman interactives from the real product](landing.md);
 [Dormant machines and signing back in by a link](dormancy-and-reauth.md);
+[Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](knowledge.md);
 [Connecting an AI: checkable permissions, and moving a guest account into yours](connect-scopes-and-guest-merge.md);
 [Agentic Factory Flow: the visual factory, and one set of actions the person and any AI share](agenticff-factory-flow.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);

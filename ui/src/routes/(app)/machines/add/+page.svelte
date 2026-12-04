@@ -1,6 +1,7 @@
 <!-- /machines/add: adds the person's machine through the generated client, then asks where it is, less often each time, until it is online or its line's time is up (AddMachineView). -->
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, onMount } from "svelte";
+  import { NO_KNOWLEDGE, loadKnowledge } from "../../../../api/knowledge.ts";
   import { ApiError, CALL_REFUSALS, call } from "../../../../api/call.ts";
   import { machinesAdd, machinesReadyGet } from "../../../../api/generated/machines.ts";
   import AddMachineView, { type AddState, type Adding } from "./AddMachineView.svelte";
@@ -8,6 +9,11 @@
   import { pacing, slower } from "./pacing.ts";
 
   let view = $state<AddState>({ kind: "choose" });
+  let knowledge = $state(NO_KNOWLEDGE);
+
+  onMount(() => {
+    void loadKnowledge().then((loaded) => (knowledge = loaded));
+  });
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** When the screen stops waiting, in milliseconds since the epoch. */
   let deadline = 0;
@@ -101,4 +107,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<AddMachineView {view} onadd={add} onrestart={restart} onnext={next} />
+<AddMachineView {view} {knowledge} onadd={add} onrestart={restart} onnext={next} />

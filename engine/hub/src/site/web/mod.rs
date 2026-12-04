@@ -30,4 +30,6 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/sitemap.xml", get(discovery::sitemap))
         // The site's own files: its logo, icon, pictures and fonts.
         .route("/assets/{file}", get(media::asset))
+        // The site's knowledge, as JSON for the UI's help (`knowledge/`).
+        .merge(crate::knowledge::http::routes())
 }
