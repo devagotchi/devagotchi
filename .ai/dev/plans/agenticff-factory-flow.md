@@ -43,7 +43,7 @@ the same for one vibecoder with one AI and for a team with five.
 | Plan before code | The Plan station; its note is the plan | A lane whose `complete_to` is the build queue | content only: a workflow preset (F8) |
 | Done means proven | Done needs a receipt (tests, a command's output, a screenshot) | `board_verify` and the completion summary | partial: evidence not required by the lane (F9) |
 | Someone else reviews | The Check station only lets a different badge in | `distinct_from_previous` (reviewer ≠ author) | built |
-| A second opinion from a different AI | The Second-opinion station asks for another vendor's badge | Distinct by AI family, not only by principal | absent (F9; decision D1) |
+| A second opinion from a different AI | The Second-opinion station asks for another vendor's badge | Distinct by AI family, not only by principal | absent (F9; D1 decided: a different provider when one is available) |
 | Hand off with notes | A handoff card with the note on it | `handoff` note + release | built |
 | Everything is on the record | A timeline you can replay | Hash-chained events | built |
 | Stuck work gets a person | The card turns to "needs you" | Attention state after `max_lease_expiries` | built |
@@ -274,7 +274,7 @@ provenance; the person approves a Take as the Shot's chosen one.
 | F6 | Flow step kinds `action`, `decide`, `secret` in `workflows` | F3, F4 | a flow that creates a board, links a repo (`ask`) and stores a key (`secret`), run by an AI | pending |
 | F7 | The live viewport: anchors, FlowRunner, Take over | F6, step 7a's screens | stories for every state; the operator watches Claude fill a flow on his phone | pending |
 | F8 | The factory floor blocks, the workflow preset with Plan, Build, Check, Second opinion | program step 7b | stories; a board on the preset at phone and desktop size | pending |
-| F9 | Done needs a receipt; second opinion by AI family | F8, D1 | lane tests: same family refused when required; complete without evidence refused | pending |
+| F9 | Done needs a receipt; second opinion by AI provider (D1) | F8 | lane tests: a different provider asked for when one is on the board, a different principal when none is, a board requiring either; complete without evidence refused | pending |
 | F10 | PracticeHint content, once per person per practice | F8 | the operator reads each hint; a reset from Settings | pending |
 | F11 | MCP Apps view of the FlowRunner and the floor | F7, plugins G3 | one host by hand (Claude Desktop) | pending |
 | F12 | Proof on Texas and the phone | all | a vibecoder's first board, worked by Claude and checked by Codex, watched on the phone | pending |
@@ -290,11 +290,13 @@ provenance; the person approves a Take as the Shot's chosen one.
   Svelte on ColdLight (2026-11-25); AgenticFF's meaning (2026-11-29).
 - Open, **D1**: the second-opinion lane: a different principal (today's rule) or a different
   AI family by default?
-- Open, **D3**: is the Video process part of AgenticFF's shipped processes, or its own module
-  that uses the same process engine?
-- Open, **D2**: F2 to F7 are shared by every domain's screens, so this plan puts them at the
-  start of step 7a (Desktop Commander's first flow is connecting a machine), and F8 to F10 in
-  7b. The alternative is all of it in 7b, with 7a's screens converted to actions afterwards.
+- Decided 2026-12-03, **D1**: both rules are supported. By default the Second-opinion station
+  asks for a different AI provider when the board has one available, and accepts a different
+  principal when it has none; a board can require either.
+- Decided 2026-12-03, **D2**: F2 to F7 land at the start of step 7a, before Desktop Commander's
+  screens; F8 to F10 and F13 to F17 in 7b.
+- Decided 2026-12-03, **D3**: the Video process is a shipped AgenticFF process on the same
+  engine, with the storyboard and shot list as views over Shots.
 - Risk: elicitation support is uneven and the spec still marks URL mode as changeable; the
   `needs_input` answer is the baseline every client gets, so nothing depends on it.
 - Risk: MCP Apps views pass typed values through the host, so they never take secrets (§3.2).
