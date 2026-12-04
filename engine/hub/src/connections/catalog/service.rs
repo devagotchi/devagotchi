@@ -52,6 +52,7 @@ pub fn headers(service: &Service, key: &str) -> Vec<(String, String)> {
     match service.auth {
         Auth::Bearer => out.push(("authorization".into(), format!("Bearer {key}"))),
         Auth::Raw => out.push(("authorization".into(), key.to_string())),
+        Auth::Prefixed(prefix) => out.push(("authorization".into(), format!("{prefix}{key}"))),
         Auth::Header(name) => out.push((name.to_string(), key.to_string())),
     }
     out
