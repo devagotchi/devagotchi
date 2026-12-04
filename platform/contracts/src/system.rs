@@ -107,16 +107,14 @@ pub struct BrokerCapabilities {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ConfigSetInput {
-    /// `output_limit_bytes`, `max_operations`, `max_concurrent` or `default_shell`;
-    /// `telemetry_enabled` takes only 0. Any other key is refused with where it is set or what to
-    /// do instead. camelCase is read as snake_case.
+    /// A key the description names (camelCase is read as snake_case); `telemetry_enabled`
+    /// takes only 0.
     pub key: String,
-    /// The new value: a whole number for a limit; for default_shell a name from get_config's
-    /// `shells`, or "" for the OS's default.
+    /// A whole number, or a shell name for default_shell.
     pub value: SettingValue,
 }
 
-/// A setting's new value: a whole number for a limit, a name for `default_shell`.
+/// A whole number, or a name.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 pub enum SettingValue {

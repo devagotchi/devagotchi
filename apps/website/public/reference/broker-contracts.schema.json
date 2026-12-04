@@ -42,7 +42,7 @@
           "type": "string"
         },
         "os": {
-          "description": "`linux` or `windows`, and the CPU architecture.",
+          "description": "`linux`, `macos` or `windows`, and the CPU architecture.",
           "type": "string"
         },
         "shell_commands": {
@@ -114,14 +114,12 @@
       "additionalProperties": false,
       "properties": {
         "key": {
-          "description": "`output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only\n0. Any other key is refused with where it is set or what to do instead. camelCase is read as\nsnake_case.",
+          "description": "A key the description names (camelCase is read as snake_case); `telemetry_enabled`\ntakes only 0.",
           "type": "string"
         },
         "value": {
-          "description": "The new value, a whole number.",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer"
+          "$ref": "#/$defs/SettingValue",
+          "description": "A whole number, or a shell name for default_shell."
         }
       },
       "required": [
@@ -171,6 +169,11 @@
             "null"
           ]
         },
+        "default_shell": {
+          "default": "",
+          "description": "The shell a `command` with no `shell` runs in now: `default_shell` when it is set, else\nthis OS's default (on Windows that is powershell, with a .sh script or bash line in Git\nBash). Empty from a broker older than shell choice.",
+          "type": "string"
+        },
         "exec_policy": {
           "description": "`account`: anything this OS account can run. `granted`: only `allowed_executables`.",
           "type": "string"
@@ -205,7 +208,7 @@
           "type": "integer"
         },
         "os": {
-          "description": "`linux` or `windows`, and the CPU architecture.",
+          "description": "`linux`, `macos` or `windows`, and the CPU architecture.",
           "type": "string"
         },
         "output_limit_bytes": {
@@ -213,6 +216,14 @@
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
+        },
+        "shells": {
+          "default": [],
+          "description": "The shells a `command` can run in on this machine, by the name `shell` takes, in the\nbroker's order. Empty from a broker older than shell choice.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "version": {
           "description": "The broker's build.",
@@ -3072,6 +3083,19 @@
       ],
       "type": "object"
     },
+    "SettingValue": {
+      "anyOf": [
+        {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A whole number, or a name."
+    },
     "ShownAs": {
       "description": "What a part was shown as.",
       "oneOf": [
@@ -3196,7 +3220,7 @@
           "type": "boolean"
         },
         "command": {
-          "description": "A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a\nbroker that runs commands as its account. This or `executable`, not both.",
+          "description": "A command line for the machine's shell (see `shell`), on a broker that runs commands as\nits account. This or `executable`, not both.",
           "type": [
             "string",
             "null"
@@ -3234,6 +3258,13 @@
             }
           ],
           "description": "Keep the program's input open for `operation_input`: a pseudo-terminal (`terminal`, the\ndefault: prompts, REPLs, sign-ins) or a plain pipe (`pipe`). Absent: stdin is the null\ndevice."
+        },
+        "shell": {
+          "description": "The shell for `command`, one of get_config's `shells`; absent, its `default_shell`.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [

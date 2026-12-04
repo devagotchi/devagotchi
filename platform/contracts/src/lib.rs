@@ -57,10 +57,7 @@ pub struct StartInput {
     /// its account. This or `executable`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
-    /// The shell `command` runs in: powershell, pwsh, cmd or bash (Git Bash) on Windows; bash,
-    /// zsh, sh, dash, ksh or fish on Linux and macOS. get_config lists this machine's. Absent:
-    /// the machine's default_shell, else PowerShell on Windows (Git Bash for a .sh script or bash
-    /// line) and the account's shell, bash or sh elsewhere. Only with `command`.
+    /// The shell for `command`, one of get_config's `shells`; absent, its `default_shell`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shell: Option<String>,
     /// Working directory (absolute, `~/...`, or relative to the workspace); defaults to the
