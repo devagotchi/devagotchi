@@ -115,7 +115,9 @@ def stub_claude(directory, log):
 
 def shells(line, work):
     """(name, how to run `line` from that shell) for every shell the line is for: `curl | sh`
-    from bash and sh on Linux and macOS; `irm | iex` from Windows PowerShell and PowerShell 7."""
+    from bash and sh on Linux and macOS; `irm | iex` from Windows PowerShell and PowerShell 7.
+    Both get this process's environment, so on a runner Windows PowerShell has PowerShell 7's
+    module path (the step's shell), as when an AI client started from PowerShell 7 runs it."""
     if not WINDOWS:
         return [('bash', ['bash', '-c', line]), ('sh', ['sh', '-c', line])]
     script = work / 'line.ps1'

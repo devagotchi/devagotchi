@@ -131,6 +131,16 @@ def home_env(work: Path) -> dict:
     return env
 
 
+def installer_env(env: dict) -> dict:
+    """`env` for our installer: on Windows, with this process's own module path. On a runner
+    that is PowerShell 7's (the step's shell), as an AI client started from PowerShell 7 hands
+    it to the Windows PowerShell that runs the one line; 7's modules then come before Windows
+    PowerShell's own, and the installer must still find Get-FileHash, Expand-Archive and
+    Get-CimInstance. The journey's other processes keep `home_env`'s, which has none."""
+    path = os.environ.get("PSModulePath")
+    return {**env, "PSModulePath": path} if WINDOWS and path else env
+
+
 def installed(env: dict) -> Path:
     """Where the installer puts the program for the person whose environment `env` is."""
     if WINDOWS:
@@ -160,7 +170,8 @@ def install(release: Path, env: dict, work: Path):
     # the line's own end is waited for, then its pipes for a short while, and a pipe still open
     # is reported (`held`) instead of hanging this journey.
     argv = shell(line, work, "install-line")
-    process = subprocess.Popen(argv, env={**env, "DEVAGOTCHI_DOWNLOAD_URL": base.rstrip("/")},
+    process = subprocess.Popen(argv, env={**installer_env(env),
+                                          "DEVAGOTCHI_DOWNLOAD_URL": base.rstrip("/")},
                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, encoding="utf-8", errors="replace")
     said = {"stdout": [], "stderr": []}
@@ -225,8 +236,8 @@ def uninstall(env: dict, work: Path) -> None:
         argv = ["sh", str(INSTALLERS["install-devagotchi-macos.sh"]), "--uninstall"]
     else:
         argv = ["bash", str(INSTALLERS["install-devagotchi.sh"]), "--uninstall", "--scope", "user"]
-    done = subprocess.run(argv, env=env, stdin=subprocess.DEVNULL, capture_output=True,
-                          encoding="utf-8", errors="replace", timeout=300)
+    done = subprocess.run(argv, env=installer_env(env), stdin=subprocess.DEVNULL,
+                          capture_output=True, encoding="utf-8", errors="replace", timeout=300)
     print(f"--- uninstall: exit {done.returncode}", done.stdout[-2000:], done.stderr[-2000:],
           sep="\n", flush=True)
     if WINDOWS:

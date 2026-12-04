@@ -83,6 +83,15 @@ $ErrorActionPreference = 'Stop'
 if ($ExecPolicy -and $ExecPolicy -notin @('granted', 'account')) {
     throw "-ExecPolicy is granted or account, not '$ExecPolicy'"
 }
+# A Windows PowerShell started by a program that PowerShell 7 started (an AI client, a
+# terminal's agent, a test harness) inherits 7's module path, where 7's own Utility, Archive
+# and CimCmdlets modules come first and do not load here: Get-FileHash, Expand-Archive and
+# Get-CimInstance are then not found. Windows PowerShell takes them from its own folder.
+if ($PSVersionTable.PSVersion.Major -lt 6) {
+    foreach ($module in 'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Archive', 'CimCmdlets') {
+        Import-Module (Join-Path $PSHOME "Modules\$module")
+    }
+}
 # The release this copy belongs to: empty in the repository; the version on a release's copy.
 $Release = ''
 # No arguments: the one line, for a person (autostart, and setup at the end).
