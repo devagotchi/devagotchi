@@ -402,9 +402,11 @@ def main() -> int:
         if not ok and (work / "hub.log").exists():
             print("--- hub log (tail)", (work / "hub.log").read_text(errors="replace")[-4000:], sep="\n")
         if not ok:
-            # The machine's own logs (broker, link) in the throwaway home: what it did, and when.
-            for log in sorted((work / "home").rglob("*.log"))[:8]:
-                print(f"--- {log.relative_to(work)} (tail)", log.read_text(errors="replace")[-3000:],
+            # The machine's own logs (broker, link) in the throwaway home: what it did, and when;
+            # and every JSON-lines log the journey's processes wrote (hops and timings per call).
+            logs = sorted((work / "home").rglob("*.log")) + sorted(work.rglob("*.jsonl"))
+            for log in logs[:12]:
+                print(f"--- {log.relative_to(work)} (tail)", log.read_text(errors="replace")[-6000:],
                       sep="\n", flush=True)
         setup.uninstall(env, work)
         if args.keep:
