@@ -42,9 +42,13 @@
 
   let { view, onadd, onremove, onretry, onnext }: Props = $props();
 
+  const id = $props.id();
+
   let service = $state<string | undefined>(undefined);
   let name = $state("");
   let key = $state("");
+  let reference = $state("");
+  let source = $state<"key" | "vaultix">("key");
 
   const offered = $derived(view.kind === "shown" ? view.list.services : []);
   const chosen = $derived(offered.find((each) => each.id === service) ?? offered[0]);
@@ -52,10 +56,18 @@
   /** A `next` that is one of the hub's pages, rather than words to read. */
   const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
 
+  /** The person chose a Vaultix reference, and this hub reads from one for them. */
+  const fromVaultix = $derived(view.kind === "shown" && view.list.vaultix && source === "vaultix");
+  const ready = $derived(fromVaultix ? reference.trim() !== "" : key.trim() !== "");
+
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (!chosen || key.trim() === "") return;
-    onadd?.({ service: chosen.id, name: name.trim(), key: key.trim() });
+    if (!chosen || !ready) return;
+    onadd?.(
+      fromVaultix
+        ? { service: chosen.id, name: name.trim(), key: "", reference: reference.trim() }
+        : { service: chosen.id, name: name.trim(), key: key.trim(), reference: "" },
+    );
   }
 
   // A change that was made empties the form, so the key does not stay on the screen.
@@ -63,6 +75,7 @@
     if (view.kind === "shown" && view.recorded) {
       key = "";
       name = "";
+      reference = "";
     }
   });
 </script>
@@ -87,7 +100,8 @@
     <div class="what">
       <p class="name"><strong>{connection.name}</strong> <Badge>{connection.title}</Badge></p>
       <p class="note">
-        {content.connected.key(connection.hint)} · {content.connected.added(content.time(connection.created_at))} ·
+        {connection.reference ? content.connected.vaultix(connection.reference) : content.connected.key(connection.hint)} ·
+        {content.connected.added(content.time(connection.created_at))} ·
         {connection.last_used_at ? content.connected.used(content.time(connection.last_used_at)) : content.connected.never}
       </p>
     </div>
@@ -135,16 +149,33 @@
           <a class="link" href={chosen.keys_at} target="_blank" rel="noreferrer">{content.add.keysAt(chosen.title)}</a>
         {/if}
         <Field label={content.add.name} hint={content.add.nameHint} bind:value={name} autocomplete="off" />
-        <Field
-          label={content.add.key}
-          type="password"
-          hint={chosen ? content.add.keyHint(chosen.key_hint) : undefined}
-          bind:value={key}
-          autocomplete="off"
-          required
-        />
+        {#if view.list.vaultix}
+          <fieldset class="group" aria-labelledby="{id}-source">
+            <p class="label" id="{id}-source">{content.add.source}</p>
+            <div class="sources">
+              {#each ["key", "vaultix"] as const as each (each)}
+                <label class="choice">
+                  <input type="radio" class="box" name="{id}-source" value={each} bind:group={source} />
+                  <span>{content.add.sources[each]}</span>
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+        {/if}
+        {#if fromVaultix}
+          <Field label={content.add.reference} hint={content.add.referenceHint} bind:value={reference} autocomplete="off" required />
+        {:else}
+          <Field
+            label={content.add.key}
+            type="password"
+            hint={chosen ? content.add.keyHint(chosen.key_hint) : undefined}
+            bind:value={key}
+            autocomplete="off"
+            required
+          />
+        {/if}
         <div>
-          <Button type="submit" tone="accent" emphasis="solid" busy={view.adding} disabled={key.trim() === ""}>
+          <Button type="submit" tone="accent" emphasis="solid" busy={view.adding} disabled={!ready}>
             {view.adding ? content.add.adding : content.add.submit}
           </Button>
         </div>
@@ -200,6 +231,40 @@
   .form {
     display: grid;
     gap: var(--cl-space-s);
+  }
+
+  .label {
+    margin: 0;
+    font: var(--cl-type-label);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--cl-space-3xs);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-s);
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cl-space-xs);
+    min-block-size: var(--cl-size-target);
+    cursor: pointer;
+  }
+
+  .box {
+    inline-size: var(--cl-space-m);
+    block-size: var(--cl-space-m);
+    margin: 0;
+    accent-color: var(--cl-color-accent);
   }
 
   .link {

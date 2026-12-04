@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import ConnectionsView from "./ConnectionsView.svelte";
-  import { added, keyRefused, list, none, resend, signedOut, unavailable } from "./fixtures.ts";
+  import { added, keyRefused, list, none, resend, signedOut, unavailable, vaultixSignIn, withVaultix } from "./fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Connections",
@@ -35,6 +35,14 @@
 
 <Story name="Key refused">
   <ConnectionsView view={{ kind: "shown", list, error: keyRefused }} onretry={() => {}} />
+</Story>
+
+<Story name="With Vaultix">
+  <ConnectionsView view={{ kind: "shown", list: withVaultix }} onadd={() => {}} onremove={() => {}} />
+</Story>
+
+<Story name="Vaultix refused">
+  <ConnectionsView view={{ kind: "shown", list: withVaultix, error: vaultixSignIn }} onnext={() => {}} onretry={() => {}} />
 </Story>
 
 <Story name="Refused">

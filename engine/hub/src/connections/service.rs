@@ -12,6 +12,8 @@ use super::model::{
     ADD_PATH, CALL_PATH, CallAnswer, CallIn, ConnectionAdd, ConnectionRow, ConnectionView,
     ConnectionsAnswer, ConnectionsView, KEYS_PATH, ServiceOffer,
 };
+use super::store::{Held, StoredConnection};
+use super::vaultix::Reference;
 use crate::{identity::Sealer, identity::accounts::Accounts};
 
 /// The longest answer a call returns; more is cut, and says so.
@@ -65,6 +67,17 @@ impl Connections {
 
     pub fn accounts(&self) -> &Accounts {
         &self.accounts
+    }
+
+    /// The key the connections' secrets are sealed with: their keys, and the hub's Vaultix
+    /// machine identity's client secret.
+    pub fn sealer(&self) -> &Sealer {
+        &self.sealer
+    }
+
+    /// The client every call goes out on: no redirect followed, a deadline on each.
+    pub(super) fn http(&self) -> &reqwest::Client {
+        &self.http
     }
 
     /// The name a key is sealed under: the tenant and the connection, so a sealed key moved
@@ -168,8 +181,9 @@ impl Connections {
     }
 
     /// Connect a service for the tenant: its key checked against the service first, then
-    /// sealed under the tenant and the name, and kept with its last four characters. A
-    /// connection of the same name gets the new key. What the account's chain recorded.
+    /// sealed under the tenant and the name, and kept with its last four characters; or a
+    /// Vaultix reference, whose secret is read now for the check and kept nowhere (X5). A
+    /// connection of the same name gets the new secret. What the account's chain recorded.
     pub async fn add(
         &self,
         tenant: &str,
@@ -188,7 +202,24 @@ impl Connections {
                 "A name is lowercase letters, digits and dashes, like resend or resend-staging.",
             ));
         }
-        let key = input.key.trim();
+        let (key, reference) = (input.key.trim(), input.reference.trim());
+        if !reference.is_empty() {
+            if !key.is_empty() {
+                return Err(refuse(
+                    "invalid_key",
+                    "Give the key or a Vaultix reference, not both.",
+                ));
+            }
+            let parsed =
+                Reference::parse(reference).map_err(|why| refuse("invalid_reference", why))?;
+            let value = self.vaultix_read(tenant, &parsed).await?;
+            self.check(service, &value).await?;
+            let reference = parsed.to_string();
+            self.accounts
+                .save_connection(tenant, by, name, service.id, Held::Vaultix(&reference))
+                .await?;
+            return Ok(format!("{name}: {} from Vaultix", service.id));
+        }
         if key.len() < 8
             || key.len() > MAX_KEY
             || key.chars().any(|c| c.is_control() || c.is_whitespace())
@@ -200,8 +231,13 @@ impl Connections {
         }
         self.check(service, key).await?;
         let sealed = self.sealer.seal(&Self::sealed_as(tenant, name), key);
+        let hint = catalog::hint(key);
+        let held = Held::Sealed {
+            key: &sealed,
+            hint: &hint,
+        };
         self.accounts
-            .save_connection(tenant, by, name, service.id, &sealed, &catalog::hint(key))
+            .save_connection(tenant, by, name, service.id, held)
             .await?;
         Ok(format!("{name}: {}", service.id))
     }
@@ -244,6 +280,7 @@ impl Connections {
                 name: c.name,
                 service: c.service,
                 hint: c.hint,
+                reference: c.secret_ref,
             })
             .collect();
         let services = catalog::CATALOG
@@ -259,6 +296,7 @@ impl Connections {
         Ok(ConnectionsAnswer {
             connections,
             services,
+            vaultix: self.vaultix_for(tenant).await?.is_some(),
             call_url: format!("{hub}{CALL_PATH}"),
             keys_url: format!("{hub}{KEYS_PATH}"),
         })
@@ -285,15 +323,7 @@ impl Connections {
                 "this connection's service is not offered any more",
             )
         })?;
-        let key = self
-            .sealer
-            .open_value(&Self::sealed_as(tenant, &stored.name), &stored.sealed_key)
-            .ok_or_else(|| {
-                refuse(
-                    "connection_key",
-                    "this connection's key cannot be opened on this hub; add it again",
-                )
-            })?;
+        let key = self.secret_of(tenant, &stored).await?;
         let body = match &input.body {
             Some(body) => {
                 let text =
@@ -324,6 +354,31 @@ impl Connections {
             eprintln!("devagotchi hub: connection last used: {error}");
         }
         Ok(answer)
+    }
+
+    /// The secret a stored connection calls with: its key opened, or read from Vaultix now.
+    async fn secret_of(
+        &self,
+        tenant: &str,
+        stored: &StoredConnection,
+    ) -> Result<String, BridgeError> {
+        if let Some(reference) = &stored.secret_ref {
+            let parsed = Reference::parse(reference).map_err(|why| {
+                refuse(
+                    "connection_key",
+                    format!("this connection's Vaultix reference is damaged ({why}); add it again"),
+                )
+            })?;
+            return self.vaultix_read(tenant, &parsed).await;
+        }
+        self.sealer
+            .open_value(&Self::sealed_as(tenant, &stored.name), &stored.sealed_key)
+            .ok_or_else(|| {
+                refuse(
+                    "connection_key",
+                    "this connection's key cannot be opened on this hub; add it again",
+                )
+            })
     }
 
     /// The tenant's connections, as an agent sees them.

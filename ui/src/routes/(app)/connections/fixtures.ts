@@ -25,6 +25,7 @@ export const resend: ConnectionRow = {
   service: "resend",
   title: "Resend (email)",
   hint: "…3456",
+  reference: null,
   created_at: "2026-12-01T09:12:00.000Z",
   last_used_at: "2026-12-03T08:40:11.000Z",
 };
@@ -35,13 +36,28 @@ export const github: ConnectionRow = {
   service: "github",
   title: "GitHub",
   hint: "…k9Qz",
+  reference: null,
   created_at: "2026-12-02T17:03:45.000Z",
   last_used_at: null,
 };
 
-export const list: ConnectionsAnswer = { connections: [resend, github], services, ...where };
+export const list: ConnectionsAnswer = { connections: [resend, github], services, vaultix: false, ...where };
 
-export const none: ConnectionsAnswer = { connections: [], services, ...where };
+export const none: ConnectionsAnswer = { connections: [], services, vaultix: false, ...where };
+
+/** Stripe's key kept in the person's Vaultix: the hub holds only where it is. */
+export const fromVaultix: ConnectionRow = {
+  name: "stripe",
+  service: "stripe",
+  title: "Stripe (payments)",
+  hint: "",
+  reference: "vaultix://p1/prod/apps#STRIPE_KEY",
+  created_at: "2026-12-03T10:30:00.000Z",
+  last_used_at: null,
+};
+
+/** A hub that reads from the person's Vaultix, with one connection from it. */
+export const withVaultix: ConnectionsAnswer = { connections: [resend, fromVaultix], services, vaultix: true, ...where };
 
 /** Stripe just connected: the list now, and what the account's chain recorded. */
 export const added = {
@@ -49,7 +65,15 @@ export const added = {
     ...list,
     connections: [
       resend,
-      { name: "stripe", service: "stripe", title: "Stripe (payments)", hint: "…7Lw2", created_at: "2026-12-03T10:00:00.000Z", last_used_at: null },
+      {
+        name: "stripe",
+        service: "stripe",
+        title: "Stripe (payments)",
+        hint: "…7Lw2",
+        reference: null,
+        created_at: "2026-12-03T10:00:00.000Z",
+        last_used_at: null,
+      },
       github,
     ],
   } satisfies ConnectionsAnswer,
@@ -70,6 +94,14 @@ export const keyRefused = new ApiError(
   "Resend (email) refused this key (401). Make a new one at https://resend.com/api-keys.",
   "/connections",
   400,
+);
+
+/** Vaultix stopped taking the hub's machine identity: its owner fixes it on /admin. */
+export const vaultixSignIn = new ApiError(
+  "vaultix_sign_in",
+  "Vaultix refused the hub's machine identity (HTTP 401): check its client id and client secret on /admin#vaultix.",
+  "/admin#vaultix",
+  502,
 );
 
 export const unavailable = new ApiError("issuer_unavailable", "The hub could not reach its store.", "Try again in a moment.", 503);

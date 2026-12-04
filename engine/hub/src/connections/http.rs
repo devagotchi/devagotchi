@@ -29,6 +29,7 @@ use serde_json::json;
 
 use super::model::{ADD_PATH, ConnectionAdd, ConnectionRemove, ConnectionsChanged};
 use super::service::Connections;
+use super::vaultix::ADMIN_PATH;
 use crate::AppState;
 use crate::identity::Subject;
 use crate::web::{
@@ -70,6 +71,13 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
         "key_refused",
         "check_failed",
         "service_unreachable",
+        "invalid_reference",
+        "vaultix_not_offered",
+        "vaultix_not_set",
+        "vaultix_sign_in",
+        "vaultix_denied",
+        "vaultix_secret_missing",
+        "vaultix_unreachable",
         "issuer_unavailable",
     ],
 };
@@ -176,6 +184,9 @@ async fn person(
 
 /// A change refused, with what to do next.
 fn change_refused(error: &BridgeError) -> Response {
+    if let Some((status, next)) = vaultix_refused(&error.code) {
+        return refuse(status, &error.code, &error.message, next);
+    }
     let (status, next) = match error.code.as_str() {
         "unknown_service" | "invalid_name" | "invalid_key" | "key_refused" => {
             (StatusCode::BAD_REQUEST, ADD_PATH)
@@ -191,6 +202,26 @@ fn change_refused(error: &BridgeError) -> Response {
         }
     };
     refuse(status, &error.code, &error.message, next)
+}
+
+/// A refusal about a Vaultix reference (X5): its status, and what to do next. The same on the
+/// screen and for an app's call.
+pub(super) fn vaultix_refused(code: &str) -> Option<(StatusCode, &'static str)> {
+    Some(match code {
+        "invalid_reference" | "vaultix_secret_missing" => (StatusCode::BAD_REQUEST, ADD_PATH),
+        "vaultix_not_offered" => (StatusCode::FORBIDDEN, ADD_PATH),
+        "vaultix_not_set" => (StatusCode::CONFLICT, ADMIN_PATH),
+        "vaultix_sign_in" => (StatusCode::BAD_GATEWAY, ADMIN_PATH),
+        "vaultix_denied" => (
+            StatusCode::FORBIDDEN,
+            "Give the hub's machine identity read access to that secret in Vaultix.",
+        ),
+        "vaultix_unreachable" => (
+            StatusCode::BAD_GATEWAY,
+            "Try again in a moment; Vaultix did not answer.",
+        ),
+        _ => return None,
+    })
 }
 
 fn invalid(rejection: &JsonRejection, shape: &str) -> Response {
@@ -242,7 +273,7 @@ pub async fn connections_add(
     };
     let input = match input {
         Ok(Json(input)) => input,
-        Err(rejection) => return invalid(&rejection, "{service, name, key}"),
+        Err(rejection) => return invalid(&rejection, "{service, name, key, reference}"),
     };
     let added = connections.add(&tenant, &subject.id, &input).await;
     let name = match input.name.trim() {

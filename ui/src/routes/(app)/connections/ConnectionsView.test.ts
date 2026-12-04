@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { connectionsAdd, connectionsList, connectionsRemove } from "../../../api/generated/connections.ts";
 import ConnectionsView from "./ConnectionsView.svelte";
 import { content } from "./content.ts";
-import { added, github, keyRefused, list, none, resend, signedOut, unavailable } from "./fixtures.ts";
+import { added, fromVaultix, github, keyRefused, list, none, resend, signedOut, unavailable, vaultixSignIn, withVaultix } from "./fixtures.ts";
 import { meta } from "./meta.ts";
 
 describe("ConnectionsView", () => {
@@ -51,7 +51,37 @@ describe("ConnectionsView", () => {
     await userEvent.type(screen.getByLabelText(content.add.name), "stripe-test");
     await userEvent.type(screen.getByLabelText(content.add.key), "  rk_test_0000  ");
     await userEvent.click(screen.getByRole("button", { name: content.add.submit }));
-    expect(onadd).toHaveBeenCalledWith({ service: "stripe", name: "stripe-test", key: "rk_test_0000" });
+    expect(onadd).toHaveBeenCalledWith({ service: "stripe", name: "stripe-test", key: "rk_test_0000", reference: "" });
+  });
+
+  it("offers a Vaultix reference only where the hub reads from one", () => {
+    render(ConnectionsView, { view: { kind: "shown", list: none } });
+    expect(screen.queryByRole("group", { name: content.add.source })).toBeNull();
+  });
+
+  it("connects a service with a Vaultix reference instead of a key", async () => {
+    const onadd = vi.fn();
+    render(ConnectionsView, { view: { kind: "shown", list: withVaultix }, onadd });
+    const source = screen.getByRole("group", { name: content.add.source });
+    await userEvent.click(within(source).getByRole("radio", { name: content.add.sources.vaultix }));
+    expect(screen.queryByLabelText(content.add.key)).toBeNull();
+    await userEvent.type(screen.getByLabelText(content.add.reference), "vaultix://p1/prod#RESEND_API_KEY");
+    await userEvent.click(screen.getByRole("button", { name: content.add.submit }));
+    expect(onadd).toHaveBeenCalledWith({ service: "resend", name: "", key: "", reference: "vaultix://p1/prod#RESEND_API_KEY" });
+  });
+
+  it("shows where Vaultix keeps a connection's key instead of its last four", () => {
+    render(ConnectionsView, { view: { kind: "shown", list: withVaultix } });
+    expect(screen.getByText(content.connected.vaultix(fromVaultix.reference as string), { exact: false })).toBeTruthy();
+  });
+
+  it("sends the person to the hub's Vaultix settings when its sign-in fails", async () => {
+    const onnext = vi.fn();
+    render(ConnectionsView, { view: { kind: "shown", list: withVaultix, error: vaultixSignIn }, onnext });
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain(content.refusals.vaultix_sign_in?.title);
+    await userEvent.click(within(alert).getByRole("button", { name: content.refusals.vaultix_sign_in?.action }));
+    expect(onnext).toHaveBeenCalledWith(vaultixSignIn.next);
   });
 
   it("asks for a key before it connects anything", () => {

@@ -80,6 +80,10 @@ pub struct ConnectionsAnswer {
     pub connections: Vec<ConnectionRow>,
     /// The services a connection can be made to, in the order the screen offers them.
     pub services: Vec<ServiceOffer>,
+    /// Whether this hub reads secrets from a Vaultix for this account (its owner set one on
+    /// `/admin`, for the hub's own environment), so a connection's secret may be a Vaultix
+    /// reference instead of a key.
+    pub vaultix: bool,
     /// Where an app's server code calls a connection: this hub's address and the call's path.
     pub call_url: String,
     /// Where a person makes the API key an app calls with, naming the connections it may call.
@@ -95,8 +99,11 @@ pub struct ConnectionRow {
     pub service: String,
     /// Its service's name.
     pub title: String,
-    /// The key's last four characters (`…1234`).
+    /// The key's last four characters (`…1234`); empty when the secret is read from Vaultix.
     pub hint: String,
+    /// Where Vaultix keeps the secret (`vaultix://…`), read at each call; `null` for a key
+    /// kept here.
+    pub reference: Option<String>,
     /// When it was added, RFC 3339, UTC.
     pub created_at: String,
     /// When an agent or an app last called it, RFC 3339, UTC; `null` if never.
@@ -126,9 +133,14 @@ pub struct ConnectionAdd {
     /// The connection's name, `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's own id.
     #[serde(default)]
     pub name: String,
-    /// The service's key, pasted whole.
+    /// The service's key, pasted whole; or leave it empty and give `reference`.
     #[serde(default)]
     pub key: String,
+    /// Where Vaultix keeps the key,
+    /// `vaultix://<project id>/<environment>/<path>#<secret name>`; read now to check it, and
+    /// at each call, never kept.
+    #[serde(default)]
+    pub reference: String,
 }
 
 /// `POST /api/v1/connections/remove`: end a connection; agents and apps can no longer call it.

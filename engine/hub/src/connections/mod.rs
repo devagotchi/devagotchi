@@ -9,8 +9,8 @@
 //! # Owns
 //!
 //! In the hub's Postgres: `connector_keys` (migration 0025, renamed by 0029), one row per
-//! connection with its key sealed, under the tenant's row-level security (`store`). The
-//! catalog of services is data (`catalog`).
+//! connection with its key sealed or its Vaultix reference (0049), under the tenant's row-level
+//! security (`store`). The catalog of services is data (`catalog`).
 //!
 //! # Serves
 //!
@@ -24,8 +24,9 @@
 //!
 //! # Settings
 //!
-//! None: each connection's key is set on the connections screen; the sealing key is the
-//! hub's `settings.key` (deploy-time, in the state directory).
+//! Each connection's key or Vaultix reference is set on the connections screen; the Vaultix
+//! the hub reads from is set on `/admin` (`vaultix`); the sealing key is the hub's
+//! `settings.key` (deploy-time, in the state directory).
 //!
 //! # Depends on
 //!
@@ -40,6 +41,7 @@ mod mcp;
 pub mod model;
 mod service;
 pub mod store;
+pub mod vaultix;
 
 pub use model::{CallAnswer, CallIn, ConnectionsView};
 pub use service::Connections;

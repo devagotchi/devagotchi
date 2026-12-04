@@ -18,7 +18,7 @@ use axum::{
 use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
 
 use crate::AppState;
-use crate::connections::http::{answer, refuse, unavailable};
+use crate::connections::http::{answer, refuse, unavailable, vaultix_refused};
 use crate::connections::model::{ADD_PATH, CALL_PATH, CallIn, KEYS_PATH};
 
 /// `connections_call`: one call through a connection, by an app's server code with an API key
@@ -38,6 +38,12 @@ pub const CONNECTIONS_CALL: Endpoint = Endpoint {
         "invalid",
         "connection_key",
         "service_unreachable",
+        "vaultix_not_offered",
+        "vaultix_not_set",
+        "vaultix_sign_in",
+        "vaultix_denied",
+        "vaultix_secret_missing",
+        "vaultix_unreachable",
         "issuer_unavailable",
     ],
 };
@@ -54,6 +60,9 @@ fn bearer(headers: &HeaderMap) -> Option<&str> {
 
 /// A call refused after the key was checked, with its status and what to do next.
 fn call_refused(error: &BridgeError) -> Response {
+    if let Some((status, next)) = vaultix_refused(&error.code) {
+        return refuse(status, &error.code, &error.message, next);
+    }
     let (status, next) = match error.code.as_str() {
         "key_limited" => (
             StatusCode::FORBIDDEN,

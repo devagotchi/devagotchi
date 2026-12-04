@@ -40,8 +40,14 @@ export type ConnectionAdd = {
 	service: string,
 	/**  The connection's name, `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's own id. */
 	name?: string,
-	/**  The service's key, pasted whole. */
+	/**  The service's key, pasted whole; or leave it empty and give `reference`. */
 	key?: string,
+	/**
+	 *  Where Vaultix keeps the key,
+	 *  `vaultix://<project id>/<environment>/<path>#<secret name>`; read now to check it, and
+	 *  at each call, never kept.
+	 */
+	reference?: string,
 };
 
 /**  `POST /api/v1/connections/remove`: end a connection; agents and apps can no longer call it. */
@@ -56,8 +62,13 @@ export type ConnectionRow = {
 	service: string,
 	/**  Its service's name. */
 	title: string,
-	/**  The key's last four characters (`…1234`). */
+	/**  The key's last four characters (`…1234`); empty when the secret is read from Vaultix. */
 	hint: string,
+	/**
+	 *  Where Vaultix keeps the secret (`vaultix://…`), read at each call; `null` for a key
+	 *  kept here.
+	 */
+	reference: string | null,
 	/**  When it was added, RFC 3339, UTC. */
 	created_at: string,
 	/**  When an agent or an app last called it, RFC 3339, UTC; `null` if never. */
@@ -73,6 +84,12 @@ export type ConnectionsAnswer = {
 	connections: ConnectionRow[],
 	/**  The services a connection can be made to, in the order the screen offers them. */
 	services: ServiceOffer[],
+	/**
+	 *  Whether this hub reads secrets from a Vaultix for this account (its owner set one on
+	 *  `/admin`, for the hub's own environment), so a connection's secret may be a Vaultix
+	 *  reference instead of a key.
+	 */
+	vaultix: boolean,
 	/**  Where an app's server code calls a connection: this hub's address and the call's path. */
 	call_url: string,
 	/**  Where a person makes the API key an app calls with, naming the connections it may call. */
@@ -108,7 +125,7 @@ export const connectionsAdd: Endpoint<ConnectionAdd, ConnectionsChanged> = {
   name: "connections_add",
   method: "POST",
   path: "/api/v1/connections/add",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "invalid_reference", "vaultix_not_offered", "vaultix_not_set", "vaultix_sign_in", "vaultix_denied", "vaultix_secret_missing", "vaultix_unreachable", "issuer_unavailable"],
 };
 /** `POST /api/v1/connections/remove` */
 export const connectionsRemove: Endpoint<ConnectionRemove, ConnectionsChanged> = {
@@ -122,5 +139,5 @@ export const connectionsCall: Endpoint<CallIn, CallAnswer> = {
   name: "connections_call",
   method: "POST",
   path: "/api/v1/connections/call",
-  refusals: ["not_offered", "key_required", "key_limited", "invalid_request", "not_found", "invalid", "connection_key", "service_unreachable", "issuer_unavailable"],
+  refusals: ["not_offered", "key_required", "key_limited", "invalid_request", "not_found", "invalid", "connection_key", "service_unreachable", "vaultix_not_offered", "vaultix_not_set", "vaultix_sign_in", "vaultix_denied", "vaultix_secret_missing", "vaultix_unreachable", "issuer_unavailable"],
 };

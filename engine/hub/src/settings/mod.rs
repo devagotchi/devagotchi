@@ -8,16 +8,18 @@
 //!
 //! In the hub's Postgres: `hub_settings` (migration 0034, every setting of `/admin` that
 //! `crate::config::live` lists, `store`), and the saved mail server in it with its password
-//! sealed (`store::StoredMail`). The mail server in force, shared by every sender
+//! sealed (`store::StoredMail`), and the Vaultix connections read their secrets from, with the
+//! hub's machine identity's client secret sealed (`store::StoredVaultix`). The mail server in force, shared by every sender
 //! (`web::mail_cell`).
 //!
 //! # Serves
 //!
-//! - `/admin`: the page (`web::admin`), its sign-in provider and ClickHouse cards
-//!   (`/admin/sign-in/{name}`, `/admin/analytics`), the live settings' cards
-//!   (`/admin/settings/{group}`, `web::live`), Email (`/admin/mail`, `web::mail`) and Signal
-//!   sinks (`/admin/sinks/{name}`, `/admin/sinks/{name}/remove`, `web::sinks`). Only the owner
-//!   sees it (`web::owner`); anyone else gets an unknown path's answer.
+//! - `/admin`: the page (`web::admin`), its sign-in provider cards (`/admin/sign-in/{name}`),
+//!   ClickHouse (`/admin/analytics`, `web::analytics`), the live settings' cards
+//!   (`/admin/settings/{group}`, `web::live`), Email (`/admin/mail`, `web::mail`), Vaultix
+//!   (`/admin/vaultix`, `web::vaultix`) and Signal sinks (`/admin/sinks/{name}`,
+//!   `/admin/sinks/{name}/remove`, `web::sinks`). Only the owner sees it (`web::owner`); anyone
+//!   else gets an unknown path's answer.
 //!
 //! # Settings
 //!
