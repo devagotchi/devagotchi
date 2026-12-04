@@ -174,7 +174,23 @@ impl OwnedTree {
     /// checked to be one.
     fn signal_all(&self, signal: i32) -> BridgeResult<()> {
         if self.scope == Scope::Group {
-            return signal_group(self.pid, signal);
+            return match kill_group(self.pid, signal) {
+                Ok(()) => Ok(()),
+                // macOS refuses kill(-pgid) with EPERM, not ESRCH, when every process left in
+                // the group is an unreaped zombie, as the root is kept on purpose: when no
+                // member executes, nothing was there to signal. A member that runs and
+                // refuses (another account's) is still an error.
+                Err(error)
+                    if error.raw_os_error() == Some(libc::EPERM)
+                        && members(self.pid, self.scope)?.is_empty() =>
+                {
+                    Ok(())
+                }
+                Err(error) => Err(BridgeError::new(
+                    "process_signal_error",
+                    format!("Cannot signal the owned process group: {error}"),
+                )),
+            };
         }
         for member in members(self.pid, self.scope)? {
             if !member_state(member, self.pid, self.scope)? {

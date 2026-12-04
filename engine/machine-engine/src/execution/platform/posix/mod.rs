@@ -166,14 +166,29 @@ pub(super) fn signal_group(pid: u32, signal: i32) -> BridgeResult<()> {
             "Invalid owned process group",
         ));
     }
-    let result = unsafe { libc::kill(-(pid as i32), signal) };
-    if result == -1 {
-        let error = std::io::Error::last_os_error();
+    kill_group(pid, signal).map_err(|error| {
+        BridgeError::new(
+            "process_signal_error",
+            format!("Cannot signal the owned process group: {error}"),
+        )
+    })
+}
+
+/// [`signal_group`]'s `kill(-pgid)` with the system's own error, for a caller that must tell
+/// one refusal from another (macOS answers EPERM for a group of unreaped zombies). A group
+/// that no longer exists (ESRCH) is not an error.
+pub(super) fn kill_group(pid: u32, signal: i32) -> io::Result<()> {
+    let group = i32::try_from(pid)
+        .ok()
+        .filter(|group| *group > 0)
+        .ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidInput, "Invalid owned process group")
+        })?;
+    // SAFETY: kill(2) with a negative process group ID only sends a signal.
+    if unsafe { libc::kill(-group, signal) } == -1 {
+        let error = io::Error::last_os_error();
         if error.raw_os_error() != Some(libc::ESRCH) {
-            return Err(BridgeError::new(
-                "process_signal_error",
-                format!("Cannot signal the owned process group: {error}"),
-            ));
+            return Err(error);
         }
     }
     Ok(())

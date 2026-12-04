@@ -134,7 +134,7 @@ rewrite plan cite them.
    - Unit and store tests go where G10 says, including an inline `#[cfg(test)] mod tests` in a
      leaf file under the cap.
    - Tests that drive the built binary go in `runtime/devagotchi/tests/` and start it with
-     `env!("CARGO_BIN_EXE_devagotchi")` (`runtime/devagotchi/tests/one_binary.rs:8-10`).
+     `env!("CARGO_BIN_EXE_devagotchi")` (`runtime/devagotchi/tests/one_binary/main.rs:8-10`).
    - The hub's `web/*_tests.rs` files move once, with S8 (C15), not before.
 3. **One store fixture shape** (G13 states it).
    - Each fixture's doc says what it builds and that it is `None` without

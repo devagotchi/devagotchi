@@ -225,6 +225,14 @@ fn prepare_state(state: &Path) -> Result<bool, String> {
 mod tests {
     use super::*;
 
+    /// The test's state directory, under its temporary folder's resolved path: macOS keeps
+    /// temporary folders under /var, a symbolic link, and the broker refuses a state
+    /// directory with a symbolic-link ancestor (`devagotchi_ipc`'s `StateGuard`).
+    #[cfg(unix)]
+    fn state_in(dir: &tempfile::TempDir) -> std::path::PathBuf {
+        std::fs::canonicalize(dir.path()).unwrap().join("state")
+    }
+
     #[test]
     fn nothing_answers_without_an_endpoint_file_or_with_a_dead_one() {
         let dir = tempfile::tempdir().unwrap();
@@ -244,7 +252,7 @@ mod tests {
     #[test]
     fn a_broker_that_stops_at_once_is_reported_at_once_with_its_log() {
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("state");
+        let state = state_in(&dir);
         let begun = Instant::now();
         let failure = start_and_wait(
             Path::new("/bin/sh"),
@@ -271,7 +279,7 @@ mod tests {
     #[test]
     fn an_earlier_lost_race_in_the_log_does_not_hide_a_new_failure() {
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("state");
+        let state = state_in(&dir);
         devagotchi_ipc::StateGuard::acquire(&state)
             .map(drop)
             .unwrap();
@@ -307,7 +315,7 @@ mod tests {
     #[test]
     fn nothing_is_started_while_a_broker_holds_the_state_directory() {
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("state");
+        let state = state_in(&dir);
         let held = devagotchi_ipc::StateGuard::acquire(&state).unwrap();
         let marker = dir.path().join("started");
         let failure = start_and_wait(
@@ -327,7 +335,7 @@ mod tests {
     fn the_state_and_its_log_are_the_users_alone_and_the_process_runs_there() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
-        let state = dir.path().join("state");
+        let state = state_in(&dir);
         let failure = start_and_wait(
             Path::new("/bin/sh"),
             &["-c".into(), "pwd".into()],

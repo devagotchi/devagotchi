@@ -16,6 +16,15 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Fixed after the merge (increment 335, B9)
+
+- **The Windows one line installs.** `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`
+  stopped before doing anything ("The attribute cannot be added because variable ExecPolicy
+  ... would no longer be valid"); `-ExecPolicy` is now checked after the parameters.
+- **Documents and cancelling on macOS.** Ending a finished child's process group failed with
+  "Operation not permitted", so every PDF, Excel and Word job and every cancel failed on a Mac.
+  A group whose processes have all exited now counts as ended.
+
 ### Every call followed hop by hop (increment 334, B8)
 
 - **One id per call, everywhere.** Each AI call gets a request id at the hub (or in

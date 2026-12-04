@@ -69,7 +69,9 @@ if storage:
     os.environ.setdefault("DEVAGOTCHI_BOARD_STORAGE_URL", storage)
 git = os.path.realpath(git)
 
-work = Path(tempfile.mkdtemp(prefix="dvg-e2e-"))
+# Resolved: on macOS the temp folder is under /var, a symbolic link to /private/var, and the
+# broker refuses a state directory with a symbolic-link ancestor (platform/ipc/src/unix.rs).
+work = Path(tempfile.mkdtemp(prefix="dvg-e2e-")).resolve()
 workspace = work / "workspace"
 workspace.mkdir()
 state = work / "broker-state"          # created by the broker itself, privately
