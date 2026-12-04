@@ -86,7 +86,7 @@ uuid = { version = "1", features = ["v4"] }
 # The logging facade every process writes through (`platform/diagnostics`).
 tracing = "0.1.44"
 tempfile = "3"
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Win32_Foundation",
     "Win32_Security",
     "Win32_Security_Authorization",
