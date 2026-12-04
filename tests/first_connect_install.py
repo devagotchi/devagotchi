@@ -110,6 +110,9 @@ def home_env(work: Path) -> dict:
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith(("DEVAGOTCHI_", "XDG_")) and k.upper() not in dropped}
     env["HOME"] = str(home)
+    # Every process the journey starts logs at debug (JSON lines in each state's logs/), which
+    # the journey prints when it fails.
+    env["DEVAGOTCHI_LOG"] = "debug"
     if WINDOWS:
         local, roaming = home / "AppData" / "Local", home / "AppData" / "Roaming"
         local.mkdir(parents=True)
