@@ -7,6 +7,10 @@
   import Code from "#coldlight/primitives/Code/Code.svelte";
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
+  import DidYouKnow from "#coldlight/blocks/DidYouKnow/DidYouKnow.svelte";
+  import KnowledgeDrop from "#coldlight/blocks/KnowledgeDrop/KnowledgeDrop.svelte";
+  import Term from "#coldlight/blocks/Term/Term.svelte";
+  import { NO_KNOWLEDGE, type Knowledge } from "../../../../api/knowledge.ts";
   import { content, type System } from "./content.ts";
 
   /** The machine's line and code, and the system it is for. */
@@ -32,9 +36,17 @@
     onrestart?: () => void;
     /** Goes to a page of the hub's a refusal named as its `next`. */
     onnext?: (path: string) => void;
+    /** The hub's knowledge: the words, the explainer and the facts beside the screen. */
+    knowledge?: Knowledge;
   }
 
-  let { view, onadd, onrestart, onnext }: Props = $props();
+  let { view, onadd, onrestart, onnext, knowledge = NO_KNOWLEDGE }: Props = $props();
+
+  const terms = $derived(content.knowledge.terms.map((id) => knowledge.term(id)).filter((term) => term !== undefined));
+  const why = $derived(knowledge.drop(content.knowledge.why));
+  const facts = $derived(knowledge.facts(...content.knowledge.factDomains));
+  /** A different fact each day, the same all day. */
+  const day = Math.floor(Date.now() / 86_400_000);
 
   const id = $props.id();
   const SYSTEMS = Object.keys(content.systems) as System[];
@@ -91,6 +103,12 @@
 <section class="add">
   <h1 class="title">{content.title}</h1>
   <p class="intro">{content.intro}</p>
+  {#if terms.length > 0}
+    <p class="note">
+      {content.knowledge.words}
+      {#each terms as term, i (term.word)}{#if i > 0},{/if} <Term word={term.word} text={term.text} placement="below" />{/each}
+    </p>
+  {/if}
 
   {#if view.kind === "choose"}
     {#if view.error}{@render refusal(view.error)}{/if}
@@ -107,10 +125,11 @@
         </div>
       </fieldset>
       <Field label={content.choose.name} hint={content.choose.nameHint} bind:value={name} autocomplete="off" required />
-      <div>
+      <div class="actions">
         <Button type="submit" tone="accent" emphasis="solid" busy={view.adding} disabled={!system || name.trim() === ""}>
           {view.adding ? content.choose.adding : content.choose.submit}
         </Button>
+        {#if why}<KnowledgeDrop title={why.title} text={why.text} refs={why.refs} closeLabel={content.knowledge.close} align="end" />{/if}
       </div>
     </form>
   {:else if view.kind === "refused"}
@@ -123,6 +142,7 @@
       {content.watching}
     </Notice>
     {#if view.unreachable}<p class="note" role="status">{content.unreachable}</p>{/if}
+    <DidYouKnow heading={content.knowledge.factsHeading} {facts} start={day} sourceLabel={content.knowledge.source} nextLabel={content.knowledge.next} />
   {:else if view.kind === "online"}
     <Notice tone="success" title={content.states.online} live>
       {content.online.body(view.added.name)}
@@ -177,6 +197,13 @@
 
   .form {
     display: grid;
+    gap: var(--cl-space-s);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--cl-space-s);
   }
 

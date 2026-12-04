@@ -18,6 +18,7 @@ mod connections;
 pub mod extensions;
 mod identity;
 mod kernel;
+mod knowledge;
 pub mod login;
 mod machines;
 mod mcp;

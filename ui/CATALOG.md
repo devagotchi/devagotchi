@@ -447,6 +447,73 @@ A short hint about a control, shown while the pointer is over it or it has keybo
 
 **Accessibility:** The hint is an element with role=tooltip that describes its control (aria-describedby), so a screen reader reads it whether or not it is showing. It shows on pointer hover and on keyboard focus, stays while the pointer moves onto it, and Escape hides it without moving focus (WCAG 1.4.13). It never takes focus itself.
 
+### Blocks
+
+#### DidYouKnow
+
+A factoid about how software is made, with its source, and a button for the next one. [src/coldlight/blocks/DidYouKnow/](src/coldlight/blocks/DidYouKnow/)
+
+**Use:** A moment the person waits (a machine joining, a build running) or a quiet corner of a screen: the hub's knowledge entries of `kind: did_you_know` for that screen's domain. Every fact cites where it comes from.
+
+**Instead:** Anything the person needs to do the task in front of them: put it on the page or in a KnowledgeDrop. A fact without a source: the hub refuses those.
+
+```svelte
+<DidYouKnow heading="Did you know?" facts={knowledge.facts("machines")} sourceLabel="Source" nextLabel="Another" />
+```
+
+| Prop | Type | |
+|---|---|---|
+| `heading` (required) | `string` | The card's heading ("Did you know?"). |
+| `facts` (required) | `{ text: string; source: string \| null }[]` | The facts, in the order to show them. Nothing renders when there are none. |
+| `start` | `number` | Which fact to show first, so a screen can vary it (wraps around). |
+| `sourceLabel` (required) | `string` | The words of the link to a fact's source. |
+| `nextLabel` (required) | `string` | The words of the button that shows the next fact. |
+
+**Accessibility:** A Card with a real heading. The fact is a polite live region, so the next fact is read when the button shows it; the source link and then the button follow it in reading and Tab order, and the button is only there when there is more than one fact. The source link opens in a new tab.
+
+#### KnowledgeDrop
+
+A short explainer of how development is done, opened beside the thing it is about, with where to read more. [src/coldlight/blocks/KnowledgeDrop/](src/coldlight/blocks/KnowledgeDrop/)
+
+**Use:** Beside a control or a step whose why matters (one owner at a time, why one line joins a machine, why a key never reaches the AI): the hub's knowledge entry of `kind: drop`, a heading, a short paragraph and up to four links.
+
+**Instead:** One sentence about a word: use Term. Something every person must read to go on: put it on the page. A fact for the waiting moments: use DidYouKnow.
+
+```svelte
+<KnowledgeDrop title={drop.title} text={drop.text} refs={drop.refs} closeLabel="Close" />
+```
+
+| Prop | Type | |
+|---|---|---|
+| `title` (required) | `string` | The drop's heading: also the button's words unless `label` is given. |
+| `text` (required) | `string` | The explanation: a short paragraph. |
+| `refs` | `{ label: string; href: string }[]` | Where to read more. |
+| `label` | `string` | The button's words, when they should differ from the title ("Why?"). |
+| `closeLabel` (required) | `string` | The close button's name for a screen reader. |
+| `align` | `'start' \| 'end'` | Which edge the panel lines up with (Popover's align). |
+
+**Accessibility:** A Popover: a button that says whether it is open, a panel named by the drop's title that takes focus when it opens, Escape and the close button put focus back. Links open in a new tab and say so to a screen reader through their text.
+
+#### Term
+
+A word a person may not know, marked in the text, that explains itself in one sentence on hover, focus or tap. [src/coldlight/blocks/Term/](src/coldlight/blocks/Term/)
+
+**Use:** A word of the trade on a screen (broker, lease, handoff, permission) whose one-sentence meaning comes from the hub's knowledge (`kind: term`). The word stays readable in the sentence; the meaning is one press away.
+
+**Instead:** More than one sentence, or anything with a link: use KnowledgeDrop. A word the screen's own text already explains. Every word on a screen: mark the few a newcomer would trip on.
+
+```svelte
+<p>Its <Term word="broker" text={knowledge.text("machines.broker.term")} /> runs what your AI asks.</p>
+```
+
+| Prop | Type | |
+|---|---|---|
+| `word` (required) | `string` | The word as it reads in the sentence. |
+| `text` (required) | `string` | Its meaning: one plain sentence, from the hub's knowledge. |
+| `placement` | `'above' \| 'below'` | Which side the meaning appears on (Tooltip's placement). |
+
+**Accessibility:** The word is a button in the text, so keyboard and touch reach it; its meaning is its description (aria-describedby), read by a screen reader with the word whether or not it is showing. It shows on hover, focus and tap, and Escape hides it (Tooltip).
+
 ### Patterns
 
 #### ConflictResolver

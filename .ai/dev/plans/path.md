@@ -123,6 +123,7 @@ Nothing new is built until this phase has run once; what it finds is fixed first
 | 4.7 | ClickHouse stats and visuals, signals | partial: events exported; one number on the org page; no charts | a board's charts on the phone |
 | 4.8 | AgenticFF its own repo and module, its own prefix tables, the hub's Postgres or its own, ClickHouse optional | partial: own repo and `board_` tables; cannot use a separate Postgres; shares schema `devagotchi` | a board on its own Postgres |
 | 4.9 | AgenticFF's licence | the submodule is still BUSL-1.1 | operator decides (below) |
+| 4.10 | the factory floor and its processes (Basic, Agile, Scrum, Research, Video), with taxonomy, provenance and references: stations, lease rings, AI badges and practice hints that teach senior practice; every screen action callable by any AI, asking the person only for what it cannot know, secrets only in the hub's own field | partial: board, leases, review lanes and guided workflows exist; no actions, field classes, live flow view, floor, processes, provenance or video process | a vibecoder's first board worked by Claude and checked by Codex, watched on the phone ([plan](agenticff-factory-flow.md)) |
 
 ## Phase 5: Desktop Commander parity and the plugins
 
