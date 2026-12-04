@@ -153,7 +153,8 @@ def tools(ai, browser, machine: str) -> None:
           {"hits": hits, "listed": listed, "stopped": stopped})
 
     # run: the output and exit code in one answer.
-    ran = use("run", command="echo journey-run")
+    # Up to 50 s: a first PowerShell in a new profile on Windows starts slowly.
+    ran = use("run", command="echo journey-run", wait_seconds=50)
     check(ran.get("exit_code") == 0 and "journey-run" in ran.get("output", ""), "run answers with output and exit code", ran)
 
     # An interactive operation waits at its prompt, then finishes on the answer typed.

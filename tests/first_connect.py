@@ -138,7 +138,8 @@ class Client:
                    "Accept": "application/json, text/event-stream"}
         if self.session:
             headers["mcp-session-id"] = self.session
-        return call(f"{self.hub}/mcp", json.dumps(message).encode(), headers)
+        # A tool may wait for its answer (run waits up to its wait_seconds): longer than a page.
+        return call(f"{self.hub}/mcp", json.dumps(message).encode(), headers, timeout=120)
 
     def mcp(self, method: str, params: dict) -> dict:
         if self.session is None:
@@ -180,7 +181,9 @@ def psql_binary(given: str | None) -> str:
 
 
 def sql(psql: str, statement: str) -> str:
-    done = subprocess.run([psql, os.environ["DEVAGOTCHI_HUB_STORAGE_URL"], "-v", "ON_ERROR_STOP=1",
+    # Options only, the database by -d: before PostgreSQL 17, psql on Windows stops reading
+    # options at the first plain argument, so a URL first left -c unread and ran nothing.
+    done = subprocess.run([psql, "-d", os.environ["DEVAGOTCHI_HUB_STORAGE_URL"], "-v", "ON_ERROR_STOP=1",
                            "-At", "-c", statement], capture_output=True, text=True, timeout=60,
                           stdin=subprocess.DEVNULL)
     if done.returncode != 0:
