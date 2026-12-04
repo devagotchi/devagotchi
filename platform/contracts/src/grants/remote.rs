@@ -103,6 +103,35 @@ impl RemoteRequest {
             | Self::Interrupt { .. } => std::time::Duration::ZERO,
         }
     }
+
+    /// Its action's wire name (`prepare`, `execute`, …), for the broker's log.
+    pub fn action(&self) -> &'static str {
+        match self {
+            Self::Capabilities {} => "capabilities",
+            Self::FileCapabilities {} => "file_capabilities",
+            Self::PrepareFiles { .. } => "prepare_files",
+            Self::ExecuteFiles { .. } => "execute_files",
+            Self::FinishFiles { .. } => "finish_files",
+            Self::Prepare { .. } => "prepare",
+            Self::Execute { .. } => "execute",
+            Self::Refresh { .. } => "refresh",
+            Self::Status { .. } => "status",
+            Self::Observe { .. } => "observe",
+            Self::Control { .. } => "control",
+            Self::Interrupt { .. } => "interrupt",
+        }
+    }
+
+    /// The machine request it carries (`operation_start`, `operation_wait`, …), if any.
+    pub fn carried(&self) -> Option<&'static str> {
+        match self {
+            Self::Prepare { request, .. }
+            | Self::Execute { request, .. }
+            | Self::Observe { request, .. }
+            | Self::Control { request, .. } => Some(request.method()),
+            _ => None,
+        }
+    }
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(

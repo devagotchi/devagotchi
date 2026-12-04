@@ -57,7 +57,26 @@ async fn dispatch(broker: &Broker, bytes: &[u8]) -> BridgeResult<Vec<u8>> {
             .map_err(serialization)
         }
         Request::Remote(request) => {
-            let response = match broker.handle_remote(request).await {
+            // A granted call (a hub user's), logged as a local one is: what it asked, how it
+            // went and how long it took.
+            let action = request.remote.action();
+            let tool = request.remote.carried().unwrap_or("");
+            let started = std::time::Instant::now();
+            tracing::debug!(target: "broker", remote = action, tool, "request");
+            let answer = broker.handle_remote(request).await;
+            let outcome = match &answer {
+                Ok(_) => "ok",
+                Err(error) => error.code.as_str(),
+            };
+            tracing::info!(
+                target: "broker",
+                remote = action,
+                tool,
+                ms = started.elapsed().as_secs_f64() * 1000.0,
+                outcome,
+                "settled"
+            );
+            let response = match answer {
                 Ok(body) => RemoteWireResponse::Ok(body),
                 Err(error) => RemoteWireResponse::Error(error),
             };
@@ -237,6 +256,51 @@ mod tests {
         assert_eq!(settled[0]["tool"], "broker_capabilities");
         assert_eq!(settled[0]["outcome"], "ok");
         assert!(settled[1].get("request_id").is_none(), "{:?}", settled[1]);
+        broker.shutdown().await;
+    }
+
+    /// A granted call (a hub user's, through the link) is logged as a local one is: what it
+    /// asked, how it went and how long it took.
+    #[tokio::test]
+    async fn a_granted_request_is_logged_with_its_action_and_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = dir.path().canonicalize().unwrap().join("state");
+        let mut guard = ipc::StateGuard::acquire(&state).unwrap();
+        let mut listener = guard.bind().await.unwrap();
+        let broker = Broker::open(
+            BrokerConfig {
+                workspace: dir.path().display().to_string(),
+                allowed_executables: vec![],
+                output_limit_bytes: 8192,
+                max_operations: 8,
+                max_concurrent: 1,
+                documents: Default::default(),
+                exec_policy: ExecPolicy::Granted,
+            },
+            &state,
+        )
+        .unwrap();
+        let (_logging, log) = devagotchi_diagnostics::logs::capture("broker", "info");
+        let serving = broker.clone();
+        let server = tokio::spawn(async move {
+            let mut connection = listener.accept().await.unwrap();
+            exchange(&serving, &mut connection).await.unwrap();
+        });
+        let wire = RemoteWireRequest {
+            api_version: API_VERSION,
+            remote: RemoteRequest::Capabilities {},
+        };
+        ipc::remote_request(guard.endpoint(), wire).await.unwrap();
+        server.await.unwrap();
+        let lines = log.lines();
+        let settled: Vec<&serde_json::Value> = lines
+            .iter()
+            .filter(|line| line["message"] == "settled")
+            .collect();
+        assert_eq!(settled.len(), 1, "{lines:?}");
+        assert_eq!(settled[0]["remote"], "capabilities");
+        assert_eq!(settled[0]["outcome"], "ok");
+        assert!(settled[0]["ms"].is_number(), "{:?}", settled[0]);
         broker.shutdown().await;
     }
 
