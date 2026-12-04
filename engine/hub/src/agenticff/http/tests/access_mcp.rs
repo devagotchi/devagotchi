@@ -233,6 +233,7 @@ async fn access_mcp_scopes_closed_arguments_and_other_principal_history_are_refu
                 scopes: Scope::ALL.to_vec(),
                 machines: vec![],
                 projects: vec![],
+                connections: vec![],
                 agent_id: Some("other".into()),
                 hours: 24,
             },

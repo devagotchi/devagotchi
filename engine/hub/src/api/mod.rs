@@ -17,12 +17,14 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("identity", crate::identity::http::ENDPOINTS),
         ("ops", crate::ops::http::ENDPOINTS),
         ("machines", crate::machines::http::ENDPOINTS),
+        ("connections", crate::connections::http::ENDPOINTS),
     ]
 }
 
 /// The wire types of each domain whose model is in this crate, by the domain's name, for
 /// `devtool/api-codegen` (its `src/domains.rs`).
 pub mod models {
+    pub use crate::connections::model as connections;
     pub use crate::identity::model as identity;
     pub use crate::machines::model as machines;
     pub use crate::ops::model as ops;

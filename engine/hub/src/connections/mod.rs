@@ -15,6 +15,8 @@
 //! # Serves
 //!
 //! - MCP: `connections` and `connection_call` (`mcp`).
+//! - `POST /api/v1/connections/call` (`http`): an app's server code calls a connection with an
+//!   API key that names it (X3).
 //! - The page `/app/connections`: add, check and remove a connection (`web`).
 //!
 //! # Settings
@@ -24,10 +26,11 @@
 //!
 //! # Depends on
 //!
-//! `identity` (the accounts store, the tenant's chain and the sealer), `mcp` (the hub's tool
-//! surface and its audit), `web` (the page kit).
+//! `identity` (the accounts store, the tenant's chain, the sealer and API keys with their
+//! `KeyLimits`), `mcp` (the hub's tool surface and its audit), `web` (the page kit).
 
 pub(crate) mod catalog;
+pub(crate) mod http;
 mod mcp;
 pub mod model;
 mod service;

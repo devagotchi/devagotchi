@@ -8,7 +8,7 @@ use devagotchi_contracts::BridgeError;
 use serde_json::Value;
 
 use super::catalog::{self, Service};
-use super::model::{CallAnswer, CallIn, ConnectionView, ConnectionsView};
+use super::model::{ADD_PATH, CallAnswer, CallIn, ConnectionView, ConnectionsView};
 use crate::{identity::Sealer, identity::accounts::Accounts};
 
 /// The longest answer a call returns; more is cut, and says so.
@@ -164,7 +164,7 @@ impl Connections {
                 refuse(
                     "not_found",
                     format!(
-                        "no connection {:?}: connections lists them; a person adds one on /app/connections",
+                        "no connection {:?}: connections lists them; a person adds one on {ADD_PATH}",
                         input.connection
                     ),
                 )
@@ -238,7 +238,7 @@ impl Connections {
             .collect();
         Ok(ConnectionsView {
             connections,
-            add_at: format!("{}/app/connections", public_url.trim_end_matches('/')),
+            add_at: format!("{}{ADD_PATH}", public_url.trim_end_matches('/')),
         })
     }
 }

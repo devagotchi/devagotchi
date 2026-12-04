@@ -22,12 +22,24 @@ fn decode<T: DeserializeOwned>(row: &AnyRow, column: &str) -> Result<T, sqlx::Er
     serde_json::from_str(&raw).map_err(|_| invalid(column))
 }
 
-pub(super) fn scopes(row: &AnyRow) -> Result<Vec<Scope>, sqlx::Error> {
+/// What the key may do over MCP and which connections it may call over HTTP. A key holds at
+/// least one of the two: one that holds neither was never made, so it is refused as damaged.
+pub(super) fn scopes_and_connections(
+    row: &AnyRow,
+) -> Result<(Vec<Scope>, Vec<String>), sqlx::Error> {
     let scopes: Vec<Scope> = decode(row, "scopes")?;
-    if scopes.is_empty() {
+    let connections: Vec<String> = decode(row, "connections")?;
+    if connections.len() > MAX_NAMED
+        || connections
+            .iter()
+            .any(|name| !crate::agenticff::valid_name(name))
+    {
+        return Err(invalid("connections"));
+    }
+    if scopes.is_empty() && connections.is_empty() {
         return Err(invalid("scopes"));
     }
-    Ok(scopes)
+    Ok((scopes, connections))
 }
 
 pub(super) fn names(row: &AnyRow, column: &str) -> Result<Vec<String>, sqlx::Error> {

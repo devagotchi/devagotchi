@@ -58,6 +58,8 @@ pub(super) async fn create(
                 scopes: issue.scopes,
                 projects: issue.projects,
                 machines: issue.machines,
+                // An agent's token calls tools; apps call connections with a person's key.
+                connections: Vec::new(),
                 agent_id: Some(id),
                 hours: issue.hours,
             },

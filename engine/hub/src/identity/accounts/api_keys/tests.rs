@@ -14,7 +14,7 @@ fn new(name: &str, scopes: &[Scope]) -> NewKey {
     }
 }
 
-fn args(value: serde_json::Value) -> serde_json::Map<String, Value> {
+fn args(value: serde_json::Value) -> serde_json::Map<String, serde_json::Value> {
     value.as_object().unwrap().clone()
 }
 
@@ -25,6 +25,7 @@ fn a_key_does_only_what_it_was_given() {
         scopes: vec![Scope::BoardsRead, Scope::MachinesRun],
         projects: vec!["alpha".into()],
         machines: vec!["web-1".into()],
+        connections: vec![],
     };
     assert_eq!(limits.check("whoami", None), None);
     assert_eq!(
@@ -78,12 +79,49 @@ fn a_key_does_only_what_it_was_given() {
 }
 
 #[test]
+fn a_key_calls_only_the_connections_it_names_and_none_when_it_names_none() {
+    let mut limits = KeyLimits {
+        id: "k".into(),
+        scopes: vec![],
+        projects: vec![],
+        machines: vec![],
+        connections: vec![],
+    };
+    assert!(limits.connection("resend").is_some(), "naming none is none");
+    limits.connections = vec!["resend".into()];
+    assert_eq!(limits.connection("resend"), None);
+    assert!(limits.connection("stripe").is_some());
+    // A key for connections only calls no tool but whoami over MCP.
+    assert!(limits.check("connection_call", None).is_some());
+    assert_eq!(limits.check("whoami", None), None);
+
+    let only = NewKey {
+        name: "lovable".into(),
+        connections: vec!["resend".into()],
+        hours: 24,
+        ..NewKey::default()
+    };
+    assert!(only.check().is_ok());
+    let nothing = NewKey {
+        connections: vec![],
+        ..only.clone()
+    };
+    assert_eq!(nothing.check().unwrap_err().code, "invalid");
+    let bad = NewKey {
+        connections: vec!["Not A Name".into()],
+        ..only
+    };
+    assert_eq!(bad.check().unwrap_err().code, "invalid");
+}
+
+#[test]
 fn a_key_that_reads_files_reads_a_pdf_but_draws_no_page_into_a_file() {
     let reads = KeyLimits {
         id: "k".into(),
         scopes: vec![Scope::FilesRead],
         projects: vec![],
         machines: vec![],
+        connections: vec![],
     };
     let text = args(json!({"machine":"web-1","path":"a.pdf"}));
     let drawn =

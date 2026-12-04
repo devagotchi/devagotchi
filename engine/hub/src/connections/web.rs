@@ -260,10 +260,12 @@ pub async fn remove(
     }
 }
 
-/// `/app/connections`: the page, adding one and removing one.
+/// `/app/connections`: the page, adding one and removing one; and the typed endpoints
+/// (`super::http`).
 pub(crate) fn routes() -> axum::Router<AppState> {
     use axum::routing::{get, post};
     axum::Router::new()
         .route("/app/connections", get(page).post(add))
         .route("/app/connections/{name}/remove", post(remove))
+        .merge(super::http::routes())
 }

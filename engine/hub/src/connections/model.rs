@@ -1,17 +1,29 @@
-//! Connections' wire types: what an agent sends to call a service and what comes back, and the
-//! list of what it may call. The key is in none of them.
+//! Connections' wire types: what an agent or an app sends to call a service and what comes
+//! back, and the list of what it may call. The key is in none of them.
+//!
+//! The types an endpoint takes or answers derive `specta::Type` under the crate's `typescript`
+//! feature (`devtool/api-codegen`, `ui/src/api/generated/connections.ts`).
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+/// Where an app's server code calls a connection with its API key (`http::CONNECTIONS_CALL`).
+pub const CALL_PATH: &str = "/api/v1/connections/call";
+/// Where a person makes an API key, and names the connections it may call.
+pub const KEYS_PATH: &str = "/app/keys";
+/// Where a person adds, checks and removes their connections.
+pub const ADD_PATH: &str = "/app/connections";
+
 /// What a call answered.
 #[derive(Debug, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct CallAnswer {
     /// The service's HTTP status.
     pub status: u16,
     pub content_type: Option<String>,
     /// The answer as JSON when it is JSON, else as text; the key never appears in it.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Unknown))]
     pub body: Value,
     /// Whether the answer was longer than 256 KiB and cut there.
     pub truncated: bool,
@@ -34,7 +46,10 @@ pub struct ConnectionsView {
     pub add_at: String,
 }
 
+/// One call through a connection: `connection_call`'s arguments, and the body an app's server
+/// code posts to `POST /api/v1/connections/call`.
 #[derive(Debug, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct CallIn {
     /// The connection's name, from `connections`.
@@ -48,5 +63,9 @@ pub struct CallIn {
     pub query: std::collections::BTreeMap<String, String>,
     /// A JSON body, sent as `application/json`.
     #[serde(default)]
+    #[cfg_attr(
+        feature = "typescript",
+        specta(type = Option<specta_typescript::Unknown>)
+    )]
     pub body: Option<Value>,
 }
