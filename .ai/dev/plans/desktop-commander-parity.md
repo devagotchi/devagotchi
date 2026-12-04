@@ -8,9 +8,70 @@
 - PR: not_created (lands on main as each stage works)
 - Branch / baseline: `increment-179/desktop-commander-parity` from `main` at `5104f35`
 - Objective: an agent can do through Devagotchi everything it does through Desktop Commander,
-  on Linux and Windows, locally (`devagotchi mcp`) and through a hub, and every failure says why.
+  on every machine a person connects (Linux, macOS and Windows, x64 and Arm64; corrected
+  2026-12-04, it said Linux and Windows), locally (`devagotchi mcp`) and through a hub on
+  Linux, each tool behaving as that system does, and every failure says why.
 - Non-goals: `agenticff` (another session owns it); the kernel move (parked on
   `increment-178/kernel`, step 3).
+
+## The gate (operator, 2026-12-04)
+
+The operator's documentation was only half used: the teardown
+([desktop-commander-teardown.md](../../../docs/desktop-commander-teardown.md)) became the tool
+map below, but the complaint ledger and the operator's own lessons
+([desktop-commander-user-evidence.md](../../../docs/desktop-commander-user-evidence.md), §1 to
+§11) were linked from no plan row or test, and their acceptances were never run. This table is
+the one checklist. A row is done only when its proof has run on every machine kind: Linux x64
+and Arm64 (Lx, La), Windows x64 and Arm64 (Wx, Wa), macOS Apple silicon and Intel (Ma, Mi).
+"Proven" names what CI shows passing through a hub as of 2fb86447 (2026-12-04).
+
+### A. Desktop Commander's offering (teardown §1.3)
+
+| # | Capability | Devagotchi | Proven through a hub | Open |
+|---|---|---|---|---|
+| A1 | Files: read, read many, write, create directory, list, move, info, `edit_block` | `read_file`, `read_multiple_files`, `write_file`, `create_directory`, `list_directory`, `move_file`, `delete_file`, `get_file_info`, `edit_file` | Lx La Wx (hub_probe, file journey); Ma only read, write, edit (journey) | Wa Ma Mi: B12 (1) |
+| A2 | Documents: PDF, Excel, Word, images | `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`, `edit_xlsx`, `read_docx`, `write_docx`, `edit_docx`, `read_image`, `read_file` on a document | Lx La Wx; Ma write and read of each kind, not `read_pdf`, `edit_pdf`, `read_image` | Wa Ma Mi: B12 (1) |
+| A3 | Search sessions | `search_start`, `search_read`, `search_stop`, `search_list`, `search_files` | Lx La Wx; Ma sessions, not `search_files` | Wa Ma Mi: B12 (1) |
+| A4 | Processes and terminal sessions | `run`, `operation_start`, `operation_read`, `operation_wait`, `operation_input`, `operation_cancel`, `operation_list` | Lx La Wx; Ma `run` and an interactive prompt, not cancel or list | Wa Ma Mi: B12 (1). The shell per process (`shell`): not built, B12 (2) |
+| A5 | The machine's processes | `list_processes`, `kill_process` | Lx La Wx Ma | Wa Mi: B12 (1) |
+| A6 | Configuration | `get_config`, `set_config_value` | Lx La Wx | `defaultShell`: not built, B12 (2). Wa Ma Mi: B12 (1) |
+| A7 | History | `get_usage_stats`, `get_recent_tool_calls` | Lx La Wx; Ma usage only | Wa Ma Mi: B12 (1) |
+| A8 | A URL read (`read_file` with `isUrl`) | `read_url` | Lx La Wx | Wa Ma Mi: B12 (1) |
+| A9 | Feedback (`give_feedback_to_desktop_commander`) | none | none | B12 (4) |
+| A10 | Views in the chat: file preview with a markdown editor, config editor (MCP Apps and OpenAI Apps SDK keys; `track_ui_event`) | none | none | B12 (3); plugins G3 |
+
+### B. What Desktop Commander's users complained of (ledger §1 to §9)
+
+Each row's acceptance is the ledger's own "Measurable acceptance"; none has been run.
+
+| # | Complaint | Devagotchi's answer today | Proof today | Open |
+|---|---|---|---|---|
+| B1 | Startup and installation eat the host's connection budget (§1) | The installer is separate from launch; the broker needs no network to be ready; `devagotchi diag check` | Install checks on Lx La Wx Ma (CI), Wa without a hub until B12 | 30 cold and 30 warm starts per host, optional network blocked, an interrupted update |
+| B2 | Session changes lose ownership (§2) | The broker owns operations, not the MCP connection; idempotency keys; output cursors; uncertain after a broker crash | Broker tests, `tests/retry_lifecycle.py` | 100 connect, disconnect and reconnect cycles with live jobs |
+| B3 | Windows execution depends on the host's environment (§3) | Explicit executable and argv, the program resolved by `launch/` (PATHEXT), the account's environment with `SystemRoot` kept | Resolver tests on Windows; Wx through a hub | Shell choice B12 (2); Wa Ma Mi B12 (1); the packaged app in real AI clients on each host |
+| B4 | What a client shows differs from what was returned (§4) | One contract per tool, unknown fields refused, byte-bounded pages, one JSON text block per answer (TOK2) | MCP protocol tests; the MCP SDK and Codex on Lx | A client matrix (Claude Desktop, claude.ai, ChatGPT, VS Code) on the same fixtures; text stays complete when views come (B12 (3)) |
+| B5 | Reads leave Windows files locked (§5) | Each change closes its handle before replacing; `file_busy` retries up to 688 ms | File tests on Windows | 1,000 read-then-replace cycles in a long-lived Windows broker, handle count stable |
+| B6 | "Online" while nothing can run (§6) | A machine is online only while its broker answers (B7, increment 334); `machine_inspect` | Hub tests | Fault injection: worker death, stale presence, partition, clock skew |
+| B7 | Devices, conversations and handles need owners (§7) | Every call names its machine and never falls back; an operation belongs to its caller (`take_over` to move it) | hub_probe refusals; broker caller tests | Two machines and two clients at once, isolated and shared |
+| B8 | Unrequested prompts, telemetry and logs (§8) | The broker sends nothing on its own; `telemetry_enabled` takes only 0; no promotion in answers | `deny.toml` limits which crates may make requests | Capture every outbound request and all protocol output from install to shutdown: zero optional calls, zero browser launches |
+| B9 | Wrong refusals with no explanation (§9) | No command-text parser: a broker runs by its policy and exact grants; each refusal has a code and what to do next; approvals bound to exact content | Hub and broker tests | Confirm the approval binding tests cover changed content and target |
+
+### C. The operator's own lessons (ledger §10, §11, 24 October 2026)
+
+| # | Lesson | State |
+|---|---|---|
+| C1 | It adds itself to every AI client on the machine | `devagotchi setup` registers Claude Code, Codex and Claude Desktop (install checks). Cursor and Gemini CLI: not. A claude.ai and ChatGPT directory listing: plugins G6, G9 |
+| C2 | `machines` first, with live status | Built (increment 12) |
+| C3 | Intent verbs; an ungranted program asks for approval | `run`, files, search, interactive operations built; approvals built |
+| C4 | Words written for the model | Built; held to the tool-list budget (TOK3) |
+| C5 | Windows PCs linked by one command | Built (the join line; install checks on Wx) |
+| C6 | An approved root step: the AI asks, the person approves on the phone, it runs and is recorded | **Not built** |
+| C7 | Put and get a large file (a 25 MB build) | **Not built**: `write_file` takes 32 KiB per call |
+| C8 | A CLI sign-in in a terminal, with its link handed to the person's phone or browser | Interactive operations built; the link hand-off **not built** |
+| C9 | `run`: start, wait, output in one call | Built |
+| C10 | A long session picks up new tools (`notifications/tools/list_changed`) | **Not built** |
+| C11 | §10's acceptance: a fresh session asked to "check the disk space on <machine>" uses Devagotchi unprompted | Never run |
+| C12 | §11's acceptance: the evening's work through Devagotchi alone, no SSH, no Desktop Commander | Never run; needs C6, C7, C8, C10 |
 
 ## Step 1: the map (2026-11-16, run on this commit, Linux)
 
