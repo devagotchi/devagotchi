@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import AddMachineView from "./AddMachineView.svelte";
-  import { added, limit, nameTaken, notEnrolled, offline, online, revoked, signedOut, silent, withCode } from "./fixtures.ts";
+  import { added, knowledge, limit, nameTaken, notEnrolled, offline, online, revoked, signedOut, silent, withCode } from "./fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Add a machine",
@@ -11,6 +11,14 @@
 
 <Story name="Choose a system">
   <AddMachineView view={{ kind: "choose" }} onadd={() => {}} />
+</Story>
+
+<Story name="Choose, with the help beside it">
+  <AddMachineView view={{ kind: "choose" }} {knowledge} onadd={() => {}} />
+</Story>
+
+<Story name="Waiting, with a fact">
+  <AddMachineView view={{ kind: "waiting", system: "linux", added, ready: notEnrolled }} {knowledge} />
 </Story>
 
 <Story name="Getting its line">
