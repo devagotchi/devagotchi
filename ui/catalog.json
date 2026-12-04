@@ -850,6 +850,124 @@
       "path": "src/coldlight/primitives/Tooltip/"
     },
     {
+      "name": "DidYouKnow",
+      "level": "block",
+      "summary": "A factoid about how software is made, with its source, and a button for the next one.",
+      "use": "A moment the person waits (a machine joining, a build running) or a quiet corner of a screen: the hub's knowledge entries of `kind: did_you_know` for that screen's domain. Every fact cites where it comes from.",
+      "avoid": "Anything the person needs to do the task in front of them: put it on the page or in a KnowledgeDrop. A fact without a source: the hub refuses those.",
+      "variants": {},
+      "props": [
+        {
+          "name": "heading",
+          "type": "string",
+          "required": true,
+          "description": "The card's heading (\"Did you know?\")."
+        },
+        {
+          "name": "facts",
+          "type": "{ text: string; source: string | null }[]",
+          "required": true,
+          "description": "The facts, in the order to show them. Nothing renders when there are none."
+        },
+        {
+          "name": "start",
+          "type": "number",
+          "description": "Which fact to show first, so a screen can vary it (wraps around)."
+        },
+        {
+          "name": "sourceLabel",
+          "type": "string",
+          "required": true,
+          "description": "The words of the link to a fact's source."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": true,
+          "description": "The words of the button that shows the next fact."
+        }
+      ],
+      "a11y": "A Card with a real heading. The fact is a polite live region, so the next fact is read when the button shows it; the button is only there when there is more than one fact. The source link opens in a new tab.",
+      "example": "<DidYouKnow heading=\"Did you know?\" facts={knowledge.facts(\"machines\")} sourceLabel=\"Source\" nextLabel=\"Another\" />",
+      "path": "src/coldlight/blocks/DidYouKnow/"
+    },
+    {
+      "name": "KnowledgeDrop",
+      "level": "block",
+      "summary": "A short explainer of how development is done, opened beside the thing it is about, with where to read more.",
+      "use": "Beside a control or a step whose why matters (one owner at a time, why one line joins a machine, why a key never reaches the AI): the hub's knowledge entry of `kind: drop`, a heading, a short paragraph and up to four links.",
+      "avoid": "One sentence about a word: use Term. Something every person must read to go on: put it on the page. A fact for the waiting moments: use DidYouKnow.",
+      "variants": {},
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The drop's heading: also the button's words unless `label` is given."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "The explanation: a short paragraph."
+        },
+        {
+          "name": "refs",
+          "type": "{ label: string; href: string }[]",
+          "description": "Where to read more."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "The button's words, when they should differ from the title (\"Why?\")."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true,
+          "description": "The close button's name for a screen reader."
+        },
+        {
+          "name": "align",
+          "type": "'start' | 'end'",
+          "description": "Which edge the panel lines up with (Popover's align)."
+        }
+      ],
+      "a11y": "A Popover: a button that says whether it is open, a panel named by the drop's title that takes focus when it opens, Escape and the close button put focus back. Links open in a new tab and say so to a screen reader through their text.",
+      "example": "<KnowledgeDrop title={drop.title} text={drop.text} refs={drop.refs} closeLabel=\"Close\" />",
+      "path": "src/coldlight/blocks/KnowledgeDrop/"
+    },
+    {
+      "name": "Term",
+      "level": "block",
+      "summary": "A word a person may not know, marked in the text, that explains itself in one sentence on hover, focus or tap.",
+      "use": "A word of the trade on a screen (broker, lease, handoff, permission) whose one-sentence meaning comes from the hub's knowledge (`kind: term`). The word stays readable in the sentence; the meaning is one press away.",
+      "avoid": "More than one sentence, or anything with a link: use KnowledgeDrop. A word the screen's own text already explains. Every word on a screen: mark the few a newcomer would trip on.",
+      "variants": {},
+      "props": [
+        {
+          "name": "word",
+          "type": "string",
+          "required": true,
+          "description": "The word as it reads in the sentence."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "description": "Its meaning: one plain sentence, from the hub's knowledge."
+        },
+        {
+          "name": "placement",
+          "type": "'above' | 'below'",
+          "description": "Which side the meaning appears on (Tooltip's placement)."
+        }
+      ],
+      "a11y": "The word is a button in the text, so keyboard and touch reach it; its meaning is its description (aria-describedby), read by a screen reader with the word whether or not it is showing. It shows on hover, focus and tap, and Escape hides it (Tooltip).",
+      "example": "<p>Its <Term word=\"broker\" text={knowledge.text(\"machines.broker.term\")} /> runs what your AI asks.</p>",
+      "path": "src/coldlight/blocks/Term/"
+    },
+    {
       "name": "ConflictResolver",
       "level": "pattern",
       "summary": "The friendly popup for a change that meets a newer version: keep yours, take the incoming one, or merge both, with a red and green preview before anything is written.",

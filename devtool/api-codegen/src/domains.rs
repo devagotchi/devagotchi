@@ -42,6 +42,10 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
                 .register::<machines::MachineReadyQuery>()
                 .register::<machines::MachineReady>())
         }
+        "knowledge" => {
+            use devagotchi_hub::api::models::knowledge;
+            Ok(specta::Types::default().register::<knowledge::KnowledgeAnswer>())
+        }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
              types for it: add a line registering its model's wire types"

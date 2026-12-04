@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { machinesAdd, machinesReadyGet } from "../../../../api/generated/machines.ts";
 import AddMachineView from "./AddMachineView.svelte";
 import { content } from "./content.ts";
-import { added, limit, nameTaken, notEnrolled, offline, online, revoked, signedOut, silent, withCode } from "./fixtures.ts";
+import { added, knowledge, limit, nameTaken, notEnrolled, offline, online, revoked, signedOut, silent, withCode } from "./fixtures.ts";
 import { pacing, slower } from "./pacing.ts";
 import { meta } from "../meta.ts";
 
@@ -122,5 +122,28 @@ describe("AddMachineView", () => {
 
   it("is a tab of its domain's navigation", () => {
     expect(meta.tabs.add.label).toBeTruthy();
+  });
+  it("explains its words and why one line is enough, from the hub's knowledge", async () => {
+    render(AddMachineView, { view: { kind: "choose" }, knowledge });
+    const broker = screen.getByRole("button", { name: "Broker" });
+    const tip = document.getElementById(broker.getAttribute("aria-describedby") ?? "");
+    expect(tip?.textContent).toBe(knowledge.term("machines.broker.term")?.text);
+    const why = knowledge.drop(content.knowledge.why);
+    await userEvent.click(screen.getByRole("button", { name: why?.title }));
+    expect(screen.getByRole("dialog", { name: why?.title }).textContent).toContain(why?.text);
+  });
+
+  it("offers a sourced fact while it waits", () => {
+    render(AddMachineView, { view: { kind: "waiting", system: "linux", added, ready: notEnrolled }, knowledge });
+    const facts = knowledge.facts(...content.knowledge.factDomains);
+    expect(facts.length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: content.knowledge.factsHeading })).toBeTruthy();
+    expect(screen.getByRole("link", { name: content.knowledge.source }).getAttribute("href")).toMatch(/^https:\/\//);
+  });
+
+  it("works the same with no knowledge: no words, no explainer, no facts", () => {
+    render(AddMachineView, { view: { kind: "waiting", system: "linux", added, ready: notEnrolled } });
+    expect(screen.queryByRole("heading", { name: content.knowledge.factsHeading })).toBeNull();
+    expect(screen.queryByText(content.knowledge.words)).toBeNull();
   });
 });

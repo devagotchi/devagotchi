@@ -35,6 +35,7 @@ pub(super) fn builtin_files() -> Files {
         "content/landing.json",
         "content/messages.json",
         "content/workflows.json",
+        "content/knowledge.json",
         "content/docs.md",
         "content/privacy.md",
         "content/terms.md",
@@ -89,8 +90,9 @@ impl Site {
             }
             let text = read_text(&file)?;
             let merged = match path {
-                // Tokens and messages may give only what they change.
-                "tokens.json" | "content/messages.json" => {
+                // Tokens, messages and knowledge may give only what they change: knowledge
+                // merges entry by entry, by id.
+                "tokens.json" | "content/messages.json" | "content/knowledge.json" => {
                     merge_json(&files.text[path], &text).map_err(|why| format!("{path}: {why}"))?
                 }
                 _ => text,
@@ -105,7 +107,7 @@ impl Site {
                     && !TEXT_FILES.contains(&format!("content/{name}").as_str())
                 {
                     return Err(format!(
-                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, docs.md, privacy.md, terms.md, support.md, llms.md)"
+                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, docs.md, privacy.md, terms.md, support.md, llms.md)"
                     ));
                 }
             }
@@ -159,6 +161,8 @@ impl Site {
             parse_json("content/messages.json", text("content/messages.json"))?;
         let workflows: WorkflowsFile =
             parse_json("content/workflows.json", text("content/workflows.json"))?;
+        let knowledge: crate::knowledge::model::KnowledgeFile =
+            parse_json("content/knowledge.json", text("content/knowledge.json"))?;
         let tokens: style::Tokens = parse_json("tokens.json", text("tokens.json"))?;
         let mut pages = BTreeMap::new();
         for name in PAGES {
@@ -186,6 +190,7 @@ impl Site {
             landing,
             messages,
             workflows,
+            knowledge,
             pages,
             llms,
             assets: loaded,

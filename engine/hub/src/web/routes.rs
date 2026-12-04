@@ -49,6 +49,7 @@ pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
         // Each domain's pages, from its own `web`.
         .merge(crate::identity::web::routes())
         .merge(crate::client_catalog::http::routes())
+        .merge(crate::knowledge::http::routes())
         .merge(crate::agenticff::web::routes())
         .merge(crate::machines::web::routes())
         .merge(crate::catalog::web::routes())

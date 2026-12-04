@@ -31,6 +31,12 @@ terms:
     where: [.ai/patterns/layout.md]
     also: [colocated, "keep it together", "mind map", feature folder]
 
+  - term: knowledge entry
+    plain: "a short piece of help the screens show: a word explained, why a step is done, a sourced fact"
+    means: "an entry of content/knowledge.json keyed <domain>.<topic>.<slug>, of kind term, drop or did_you_know, checked when the site is read and served by knowledge_list"
+    where: [.ai/patterns/knowledge.md, engine/hub/src/knowledge/mod.rs, engine/hub/site/default/content/knowledge.json]
+    also: [knowledge drop, KnowledgeDrop, did you know, DidYouKnow, factoid, tooltip help, term]
+
   - term: front door
     plain: "the one file that tells you what a folder is and what it lets others use"
     means: "a domain's mod.rs: module docs in a fixed order (Owns, Serves, Settings, Depends on), its mod lines, and its pub use"

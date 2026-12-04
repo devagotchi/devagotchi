@@ -4,7 +4,9 @@
 // `machine_ready` write them, on a hub with its own accounts (its lines carry no code).
 
 import { ApiError } from "../../../../api/call.ts";
+import type { KnowledgeEntry } from "../../../../api/generated/knowledge.ts";
 import type { MachineAdded, MachineReady } from "../../../../api/generated/machines.ts";
+import { Knowledge } from "../../../../api/knowledge.ts";
 
 export const added: MachineAdded = {
   name: "desk",
@@ -87,3 +89,69 @@ export const limit = new ApiError(
   "/account",
   403,
 );
+
+/** The entries of the built-in site (`engine/hub/site/default/content/knowledge.json`) this screen names, as `knowledge_list` answers them. */
+export const knowledgeEntries: KnowledgeEntry[] = [
+  {
+    "id": "agenticff.wip.kanban",
+    "domain": "agenticff",
+    "topic": "wip",
+    "kind": "did_you_know",
+    "title": null,
+    "text": "Limits on work in progress come from Kanban, which began in Toyota's factories: cards controlled how much was made at a time.",
+    "refs": [],
+    "source": "https://en.wikipedia.org/wiki/Kanban",
+    "level": "start"
+  },
+  {
+    "id": "machines.broker.term",
+    "domain": "machines",
+    "topic": "broker",
+    "kind": "term",
+    "title": "Broker",
+    "text": "The small program on each machine that runs what your AI asks and keeps a job going even when the AI disconnects.",
+    "refs": [],
+    "source": null,
+    "level": "start"
+  },
+  {
+    "id": "machines.join.one-line",
+    "domain": "machines",
+    "topic": "join",
+    "kind": "drop",
+    "title": "Why one line is enough",
+    "text": "The line holds a code that works once. It installs the program, joins this machine to your account and starts it with the computer. The machine connects out to the hub, so you open no port and share no password.",
+    "refs": [
+      {
+        "label": "Adding machines",
+        "href": "/docs"
+      }
+    ],
+    "source": null,
+    "level": "start"
+  },
+  {
+    "id": "machines.machine.term",
+    "domain": "machines",
+    "topic": "machine",
+    "kind": "term",
+    "title": "Machine",
+    "text": "A computer your AI can work on through this hub: a server, a PC, a laptop or a container.",
+    "refs": [],
+    "source": null,
+    "level": "start"
+  },
+  {
+    "id": "machines.ssh.origin",
+    "domain": "machines",
+    "topic": "ssh",
+    "kind": "did_you_know",
+    "title": null,
+    "text": "SSH was written in 1995 by Tatu Ylönen, after a password-sniffing attack on his university's network.",
+    "refs": [],
+    "source": "https://en.wikipedia.org/wiki/Secure_Shell",
+    "level": "deep"
+  }
+];
+
+export const knowledge = new Knowledge(knowledgeEntries);
