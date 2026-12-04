@@ -12,7 +12,8 @@
 //!   one. They are checked when the site is read ([`service::check`]); a bad one stops the
 //!   start with its id and the reason.
 //! - **Serves:** `GET /api/v1/knowledge` ([`http::KNOWLEDGE_LIST`]), every entry, for the UI's
-//!   `Term`, `KnowledgeDrop` and `DidYouKnow` blocks (`ui/src/coldlight/blocks/`).
+//!   `Term`, `KnowledgeDrop` and `DidYouKnow` blocks (`ui/src/coldlight/blocks/`); mounted
+//!   with the site's other public content (`site/web`), since it is the site's.
 //! - **Settings:** none; the site directory is the hub's `site.dir`.
 //! - **Depends on:** `site` for the loaded content and its link rule (`safe_href`),
 //!   `devagotchi-contracts` for what an endpoint is.

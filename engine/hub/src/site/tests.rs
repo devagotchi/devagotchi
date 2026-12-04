@@ -65,13 +65,6 @@ fn everything(site: &Site) -> Vec<(String, String)> {
     out.push(("email".into(), format!("{subject}\n{body}")));
     let (title, steps) = site.welcome("https://hub.example.org");
     out.push(("welcome".into(), format!("{title}\n{steps}")));
-    // What the UI explains beside the product (`content/knowledge.json`).
-    for entry in crate::knowledge::service::answer(&site.knowledge).entries {
-        out.push((
-            format!("knowledge {}", entry.id),
-            format!("{}\n{}", entry.title.unwrap_or_default(), entry.text),
-        ));
-    }
     // What early access and plans say: to an AI, on the account page, in the email.
     let access = &site.messages.access;
     out.push((

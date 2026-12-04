@@ -29,6 +29,15 @@ fn the_built_in_knowledge_checks_out_and_covers_each_kind() {
 }
 
 #[test]
+fn the_built_in_entries_name_no_brand_so_a_white_labelled_site_shows_none() {
+    let site = crate::site::tests::neutral();
+    for entry in service::answer(&site.knowledge).entries {
+        let words = format!("{}\n{}", entry.title.unwrap_or_default(), entry.text);
+        crate::site::tests::assert_no_brand(&format!("knowledge {}", entry.id), &words);
+    }
+}
+
+#[test]
 fn a_site_adds_and_replaces_entries_one_by_one_by_id() {
     let dir = neutral_copy();
     std::fs::write(
