@@ -21,10 +21,6 @@ install, not a production promotion. The gap that is still open is in
 - **The Windows one line with GitHub's CLI installed.** When `gh` was installed but not signed
   in, its complaint stopped the install under Windows PowerShell 5.1; the provenance check is
   best effort again, as on Linux and macOS (increment 336).
-- **`run` through a hub on a Windows machine.** A command a person's AI ran through the hub
-  under an approved access grant started PowerShell with an empty environment, and Windows
-  PowerShell cannot start without `SystemRoot`: no such command ever ran. Such a job now gets
-  only the system's own variables and search path, never the account's (increment 336).
 - **The Windows one line no longer keeps whoever ran it waiting.** The broker and link it
   starts held the pipes of the command that ran the line, so an AI tool running it and reading
   its output waited for ever. They now start through the shell and hold nothing of the

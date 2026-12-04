@@ -94,8 +94,6 @@ pub(crate) async fn run_job(
     command.args(&spec.args).current_dir(&spec.cwd);
     if !spec.account_environment {
         command.env_clear();
-        // Only what the system needs to start a program (Windows: SystemRoot and its kin).
-        command.envs(platform::system_environment());
     }
     let mode = spec
         .interactive
