@@ -16,7 +16,7 @@ export const meta = {
     { name: "nextLabel", type: "string", required: true, description: "The words of the button that shows the next fact." },
   ],
   a11y:
-    "A Card with a real heading. The fact is a polite live region, so the next fact is read when the button shows it; the button is only there when there is more than one fact. The source link opens in a new tab.",
+    "A Card with a real heading. The fact is a polite live region, so the next fact is read when the button shows it; the source link and then the button follow it in reading and Tab order, and the button is only there when there is more than one fact. The source link opens in a new tab.",
   example:
     '<DidYouKnow heading="Did you know?" facts={knowledge.facts("machines")} sourceLabel="Source" nextLabel="Another" />',
 } as const satisfies ComponentMeta;

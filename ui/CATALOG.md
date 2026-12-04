@@ -469,7 +469,7 @@ A factoid about how software is made, with its source, and a button for the next
 | `sourceLabel` (required) | `string` | The words of the link to a fact's source. |
 | `nextLabel` (required) | `string` | The words of the button that shows the next fact. |
 
-**Accessibility:** A Card with a real heading. The fact is a polite live region, so the next fact is read when the button shows it; the button is only there when there is more than one fact. The source link opens in a new tab.
+**Accessibility:** A Card with a real heading. The fact is a polite live region, so the next fact is read when the button shows it; the source link and then the button follow it in reading and Tab order, and the button is only there when there is more than one fact. The source link opens in a new tab.
 
 #### KnowledgeDrop
 

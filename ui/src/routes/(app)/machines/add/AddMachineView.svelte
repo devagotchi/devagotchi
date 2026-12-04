@@ -129,7 +129,7 @@
         <Button type="submit" tone="accent" emphasis="solid" busy={view.adding} disabled={!system || name.trim() === ""}>
           {view.adding ? content.choose.adding : content.choose.submit}
         </Button>
-        {#if why}<KnowledgeDrop title={why.title} text={why.text} refs={why.refs} closeLabel={content.knowledge.close} />{/if}
+        {#if why}<KnowledgeDrop title={why.title} text={why.text} refs={why.refs} closeLabel={content.knowledge.close} align="end" />{/if}
       </div>
     </form>
   {:else if view.kind === "refused"}

@@ -20,22 +20,31 @@
 
 {#if fact}
   <Card title={heading} headingLevel={2}>
-    {#snippet actions()}
+    <p class="fact" aria-live="polite">{fact.text}</p>
+    <div class="foot">
+      {#if fact.source}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a fact's source, from the hub's knowledge -->
+        <a class="source" href={fact.source} target="_blank" rel="noopener">{sourceLabel}</a>
+      {/if}
       {#if facts.length > 1}
         <Button emphasis="quiet" onclick={() => (shown += 1)}>{nextLabel}</Button>
       {/if}
-    {/snippet}
-    <p class="fact" aria-live="polite">{fact.text}</p>
-    {#if fact.source}
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a fact's source, from the hub's knowledge -->
-      <a class="source" href={fact.source} target="_blank" rel="noopener">{sourceLabel}</a>
-    {/if}
+    </div>
   </Card>
 {/if}
 
 <style>
   .fact {
     margin: 0;
+  }
+
+  /* The source on the left, the next fact on the right: read, check, move on. */
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cl-space-xs);
   }
 
   .source {
