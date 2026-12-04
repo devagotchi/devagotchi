@@ -144,10 +144,11 @@ function Stop-Ours([string]$Role, [string]$Note) {
         $_.CommandLine -and $_.CommandLine -cmatch $pattern
     })
     # The HKCU Run entries start a role through a powershell wrapper that holds its log open
-    # for `2>>`; it must be gone too, or the restart below cannot reuse the log.
+    # for `2>>`, and Start-Ready through `cmd /c ... 2>`; they must be gone too, or the restart
+    # below cannot reuse the log.
     $exePath = [regex]::Escape((Join-Path $Root 'current\devagotchi.exe'))
     $wrappers = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-        ($_.Name -eq 'powershell.exe' -or $_.Name -eq 'pwsh.exe') -and $_.ProcessId -ne $PID -and
+        ($_.Name -eq 'powershell.exe' -or $_.Name -eq 'pwsh.exe' -or $_.Name -eq 'cmd.exe') -and $_.ProcessId -ne $PID -and
         $_.CommandLine -and $_.CommandLine -match "(?i)$exePath" -and $_.CommandLine -cmatch $pattern
     })
     foreach ($process in $ours) {
@@ -196,20 +197,47 @@ function Reset-Log([string]$LogPath) {
 
 # Starts a hidden process with stderr to a fresh log and waits for its ready line. Returns
 # the process, the ready line and the log it wrote (normally $LogPath; see Reset-Log).
+#
+# It starts through the shell (ShellExecute), which hands the new process none of this
+# PowerShell's handles. Start-Process with a redirect gave the program the pipes of whoever
+# runs this script, so an AI tool running the one line and reading its output waited for ever
+# on the broker that held them; clearing the handles' inherit flag first did not stop that.
+# cmd /c writes the program's stderr to the log, as the redirect did, and ends when it ends.
 function Start-Ready([string]$Exe, [string[]]$Arguments, [string]$WorkDir, [string]$LogPath, [string]$Pattern, [string]$What) {
     $LogPath = Reset-Log $LogPath
-    $started = Start-Process -FilePath $Exe -ArgumentList $Arguments -WorkingDirectory $WorkDir -WindowStyle Hidden `
-        -RedirectStandardError $LogPath -PassThru
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = Join-Path $env:SystemRoot 'System32\cmd.exe'
+    $info.Arguments = '/d /s /c " "' + $Exe + '" ' + ($Arguments -join ' ') + ' 2> "' + $LogPath + '" "'
+    $info.WorkingDirectory = $WorkDir
+    $info.UseShellExecute = $true
+    $info.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+    $shell = [System.Diagnostics.Process]::Start($info)
     for ($i = 0; $i -lt 150; $i++) {
         Start-Sleep -Milliseconds 100
-        if ($started.HasExited) { break }
+        if ($shell.HasExited) { break }
         if (Test-Path $LogPath) {
             $line = Get-Content $LogPath -ErrorAction SilentlyContinue | Where-Object { $_ -match $Pattern } | Select-Object -First 1
-            if ($line) { return @{ Process = $started; Line = $line; Log = $LogPath } }
+            if ($line) {
+                # The program itself (cmd's child of its name, not its console host), for its
+                # pid; cmd if it cannot be found.
+                $name = Split-Path -Leaf $Exe
+                $program = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($shell.Id) AND Name = '$name'" -ErrorAction SilentlyContinue |
+                    Select-Object -First 1
+                $process = if ($program) { Get-Process -Id $program.ProcessId -ErrorAction SilentlyContinue }
+                if (-not $process) { $process = $shell }
+                return @{ Process = $process; Line = $line; Log = $LogPath }
+            }
         }
     }
     Get-Content $LogPath -ErrorAction SilentlyContinue | Write-Host
-    if ($started.HasExited) { $status = "exited with $($started.ExitCode)" } else { $status = 'still running, no ready line'; Stop-Process -Id $started.Id -Force }
+    if ($shell.HasExited) {
+        $status = "exited with $($shell.ExitCode)"
+    } else {
+        $status = 'still running, no ready line'
+        Get-CimInstance Win32_Process -Filter "ParentProcessId = $($shell.Id)" -ErrorAction SilentlyContinue |
+            ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Stop-Process -Id $shell.Id -Force -ErrorAction SilentlyContinue
+    }
     throw "$What did not report ready ($status); see $LogPath"
 }
 
@@ -301,8 +329,13 @@ if ($BinDir) {
         if ($expected -ne $actual) { throw "checksum mismatch for ${zip}: expected $expected, got $actual" }
         Write-Host "    sha256 ok: $zip"
         if (-not $ArtifactDir -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+            # Best effort, as in install-devagotchi.sh: a gh that is not signed in says so on
+            # stderr, which Windows PowerShell 5.1 turns into a terminating error under 'Stop'.
+            $ErrorActionPreference = 'Continue'
             & gh attestation verify (Join-Path $download $zip) --repo $Repo *> $null
-            if ($LASTEXITCODE -eq 0) { Write-Host "    provenance verified: $zip" } else { Write-Host "    (provenance not verified for $zip)" }
+            $verified = $LASTEXITCODE -eq 0
+            $ErrorActionPreference = 'Stop'
+            if ($verified) { Write-Host "    provenance verified: $zip" } else { Write-Host "    (provenance not verified for $zip)" }
         }
         $unpack = Join-Path $download $app
         Expand-Archive -Force -Path (Join-Path $download $zip) -DestinationPath $unpack

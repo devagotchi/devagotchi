@@ -35,9 +35,19 @@ def shown(body) -> str:
     return text[:4000]
 
 
-def check(holds, what: str, body=None) -> None:
-    """PASS `what`, or stop the journey with FAIL, `what` and the failing answer."""
+# The failures of checks marked `soft`: the journey went on past them, and fails at its end.
+SOFT_FAILURES: list[str] = []
+
+
+def check(holds, what: str, body=None, soft: bool = False) -> None:
+    """PASS `what`, or FAIL with `what` and the failing answer: the journey stops there, or, for
+    a `soft` check that later steps do not need, goes on and fails at its end, so one run shows
+    every such failure."""
     if not holds:
+        if soft:
+            SOFT_FAILURES.append(what)
+            print(f"FAIL {what} (the journey goes on)\n{shown(body)}", flush=True)
+            return
         raise Failed(f"{what}\n{shown(body)}")
     print(f"PASS {what}", flush=True)
 
@@ -143,7 +153,8 @@ def tools(ai, browser, machine: str) -> None:
           {"hits": hits, "listed": listed, "stopped": stopped})
 
     # run: the output and exit code in one answer.
-    ran = use("run", command="echo journey-run")
+    # Up to 50 s: a first PowerShell in a new profile on Windows starts slowly.
+    ran = use("run", command="echo journey-run", wait_seconds=50)
     check(ran.get("exit_code") == 0 and "journey-run" in ran.get("output", ""), "run answers with output and exit code", ran)
 
     # An interactive operation waits at its prompt, then finishes on the answer typed.

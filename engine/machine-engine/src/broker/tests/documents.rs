@@ -420,6 +420,7 @@ fn the_render_child_these_tests_start() {
         "spin" => loop {
             std::hint::spin_loop();
         },
+        #[cfg(not(target_os = "macos"))]
         "allocate" => {
             // Eight times the cap the test sets: refused under it (the allocation fails and
             // the process aborts), and only reserved, never touched, if the cap were missing.
@@ -427,6 +428,19 @@ fn the_render_child_these_tests_start() {
                 (MIN_RENDER_MEMORY_MIB * 8 * 1024 * 1024) as usize,
             ));
             println!("allocated {} bytes", held.capacity());
+        }
+        // macOS caps the memory in use, not the address space (bounded/macos.rs): this child
+        // uses what it takes, 16 MiB at a time, up to eight times the cap, and is killed on
+        // the way.
+        #[cfg(target_os = "macos")]
+        "allocate" => {
+            let mut held = Vec::new();
+            for _ in 0..(MIN_RENDER_MEMORY_MIB * 8 / 16) {
+                let mut chunk = vec![0u8; 16 * 1024 * 1024];
+                chunk.fill(0xa5);
+                held.push(std::hint::black_box(chunk));
+            }
+            println!("allocated {} chunks", held.len());
         }
         other => panic!("{MODE}={other} is not a mode"),
     }

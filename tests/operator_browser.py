@@ -72,11 +72,11 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(NoRedirect)
 
 
-def call(url: str, data=None, headers=None, method=None):
+def call(url: str, data=None, headers=None, method=None, timeout: float = 15):
     """One HTTP request, redirects not followed: status, headers, body."""
     request = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
     try:
-        with OPENER.open(request, timeout=15) as answer:
+        with OPENER.open(request, timeout=timeout) as answer:
             return answer.status, answer.headers, answer.read().decode()
     except urllib.error.HTTPError as refused:
         return refused.code, refused.headers, refused.read().decode()

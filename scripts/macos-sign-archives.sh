@@ -50,7 +50,13 @@ for archive in "$dir"/*-apple-darwin.tar.xz; do
     mv -f "$archive.new" "$archive"
     rm -rf "$work" "$work.entries" "$work.files"
     new=$(shasum -a 256 "$archive" | cut -d' ' -f1)
-    sed "s/^[0-9A-Fa-f]*/$new/" "$archive.sha256" > "$archive.sha256.new" && mv -f "$archive.sha256.new" "$archive.sha256"
+    # Only the line that names the old checksum: dist's .sha256 ends with a blank line, and a
+    # pattern that also matches an empty start wrote the new checksum there a second time.
+    sed "s/^$old/$new/" "$archive.sha256" > "$archive.sha256.new" && mv -f "$archive.sha256.new" "$archive.sha256"
+    named=$(cut -d' ' -f1 < "$archive.sha256" | tr 'A-F' 'a-f' | grep .) || true
+    if [ "$named" != "$new" ]; then
+        die "$name.sha256 does not name $new alone after signing"
+    fi
     for manifest in "$@"; do
         [ -f "$manifest" ] || continue
         sed "s/$old/$new/g" "$manifest" > "$manifest.new" && mv -f "$manifest.new" "$manifest"

@@ -89,7 +89,10 @@ impl RemoteRequest {
     /// link's pool, the broker's IPC client) adds this to its deadline.
     pub fn held_for(&self) -> std::time::Duration {
         match self {
-            Self::Execute { request, .. } => request.held_for(),
+            // An observation carries a wait too (`run`'s operation_wait, a hub user's): every
+            // hop waits for it as for an executed one, or an answer at its own limit loses the
+            // race against the bare IPC deadline (`ipc_timeout` on a command slower than that).
+            Self::Execute { request, .. } | Self::Observe { request, .. } => request.held_for(),
             Self::ExecuteFiles { invocation, .. } => invocation.held_for(),
             Self::Capabilities {}
             | Self::FileCapabilities {}
@@ -98,9 +101,37 @@ impl RemoteRequest {
             | Self::Prepare { .. }
             | Self::Refresh { .. }
             | Self::Status { .. }
-            | Self::Observe { .. }
             | Self::Control { .. }
             | Self::Interrupt { .. } => std::time::Duration::ZERO,
+        }
+    }
+
+    /// Its action's wire name (`prepare`, `execute`, …), for the broker's log.
+    pub fn action(&self) -> &'static str {
+        match self {
+            Self::Capabilities {} => "capabilities",
+            Self::FileCapabilities {} => "file_capabilities",
+            Self::PrepareFiles { .. } => "prepare_files",
+            Self::ExecuteFiles { .. } => "execute_files",
+            Self::FinishFiles { .. } => "finish_files",
+            Self::Prepare { .. } => "prepare",
+            Self::Execute { .. } => "execute",
+            Self::Refresh { .. } => "refresh",
+            Self::Status { .. } => "status",
+            Self::Observe { .. } => "observe",
+            Self::Control { .. } => "control",
+            Self::Interrupt { .. } => "interrupt",
+        }
+    }
+
+    /// The machine request it carries (`operation_start`, `operation_wait`, …), if any.
+    pub fn carried(&self) -> Option<&'static str> {
+        match self {
+            Self::Prepare { request, .. }
+            | Self::Execute { request, .. }
+            | Self::Observe { request, .. }
+            | Self::Control { request, .. } => Some(request.method()),
+            _ => None,
         }
     }
 }

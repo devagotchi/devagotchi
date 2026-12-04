@@ -39,6 +39,17 @@ install, not a production promotion. The gap that is still open is in
 
 ### Fixed after the merge (increment 335, B9)
 
+- **The Windows one line with GitHub's CLI installed.** When `gh` was installed but not signed
+  in, its complaint stopped the install under Windows PowerShell 5.1; the provenance check is
+  best effort again, as on Linux and macOS (increment 336).
+- **A command slower than 5 seconds, run through a hub under an access grant.** Waiting for
+  its result timed out (`ipc_timeout`) on every system: the wait's own time was added to
+  every hop's deadline for a started command but not for one being watched. A watched wait
+  now gets it too (increment 336).
+- **The Windows one line no longer keeps whoever ran it waiting.** The broker and link it
+  starts held the pipes of the command that ran the line, so an AI tool running it and reading
+  its output waited for ever. They now start through the shell and hold nothing of the
+  caller's (increment 336).
 - **The Windows one line installs.** `irm https://github.com/devagotchi/devagotchi/releases/latest/download/install-devagotchi.ps1 | iex`
   stopped before doing anything ("The attribute cannot be added because variable ExecPolicy
   ... would no longer be valid"); `-ExecPolicy` is now checked after the parameters.
