@@ -204,9 +204,11 @@ def lasts(psql: str, token: str, hours: int) -> bool:
 
 def step_install(args, work, env, release):
     print("== 1. install: the one line, into a throwaway home", flush=True)
-    line, done, asked = setup.install(release, env, work)
+    line, done, asked, held = setup.install(release, env, work)
     print(f"--- {line}: exit {done.returncode}", done.stdout[-6000:], done.stderr[-3000:], sep="\n", flush=True)
     check(done.returncode == 0, "the install line finishes", done.stderr[-3000:])
+    check(not held, "nothing the line left running holds its output (an AI tool reading it is not kept waiting)",
+          "a process the install started still holds the line's stdout or stderr pipe")
     archives = [p for p in asked if p.startswith("/devagotchi-")]
     check(archives and all(p.startswith(f"/devagotchi-{args.triple}.") for p in archives)
           and "/SHA256SUMS" in asked, f"it fetched this machine's archive ({args.triple}) and SHA256SUMS", asked)

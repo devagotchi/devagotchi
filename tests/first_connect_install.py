@@ -152,11 +152,31 @@ def install(release: Path, env: dict, work: Path):
     published = readme_line(ROOT / "README.md",
                             "install-devagotchi.ps1" if WINDOWS else "install-devagotchi.sh")
     line = published.replace(RELEASE, base)
-    done = subprocess.run(shell(line, work, "install-line"),
-                          env={**env, "DEVAGOTCHI_DOWNLOAD_URL": base.rstrip("/")},
-                          stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
-                          errors="replace", timeout=600)
-    return line, done, list(asked)
+    # Read as an AI tool reads a command it ran: its output through pipes, until they close.
+    # A process the line leaves running must not hold them, or that tool waits for ever; so
+    # the line's own end is waited for, then its pipes for a short while, and a pipe still open
+    # is reported (`held`) instead of hanging this journey.
+    argv = shell(line, work, "install-line")
+    process = subprocess.Popen(argv, env={**env, "DEVAGOTCHI_DOWNLOAD_URL": base.rstrip("/")},
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, encoding="utf-8", errors="replace")
+    said = {"stdout": [], "stderr": []}
+    readers = [threading.Thread(target=lambda name, stream: said[name].append(stream.read()),
+                                args=(name, getattr(process, name)), daemon=True)
+               for name in ("stdout", "stderr")]
+    for reader in readers:
+        reader.start()
+    try:
+        process.wait(timeout=600)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+    for reader in readers:
+        reader.join(timeout=30)
+    held = any(reader.is_alive() for reader in readers)
+    done = subprocess.CompletedProcess(argv, process.returncode, "".join(said["stdout"]),
+                                       "".join(said["stderr"]))
+    return line, done, list(asked), held
 
 
 class Running:
