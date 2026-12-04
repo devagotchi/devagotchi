@@ -11,6 +11,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -51,8 +52,14 @@ def main():
     args = parser.parse_args()
     assert os.environ.get("DEVAGOTCHI_HUB_STORAGE_URL", "").startswith(("postgres://", "postgresql://")), "disposable PostgreSQL required"
     binary = str(Path(args.devagotchi).resolve())
-    with tempfile.TemporaryDirectory(prefix="dvg-file-access-") as temporary:
-        work = Path(temporary)
+    # On macOS under /tmp, as tests/first_connect.py does: the broker's Unix socket lives in its
+    # state directory, and a path under macOS's temporary folder (/var/folders/...) is past the
+    # 104 bytes a socket path may be.
+    macos = sys.platform == "darwin"
+    with tempfile.TemporaryDirectory(prefix="dvg-fa-", dir="/tmp" if macos else None) as temporary:
+        # Resolved, as tests/e2e.py does: macOS's /tmp and /var are symbolic links into
+        # /private, and the broker refuses a state directory with a symbolic-link ancestor.
+        work = Path(temporary).resolve()
         port = free_port()
         url = f"http://localhost:{port}"
         config, state = work / "hub.json", work / "hub-state"

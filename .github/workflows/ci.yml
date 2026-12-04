@@ -176,28 +176,31 @@ jobs:
   e2e:
     # The built binaries, end to end: broker, stdio adapter, hub over HTTP MCP.
     # Unix socket on Linux and macOS, named pipe on Windows; same probes (tests/e2e.py).
-    # macos-15 (Apple silicon, MAC8) runs the broker and adapter probes (--no-hub) and the
-    # concurrent file mutations; its hub and link are host-install's macOS leg.
+    # Every kind of machine a person connects runs every Desktop Commander tool through a hub
+    # (tests/hub_probe.py, from e2e.py, and the file journey): Linux x64 and Arm64, Windows
+    # x64 and Arm64, macOS on Apple silicon (macos-15) and Intel (macos-15-intel). The hub runs
+    # beside the machine here only because a job has one runner; a person's hub is Linux.
     # Last, the solo journey (tests/first_connect.py, plugins F7): the one install line into a
     # throwaway home, a client signing in and choosing its session, the session's end enforced,
     # a machine added with the code-free line, Desktop Commander's tools and documents through
-    # the hub, and the token numbers; on every leg with a Postgres (not windows-11-arm).
+    # the hub, and the token numbers; on every leg.
     name: e2e (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15"]') }}
+        os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15", "macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
-    # The journey's two installs and its tools add minutes to the longest leg (ubuntu-24.04).
-    timeout-minutes: 40
+    # The journey's two installs and its tools add minutes to every leg; Arm64 Windows and
+    # Intel macOS are the slowest runners.
+    timeout-minutes: 60
     env:
       # Every hub these probes start keeps accounts and boards in Postgres (docs/adr/0001),
       # and a database holds one hub (migration 0007): a throwaway server on Linux
       # (tests/throwaway_postgres.sh), the runner image's own PostgreSQL on windows-2022 and
-      # windows-2025 (installed, disabled, user postgres/root), with an empty database under
-      # it for each step's hubs. windows-11-arm has none, so it runs the broker and adapter
-      # only; macos-15 runs those without a hub, and the journey on Homebrew's Postgres
-      # (tests/throwaway_postgres.sh, the same address as Linux's).
+      # windows-2025 (installed, disabled, user postgres/root), PostgreSQL 17 from Chocolatey
+      # on windows-11-arm (whose image has none; the x64 build, under emulation, with the
+      # same user and password), and Homebrew's on macOS (tests/throwaway_postgres.sh, the
+      # same address as Linux's), with an empty database under it for each step's hubs.
       DEVAGOTCHI_PG: ${{ (startsWith(matrix.os, 'ubuntu') || startsWith(matrix.os, 'macos')) && 'postgres://postgres@127.0.0.1:55432' || 'postgres://postgres:root@127.0.0.1:5432' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -209,7 +212,6 @@ jobs:
         with:
           python-version: "3.13"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: matrix.os != 'windows-11-arm'
         with:
           node-version: 22
           cache: npm
@@ -219,7 +221,6 @@ jobs:
       # it: every hub these probes start serves it with no directory named. No dependency runs
       # an install script (ui.yml).
       - name: The UI's build, embedded in the binary
-        if: matrix.os != 'windows-11-arm'
         working-directory: ui
         shell: bash
         run: |
@@ -229,16 +230,32 @@ jobs:
       - name: Start a throwaway Postgres
         if: runner.os == 'Linux'
         run: tests/throwaway_postgres.sh file_access e2e claim passkey device_login operator analytics workflow first_connect app android clients orgs journey
-      - name: Start a throwaway Postgres (macOS, the journey)
+      - name: Start a throwaway Postgres (macOS)
         if: runner.os == 'macOS'
-        run: tests/throwaway_postgres.sh journey
+        run: tests/throwaway_postgres.sh file_access e2e journey
       - name: Start the runner's PostgreSQL service
         if: matrix.os == 'windows-2022' || matrix.os == 'windows-2025'
         shell: pwsh
         run: |
           Get-Service postgresql* | Set-Service -StartupType Manual
           Get-Service postgresql* | Start-Service
-          & "$env:PGBIN\pg_isready.exe" -h 127.0.0.1 -p 5432
+      - name: Install PostgreSQL (windows-11-arm)
+        if: matrix.os == 'windows-11-arm'
+        shell: pwsh
+        run: |
+          choco install postgresql17 --version 17.12.3 -y --no-progress --params '/Password:root /Port:5432'
+          if ($LASTEXITCODE -ne 0) { throw "installing PostgreSQL 17 failed" }
+          "PGBIN=$env:ProgramFiles\PostgreSQL\17\bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: The hubs' databases (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($try in 1..60) {
+            & "$env:PGBIN\pg_isready.exe" -h 127.0.0.1 -p 5432
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($try -eq 60) { throw "PostgreSQL does not answer on 127.0.0.1:5432" }
+            Start-Sleep -Seconds 1
+          }
           $env:PGPASSWORD = 'root'
           foreach ($db in 'file_access', 'e2e', 'install', 'install_join', 'install_update', 'journey') {
             & "$env:PGBIN\createdb.exe" -h 127.0.0.1 -p 5432 -U postgres $db
@@ -256,7 +273,7 @@ jobs:
           DEVAGOTCHI_TEST_REQUIRE_POSTGRES: "1"
           DEVAGOTCHI_TEST_REQUIRE_UI: "1"
       - name: Account-backed file journey
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os != 'windows-11-arm' && runner.os != 'macOS') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python tests/file_access_journey.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}"
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/file_access
@@ -278,11 +295,9 @@ jobs:
       # e2e.py runs the hub, broker, link and sign-in probes; on Linux, machine_update from
       # ci-a to ci-b. The hub's own OAuth (DCR, PKCE) is tests/clients_oauth.py, below.
       - run: python tests/e2e.py --bin-dir target/debug
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Windows' && matrix.os != 'windows-11-arm') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os != 'Linux') }}
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/e2e
-      - run: python tests/e2e.py --bin-dir target/debug --no-hub
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-11-arm' || runner.os == 'macOS') }}
       # The export of board events to ClickHouse, stopped and started mid-run (R1 step 9).
       - name: Start a throwaway ClickHouse
         if: ${{ !cancelled() && steps.build.outcome == 'success' && (runner.os == 'Linux') }}
@@ -334,20 +349,12 @@ jobs:
       # then use exactly the registered command. PowerShell 7 on 2025 and on Arm64
       # (windows-11-arm), 5.1 on 2022.
       - name: Windows installer (PowerShell 7)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-2025') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-2025' || matrix.os == 'windows-11-arm') }}
         shell: pwsh
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/install
           DEVAGOTCHI_HUB_JOIN_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/install_join
           DEVAGOTCHI_HUB_UPDATE_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/install_update
-        run: ./deploy/windows/ci-install-check.ps1
-      # No Postgres on the Arm64 image: the installer, broker and uninstall are checked; the
-      # script skips the hub, link and join parts when the storage URL is empty.
-      - name: Windows installer (PowerShell 7, Arm64, no hub)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-11-arm') }}
-        shell: pwsh
-        env:
-          DEVAGOTCHI_HUB_STORAGE_URL: ''
         run: ./deploy/windows/ci-install-check.ps1
       - name: Windows installer (Windows PowerShell 5.1)
         if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'windows-2022') }}
@@ -362,7 +369,7 @@ jobs:
       # psql is the runner's (PGBIN on Windows, the server packages' on Linux, Homebrew's on
       # macOS), to move a session's end into the past.
       - name: The solo journey (install, connect, add a machine, tools, tokens)
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os != 'windows-11-arm') }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python tests/first_connect.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}"
         env:
           DEVAGOTCHI_HUB_STORAGE_URL: ${{ env.DEVAGOTCHI_PG }}/journey
