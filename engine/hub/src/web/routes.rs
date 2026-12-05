@@ -53,13 +53,13 @@ pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
         .merge(crate::catalog::web::routes())
         .merge(crate::connections::http::routes())
         .merge(crate::input::http::routes())
+        .merge(crate::feedback::http::routes())
         .merge(crate::settings::web::routes())
         .merge(crate::tenancy::web::routes())
         .merge(crate::ops::web::routes())
         .merge(crate::notify::web::routes())
         .merge(crate::site::web::routes())
-        // The one-tap link that links an account to the site's network (`offers/web.rs`).
-        .merge(crate::offers::web::routes())
+        .merge(crate::offers::web::routes()) // the one-tap link to the site's network
         // A workflow's link (`workflows/web`).
         .route("/go/{token}", get(workflow::page))
         .route("/go/{token}/status", get(workflow::status))

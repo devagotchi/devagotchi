@@ -161,7 +161,7 @@ fn plain<T>(result: Result<T, Json<BridgeError>>) -> devagotchi_contracts::Bridg
 impl Hub {
     #[tool(
         name = "workflow_list",
-        description = "Setups this hub walks the user through with one link they open, no sign-in: a Linux server, a Windows PC or laptop, their phone for approvals, another AI app (Claude, ChatGPT or Codex, Grok, Cursor), or everything to get started. Use it, then workflow_start, when the user asks to connect or set up a machine, phone or AI app. available false: tell them its `why` plainly, and offer no workaround.",
+        description = "Setups this hub walks the user through with one link, no sign-in: a Linux server, a Windows PC, their phone for approvals, another AI app, or everything to start. Use it, then workflow_start, when the user asks to set up a machine, phone or AI app. available false: tell them its `why`, and offer no workaround.",
         title = "What I can set up for you",
         annotations(
             title = "What I can set up for you",
@@ -211,7 +211,7 @@ impl Hub {
 
     #[tool(
         name = "workflow_start",
-        description = "Start a workflow from workflow_list and get the one link that does it: no sign-in, no account. On the page the user picks their machine's OS and pastes the one line it shows there; the hub ticks each step it sees done. Give them `link` and `intro`, say it works until `expires_at`, then call workflow_wait. The link is like a password. If you can run commands on their computer, use machine_add.",
+        description = "Start a workflow from workflow_list: one link, no sign-in. On its page the user picks their OS and pastes the line shown; the hub ticks each step done. Give them `link` and `intro`, say it works until `expires_at`, then workflow_wait. The link is like a password. If you can run commands on their computer, use machine_add.",
         title = "Start a setup for the user",
         annotations(
             title = "Start a setup for the user",
@@ -239,7 +239,7 @@ impl Hub {
 
     #[tool(
         name = "workflow_status",
-        description = "Where a workflow you started stands: each step done, current, pending or unavailable, with what the hub sees in `fact` (`nas is online`). Use it to resume, or when the user says they did something; to follow along, workflow_wait. An unavailable step says `why`: tell the user plainly. When state is completed, carry on with what the user asked: a machine it added is in `machines`.",
+        description = "Where a workflow you started stands: each step done, current, pending or unavailable, with what the hub sees in `fact`. Use it to resume or when the user says they did something; to follow along, workflow_wait. An unavailable step says `why`: tell the user. Completed: carry on; a machine it added is in `machines`.",
         title = "Check a setup",
         annotations(
             title = "Check a setup",
@@ -266,7 +266,7 @@ impl Hub {
 
     #[tool(
         name = "workflow_wait",
-        description = "Wait until a workflow you started changes (a step done, the link expiring) or timeout_seconds (1 to 60, default 50) pass, then return where it stands, changed true when something moved. Use it after giving the user the link and after each change, instead of calling workflow_status repeatedly. A wait that times out returns changed false: wait again, or ask the user how it is going.",
+        description = "Wait until a workflow you started changes (a step done, the link expiring) or timeout_seconds (1 to 60, default 50) pass; changed true when something moved. Use it after giving the user the link and after each change, not workflow_status in a loop. changed false: wait again, or ask the user how it is going.",
         title = "Wait for the user's next step",
         annotations(
             title = "Wait for the user's next step",

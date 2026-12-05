@@ -92,7 +92,7 @@ remote file access 2 (or 3 for the Excel tools, 4 for the Word tools) is never s
 | `kill_process` | Kill a process by pid | `kill_process` | Present on an account broker. Refuses the broker and a job's root (that one is `operation_cancel`) |
 | `get_usage_stats` | Success, failure and timing, from a local history file | `get_usage_stats` | Counts by tool and failure. Locally, this MCP connection. Through a hub, the caller's audit. Not Desktop Commander's file |
 | `get_recent_tool_calls` | Recent calls with arguments and output | `get_recent_tool_calls` | Tool, target, outcome, and arguments (1 KiB) and output (2 KiB) with secrets redacted by rule (`interfaces/mcp/src/recent.rs`), at most 64 KiB of them per answer; `since` (RFC 3339). Locally the connection's newest 1000 calls; through a hub the audit, with arguments and output only from that hub process's memory of its newest 1000 calls |
-| `give_feedback_to_desktop_commander` | Open a feedback form with usage attached | — | Missing. There is no product-feedback tool |
+| `give_feedback_to_desktop_commander` | Open a feedback form with usage attached | `give_feedback` | The same action as the hub's `/feedback` page (`feedback_get`): a summary of the hub and the person's own calls for 7 days, which they edit, and a button that opens the owner's address (a new GitHub issue by default, an email or a web form) with it. The tool and the hub send nothing; the person's browser does |
 | `track_ui_event` (handled, not listed in `tools/list`) | Widget telemetry | — | Missing. There is no MCP-Apps UI layer |
 
 ## Mutation ordering

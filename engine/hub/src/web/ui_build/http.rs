@@ -14,9 +14,9 @@ use crate::{AppState, site::discovery};
 /// account's own screens (`/account/move-guest`), `/ops/` a person's devtools (`/ops/tokens`),
 /// `/apps` their connected AI apps, `/machines/` adding a machine (`/machines/add`),
 /// `/connections` their outside services, `/input` the page where they answer what an AI asked
-/// for, and `/oauth/` the approval screen (`/oauth/authorize`); robots.txt keeps crawlers out
-/// of them too.
-const PRIVATE_ROOTS: [&str; 8] = [
+/// for, `/feedback` where they write feedback, and `/oauth/` the approval screen
+/// (`/oauth/authorize`); robots.txt keeps crawlers out of them too.
+const PRIVATE_ROOTS: [&str; 9] = [
     "/app",
     "/account",
     "/ops",
@@ -24,6 +24,7 @@ const PRIVATE_ROOTS: [&str; 8] = [
     "/machines",
     "/connections",
     "/input",
+    "/feedback",
     "/oauth",
 ];
 

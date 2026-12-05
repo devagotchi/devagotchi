@@ -19,13 +19,14 @@ use super::{Front, Site, text::Ctx, text::attr};
 pub const PAGES: [&str; 4] = ["docs", "support", "privacy", "terms"];
 
 /// What no crawler reads: accounts, their connected apps and connections, the page where a
-/// person answers an AI's request, the operator, setup and offers links, sign-in and OAuth, the
+/// person answers an AI's request, the feedback page, the operator, setup and offers links, sign-in and OAuth, the
 /// API, joining and downloads, and the MCP and link endpoints.
-pub const PRIVATE: [&str; 23] = [
+pub const PRIVATE: [&str; 24] = [
     "/account",
     "/apps",
     "/connections",
     "/input",
+    "/feedback",
     "/ops/",
     "/operator",
     "/go/",

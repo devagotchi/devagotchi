@@ -236,6 +236,11 @@ impl Links {
         }
     }
 
+    /// The machines enrolled on this hub, as the link admits them.
+    pub fn devices(&self) -> &Devices {
+        &self.devices
+    }
+
     /// Ask `preferences` before a machine pushes to a person.
     pub fn set_preferences(&self, preferences: crate::identity::PreferenceStore) {
         let _ = self.preferences.set(preferences);

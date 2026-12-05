@@ -33,6 +33,7 @@ impl Hub {
             + Self::email_router()
             + Self::words_router()
             + Self::diagnostics_router()
+            + Self::feedback_router()
     }
 }
 

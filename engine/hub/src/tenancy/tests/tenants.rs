@@ -147,8 +147,9 @@ async fn isolation(hub: Hosted) {
             // and keep the caller's own tenant's yes, never another's. `connections` lists the
             // caller's own tenant's connections only (`connection_call` with B's name is
             // refused below like every other tool). `get_recent_tool_calls`, `get_usage_stats`
-            // and the lexicon's tools read the caller's own audit or words, whatever it names.
-            const OWN: [&str; 8] = [
+            // and the lexicon's tools read the caller's own audit or words, whatever it names;
+            // `give_feedback` too, with the caller's own machines.
+            const OWN: [&str; 9] = [
                 "whoami",
                 "machines",
                 "workflow_list",
@@ -157,6 +158,7 @@ async fn isolation(hub: Hosted) {
                 "connections",
                 "get_recent_tool_calls",
                 "get_usage_stats",
+                "give_feedback",
             ];
             if !OWN.contains(&name) && !crate::kernel::TOOLS.contains(&name) {
                 // Every other tool names a machine, a board or a workflow of B's here:
