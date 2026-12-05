@@ -35,7 +35,8 @@
       "type": "http",
       "url": "${user_config.hub_url}/mcp",
       "headers": {
-        "X-Devagotchi-Seat": "claude"
+        "X-Devagotchi-Seat": "claude",
+        "X-Devagotchi-Plugin": "0.1.0"
       }
     }
   }

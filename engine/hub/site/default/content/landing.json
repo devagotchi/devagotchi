@@ -428,7 +428,7 @@
       },
       {
         "q": "Does it send telemetry?",
-        "a": "No. There are no analytics or tracking scripts, and the broker and the MCP adapter make no network calls at all: the build refuses HTTP client libraries in them."
+        "a": "Your hub sends one report a day: counts of the tools called and how they ended, the AI apps and plugin versions, the build, and the operating systems. Never a command, path, file content, name or address, and nothing in its first day. You read every report on your hub before and after it is sent. Your machines send nothing: the build refuses HTTP client libraries in the broker and the MCP adapter."
       },
       {
         "q": "Which AI apps work?",
@@ -664,7 +664,7 @@
         "what": "Telemetry",
         "them": "On unless you turn it off. The install tracker sends anyway.",
         "cite": "capture.ts",
-        "us": "The broker on your machine sends none.",
+        "us": "One daily report from your hub, of counts and codes, that you read first. Nothing at install, nothing from your machines.",
         "evidence": [
           "`telemetryEnabled` defaults to true (`src/config-manager.ts:280`), and events go to `telemetry.desktopcommander.app` (`src/utils/capture.ts:68`).",
           "`npm install` runs `track-installation.js` (`package.json:29`), which checks neither the setting nor `DESKTOP_COMMANDER_DISABLE_TELEMETRY`."

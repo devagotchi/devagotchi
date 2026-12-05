@@ -7,7 +7,7 @@
 //! answers in a file of its own: `auth.rs` (`auth`, `trusted_issuers`, `web`),
 //! `access.rs` (`brokers`, `boards`, `grants`, `account_boards`), `storage.rs` (`storage`,
 //! `clickhouse`), `signals.rs`, `site.rs`, `tenancy.rs`, `analytics.rs`, `providers.rs`,
-//! `github.rs`, `machines.rs`, `shippin.rs` and `workflows.rs`. `file.rs` reads the file
+//! `github.rs`, `machines.rs`, `shippin.rs`, `telemetry.rs` and `workflows.rs`. `file.rs` reads the file
 //! and prepares the state directory; `urls.rs` holds the URL checks they share.
 
 use std::{
@@ -30,6 +30,7 @@ pub(crate) mod shippin;
 mod signals;
 mod site;
 mod storage;
+pub(crate) mod telemetry;
 pub(crate) mod tenancy;
 mod urls;
 pub(crate) mod workflows;
@@ -49,6 +50,7 @@ pub use shippin::ShippinConfig;
 pub use signals::{SignalsConfig, SinkConfig, SinkFields};
 pub use site::SiteConfig;
 pub use storage::{CLICKHOUSE_PASSWORD_ENV, ClickHouseConfig, StorageConfig};
+pub use telemetry::TelemetryConfig;
 use tenancy::check_operator;
 pub use tenancy::{OPERATORS_ENV, TENANCY_ENV, TenancyConfig, TenancyMode, is_operator};
 pub(crate) use urls::url_host;
@@ -159,6 +161,10 @@ pub struct HubConfig {
     /// (`config/machines.rs`).
     #[serde(default)]
     pub machines: MachinesConfig,
+    /// Whether this hub sends its daily telemetry report, where to, and whether it takes other
+    /// hubs' reports (`config/telemetry.rs`). Set at deploy; `DEVAGOTCHI_TELEMETRY` over it.
+    #[serde(default)]
+    pub telemetry: TelemetryConfig,
     /// The owner every holder of this config sees: `owner` above, or in hub mode the
     /// one the accounts store names, learned once at start or when it is made.
     #[serde(skip)]
@@ -216,6 +222,7 @@ impl HubConfig {
                 .collect();
         }
         config.analytics = config.analytics.from_env(&env).map_err(invalid)?;
+        config.telemetry = config.telemetry.from_env(&env).map_err(invalid)?;
         config.signals.check().map_err(invalid)?;
         config.clickhouse =
             storage::clickhouse_from_env(config.clickhouse.take(), &env).map_err(invalid)?;
@@ -258,6 +265,7 @@ impl HubConfig {
         }
         self.tenancy.check().map_err(invalid)?;
         self.analytics.check().map_err(invalid)?;
+        self.telemetry.check().map_err(invalid)?;
         self.workflows.check().map_err(invalid)?;
         self.shippin.check().map_err(invalid)?;
         for operator in &self.operators {

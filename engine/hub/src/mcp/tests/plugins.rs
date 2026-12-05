@@ -103,6 +103,16 @@ fn no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat(
     assert_eq!(server["url"], "${user_config.hub_url}/mcp");
     let seat = server["headers"]["X-Devagotchi-Seat"].as_str().unwrap();
     assert_eq!(seat, "claude");
+    // The plugin says its version on its own connection, so the hub's telemetry counts it
+    // and the plugin itself sends nothing (docs/telemetry.md).
+    let (header, version) = server["headers"]
+        .as_object()
+        .unwrap()
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case(crate::ops::telemetry::PLUGIN_HEADER))
+        .expect("the connector says the plugin's version");
+    assert_eq!(header, "X-Devagotchi-Plugin");
+    assert_eq!(version, env!("CARGO_PKG_VERSION"));
     assert_eq!(
         crate::agenticff::cli::plugin_host(|name| (name == "CLAUDE_PLUGIN_ROOT")
             .then(|| std::ffi::OsString::from("/plugins/devagotchi"))),

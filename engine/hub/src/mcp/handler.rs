@@ -78,6 +78,13 @@ impl ServerHandler for Hub {
             .and_then(|value| value.to_str().ok())
             .filter(|id| !id.is_empty())
             .map(crate::ops::audit::details::session_label);
+        // The plugin's version, when the call came through the Devagotchi plugin (telemetry).
+        let plugin = context
+            .extensions
+            .get::<http::request::Parts>()
+            .and_then(|parts| parts.headers.get(crate::ops::telemetry::PLUGIN_HEADER))
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string);
         let tool = request.name.clone();
         let arguments = request.arguments.clone();
         let router = Self::router();
@@ -154,6 +161,13 @@ impl ServerHandler for Hub {
                     request_id: Some(traced.request_id().to_string()),
                     hops,
                 },
+            );
+        }
+        if let Some(subject) = &subject {
+            self.audit.telemetry.called(
+                crate::machines::now_secs(),
+                subject.client.as_deref(),
+                plugin.as_deref(),
             );
         }
         // A successful call from an AI client of a known family: what a workflow's

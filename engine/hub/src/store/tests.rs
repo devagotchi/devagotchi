@@ -230,7 +230,7 @@ const DOMAIN_PREFIXES: [(&str, &[&str]); 12] = [
     ("hub settings and secrets", &["hub_"]),
     ("machines", &["machine_"]),
     ("notify", &["push_", "mail_", "signal_"]),
-    ("ops", &["audit_", "analytics_"]),
+    ("ops", &["audit_", "analytics_", "telemetry_"]),
     ("connectors", &["connector_"]),
     ("kernel", &["kernel_"]),
     ("input", &["input_"]),

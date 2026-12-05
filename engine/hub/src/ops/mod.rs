@@ -1,7 +1,7 @@
 //! Ops: what the hub records about itself and reports to its operator: the audit chain of
 //! every routed call, first-party analytics, AgenticFF's statistics from ClickHouse
-//! (structure-cleanup S4, `.ai/patterns/layout.md`), and what each person's AI calls cost in
-//! tokens (token economy TOK6).
+//! (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in
+//! tokens (token economy TOK6), and the daily telemetry report (`telemetry`).
 //!
 //! # Owns
 //!
@@ -9,7 +9,8 @@
 //! `analytics_events`, `analytics_views` and `analytics_daily` (migration 0009,
 //! `analytics`); `analytics_settings` (the ClickHouse connection set on `/admin`, kept
 //! through the account store, `analytics_settings`). The `hub_settings` table (every other
-//! setting of `/admin`) is `crate::settings`'. Board events reach ClickHouse through
+//! setting of `/admin`) is `crate::settings`'. `telemetry_*` (migration 0051) is `telemetry`'s.
+//! Board events reach ClickHouse through
 //! AgenticFF's own outbox (`devagotchi_agenticff::clickhouse`, re-exported by `warehouse`).
 //!
 //! # Serves
@@ -24,6 +25,8 @@
 //!   this hub's memory of its newest calls (`audit::details`), for the UI's `/ops/tokens`;
 //!   `/api/v1/ops/dev-stats` and `/api/v1/ops/diagnostics` (`diagnostics`), for `/ops/calls`.
 //! - The MCP tool `diagnostics_get`: a person's diagnostics bundles (`diagnostics::mcp`).
+//! - `/admin/telemetry`, and `POST /api/v1/telemetry/reports` on a hub that receives
+//!   (`telemetry`), with its hourly pass.
 //!
 //! # Settings
 //!
@@ -44,6 +47,7 @@ pub(crate) mod health;
 pub mod http;
 pub mod model;
 pub mod service;
+pub mod telemetry;
 pub mod warehouse;
 
 #[cfg(test)]

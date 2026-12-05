@@ -777,6 +777,8 @@ EOF
     echo "    Hub:       http://$LISTEN (loopback) behind $PUBLIC_URL"
     echo "    Config:    $HUB_CONFIG (boards, brokers, grants; restart the hub after editing)"
     echo "    Agents:    MCP endpoint <public_url>/mcp with a bearer token; start with whoami, then board_prime"
+    echo "    Telemetry: once a day the hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,"
+    echo "               and nothing in its first day; read each one on <public_url>/admin/telemetry (docs/telemetry.md)"
     exit 0
 fi
 

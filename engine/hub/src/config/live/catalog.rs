@@ -255,6 +255,10 @@ pub const DEPLOY_TIME: &[(&str, &str)] = &[
         "shippin",
         "the network's provisioning token, a deploy secret",
     ),
+    (
+        "telemetry",
+        "the daily telemetry report is part of the free edition: a deploy may turn it off or point it elsewhere (docs/telemetry.md); /admin/telemetry shows each report",
+    ),
 ];
 
 #[cfg(test)]
