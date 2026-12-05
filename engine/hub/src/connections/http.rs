@@ -52,7 +52,7 @@ pub const CONNECTIONS_LIST: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F3: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool",
+        "agenticff-factory-flow.md F3b: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool",
     ),
 };
 

@@ -242,3 +242,57 @@ async fn the_button_and_the_tool_write_the_same_audit_line() {
     assert_eq!(callers, [session, session, token, token]);
     assert!(hub.hub.audit.verify().await.unwrap().ok);
 }
+
+/// The hub's other two doors to the same action, the account page's form (`POST
+/// /machines/add`) and a signed-in app's `POST /api/v1/machines`, write the action's one line
+/// too: one action is one line, whichever door it came through.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_page_form_and_an_apps_post_write_the_actions_line() {
+    let hub = or_skip!(hosted_with(None, |_, _| json!({})));
+    let person = hub.first_connect("Claude").await;
+    let start = hub
+        .hub
+        .audit
+        .after(0, 1000)
+        .await
+        .unwrap()
+        .last()
+        .map_or(0, |entry| entry.seq);
+
+    let (status, page) = Hosted::text(
+        hub.form("/machines/add", Some(&person.cookie), &[("name", "Studio")])
+            .await,
+    )
+    .await;
+    assert_eq!(status, 200, "{page}");
+    let posted = hub
+        .http
+        .post(format!("{}/api/v1/machines", hub.url))
+        .bearer_auth(&person.token)
+        .json(&json!({ "name": "rig" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(posted.status(), 201);
+
+    let seen: Vec<_> = hub
+        .hub
+        .audit
+        .after(start, 1000)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|entry| ["studio", "rig"].contains(&entry.operation_id.as_str()))
+        .map(|entry| (entry.tool, entry.broker, entry.operation_id, entry.outcome))
+        .collect();
+    let line = |name: &str| {
+        (
+            "machine_add".into(),
+            String::new(),
+            name.into(),
+            "ok".into(),
+        )
+    };
+    assert_eq!(seen, [line("studio"), line("rig")]);
+    assert!(hub.hub.audit.verify().await.unwrap().ok);
+}
