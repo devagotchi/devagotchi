@@ -37,6 +37,21 @@ install, not a production promotion. The gap that is still open is in
   Mistral, Cohere, Groq, OpenRouter, DeepSeek, xAI, Together AI, Fireworks AI and Perplexity,
   27 in all.
 
+### Every machine's own shells (increment 338, B12)
+
+- **Choose the shell a command runs in.** `run` and `operation_start` take `shell` with a
+  `command`. On Windows: `powershell` (Windows PowerShell 5.1), `pwsh` (PowerShell 7), `cmd`
+  or `bash` (Git Bash). On Linux and macOS: `bash`, `zsh`, `sh`, `dash`, `ksh` or `fish`.
+  cmd gets the line exactly as typed, on a pipe and on a terminal.
+- **Each machine says what it has.** `get_config` lists the machine's `shells` and its
+  `default_shell`. A shell it lacks is refused `shell_unavailable`, naming the ones it has. A
+  name its OS has no such shell for is refused `invalid_request`.
+- **A default per machine.** `set_config_value` sets `default_shell` (or `defaultShell`) live
+  and saves it to broker.json; `""` goes back to the OS's own default. `value` is now a whole
+  number or a name. With no default set, a command runs where it always did.
+- **Grants see the shell.** A grant that names a shell profile matches the shell a command
+  really runs in.
+
 ### Fixed after the merge (increment 335, B9)
 
 - **The Windows one line, run by a program PowerShell 7 started.** An AI client or agent

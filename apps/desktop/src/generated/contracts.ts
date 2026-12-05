@@ -196,7 +196,7 @@ export interface BrokerCapabilities {
    */
   exec_policy: string;
   /**
-   * `linux` or `windows`, and the CPU architecture.
+   * `linux`, `macos` or `windows`, and the CPU architecture.
    */
   os: string;
   /**
@@ -239,15 +239,14 @@ export interface ChangesInput {
 export interface ConfigGetInput {}
 export interface ConfigSetInput {
   /**
-   * `output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only
-   * 0. Any other key is refused with where it is set or what to do instead. camelCase is read as
-   * snake_case.
+   * A key the description names (camelCase is read as snake_case); `telemetry_enabled`
+   * takes only 0.
    */
   key: string;
   /**
-   * The new value, a whole number.
+   * A whole number, or a shell name for default_shell.
    */
-  value: number;
+  value: number | string;
 }
 export interface ConfigView {
   /**
@@ -272,6 +271,12 @@ export interface ConfigView {
    */
   config_file?: string | null;
   /**
+   * The shell a `command` with no `shell` runs in now: `default_shell` when it is set, else
+   * this OS's default (on Windows that is powershell, with a .sh script or bash line in Git
+   * Bash). Empty from a broker older than shell choice.
+   */
+  default_shell?: string;
+  /**
    * `account`: anything this OS account can run. `granted`: only `allowed_executables`.
    */
   exec_policy: string;
@@ -290,13 +295,18 @@ export interface ConfigView {
   operations_held: number;
   operations_running: number;
   /**
-   * `linux` or `windows`, and the CPU architecture.
+   * `linux`, `macos` or `windows`, and the CPU architecture.
    */
   os: string;
   /**
    * Output kept per job, in bytes.
    */
   output_limit_bytes: number;
+  /**
+   * The shells a `command` can run in on this machine, by the name `shell` takes, in the
+   * broker's order. Empty from a broker older than shell choice.
+   */
+  shells?: string[];
   /**
    * The broker's build.
    */
@@ -1765,8 +1775,8 @@ export interface StartInput {
    */
   combined_output?: boolean;
   /**
-   * A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a
-   * broker that runs commands as its account. This or `executable`, not both.
+   * A command line for the machine's shell (see `shell`), on a broker that runs commands as
+   * its account. This or `executable`, not both.
    */
   command?: string | null;
   /**
@@ -1795,6 +1805,10 @@ export interface StartInput {
    * device.
    */
   interactive?: InteractiveInput | null;
+  /**
+   * The shell for `command`, one of get_config's `shells`; absent, its `default_shell`.
+   */
+  shell?: string | null;
 }
 export interface InteractiveInput {
   /**

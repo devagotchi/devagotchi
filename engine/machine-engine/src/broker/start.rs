@@ -103,7 +103,8 @@ impl Broker {
         let view = OperationView {
             operation_id: id.clone(),
             executable: path_string(&spec.executable)?,
-            args: spec.args.clone(),
+            // cmd's line, given verbatim after its arguments, is shown as the last of them.
+            args: spec.args.iter().chain(&spec.raw_tail).cloned().collect(),
             cwd: path_string(&spec.cwd)?,
             deadline_ms: spec.deadline_ms,
             state: OperationState::Accepted,

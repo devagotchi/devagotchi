@@ -3,8 +3,9 @@
 //!
 //! Settings that bound an agent (the workspace, the exec policy and the executable grants)
 //! are the machine operator's and change only in broker.json; an agent reads them and may
-//! change only the limits in [`CHANGEABLE_SETTINGS`]. Processes are the account's, so only a
-//! broker that runs what its account can (exec policy `account`) lists or stops them.
+//! change only the limits and the default shell in [`CHANGEABLE_SETTINGS`]. Processes are the
+//! account's, so only a broker that runs what its account can (exec policy `account`) lists or
+//! stops them.
 //!
 //! `broker_capabilities` asks a live broker what it is and what it serves, without paths,
 //! grants, environment or secrets: a link that is connected is not yet a broker that answers.
@@ -13,8 +14,12 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 /// The settings `set_config_value` changes, live and in broker.json.
-pub const CHANGEABLE_SETTINGS: [&str; 3] =
-    ["output_limit_bytes", "max_operations", "max_concurrent"];
+pub const CHANGEABLE_SETTINGS: [&str; 4] = [
+    "output_limit_bytes",
+    "max_operations",
+    "max_concurrent",
+    "default_shell",
+];
 /// Most processes one `list_processes` returns.
 pub const MAX_PROCESS_RESULTS: u32 = 1000;
 /// What `output_limit_bytes` may be set to: bytes of output kept per operation.
@@ -83,7 +88,7 @@ pub struct BrokerCapabilities {
     pub api_version: u32,
     /// The broker's build.
     pub version: String,
-    /// `linux` or `windows`, and the CPU architecture.
+    /// `linux`, `macos` or `windows`, and the CPU architecture.
     pub os: String,
     pub arch: String,
     /// `account`: anything this OS account can run. `granted`: only the operator's grants.
@@ -102,12 +107,19 @@ pub struct BrokerCapabilities {
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ConfigSetInput {
-    /// `output_limit_bytes`, `max_operations` or `max_concurrent`; `telemetry_enabled` takes only
-    /// 0. Any other key is refused with where it is set or what to do instead. camelCase is read as
-    /// snake_case.
+    /// A key the description names (camelCase is read as snake_case); `telemetry_enabled`
+    /// takes only 0.
     pub key: String,
-    /// The new value, a whole number.
-    pub value: u64,
+    /// A whole number, or a shell name for default_shell.
+    pub value: SettingValue,
+}
+
+/// A whole number, or a name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum SettingValue {
+    Number(u64),
+    Text(String),
 }
 
 /// Who changes a key `set_config_value` is asked for.
@@ -135,6 +147,7 @@ pub const SETTING_KEYS: [(&str, SettingOwner); 13] = [
     ("output_limit_bytes", SettingOwner::Agent),
     ("max_operations", SettingOwner::Agent),
     ("max_concurrent", SettingOwner::Agent),
+    ("default_shell", SettingOwner::Agent),
     ("telemetry_enabled", SettingOwner::AlwaysOff),
     (
         "workspace",
@@ -159,12 +172,6 @@ pub const SETTING_KEYS: [(&str, SettingOwner); 13] = [
     (
         "documents",
         SettingOwner::Operator(DOCUMENTS_ARE_THE_OPERATORS),
-    ),
-    (
-        "default_shell",
-        SettingOwner::Absent(
-            "A `command` runs in bash or sh on Linux and PowerShell on Windows. To use another shell, run it as the program: operation_start with `executable` (for example `zsh` with args `-c`, `your line`).",
-        ),
     ),
     (
         "file_read_line_limit",
@@ -263,12 +270,21 @@ pub struct ConfigView {
     pub max_operations: u64,
     /// Jobs running at once.
     pub max_concurrent: u64,
+    /// The shells a `command` can run in on this machine, by the name `shell` takes, in the
+    /// broker's order. Empty from a broker older than shell choice.
+    #[serde(default)]
+    pub shells: Vec<String>,
+    /// The shell a `command` with no `shell` runs in now: `default_shell` when it is set, else
+    /// this OS's default (on Windows that is powershell, with a .sh script or bash line in Git
+    /// Bash). Empty from a broker older than shell choice.
+    #[serde(default)]
+    pub default_shell: String,
     /// The settings `set_config_value` changes.
     pub changeable: Vec<String>,
     /// Jobs held now, and how many of them are running.
     pub operations_held: u64,
     pub operations_running: u64,
-    /// `linux` or `windows`, and the CPU architecture.
+    /// `linux`, `macos` or `windows`, and the CPU architecture.
     pub os: String,
     pub arch: String,
     /// The OS account the broker runs as, and its home directory (what `~` means).

@@ -30,6 +30,7 @@ pub(super) fn account_broker(directory: &tempfile::TempDir) -> Arc<Broker> {
         max_operations: 8,
         max_concurrent: 4,
         documents: Default::default(),
+        default_shell: None,
     };
     Broker::open(
         config,
@@ -44,6 +45,7 @@ fn command_line(key: &str, line: &str, cwd: Option<String>) -> StartInput {
         executable: String::new(),
         args: vec![],
         command: Some(line.into()),
+        shell: None,
         cwd,
         deadline_ms: 120_000,
         interactive: None,
@@ -244,6 +246,7 @@ fn batch_files_are_not_executable_grants() {
         max_operations: 1,
         max_concurrent: 1,
         documents: Default::default(),
+        default_shell: None,
         exec_policy: ExecPolicy::Granted,
     };
     let error = Broker::open(
@@ -272,6 +275,7 @@ fn unknown_config_fields_and_unsafe_limits_fail_closed() {
         max_operations: 1,
         max_concurrent: 2,
         documents: Default::default(),
+        default_shell: None,
         exec_policy: ExecPolicy::Granted,
     };
     assert!(Broker::open(config, directory.path()).is_err());
@@ -288,6 +292,7 @@ async fn critical_journal_failure_is_visible_and_blocks_new_execution() {
         max_operations: 4,
         max_concurrent: 2,
         documents: Default::default(),
+        default_shell: None,
         exec_policy: ExecPolicy::Granted,
     };
     let state = devagotchi_ipc::private_test_state(directory.path());
@@ -299,6 +304,7 @@ async fn critical_journal_failure_is_visible_and_blocks_new_execution() {
         executable: executable.display().to_string(),
         args: vec![],
         command: None,
+        shell: None,
         cwd: None,
         deadline_ms: 3000,
         interactive: None,
@@ -339,6 +345,7 @@ async fn recovery_never_replays_unsettled_admissions() {
         max_operations: 4,
         max_concurrent: 2,
         documents: Default::default(),
+        default_shell: None,
         exec_policy: ExecPolicy::Granted,
     };
     let input = StartInput {
@@ -346,6 +353,7 @@ async fn recovery_never_replays_unsettled_admissions() {
         executable: executable.display().to_string(),
         args: vec![],
         command: None,
+        shell: None,
         cwd: None,
         deadline_ms: 1000,
         interactive: None,

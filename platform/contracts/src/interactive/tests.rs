@@ -100,3 +100,21 @@ fn a_caller_in_a_tool_call_is_not_offered_and_a_transport_replaces_it() {
         "a request with no caller field stays as it is"
     );
 }
+
+/// `shell` names the shell a `command` runs in. Absent, it is not sent, so a broker from before
+/// shell choice reads such a start as it always did.
+#[test]
+fn a_start_names_its_shell_only_when_it_has_one() {
+    let start = serde_json::json!({"idempotency_key": "k", "command": "echo hi",
+        "shell": "cmd", "deadline_ms": 1000});
+    let input: StartInput = serde_json::from_value(start).unwrap();
+    assert_eq!(input.shell.as_deref(), Some("cmd"));
+    assert_eq!(serde_json::to_value(&input).unwrap()["shell"], "cmd");
+    let plain = StartInput {
+        shell: None,
+        ..input
+    };
+    assert!(serde_json::to_value(&plain).unwrap().get("shell").is_none());
+    let schema = schemars::schema_for!(StartInput);
+    assert!(schema.as_value()["properties"]["shell"]["description"].is_string());
+}

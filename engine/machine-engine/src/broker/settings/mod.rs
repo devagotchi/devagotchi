@@ -1,14 +1,15 @@
-//! `get_config` and `set_config_value`: the broker's settings, read whole, and its limits
-//! changed while it runs. A changed limit is saved to the broker.json the broker was started
-//! from, so a restart keeps it, and applies at once; one that cannot be saved is refused and
-//! changes nothing, so what runs is what the file says. The workspace, the exec policy and the
-//! grants decide what an agent may do, so only the machine's operator changes them, in
-//! broker.json; this refuses them with that reason.
+//! `get_config` and `set_config_value`: the broker's settings, read whole, and its limits and
+//! default shell changed while it runs. A changed setting is saved to the broker.json the broker
+//! was started from, so a restart keeps it, and applies at once; one that cannot be saved is
+//! refused and changes nothing, so what runs is what the file says. The workspace, the exec
+//! policy and the grants decide what an agent may do, so only the machine's operator changes
+//! them, in broker.json; this refuses them with that reason.
 //!
 //! `broker_capabilities` reads the same policy for any caller, without the paths and grants
 //! `get_config` shows: what this broker is, and the requests it answers under its policy.
 
 use super::{Broker, ExecPolicy, path_string};
+use crate::execution::platform::shells;
 use crate::trace;
 use devagotchi_contracts::*;
 use std::path::Path;
@@ -62,20 +63,37 @@ pub(crate) struct Limits {
     pub(crate) output_limit_bytes: usize,
     pub(crate) max_operations: usize,
     pub(crate) max_concurrent: usize,
+    /// The shell a `command` with no `shell` runs in, by its name in `shells`; `None` for this
+    /// OS's default.
+    pub(crate) default_shell: Option<&'static str>,
 }
 
 impl Limits {
     /// The live limits broker.json starts with, once every bound it sets is in range (the
-    /// `documents` object's too, though only a restart changes those).
+    /// `documents` object's too, though only a restart changes those) and its default shell is
+    /// one of this OS's. A shell removed since is refused when a command would use it.
     pub(crate) fn from_config(config: &super::BrokerConfig) -> BridgeResult<Self> {
         config
             .documents
             .checked()
             .map_err(|message| BridgeError::new("invalid_config", message))?;
+        let default_shell = match config.default_shell.as_deref().map(str::trim) {
+            None | Some("") => None,
+            Some(name) => Some(shells::known(name).ok_or_else(|| {
+                BridgeError::new(
+                    "invalid_config",
+                    format!(
+                        "default_shell must be one of {} (it is {name:?})",
+                        shells::names().join(", ")
+                    ),
+                )
+            })?),
+        };
         Self {
             output_limit_bytes: config.output_limit_bytes,
             max_operations: config.max_operations,
             max_concurrent: config.max_concurrent,
+            default_shell,
         }
         .checked()
         .map_err(|message| BridgeError::new("invalid_config", message))
@@ -117,23 +135,82 @@ impl Limits {
     }
 
     /// These limits with `key` set to `value`.
-    fn with(self, key: &str, value: u64) -> Result<Self, String> {
-        let value = usize::try_from(value).map_err(|_| format!("{value} is too large"))?;
+    fn with(self, key: &str, value: Setting) -> Result<Self, String> {
         let mut next = self;
+        let number = match value {
+            Setting::Shell(shell) => {
+                next.default_shell = shell;
+                return Ok(next);
+            }
+            Setting::Number(value) => {
+                usize::try_from(value).map_err(|_| format!("{value} is too large"))?
+            }
+        };
         match key {
-            "output_limit_bytes" => next.output_limit_bytes = value,
-            "max_operations" => next.max_operations = value,
-            "max_concurrent" => next.max_concurrent = value,
+            "output_limit_bytes" => next.output_limit_bytes = number,
+            "max_operations" => next.max_operations = number,
+            "max_concurrent" => next.max_concurrent = number,
             _ => unreachable!("only a changeable key reaches here"),
         }
         next.checked()
     }
 
-    fn get(self, key: &str) -> usize {
+    /// `key` as broker.json keeps it; `None` leaves it out (the OS's default shell).
+    fn saved(self, key: &str) -> Option<serde_json::Value> {
         match key {
-            "output_limit_bytes" => self.output_limit_bytes,
-            "max_operations" => self.max_operations,
-            _ => self.max_concurrent,
+            "output_limit_bytes" => Some(self.output_limit_bytes.into()),
+            "max_operations" => Some(self.max_operations.into()),
+            "max_concurrent" => Some(self.max_concurrent.into()),
+            _ => self.default_shell.map(Into::into),
+        }
+    }
+
+    /// `key` as a change reports it.
+    fn shown(self, key: &str) -> String {
+        match (key, self.default_shell) {
+            ("default_shell", Some(shell)) => shell.to_owned(),
+            ("default_shell", None) => {
+                format!("{} (this OS's default)", shells::default_here(None))
+            }
+            _ => self
+                .saved(key)
+                .map(|value| value.to_string())
+                .unwrap_or_default(),
+        }
+    }
+}
+
+/// A `set_config_value` value, checked against its key: a whole number for a limit, an
+/// installed shell (or the OS's default) for `default_shell`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Setting {
+    Number(u64),
+    Shell(Option<&'static str>),
+}
+
+impl Setting {
+    /// `value` as `key` takes it, or `invalid_request` (`shell_unavailable` for a shell this
+    /// machine does not have). Files are looked at here, before the registry lock.
+    fn of(key: &str, value: &SettingValue) -> BridgeResult<Self> {
+        match (key, value) {
+            ("default_shell", SettingValue::Text(name)) if name.trim().is_empty() => {
+                Ok(Self::Shell(None))
+            }
+            ("default_shell", SettingValue::Text(name)) => {
+                shells::installed_here(name).map(|shell| Self::Shell(Some(shell)))
+            }
+            ("default_shell", SettingValue::Number(number)) => Err(BridgeError::new(
+                "invalid_request",
+                format!(
+                    "default_shell takes a shell's name ({}), or \"\" for this OS's default; not the number {number}",
+                    shells::names().join(", ")
+                ),
+            )),
+            (_, SettingValue::Number(number)) => Ok(Self::Number(*number)),
+            (_, SettingValue::Text(text)) => Err(BridgeError::new(
+                "invalid_request",
+                format!("{key} takes a whole number, not the text {text:?}"),
+            )),
         }
     }
 }
@@ -201,6 +278,8 @@ impl Broker {
             output_limit_bytes: limits.output_limit_bytes as u64,
             max_operations: limits.max_operations as u64,
             max_concurrent: limits.max_concurrent as u64,
+            shells: shells::here().into_iter().map(str::to_owned).collect(),
+            default_shell: shells::default_here(limits.default_shell).to_owned(),
             changeable: CHANGEABLE_SETTINGS
                 .iter()
                 .map(|key| key.to_string())
@@ -259,8 +338,9 @@ impl Broker {
                 "This broker runs only granted programs, so its operator keeps every setting; ask them to change broker.json",
             ));
         }
+        let value = Setting::of(key, &input.value)?;
         if owner == SettingOwner::AlwaysOff {
-            if input.value != 0 {
+            if value != Setting::Number(0) {
                 return Err(BridgeError::new(
                     "setting_not_supported",
                     format!(
@@ -273,21 +353,21 @@ impl Broker {
             )));
         }
         // Under the registry lock, so two changes are saved and applied in one order. Saved
-        // first and applied only once saved: the live limits never differ from broker.json.
+        // first and applied only once saved: the live settings never differ from broker.json.
         let (before, after, saved, shrunk) = {
             let mut state = self.shared.lock();
             let before = state.limits;
             let after = before
-                .with(key, input.value)
+                .with(key, value)
                 .map_err(|message| BridgeError::new("invalid_request", message))?;
             let saved = match &self.shared.config_file {
                 Some(file) => {
-                    save(file, key, input.value).map_err(|error| {
+                    save(file, key, after.saved(key)).map_err(|error| {
                         BridgeError::new(
                             "config_not_saved",
                             format!(
                                 "{key} stays {}: it could not be saved to {}: {error}",
-                                before.get(key),
+                                before.shown(key),
                                 file.display()
                             ),
                         )
@@ -303,9 +383,13 @@ impl Broker {
             let shrunk = state.shrink();
             (before, after, saved, shrunk)
         };
-        let changed = format!("{key} {} -> {}, {saved}", before.get(key), after.get(key));
+        let changed = format!(
+            "{key} {} -> {}, {saved}",
+            before.shown(key),
+            after.shown(key)
+        );
         trace::line("settings", &changed);
-        // The limit changed (and perhaps some operations retired) either way.
+        // The setting changed (and perhaps some operations retired) either way.
         self.shared.changed();
         shrunk.map_err(|error| {
             BridgeError::new(
@@ -320,13 +404,16 @@ impl Broker {
     }
 }
 
-/// `key` set to `value` in the broker.json at `file`, everything else kept, replaced whole so
-/// a crash leaves the old file or the new one, never half of one.
-fn save(file: &Path, key: &str, value: u64) -> std::io::Result<()> {
+/// `key` set to `value` (left out when `None`) in the broker.json at `file`, everything else
+/// kept, replaced whole so a crash leaves the old file or the new one, never half of one.
+fn save(file: &Path, key: &str, value: Option<serde_json::Value>) -> std::io::Result<()> {
     let text = std::fs::read(file)?;
     let mut config: serde_json::Map<String, serde_json::Value> =
         serde_json::from_slice(&text).map_err(std::io::Error::other)?;
-    config.insert(key.into(), value.into());
+    match value {
+        Some(value) => config.insert(key.into(), value),
+        None => config.remove(key),
+    };
     let mut bytes = serde_json::to_vec_pretty(&config).map_err(std::io::Error::other)?;
     bytes.push(b'\n');
     let next = file.with_extension("json.saving");
@@ -353,60 +440,4 @@ fn account_name() -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn limits() -> Limits {
-        Limits {
-            output_limit_bytes: 262_144,
-            max_operations: 64,
-            max_concurrent: 4,
-        }
-    }
-
-    #[test]
-    fn a_limit_changes_only_within_its_range_and_its_neighbours() {
-        assert_eq!(
-            limits().with("max_concurrent", 8).unwrap().max_concurrent,
-            8
-        );
-        assert!(
-            limits()
-                .with("max_concurrent", 65)
-                .unwrap_err()
-                .contains("1..=64")
-        );
-        assert!(
-            limits()
-                .with("max_operations", 2)
-                .unwrap_err()
-                .contains("no greater than")
-        );
-        assert!(
-            limits()
-                .with("output_limit_bytes", 10)
-                .unwrap_err()
-                .contains("1024..=")
-        );
-    }
-
-    #[test]
-    fn a_saved_limit_keeps_the_rest_of_the_file() {
-        let dir = std::env::temp_dir().join(format!("dvg-settings-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("broker.json");
-        std::fs::write(
-            &file,
-            r#"{"workspace": "/w", "exec_policy": "account", "max_concurrent": 4}"#,
-        )
-        .unwrap();
-        save(&file, "max_concurrent", 9).unwrap();
-        let back: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
-        assert_eq!(back["max_concurrent"], 9);
-        assert_eq!(back["workspace"], "/w");
-        assert_eq!(back["exec_policy"], "account");
-        assert!(!dir.join("broker.json.saving").exists());
-        std::fs::remove_dir_all(dir).unwrap();
-    }
-}
+mod tests;

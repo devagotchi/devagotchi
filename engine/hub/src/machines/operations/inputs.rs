@@ -18,10 +18,13 @@ pub struct StartRouted {
     /// Exact argument vector. No shell parsing, interpolation, or added command text.
     #[serde(default)]
     pub args: Vec<String>,
-    /// A command line for the machine's shell (bash or sh on Linux, PowerShell on Windows), on a
-    /// broker that runs commands as its account. This or `executable`, not both.
+    /// A command line for the machine's shell (see `shell`), on a broker that runs commands as
+    /// its account. This or `executable`, not both.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
+    /// The shell for `command`, one of get_config's `shells`; absent, its `default_shell`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shell: Option<String>,
     /// Working directory (absolute, `~/...`, or relative to the workspace); defaults to the
     /// workspace. A broker that runs only
     /// granted programs keeps it within the workspace.

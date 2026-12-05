@@ -1,8 +1,8 @@
 //! The POSIX core of process ownership, shared by Linux and macOS: a root started in a process
 //! group of its own (on a pseudo-terminal, a session), observed without reaping (`waitid` with
-//! `WNOWAIT`) and signalled as a group (`kill(-pgid)`); the shell a command line runs in; the
-//! pseudo-terminal (`terminal.rs`); and processes started detached (`setsid`, every descriptor
-//! above stderr closed on exec).
+//! `WNOWAIT`) and signalled as a group (`kill(-pgid)`); the pseudo-terminal (`terminal.rs`); and
+//! processes started detached (`setsid`, every descriptor above stderr closed on exec). The
+//! shells a command line runs in are `super::shells`.
 //!
 //! What differs between the two is the OS's own module: how an exit is waited for and how a
 //! group's members are listed (`linux.rs`: pidfd and /proc; `macos/`: kqueue and libproc),
@@ -67,25 +67,6 @@ pub(crate) fn running_detail(
             "Root spawned {who} plus TERM=xterm-256color, leading a new session whose controlling terminal is a broker-owned pseudo-terminal (stdin, stdout and stderr). Executable behavior is not sandboxed."
         ),
     }
-}
-
-/// The shell a `command` line runs in: the account's `$SHELL` when it is one of the
-/// Bourne family, else bash, else `/bin/sh`. A login shell of `nologin` or `false` (a
-/// service account) is never used. It never fails; the `Result` matches Windows, where a
-/// shell script needs Git Bash.
-pub(crate) fn shell_command(command: &str) -> BridgeResult<(std::path::PathBuf, Vec<String>)> {
-    let bourne = |path: &Path| {
-        matches!(
-            path.file_name().and_then(|name| name.to_str()),
-            Some("bash" | "zsh" | "sh" | "dash" | "ksh")
-        ) && std::fs::metadata(path).is_ok_and(|metadata| is_directly_executable(path, &metadata))
-    };
-    let shell = std::env::var_os("SHELL")
-        .map(std::path::PathBuf::from)
-        .filter(|path| path.is_absolute() && bourne(path))
-        .or_else(|| Some(std::path::PathBuf::from("/bin/bash")).filter(|path| bourne(path)))
-        .unwrap_or_else(|| std::path::PathBuf::from("/bin/sh"));
-    Ok((shell, vec!["-c".to_owned(), command.to_owned()]))
 }
 
 /// A grant or request target must be a regular file with an execute bit.

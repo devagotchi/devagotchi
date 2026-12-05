@@ -34,6 +34,7 @@ fn start() -> StartInput {
         executable: "git".into(),
         args: vec!["status".into()],
         command: None,
+        shell: None,
         cwd: Some("/work".into()),
         deadline_ms: 5000,
         interactive: None,

@@ -41,6 +41,17 @@ pub(super) fn command_line<A: AsRef<OsStr>>(
     line
 }
 
+/// `tail` appended to a [`command_line`] exactly as written, after one space: what
+/// `std::process::Command::raw_arg` does on the piped path, for a line cmd must read as typed.
+pub(super) fn append_raw(line: &mut Vec<u16>, tail: &OsStr) {
+    if line.last() == Some(&0) {
+        line.pop();
+    }
+    line.push(b' ' as u16);
+    line.extend(wide(tail));
+    line.push(0);
+}
+
 /// A Unicode environment block of exactly `variables`, sorted by name as Windows keeps it.
 pub(super) fn environment_block(
     variables: impl IntoIterator<Item = (OsString, OsString)>,

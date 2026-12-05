@@ -3,7 +3,7 @@
 //! program on a plain pipe can be sent on Windows.
 
 use super::process::{
-    AttributeList, ConsoleRoot, Root, command_line, environment_block, terminated,
+    AttributeList, ConsoleRoot, Root, append_raw, command_line, environment_block, terminated,
 };
 use super::*;
 use std::ffi::OsString;
@@ -146,9 +146,18 @@ impl Terminal {
     /// Create the root `command` describes, suspended, attached to this console. The
     /// environment is exactly the command's (on top of the broker's own for an account
     /// policy). Its standard handles are given as invalid, so it takes the console's and
-    /// never a handle the broker itself was started with.
-    fn spawn(&self, command: &std::process::Command, account: bool) -> io::Result<ConsoleRoot> {
+    /// never a handle the broker itself was started with. `raw_tail` ends the command line
+    /// exactly as written (cmd's line), never quoted as an argument.
+    fn spawn(
+        &self,
+        command: &std::process::Command,
+        account: bool,
+        raw_tail: Option<&str>,
+    ) -> io::Result<ConsoleRoot> {
         let mut line = command_line(command.get_program(), command.get_args());
+        if let Some(tail) = raw_tail {
+            append_raw(&mut line, OsStr::new(tail));
+        }
         let mut variables: Vec<(OsString, OsString)> = if account {
             std::env::vars_os().collect()
         } else {
@@ -234,17 +243,25 @@ fn process_ctrl_c() {
 }
 
 /// Spawn the root `command` describes: on `terminal`, created by hand on its pseudo-console;
-/// otherwise by tokio, its stdio piped.
+/// otherwise by tokio, its stdio piped. `raw_tail` (cmd's line) ends the command line as
+/// written on both paths: never through `command`'s own arguments, which the console path
+/// would quote.
 pub(crate) fn spawn(
     command: &mut Command,
     terminal: Option<&Terminal>,
     account_environment: bool,
+    raw_tail: Option<&str>,
 ) -> io::Result<Root> {
     match terminal {
         Some(terminal) => terminal
-            .spawn(command.as_std(), account_environment)
+            .spawn(command.as_std(), account_environment, raw_tail)
             .map(Root::Console),
-        None => command.spawn().map(Root::Piped),
+        None => {
+            if let Some(tail) = raw_tail {
+                command.raw_arg(tail);
+            }
+            command.spawn().map(Root::Piped)
+        }
     }
 }
 

@@ -30,11 +30,17 @@ fn ping(seconds: u32) -> String {
     format!("{} -n {} 127.0.0.1 >nul", system32("PING.EXE"), seconds + 1)
 }
 
+/// How the broker hands `line` to the shell `chosen` (else this machine's default).
+fn launch(chosen: Option<&str>, line: &str) -> BridgeResult<super::super::shells::Launch> {
+    super::super::shells::launch_here(chosen, line, |_| Ok(None)).map(|(launch, _)| launch)
+}
+
 #[test]
 fn a_command_line_prints_its_output_and_no_progress_records() {
-    let (shell, args) = shell_command("Write-Progress -Activity x -Status y; 'ok'").unwrap();
-    let out = std::process::Command::new(shell)
-        .args(args)
+    let run = launch(None, "Write-Progress -Activity x -Status y; 'ok'").unwrap();
+    assert_eq!(run.name, "powershell");
+    let out = std::process::Command::new(&run.program)
+        .args(&run.args)
         .stdin(Stdio::null())
         .output()
         .unwrap();
@@ -55,18 +61,14 @@ fn a_shell_script_runs_in_git_bash() {
     std::fs::create_dir_all(&dir).unwrap();
     let script = dir.join("ok.sh");
     std::fs::write(&script, "echo ok\n").unwrap();
-    let (shell, args) = shell_command(&script.display().to_string()).unwrap_or_else(|error| {
+    let run = launch(None, &script.display().to_string()).unwrap_or_else(|error| {
         panic!("Git for Windows is required on this machine for this test: {error}")
     });
-    assert!(
-        !shell
-            .display()
-            .to_string()
-            .to_ascii_lowercase()
-            .contains("system32")
-    );
+    assert_eq!(run.name, "bash");
+    let shell = run.program;
+    assert!(!shell.to_ascii_lowercase().contains("system32"));
     let out = std::process::Command::new(&shell)
-        .args(args)
+        .args(run.args)
         .stdin(Stdio::null())
         .output()
         .unwrap();
@@ -75,12 +77,26 @@ fn a_shell_script_runs_in_git_bash() {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr),
     );
-    assert!(
-        out.status.success(),
-        "{}: {stdout}\n{stderr}",
-        shell.display()
-    );
+    assert!(out.status.success(), "{shell}: {stdout}\n{stderr}");
     assert_eq!(stdout.trim(), "ok", "{stderr}");
+}
+
+/// cmd's line ends the command line as typed, after the quoted program and `/d /s /c`, on the
+/// pseudo-console path as on the piped one (`raw_arg`): quotes, `&` and `%VAR%` untouched.
+#[test]
+fn cmd_gets_its_line_verbatim_at_the_end_of_the_command_line() {
+    let run = launch(Some("cmd"), r#"echo "a b" & echo %OS%"#).unwrap();
+    let mut line = process::command_line(OsStr::new(&run.program), &run.args);
+    process::append_raw(&mut line, OsStr::new(run.raw_tail.as_deref().unwrap()));
+    assert_eq!(line.last(), Some(&0));
+    let text = String::from_utf16(&line[..line.len() - 1]).unwrap();
+    assert_eq!(
+        text,
+        format!(
+            r#""{}" /d /s /c "echo "a b" & echo %OS%""#,
+            system32("cmd.exe")
+        )
+    );
 }
 
 #[tokio::test]

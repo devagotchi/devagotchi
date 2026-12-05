@@ -31,6 +31,7 @@ fn interactive_start(
         executable: executable.display().to_string(),
         args,
         command: None,
+        shell: None,
         cwd: None,
         deadline_ms: 30_000,
         interactive: interactive(mode),

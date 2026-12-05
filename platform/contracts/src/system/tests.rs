@@ -91,7 +91,7 @@ fn every_config_key_names_who_changes_it_and_a_refusal_says_where() {
     for (given, owner) in [
         ("allowedDirectories", "operator"),
         ("blockedCommands", "operator"),
-        ("defaultShell", "absent"),
+        ("defaultShell", "agent"),
         ("telemetryEnabled", "off"),
         ("fileReadLineLimit", "absent"),
         ("fileWriteLineLimit", "absent"),
@@ -117,9 +117,48 @@ fn every_config_key_names_who_changes_it_and_a_refusal_says_where() {
         |code: &str, key: &str| ConfigRefusal::of(crate::BridgeError::new(code, "no"), key);
     let operator = refused("setting_not_changeable", "allowedDirectories");
     assert!(operator.next.unwrap().contains("broker.json"));
-    let absent = refused("setting_not_supported", "default_shell");
-    assert!(absent.next.unwrap().contains("operation_start"));
+    let absent = refused("setting_not_supported", "fileReadLineLimit");
+    assert!(absent.next.unwrap().contains("line_count"));
     let unknown = refused("setting_not_changeable", "colour");
-    assert!(unknown.next.unwrap().contains("max_concurrent"));
+    let next = unknown.next.unwrap();
+    assert!(
+        next.contains("max_concurrent") && next.contains("default_shell"),
+        "{next}"
+    );
     assert_eq!(refused("config_not_saved", "max_concurrent").next, None);
+    assert_eq!(setting_name("defaultShell"), "default_shell");
+}
+
+/// `set_config_value`'s value is a whole number for a limit or a name for `default_shell`; the
+/// broker decides which key takes which. A number still goes on the wire as a number, so an
+/// older broker reads a limit's change as it did.
+#[test]
+fn a_setting_value_is_a_whole_number_or_a_name() {
+    let set = |value: serde_json::Value| {
+        serde_json::from_value::<ConfigSetInput>(json!({"key": "k", "value": value}))
+            .map(|input| input.value)
+    };
+    assert_eq!(set(json!(8)).unwrap(), SettingValue::Number(8));
+    assert_eq!(
+        set(json!("pwsh")).unwrap(),
+        SettingValue::Text("pwsh".into())
+    );
+    assert_eq!(set(json!("")).unwrap(), SettingValue::Text(String::new()));
+    for refused in [
+        json!(-1),
+        json!(1.5),
+        json!(true),
+        json!(null),
+        json!(["bash"]),
+    ] {
+        assert!(set(refused.clone()).is_err(), "{refused}");
+    }
+    let wire = ConfigSetInput {
+        key: "max_concurrent".into(),
+        value: SettingValue::Number(3),
+    };
+    assert_eq!(
+        serde_json::to_value(&wire).unwrap(),
+        json!({"key": "max_concurrent", "value": 3})
+    );
 }

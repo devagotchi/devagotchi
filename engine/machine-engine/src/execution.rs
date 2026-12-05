@@ -38,6 +38,12 @@ use output::{PipeResult, drain_combined, drain_pipe, one_pipe};
 pub(crate) struct ExecutionSpec {
     pub(crate) executable: PathBuf,
     pub(crate) args: Vec<String>,
+    /// Ends the command line exactly as written, after `args`: only Windows' cmd has one
+    /// (`platform::shells`), since the C runtime's quoting would change what cmd reads.
+    pub(crate) raw_tail: Option<String>,
+    /// The shell a `command` runs in, by its name in `platform::shells`; `None` for an
+    /// `executable`.
+    pub(crate) shell: Option<&'static str>,
     pub(crate) cwd: PathBuf,
     pub(crate) deadline_ms: u64,
     /// Run with the broker account's own environment (the `account` policy) rather than a
@@ -166,7 +172,12 @@ pub(crate) async fn run_job(
         }
     };
     let spawned = shared.while_launch_authorized(&id, deadline, || {
-        platform::spawn(&mut command, terminal.as_ref(), spec.account_environment)
+        platform::spawn(
+            &mut command,
+            terminal.as_ref(),
+            spec.account_environment,
+            spec.raw_tail.as_deref(),
+        )
     });
     let Some(spawned) = spawned else {
         shared.mark_stop(&id);

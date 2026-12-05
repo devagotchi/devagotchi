@@ -39,11 +39,12 @@ pub(super) struct BridgeAdapter {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RunInput {
-    /// The command line, as you would type it in a terminal on the machine: bash or sh on Linux,
-    /// PowerShell on Windows.
+    /// The command line, as typed in a terminal on the machine.
     pub command: String,
-    /// Directory to run in (absolute, `~/...`, or relative to the workspace); defaults to the workspace (your home directory unless
-    /// set otherwise).
+    /// One of get_config's `shells`; absent, its `default_shell`.
+    #[serde(default)]
+    pub shell: Option<String>,
+    /// Directory to run in: absolute, `~/...`, or relative to the workspace (the default).
     #[serde(default)]
     pub cwd: Option<String>,
     /// Seconds to wait for the result, 1 to 50 (default 30). A command still running then
@@ -181,6 +182,7 @@ impl BridgeAdapter {
         let start = run::start(
             run::unique("run"),
             input.command,
+            input.shell,
             input.cwd,
             timeout,
             self.caller.clone(),

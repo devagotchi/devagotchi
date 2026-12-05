@@ -108,6 +108,7 @@ fn start_input() -> StartInput {
         executable: String::new(),
         args: Vec::new(),
         command: Some("echo hi".into()),
+        shell: None,
         cwd: None,
         deadline_ms: 300_000,
         caller: None,

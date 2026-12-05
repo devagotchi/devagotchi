@@ -69,7 +69,7 @@ async fn capabilities_describe_both_policies_without_work_or_private_configurati
         if !account {
             let config = RequestBody::ConfigSet(ConfigSetInput {
                 key: "max_concurrent".into(),
-                value: 2,
+                value: SettingValue::Number(2),
             });
             let processes = RequestBody::ProcessList(ProcessListInput {
                 filter: None,

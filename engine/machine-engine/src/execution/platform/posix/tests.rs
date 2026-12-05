@@ -90,7 +90,7 @@ async fn a_program_on_the_terminal_sees_its_size_and_its_exit_ends_the_output() 
     command.args(["-c", "stty size; : < /dev/tty && echo controlling; exit 0"]);
     configure_terminal(&mut command, &program_side).unwrap();
     drop(program_side);
-    let mut child = spawn(&mut command, Some(&terminal), false).unwrap();
+    let mut child = spawn(&mut command, Some(&terminal), false, None).unwrap();
     // The broker's copies of the program side close with the command, as after any spawn.
     drop(command);
     let mut output = Vec::new();
