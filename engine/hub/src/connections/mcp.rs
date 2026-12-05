@@ -83,16 +83,31 @@ impl Hub {
             }
             Err(error) => Err(error),
         };
-        // The action's one line, as the screen's button writes it (`connections_add`).
+        // The action's line, as the screen's button writes it (`connections_add`), saying what
+        // this call did: `needs_input` when it asked the person for the key; `answered` when it
+        // only found the person's answer (the add itself is the line their submit wrote); `ok`
+        // only when this call added the connection (a Vaultix reference). One connection added
+        // is one `ok`, whichever doors it went through.
         let (place, target) = Connections::line(&call.service, &call.name);
-        self.recorded(
-            &subject,
-            CONNECTIONS_ADD.audit_name(),
-            &place,
-            &target,
-            result,
-        )
-        .await
+        let action = CONNECTIONS_ADD.audit_name();
+        let outcome = match &result {
+            Ok(ConnectionAddAnswer::Asked(_)) => Some("needs_input"),
+            Ok(ConnectionAddAnswer::Added(_)) if !call.request.trim().is_empty() => {
+                Some("answered")
+            }
+            _ => None,
+        };
+        match outcome {
+            Some(outcome) => {
+                self.record_completion(&subject, action, &place, &target, outcome)
+                    .await;
+                result.map(Json).map_err(Json)
+            }
+            None => {
+                self.recorded(&subject, action, &place, &target, result)
+                    .await
+            }
+        }
     }
 
     #[tool(

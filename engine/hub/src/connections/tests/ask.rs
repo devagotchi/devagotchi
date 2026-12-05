@@ -183,18 +183,21 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     let stored = hub.accounts.connections(&tenant).await.unwrap();
     assert!(stored.iter().all(|row| !row.sealed_key.contains(SENTINEL)));
 
-    // One action, one line: the button, the tool and the page each write `connection_add`,
-    // the connection's name and its service, by the person's session or the AI's token.
+    // One action, one name: the button, the tool and the page each write `connection_add`,
+    // the connection's name and its service, by the person's session or the AI's token. Each
+    // line says what its call did, so one connection added is one `ok`: asking is
+    // `needs_input`, the AI finding the person's answer is `answered`.
     assert_eq!(CONNECTIONS_ADD.audit_name(), "connection_add");
     assert!(lines.iter().all(|line| line.tool != CONNECTIONS_ADD.name));
     let ours: Vec<_> = lines
         .iter()
-        .filter(|line| line.tool == "connection_add" && line.outcome == "ok")
+        .filter(|line| line.tool == "connection_add")
         .map(|line| {
             (
                 line.broker.as_str(),
                 line.operation_id.as_str(),
                 line.via.as_str(),
+                line.outcome.as_str(),
             )
         })
         .collect();
@@ -207,15 +210,16 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     assert_eq!(
         ours,
         [
-            ("resend", "resend", token),       // asked
-            ("resend", "resend", token),       // still waiting
-            ("resend", "resend", session),     // the page: the key typed
-            ("resend", "resend", token),       // added, seen
-            ("resend", "resend", token),       // the same again
-            ("resend", "resend", token),       // asked for the same name
-            ("resend", "resend", session),     // the page: the key kept
-            ("resend", "resend", token),       // kept, seen
-            ("resend-two", "resend", session), // the screen's button
+            ("", "", token, "invalid_arguments"), // refused before it ran
+            ("resend", "resend", token, "needs_input"), // asked
+            ("resend", "resend", token, "needs_input"), // still waiting
+            ("resend", "resend", session, "ok"),  // the page: the key typed
+            ("resend", "resend", token, "answered"), // added, seen
+            ("resend", "resend", token, "answered"), // the same again
+            ("resend", "resend", token, "needs_input"), // asked for the same name
+            ("resend", "resend", session, "ok"),  // the page: the key kept
+            ("resend", "resend", token, "answered"), // kept, seen
+            ("resend-two", "resend", session, "ok"), // the screen's button
         ]
     );
     let subjects: std::collections::BTreeSet<&str> = lines
