@@ -190,6 +190,7 @@ mod file_mutations;
 mod interactive;
 mod lifecycle;
 mod prompts;
+mod read_handles;
 mod retry;
 mod searches;
 mod settings;
