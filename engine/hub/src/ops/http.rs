@@ -53,7 +53,7 @@ pub const OPS_TOKENS_GET: Endpoint = Endpoint {
     output: "TokensAnswer",
     refusals: REFUSALS,
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may read what the person's calls cost; no tool does yet",
+        "agenticff-factory-flow.md F3b: an AI may read what the person's calls cost; no tool does yet",
     ),
 };
 
@@ -66,7 +66,7 @@ pub const OPS_TOOL_LISTS_GET: Endpoint = Endpoint {
     output: "ToolListsAnswer",
     refusals: REFUSALS,
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may read what each tool list costs; no tool does yet",
+        "agenticff-factory-flow.md F3b: an AI may read what each tool list costs; no tool does yet",
     ),
 };
 
@@ -86,7 +86,7 @@ pub const OPS_CALL_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may read one of the person's calls; no tool does yet",
+        "agenticff-factory-flow.md F3b: an AI may read one of the person's calls; no tool does yet",
     ),
 };
 

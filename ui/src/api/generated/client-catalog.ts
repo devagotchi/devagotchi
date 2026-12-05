@@ -76,5 +76,5 @@ export const connectorsList: Endpoint<void, ConnectorsAnswer> = {
   method: "GET",
   path: "/api/v1/connectors",
   refusals: [],
-  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may read how each client connects to this hub; no tool lists the catalog yet" },
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read how each client connects to this hub; no tool lists the catalog yet" },
 };

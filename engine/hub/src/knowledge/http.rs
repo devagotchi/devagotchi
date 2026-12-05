@@ -21,7 +21,7 @@ pub const KNOWLEDGE_LIST: Endpoint = Endpoint {
     output: "KnowledgeAnswer",
     refusals: &[],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may read the site's knowledge; no tool lists it yet",
+        "agenticff-factory-flow.md F3b: an AI may read the site's knowledge; no tool lists it yet",
     ),
 };
 

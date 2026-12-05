@@ -135,7 +135,7 @@ export const connectionsRemove: Endpoint<ConnectionRemove, ConnectionsChanged> =
   method: "POST",
   path: "/api/v1/connections/remove",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "connection_not_found", "issuer_unavailable"],
-  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may end a connection; no tool does yet" },
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may end a connection; no tool does yet" },
 };
 /** `POST /api/v1/connections/call` */
 export const connectionsCall: Endpoint<CallIn, CallAnswer> = {

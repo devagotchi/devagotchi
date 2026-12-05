@@ -54,5 +54,5 @@ export const knowledgeList: Endpoint<void, KnowledgeAnswer> = {
   method: "GET",
   path: "/api/v1/knowledge",
   refusals: [],
-  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may read the site's knowledge; no tool lists it yet" },
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read the site's knowledge; no tool lists it yet" },
 };

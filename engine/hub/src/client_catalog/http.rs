@@ -21,7 +21,7 @@ pub const CONNECTORS_LIST: Endpoint = Endpoint {
     output: "ConnectorsAnswer",
     refusals: &[],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may read how each client connects to this hub; no tool lists the catalog yet",
+        "agenticff-factory-flow.md F3b: an AI may read how each client connects to this hub; no tool lists the catalog yet",
     ),
 };
 

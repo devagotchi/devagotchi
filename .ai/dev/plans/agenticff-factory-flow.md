@@ -270,6 +270,7 @@ provenance; the person approves a Take as the Shot's chosen one.
 | F1 | This spec, linked from the plan registry and the path | none | operator review | in review |
 | F2 | `AiFacet` on `Endpoint`, field classes as schema annotations, codegen carries both | start of program step 7a, before its screens | contract tests; the generated client has the classes | built on branch `increment-345/actions-f2`, not pushed: `Endpoint.ai` is `Ai::Tool(AiFacet)`, `Ai::PersonOnly(why)` or `Ai::Later("<plan>.md <row>: why")`; `FieldClass` read from `x-field-class` by `field_classes` (`platform/contracts/src/api/`). All 20 endpoints say theirs: 7 person only, 13 later, no tool yet. The codegen writes each `ai` and, for a tool, `<endpoint>Fields`, and refuses a tool's unclassed field. Verified 2026-12-05 on Windows: contracts (72), api-codegen (7, with `--check` clean) and hub (831, on Postgres 18) tests pass; the tool checks run on test-only stand-ins; the UI's check, lint and tests (227) pass; bebop clean |
 | F3 | One action, both drivers: an MCP tool checked against its endpoint (first: AgenticFF ticket create) | F2 | test: the tool's schema is the input minus `known` and `secret`; same audit line from button and tool | pending |
+| F3b | Every endpoint whose `ai` is `Later` becomes an action (its MCP tool, its fields classed) or is marked `PersonOnly` with why: one decision per endpoint, each written in its `ai` and read by the operator (the catalog, knowledge, a machine's readiness, a connection's removal, the ops token and dev-stats pages, the diagnostics export) | F3 | the hub's `api` tests: no endpoint cites F3b any more | pending |
 | F4 | `needs_input` answers and the opaque secret page bound to the session's subject | F2 | tests: a secret never appears in schema, answer, audit or event; a session for another subject is refused | pending |
 | F5 | Elicitation transports, negotiated per request | F4 | tests with a form-mode and a URL-mode client and one with neither; receipt in Claude Code | pending |
 | F6 | Flow step kinds `action`, `decide`, `secret` in `workflows` | F3, F4 | a flow that creates a board, links a repo (`ask`) and stores a key (`secret`), run by an AI | pending |
@@ -289,6 +290,8 @@ provenance; the person approves a Take as the Shot's chosen one.
 
 - Approved: trust by default, irreversible asks (2026-10-30); coarse scopes (2026-11-29);
   Svelte on ColdLight (2026-11-25); AgenticFF's meaning (2026-11-29).
+- Decided 2026-12-04, **D4**: the action groundwork (F2 to F7) lands before Desktop Commander's views in the chat (the file preview with its editor, the config editor; parity gate A10), which are then built on actions.
+- Decided 2026-12-04, **D5**: Devagotchi's `give_feedback` (parity gate A9) returns a link to the hub owner's feedback address, set in hub settings and by default the project's GitHub issues, with a summary (tool counts, OS, version) the person reads and edits before sending; the tool itself sends nothing.
 - Decided 2026-12-03, **D1**: both rules are supported. By default the Second-opinion station
   asks for a different AI provider when the board has one available, and accepts a different
   principal when it has none; a board can require either.

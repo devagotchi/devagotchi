@@ -32,7 +32,7 @@ pub const OPS_DEV_STATS_GET: Endpoint = Endpoint {
     output: "DevStats",
     refusals: REFUSALS,
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may read whether dev stats are on; no tool does yet",
+        "agenticff-factory-flow.md F3b: an AI may read whether dev stats are on; no tool does yet",
     ),
 };
 
@@ -45,7 +45,7 @@ pub const OPS_DEV_STATS_SET: Endpoint = Endpoint {
     output: "DevStats",
     refusals: REFUSALS,
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may switch dev stats on to trace a problem; no tool does yet",
+        "agenticff-factory-flow.md F3b: an AI may switch dev stats on to trace a problem; no tool does yet",
     ),
 };
 
@@ -65,7 +65,7 @@ pub const OPS_DIAGNOSTICS_EXPORT: Endpoint = Endpoint {
         "export_failed",
     ],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet",
+        "agenticff-factory-flow.md F3b: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet",
     ),
 };
 

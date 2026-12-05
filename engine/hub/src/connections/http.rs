@@ -103,7 +103,7 @@ pub const CONNECTIONS_REMOVE: Endpoint = Endpoint {
         "connection_not_found",
         "issuer_unavailable",
     ],
-    ai: Ai::Later("agenticff-factory-flow.md F7: an AI may end a connection; no tool does yet"),
+    ai: Ai::Later("agenticff-factory-flow.md F3b: an AI may end a connection; no tool does yet"),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

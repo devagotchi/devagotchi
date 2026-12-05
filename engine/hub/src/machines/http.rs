@@ -67,7 +67,7 @@ pub const MACHINES_READY_GET: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F7: an AI may ask where a new machine is; no tool reads its readiness yet",
+        "agenticff-factory-flow.md F3b: an AI may ask where a new machine is; no tool reads its readiness yet",
     ),
 };
 
