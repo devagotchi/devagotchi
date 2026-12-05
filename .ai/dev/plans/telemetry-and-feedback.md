@@ -10,7 +10,7 @@
   telemetry that allows us to avoid gdpr or have it so solo/founder if really necessary we can
   allow opt-out but not super easy", and "We get telemetry data from the server and the plugin".
   Feedback decided 2026-12-04 (D5, [agenticff-factory-flow.md](agenticff-factory-flow.md)).
-- PR: not_created
+- PR: #350 (telemetry, merged `47be24a2`); #351 (feedback)
 - Branch / baseline: `increment-350/usage-sharing` (telemetry, #350), from main `9e38f477`;
   `increment-351/feedback-form` (feedback), on top of it.
 - Objective: a hub sends one small, anonymous telemetry report a day, which its owner reads
@@ -92,7 +92,7 @@ installers and `docs/telemetry.md` say the same, and a test keeps the doc word f
 | T3 | The sender: hourly pass, 24 hour wait, 7 day window, failures listed and retried, off by deploy, exempt in development builds and CI | T2 | hub tests against a local receiver with time set: first send after a day, sent once, too old never sent, off keeps and sends nothing | built |
 | T4 | The receiver: `telemetry.receive`, strict schema, one per report id, no address kept, totals on `/admin/telemetry` | T2 | hub test: a field outside the schema, an old day and non-JSON refused; a repeat replaces; no address in any row; another hub answers 404 | built |
 | T5 | Said everywhere: the start line, both installers' last lines, README, `docs/telemetry.md`, the public site's FAQ and comparison row; the plugin's version header | T2 | deploy test: install says it, a re-run keeps a hand-set off; plugin test: the header is this release | built |
-| T6 | Proven on every OS: the e2e matrix runs the hub suite and the deploy test | T3 to T5 | CI, all legs | pending |
+| T6 | Proven on every OS: the e2e matrix runs the hub suite and the deploy test | T3 to T5 | CI, all legs | done: #350, all 20 checks |
 | T7 | Feedback: `feedback.address`, `/feedback`, `give_feedback` as an action | T1 | hub tests (`feedback::tests`), UI tests (`FeedbackView`, 11), the tool list within its budget | built |
 
 ## Risks and approved decisions
@@ -114,11 +114,15 @@ installers and `docs/telemetry.md` say the same, and a test keeps the doc word f
 
 ## Verification receipts
 
-- 2026-12-05, Windows, Postgres 18 on 127.0.0.1:56432: `cargo test -p devagotchi-hub --lib --
-  telemetry` 14 passed.
+- 2026-12-05, Windows, Postgres 18 on 127.0.0.1:56432: telemetry, the hub suite 852 passed;
+  bebop clean after the role-file move (the first push broke it).
+- 2026-12-05, CI on #350 (head `da57f1dc`): all 20 checks green, the e2e matrix on all seven
+  legs, the deploy scripts (install says it, a re-run keeps a hand-set off). Merged as `47be24a2`.
+- 2026-12-05, Windows, Postgres 18: feedback, the hub suite 855 passed; UI check, lint, 253
+  tests, catalog and build; bebop and the API codegen check clean.
 
 ## Delivery
 
-Implementation: telemetry built (T1 to T5); feedback pending. Validation: in progress.
-Push: not_verified. PR: not_created. Main: not_verified.
-**DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**
+Telemetry (T1 to T6): implemented, validated, pushed, PR #350, merged to main as `47be24a2`.
+Feedback (T7): implemented, validated locally, pushed, PR #351, not merged.
+**DELIVERY INCOMPLETE: FEEDBACK NOT MERGED TO MAIN**
