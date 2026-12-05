@@ -167,7 +167,7 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
     and (t["annotations"]["readOnlyHint"] or "destructiveHint" in t["annotations"]))]
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
 broker_tools = ["approval_request", "approval_wait", "connection_add", "connection_call", "connections", "create_directory", "delete_file", "diagnostics_get", "dictionary_get", "edit_file", "email_send", "get_config", "get_file_info", "get_recent_tool_calls",
-                "get_usage_stats", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
+                "get_usage_stats", "give_feedback", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
                 "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_docx", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
                 "write_file", "write_pdf", "edit_pdf", "write_xlsx", "edit_xlsx", "write_docx", "edit_docx"]
@@ -178,6 +178,11 @@ check("tools", [t for t in tools if not t.startswith("board_")] == sorted(broker
 
 is_error, me = call("whoami", {})
 check("whoami", not is_error and args.broker in me.get("brokers", []), json.dumps(me))
+
+# Feedback (parity A9): the person's own draft and the page to send it from; the tool sends nothing.
+is_error, draft = call("give_feedback", {})
+check("give_feedback", not is_error and draft.get("link", "").endswith("/feedback")
+      and draft.get("summary", "").startswith("Hub: "), json.dumps(draft))
 
 is_error, seen = call("machines", {})
 mine = [m for m in seen.get("machines", []) if m.get("name") == args.broker] if not is_error else []
