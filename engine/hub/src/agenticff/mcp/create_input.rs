@@ -8,7 +8,7 @@ pub struct CreateIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// 1 to 300 characters.
     pub title: String,

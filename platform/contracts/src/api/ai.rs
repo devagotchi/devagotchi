@@ -41,8 +41,9 @@ impl Ai {
 pub struct AiFacet {
     /// The MCP tool's name, as the hub serves it.
     pub tool: &'static str,
-    /// The API-key scope the tool needs, as the hub's scope map names it (`machines.manage`).
-    pub scope: &'static str,
+    /// The API-key scope the tool needs, as the hub's scope map names it (`machines.manage`);
+    /// `None` when no API key may call it, so only a person's own signed-in AI client does.
+    pub scope: Option<&'static str>,
     pub effect: Effect,
     /// Where it lives on screen, as `<domain>.<screen>.<control>`: the control the person's
     /// app shows while an AI fills it.

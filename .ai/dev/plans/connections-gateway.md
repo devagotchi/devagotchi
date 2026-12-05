@@ -79,6 +79,16 @@
   connection tools were cut by 236). Vaultix is read at every call, with a sign-in each time
   (no token cache). A Vaultix reference is the home tenant's only.
 
+- Agentic factory flow F4 (2026-12-05, [plan](agenticff-factory-flow.md)): adding a connection
+  is one action an AI can start and only the person can finish. `connections_add` is also the
+  MCP tool `connection_add`, which takes the service, a name, a Vaultix reference (asked of the
+  person) and a request's id, never the key. Without a key or a reference it answers
+  `needs_input` with the hub's page `/input?request=<id>`; the person, signed in as the account
+  the AI acts for, types the key there, and the hub adds the connection exactly as the screen
+  does (checked with the service, then sealed as `connection:<tenant>:<name>`); the AI's next
+  call sees the connection and the key only as set. Like the other connection tools it is
+  closed to API keys (its facet's scope is `None`): only a person's signed-in AI client calls
+  it. The screen's button, the tool and the page write one audit line, `connection_add`.
 - A connection is a tenant's: never shared across tenants; its secret is sealed with the hub's
   key and never shown again (write-only), as sign-in secrets are.
 - An agent can only reach a template's host: no open proxy (SSRF), private addresses refused

@@ -83,6 +83,14 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::knowledge;
             Ok(Registry::default().register::<knowledge::KnowledgeAnswer>())
         }
+        "input" => {
+            use devagotchi_hub::api::models::input;
+            Ok(Registry::default()
+                .register::<input::InputQuery>()
+                .register::<input::InputRequest>()
+                .register::<input::InputSubmit>()
+                .register::<input::InputAnswered>())
+        }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
              types for it: add a line registering its model's wire types"

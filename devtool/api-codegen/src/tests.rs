@@ -76,7 +76,7 @@ const STAND_IN: Endpoint = Endpoint {
     refusals: &["name_taken"],
     ai: Ai::Tool(AiFacet {
         tool: "machine_add",
-        scope: "machines.manage",
+        scope: Some("machines.manage"),
         effect: Effect::Write,
         anchor: "fixture.add.name",
     }),
@@ -125,6 +125,15 @@ fn a_tool_endpoint_carries_its_tool_and_its_field_classes() {
     assert_eq!(
         imports(&[STAND_IN]),
         "import type { Endpoint, FieldClass } from \"../call.ts\";"
+    );
+    // A tool no API key may call carries no scope.
+    let closed = Ai::Tool(AiFacet {
+        scope: None,
+        ..STAND_IN.ai.tool().unwrap()
+    });
+    assert_eq!(
+        ai::literal(closed),
+        "{ kind: \"tool\", tool: \"machine_add\", scope: null, effect: \"write\", anchor: \"fixture.add.name\" }"
     );
 }
 

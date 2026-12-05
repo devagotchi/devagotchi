@@ -8,7 +8,7 @@ pub struct ClaimIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// A ticket to claim. Omit it to claim the best ready ticket for you.
     #[serde(default)]
@@ -36,7 +36,7 @@ pub struct HeartbeatIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -58,7 +58,7 @@ pub struct HandoffIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -78,7 +78,7 @@ pub struct ReleaseIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -95,7 +95,7 @@ pub struct CompleteIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -112,7 +112,7 @@ pub struct ForceIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket to take away from whoever holds it.
     pub id: String,

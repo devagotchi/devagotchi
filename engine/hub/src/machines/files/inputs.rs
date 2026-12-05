@@ -6,7 +6,7 @@ use serde::Deserialize;
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadFileInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of the file.
     pub path: String,
@@ -42,7 +42,7 @@ pub struct ReadFileInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ListDirectoryInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of the directory.
     pub path: String,
@@ -69,7 +69,7 @@ pub struct WriteFileInput {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of the file.
     pub path: String,
@@ -97,7 +97,7 @@ pub struct EditFileInput {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of a UTF-8 text file.
     pub path: String,
@@ -114,7 +114,7 @@ pub struct EditFileInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadFilesInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Paths (absolute, `~/...`, or relative to the workspace) of the files, 1 to 20.
     pub paths: Vec<String>,
@@ -137,7 +137,7 @@ pub struct PathOnMachine {
     /// a changing file or a checksum that cannot finish within the broker deadline.
     #[serde(default)]
     pub sha256: bool,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of a file, directory or symbolic link.
     pub path: String,
@@ -153,7 +153,7 @@ pub struct MoveFileInput {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of the file, directory or link to move or rename (a link moves as
     /// itself, never what it points to).
@@ -172,7 +172,7 @@ pub struct DirectoryOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of the directory to make; missing parents are made too. An existing
     /// directory is not an error.
@@ -182,7 +182,7 @@ pub struct DirectoryOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ImageOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Path (absolute, `~/...`, or relative to the workspace) of a PNG, JPEG, GIF or WebP image, up to 3.75 MB.
     pub path: String,

@@ -1,4 +1,5 @@
-//! The connection tools: what this account connected (`connections`) and a call through one
+//! The connection tools: what this account connected (`connections`), connecting one
+//! (`connection_add`, the screen's `connections_add` without the key) and a call through one
 //! (`connection_call`), each one audit line after the call (AU1, G7). `email_send` is the email
 //! sub-domain's (`super::email`).
 
@@ -8,6 +9,8 @@ use rmcp::{
     tool_router,
 };
 
+use super::http::CONNECTIONS_ADD;
+use super::model::{ConnectionAddAnswer, ConnectionAddCall};
 use super::{CallAnswer, CallIn, Connections, ConnectionsView, refuse};
 use crate::{identity::Subject, mcp::Hub};
 
@@ -52,6 +55,59 @@ impl Hub {
             Err(error) => Err(error),
         };
         self.recorded(&subject, "connections", "", "", result).await
+    }
+
+    #[tool(
+        name = "connection_add",
+        description = "Connect a service for this account (Resend, Stripe, GitHub...). The person types its key on this hub's page, never to you: hand them next, then call again with request.",
+        title = "Connect a service",
+        annotations(
+            title = "Connect a service",
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = true
+        )
+    )]
+    async fn connection_add(
+        &self,
+        Parameters(call): Parameters<ConnectionAddCall>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<ConnectionAddAnswer>, Json<BridgeError>> {
+        let subject = self.subject(&context)?;
+        let result = match self.connections_for(&subject) {
+            Ok((connections, tenant)) => {
+                connections
+                    .ask_add(&subject, &tenant, &call, &self.config.public_url)
+                    .await
+            }
+            Err(error) => Err(error),
+        };
+        // The action's line, as the screen's button writes it (`connections_add`), saying what
+        // this call did: `needs_input` when it asked the person for the key; `answered` when it
+        // only found the person's answer (the add itself is the line their submit wrote); `ok`
+        // only when this call added the connection (a Vaultix reference). One connection added
+        // is one `ok`, whichever doors it went through.
+        let (place, target) = Connections::line(&call.service, &call.name);
+        let action = CONNECTIONS_ADD.audit_name();
+        let outcome = match &result {
+            Ok(ConnectionAddAnswer::Asked(_)) => Some("needs_input"),
+            Ok(ConnectionAddAnswer::Added(_)) if !call.request.trim().is_empty() => {
+                Some("answered")
+            }
+            _ => None,
+        };
+        match outcome {
+            Some(outcome) => {
+                self.record_completion(&subject, action, &place, &target, outcome)
+                    .await;
+                result.map(Json).map_err(Json)
+            }
+            None => {
+                self.recorded(&subject, action, &place, &target, result)
+                    .await
+            }
+        }
     }
 
     #[tool(

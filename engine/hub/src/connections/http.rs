@@ -6,7 +6,9 @@
 //! - [`CONNECTIONS_LIST`]: the account's connections (never a key), the services it can add,
 //!   and where an app calls them.
 //! - [`CONNECTIONS_ADD`]: connect a service; its key is checked against the service before
-//!   anything is kept (`Connections::add`).
+//!   anything is kept (`Connections::add`). It is the MCP tool `connection_add` too, which an AI
+//!   calls without the key: the person types it on the hub's own page (`crate::input`), and
+//!   every door writes the tool's one audit line.
 //! - [`CONNECTIONS_REMOVE`]: end a connection.
 //!
 //! Who is asking comes from the browser's session, never from the request (G8), from this hub's
@@ -24,7 +26,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, AiFacet, BridgeError, Effect, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::model::{ADD_PATH, ConnectionAdd, ConnectionRemove, ConnectionsChanged};
@@ -56,7 +58,10 @@ pub const CONNECTIONS_LIST: Endpoint = Endpoint {
     ),
 };
 
-/// `connections_add`: connect a service, its key checked first.
+/// `connections_add`: connect a service, its key checked first. The same action as the MCP
+/// tool `connection_add`, which an AI calls without the key (`model::ConnectionAddCall`): only
+/// the person types it, on the hub's own page, so an AI can start the action and only the
+/// person can finish it.
 pub const CONNECTIONS_ADD: Endpoint = Endpoint {
     name: "connections_add",
     method: HttpMethod::Post,
@@ -83,9 +88,14 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
         "vaultix_unreachable",
         "issuer_unavailable",
     ],
-    ai: Ai::PersonOnly(
-        "a secret: it takes the service's key, which only the person types, on the hub's own page",
-    ),
+    ai: Ai::Tool(AiFacet {
+        tool: "connection_add",
+        // Closed to API keys, as every connection tool is (`connections-gateway.md` X3): only a
+        // person's own signed-in AI client calls it.
+        scope: None,
+        effect: Effect::Write,
+        anchor: "connections.add.submit",
+    }),
 };
 
 /// `connections_remove`: end a connection.
@@ -195,7 +205,7 @@ fn change_refused(error: &BridgeError) -> Response {
         return refuse(status, &error.code, &error.message, next);
     }
     let (status, next) = match error.code.as_str() {
-        "unknown_service" | "invalid_name" | "invalid_key" | "key_refused" => {
+        "unknown_service" | "invalid_name" | "invalid_key" | "key_refused" | "invalid_request" => {
             (StatusCode::BAD_REQUEST, ADD_PATH)
         }
         "connection_not_found" => (StatusCode::NOT_FOUND, ADD_PATH),
@@ -268,7 +278,8 @@ pub async fn connections_list(State(state): State<AppState>, headers: HeaderMap)
     }
 }
 
-/// [`CONNECTIONS_ADD`]. Audited as the connection's name and its service, never the key.
+/// [`CONNECTIONS_ADD`]. Audited as the action's line, the tool's (`connection_add`): the
+/// connection's name and its service, never the key.
 pub async fn connections_add(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -283,17 +294,14 @@ pub async fn connections_add(
         Err(rejection) => return invalid(&rejection, "{service, name, key, reference}"),
     };
     let added = connections.add(&tenant, &subject.id, &input).await;
-    let name = match input.name.trim() {
-        "" => input.service.trim(),
-        name => name,
-    };
+    let (place, target) = Connections::line(&input.service, &input.name);
     match state
         .hub
         .recorded(
             &subject,
-            CONNECTIONS_ADD.name,
-            name,
-            input.service.trim(),
+            CONNECTIONS_ADD.audit_name(),
+            &place,
+            &target,
             added,
         )
         .await

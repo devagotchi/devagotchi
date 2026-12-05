@@ -41,7 +41,7 @@ Every `Endpoint` says, in its `ai` ([agenticff-factory-flow.md](../dev/plans/age
 
 | `ai` | Means | Example |
 |---|---|---|
-| `Ai::Tool(AiFacet { tool, scope, effect, anchor })` | It is also the MCP tool `tool`: the person's button and the AI's tool are one call. `scope` is the API-key scope the hub's scope map gives that tool; `effect` is `Read`, `Write` or `Irreversible` (the person is to be asked first, §3.4); `anchor` is where it lives on screen, `<domain>.<screen>.<control>`. | `machines_add`, the tool `machine_add` |
+| `Ai::Tool(AiFacet { tool, scope, effect, anchor })` | It is also the MCP tool `tool`: the person's button and the AI's tool are one call. `scope` is the API-key scope the hub's scope map gives that tool, `Some("machines.manage")`, or `None` when no API key may call it, so only a person's own signed-in AI client does; `effect` is `Read`, `Write` or `Irreversible` (the person is to be asked first, §3.4); `anchor` is where it lives on screen, `<domain>.<screen>.<control>`. | `machines_add`, the tool `machine_add`; `connections_add`, the tool `connection_add` (`scope: None`) |
 | `Ai::PersonOnly("<why>")` | Only a person may call it: sign-in, passkeys, consent, account security, a secret field. | `identity_consent_get` |
 | `Ai::Later("<plan>.md <row>: <why>")` | An AI may call it, but no tool does yet. The text starts with the plan row that adds the tool, a file in `.ai/dev/plans/`. | `machines_ready_get` |
 
@@ -50,6 +50,16 @@ A tool's input classes every field, as a JSON Schema annotation on the field:
 and context), `ai` (the AI, from the conversation), `ask` (the person, when asked) or `secret`
 (the person only, on the hub's own page). The codegen writes them for the UI as
 `<endpoint>Fields`. The tool takes the same input without its `known` and `secret` fields.
+
+When the AI calls the tool without what only the person can give, the tool answers
+`needs_input` (`devagotchi_contracts::NeedsInput`: the needs, each `ask` or `secret` with its
+question, the request's id and `next`, the hub's page `/input?request=<id>`). The request is
+kept in the `input` domain (`engine/hub/src/input/`), bound to the tenant and the account that
+called. The person answers on that page (`ui/src/routes/(app)/input/`, through `input_get` and
+`input_submit`, both person only), signed in as that account; any other account is refused. A
+secret goes from the page to the action's sealed store, and the AI, calling the tool again with
+the request's id, sees it only as `{field, set: true, label, set_at}`. The first such action
+is adding a connection (`connection_add`).
 
 A tool's endpoint and its tool write one audit line. The handler records under
 `Endpoint::audit_name()`, which is the tool's name for a tool, and the tool under its own name:
@@ -73,8 +83,9 @@ AI's token). The endpoint's own name is not written as well: no alias.
   says the same from the command line).
 - `engine/hub/src/api/tests.rs`: names are `<domain>_<verb>`, unique, under `/api/v1/`, and no
   method and path is declared twice. Each `ai` holds: a tool is one the hub serves, with the
-  scope its scope map gives that tool and an anchor in its domain; a `PersonOnly` reason is not
-  empty; a `Later` reason starts with a plan row that exists.
+  scope its scope map gives that tool (`None` on both sides for a tool closed to API keys) and
+  an anchor in its domain; a `PersonOnly` reason is not empty; a `Later` reason starts with a
+  plan row that exists.
 - The codegen refuses an endpoint whose `input` or `output` names a type its domain does not
   register, and a tool whose input has a field without a class (`field_classes`).
 - `devagotchi-api-codegen`'s `every_tool_takes_its_endpoints_input_minus_known_and_secret`:
@@ -82,7 +93,9 @@ AI's token). The endpoint's own name is not written as well: no alias.
   `tools/list` sends it) takes the endpoint's input minus its `known` and `secret` fields, each
   field the same and required alike; and no tool the hub serves takes a `secret` field.
 - Each action has a test that its button and its tool write the same audit line
-  (`the_button_and_the_tool_write_the_same_audit_line`, `engine/hub/src/machines/tests/add.rs`).
+  (`the_button_and_the_tool_write_the_same_audit_line`, `engine/hub/src/machines/tests/add.rs`;
+  for an action finished on the page, `connections/tests/ask.rs`, which also searches every
+  answer, audit line, event and stored request for the key the person typed).
 - ESLint refuses `fetch` outside `ui/src/api/` (ui.md U2); the UI's types make a call with the
   wrong shape fail `npm run check`.
 

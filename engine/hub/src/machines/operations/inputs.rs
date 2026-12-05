@@ -6,7 +6,7 @@ use serde::Deserialize;
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct StartRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// A caller-created retry key. The same key and inputs return the same operation.
     pub idempotency_key: String,
@@ -45,7 +45,7 @@ pub struct StartRouted {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct GetRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The operation ID returned by operation_start or run.
     pub operation_id: String,
@@ -55,7 +55,7 @@ pub struct GetRouted {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct GetDetailed {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The operation ID returned by operation_start or run.
     pub operation_id: String,
@@ -70,7 +70,7 @@ pub struct GetDetailed {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WaitRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The operation ID returned by operation_start or run.
     pub operation_id: String,
@@ -86,7 +86,7 @@ pub struct WaitRouted {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The operation ID returned by operation_start or run.
     pub operation_id: String,
@@ -108,7 +108,7 @@ pub struct ReadRouted {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ListRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Number of operations to skip (default 0).
     #[serde(default)]
@@ -125,7 +125,7 @@ pub struct ListRouted {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InputRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The operation ID returned by operation_start or run.
     pub operation_id: String,
@@ -145,7 +145,7 @@ pub struct InputRouted {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ResizeRouted {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The operation ID returned by operation_start or run.
     pub operation_id: String,

@@ -204,7 +204,7 @@ schemas (`devagotchi_mcp::outputs::lean`): every answer is one JSON text block.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SetConfigInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     // Every field of ConfigSetInput: same names, same types, same docs, same defaults.
     pub key: String,

@@ -52,7 +52,7 @@ pub const MACHINES_ADD: Endpoint = Endpoint {
     ],
     ai: Ai::Tool(AiFacet {
         tool: "machine_add",
-        scope: "machines.manage",
+        scope: Some("machines.manage"),
         effect: Effect::Write,
         anchor: "machines.add.submit",
     }),
