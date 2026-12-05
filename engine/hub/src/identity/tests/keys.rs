@@ -210,7 +210,8 @@ async fn every_tool_is_either_scoped_or_deliberately_closed_to_keys() {
     assert!(tools.len() > 30, "{listed}");
     // A key reaches a connection over HTTP only, and only one it names
     // (`POST /api/v1/connections/call`, connections-gateway.md X3); over MCP the connection
-    // tools stay closed to keys.
+    // tools stay closed to keys, but `connection_add`, which holds no key and only asks the
+    // person for one (agentic factory flow F4), under `machines.manage`.
     const CLOSED: [&str; 5] = [
         "offers",
         "offers_accept",

@@ -15,6 +15,12 @@ workspace = true
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+# `NeedsInput` and `SecretSet` derive `specta::Type` for the UI's generated TypeScript
+# (devtool/api-codegen), only under the `typescript` feature: the hub that ships does not build it.
+specta = { workspace = true, optional = true }
+
+[features]
+typescript = ["dep:specta"]
 
 [[bin]]
 name = "export-contracts"

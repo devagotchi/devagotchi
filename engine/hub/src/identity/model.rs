@@ -228,6 +228,7 @@ pub const TOOLS: &[(&str, Needs)] = &[
     ("my_grants", Switch(MachinesManage)),
     ("capabilities_list", Switch(MachinesManage)),
     ("connections", Switch(MachinesManage)),
+    ("connection_add", Switch(MachinesManage)),
     ("connection_call", Switch(MachinesManage)),
     ("email_send", Switch(MachinesManage)),
     // agenticff: the boards, and the words the AIs share on them.

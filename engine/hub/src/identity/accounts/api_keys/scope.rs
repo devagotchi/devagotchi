@@ -104,6 +104,10 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         "set_config_value" => Scope::MachinesManage,
         "machine_add" | "machine_update" | "workflow_list" | "workflow_start"
         | "workflow_status" | "workflow_wait" | "workflow_cancel" => Scope::MachinesManage,
+        // The one connection tool a key may call: it holds no key and calls nothing with one,
+        // and a key it asks for is typed by the person, signed in (agentic factory flow F4).
+        // The others stay closed to keys (`connections-gateway.md`, X3).
+        "connection_add" => Scope::MachinesManage,
         "read_file" | "read_multiple_files" | "read_image" => Scope::FilesRead,
         "list_directory" | "get_file_info" | "search_files" => Scope::FilesRead,
         "search_start" | "search_read" | "search_stop" | "search_list" => Scope::FilesRead,

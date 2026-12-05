@@ -53,6 +53,8 @@ pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
         .merge(crate::machines::web::routes())
         .merge(crate::catalog::web::routes())
         .merge(crate::connections::http::routes())
+        // The page where a person answers what an AI asked for (`input`).
+        .merge(crate::input::http::routes())
         .merge(crate::settings::web::routes())
         .merge(crate::tenancy::web::routes())
         .merge(crate::ops::web::routes())

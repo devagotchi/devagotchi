@@ -1,4 +1,5 @@
-//! The connection tools: what this account connected (`connections`) and a call through one
+//! The connection tools: what this account connected (`connections`), connecting one
+//! (`connection_add`, the screen's `connections_add` without the key) and a call through one
 //! (`connection_call`), each one audit line after the call (AU1, G7). `email_send` is the email
 //! sub-domain's (`super::email`).
 
@@ -8,6 +9,8 @@ use rmcp::{
     tool_router,
 };
 
+use super::http::CONNECTIONS_ADD;
+use super::model::{ConnectionAddAnswer, ConnectionAddCall};
 use super::{CallAnswer, CallIn, Connections, ConnectionsView, refuse};
 use crate::{identity::Subject, mcp::Hub};
 
@@ -52,6 +55,44 @@ impl Hub {
             Err(error) => Err(error),
         };
         self.recorded(&subject, "connections", "", "", result).await
+    }
+
+    #[tool(
+        name = "connection_add",
+        description = "Connect an outside service for this account. You give the service and a name; the person types its key on this hub's page, never to you: hand them next from the needs_input answer, then call again with request to see the connection.",
+        title = "Connect a service",
+        annotations(
+            title = "Connect a service",
+            read_only_hint = false,
+            destructive_hint = true,
+            idempotent_hint = false,
+            open_world_hint = true
+        )
+    )]
+    async fn connection_add(
+        &self,
+        Parameters(call): Parameters<ConnectionAddCall>,
+        context: RequestContext<RoleServer>,
+    ) -> Result<Json<ConnectionAddAnswer>, Json<BridgeError>> {
+        let subject = self.subject(&context)?;
+        let result = match self.connections_for(&subject) {
+            Ok((connections, tenant)) => {
+                connections
+                    .ask_add(&subject, &tenant, &call, &self.config.public_url)
+                    .await
+            }
+            Err(error) => Err(error),
+        };
+        // The action's one line, as the screen's button writes it (`connections_add`).
+        let (place, target) = Connections::line(&call.service, &call.name);
+        self.recorded(
+            &subject,
+            CONNECTIONS_ADD.audit_name(),
+            &place,
+            &target,
+            result,
+        )
+        .await
     }
 
     #[tool(
