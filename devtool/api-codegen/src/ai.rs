@@ -45,7 +45,7 @@ pub(crate) fn literal(ai: Ai) -> String {
             "{{ kind: \"{kind}\", tool: {tool}, scope: {scope}, effect: \"{effect}\", anchor: {anchor} }}",
             kind = ai.kind(),
             tool = quoted(facet.tool),
-            scope = quoted(facet.scope),
+            scope = facet.scope.map_or_else(|| "null".to_string(), quoted),
             effect = facet.effect.as_str(),
             anchor = quoted(facet.anchor),
         ),

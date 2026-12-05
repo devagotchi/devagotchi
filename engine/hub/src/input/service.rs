@@ -35,7 +35,10 @@ pub fn valid_id(id: &str) -> bool {
 
 /// The page on this hub (`public_url`) where the person answers request `id`.
 pub fn page_url(public_url: &str, id: &str) -> String {
-    format!("{}{PAGE_PATH}?request={id}", public_url.trim_end_matches('/'))
+    format!(
+        "{}{PAGE_PATH}?request={id}",
+        public_url.trim_end_matches('/')
+    )
 }
 
 /// Unix seconds as RFC 3339, UTC.

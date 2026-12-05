@@ -107,7 +107,8 @@ fn stored(row: &sqlx::any::AnyRow) -> Result<StoredRequest, sqlx::Error> {
 }
 
 fn json(value: &impl Serialize) -> BridgeResult<String> {
-    serde_json::to_string(value).map_err(|error| BridgeError::new("account_store", error.to_string()))
+    serde_json::to_string(value)
+        .map_err(|error| BridgeError::new("account_store", error.to_string()))
 }
 
 impl Accounts {

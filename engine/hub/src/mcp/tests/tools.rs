@@ -22,12 +22,14 @@ fn every_hub_tool_follows_the_pattern() {
 /// diagnostics spec's D6 adds, approved by the operator on 2026-12-02. It grew again by
 /// `email_send` alone (977 bytes), the typed email tool the operator asked for in the
 /// connections gateway's X4 (2026-12-03), after `connections` and `connection_call` were cut
-/// to make room (236 bytes).
+/// to make room (236 bytes). `connection_add` (agentic factory flow F4, 1,146 bytes) came in
+/// within it: the `machine` and `project` field docs every machine and board tool repeats, and
+/// its own words, were cut to make room.
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
-    tools: 93,
-    tools_bytes: 124_652,
+    tools: 94,
+    tools_bytes: 124_605,
     instructions_bytes: 1_958,
-    text_tokens: 31_651,
+    text_tokens: 31_640,
 };
 
 #[test]

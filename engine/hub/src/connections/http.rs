@@ -90,7 +90,9 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
     ],
     ai: Ai::Tool(AiFacet {
         tool: "connection_add",
-        scope: "machines.manage",
+        // Closed to API keys, as every connection tool is (`connections-gateway.md` X3): only a
+        // person's own signed-in AI client calls it.
+        scope: None,
         effect: Effect::Write,
         anchor: "connections.add.submit",
     }),

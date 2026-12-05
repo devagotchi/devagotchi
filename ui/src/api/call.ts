@@ -14,11 +14,12 @@ export type FieldClass = "known" | "ai" | "ask" | "secret";
 
 /**
  * How an AI may call an endpoint: as the MCP tool it also is (where it lives on screen is its
- * `anchor`), only a person (`why` says why), or later (`why` names the plan row that adds the
- * tool).
+ * `anchor`; `scope` is the API-key scope it needs, `null` when no API key may call it and only
+ * a person's own signed-in AI client does), only a person (`why` says why), or later (`why`
+ * names the plan row that adds the tool).
  */
 export type Ai =
-  | { kind: "tool"; tool: string; scope: string; effect: "read" | "write" | "irreversible"; anchor: string }
+  | { kind: "tool"; tool: string; scope: string | null; effect: "read" | "write" | "irreversible"; anchor: string }
   | { kind: "person_only"; why: string }
   | { kind: "later"; why: string };
 

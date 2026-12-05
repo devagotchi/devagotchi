@@ -63,7 +63,7 @@ pub struct Question {
 
 /// `POST /api/v1/input/submit`: the person's answers to a request, by field. A secret's
 /// answer goes straight to the sealed store; left empty, the one already kept stays.
-/// Deliberately not `Debug`: nothing prints an answer.
+// Deliberately not `Debug`: nothing prints an answer.
 #[derive(Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]

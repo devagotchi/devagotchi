@@ -57,6 +57,14 @@
       .join(" ");
   }
 
+  /** Keeps what the person types: the fields take their value from here, one way, so a secret
+   * emptied here is emptied on screen. */
+  function typed(field: string) {
+    return (event: Event & { currentTarget: HTMLInputElement | HTMLSelectElement }) => {
+      answers[field] = event.currentTarget.value;
+    };
+  }
+
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (view.kind !== "asking" || view.sending || !ready) return;
@@ -125,7 +133,8 @@
               label={question.question}
               type="password"
               hint={hint(question)}
-              bind:value={answers[question.field]}
+              value={answers[question.field] ?? ""}
+              oninput={typed(question.field)}
               autocomplete="off"
               required={!question.kept}
             />
@@ -134,11 +143,19 @@
               label={question.question}
               hint={hint(question) || undefined}
               options={[{ value: "", label: content.asked.choose }, ...question.choices.map((choice) => ({ value: choice, label: choice }))]}
-              bind:value={answers[question.field]}
+              value={answers[question.field] ?? ""}
+              onchange={typed(question.field)}
               required
             />
           {:else}
-            <Field label={question.question} hint={hint(question) || undefined} bind:value={answers[question.field]} autocomplete="off" required />
+            <Field
+              label={question.question}
+              hint={hint(question) || undefined}
+              value={answers[question.field] ?? ""}
+              oninput={typed(question.field)}
+              autocomplete="off"
+              required
+            />
           {/if}
           {#if question.link}
             <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the service's own page, from the engine's catalog -->

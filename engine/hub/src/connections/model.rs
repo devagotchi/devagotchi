@@ -124,17 +124,17 @@ pub struct ServiceOffer {
 
 /// `POST /api/v1/connections/add`: connect a service. The key is checked against the service
 /// before anything is kept, then sealed and never shown again. The same action as the MCP tool
-/// `connection_add`, which takes it without the key ([`ConnectionAddCall`]): each field says
+/// `connection_add`, which takes it without the key (`ConnectionAddCall`): each field says
 /// who fills it (`x-field-class`), and the key is the person's alone, typed on the hub's own
 /// page.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct ConnectionAdd {
-    /// The service's id, like `resend` or `github`.
+    /// The service's id, like `resend`.
     #[schemars(extend("x-field-class" = "ai"))]
     pub service: String,
-    /// The connection's name, `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's own id.
+    /// `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's id.
     #[serde(default)]
     #[schemars(extend("x-field-class" = "ai"))]
     pub name: String,
@@ -142,12 +142,11 @@ pub struct ConnectionAdd {
     #[serde(default)]
     #[schemars(extend("x-field-class" = "secret"))]
     pub key: String,
-    /// Where Vaultix keeps the key instead,
-    /// `vaultix://<project id>/<environment>/<path>#<secret name>`; read, never kept.
+    /// The key in Vaultix instead: `vaultix://<project id>/<environment>/<path>#<secret name>`.
     #[serde(default)]
     #[schemars(extend("x-field-class" = "ask"))]
     pub reference: String,
-    /// An earlier answer's `request`: where it stands, asking nothing again.
+    /// From needs_input: where that request stands.
     #[serde(default)]
     #[schemars(extend("x-field-class" = "ai"))]
     pub request: String,
@@ -159,19 +158,18 @@ pub struct ConnectionAdd {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ConnectionAddCall {
-    /// The service's id, like `resend` or `github`.
+    /// The service's id, like `resend`.
     #[schemars(extend("x-field-class" = "ai"))]
     pub service: String,
-    /// The connection's name, `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's own id.
+    /// `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's id.
     #[serde(default)]
     #[schemars(extend("x-field-class" = "ai"))]
     pub name: String,
-    /// Where Vaultix keeps the key instead,
-    /// `vaultix://<project id>/<environment>/<path>#<secret name>`; read, never kept.
+    /// The key in Vaultix instead: `vaultix://<project id>/<environment>/<path>#<secret name>`.
     #[serde(default)]
     #[schemars(extend("x-field-class" = "ask"))]
     pub reference: String,
-    /// An earlier answer's `request`: where it stands, asking nothing again.
+    /// From needs_input: where that request stands.
     #[serde(default)]
     #[schemars(extend("x-field-class" = "ai"))]
     pub request: String,

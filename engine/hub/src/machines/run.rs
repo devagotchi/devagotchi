@@ -19,7 +19,7 @@ use crate::mcp::Hub;
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct RunInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The command line, as typed in a terminal on the machine.
     pub command: String,

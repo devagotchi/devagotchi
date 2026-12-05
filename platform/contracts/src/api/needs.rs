@@ -36,7 +36,12 @@ pub struct NeedsInput {
 
 impl NeedsInput {
     /// The answer for `request`, whose page is `next`.
-    pub fn new(message: impl Into<String>, needs: Vec<Need>, next: String, request: String) -> Self {
+    pub fn new(
+        message: impl Into<String>,
+        needs: Vec<Need>,
+        next: String,
+        request: String,
+    ) -> Self {
         Self {
             code: NEEDS_INPUT.to_string(),
             message: message.into(),
@@ -61,7 +66,8 @@ pub struct Need {
     pub choices: Option<Vec<String>>,
 }
 
-/// Who a needed field is asked of, and how: the classes of [`FieldClass`] an AI cannot fill.
+/// Who a needed field is asked of, and how: `ask` or `secret`, the field classes an AI cannot
+/// fill.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(rename_all = "snake_case")]

@@ -67,7 +67,7 @@ pub const KILL_PROCESS: &str = "Stop a process by PID: ... Only on a broker that
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct KillProcessInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The process ID, from list_processes.
     pub pid: u32,

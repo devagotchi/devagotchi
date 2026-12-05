@@ -30,7 +30,7 @@ pub struct ReadPdfOnMachine {
     /// lost response.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The PDF (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -60,7 +60,7 @@ pub struct WritePdfOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The PDF to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -96,7 +96,7 @@ pub struct EditPdfOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The PDF to change (absolute, `~/...`, or relative to the workspace).
     pub path: String,

@@ -88,7 +88,10 @@ async fn a_request_is_its_accounts_alone_answered_once_and_ended_on_time() {
         .collect();
     assert_eq!(
         fields,
-        [("key", NeedClass::Secret, false), ("region", NeedClass::Ask, true)]
+        [
+            ("key", NeedClass::Secret, false),
+            ("region", NeedClass::Ask, true)
+        ]
     );
     let other = inputs.ask(&a, &tenant, ask(), HUB).await.unwrap();
     assert_ne!(other.request, asked.request);
@@ -122,8 +125,16 @@ async fn a_request_is_its_accounts_alone_answered_once_and_ended_on_time() {
     for (given, kept, code) in [
         (answers(&[("key", "re_x"), ("region", "eu")]), &none, None),
         (answers(&[("key", ""), ("region", "eu")]), &kept, None),
-        (answers(&[("key", " "), ("region", "eu")]), &none, Some("input_missing")),
-        (answers(&[("key", "re_x"), ("region", "mars")]), &none, Some("input_missing")),
+        (
+            answers(&[("key", " "), ("region", "eu")]),
+            &none,
+            Some("input_missing"),
+        ),
+        (
+            answers(&[("key", "re_x"), ("region", "mars")]),
+            &none,
+            Some("input_missing"),
+        ),
         (answers(&[("key", "re_x")]), &none, Some("input_missing")),
         (
             answers(&[("key", "re_x"), ("region", "eu"), ("owner", "me")]),
@@ -132,7 +143,10 @@ async fn a_request_is_its_accounts_alone_answered_once_and_ended_on_time() {
         ),
     ] {
         let result = checked(&request, &given, kept);
-        assert_eq!(result.err().map(|error| error.code), code.map(str::to_string));
+        assert_eq!(
+            result.err().map(|error| error.code),
+            code.map(str::to_string)
+        );
     }
 
     // Answered once; then it refuses, and a second answer is refused too.

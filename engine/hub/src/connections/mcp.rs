@@ -59,7 +59,7 @@ impl Hub {
 
     #[tool(
         name = "connection_add",
-        description = "Connect an outside service for this account. You give the service and a name; the person types its key on this hub's page, never to you: hand them next from the needs_input answer, then call again with request to see the connection.",
+        description = "Connect a service for this account (Resend, Stripe, GitHub...). The person types its key on this hub's page, never to you: hand them next, then call again with request.",
         title = "Connect a service",
         annotations(
             title = "Connect a service",

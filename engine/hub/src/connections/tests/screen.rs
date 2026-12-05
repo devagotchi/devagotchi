@@ -106,6 +106,11 @@ async fn a_person_connects_a_service_on_the_screen_and_its_key_is_never_shown_ag
             json!({ "service": "resend", "secret": GOOD }),
             "invalid_request",
         ),
+        // `request` is an AI's, asking `connection_add` where its request stands.
+        (
+            json!({ "service": "resend", "key": GOOD, "request": "in_1" }),
+            "invalid_request",
+        ),
     ] {
         let response = screen_post(&hub, &alice.cookie, CONNECTIONS_ADD.path, body.clone()).await;
         let status = response.status().as_u16();
@@ -183,19 +188,25 @@ async fn a_person_connects_a_service_on_the_screen_and_its_key_is_never_shown_ag
         200
     );
 
-    // Each change is one audit line, its outcome true, the key in none of them.
+    // Each change is one audit line, its outcome true, the key in none of them. Adding is the
+    // action the tool `connection_add` also is, so it is written under the tool's name.
     let lines = hub.hub.audit.after(0, 1000).await.unwrap();
     let outcomes: Vec<(&str, &str, &str)> = lines
         .iter()
-        .filter(|l| l.tool.starts_with("connections_"))
+        .filter(|l| l.tool.starts_with("connection"))
         .map(|l| (l.tool.as_str(), l.broker.as_str(), l.outcome.as_str()))
         .collect();
+    assert!(
+        outcomes
+            .iter()
+            .all(|(tool, _, _)| *tool != CONNECTIONS_ADD.name)
+    );
     for expected in [
-        ("connections_add", "resend", "key_refused"),
-        ("connections_add", "resend", "ok"),
+        (CONNECTIONS_ADD.audit_name(), "resend", "key_refused"),
+        (CONNECTIONS_ADD.audit_name(), "resend", "ok"),
         ("connections_remove", "resend", "connection_not_found"),
         ("connections_remove", "resend", "ok"),
-        ("connections_add", "resend-two", "ok"),
+        (CONNECTIONS_ADD.audit_name(), "resend-two", "ok"),
     ] {
         assert!(outcomes.contains(&expected), "{expected:?} in {outcomes:?}");
     }

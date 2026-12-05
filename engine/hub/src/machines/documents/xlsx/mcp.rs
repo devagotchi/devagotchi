@@ -21,7 +21,7 @@ use crate::mcp::{FileRetryKey, Hub, unexpected_response};
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadXlsxOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The workbook (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -58,7 +58,7 @@ pub struct WriteXlsxOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The workbook to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -93,7 +93,7 @@ pub struct EditXlsxOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The workbook to change (absolute, `~/...`, or relative to the workspace).
     pub path: String,

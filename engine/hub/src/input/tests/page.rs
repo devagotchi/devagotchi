@@ -22,7 +22,12 @@ async fn read(hub: &Hosted, cookie: Option<&str>, id: &str, site: &str) -> reqwe
 }
 
 /// An answer as the page posts it, from `origin` (`None`: this hub).
-async fn answer(hub: &Hosted, cookie: &str, body: Value, origin: Option<&str>) -> reqwest::Response {
+async fn answer(
+    hub: &Hosted,
+    cookie: &str,
+    body: Value,
+    origin: Option<&str>,
+) -> reqwest::Response {
     let (origin, site) = match origin {
         None => (hub.url.as_str(), "same-origin"),
         Some(other) => (other, "cross-site"),
@@ -45,9 +50,15 @@ async fn refusal(response: reqwest::Response, declared: &[&str]) -> (u16, String
     let text = response.text().await.unwrap();
     assert!(!text.contains(GOOD), "{text}");
     let body: Value = serde_json::from_str(&text).unwrap();
-    let code = body["error"]["code"].as_str().unwrap_or_default().to_string();
+    let code = body["error"]["code"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
     assert!(declared.contains(&code.as_str()), "{body}");
-    let next = body["error"]["next"].as_str().unwrap_or_default().to_string();
+    let next = body["error"]["next"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
     assert!(!next.is_empty(), "{body}");
     (status, code, next)
 }
@@ -74,15 +85,34 @@ async fn only_the_account_it_was_made_for_answers_a_request_on_this_hubs_page() 
     let good = json!({ "id": id, "answers": { "key": GOOD } });
 
     // Signed out: sign in, then back to this request's page.
-    let (status, code, next) = refusal(read(&hub, None, &id, "same-origin").await, INPUT_GET.refusals).await;
+    let (status, code, next) = refusal(
+        read(&hub, None, &id, "same-origin").await,
+        INPUT_GET.refusals,
+    )
+    .await;
     assert_eq!((status, code.as_str()), (401, "sign_in_required"));
-    assert_eq!(next, format!("/auth/login?return_to=%2Finput%3Frequest%3D{id}"));
+    assert_eq!(
+        next,
+        format!("/auth/login?return_to=%2Finput%3Frequest%3D{id}")
+    );
 
     // Another site: refused on both, before anything is read or kept.
     let cross = read(&hub, Some(&alice.cookie), &id, "cross-site").await;
-    assert_eq!(refusal(cross, INPUT_GET.refusals).await.1, "not_from_this_hub");
-    let cross = answer(&hub, &alice.cookie, good.clone(), Some("https://elsewhere.example")).await;
-    assert_eq!(refusal(cross, INPUT_SUBMIT.refusals).await.1, "not_from_this_hub");
+    assert_eq!(
+        refusal(cross, INPUT_GET.refusals).await.1,
+        "not_from_this_hub"
+    );
+    let cross = answer(
+        &hub,
+        &alice.cookie,
+        good.clone(),
+        Some("https://elsewhere.example"),
+    )
+    .await;
+    assert_eq!(
+        refusal(cross, INPUT_SUBMIT.refusals).await.1,
+        "not_from_this_hub"
+    );
 
     // Another account, signed in on this hub with the link (the phishing case): refused on
     // both, and nothing is kept for either account.
@@ -116,19 +146,28 @@ async fn only_the_account_it_was_made_for_answers_a_request_on_this_hubs_page() 
     // could quote the key, so they are not sent back), a key the service refuses.
     for (body, code) in [
         (json!({ "id": id, "answers": {} }), "input_missing"),
-        (json!({ "id": id, "answers": { "key": " " } }), "input_missing"),
+        (
+            json!({ "id": id, "answers": { "key": " " } }),
+            "input_missing",
+        ),
         (
             json!({ "id": id, "answers": { "key": GOOD, "owner": "me" } }),
             "invalid_request",
         ),
         (json!({ "id": id, "answers": GOOD }), "invalid_request"),
-        (json!({ "id": id, "answers": { "key": "re_wrong_key_000" } }), "key_refused"),
+        (
+            json!({ "id": id, "answers": { "key": "re_wrong_key_000" } }),
+            "key_refused",
+        ),
     ] {
         let response = answer(&hub, &alice.cookie, body.clone(), None).await;
         let (status, refused_as, _) = refusal(response, INPUT_SUBMIT.refusals).await;
         assert_eq!((status, refused_as.as_str()), (400, code), "{body}");
     }
-    let kept = hub.accounts.connections(&tenant(&hub, &mut alice).await).await;
+    let kept = hub
+        .accounts
+        .connections(&tenant(&hub, &mut alice).await)
+        .await;
     assert!(kept.unwrap().is_empty());
 
     // Answered: the connection added, the key only as set, the request answered.
@@ -141,7 +180,11 @@ async fn only_the_account_it_was_made_for_answers_a_request_on_this_hubs_page() 
     assert_eq!(done["secrets"][0]["field"], "key");
     assert_eq!(done["secrets"][0]["set"], true);
     assert_eq!(done["secrets"][0]["label"], "Resend (email) key");
-    let stored = hub.accounts.connections(&tenant(&hub, &mut alice).await).await.unwrap();
+    let stored = hub
+        .accounts
+        .connections(&tenant(&hub, &mut alice).await)
+        .await
+        .unwrap();
     assert_eq!(stored.len(), 1);
     assert!(!stored[0].sealed_key.contains(GOOD));
 

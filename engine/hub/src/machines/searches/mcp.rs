@@ -17,7 +17,7 @@ use crate::mcp::{Hub, unexpected_response};
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SearchStartOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Directory to search (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -60,7 +60,7 @@ pub struct SearchStartOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SearchReadOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The search ID returned by search_start.
     pub search_id: String,
@@ -81,7 +81,7 @@ pub struct SearchReadOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SearchStopOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The search ID returned by search_start.
     pub search_id: String,
@@ -90,7 +90,7 @@ pub struct SearchStopOnMachine {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SearchListOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
 }
 

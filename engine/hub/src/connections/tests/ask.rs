@@ -18,7 +18,11 @@ const SENTINEL: &str = GOOD;
 async fn type_key(hub: &Hosted, person: &Person, id: &str, key: &str) -> (u16, String) {
     let response = hub
         .http
-        .post(format!("{}{}", hub.url, crate::input::http::INPUT_SUBMIT.path))
+        .post(format!(
+            "{}{}",
+            hub.url,
+            crate::input::http::INPUT_SUBMIT.path
+        ))
         .header(axum::http::header::COOKIE, &person.cookie)
         .header(axum::http::header::ORIGIN, &hub.url)
         .header("sec-fetch-site", "same-origin")
@@ -59,7 +63,10 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     let mut names: Vec<&str> = fields.keys().map(String::as_str).collect();
     names.sort();
     assert_eq!(names, ["name", "reference", "request", "service"]);
-    assert!(!listed.to_string().contains("\"secret\""), "no tool takes a secret");
+    assert!(
+        !listed.to_string().contains("\"secret\""),
+        "no tool takes a secret"
+    );
     let sent_a_key = hub
         .call(
             &mut alice,
@@ -80,7 +87,10 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     // Asked again with its id before the person answers: waiting, the same request and page.
     let waiting = json!({ "service": "resend", "request": id });
     let still = add(&hub, &mut alice, waiting.clone(), &mut said).await;
-    assert_eq!((still["code"].as_str(), still["request"].as_str()), (Some("needs_input"), Some(id.as_str())));
+    assert_eq!(
+        (still["code"].as_str(), still["request"].as_str()),
+        (Some("needs_input"), Some(id.as_str()))
+    );
     assert_eq!(still["next"], needs["next"]);
 
     // The person types the key on the page: checked, sealed, the connection added.
@@ -90,7 +100,12 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
 
     // The AI's next call sees the connection, and the key only as set; the same again.
     let added = add(&hub, &mut alice, waiting.clone(), &mut said).await;
-    let mut keys: Vec<&str> = added.as_object().unwrap().keys().map(String::as_str).collect();
+    let mut keys: Vec<&str> = added
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
     keys.sort();
     assert_eq!(keys, ["connection", "recorded", "secrets"], "{added}");
     assert_eq!(added["connection"]["name"], "resend");
@@ -100,7 +115,10 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     let mut seen: Vec<&str> = secret.keys().map(String::as_str).collect();
     seen.sort();
     assert_eq!(seen, ["field", "label", "set", "set_at"]);
-    assert_eq!((secret["field"].as_str(), secret["set"].as_bool()), (Some("key"), Some(true)));
+    assert_eq!(
+        (secret["field"].as_str(), secret["set"].as_bool()),
+        (Some("key"), Some(true))
+    );
     assert_eq!(secret["label"], "Resend (email) key");
     let again = add(&hub, &mut alice, waiting, &mut said).await;
     assert_eq!(again, added, "asking again changes nothing");
@@ -132,10 +150,16 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     )
     .await;
     assert_eq!(unchanged["recorded"], "resend: resend, its key kept");
-    assert_eq!(unchanged["secrets"][0]["set_at"], added["secrets"][0]["set_at"]);
+    assert_eq!(
+        unchanged["secrets"][0]["set_at"],
+        added["secrets"][0]["set_at"]
+    );
 
     // The screen's button adds one too.
-    assert_eq!(connect(&hub, &alice.cookie, "resend", "resend-two", SENTINEL).await, 200);
+    assert_eq!(
+        connect(&hub, &alice.cookie, "resend", "resend-two", SENTINEL).await,
+        200
+    );
 
     // The sentinel is in no answer, no audit line, no event and no stored request; the key
     // is kept only sealed.
@@ -152,7 +176,10 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     .fetch_all(hub.accounts.store().admin())
     .await
     .unwrap();
-    assert!(rows.len() >= 2 && rows.iter().all(|row| !row.contains(SENTINEL)), "{rows:?}");
+    assert!(
+        rows.len() >= 2 && rows.iter().all(|row| !row.contains(SENTINEL)),
+        "{rows:?}"
+    );
     let stored = hub.accounts.connections(&tenant).await.unwrap();
     assert!(stored.iter().all(|row| !row.sealed_key.contains(SENTINEL)));
 
@@ -163,21 +190,31 @@ async fn an_ai_starts_adding_a_connection_and_only_its_person_gives_the_key() {
     let ours: Vec<_> = lines
         .iter()
         .filter(|line| line.tool == "connection_add" && line.outcome == "ok")
-        .map(|line| (line.broker.as_str(), line.operation_id.as_str(), line.via.as_str()))
+        .map(|line| {
+            (
+                line.broker.as_str(),
+                line.operation_id.as_str(),
+                line.via.as_str(),
+            )
+        })
         .collect();
     let token = ours[0].2;
-    let session = ours.iter().find(|line| line.2 != token).expect("the page's line").2;
+    let session = ours
+        .iter()
+        .find(|line| line.2 != token)
+        .expect("the page's line")
+        .2;
     assert_eq!(
         ours,
         [
-            ("resend", "resend", token),   // asked
-            ("resend", "resend", token),   // still waiting
-            ("resend", "resend", session), // the page: the key typed
-            ("resend", "resend", token),   // added, seen
-            ("resend", "resend", token),   // the same again
-            ("resend", "resend", token),   // asked for the same name
-            ("resend", "resend", session), // the page: the key kept
-            ("resend", "resend", token),   // kept, seen
+            ("resend", "resend", token),       // asked
+            ("resend", "resend", token),       // still waiting
+            ("resend", "resend", session),     // the page: the key typed
+            ("resend", "resend", token),       // added, seen
+            ("resend", "resend", token),       // the same again
+            ("resend", "resend", token),       // asked for the same name
+            ("resend", "resend", session),     // the page: the key kept
+            ("resend", "resend", token),       // kept, seen
             ("resend-two", "resend", session), // the screen's button
         ]
     );

@@ -21,7 +21,7 @@ use crate::mcp::{FileRetryKey, Hub, unexpected_response};
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadDocxOnMachine {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The document (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -54,7 +54,7 @@ pub struct WriteDocxOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The document to write (absolute, `~/...`, or relative to the workspace).
     pub path: String,
@@ -94,7 +94,7 @@ pub struct EditDocxOnMachine {
     /// Required on a hub with accounts; reuse it with the same inputs after a lost reply.
     #[serde(default)]
     pub idempotency_key: Option<String>,
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The document to change (absolute, `~/...`, or relative to the workspace).
     pub path: String,

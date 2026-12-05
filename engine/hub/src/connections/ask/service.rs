@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use devagotchi_contracts::{BridgeError, NeedClass, SecretSet};
 
-use super::super::catalog::{self, Service};
+use super::super::catalog::Service;
 use super::super::model::{ConnectionAdd, ConnectionAddAnswer, ConnectionAddCall, ConnectionAdded};
 use super::super::{Connections, refuse};
 use crate::identity::Subject;
@@ -109,7 +109,10 @@ impl Connections {
         {
             return Err(refuse(
                 "invalid_request",
-                format!("Request {id} is not for connecting {} as {name}.", service.id),
+                format!(
+                    "Request {id} is not for connecting {} as {name}.",
+                    service.id
+                ),
             ));
         }
         match request.answer {
@@ -165,7 +168,9 @@ impl Connections {
             .connection(tenant, name)
             .await?
             .filter(|stored| {
-                stored.service == service && stored.secret_ref.is_none() && !stored.sealed_key.is_empty()
+                stored.service == service
+                    && stored.secret_ref.is_none()
+                    && !stored.sealed_key.is_empty()
             })
             .map(|stored| stored.updated_at))
     }
@@ -235,7 +240,7 @@ mod tests {
 
     #[test]
     fn a_service_is_named_and_its_key_labelled_from_the_catalog() {
-        let resend = catalog::find("resend").unwrap();
+        let resend = crate::connections::catalog::find("resend").unwrap();
         assert_eq!(label(resend), "Resend (email) key");
         let request = BTreeMap::from([
             ("service".to_string(), "resend".to_string()),

@@ -20,7 +20,7 @@ fn each_method_is_its_http_name() {
 fn each_ai_kind_and_effect_has_its_client_name() {
     let facet = AiFacet {
         tool: "machine_add",
-        scope: "machines.manage",
+        scope: Some("machines.manage"),
         effect: Effect::Write,
         anchor: "machines.add.name",
     };
@@ -53,7 +53,7 @@ fn a_tool_endpoint_is_audited_under_its_tool_name() {
         refusals: &[],
         ai: Ai::Tool(AiFacet {
             tool: "machine_add",
-            scope: "machines.manage",
+            scope: Some("machines.manage"),
             effect: Effect::Write,
             anchor: "machines.add.submit",
         }),
