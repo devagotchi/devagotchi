@@ -282,6 +282,13 @@ jobs:
       - name: Concurrent file mutations
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python tests/file_mutation_concurrency.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}" --work-root target --source-commit ${{ github.sha }}
+      # The retry lifecycle (DG-RETRY-1) and user evidence §2, black box: a real broker and
+      # real MCP adapters through 4,097 retirements, 100 clients gone and back mid-job (jobs
+      # run on, output resumes at its cursor, a retry is the same operation), a broker crash
+      # after an effect (unknown, never run again), and the journal's tombstones.
+      - name: Retry lifecycle and reconnects
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python tests/retry_lifecycle.py --devagotchi "target/debug/devagotchi${{ runner.os == 'Windows' && '.exe' || '' }}" --work-root target
       # Two builds of this commit by name (runtime/devagotchi/build.rs), for machine_update
       # from one to the other (tests/machine_update_probe.py); then target/debug as it was.
       - name: Builds ci-a and ci-b
