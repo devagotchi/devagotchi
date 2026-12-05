@@ -160,6 +160,7 @@ async fn connect_with(
             Mode::Serve { .. } => Some(devagotchi_contracts::TRACE_VERSION),
             Mode::Enroll { .. } => None,
         },
+        platform: Some(devagotchi_contracts::machine_platform()),
     };
     if let Err(why) = send(&mut sink, &hello, liveness.send).await {
         return Ended::Retry(why);

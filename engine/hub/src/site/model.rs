@@ -100,6 +100,8 @@ pub struct SiteFile {
     pub operator: Operator,
     /// Public links by name: `{link:<name>}` in the copy. `hosted_hub`, when a site sets
     /// it, is that site's own hub address. The command line does not use it as a default.
+    /// `telemetry` is where a hub sends its daily report unless its deploy says otherwise
+    /// (`crate::ops::telemetry::endpoint`).
     #[serde(default)]
     pub links: BTreeMap<String, String>,
     #[serde(default)]

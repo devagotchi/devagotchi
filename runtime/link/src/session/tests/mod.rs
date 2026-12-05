@@ -187,6 +187,10 @@ async fn an_update_the_link_cannot_take_is_answered_failed() {
         matches!(hello, LinkFrame::Hello { build: Some(ref b), enroll_code: None, kind: None, .. } if b == "main-abc1234"),
         "{hello:?}"
     );
+    assert!(
+        matches!(hello, LinkFrame::Hello { platform: Some(ref p), .. } if *p == devagotchi_contracts::machine_platform()),
+        "{hello:?}"
+    );
     assert_eq!(state, UPDATE_FAILED);
     assert!(detail.unwrap().contains("not a plain version"));
     assert!(matches!(ended, Ended::Retry(_)), "{ended:?}");

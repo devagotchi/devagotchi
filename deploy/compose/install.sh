@@ -347,6 +347,13 @@ analytics=$(keep_env DEVAGOTCHI_HUB_ANALYTICS "$analytics" "$analytics_set" "$di
 [[ -z "$analytics" || "$analytics" == on || "$analytics" == off ]] || die "--analytics is on or off"
 analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_days" "$analytics_days_set" "$dir/.env")
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
+# Telemetry has no flag: a deploy that set these in .env by hand keeps them (docs/telemetry.md).
+telemetry=$(keep_env DEVAGOTCHI_TELEMETRY "" false "$dir/.env")
+telemetry_endpoint=$(keep_env DEVAGOTCHI_TELEMETRY_ENDPOINT "" false "$dir/.env")
+telemetry_receive=$(keep_env DEVAGOTCHI_TELEMETRY_RECEIVE "" false "$dir/.env")
+[[ -z "$telemetry" || "$telemetry" == on || "$telemetry" == off ]] || die "DEVAGOTCHI_TELEMETRY in .env is on or off"
+[[ -z "$telemetry_receive" || "$telemetry_receive" == on || "$telemetry_receive" == off ]] || die "DEVAGOTCHI_TELEMETRY_RECEIVE in .env is on or off"
+[[ "$telemetry_endpoint" =~ ^[A-Za-z0-9:/._-]*$ ]] || die "DEVAGOTCHI_TELEMETRY_ENDPOINT in .env is a URL"
 if $sign_in_set; then
   providers_json=$(json_list "${providers[@]}")
 else
@@ -382,6 +389,10 @@ DEVAGOTCHI_HUB_TENANCY=$tenancy
 DEVAGOTCHI_HUB_OPERATORS=$operators
 DEVAGOTCHI_HUB_ANALYTICS=$analytics
 DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS=$analytics_days
+# The daily telemetry report (docs/telemetry.md): empty is on, to the project's hub.
+DEVAGOTCHI_TELEMETRY=$telemetry
+DEVAGOTCHI_TELEMETRY_ENDPOINT=$telemetry_endpoint
+DEVAGOTCHI_TELEMETRY_RECEIVE=$telemetry_receive
 DEVAGOTCHI_HUB_PROVIDERS='$providers_json'
 DEVAGOTCHI_HUB_EMAIL='$email'
 # The hub's site directory (install.sh --site); empty: its built-in site.
@@ -473,6 +484,7 @@ EOF
 fi
 
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"
+printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,\nand nothing in its first day. Read each report on %s/admin/telemetry; docs/telemetry.md says what is in it.\n' "$public_url"
 if [[ "$tenancy" == multi ]]; then
   printf '\nA hosted hub: nobody claims it. Each person gets an account the first time their AI connects to %s/mcp.\n' "$public_url"
 fi

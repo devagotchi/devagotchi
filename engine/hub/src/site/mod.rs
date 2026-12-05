@@ -229,6 +229,15 @@ impl Site {
         )
     }
 
+    /// The link this site names `name`, if it names one.
+    pub fn link(&self, name: &str) -> Option<&str> {
+        self.info
+            .links
+            .get(name)
+            .map(String::as_str)
+            .filter(|url| !url.is_empty())
+    }
+
     /// A site may name `links.hosted_hub` for its own pages. The command line does not
     /// read it: a login names its hub with `--hub` or `DEVAGOTCHI_HUB`.
     #[cfg(test)]

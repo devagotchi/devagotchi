@@ -32,6 +32,22 @@ const _: () = assert!(LINK_SEND_TIMEOUT.as_secs() < LINK_HEARTBEAT.as_secs());
 /// `DEVAGOTCHI_MACHINE_KIND` that makes a link say it. Such a machine updates with its image,
 /// never by itself, so the hub never sends it `update`.
 pub const MACHINE_KIND_CONTAINER: &str = "container";
+/// The operating systems and processors a machine's link says it runs on.
+pub const PLATFORM_OSES: [&str; 3] = ["linux", "macos", "windows"];
+pub const PLATFORM_ARCHES: [&str; 2] = ["x86_64", "aarch64"];
+
+/// This build's platform, `<os>-<arch>`, for `Hello.platform`.
+pub fn machine_platform() -> String {
+    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+}
+
+/// Whether `platform` is one of [`PLATFORM_OSES`] and [`PLATFORM_ARCHES`] joined by `-`.
+pub fn valid_platform(platform: &str) -> bool {
+    platform
+        .split_once('-')
+        .is_some_and(|(os, arch)| PLATFORM_OSES.contains(&os) && PLATFORM_ARCHES.contains(&arch))
+}
+
 /// The handshake refusal code that means "try again later": the link reconnects. Every other
 /// refusal is permanent and the link exits 2, so supervisors stop.
 pub const REFUSAL_UNAVAILABLE: &str = "unavailable";
@@ -102,6 +118,11 @@ pub enum LinkFrame {
         /// its hops; left out by an older device, which the hub then sends no trace.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         trace: Option<u32>,
+        /// The machine's operating system and processor, as [`machine_platform`] says them
+        /// (`linux-x86_64`, `windows-aarch64`): what the hub shows and counts. Left out by an
+        /// older device; the hub keeps only a value [`valid_platform`] accepts.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        platform: Option<String>,
     },
     Result {
         id: u64,

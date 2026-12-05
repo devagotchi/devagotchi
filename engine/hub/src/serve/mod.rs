@@ -320,6 +320,8 @@ pub(crate) async fn run(
             .await?;
     }
     // Everything worth reading at start comes before the ready line callers wait for.
+    ops::telemetry::sender::start(config.clone(), state.hub.audit.clone());
+    eprintln!("{}", ops::telemetry::start_line(&config));
     if let Some(owner) = config.owner_id() {
         eprintln!("devagotchi hub owner: {owner} reaches every broker");
     }

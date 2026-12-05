@@ -113,6 +113,7 @@ async fn join_mode(
         kind: None,
         remote_access,
         trace: None,
+        platform: Some("windows-aarch64".into()),
     };
     say(&mut device, &hello).await;
     match next(&mut device).await {
@@ -208,6 +209,7 @@ async fn a_live_link_answers_calls_and_a_hello_mid_session_ends_it_as_protocol_e
         kind: None,
         remote_access: None,
         trace: None,
+        platform: None,
     };
     say(&mut device, &again).await;
     assert!(next(&mut device).await.is_none(), "the hub closed the link");

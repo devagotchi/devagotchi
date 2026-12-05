@@ -65,6 +65,7 @@ impl Links {
             kind,
             remote_access,
             trace,
+            platform,
         }) = hello
         else {
             return refuse("protocol_error", "expected a hello frame".into());
@@ -127,6 +128,9 @@ impl Links {
             )
             .await;
             self.joined(bound.owner.as_deref());
+            self.devices
+                .said_platform(&device, platform.as_deref())
+                .await?;
             return Ok(Admitted {
                 device,
                 key: public_key,
@@ -152,15 +156,20 @@ impl Links {
                 "key_mismatch",
                 format!("{device} is enrolled with a different key"),
             ),
-            Some(_) => Ok(Admitted {
-                device,
-                key: public_key,
-                joined_for: None,
-                build,
-                container,
-                remote_access,
-                trace,
-            }),
+            Some(_) => {
+                self.devices
+                    .said_platform(&device, platform.as_deref())
+                    .await?;
+                Ok(Admitted {
+                    device,
+                    key: public_key,
+                    joined_for: None,
+                    build,
+                    container,
+                    remote_access,
+                    trace,
+                })
+            }
         }
     }
 }

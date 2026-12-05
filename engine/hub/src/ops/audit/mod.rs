@@ -27,6 +27,9 @@ pub struct Audit {
     /// Who has dev stats on, and the diagnostics bundles made, in this hub's memory beside
     /// the details (`crate::ops::diagnostics`).
     pub diagnostics: crate::ops::diagnostics::Diagnostics,
+    /// The calls served since telemetry's last pass, by AI client and plugin
+    /// (`crate::ops::telemetry::counters`).
+    pub telemetry: crate::ops::telemetry::Counters,
 }
 
 #[derive(Debug, Clone)]
@@ -98,6 +101,7 @@ impl Audit {
             changed: tokio::sync::watch::channel(0).0,
             details: details::Details::default(),
             diagnostics: crate::ops::diagnostics::Diagnostics::default(),
+            telemetry: crate::ops::telemetry::Counters::default(),
         }
     }
 

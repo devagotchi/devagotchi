@@ -16,6 +16,26 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Telemetry: one anonymous report a day, from the hub alone (increment 350)
+
+- **What is sent.** Once a day the hub sends the project a report of counts and codes: the
+  tools called and how they ended, the AI apps and plugin versions that called them, the build,
+  and the operating systems and processors of the hub and its machines. Never a command, path,
+  file content, name, email or address. Each report has its own random id, so two cannot be
+  joined. Every field is listed in [docs/telemetry.md](docs/telemetry.md), and the receiver
+  refuses any other.
+- **You read it first.** `/admin/telemetry` shows today's report as it would be sent, and every
+  report made with what was sent, when, where and the answer. Nothing is sent in a hub's first
+  day, at install, at start, or to say it was turned off.
+- **Part of the free edition.** It is on by default. A deploy turns it off with
+  `DEVAGOTCHI_TELEMETRY=off`; nothing else changes. A development build and a run under CI
+  send nothing.
+- **Only the hub sends.** Machines' brokers, links and the MCP adapter still make no request of
+  their own. The plugin says its version on its own connection (`X-Devagotchi-Plugin`), and a
+  machine's link says its platform (`linux-x86_64`), so the hub counts both.
+- **No load on the database.** The hub folds new audit lines into each day's counts once an
+  hour, by the chain's primary key. Nothing is written on a call's path.
+
 ### Connections: apps, email and Vaultix (increment 337)
 
 - **Your apps call your services through the hub.** An app's server code (a Lovable server

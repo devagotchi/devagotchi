@@ -196,7 +196,11 @@ grep -q "nobody claims it" <<<"$out" || fail "install.sh says a hosted hub is no
 curl -fsS "http://127.0.0.1:$port/" | grep -q "Get started" || fail "the hosted landing page gets people started"
 [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/claim")" == 404 ]] || fail "/claim is a 404 on a hosted hub"
 curl -fsS "http://127.0.0.1:$port/auth/login" | grep -q "Continue with Google" || fail "the sign-in page offers Google"
+grep -q "^Telemetry: once a day" <<<"$out" || fail "install.sh says what telemetry sends"
 echo "PASS install.sh: a hosted hub with an operator and Google, its secrets kept 0600, no claim"
+# A deploy that turned telemetry off by hand in .env (docs/telemetry.md) stays off when re-run.
+printf 'DEVAGOTCHI_TELEMETRY=off
+' >> "$dir/.env"
 
 # A re-run that does not repeat the hosted flags keeps them. Omitting --tenancy used to
 # write single and drop the operators and the sign-in providers.
@@ -207,8 +211,9 @@ out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.e
 [[ "$(env_get DEVAGOTCHI_HUB_OPERATORS)" == email:ops@test.example ]] || fail "a re-run keeps the operators"
 env_get DEVAGOTCHI_HUB_PROVIDERS | grep -q google || fail "a re-run keeps Sign in with Google"
 [[ "$(env_get DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS)" == 30 ]] || fail "a re-run keeps how long raw visits are kept"
+[[ "$(env_get DEVAGOTCHI_TELEMETRY)" == off ]] || fail "a re-run keeps telemetry turned off"
 grep -q "/claim#" <<<"$out" && fail "the re-run of a hosted hub still prints no claim link"
-echo "PASS install.sh: a re-run keeps tenancy, operators, sign-in providers and analytics"
+echo "PASS install.sh: a re-run keeps tenancy, operators, sign-in providers, analytics and telemetry off"
 
 # The deploy files come with the image, from the commit its label names. The local registry
 # holds two images of the running hub, relabelled with made-up commits; a file server holds

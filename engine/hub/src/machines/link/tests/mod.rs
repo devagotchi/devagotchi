@@ -63,6 +63,7 @@ fn hello(
         kind: None,
         remote_access: None,
         trace: None,
+        platform: None,
     })
 }
 
