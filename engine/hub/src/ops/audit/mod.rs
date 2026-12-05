@@ -28,7 +28,7 @@ pub struct Audit {
     /// the details (`crate::ops::diagnostics`).
     pub diagnostics: crate::ops::diagnostics::Diagnostics,
     /// The calls served since telemetry's last pass, by AI client and plugin
-    /// (`crate::ops::telemetry::counters`).
+    /// (`crate::ops::telemetry::service::Counters`).
     pub telemetry: crate::ops::telemetry::Counters,
 }
 

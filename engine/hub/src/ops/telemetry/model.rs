@@ -135,12 +135,12 @@ pub fn make(id: String, day: &str, hub: Hub, made: &Made, tools: &BTreeSet<Strin
         match kind.as_str() {
             "account" => accounts += 1,
             "client" => {
-                let family =
-                    if FAMILIES.contains(&key.as_str()) || key == super::counters::NO_CLIENT {
-                        key.clone()
-                    } else {
-                        OTHER.into()
-                    };
+                let family = if FAMILIES.contains(&key.as_str()) || key == super::service::NO_CLIENT
+                {
+                    key.clone()
+                } else {
+                    OTHER.into()
+                };
                 *clients.entry(family).or_default() += count;
             }
             "plugin" if valid_build_name(key) => {
@@ -250,7 +250,7 @@ impl Report {
             ),
             (
                 self.clients.keys().all(|family| {
-                    FAMILIES.contains(&family.as_str()) || family == super::counters::NO_CLIENT
+                    FAMILIES.contains(&family.as_str()) || family == super::service::NO_CLIENT
                 }),
                 "clients",
             ),

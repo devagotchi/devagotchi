@@ -19,10 +19,10 @@ use sqlx::Row;
 use crate::store::{Store, secs, transaction, unsecs};
 mod access;
 mod control;
-mod platform;
+mod store;
 pub(crate) use access::MachineBinding;
 pub(crate) use control::MachineControl;
-pub use platform::UNKNOWN_PLATFORM;
+pub use store::UNKNOWN_PLATFORM;
 
 /// How long an enrollment code stays valid.
 pub const CODE_TTL_SECS: u64 = 15 * 60;

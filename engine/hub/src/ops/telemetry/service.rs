@@ -1,4 +1,4 @@
-//! The hourly pass: fold what was counted, make yesterday's report, send what waits, prune.
+//! The hourly pass, and what it counts in memory between passes: fold what was counted, make yesterday's report, send what waits, prune.
 //! Nothing here is on a request's path; a failure is said in the log and tried at the next pass.
 //!
 //! - Off (the deploy turned it off, a development build, CI): no report waits, no count is
@@ -7,14 +7,14 @@
 //! - Only yesterday's report is made: a day the hub was off, or telemetry was, is never made
 //!   later. A report not sent within [`WINDOW_DAYS`] is marked too old and never sent.
 
-use std::collections::BTreeSet;
-use std::sync::Arc;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex};
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
 use super::{
     DAY, FIRST_SEND_AFTER, KEEP_REPORTS_DAYS, PASS_EVERY, SEND_TIMEOUT, Status, WINDOW_DAYS,
-    day_of, report, store,
+    day_of, model, store,
 };
 use crate::{config::HubConfig, ops::audit::Audit, store::Store};
 
@@ -141,17 +141,17 @@ pub async fn make(
     day: &str,
     started: u64,
     now: u64,
-) -> BridgeResult<report::Report> {
-    let made = report::Made {
+) -> BridgeResult<model::Report> {
+    let made = model::Made {
         counts: store::counts(store, day).await?,
         machines: crate::machines::devices::Devices::new(store.clone())
             .platforms()
             .await?,
     };
-    let tools: BTreeSet<String> = report::declared_tools();
-    let hub = report::this_hub(config.multi_tenant(), started, now);
+    let tools: BTreeSet<String> = model::declared_tools();
+    let hub = model::this_hub(config.multi_tenant(), started, now);
     let id = hex::encode(crate::machines::random::<16>());
-    Ok(report::make(id, day, hub, &made, &tools))
+    Ok(model::make(id, day, hub, &made, &tools))
 }
 
 /// Post `body` to `endpoint`: whether it was taken (a 2xx answer), and what was answered.
@@ -177,4 +177,75 @@ fn without_query(text: &str) -> String {
         .map(|word| word.split('?').next().unwrap_or(word))
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+// The calls this hub served since the last pass, by AI client and by plugin, in memory: one
+// lock and an addition per call, nothing written on a call's path. The hourly pass folds them
+// into `telemetry_counts` (`pass`); a restart loses at most the hour not yet folded.
+
+/// The header the Devagotchi plugin's connection sends with its version
+/// (`plugins/devagotchi/.claude-plugin/plugin.json`): how the hub knows which plugin calls it.
+pub const PLUGIN_HEADER: &str = "x-devagotchi-plugin";
+/// What a call from a client that registered no name counts as.
+pub const NO_CLIENT: &str = "none";
+
+/// Counts by day, kind (`client` or `plugin`) and key.
+pub type Counted = BTreeMap<(String, &'static str, String), u64>;
+
+#[derive(Debug, Default)]
+pub struct Counters(Mutex<Counted>);
+
+impl Counters {
+    /// A call at `now` from an AI client that registered as `client`, through the plugin of
+    /// version `plugin` if its connection said one. A client counts by its family only
+    /// (`analytics::funnel::client_family`), and a plugin version that is not a plain build
+    /// name is not counted.
+    pub fn called(&self, now: u64, client: Option<&str>, plugin: Option<&str>) {
+        let day = super::day_of(now);
+        let family = client
+            .map(crate::ops::analytics::funnel::client_family)
+            .unwrap_or(NO_CLIENT);
+        let mut counted = self
+            .0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        *counted
+            .entry((day.clone(), "client", family.to_string()))
+            .or_default() += 1;
+        if let Some(plugin) = plugin.filter(|plugin| devagotchi_contracts::valid_build_name(plugin))
+        {
+            *counted
+                .entry((day, "plugin", plugin.to_string()))
+                .or_default() += 1;
+        }
+    }
+
+    /// Everything counted, leaving none.
+    pub fn take(&self) -> Counted {
+        std::mem::take(
+            &mut *self
+                .0
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner()),
+        )
+    }
+
+    /// Put back what a pass took and could not write, so the next pass writes it.
+    pub fn put_back(&self, taken: Counted) {
+        let mut counted = self
+            .0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        for (key, count) in taken {
+            *counted.entry(key).or_default() += count;
+        }
+    }
+
+    /// What is counted now, without taking it: the page's "so far today".
+    pub fn peek(&self) -> Counted {
+        self.0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
+    }
 }

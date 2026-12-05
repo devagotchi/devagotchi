@@ -13,7 +13,7 @@ use axum::{
     routing::{get, post},
 };
 
-use super::{FIRST_SEND_AFTER, HOW_OFF, Status, day_of, receiver, report, store};
+use super::{FIRST_SEND_AFTER, HOW_OFF, Status, day_of, http, model, store};
 use crate::{
     AppState,
     settings::web::owner::required as owner,
@@ -26,7 +26,7 @@ use crate::{
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route("/admin/telemetry", get(page))
-        .route("/api/v1/telemetry/reports", post(receiver::take))
+        .route("/api/v1/telemetry/reports", post(http::take))
 }
 
 /// The line `/admin` shows in "Data and signals".
@@ -45,11 +45,11 @@ fn pretty(body: &str) -> String {
 }
 
 /// Today's report so far: what the pass has folded and what is counted since.
-async fn so_far(state: &AppState, now: u64) -> devagotchi_contracts::BridgeResult<report::Report> {
+async fn so_far(state: &AppState, now: u64) -> devagotchi_contracts::BridgeResult<model::Report> {
     let store = state.hub.audit.store();
     let started = store::started_at(store, now).await?;
     let today = day_of(now);
-    let mut made = report::Made {
+    let mut made = model::Made {
         counts: store::counts(store, &today).await?,
         machines: crate::machines::devices::Devices::new(store.clone())
             .platforms()
@@ -60,9 +60,9 @@ async fn so_far(state: &AppState, now: u64) -> devagotchi_contracts::BridgeResul
             made.counts.push((kind.to_string(), key, count));
         }
     }
-    let tools = report::declared_tools();
-    let hub = report::this_hub(state.hub.config.multi_tenant(), started, now);
-    Ok(report::make("0".repeat(32), &today, hub, &made, &tools))
+    let tools = model::declared_tools();
+    let hub = model::this_hub(state.hub.config.multi_tenant(), started, now);
+    Ok(model::make("0".repeat(32), &today, hub, &made, &tools))
 }
 
 fn reports_table(reports: &[store::Stored]) -> String {
@@ -114,7 +114,7 @@ fn counted(title: &str, counts: &BTreeMap<String, u64>) -> String {
     )
 }
 
-fn received(totals: &receiver::Totals) -> String {
+fn received(totals: &http::Totals) -> String {
     let tools: BTreeMap<String, u64> = totals
         .tools
         .iter()
@@ -148,7 +148,7 @@ async fn page(State(state): State<AppState>, headers: HeaderMap) -> Response {
         let preview = so_far(&state, now).await?;
         let totals = if config.telemetry.receive {
             let from = day_of(now.saturating_sub(30 * super::DAY));
-            Some(receiver::totals(
+            Some(http::totals(
                 &store::received(state.hub.audit.store(), &from).await?,
             ))
         } else {

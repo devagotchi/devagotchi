@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
-use super::report::Made;
+use super::model::Made;
 use crate::ops::audit::AuditEntry;
 
 mod pass;

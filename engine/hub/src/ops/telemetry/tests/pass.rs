@@ -1,7 +1,7 @@
 //! The pass from the chain to a sent report against a real local receiver, a refused report,
 //! off meaning nothing kept or sent, and each machine's platform. On the test Postgres.
 
-use super::super::report::Report;
+use super::super::model::Report;
 use super::super::*;
 use super::{SENTINELS, config, line, receiver};
 
@@ -10,16 +10,16 @@ async fn the_chain_becomes_yesterdays_report_sent_only_a_day_after_the_first_sta
     let audit = devagotchi_store::or_skip!(crate::ops::audit::test_audit());
     let (url, bodies, _) = receiver(204).await;
     let config = config(&url);
-    let http = sender::client().unwrap();
+    let http = service::client().unwrap();
     let now = crate::machines::now_secs();
     // Lines before the hub first started with telemetry are never counted.
     line(&audit, "300000000000000009", "read_file", "ok").await;
-    let first = sender::pass_with(Status::On, &config, &audit, &http, now)
+    let first = service::pass_with(Status::On, &config, &audit, &http, now)
         .await
         .unwrap();
     assert_eq!(
         first,
-        sender::Passed::default(),
+        service::Passed::default(),
         "nothing to count, make or send yet"
     );
     line(&audit, "300000000000000001", "read_file", "ok").await;
@@ -35,7 +35,7 @@ async fn the_chain_becomes_yesterdays_report_sent_only_a_day_after_the_first_sta
     audit
         .telemetry
         .called(now, Some("Claude Code"), Some("0.1.0"));
-    let counted = sender::pass_with(Status::On, &config, &audit, &http, now)
+    let counted = service::pass_with(Status::On, &config, &audit, &http, now)
         .await
         .unwrap();
     assert_eq!(
@@ -50,7 +50,7 @@ async fn the_chain_becomes_yesterdays_report_sent_only_a_day_after_the_first_sta
 
     let tomorrow = now + DAY;
     let today = day_of(now);
-    let passed = sender::pass_with(Status::On, &config, &audit, &http, tomorrow)
+    let passed = service::pass_with(Status::On, &config, &audit, &http, tomorrow)
         .await
         .unwrap();
     assert_eq!(passed.made.as_deref(), Some(today.as_str()));
@@ -87,7 +87,7 @@ async fn the_chain_becomes_yesterdays_report_sent_only_a_day_after_the_first_sta
     );
     assert_eq!(kept[0].endpoint.as_deref(), Some(url.as_str()));
 
-    let again = sender::pass_with(Status::On, &config, &audit, &http, tomorrow + 3600)
+    let again = service::pass_with(Status::On, &config, &audit, &http, tomorrow + 3600)
         .await
         .unwrap();
     assert!(again.sent.is_empty() && again.made.is_none(), "{again:?}");
@@ -99,13 +99,13 @@ async fn a_refused_report_waits_is_tried_again_and_is_never_sent_once_too_old() 
     let audit = devagotchi_store::or_skip!(crate::ops::audit::test_audit());
     let (url, bodies, answer) = receiver(500).await;
     let config = config(&url);
-    let http = sender::client().unwrap();
+    let http = service::client().unwrap();
     let now = crate::machines::now_secs();
-    sender::pass_with(Status::On, &config, &audit, &http, now)
+    service::pass_with(Status::On, &config, &audit, &http, now)
         .await
         .unwrap();
     line(&audit, "300000000000000001", "read_file", "ok").await;
-    let failed = sender::pass_with(Status::On, &config, &audit, &http, now + DAY)
+    let failed = service::pass_with(Status::On, &config, &audit, &http, now + DAY)
         .await
         .unwrap();
     assert_eq!(failed.failed, [day_of(now)]);
@@ -118,7 +118,7 @@ async fn a_refused_report_waits_is_tried_again_and_is_never_sent_once_too_old() 
     // Past the window it is never sent, whatever the receiver says by then; the day before
     // the late pass is a new report of its own, and only it is sent.
     *answer.lock().unwrap() = 204;
-    let late = sender::pass_with(Status::On, &config, &audit, &http, now + 9 * DAY)
+    let late = service::pass_with(Status::On, &config, &audit, &http, now + 9 * DAY)
         .await
         .unwrap();
     assert_eq!(late.sent, [day_of(now + 8 * DAY)], "{late:?}");
@@ -140,22 +140,22 @@ async fn off_keeps_no_report_and_no_count_and_sends_nothing_not_even_to_say_so()
     let audit = devagotchi_store::or_skip!(crate::ops::audit::test_audit());
     let (url, bodies, _) = receiver(204).await;
     let config = config(&url);
-    let http = sender::client().unwrap();
+    let http = service::client().unwrap();
     let now = crate::machines::now_secs();
-    sender::pass_with(Status::On, &config, &audit, &http, now)
+    service::pass_with(Status::On, &config, &audit, &http, now)
         .await
         .unwrap();
     line(&audit, "300000000000000001", "read_file", "ok").await;
     // Made, and waiting until the first day is over.
-    sender::pass_with(Status::On, &config, &audit, &http, now + DAY - 1)
+    service::pass_with(Status::On, &config, &audit, &http, now + DAY - 1)
         .await
         .unwrap();
     audit.telemetry.called(now, Some("Claude Code"), None);
     for status in [Status::Off, Status::Exempt("a development build")] {
-        let off = sender::pass_with(status, &config, &audit, &http, now + 2 * DAY)
+        let off = service::pass_with(status, &config, &audit, &http, now + 2 * DAY)
             .await
             .unwrap();
-        assert_eq!(off, sender::Passed::default());
+        assert_eq!(off, service::Passed::default());
     }
     assert!(bodies.lock().unwrap().is_empty());
     let waiting: Vec<_> = store::reports(audit.store())

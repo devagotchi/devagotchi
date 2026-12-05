@@ -6,7 +6,7 @@
 use devagotchi_contracts::BridgeResult;
 use sqlx::Row;
 
-use super::counters::Counted;
+use super::service::Counted;
 use crate::store::{Store, secs, transaction, unsecs};
 
 /// A report as kept.

@@ -1,5 +1,5 @@
 //! `POST /api/v1/telemetry/reports` on a hub that receives (`telemetry.receive`, the project's
-//! own): a report that checks out (`report::Report::check`) is kept by its id, a repeat
+//! own): a report that checks out (`model::Report::check`) is kept by its id, a repeat
 //! replacing it. Anything else is refused whole. The sender's address is never read into a
 //! row: it is held in this process's memory for at most an hour, only to limit how many
 //! reports one address may send ([`PER_ADDRESS_PER_HOUR`]). Any other hub answers 404, as for
@@ -17,7 +17,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
-use super::{DAY, report::Report, store};
+use super::{DAY, model::Report, store};
 use crate::AppState;
 
 /// The largest report taken.

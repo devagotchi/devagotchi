@@ -1,7 +1,7 @@
 //! Telemetry: the one report a day a hub sends the project, and the project's hub that takes
 //! them (`.ai/dev/plans/telemetry-and-feedback.md`; Desktop Commander parity A11).
 //!
-//! What a report is, and what it may never hold, is `report`: counts, the build, operating
+//! What a report is, and what it may never hold, is `model`: counts, the build, operating
 //! systems and processors, outcome codes, and an id random for that report alone. Never a
 //! command, path, file content, name, email or address. The hub sends; the broker, the link and
 //! the MCP adapter never do.
@@ -11,16 +11,16 @@
 //! In the hub's Postgres (migration 0051): `telemetry_hub` (when the hub first started, and how
 //! far the audit chain is counted), `telemetry_counts` (each day's counts, folded in once an
 //! hour), `telemetry_reports` (each report made, exactly as sent, and what sending did) and, on
-//! a receiving hub, `telemetry_received`. In memory: the calls served since the last pass, by AI
-//! client and plugin (`counters`, held on [`crate::ops::audit::Audit`]).
+//! a receiving hub, `telemetry_received` (`store`). In memory: the calls served since the last
+//! pass, by AI client and plugin (`service::Counters`, held on [`crate::ops::audit::Audit`]).
 //!
 //! # Serves
 //!
 //! - `/admin/telemetry` for the hub's owner: whether it is on and why, the report as it stands
 //!   now, and every report made with what sending it did (`web`); a card on `/admin` links it.
-//! - `POST /api/v1/telemetry/reports` and `/operator/telemetry` on a hub that receives
-//!   (`receiver`).
-//! - The hourly pass (`sender`), started by `serve`.
+//! - `POST /api/v1/telemetry/reports` on a hub that receives (`http`), its totals on
+//!   `/admin/telemetry`.
+//! - The hourly pass (`service`), started by `serve`.
 //!
 //! # Settings
 //!
@@ -36,16 +36,15 @@ use std::time::Duration;
 
 use crate::config::HubConfig;
 
-pub mod counters;
-pub(crate) mod receiver;
-pub mod report;
-pub mod sender;
+pub(crate) mod http;
+pub mod model;
+pub mod service;
 mod store;
 #[cfg(test)]
 mod tests;
 pub(crate) mod web;
 
-pub use counters::{Counters, PLUGIN_HEADER};
+pub use service::{Counters, PLUGIN_HEADER};
 
 /// Why a hub sends a report, in the words every surface uses (start, `/admin`, docs), with the
 /// product's name from the site.

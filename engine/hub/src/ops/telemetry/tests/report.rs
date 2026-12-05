@@ -3,13 +3,13 @@
 use serde_json::json;
 use std::collections::BTreeSet;
 
-use super::super::report::{AGES, Calls, Made, Report, make, this_hub};
+use super::super::model::{AGES, Calls, Made, Report, make, this_hub};
 use super::super::*;
 use super::{SENTINELS, made, tools};
 
 #[test]
 fn a_report_names_only_tools_the_hub_serves_and_every_one_of_them() {
-    let declared = report::declared_tools();
+    let declared = model::declared_tools();
     assert_eq!(declared, crate::mcp::tool_names().into_iter().collect());
     for tool in [
         "read_file",
@@ -213,7 +213,7 @@ fn a_long_tail_of_calls_ends_in_one_other_row_and_ages_are_buckets() {
         &tools,
     );
     report.check().unwrap();
-    assert_eq!(report.calls.len(), report::MOST_CALLS);
+    assert_eq!(report.calls.len(), model::MOST_CALLS);
     let total: u64 = report.calls.iter().map(|calls| calls.count).sum();
     assert_eq!(
         total,
@@ -222,7 +222,7 @@ fn a_long_tail_of_calls_ends_in_one_other_row_and_ages_are_buckets() {
     );
     assert_eq!(report.calls.last().unwrap().tool, "other");
     let ages: Vec<_> = [0, 1, 2, 7, 8, 30, 31, 90, 91, 365, 366, 4000]
-        .map(|days| report::age_days(0, days * DAY))
+        .map(|days| model::age_days(0, days * DAY))
         .into();
     assert_eq!(
         ages,

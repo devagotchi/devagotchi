@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 
-use super::super::report::{make, this_hub};
+use super::super::model::{make, this_hub};
 use super::super::*;
 use super::{made, tools};
 
@@ -57,7 +57,7 @@ async fn a_receiving_hub_keeps_a_report_that_checks_out_and_refuses_anything_els
         !received[0].1.contains("127.0.0.1"),
         "never the sender's address"
     );
-    let totals = receiver::totals(&received);
+    let totals = http::totals(&received);
     assert_eq!(totals.reports, 1);
     assert_eq!(totals.clients.get("claude"), Some(&7));
 

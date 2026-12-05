@@ -229,7 +229,8 @@ impl Site {
         )
     }
 
-    /// The link this site names `name`, if it names one.
+    /// The link this site names `name`, if it names one. `telemetry` is where a hub sends its
+    /// daily report unless its deploy says otherwise (`crate::ops::telemetry::endpoint`).
     pub fn link(&self, name: &str) -> Option<&str> {
         self.info
             .links
