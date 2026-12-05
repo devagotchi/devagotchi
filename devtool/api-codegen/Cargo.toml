@@ -21,6 +21,8 @@ path = "src/main.rs"
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true, features = ["typescript"] }
 devagotchi-hub = { path = "../../engine/hub", features = ["typescript"] }
+# Each wire type's JSON Schema, which carries an action's field classes (`x-field-class`).
+schemars = { workspace = true }
 specta = { workspace = true }
 specta-serde = { workspace = true }
 specta-typescript = { workspace = true }

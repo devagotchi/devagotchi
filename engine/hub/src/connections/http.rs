@@ -24,7 +24,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::model::{ADD_PATH, ConnectionAdd, ConnectionRemove, ConnectionsChanged};
@@ -51,6 +51,9 @@ pub const CONNECTIONS_LIST: Endpoint = Endpoint {
         "sign_in_required",
         "issuer_unavailable",
     ],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool",
+    ),
 };
 
 /// `connections_add`: connect a service, its key checked first.
@@ -80,6 +83,9 @@ pub const CONNECTIONS_ADD: Endpoint = Endpoint {
         "vaultix_unreachable",
         "issuer_unavailable",
     ],
+    ai: Ai::PersonOnly(
+        "a secret: it takes the service's key, which only the person types, on the hub's own page",
+    ),
 };
 
 /// `connections_remove`: end a connection.
@@ -97,6 +103,7 @@ pub const CONNECTIONS_REMOVE: Endpoint = Endpoint {
         "connection_not_found",
         "issuer_unavailable",
     ],
+    ai: Ai::Later("agenticff-factory-flow.md F3b: an AI may end a connection; no tool does yet"),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

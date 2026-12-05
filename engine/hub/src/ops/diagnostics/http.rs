@@ -16,7 +16,7 @@ use axum::{
     response::Response,
 };
 use base64::Engine;
-use devagotchi_contracts::{Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::{Asked, BUILD, DEV_STATS_FOR, channel};
 use crate::AppState;
@@ -31,6 +31,9 @@ pub const OPS_DEV_STATS_GET: Endpoint = Endpoint {
     input: None,
     output: "DevStats",
     refusals: REFUSALS,
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3b: an AI may read whether dev stats are on; no tool does yet",
+    ),
 };
 
 /// `ops_dev_stats_set`.
@@ -41,6 +44,9 @@ pub const OPS_DEV_STATS_SET: Endpoint = Endpoint {
     input: Some("DevStatsSet"),
     output: "DevStats",
     refusals: REFUSALS,
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3b: an AI may switch dev stats on to trace a problem; no tool does yet",
+    ),
 };
 
 /// `ops_diagnostics_export`.
@@ -58,6 +64,9 @@ pub const OPS_DIAGNOSTICS_EXPORT: Endpoint = Endpoint {
         "issuer_unavailable",
         "export_failed",
     ],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3b: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet",
+    ),
 };
 
 /// The person's dev stats, and the hub's build, as `now` finds them.

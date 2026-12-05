@@ -18,7 +18,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::model::{ADD_PATH, MachineAdd};
@@ -48,6 +48,9 @@ pub const MACHINES_ADD: Endpoint = Endpoint {
         "early_access",
         "issuer_unavailable",
     ],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3: `machine_add` takes the same `MachineAdd` through `Hub::machine_added`, but audits as `machine_add`; F3 joins an endpoint to its tool",
+    ),
 };
 
 /// `machines_ready_get`: where the person's machine is, by the name they gave it.
@@ -63,6 +66,9 @@ pub const MACHINES_READY_GET: Endpoint = Endpoint {
         "sign_in_required",
         "issuer_unavailable",
     ],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3b: an AI may ask where a new machine is; no tool reads its readiness yet",
+    ),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

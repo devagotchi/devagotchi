@@ -37,8 +37,8 @@ and Arm64 (Lx, La), Windows x64 and Arm64 (Wx, Wa), macOS Apple silicon and Inte
 | A6 | Configuration | `get_config`, `set_config_value` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989); the shell per process and `default_shell` on every kind (#342, run 47448289814) | none |
 | A7 | History | `get_usage_stats`, `get_recent_tool_calls` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
 | A8 | A URL read (`read_file` with `isUrl`) | `read_url` | all six kinds (hub_probe through `tests/e2e.py`, run 47401707989) | none |
-| A9 | Feedback (`give_feedback_to_desktop_commander`) | none | none | B12 (4) |
-| A10 | Views in the chat: file preview with a markdown editor, config editor (MCP Apps and OpenAI Apps SDK keys; `track_ui_event`) | none | none | B12 (3); plugins G3 |
+| A9 | Feedback (`give_feedback_to_desktop_commander`) | none | none | `give_feedback`: a link to the hub owner's feedback address (default the project's GitHub issues) with an editable summary; nothing sent by the tool (operator D5, 2026-12-04) |
+| A10 | Views in the chat: file preview with a markdown editor, config editor (MCP Apps and OpenAI Apps SDK keys; `track_ui_event`) | none | none | After the action groundwork, built on actions (operator D4, 2026-12-04; factory flow F2 to F7); plugins G3 |
 
 ### B. What Desktop Commander's users complained of (ledger §1 to §9)
 
@@ -54,7 +54,7 @@ Each row's acceptance is the ledger's own "Measurable acceptance"; none has been
 | B6 | "Online" while nothing can run (§6) | A machine is online only while its broker answers (B7, increment 334); `machine_inspect` | Hub tests | Fault injection: worker death, stale presence, partition, clock skew |
 | B7 | Devices, conversations and handles need owners (§7) | Every call names its machine and never falls back; an operation belongs to its caller (`take_over` to move it) | hub_probe refusals; broker caller tests | Two machines and two clients at once, isolated and shared |
 | B8 | Unrequested prompts, telemetry and logs (§8) | The broker sends nothing on its own; `telemetry_enabled` takes only 0; no promotion in answers | `deny.toml` limits which crates may make requests | Capture every outbound request and all protocol output from install to shutdown: zero optional calls, zero browser launches |
-| B9 | Wrong refusals with no explanation (§9) | No command-text parser: a broker runs by its policy and exact grants; each refusal has a code and what to do next; approvals bound to exact content | Hub and broker tests | Confirm the approval binding tests cover changed content and target |
+| B9 | Wrong refusals with no explanation (§9) | No command-text parser: a broker runs by its policy and exact grants; each refusal has a code and what to do next; approvals bound to exact content | Hub and broker tests: an admission whose input changed after approval is `request_conflict` (`machines/access/admission_tests.rs`); a call wider than its grant (another program or argv, path, host, level, capability, environment) is refused (`platform/contracts/src/grants/tests.rs`); a continuation with a changed principal, enrollment or sandbox, or an expired, completed or revoked admission, is refused (`continuation_tests.rs`) | None: there is no command-text parser to give fixtures (a broker runs by policy and exact grants) |
 
 ### C. The operator's own lessons (ledger §10, §11, 24 October 2026)
 

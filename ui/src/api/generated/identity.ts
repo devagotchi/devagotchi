@@ -277,6 +277,7 @@ export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   method: "GET",
   path: "/api/v1/identity/consent",
   refusals: ["not_found", "client_unknown", "redirect_unregistered", "unsupported_response_type", "invalid_request", "invalid_target", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "consent: only the person lets an AI app act for them" },
 };
 /** `GET /api/v1/identity/move-guest` */
 export const identityMoveGuestPreview: Endpoint<void, MoveGuestPreview> = {
@@ -284,6 +285,7 @@ export const identityMoveGuestPreview: Endpoint<void, MoveGuestPreview> = {
   method: "GET",
   path: "/api/v1/identity/move-guest",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-in: it shows the move the browser's own sign-in proved" },
 };
 /** `POST /api/v1/identity/move-guest` */
 export const identityMoveGuestConfirm: Endpoint<MoveGuestConfirm, MoveGuestReceipt> = {
@@ -291,6 +293,7 @@ export const identityMoveGuestConfirm: Endpoint<MoveGuestConfirm, MoveGuestRecei
   method: "POST",
   path: "/api/v1/identity/move-guest",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-in: it moves the guest into the account the browser's own sign-in proved" },
 };
 /** `GET /api/v1/identity/apps` */
 export const identityAppsList: Endpoint<void, ConnectedApps> = {
@@ -298,6 +301,7 @@ export const identityAppsList: Endpoint<void, ConnectedApps> = {
   method: "GET",
   path: "/api/v1/identity/apps",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "account security: the apps that may act for the person are theirs alone to review" },
 };
 /** `POST /api/v1/identity/apps/scopes` */
 export const identityAppScopesSet: Endpoint<AppScopesSet, AppChanged> = {
@@ -305,6 +309,7 @@ export const identityAppScopesSet: Endpoint<AppScopesSet, AppChanged> = {
   method: "POST",
   path: "/api/v1/identity/apps/scopes",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "account security: an AI never changes what AI apps may do" },
 };
 /** `POST /api/v1/identity/apps/end` */
 export const identityAppEnd: Endpoint<AppEnd, AppChanged> = {
@@ -312,4 +317,5 @@ export const identityAppEnd: Endpoint<AppEnd, AppChanged> = {
   method: "POST",
   path: "/api/v1/identity/apps/end",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "account security: only the person ends an AI app's session" },
 };

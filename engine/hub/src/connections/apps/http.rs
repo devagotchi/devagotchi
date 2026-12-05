@@ -15,7 +15,7 @@ use axum::{
     response::Response,
     routing::post,
 };
-use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 
 use crate::AppState;
 use crate::connections::http::{answer, refuse, unavailable, vaultix_refused};
@@ -46,6 +46,9 @@ pub const CONNECTIONS_CALL: Endpoint = Endpoint {
         "vaultix_unreachable",
         "issuer_unavailable",
     ],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F3: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool",
+    ),
 };
 
 /// The bearer token of `Authorization: Bearer <token>`, if the request carries one.
