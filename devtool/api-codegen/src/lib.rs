@@ -1,9 +1,11 @@
 //! The UI's typed API client, generated from the hub's Rust: for each domain in
 //! `devagotchi_hub::api::domains()`, one file `ui/src/api/generated/<domain>.ts` with the
 //! domain's wire types (from its model, through specta) and one typed constant per endpoint
-//! (from its `http::ENDPOINTS`). The UI calls an endpoint with `call()` (`ui/src/api/call.ts`).
-//! Nothing here is written by hand on the UI's side.
+//! (from its `http::ENDPOINTS`), carrying how an AI may call it and, for an endpoint that is
+//! also an MCP tool, who fills each field of its input (`ai.rs`). The UI calls an endpoint
+//! with `call()` (`ui/src/api/call.ts`). Nothing here is written by hand on the UI's side.
 
+mod ai;
 mod domains;
 #[cfg(test)]
 mod tests;
@@ -11,6 +13,8 @@ mod tests;
 use std::path::{Path, PathBuf};
 
 use devagotchi_contracts::Endpoint;
+
+use domains::Schemas;
 
 /// Where the generated files go, from the repository's root.
 pub const OUT_DIR: &str = "ui/src/api/generated";
@@ -47,7 +51,20 @@ fn camel(name: &str) -> String {
     out
 }
 
-fn endpoint(endpoint: &Endpoint, types: &str) -> Result<String, String> {
+/// The generated file's import of `call.ts`: the field classes' type too when one of its
+/// endpoints is a tool with an input.
+fn imports(endpoints: &[Endpoint]) -> String {
+    let names = if endpoints.iter().any(|each| ai::classed(each).is_some()) {
+        "Endpoint, FieldClass"
+    } else {
+        "Endpoint"
+    };
+    format!("import type {{ {names} }} from \"../call.ts\";")
+}
+
+/// One endpoint's constant, and its fields' classes when it is a tool. `types` is its domain's
+/// TypeScript, `schemas` its domain's JSON Schemas.
+fn endpoint(endpoint: &Endpoint, types: &str, schemas: &Schemas) -> Result<String, String> {
     let named = |name: &str| {
         types.contains(&format!("export type {name} ")).then_some(()).ok_or_else(|| {
             format!(
@@ -71,24 +88,30 @@ fn endpoint(endpoint: &Endpoint, types: &str) -> Result<String, String> {
         .map(|code| format!("\"{code}\""))
         .collect::<Vec<_>>()
         .join(", ");
-    Ok(format!(
-        "/** `{method} {path}` */\nexport const {camel}: Endpoint<{input}, {output}> = {{\n  name: \"{name}\",\n  method: \"{method}\",\n  path: \"{path}\",\n  refusals: [{refusals}],\n}};\n",
+    let camel = camel(endpoint.name);
+    let mut text = format!(
+        "/** `{method} {path}` */\nexport const {camel}: Endpoint<{input}, {output}> = {{\n  name: \"{name}\",\n  method: \"{method}\",\n  path: \"{path}\",\n  refusals: [{refusals}],\n  ai: {ai},\n}};\n",
         method = endpoint.method.as_str(),
         path = endpoint.path,
-        camel = camel(endpoint.name),
         output = endpoint.output,
         name = endpoint.name,
-    ))
+        ai = ai::literal(endpoint.ai),
+    );
+    if let Some(fields) = ai::fields(endpoint, &camel, schemas)? {
+        text.push_str(&fields);
+    }
+    Ok(text)
 }
 
 /// Every file this generator writes, as it should read now.
 pub fn generate() -> Result<Vec<Generated>, String> {
     let mut files = Vec::new();
     for (domain, endpoints) in devagotchi_hub::api::domains() {
+        let registry = domains::registry(domain)?;
         let types = specta_typescript::Typescript::default()
-            .export(&domains::types(domain)?, specta_serde::Format)
+            .export(&registry.types, specta_serde::Format)
             .map_err(|error| format!("{domain}: the types do not export to TypeScript: {error}"))?;
-        let mut text = format!("{HEADER}\n\nimport type {{ Endpoint }} from \"../call.ts\";\n\n");
+        let mut text = format!("{HEADER}\n\n{}\n\n", imports(endpoints));
         // Our header says where the file comes from; specta's own banner would say it twice.
         let body: Vec<&str> = types
             .lines()
@@ -103,7 +126,7 @@ pub fn generate() -> Result<Vec<Generated>, String> {
         );
         text.push_str("\n\n");
         for each in endpoints {
-            text.push_str(&endpoint(each, &types)?);
+            text.push_str(&endpoint(each, &types, &registry.schemas)?);
         }
         files.push(Generated {
             path: PathBuf::from(format!("{OUT_DIR}/{}.ts", domain.replace('_', "-"))),

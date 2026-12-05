@@ -2,15 +2,42 @@
 //! domain gains a line here when it gains its typed API; its endpoints' `input` and
 //! `output` must name types registered on that line.
 
-/// The types `domain`'s endpoints take and answer with, and every type they reach.
-pub fn types(domain: &str) -> Result<specta::Types, String> {
+use std::collections::BTreeMap;
+
+/// Each registered type's JSON Schema, by the type's name.
+pub type Schemas = BTreeMap<String, fn() -> schemars::Schema>;
+
+/// One domain's registered types: for specta, which writes their TypeScript, and each one's
+/// JSON Schema, which carries an action's field classes (`x-field-class`).
+#[derive(Default)]
+pub struct Registry {
+    pub types: specta::Types,
+    pub schemas: Schemas,
+}
+
+impl Registry {
+    /// `T`, for its TypeScript and its JSON Schema both.
+    pub fn register<T: specta::Type + schemars::JsonSchema>(mut self) -> Self {
+        self.types = self.types.register::<T>();
+        self.schemas
+            .insert(T::schema_name().into_owned(), schema_of::<T>);
+        self
+    }
+}
+
+fn schema_of<T: schemars::JsonSchema>() -> schemars::Schema {
+    schemars::schema_for!(T)
+}
+
+/// The types `domain`'s endpoints take and answer with; specta adds every type they reach.
+pub fn registry(domain: &str) -> Result<Registry, String> {
     match domain {
         "client_catalog" => {
-            Ok(specta::Types::default().register::<devagotchi_connectors::ConnectorsAnswer>())
+            Ok(Registry::default().register::<devagotchi_connectors::ConnectorsAnswer>())
         }
         "identity" => {
             use devagotchi_hub::api::models::identity;
-            Ok(specta::Types::default()
+            Ok(Registry::default()
                 .register::<identity::AuthorizeQuery>()
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
@@ -23,7 +50,7 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;
-            Ok(specta::Types::default()
+            Ok(Registry::default()
                 .register::<ops::TokensQuery>()
                 .register::<ops::TokensAnswer>()
                 .register::<ops::ToolListsAnswer>()
@@ -36,7 +63,7 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
         }
         "machines" => {
             use devagotchi_hub::api::models::machines;
-            Ok(specta::Types::default()
+            Ok(Registry::default()
                 .register::<machines::MachineAdd>()
                 .register::<machines::MachineAdded>()
                 .register::<machines::MachineReadyQuery>()
@@ -44,7 +71,7 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
         }
         "connections" => {
             use devagotchi_hub::api::models::connections;
-            Ok(specta::Types::default()
+            Ok(Registry::default()
                 .register::<connections::ConnectionsAnswer>()
                 .register::<connections::ConnectionAdd>()
                 .register::<connections::ConnectionRemove>()
@@ -54,7 +81,7 @@ pub fn types(domain: &str) -> Result<specta::Types, String> {
         }
         "knowledge" => {
             use devagotchi_hub::api::models::knowledge;
-            Ok(specta::Types::default().register::<knowledge::KnowledgeAnswer>())
+            Ok(Registry::default().register::<knowledge::KnowledgeAnswer>())
         }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \

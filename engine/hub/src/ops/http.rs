@@ -21,7 +21,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use devagotchi_contracts::{Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::audit::details::KEPT;
@@ -52,6 +52,9 @@ pub const OPS_TOKENS_GET: Endpoint = Endpoint {
     input: Some("TokensQuery"),
     output: "TokensAnswer",
     refusals: REFUSALS,
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F7: an AI may read what the person's calls cost; no tool does yet",
+    ),
 };
 
 /// `ops_tool_lists_get`: what each surface's tool list and instructions cost an AI.
@@ -62,6 +65,9 @@ pub const OPS_TOOL_LISTS_GET: Endpoint = Endpoint {
     input: None,
     output: "ToolListsAnswer",
     refusals: REFUSALS,
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F7: an AI may read what each tool list costs; no tool does yet",
+    ),
 };
 
 /// `ops_call_get`: one of the person's calls, while this hub keeps it.
@@ -79,6 +85,9 @@ pub const OPS_CALL_GET: Endpoint = Endpoint {
         "call_not_kept",
         "issuer_unavailable",
     ],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F7: an AI may read one of the person's calls; no tool does yet",
+    ),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

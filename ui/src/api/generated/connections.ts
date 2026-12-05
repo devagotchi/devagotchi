@@ -119,6 +119,7 @@ export const connectionsList: Endpoint<void, ConnectionsAnswer> = {
   method: "GET",
   path: "/api/v1/connections",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool" },
 };
 /** `POST /api/v1/connections/add` */
 export const connectionsAdd: Endpoint<ConnectionAdd, ConnectionsChanged> = {
@@ -126,6 +127,7 @@ export const connectionsAdd: Endpoint<ConnectionAdd, ConnectionsChanged> = {
   method: "POST",
   path: "/api/v1/connections/add",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "invalid_reference", "vaultix_not_offered", "vaultix_not_set", "vaultix_sign_in", "vaultix_denied", "vaultix_secret_missing", "vaultix_unreachable", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a secret: it takes the service's key, which only the person types, on the hub's own page" },
 };
 /** `POST /api/v1/connections/remove` */
 export const connectionsRemove: Endpoint<ConnectionRemove, ConnectionsChanged> = {
@@ -133,6 +135,7 @@ export const connectionsRemove: Endpoint<ConnectionRemove, ConnectionsChanged> =
   method: "POST",
   path: "/api/v1/connections/remove",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "connection_not_found", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may end a connection; no tool does yet" },
 };
 /** `POST /api/v1/connections/call` */
 export const connectionsCall: Endpoint<CallIn, CallAnswer> = {
@@ -140,4 +143,5 @@ export const connectionsCall: Endpoint<CallIn, CallAnswer> = {
   method: "POST",
   path: "/api/v1/connections/call",
   refusals: ["not_offered", "key_required", "key_limited", "invalid_request", "not_found", "invalid", "connection_key", "service_unreachable", "vaultix_not_offered", "vaultix_not_set", "vaultix_sign_in", "vaultix_denied", "vaultix_secret_missing", "vaultix_unreachable", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool" },
 };

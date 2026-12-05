@@ -71,6 +71,7 @@ export const machinesAdd: Endpoint<MachineAdd, MachineAdded> = {
   method: "POST",
   path: "/api/v1/machines/add",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "invalid_name", "name_taken", "machine_limit", "plan_limit", "early_access", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3: `machine_add` takes the same `MachineAdd` through `Hub::machine_added`, but audits as `machine_add`; F3 joins an endpoint to its tool" },
 };
 /** `GET /api/v1/machines/{name}/ready` */
 export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
@@ -78,4 +79,5 @@ export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
   method: "GET",
   path: "/api/v1/machines/{name}/ready",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may ask where a new machine is; no tool reads its readiness yet" },
 };

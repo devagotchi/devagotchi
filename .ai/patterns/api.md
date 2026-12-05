@@ -15,14 +15,14 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
 | | `<domain>/model.rs` | The wire types. `Serialize`/`Deserialize` and `JsonSchema` always; `specta::Type` under the crate's `typescript` feature. Inputs `deny_unknown_fields` (G2). |
 | | `<domain>/service.rs` | The one owner of the domain's decisions (G1). |
 | | `<domain>/store.rs` | Its persistence ([persistence.md](persistence.md)). |
-| | `<domain>/http.rs` | One `pub const <VERB_NOUN>: Endpoint` per endpoint, `pub const ENDPOINTS: &[Endpoint]`, the handlers, and `routes()`, which mounts each handler at its endpoint's `path`, so a path is written once. |
+| | `<domain>/http.rs` | One `pub const <VERB_NOUN>: Endpoint` per endpoint, each with its `ai` (below), `pub const ENDPOINTS: &[Endpoint]`, the handlers, and `routes()`, which mounts each handler at its endpoint's `path`, so a path is written once. |
 | | `<domain>/mcp.rs` | Its MCP tools ([mcp-tools.md](mcp-tools.md)). |
 | | `<domain>/tests/` | A file per subject: one per endpoint over HTTP, as a client calls it. |
 | Hub | `engine/hub/src/api/mod.rs` | `domains()`: one line per domain with a typed API. |
-| Platform | `platform/contracts/src/api/` | `Endpoint` and `HttpMethod`: what an endpoint is, as plain data. |
-| Devtool | `devtool/api-codegen/` | Writes `ui/src/api/generated/<domain>.ts`; `src/domains.rs` registers each domain's types. |
-| UI | `ui/src/api/call.ts` | The one fetch: `call(endpoint, input)` returns the typed answer or throws `ApiError {code, message, next}`. |
-| | `ui/src/api/generated/<domain>.ts` | Generated, never edited: the types and one `Endpoint<Input, Output>` per endpoint. |
+| Platform | `platform/contracts/src/api/` | `Endpoint` and `HttpMethod`: what an endpoint is, as plain data. `Ai`, `AiFacet`, `Effect` (`ai.rs`): how an AI may call it. `FieldClass` and `field_classes` (`fields.rs`): who fills each field of a tool's input. |
+| Devtool | `devtool/api-codegen/` | Writes `ui/src/api/generated/<domain>.ts`; `src/domains.rs` registers each domain's types, for their TypeScript and their JSON Schema. |
+| UI | `ui/src/api/call.ts` | The one fetch: `call(endpoint, input)` returns the typed answer or throws `ApiError {code, message, next}`. The `Endpoint`, `Ai` and `FieldClass` types. |
+| | `ui/src/api/generated/<domain>.ts` | Generated, never edited: the types, one `Endpoint<Input, Output>` per endpoint with its `ai`, and `<endpoint>Fields` for each endpoint that is also a tool. |
 | | `ui/src/routes/<path>/` | `+page.svelte` (loads through `call`, holds the state), `<Name>View.svelte` (renders each state, no fetch), `content.ts` (every word), `fixtures.ts` (states typed against the generated types), `<Name>View.stories.svelte`, `<Name>View.test.ts`, `+page.ts`. |
 
 ## Names
@@ -35,11 +35,28 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
 - A 64-bit integer does not cross to the UI as a number by accident: specta refuses it, and a
   field that is safe as one says so with `#[specta(type = specta_typescript::Number)]`.
 
+## How an AI may call it
+
+Every `Endpoint` says, in its `ai` ([agenticff-factory-flow.md](../dev/plans/agenticff-factory-flow.md) §3):
+
+| `ai` | Means | Example |
+|---|---|---|
+| `Ai::Tool(AiFacet { tool, scope, effect, anchor })` | It is also the MCP tool `tool`: the person's button and the AI's tool are one call. `scope` is the API-key scope the hub's scope map gives that tool; `effect` is `Read`, `Write` or `Irreversible` (the person is to be asked first, §3.4); `anchor` is where it lives on screen, `<domain>.<screen>.<control>`. | none yet: F3 adds the first |
+| `Ai::PersonOnly("<why>")` | Only a person may call it: sign-in, passkeys, consent, account security, a secret field. | `identity_consent_get` |
+| `Ai::Later("<plan>.md <row>: <why>")` | An AI may call it, but no tool does yet. The text starts with the plan row that adds the tool, a file in `.ai/dev/plans/`. | `machines_ready_get` |
+
+A tool's input classes every field, as a JSON Schema annotation on the field:
+`#[schemars(extend("x-field-class" = "ai"))]`, with `known` (the hub fills it from the token
+and context), `ai` (the AI, from the conversation), `ask` (the person, when asked) or `secret`
+(the person only, on the hub's own page). The codegen writes them for the UI as
+`<endpoint>Fields`.
+
 ## Adding an endpoint, in order
 
-1. Its types in the domain's `model.rs`, with the derives above.
-2. Its `Endpoint` constant, its handler and its `routes()` line in `http.rs`; the domain's line
-   in `api::domains()` if it is the domain's first.
+1. Its types in the domain's `model.rs`, with the derives above; for a tool, each input field's
+   class.
+2. Its `Endpoint` constant with its `ai`, its handler and its `routes()` line in `http.rs`; the
+   domain's line in `api::domains()` if it is the domain's first.
 3. Its types registered in `devtool/api-codegen/src/domains.rs`.
 4. `cargo run -p devagotchi-api-codegen`, and commit what it writes.
 5. Its HTTP test in the domain's `tests/`; the page or component that calls it with `call`.
@@ -50,9 +67,11 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
   files on disk are what the Rust makes now (`cargo run -p devagotchi-api-codegen -- --check`
   says the same from the command line).
 - `engine/hub/src/api/tests.rs`: names are `<domain>_<verb>`, unique, under `/api/v1/`, and no
-  method and path is declared twice.
+  method and path is declared twice. Each `ai` holds: a tool is one the hub serves, with the
+  scope its scope map gives that tool and an anchor in its domain; a `PersonOnly` reason is not
+  empty; a `Later` reason starts with a plan row that exists.
 - The codegen refuses an endpoint whose `input` or `output` names a type its domain does not
-  register.
+  register, and a tool whose input has a field without a class (`field_classes`).
 - ESLint refuses `fetch` outside `ui/src/api/` (ui.md U2); the UI's types make a call with the
   wrong shape fail `npm run check`.
 

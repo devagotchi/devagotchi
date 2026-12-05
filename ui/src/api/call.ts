@@ -5,6 +5,23 @@
 
 import { remember } from "./buffer.ts";
 
+/**
+ * Who fills a field of an action's input: the hub (`known`), the AI (`ai`), the person when
+ * asked (`ask`), or the person only, on the hub's own page (`secret`). A tool's input has one
+ * per field, generated as `<endpoint>Fields`.
+ */
+export type FieldClass = "known" | "ai" | "ask" | "secret";
+
+/**
+ * How an AI may call an endpoint: as the MCP tool it also is (where it lives on screen is its
+ * `anchor`), only a person (`why` says why), or later (`why` names the plan row that adds the
+ * tool).
+ */
+export type Ai =
+  | { kind: "tool"; tool: string; scope: string; effect: "read" | "write" | "irreversible"; anchor: string }
+  | { kind: "person_only"; why: string }
+  | { kind: "later"; why: string };
+
 /** One endpoint of the hub, as `devtool/api-codegen` generates it. */
 export interface Endpoint<Input, Output> {
   name: string;
@@ -13,6 +30,8 @@ export interface Endpoint<Input, Output> {
   path: string;
   /** The refusal codes it answers with. */
   refusals: readonly string[];
+  /** How an AI may call it. */
+  ai: Ai;
   /** Carries the types only; there is never a value here. */
   readonly __types?: { input: Input; output: Output };
 }

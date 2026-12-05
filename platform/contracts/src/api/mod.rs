@@ -3,6 +3,16 @@
 //! typed client from those lists and the domain's model types, so the UI can call only what
 //! the hub serves, with exactly the shapes it answers. Plain data: declaring an endpoint
 //! needs no code generator.
+//!
+//! Every endpoint also says how an AI may call it ([`Ai`], in `ai.rs`), and an endpoint that
+//! is also an MCP tool classes each field of its input ([`FieldClass`], in `fields.rs`):
+//! `.ai/dev/plans/agenticff-factory-flow.md` §3.
+
+mod ai;
+mod fields;
+
+pub use ai::{Ai, AiFacet, Effect};
+pub use fields::{FIELD_CLASS_KEY, FieldClass, FieldClassError, field_classes};
 
 /// An HTTP method an endpoint answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +51,8 @@ pub struct Endpoint {
     pub output: &'static str,
     /// The refusal codes it answers with (`BridgeError::code`), each with a `next`.
     pub refusals: &'static [&'static str],
+    /// How an AI may call it: as the MCP tool it also is, only a person, or not yet.
+    pub ai: Ai,
 }
 
 #[cfg(test)]

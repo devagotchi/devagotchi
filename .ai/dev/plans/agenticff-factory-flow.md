@@ -87,17 +87,17 @@ pub const BOARD_TICKET_CREATE: Endpoint = Endpoint {
     input: Some("TicketCreate"),
     output: "Ticket",
     refusals: &["blocked", "wip_limit", "version_conflict"],
-    ai: Some(AiFacet {                      // new; None = person only (sign-in, passkeys)
+    ai: Ai::Tool(AiFacet {                  // or Ai::PersonOnly(why), Ai::Later("<plan>.md <row>: why")
         tool: "board_create",               // the MCP tool this endpoint is
-        scope: "agenticff",                 // the scope map from #307
+        scope: "boards.write",              // the scope the hub's scope map gives that tool
         effect: Effect::Write,              // Read | Write | Irreversible (asks the person)
         anchor: "agenticff.board.new-ticket", // where it lives on screen (§3.4)
     }),
 };
 ```
 
-Each input field carries a **class**, as a schema annotation the codegen carries to the UI and
-the MCP schema alike:
+Each input field carries a **class**, as a schema annotation (`x-field-class`) the codegen
+carries to the UI and the MCP schema alike:
 
 | Class | Who supplies it | Where it is typed | Example |
 |---|---|---|---|
@@ -109,8 +109,9 @@ the MCP schema alike:
 Checks (bebop rules plus tests): every field of every action input has a class; a `secret`
 field never appears in any MCP schema, answer, audit or event; every action with an `ai` facet
 has an MCP tool of that name with the same input minus `known` and `secret`; every screen
-control that writes calls an action (ESLint, through the generated client); every action with
-`ai: None` says why.
+control that writes calls an action (ESLint, through the generated client); every endpoint
+that is not a tool says why only a person may call it (`Ai::PersonOnly`) or names the plan row
+that makes it one (`Ai::Later`).
 
 ### 3.2 The opaque field
 
@@ -267,7 +268,7 @@ provenance; the person approves a Take as the Shot's chosen one.
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | F1 | This spec, linked from the plan registry and the path | none | operator review | in review |
-| F2 | `AiFacet` on `Endpoint`, field classes as schema annotations, codegen carries both | start of program step 7a, before its screens | contract tests; the generated client has the classes | pending |
+| F2 | `AiFacet` on `Endpoint`, field classes as schema annotations, codegen carries both | start of program step 7a, before its screens | contract tests; the generated client has the classes | built on branch `increment-345/actions-f2`, not pushed: `Endpoint.ai` is `Ai::Tool(AiFacet)`, `Ai::PersonOnly(why)` or `Ai::Later("<plan>.md <row>: why")`; `FieldClass` read from `x-field-class` by `field_classes` (`platform/contracts/src/api/`). All 20 endpoints say theirs: 7 person only, 13 later, no tool yet. The codegen writes each `ai` and, for a tool, `<endpoint>Fields`, and refuses a tool's unclassed field. Verified 2026-12-05 on Windows: contracts (72), api-codegen (7, with `--check` clean) and hub (831, on Postgres 18) tests pass; the tool checks run on test-only stand-ins; the UI's check, lint and tests (227) pass; bebop clean |
 | F3 | One action, both drivers: an MCP tool checked against its endpoint (first: AgenticFF ticket create) | F2 | test: the tool's schema is the input minus `known` and `secret`; same audit line from button and tool | pending |
 | F4 | `needs_input` answers and the opaque secret page bound to the session's subject | F2 | tests: a secret never appears in schema, answer, audit or event; a session for another subject is refused | pending |
 | F5 | Elicitation transports, negotiated per request | F4 | tests with a form-mode and a URL-mode client and one with neither; receipt in Claude Code | pending |
@@ -306,8 +307,11 @@ None: a plan. Research read 2026-12-03: MCP elicitation (spec 2026-07-28), MCP A
 and client matrix, canimcp URL-mode support; Azure Boards default processes; Flow Production
 Tracking's entities; code on main `5b880c9`.
 
+F2 (branch `increment-345/actions-f2`, from main `69363b1e`): the commands and counts are in
+its row above, run on Windows against a Postgres 18 in Docker. Not run: Linux CI.
+
 ## Delivery
 
-Implementation: pending (F2 to F17). Validation: structure check only. Push: pending.
+Implementation: F2 built on its branch; F3 to F17 pending. Validation: F2's row. Push: pending.
 PR: not_created. Main: not_verified.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**

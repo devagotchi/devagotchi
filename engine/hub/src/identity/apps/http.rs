@@ -18,7 +18,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{AppChanged, AppEnd, AppScopesSet, AppSwitch, ConnectedApp, ConnectedApps};
 use super::store::Connection;
@@ -52,6 +52,9 @@ pub const IDENTITY_APPS_LIST: Endpoint = Endpoint {
     input: None,
     output: "ConnectedApps",
     refusals: REFUSALS,
+    ai: Ai::PersonOnly(
+        "account security: the apps that may act for the person are theirs alone to review",
+    ),
 };
 
 /// `identity_app_scopes_set`: one connection's switches from now on.
@@ -62,6 +65,7 @@ pub const IDENTITY_APP_SCOPES_SET: Endpoint = Endpoint {
     input: Some("AppScopesSet"),
     output: "AppChanged",
     refusals: REFUSALS,
+    ai: Ai::PersonOnly("account security: an AI never changes what AI apps may do"),
 };
 
 /// `identity_app_end`: end one connection's session now; its app must connect again.
@@ -72,6 +76,7 @@ pub const IDENTITY_APP_END: Endpoint = Endpoint {
     input: Some("AppEnd"),
     output: "AppChanged",
     refusals: REFUSALS,
+    ai: Ai::PersonOnly("account security: only the person ends an AI app's session"),
 };
 
 fn answer(body: impl serde::Serialize) -> Response {

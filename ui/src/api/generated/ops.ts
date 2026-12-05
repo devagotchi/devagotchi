@@ -201,6 +201,7 @@ export const opsTokensGet: Endpoint<TokensQuery, TokensAnswer> = {
   method: "GET",
   path: "/api/v1/ops/tokens",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may read what the person's calls cost; no tool does yet" },
 };
 /** `GET /api/v1/ops/tool-lists` */
 export const opsToolListsGet: Endpoint<void, ToolListsAnswer> = {
@@ -208,6 +209,7 @@ export const opsToolListsGet: Endpoint<void, ToolListsAnswer> = {
   method: "GET",
   path: "/api/v1/ops/tool-lists",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may read what each tool list costs; no tool does yet" },
 };
 /** `GET /api/v1/ops/calls/{seq}` */
 export const opsCallGet: Endpoint<CallQuery, CallDetail> = {
@@ -215,6 +217,7 @@ export const opsCallGet: Endpoint<CallQuery, CallDetail> = {
   method: "GET",
   path: "/api/v1/ops/calls/{seq}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "call_not_kept", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may read one of the person's calls; no tool does yet" },
 };
 /** `GET /api/v1/ops/dev-stats` */
 export const opsDevStatsGet: Endpoint<void, DevStats> = {
@@ -222,6 +225,7 @@ export const opsDevStatsGet: Endpoint<void, DevStats> = {
   method: "GET",
   path: "/api/v1/ops/dev-stats",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may read whether dev stats are on; no tool does yet" },
 };
 /** `POST /api/v1/ops/dev-stats` */
 export const opsDevStatsSet: Endpoint<DevStatsSet, DevStats> = {
@@ -229,6 +233,7 @@ export const opsDevStatsSet: Endpoint<DevStatsSet, DevStats> = {
   method: "POST",
   path: "/api/v1/ops/dev-stats",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may switch dev stats on to trace a problem; no tool does yet" },
 };
 /** `POST /api/v1/ops/diagnostics` */
 export const opsDiagnosticsExport: Endpoint<DiagnosticsExport, DiagnosticsMade> = {
@@ -236,4 +241,5 @@ export const opsDiagnosticsExport: Endpoint<DiagnosticsExport, DiagnosticsMade> 
   method: "POST",
   path: "/api/v1/ops/diagnostics",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable", "export_failed"],
+  ai: { kind: "later", why: "agenticff-factory-flow.md F7: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet" },
 };

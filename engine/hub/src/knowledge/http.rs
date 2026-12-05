@@ -8,7 +8,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use devagotchi_contracts::{Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use crate::AppState;
 
@@ -20,6 +20,9 @@ pub const KNOWLEDGE_LIST: Endpoint = Endpoint {
     input: None,
     output: "KnowledgeAnswer",
     refusals: &[],
+    ai: Ai::Later(
+        "agenticff-factory-flow.md F7: an AI may read the site's knowledge; no tool lists it yet",
+    ),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

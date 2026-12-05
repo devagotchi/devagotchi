@@ -11,6 +11,7 @@ const one: Endpoint<{ id: string; note: string }, { ok: boolean }> = {
   method: "PATCH",
   path: "/api/v1/things/{id}",
   refusals: ["thing_missing"],
+  ai: { kind: "person_only", why: "a test endpoint" },
 };
 
 describe("call", () => {
@@ -35,6 +36,7 @@ describe("call", () => {
       method: "GET",
       path: "/api/v1/things/{id}/find",
       refusals: [],
+      ai: { kind: "person_only", why: "a test endpoint" },
     };
     const send = vi.fn(async () => json(200, { ok: true }));
     await call(find, { id: "a", q: "x y&z", page: null }, send);

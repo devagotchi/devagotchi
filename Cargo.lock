@@ -1386,6 +1386,7 @@ dependencies = [
  "devagotchi-connectors",
  "devagotchi-contracts",
  "devagotchi-hub",
+ "schemars 1.2.3",
  "specta",
  "specta-serde",
  "specta-typescript",

@@ -22,7 +22,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::accounts::sessions::SESSION_MAX_SECS;
@@ -54,6 +54,7 @@ pub const IDENTITY_CONSENT_GET: Endpoint = Endpoint {
         "sign_in_required",
         "issuer_unavailable",
     ],
+    ai: Ai::PersonOnly("consent: only the person lets an AI app act for them"),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
@@ -174,6 +175,7 @@ pub const IDENTITY_MOVE_GUEST_PREVIEW: Endpoint = Endpoint {
     input: None,
     output: "MoveGuestPreview",
     refusals: MOVE_REFUSALS,
+    ai: Ai::PersonOnly("sign-in: it shows the move the browser's own sign-in proved"),
 };
 
 /// `identity_move_guest_confirm`: move it, with an answer for every clash, in one transaction;
@@ -186,6 +188,9 @@ pub const IDENTITY_MOVE_GUEST_CONFIRM: Endpoint = Endpoint {
     input: Some("MoveGuestConfirm"),
     output: "MoveGuestReceipt",
     refusals: MOVE_REFUSALS,
+    ai: Ai::PersonOnly(
+        "sign-in: it moves the guest into the account the browser's own sign-in proved",
+    ),
 };
 
 /// What the move answers with, each with its `next` ([`move_refused`]).
