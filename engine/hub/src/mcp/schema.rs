@@ -44,11 +44,14 @@ pub struct Machines {
     pub machines: Vec<Machine>,
 }
 
+/// The input of the tool `machine_add` and of the add-a-machine screen's `machines_add`, one
+/// action: each field says who fills it (`x-field-class`).
 #[derive(Debug, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct MachineAdd {
-    /// Short name for the machine, `[a-z0-9][a-z0-9-]{0,62}`.
+    /// A short name, `[a-z0-9][a-z0-9-]{0,62}`.
+    #[schemars(extend("x-field-class" = "ai"))]
     pub name: String,
 }
 

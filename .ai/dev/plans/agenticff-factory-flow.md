@@ -269,8 +269,8 @@ provenance; the person approves a Take as the Shot's chosen one.
 |---|---|---|---|---|
 | F1 | This spec, linked from the plan registry and the path | none | operator review | in review |
 | F2 | `AiFacet` on `Endpoint`, field classes as schema annotations, codegen carries both | start of program step 7a, before its screens | contract tests; the generated client has the classes | built on branch `increment-345/actions-f2`, not pushed: `Endpoint.ai` is `Ai::Tool(AiFacet)`, `Ai::PersonOnly(why)` or `Ai::Later("<plan>.md <row>: why")`; `FieldClass` read from `x-field-class` by `field_classes` (`platform/contracts/src/api/`). All 20 endpoints say theirs: 7 person only, 13 later, no tool yet. The codegen writes each `ai` and, for a tool, `<endpoint>Fields`, and refuses a tool's unclassed field. Verified 2026-12-05 on Windows: contracts (72), api-codegen (7, with `--check` clean) and hub (831, on Postgres 18) tests pass; the tool checks run on test-only stand-ins; the UI's check, lint and tests (227) pass; bebop clean |
-| F3 | One action, both drivers: an MCP tool checked against its endpoint (first: AgenticFF ticket create) | F2 | test: the tool's schema is the input minus `known` and `secret`; same audit line from button and tool | pending |
-| F3b | Every endpoint whose `ai` is `Later` becomes an action (its MCP tool, its fields classed) or is marked `PersonOnly` with why: one decision per endpoint, each written in its `ai` and read by the operator (the catalog, knowledge, a machine's readiness, a connection's removal, the ops token and dev-stats pages, the diagnostics export) | F3 | the hub's `api` tests: no endpoint cites F3b any more | pending |
+| F3 | One action, both drivers: an MCP tool checked against its endpoint (first: the add-a-machine screen's `machines_add`, the tool `machine_add`; AgenticFF ticket create follows in step 7b, a stated deviation, below) | F2 | test: the tool's schema is the input minus `known` and `secret`; same audit line from button and tool | built on branch `increment-346/actions-f3`, not pushed: `MACHINES_ADD` is `Ai::Tool` (`machine_add`, `machines.manage`, `write`, anchor `machines.add.submit`), and `MachineAdd.name` is classed `ai`. Both drivers write one audit line: `machine_add`, no place, the trimmed lowercase name as target, by the session or the token; the handler records under `Endpoint::audit_name()`, and `machines_add` is no longer written, with no alias. The codegen's tests hold each tool endpoint to the tool the hub serves (`devagotchi_hub::api::tool_inputs`): its input minus `known` and `secret`, each field the same, required alike; no served tool takes a `secret` field. A hub test adds through the button and the tool and reads the same four lines. The class grew `machine_add`'s schema by 21 bytes; its description and field doc were cut to keep the hub's tool list in budget (124,649 of 124,652 bytes). Still open: `connections_list` and `connections_call` say `Later` citing F3 (the tool answers another shape; the app's call is by its key), not changed here. Verified 2026-12-05 on Windows: contracts (73), api-codegen (10, `--check` clean), mcp (52) and hub (832, on Postgres in Docker) tests pass; workspace check clean; the UI's check, lint and tests (227) pass; bebop clean |
+| F3b | Every endpoint whose `ai` is `Later` becomes an action (its MCP tool, its fields classed) or is marked `PersonOnly` with why: one decision per endpoint, each written in its `ai` and read by the operator (the catalog, knowledge, a machine's readiness, a connection's removal, the ops token and dev-stats pages, the diagnostics export). One that becomes an action records under `Endpoint::audit_name()` and gets a test that its button and its tool write the same audit line (F3) | F3 | the hub's `api` tests: no endpoint cites F3b any more; the codegen's tool check holds each new action | pending |
 | F4 | `needs_input` answers and the opaque secret page bound to the session's subject | F2 | tests: a secret never appears in schema, answer, audit or event; a session for another subject is refused | pending |
 | F5 | Elicitation transports, negotiated per request | F4 | tests with a form-mode and a URL-mode client and one with neither; receipt in Claude Code | pending |
 | F6 | Flow step kinds `action`, `decide`, `secret` in `workflows` | F3, F4 | a flow that creates a board, links a repo (`ask`) and stores a key (`secret`), run by an AI | pending |
@@ -292,6 +292,10 @@ provenance; the person approves a Take as the Shot's chosen one.
   Svelte on ColdLight (2026-11-25); AgenticFF's meaning (2026-11-29).
 - Decided 2026-12-04, **D4**: the action groundwork (F2 to F7) lands before Desktop Commander's views in the chat (the file preview with its editor, the config editor; parity gate A10), which are then built on actions.
 - Decided 2026-12-04, **D5**: Devagotchi's `give_feedback` (parity gate A9) returns a link to the hub owner's feedback address, set in hub settings and by default the project's GitHub issues, with a summary (tool counts, OS, version) the person reads and edits before sending; the tool itself sends nothing.
+- Stated deviation, 2026-12-05, F3: the first action is the add-a-machine screen's
+  `machines_add` with the tool `machine_add`, not AgenticFF ticket create as F3's row first
+  said. D2 puts F2 to F7 at the start of step 7a, and ticket create is not on the typed API
+  yet: it belongs to the AgenticFF step (7b) and becomes an action there.
 - Decided 2026-12-03, **D1**: both rules are supported. By default the Second-opinion station
   asks for a different AI provider when the board has one available, and accepts a different
   principal when it has none; a board can require either.
@@ -313,8 +317,12 @@ Tracking's entities; code on main `5b880c9`.
 F2 (branch `increment-345/actions-f2`, from main `69363b1e`): the commands and counts are in
 its row above, run on Windows against a Postgres 18 in Docker. Not run: Linux CI.
 
+F3 (branch `increment-346/actions-f3`, from main `077065ec`): the commands and counts are in
+its row above, run on Windows against the test Postgres in Docker. Not run: Linux CI, the
+Python probes and journeys (`tests/hub_probe.py` asserts no audit name F3 changed).
+
 ## Delivery
 
-Implementation: F2 built on its branch; F3 to F17 pending. Validation: F2's row. Push: pending.
-PR: not_created. Main: not_verified.
+Implementation: F2 merged to main (`077065ec`, #346); F3 built on its branch; F3b to F17
+pending. Validation: F3's row. Push: pending. PR: not_created. Main: not_verified.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**

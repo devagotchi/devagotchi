@@ -2,7 +2,8 @@
 //! from the hub's own page gives `machine_add`'s lines and is audited; the readiness poll walks
 //! not joined, joined and not connected, online while its broker answers, and connected with its
 //! broker silent; and the refusals: another site, no session, a bad name. Another person's poll
-//! for the same name learns nothing. On the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`).
+//! for the same name learns nothing. The screen's button and the AI's tool write the same audit
+//! line (F3). On the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`).
 
 use axum::http::header;
 use serde_json::{Value, json};
@@ -10,7 +11,7 @@ use serde_json::{Value, json};
 use super::readiness::answers_the_probe;
 use crate::machines::http::{MACHINES_ADD, MACHINES_READY_GET};
 use crate::machines::model::{MachineReady, ReadyState};
-use crate::tenancy::tests::tenants::{Hosted, hosted_with};
+use crate::tenancy::tests::tenants::{Hosted, hosted_with, refused};
 
 /// The add, as `call()` posts it from the screen; `from_page: false` is another site's.
 async fn add(
@@ -112,7 +113,7 @@ async fn a_machine_added_on_the_screen_is_watched_until_its_broker_answers() {
     assert_eq!(
         audited
             .iter()
-            .filter(|entry| entry.tool == MACHINES_ADD.name && entry.outcome == "ok")
+            .filter(|entry| entry.tool == "machine_add" && entry.outcome == "ok")
             .count(),
         1
     );
@@ -155,4 +156,89 @@ async fn a_machine_added_on_the_screen_is_watched_until_its_broker_answers() {
         ready(&hub, &other.cookie, "desk").await.state,
         ReadyState::NotEnrolled
     );
+}
+
+/// F3: the screen's button (`machines_add`, from the person's browser session) and the AI's
+/// tool (`machine_add`, with the AI's token) are one action, so each call writes the same audit
+/// line: the tool's name, no place, the machine's name as the hub keeps it (trimmed and
+/// lowercase) as its target, and `ok` or the refusal's code. The actor is the caller each
+/// driver knows.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_button_and_the_tool_write_the_same_audit_line() {
+    let hub = or_skip!(hosted_with(None, |_, _| json!({})));
+    let mut person = hub.first_connect("Claude").await;
+    let cookie = person.cookie.clone();
+    let tool = MACHINES_ADD.ai.tool().expect("machines_add is a tool").tool;
+    assert_eq!(
+        (tool, MACHINES_ADD.audit_name()),
+        ("machine_add", "machine_add")
+    );
+    let start = hub
+        .hub
+        .audit
+        .after(0, 1000)
+        .await
+        .unwrap()
+        .last()
+        .map_or(0, |entry| entry.seq);
+
+    // The button: a name the hub keeps, then one it refuses.
+    let pressed = add(&hub, Some(&cookie), true, json!({ "name": " Desk " })).await;
+    assert_eq!(pressed.status(), 200);
+    assert_eq!(
+        refusal(add(&hub, Some(&cookie), true, json!({ "name": "-no-" })).await).await,
+        (400, "invalid_name".into())
+    );
+    // The tool: the same two.
+    let called = hub
+        .call(&mut person, tool, json!({ "name": " Laptop " }))
+        .await;
+    assert!(!refused(&called), "{called}");
+    let wrong = hub.call(&mut person, tool, json!({ "name": "-NO-" })).await;
+    assert_eq!(
+        devagotchi_mcp::outputs::payload_of(&wrong)["code"],
+        "invalid_name",
+        "{wrong}"
+    );
+
+    let lines: Vec<_> = hub
+        .hub
+        .audit
+        .after(start, 1000)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|entry| ["desk", "laptop", "-no-"].contains(&entry.operation_id.as_str()))
+        .collect();
+    let seen: Vec<_> = lines
+        .iter()
+        .map(|entry| {
+            (
+                entry.tool.as_str(),
+                entry.broker.as_str(),
+                entry.operation_id.as_str(),
+                entry.outcome.as_str(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            ("machine_add", "", "desk", "ok"),
+            ("machine_add", "", "-no-", "invalid_name"),
+            ("machine_add", "", "laptop", "ok"),
+            ("machine_add", "", "-no-", "invalid_name"),
+        ]
+    );
+    // Who: the same person, by their browser's session on the button's lines and by their AI's
+    // token on the tool's.
+    let callers: Vec<_> = lines
+        .iter()
+        .map(|entry| (entry.subject.as_str(), entry.via.as_str()))
+        .collect();
+    let (session, token) = (callers[0], callers[2]);
+    assert_eq!(session.0, token.0, "{callers:?}");
+    assert_ne!(session.1, token.1, "{callers:?}");
+    assert_eq!(callers, [session, session, token, token]);
+    assert!(hub.hub.audit.verify().await.unwrap().ok);
 }

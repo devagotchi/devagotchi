@@ -12,6 +12,7 @@
 //! - `/link`: the WebSocket each machine's `devagotchi link` holds open (`link`).
 //! - The typed API (`http`, `.ai/patterns/api.md`) of the add-a-machine screen
 //!   (`/machines/add`): `POST /api/v1/machines/add` and `GET /api/v1/machines/{name}/ready`.
+//!   Adding is one action with the tool `machine_add`: the same input and audit line.
 //! - Readiness (`readiness`): a linked machine is `online` only while its broker answers.
 //! - `/join/<code>` and `/join/<code>.ps1`: the one line that installs and joins a machine
 //!   (`join`); `/dist`: the builds machines install and update from (`downloads`).

@@ -43,8 +43,8 @@ fn names_become_camel_case() {
     assert_eq!(camel("machines_inspect_now"), "machinesInspectNow");
 }
 
-// A stand-in for an endpoint that is also a tool, until F3 declares the first real one: its
-// input types and their JSON Schemas, and the TypeScript the `endpoint` check reads names in.
+// A stand-in for an endpoint that is also a tool, to show each refusal: its input types and
+// their JSON Schemas, and the TypeScript the `endpoint` check reads names in.
 
 #[allow(dead_code)]
 #[derive(schemars::JsonSchema)]
@@ -90,17 +90,20 @@ fn fixture_schemas() -> Schemas {
 }
 
 /// Every endpoint that is also a tool classes every field of its input: the hub's, read through
-/// each input's JSON Schema, and the stand-in, classed whole as F3's first tool will be.
+/// each input's JSON Schema (`machines_add` the first), and the stand-in, classed whole.
 #[test]
 fn every_tool_endpoint_classes_every_field_of_its_input() {
+    let mut tools = 0;
     for (domain, endpoints) in devagotchi_hub::api::domains() {
         let registry = domains::registry(domain).unwrap();
         for each in endpoints {
-            if let Err(error) = ai::fields(each, &camel(each.name), &registry.schemas) {
-                panic!("{domain}: {error}");
+            match ai::fields(each, &camel(each.name), &registry.schemas) {
+                Ok(fields) => tools += usize::from(fields.is_some()),
+                Err(error) => panic!("{domain}: {error}"),
             }
         }
     }
+    assert!(tools > 0, "the hub has an endpoint that is also a tool");
     assert!(
         ai::fields(&STAND_IN, "fixtureAdd", &fixture_schemas())
             .unwrap()
@@ -171,4 +174,148 @@ fn an_endpoint_that_is_not_a_tool_says_why_and_classes_nothing() {
             "import type { Endpoint } from \"../call.ts\";"
         );
     }
+}
+
+// F3: one action, both drivers. The tool an endpoint also is takes the endpoint's input minus
+// its `known` and `secret` fields, and no tool takes a `secret` field (`tools.rs`).
+
+/// Every endpoint of the hub that is also a tool takes, as the MCP tool the hub serves, its
+/// input without its `known` and `secret` fields, each field the same and required alike; and
+/// no tool the hub serves takes a `secret` field.
+#[test]
+fn every_tool_takes_its_endpoints_input_minus_known_and_secret() {
+    let served = devagotchi_hub::api::tool_inputs();
+    let mut problems = tools::secrets(&served);
+    let mut checked = Vec::new();
+    for (domain, endpoints) in devagotchi_hub::api::domains() {
+        let registry = domains::registry(domain).unwrap();
+        for each in endpoints.iter().filter(|each| each.ai.tool().is_some()) {
+            problems.extend(tools::problems(each, &registry.schemas, &served));
+            checked.push(each.name);
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+    assert!(checked.contains(&"machines_add"), "{checked:?}");
+}
+
+/// The stand-in's tool as it should be: `FixtureAdd` without `account`, which the hub fills.
+#[allow(dead_code)]
+#[derive(schemars::JsonSchema)]
+struct FixtureTool {
+    #[schemars(extend("x-field-class" = "ask"))]
+    name: String,
+    #[schemars(extend("x-field-class" = "ai"))]
+    note: Option<String>,
+}
+
+/// A tool that leaves out a field the endpoint's AI fills.
+#[allow(dead_code)]
+#[derive(schemars::JsonSchema)]
+struct FixtureName {
+    #[schemars(extend("x-field-class" = "ask"))]
+    name: String,
+}
+
+/// A tool whose `note` is not the endpoint's: required, and never null.
+#[allow(dead_code)]
+#[derive(schemars::JsonSchema)]
+struct FixtureStrict {
+    #[schemars(extend("x-field-class" = "ask"))]
+    name: String,
+    #[schemars(extend("x-field-class" = "ai"))]
+    note: String,
+}
+
+/// An input with a field only the person fills, on the hub's own page.
+#[allow(dead_code)]
+#[derive(schemars::JsonSchema)]
+struct FixtureKeyed {
+    #[schemars(extend("x-field-class" = "ask"))]
+    name: String,
+    #[schemars(extend("x-field-class" = "secret"))]
+    key: String,
+}
+
+/// `T` as `tools/list` sends a tool's input: rmcp drops the root's title and description, and
+/// each surface leans it (`devagotchi_mcp::inputs::lean`).
+fn served_as<T: schemars::JsonSchema>() -> serde_json::Map<String, serde_json::Value> {
+    let mut schema = schemars::schema_for!(T).as_object().cloned().unwrap();
+    schema.remove("title");
+    schema.remove("description");
+    devagotchi_mcp::inputs::lean(&mut schema);
+    schema
+}
+
+/// The hub serving `machine_add` with `input`, and nothing else.
+fn serving(input: serde_json::Map<String, serde_json::Value>) -> tools::Served {
+    tools::Served::from([("machine_add".to_string(), input)])
+}
+
+#[test]
+fn a_tool_takes_its_endpoints_input_minus_known_and_secret() {
+    let schemas = fixture_schemas();
+    let check = |input| tools::problems(&STAND_IN, &schemas, &serving(input));
+    assert_eq!(check(served_as::<FixtureTool>()), Vec::<String>::new());
+    assert_eq!(
+        check(served_as::<FixtureAdd>()),
+        vec![
+            "fixture_add: its tool `machine_add` takes the field `account`, which is `known`, so \
+             no tool takes it",
+            "fixture_add: its tool `machine_add` requires {\"account\", \"name\"}, the endpoint's \
+             input {\"name\"}",
+        ]
+    );
+    assert_eq!(
+        check(served_as::<FixtureName>()),
+        vec!["fixture_add: its tool `machine_add` does not take the field `note`"]
+    );
+    let strict = check(served_as::<FixtureStrict>());
+    assert_eq!(strict.len(), 2, "{strict:?}");
+    assert!(
+        strict[0].starts_with("fixture_add: its tool `machine_add` takes the field `note` as "),
+        "{strict:?}"
+    );
+    assert!(
+        strict[1].contains("requires {\"name\", \"note\"}"),
+        "{strict:?}"
+    );
+    assert_eq!(
+        tools::problems(&STAND_IN, &schemas, &tools::Served::new()),
+        vec!["fixture_add: it is the MCP tool `machine_add`, which the hub does not serve"]
+    );
+    let not_a_tool = Endpoint {
+        ai: Ai::PersonOnly("sign-in: only the person signs in"),
+        ..STAND_IN
+    };
+    assert!(tools::problems(&not_a_tool, &schemas, &tools::Served::new()).is_empty());
+}
+
+#[test]
+fn a_secret_field_is_never_in_a_tools_input() {
+    let mut schemas = fixture_schemas();
+    schemas.insert("FixtureKeyed".into(), || {
+        schemars::schema_for!(FixtureKeyed)
+    });
+    let keyed = Endpoint {
+        input: Some("FixtureKeyed"),
+        ..STAND_IN
+    };
+    let fine = serving(served_as::<FixtureName>());
+    assert!(tools::problems(&keyed, &schemas, &fine).is_empty());
+    assert!(tools::secrets(&fine).is_empty());
+
+    let leaked = serving(served_as::<FixtureKeyed>());
+    assert_eq!(
+        tools::problems(&keyed, &schemas, &leaked),
+        vec![
+            "fixture_add: its tool `machine_add` takes the field `key`, which is `secret`, so no \
+             tool takes it",
+            "fixture_add: its tool `machine_add` requires {\"key\", \"name\"}, the endpoint's \
+             input {\"name\"}",
+        ]
+    );
+    assert_eq!(
+        tools::secrets(&leaked),
+        vec!["machine_add: /properties/key is a secret field"]
+    );
 }

@@ -4,12 +4,13 @@
 //!
 //! - [`MACHINES_ADD`]: add one of the person's machines: `machine_add`'s own answer, the line
 //!   for each system and where to approve the code the machine shows (`Hub::machine_added`).
+//!   It is the MCP tool `machine_add` too: the screen's button and the AI's tool are one action.
 //! - [`MACHINES_READY_GET`]: where that machine is now (`machines::readiness`): not joined,
 //!   joined and not connected, connected with its broker silent, or online. The screen asks
 //!   again, less often each time, until it is online.
 //!
 //! Who is asking comes from the browser's session, never from the request (G8). Adding comes
-//! from this hub's own page only, and is audited as `machine_add` is (G7).
+//! from this hub's own page only, and writes the tool's audit line, `machine_add` (G7).
 
 use axum::{
     Json, Router,
@@ -18,7 +19,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use devagotchi_contracts::{Ai, BridgeError, Endpoint, HttpMethod};
+use devagotchi_contracts::{Ai, AiFacet, BridgeError, Effect, Endpoint, HttpMethod};
 use serde_json::json;
 
 use super::model::{ADD_PATH, MachineAdd};
@@ -30,6 +31,7 @@ use crate::web::{
 };
 
 /// `machines_add`: one of the person's machines, added: the line for each system and its code.
+/// The same action as the MCP tool `machine_add`, which takes the same `MachineAdd`.
 pub const MACHINES_ADD: Endpoint = Endpoint {
     name: "machines_add",
     method: HttpMethod::Post,
@@ -48,9 +50,12 @@ pub const MACHINES_ADD: Endpoint = Endpoint {
         "early_access",
         "issuer_unavailable",
     ],
-    ai: Ai::Later(
-        "agenticff-factory-flow.md F3: `machine_add` takes the same `MachineAdd` through `Hub::machine_added`, but audits as `machine_add`; F3 joins an endpoint to its tool",
-    ),
+    ai: Ai::Tool(AiFacet {
+        tool: "machine_add",
+        scope: "machines.manage",
+        effect: Effect::Write,
+        anchor: "machines.add.submit",
+    }),
 };
 
 /// `machines_ready_get`: where the person's machine is, by the name they gave it.
@@ -177,9 +182,10 @@ pub async fn machines_add(
     };
     let name = input.name.trim().to_ascii_lowercase();
     let added = state.hub.machine_added(&subject, &name).await;
+    // The tool's line, as `machine_add` writes it: one action, whichever driver called it.
     match state
         .hub
-        .recorded(&subject, MACHINES_ADD.name, "", &name, added)
+        .recorded(&subject, MACHINES_ADD.audit_name(), "", &name, added)
         .await
     {
         Ok(rmcp::Json(added)) => answer(added),

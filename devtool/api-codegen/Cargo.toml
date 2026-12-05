@@ -27,6 +27,12 @@ specta = { workspace = true }
 specta-serde = { workspace = true }
 specta-typescript = { workspace = true }
 
+[dev-dependencies]
+# The tests hold each endpoint that is also an MCP tool to the tool's input schema, as
+# `tools/list` sends it (`devagotchi_mcp::inputs::lean`).
+devagotchi-mcp = { path = "../../interfaces/mcp" }
+serde_json = { workspace = true }
+
 # A devtool: never in the official build, so cargo-dist never ships it (program §6).
 [package.metadata.dist]
 dist = false

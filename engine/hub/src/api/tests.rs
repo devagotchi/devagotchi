@@ -177,8 +177,9 @@ fn every_endpoint_says_how_an_ai_may_call_it() {
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
 
-/// A stand-in for an endpoint that is also a tool, until F3 declares the first real one. It
-/// names `machine_add`, a tool the hub serves, with that tool's scope; only its `ai` is read.
+/// A stand-in for an endpoint that is also a tool, in a domain of its own, so each refusal can
+/// be shown. It names `machine_add`, a tool the hub serves, with that tool's scope; only its
+/// `ai` is read.
 const FACET: AiFacet = AiFacet {
     tool: "machine_add",
     scope: "machines.manage",

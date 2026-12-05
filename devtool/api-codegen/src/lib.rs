@@ -4,11 +4,14 @@
 //! (from its `http::ENDPOINTS`), carrying how an AI may call it and, for an endpoint that is
 //! also an MCP tool, who fills each field of its input (`ai.rs`). The UI calls an endpoint
 //! with `call()` (`ui/src/api/call.ts`). Nothing here is written by hand on the UI's side.
+//! Its tests also hold each such endpoint to the tool the hub serves (`tools.rs`).
 
 mod ai;
 mod domains;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tools;
 
 use std::path::{Path, PathBuf};
 
