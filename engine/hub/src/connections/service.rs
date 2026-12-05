@@ -180,19 +180,21 @@ impl Connections {
         }
     }
 
-    /// Connect a service for the tenant: its key checked against the service first, then
-    /// sealed under the tenant and the name, and kept with its last four characters; or a
-    /// Vaultix reference, whose secret is read now for the check and kept nowhere (X5). A
-    /// connection of the same name gets the new secret. What the account's chain recorded.
-    pub async fn add(
-        &self,
-        tenant: &str,
-        by: &str,
-        input: &ConnectionAdd,
-    ) -> Result<String, BridgeError> {
-        let service = catalog::find(input.service.trim())
-            .ok_or_else(|| refuse("unknown_service", "Pick a service from the list."))?;
-        let name = match input.name.trim() {
+    /// The service `id` names in the catalog, or `unknown_service` with the ones it offers.
+    pub(super) fn service(id: &str) -> Result<&'static Service, BridgeError> {
+        catalog::find(id.trim()).ok_or_else(|| {
+            let offered: Vec<&str> = catalog::CATALOG.iter().map(|s| s.id).collect();
+            refuse(
+                "unknown_service",
+                format!("Pick a service from the list: {}.", offered.join(", ")),
+            )
+        })
+    }
+
+    /// A connection's name to `service`: `name`, or the service's id when it is empty; refused
+    /// when it is not lowercase letters, digits and dashes.
+    pub(super) fn name_for<'n>(service: &Service, name: &'n str) -> Result<&'n str, BridgeError> {
+        let name = match name.trim() {
             "" => service.id,
             name => name,
         };
@@ -202,6 +204,40 @@ impl Connections {
                 "A name is lowercase letters, digits and dashes, like resend or resend-staging.",
             ));
         }
+        Ok(name)
+    }
+
+    /// The place and target of adding's one audit line, the same whichever door adds (the
+    /// screen's button, the tool `connection_add`, the page that takes the key): the
+    /// connection's name, the service's id when it has none, and the service.
+    pub fn line(service: &str, name: &str) -> (String, String) {
+        let service = service.trim();
+        let name = match name.trim() {
+            "" => service,
+            name => name,
+        };
+        (name.to_string(), service.to_string())
+    }
+
+    /// Connect a service for the tenant: its key checked against the service first, then
+    /// sealed under the tenant and the name, and kept with its last four characters; or a
+    /// Vaultix reference, whose secret is read now for the check and kept nowhere (X5). A
+    /// connection of the same name gets the new secret. What the account's chain recorded.
+    /// `request` is an AI's, asking where its request stands (`connection_add`): refused here.
+    pub async fn add(
+        &self,
+        tenant: &str,
+        by: &str,
+        input: &ConnectionAdd,
+    ) -> Result<String, BridgeError> {
+        if !input.request.trim().is_empty() {
+            return Err(refuse(
+                "invalid_request",
+                "`request` asks connection_add where a request stands; to add, give the key.",
+            ));
+        }
+        let service = Self::service(&input.service)?;
+        let name = Self::name_for(service, &input.name)?;
         let (key, reference) = (input.key.trim(), input.reference.trim());
         if !reference.is_empty() {
             if !key.is_empty() {

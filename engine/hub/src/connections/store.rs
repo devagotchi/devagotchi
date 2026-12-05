@@ -25,6 +25,8 @@ pub struct StoredConnection {
     pub secret_ref: Option<String>,
     pub created_by: String,
     pub created_at: u64,
+    /// When its secret was last set: when it was added, or given a new secret since.
+    pub updated_at: u64,
     pub last_used_at: Option<u64>,
 }
 
@@ -45,12 +47,13 @@ fn stored(row: &sqlx::any::AnyRow) -> Result<StoredConnection, sqlx::Error> {
         secret_ref: row.try_get("secret_ref")?,
         created_by: row.try_get("created_by")?,
         created_at: unsecs(row.try_get("created_at")?),
+        updated_at: unsecs(row.try_get("updated_at")?),
         last_used_at: row.try_get::<Option<i64>, _>("last_used_at")?.map(unsecs),
     })
 }
 
-const COLUMNS: &str =
-    "name, service, sealed_key, hint, secret_ref, created_by, created_at, last_used_at";
+const COLUMNS: &str = "name, service, sealed_key, hint, secret_ref, created_by, created_at, \
+     updated_at, last_used_at";
 
 impl Accounts {
     /// The tenant's connections, by name.

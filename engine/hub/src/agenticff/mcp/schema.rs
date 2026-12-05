@@ -24,14 +24,14 @@ pub(super) fn present_progress<'de, D: serde::Deserializer<'de>>(
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ProjectIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PrimeIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// How many ready tickets to list (1..=10, default 10).
     #[serde(default)]
@@ -41,7 +41,7 @@ pub struct PrimeIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadyIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// At most this many (default 20).
     #[serde(default)]
@@ -51,7 +51,7 @@ pub struct ReadyIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ListIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// Only tickets in this workflow state (board_prime names them).
     #[serde(default)]
@@ -103,7 +103,7 @@ pub struct ListIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TicketIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -142,7 +142,7 @@ pub struct UpdateIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -207,7 +207,7 @@ pub struct NoteIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket's id (from board_list, board_ready or board_get).
     pub id: String,
@@ -231,7 +231,7 @@ pub struct DepIn {
     /// Reuse this key and identical input after an uncertain result (1..=200 bytes).
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The ticket that depends.
     pub id: String,
@@ -249,7 +249,7 @@ pub struct DepIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EventsIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// Events with a higher sequence number than this (0 for all).
     #[serde(default)]
@@ -277,7 +277,7 @@ pub struct EventsIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WaitIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// Return as soon as an event newer than this exists.
     pub after_seq: i64,
@@ -289,7 +289,7 @@ pub struct WaitIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InboxIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// Mark everything through this note's seq as read.
     #[serde(default)]
@@ -304,7 +304,7 @@ pub struct InboxOut {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct WakeIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The seat or AI name notes are addressed to.
     pub recipient: String,
@@ -324,7 +324,7 @@ pub struct WakeOut {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ApprovalRequestIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// One line a person reads on their phone, e.g. "Restart the web server".
     pub title: String,
@@ -352,7 +352,7 @@ pub struct SettingsIn {
     /// Reuse for an identical settings change after an uncertain result.
     #[serde(default)]
     pub request_id: Option<String>,
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The project's repository, an https URL (https://github.com/you/project). New tickets
     /// carry it when they name none.
@@ -366,7 +366,7 @@ pub struct SettingsIn {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ApprovalWaitIn {
-    /// The board, by its project name (whoami lists yours).
+    /// The board, as whoami names it.
     pub project: String,
     /// The approval's id, from approval_request.
     pub id: String,

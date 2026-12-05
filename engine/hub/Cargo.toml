@@ -79,7 +79,8 @@ specta = { workspace = true, optional = true }
 specta-typescript = { workspace = true, optional = true }
 
 [features]
-typescript = ["dep:specta", "dep:specta-typescript"]
+# With the contracts' own (`NeedsInput`, `SecretSet`), which the input page's types carry.
+typescript = ["dep:specta", "dep:specta-typescript", "devagotchi-contracts/typescript"]
 
 [dev-dependencies]
 devagotchi-store = { workspace = true, features = ["testing"] }

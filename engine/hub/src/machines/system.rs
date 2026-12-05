@@ -21,14 +21,14 @@ use crate::mcp::{Hub, unexpected_response};
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct MachineInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SetConfigInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// A key the description names (camelCase is read as snake_case); `telemetry_enabled`
     /// takes only 0.
@@ -40,7 +40,7 @@ pub struct SetConfigInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ListProcessesInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Only processes whose name or command line contains this (case ignored).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -53,7 +53,7 @@ pub struct ListProcessesInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct KillProcessInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// The process ID, from list_processes.
     pub pid: u32,
@@ -66,7 +66,7 @@ pub struct KillProcessInput {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ReadUrlInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// An http or https address.
     pub url: String,

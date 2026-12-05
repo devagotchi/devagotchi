@@ -107,8 +107,9 @@ fn names_a_plan_row(why: &str) -> Result<(), String> {
 }
 
 /// What is wrong with how `endpoint`, of `domain`, says an AI may call it: a tool the hub does
-/// not serve, or one with another scope than the scope map's, or an anchor outside its domain;
-/// a person-only reason that is empty; a later one that names no plan row.
+/// not serve, or one with another scope than the scope map's (`None` on both sides: no API key
+/// may call it), or an anchor outside its domain; a person-only reason that is empty; a later
+/// one that names no plan row.
 fn ai_problems(domain: &str, endpoint: &Endpoint, served: &BTreeSet<String>) -> Vec<String> {
     let name = endpoint.name;
     let mut problems = Vec::new();
@@ -120,16 +121,21 @@ fn ai_problems(domain: &str, endpoint: &Endpoint, served: &BTreeSet<String>) -> 
                     facet.tool
                 ));
             }
-            match scope_for(facet.tool) {
-                Some(scope) if scope.as_str() == facet.scope => {}
-                Some(scope) => problems.push(format!(
-                    "{name}: its tool `{}` needs the scope `{}`, not `{}`",
+            match (scope_for(facet.tool), facet.scope) {
+                (Some(scope), Some(said)) if scope.as_str() == said => {}
+                (None, None) => {}
+                (Some(scope), Some(said)) => problems.push(format!(
+                    "{name}: its tool `{}` needs the scope `{}`, not `{said}`",
                     facet.tool,
                     scope.as_str(),
-                    facet.scope
                 )),
-                None => problems.push(format!(
-                    "{name}: its tool `{}` has no scope in the hub's scope map",
+                (Some(scope), None) => problems.push(format!(
+                    "{name}: its tool `{}` needs the scope `{}`, not none",
+                    facet.tool,
+                    scope.as_str(),
+                )),
+                (None, Some(said)) => problems.push(format!(
+                    "{name}: its tool `{}` has no scope in the hub's scope map, not `{said}`",
                     facet.tool
                 )),
             }
@@ -182,7 +188,7 @@ fn every_endpoint_says_how_an_ai_may_call_it() {
 /// `ai` is read.
 const FACET: AiFacet = AiFacet {
     tool: "machine_add",
-    scope: "machines.manage",
+    scope: Some("machines.manage"),
     effect: Effect::Write,
     anchor: "fixture.add.name",
 };
@@ -218,17 +224,33 @@ fn a_tool_endpoint_names_a_tool_the_hub_serves_with_its_scope() {
         }),
         vec![
             "fixture_add: names the MCP tool `machine_ad`, which the hub does not serve",
-            "fixture_add: its tool `machine_ad` has no scope in the hub's scope map",
+            "fixture_add: its tool `machine_ad` has no scope in the hub's scope map, not `machines.manage`",
         ]
     );
     assert_eq!(
         check(AiFacet {
-            scope: "machines.read",
+            scope: Some("machines.read"),
             ..FACET
         }),
         vec![
             "fixture_add: its tool `machine_add` needs the scope `machines.manage`, not `machines.read`"
         ]
+    );
+    assert_eq!(
+        check(AiFacet {
+            scope: None,
+            ..FACET
+        }),
+        vec!["fixture_add: its tool `machine_add` needs the scope `machines.manage`, not none"]
+    );
+    // A tool closed to API keys says so with no scope, as the scope map does.
+    assert_eq!(
+        check(AiFacet {
+            tool: "connection_add",
+            scope: None,
+            ..FACET
+        }),
+        Vec::<String>::new()
     );
     for anchor in [
         "machines.add.name",

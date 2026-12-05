@@ -20,7 +20,7 @@ fn each_method_is_its_http_name() {
 fn each_ai_kind_and_effect_has_its_client_name() {
     let facet = AiFacet {
         tool: "machine_add",
-        scope: "machines.manage",
+        scope: Some("machines.manage"),
         effect: Effect::Write,
         anchor: "machines.add.name",
     };
@@ -53,7 +53,7 @@ fn a_tool_endpoint_is_audited_under_its_tool_name() {
         refusals: &[],
         ai: Ai::Tool(AiFacet {
             tool: "machine_add",
-            scope: "machines.manage",
+            scope: Some("machines.manage"),
             effect: Effect::Write,
             anchor: "machines.add.submit",
         }),
@@ -190,4 +190,68 @@ fn an_input_with_no_fields_has_none_to_class_and_a_non_object_is_refused() {
         field_classes(&schemars::Schema::from(true)).unwrap_err(),
         FieldClassError::NotAnObject
     );
+}
+
+/// `needs_input` reads as the plan writes it (`agenticff-factory-flow.md` §3.3): its code, a
+/// sentence, each need with its class by name and its choices only when it has some, the
+/// page and the request.
+#[test]
+fn needs_input_reads_as_the_plan_writes_it() {
+    let needs = NeedsInput::new(
+        "I need the repository and your Lovable key.",
+        vec![
+            Need {
+                field: "repo".into(),
+                class: NeedClass::Ask,
+                question: "Which repository?".into(),
+                choices: Some(vec!["web".into(), "api".into()]),
+            },
+            Need {
+                field: "lovable_key".into(),
+                class: NeedClass::Secret,
+                question: "Your Lovable API key".into(),
+                choices: None,
+            },
+        ],
+        "https://hub.example.org/input?request=in_1".into(),
+        "in_1".into(),
+    );
+    assert_eq!(
+        serde_json::to_value(&needs).unwrap(),
+        serde_json::json!({
+            "code": "needs_input",
+            "message": "I need the repository and your Lovable key.",
+            "needs": [
+                { "field": "repo", "class": "ask", "question": "Which repository?",
+                  "choices": ["web", "api"] },
+                { "field": "lovable_key", "class": "secret", "question": "Your Lovable API key" },
+            ],
+            "next": "https://hub.example.org/input?request=in_1",
+            "request": "in_1",
+        })
+    );
+    assert_eq!(needs.code, NEEDS_INPUT);
+    assert_eq!(NeedClass::Ask.field_class(), FieldClass::Ask);
+    assert_eq!(NeedClass::Secret.field_class(), FieldClass::Secret);
+}
+
+/// A secret, as an AI sees it once set: that it is set, its label and when; no value.
+#[test]
+fn a_secret_set_is_seen_as_set_and_never_as_its_value() {
+    let set = SecretSet::new("key", "Resend (email) key", "2026-12-05T10:00:00Z".into());
+    assert_eq!(
+        serde_json::to_value(&set).unwrap(),
+        serde_json::json!({ "field": "key", "set": true, "label": "Resend (email) key",
+                            "set_at": "2026-12-05T10:00:00Z" })
+    );
+    let schema = schemars::schema_for!(SecretSet);
+    let fields: std::collections::BTreeSet<&str> = schema
+        .as_value()
+        .pointer("/properties")
+        .and_then(serde_json::Value::as_object)
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(fields, ["field", "label", "set", "set_at"].into());
 }

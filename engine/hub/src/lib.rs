@@ -17,6 +17,7 @@ mod config;
 mod connections;
 pub mod extensions;
 mod identity;
+mod input;
 mod kernel;
 mod knowledge;
 pub mod login;

@@ -123,24 +123,78 @@ pub struct ServiceOffer {
 }
 
 /// `POST /api/v1/connections/add`: connect a service. The key is checked against the service
-/// before anything is kept, then sealed and never shown again.
+/// before anything is kept, then sealed and never shown again. The same action as the MCP tool
+/// `connection_add`, which takes it without the key (`ConnectionAddCall`): each field says
+/// who fills it (`x-field-class`), and the key is the person's alone, typed on the hub's own
+/// page.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct ConnectionAdd {
-    /// The service's id, from `services`.
+    /// The service's id, like `resend`.
+    #[schemars(extend("x-field-class" = "ai"))]
     pub service: String,
-    /// The connection's name, `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's own id.
+    /// `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's id.
     #[serde(default)]
+    #[schemars(extend("x-field-class" = "ai"))]
     pub name: String,
     /// The service's key, pasted whole; or leave it empty and give `reference`.
     #[serde(default)]
+    #[schemars(extend("x-field-class" = "secret"))]
     pub key: String,
-    /// Where Vaultix keeps the key,
-    /// `vaultix://<project id>/<environment>/<path>#<secret name>`; read now to check it, and
-    /// at each call, never kept.
+    /// The key in Vaultix instead: `vaultix://<project id>/<environment>/<path>#<secret name>`.
     #[serde(default)]
+    #[schemars(extend("x-field-class" = "ask"))]
     pub reference: String,
+    /// From needs_input: where that request stands.
+    #[serde(default)]
+    #[schemars(extend("x-field-class" = "ai"))]
+    pub request: String,
+}
+
+/// `connection_add`'s arguments: [`ConnectionAdd`] without the key, which only the person
+/// types, on the hub's own page. Its fields are `ConnectionAdd`'s, word for word
+/// (`devtool/api-codegen` holds them to it).
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ConnectionAddCall {
+    /// The service's id, like `resend`.
+    #[schemars(extend("x-field-class" = "ai"))]
+    pub service: String,
+    /// `[a-z0-9][a-z0-9-]{0,62}`; empty for the service's id.
+    #[serde(default)]
+    #[schemars(extend("x-field-class" = "ai"))]
+    pub name: String,
+    /// The key in Vaultix instead: `vaultix://<project id>/<environment>/<path>#<secret name>`.
+    #[serde(default)]
+    #[schemars(extend("x-field-class" = "ask"))]
+    pub reference: String,
+    /// From needs_input: where that request stands.
+    #[serde(default)]
+    #[schemars(extend("x-field-class" = "ai"))]
+    pub request: String,
+}
+
+/// What `connection_add` answers an AI: while the person has not typed the key, `needs_input`
+/// with the page to hand them; once they have, the connection.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(untagged)]
+pub enum ConnectionAddAnswer {
+    /// The key is the person's to type: hand them `next`, then ask again with `request`.
+    Asked(devagotchi_contracts::NeedsInput),
+    /// The connection is made.
+    Added(ConnectionAdded),
+}
+
+/// A connection `connection_add` made: as `connections` lists it, its key only as set.
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct ConnectionAdded {
+    pub connection: ConnectionView,
+    /// Each secret the person set for it: `{field, set, label, set_at}`, never a value.
+    /// Empty when the key is read from Vaultix.
+    pub secrets: Vec<devagotchi_contracts::SecretSet>,
+    /// The line the account's chain and the audit recorded.
+    pub recorded: String,
 }
 
 /// `POST /api/v1/connections/remove`: end a connection; agents and apps can no longer call it.

@@ -18,7 +18,7 @@ use crate::mcp::{Hub, unexpected_response};
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SearchFilesInput {
-    /// The machine, by its name from `machines`.
+    /// By its name from `machines`.
     pub machine: String,
     /// Directory to search (absolute, `~/...`, or relative to the workspace).
     pub path: String,

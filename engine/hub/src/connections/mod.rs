@@ -14,8 +14,10 @@
 //!
 //! # Serves
 //!
-//! - MCP: `connections` and `connection_call` (`mcp`); `email_send`, an email through a Resend
-//!   connection (X4, `email`).
+//! - MCP: `connections`, `connection_add` and `connection_call` (`mcp`); `email_send`, an email
+//!   through a Resend connection (X4, `email`). `connection_add` is the screen's
+//!   `connections_add` without the key, which the person types on the hub's own page
+//!   (agentic factory flow F4, `ask`).
 //! - `GET /api/v1/connections`, `POST /api/v1/connections/add` and
 //!   `POST /api/v1/connections/remove` (`http`), for the connections screen
 //!   (`ui/src/routes/(app)/connections/`, at `model::ADD_PATH`).
@@ -31,9 +33,11 @@
 //! # Depends on
 //!
 //! `identity` (the accounts store, the tenant's chain, the sealer and API keys with their
-//! `KeyLimits`), `mcp` (the hub's tool surface and its audit), `web` (the browser's session).
+//! `KeyLimits`), `input` (asking the person for a key an AI cannot give), `mcp` (the hub's
+//! tool surface and its audit), `web` (the browser's session).
 
 pub(crate) mod apps;
+mod ask;
 pub(crate) mod catalog;
 pub mod email;
 pub(crate) mod http;
@@ -48,4 +52,4 @@ pub use service::Connections;
 pub(crate) use service::refuse;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

@@ -5,14 +5,18 @@
 //! needs no code generator.
 //!
 //! Every endpoint also says how an AI may call it ([`Ai`], in `ai.rs`), and an endpoint that
-//! is also an MCP tool classes each field of its input ([`FieldClass`], in `fields.rs`):
+//! is also an MCP tool classes each field of its input ([`FieldClass`], in `fields.rs`).
+//! An action an AI calls without what only the person can give answers [`NeedsInput`], and
+//! the AI sees a secret the person set only as [`SecretSet`] (`needs.rs`):
 //! `.ai/dev/plans/agenticff-factory-flow.md` §3.
 
 mod ai;
 mod fields;
+mod needs;
 
 pub use ai::{Ai, AiFacet, Effect};
 pub use fields::{FIELD_CLASS_KEY, FieldClass, FieldClassError, field_classes};
+pub use needs::{NEEDS_INPUT, Need, NeedClass, NeedsInput, SecretSet};
 
 /// An HTTP method an endpoint answers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

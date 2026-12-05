@@ -6,9 +6,11 @@
 //!   first, sealed, never shown again) and removes connections, from this hub's pages only.
 //! - `agents`: an agent lists a connection and calls it through the hub, and its key never
 //!   leaves the hub.
+//! - `ask`: an AI starts adding a connection with `connection_add`, and only its person, on the
+//!   hub's own page, gives the key; the key is in no answer, audit line or event.
 //!
-//! `apps/tests.rs` (an app's key calls only the connections it names) and `email/tests.rs`
-//! use the same stand-in.
+//! `apps/tests.rs` (an app's key calls only the connections it names), `email/tests.rs` and
+//! the input page's (`crate::input::tests`) use the same stand-in.
 
 use std::sync::{Arc, Mutex};
 
@@ -22,9 +24,10 @@ use serde_json::{Value, json};
 use crate::tenancy::tests::tenants::Hosted;
 
 mod agents;
+mod ask;
 mod screen;
 
-pub(super) const GOOD: &str = "re_good_key_123456";
+pub(crate) const GOOD: &str = "re_good_key_123456";
 /// A key that may only send email, as Resend makes them: every other call is refused 401
 /// `restricted_api_key` (https://resend.com/docs/api-reference/errors).
 pub(super) const SEND_ONLY: &str = "re_send_only_7890";
@@ -33,7 +36,7 @@ pub(super) const REFUSED_SUBJECT: &str = "please refuse this";
 
 /// What the stand-in service was asked: method, path and query, and the key it was sent.
 #[derive(Clone, Default)]
-pub(super) struct Seen(pub(super) Arc<Mutex<Vec<(String, String, String)>>>);
+pub(crate) struct Seen(pub(crate) Arc<Mutex<Vec<(String, String, String)>>>);
 
 async fn service(
     State(seen): State<Seen>,
@@ -86,7 +89,7 @@ async fn service(
     )
 }
 
-pub(super) async fn stand_in() -> (String, Seen) {
+pub(crate) async fn stand_in() -> (String, Seen) {
     let seen = Seen::default();
     let app = Router::new().fallback(service).with_state(seen.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -97,7 +100,7 @@ pub(super) async fn stand_in() -> (String, Seen) {
 
 /// A change from the connections screen, as its `call()` posts it: the session's cookie, this
 /// hub's origin, a same-origin fetch.
-pub(super) async fn screen_post(
+pub(crate) async fn screen_post(
     hub: &Hosted,
     cookie: &str,
     path: &str,
@@ -130,7 +133,7 @@ pub(super) async fn screen_list(hub: &Hosted, cookie: &str) -> reqwest::Response
 }
 
 /// Connect `service` as `name` with `key` from the screen: the answer's status.
-pub(super) async fn connect(
+pub(crate) async fn connect(
     hub: &Hosted,
     cookie: &str,
     service: &str,
@@ -150,7 +153,7 @@ pub(super) async fn connect(
 }
 
 /// The tenant a person's account is in.
-pub(super) async fn tenant(
+pub(crate) async fn tenant(
     hub: &Hosted,
     person: &mut crate::tenancy::tests::tenants::Person,
 ) -> String {

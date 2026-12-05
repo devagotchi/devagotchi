@@ -1,8 +1,7 @@
-//! The browser routes: every domain's pages, merged from each domain's `web::routes()`
-//! (identity, AgenticFF, machines, catalog, connections, settings, tenancy, ops, notify, the
-//! site, offers), and the shell's own: the landing page (`/`), sign in and out, the account
-//! page, `/api/v1/me` (which also takes a bearer token, so scripts and AI clients see the same
-//! view), the stylesheet and a workflow's link (`/go/<token>`).
+//! The browser routes: each domain's pages from its own routes (identity, AgenticFF, machines,
+//! catalog, connections, input, settings, tenancy, ops, notify, the site, offers), and the
+//! shell's own: `/`, sign in and out, the account page, `/api/v1/me` (a bearer token works too,
+//! for scripts and AI clients), the stylesheet and a workflow's link (`/go/<token>`).
 use super::{
     pages::{self, Viewer},
     safe_return_to,
@@ -53,6 +52,7 @@ pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
         .merge(crate::machines::web::routes())
         .merge(crate::catalog::web::routes())
         .merge(crate::connections::http::routes())
+        .merge(crate::input::http::routes())
         .merge(crate::settings::web::routes())
         .merge(crate::tenancy::web::routes())
         .merge(crate::ops::web::routes())

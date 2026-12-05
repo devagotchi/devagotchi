@@ -210,11 +210,12 @@ async fn every_tool_is_either_scoped_or_deliberately_closed_to_keys() {
     assert!(tools.len() > 30, "{listed}");
     // A key reaches a connection over HTTP only, and only one it names
     // (`POST /api/v1/connections/call`, connections-gateway.md X3); over MCP the connection
-    // tools stay closed to keys.
-    const CLOSED: [&str; 5] = [
+    // tools stay closed to keys, `connection_add` too (its endpoint's facet says `scope: None`).
+    const CLOSED: [&str; 6] = [
         "offers",
         "offers_accept",
         "connections",
+        "connection_add",
         "connection_call",
         "email_send",
     ];
