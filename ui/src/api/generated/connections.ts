@@ -119,7 +119,7 @@ export const connectionsList: Endpoint<void, ConnectionsAnswer> = {
   method: "GET",
   path: "/api/v1/connections",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
-  ai: { kind: "later", why: "agenticff-factory-flow.md F3: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool" },
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3b: the `connections` tool lists the same connections in another shape (`ConnectionsView`); F3 joins an endpoint to its tool" },
 };
 /** `POST /api/v1/connections/add` */
 export const connectionsAdd: Endpoint<ConnectionAdd, ConnectionsChanged> = {
@@ -143,5 +143,5 @@ export const connectionsCall: Endpoint<CallIn, CallAnswer> = {
   method: "POST",
   path: "/api/v1/connections/call",
   refusals: ["not_offered", "key_required", "key_limited", "invalid_request", "not_found", "invalid", "connection_key", "service_unreachable", "vaultix_not_offered", "vaultix_not_set", "vaultix_sign_in", "vaultix_denied", "vaultix_secret_missing", "vaultix_unreachable", "issuer_unavailable"],
-  ai: { kind: "later", why: "agenticff-factory-flow.md F3: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool" },
+  ai: { kind: "later", why: "agenticff-factory-flow.md F3b: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool" },
 };

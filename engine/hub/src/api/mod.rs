@@ -2,12 +2,17 @@
 //!
 //! - **Owns:** the list itself, one line per domain, in the order the domains are ported.
 //! - **Serves:** `devtool/api-codegen`, which writes the UI's typed client from it
-//!   (`ui/src/api/generated/`).
-//! - **Depends on:** each domain's `http::ENDPOINTS`, declared beside its handlers.
+//!   (`ui/src/api/generated/`), and holds each endpoint that is also an MCP tool to that
+//!   tool's input schema ([`tool_inputs`]).
+//! - **Depends on:** each domain's `http::ENDPOINTS`, declared beside its handlers; the MCP
+//!   tool list (`crate::mcp`).
 //!
 //! A domain's endpoints are added here when it gains its typed API, never by another route.
 
+use std::collections::BTreeMap;
+
 use devagotchi_contracts::Endpoint;
+use serde_json::{Map, Value};
 
 /// Each domain whose endpoints the UI calls: its name (the generated file's name) and its
 /// endpoints.
@@ -37,6 +42,16 @@ pub fn endpoints() -> impl Iterator<Item = &'static Endpoint> {
     domains()
         .into_iter()
         .flat_map(|(_, endpoints)| endpoints.iter())
+}
+
+/// Every MCP tool the hub serves, by name, with its input schema as `tools/list` sends it:
+/// what `devtool/api-codegen` holds an endpoint that is also a tool to.
+pub fn tool_inputs() -> BTreeMap<String, Map<String, Value>> {
+    crate::mcp::Hub::router()
+        .list_all()
+        .into_iter()
+        .map(|tool| (tool.name.to_string(), tool.input_schema.as_ref().clone()))
+        .collect()
 }
 
 #[cfg(test)]

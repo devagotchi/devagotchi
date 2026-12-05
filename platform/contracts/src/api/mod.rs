@@ -40,7 +40,7 @@ impl HttpMethod {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Endpoint {
     /// `<domain>_<verb>` in snake_case, unique across the hub: the UI's function name (in
-    /// camelCase) and the name in its audit line.
+    /// camelCase), and the name in its audit line unless it is also a tool ([`Self::audit_name`]).
     pub name: &'static str,
     pub method: HttpMethod,
     /// Under `/api/v1/`. A `{name}` segment is filled from the input's field of that name.
@@ -53,6 +53,17 @@ pub struct Endpoint {
     pub refusals: &'static [&'static str],
     /// How an AI may call it: as the MCP tool it also is, only a person, or not yet.
     pub ai: Ai,
+}
+
+impl Endpoint {
+    /// The name its audit line carries: its tool's when it is also an MCP tool, so the
+    /// person's button and the AI's tool write the same line; its own name otherwise.
+    pub const fn audit_name(&self) -> &'static str {
+        match self.ai {
+            Ai::Tool(facet) => facet.tool,
+            Ai::PersonOnly(_) | Ai::Later(_) => self.name,
+        }
+    }
 }
 
 #[cfg(test)]

@@ -28,6 +28,22 @@ pub struct Named {
     name: String,
 }
 
+/// `added`, with the one audit line every door that adds a machine writes: the action's
+/// (`machine_add`, the name `MACHINES_ADD` and its tool audit under), so this page's form
+/// and an app's `POST /api/v1/machines` are on the record as the button and the tool are.
+async fn audited(
+    state: &AppState,
+    owner: &crate::identity::Subject,
+    name: &str,
+    added: devagotchi_contracts::BridgeResult<(String, String)>,
+) -> devagotchi_contracts::BridgeResult<(String, String)> {
+    let action = crate::machines::http::MACHINES_ADD.audit_name();
+    match state.hub.recorded(owner, action, "", name, added).await {
+        Ok(rmcp::Json(added)) => Ok(added),
+        Err(rmcp::Json(error)) => Err(error),
+    }
+}
+
 /// The signed-in person behind a form post from this hub's own page, or the page to show.
 async fn person(
     state: &AppState,
@@ -63,7 +79,8 @@ pub async fn add(
     };
     let name = form.name.trim().to_ascii_lowercase();
     let site = pages::site();
-    match state.hub.add_own_machine(&owner, &name).await {
+    let added = state.hub.add_own_machine(&owner, &name).await;
+    match audited(&state, &owner, &name, added).await {
         Ok((stored, code)) => code_page(
             &state.hub.config.public_url,
             &name,
@@ -199,7 +216,8 @@ pub async fn add_json(
         }
     };
     let name = form.name.trim().to_ascii_lowercase();
-    let code = match state.hub.add_own_machine(&owner, &name).await {
+    let added = state.hub.add_own_machine(&owner, &name).await;
+    let code = match audited(&state, &owner, &name, added).await {
         Ok((_, code)) => code,
         Err(error) => {
             let status = match error.code.as_str() {

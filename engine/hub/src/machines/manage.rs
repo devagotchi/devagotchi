@@ -14,7 +14,8 @@ use crate::mcp::{
 impl Hub {
     /// Add `name` (already trimmed and lowercased) as one of `subject`'s machines: its lines
     /// and code. What `machine_add` answers an AI and the add-a-machine screen
-    /// (`machines::http`) shows its person; each caller records it.
+    /// (`machines::http`) shows its person: one action, so each caller records it as the same
+    /// line, the tool's name with the machine's name as its target.
     pub(crate) async fn machine_added(
         &self,
         subject: &crate::identity::Subject,
@@ -53,7 +54,7 @@ impl Hub {
 impl Hub {
     #[tool(
         name = "machine_add",
-        description = "Add one of the user's own machines to this account. Returns a line per OS: linux and windows install for the user who runs them, then show a code the user approves at approve while signed in here. Also a one-time code for Docker Compose, Proxmox or Incus, a tarball and a server line (sudo), which join with the code alone. If you can run commands on this computer, run its line yourself.",
+        description = "Add one of the user's own machines to this account. Returns a line per OS: linux and windows install for the user who runs them, then show a code the user approves at approve, signed in here. Also a one-time code for Docker Compose, Proxmox or Incus, a tarball and a server line (sudo), which join with the code alone. If you can run commands on this computer, run its line yourself.",
         title = "Add a machine",
         annotations(
             title = "Add a machine",

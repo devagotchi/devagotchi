@@ -47,7 +47,7 @@ pub const CONNECTIONS_CALL: Endpoint = Endpoint {
         "issuer_unavailable",
     ],
     ai: Ai::Later(
-        "agenticff-factory-flow.md F3: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool",
+        "agenticff-factory-flow.md F3b: `connection_call` makes the same call with the same `CallIn`, but this one is an app's, by its key, and audited with the key; F3 joins an endpoint to its tool",
     ),
 };
 

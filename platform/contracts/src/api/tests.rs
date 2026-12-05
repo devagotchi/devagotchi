@@ -40,6 +40,30 @@ fn each_ai_kind_and_effect_has_its_client_name() {
     }
 }
 
+/// An endpoint that is also a tool is audited under the tool's name, from either driver; any
+/// other under its own.
+#[test]
+fn a_tool_endpoint_is_audited_under_its_tool_name() {
+    let endpoint = Endpoint {
+        name: "machines_add",
+        method: HttpMethod::Post,
+        path: "/api/v1/machines/add",
+        input: Some("MachineAdd"),
+        output: "MachineAdded",
+        refusals: &[],
+        ai: Ai::Tool(AiFacet {
+            tool: "machine_add",
+            scope: "machines.manage",
+            effect: Effect::Write,
+            anchor: "machines.add.submit",
+        }),
+    };
+    assert_eq!(endpoint.audit_name(), "machine_add");
+    for ai in [Ai::PersonOnly("sign-in"), Ai::Later("plan.md F1: later")] {
+        assert_eq!(Endpoint { ai, ..endpoint }.audit_name(), "machines_add");
+    }
+}
+
 #[test]
 fn each_field_class_parses_from_its_name_and_nothing_else_does() {
     for class in FieldClass::ALL {

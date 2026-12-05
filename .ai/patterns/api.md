@@ -41,7 +41,7 @@ Every `Endpoint` says, in its `ai` ([agenticff-factory-flow.md](../dev/plans/age
 
 | `ai` | Means | Example |
 |---|---|---|
-| `Ai::Tool(AiFacet { tool, scope, effect, anchor })` | It is also the MCP tool `tool`: the person's button and the AI's tool are one call. `scope` is the API-key scope the hub's scope map gives that tool; `effect` is `Read`, `Write` or `Irreversible` (the person is to be asked first, §3.4); `anchor` is where it lives on screen, `<domain>.<screen>.<control>`. | none yet: F3 adds the first |
+| `Ai::Tool(AiFacet { tool, scope, effect, anchor })` | It is also the MCP tool `tool`: the person's button and the AI's tool are one call. `scope` is the API-key scope the hub's scope map gives that tool; `effect` is `Read`, `Write` or `Irreversible` (the person is to be asked first, §3.4); `anchor` is where it lives on screen, `<domain>.<screen>.<control>`. | `machines_add`, the tool `machine_add` |
 | `Ai::PersonOnly("<why>")` | Only a person may call it: sign-in, passkeys, consent, account security, a secret field. | `identity_consent_get` |
 | `Ai::Later("<plan>.md <row>: <why>")` | An AI may call it, but no tool does yet. The text starts with the plan row that adds the tool, a file in `.ai/dev/plans/`. | `machines_ready_get` |
 
@@ -49,7 +49,12 @@ A tool's input classes every field, as a JSON Schema annotation on the field:
 `#[schemars(extend("x-field-class" = "ai"))]`, with `known` (the hub fills it from the token
 and context), `ai` (the AI, from the conversation), `ask` (the person, when asked) or `secret`
 (the person only, on the hub's own page). The codegen writes them for the UI as
-`<endpoint>Fields`.
+`<endpoint>Fields`. The tool takes the same input without its `known` and `secret` fields.
+
+A tool's endpoint and its tool write one audit line. The handler records under
+`Endpoint::audit_name()`, which is the tool's name for a tool, and the tool under its own name:
+same name, place and target, with the caller each driver knows (the browser's session or the
+AI's token). The endpoint's own name is not written as well: no alias.
 
 ## Adding an endpoint, in order
 
@@ -72,6 +77,12 @@ and context), `ai` (the AI, from the conversation), `ask` (the person, when aske
   empty; a `Later` reason starts with a plan row that exists.
 - The codegen refuses an endpoint whose `input` or `output` names a type its domain does not
   register, and a tool whose input has a field without a class (`field_classes`).
+- `devagotchi-api-codegen`'s `every_tool_takes_its_endpoints_input_minus_known_and_secret`:
+  for each tool endpoint, the tool the hub serves (`devagotchi_hub::api::tool_inputs`, as
+  `tools/list` sends it) takes the endpoint's input minus its `known` and `secret` fields, each
+  field the same and required alike; and no tool the hub serves takes a `secret` field.
+- Each action has a test that its button and its tool write the same audit line
+  (`the_button_and_the_tool_write_the_same_audit_line`, `engine/hub/src/machines/tests/add.rs`).
 - ESLint refuses `fetch` outside `ui/src/api/` (ui.md U2); the UI's types make a call with the
   wrong shape fail `npm run check`.
 
