@@ -214,6 +214,12 @@ for ($i = 0; $i -lt 300; $i++) {
     Start-Sleep -Milliseconds 100
     if ((Test-Path $joinLog) -and (Select-String -Path $joinLog -Pattern 'devagotchi hub ready:' -Quiet)) { break }
 }
+# Ready, or say why not: a hub still starting (or one that died) otherwise surfaces two
+# steps later as a refused connection, with its own log never shown.
+if (-not (Select-String -Path $joinLog -Pattern 'devagotchi hub ready:' -Quiet)) {
+    Get-Content $joinLog
+    throw "the join hub was not ready after 30 s (running: $(-not $joinHub.HasExited))"
+}
 if (-not (Select-String -Path $joinLog -Pattern 'handing out build ci-join' -Quiet)) { Get-Content $joinLog; throw 'the join hub did not take the downloads directory' }
 $ErrorActionPreference = 'Continue'
 $code = "$(& $hubExe hub enroll --state-dir $joinState --device ci-joined 2>$null)".Trim()

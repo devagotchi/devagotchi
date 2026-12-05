@@ -59,7 +59,7 @@ devagotchi-kernel = { path = "engine/kernel" }
 devagotchi-store = { path = "platform/store" }
 devagotchi-agenticff = { path = "agenticff" }
 
-rmcp = { version = "=3.9.0", default-features = false, features = ["server", "macros", "transport-io"] }
+rmcp = { version = "=3.12.1", features = ["transport-io"] }
 schemars = "1"
 # Rust types to the UI's TypeScript (devtool/api-codegen, ui/src/api/generated). specta 2 is a
 # release candidate, so it is pinned exactly and compiled only behind each crate's
@@ -86,7 +86,7 @@ uuid = { version = "1", features = ["v4"] }
 # The logging facade every process writes through (`platform/diagnostics`).
 tracing = "0.1.44"
 tempfile = "3"
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Win32_Foundation",
     "Win32_Security",
     "Win32_Security_Authorization",

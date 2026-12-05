@@ -245,7 +245,9 @@ struct ExitWait {
 }
 
 /// Runs on a thread-pool thread once the process has exited.
-unsafe extern "system" fn exited(context: *mut core::ffi::c_void, _timed_out: bool) {
+/// `_timed_out` is Win32's BOOLEAN, a `u8` in `WAITORTIMERCALLBACK` (windows-sys 0.101), and
+/// never set: the wait has no timeout.
+unsafe extern "system" fn exited(context: *mut core::ffi::c_void, _timed_out: u8) {
     // SAFETY: `context` is the sender `ExitWait` owns; it is freed only after
     // `UnregisterWaitEx` has returned, which waits for this callback to finish.
     let sender = unsafe { &*(context as *const watch::Sender<bool>) };

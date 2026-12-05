@@ -65,7 +65,9 @@ qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 # Password sign-in (`identity/accounts/passwords/mod.rs`): argon2id, RustCrypto. The salt comes from the
 # hub's own random bytes, so no `rand` feature.
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "password-hash"] }
-jsonschema = { version = "0.63.2", default-features = false }
+# Its defaults resolve `$ref`s over HTTP (reqwest) and from files; the hub validates only the
+# schemas it holds, and deny.toml keeps HTTP clients out of the hub's validation path.
+jsonschema = { version = "0.64.1", default-features = false }
 # The UI's build (`web/ui_build`), embedded by the canonical crate for it: a release build carries
 # the files in the binary, a debug build reads them from disk so a fresh `npm run build` shows
 # without rebuilding. `build.rs` names the folder (`DEVAGOTCHI_UI_EMBED`, else an empty one).

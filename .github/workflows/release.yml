@@ -175,7 +175,7 @@ jobs:
       # The UI's build, embedded in every released binary (engine/hub/build.rs,
       # DEVAGOTCHI_UI_EMBED): each install serves the approval screen with nothing beside it.
       # A hand edit dist keeps (allow-dirty). No dependency runs an install script (ui.yml).
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: The UI's build, embedded in the binary
