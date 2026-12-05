@@ -26,6 +26,34 @@ that the developer runs for themselves.
    once. After that it raises notifications from the hub and tells the developer when an
    update is available.
 
+## The experience it must give
+
+The operator's bar for the whole product, given on 2026-12-05. Every screen, tool and plan
+is checked against it. The table says where each part is built and checked, and what is
+still open.
+
+- **Driven by its UI, with a rich visual experience.** Everything the engine does has a
+  screen. The UI is visual, has interactions and motion, and still loads fast, using the
+  latest optimisations.
+- **For people who are not developers.** A non-technical person is drawn in, and takes in
+  how development works in small pieces, beside the work.
+- **Better than Desktop Commander.** It does everything Desktop Commander does, written in
+  Rust, and resolves its users' biggest complaints. It has a solo/founder base edition, a
+  true mobile version, and clean code grouped by a clear taxonomy.
+- **As easy as running as admin, made safe on purpose.** People get the experience of
+  someone lazy enough to run everything as admin: their AI just works on their machines.
+  That ease is authored, not assumed, so it is secure.
+
+| Part of the bar | Where it is built and checked | Open |
+|---|---|---|
+| Every capability has a screen; the screen and the AI's tool are one call | [ui.md](../.ai/patterns/ui.md), [api.md](../.ai/patterns/api.md); actions in [agenticff-factory-flow.md](../.ai/dev/plans/agenticff-factory-flow.md) F2 to F7 (F2, F3 merged) | Most screens still convert to Svelte on ColdLight ([program](../.ai/dev/plans/program.md) step 7) |
+| Visual, with interactions and motion | ColdLight components with a story for every state; motion from the Motion tokens, `prefers-reduced-motion` honoured, 48 dp targets ([ui.md](../.ai/patterns/ui.md)) | The factory floor's visuals (factory flow F8) |
+| Loads fast | Interaction and frame budgets ([performance spec](performance-and-experience-spec.md) §5: admission and queries p95 ≤ 100 ms, frame work ≤ 16.7 ms); the UI's build is in the binary | **No page-load budget yet** (first paint, script size per page): to add to the performance spec |
+| A non-technical person learns as they go | Terms, KnowledgeDrops and DidYouKnow beside the screens ([knowledge.md](../.ai/patterns/knowledge.md)); practice hints once per person (factory flow F10) | Seen-once (knowledge K2); every screen's words and drops (K3) |
+| Everything Desktop Commander does, its complaints resolved | The gate in [desktop-commander-parity.md](../.ai/dev/plans/desktop-commander-parity.md): every tool proven through a hub on Linux, Windows and macOS, x64 and Arm64; complaints §2, §5 and §9 proven | The views in the chat (A10, after the actions), `give_feedback` (A9), complaints §1, §3, §4, §6, §7, §8 |
+| Rust, a solo/founder edition, a true mobile version, clean taxonomy | Domain × layer folders, the 500-line cap and bebop ([layout.md](../.ai/patterns/layout.md)); [Editions](#editions); the Android phone app ([mobile-experience.md](../.ai/dev/plans/mobile-experience.md)) | The phone confirmed on the operator's own phone |
+| As easy as admin, secure by design | A machine's broker runs as its account by the operator's choice at install; trust by default, irreversible steps ask (2026-10-30); every call within the machine's grants, an approval bound to its exact content and target; secrets typed only on the hub's own page and sealed (factory flow F4); one audit line per action, whichever door it came through (F3); every refusal says what to do next | The opaque secret page (F4, in progress) |
+
 ## Where it runs
 
 | Part | Platforms |
