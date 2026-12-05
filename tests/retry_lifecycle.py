@@ -203,6 +203,18 @@ class Harness:
                 "args": ["-c", child, str(self.effects / (key + ".txt")), key, str(delay)],
                 "cwd": str(self.workspace), "deadline_ms": 30000}
 
+    def ticker(self, key, count):
+        """A job that records its one effect, then prints `tick 0` to `tick {count-1}`, one
+        line every 20 ms, so its output is still coming when a client goes."""
+        child = ("import sys,time,os\n"
+                 "f=open(sys.argv[1],'a',encoding='utf-8'); f.write(sys.argv[2]+'\\n'); "
+                 "f.flush(); os.fsync(f.fileno()); f.close()\n"
+                 "for i in range(int(sys.argv[3])):\n"
+                 "    print(f'tick {i}', flush=True); time.sleep(0.02)\n")
+        return {"idempotency_key": key, "executable": self.python,
+                "args": ["-c", child, str(self.effects / (key + ".txt")), key, str(count)],
+                "cwd": str(self.workspace), "deadline_ms": 30000}
+
     def settle(self, operation):
         operation_id = operation["operation_id"]
         for _ in range(10):
@@ -364,6 +376,42 @@ def main():
         h.restart()
         h.replay(uncertain, replay["operation"]["operation_id"])
         print("PASS unread response, adapter reconnect and broker restart keep one effect", flush=True)
+
+        # User evidence §2 (gate B2): clients come and go while jobs run. A job is the
+        # broker's, not the MCP connection's: it runs on when the client that started it
+        # goes, a new client reads its output on from the cursor the last one reached (no line
+        # lost or repeated), and its retry key still names that one operation and one effect.
+        cycles = 10 if args.quick else 100
+        for cycle in range(cycles):
+            key = f"reconnect-{cycle}"
+            started = h.mcp.call("operation_start", h.ticker(key, 24))
+            operation_id = started["operation"]["operation_id"]
+            first = h.mcp.call("operation_read",
+                               {"operation_id": operation_id, "cursor": 0, "max_bytes": 1024})
+            text, cursor = "".join(f["text"] for f in first["frames"]), first["next_cursor"]
+            h.mcp.stop()  # The client goes mid-job; the broker keeps the job.
+            h.connect()
+            again = h.mcp.call("operation_start", h.ticker(key, 24))
+            require(again["replayed"] and again["operation"]["operation_id"] == operation_id,
+                    f"cycle {cycle}: a reconnected retry is not the same operation")
+            for _ in range(200):
+                page = h.mcp.call("operation_read", {"operation_id": operation_id, "cursor": cursor,
+                                                     "max_bytes": 4096, "detail": "full"})
+                require(not page["gap"], f"cycle {cycle}: output was lost across the reconnect")
+                text += "".join(f["text"] for f in page["frames"])
+                cursor = page["next_cursor"]
+                if page["operation"]["state"] not in ("accepted", "running") and not page["has_more"]:
+                    break
+                time.sleep(0.02)
+            require(page["operation"]["state"] == "succeeded",
+                    f"cycle {cycle}: the job did not finish after its client went: {page['operation']}")
+            printed = "".join(f"tick {i}\n" for i in range(24))
+            require(text.replace("\r\n", "\n") == printed,
+                    f"cycle {cycle}: output read across a reconnect is not the job's: {text!r}")
+            require(h.effect_count(key) == 1, f"cycle {cycle}: the job's effect is not exactly once")
+        expected.update(f"reconnect-{cycle}" for cycle in range(cycles))
+        print(f"PASS {cycles} client reconnects mid-job: jobs run on, output resumes at its cursor, "
+              "retries name the same operation", flush=True)
 
         h.config.update(max_operations=2, max_concurrent=1)
         h.restart()
