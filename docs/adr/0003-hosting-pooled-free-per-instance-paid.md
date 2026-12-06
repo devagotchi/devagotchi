@@ -1,6 +1,6 @@
 # ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer
 
-Status: accepted. Date: 2026-11-15.
+Status: accepted. Date: 2026-11-15. Amended 2026-12-06: decisions 2 and 4 (below).
 
 ## Authority and scope
 
@@ -46,6 +46,22 @@ repository and the parts of this core it relies on. It changes no self-hosted be
    customer's own audit chain, and revocable. A self-hoster uses the same grant for their
    consultant. Infrastructure rights over a managed instance (deploy, upgrade, roll back,
    restore) are in the panel, under the customer's contract, and are audited there.
+
+### Amendment of 2026-12-06 (operator)
+
+The operator restated what "shared" means: every hosted customer, free or paid, is a tenant in
+a shared Postgres whose data is theirs, and paying can buy a dedicated place when a smooth
+experience needs it. So:
+
+- **Decision 2 is narrowed.** Paid tiers run in pooled cells like free ones; tiers change limits
+  and features. A dedicated cell, or an instance of its own, is a paid option, and managed and
+  consulting customers on infrastructure they name keep their own instance.
+- **Decision 4 is replaced.** A tenant moves between placements by the panel's export and import
+  (C2c), and its address does not change: the edge routes the tenant's address to wherever it
+  lives, so its machines and AI apps keep working.
+
+The addresses, the central sign-in, names and tiers are in the
+[cloud edition plan](../../.ai/dev/plans/cloud-edition.md), "Decisions of 2026-12-06".
 
 ## Consequences
 
