@@ -109,9 +109,8 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         "search_start" | "search_read" | "search_stop" | "search_list" => Scope::FilesRead,
         // `read_pdf` with `page_image` writes a PNG too: `also_needs` asks for files.write then.
         "read_pdf" | "read_xlsx" | "read_docx" => Scope::FilesRead,
-        "write_file" | "edit_file" | "create_directory" | "move_file" | "delete_file" => {
-            Scope::FilesWrite
-        }
+        "write_file" | "edit_file" | "create_directory" | "move_file" | "delete_file"
+        | "file_copy" => Scope::FilesWrite,
         "write_pdf" | "edit_pdf" | "write_xlsx" | "edit_xlsx" | "write_docx" | "edit_docx" => {
             Scope::FilesWrite
         }
@@ -143,6 +142,8 @@ pub fn also_needs(
     };
     match tool {
         "read_pdf" if asks("page_image") => Some(Scope::FilesWrite),
+        // A copy reads its source too.
+        "file_copy" => Some(Scope::FilesRead),
         _ => None,
     }
 }

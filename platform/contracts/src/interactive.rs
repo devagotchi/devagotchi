@@ -207,11 +207,12 @@ pub struct InputSent {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a ListScope, so a tool's schema says it once.
 pub enum ListScope {
-    /// What this conversation or client started.
+    // What this conversation or client started.
     Mine,
-    /// What any conversation of its account started, also before a restart; for this
-    /// machine's own account, everything here.
+    // What any conversation of its account started, also before a restart; for this
+    // machine's own account, everything here.
     #[default]
     Account,
 }

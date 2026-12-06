@@ -79,14 +79,15 @@ impl DocumentFormat {
 /// How `read_file` shows a document; other files ignore it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a ReadAs, so a tool's schema says it once.
 pub enum ReadAs {
-    /// The cheapest that keeps what is there: a PDF page's text when it is usable, else its
-    /// image; a workbook's rows; a Word document's outline.
+    // The cheapest that keeps what is there: a PDF page's text when it is usable, else its
+    // image; a workbook's rows; a Word document's outline.
     #[default]
     Auto,
-    /// Text only: every PDF page's text, a Word document's text.
+    // Text only: every PDF page's text, a Word document's text.
     Text,
-    /// Every PDF page as an image (a PDF only).
+    // Every PDF page as an image (a PDF only).
     Images,
 }
 

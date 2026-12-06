@@ -16,6 +16,16 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Copy a whole file between machines (increment 356)
+
+- **`file_copy`** copies any file up to 1 GiB (a build, an archive, a database dump) from one
+  of your machines to another, or within one, in one call. The hub moves it in 512 KiB pieces
+  and checks the whole by SHA-256: the destination gets the entire file or nothing, never a
+  half-written one, and a file already there is replaced only with its own SHA-256.
+- On a hub with accounts each piece is checked against your grants on both machines, like any
+  file request (remote file access version 6).
+- The tool list is smaller than before it: seven options described twice now say it once.
+
 ### A command's sign-in page, sent to your phone (increment 354)
 
 - **CLI sign-ins finish without SSH.** When a command run interactively prints a page to open

@@ -19,6 +19,24 @@ pub use windows::security;
 pub use windows::*;
 
 pub const MAX_RESPONSE_BYTES: usize = 256 * 1024;
+
+/// The largest request frame and answer frame for a request: the ordinary ones, or a chunk's
+/// frame on the side that carries a file chunk (`MAX_CHUNK_FRAME_BYTES`, the contracts'
+/// `transfer`). The broker holds a request to the same limit after it reads it.
+pub fn frame_limits(sends_chunk: bool, answers_chunk: bool) -> (usize, usize) {
+    (
+        if sends_chunk {
+            MAX_CHUNK_FRAME_BYTES
+        } else {
+            MAX_FRAME_BYTES
+        },
+        if answers_chunk {
+            MAX_CHUNK_FRAME_BYTES
+        } else {
+            MAX_RESPONSE_BYTES
+        },
+    )
+}
 /// How long a client waits for each frame, and for the broker's answer beyond the request's
 /// own `held_for`: a broker that may queue a request bounds that queue below it.
 pub const IO_TIMEOUT: Duration = Duration::from_secs(5);
@@ -123,6 +141,7 @@ async fn exchange<S: AsyncRead + AsyncWrite + Unpin>(
     trace: Option<TraceContext>,
 ) -> (BridgeResult<ResponseBody>, Vec<Hop>) {
     let within = IO_TIMEOUT + body.held_for();
+    let (sends, answers) = frame_limits(body.sends_chunk(), body.answers_chunk());
     let sent = async {
         let bytes = serde_json::to_vec(&WireRequest {
             api_version: API_VERSION,
@@ -130,8 +149,8 @@ async fn exchange<S: AsyncRead + AsyncWrite + Unpin>(
             trace,
         })
         .map_err(|e| BridgeError::new("serialize", e.to_string()))?;
-        write_frame(stream, &bytes, MAX_FRAME_BYTES).await?;
-        let bytes = read_frame_within(stream, MAX_RESPONSE_BYTES, within).await?;
+        write_frame(stream, &bytes, sends).await?;
+        let bytes = read_frame_within(stream, answers, within).await?;
         serde_json::from_slice::<Answer>(&bytes)
             .map_err(|e| BridgeError::new("invalid_response", e.to_string()))
     };
@@ -152,10 +171,11 @@ async fn remote_exchange<S: AsyncRead + AsyncWrite + Unpin>(
     wire: RemoteWireRequest,
 ) -> BridgeResult<RemoteReply> {
     let held = wire.remote.held_for();
+    let (sends, answers) = frame_limits(wire.remote.sends_chunk(), wire.remote.answers_chunk());
     let bytes =
         serde_json::to_vec(&wire).map_err(|e| BridgeError::new("serialize", e.to_string()))?;
-    write_frame(stream, &bytes, MAX_FRAME_BYTES).await?;
-    let bytes = read_frame_within(stream, MAX_RESPONSE_BYTES, IO_TIMEOUT + held).await?;
+    write_frame(stream, &bytes, sends).await?;
+    let bytes = read_frame_within(stream, answers, IO_TIMEOUT + held).await?;
     match serde_json::from_slice(&bytes)
         .map_err(|e| BridgeError::new("invalid_response", e.to_string()))?
     {

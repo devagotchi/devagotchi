@@ -1,7 +1,6 @@
-//! Broker admission and the operation lifecycle: durable admissions,
-//! idempotent retries, independent output cursors, explicit cancellation,
-//! bounded shutdown, and restart recovery. Each admitted operation's process
-//! is run by `crate::execution`. Executable grants are not a sandbox.
+//! Broker admission and the operation lifecycle: durable admissions, idempotent retries,
+//! independent output cursors, explicit cancellation, bounded shutdown, and restart recovery.
+//! Each admitted operation's process is run by `crate::execution`. Grants are not a sandbox.
 
 use crate::execution::platform::{self, SCOPE, SCOPE_TERMINAL};
 use crate::execution::{ExecutionSpec, InputRequest, InputStep, StopReason, run_job};
@@ -99,8 +98,7 @@ fn now_ms() -> u64 {
         .min(u64::MAX as u128) as u64
 }
 
-/// An operation ID the broker does not hold: never admitted here, or finished and retired
-/// to keep history bounded.
+/// An operation ID the broker does not hold: never admitted, or retired to keep history bounded.
 fn not_found() -> BridgeError {
     BridgeError::new(
         "not_found",

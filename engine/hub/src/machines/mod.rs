@@ -62,6 +62,7 @@ pub mod searches;
 pub mod system;
 #[cfg(test)]
 mod tests;
+pub mod transfer;
 pub mod update;
 pub(crate) mod web;
 
