@@ -9,8 +9,10 @@
 - Objective: one list of every application feature asked for in chat from 2026-11-09 to
   2026-11-17 (104 messages, read in full), what the code on `main` does today, and the one
   step on the operator's own server and phone that proves it. Work follows this order.
-- Non-goals: the cloud edition. No C-milestone, no work in `shippinAI/devagotchi-cloud`
-  until every phase below is proven (operator, 2026-11-17).
+- Non-goals: the cloud edition until every phase below is proven (operator, 2026-11-17).
+  Lifted on 2026-12-06 for the managed commercial service: the operator asked for it to start,
+  so he can use it daily as its first customer
+  ([cloud edition](cloud-edition.md), "Decisions of 2026-12-06"); the parity gaps stay first.
 - Canonical architecture / related plans: every plan in this folder keeps its detail; this
   page decides the order and what "done" means. Where a row names a plan milestone, that
   milestone is the spec.

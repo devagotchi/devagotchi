@@ -12,6 +12,68 @@
 - Canonical architecture / related plan: [editions](../../docs/editions.md), [roadmap](roadmap.md),
   [factory board plan](../../../docs/agenticff-factory-board-plan.md) ("After this plan").
 
+## Decisions of 2026-12-06 (operator)
+
+The operator asked, on 2026-12-06, for the managed commercial service to start being built, so
+he can deploy it and use it every day as its first customer on `tx-infra-dev` and
+`tx-infra-prod`. It is his Desktop Commander competitor, grown into the developer's hub and
+portal for working with AI. It is one of the offerings, beside self-hosting from GitHub,
+managed hosting and consulting, as for any product on GitHub. The Desktop Commander parity gaps
+stay first in priority. His words, translated:
+
+1. **One shared Postgres, each customer's data theirs.** Every hosted customer, free or paid,
+   is a tenant in a cell's shared Postgres: every row carries its tenant, row-level security is
+   forced, and a tenant's data is exportable and deletable as one unit (C2c), never visible to
+   another tenant, and never to staff without the owner's grant (C2b). Tiers change limits and
+   features, not the architecture.
+2. **Dedicated placement is a paid option, not the paid tier.** A customer who pays for it is
+   moved to a cell of its own, or an instance of its own, for performance or compliance. The
+   move is the panel's, and the customer's address does not change: the edge routes the
+   address to wherever the tenant lives. This amends ADR 0003, decisions 2 and 4.
+3. **Addresses.** Every hub has an address of its own:
+   - **Free:** a friendly random name, on `hub.devagotchi.com` or `hub.shippin.app`, picked at
+     random (`quiet-falcon-17.hub.shippin.app`).
+   - **Paid:** a username, on the suffix the customer picks. Names are one namespace across
+     both suffixes, with reserved names; a name given up forwards for a time.
+   - **Own domain (paid):** a CNAME to the username's address. The panel's DNS connector adds
+     the record for the customer, so nobody needs to know what a CNAME is.
+4. **One central sign-in.** People sign in on one address under `devagotchi.com`, the
+   passkeys' relying party, so a passkey works for every hub on every domain. A hub on
+   `hub.shippin.app` or a customer's domain hands sign-in off to it and back, as Vercel and Slack
+   do.
+5. **Identity and names.** Email is a sign-in identity and private: never shown as a name, and
+   never the default name. A display name is set by the person and moderated (a word list in
+   the site, matched after normalising look-alike characters; a refusal says why; reports reach
+   the panel). A username is unique, reserved names are refused, and it is moderated the same
+   way.
+6. **Tiers.**
+   - **Free:** limits, a random name, no branding.
+   - **Starter (paid), powered by Shippin:** a username, and the person's introduction to the
+     Shippin network.
+   - **Brand:** sections of their hub they brand (name, logo, colours), shown to them and their
+     team.
+   - **White label:** the whole product under their brand (C11), an enterprise offering.
+
+   Self-hosting from GitHub, managed hosting on infrastructure the customer names, and
+   consulting stay offered beside the hosted tiers.
+7. **Order.** The path's rule "no work in `devagotchi-cloud` until every phase is proven" is
+   lifted for this service as of today. The parity gaps (C6, C7, C8, C10, then the operator's
+   C11 and C12 runs, then the in-chat views) come first. C12 to C17 below are this service's
+   next milestones.
+
+### Where each part lives
+
+| Part | Repository and folder | Why there |
+|---|---|---|
+| Tenant addresses: host names per tenant, routing a request by its host, an MCP address per host | core, `engine/hub/src/tenancy/hosts/` | the tenancy mechanism is core's; `tenancy.domain`, read and never used, becomes `tenancy.domains` |
+| Names: the random name, usernames, display names, moderation, reserved names | core, `engine/hub/src/identity/names/` | a self-hosted hub with local users wants moderated names too; the word list is the site's, not the code's |
+| Central sign-in and hand-off | core, `engine/hub/src/identity/` | sign-in is core's; the cloud only names the central address |
+| The panel: customers, cells, names, domains, plans, support | cloud, `crates/panel` | commercial |
+| Custom domains: ownership check, the DNS connector, certificates | cloud, `crates/domains` | commercial; the edge asks it before issuing a certificate |
+| Placement: cells, dedicated cells and instances, moves | cloud, `crates/provisioning` | commercial |
+| Tiers and payment | cloud, `crates/billing`, through core's `PlanPolicy` | commercial |
+| `tx-infra-dev` and `tx-infra-prod`: the edge and the cells | cloud, `deploy/` | references to secrets only, never secrets |
+
 ## Shape of the private repository
 
 ```
@@ -100,10 +162,10 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | C1 | First pre-release tag `v0.1.0-alpha.1`: release archives and image `:0.1.0-alpha.1`; `:latest` moves only for tags without a pre-release suffix | D3 | Release run on the tag; anonymous pull of the tag | image rule done in `image.yml`; release notes drafted under CHANGELOG `Unreleased`; the tag is not created here (the operator tags after review) |
-| C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | implemented: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `engine/hub/src/extensions.rs`. Pending merge |
+| C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | done: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `engine/hub/src/extensions.rs`, on main |
 | C2b | Core: **support access grants** (above): `/admin` → Support access, a named person, role, expiry, revoke; their calls audited in the hub's chain and shown to the owner | free-edition D1 (sign-in) | hub tests: no grant no access, expiry ends it, revoke ends it within a second, every call audited, the owner sees it | not started |
 | C2c | Core: **one tenant's export and import** (all its rows, machines' keys included, as one signed archive), for a cell to instance move | free-edition R4 | round-trip test on Postgres between two databases | not started |
-| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | not started |
+| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; shippinAI/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
 | C4 | Billing (D2) and the plan policy from it | C3, the gate in the roadmap | billing tests against the provider's test mode | not started |
 | C5 | Provisioning at scale | C3, the gate | tests on Postgres | not started |
 | C6 | Hosted staging deployment from `deploy/` | C4, C5 | the staging hub answers; a test tenant signs up and connects an AI | not started |
@@ -111,9 +173,19 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C8 | The panel: customers, cells, instances (target, version, provenance, health), staff roles, the support board | C3, C2b | panel tests; a staff member without a grant cannot open a customer's hub | not started |
 | C9 | Deploy targets for instances: a Shippin node first, then AWS, Google Cloud, Oracle and a custom host over SSH, each from the same release and install scripts. Edge to instance (agent-hub `085b588`, `server/internal/transport/tls.go`; absorbed 2026-11-18): the hub listens on a private address only; when the edge is another host, the core's optional `listen_tls` (certificate, key, client CA) requires TLS 1.3 and a client certificate from a CA dedicated to that edge, which verifies the hub's certificate, strips `Forwarded` and identity headers and is named in `trusted_proxies`. The hub has no TLS listener today (`cli/mod.rs:14`: "Put it behind the edge for TLS"). The instance's unit carries the hardening list of the Go `deploy/gold/devagotchi.service` (no capabilities, `ProtectSystem=strict`, `PrivateTmp`, `MemoryDenyWriteExecute`, credentials by `LoadCredential`); the Go Gold deploy inputs themselves (real owner, tenant and workspace IDs, a private address, a DNS zone) belong in the private repository's `deploy/`, never here (editions rule 3) | C8, a tagged release | an instance deployed, upgraded and rolled back on each target; an instance refuses a client with no certificate, a wrong-CA certificate, a wrong-EKU certificate and TLS 1.2, and starts only when certificate, key and client CA all load | not started |
 | C10 | **Devspaces on microVMs** (operator, 2026-11-15: "firecracker/microvms ... for scale including free tier"): a person's cloud devspace is a Firecracker microVM with the machine engine inside, joined to their hub like any machine; idle ones are snapshotted to disk and hold no memory; an AI call to a sleeping devspace resumes it from the snapshot (memory loaded lazily on fault) before the hub routes the call; disks are copy-on-write layers over one base image per OS. Free tier: limits on CPU-seconds, disk, egress and no outbound mail ports; paid: always-on if they want it. A person's AI clients sign in inside their own devspace by device code: the CLI waits there while the person opens the provider's link in their own browser with their own passkey or security key (no key forwarded); provider credentials live only in that devspace's private home, never on a shared volume, never readable by Support or Operations (agent-hub `34b15b9`, absorbed 2026-11-18) | C8; KVM on the host (bare metal, or nested virtualisation where the provider offers it) | resume to `echo ok` measured on each target; a thousand idle devspaces on one host hold no memory; a second devspace and a staff shell cannot read the first one's provider login | not started |
+| C12 | Tenant addresses (decision 3): each tenant has host names (`tenancy_hosts`: host, kind random, username or custom, verified); a request is routed by its `Host` to its tenant; the MCP resource is `https://<host>/mcp`; `tenancy.domains` lists the suffixes | C3 | hub tests: two tenants on two hosts of one cell never reach each other; an unknown host is refused; the MCP address per host | not started |
+| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | not started |
+| C14 | Central sign-in (decision 4): one sign-in address under `devagotchi.com`; hubs on other domains hand off and back | C12 | a passkey made centrally signs in to a hub on `hub.shippin.app` and on a custom domain | not started |
+| C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | not started |
+| C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
+| C17 | `tx-infra-dev` and `tx-infra-prod`: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
 | C11 | **Editions and networks** (operator, 2026-11-06, `increment-113/plan-editions-agenticff`, absorbed here 2026-11-15): an *edition* is everything that makes a deployment one brand (name, logo, colours, words, its surface hosts, sign-in options, plans, its network), stored in the database with the site directory as its defaults, versioned, edited on `/operator/edition` with preview, publish and roll back, no restart; nothing in code names a domain. A *network* on an edition names its identity provider (Nomen), its offers and its link endpoint; linking an account is OIDC account linking to that provider; an edition with no network shows no offers. A second edition, `shippin.online`, is a deployment of the same image (deploy files only). Per the 2026-11-06 ruling the white-label editor is a commercial feature, here. Open: who may edit an edition (proposed: the operator only). The Go hub hardcoded its central origin, first one domain and then another (agent-hub `34b15b9`, `016883d`); that is not carried over: a hub's origin is the edition's setting, and no hostname is a default in code | C3, A11 | an edition edited, published and rolled back without a restart; shippin.online served from the same image | not started |
 
 ## Risks and approved decisions
+
+- 2026-12-06, operator: the decisions above (shared Postgres with each customer's data theirs,
+  dedicated placement as a paid option, addresses, central sign-in, names, tiers, order). Open:
+  how to reach `tx-infra-dev` and `tx-infra-prod` (never by guessing a host).
 
 - 2026-11-15, operator: hosting is pooled for free and one instance per paying customer
   ([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)). The private
@@ -132,6 +204,6 @@ Each milestone records its own.
 
 ## Delivery
 
-C1's image rule and C2's interfaces are in this repository, not merged. The tag `v0.1.0-alpha.1` is not created. C3 onwards wait on the private repository, which does not exist.
+C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is shippinAI/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
 Implementation: in progress. Push: not_verified. PR: per milestone.
 **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**
