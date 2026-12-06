@@ -16,8 +16,9 @@ use super::Site;
 pub const EVERY: Duration = Duration::from_secs(2);
 const SETTLE: Duration = Duration::from_secs(1);
 
-/// The site the hub serves now; every holder of the hub's config sees the same one.
-pub struct SiteCell(RwLock<Arc<Site>>);
+/// The site the hub serves now; every holder of the hub's config sees the same one. Each change
+/// is counted, for what follows it (`changes`).
+pub struct SiteCell(RwLock<Arc<Site>>, tokio::sync::watch::Sender<u64>);
 
 impl std::fmt::Debug for SiteCell {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -27,7 +28,7 @@ impl std::fmt::Debug for SiteCell {
 
 impl SiteCell {
     pub fn new(site: Arc<Site>) -> Self {
-        Self(RwLock::new(site))
+        Self(RwLock::new(site), tokio::sync::watch::channel(0).0)
     }
 
     pub fn get(&self) -> Arc<Site> {
@@ -36,6 +37,12 @@ impl SiteCell {
 
     pub fn set(&self, site: Arc<Site>) {
         *self.0.write().unwrap_or_else(|e| e.into_inner()) = site;
+        self.1.send_modify(|changes| *changes += 1);
+    }
+
+    /// Wakes on each change from now on: the MCP sessions follow it (`crate::mcp::service`).
+    pub fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.1.subscribe()
     }
 }
 

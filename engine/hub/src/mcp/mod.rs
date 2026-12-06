@@ -29,6 +29,7 @@ mod handler;
 mod hub;
 mod machines;
 pub(crate) mod schema;
+pub(crate) mod service;
 mod tools;
 
 pub(crate) use callers::files::{FileRetryKey, read_key};

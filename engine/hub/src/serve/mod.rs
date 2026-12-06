@@ -279,6 +279,7 @@ pub(crate) async fn run(
             offers,
             connections,
             routed: Default::default(),
+            sessions: Default::default(),
         },
         issue_store,
         web,
@@ -321,6 +322,7 @@ pub(crate) async fn run(
     }
     // Everything worth reading at start comes before the ready line callers wait for.
     ops::telemetry::service::start(config.clone(), state.hub.audit.clone());
+    crate::mcp::service::follow_site(state.hub.sessions.clone(), config.site_cell());
     eprintln!("{}", ops::telemetry::start_line(&config));
     if let Some(owner) = config.owner_id() {
         eprintln!("devagotchi hub owner: {owner} reaches every broker");

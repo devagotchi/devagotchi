@@ -70,7 +70,7 @@ Each row's acceptance is the ledger's own "Measurable acceptance"; none has been
 | C7 | Put and get a large file (a 25 MB build) | **Not built**: `write_file` takes 32 KiB per call |
 | C8 | A CLI sign-in in a terminal, with its link handed to the person's phone or browser | Interactive operations built; the link hand-off **not built** |
 | C9 | `run`: start, wait, output in one call | Built |
-| C10 | A long session picks up new tools (`notifications/tools/list_changed`) | **Not built** |
+| C10 | A long session picks up new tools (`notifications/tools/list_changed`) | Built (increment 352): the hub says `tools.listChanged` at initialize and keeps every open session by account (`mcp::service::Sessions`); turning an app's switches on or off on `/apps` tells that account's sessions, and a site change (offers shown or hidden) tells every session; a restart ends every session, and its client starts a new one and lists again. Proven by `identity::tests::tools_changed` over HTTP (an open stream hears it, the next list holds the new tools); in a real client, with C12 |
 | C11 | §10's acceptance: a fresh session asked to "check the disk space on <machine>" uses Devagotchi unprompted | Never run |
 | C12 | §11's acceptance: the evening's work through Devagotchi alone, no SSH, no Desktop Commander | Never run; needs C6, C7, C8, C10 |
 

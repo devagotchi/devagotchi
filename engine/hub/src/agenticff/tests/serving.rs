@@ -66,6 +66,7 @@ pub(crate) async fn hub_audited(
             offers: None,
             connections: None,
             routed: Default::default(),
+            sessions: Default::default(),
             push: None,
             boards: Arc::new(crate::agenticff::mcp::Boards::new(&config, store).unwrap()),
             config,

@@ -43,6 +43,9 @@ pub struct Hub {
     /// The machines this MCP session's calls were routed to (the service makes one `Hub`
     /// per session, `for_session`): what fills a new ticket's `machine` (P2c).
     pub routed: Arc<Mutex<Routed>>,
+    /// Every open MCP session, by account, shared by all of them: told when their tool list
+    /// changes (`super::service`, parity C10).
+    pub sessions: Arc<super::service::Sessions>,
 }
 
 /// The distinct machines one MCP session routed calls to, as named: two say there were more.

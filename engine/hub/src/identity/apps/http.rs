@@ -281,6 +281,8 @@ pub async fn identity_app_scopes_set(
         Ok(None) => return not_yours(),
         Err(error) => return store_failed(&error),
     }
+    // The switches decide the app's tool list: its open sessions list the tools again.
+    state.hub.sessions.tools_changed(Some(&subject.id));
     let now = Scopes::held("").switched(&input.scopes).list();
     let line = format!(
         "{name}: {}",

@@ -43,6 +43,7 @@ pub(crate) async fn local_accounts_hub()
             offers: None,
             connections: None,
             routed: Default::default(),
+            sessions: Default::default(),
             push: None,
             boards: Arc::new(
                 crate::agenticff::mcp::Boards::new(&config, accounts.store().clone()).unwrap(),
