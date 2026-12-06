@@ -16,6 +16,17 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Feedback: from your AI or the hub's page, sent by you (increment 351)
+
+- **`give_feedback`** and the hub's **`/feedback`** page are one action. Both give the
+  person a summary they read and edit: the hub's build, its machines by platform, and their own
+  calls for 7 days by tool, with how many failed.
+- **You send it.** The page's button opens the owner's feedback address with your title, your
+  words and the summary: a new GitHub issue by default, an email, or a web form. Neither the
+  tool nor the hub sends anything.
+- **The owner chooses where it goes** on `/admin` → Data and signals → Feedback. Empty means
+  the site's own GitHub issues.
+
 ### Telemetry: one anonymous report a day, from the hub alone (increment 350)
 
 - **What is sent.** Once a day the hub sends the project a report of counts and codes: the

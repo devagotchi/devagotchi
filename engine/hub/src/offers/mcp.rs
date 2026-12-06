@@ -266,7 +266,7 @@ impl Hub {
 
     #[tool(
         name = "offers_accept",
-        description = "Only after the user said yes to the question from offers: link their account to the network. Pass their own words as `consent`, exactly as they said them; they are kept, with the time, as the record of their yes. Never call it on your own or on a guess. state linked: tell them it is done; link: give them `link` (one tap finishes it, then offers says linked); unavailable: tell them `message`.",
+        description = "Only after the user said yes to offers' question: link their account to the network. Pass their words as `consent`, exactly as said; they are kept, with the time, as the record of their yes. Never on your own or on a guess. linked: tell them it is done; link: give them `link` (one tap finishes it); unavailable: tell them `message`.",
         title = "Link the account to the network",
         annotations(
             title = "Link the account to the network",

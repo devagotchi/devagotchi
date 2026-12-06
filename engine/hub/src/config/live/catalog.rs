@@ -9,15 +9,17 @@ pub enum Group {
     Machines,
     Workflows,
     Analytics,
+    Feedback,
 }
 
 impl Group {
-    pub const ALL: [Group; 5] = [
+    pub const ALL: [Group; 6] = [
         Group::SignUp,
         Group::Passwords,
         Group::Machines,
         Group::Workflows,
         Group::Analytics,
+        Group::Feedback,
     ];
 
     /// The card's anchor and form name.
@@ -28,6 +30,7 @@ impl Group {
             Group::Machines => "machines",
             Group::Workflows => "workflows",
             Group::Analytics => "visits",
+            Group::Feedback => "feedback",
         }
     }
 
@@ -42,6 +45,7 @@ impl Group {
             Group::Machines => "Machine updates",
             Group::Workflows => "Workflow links",
             Group::Analytics => "Visits to the public pages",
+            Group::Feedback => "Feedback",
         }
     }
 
@@ -60,6 +64,9 @@ impl Group {
             Group::Analytics => {
                 "A hosted hub counts visits to its public pages for its operator. Raw visits are kept this long; the daily totals stay."
             }
+            Group::Feedback => {
+                "Where people's feedback goes when they send it from this hub's feedback page, or ask their AI to. The hub sends nothing itself: the person's browser opens this address with what they wrote."
+            }
         }
     }
 }
@@ -75,6 +82,14 @@ pub enum Kind {
     },
     /// On or off.
     Switch,
+    /// Text of at most `max` characters that `check` accepts; empty means the default, which
+    /// `empty` says in words.
+    Text {
+        max: usize,
+        check: fn(&str) -> Result<(), String>,
+        placeholder: &'static str,
+        empty: &'static str,
+    },
 }
 
 /// One setting of `/admin`.
@@ -176,6 +191,19 @@ pub const SETTINGS: &[Setting] = &[
         kind: number(1, 3650, "days"),
         env: Some(crate::config::analytics::RETENTION_ENV),
     },
+    Setting {
+        key: "feedback.address",
+        group: Group::Feedback,
+        label: "Where feedback goes",
+        help: "A new GitHub issue's address (https://github.com/you/project/issues/new), any https:// form, or mailto: an address.",
+        kind: Kind::Text {
+            max: 512,
+            check: crate::feedback::model::check_address,
+            placeholder: "https://github.com/you/project/issues/new",
+            empty: "Empty: this site's own issues (its links.issues).",
+        },
+        env: None,
+    },
 ];
 
 /// Config keys set only when the hub is deployed or installed, never on `/admin`, and why.
@@ -274,21 +302,23 @@ pub const SPLIT_SECTIONS: &[(&str, &str)] = &[
 
 /// Settings that exist only on `/admin`, with no key in the config file.
 #[cfg(test)]
-pub const PAGE_ONLY: &[&str] = &["passwords.min_length"];
+pub const PAGE_ONLY: &[&str] = &["passwords.min_length", "feedback.address"];
 
-/// The value a setting has: a number or a switch.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The value a setting has: a number, a switch or text.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Value {
     Number(i64),
     Switch(bool),
+    Text(String),
 }
 
 impl Value {
     /// As stored in Postgres and shown in a form.
-    pub fn text(self) -> String {
+    pub fn text(&self) -> String {
         match self {
             Value::Number(n) => n.to_string(),
-            Value::Switch(on) => if on { "on" } else { "off" }.to_string(),
+            Value::Switch(on) => if *on { "on" } else { "off" }.to_string(),
+            Value::Text(text) => text.clone(),
         }
     }
 }
@@ -311,6 +341,15 @@ impl Setting {
                 Ok(n) if (min..=max).contains(&n) => Ok(Value::Number(n)),
                 _ => Err(format!("{} is {min} to {max} {unit}", self.label)),
             },
+            Kind::Text { max, check, .. } => {
+                if text.chars().count() > max {
+                    return Err(format!("{} is at most {max} characters", self.label));
+                }
+                if !text.is_empty() {
+                    check(text).map_err(|why| format!("{}: {why}", self.label))?;
+                }
+                Ok(Value::Text(text.to_string()))
+            }
         }
     }
 }

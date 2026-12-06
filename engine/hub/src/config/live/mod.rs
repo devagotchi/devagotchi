@@ -26,7 +26,7 @@ mod catalog;
 pub use catalog::*;
 
 /// The values in force for every setting in [`SETTINGS`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LiveSettings {
     pub starts_per_hour: u32,
     pub max_unsecured: u32,
@@ -36,6 +36,8 @@ pub struct LiveSettings {
     pub auto_update: bool,
     pub link_ttl_secs: u64,
     pub retention_days: u32,
+    /// Where feedback goes (`crate::feedback`); empty: the site's issues.
+    pub feedback_address: String,
 }
 
 impl LiveSettings {
@@ -64,6 +66,7 @@ impl LiveSettings {
             auto_update: machines.auto_update,
             link_ttl_secs: workflows.link_ttl_secs,
             retention_days: analytics.retention_days,
+            feedback_address: String::new(),
         }
     }
 
@@ -79,6 +82,7 @@ impl LiveSettings {
             "machines.auto_update" => Value::Switch(self.auto_update),
             "workflows.link_ttl_secs" => Value::Number(self.link_ttl_secs as i64),
             "analytics.retention_days" => Value::Number(self.retention_days.into()),
+            "feedback.address" => Value::Text(self.feedback_address.clone()),
             _ => return None,
         })
     }
@@ -90,6 +94,7 @@ impl LiveSettings {
         match (key, value) {
             ("tenancy.anonymous_connect", Value::Switch(on)) => self.anonymous_connect = on,
             ("machines.auto_update", Value::Switch(on)) => self.auto_update = on,
+            ("feedback.address", Value::Text(text)) => self.feedback_address = text,
             ("workflows.link_ttl_secs", Value::Number(n)) if n > 0 => self.link_ttl_secs = n as u64,
             (key, Value::Number(n)) => {
                 let Some(n) = as_u32(n) else { return false };
@@ -174,10 +179,10 @@ impl Live {
 
     /// The settings now.
     pub fn get(&self) -> LiveSettings {
-        *self
-            .0
+        self.0
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
     }
 
     pub fn replace(&self, settings: LiveSettings) {

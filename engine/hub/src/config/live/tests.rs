@@ -112,6 +112,32 @@ fn a_setting_takes_only_its_own_kind_inside_its_range() {
     let password = Setting::find("passwords.min_length").unwrap();
     assert!(password.parse("7").is_err(), "never fewer than 8");
     assert_eq!(password.parse("15"), Ok(Value::Number(15)));
+    let feedback = Setting::find("feedback.address").unwrap();
+    assert_eq!(
+        feedback.parse(""),
+        Ok(Value::Text(String::new())),
+        "empty is the default"
+    );
+    for good in [
+        "https://github.com/you/project/issues/new",
+        "mailto:you@example.com",
+    ] {
+        assert_eq!(feedback.parse(good), Ok(Value::Text(good.into())), "{good}");
+    }
+    for bad in [
+        "http://example.com/new",
+        "javascript:alert(1)",
+        "you@example.com",
+        "mailto:",
+        "https://",
+    ] {
+        assert!(feedback.parse(bad).is_err(), "{bad}");
+    }
+    assert!(
+        feedback
+            .parse(&format!("https://example.com/{}", "a".repeat(600)))
+            .is_err()
+    );
     for setting in SETTINGS {
         let defaults = Live::default().get();
         let value = defaults
@@ -119,11 +145,11 @@ fn a_setting_takes_only_its_own_kind_inside_its_range() {
             .unwrap_or_else(|| panic!("{} has no value", setting.key));
         assert_eq!(
             setting.parse(&value.text()),
-            Ok(value),
+            Ok(value.clone()),
             "{}'s default is in its own range",
             setting.key
         );
-        let mut changed = defaults;
+        let mut changed = defaults.clone();
         assert!(
             changed.set(setting.key, value),
             "{} can be set",
@@ -155,7 +181,7 @@ fn saved_values_apply_over_the_file_unless_the_file_or_environment_pinned_them()
     .map(|(k, v)| (k.to_string(), v.to_string()))
     .collect();
     let base = Live::default().get();
-    let live = base.with_saved(&saved, &pinned);
+    let live = base.clone().with_saved(&saved, &pinned);
     assert_eq!(
         live.starts_per_hour, base.starts_per_hour,
         "pinned by the file"

@@ -16,6 +16,7 @@ mod client_catalog;
 mod config;
 mod connections;
 pub mod extensions;
+mod feedback;
 mod identity;
 mod input;
 mod kernel;

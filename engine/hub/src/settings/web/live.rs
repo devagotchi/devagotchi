@@ -46,7 +46,7 @@ pub(crate) fn card(state: &AppState, group: Group) -> String {
         } else {
             String::new()
         };
-        match (setting.kind, value) {
+        match (setting.kind, &value) {
             (Kind::Number { min, max, unit }, Value::Number(n)) => fields.push_str(&format!(
                 "<label>{label}<input type=\"number\" name=\"{key}\" min=\"{min}\" max=\"{max}\" step=\"1\" value=\"{n}\" required{disabled}></label>\
 <p class=\"meta\">{unit}, {min} to {max}. {help}</p>{pinned_note}",
@@ -58,9 +58,19 @@ pub(crate) fn card(state: &AppState, group: Group) -> String {
                 "<label class=\"check\"><input type=\"checkbox\" name=\"{key}\" value=\"on\"{checked}{disabled}><span>{label}</span></label>\
 <p class=\"meta\">{help}</p>{pinned_note}",
                 key = escape(setting.key),
-                checked = if on { " checked" } else { "" },
+                checked = if *on { " checked" } else { "" },
                 label = escape(setting.label),
                 help = escape(setting.help),
+            )),
+            (Kind::Text { max, placeholder, empty, .. }, Value::Text(text)) => fields.push_str(&format!(
+                "<label>{label}<input type=\"text\" name=\"{key}\" maxlength=\"{max}\" value=\"{text}\" placeholder=\"{placeholder}\" autocomplete=\"off\" spellcheck=\"false\"{disabled}></label>\
+<p class=\"meta\">{help} {empty}</p>{pinned_note}",
+                label = escape(setting.label),
+                key = escape(setting.key),
+                text = escape(text),
+                placeholder = escape(placeholder),
+                help = escape(setting.help),
+                empty = escape(empty),
             )),
             _ => {}
         }
@@ -161,7 +171,7 @@ pub async fn save(
     let now = config.live();
     let changes: Vec<(String, String)> = values
         .into_iter()
-        .filter(|(setting, value)| now.get(setting.key) != Some(*value))
+        .filter(|(setting, value)| now.get(setting.key).as_ref() != Some(value))
         .map(|(setting, value)| (setting.key.to_string(), value.text()))
         .collect();
     if !changes.is_empty() {

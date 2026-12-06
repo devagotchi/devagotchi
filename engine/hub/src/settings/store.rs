@@ -240,6 +240,6 @@ impl Accounts {
 pub async fn apply_saved(config: &HubConfig, accounts: &Accounts) -> BridgeResult<LiveSettings> {
     let saved = accounts.hub_settings().await?;
     let settings = LiveSettings::from_config(config).with_saved(&saved, config.pinned());
-    config.live_handle().replace(settings);
+    config.live_handle().replace(settings.clone());
     Ok(settings)
 }
