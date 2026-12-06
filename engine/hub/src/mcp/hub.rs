@@ -168,7 +168,7 @@ impl Hub {
         &self,
         tool: &str,
         broker: &str,
-        mut body: RequestBody,
+        body: RequestBody,
         context: RequestContext<RoleServer>,
     ) -> Result<ResponseBody, Json<BridgeError>> {
         let subject = self.subject(&context)?;
