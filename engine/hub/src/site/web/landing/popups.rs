@@ -143,6 +143,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Stops a job. Disconnecting never does.",
             ),
             (
+                &["operation_hand_off"],
+                "A command's sign-in page, with its code, sent to your phone. Only a link the command printed.",
+            ),
+            (
                 &["list_processes", "kill_process"],
                 "Sees every process on the machine, busiest first, and stops one. Never the broker itself.",
             ),

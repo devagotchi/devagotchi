@@ -1,5 +1,6 @@
 //! A program waiting at a prompt, on a real broker: `operation_wait` answers when it waits,
 //! `operation_get` and `operation_list` say so with the prompt, and the answer typed in goes on.
+//! A CLI sign-in's page and code, in its output, are offered in the view (parity C8).
 
 use super::*;
 
@@ -124,4 +125,84 @@ async fn a_program_that_is_not_interactive_never_waits_at_a_prompt() {
         "the wait held until it ended: {waited:?}"
     );
     assert!(waited.interactive.is_none());
+}
+
+#[tokio::test]
+async fn a_cli_sign_in_offers_its_page_and_code_while_it_waits() {
+    let directory = tempfile::tempdir().unwrap();
+    #[cfg(unix)]
+    let (program, args) = shell(&[
+        "printf '! First copy your one-time code: ABCD-1234\nOpen https://github.com/login/device to sign in\n';",
+        "read x",
+    ]);
+    #[cfg(windows)]
+    let (program, args) = shell(&[
+        "echo",
+        "First copy your one-time code: ABCD-1234",
+        "&",
+        "echo",
+        "Open https://github.com/login/device to sign in",
+        "&",
+        "set",
+        "/p",
+        "x=",
+    ]);
+    let broker = open_broker(&directory, &[&program]);
+    let owner = Caller {
+        account: "local".into(),
+        client: "conversation-a".into(),
+    };
+    let id = broker
+        .start(StartInput {
+            idempotency_key: "sign-in".into(),
+            executable: program.display().to_string(),
+            args,
+            command: None,
+            shell: None,
+            cwd: None,
+            deadline_ms: 60_000,
+            interactive: Some(InteractiveInput {
+                mode: InputMode::Pipe,
+                cols: 80,
+                rows: 24,
+            }),
+            combined_output: false,
+            caller: Some(owner.clone()),
+        })
+        .unwrap()
+        .operation
+        .operation_id;
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let links = loop {
+        let got = broker.get(&id, Some(&owner)).unwrap();
+        let links = got.interactive.map(|i| i.links).unwrap_or_default();
+        if !links.is_empty() || std::time::Instant::now() > deadline {
+            break links;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    };
+    assert_eq!(
+        links,
+        [devagotchi_contracts::OfferedLink {
+            url: "https://github.com/login/device".into(),
+            code: Some("ABCD-1234".into()),
+            local: false,
+        }]
+    );
+    broker
+        .input(SendInput {
+            operation_id: id.clone(),
+            text: None,
+            keys: vec![Key::Enter, Key::CtrlD],
+            take_over: false,
+            caller: Some(owner.clone()),
+        })
+        .await
+        .unwrap();
+    let settled = settle(&broker, &id).await;
+    assert!(settled.state.terminal(), "{settled:?}");
+    assert!(
+        settled.interactive.unwrap().links.is_empty(),
+        "an ended program offers nothing"
+    );
 }

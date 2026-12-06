@@ -24,12 +24,14 @@ fn every_hub_tool_follows_the_pattern() {
 /// connections gateway's X4 (2026-12-03), after `connections` and `connection_call` were cut
 /// to make room (236 bytes). `connection_add` (agentic factory flow F4, 1,146 bytes) came in
 /// within it: the `machine` and `project` field docs every machine and board tool repeats, and
-/// its own words, were cut to make room.
+/// its own words, were cut to make room. `give_feedback` (parity A9) came in within it too, and
+/// `operation_hand_off` (parity C8): the lexicon tools' enum options were described twice, in
+/// the schema and in the description, and now only in the description.
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
-    tools: 94,
-    tools_bytes: 124_605,
+    tools: 96,
+    tools_bytes: 124_319,
     instructions_bytes: 1_958,
-    text_tokens: 31_640,
+    text_tokens: 31_568,
 };
 
 #[test]

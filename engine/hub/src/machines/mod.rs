@@ -46,6 +46,7 @@ pub mod devices;
 pub mod documents;
 pub mod downloads;
 pub mod files;
+pub mod handoff;
 pub mod history;
 pub(crate) mod http;
 pub mod join;

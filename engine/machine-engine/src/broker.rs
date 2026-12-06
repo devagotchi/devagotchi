@@ -142,8 +142,7 @@ pub fn is_directly_executable(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|metadata| platform::is_directly_executable(path, &metadata))
 }
 
-/// The platform's addition to "an executable regular file", for messages about a refused
-/// grant.
+/// The platform's addition to "an executable regular file", for messages about a refused grant.
 pub const EXECUTABLE_RULE: &str = platform::EXECUTABLE_RULE;
 
 impl Broker {
@@ -534,6 +533,7 @@ pub(crate) use remote::ControlPermit;
 mod files;
 mod history;
 mod input;
+mod links;
 mod listing;
 mod normalize;
 mod output;

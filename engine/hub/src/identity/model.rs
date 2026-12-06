@@ -191,6 +191,7 @@ pub const TOOLS: &[(&str, Needs)] = &[
     ("operation_resize", Switch(MachinesRun)),
     ("operation_heartbeat", Switch(MachinesRun)),
     ("operation_cancel", Switch(MachinesRun)),
+    ("operation_hand_off", Switch(MachinesRun)),
     ("list_processes", Switch(MachinesRun)),
     ("kill_process", Switch(MachinesRun)),
     ("read_url", Switch(MachinesRun)),

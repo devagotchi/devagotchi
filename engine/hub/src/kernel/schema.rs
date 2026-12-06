@@ -70,13 +70,13 @@ pub struct ResolveOutput {
 /// How a new entry starts.
 #[derive(Debug, Clone, Copy, Default, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in `lexicon_propose`'s description, so the tool list says it once:
+// proposed, a meaning you suggest that the person confirms; inconclusive, a phrase seen and not
+// understood yet, whose meaning may be empty; confirmed, the person said it in their own words.
 pub enum Start {
-    /// A meaning you suggest; the person confirms it.
     #[default]
     Proposed,
-    /// A phrase seen and not understood yet; meaning may be empty.
     Inconclusive,
-    /// The person said what it means, in their own words.
     Confirmed,
 }
 
@@ -109,24 +109,23 @@ pub struct ProposeInput {
 
 #[derive(Debug, Clone, Copy, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each action is told in `lexicon_review`'s description: list, the entries of one scope;
+// history, one entry's changes, oldest first; revise, new words for a live entry.
 pub enum Action {
-    /// The entries of one scope (`filter`: confirmed, reviewable or all).
     List,
-    /// One entry's changes, oldest first.
     History,
     Confirm,
     Dismiss,
     Retire,
     Delete,
-    /// New words for a live entry: `phrase`, `meaning`, `concepts`, `examples`.
     Revise,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// reviewable: every state but deleted.
 pub enum Which {
     Confirmed,
-    /// Every state but deleted.
     #[default]
     Reviewable,
     All,

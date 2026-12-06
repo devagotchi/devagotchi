@@ -96,7 +96,32 @@ pub struct InteractiveView {
     /// the answer with operation_input.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub awaiting_input: Option<String>,
+    /// Links the program's output asks a person to open (a sign-in page), oldest first, each
+    /// with the code the page asks for when the output says one. Read from the output each
+    /// time, never kept. Hand one to the person with `operation_hand_off`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<OfferedLink>,
 }
+
+/// A link an interactive program's output asks a person to open.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct OfferedLink {
+    /// The address, as printed (`https://github.com/login/device`).
+    pub url: String,
+    /// The code the output says to enter there (`ABCD-1234`), when it says one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+    /// The address is on the machine itself (`localhost`, `127.0.0.1`): a phone cannot open it,
+    /// so the program needs another way to sign in (`--device`, `--no-browser`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub local: bool,
+}
+
+/// The most links a view lists.
+pub const MOST_OFFERED_LINKS: usize = 3;
+/// The longest link a view lists; a longer one is left out.
+pub const LONGEST_OFFERED_LINK: usize = 2048;
 
 /// A named key: on a terminal, the bytes a terminal sends; on a pipe `enter` is a newline, `ctrl_c`
 /// and `ctrl_backslash` signal the program (Linux only) and `ctrl_d` closes its input.

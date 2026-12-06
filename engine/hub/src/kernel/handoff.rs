@@ -59,8 +59,7 @@ impl Step {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct HandoffInput {
-    /// The step: `status`, `preview`, `begin`, `export`, `complete`, `abort`, `mirror` or
-    /// `restore` (the description says what each does).
+    /// The step; the description says what each does.
     pub action: Step,
     /// Clyffy's lexicon as a `devagotchi.lexicon.bundle/1` (preview, export, mirror, restore),
     /// with `from: clyffy` and the `owner_id` that `status` gives.
@@ -169,7 +168,7 @@ async fn step(stored: &Stored, owner: &str, input: HandoffInput) -> Answer<Hando
 impl Hub {
     #[tool(
         name = "lexicon_handoff",
-        description = "Move this person's lexicon between this hub and Clyffy, one writer at a time. `status`: who holds it, its epoch and owner_id. `preview` (Clyffy's `bundle`): what a handover merges and what to settle first. `begin` stops this hub writing; `export` returns the merged lexicon; `complete` (`epoch`) hands it over; `abort` takes it back. `mirror` keeps a read-only copy here; `restore` returns it.",
+        description = "Move this person's lexicon between this hub and Clyffy, one writer at a time. `status`: who holds it, its epoch, owner_id. `preview` (Clyffy's `bundle`): what a handover merges, what to settle first. `begin` stops this hub writing; `export` gives the merged lexicon; `complete` (`epoch`) hands it over; `abort` takes it back. `mirror` keeps a read-only copy; `restore` returns it.",
         title = "Hand your words to Clyffy or take them back",
         annotations(
             title = "Hand your words to Clyffy or take them back",

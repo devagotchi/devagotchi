@@ -172,14 +172,38 @@ impl Hub {
         context: RequestContext<RoleServer>,
     ) -> Result<ResponseBody, Json<BridgeError>> {
         let subject = self.subject(&context)?;
-        body.set_caller(&Self::caller(&subject, &context));
         let operation_id = body.target();
+        let result = self.ask(&subject, tool, broker, body, &context).await;
+        let outcome = match &result {
+            Ok(_) => "ok".to_string(),
+            Err(Json(error)) => error.code.clone(),
+        };
+        let recorded_id = match &result {
+            Ok(ResponseBody::Start(output)) => output.operation.operation_id.clone(),
+            _ => operation_id,
+        };
+        self.record_completion(&subject, tool, broker, &recorded_id, &outcome)
+            .await;
+        result
+    }
+
+    /// Route `body` to `broker` for `subject` and return its answer, writing no audit line: for
+    /// a tool that records its own outcome once it has decided it (`operation_hand_off`).
+    pub(crate) async fn ask(
+        &self,
+        subject: &Subject,
+        tool: &str,
+        broker: &str,
+        mut body: RequestBody,
+        context: &RequestContext<RoleServer>,
+    ) -> Result<ResponseBody, Json<BridgeError>> {
+        body.set_caller(&Self::caller(subject, context));
         // An inspection waits at most its own bound, and its outcome (`inspection_timeout`,
         // `api_version`) is what the audit records.
         let inspection = matches!(body, RequestBody::BrokerCapabilities(_));
-        let result = match self.route(&subject, broker).await {
+        match self.route(subject, broker).await {
             Ok(route) => {
-                let sent = self.send_for_request(tool, &route, body, &context);
+                let sent = self.send_for_request(tool, &route, body, context);
                 let answer = async {
                     if inspection {
                         devagotchi_mcp::capabilities::response(sent).await
@@ -197,18 +221,7 @@ impl Hub {
                 }
             }
             Err(error) => Err(error),
-        };
-        let outcome = match &result {
-            Ok(_) => "ok".to_string(),
-            Err(Json(error)) => error.code.clone(),
-        };
-        let recorded_id = match &result {
-            Ok(ResponseBody::Start(output)) => output.operation.operation_id.clone(),
-            _ => operation_id,
-        };
-        self.record_completion(&subject, tool, broker, &recorded_id, &outcome)
-            .await;
-        result
+        }
     }
 }
 

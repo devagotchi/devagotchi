@@ -168,7 +168,7 @@ unannotated = [t["name"] for t in listed if not t.get("title") or not (
 check("every tool has a title and annotations", not unannotated, ", ".join(unannotated))
 broker_tools = ["approval_request", "approval_wait", "connection_add", "connection_call", "connections", "create_directory", "delete_file", "diagnostics_get", "dictionary_get", "edit_file", "email_send", "get_config", "get_file_info", "get_recent_tool_calls",
                 "get_usage_stats", "give_feedback", "kill_process", "lexicon_handoff", "lexicon_propose", "lexicon_resolve", "lexicon_review", "list_directory", "list_processes", "machine_add", "machine_inspect", "machine_update", "machines", "move_file", "operation_cancel", "operation_get", "operation_heartbeat", "operation_input",
-                "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_docx", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
+                "operation_hand_off", "operation_list", "operation_read", "operation_resize", "operation_start", "operation_wait", "read_docx", "read_file", "read_image", "read_multiple_files", "read_pdf", "read_url", "read_xlsx", "run", "search_files", "search_list", "search_read", "search_start", "search_stop", "set_config_value", "whoami",
                 "workflow_cancel", "workflow_list", "workflow_start", "workflow_status", "workflow_wait",
                 "write_file", "write_pdf", "edit_pdf", "write_xlsx", "edit_xlsx", "write_docx", "edit_docx"]
 board_tools = [t for t in tools if t.startswith("board_")]
@@ -343,6 +343,26 @@ if args.run_broker:
           f"mine elsewhere: {others_mine}")
     check("the conversation that started it types into it", not is_error and view.get("state") == "succeeded"
           and "got:hello" in text, f"{json.dumps(sent)[:120]} state={view.get('state')} output={text[:80]!r}")
+    # A CLI sign-in (parity C8): the page and code its output prints go to the person's phone,
+    # taken from the operation itself.
+    if os.name == "nt":
+        sign_in = ("'! First copy your one-time code: ABCD-1234'; "
+                   "'Open https://github.com/login/device to sign in'; $null = [Console]::In.ReadLine()")
+    else:
+        sign_in = ("echo '! First copy your one-time code: ABCD-1234'; "
+                   "echo 'Open https://github.com/login/device to sign in'; read x")
+    _, signing = interactive(sign_in, "pipe")
+    signing_id = signing.get("operation", {}).get("operation_id", "")
+    handed_error, handed = True, {}
+    for _ in range(100):
+        handed_error, handed = call("operation_hand_off", {"machine": args.run_broker, "operation_id": signing_id})
+        if not handed_error or handed.get("code") != "no_link":
+            break
+        time.sleep(0.2)
+    check("operation_hand_off sends the command's sign-in page and its code",
+          not handed_error and handed.get("host") == "github.com" and handed.get("code") == "ABCD-1234"
+          and "/machines/hand-off/ho_" in handed.get("page", ""), json.dumps(handed)[:300])
+    typed(signing_id, None, ["enter"])
     is_error, shell = interactive(show_size, "terminal")
     shell_id = shell.get("operation", {}).get("operation_id", "")
     # Resize only once the program is up: a shell starting up (Windows PowerShell on a slow

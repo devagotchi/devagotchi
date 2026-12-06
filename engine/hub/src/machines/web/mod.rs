@@ -24,6 +24,7 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(access::routes())
         .merge(crate::machines::http::routes())
+        .merge(crate::machines::handoff::web::routes())
         .route("/app/machines/{name}", get(machine::page))
         .route("/app/machines/{name}/update", post(machine::update))
         .route("/api/v1/machines", post(forms::add_json))
