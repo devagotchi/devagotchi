@@ -8,3 +8,4 @@ mod move_guest_refusals;
 mod providers;
 mod scoped_tools;
 mod scopes;
+mod tools_changed;

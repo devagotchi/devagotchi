@@ -62,6 +62,7 @@ async fn state_for(
             offers: None,
             connections: None,
             routed: Default::default(),
+            sessions: Default::default(),
         },
         issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: None,

@@ -213,11 +213,24 @@ impl ServerHandler for Hub {
 
     /// The MCP server's name and instructions are the site's (`site.json` `mcp`), so every
     /// AI client meets the hub under the name the site gives it.
+    /// A session its client initialized: kept by account, so a change to its tool list reaches
+    /// it (`super::service`).
+    async fn on_initialized(&self, context: rmcp::service::NotificationContext<RoleServer>) {
+        if let Some(subject) = context
+            .extensions
+            .get::<http::request::Parts>()
+            .and_then(|parts| parts.extensions.get::<crate::identity::Subject>())
+        {
+            self.sessions.opened(&subject.id, context.peer.clone());
+        }
+    }
+
     fn get_info(&self) -> rmcp::model::ServerConfig {
         let site = self.config.site();
         rmcp::model::ServerConfig::new(
             rmcp::model::ServerCapabilities::builder()
                 .enable_tools()
+                .enable_tool_list_changed()
                 .build(),
         )
         .with_server_info(site.mcp_info())

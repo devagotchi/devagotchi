@@ -149,6 +149,7 @@ pub(crate) async fn hosted_with_ingress(
                 .unwrap(),
             )),
             routed: Default::default(),
+            sessions: Default::default(),
         },
         issue_store: Arc::new(ingress),
         web: None,

@@ -16,6 +16,14 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### A long AI session picks up new tools (increment 352)
+
+- **The hub tells an open session when its tools change** (`notifications/tools/list_changed`,
+  announced at initialize as `tools.listChanged`). Turning an app's switches on or off on
+  `/apps` tells that app's sessions at once, and the site changing tells every session, so a
+  long conversation lists the tools again instead of working from the list it started with
+  (Desktop Commander parity C10, from the operator's 24 October session).
+
 ### Feedback: from your AI or the hub's page, sent by you (increment 351)
 
 - **`give_feedback`** and the hub's **`/feedback`** page are one action. Both give the

@@ -95,6 +95,7 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
             offers: None,
             connections: None,
             routed: Default::default(),
+            sessions: Default::default(),
             push: Some(push),
             boards: Arc::new(
                 crate::agenticff::mcp::Boards::new(&config, accounts.store().clone()).unwrap(),

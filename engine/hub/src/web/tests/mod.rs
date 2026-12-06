@@ -33,8 +33,7 @@ pub(crate) const SOCKET: &str = "/nonexistent/devagotchi-broker.sock";
 #[cfg(windows)]
 pub(crate) const SOCKET: &str = r"\\.\pipe\devagotchi-web-test-absent";
 
-/// A code the "authorization" step issued: the PKCE challenge it was bound to and the
-/// access token it buys.
+/// A code the "authorization" step issued: its PKCE challenge, and the access token it buys.
 pub(crate) struct Grant {
     pub(crate) challenge: String,
     pub(crate) token: String,
@@ -225,6 +224,7 @@ pub(crate) async fn world_with(
             offers: None,
             connections: None,
             routed: Default::default(),
+            sessions: Default::default(),
             push: Some(push),
             boards: Arc::new(Boards::new(&config, sessions.clone()).unwrap()),
             config,
