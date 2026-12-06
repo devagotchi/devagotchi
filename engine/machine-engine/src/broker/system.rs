@@ -91,7 +91,9 @@ impl Broker {
             | RequestBody::XlsxEdit(_)
             | RequestBody::DocxRead(_)
             | RequestBody::DocxWrite(_)
-            | RequestBody::DocxEdit(_) => (
+            | RequestBody::DocxEdit(_)
+            | RequestBody::FileChunkRead(_)
+            | RequestBody::FileChunkWrite(_) => (
                 "system request",
                 Err(BridgeError::new("internal_error", "not a system request")),
             ),

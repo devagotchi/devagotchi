@@ -46,10 +46,10 @@ pub(crate) struct Put<'a> {
 }
 
 /// A target that passed every check before a commit.
-struct Prepared {
-    shown: String,
-    exists: bool,
-    entry: checked::Entry,
+pub(super) struct Prepared {
+    pub(super) shown: String,
+    pub(super) exists: bool,
+    pub(super) entry: checked::Entry,
 }
 
 /// Replace through the held parent. Create uses a hard link so a concurrent new
@@ -88,50 +88,67 @@ fn replace(
         }
         file.sync_all()
             .map_err(|e| io_error(Op::Write, &shown, e))?;
-        scope.check()?;
-        entry
-            .parent
-            .verify()
-            .map_err(|e| io_error(Op::Read, &shown, e))?;
-        if create {
-            match entry
-                .parent
-                .handle
-                .hard_link(&temporary, &entry.parent.handle, &entry.name)
-            {
-                Ok(()) => {}
-                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                    return Err(appeared());
-                }
-                // FAT32, exFAT, some SMB and FUSE mounts and Android storage have no hard
-                // links: create the file itself, exclusively, so an existing one is still
-                // never replaced. A reader there can see it before its last byte lands.
-                Err(e) if links_unsupported(&e) => create_exclusive(entry, bytes, &shown)?,
-                Err(e) => return Err(io_error(Op::Create, &shown, e)),
-            }
-            let linked = entry.parent.path.join(&temporary);
-            busy::retry(Op::Delete, &linked, || {
-                entry.parent.handle.remove_file(&temporary)
-            })
-            .map_err(|e| io_error(Op::Delete, &linked.display().to_string(), e))?;
-        } else {
-            // The commit. Windows refuses it while another program holds the target without
-            // sharing deletion (`files/busy`); no handle of this call is open on the target.
-            busy::retry(Op::Replace, &entry.parent.path.join(&entry.name), || {
-                entry
-                    .parent
-                    .handle
-                    .rename(&temporary, &entry.parent.handle, &entry.name)
-            })
-            .map_err(|e| io_error(Op::Replace, &shown, e))?;
-        }
-        Ok(())
+        commit(scope, entry, &temporary, create, &mut || {
+            create_exclusive(entry, bytes, &shown)
+        })
     })();
     if written.is_err() {
         let _ = entry.parent.handle.remove_file(&temporary);
     }
     written?;
     Ok(file)
+}
+
+/// Move `finished`, a complete file beside the target in the held parent, into place: linked
+/// when `create` (so a file that appeared meanwhile is never replaced, and `finished` is then
+/// removed), else renamed over the target. On a filesystem with no hard links, `exclusive`
+/// creates the target itself. A refusal leaves `finished` where it is.
+pub(super) fn commit(
+    scope: &Scope<'_>,
+    entry: &checked::Entry,
+    finished: &std::ffi::OsStr,
+    create: bool,
+    exclusive: &mut dyn FnMut() -> BridgeResult<()>,
+) -> BridgeResult<()> {
+    let shown = entry.parent.path.join(&entry.name).display().to_string();
+    scope.check()?;
+    entry
+        .parent
+        .verify()
+        .map_err(|e| io_error(Op::Read, &shown, e))?;
+    if create {
+        match entry
+            .parent
+            .handle
+            .hard_link(finished, &entry.parent.handle, &entry.name)
+        {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                return Err(appeared());
+            }
+            // FAT32, exFAT, some SMB and FUSE mounts and Android storage have no hard
+            // links: create the file itself, exclusively, so an existing one is still
+            // never replaced. A reader there can see it before its last byte lands.
+            Err(e) if links_unsupported(&e) => exclusive()?,
+            Err(e) => return Err(io_error(Op::Create, &shown, e)),
+        }
+        let linked = entry.parent.path.join(finished);
+        busy::retry(Op::Delete, &linked, || {
+            entry.parent.handle.remove_file(finished)
+        })
+        .map_err(|e| io_error(Op::Delete, &linked.display().to_string(), e))?;
+    } else {
+        // The commit. Windows refuses it while another program holds the target without
+        // sharing deletion (`files/busy`); no handle of this call is open on the target.
+        busy::retry(Op::Replace, &entry.parent.path.join(&entry.name), || {
+            entry
+                .parent
+                .handle
+                .rename(finished, &entry.parent.handle, &entry.name)
+        })
+        .map_err(|e| io_error(Op::Replace, &shown, e))?;
+    }
+    Ok(())
 }
 
 fn appeared() -> BridgeError {
@@ -231,7 +248,7 @@ impl Scope<'_> {
     /// lands (inside the reach), an existing file refused when `existing` says so, the
     /// `expected_sha256` guard (`changed_since_read`; a file that does not exist matches no
     /// checksum), then the missing directories made. A refusal changes nothing.
-    fn prepare(
+    pub(super) fn prepare(
         &self,
         path: &str,
         create_dirs: bool,

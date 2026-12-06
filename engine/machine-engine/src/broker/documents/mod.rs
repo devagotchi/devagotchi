@@ -228,7 +228,9 @@ impl Broker {
             | RequestBody::SearchStart(_)
             | RequestBody::SearchRead(_)
             | RequestBody::SearchStop(_)
-            | RequestBody::SearchList(_) => (
+            | RequestBody::SearchList(_)
+            | RequestBody::FileChunkRead(_)
+            | RequestBody::FileChunkWrite(_) => (
                 "document request",
                 Err(BridgeError::new("internal_error", "not a document request")),
             ),

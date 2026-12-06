@@ -135,7 +135,10 @@ impl Broker {
             // A Word read or edit names no file beyond its input's.
             | FileOperation::DocxRead(_)
             | FileOperation::DocxEdit(_)
-            | FileOperation::SearchStart(_) => Ok(Named::default()),
+            | FileOperation::SearchStart(_)
+            // A chunk names only its own file.
+            | FileOperation::ChunkRead(_)
+            | FileOperation::ChunkWrite(_) => Ok(Named::default()),
         }
     }
 
@@ -312,9 +315,11 @@ impl Broker {
             | FileOperation::Edit(_)
             | FileOperation::Mkdir(_)
             | FileOperation::Move(_)
-            | FileOperation::Delete(_) => Err(denied(
+            | FileOperation::Delete(_)
+            | FileOperation::ChunkRead(_)
+            | FileOperation::ChunkWrite(_) => Err(denied(
                 "internal_error",
-                "a file operation of version 1 is not a job",
+                "a plain file operation is not a job",
             )),
         }
     }

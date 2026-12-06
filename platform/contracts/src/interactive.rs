@@ -281,6 +281,8 @@ impl crate::RequestBody {
                 Some(output) => format!("{} -> {output}", input.path),
                 None => input.path.clone(),
             },
+            Self::FileChunkRead(input) => input.path.clone(),
+            Self::FileChunkWrite(input) => input.path.clone(),
             Self::OperationList(_)
             | Self::OperationsChanged(_)
             | Self::ConfigGet(_)
@@ -328,7 +330,9 @@ impl crate::RequestBody {
             | Self::XlsxEdit(_)
             | Self::DocxRead(_)
             | Self::DocxWrite(_)
-            | Self::DocxEdit(_) => None,
+            | Self::DocxEdit(_)
+            | Self::FileChunkRead(_)
+            | Self::FileChunkWrite(_) => None,
         }
     }
 
@@ -370,7 +374,9 @@ impl crate::RequestBody {
             | Self::XlsxEdit(_)
             | Self::DocxRead(_)
             | Self::DocxWrite(_)
-            | Self::DocxEdit(_) => None,
+            | Self::DocxEdit(_)
+            | Self::FileChunkRead(_)
+            | Self::FileChunkWrite(_) => None,
         }
     }
 }

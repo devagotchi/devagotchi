@@ -59,6 +59,8 @@ impl FileOperation {
             // account grant, delete the destination with its own sha256 first, then move.
             Self::Move(v) => !v.overwrite && v.expected_sha256.as_deref().is_some_and(whole_sha),
             Self::Delete(v) => whole_sha(&v.expected_sha256),
+            // A new file is its own guard; replacing one needs its checksum.
+            Self::ChunkWrite(v) => v.expected_sha256.as_deref().is_none_or(whole_sha),
             Self::Edit(v) => !v.old_text.is_empty() && v.expected_replacements > 0,
             // A page image must name a new file; the broker refuses an existing one.
             Self::Read(_)
@@ -78,7 +80,8 @@ impl FileOperation {
             | Self::SearchStart(_)
             | Self::SearchRead(_)
             | Self::SearchStop(_)
-            | Self::SearchList(_) => true,
+            | Self::SearchList(_)
+            | Self::ChunkRead(_) => true,
         };
         if !guarded {
             return Err(BridgeError::new(

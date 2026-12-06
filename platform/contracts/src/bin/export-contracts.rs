@@ -1,16 +1,17 @@
 //! Export canonical Rust DTO schemas without opening a broker or journal.
 
 use devagotchi_contracts::{
-    BridgeError, BrokerCapabilities, CapabilitiesInput, ChangesInput, ConfigGetInput,
-    ConfigSetInput, ConfigView, DirectoryInput, DocumentRefusal, DocumentShown, DocumentWritten,
-    DocxContent, DocxEditInput, DocxReadInput, DocxWriteInput, FileContent, FileDeleteInput,
-    FileDeleted, FileEditInput, FileInfo, FileInfoInput, FileListInput, FileListing, FileMoveInput,
-    FileReadInput, FileSearchInput, FileWriteInput, FileWritten, GetInput, HeartbeatOutput,
-    InputSent, ListInput, OperationView, OperationsPage, OutputPage, PdfContent, PdfEditInput,
-    PdfReadInput, PdfWriteInput, ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage,
-    ReadInput, ResizeInput, Revision, SearchList, SearchListInput, SearchPage, SearchReadInput,
-    SearchResults, SearchStartInput, SearchStopInput, SendInput, StartInput, StartOutput,
-    UrlContent, UrlReadInput, WaitInput, XlsxContent, XlsxEditInput, XlsxReadInput, XlsxWriteInput,
+    BridgeError, BrokerCapabilities, CapabilitiesInput, ChangesInput, Chunk, ChunkReadInput,
+    ChunkWriteInput, ChunkWritten, ConfigGetInput, ConfigSetInput, ConfigView, DirectoryInput,
+    DocumentRefusal, DocumentShown, DocumentWritten, DocxContent, DocxEditInput, DocxReadInput,
+    DocxWriteInput, FileContent, FileDeleteInput, FileDeleted, FileEditInput, FileInfo,
+    FileInfoInput, FileListInput, FileListing, FileMoveInput, FileReadInput, FileSearchInput,
+    FileWriteInput, FileWritten, GetInput, HeartbeatOutput, InputSent, ListInput, OperationView,
+    OperationsPage, OutputPage, PdfContent, PdfEditInput, PdfReadInput, PdfWriteInput,
+    ProcessKillInput, ProcessKilled, ProcessListInput, ProcessPage, ReadInput, ResizeInput,
+    Revision, SearchList, SearchListInput, SearchPage, SearchReadInput, SearchResults,
+    SearchStartInput, SearchStopInput, SendInput, StartInput, StartOutput, UrlContent,
+    UrlReadInput, WaitInput, XlsxContent, XlsxEditInput, XlsxReadInput, XlsxWriteInput,
 };
 use schemars::{JsonSchema, generate::SchemaSettings};
 use serde_json::Value;
@@ -82,6 +83,10 @@ struct BrokerContracts {
     docx_content: DocxContent,
     docx_write_input: DocxWriteInput,
     docx_edit_input: DocxEditInput,
+    chunk_read_input: ChunkReadInput,
+    chunk: Chunk,
+    chunk_write_input: ChunkWriteInput,
+    chunk_written: ChunkWritten,
     document_shown: DocumentShown,
     document_written: DocumentWritten,
     document_refusal: DocumentRefusal,

@@ -15,11 +15,13 @@ use serde::{Deserialize, Serialize};
 /// - 3 ([`REMOTE_FILE_ACCESS_XLSX`]): the Excel jobs (`read_xlsx`, `write_xlsx`, `edit_xlsx`);
 /// - 4 ([`REMOTE_FILE_ACCESS_DOCX`]): the Word jobs (`read_docx`, `write_docx`, `edit_docx`);
 /// - 5 ([`REMOTE_FILE_ACCESS_DOCUMENT_FILES`]): `read_file` and `get_file_info` on a `.pdf`,
-///   `.xlsx` or `.docx`, which run in the render child (DOC7).
+///   `.xlsx` or `.docx`, which run in the render child (DOC7);
+/// - 6 ([`REMOTE_FILE_ACCESS_CHUNKS`]): a whole file read and written in chunks, for the hub's
+///   `file_copy` and its download and upload links (parity C7).
 ///
 /// A hub sends an invocation only to a broker whose version is at least
 /// [`FileInvocation::version`], so an older link never receives a shape it cannot parse.
-pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_DOCUMENT_FILES;
+pub const REMOTE_FILE_ACCESS_VERSION: u32 = REMOTE_FILE_ACCESS_CHUNKS;
 /// The first remote file access version: every broker that answers file capabilities speaks it.
 pub const REMOTE_FILE_ACCESS_FIRST: u32 = 1;
 /// The version that adds document jobs (PDF) and search sessions.
@@ -32,6 +34,8 @@ pub const REMOTE_FILE_ACCESS_DOCX: u32 = 4;
 /// `get_file_info`): a broker that speaks 4 would answer a PDF's bytes as base64, and could not
 /// parse `as` or `range`.
 pub const REMOTE_FILE_ACCESS_DOCUMENT_FILES: u32 = 5;
+/// The version that reads and writes a file in chunks (`file_chunk_read`, `file_chunk_write`).
+pub const REMOTE_FILE_ACCESS_CHUNKS: u32 = 6;
 /// The broker's answer to `search_list` under an account grant when the account holds no
 /// search there: a list with no root names no path to admit, so the hub answers it as the
 /// empty list it is.
@@ -74,6 +78,9 @@ pub enum FileOperation {
     SearchRead(SearchReadInput),
     SearchStop(SearchStopInput),
     SearchList(SearchListInput),
+    // Version 6 (`REMOTE_FILE_ACCESS_CHUNKS`): a whole file in chunks.
+    ChunkRead(ChunkReadInput),
+    ChunkWrite(ChunkWriteInput),
 }
 impl FileOperation {
     pub fn from_request(request: RequestBody) -> BridgeResult<Self> {
@@ -108,6 +115,8 @@ impl FileOperation {
                 Ok(Self::SearchStop(SearchStopInput { caller: None, ..v }))
             }
             RequestBody::SearchList(_) => Ok(Self::SearchList(SearchListInput { caller: None })),
+            RequestBody::FileChunkRead(v) => Ok(Self::ChunkRead(v)),
+            RequestBody::FileChunkWrite(v) => Ok(Self::ChunkWrite(v)),
             other => Err(invalid(format!("not a file operation: {}", other.target()))),
         }
     }
@@ -135,6 +144,8 @@ impl FileOperation {
             Self::SearchRead(v) => RequestBody::SearchRead(v),
             Self::SearchStop(v) => RequestBody::SearchStop(v),
             Self::SearchList(v) => RequestBody::SearchList(v),
+            Self::ChunkRead(v) => RequestBody::FileChunkRead(v),
+            Self::ChunkWrite(v) => RequestBody::FileChunkWrite(v),
         }
     }
     pub fn action(&self) -> GrantAction {
@@ -148,7 +159,8 @@ impl FileOperation {
             | Self::SearchStop(_)
             | Self::SearchList(_)
             | Self::XlsxRead(_)
-            | Self::DocxRead(_) => GrantAction::FileRead,
+            | Self::DocxRead(_)
+            | Self::ChunkRead(_) => GrantAction::FileRead,
             // A page image is a new file: drawing one writes.
             Self::PdfRead(v) if v.page_image.is_none() => GrantAction::FileRead,
             Self::Write(_)
@@ -162,7 +174,8 @@ impl FileOperation {
             | Self::XlsxWrite(_)
             | Self::XlsxEdit(_)
             | Self::DocxWrite(_)
-            | Self::DocxEdit(_) => GrantAction::FileWrite,
+            | Self::DocxEdit(_)
+            | Self::ChunkWrite(_) => GrantAction::FileWrite,
         }
     }
     /// Every path the input names, checked against the grant before admission. What a named
@@ -209,6 +222,17 @@ impl FileOperation {
                 .collect(),
             Self::SearchStart(v) => vec![&v.path],
             Self::SearchRead(_) | Self::SearchStop(_) | Self::SearchList(_) => Vec::new(),
+            Self::ChunkRead(v) => vec![&v.path],
+            Self::ChunkWrite(v) => vec![&v.path],
+        }
+    }
+    /// Whether the broker runs this as a job (a document in its render child, a search
+    /// session) rather than one call on the file system: every operation past version 1 but
+    /// the chunks, which are plain reads and writes.
+    pub fn is_job(&self) -> bool {
+        match self {
+            Self::ChunkRead(_) | Self::ChunkWrite(_) => false,
+            other => other.version() > REMOTE_FILE_ACCESS_FIRST,
         }
     }
     /// The remote file access version a broker needs to run this operation.
@@ -234,6 +258,7 @@ impl FileOperation {
             | Self::SearchList(_) => REMOTE_FILE_ACCESS_JOBS,
             Self::XlsxRead(_) | Self::XlsxWrite(_) | Self::XlsxEdit(_) => REMOTE_FILE_ACCESS_XLSX,
             Self::DocxRead(_) | Self::DocxWrite(_) | Self::DocxEdit(_) => REMOTE_FILE_ACCESS_DOCX,
+            Self::ChunkRead(_) | Self::ChunkWrite(_) => REMOTE_FILE_ACCESS_CHUNKS,
         }
     }
     /// How long past the IPC deadline its answer may take: a document job holds for its
@@ -263,7 +288,9 @@ impl FileOperation {
             | Self::SearchStart(_)
             | Self::SearchRead(_)
             | Self::SearchStop(_)
-            | Self::SearchList(_) => std::time::Duration::ZERO,
+            | Self::SearchList(_)
+            | Self::ChunkRead(_)
+            | Self::ChunkWrite(_) => std::time::Duration::ZERO,
         }
     }
 }

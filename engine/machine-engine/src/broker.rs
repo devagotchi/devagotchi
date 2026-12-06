@@ -278,7 +278,9 @@ impl Broker {
             | RequestBody::FileMkdir(_)
             | RequestBody::FileMove(_)
             | RequestBody::FileDelete(_)
-            | RequestBody::FileSearch(_)) => self.on_files(request).await,
+            | RequestBody::FileSearch(_)
+            | RequestBody::FileChunkRead(_)
+            | RequestBody::FileChunkWrite(_)) => self.on_files(request).await,
             request @ (RequestBody::ConfigGet(_)
             | RequestBody::ConfigSet(_)
             | RequestBody::ProcessList(_)
