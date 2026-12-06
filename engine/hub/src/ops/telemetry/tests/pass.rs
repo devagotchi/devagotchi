@@ -87,7 +87,10 @@ async fn the_chain_becomes_yesterdays_report_sent_only_a_day_after_the_first_sta
     );
     assert_eq!(kept[0].endpoint.as_deref(), Some(url.as_str()));
 
-    let again = service::pass_with(Status::On, &config, &audit, &http, tomorrow + 3600)
+    // Later the same UTC day, never the next: an hour later crosses midnight when the test runs
+    // in a day's last hour, and the next day rightly has a report of its own.
+    let later = tomorrow - tomorrow % DAY + DAY - 1;
+    let again = service::pass_with(Status::On, &config, &audit, &http, later)
         .await
         .unwrap();
     assert!(again.sent.is_empty() && again.made.is_none(), "{again:?}");
