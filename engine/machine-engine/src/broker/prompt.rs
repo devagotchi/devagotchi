@@ -103,6 +103,17 @@ static ESCAPES: LazyLock<(Regex, Regex)> = LazyLock::new(|| {
     )
 });
 
+/// `output` as a person reads it: terminal escapes removed, a cursor move a line break, and a
+/// carriage return the end of a line.
+pub(super) fn plain(output: &str) -> String {
+    let (rows, escapes) = &*ESCAPES;
+    let text = rows.replace_all(output, "\n");
+    escapes
+        .replace_all(&text, "")
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+}
+
 /// The prompt `output` ends at, as its line, when it ends at one: `None` otherwise.
 pub(super) fn waiting_at(output: &str) -> Option<String> {
     let start = output
@@ -144,6 +155,20 @@ pub(super) enum AtPrompt {
 }
 
 impl Operation {
+    /// The end of the output, at least [`TAIL_CHARS`] of it when there is that much.
+    fn tail(&self) -> String {
+        let mut tail: Vec<&str> = Vec::new();
+        let mut chars = 0;
+        for frame in self.record.frames.iter().rev() {
+            tail.push(&frame.text);
+            chars += frame.text.len();
+            if chars >= TAIL_CHARS {
+                break;
+            }
+        }
+        tail.into_iter().rev().collect()
+    }
+
     /// Whether this operation waits at a prompt at `now`.
     pub(super) fn at_prompt(&self, now: Instant) -> AtPrompt {
         let view = &self.record.view;
@@ -158,32 +183,27 @@ impl Operation {
         ) else {
             return AtPrompt::No;
         };
-        let mut tail: Vec<&str> = Vec::new();
-        let mut chars = 0;
-        for frame in self.record.frames.iter().rev() {
-            tail.push(&frame.text);
-            chars += frame.text.len();
-            if chars >= TAIL_CHARS {
-                break;
-            }
-        }
-        let output: String = tail.into_iter().rev().collect();
-        match waiting_at(&output) {
+        match waiting_at(&self.tail()) {
             None => AtPrompt::No,
             Some(_) if now < heard + PROMPT_QUIET => AtPrompt::Soon(heard + PROMPT_QUIET),
             Some(prompt) => AtPrompt::Yes(prompt),
         }
     }
 
-    /// The view an answer shows: the kept record, with whether it waits at a prompt now. The
-    /// journal never keeps this; it is read from the output each time.
+    /// The view an answer shows: the kept record, with whether it waits at a prompt now and,
+    /// while it runs, the links its output asks a person to open (`links.rs`). The journal
+    /// never keeps these; they are read from the output each time.
     pub(super) fn shown(&self) -> OperationView {
         let mut view = self.record.view.clone();
+        let running = matches!(view.state, OperationState::Running);
         if let Some(interactive) = &mut view.interactive {
             interactive.awaiting_input = match self.at_prompt(Instant::now()) {
                 AtPrompt::Yes(prompt) => Some(prompt),
                 AtPrompt::No | AtPrompt::Soon(_) => None,
             };
+            if running {
+                interactive.links = super::links::offered(&plain(&self.tail()));
+            }
         }
         view
     }

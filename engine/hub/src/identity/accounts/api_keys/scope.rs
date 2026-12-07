@@ -100,7 +100,7 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         "get_recent_tool_calls" | "get_usage_stats" | "diagnostics_get" => Scope::MachinesRead,
         "run" | "operation_start" | "operation_cancel" => Scope::MachinesRun,
         "operation_input" | "operation_resize" | "operation_heartbeat" => Scope::MachinesRun,
-        "kill_process" | "read_url" => Scope::MachinesRun,
+        "kill_process" | "read_url" | "operation_hand_off" => Scope::MachinesRun,
         "set_config_value" => Scope::MachinesManage,
         "machine_add" | "machine_update" | "workflow_list" | "workflow_start"
         | "workflow_status" | "workflow_wait" | "workflow_cancel" => Scope::MachinesManage,

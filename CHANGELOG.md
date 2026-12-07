@@ -16,6 +16,19 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### A command's sign-in page, sent to your phone (increment 354)
+
+- **CLI sign-ins finish without SSH.** When a command run interactively prints a page to open
+  and a code (`gh auth login`, `az login --use-device-code`, `wrangler login`), the operation's
+  view lists it, and `operation_hand_off` sends it to your phone. The page shows the site's
+  name first, then the code, then Open.
+- **Only a link the command printed.** The hub takes it from the operation's own output, never
+  from what the AI says, so an AI cannot send you an address of its choosing. A link to the
+  machine's own `localhost` is refused with how to sign in by device code instead. "I did not
+  ask for this" is on the page and on the record.
+- The tool list stays inside its budget, now lowered: the lexicon tools' options were described
+  twice.
+
 ### A long AI session picks up new tools (increment 352)
 
 - **The hub tells an open session when its tools change** (`notifications/tools/list_changed`,

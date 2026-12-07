@@ -1585,6 +1585,13 @@
           "description": "Whether `operation_input` can still reach the program.",
           "type": "boolean"
         },
+        "links": {
+          "description": "Links the program's output asks a person to open (a sign-in page), oldest first, each\nwith the code the page asks for when the output says one. Read from the output each\ntime, never kept. Hand one to the person with `operation_hand_off`.",
+          "items": {
+            "$ref": "#/$defs/OfferedLink"
+          },
+          "type": "array"
+        },
         "mode": {
           "$ref": "#/$defs/InputMode"
         },
@@ -1682,6 +1689,31 @@
           "type": "string"
         }
       ]
+    },
+    "OfferedLink": {
+      "additionalProperties": false,
+      "description": "A link an interactive program's output asks a person to open.",
+      "properties": {
+        "code": {
+          "description": "The code the output says to enter there (`ABCD-1234`), when it says one.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "local": {
+          "description": "The address is on the machine itself (`localhost`, `127.0.0.1`): a phone cannot open it,\nso the program needs another way to sign in (`--device`, `--no-browser`).",
+          "type": "boolean"
+        },
+        "url": {
+          "description": "The address, as printed (`https://github.com/login/device`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "type": "object"
     },
     "OperationState": {
       "enum": [

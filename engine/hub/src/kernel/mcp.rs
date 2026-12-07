@@ -194,7 +194,7 @@ impl Hub {
 impl Hub {
     #[tool(
         name = "dictionary_get",
-        description = "Read the dictionary this hub ships: the boundaries a product is split into (identity, admin, messaging, AI) and the stacks a repository is built with, each with its canonical name, aliases, definition and sources. With `concept`, that concept; with `phrase`, the concepts it names and the rules that tell its meanings apart; with neither, every concept.",
+        description = "The dictionary this hub ships: a product's boundaries (identity, admin, messaging, AI) and the stacks a repository is built with, each with its name, aliases, definition and sources. `concept`: that one; `phrase`: the concepts it names and the rules telling its meanings apart; neither: every concept.",
         title = "Read the dictionary",
         annotations(
             title = "Read the dictionary",
@@ -220,7 +220,7 @@ impl Hub {
 
     #[tool(
         name = "lexicon_resolve",
-        description = "What a phrase means to this person: their project's confirmed meaning first, then their own, then the dictionary's rules and concepts. Give `phrase` (with the sentence it was said in as `context`, which picks between meanings) for one answer, or `text` to find every known phrase in it. An `ask` outcome carries the question only the person can answer; ask it as written.",
+        description = "What a phrase means to this person: their project's confirmed meaning, then their own, then the dictionary's. Give `phrase` (and the sentence it was in as `context`, which picks between meanings), or `text` to find every known phrase in it. An `ask` outcome carries a question only the person can answer; ask it as written.",
         title = "Resolve a phrase",
         annotations(
             title = "Resolve a phrase",
@@ -242,7 +242,7 @@ impl Hub {
 
     #[tool(
         name = "lexicon_propose",
-        description = "Add a phrase to this person's words (or their project's, with `project_id`). `start`: `proposed` (default; a meaning you suggest, confirmed with lexicon_review), `inconclusive` (a phrase you did not understand; meaning may be empty) or `confirmed` (only when the person said what it means in their own words). One live entry per phrase in a scope. Resending a `request_id` returns the first answer.",
+        description = "Add a phrase to this person's words (or their project's, with `project_id`). `start`: `proposed` (default; your meaning, confirmed with lexicon_review), `inconclusive` (not understood; meaning may be empty) or `confirmed` (only when the person said its meaning in their own words). One live entry per phrase in a scope. A resent `request_id` returns the first answer.",
         title = "Add a phrase",
         annotations(
             title = "Add a phrase",
@@ -288,7 +288,7 @@ impl Hub {
 
     #[tool(
         name = "lexicon_review",
-        description = "Review this person's words (or their project's, with `project_id`). `list` gives entries (`filter`: confirmed, reviewable (default) or all), `history` one entry's changes. `confirm` (once the person agrees), `dismiss`, `retire` (old text still resolves), `delete` and `revise` change one: name its `id`, the `expected_revision` you read and a fresh `request_id`.",
+        description = "Review this person's words (or their project's, with `project_id`). `list` (`filter`: confirmed, reviewable (default) or all), `history` of one entry. `confirm` (once the person agrees), `dismiss`, `retire` (old text still resolves), `delete` and `revise` change one: give its `id`, the `expected_revision` you read and a fresh `request_id`.",
         title = "Review your words",
         annotations(
             title = "Review your words",

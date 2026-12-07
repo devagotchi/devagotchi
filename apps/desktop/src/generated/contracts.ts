@@ -1139,6 +1139,12 @@ export interface InteractiveView {
    * Whether `operation_input` can still reach the program.
    */
   input_open: boolean;
+  /**
+   * Links the program's output asks a person to open (a sign-in page), oldest first, each
+   * with the code the page asks for when the output says one. Read from the output each
+   * time, never kept. Hand one to the person with `operation_hand_off`.
+   */
+  links?: OfferedLink[];
   mode: InputMode;
   rows: number;
   /**
@@ -1146,6 +1152,24 @@ export interface InteractiveView {
    * wait or take it over. Absent when nobody holds it.
    */
   writer_until_ms?: number | null;
+}
+/**
+ * A link an interactive program's output asks a person to open.
+ */
+export interface OfferedLink {
+  /**
+   * The code the output says to enter there (`ABCD-1234`), when it says one.
+   */
+  code?: string | null;
+  /**
+   * The address is on the machine itself (`localhost`, `127.0.0.1`): a phone cannot open it,
+   * so the program needs another way to sign in (`--device`, `--no-browser`).
+   */
+  local?: boolean;
+  /**
+   * The address, as printed (`https://github.com/login/device`).
+   */
+  url: string;
 }
 export interface ListInput {
   /**

@@ -139,6 +139,7 @@ impl Broker {
                     input_open: true,
                     writer_until_ms: None,
                     awaiting_input: None,
+                    links: Vec::new(),
                 }),
         };
         let record = JournalOperation {

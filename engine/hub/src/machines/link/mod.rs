@@ -109,6 +109,8 @@ struct RefusalLog {
 }
 
 pub struct Links {
+    /// Sign-in pages sent to people's phones (`crate::machines::handoff`, parity C8).
+    pub(crate) handoffs: crate::machines::handoff::HandOffs,
     config: Arc<HubConfig>,
     devices: Arc<Devices>,
     audit: Arc<Audit>,
@@ -213,6 +215,7 @@ pub fn random<const N: usize>() -> [u8; N] {
 impl Links {
     pub fn new(config: Arc<HubConfig>, devices: Arc<Devices>, audit: Arc<Audit>) -> Self {
         Self {
+            handoffs: Default::default(),
             config,
             devices,
             audit,

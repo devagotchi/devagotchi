@@ -14,7 +14,7 @@ use crate::mcp::Hub;
 impl Hub {
     #[tool(
         name = "board_settings",
-        description = "Name a project's repo (an https URL) and its environments (1 to 20 lowercase names) once, on its board: new tickets then carry the repo, and a ticket's environment must be one of them. With neither given, returns the board's settings. For the account that owns the board (and its AI), or a person granted on a shared board; refused as not_owner otherwise, invalid_settings with what to fix in next.",
+        description = "Name a project's repo (an https URL) and environments (1 to 20 lowercase names) once, on its board: new tickets carry the repo, and a ticket's environment must be one of them. With neither, returns the settings. For the board's owner (and its AI) or a person granted on a shared board; else not_owner. invalid_settings says what to fix in next.",
         title = "A board's repo and environments",
         annotations(
             title = "A board's repo and environments",
@@ -69,7 +69,7 @@ impl Hub {
 
     #[tool(
         name = "board_bind",
-        description = "Make this account's own board for a project on this hub (or find it: binding again is harmless), so `project` works in every board_* tool from any of the account's machines. A free account holds one project here. Refused as not_offered on a hub that only serves configured boards, name_taken when the name is a shared board you already reach, plan_limit at the limit.",
+        description = "Make this account's own board for a project on this hub (binding again is harmless), so `project` works in every board_* tool from any of its machines. A free account holds one. Refused: not_offered where the hub serves only configured boards, name_taken for a shared board you reach, plan_limit at the limit.",
         title = "Bind a project to this account's board",
         annotations(
             title = "Bind a project to this account's board",
