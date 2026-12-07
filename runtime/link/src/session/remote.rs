@@ -52,7 +52,12 @@ fn check(origin: Option<&GrantOrigin>, wire: &RemoteWireRequest) -> BridgeResult
         | RemoteRequest::ExecuteFiles { authority, .. }
         | RemoteRequest::Refresh { authority } => Some(&authority.binding.origin),
         RemoteRequest::Interrupt { notice } => Some(&notice.origin),
-        RemoteRequest::Capabilities {} | RemoteRequest::FileCapabilities {} => None,
+        // A root step names its hub in the statement the root helper checks, under the hub's
+        // signature (root steps, C6); it carries no grant origin.
+        RemoteRequest::Capabilities {}
+        | RemoteRequest::FileCapabilities {}
+        | RemoteRequest::RootHelper {}
+        | RemoteRequest::RootStep { .. } => None,
     };
     if supplied.is_some_and(|supplied| supplied != origin) {
         return Err(BridgeError::new(

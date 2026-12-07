@@ -10,6 +10,7 @@ pub(crate) use control::ControlPermit;
 mod files;
 mod observation;
 mod process;
+mod root;
 pub(super) use clock::AuthorityClock;
 pub(super) use clock::watch_expiry;
 
@@ -179,6 +180,8 @@ impl Broker {
                 self.remote_observe(observation, request).await
             }
             RemoteRequest::Interrupt { notice } => self.interrupt_authority(notice),
+            RemoteRequest::RootHelper {} => self.root_helper_facts().await,
+            RemoteRequest::RootStep { step, wait_ms } => self.root_step(step, wait_ms).await,
             RemoteRequest::Control {
                 control,
                 client,

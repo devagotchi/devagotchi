@@ -159,3 +159,83 @@ fn the_child_these_tests_start() {
         other => panic!("{MODE}={other} is not a child mode"),
     }
 }
+
+/// A root step's child: `/bin/sh`, there on Linux and macOS.
+#[cfg(unix)]
+mod tail {
+    use super::super::tail::{TailChild, run_tail};
+    use std::ffi::OsString;
+    use std::path::Path;
+    use std::time::Duration;
+
+    async fn sh(script: &str, deadline: Duration, kept: usize) -> super::super::tail::Ended {
+        let args = [OsString::from("-c"), OsString::from(script)];
+        let env = [
+            (OsString::from("PATH"), OsString::from("/usr/bin:/bin")),
+            (OsString::from("HOME"), OsString::from("/root")),
+        ];
+        run_tail(TailChild {
+            program: Path::new("/bin/sh"),
+            args: &args,
+            env: &env,
+            cwd: Path::new("/"),
+            deadline,
+            kept,
+        })
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn output_keeps_its_order_and_the_exit_code_its_value() {
+        let ended = sh(
+            "echo 1; echo 2 >&2; echo 3; echo 4 >&2; exit 7",
+            Duration::from_secs(30),
+            1024,
+        )
+        .await;
+        assert_eq!(String::from_utf8(ended.output).unwrap(), "1\n2\n3\n4\n");
+        assert_eq!(ended.code, Some(7));
+        assert!(!ended.timed_out && !ended.truncated);
+    }
+
+    #[tokio::test]
+    async fn only_the_given_environment_and_directory() {
+        let ended = sh("echo $HOME:$USER:$(pwd)", Duration::from_secs(30), 1024).await;
+        assert_eq!(String::from_utf8(ended.output).unwrap(), "/root::/\n");
+        assert_eq!(ended.code, Some(0));
+    }
+
+    #[tokio::test]
+    async fn the_tail_is_kept() {
+        let ended = sh(
+            "i=0; while [ $i -lt 3000 ]; do echo line$i; i=$((i+1)); done",
+            Duration::from_secs(30),
+            100,
+        )
+        .await;
+        let output = String::from_utf8(ended.output).unwrap();
+        assert!(ended.truncated);
+        assert_eq!(output.len(), 100);
+        assert!(output.ends_with("line2999\n"), "{output}");
+    }
+
+    #[tokio::test]
+    async fn the_deadline_ends_the_child_and_what_it_started() {
+        let started = std::time::Instant::now();
+        let ended = sh(
+            "echo begun; sleep 30 & sleep 30; echo never",
+            Duration::from_millis(500),
+            1024,
+        )
+        .await;
+        assert!(ended.timed_out);
+        assert_eq!(ended.code, None);
+        assert_eq!(String::from_utf8(ended.output).unwrap(), "begun\n");
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+}

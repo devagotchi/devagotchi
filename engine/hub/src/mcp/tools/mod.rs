@@ -7,7 +7,7 @@ use super::Hub;
 
 mod access;
 mod access_caller;
-pub(super) use access_caller::AccessCaller;
+pub(crate) use access_caller::AccessCaller;
 mod machines;
 
 pub(super) const ACCESS_INSTRUCTIONS: &str = "Machine access: machines_list and capabilities_list, then request_access with a stable request_id and a reason of at least 20 characters; wait_for_access reads the decision and my_grants your terms. A pending request or a grant is not an execution permit, and unavailable confinement is resolved before running. Never ask for secrets.";

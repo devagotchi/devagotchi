@@ -6,6 +6,7 @@
 //! In the hub's Postgres (migration 0026, Postgres only): `machine_devices` (each machine's
 //! name, key, owner, revocation) and `machine_enroll_codes` (one-time join codes, as SHA-256).
 //! People's phones (`push_subscriptions`) are `crate::notify`'s. Nothing in the state directory.
+//! `machine_root_steps` and the root-step key are `root_steps`'.
 //!
 //! # Serves
 //!
@@ -26,6 +27,8 @@
 //!   to them (`history`, from the audit); `machine_router` puts the routers here together.
 //! - `operation_heartbeat`: account-backed renewal of an existing interactive admission;
 //!   the local adapter has no hosted grant authority to renew.
+//! - Root steps (`root_steps`): `run` with `as_root`, approved with a passkey on
+//!   `/machines/root-steps/{id}`, run once by the machine's root helper (parity C6).
 //! - Pages: Machines and a machine's page (`crate::machines::web::forms`, `crate::machines::web::machine`).
 //!
 //! # Settings
@@ -55,6 +58,7 @@ mod manage;
 pub mod model;
 mod operations;
 pub mod readiness;
+pub mod root_steps;
 mod routes;
 pub mod run;
 pub mod search;

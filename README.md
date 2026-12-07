@@ -266,7 +266,7 @@ Those are historical local-adapter results. The separate Site reference MCP targ
 | `operation_wait` | Wait until an operation finishes or prints, without polling |
 | `operation_get` | Read the job's observed state and exact request |
 | `operation_read` | Read retained output after a caller-owned cursor |
-| `operation_cancel` | Explicitly request cancellation of an admitted job |
+| `operation_cancel` | Stop a job |
 | `operation_input` | Type into a job started with `interactive` (a prompt, a REPL, a sign-in): text, then named keys |
 | `operation_resize` | Resize an interactive job's terminal |
 

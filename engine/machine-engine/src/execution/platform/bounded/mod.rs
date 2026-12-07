@@ -69,6 +69,9 @@ use macos as os;
 mod windows;
 #[cfg(windows)]
 use windows as os;
+/// A root step's child: one combined pipe, its tail kept (the root helper, C6).
+#[cfg(unix)]
+pub mod tail;
 
 /// The first bytes of the child's stderr kept for the caller; the rest is read and dropped
 /// so the child never blocks on it.

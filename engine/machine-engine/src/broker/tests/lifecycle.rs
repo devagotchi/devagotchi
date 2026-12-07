@@ -31,6 +31,7 @@ pub(super) fn account_broker(directory: &tempfile::TempDir) -> Arc<Broker> {
         max_concurrent: 4,
         documents: Default::default(),
         default_shell: None,
+        root_helper: None,
     };
     Broker::open(
         config,
@@ -248,6 +249,7 @@ fn batch_files_are_not_executable_grants() {
         documents: Default::default(),
         default_shell: None,
         exec_policy: ExecPolicy::Granted,
+        root_helper: None,
     };
     let error = Broker::open(
         config,
@@ -277,6 +279,7 @@ fn unknown_config_fields_and_unsafe_limits_fail_closed() {
         documents: Default::default(),
         default_shell: None,
         exec_policy: ExecPolicy::Granted,
+        root_helper: None,
     };
     assert!(Broker::open(config, directory.path()).is_err());
 }
@@ -294,6 +297,7 @@ async fn critical_journal_failure_is_visible_and_blocks_new_execution() {
         documents: Default::default(),
         default_shell: None,
         exec_policy: ExecPolicy::Granted,
+        root_helper: None,
     };
     let state = devagotchi_ipc::private_test_state(directory.path());
     let broker = Broker::open(config, &state).unwrap();
@@ -347,6 +351,7 @@ async fn recovery_never_replays_unsettled_admissions() {
         documents: Default::default(),
         default_shell: None,
         exec_policy: ExecPolicy::Granted,
+        root_helper: None,
     };
     let input = StartInput {
         idempotency_key: "survives-restart".into(),

@@ -1349,6 +1349,7 @@ dependencies = [
  "devagotchi-link",
  "devagotchi-machine-engine",
  "devagotchi-mcp",
+ "devagotchi-root-helper",
  "devagotchi-store",
  "dunce",
  "lopdf",
@@ -1491,6 +1492,7 @@ dependencies = [
  "devagotchi-ipc",
  "devagotchi-kernel",
  "devagotchi-mcp",
+ "devagotchi-root-helper",
  "devagotchi-store",
  "ed25519-dalek",
  "form_urlencoded",
@@ -1627,6 +1629,23 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "devagotchi-root-helper"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "devagotchi-contracts",
+ "devagotchi-ipc",
+ "devagotchi-machine-engine",
+ "ed25519-dalek",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

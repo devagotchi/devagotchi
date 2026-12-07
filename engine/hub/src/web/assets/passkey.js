@@ -1,5 +1,5 @@
 // Passkeys on the hub's own pages: make one from an owner link, by claiming a new hub, or to
-// secure the account this browser is signed in to; or sign in with one.
+// secure the account this browser is signed in to; sign in with one; or approve a root step.
 // The hub checks everything; this only moves bytes between the browser's WebAuthn API and
 // the hub, base64url on the wire. No other script runs on these pages.
 "use strict";
@@ -200,6 +200,28 @@
     location.assign(done.next);
   }
 
+  // A root step's page (machines/root_steps): a passkey assertion made for this one step
+  // approves it. The button names where its options and its answer go.
+  async function confirm(button) {
+    const options = await post(button.dataset.options);
+    const publicKey = Object.assign({}, options, {
+      challenge: b64.decode(options.challenge),
+      allowCredentials: options.allowCredentials.map((c) =>
+        Object.assign({}, c, { id: b64.decode(c.id) })
+      ),
+    });
+    const credential = await navigator.credentials.get({ publicKey });
+    const response = credential.response;
+    const done = await post(button.dataset.confirm, {
+      challenge: options.challenge,
+      id: b64.encode(credential.rawId),
+      clientDataJSON: b64.encode(response.clientDataJSON),
+      authenticatorData: b64.encode(response.authenticatorData),
+      signature: b64.encode(response.signature),
+    });
+    location.assign(done.next);
+  }
+
   function wire(id, run) {
     const button = document.getElementById(id);
     if (!button) return;
@@ -232,6 +254,7 @@
   wire("passkey-sign-in", signIn);
   wire("passkey-claim", claim);
   wire("passkey-add", add);
+  wire("passkey-confirm", confirm);
 
   // The claim form submits with Enter too, and never as a plain form post.
   const claimForm = document.getElementById("claim-form");

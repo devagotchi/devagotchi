@@ -72,7 +72,7 @@ impl Group {
 }
 
 /// What kind of value a setting takes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy)]
 pub enum Kind {
     /// A whole number from `min` to `max`, in `unit`.
     Number {

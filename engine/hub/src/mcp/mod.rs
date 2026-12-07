@@ -30,7 +30,7 @@ mod hub;
 mod machines;
 pub(crate) mod schema;
 pub(crate) mod service;
-mod tools;
+pub(crate) mod tools;
 
 pub(crate) use callers::files::{FileRetryKey, read_key};
 /// What the rest of the hub uses of the router.

@@ -91,3 +91,5 @@ axum = { version = "0.8", default-features = false, features = ["form"] }
 # The link socket test plays a machine against the real `/link` route (`machines/link/tests/socket.rs`),
 # with the client the link itself uses.
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
+# Root steps' tests check what the hub signs with the root helper's own check, and run it.
+devagotchi-root-helper = { path = "../../runtime/root-helper" }

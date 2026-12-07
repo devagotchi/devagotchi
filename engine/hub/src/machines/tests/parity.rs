@@ -24,6 +24,10 @@ fn input(tool: &rmcp::model::Tool) -> Value {
             // The account hub binds durable retry identity; local direct IPC has no admission.
             properties.remove("idempotency_key");
         }
+        if tool.name == "run" {
+            // Root steps are the hub's: a person approves them there with a passkey (C6).
+            properties.remove("as_root");
+        }
     }
     if let Some(required) = value.get_mut("required").and_then(Value::as_array_mut) {
         required.retain(|p| p != "machine");

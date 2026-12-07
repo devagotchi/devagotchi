@@ -137,7 +137,12 @@ impl Links {
             | RemoteRequest::ExecuteFiles { authority, .. }
             | RemoteRequest::Refresh { authority } => Some(&authority.binding.origin),
             RemoteRequest::Interrupt { notice } => Some(&notice.origin),
-            RemoteRequest::Capabilities {} | RemoteRequest::FileCapabilities {} => None,
+            // A root step names its hub in the statement the helper checks, under the hub's
+            // signature; it carries no grant origin.
+            RemoteRequest::Capabilities {}
+            | RemoteRequest::FileCapabilities {}
+            | RemoteRequest::RootHelper {}
+            | RemoteRequest::RootStep { .. } => None,
         };
         if supplied.is_some_and(|origin| origin != &self.grant_origin(&binding)) {
             return Err(BridgeError::new(

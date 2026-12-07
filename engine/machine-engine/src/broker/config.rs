@@ -42,6 +42,22 @@ pub struct BrokerConfig {
     /// without it gets every default, so files written before documents keep loading.
     #[serde(default)]
     pub documents: DocumentSettings,
+    /// Where the machine's root helper listens (root steps, C6). Absent: where the installer's
+    /// `--root-helper` puts it; a machine without one takes no root steps. The operator's:
+    /// `set_config_value` refuses it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_helper: Option<RootHelperSettings>,
+}
+
+/// broker.json's `root_helper` object: where the root helper listens, and who must serve it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RootHelperSettings {
+    /// The helper's socket (`/run/devagotchi-root-helper/helper.sock` from the installer).
+    pub socket: String,
+    /// The account that must own the socket and answer on it: root (0). Only tests set another.
+    #[serde(default)]
+    pub owner_uid: u32,
 }
 
 /// Most directories `documents.fonts_dirs` may list.

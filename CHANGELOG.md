@@ -16,6 +16,20 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### A root step, approved on your phone with a passkey (increment 357)
+
+- **`run` takes `as_root`.** The AI asks; your phone is told which client wants to run a
+  command as root on which machine; the step's page shows the exact command, and you approve it
+  with a passkey or deny it. It runs once, within ten minutes of your approval, and the next
+  call answers its output. Another run is another approval.
+- **The machine believes the hub's signature, nothing else.** `install-devagotchi.sh
+  --root-helper` (as root, on a machine that joined a hub) adds a small root service that pins
+  the hub's key and this machine's name, and runs a step only when the hub signed it for this
+  machine, once. Code an AI runs as the broker's account cannot forge one. Linux; Windows and
+  macOS later.
+- **On the record.** Asked, approved (with the passkey's id), denied, expired and ran are on your
+  account's chain; the helper logs every step it starts and ends to its journal.
+
 ### Copy a whole file between machines (increment 356)
 
 - **`file_copy`** copies any file up to 1 GiB (a build, an archive, a database dump) from one
