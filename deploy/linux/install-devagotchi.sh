@@ -25,6 +25,7 @@
 #        ./install-devagotchi.sh --role hub --version 0.1.0 --public-url https://devagotchi.com \
 #        --auth-config ./auth.json --person 395290028818825218 --board devagotchi --caddy
 #   sudo env DEVAGOTCHI_HUB_STORAGE_URL=… ./install-devagotchi.sh --role hub --public-url http://127.0.0.1:8787 --person jesse --agent claude   # dev tokens: tests only
+#   sudo ./install-devagotchi.sh --root-helper                   # root steps: see below
 #   sudo ./install-devagotchi.sh --uninstall                     # ./install-devagotchi.sh --uninstall: the user scope's
 #   ./install-devagotchi.sh --print-target                       # the release build this machine takes
 #
@@ -35,6 +36,12 @@
 # its own version (RELEASE below, set by scripts/stage-downloads.sh --release), fetches the
 # archive for this machine from the same release and checks it against the release's
 # SHA256SUMS. DEVAGOTCHI_DOWNLOAD_URL replaces the release's download address (tests).
+#
+# --root-helper (system scope, a machine that has joined a hub): root steps. A root service
+# that runs a command as root only when the hub this machine joined signed it, after its person
+# approved that exact command with a passkey; for this machine, once. It pins the hub's key, read
+# here over TLS from the hub's own URL, and prints its fingerprint. --remove-root-helper takes
+# it away. Plan: .ai/dev/plans/root-steps.md.
 #
 # --connect joins with no code: the machine shows a code and the hub's /device page, its
 # person approves it there in the browser where they are signed in, and the link enrolls with
@@ -152,7 +159,7 @@ ACCOUNT=devagotchi
 ACCOUNT_HOME=/var/lib/devagotchi
 VERSION='' BIN_DIR='' ARTIFACT_DIR='' WORKSPACE='' HUB='' DEVICE='' ENROLL=0 DEVELOPER=0 UNINSTALL=0 EXEC_POLICY=''
 SCOPE='' CONNECT=0 USER_GIVEN=0 PREFIX_GIVEN=0
-APPLY_UPDATE=0 SELF=$(readlink -f "$0")
+APPLY_UPDATE=0 SELF=$(readlink -f "$0") ROOT_HELPER=0
 ROLE=machine PUBLIC_URL='' LISTEN=127.0.0.1:8787 CADDY=0 AUTH_CONFIG=''
 GRANTS=() BOARDS=() PEOPLE=() AGENTS=()
 
@@ -181,6 +188,8 @@ while [ $# -gt 0 ]; do
         --developer) DEVELOPER=1; shift ;;
         --exec-policy) EXEC_POLICY=${2:?--exec-policy needs granted or account}; shift 2 ;;
         --uninstall) UNINSTALL=1; shift ;;
+        --root-helper) ROOT_HELPER=1; shift ;;
+        --remove-root-helper) ROOT_HELPER=remove; shift ;;
         --apply-update) APPLY_UPDATE=1; shift ;;  # devagotchi-update.service only
         --repo) REPO=${2:?--repo needs a value}; shift 2 ;;
         --role) ROLE=${2:?--role needs machine or hub}; shift 2 ;;
@@ -345,6 +354,21 @@ if [ $UNINSTALL = 1 ] && [ "$SCOPE" = user ]; then
     echo "    revoke this machine on its hub too (Machines, or devagotchi hub revoke --device <name>)"
     exit 0
 fi
+# The root helper (--root-helper): its unit, its config and the steps it kept.
+remove_root_helper() {
+    [ -f /etc/systemd/system/devagotchi-root-helper.service ] || return 0
+    systemctl disable --now devagotchi-root-helper.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/devagotchi-root-helper.service /etc/devagotchi/root-helper.json
+    rm -rf /var/lib/devagotchi-root-helper
+    systemctl daemon-reload || true
+    echo "    removed the root helper: this machine takes no root steps"
+}
+if [ "$ROOT_HELPER" = remove ]; then
+    step "Root helper"
+    [ "$(id -u)" = 0 ] || die "--remove-root-helper is root's: sudo $0 --remove-root-helper"
+    remove_root_helper
+    exit 0
+fi
 if [ $UNINSTALL = 1 ]; then
     step "Uninstall"
     if getent passwd "$ACCOUNT" >/dev/null; then
@@ -360,6 +384,7 @@ if [ $UNINSTALL = 1 ]; then
             rm -f /etc/systemd/system/devagotchi-update.path /etc/systemd/system/devagotchi-update.service
             systemctl daemon-reload || true
         fi
+        remove_root_helper
         [ -S "/run/user/$(uid_of)/bus" ] && { user_systemctl daemon-reload || true; }
         loginctl disable-linger "$ACCOUNT" || true
         echo "    stopped and removed the services of $ACCOUNT; lingering is off"
@@ -954,6 +979,61 @@ else
     else
         echo "    No link yet. To join a hub: sudo $0 --hub <url> --device <name> --enroll < code"
     fi
+fi
+
+# ------------------------------------------------------------------ root helper
+# Root steps (C6, .ai/dev/plans/root-steps.md): a root service that believes only the hub's
+# signature on a step its person approved with a passkey. It pins the key the hub's own URL
+# answers over TLS, and this machine's name; the broker finds it at root's socket.
+if [ "$ROOT_HELPER" = 1 ]; then
+    step "Root helper"
+    [ "$SCOPE" = system ] || die "--root-helper is root's: sudo $0 --root-helper (the system scope)"
+    [ "$SERVICES" = systemd ] || die "--root-helper runs as a systemd service, and this machine has none"
+    link=$(as_user cat "$LINK_STATE/link.json" 2>/dev/null) \
+        || die "this machine has not joined a hub: join it first (--enroll or --connect), then add --root-helper"
+    link_field() { printf '%s' "$link" | tr -d '\n' | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p"; }
+    helper_hub=$(link_field hub)
+    helper_machine=$(link_field device)
+    [ -n "$helper_hub" ] && [ -n "$helper_machine" ] || die "$LINK_STATE/link.json names no hub or device"
+    key_page=$(mktemp) || die "no temporary file for the hub's key"
+    if ! curl --proto '=https,http' --tlsv1.2 -fsSL -o "$key_page" "$helper_hub/machines/root-steps/key"; then
+        rm -f "$key_page"
+        die "$helper_hub did not answer its root-step key (a hub with its own accounts and root steps)"
+    fi
+    if ! "$PREFIX/current/devagotchi" root-helper install --hub "$helper_hub" --machine "$helper_machine" \
+        --key-page "$key_page" --uid "$(uid_of)" --gid "$(getent passwd "$ACCOUNT" | cut -d: -f4)"; then
+        rm -f "$key_page"
+        die "the root helper was not set up (the reason is above)"
+    fi
+    rm -f "$key_page"
+    cat > /etc/systemd/system/devagotchi-root-helper.service.tmp <<EOF
+# Written by install-devagotchi.sh --root-helper; --remove-root-helper takes it away.
+[Unit]
+Description=Devagotchi root helper: a root step the hub signed after its person approved it
+Documentation=https://github.com/$REPO/blob/main/.ai/dev/plans/root-steps.md
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=$PREFIX/current/devagotchi root-helper run
+RuntimeDirectory=devagotchi-root-helper
+RuntimeDirectoryMode=0750
+StateDirectory=devagotchi-root-helper
+StateDirectoryMode=0700
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    chmod 0644 /etc/systemd/system/devagotchi-root-helper.service.tmp
+    mv -f /etc/systemd/system/devagotchi-root-helper.service.tmp /etc/systemd/system/devagotchi-root-helper.service
+    systemctl daemon-reload
+    systemctl enable devagotchi-root-helper.service >/dev/null 2>&1
+    systemctl restart devagotchi-root-helper.service
+    sleep 1
+    systemctl is-active --quiet devagotchi-root-helper.service \
+        || die "the root helper is not running (journalctl -u devagotchi-root-helper)"
+    echo "    running as root for $ACCOUNT; every step it runs is in journalctl -u devagotchi-root-helper"
 fi
 
 # ------------------------------------------------------------------ self-update

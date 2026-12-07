@@ -1,6 +1,8 @@
 //! Closed remote IPC vocabulary; local IPC remains its existing separate request shape.
 use super::*;
-use crate::{OperationState, RequestBody, ResponseBody};
+use crate::{
+    OperationState, RequestBody, ResponseBody, RootHelperFacts, RootStepState, SignedRootStep,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -82,6 +84,15 @@ pub enum RemoteRequest {
     Interrupt {
         notice: GrantInterruption,
     },
+    /// Whether this machine has a root helper, and what it pinned (root steps, C6).
+    RootHelper {},
+    /// A root step a person approved, as the hub signed it: the broker hands it to its root
+    /// helper, which believes only the signature. The same step again waits for it, up to
+    /// `wait_ms`.
+    RootStep {
+        step: SignedRootStep,
+        wait_ms: u64,
+    },
 }
 impl RemoteRequest {
     /// How long past the IPC deadline its answer may take: a process wait or a document job
@@ -94,6 +105,7 @@ impl RemoteRequest {
             // race against the bare IPC deadline (`ipc_timeout` on a command slower than that).
             Self::Execute { request, .. } | Self::Observe { request, .. } => request.held_for(),
             Self::ExecuteFiles { invocation, .. } => invocation.held_for(),
+            Self::RootStep { wait_ms, .. } => std::time::Duration::from_millis(*wait_ms),
             Self::Capabilities {}
             | Self::FileCapabilities {}
             | Self::PrepareFiles { .. }
@@ -102,7 +114,8 @@ impl RemoteRequest {
             | Self::Refresh { .. }
             | Self::Status { .. }
             | Self::Control { .. }
-            | Self::Interrupt { .. } => std::time::Duration::ZERO,
+            | Self::Interrupt { .. }
+            | Self::RootHelper {} => std::time::Duration::ZERO,
         }
     }
 
@@ -121,6 +134,8 @@ impl RemoteRequest {
             Self::Observe { .. } => "observe",
             Self::Control { .. } => "control",
             Self::Interrupt { .. } => "interrupt",
+            Self::RootHelper {} => "root_helper",
+            Self::RootStep { .. } => "root_step",
         }
     }
 
@@ -189,6 +204,8 @@ pub enum RemoteReply {
     Interrupted {
         count: u32,
     },
+    RootHelper(RootHelperFacts),
+    RootStep(RootStepState),
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(

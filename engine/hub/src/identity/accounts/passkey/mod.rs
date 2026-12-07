@@ -334,6 +334,8 @@ struct ClientData {
 }
 
 mod accounts;
+mod confirm;
+pub use confirm::check_confirm;
 #[cfg(test)]
 pub(crate) mod soft;
 #[cfg(test)]

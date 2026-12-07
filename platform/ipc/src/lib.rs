@@ -6,6 +6,11 @@ use devagotchi_contracts::*;
 use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
+/// The root helper's socket: root serving the broker's account (root steps, C6).
+#[cfg(unix)]
+mod helper;
+#[cfg(unix)]
+pub use helper::*;
 #[cfg(unix)]
 mod unix;
 #[cfg(unix)]

@@ -12,7 +12,7 @@ it one step at a time; until a step lands, the code it covers stays where it is.
    | `platform/` | what every part stands on: wire contracts, the Postgres store, local IPC, logs and diagnostics | `contracts`, `store`, `ipc`, `diagnostics` |
    | `engine/` | what the product does, a folder per domain | `machine-engine`, `hub`, `kernel`, `connectors` |
    | `interfaces/` | how the world reaches the engine: MCP, HTTP, CLI | `mcp` |
-   | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link` |
+   | `runtime/` | the wrapper binary and the sub-processes it starts | `devagotchi`, `link`, `root-helper` |
    | `agenticff/` | AgenticFF, its own repository, pulled in as a submodule | `agenticff` |
    | `apps/` | the desktop inspector, the website | `apps/desktop`, `apps/website` |
    | `devtool/` | the tools that build and check the workspace, never in the official build | `bebop` |

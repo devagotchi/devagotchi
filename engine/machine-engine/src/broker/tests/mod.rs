@@ -45,6 +45,7 @@ fn open_broker(directory: &tempfile::TempDir, grants: &[&Path]) -> Arc<Broker> {
         documents: Default::default(),
         default_shell: None,
         exec_policy: ExecPolicy::Granted,
+        root_helper: None,
     };
     Broker::open(
         config,
@@ -64,6 +65,7 @@ fn limited_config(directory: &tempfile::TempDir, grants: &[&Path], max: usize) -
         documents: Default::default(),
         default_shell: None,
         exec_policy: ExecPolicy::Granted,
+        root_helper: None,
     }
 }
 
@@ -203,3 +205,5 @@ mod remote;
 mod remote_control;
 mod remote_files;
 mod remote_observation;
+#[cfg(unix)]
+mod root_steps;

@@ -21,6 +21,7 @@ devagotchi-documents = { workspace = true }
 devagotchi-kernel = { workspace = true }
 devagotchi-hub = { path = "../../engine/hub" }
 devagotchi-link = { path = "../link" }
+devagotchi-root-helper = { path = "../root-helper" }
 devagotchi-mcp = { path = "../../interfaces/mcp" }
 # `devagotchi diag` and each process's JSON-lines log (dev build and diagnostics, D1 and D5).
 devagotchi-diagnostics = { workspace = true }

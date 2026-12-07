@@ -33,7 +33,7 @@ const INPUT_WAIT: Duration = Duration::from_secs(5);
 const INPUT_QUEUE: usize = 8;
 
 // broker.json's shape lives in `config.rs`; its limits are checked in `settings.rs`.
-pub use config::{BrokerConfig, DocumentSettings, ExecPolicy};
+pub use config::{BrokerConfig, DocumentSettings, ExecPolicy, RootHelperSettings};
 
 struct Operation {
     record: JournalOperation,

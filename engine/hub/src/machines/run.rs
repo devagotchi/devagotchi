@@ -36,6 +36,10 @@ pub struct RunInput {
     /// Seconds the command may run before the broker stops it, 1 to 86400 (default 3600: an hour).
     #[serde(default)]
     pub timeout_seconds: Option<u64>,
+    /// Run it as root, once the person approves this exact command with a passkey (their phone
+    /// is told). Needs the machine's root helper; `shell` sh or bash, `cwd` absolute.
+    #[serde(default)]
+    pub as_root: bool,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
@@ -114,6 +118,16 @@ impl Hub {
                     .await;
             }
         };
+        if input.as_root {
+            let ran = self.run_as_root(&input, wait, timeout, &context).await;
+            let id = match &ran {
+                Ok(ran) => ran.operation_id.clone(),
+                Err(_) => String::new(),
+            };
+            return self
+                .recorded(&subject, "run", &input.machine, &id, ran)
+                .await;
+        }
         let route = match self.route(&subject, &input.machine).await {
             Ok(route) => route,
             Err(Json(error)) => {

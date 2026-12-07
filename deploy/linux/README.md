@@ -103,11 +103,23 @@ token; `whoami` shows what it may reach, `board_prime` is where a session starts
 sign-in (`auth.mode` nomen/oidc, `web`) replaces dev tokens by editing the config; the installer
 does not write those sections.
 
+## Root steps (`--root-helper`)
+
+`sudo ./install-devagotchi.sh --root-helper`, on a machine that joined a hub, adds the root
+helper: a root service (`devagotchi-root-helper.service`) that runs one command as root when an
+AI asked for it with `run` `as_root` and its person approved that exact command on the hub with
+a passkey. It pins the hub's key, fetched over TLS from the hub's own URL (its fingerprint is
+printed), and this machine's name; it runs a step only when the hub signed it for this machine,
+within ten minutes of the approval, once. Each step is in `journalctl -u devagotchi-root-helper`.
+`--remove-root-helper` takes it away (so does `--uninstall`). The hub's key changing means
+running `--root-helper` again. Design: [.ai/dev/plans/root-steps.md](../../.ai/dev/plans/root-steps.md).
+
 ## What it does not do
 
-It grants no root. Root changes on a server go through gold-policy (plan §11b, step 6), and the
-break-glass path is separate (step 7). If the account is in an admin group the installer says
-so, because anything an AI runs through the broker can then use it.
+Without `--root-helper` it grants no root. Root changes on a server go through gold-policy
+(plan §11b, step 6), and the break-glass path is separate (step 7). If the account is in an
+admin group the installer says so, because anything an AI runs through the broker can then use
+it.
 
 ## Check
 

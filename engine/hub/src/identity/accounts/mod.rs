@@ -110,6 +110,8 @@ impl LinkPurpose {
 pub enum Ceremony {
     Register,
     SignIn,
+    /// Confirming one thing (a root step) with a passkey: `passkey::confirm`.
+    Confirm,
 }
 
 impl Ceremony {
@@ -117,6 +119,7 @@ impl Ceremony {
         match self {
             Ceremony::Register => "register",
             Ceremony::SignIn => "sign_in",
+            Ceremony::Confirm => "confirm",
         }
     }
 }

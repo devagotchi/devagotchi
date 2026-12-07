@@ -34,6 +34,7 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 [Connecting an AI: checkable permissions, and moving a guest account into yours](connect-scopes-and-guest-merge.md);
 [Agentic Factory Flow: the visual factory, and one set of actions the person and any AI share](agenticff-factory-flow.md);
 [Telemetry and feedback: Desktop Commander's last two capabilities, done honestly](telemetry-and-feedback.md);
+[Root steps: the AI asks, the person approves with a passkey, it runs once as root](root-steps.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);
 [Documents on a machine: PDF, Excel and Word](documents.md); [Token economy: every answer worth its tokens](token-economy.md); [macOS machines](macos.md); [The solo release, built on one branch](solo-release.md); [PDF: write_pdf, read_pdf and the shared font pack (spec, approved 2026-11-30)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
 [v0.1.0 release readiness](v0.1-release-readiness.md).

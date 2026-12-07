@@ -213,7 +213,7 @@ impl HubSignIn {
         }
     }
 
-    fn relying(&self) -> Relying<'_> {
+    pub(crate) fn relying(&self) -> Relying<'_> {
         Relying {
             rp_id: &self.rp_id,
             origin: &self.origin,

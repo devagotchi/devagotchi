@@ -38,6 +38,7 @@ Usage: devagotchi <command> [options]
   broker       the broker with explicit paths: broker run --state-dir DIR --config FILE
   hub          the hub: hub serve | enroll | revoke | devices (hub --help)
   link         this machine's outbound link to a hub: link enroll | run (link --help)
+  root-helper  runs a root step a person approved, as root: root-helper run | facts
   diag         this machine's diagnostics: diag export (one redacted zip) | check (diag --help)
   login        sign in with your Shippin account (login --local: no account, this machine only)
   logout       revoke the tokens and forget the account
@@ -74,6 +75,8 @@ fn run(args: Vec<OsString>) -> ExitCode {
         Some("render") => devagotchi_documents::render::cli(args),
         Some("hub") => devagotchi_hub::cli(args),
         Some("link") => devagotchi_link::cli(args, env!("DEVAGOTCHI_BUILD")),
+        // Root steps' helper, run as root by the installer's unit (`--root-helper`, C6).
+        Some("root-helper") => devagotchi_root_helper::cli(args),
         Some("diag") => diag::cli(args, env!("DEVAGOTCHI_BUILD")),
         Some(verb @ ("login" | "logout" | "whoami")) => account(verb, args),
         Some("version" | "--version" | "-V") => {
