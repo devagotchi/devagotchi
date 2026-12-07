@@ -1,8 +1,8 @@
 //! A whole file read and written in chunks (`file_chunk_read`, `file_chunk_write`): what the
-//! hub's `file_copy` and its download and upload links send (Desktop Commander parity C7).
+//! hub's `file_copy` sends (Desktop Commander parity C7).
 //!
-//! A chunk read is a byte range, checked as `read_file` checks one, with the file's identity so
-//! a file replaced between chunks is refused. A chunk written goes to a part file beside the
+//! A chunk read is a byte range, checked as `read_file` checks one, with the file's version
+//! (`version`) so a file replaced or rewritten between chunks is refused. A chunk written goes to a part file beside the
 //! target, named after its transfer; the last chunk carries the whole file's SHA-256, and only a
 //! part file that matches is moved into place, through the commit every whole-file write uses
 //! (`write::commit`), so the target is the old file or the whole new one, never part of it. The
@@ -22,6 +22,34 @@ use devagotchi_contracts::{
 
 use super::write::{Existing, commit};
 use super::{Op, Scope, checked, checksum, display, file_identity, invalid, io_error};
+
+/// Which version of which file a chunk came from: the file object (`file_identity`), its size,
+/// its modification time and, on Unix, its change time, which no program can set back. Linux
+/// gives a freed inode to the next file at once, so the object alone does not show a file
+/// replaced between chunks; the times show it, and a file rewritten in place. A replacement of
+/// the same size within one timestamp tick of the read before it (a few milliseconds) is the
+/// one case the system cannot tell apart; a copy's chunks are a round trip apart.
+fn version(file: &std::fs::File, metadata: &std::fs::Metadata) -> Option<String> {
+    let object = file_identity(file, metadata)?;
+    let modified = metadata
+        .modified()
+        .ok()
+        .and_then(|at| at.duration_since(SystemTime::UNIX_EPOCH).ok())
+        .map_or(0, |since| since.as_nanos());
+    #[cfg(unix)]
+    let changed = {
+        use std::os::unix::fs::MetadataExt;
+        (metadata.ctime(), metadata.ctime_nsec())
+    };
+    #[cfg(not(unix))]
+    let changed = (0_i64, 0_i64);
+    Some(format!(
+        "{object}:{}:{modified}:{}.{}",
+        metadata.len(),
+        changed.0,
+        changed.1
+    ))
+}
 
 /// What a part file's name starts with.
 const PART: &str = ".devagotchi-part-";
@@ -119,7 +147,7 @@ impl Scope<'_> {
         if size > MAX_TRANSFER_BYTES {
             return Err(too_large(&shown));
         }
-        let identity = file_identity(&file, &metadata);
+        let identity = version(&file, &metadata);
         if input.identity.is_some() && input.identity != identity {
             return Err(checksum::changed());
         }

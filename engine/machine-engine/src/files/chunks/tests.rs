@@ -176,6 +176,9 @@ fn a_file_replaced_between_chunks_is_refused_and_bounds_hold() {
         })
         .unwrap();
     assert!(!first.eof && first.identity.is_some());
+    // A copy's chunks are a round trip apart: past one timestamp tick (`version`). Linux may
+    // give the new file the freed inode; its times still differ.
+    std::thread::sleep(std::time::Duration::from_millis(50));
     std::fs::remove_file(root.join("f.bin")).unwrap();
     std::fs::write(root.join("f.bin"), bytes(4096)).unwrap();
     let next = files
@@ -187,6 +190,26 @@ fn a_file_replaced_between_chunks_is_refused_and_bounds_hold() {
         })
         .unwrap_err();
     assert_eq!(next.code, "changed_since_read");
+    // Rewritten in place, the same size and the same file object.
+    let again = files
+        .chunk_read(ChunkReadInput {
+            path: "f.bin".into(),
+            offset: 0,
+            max_bytes: 1024,
+            identity: None,
+        })
+        .unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    std::fs::write(root.join("f.bin"), bytes(4096)).unwrap();
+    let rewritten = files
+        .chunk_read(ChunkReadInput {
+            path: "f.bin".into(),
+            offset: 1024,
+            max_bytes: 1024,
+            identity: again.identity,
+        })
+        .unwrap_err();
+    assert_eq!(rewritten.code, "changed_since_read");
     let big = files
         .chunk_read(ChunkReadInput {
             path: "f.bin".into(),
