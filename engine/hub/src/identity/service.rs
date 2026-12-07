@@ -31,6 +31,10 @@ use crate::identity::{Subject, auth::AuthError};
 pub struct Scopes {
     held: Vec<Scope>,
     offline: bool,
+    /// The address a hub token was issued for (RFC 8707): it is good there only (tenant
+    /// addresses, `crate::tenancy::hosts::http::admits`). `None`: an API key, or another
+    /// provider's token, held to its tenant instead.
+    resource: Option<String>,
 }
 
 /// `scope_missing`: a call its token's scopes do not allow, and where the person turns it on.
@@ -47,6 +51,7 @@ impl Scopes {
         Self {
             held: Scope::ALL.to_vec(),
             offline: true,
+            resource: None,
         }
     }
 
@@ -55,6 +60,7 @@ impl Scopes {
         Self {
             held: Vec::new(),
             offline: false,
+            resource: None,
         }
     }
 
@@ -97,7 +103,22 @@ impl Scopes {
     fn of(mut held: Vec<Scope>, offline: bool) -> Self {
         held.sort();
         held.dedup();
-        Self { held, offline }
+        Self {
+            held,
+            offline,
+            resource: None,
+        }
+    }
+
+    /// These scopes, held by a token issued for `resource`.
+    pub fn for_resource(mut self, resource: String) -> Self {
+        self.resource = Some(resource);
+        self
+    }
+
+    /// The address the token was issued for, when it is one of the hub's own tokens.
+    pub fn resource(&self) -> Option<&str> {
+        self.resource.as_deref()
     }
 
     /// These scopes, narrowed to the switches the person left on: never one more.
@@ -110,6 +131,7 @@ impl Scopes {
                 .filter(|scope| on.contains(scope))
                 .collect(),
             offline: self.offline,
+            resource: self.resource.clone(),
         }
     }
 
@@ -117,7 +139,10 @@ impl Scopes {
     /// kept as it was. Unlike [`Scopes::narrowed`] this may turn a switch back on: the person
     /// owns the account the app acts as, and turns on later what they left off at Connect.
     pub fn switched(&self, on: &[Scope]) -> Self {
-        Self::of(on.to_vec(), self.offline)
+        Self {
+            resource: self.resource.clone(),
+            ..Self::of(on.to_vec(), self.offline)
+        }
     }
 
     /// The claim a token family keeps and the token endpoint answers with (RFC 6749 §3.3):
@@ -201,7 +226,7 @@ pub(crate) async fn hub_bearer(
     }
     match accounts.verify_access(bearer).await {
         Ok(Some(grant)) => {
-            let scopes = Scopes::held(&grant.scope);
+            let scopes = Scopes::held(&grant.scope).for_resource(grant.resource.clone());
             Ok((grant.subject(accounts), scopes))
         }
         Ok(None) => Err(AuthError::Invalid("unknown, expired or revoked hub token")),

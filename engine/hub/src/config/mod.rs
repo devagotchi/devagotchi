@@ -32,7 +32,7 @@ mod site;
 mod storage;
 pub(crate) mod telemetry;
 pub(crate) mod tenancy;
-mod urls;
+pub(crate) mod urls;
 pub(crate) mod workflows;
 pub use access::{AccountBoardsConfig, BoardEntry, BrokerEntry, DEFAULT_FREE_LIMIT, Grant};
 pub use analytics::AnalyticsConfig;

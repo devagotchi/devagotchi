@@ -12,6 +12,8 @@ pub struct Grant {
     pub agent: Option<String>,
     /// The scopes its family holds, as stored (`identity::service::Scopes::held`).
     pub scope: String,
+    /// The address it was issued for (RFC 8707), where it is good.
+    pub resource: String,
 }
 
 impl Grant {
@@ -79,7 +81,7 @@ impl Accounts {
             let found = sqlx::query(concat!(
                 "SELECT ",
                 account_columns_a!(),
-                ", t.client, c.name, t.scope FROM oauth_tokens t
+                ", t.client, c.name, t.scope, t.resource FROM oauth_tokens t
                  JOIN auth_accounts a ON a.id = t.account
                  LEFT JOIN oauth_clients c ON c.id = t.client
                  WHERE t.hash = $1 AND t.kind = 'access' AND t.expires_at > $2
@@ -96,6 +98,7 @@ impl Accounts {
                     client_name: row.try_get(8)?,
                     agent: None,
                     scope: row.try_get(9)?,
+                    resource: row.try_get(10)?,
                 })
             })
             .transpose()?;

@@ -247,6 +247,8 @@ pub struct Orgs {
     store: Store,
     /// Unix seconds; tests move it.
     clock: Clock,
+    /// The suffixes a new organisation's address is made on (`tenancy.domains`, C12).
+    domains: Vec<String>,
 }
 
 impl Orgs {
@@ -254,12 +256,23 @@ impl Orgs {
         Self {
             store,
             clock: Arc::new(|| crate::agenticff::system_clock()() / 1000),
+            domains: Vec::new(),
         }
+    }
+
+    /// New organisations get a random address on one of `domains` (tenant addresses, C12).
+    pub fn with_domains(mut self, domains: Vec<String>) -> Self {
+        self.domains = domains;
+        self
     }
 
     #[cfg(test)]
     pub fn with_clock(store: Store, clock: Clock) -> Self {
-        Self { store, clock }
+        Self {
+            store,
+            clock,
+            domains: Vec::new(),
+        }
     }
 
     fn now(&self) -> i64 {

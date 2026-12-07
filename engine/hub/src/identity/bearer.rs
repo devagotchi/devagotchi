@@ -93,7 +93,12 @@ pub(crate) async fn require_bearer(
     mut request: Request,
     next: Next,
 ) -> Response {
-    let origin = state.hub.config.public_url.trim_end_matches('/');
+    let public_url = state.hub.config.public_url.clone();
+    // The host the request came to: a tenant's, when the hub routes by host (C12).
+    let host = request
+        .extensions()
+        .get::<crate::tenancy::hosts::TenantHost>()
+        .cloned();
     let (metadata_url, scope) = {
         let scope = match state.hub.config.auth.nomen() {
             _ if state.hub.config.has_accounts() => {
@@ -106,7 +111,7 @@ pub(crate) async fn require_bearer(
             None => String::new(),
         };
         (
-            format!("{origin}/.well-known/oauth-protected-resource"),
+            crate::tenancy::hosts::http::metadata_url(&public_url, host.as_ref()),
             scope,
         )
     };
@@ -127,6 +132,12 @@ pub(crate) async fn require_bearer(
     };
     match BearerVerifier::new(&state).verify_scoped(&token).await {
         Ok((subject, limits, scopes)) => {
+            if let Err(why) =
+                crate::tenancy::hosts::http::admits(&public_url, host.as_ref(), &subject, &scopes)
+            {
+                log_refusal(why);
+                return challenge(StatusCode::UNAUTHORIZED, &metadata, Some("invalid_token"));
+            }
             request.extensions_mut().insert(BearerVerifier::new(&state));
             request.extensions_mut().insert(subject);
             // What the token may do: `tools/list` and every call are held to it (`mcp`).
@@ -228,20 +239,35 @@ fn challenge(status: StatusCode, metadata: &str, error: Option<&str>) -> Respons
     response
 }
 
-pub(crate) async fn protected_resource(State(state): State<AppState>) -> Response {
-    let resource = state
-        .hub
-        .config
-        .public_url
-        .trim_end_matches('/')
-        .to_string();
+/// The address a request reached: a tenant's host (C12), else the hub's own.
+fn reached(state: &AppState, host: Option<&crate::tenancy::hosts::TenantHost>) -> String {
+    match host {
+        Some(host) => host.base(&state.hub.config.public_url),
+        None => state
+            .hub
+            .config
+            .public_url
+            .trim_end_matches('/')
+            .to_string(),
+    }
+}
+
+pub(crate) async fn protected_resource(
+    State(state): State<AppState>,
+    host: Option<axum::Extension<crate::tenancy::hosts::TenantHost>>,
+) -> Response {
+    let resource = reached(&state, host.as_deref());
     resource_metadata(&state, resource)
 }
 
 /// RFC 9728 §3.1: the metadata at `/.well-known/oauth-protected-resource/mcp` is for the
-/// resource `<public_url>/mcp`, the URL an MCP client was given.
-pub(crate) async fn protected_resource_mcp(State(state): State<AppState>) -> Response {
-    let resource = format!("{}/mcp", state.hub.config.public_url.trim_end_matches('/'));
+/// resource `<address>/mcp`, the URL an MCP client was given: the hub's own, or the tenant's
+/// host the request reached.
+pub(crate) async fn protected_resource_mcp(
+    State(state): State<AppState>,
+    host: Option<axum::Extension<crate::tenancy::hosts::TenantHost>>,
+) -> Response {
+    let resource = format!("{}/mcp", reached(&state, host.as_deref()));
     resource_metadata(&state, resource)
 }
 

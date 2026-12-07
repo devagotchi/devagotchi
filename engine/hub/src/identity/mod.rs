@@ -53,6 +53,7 @@ pub mod connect;
 pub mod consent;
 pub(crate) mod http;
 pub mod model;
+pub mod names;
 pub mod nomen;
 pub mod preferences;
 pub mod sealed;
@@ -90,14 +91,29 @@ pub(crate) async fn configured_accounts(
             "a hosted hub (tenancy.mode multi) on Postgres runs its queries as the role devagotchi_hub, held to row-level security, and its login role cannot switch to that role; see engine/hub/README.md, \"The store\"",
         ));
     }
-    Ok(accounts::Accounts::open(store)
+    let accounts = accounts::Accounts::open(store)
         .await?
         .with_tokens(config.token_config())
         .with_tenancy(config.tenancy.clone(), config.operators.clone())
         .with_live(config.live_handle())
         .with_site(config.site_cell(), &config.public_url)
         .with_analytics(config.counts_visits())
-        .with_extensions(config.extensions.clone()))
+        .with_extensions(config.extensions.clone());
+    // A hosted hub that lists suffixes gives every tenant without an address a random name:
+    // those made before it listed them, and its home tenant (tenant addresses, C12).
+    if config.multi_tenant() {
+        let domains = &config.tenancy.domains;
+        let named = crate::tenancy::hosts::store::assign_missing(
+            &accounts.store,
+            domains,
+            crate::machines::now_secs(),
+        )
+        .await?;
+        if named > 0 {
+            eprintln!("devagotchi-hub: gave {named} tenants an address on {domains:?}");
+        }
+    }
+    Ok(accounts)
 }
 
 #[cfg(test)]

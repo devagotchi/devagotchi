@@ -10,7 +10,8 @@
 //!
 //! In the hub's Postgres: `tenancy_access` (migration 0008, each tenant's admission and plan,
 //! `access`), the organisations' `tenancy_*` tables (`orgs`), and each tenant's chain
-//! `tenancy_events` (written by `crate::accounts::tenants`).
+//! `tenancy_events` (written by `crate::accounts::tenants`), and each tenant's addresses,
+//! `tenancy_hosts` (migration 0053, `hosts`).
 //!
 //! # Serves
 //!
@@ -19,10 +20,12 @@
 //! - The gate every MCP tool passes on a hosted hub: a waiting tenant is answered, a plan
 //!   caps what a tenant holds (`gate`, `machines`).
 //! - `/operator`: tenants, early access and plans (`operator`, `crate::tenancy::web::operator`).
+//! - Tenant addresses (`hosts`, the cloud plan's C12): a request on a tenant's host is that
+//!   tenant's, and a host nobody holds is refused.
 //!
 //! # Settings
 //!
-//! - `tenancy.*` (`crate::config::tenancy`): mode, domain, unsecured quotas, idle days.
+//! - `tenancy.*` (`crate::config::tenancy`): mode, domains, unsecured quotas, idle days.
 //! - Early access and plans: the site (`site.json`, `crate::site::plans`).
 //!
 //! # Depends on
@@ -32,6 +35,7 @@
 
 pub mod access;
 pub mod gate;
+pub mod hosts;
 pub mod machines;
 pub mod operator;
 pub mod orgs;

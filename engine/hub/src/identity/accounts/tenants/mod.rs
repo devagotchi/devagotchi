@@ -2,7 +2,7 @@
 //! self-contained"). Every account belongs to exactly one tenant `t-<uuid>`, as Shippin's
 //! tenants are named; a tenant has its own data, limits and audit chain. Tenants are pooled
 //! in one store by default (`isolation` says `pooled`; a silo is the same rows in a store of
-//! their own). Optional tenant hostnames are `<slug>.<tenancy.domain>`.
+//! their own). A tenant's addresses are `crate::tenancy::hosts`'s.
 //!
 //! - The hub's first tenant is `home`: its operator's (Jesse is tenant #1 on the hosted
 //!   hub), and on a one-owner hub (`tenancy.mode single`) the only one. Migration 0007 put
@@ -20,7 +20,7 @@
 
 use std::net::IpAddr;
 
-use crate::{ops::analytics::funnel, tenancy::access};
+use crate::{ops::analytics::funnel, tenancy::access, tenancy::hosts::store::assign_random_in};
 
 use super::*;
 
@@ -375,6 +375,7 @@ impl Accounts {
                 .execute(&mut *connection)
                 .await?;
             self.store.scope(connection, &tenant).await?;
+            assign_random_in(connection, &tenant, &self.tenancy.domains, now).await?;
             record_in(
                 connection,
                 &tenant,
@@ -439,8 +440,7 @@ impl Accounts {
         ))
     }
 
-    /// The rate-limit key of a client address: an HMAC under the store's own key, so the
-    /// table never holds an address.
+    /// A client address's rate-limit key: an HMAC under the store's key; no table holds one.
     fn address_key(&self, address: IpAddr) -> String {
         let address = match address {
             IpAddr::V6(v6) => v6.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(address),

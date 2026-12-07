@@ -387,22 +387,11 @@ pub(crate) async fn run(
 /// protected-resource metadata and the web pages.
 pub(crate) fn app(state: AppState) -> Router {
     let config = &state.hub.config;
-    let public_host = config
-        .public_url
-        .split("://")
-        .nth(1)
-        .and_then(|rest| rest.split('/').next())
-        .unwrap_or_default()
-        .to_string();
-    let mcp_config = StreamableHttpServerConfig::default()
-        .with_json_response(true)
-        .with_allowed_hosts([
-            public_host,
-            config.listen.clone(),
-            "localhost".into(),
-            "127.0.0.1".into(),
-        ])
-        .with_sse_keep_alive(Some(Duration::from_secs(15)));
+    let mcp_config = tenancy::hosts::http::mcp_hosts(
+        &state,
+        StreamableHttpServerConfig::default().with_json_response(true),
+    )
+    .with_sse_keep_alive(Some(Duration::from_secs(15)));
     let mcp = {
         let hub = state.hub.clone();
         StreamableHttpService::new(
@@ -492,7 +481,9 @@ pub(crate) fn app(state: AppState) -> Router {
     // Every path no route above answers: the UI's build (`web/ui_build`), else a 404.
     let router = router.fallback(web::ui_build::serve);
     let routes = state.hub.config.extensions.routes.clone();
-    routes.mount(router.with_state(state))
+    // Outermost, so every route (the edition's too) sees the host a request came to (C12).
+    let layer = middleware::from_fn_with_state(state.clone(), tenancy::hosts::http::route);
+    routes.mount(router.with_state(state)).layer(layer)
 }
 
 #[cfg(test)]

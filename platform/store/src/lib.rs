@@ -79,6 +79,8 @@ pub enum Lookup<'a> {
     Workflow(&'a str),
     /// An offers link (`/offers/<token>`), by its token's SHA-256 (migration 0012).
     Offer(&'a str),
+    /// A tenant's host name, lowercase (migration 0053, tenant addresses).
+    Host(&'a str),
 }
 
 /// The role the hub's queries run as on Postgres (migration 0007).
@@ -208,6 +210,12 @@ impl Store {
                     .fetch_one(&mut *connection)
                     .await;
             }
+            if let Lookup::Host(host) = lookup {
+                return sqlx::query_scalar("SELECT devagotchi.host_tenant($1)")
+                    .bind(host)
+                    .fetch_one(&mut *connection)
+                    .await;
+            }
             let (kind, key, extra): (&str, String, Option<&str>) = match lookup {
                 Lookup::Account(id) => ("account", id.to_string(), None),
                 Lookup::Session(hash) => ("session", hash.to_string(), None),
@@ -220,7 +228,9 @@ impl Store {
                 }
                 Lookup::Email(email) => ("email", email.to_string(), None),
                 Lookup::Owner => ("owner", String::new(), None),
-                Lookup::Workflow(_) | Lookup::Offer(_) => unreachable!("answered above"),
+                Lookup::Workflow(_) | Lookup::Offer(_) | Lookup::Host(_) => {
+                    unreachable!("answered above")
+                }
             };
             return sqlx::query_scalar("SELECT devagotchi.tenant_of($1, $2, $3)")
                 .bind(kind)

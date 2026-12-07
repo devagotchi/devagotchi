@@ -12,10 +12,9 @@
 //!   and the real client cannot both go on.
 //! - A family made by a code ends when the session the person chose ends (`AiSession`,
 //!   `config/auth.rs`): no token of it outlives that time, and no refresh moves it.
-//! - Every token is for one resource, the hub's `/mcp`, and dies with its account.
-
+//! - A token serves one resource, the hub's or its tenant host's `/mcp`; it dies with its account.
 use super::*;
-use crate::{config::AiSession, store::Lookup};
+use crate::{config::AiSession, store::Lookup, tenancy::hosts::store::resource_is_tenants_in};
 
 mod access;
 mod device;
@@ -516,6 +515,7 @@ impl Accounts {
         ends: Option<u64>,
         now: u64,
     ) -> Result<Tokens, Failed> {
+        resource_is_tenants_in(connection, resource, tenant).await?;
         sqlx::query(
             "DELETE FROM oauth_tokens WHERE expires_at <= $1 AND NOT coalesce(
                kind = 'refresh' AND used_at IS NULL AND expires_at = family_ends_at

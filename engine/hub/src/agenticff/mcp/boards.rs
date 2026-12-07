@@ -25,7 +25,7 @@ impl Boards {
         Ok(Self {
             hosted: crate::agenticff::registry::Registry::new(store.clone())?
                 .with_live(config.live_handle()),
-            orgs: Some(orgs::Orgs::new(store.clone())),
+            orgs: Some(orgs::Orgs::new(store.clone()).with_domains(config.tenancy.domains.clone())),
             preferences: Some(crate::identity::PreferenceStore::new(store)),
             warehouse: std::sync::RwLock::new(None),
             sinks: std::sync::RwLock::new(Vec::new()),

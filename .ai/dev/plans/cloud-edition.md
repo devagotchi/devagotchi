@@ -74,12 +74,45 @@ stay first in priority. His words, translated:
 | Tiers and payment | cloud, `crates/billing`, through core's `PlanPolicy` | commercial |
 | `tx-infra-dev` and `tx-infra-prod`: the edge and the cells | cloud, `deploy/` | references to secrets only, never secrets |
 
+### Tenant addresses (C12): how
+
+Increment 358, `increment-358/tenant-addresses`. Sign-in stays on the hub's own address
+(decision 4; the hand-off is C14), so a tenant's host serves its MCP address and discovery, and
+every page that signs a person in stays central.
+
+1. **The hosts a hub answers.** Its own, always: `public_url`'s host (sign-in, consent, pages,
+   `/operator`), the site's product domain, and loopback (`/healthz`, `/link`, `/join`). A host
+   that `tenancy_hosts` names is that tenant's. Any other host is refused with 404, "no hub at
+   this address". This check replaces the MCP transport's allowed-hosts list, so DNS
+   rebinding stays refused.
+2. **`tenancy_hosts`.** Each row is a host (lowercase, the key), its leftmost label, its
+   suffix, its tenant, its kind (`random`, `username`, `custom`), and when it was made. It is
+   under row-level security like every tenant's table, and found by host through its own
+   lookup function (`host_tenant`, the persistence pattern's `SECURITY DEFINER` rule). A label
+   is one namespace across the suffixes: a name taken on one is taken on all.
+3. **A request on a tenant's host is that tenant's.** `/mcp` there takes only that tenant's
+   credentials: an OAuth token issued for that host, or that tenant's API key. Anyone else's
+   gets 401 with that host's discovery address.
+4. **Discovery per host.** `https://<host>/.well-known/oauth-protected-resource/mcp` names
+   `https://<host>/mcp` and the hub's own authorization server. `/oauth/authorize` and
+   `/oauth/token` accept a tenant host's resource for an account of that tenant. The token
+   keeps its resource, and every use compares it (until now a token's resource was checked
+   only when it was issued).
+5. **A name at creation.** With `tenancy.domains` set, every new tenant gets a friendly random
+   name (`quiet-falcon-17`) on one of the suffixes, in the transaction that creates it: first
+   connect, a sign-up, an organisation, and the owner's home tenant. Usernames, reserved
+   names, display names and moderation are C13.
+
+Not in C12: custom domains (C15), the sign-in hand-off (C14), the edge in front of cells (C17).
+
 ## Shape of the private repository
 
 ```
 devagotchi-cloud/                 private; organisation: shippinAI (D1, decided 2026-11-14)
-  core/                           git submodule: devagotchi/devagotchi at a v* tag
-  Cargo.toml                      workspace: crates/*, depending on core/crates/* by path
+  core/                           git submodule: devagotchi/devagotchi at a commit on its main
+                                  until core's first release, a v* tag from then on
+  Cargo.toml                      workspace: crates/*, depending on core's crates by path
+                                  (core/engine/hub, core/platform/store, ...)
   crates/cloud/                   the hosted binary: the core hub plus the extensions below
   crates/billing/                 plans and payments (D2), webhooks, the plan policy
   crates/provisioning/            tenant lifecycle at scale, quotas, abuse limits
@@ -89,26 +122,33 @@ devagotchi-cloud/                 private; organisation: shippinAI (D1, decided 
   .github/dependabot.yml          ecosystem gitsubmodule: proposes each new core tag as a PR
 ```
 
-The submodule pins an exact tag, so every cloud build names the core it runs. The core is
-public, so the private repository's CI checks it out without a token.
+The submodule pins an exact commit, so every cloud build names the core it runs. The core is
+public, so the private repository's CI checks it out without a token. Built: `crates/cloud`
+(C3, devagotchi-cloud #1), on core main.
 
 ## How it is hosted (ADR 0003, operator 2026-11-15)
 
 [ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md) records the decision.
 
-| Tier | Runs as | Isolation | Deployed by |
-|---|---|---|---|
-| Free and community | a **pooled cell**: one hub process and one database, the `tenancy` crate on, many tenants under row-level security; the edge routes each tenant's host name to its cell | row-level security; cells split as they fill | the panel, on Shippin nodes |
-| Paid, managed, consulting | an **instance**: the exact release a solo developer installs from GitHub, its own database, host name and upgrade pace, no tenancy code | a process and a database per customer | the panel, to a Shippin node, AWS, Google Cloud, Oracle or a host the customer names, with its provenance recorded |
+Amended by the operator's decisions of 2026-12-06 (decisions 1 and 2 above): every hosted
+customer, free or paid, is a tenant; tiers change limits and features, not the architecture.
 
-One release runs both. The panel moves a release to a staging cell and a staging instance
-before any customer. A free tenant becoming paid is exported from its cell into a new
-instance, and its machines reconnect to the new host name.
+| Placement | Runs as | Isolation | Deployed by |
+|---|---|---|---|
+| Shared (every tier) | a **pooled cell**: one hub process and one database, the `tenancy` crate on, many tenants under row-level security; the edge routes each tenant's host name to its cell | row-level security; cells split as they fill | the panel, on Shippin nodes |
+| Dedicated (a paid option) | a **cell of its own**, or an **instance of its own** for compliance: the same release, its own database and upgrade pace | a process and a database for the customer | the panel, to a Shippin node, AWS, Google Cloud, Oracle or a host the customer names, with its provenance recorded |
+| Managed hosting, consulting | an instance on infrastructure the customer names: the exact release a solo developer installs from GitHub | as the customer's own | the panel or by hand, with its provenance recorded |
+
+One release runs all of them. The panel moves a release to a staging cell and a staging
+instance before any customer. A tenant moved to dedicated placement is exported as one unit
+(C2c) and imported there; its address does not change, because the edge routes the address to
+wherever the tenant lives, so its machines and AI clients keep working.
 
 ## Devspaces and scale (C10)
 
-The hub stays the trusted part: pooled cells for free tenants, an instance per paying customer
-([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)). What runs
+The hub stays the trusted part: pooled cells for every tier, dedicated placement as a paid
+option ([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md), amended
+2026-12-06). What runs
 customers' own code is the devspace, and that is where isolation and density matter most:
 
 - **Firecracker microVMs**, the isolation AWS Lambda and Fly.io run on: a guest kernel per
@@ -173,8 +213,8 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C8 | The panel: customers, cells, instances (target, version, provenance, health), staff roles, the support board | C3, C2b | panel tests; a staff member without a grant cannot open a customer's hub | not started |
 | C9 | Deploy targets for instances: a Shippin node first, then AWS, Google Cloud, Oracle and a custom host over SSH, each from the same release and install scripts. Edge to instance (agent-hub `085b588`, `server/internal/transport/tls.go`; absorbed 2026-11-18): the hub listens on a private address only; when the edge is another host, the core's optional `listen_tls` (certificate, key, client CA) requires TLS 1.3 and a client certificate from a CA dedicated to that edge, which verifies the hub's certificate, strips `Forwarded` and identity headers and is named in `trusted_proxies`. The hub has no TLS listener today (`cli/mod.rs:14`: "Put it behind the edge for TLS"). The instance's unit carries the hardening list of the Go `deploy/gold/devagotchi.service` (no capabilities, `ProtectSystem=strict`, `PrivateTmp`, `MemoryDenyWriteExecute`, credentials by `LoadCredential`); the Go Gold deploy inputs themselves (real owner, tenant and workspace IDs, a private address, a DNS zone) belong in the private repository's `deploy/`, never here (editions rule 3) | C8, a tagged release | an instance deployed, upgraded and rolled back on each target; an instance refuses a client with no certificate, a wrong-CA certificate, a wrong-EKU certificate and TLS 1.2, and starts only when certificate, key and client CA all load | not started |
 | C10 | **Devspaces on microVMs** (operator, 2026-11-15: "firecracker/microvms ... for scale including free tier"): a person's cloud devspace is a Firecracker microVM with the machine engine inside, joined to their hub like any machine; idle ones are snapshotted to disk and hold no memory; an AI call to a sleeping devspace resumes it from the snapshot (memory loaded lazily on fault) before the hub routes the call; disks are copy-on-write layers over one base image per OS. Free tier: limits on CPU-seconds, disk, egress and no outbound mail ports; paid: always-on if they want it. A person's AI clients sign in inside their own devspace by device code: the CLI waits there while the person opens the provider's link in their own browser with their own passkey or security key (no key forwarded); provider credentials live only in that devspace's private home, never on a shared volume, never readable by Support or Operations (agent-hub `34b15b9`, absorbed 2026-11-18) | C8; KVM on the host (bare metal, or nested virtualisation where the provider offers it) | resume to `echo ok` measured on each target; a thousand idle devspaces on one host hold no memory; a second devspace and a staff shell cannot read the first one's provider login | not started |
-| C12 | Tenant addresses (decision 3): each tenant has host names (`tenancy_hosts`: host, kind random, username or custom, verified); a request is routed by its `Host` to its tenant; the MCP resource is `https://<host>/mcp`; `tenancy.domains` lists the suffixes | C3 | hub tests: two tenants on two hosts of one cell never reach each other; an unknown host is refused; the MCP address per host | not started |
-| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | not started |
+| C12 | Tenant addresses (decision 3): each tenant has host names (`tenancy_hosts`: host, kind random, username or custom, verified); a request is routed by its `Host` to its tenant; the MCP resource is `https://<host>/mcp`; `tenancy.domains` lists the suffixes | C3 | hub tests: two tenants on two hosts of one cell never reach each other; an unknown host is refused; the MCP address per host | built (increment 358): `tenancy_hosts`, `tenancy.domains`, the host layer (`tenancy::hosts::http::route`) in place of the MCP transport's allowed hosts, discovery per host, tokens bound to their address, a random name at every creation and for every tenant without one when the store opens. Proven by `tenancy::hosts::tests` (two tenants on two hosts never reach each other; an unknown host refused; the MCP address per host). Usernames and custom domains: C13, C15 |
+| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | in progress: the random name (`identity::names`, increment 358); usernames, reserved names, display names, moderation to come |
 | C14 | Central sign-in (decision 4): one sign-in address under `devagotchi.com`; hubs on other domains hand off and back | C12 | a passkey made centrally signs in to a hub on `hub.shippin.app` and on a custom domain | not started |
 | C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | not started |
 | C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |

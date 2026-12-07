@@ -45,6 +45,13 @@ impl Orgs {
             .execute(&mut *connection)
             .await?;
             self.store.scope(connection, &id).await?;
+            crate::tenancy::hosts::store::assign_random_in(
+                connection,
+                &id,
+                &self.domains,
+                now.max(0) as u64,
+            )
+            .await?;
             sqlx::query(
                 "INSERT INTO tenancy_access (tenant_id, state, admitted_at, admitted_by)
                  VALUES ($1, 'admitted', $2, $3)",
