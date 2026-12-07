@@ -46,7 +46,7 @@ use crate::{
 pub use passkey::{Alg, NewCredential};
 
 pub(crate) use account::account_disabled;
-use account::{check_name, create_in};
+use account::create_in;
 use challenges::stored_key;
 use links::{issue_in, link_token, live_link};
 

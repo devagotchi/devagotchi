@@ -102,7 +102,7 @@ impl Accounts {
         password: &str,
     ) -> BridgeResult<LocalUser> {
         let id = new_account_id(crate::machines::random::<16>());
-        let name = check_name(&id, name)?;
+        let name = self.check_name(&id, name)?;
         let email = email::normalize_email(email)
             .ok_or_else(|| refused("invalid_email", "not an email address"))?;
         self.checked(password)?;

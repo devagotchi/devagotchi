@@ -36,6 +36,9 @@ serde_json = { workspace = true }
 tokio = { workspace = true, features = ["fs", "io-util"] }
 sqlx = { workspace = true }
 percent-encoding = "2"
+# Names (`identity/names`): folding look-alike characters before a name meets the site's word
+# list. Already in the tree through `stringprep` (sqlx's Postgres sign-in).
+unicode-normalization = "0.1"
 sha2 = { workspace = true }
 hex = { workspace = true }
 axum = { version = "0.8", default-features = false, features = ["form", "http1", "json", "query", "tokio", "ws"] }

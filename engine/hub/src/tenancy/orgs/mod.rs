@@ -249,6 +249,8 @@ pub struct Orgs {
     clock: Clock,
     /// The suffixes a new organisation's address is made on (`tenancy.domains`, C12).
     domains: Vec<String>,
+    /// The site whose word list an organisation's name is held to (`identity::names`).
+    site: Arc<crate::site::SiteCell>,
 }
 
 impl Orgs {
@@ -257,6 +259,7 @@ impl Orgs {
             store,
             clock: Arc::new(|| crate::agenticff::system_clock()() / 1000),
             domains: Vec::new(),
+            site: builtin_site(),
         }
     }
 
@@ -266,16 +269,27 @@ impl Orgs {
         self
     }
 
+    /// Organisation names are held to this site's word list, as the hub serves it.
+    pub fn with_site(mut self, site: Arc<crate::site::SiteCell>) -> Self {
+        self.site = site;
+        self
+    }
+
     #[cfg(test)]
     pub fn with_clock(store: Store, clock: Clock) -> Self {
         Self {
             store,
             clock,
             domains: Vec::new(),
+            site: builtin_site(),
         }
     }
 
     fn now(&self) -> i64 {
         (self.clock)()
     }
+}
+
+fn builtin_site() -> Arc<crate::site::SiteCell> {
+    Arc::new(crate::site::SiteCell::new(crate::site::builtin()))
 }

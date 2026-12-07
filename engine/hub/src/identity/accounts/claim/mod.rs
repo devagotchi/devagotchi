@@ -27,8 +27,7 @@ use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row};
 
 use super::{
-    Account, Accounts, LinkPurpose, check_name, create_in, hash, issue_in, link_token,
-    new_account_id,
+    Account, Accounts, LinkPurpose, create_in, hash, issue_in, link_token, new_account_id,
 };
 use crate::{
     machines::now_secs,
@@ -187,7 +186,7 @@ impl Accounts {
         now: u64,
     ) -> BridgeResult<(Account, String)> {
         let id = new_account_id(id_random);
-        let name = name.map(|name| check_name(&id, name)).transpose()?;
+        let name = name.map(|name| self.check_name(&id, name)).transpose()?;
         // Nothing that cannot be a code opens a write.
         let kept = normalize(code)
             .map(|code| hash(&code))

@@ -21,7 +21,8 @@
 //!   caps what a tenant holds (`gate`, `machines`).
 //! - `/operator`: tenants, early access and plans (`operator`, `crate::tenancy::web::operator`).
 //! - Tenant addresses (`hosts`, the cloud plan's C12): a request on a tenant's host is that
-//!   tenant's, and a host nobody holds is refused.
+//!   tenant's, and a host nobody holds is refused. `/account/address` shows a person their
+//!   hub's addresses and takes a username where their plan gives one (C13, `web::address`).
 //!
 //! # Settings
 //!

@@ -5,6 +5,7 @@ mod me;
 mod move_guest;
 mod move_guest_http;
 mod move_guest_refusals;
+mod names;
 mod providers;
 mod scoped_tools;
 mod scopes;

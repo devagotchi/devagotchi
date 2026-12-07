@@ -375,7 +375,8 @@ impl Accounts {
                 .execute(&mut *connection)
                 .await?;
             self.store.scope(connection, &tenant).await?;
-            assign_random_in(connection, &tenant, &self.tenancy.domains, now).await?;
+            let site = self.site();
+            assign_random_in(connection, &tenant, &self.tenancy.domains, &site.names, now).await?;
             record_in(
                 connection,
                 &tenant,
@@ -385,8 +386,7 @@ impl Accounts {
                 now,
             )
             .await?;
-            let access =
-                access::begin_in(connection, &tenant, &self.site(), self.counting, now).await?;
+            let access = access::begin_in(connection, &tenant, &site, self.counting, now).await?;
             sqlx::query(
                 "INSERT INTO auth_accounts (id, name, owner, created_at, tenant_id, provisional, last_active)
                  VALUES ($1, $2, 0, $3, $4, 1, $3)",

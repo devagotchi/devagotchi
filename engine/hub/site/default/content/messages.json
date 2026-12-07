@@ -12,13 +12,25 @@
     "waiting": "You're on the {product} early-access list since {since}, and nothing runs for you here until you're in. You'll get an email when you're in. Your account: {account}",
     "waiting_title": "You're on the early-access list",
     "account_waiting": "**You're on the early-access list** since {since}. You'll get an email when you're in; until then your AI can sign in and ask who it is, and nothing else runs. Secure your account below so the email reaches you.",
-    "account_admitted": "You're in since {since}, on the **{plan}** plan.",
+    "account_admitted": "You're in since {since}, on the **{plan}** plan. [Your hub's address](/account/address)",
     "limit": "Your {plan} plan holds {limit} here, and you have {count}. The plans: {plans}",
     "limit_title": "Your plan's limit",
     "admitted_email": {
       "subject": "You're in: {product}",
       "body": "You're in. Your {product} account is ready, and your AI can use it now.\n\nYour account: {account}\n\nIf you did not ask to join, ignore this email."
     }
+  },
+  "address": {
+    "title": "Your hub's address",
+    "intro": "Your AI apps connect to your hub at this address:",
+    "username_title": "A username",
+    "username_intro": "Choose a username and your hub has an address of your own. A username is one name across every address this hub gives: once it is yours, nobody else can have it on any of them.",
+    "username_label": "Username: lowercase letters, digits and hyphens",
+    "username_suffix": "At",
+    "username_button": "Take this username",
+    "paid": "A username of your own comes with a paid plan. The plans: {plans}",
+    "refused_title": "That username can't be yours",
+    "not_from_here": "That came from another site, so nothing was changed. Take a username on your address page itself."
   },
   "operator": {
     "title": "Operator",

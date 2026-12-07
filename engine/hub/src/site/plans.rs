@@ -171,6 +171,55 @@ impl Site {
                 false,
             ),
         ];
+        let address = &self.messages.address;
+        let plans = ("plans", "https://hub.example.org/#plans");
+        checks.extend([
+            ("address.title", address.title.as_str(), vec![], false),
+            ("address.intro", address.intro.as_str(), vec![], true),
+            (
+                "address.username_title",
+                address.username_title.as_str(),
+                vec![],
+                false,
+            ),
+            (
+                "address.username_intro",
+                address.username_intro.as_str(),
+                vec![],
+                true,
+            ),
+            (
+                "address.username_label",
+                address.username_label.as_str(),
+                vec![],
+                false,
+            ),
+            (
+                "address.username_suffix",
+                address.username_suffix.as_str(),
+                vec![],
+                false,
+            ),
+            (
+                "address.username_button",
+                address.username_button.as_str(),
+                vec![],
+                false,
+            ),
+            ("address.paid", address.paid.as_str(), vec![plans], true),
+            (
+                "address.refused_title",
+                address.refused_title.as_str(),
+                vec![],
+                false,
+            ),
+            (
+                "address.not_from_here",
+                address.not_from_here.as_str(),
+                vec![],
+                false,
+            ),
+        ]);
         let operator = &self.messages.operator;
         let tenant = ("tenant", "t-00000000-0000-4000-8000-000000000000");
         let columns = &operator.columns;

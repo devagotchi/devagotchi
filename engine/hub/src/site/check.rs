@@ -9,6 +9,9 @@ impl Site {
     pub(super) fn check(&self) -> Result<(), String> {
         self.info.check()?;
         crate::knowledge::service::check(&self.knowledge)?;
+        self.names
+            .check()
+            .map_err(|why| format!("content/names.json: {why}"))?;
         self.messages.app.catalog.check()?;
         self.messages.app.access.check()?;
         self.landing.check()?;

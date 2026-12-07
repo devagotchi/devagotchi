@@ -261,6 +261,9 @@ async fn usage_of(
             let count = match *key {
                 "machines" => machines,
                 "projects" => projects,
+                "usernames" => (view.hosts.iter())
+                    .filter(|(_, kind)| *kind == crate::tenancy::hosts::HostKind::Username)
+                    .count(),
                 _ => view.clients,
             };
             let text = match plan.as_ref().map(|plan| plan.cap(key)) {

@@ -16,6 +16,22 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### A username for your hub, and names that are never your email (increment 359)
+
+- **A username of your own.** On a hosted hub, `/account/address` shows the address your AI
+  apps connect to and, where your plan gives one, takes a username for it
+  (`jesse.hub.devagotchi.com`). A username is one name across every address the hub gives:
+  once it is yours, nobody else can have it on any of them.
+- **Names the hub keeps, and words it does not allow.** The site's `content/names.json` lists
+  the names nobody may take and the words no name may hold. Look-alike letters, accents and
+  separators do not hide a word, and a refusal says why.
+- **Every name shown is held to that list.** An account's name, the name you are called by and
+  an organisation's name are checked when they are set.
+- **Your email is never your name.** A sign-in that gives no name leaves your account "Your
+  account" until you name it, and the app never greets you by your email. Accounts an email
+  named before are renamed.
+- Plans may now set `usernames` (`0` for none); a plan card does not list a limit of `0`.
+
 ### Every hosted tenant has its own address (increment 358)
 
 - **A hub's address of its own, on a hosted hub.** A hub that lists suffixes

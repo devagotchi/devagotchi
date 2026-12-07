@@ -105,6 +105,35 @@ every page that signs a person in stays central.
 
 Not in C12: custom domains (C15), the sign-in hand-off (C14), the edge in front of cells (C17).
 
+### Names (C13): how
+
+Increment 359, `increment-359/names`. Decision 5, built in core because a self-hosted hub with
+local people wants moderated names too; the word list is the site's.
+
+1. **The site's word list.** `content/names.json`: `reserved` (names nobody takes as a
+   username, matched whole), `blocked` (words no username or display name holds anywhere),
+   `allowed` (words a blocked word may sit inside). A site that gives the file gives all of
+   it; `check-site` refuses an entry that folds to nothing, or a blocked word under three
+   letters. The built-in site reserves the hub's addresses and the product's names and blocks
+   nothing: the hosted site (devagotchi-cloud) brings the list it serves.
+2. **Look-alikes.** Every name, and every entry, is folded before it is matched: compatibility
+   forms, accents, case, the common Cyrillic, Greek and digit look-alikes of Latin letters,
+   and separators. A refusal says why (`name_reserved` names what it reads as; `name_blocked`
+   never repeats the word; `name_is_email`).
+3. **Usernames.** A label of the one namespace (`tenancy_hosts`, kind `username`), one a tenant
+   (a unique index, migration 0054), taken on `/account/address` where the tenant's plan gives
+   one: the plan limit `usernames` (`0` none), set by the site's plans or a hosted edition's
+   `PlanPolicy`. A random name never holds a blocked word.
+4. **Display names.** An account's name, a preferred name, an organisation's slug and name are
+   held to the list as the site is served now; a preferred name kept from before still saves.
+   What a tenant names inside itself (projects, teams, tickets) is its own and is not checked.
+5. **Email is never a name.** A sign-in that gives no name, or an email or a blocked word for
+   one, leaves the account "Your account"; the app's greeting never comes from the sign-in
+   address; migration 0054 renames the accounts an email named.
+
+Not in C13: giving a username up and its forwarding (with C15's custom domains), reports of a
+name reaching the panel (C8's panel), Unicode's whole confusables table.
+
 ## Shape of the private repository
 
 ```
@@ -214,7 +243,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C9 | Deploy targets for instances: a Shippin node first, then AWS, Google Cloud, Oracle and a custom host over SSH, each from the same release and install scripts. Edge to instance (agent-hub `085b588`, `server/internal/transport/tls.go`; absorbed 2026-11-18): the hub listens on a private address only; when the edge is another host, the core's optional `listen_tls` (certificate, key, client CA) requires TLS 1.3 and a client certificate from a CA dedicated to that edge, which verifies the hub's certificate, strips `Forwarded` and identity headers and is named in `trusted_proxies`. The hub has no TLS listener today (`cli/mod.rs:14`: "Put it behind the edge for TLS"). The instance's unit carries the hardening list of the Go `deploy/gold/devagotchi.service` (no capabilities, `ProtectSystem=strict`, `PrivateTmp`, `MemoryDenyWriteExecute`, credentials by `LoadCredential`); the Go Gold deploy inputs themselves (real owner, tenant and workspace IDs, a private address, a DNS zone) belong in the private repository's `deploy/`, never here (editions rule 3) | C8, a tagged release | an instance deployed, upgraded and rolled back on each target; an instance refuses a client with no certificate, a wrong-CA certificate, a wrong-EKU certificate and TLS 1.2, and starts only when certificate, key and client CA all load | not started |
 | C10 | **Devspaces on microVMs** (operator, 2026-11-15: "firecracker/microvms ... for scale including free tier"): a person's cloud devspace is a Firecracker microVM with the machine engine inside, joined to their hub like any machine; idle ones are snapshotted to disk and hold no memory; an AI call to a sleeping devspace resumes it from the snapshot (memory loaded lazily on fault) before the hub routes the call; disks are copy-on-write layers over one base image per OS. Free tier: limits on CPU-seconds, disk, egress and no outbound mail ports; paid: always-on if they want it. A person's AI clients sign in inside their own devspace by device code: the CLI waits there while the person opens the provider's link in their own browser with their own passkey or security key (no key forwarded); provider credentials live only in that devspace's private home, never on a shared volume, never readable by Support or Operations (agent-hub `34b15b9`, absorbed 2026-11-18) | C8; KVM on the host (bare metal, or nested virtualisation where the provider offers it) | resume to `echo ok` measured on each target; a thousand idle devspaces on one host hold no memory; a second devspace and a staff shell cannot read the first one's provider login | not started |
 | C12 | Tenant addresses (decision 3): each tenant has host names (`tenancy_hosts`: host, kind random, username or custom, verified); a request is routed by its `Host` to its tenant; the MCP resource is `https://<host>/mcp`; `tenancy.domains` lists the suffixes | C3 | hub tests: two tenants on two hosts of one cell never reach each other; an unknown host is refused; the MCP address per host | built (increment 358): `tenancy_hosts`, `tenancy.domains`, the host layer (`tenancy::hosts::http::route`) in place of the MCP transport's allowed hosts, discovery per host, tokens bound to their address, a random name at every creation and for every tenant without one when the store opens. Proven by `tenancy::hosts::tests` (two tenants on two hosts never reach each other; an unknown host refused; the MCP address per host). Usernames and custom domains: C13, C15 |
-| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | in progress: the random name (`identity::names`, increment 358); usernames, reserved names, display names, moderation to come |
+| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | built (increment 359): the site's `content/names.json`, the fold, usernames on `/account/address` behind the plan limit `usernames`, display names held to the list, email never a name (migration 0054). Proven by `identity::names::tests`, `tenancy::hosts::tests::usernames`, `identity::tests::names`. Giving a username up and forwarding: with C15 |
 | C14 | Central sign-in (decision 4): one sign-in address under `devagotchi.com`; hubs on other domains hand off and back | C12 | a passkey made centrally signs in to a hub on `hub.shippin.app` and on a custom domain | not started |
 | C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | not started |
 | C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
