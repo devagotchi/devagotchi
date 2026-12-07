@@ -5,7 +5,7 @@
 //! ```jsonc
 //! "tenancy": {
 //!   "mode": "multi",                 // "single" (the default): today's hub, claimed by its owner
-//!   "domain": "devagotchi.app",      // optional: tenant hostnames <slug>.<domain>
+//!   "domains": ["hub.devagotchi.com", "hub.shippin.app"],  // optional: tenants' addresses
 //!   "trusted_proxies": ["10.0.0.0/8"],  // whose X-Forwarded-For names the client
 //!   "starts_per_hour": 8,            // new accounts per client address per hour
 //!   "max_unsecured": 10000,          // accounts not yet secured, live at once
@@ -74,8 +74,10 @@ impl UnsecuredLimits {
 #[serde(deny_unknown_fields, default)]
 pub struct TenancyConfig {
     pub mode: TenancyMode,
-    /// Tenant hostnames are `<slug>.<domain>` when set.
-    pub domain: Option<String>,
+    /// The suffixes tenants' addresses are made on (`quiet-falcon-17.<suffix>`, tenant
+    /// addresses C12): a new tenant gets a random name on one of them, and a request to a
+    /// host under one is that tenant's. Empty: tenants get no address of their own.
+    pub domains: Vec<String>,
     /// Proxies in front of the hub (addresses or CIDR ranges) whose `X-Forwarded-For` is
     /// believed: the client's address is the last one in it no such proxy added. Empty: the
     /// address that connected is the client's.
@@ -96,7 +98,7 @@ impl Default for TenancyConfig {
     fn default() -> Self {
         Self {
             mode: TenancyMode::Single,
-            domain: None,
+            domains: Vec::new(),
             trusted_proxies: Vec::new(),
             starts_per_hour: 8,
             max_unsecured: 10_000,
@@ -112,7 +114,10 @@ impl TenancyConfig {
     }
 
     pub(crate) fn check(&self) -> Result<(), String> {
-        if let Some(domain) = &self.domain {
+        if self.domains.len() > 16 {
+            return Err("tenancy.domains lists at most 16 suffixes".into());
+        }
+        for domain in &self.domains {
             let ok = domain.len() <= 200
                 && domain.contains('.')
                 && !domain.starts_with('.')
@@ -123,7 +128,7 @@ impl TenancyConfig {
                 });
             if !ok {
                 return Err(format!(
-                    "tenancy.domain {domain:?} is a lowercase domain name like devagotchi.app"
+                    "tenancy.domains: {domain:?} is a lowercase domain name like hub.example.com"
                 ));
             }
         }
@@ -354,7 +359,7 @@ mod tests {
                 ..TenancyConfig::default()
             },
             TenancyConfig {
-                domain: Some("Devagotchi.app".into()),
+                domains: vec!["Devagotchi.app".into()],
                 ..TenancyConfig::default()
             },
         ];

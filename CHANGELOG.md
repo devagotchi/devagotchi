@@ -16,6 +16,19 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Every hosted tenant has its own address (increment 358)
+
+- **A hub's address of its own, on a hosted hub.** A hub that lists suffixes
+  (`tenancy.domains`, for example `hub.devagotchi.com`) gives every new tenant a friendly random
+  name on one of them (`quiet-falcon-17.hub.devagotchi.com`), and names the tenants it already
+  had when it next starts.
+- **A request on that address is that tenant's.** Its MCP address and discovery are the
+  tenant's own; a host nobody holds is refused. Sign-in stays on the hub's own address.
+- **A credential works only where it belongs.** A token is good at the address it was issued
+  for, and an address takes only its own tenant's credentials. Before this, a token's address
+  was checked when it was issued, never when it was used.
+- A self-hosted hub with one owner, or a hosted hub with no suffixes, works exactly as before.
+
 ### A root step, approved on your phone with a passkey (increment 357)
 
 - **`run` takes `as_root`.** The AI asks; your phone is told which client wants to run a

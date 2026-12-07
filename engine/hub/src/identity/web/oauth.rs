@@ -463,7 +463,7 @@ pub async fn token(State(state): State<AppState>, Form(asked): Form<TokenRequest
         );
     };
     let resource = asked.resource.as_deref();
-    if resource.is_some() && resource_for(&state, resource).is_none() {
+    if resource.is_some() && resource_for(&state, resource).await.is_none() {
         return oauth_error(
             StatusCode::BAD_REQUEST,
             "invalid_target",

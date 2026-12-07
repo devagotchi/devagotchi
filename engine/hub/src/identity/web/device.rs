@@ -107,7 +107,7 @@ pub async fn start(State(state): State<AppState>, Form(asked): Form<DeviceReques
         }
         Err(()) => return store_failed(),
     }
-    let Some(resource) = resource_for(&state, asked.resource.as_deref()) else {
+    let Some(resource) = resource_for(&state, asked.resource.as_deref()).await else {
         return oauth_error(
             StatusCode::BAD_REQUEST,
             "invalid_target",

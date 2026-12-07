@@ -311,6 +311,13 @@ impl Accounts {
                 .execute(&mut *connection)
                 .await?;
             self.store.scope(connection, &fresh_tenant).await?;
+            crate::tenancy::hosts::store::assign_random_in(
+                connection,
+                &fresh_tenant,
+                &self.tenancy.domains,
+                now,
+            )
+            .await?;
             tenants::record_in(
                 connection,
                 &fresh_tenant,

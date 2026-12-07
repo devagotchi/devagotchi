@@ -1,0 +1,37 @@
+//! Tenant addresses (the cloud plan's C12, decision 3): on a hosted hub, every tenant has host
+//! names of its own (`quiet-falcon-17.hub.shippin.app`), a request is that host's tenant's, and
+//! a host nobody holds is refused. Sign-in stays on the hub's own address (decision 4; the
+//! hand-off is C14), so a tenant's host serves its MCP address and its discovery.
+//!
+//! # Owns
+//!
+//! `tenancy_hosts` (migration 0053): each host, its tenant, its kind (`random`, `username`,
+//! `custom`) and, for the first two, its label and suffix. A label is one namespace across the
+//! suffixes. Found by host through `devagotchi.host_tenant`.
+//!
+//! # Serves
+//!
+//! - `route` (`http`): the layer every request passes, which keeps the hub's own hosts its own,
+//!   marks a tenant's host on the request, and refuses any other.
+//! - `admits` (`http`): whether a credential may be used on the host its request came to, for
+//!   `crate::identity::bearer`.
+//! - A random name for every new tenant (`store::assign_random_in`), and the check every token
+//!   passes when it is minted for a tenant's host (`store::resource_is_tenants_in`).
+//!
+//! # Settings
+//!
+//! `tenancy.domains` (`crate::config::tenancy`, deploy-time): the suffixes. Empty, or a hub
+//! with one owner: tenants have no address, and the hub answers every host as before.
+//!
+//! # Depends on
+//!
+//! `crate::identity::names` (the random name), `crate::store`, `crate::config`, `crate::site`
+//! (the product domain).
+
+pub mod http;
+pub mod model;
+pub mod store;
+#[cfg(test)]
+mod tests;
+
+pub use http::TenantHost;

@@ -64,15 +64,39 @@ pub(crate) fn public_url(state: &AppState) -> String {
         .to_string()
 }
 
-/// The resources a token may be for: the hub, or its `/mcp` (what clients are given).
-pub(crate) fn resource_for(state: &AppState, asked: Option<&str>) -> Option<String> {
+/// The resources a token may be for: the hub, or its `/mcp` (what clients are given); on a hub
+/// that routes by host, also a tenant's host or its `/mcp` (C12). Which account may have a
+/// token for a tenant's host is checked when its tokens are minted
+/// (`crate::tenancy::hosts::store::resource_is_tenants_in`).
+pub(crate) async fn resource_for(state: &AppState, asked: Option<&str>) -> Option<String> {
     let base = public_url(state);
     let mcp = format!("{base}/mcp");
     match asked.map(|r| r.trim_end_matches('/')) {
         None | Some("") => Some(mcp),
         Some(r) if r == mcp || r == base => Some(r.to_string()),
-        Some(_) => None,
+        Some(r) => tenant_resource(state, &base, r)
+            .await
+            .then(|| r.to_string()),
     }
+}
+
+/// Whether `resource` names a host a tenant holds, in the scheme of the hub's own address.
+async fn tenant_resource(state: &AppState, base: &str, resource: &str) -> bool {
+    use crate::tenancy::hosts::{http::routes_hosts, model::resource_host, store::tenant_of};
+    let scheme = if base.starts_with("http://") {
+        "http://"
+    } else {
+        "https://"
+    };
+    let (Some(host), Some(sign_in)) = (resource_host(resource), state.passkeys.as_ref()) else {
+        return false;
+    };
+    routes_hosts(state)
+        && resource.starts_with(scheme)
+        && matches!(
+            tenant_of(&sign_in.accounts().store, &host).await,
+            Ok(Some(_))
+        )
 }
 
 /// A page about a request that cannot be sent back to its client.
@@ -164,7 +188,7 @@ pub(crate) async fn check(state: &AppState, query: &AuthorizeQuery) -> Result<Ch
             ));
         }
     };
-    let Some(resource) = resource_for(state, query.resource.as_deref()) else {
+    let Some(resource) = resource_for(state, query.resource.as_deref()).await else {
         return Err(fail(
             "invalid_target",
             "this hub issues tokens for its own /mcp only".into(),

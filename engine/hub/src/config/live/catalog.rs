@@ -263,8 +263,8 @@ pub const DEPLOY_TIME: &[(&str, &str)] = &[
         "single or multi changes who may own the hub; set at install",
     ),
     (
-        "tenancy.domain",
-        "tenant hostnames need DNS and TLS for the domain",
+        "tenancy.domains",
+        "tenants' addresses need DNS and TLS for each suffix",
     ),
     (
         "tenancy.trusted_proxies",
