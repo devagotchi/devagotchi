@@ -353,6 +353,7 @@ mod tests {
                 documents: Default::default(),
                 default_shell: None,
                 exec_policy: ExecPolicy::Granted,
+                root_helper: None,
             },
             state,
         )

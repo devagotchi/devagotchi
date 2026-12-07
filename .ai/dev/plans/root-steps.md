@@ -7,8 +7,8 @@
   ([product-and-platform-plan.md](../../../docs/product-and-platform-plan.md) row 23c, "PAM, both
   halves", 2026-10-27) and decision 2 (approvals ask what the account chose; the default asks a
   passkey for root steps). Ordered on 2026-12-06: "Close C6, C7, C8 and C10".
-- PR: not opened
-- Branch / baseline: `increment-357/root-steps`, from main `4d3a43f7`.
+- PR: #357
+- Branch / baseline: `increment-357/root-steps`, rebased on main `90e432f8` (C7 merged).
 - Objective: an AI asks to run one command as root on a machine; the person sees the exact command
   on their phone and approves it with a passkey; the machine runs it once as root through a
   privileged helper that believes only the hub's signature, and every step is recorded.
@@ -93,12 +93,12 @@ carry it.
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| R1 | This plan; parity row C6 restated | ruling 23c, decision 2 | merged with R2 | in progress |
-| R2 | Contracts: `RootStep`, its signing message, the helper's request and answer, `RemoteRequest::RootHelper`/`RootStep` | R1 | contract tests: round trip, the message is the exact bytes | in progress |
-| R3 | The helper (`runtime/root-helper`, `devagotchi root-helper`): config, check, journal of ids, run, socket for one peer uid | R2 | helper tests: runs once; the same step answers its result; forged, other hub, other machine, expired, relative argv refused; another uid refused; time limit kills the group; order kept | in progress |
-| R4 | The broker relays: `root_helper` in `broker.json`; `RootHelper` asks the helper what it pinned | R2, R3 | broker tests against a helper on a test socket | in progress |
-| R5 | The hub: `machine_root_steps`, the key, the confirm ceremony, `run` with `as_root`, the page, the push, the chain events | R2 | hub tests with the software authenticator, end to end through the helper's own check | in progress |
-| R6 | Installer: `--root-helper`, `--remove-root-helper` | R3, R5 | deploy test (Linux) | in progress |
+| R1 | This plan; parity row C6 restated | ruling 23c, decision 2 | merged with R2 | built |
+| R2 | Contracts: `RootStep`, its signing message, the helper's request and answer, `RemoteRequest::RootHelper`/`RootStep` | R1 | contract tests: round trip, the message is the exact bytes | built: `root_steps::tests` (3) |
+| R3 | The helper (`runtime/root-helper`, `devagotchi root-helper`): config, check, journal of ids, run, socket for one peer uid | R2 | helper tests: runs once; the same step answers its result; forged, other hub, other machine, expired, relative argv refused; another uid refused; time limit kills the group; order kept | built: `runtime/root-helper` (10, Linux), `platform/ipc` helper socket (5, Linux), `bounded::tests::tail` (4, Linux) |
+| R4 | The broker relays: `root_helper` in `broker.json`; `RootHelper` asks the helper what it pinned | R2, R3 | broker tests against a helper on a test socket | built: `broker::tests::root_steps` (2, Linux) |
+| R5 | The hub: `machine_root_steps`, the key, the confirm ceremony, `run` with `as_root`, the page, the push, the chain events | R2 | hub tests with the software authenticator, end to end through the helper's own check | built: `machines::root_steps::tests` (9; on Linux the approved step runs and answers its output) |
+| R6 | Installer: `--root-helper`, `--remove-root-helper` | R3, R5 | deploy test (Linux) | built: `--root-helper`, `--remove-root-helper`; `root-helper install` pins only a key page naming its own URL (config tests); not yet run on a real host |
 | R7 | Proven on the operator's machine: C12's evening, the hub deployed with root steps | R1 to R6 | the operator's run | not started |
 
 ## Risks and approved decisions
@@ -117,4 +117,4 @@ the hub suite against Postgres, `devagotchi-bebop --test workspace`, codegen che
 
 ## Delivery
 
-Not delivered. **DELIVERY INCOMPLETE**
+Implementation: built. Validation: Windows, every default member (49 suites), bebop, codegen, the e2e; Linux in Docker, the Unix parts and the hub flow. Push and PR: #357. Not merged. **DELIVERY INCOMPLETE**
