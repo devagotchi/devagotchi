@@ -329,7 +329,7 @@ impl Broker {
         step: FileStep,
     ) -> BridgeResult<RemoteReply> {
         let checked = checked(&authority, client, &invocation, &step)?;
-        if invocation.version() > REMOTE_FILE_ACCESS_FIRST {
+        if checked.operation.is_job() {
             return self.execute_job(authority, invocation, checked).await;
         }
         let gate = if checked.mutation {

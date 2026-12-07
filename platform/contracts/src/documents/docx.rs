@@ -41,13 +41,14 @@ pub struct DocxReadInput {
 /// What a `read_docx` shows.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a DocxMode, so a tool's schema says it once.
 pub enum DocxMode {
-    /// Each block with its index in the part, its kind, style and text.
+    // Each block with its index in the part, its kind, style and text.
     #[default]
     Outline,
-    /// The text, a line per paragraph.
+    // The text, a line per paragraph.
     Text,
-    /// The XML, an element a line, as edit_docx matches it.
+    // The XML, an element a line, as edit_docx matches it.
     Xml,
 }
 

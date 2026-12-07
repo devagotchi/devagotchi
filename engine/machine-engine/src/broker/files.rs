@@ -189,7 +189,9 @@ fn mutation(request: &RequestBody) -> Option<&'static str> {
         RequestBody::FileMkdir(_) => Some("create_directory"),
         RequestBody::FileMove(_) => Some("move_file"),
         RequestBody::FileDelete(_) => Some("delete_file"),
-        RequestBody::FileRead(_)
+        RequestBody::FileChunkWrite(_) => Some("file_chunk_write"),
+        RequestBody::FileChunkRead(_)
+        | RequestBody::FileRead(_)
         | RequestBody::FileList(_)
         | RequestBody::FileInfo(_)
         | RequestBody::FileSearch(_) => None,
@@ -256,6 +258,14 @@ pub(super) fn answer(
         RequestBody::FileSearch(input) => (
             "search_files",
             files.search(input).map(ResponseBody::Search),
+        ),
+        RequestBody::FileChunkRead(input) => (
+            "file_chunk_read",
+            files.chunk_read(input).map(ResponseBody::Chunk),
+        ),
+        RequestBody::FileChunkWrite(input) => (
+            "file_chunk_write",
+            files.chunk_write(input).map(ResponseBody::ChunkWritten),
         ),
         RequestBody::OperationStart(_)
         | RequestBody::OperationGet(_)

@@ -207,11 +207,12 @@ pub struct InputSent {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a ListScope, so a tool's schema says it once.
 pub enum ListScope {
-    /// What this conversation or client started.
+    // What this conversation or client started.
     Mine,
-    /// What any conversation of its account started, also before a restart; for this
-    /// machine's own account, everything here.
+    // What any conversation of its account started, also before a restart; for this
+    // machine's own account, everything here.
     #[default]
     Account,
 }
@@ -281,6 +282,8 @@ impl crate::RequestBody {
                 Some(output) => format!("{} -> {output}", input.path),
                 None => input.path.clone(),
             },
+            Self::FileChunkRead(input) => input.path.clone(),
+            Self::FileChunkWrite(input) => input.path.clone(),
             Self::OperationList(_)
             | Self::OperationsChanged(_)
             | Self::ConfigGet(_)
@@ -328,7 +331,9 @@ impl crate::RequestBody {
             | Self::XlsxEdit(_)
             | Self::DocxRead(_)
             | Self::DocxWrite(_)
-            | Self::DocxEdit(_) => None,
+            | Self::DocxEdit(_)
+            | Self::FileChunkRead(_)
+            | Self::FileChunkWrite(_) => None,
         }
     }
 
@@ -370,7 +375,9 @@ impl crate::RequestBody {
             | Self::XlsxEdit(_)
             | Self::DocxRead(_)
             | Self::DocxWrite(_)
-            | Self::DocxEdit(_) => None,
+            | Self::DocxEdit(_)
+            | Self::FileChunkRead(_)
+            | Self::FileChunkWrite(_) => None,
         }
     }
 }

@@ -21,6 +21,7 @@ use crate::execution::platform::file_identity::file_identity;
 mod busy;
 mod checked;
 mod checksum;
+mod chunks;
 mod delete;
 pub(crate) mod given;
 mod lines;

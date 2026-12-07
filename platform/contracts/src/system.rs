@@ -31,7 +31,7 @@ pub const MAX_CONCURRENT_RANGE: std::ops::RangeInclusive<usize> = 1..=64;
 
 /// Every request method this build's broker serves, in `RequestBody`'s order: what
 /// `broker_capabilities` starts from before a broker's policy removes what it always refuses.
-pub const REQUEST_METHODS: [&str; 37] = [
+pub const REQUEST_METHODS: [&str; 39] = [
     "operation_start",
     "operation_get",
     "operation_read",
@@ -69,6 +69,8 @@ pub const REQUEST_METHODS: [&str; 37] = [
     "docx_read",
     "docx_write",
     "docx_edit",
+    "file_chunk_read",
+    "file_chunk_write",
 ];
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]

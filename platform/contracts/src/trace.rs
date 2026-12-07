@@ -127,6 +127,8 @@ impl RequestBody {
             Self::DocxRead(_) => "docx_read",
             Self::DocxWrite(_) => "docx_write",
             Self::DocxEdit(_) => "docx_edit",
+            Self::FileChunkRead(_) => "file_chunk_read",
+            Self::FileChunkWrite(_) => "file_chunk_write",
         }
     }
 }

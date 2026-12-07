@@ -219,6 +219,7 @@ pub const TOOLS: &[(&str, Needs)] = &[
     ("edit_file", Switch(MachinesFiles)),
     ("create_directory", Switch(MachinesFiles)),
     ("move_file", Switch(MachinesFiles)),
+    ("file_copy", Switch(MachinesFiles)),
     ("delete_file", Switch(MachinesFiles)),
     // machines.manage: machines, their broker settings, access, and outside services.
     ("machine_add", Switch(MachinesManage)),

@@ -213,6 +213,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Makes folders, and moves or renames on the same filesystem.",
             ),
             (
+                &["file_copy"],
+                "Copies a file of any kind, up to 1 GiB, from one of your machines to another, checked whole.",
+            ),
+            (
                 &["delete_file"],
                 "Deletes one file, only when it is still the version you read.",
             ),

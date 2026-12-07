@@ -67,12 +67,14 @@ fn capabilities_carry_no_path_grant_or_account() {
 }
 
 #[test]
-fn every_broker_method_but_the_desktops_own_is_a_tool() {
+fn every_broker_method_but_the_desktops_and_the_hubs_own_is_a_tool() {
     let mut methods: Vec<_> = crate::describe::BROKER_TOOLS
         .iter()
         .map(|(_, m)| *m)
         .collect();
     methods.push("operations_changed");
+    // The hub's `file_copy` sends these; no tool of their own (`transfer.rs`).
+    methods.extend(["file_chunk_read", "file_chunk_write"]);
     methods.sort();
     let mut all = super::REQUEST_METHODS.to_vec();
     all.sort();

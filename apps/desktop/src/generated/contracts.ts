@@ -117,6 +117,10 @@ export interface BrokerContracts {
   broker_capabilities: BrokerCapabilities;
   capabilities_input: CapabilitiesInput;
   changes_input: ChangesInput;
+  chunk: Chunk;
+  chunk_read_input: ChunkReadInput;
+  chunk_write_input: ChunkWriteInput;
+  chunk_written: ChunkWritten;
   config_get_input: ConfigGetInput;
   config_set_input: ConfigSetInput;
   config_view: ConfigView;
@@ -235,6 +239,125 @@ export interface ChangesInput {
    * Longest to wait, 1..=50000 milliseconds; at the limit the same revision comes back.
    */
   timeout_ms: number;
+}
+/**
+ * A chunk of a file.
+ */
+export interface Chunk {
+  /**
+   * The bytes, base64.
+   */
+  bytes_base64: string;
+  /**
+   * Whether this chunk reached the end of the file.
+   */
+  eof: boolean;
+  /**
+   * Which file object was read (as `FileContent::identity`): the same on every chunk of one
+   * file.
+   */
+  identity?: string | null;
+  offset: number;
+  /**
+   * The file's canonical path.
+   */
+  path: string;
+  /**
+   * The file's size when this chunk was read.
+   */
+  size: number;
+}
+/**
+ * `file_chunk_read`: up to `max_bytes` of a file, from `offset`.
+ */
+export interface ChunkReadInput {
+  /**
+   * The `identity` the first chunk answered: a file replaced since is refused
+   * (`changed_since_read`), so every chunk is of one file.
+   */
+  identity?: string | null;
+  /**
+   * Bytes to read, 1..=524288 ([`MAX_CHUNK_BYTES`]).
+   */
+  max_bytes: number;
+  /**
+   * The byte to start at.
+   */
+  offset?: number;
+  /**
+   * Path (absolute, `~/...`, or relative to the workspace) of the file.
+   */
+  path: string;
+}
+/**
+ * `file_chunk_write`: bytes at `offset` of a file being written as `transfer`.
+ */
+export interface ChunkWriteInput {
+  /**
+   * The bytes, base64, at most [`MAX_CHUNK_BYTES`] of them.
+   */
+  bytes_base64: string;
+  /**
+   * Create missing parent directories.
+   */
+  create_dirs?: boolean;
+  /**
+   * The SHA-256 of the file already at `path`, which only then is replaced; left out, a
+   * file there is refused (`already_exists`). Checked on the first chunk and the last.
+   */
+  expected_sha256?: string | null;
+  /**
+   * Where these bytes go: 0 starts the transfer; each next chunk starts where the last ended.
+   */
+  offset: number;
+  /**
+   * Path (absolute, `~/...`, or relative to the workspace) of the file to write.
+   */
+  path: string;
+  /**
+   * The whole file's SHA-256, on the last chunk: the part file is checked against it and,
+   * when it matches, moved into place.
+   */
+  sha256?: string | null;
+  /**
+   * The transfer's id, `[a-z0-9-]` 8 to 64 long: it names the part file beside the target.
+   */
+  transfer: string;
+}
+/**
+ * What a chunk written did.
+ */
+export interface ChunkWritten {
+  /**
+   * The file moved into place, after the last chunk.
+   */
+  done?: FileWritten | null;
+  /**
+   * The bytes the part file holds now: the next chunk's `offset`.
+   */
+  received: number;
+}
+export interface FileWritten {
+  /**
+   * Whether the file was created.
+   */
+  created: boolean;
+  /**
+   * The file's canonical path.
+   */
+  path: string;
+  /**
+   * For an edit: how many occurrences were replaced.
+   */
+  replacements?: number | null;
+  /**
+   * SHA-256 of its whole content after the change: pass it as `expected_sha256` next time.
+   */
+  sha256: string;
+  /**
+   * Its size after the change.
+   */
+  size: number;
 }
 export interface ConfigGetInput {}
 export interface ConfigSetInput {
@@ -1047,28 +1170,6 @@ export interface FileWriteInput {
    * The content as text, written as UTF-8 exactly as given. Give this or `bytes_base64`.
    */
   text?: string | null;
-}
-export interface FileWritten {
-  /**
-   * Whether the file was created.
-   */
-  created: boolean;
-  /**
-   * The file's canonical path.
-   */
-  path: string;
-  /**
-   * For an edit: how many occurrences were replaced.
-   */
-  replacements?: number | null;
-  /**
-   * SHA-256 of its whole content after the change: pass it as `expected_sha256` next time.
-   */
-  sha256: string;
-  /**
-   * Its size after the change.
-   */
-  size: number;
 }
 export interface GetInput {
   /**

@@ -45,24 +45,26 @@ pub struct XlsxReadInput {
 /// What a formula cell shows in a read.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a XlsxValues, so a tool's schema says it once.
 pub enum XlsxValues {
-    /// The value the file last computed.
+    // The value the file last computed.
     #[default]
     Cached,
-    /// The formula's text, with its `=`.
+    // The formula's text, with its `=`.
     Formulas,
-    /// Values in `rows`, and each formula in `formulas`.
+    // Values in `rows`, and each formula in `formulas`.
     Both,
 }
 
 /// How a date cell shows in a read.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a XlsxDates, so a tool's schema says it once.
 pub enum XlsxDates {
-    /// ISO 8601: a date alone when it has no time of day.
+    // ISO 8601: a date alone when it has no time of day.
     #[default]
     Iso,
-    /// Excel's serial day number.
+    // Excel's serial day number.
     Serial,
 }
 

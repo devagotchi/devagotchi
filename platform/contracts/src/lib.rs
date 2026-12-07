@@ -18,6 +18,7 @@ mod search;
 mod searches;
 mod system;
 mod trace;
+mod transfer;
 mod web;
 pub use ai::*;
 pub use api::*;
@@ -33,6 +34,7 @@ pub use search::*;
 pub use searches::*;
 pub use system::*;
 pub use trace::*;
+pub use transfer::*;
 pub use web::*;
 
 pub const API_VERSION: u32 = 1;
@@ -331,6 +333,8 @@ pub enum RequestBody {
     DocxRead(DocxReadInput),
     DocxWrite(DocxWriteInput),
     DocxEdit(DocxEditInput),
+    FileChunkRead(ChunkReadInput),
+    FileChunkWrite(ChunkWriteInput),
 }
 
 impl RequestBody {
@@ -381,7 +385,9 @@ impl RequestBody {
             | Self::SearchStart(_)
             | Self::SearchRead(_)
             | Self::SearchStop(_)
-            | Self::SearchList(_) => std::time::Duration::ZERO,
+            | Self::SearchList(_)
+            | Self::FileChunkRead(_)
+            | Self::FileChunkWrite(_) => std::time::Duration::ZERO,
         }
     }
 }
@@ -430,6 +436,8 @@ pub enum ResponseBody {
     Docx(DocxContent),
     /// `read_file` on a PDF, workbook or Word document (DOC7).
     Shown(DocumentShown),
+    Chunk(Chunk),
+    ChunkWritten(ChunkWritten),
 }
 
 impl ResponseBody {
@@ -461,6 +469,8 @@ impl ResponseBody {
             Self::Xlsx(_) => "xlsx",
             Self::Docx(_) => "docx",
             Self::Shown(_) => "shown",
+            Self::Chunk(_) => "chunk",
+            Self::ChunkWritten(_) => "chunk_written",
         }
     }
 }

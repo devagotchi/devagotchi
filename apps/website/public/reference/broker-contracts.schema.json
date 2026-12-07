@@ -106,6 +106,162 @@
       ],
       "type": "object"
     },
+    "Chunk": {
+      "additionalProperties": false,
+      "description": "A chunk of a file.",
+      "properties": {
+        "bytes_base64": {
+          "description": "The bytes, base64.",
+          "type": "string"
+        },
+        "eof": {
+          "description": "Whether this chunk reached the end of the file.",
+          "type": "boolean"
+        },
+        "identity": {
+          "description": "Which file object was read (as `FileContent::identity`): the same on every chunk of one\nfile.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "The file's canonical path.",
+          "type": "string"
+        },
+        "size": {
+          "description": "The file's size when this chunk was read.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "offset",
+        "bytes_base64",
+        "eof"
+      ],
+      "type": "object"
+    },
+    "ChunkReadInput": {
+      "additionalProperties": false,
+      "description": "`file_chunk_read`: up to `max_bytes` of a file, from `offset`.",
+      "properties": {
+        "identity": {
+          "description": "The `identity` the first chunk answered: a file replaced since is refused\n(`changed_since_read`), so every chunk is of one file.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_bytes": {
+          "description": "Bytes to read, 1..=524288 ([`MAX_CHUNK_BYTES`]).",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "description": "The byte to start at.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "Path (absolute, `~/...`, or relative to the workspace) of the file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "max_bytes"
+      ],
+      "type": "object"
+    },
+    "ChunkWriteInput": {
+      "additionalProperties": false,
+      "description": "`file_chunk_write`: bytes at `offset` of a file being written as `transfer`.",
+      "properties": {
+        "bytes_base64": {
+          "description": "The bytes, base64, at most [`MAX_CHUNK_BYTES`] of them.",
+          "type": "string"
+        },
+        "create_dirs": {
+          "default": false,
+          "description": "Create missing parent directories.",
+          "type": "boolean"
+        },
+        "expected_sha256": {
+          "description": "The SHA-256 of the file already at `path`, which only then is replaced; left out, a\nfile there is refused (`already_exists`). Checked on the first chunk and the last.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "description": "Where these bytes go: 0 starts the transfer; each next chunk starts where the last ended.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "Path (absolute, `~/...`, or relative to the workspace) of the file to write.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "The whole file's SHA-256, on the last chunk: the part file is checked against it and,\nwhen it matches, moved into place.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transfer": {
+          "description": "The transfer's id, `[a-z0-9-]` 8 to 64 long: it names the part file beside the target.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "transfer",
+        "offset",
+        "bytes_base64"
+      ],
+      "type": "object"
+    },
+    "ChunkWritten": {
+      "additionalProperties": false,
+      "description": "What a chunk written did.",
+      "properties": {
+        "done": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FileWritten"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The file moved into place, after the last chunk."
+        },
+        "received": {
+          "description": "The bytes the part file holds now: the next chunk's `offset`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "received"
+      ],
+      "type": "object"
+    },
     "ConfigGetInput": {
       "additionalProperties": false,
       "type": "object"
@@ -704,23 +860,12 @@
     },
     "DocxMode": {
       "description": "What a `read_docx` shows.",
-      "oneOf": [
-        {
-          "const": "outline",
-          "description": "Each block with its index in the part, its kind, style and text.",
-          "type": "string"
-        },
-        {
-          "const": "text",
-          "description": "The text, a line per paragraph.",
-          "type": "string"
-        },
-        {
-          "const": "xml",
-          "description": "The XML, an element a line, as edit_docx matches it.",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "outline",
+        "text",
+        "xml"
+      ],
+      "type": "string"
     },
     "DocxReadInput": {
       "additionalProperties": false,
@@ -1677,18 +1822,11 @@
       "type": "object"
     },
     "ListScope": {
-      "oneOf": [
-        {
-          "const": "mine",
-          "description": "What this conversation or client started.",
-          "type": "string"
-        },
-        {
-          "const": "account",
-          "description": "What any conversation of its account started, also before a restart; for this\nmachine's own account, everything here.",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "mine",
+        "account"
+      ],
+      "type": "string"
     },
     "OfferedLink": {
       "additionalProperties": false,
@@ -2589,23 +2727,12 @@
     },
     "ReadAs": {
       "description": "How `read_file` shows a document; other files ignore it.",
-      "oneOf": [
-        {
-          "const": "auto",
-          "description": "The cheapest that keeps what is there: a PDF page's text when it is usable, else its\nimage; a workbook's rows; a Word document's outline.",
-          "type": "string"
-        },
-        {
-          "const": "text",
-          "description": "Text only: every PDF page's text, a Word document's text.",
-          "type": "string"
-        },
-        {
-          "const": "images",
-          "description": "Every PDF page as an image (a PDF only).",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "auto",
+        "text",
+        "images"
+      ],
+      "type": "string"
     },
     "ReadInput": {
       "additionalProperties": false,
@@ -3071,18 +3198,11 @@
       "type": "object"
     },
     "SearchTarget": {
-      "oneOf": [
-        {
-          "const": "names",
-          "description": "File and directory names (the default).",
-          "type": "string"
-        },
-        {
-          "const": "contents",
-          "description": "Lines inside text files.",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "names",
+        "contents"
+      ],
+      "type": "string"
     },
     "SendInput": {
       "additionalProperties": false,
@@ -3447,23 +3567,12 @@
       "type": "object"
     },
     "WriteMode": {
-      "oneOf": [
-        {
-          "const": "overwrite",
-          "description": "Replace the file's whole content (atomically: a new file renamed into place), or\ncreate it. The default.",
-          "type": "string"
-        },
-        {
-          "const": "create",
-          "description": "Create the file; refuse when it exists.",
-          "type": "string"
-        },
-        {
-          "const": "append",
-          "description": "Add to the end of the file, creating it when missing.",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "overwrite",
+        "create",
+        "append"
+      ],
+      "type": "string"
     },
     "XlsxCell": {
       "anyOf": [
@@ -3558,18 +3667,11 @@
     },
     "XlsxDates": {
       "description": "How a date cell shows in a read.",
-      "oneOf": [
-        {
-          "const": "iso",
-          "description": "ISO 8601: a date alone when it has no time of day.",
-          "type": "string"
-        },
-        {
-          "const": "serial",
-          "description": "Excel's serial day number.",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "iso",
+        "serial"
+      ],
+      "type": "string"
     },
     "XlsxEditInput": {
       "additionalProperties": false,
@@ -3774,23 +3876,12 @@
     },
     "XlsxValues": {
       "description": "What a formula cell shows in a read.",
-      "oneOf": [
-        {
-          "const": "cached",
-          "description": "The value the file last computed.",
-          "type": "string"
-        },
-        {
-          "const": "formulas",
-          "description": "The formula's text, with its `=`.",
-          "type": "string"
-        },
-        {
-          "const": "both",
-          "description": "Values in `rows`, and each formula in `formulas`.",
-          "type": "string"
-        }
-      ]
+      "enum": [
+        "cached",
+        "formulas",
+        "both"
+      ],
+      "type": "string"
     },
     "XlsxWriteInput": {
       "additionalProperties": false,
@@ -3859,6 +3950,18 @@
     },
     "changes_input": {
       "$ref": "#/$defs/ChangesInput"
+    },
+    "chunk": {
+      "$ref": "#/$defs/Chunk"
+    },
+    "chunk_read_input": {
+      "$ref": "#/$defs/ChunkReadInput"
+    },
+    "chunk_write_input": {
+      "$ref": "#/$defs/ChunkWriteInput"
+    },
+    "chunk_written": {
+      "$ref": "#/$defs/ChunkWritten"
     },
     "config_get_input": {
       "$ref": "#/$defs/ConfigGetInput"
@@ -4098,6 +4201,10 @@
     "docx_content",
     "docx_write_input",
     "docx_edit_input",
+    "chunk_read_input",
+    "chunk",
+    "chunk_write_input",
+    "chunk_written",
     "document_shown",
     "document_written",
     "document_refusal",

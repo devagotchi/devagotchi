@@ -26,12 +26,14 @@ fn every_hub_tool_follows_the_pattern() {
 /// within it: the `machine` and `project` field docs every machine and board tool repeats, and
 /// its own words, were cut to make room. `give_feedback` (parity A9) came in within it too, and
 /// `operation_hand_off` (parity C8): the lexicon tools' enum options were described twice, in
-/// the schema and in the description, and now only in the description.
+/// the schema and in the description, and now only in the description. `file_copy` (parity C7)
+/// too, and the list shrank: seven contract enums told their options in the field's doc and
+/// again on each option.
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
-    tools: 96,
-    tools_bytes: 124_319,
+    tools: 97,
+    tools_bytes: 123_741,
     instructions_bytes: 1_958,
-    text_tokens: 31_568,
+    text_tokens: 31_424,
 };
 
 #[test]

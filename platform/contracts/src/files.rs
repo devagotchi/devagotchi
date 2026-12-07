@@ -172,14 +172,15 @@ pub const MAX_FILE_WRITE_BYTES: usize = 32 * 1024;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a WriteMode, so a tool's schema says it once.
 pub enum WriteMode {
-    /// Replace the file's whole content (atomically: a new file renamed into place), or
-    /// create it. The default.
+    // Replace the file's whole content (atomically: a new file renamed into place), or
+    // create it. The default.
     #[default]
     Overwrite,
-    /// Create the file; refuse when it exists.
+    // Create the file; refuse when it exists.
     Create,
-    /// Add to the end of the file, creating it when missing.
+    // Add to the end of the file, creating it when missing.
     Append,
 }
 

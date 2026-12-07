@@ -15,11 +15,12 @@ pub const MAX_SEARCH_CONTEXT: u32 = 5;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
+// Each option is told in the doc of the field that takes a SearchTarget, so a tool's schema says it once.
 pub enum SearchTarget {
-    /// File and directory names (the default).
+    // File and directory names (the default).
     #[default]
     Names,
-    /// Lines inside text files.
+    // Lines inside text files.
     Contents,
 }
 

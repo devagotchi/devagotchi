@@ -172,7 +172,9 @@ impl Links {
             | ResponseBody::DocumentWritten(_)
             | ResponseBody::Xlsx(_)
             | ResponseBody::Docx(_)
-            | ResponseBody::Shown(_) => return,
+            | ResponseBody::Shown(_)
+            | ResponseBody::Chunk(_)
+            | ResponseBody::ChunkWritten(_) => return,
         };
         let state = serde_json::to_value(&view.state)
             .ok()

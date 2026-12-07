@@ -50,7 +50,7 @@ fn every_local_tool_follows_the_pattern() {
 /// (token economy, TOK1): the baseline only shrinks (G12).
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
     tools: 41,
-    tools_bytes: 56_703,
+    tools_bytes: 54_903,
     instructions_bytes: 887,
     text_tokens: 14_398,
 };

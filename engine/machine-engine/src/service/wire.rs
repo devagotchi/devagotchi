@@ -12,10 +12,13 @@ enum Request {
 }
 
 pub(super) async fn exchange(broker: &Broker, stream: &mut ipc::Connection) -> BridgeResult<()> {
+    let mut answers = ipc::MAX_RESPONSE_BYTES;
     let result = async {
         ipc::verify_peer(stream)?;
-        let bytes = ipc::read_frame(stream, MAX_FRAME_BYTES).await?;
-        dispatch(broker, &bytes).await
+        // A chunk write is the one request past the ordinary frame: read up to a chunk's
+        // frame, and `dispatch` holds every other request to the ordinary one.
+        let bytes = ipc::read_frame(stream, MAX_CHUNK_FRAME_BYTES).await?;
+        dispatch(broker, &bytes, &mut answers).await
     }
     .await;
     let bytes = match result {
@@ -23,12 +26,29 @@ pub(super) async fn exchange(broker: &Broker, stream: &mut ipc::Connection) -> B
         // Both response families deliberately use the same closed error shape.
         Err(error) => serde_json::to_vec(&WireResponse::Error(error)).map_err(serialization)?,
     };
-    ipc::write_frame(stream, &bytes, ipc::MAX_RESPONSE_BYTES).await
+    ipc::write_frame(stream, &bytes, answers).await
 }
 
-async fn dispatch(broker: &Broker, bytes: &[u8]) -> BridgeResult<Vec<u8>> {
+/// Answer one request read from `bytes`; `answers` becomes the largest answer frame it may
+/// take (a chunk read's is larger).
+async fn dispatch(broker: &Broker, bytes: &[u8], answers: &mut usize) -> BridgeResult<Vec<u8>> {
     let request: Request = serde_json::from_slice(bytes)
         .map_err(|e| BridgeError::new("invalid_request", e.to_string()))?;
+    let (sends, answer) = match &request {
+        Request::Local(local) => {
+            ipc::frame_limits(local.request.sends_chunk(), local.request.answers_chunk())
+        }
+        Request::Remote(remote) => {
+            ipc::frame_limits(remote.remote.sends_chunk(), remote.remote.answers_chunk())
+        }
+    };
+    if bytes.len() > sends {
+        return Err(BridgeError::new(
+            "frame_size",
+            format!("Frame must contain 1..={sends} bytes"),
+        ));
+    }
+    *answers = answer;
     match request {
         Request::Local(request) => {
             if request.api_version != API_VERSION {
@@ -317,5 +337,105 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    fn files_broker(dir: &std::path::Path, state: &std::path::Path) -> std::sync::Arc<Broker> {
+        Broker::open(
+            BrokerConfig {
+                workspace: dir.display().to_string(),
+                allowed_executables: vec![],
+                output_limit_bytes: 8192,
+                max_operations: 8,
+                max_concurrent: 1,
+                documents: Default::default(),
+                default_shell: None,
+                exec_policy: ExecPolicy::Granted,
+            },
+            state,
+        )
+        .unwrap()
+    }
+
+    /// A whole chunk crosses the local IPC both ways (C7's copy failed here: a chunk was past
+    /// the ordinary frames, and the broker hung up).
+    #[tokio::test]
+    async fn a_whole_chunk_is_written_and_read_back_over_the_local_ipc() {
+        use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+        use sha2::{Digest, Sha256};
+        let dir = tempfile::tempdir().unwrap();
+        let state = dir.path().canonicalize().unwrap().join("state");
+        let mut guard = ipc::StateGuard::acquire(&state).unwrap();
+        let mut listener = guard.bind().await.unwrap();
+        let broker = files_broker(&dir.path().canonicalize().unwrap(), &state);
+        let serving = broker.clone();
+        let server = tokio::spawn(async move {
+            for _ in 0..2 {
+                let mut connection = listener.accept().await.unwrap();
+                exchange(&serving, &mut connection).await.unwrap();
+            }
+        });
+        let bytes: Vec<u8> = (0..MAX_CHUNK_BYTES).map(|i| (i % 251) as u8).collect();
+        let written = ipc::request(
+            guard.endpoint(),
+            RequestBody::FileChunkWrite(ChunkWriteInput {
+                path: "big.bin".into(),
+                transfer: "copy-0123456789".into(),
+                offset: 0,
+                bytes_base64: BASE64.encode(&bytes),
+                expected_sha256: None,
+                create_dirs: false,
+                sha256: Some(hex::encode(Sha256::digest(&bytes))),
+            }),
+        )
+        .await
+        .unwrap();
+        let ResponseBody::ChunkWritten(written) = written else {
+            panic!("{written:?}");
+        };
+        assert_eq!(written.done.unwrap().size, MAX_CHUNK_BYTES as u64);
+        let read = ipc::request(
+            guard.endpoint(),
+            RequestBody::FileChunkRead(ChunkReadInput {
+                path: "big.bin".into(),
+                offset: 0,
+                max_bytes: MAX_CHUNK_BYTES,
+                identity: None,
+            }),
+        )
+        .await
+        .unwrap();
+        let ResponseBody::Chunk(chunk) = read else {
+            panic!("{read:?}");
+        };
+        assert!(chunk.eof);
+        assert_eq!(BASE64.decode(chunk.bytes_base64).unwrap(), bytes);
+        server.await.unwrap();
+        broker.shutdown().await;
+    }
+
+    /// Only a chunk write takes the larger frame: any other request past the ordinary one is
+    /// refused once read, before it is handled.
+    #[tokio::test]
+    async fn any_other_request_past_the_ordinary_frame_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = dir.path().canonicalize().unwrap().join("state");
+        let _guard = ipc::StateGuard::acquire(&state).unwrap();
+        let broker = files_broker(&dir.path().canonicalize().unwrap(), &state);
+        let bytes = serde_json::to_vec(&WireRequest {
+            api_version: API_VERSION,
+            request: RequestBody::FileWrite(
+                serde_json::from_value(
+                    serde_json::json!({"path": "a.txt", "text": "a".repeat(MAX_FRAME_BYTES)}),
+                )
+                .unwrap(),
+            ),
+            trace: None,
+        })
+        .unwrap();
+        let mut answers = 0;
+        let refused = dispatch(&broker, &bytes, &mut answers).await.unwrap_err();
+        assert_eq!(refused.code, "frame_size");
+        assert!(!dir.path().join("a.txt").exists());
+        broker.shutdown().await;
     }
 }

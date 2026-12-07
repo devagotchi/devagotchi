@@ -355,9 +355,18 @@ fn only_a_broker_that_speaks_version_2_is_sent_a_job_and_a_job_holds_for_its_dea
     const { assert!(REMOTE_FILE_ACCESS_JOBS < REMOTE_FILE_ACCESS_XLSX) };
     const { assert!(REMOTE_FILE_ACCESS_XLSX < REMOTE_FILE_ACCESS_DOCX) };
     const { assert!(REMOTE_FILE_ACCESS_DOCX < REMOTE_FILE_ACCESS_DOCUMENT_FILES) };
+    const { assert!(REMOTE_FILE_ACCESS_DOCUMENT_FILES < REMOTE_FILE_ACCESS_CHUNKS) };
+    assert_eq!(REMOTE_FILE_ACCESS_VERSION, REMOTE_FILE_ACCESS_CHUNKS);
+    // A chunk needs version 6 but is a plain read or write, never a job.
+    let chunk = FileOperation::ChunkRead(ChunkReadInput {
+        path: "build.tar".into(),
+        offset: 0,
+        max_bytes: 1024,
+        identity: None,
+    });
     assert_eq!(
-        REMOTE_FILE_ACCESS_VERSION,
-        REMOTE_FILE_ACCESS_DOCUMENT_FILES
+        (chunk.version(), chunk.is_job(), chunk.action()),
+        (REMOTE_FILE_ACCESS_CHUNKS, false, GrantAction::FileRead)
     );
     let read = invocation(FileIntent::Operation {
         operation: FileOperation::Read(serde_json::from_value(json!({"path":"/a"})).unwrap()),
