@@ -994,7 +994,9 @@ if [ "$ROOT_HELPER" = 1 ]; then
     link_field() { printf '%s' "$link" | tr -d '\n' | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p"; }
     helper_hub=$(link_field hub)
     helper_machine=$(link_field device)
-    [ -n "$helper_hub" ] && [ -n "$helper_machine" ] || die "$LINK_STATE/link.json names no hub or device"
+    if [ -z "$helper_hub" ] || [ -z "$helper_machine" ]; then
+        die "$LINK_STATE/link.json names no hub or device"
+    fi
     key_page=$(mktemp) || die "no temporary file for the hub's key"
     if ! curl --proto '=https,http' --tlsv1.2 -fsSL -o "$key_page" "$helper_hub/machines/root-steps/key"; then
         rm -f "$key_page"
