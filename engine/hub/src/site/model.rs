@@ -267,14 +267,13 @@ pub struct Plan {
     pub cta: Option<Action>,
 }
 
-/// The limits a plan may set: each one the hub counts per tenant and refuses past
-/// (`access.rs`). `projects`: boards a tenant binds (`board_bind`); `machines`: machines it
-/// adds (`machine_add`, Add a machine), enrolled or with a live code; `clients`: AI apps
-/// and terminals connected at once (each live refresh-token family).
-pub const LIMIT_KEYS: [&str; 3] = ["projects", "machines", "clients"];
+/// The limits a plan may set, each counted per tenant and refused past (`access.rs`):
+/// `projects` boards it binds (`board_bind`); `machines` machines it adds, enrolled or with a
+/// live code; `clients` AI apps and terminals connected at once (live refresh-token families);
+/// `usernames` a username for its address (`0` none; at most one, `tenancy::hosts`).
+pub const LIMIT_KEYS: [&str; 4] = ["projects", "machines", "clients", "usernames"];
 
-/// Limit names an earlier site could word in `content/landing.json` but no plan may set
-/// any more, because the hub does not count them: their words are accepted, never drawn.
+/// Limits an earlier site worded but no plan sets now (uncounted): accepted, never drawn.
 const RETIRED_LIMIT_WORDS: [&str; 1] = ["idle_days"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -884,6 +883,8 @@ pub struct Messages {
     pub page_footer: String,
     /// Early access and plans on a hosted hub (`tenancy/access/`).
     pub access: AccessCopy,
+    /// A person's hub address and username (`tenancy/web/address.rs`).
+    pub address: crate::tenancy::hosts::AddressCopy,
     /// The operator page (`tenancy/web/operator.rs`).
     pub operator: OperatorCopy,
     /// The operator's analytics page (`ops/web/analytics.rs`).
@@ -1463,9 +1464,8 @@ pub struct AccessCopy {
     pub account_waiting: String,
     /// The account page once it is in (inline markup): `{since}`, `{plan}` (its name).
     pub account_admitted: String,
-    /// A plan's limit reached: `{plan}`, `{limit}` and `{count}` (worded as the Plans
-    /// section words them), `{plans}` (where the plans are: `links.plans`, else this hub's
-    /// `/#plans`).
+    /// A plan's limit reached: `{plan}`, `{limit}`, `{count}` (as Plans words them) and
+    /// `{plans}` (`links.plans`, else this hub's `/#plans`).
     pub limit: String,
     /// The heading over that on a page (an AI app past the plan's `clients`).
     pub limit_title: String,

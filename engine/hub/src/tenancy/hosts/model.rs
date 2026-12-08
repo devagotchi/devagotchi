@@ -1,4 +1,6 @@
-//! A tenant's address, and what a request's host is.
+//! A tenant's address, what a request's host is, and the words the address page says.
+
+use serde::Deserialize;
 
 /// What made a host a tenant's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,6 +19,15 @@ impl HostKind {
             Self::Random => "random",
             Self::Username => "username",
             Self::Custom => "custom",
+        }
+    }
+
+    /// The kind a stored row names (migration 0053 allows only these three).
+    pub fn parse(kind: &str) -> Self {
+        match kind {
+            "random" => Self::Random,
+            "username" => Self::Username,
+            _ => Self::Custom,
         }
     }
 }
@@ -45,14 +56,6 @@ pub fn normalize(raw: &str) -> Option<String> {
     fine.then_some(host)
 }
 
-/// The label and the suffix of `host` when it is one label under one of `domains`.
-pub fn under<'a>(host: &'a str, domains: &'a [String]) -> Option<(&'a str, &'a str)> {
-    domains.iter().find_map(|domain| {
-        let label = host.strip_suffix(domain.as_str())?.strip_suffix('.')?;
-        (!label.is_empty() && !label.contains('.')).then_some((label, domain.as_str()))
-    })
-}
-
 /// The host a token's resource names: `<scheme>://<host>` or `<scheme>://<host>/mcp`.
 pub fn resource_host(resource: &str) -> Option<String> {
     let rest = resource
@@ -70,4 +73,27 @@ pub fn resource_host(resource: &str) -> Option<String> {
 pub fn resources_at(base: &str) -> [String; 2] {
     let base = base.trim_end_matches('/');
     [base.to_string(), format!("{base}/mcp")]
+}
+
+/// The words of a person's address page (`tenancy/web/address.rs`, `content/messages.json`
+/// `address`). Inline markup where it says so; `{plans}` is where the plans are.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AddressCopy {
+    pub title: String,
+    /// Over the addresses an AI app connects to (inline markup).
+    pub intro: String,
+    pub username_title: String,
+    /// What a username is (inline markup).
+    pub username_intro: String,
+    pub username_label: String,
+    /// Before the list of suffixes a username may be taken on.
+    pub username_suffix: String,
+    pub username_button: String,
+    /// The plan gives no username: `{plans}`.
+    pub paid: String,
+    /// Over a refusal: the name is reserved, blocked, taken, or not a name.
+    pub refused_title: String,
+    /// A post from another site: nothing changed.
+    pub not_from_here: String,
 }

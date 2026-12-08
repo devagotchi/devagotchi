@@ -15,8 +15,12 @@
 //!   marks a tenant's host on the request, and refuses any other.
 //! - `admits` (`http`): whether a credential may be used on the host its request came to, for
 //!   `crate::identity::bearer`.
-//! - A random name for every new tenant (`store::assign_random_in`), and the check every token
-//!   passes when it is minted for a tenant's host (`store::resource_is_tenants_in`).
+//! - A random name for every new tenant (`store::assign_random_in`), never one holding a word
+//!   the site blocks, and the check every token passes when it is minted for a tenant's host
+//!   (`store::resource_is_tenants_in`).
+//! - A username (C13): one a tenant, a label of the one namespace, held to the site's word list
+//!   (`crate::identity::names`), where the tenant's plan gives one (`Hub::take_username`; the
+//!   plan limit `usernames`). Its page is `/account/address` (`crate::tenancy::web::address`).
 //!
 //! # Settings
 //!
@@ -25,13 +29,15 @@
 //!
 //! # Depends on
 //!
-//! `crate::identity::names` (the random name), `crate::store`, `crate::config`, `crate::site`
-//! (the product domain).
+//! `crate::identity::names` (the random name, the word list), `crate::store`, `crate::config`,
+//! `crate::site` (the product domain, the plans).
 
 pub mod http;
 pub mod model;
+mod service;
 pub mod store;
 #[cfg(test)]
 mod tests;
 
 pub use http::TenantHost;
+pub use model::{AddressCopy, HostKind};

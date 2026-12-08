@@ -14,6 +14,7 @@
 //!                          the workflow page's words
 //!   content/workflows.json the step-by-step setups an AI hands its person as one link
 //!   content/knowledge.json the terms, KnowledgeDrops and factoids the UI shows (`knowledge/`)
+//!   content/names.json     names nobody may take, words no name may hold (`identity::names`)
 //!   content/docs.md, privacy.md, terms.md, support.md   the public pages
 //!   content/llms.md        what an AI reads at /llms.txt (`discovery.rs`)
 //!   assets/                logo, icon, diagram, preview, fonts (served from 'self')
@@ -80,13 +81,14 @@ pub const SITE_ENV: &str = "DEVAGOTCHI_SITE_DIR";
 pub const PAGES: [&str; 4] = ["docs", "privacy", "terms", "support"];
 
 /// The text files a site directory may hold, besides `assets/`.
-const TEXT_FILES: [&str; 11] = [
+const TEXT_FILES: [&str; 12] = [
     "site.json",
     "tokens.json",
     "content/landing.json",
     "content/messages.json",
     "content/workflows.json",
     "content/knowledge.json",
+    "content/names.json",
     "content/docs.md",
     "content/privacy.md",
     "content/terms.md",
@@ -106,6 +108,8 @@ pub struct Site {
     pub workflows: WorkflowsFile,
     /// What the UI explains beside the product (`content/knowledge.json`, `knowledge/`).
     pub knowledge: crate::knowledge::model::KnowledgeFile,
+    /// The names nobody may take and the words no name may hold (`content/names.json`).
+    pub names: crate::identity::names::NamesFile,
     pub pages: BTreeMap<String, Page>,
     /// What an AI reads at `/llms.txt` (`content/llms.md`, `discovery.rs`).
     pub llms: Page,

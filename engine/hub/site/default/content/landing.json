@@ -299,6 +299,11 @@
         "one": "{n} AI app at a time",
         "other": "{n} AI apps at a time",
         "unlimited": "Unlimited AI apps"
+      },
+      "usernames": {
+        "one": "{n} username for your hub's address",
+        "other": "{n} usernames for your hub's address",
+        "unlimited": "A username for your hub's address"
       }
     }
   },

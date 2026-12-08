@@ -29,9 +29,8 @@ use crate::web::pages::escape;
 /// Where Sign in goes from the landing page.
 const SIGN_IN: &str = "/auth/login?return_to=/account";
 
-/// What `/` adds to the page's head beside the app's manifest, icon and colour
-/// (`pages/head.rs`): the script that moves the setup walkthrough along (deferred: the page
-/// reads and works without it).
+/// What `/` adds to the head beside the app's manifest, icon and colour (`pages/head.rs`): the
+/// script that moves the setup walkthrough along, deferred (the page works without it).
 pub fn head() -> &'static str {
     "<script src=\"/assets/landing.js\" defer></script>"
 }
@@ -138,9 +137,8 @@ autofocus>Close</button></div><div class=\"modal-body\">{body}</div></div>"
     )
 }
 
-/// The site's diagram with its ids under `prefix`, so a page can hold two copies (one shown
-/// on phones, one on wide screens) without their markers and labels colliding. A diagram's
-/// own ids start with `dg-`.
+/// The site's diagram with its ids under `prefix`, so a page holds two copies (for phones, for
+/// wide screens) without their markers and labels colliding. Its own ids start with `dg-`.
 fn diagram(ctx: &Ctx, prefix: &str) -> Option<String> {
     let svg = ctx
         .site
@@ -428,6 +426,8 @@ fn plans(ctx: &Ctx) -> String {
                         None
                     })?;
                     let text = match limit {
+                        // A card says what a plan has: none of a thing is not listed.
+                        Limit::Count(0) => return None,
                         Limit::Count(1) => words.one.replace("{n}", "1"),
                         Limit::Count(n) => words.other.replace("{n}", &n.to_string()),
                         Limit::Word(_) => words.unlimited.clone(),

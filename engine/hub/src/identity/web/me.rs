@@ -92,10 +92,14 @@ async fn login_of(state: &AppState, subject: &Subject) -> Option<String> {
     hub.accounts().address_of(&subject.id).await.ok().flatten()
 }
 
-/// What to call someone from a login: its first part, with a capital.
-fn first_part(login: &str) -> Option<String> {
-    let local = login.split('@').next().unwrap_or(login);
-    let first = local
+/// What to call someone who has not said: the first part of the name their sign-in gave, with
+/// a capital. Never their email (`identity::names`): an address is how they sign in, not a name.
+pub(crate) fn given_name(subject: &Subject) -> Option<String> {
+    let login = subject.name.as_deref().map(str::trim)?;
+    if login.is_empty() || login == UNNAMED || crate::identity::names::looks_like_email(login) {
+        return None;
+    }
+    let first = login
         .split(|c: char| matches!(c, '.' | '_' | '-' | '+') || c.is_whitespace())
         .find(|part| !part.is_empty())?;
     let mut letters = first.chars();
@@ -118,14 +122,10 @@ fn initials(name: &str) -> String {
 /// Who the app's frame says is signed in.
 pub(crate) async fn identity(state: &AppState, subject: &Subject) -> Me {
     let preferences = of(state, subject).await;
-    let name = match preferences.name {
-        Some(name) => Some(name),
-        None => login_of(state, subject)
-            .await
-            .as_deref()
-            .and_then(first_part),
-    }
-    .unwrap_or_else(|| words().messages.me.tab.clone());
+    let name = preferences
+        .name
+        .or_else(|| given_name(subject))
+        .unwrap_or_else(|| words().messages.me.tab.clone());
     Me {
         initials: initials(&name),
         name,

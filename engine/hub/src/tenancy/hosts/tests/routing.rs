@@ -216,7 +216,7 @@ async fn a_label_is_one_namespace_and_tenants_without_an_address_get_one() {
 
     // Every tenant has an address now (the home tenant got one when the hub opened), so a
     // second pass names none.
-    let named = store::assign_missing(db, &[SUFFIX.to_string()], 1)
+    let named = store::assign_missing(db, &[SUFFIX.to_string()], &Default::default(), 1)
         .await
         .unwrap();
     assert_eq!(named, 0);

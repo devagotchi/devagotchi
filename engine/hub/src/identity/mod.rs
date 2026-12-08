@@ -106,6 +106,7 @@ pub(crate) async fn configured_accounts(
         let named = crate::tenancy::hosts::store::assign_missing(
             &accounts.store,
             domains,
+            &config.site().names,
             crate::machines::now_secs(),
         )
         .await?;

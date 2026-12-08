@@ -9,7 +9,7 @@ impl Accounts {
         name: &str,
         enabled: bool,
     ) -> BridgeResult<LocalUser> {
-        let name = check_name(target, name)?;
+        let name = self.check_name(target, name)?;
         let now = now_secs();
         transaction!(&self.store, |connection| {
             let owner = self.local_owner(connection, actor).await?;

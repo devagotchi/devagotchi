@@ -36,6 +36,7 @@ pub(super) fn builtin_files() -> Files {
         "content/messages.json",
         "content/workflows.json",
         "content/knowledge.json",
+        "content/names.json",
         "content/docs.md",
         "content/privacy.md",
         "content/terms.md",
@@ -107,7 +108,7 @@ impl Site {
                     && !TEXT_FILES.contains(&format!("content/{name}").as_str())
                 {
                     return Err(format!(
-                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, docs.md, privacy.md, terms.md, support.md, llms.md)"
+                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, names.json, docs.md, privacy.md, terms.md, support.md, llms.md)"
                     ));
                 }
             }
@@ -163,6 +164,8 @@ impl Site {
             parse_json("content/workflows.json", text("content/workflows.json"))?;
         let knowledge: crate::knowledge::model::KnowledgeFile =
             parse_json("content/knowledge.json", text("content/knowledge.json"))?;
+        let names: crate::identity::names::NamesFile =
+            parse_json("content/names.json", text("content/names.json"))?;
         let tokens: style::Tokens = parse_json("tokens.json", text("tokens.json"))?;
         let mut pages = BTreeMap::new();
         for name in PAGES {
@@ -191,6 +194,7 @@ impl Site {
             messages,
             workflows,
             knowledge,
+            names,
             pages,
             llms,
             assets: loaded,

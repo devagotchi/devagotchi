@@ -20,6 +20,10 @@ impl Orgs {
         check_subject(by)?;
         check_name("organisation", slug)?;
         let name = check_title(name)?;
+        // An organisation's slug and name stand for it, as an account's name does.
+        let site = self.site.get();
+        site.names.check_display(slug)?;
+        site.names.check_display(&name)?;
         let id = new_tenant_id(crate::machines::random::<16>());
         let now = self.now();
         transaction!(&self.store, |connection| {
@@ -49,6 +53,7 @@ impl Orgs {
                 connection,
                 &id,
                 &self.domains,
+                &site.names,
                 now.max(0) as u64,
             )
             .await?;

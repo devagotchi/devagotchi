@@ -59,18 +59,20 @@ impl Proven {
         Ok(())
     }
 
-    fn account_name(&self) -> String {
+    /// What a new account is called: the name the provider gave, when the site would show
+    /// it. Never the email (decision 5): with no name to show, the account is `UNNAMED` until
+    /// its person names it.
+    fn account_name(&self, names: &crate::identity::names::NamesFile) -> String {
         let name: String = self
             .name
             .as_deref()
-            .or(self.verified_email.as_deref())
-            .unwrap_or(UNNAMED)
+            .unwrap_or_default()
             .trim()
             .chars()
             .filter(|c| !c.is_control())
             .take(64)
             .collect();
-        if name.is_empty() {
+        if name.is_empty() || !names.shows(&name) {
             UNNAMED.into()
         } else {
             name
@@ -231,7 +233,7 @@ impl Accounts {
         let multi = self.tenancy.multi();
         let fresh_id = new_account_id(account_random);
         let fresh_tenant = tenants::new_tenant_id(tenant_random);
-        let name = proven.account_name();
+        let name = proven.account_name(&self.site().names);
         let email = proven.email();
         {
             if let Some(account) = linked_account(self, connection, proven).await? {
@@ -315,6 +317,7 @@ impl Accounts {
                 connection,
                 &fresh_tenant,
                 &self.tenancy.domains,
+                &self.site().names,
                 now,
             )
             .await?;
