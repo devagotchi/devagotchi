@@ -1,7 +1,7 @@
 //! First-party analytics for a hosted hub's operator (increment 66): the hub counts what it
 //! serves itself, with no script in the page, no cookie, no beacon and nobody else's code.
 //! Only a hosted hub (`tenancy.mode multi`) with `analytics.enabled` counts anything
-//! (`HubConfig::counts_visits`); its operator page is the one place the numbers are read.
+//! (`Hosting::counts_for_operator`); its operator page is the one place the numbers are read.
 //!
 //! - **Visits** (`visit.rs`): each `GET` of a public page that the hub answered `200`, as
 //!   the web router serves it (`ops/web/counted.rs`). Kept: the UTC day and hour, the path, the

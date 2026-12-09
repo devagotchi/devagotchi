@@ -116,7 +116,7 @@ async fn hosted_as(
         .await
         .unwrap();
     // As `run` wires it: a hosted hub counts unless its config says not to.
-    let analytics = config.counts_visits().then(|| {
+    let analytics = config.hosting().counts_for_operator().then(|| {
         ops::analytics::Analytics::start_with(accounts.store().clone(), config.live_handle(), &url)
     });
     // The real server uses one PostgreSQL store for accounts, machine enrollment and

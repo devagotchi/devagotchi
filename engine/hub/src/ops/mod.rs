@@ -20,8 +20,8 @@
 //! - `/api/v1/projects/{project}/stats`: a board's statistics from ClickHouse (`warehouse`).
 //! - `/operator/analytics` and `/operator/analytics.csv`: the operator's numbers
 //!   (`crate::ops::web::analytics`, counted by `crate::ops::web::counted`).
-//! - `/operator/usage` and `/api/v1/ops/usage` (`ops_usage_get`): what every tenant used, by
-//!   plan, basis and cohort, by tenant and by tool (`crate::ops::web::usage`, `http::usage_of`).
+//! - The usage it meters (`analytics::store`, `analytics_usage`) is read by the operator on
+//!   `/operator/usage` and through `tenancy_usage_get` (`crate::tenancy::operator`).
 //! - `devagotchi hub analytics-resend`: every board event marked to be sent again.
 //! - The typed API ([`http::ENDPOINTS`]): `/api/v1/ops/tokens`, `/api/v1/ops/tool-lists` and
 //!   `/api/v1/ops/calls/{seq}`, a signed-in person's own calls and what they cost, read from

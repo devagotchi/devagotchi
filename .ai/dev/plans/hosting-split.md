@@ -6,7 +6,7 @@
   customers is the commercial build). The way to do it agreed with the operator on 2026-12-08:
   group by taxonomy first, then cut, never a compile switch at every place ([roadmap](roadmap.md),
   "What is next").
-- PR: not_created
+- PR: R4a [#365](https://github.com/devagotchi/devagotchi/pull/365)
 - Branch / baseline: `increment-365/hosting-seam` from `main` at `d3bb7c62`
 - Objective: the solo build cannot provision a second customer tenant through web, API, command
   line or MCP; an owner still manages local users; the hosted build passes every tenant-isolation
@@ -35,8 +35,9 @@ questions:
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| R4a | **One seam.** `tenancy::model::Hosting` answers the seven questions by name (`HubConfig::hosting()`); every place outside `tenancy/` and `config/` asks it instead of `multi_tenant()`. A bebop rule, `boundary.hosting-through-the-seam` (a new engine, `forbidden_text`), keeps `multi_tenant()` and `counts_visits()` inside `tenancy/` and `config/`. No behaviour changes | none | the hub's suite unchanged; the rule's examples; bebop with no violation | in progress |
-| R4b | **Grouped.** Every hosted-only piece under `tenancy/` by concern: `access` (admission, plans, grants), `operator` (its pages, with the usage page from `ops/web`), `orgs`, `hosts`; the hosted branches of identity's pages (sign-up, device codes and Connect for strangers) behind `tenancy::web::hosted`. Local users (`tenancy/web/people.rs`) move to `identity`, since they are core | R4a | the suite unchanged; no hosted page or route outside `tenancy/` | pending |
+| R4a | **One seam.** `tenancy::model::Hosting` answers the seven questions by name (`HubConfig::hosting()`); every place outside `tenancy/` and `config/` asks it instead of `multi_tenant()`. A bebop rule, `boundary.hosting-through-the-seam` (a new engine, `forbidden_text`), keeps `multi_tenant()` and `counts_visits()` inside `tenancy/` and `config/`. No behaviour changes | none | the hub's suite unchanged; the rule's examples; bebop with no violation | done: #365, merged as `0859a0cd` |
+| R4b1 | **Grouped: pages and API.** Local users (`/admin/users`) out of `tenancy/` into `identity::web::people`, since they are core; `web/one_user` gone, the choice of organisations or local users made once in `tenancy::web::people_routes`, asked through the seam; the operator's usage (its wire types, summary, endpoint and page) from `ops` into `tenancy::operator` (`model`, `service`, `http`) and `tenancy::web::usage`, the endpoint renamed `tenancy_usage_get` at `/api/v1/tenancy/usage` by the API's naming rule; metering stays in `ops` | R4a | the suite unchanged; `tenancy::web::tests::single_environment` (moved from `web/one_user`) | in progress (`increment-366/hosting-grouped`) |
+| R4b2 | **Grouped: making tenants, and the rest.** Every way a stranger gets an account and a tenant (sign-up, Connect with no session, a device code, the first sign-in with a provider) behind one door in `tenancy` (`tenancy::web::hosted` and the accounts call it makes), so R4c cuts there; the operator's analytics page (`ops/web/analytics.rs`, 607 lines on its baseline) split by subject as it moves into `tenancy::web` | R4b1 | the suite unchanged; no account made for a stranger outside the door | pending |
 | R4c | **Cut.** A `hosted` feature on the hub: `tenancy`'s hosted parts and their routes compile only with it; without it `Hosting` answers no to every question and `tenancy.mode multi` is refused at start ("multi-tenant hosting is the commercial build"). `devagotchi-cloud` turns it on. CI runs the hub's tests in both builds | R4b | in the solo build, a test that nothing provisions a second tenant through web, API, command line or MCP; in the hosted build, the tenant-isolation tests | pending |
 | R4d | **Deploys.** A hosted hub runs the commercial image (app.devagotchi.com too); `install.sh --tenancy multi` and the compose README's hosted section name it; the eight hosted e2e scripts run against the hosted build | R4c | CI e2e green in both builds | pending |
 
@@ -53,6 +54,6 @@ Recorded in each PR.
 
 ## Delivery
 
-Implementation: R4a in progress. Validation: pending. Push: not_verified.
-PR: not_created. Main: not_verified.
+Implementation: R4a merged (#365, `0859a0cd`); R4b1 in progress. Validation: per PR.
+Push: R4b1 not yet. Main: R4a.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**

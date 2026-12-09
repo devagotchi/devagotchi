@@ -1,8 +1,9 @@
 //! Identity's pages: claiming a new hub (`/claim`), signing in (passkeys, a password, an email
 //! link, Google, GitHub, OpenID Connect, Nomen), the device grant (`/device`), the OAuth
-//! server's browser steps (`/oauth/*`), and the account's own app pages: Me (`/app/me`), API
-//! keys (`/app/keys`) and registered agents (`/app/agents`). The accounts and their rules are
-//! in `crate::identity::accounts`; these pages show them and act through them.
+//! server's browser steps (`/oauth/*`), the account's own app pages: Me (`/app/me`), API
+//! keys (`/app/keys`) and registered agents (`/app/agents`), and a single environment's local
+//! users, managed by its owner (`/admin/users`, `people`). The accounts and their rules are in
+//! `crate::identity::accounts`; these pages show them and act through them.
 
 use axum::{
     Router,
@@ -24,6 +25,7 @@ pub(crate) mod move_guest;
 pub(crate) mod nomen;
 pub mod oauth;
 pub(crate) mod passkeys;
+pub(crate) mod people;
 pub(crate) mod provider_apply;
 pub(crate) mod provider_link;
 pub(crate) mod providers;

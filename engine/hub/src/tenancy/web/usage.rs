@@ -1,6 +1,6 @@
 //! `/operator/usage`: what every tenant used (increment 362,
-//! `.ai/dev/plans/comped-plans-and-usage.md`), from the same answer as `ops_usage_get`
-//! (`ops::http::usage_of`).
+//! `.ai/dev/plans/comped-plans-and-usage.md`), from the same answer as `tenancy_usage_get`
+//! (`tenancy::operator::http::usage_of`).
 //!
 //! - The operator page's rule: only the hub's owner, signed in, on a hosted hub; anyone else,
 //!   and any other hub, gets the empty 404 an unknown path gets.
@@ -19,12 +19,12 @@ use serde::Deserialize;
 
 use crate::{
     AppState,
-    ops::{
+    site::{Ctx, Site},
+    tenancy::operator::{
         http::usage_of,
         model::{USAGE_DAYS, UsageAnswer, UsageTotals},
         service::usage_days,
     },
-    site::{Ctx, Site},
     tenancy::web::operator::{hidden, operator},
     web::pages::{self, escape},
 };
@@ -44,7 +44,7 @@ pub async fn page(
         return hidden();
     }
     let asked = range.days.as_deref().and_then(|days| days.parse().ok());
-    let days = usage_days(asked).unwrap_or(crate::ops::model::DEFAULT_USAGE_DAYS);
+    let days = usage_days(asked).unwrap_or(crate::tenancy::operator::model::DEFAULT_USAGE_DAYS);
     let usage = match usage_of(&state, days).await {
         Ok(usage) => usage,
         Err(error) => {

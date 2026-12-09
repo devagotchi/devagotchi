@@ -165,7 +165,7 @@ pub async fn boards(State(state): State<AppState>, headers: HeaderMap) -> Respon
         String::new()
     };
     // The organisations a person's boards come from, and where they make one (`tenancy/web/orgs.rs`);
-    // a one-user hub has none to link to (`web/one_user`).
+    // a single environment has none to link to (the hosting seam).
     let orgs = if state.hub.config.hosting().serves_customer_pages()
         && state.hub.boards.orgs().is_some()
     {
