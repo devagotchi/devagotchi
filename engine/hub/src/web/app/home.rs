@@ -166,7 +166,9 @@ pub async fn boards(State(state): State<AppState>, headers: HeaderMap) -> Respon
     };
     // The organisations a person's boards come from, and where they make one (`tenancy/web/orgs.rs`);
     // a one-user hub has none to link to (`web/one_user`).
-    let orgs = if state.hub.config.multi_tenant() && state.hub.boards.orgs().is_some() {
+    let orgs = if state.hub.config.hosting().serves_customer_pages()
+        && state.hub.boards.orgs().is_some()
+    {
         format!(
             "<p><a href=\"/orgs\" id=\"orgs-link\">{}</a></p>",
             pages::escape(&site.messages.orgs.link)

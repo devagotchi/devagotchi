@@ -181,7 +181,7 @@ async fn nomen_who(state: &AppState, web: &WebLogin, headers: &HeaderMap) -> Who
 async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let public_url = state.hub.config.public_url.clone();
     if let Some(hub) = &state.passkeys
-        && state.hub.config.multi_tenant()
+        && state.hub.config.hosting().takes_strangers()
     {
         // A hosted hub is never claimed: its page gets people started.
         return if hub.signed_in(&headers).await {
@@ -247,7 +247,7 @@ async fn login(
     if let Some(hub) = state
         .passkeys
         .clone()
-        .filter(|_| state.hub.config.multi_tenant())
+        .filter(|_| state.hub.config.hosting().takes_strangers())
     {
         let return_to = safe_return_to(query.return_to.as_deref().unwrap_or("/account"));
         if hub.signed_in(&headers).await {
@@ -398,7 +398,7 @@ async fn account(State(state): State<AppState>, headers: HeaderMap) -> Response 
             let access = subject
                 .access
                 .as_ref()
-                .filter(|_| state.hub.config.multi_tenant());
+                .filter(|_| state.hub.config.hosting().serves_customer_pages());
             let plan = state.hub.held_plan(&subject);
             pages::account(
                 &Viewer {
@@ -415,9 +415,7 @@ async fn account(State(state): State<AppState>, headers: HeaderMap) -> Response 
                     access,
                     plan: plan.as_ref().map(|plan| plan.name.as_str()),
                     // The hosted hub's operator: the way to the operator page.
-                    operator: state.passkeys.is_some()
-                        && state.hub.config.multi_tenant()
-                        && state.hub.config.is_owner(&subject.id),
+                    operator: state.passkeys.is_some() && state.hub.config.is_operator(&subject.id),
                 },
                 &machines,
             )

@@ -6,6 +6,7 @@ mod domain_roles;
 mod max_lines;
 mod module_home;
 mod names;
+mod text;
 
 use std::fs;
 

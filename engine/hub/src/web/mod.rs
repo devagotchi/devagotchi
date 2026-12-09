@@ -89,7 +89,7 @@ pub async fn bar(
         // An account nobody secured gets a line under the bar on every page.
         Some(hub) if !unclaimed => match hub.who(request.headers()).await {
             Ok(Some(subject)) => {
-                if state.hub.config.multi_tenant() && state.hub.config.is_owner(&subject.id) {
+                if state.hub.config.is_operator(&subject.id) {
                     request
                         .extensions_mut()
                         .insert(crate::ops::analytics::OperatorVisit);

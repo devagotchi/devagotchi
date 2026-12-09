@@ -15,6 +15,9 @@
 //!
 //! # Serves
 //!
+//! - The hosting seam (`model::Hosting`, free-edition R4a): every question core asks about a
+//!   hub that hosts many customers, by name, through `HubConfig::hosting()`; nothing outside
+//!   this domain and `config` asks `multi_tenant()` (bebop `boundary.hosting-through-the-seam`).
 //! - The organisations API (`orgs::api`): organisations, members, teams, project roles,
 //!   invites.
 //! - The gate every MCP tool passes on a hosted hub: a waiting tenant is answered, a plan
@@ -38,6 +41,7 @@ pub mod access;
 pub mod gate;
 pub mod hosts;
 pub mod machines;
+pub mod model;
 pub mod operator;
 pub mod orgs;
 pub(crate) mod web;

@@ -141,6 +141,8 @@ pub enum Check {
         manifest: String,
         ignore_file: String,
     },
+    /// No file in scope holds one of these texts, as written.
+    ForbiddenText { texts: Vec<String> },
 }
 
 impl Check {
@@ -155,6 +157,7 @@ impl Check {
             Check::LayerFolders { .. } => "layer_folders",
             Check::DomainRoleFiles { .. } => "domain_role_files",
             Check::MembersInBuildContext { .. } => "members_in_build_context",
+            Check::ForbiddenText { .. } => "forbidden_text",
         }
     }
 }
