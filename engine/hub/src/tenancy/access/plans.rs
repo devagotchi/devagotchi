@@ -1,31 +1,49 @@
-//! What a tenant's plan lets it hold: setting a tenant's plan (the operator), the room left on
-//! it, and the plan a tenant is on (`site/plans.rs`).
+//! What a tenant's plan lets it hold: setting a tenant's plan and how it holds it (the
+//! operator; `model.rs`), the room left on it, and the plan a tenant is on (`site/plans.rs`):
+//! a comped plan that has ended reads as the site's default plan.
 
 use std::{collections::BTreeSet, sync::Mutex};
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row};
 
-use super::{Access, read_in};
+use super::{Access, Grant, read_in};
 use crate::identity::accounts::*;
 use crate::machines::now_secs;
 use crate::site::{Plan, Site};
 use crate::store::{Failed, secs, transaction};
 
 impl Accounts {
-    /// An operator puts `tenant` on `plan` (a plan the site lists), recorded in its chain and
-    /// the home tenant's.
+    /// An operator puts `tenant` on `plan` (a plan the site lists), held as before
+    /// (`Basis::Standard`).
     pub async fn set_plan(&self, tenant: &str, plan: &str, operator: &str) -> BridgeResult<()> {
-        self.known_plan(plan)?;
+        self.set_grant(tenant, &Grant::standard(plan), operator)
+            .await
+    }
+
+    /// An operator puts `tenant` on `grant`'s plan, held as it says (comped for a cohort until
+    /// a day, say), recorded in its chain and the home tenant's.
+    pub async fn set_grant(&self, tenant: &str, grant: &Grant, operator: &str) -> BridgeResult<()> {
+        self.known_plan(&grant.plan)?;
+        grant.check()?;
         let now = now_secs();
+        let plan = grant.line();
+        let plan = plan.as_str();
         transaction!(&self.store, |connection| {
             self.store.scope(connection, tenant).await?;
-            let changed = sqlx::query("UPDATE tenancy_access SET plan = $2 WHERE tenant_id = $1")
-                .bind(tenant)
-                .bind(plan)
-                .execute(&mut *connection)
-                .await?
-                .rows_affected();
+            let changed = sqlx::query(
+                "UPDATE tenancy_access SET plan = $2, basis = $3, cohort = $4, note = $5, ends_at = $6
+                 WHERE tenant_id = $1",
+            )
+            .bind(tenant)
+            .bind(&grant.plan)
+            .bind(grant.basis.as_str())
+            .bind(&grant.cohort)
+            .bind(&grant.note)
+            .bind(grant.ends_at.map(secs))
+            .execute(&mut *connection)
+            .await?
+            .rows_affected();
             if changed == 0 {
                 return Err(
                     BridgeError::new("unknown_tenant", format!("no tenant {tenant} here")).into(),
@@ -101,10 +119,14 @@ impl Accounts {
     }
 }
 
-/// The plan a tenant kept on `access` is on in `site`; a plan id the site no longer lists
-/// is its default plan, said in the log once per tenant and plan id.
+/// The plan a tenant kept on `access` is on in `site`; a comped plan that has ended is the
+/// default plan, and a plan id the site no longer lists is too, said in the log once per
+/// tenant and plan id.
 pub fn plan_for(site: &Site, tenant: &str, access: &Access) -> Option<Plan> {
     static SAID: Mutex<BTreeSet<(String, String)>> = Mutex::new(BTreeSet::new());
+    if super::model::ended(access.basis, access.ends_at, now_secs()) {
+        return site.default_plan().cloned();
+    }
     let (plan, fell_back) = site.plan_for(access.plan.as_deref());
     if fell_back {
         let kept = access.plan.clone().unwrap_or_default();

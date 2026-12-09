@@ -1,6 +1,6 @@
 //! Tenancy's pages: the way into a hosted hub (`hosted`), the hosted hub's operator page
-//! (`/operator`, `operator`), a person's hub address and username (`/account/address`,
-//! `address`), organizations and their invites (`orgs`, on a hosted hub) and a
+//! (`/operator`, `operator`, its plan form `grant`), a person's hub address and username
+//! (`/account/address`, `address`), organizations and their invites (`orgs`, on a hosted hub) and a
 //! single environment's local people (`people`). The tenants and their rules are in
 //! `crate::tenancy` and `crate::identity::accounts`; these pages show them and act through them.
 
@@ -12,6 +12,7 @@ use axum::{
 use crate::AppState;
 
 pub(crate) mod address;
+mod grant;
 pub(crate) mod hosted;
 pub(crate) mod operator;
 pub(crate) mod orgs;

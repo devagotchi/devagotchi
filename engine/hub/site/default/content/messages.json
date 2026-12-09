@@ -67,7 +67,20 @@
     "change_plan": "Change plan",
     "admitted_line": "{when}, by {by}",
     "usage_of": "{count} of {limit}",
-    "usage_unlimited": "{count}, no limit"
+    "usage_unlimited": "{count}, no limit",
+    "grant": {
+      "basis": "How it is held",
+      "standard": "Standard",
+      "comped": "Comped (free)",
+      "paid": "Paid",
+      "cohort": "Cohort",
+      "ends": "Ends",
+      "note": "Note",
+      "comped_until": "Comped for {cohort} until {ends}",
+      "comped_open": "Comped for {cohort}, no end",
+      "comped_ended": "Comped until {ends}: now on the default plan",
+      "bad_date": "{ends} is not a date: write it as YYYY-MM-DD."
+    }
   },
   "analytics": {
     "title": "Analytics",
@@ -134,6 +147,35 @@
       "mobile": "Phone",
       "tablet": "Tablet",
       "desktop": "Computer"
+    }
+  },
+  "usage": {
+    "title": "Usage",
+    "operator_link": "What everyone uses, by plan, cohort and tool: [usage](/operator/usage).",
+    "intro": "Every MCP call each tenant made, counted a day at a time: calls, failures, data, estimated tokens and time. Never what a call said. Comped tenants are on a paid plan for free, so their use is what that plan costs to give.",
+    "off": "This hub meters nothing: its analytics are off (`analytics.enabled`), or it is not a hosted hub.",
+    "range": "Show",
+    "range_days": "{n} days",
+    "groups_title": "By plan, how it is held, and cohort",
+    "tenants_title": "By tenant",
+    "tools_title": "By tool",
+    "empty": "No calls in this range.",
+    "none": "none",
+    "columns": {
+      "plan": "Plan",
+      "basis": "Held",
+      "cohort": "Cohort",
+      "tenants": "Tenants",
+      "tenant": "Tenant",
+      "tool": "Tool",
+      "calls": "Calls",
+      "errors": "Failed",
+      "data_in": "Data in",
+      "data_out": "Data out",
+      "tokens": "Tokens (est.)",
+      "time": "Time",
+      "top_tools": "Most used",
+      "last_day": "Last used"
     }
   },
   "workflow": {

@@ -16,6 +16,18 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Comped plans and what everyone uses (increment 362)
+
+- **A paid plan, given free.** On a hosted hub the operator page sets how each person holds
+  their plan: standard, comped or paid, with a cohort (`friends-and-family`), a note, and a
+  day a comped plan ends. Until then they have everything the plan gives; from that day they
+  are on the site's default plan, with nothing to run. Each change is in the tenant's chain.
+- **What everyone uses.** A hosted hub that counts (analytics on) meters every MCP call per
+  tenant, a day and a tool at a time: calls, failures, data in and out, estimated tokens and
+  time. Never what a call said. `/operator/usage` shows it by plan, basis and cohort, by
+  tenant and by tool, over 7, 30 or 90 days, and `GET /api/v1/ops/usage` answers the same for
+  the operator alone (`ops_usage_get`, in the UI's generated client). Migration 0055.
+
 ### A username for your hub, and names that are never your email (increment 359)
 
 - **A username of your own.** On a hosted hub, `/account/address` shows the address your AI

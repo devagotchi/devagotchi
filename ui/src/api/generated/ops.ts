@@ -151,6 +151,25 @@ export type SurfaceCost = {
 	text_tokens: number,
 };
 
+/**  One tenant, its plan and how it holds it, and what it used. */
+export type TenantUsage = {
+	tenant: string,
+	plan: string,
+	basis: string,
+	cohort: string,
+	/**
+	 *  When a comped plan ends, `YYYY-MM-DD`; and whether it has, the tenant now on the
+	 *  default plan.
+	 */
+	ends: string | null,
+	ended: boolean,
+	totals: UsageTotals,
+	/**  Its most called tools, at most three, the most first. */
+	top_tools: string[],
+	/**  The last day it called anything in the range, `YYYY-MM-DD`. */
+	last_day: string | null,
+};
+
 /**  `GET /api/v1/ops/tokens`: what the signed-in person's own calls cost over the window. */
 export type TokensAnswer = {
 	/**  The window summed, in hours, and the windows offered. */
@@ -195,6 +214,62 @@ export type ToolTokens = {
 	cost: Cost,
 };
 
+/**  One tool: its calls across every tenant, and how many tenants used it. */
+export type ToolUsage = {
+	tool: string,
+	tenants: number,
+	totals: UsageTotals,
+};
+
+/**
+ *  `GET /api/v1/ops/usage`: what every tenant used over the range, by plan, basis and cohort,
+ *  by tenant and by tool. For the hosted hub's operator only.
+ */
+export type UsageAnswer = {
+	/**  The days summed, and the ranges offered. */
+	days: number,
+	ranges: number[],
+	/**  The range's first day, `YYYY-MM-DD`. */
+	since: string,
+	/**  Whether this hub counts usage at all (a hosted hub with analytics on). */
+	metered: boolean,
+	total: UsageTotals,
+	/**  By plan, basis and cohort; the most calls first. */
+	groups: UsageGroup[],
+	/**  Every tenant let in, the most calls first. */
+	tenants: TenantUsage[],
+	/**  Every tool called, the most calls first. */
+	tools: ToolUsage[],
+};
+
+/**  The tenants on one plan, held one way, in one cohort, and what they used together. */
+export type UsageGroup = {
+	/**  The plan id; empty for tenants with no plan on file. */
+	plan: string,
+	/**  `standard`, `comped` or `paid` (`tenancy::access::Basis`). */
+	basis: string,
+	cohort: string,
+	/**  Tenants let in on it, whether they used anything or not. */
+	tenants: number,
+	totals: UsageTotals,
+};
+
+/**  `GET /api/v1/ops/usage`: the days to sum over. */
+export type UsageQuery = {
+	/**  Days back from today, one of the answer's `ranges`; 30 when left out. */
+	days?: number | null,
+};
+
+/**  What some MCP calls came to: counts, bytes, estimated tokens and time. */
+export type UsageTotals = {
+	calls: number,
+	errors: number,
+	argument_bytes: number,
+	answer_bytes: number,
+	tokens: number,
+	duration_ms: number,
+};
+
 /** `GET /api/v1/ops/tokens` */
 export const opsTokensGet: Endpoint<TokensQuery, TokensAnswer> = {
   name: "ops_tokens_get",
@@ -218,6 +293,14 @@ export const opsCallGet: Endpoint<CallQuery, CallDetail> = {
   path: "/api/v1/ops/calls/{seq}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "call_not_kept", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read one of the person's calls; no tool does yet" },
+};
+/** `GET /api/v1/ops/usage` */
+export const opsUsageGet: Endpoint<UsageQuery, UsageAnswer> = {
+  name: "ops_usage_get",
+  method: "GET",
+  path: "/api/v1/ops/usage",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "later", why: "comped-plans-and-usage.md C18: the operator's AI may read usage; no tool does yet" },
 };
 /** `GET /api/v1/ops/dev-stats` */
 export const opsDevStatsGet: Endpoint<void, DevStats> = {
