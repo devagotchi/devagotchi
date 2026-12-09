@@ -171,7 +171,7 @@ pub async fn page(
 
     // A one-user hub manages no other people, so it has no Organisations card (`one_user`).
     let orgs = match state.hub.boards.orgs() {
-        Some(orgs) if state.hub.config.multi_tenant() => {
+        Some(orgs) if state.hub.config.hosting().serves_customer_pages() => {
             let rows: Vec<String> = match orgs.of_subject(&subject.id).await {
                 Ok(found) => found
                     .iter()

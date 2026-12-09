@@ -199,7 +199,7 @@ pub async fn page(
     // account (`hosted.rs`).
     let person = match hub.who(&headers).await {
         Ok(Some(person)) => Some(person),
-        Ok(None) if state.hub.config.multi_tenant() => None,
+        Ok(None) if state.hub.config.hosting().takes_strangers() => None,
         Ok(None) => return see_other(&sign_in, &[]),
         Err(()) => return crate::web::routes::unavailable(),
     };
@@ -317,7 +317,7 @@ pub async fn decide(
     let mut cookies = Vec::new();
     let person = match hub.who(&headers).await {
         Ok(Some(person)) => person,
-        Ok(None) if state.hub.config.multi_tenant() && approve => {
+        Ok(None) if state.hub.config.hosting().takes_strangers() && approve => {
             // Only a code that waits makes an account.
             let waiting = match normalize_user_code(&form.code) {
                 Some(code) => hub.accounts().pending_device(&code).await,
@@ -346,7 +346,7 @@ pub async fn decide(
                 Err(page) => return page,
             }
         }
-        Ok(None) if state.hub.config.multi_tenant() => {
+        Ok(None) if state.hub.config.hosting().takes_strangers() => {
             return pages::message(
                 StatusCode::OK,
                 "Cancelled",
