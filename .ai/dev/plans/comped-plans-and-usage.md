@@ -5,7 +5,7 @@
   track the costs and actual usage so we can improve its usage and offering"; "a tier that
   works like paid", with "internal views for enhancing and growing their product"; "get it
   built"; "plan it out and implement it".
-- PR: not_created
+- PR: [#362](https://github.com/devagotchi/devagotchi/pull/362)
 - Branch / baseline: `increment-362/comped-plans-and-usage` from main `8047c643`
 - Objective: a hosted hub's operator can put a person on a paid plan for free (comped), for a
   cohort such as friends and family, until a day or for good, and see what every tenant
@@ -39,10 +39,10 @@
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| M1 | Plan basis, cohort, note and end on `tenancy_access` (migration 0055); `Grant` and `Basis` in `tenancy/access/model.rs`; a comped plan that ended reads as the default plan; the operator's plan form sets all of it, recorded in both chains | none | `tenancy::tests::grants` | in progress |
-| M2 | `analytics_usage` (migration 0055), hub-scoped like the other `analytics_*` tables; `Analytics::usage` from `mcp/handler.rs`; the writer sums a batch and adds it to each day's row | none | `ops::tests::usage` | in progress |
-| M3 | `/operator/usage` and `/api/v1/operator/usage`: totals by basis, plan and cohort, per tenant, per tool; 404 to anyone but the operator; copy in the site (`messages.json` `usage`, `operator.grant`) | M1, M2 | `tenancy::web::tests::operator`, `ops::tests::usage` | in progress |
-| M4 | Validate and publish: the hub suite on Postgres, bebop, api-codegen check, e2e | M1 to M3 | PR, CI green | pending |
+| M1 | Plan basis, cohort, note and end on `tenancy_access` (migration 0055); `Grant` and `Basis` in `tenancy/access/model.rs`; a comped plan that ended reads as the default plan; the operator's plan form sets all of it, recorded in both chains | none | `tenancy::tests::grants` | done |
+| M2 | `analytics_usage` (migration 0055), hub-scoped like the other `analytics_*` tables; `Analytics::usage` from `mcp/handler.rs`; the writer sums a batch and adds it to each day's row | none | `ops::tests::usage` | done |
+| M3 | `/operator/usage` and `/api/v1/operator/usage`: totals by basis, plan and cohort, per tenant, per tool; 404 to anyone but the operator; copy in the site (`messages.json` `usage`, `operator.grant`) | M1, M2 | `tenancy::web::tests::operator`, `ops::tests::usage` | done |
+| M4 | Validate and publish: the hub suite on Postgres, bebop, api-codegen check, e2e | M1 to M3 | PR, CI green | in progress (#362) |
 | C18 | In the cloud: cost to serve per tenant and per plan and cohort (shared cost split by usage, direct cost exact) and the panel's views, on the JSON above | M3 | cloud tests | pending |
 
 ## Risks and approved decisions
@@ -56,10 +56,17 @@
 
 ## Verification receipts
 
-Recorded in the PR.
+Local, Windows, test Postgres on 56432 (2026-12-08):
+- `cargo test --locked --no-fail-fast` (workspace): 1771 passed, 2 ignored, 1 failed
+  (`api::tests::every_endpoint_says_how_an_ai_may_call_it`: this plan's row was `C18 (cloud)`,
+  not `C18`); after the fix, `cargo test -p devagotchi-hub --lib`: 899 passed, 0 failed.
+- bebop `check --all`: no violations. `api-codegen --check`: up to date. Clippy clean on the
+  changed files.
+- `tests/e2e.py` on a fresh database: E2E PASSED (the ClickHouse analytics probe,
+  `machine_update` and the promote-hub dry run skipped locally; CI runs them on Linux).
 
 ## Delivery
 
-Implementation: in progress. Validation: pending. Push: not_verified.
-PR: not_created. Main: not_verified.
+Implementation: done (M1 to M3). Validation: local gate passed (above); CI on #362.
+Push: `increment-362/comped-plans-and-usage`. PR: #362. Main: not_verified.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**
