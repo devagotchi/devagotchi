@@ -43,6 +43,7 @@
 | M2 | `analytics_usage` (migration 0055), hub-scoped like the other `analytics_*` tables; `Analytics::usage` from `mcp/handler.rs`; the writer sums a batch and adds it to each day's row | none | `ops::tests::usage` | done |
 | M3 | `/operator/usage` and `/api/v1/operator/usage`: totals by basis, plan and cohort, per tenant, per tool; 404 to anyone but the operator; copy in the site (`messages.json` `usage`, `operator.grant`) | M1, M2 | `tenancy::web::tests::operator`, `ops::tests::usage` | done |
 | M4 | Validate and publish: the hub suite on Postgres, bebop, api-codegen check, e2e | M1 to M3 | PR, CI green | in progress (#362) |
+| M5 | The edition's handle (increment 363, `increment-363/edition-hub`): `extensions::HubHandle`, given to `RouteMount::mount_with`, answers an edition's route who the signed-in operator is (`/operator`'s rule), what every tenant used (`ops_usage_get`'s answer) and the hub's page around its words; `mount` keeps working unchanged | M3 | `tenancy::web::tests::edition` | in progress |
 | C18 | In the cloud: cost to serve per tenant and per plan and cohort (shared cost split by usage, direct cost exact) and the panel's views, on the JSON above | M3 | cloud tests | pending |
 
 ## Risks and approved decisions

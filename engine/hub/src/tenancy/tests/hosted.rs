@@ -55,6 +55,31 @@ pub(crate) async fn hosted_with_ingress(
     extra: impl FnOnce(&std::path::Path, &str) -> Value,
     ingress: crate::agenticff::issue_lifecycle::IssueLifecycleStore,
 ) -> Option<Hosted> {
+    hosted_as(store, extra, ingress, crate::extensions::Extensions::core()).await
+}
+
+/// A hosted hub, as `hosted_with`, started with an edition's `extensions` in place of the core
+/// defaults, as `serve_with` starts one.
+pub(crate) async fn hosted_with_edition(
+    store: Option<&str>,
+    extra: impl FnOnce(&std::path::Path, &str) -> Value,
+    extensions: crate::extensions::Extensions,
+) -> Option<Hosted> {
+    hosted_as(
+        store,
+        extra,
+        crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled(),
+        extensions,
+    )
+    .await
+}
+
+async fn hosted_as(
+    store: Option<&str>,
+    extra: impl FnOnce(&std::path::Path, &str) -> Value,
+    ingress: crate::agenticff::issue_lifecycle::IssueLifecycleStore,
+    extensions: crate::extensions::Extensions,
+) -> Option<Hosted> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let dir = tempfile::tempdir().unwrap();
@@ -77,7 +102,9 @@ pub(crate) async fn hosted_with_ingress(
             _ => value[key] = more.clone(),
         }
     }
-    let config = Arc::new(HubConfig::parse(&value.to_string()).unwrap());
+    let mut config = HubConfig::parse(&value.to_string()).unwrap();
+    config.extensions = extensions;
+    let config = Arc::new(config);
     let store_url = match store {
         Some(url) => url.to_string(),
         None => store::testing::empty_postgres().await?,

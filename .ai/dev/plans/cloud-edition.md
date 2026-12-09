@@ -225,6 +225,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | Plan policy: a tenant's limits (machines, boards, AI apps) | the limits the operator sets on `/operator` | limits from the paid plan |
 | Tenant lifecycle: on create, suspend, delete | create on first connect (`tenancy.mode multi`) | provisioning, quotas, deletion with export |
 | Event sinks for board and account events | signals and ClickHouse (exist) | billing usage, chat |
+| The hub's handle for the edition's pages (`extensions::HubHandle`, `RouteMount::mount_with`, increment 363): who the signed-in operator is, what every tenant used, the hub's own page | routes that ask nothing (`mount`) | the panel's cost to serve and views (C18) |
 
 ## Milestones and tasks
 
