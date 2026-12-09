@@ -5,7 +5,8 @@
   track the costs and actual usage so we can improve its usage and offering"; "a tier that
   works like paid", with "internal views for enhancing and growing their product"; "get it
   built"; "plan it out and implement it".
-- PR: [#362](https://github.com/devagotchi/devagotchi/pull/362)
+- PR: [#362](https://github.com/devagotchi/devagotchi/pull/362) (merged as `6dc7184b`); M5:
+  [#363](https://github.com/devagotchi/devagotchi/pull/363)
 - Branch / baseline: `increment-362/comped-plans-and-usage` from main `8047c643`
 - Objective: a hosted hub's operator can put a person on a paid plan for free (comped), for a
   cohort such as friends and family, until a day or for good, and see what every tenant
@@ -42,8 +43,8 @@
 | M1 | Plan basis, cohort, note and end on `tenancy_access` (migration 0055); `Grant` and `Basis` in `tenancy/access/model.rs`; a comped plan that ended reads as the default plan; the operator's plan form sets all of it, recorded in both chains | none | `tenancy::tests::grants` | done |
 | M2 | `analytics_usage` (migration 0055), hub-scoped like the other `analytics_*` tables; `Analytics::usage` from `mcp/handler.rs`; the writer sums a batch and adds it to each day's row | none | `ops::tests::usage` | done |
 | M3 | `/operator/usage` and `/api/v1/operator/usage`: totals by basis, plan and cohort, per tenant, per tool; 404 to anyone but the operator; copy in the site (`messages.json` `usage`, `operator.grant`) | M1, M2 | `tenancy::web::tests::operator`, `ops::tests::usage` | done |
-| M4 | Validate and publish: the hub suite on Postgres, bebop, api-codegen check, e2e | M1 to M3 | PR, CI green | in progress (#362) |
-| M5 | The edition's handle (increment 363, `increment-363/edition-hub`): `extensions::HubHandle`, given to `RouteMount::mount_with`, answers an edition's route who the signed-in operator is (`/operator`'s rule), what every tenant used (`ops_usage_get`'s answer) and the hub's page around its words; `mount` keeps working unchanged | M3 | `tenancy::web::tests::edition` | in progress |
+| M4 | Validate and publish: the hub suite on Postgres, bebop, api-codegen check, e2e | M1 to M3 | PR, CI green | done: #362 merged as `6dc7184b`, 21 checks green |
+| M5 | The edition's handle (increment 363, `increment-363/edition-hub`): `extensions::HubHandle`, given to `RouteMount::mount_with`, answers an edition's route who the signed-in operator is (`/operator`'s rule), what every tenant used (`ops_usage_get`'s answer) and the hub's page around its words; `mount` keeps working unchanged | M3 | `tenancy::web::tests::edition` | done; #363 |
 | C18 | In the cloud: cost to serve per tenant and per plan and cohort (shared cost split by usage, direct cost exact) and the panel's views, on the JSON above | M3 | cloud tests | pending |
 
 ## Risks and approved decisions
@@ -68,6 +69,7 @@ Local, Windows, test Postgres on 56432 (2026-12-08):
 
 ## Delivery
 
-Implementation: done (M1 to M3). Validation: local gate passed (above); CI on #362.
-Push: `increment-362/comped-plans-and-usage`. PR: #362. Main: not_verified.
+Implementation: done (M1 to M3; M5 in #363). Validation: local gate passed (above); CI green
+on #362 (21 checks). PR: #362. Main: merged as `6dc7184b` (M1 to M4). M5 (#363): local gate
+passed (workspace 1773 passed, E2E PASSED); CI on #363. C18 (cloud): waits on #363.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**
