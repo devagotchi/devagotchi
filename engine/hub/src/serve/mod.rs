@@ -483,7 +483,10 @@ pub(crate) fn app(state: AppState) -> Router {
     let routes = state.hub.config.extensions.routes.clone();
     // Outermost, so every route (the edition's too) sees the host a request came to (C12).
     let layer = middleware::from_fn_with_state(state.clone(), tenancy::hosts::http::route);
-    routes.mount(router.with_state(state)).layer(layer)
+    let hub = crate::extensions::HubHandle::new(state.clone());
+    routes
+        .mount_with(router.with_state(state), hub)
+        .layer(layer)
 }
 
 #[cfg(test)]
