@@ -10,7 +10,7 @@ and actual PR once created; use `not_created` before a PR exists, never invent a
 Plans are requested deliverables here, not a general permission to litter the repository
 with scratch notes. Private logs/evidence stay outside Git.
 
-Start with [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
+Start with [the roadmap](roadmap.md): every capability of the platform by domain, across the solo, commercial and internal builds, with its state, its evidence and what is next (2026-12-08). Then [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
 the phone before the next phase; the cloud waits until it is all proven. The work that gets
 the one-user edition there is ordered in [the one-user edition](one-user-edition.md)
 (increments 208 onward). Then the

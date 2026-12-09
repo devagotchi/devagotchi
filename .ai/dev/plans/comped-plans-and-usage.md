@@ -44,8 +44,8 @@
 | M2 | `analytics_usage` (migration 0055), hub-scoped like the other `analytics_*` tables; `Analytics::usage` from `mcp/handler.rs`; the writer sums a batch and adds it to each day's row | none | `ops::tests::usage` | done |
 | M3 | `/operator/usage` and `/api/v1/operator/usage`: totals by basis, plan and cohort, per tenant, per tool; 404 to anyone but the operator; copy in the site (`messages.json` `usage`, `operator.grant`) | M1, M2 | `tenancy::web::tests::operator`, `ops::tests::usage` | done |
 | M4 | Validate and publish: the hub suite on Postgres, bebop, api-codegen check, e2e | M1 to M3 | PR, CI green | done: #362 merged as `6dc7184b`, 21 checks green |
-| M5 | The edition's handle (increment 363, `increment-363/edition-hub`): `extensions::HubHandle`, given to `RouteMount::mount_with`, answers an edition's route who the signed-in operator is (`/operator`'s rule), what every tenant used (`ops_usage_get`'s answer) and the hub's page around its words; `mount` keeps working unchanged | M3 | `tenancy::web::tests::edition` | done; #363 |
-| C18 | In the cloud: cost to serve per tenant and per plan and cohort (shared cost split by usage, direct cost exact) and the panel's views, on the JSON above | M3 | cloud tests | pending |
+| M5 | The edition's handle (increment 363, `increment-363/edition-hub`): `extensions::HubHandle`, given to `RouteMount::mount_with`, answers an edition's route who the signed-in operator is (`/operator`'s rule), what every tenant used (`ops_usage_get`'s answer) and the hub's page around its words; `mount` keeps working unchanged | M3 | `tenancy::web::tests::edition` | done: #363, merged as `d3bb7c62` |
+| C18 | In the cloud: cost to serve per tenant and per plan and cohort (shared cost split by usage, direct cost exact) and the panel's views, on the JSON above | M3 | cloud tests | done: cloud #4, merged as `fd32fcf9` |
 
 ## Risks and approved decisions
 
@@ -69,7 +69,6 @@ Local, Windows, test Postgres on 56432 (2026-12-08):
 
 ## Delivery
 
-Implementation: done (M1 to M3; M5 in #363). Validation: local gate passed (above); CI green
-on #362 (21 checks). PR: #362. Main: merged as `6dc7184b` (M1 to M4). M5 (#363): local gate
-passed (workspace 1773 passed, E2E PASSED); CI on #363. C18 (cloud): waits on #363.
-**DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**
+Implementation: done (M1 to M3, M5, C18). Validation: local gates and CI green on each PR.
+PR: #362, #363, cloud #4. Main: core `6dc7184b` (#362), `d3bb7c62` (#363); cloud `fd32fcf9` (#4).
+Delivered: merged to `main` in both repositories.
