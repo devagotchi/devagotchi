@@ -330,7 +330,37 @@ impl Site {
         ] {
             checks.push((what, text.as_str(), vars, inline));
         }
+        let grant = &operator.grant;
+        let (cohort, ends) = (("cohort", "friends-and-family"), ("ends", "2027-03-01"));
+        for (what, text, vars) in [
+            ("operator.grant.basis", &grant.basis, vec![]),
+            ("operator.grant.standard", &grant.standard, vec![]),
+            ("operator.grant.comped", &grant.comped, vec![]),
+            ("operator.grant.paid", &grant.paid, vec![]),
+            ("operator.grant.cohort", &grant.cohort, vec![]),
+            ("operator.grant.ends", &grant.ends, vec![]),
+            ("operator.grant.note", &grant.note, vec![]),
+            (
+                "operator.grant.comped_until",
+                &grant.comped_until,
+                vec![cohort, ends],
+            ),
+            (
+                "operator.grant.comped_open",
+                &grant.comped_open,
+                vec![cohort],
+            ),
+            (
+                "operator.grant.comped_ended",
+                &grant.comped_ended,
+                vec![ends],
+            ),
+            ("operator.grant.bad_date", &grant.bad_date, vec![ends]),
+        ] {
+            checks.push((what, text.as_str(), vars, false));
+        }
         checks.extend(self.analytics_checks());
+        checks.extend(self.messages.usage.checks());
         checks
     }
 }

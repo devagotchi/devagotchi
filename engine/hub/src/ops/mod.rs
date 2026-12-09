@@ -7,7 +7,8 @@
 //!
 //! In the hub's Postgres: `audit_entries` (migration 0027, the hash chain, `audit`);
 //! `analytics_events`, `analytics_views` and `analytics_daily` (migration 0009,
-//! `analytics`); `analytics_settings` (the ClickHouse connection set on `/admin`, kept
+//! `analytics`); `analytics_usage` (migration 0055, each tenant's calls a day and a tool at a
+//! time, `analytics::store`); `analytics_settings` (the ClickHouse connection set on `/admin`, kept
 //! through the account store, `analytics_settings`). The `hub_settings` table (every other
 //! setting of `/admin`) is `crate::settings`'. `telemetry_*` (migration 0051) is `telemetry`'s.
 //! Board events reach ClickHouse through
@@ -19,6 +20,8 @@
 //! - `/api/v1/projects/{project}/stats`: a board's statistics from ClickHouse (`warehouse`).
 //! - `/operator/analytics` and `/operator/analytics.csv`: the operator's numbers
 //!   (`crate::ops::web::analytics`, counted by `crate::ops::web::counted`).
+//! - `/operator/usage` and `/api/v1/ops/usage` (`ops_usage_get`): what every tenant used, by
+//!   plan, basis and cohort, by tenant and by tool (`crate::ops::web::usage`, `http::usage_of`).
 //! - `devagotchi hub analytics-resend`: every board event marked to be sent again.
 //! - The typed API ([`http::ENDPOINTS`]): `/api/v1/ops/tokens`, `/api/v1/ops/tool-lists` and
 //!   `/api/v1/ops/calls/{seq}`, a signed-in person's own calls and what they cost, read from

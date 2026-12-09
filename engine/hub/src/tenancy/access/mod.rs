@@ -29,6 +29,8 @@ use std::sync::Arc;
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row, any::AnyRow};
 
+pub use model::{Basis, Grant, GrantCopy};
+
 use crate::identity::accounts::*;
 use crate::store::{Failed, Lookup, secs, transaction, unsecs};
 use crate::{
@@ -57,6 +59,11 @@ pub struct Access {
     pub admitted_by: Option<String>,
     /// The plan id it is on, as kept; `None`: the site's default plan.
     pub plan: Option<String>,
+    /// How it holds that plan, its cohort, why, and when a comped plan ends (`model.rs`).
+    pub basis: Basis,
+    pub cohort: String,
+    pub note: String,
+    pub ends_at: Option<u64>,
 }
 
 /// A tenant just let in, for the email that says so.
@@ -78,6 +85,10 @@ fn access_row(row: &AnyRow) -> Result<(Access, bool), sqlx::Error> {
             admitted_at: row.try_get::<Option<i64>, _>(2)?.map(unsecs),
             admitted_by: row.try_get(3)?,
             plan: row.try_get(4)?,
+            basis: Basis::parse(&row.try_get::<String, _>(6)?).unwrap_or_default(),
+            cohort: row.try_get(7)?,
+            note: row.try_get(8)?,
+            ends_at: row.try_get::<Option<i64>, _>(9)?.map(unsecs),
         },
         row.try_get::<i64, _>(5)? == 1,
     ))
@@ -90,7 +101,8 @@ pub(crate) async fn read_in(
     tenant: &str,
 ) -> Result<Option<(Access, bool)>, sqlx::Error> {
     sqlx::query(
-        "SELECT a.state, a.waiting_since, a.admitted_at, a.admitted_by, a.plan, t.home
+        "SELECT a.state, a.waiting_since, a.admitted_at, a.admitted_by, a.plan, t.home,
+           a.basis, a.cohort, a.note, a.ends_at
          FROM tenancy_access a JOIN tenancy_tenants t ON t.id = a.tenant_id
          WHERE a.tenant_id = $1",
     )
@@ -139,6 +151,7 @@ pub(crate) async fn begin_in(
         admitted_at: (!waiting).then_some(now),
         admitted_by: (!waiting).then(|| OPEN_SIGN_UP.to_string()),
         plan: site.default_plan().map(|plan| plan.id.clone()),
+        ..Access::default()
     };
     insert_in(connection, tenant, &access).await?;
     let (event, detail) = if waiting {
@@ -398,6 +411,7 @@ impl Accounts {
     }
 }
 
+pub mod model;
 mod plans;
 pub use plans::plan_for;
 

@@ -889,6 +889,8 @@ pub struct Messages {
     pub operator: OperatorCopy,
     /// The operator's analytics page (`ops/web/analytics.rs`).
     pub analytics: AnalyticsCopy,
+    /// The operator's usage page (`ops/web/usage.rs`, `ops/analytics/model.rs`).
+    pub usage: crate::ops::analytics::model::UsageCopy,
     /// The workflow page (`workflows/web/mod.rs`) and what a workflow's steps stand at.
     pub workflow: super::workflows::WorkflowCopy,
     /// The sign-in page of a hosted hub (`identity/web/sign_in.rs`). Plain text.
@@ -1290,21 +1292,18 @@ impl Default for SignInMessages {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OperatorCopy {
-    /// The page's title and heading.
+    /// The page's title and heading; on the operator's account page, the way here (inline).
     pub title: String,
-    /// On the operator's account page, the way to it (inline markup).
     pub account_link: String,
-    /// What sign-up is now, by `early_access.mode` (inline markup).
+    /// What sign-up is now, by `early_access.mode`, and how to change it (inline markup).
     pub status_open: String,
     pub status_early_access: String,
-    /// How to change it: `site.json`, then the site push (inline markup).
     pub how_to_change: String,
-    /// What a done step says (inline markup): `{n}`, how many were let in.
+    /// What a done step says (inline markup): `{n}`, how many were let in. Then: let in
+    /// pressed with nobody checked, and a post from another site, refused.
     pub done_admitted: String,
     pub done_plan: String,
-    /// Let in pressed with nobody checked.
     pub none_picked: String,
-    /// A post from another site, refused.
     pub not_from_here: String,
     pub waiting_title: String,
     pub waiting_empty: String,
@@ -1316,10 +1315,9 @@ pub struct OperatorCopy {
     pub no_sign_ins: String,
     /// Where there is nothing to show (no activity, no AI app).
     pub never: String,
-    /// The accessible names of a row's checkbox and plan picker: `{tenant}`.
+    /// The accessible names of a row's checkbox and plan picker (`{tenant}`); the buttons.
     pub pick: String,
     pub plan_for: String,
-    /// The buttons.
     pub admit: String,
     pub change_plan: String,
     /// When and by whom a tenant was let in: `{when}`, `{by}`.
@@ -1327,6 +1325,8 @@ pub struct OperatorCopy {
     /// A limit's use: `{count}` and `{limit}` (the plan's, worded), or with no limit.
     pub usage_of: String,
     pub usage_unlimited: String,
+    /// How a plan is held: comped, its cohort and end (`tenancy/access/model.rs`).
+    pub grant: crate::tenancy::access::GrantCopy,
 }
 
 /// The operator's analytics page (`ops/web/analytics.rs`). Inline markup where it says so.

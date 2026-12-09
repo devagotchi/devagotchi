@@ -7,6 +7,8 @@
 //! - [`OPS_TOOL_LISTS_GET`]: what each surface's tool list and instructions cost before any call.
 //! - [`OPS_CALL_GET`]: one of the person's calls: its arguments and answer as kept, and its cost.
 //! - Dev stats and the diagnostics export (`ops::diagnostics::http`), for `/ops/calls`.
+//! - [`OPS_USAGE_GET`]: what every tenant used, for a hosted hub's operator only (increment
+//!   362); anyone else gets `not_found`, as the operator's pages answer.
 //!
 //! Who is asking comes from the browser's session, never from the request (G8): a person sees
 //! only their own calls, and another's call answers as one this hub does not keep.
@@ -26,7 +28,10 @@ use serde_json::json;
 
 use super::audit::details::KEPT;
 use super::diagnostics::http as diagnostics;
-use super::model::{Surface, SurfaceCost, TOKENS_PATH, TokensQuery, ToolListsAnswer};
+use super::model::{
+    Surface, SurfaceCost, TOKENS_PATH, TokensQuery, ToolListsAnswer, USAGE_PATH, UsageAnswer,
+    UsageQuery,
+};
 use super::service;
 use crate::AppState;
 use crate::identity::Subject;
@@ -90,11 +95,26 @@ pub const OPS_CALL_GET: Endpoint = Endpoint {
     ),
 };
 
+/// `ops_usage_get`: what every tenant used over a range of days, by plan, basis and cohort,
+/// by tenant and by tool. The hosted hub's operator only.
+pub const OPS_USAGE_GET: Endpoint = Endpoint {
+    name: "ops_usage_get",
+    method: HttpMethod::Get,
+    path: "/api/v1/ops/usage",
+    input: Some("UsageQuery"),
+    output: "UsageAnswer",
+    refusals: REFUSALS,
+    ai: Ai::Later(
+        "comped-plans-and-usage.md C18: the operator's AI may read usage; no tool does yet",
+    ),
+};
+
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
 pub const ENDPOINTS: &[Endpoint] = &[
     OPS_TOKENS_GET,
     OPS_TOOL_LISTS_GET,
     OPS_CALL_GET,
+    OPS_USAGE_GET,
     diagnostics::OPS_DEV_STATS_GET,
     diagnostics::OPS_DEV_STATS_SET,
     diagnostics::OPS_DIAGNOSTICS_EXPORT,
@@ -237,9 +257,114 @@ pub async fn ops_call_get(
     }
 }
 
+/// The most tenants the usage answer lists.
+const USAGE_TENANTS: u32 = 1000;
+
+/// What every tenant used in the `days` that end today: the operator page's and
+/// [`OPS_USAGE_GET`]'s answer. A hub with no accounts store has no tenants to show.
+pub(crate) async fn usage_of(
+    state: &AppState,
+    days: u32,
+) -> devagotchi_contracts::BridgeResult<UsageAnswer> {
+    use crate::tenancy::access::{self, ADMITTED, model::ended};
+    let Some(hub) = &state.passkeys else {
+        return Err(devagotchi_contracts::BridgeError::new(
+            "not_found",
+            "This hub has no accounts, so no tenants.",
+        ));
+    };
+    let accounts = hub.accounts();
+    let views = accounts.tenant_views(ADMITTED, USAGE_TENANTS).await?;
+    let site = accounts.site();
+    let now = crate::machines::now_secs();
+    let held: Vec<service::Held> = views
+        .iter()
+        .map(|view| {
+            let over = ended(view.access.basis, view.access.ends_at, now);
+            service::Held {
+                tenant: view.tenant.clone(),
+                plan: access::plan_for(&site, &view.tenant, &view.access)
+                    .map(|plan| plan.id)
+                    .unwrap_or_default(),
+                basis: if over {
+                    access::Basis::Standard.as_str()
+                } else {
+                    view.access.basis.as_str()
+                },
+                cohort: view.access.cohort.clone(),
+                ends_at: view.access.ends_at,
+                ended: over,
+            }
+        })
+        .collect();
+    let today = super::analytics::day_of(now);
+    let from = today - i64::from(days.max(1) - 1) * super::analytics::DAY;
+    let store = accounts.store();
+    let rows = crate::store::transaction!(store, |connection| {
+        Ok::<_, crate::store::Failed>(super::analytics::store::since_in(connection, from).await?)
+    })?;
+    Ok(service::usage(
+        &held,
+        &rows,
+        days,
+        today,
+        state.hub.analytics.is_some(),
+    ))
+}
+
+/// [`OPS_USAGE_GET`].
+pub async fn ops_usage_get(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    query: Result<Query<UsageQuery>, QueryRejection>,
+) -> Response {
+    let from_here = headers
+        .get("sec-fetch-site")
+        .and_then(|value| value.to_str().ok())
+        .is_none_or(|site| site == "same-origin");
+    if !from_here {
+        return refuse(
+            StatusCode::FORBIDDEN,
+            "not_from_this_hub",
+            "Only this hub's own pages read its usage.",
+            USAGE_PATH,
+        );
+    }
+    if crate::tenancy::web::operator::operator(&state, &headers)
+        .await
+        .is_none()
+    {
+        return refuse(StatusCode::NOT_FOUND, "not_found", "Nothing here.", "/");
+    }
+    let days = query
+        .map_err(|rejection| {
+            devagotchi_contracts::BridgeError::new("invalid_request", rejection.body_text())
+        })
+        .and_then(|Query(query)| service::usage_days(query.days));
+    let days = match days {
+        Ok(days) => days,
+        Err(error) => {
+            return refuse(
+                StatusCode::BAD_REQUEST,
+                "invalid_request",
+                &error.message,
+                USAGE_PATH,
+            );
+        }
+    };
+    match usage_of(&state, days).await {
+        Ok(usage) => answer(usage),
+        Err(error) => {
+            eprintln!("devagotchi hub: usage: {}", error.message);
+            crate::web::routes::unavailable()
+        }
+    }
+}
+
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route(OPS_TOKENS_GET.path, get(ops_tokens_get))
+        .route(OPS_USAGE_GET.path, get(ops_usage_get))
         .route(OPS_TOOL_LISTS_GET.path, get(ops_tool_lists_get))
         .route(OPS_CALL_GET.path, get(ops_call_get))
         .route(

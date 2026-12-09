@@ -23,11 +23,17 @@
 //!   batches (`writer.rs`). It also rolls each finished day into daily totals
 //!   (`analytics_daily`, kept) and deletes raw visits older than
 //!   `analytics.retention_days`.
+//! - **Usage** (`model.rs`, `store.rs`, increment 362): each tenant's MCP calls, a day and a
+//!   tool at a time: calls, failures, bytes, estimated tokens and time, from the cost each call
+//!   already has (`mcp/handler.rs`). The writer sums a batch and adds it to each day's row of
+//!   `analytics_usage` (migration 0055), kept. Never what a call said.
 //!
 //! The tables are migration 0009's, `analytics_*` since 0030: hub-scoped, like `hub_secrets`.
 
 pub mod funnel;
+pub mod model;
 pub mod report;
+pub mod store;
 pub mod visit;
 mod writer;
 
@@ -83,6 +89,8 @@ enum Record {
         kind: &'static str,
         at: u64,
     },
+    /// One MCP call of a tenant's (`model.rs`).
+    Usage(model::Usage),
     /// Answered once everything queued before it is written.
     #[cfg(test)]
     Flush(tokio::sync::oneshot::Sender<()>),
@@ -228,6 +236,24 @@ impl Analytics {
             sent.insert((id, kind), day);
         }
         self.queue(Record::Event { owner, kind, at });
+    }
+
+    /// One MCP call of `tool` by `tenant`, `failed` or not, costing `cost`: added to the
+    /// tenant's usage of that tool today.
+    pub fn usage(
+        &self,
+        tenant: &str,
+        tool: &str,
+        failed: bool,
+        cost: &devagotchi_contracts::CallCost,
+    ) {
+        if tenant.is_empty() {
+            return;
+        }
+        let at = crate::machines::now_secs();
+        self.queue(Record::Usage(model::Usage::call(
+            tenant, tool, failed, cost, at,
+        )));
     }
 
     /// Wait until everything queued so far is written.
