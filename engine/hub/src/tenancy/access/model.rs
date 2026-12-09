@@ -55,6 +55,7 @@ pub struct Grant {
 
 impl Grant {
     /// The plan `plan`, held as before.
+    #[cfg(test)]
     pub fn standard(plan: &str) -> Self {
         Self {
             plan: plan.to_string(),

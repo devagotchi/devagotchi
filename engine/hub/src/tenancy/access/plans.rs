@@ -15,7 +15,8 @@ use crate::store::{Failed, secs, transaction};
 
 impl Accounts {
     /// An operator puts `tenant` on `plan` (a plan the site lists), held as before
-    /// (`Basis::Standard`).
+    /// (`Basis::Standard`): the tests' way to set a plan; the operator's form sets a grant.
+    #[cfg(test)]
     pub async fn set_plan(&self, tenant: &str, plan: &str, operator: &str) -> BridgeResult<()> {
         self.set_grant(tenant, &Grant::standard(plan), operator)
             .await
