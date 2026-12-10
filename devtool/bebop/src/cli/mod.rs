@@ -30,7 +30,7 @@ use std::{
 
 use crate::{
     checks::{self, Broken, Selection, Workspace, examples, upkeep},
-    map, tree,
+    map, scaffold, tree,
 };
 
 pub const USAGE: &str = "\
@@ -42,6 +42,7 @@ Usage:
   bebop baseline tighten [<rule-id>] [--root <dir>]
   bebop baseline seed <rule-id> [--root <dir>]
   bebop map [--check] [--root <dir>]
+  bebop new domain <name> --prefix <table_prefix> [--root <dir>]
 
 check runs every enforced rule over the tree (--all, the default) and reports each violation
 with the rule, why, what good looks like and the fix; --changed keeps the violations about the
@@ -49,6 +50,8 @@ given paths. rule test runs each rule's examples/bad and examples/good trees. ba
 lowers numbers and drops resolved entries, and never adds one. baseline seed writes a rule's
 first baseline from today's tree and refuses when it already has one. map writes docs/map.md,
 every domain of the hub read from the tree; --check writes nothing and fails when it is stale.
+new domain writes engine/hub/src/<name>/ from .ai/patterns/domain-template, registers it (its
+mod line, its table prefix in layout rule 8 and its test) and rewrites the map.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or a usage error.
 ";
@@ -162,6 +165,17 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             Ok(CLEAN)
         }
         ["baseline", "seed"] => Err(usage("baseline seed needs the rule's id")),
+        ["new", "domain", name, "--prefix", prefix] => {
+            let root = find_root(root, cwd)?;
+            let mut said = scaffold::new_domain(&root, name, prefix)?;
+            let page = map::build(&Workspace::load(&root)?)?;
+            std::fs::write(root.join(map::PAGE), &page)
+                .map_err(|e| Broken::one(format!("writing {}: {e}", map::PAGE)))?;
+            said.insert(said.len() - 1, format!("wrote {}", map::PAGE));
+            write(out, &(said.join("\n") + "\n"))?;
+            Ok(CLEAN)
+        }
+        ["new", "domain", ..] => Err(usage("new domain needs <name> --prefix <table_prefix>")),
         ["map", flags @ ..] if flags.iter().all(|f| *f == "--check") => {
             let root = find_root(root, cwd)?;
             let page = map::build(&Workspace::load(&root)?)?;

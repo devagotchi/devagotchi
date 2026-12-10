@@ -44,6 +44,38 @@ fn the_map_is_current() {
     );
 }
 
+/// The domain template fills: every placeholder is one `bebop new domain` replaces, and the
+/// front door it writes has the four sections `shape.front-door` asks for.
+#[test]
+fn the_domain_template_fills_every_placeholder() {
+    use devagotchi_bebop::scaffold::{FILES, PLACEHOLDERS, TEMPLATE, fill};
+    for file in FILES {
+        let template = std::fs::read_to_string(repository().join(TEMPLATE).join(file))
+            .unwrap_or_else(|e| panic!("{TEMPLATE}/{file}: {e}"));
+        let filled = fill(&template, "shop_items", "shop_");
+        for placeholder in PLACEHOLDERS {
+            assert!(!filled.contains(placeholder), "{file} keeps {placeholder}");
+        }
+        assert!(
+            !filled.contains("__"),
+            "{file} has a placeholder bebop does not fill"
+        );
+        if file == "mod.rs" {
+            for section in [
+                "//! # Owns",
+                "//! # Serves",
+                "//! # Settings",
+                "//! # Depends on",
+            ] {
+                assert!(
+                    filled.contains(section),
+                    "the template's front door lacks {section}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn every_rule_passes_its_examples() {
     let workspace = workspace();

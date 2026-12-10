@@ -1,0 +1,230 @@
+//! Scaffolding: a new domain of the hub written from the domain template
+//! (`.ai/patterns/domain-template/`), the authoring framework's F3
+//! (`.ai/dev/plans/authoring-framework.md`). What a new domain is and where its files go is
+//! decided here, the same way every time, so extending the hub starts in its canonical shape.
+//!
+//! # Owns
+//!
+//! Nothing stored. It writes `engine/hub/src/<name>/` from the template and registers the
+//! domain where the repository lists domains: its `mod` line in the hub's `lib.rs`, its table
+//! prefix in layout rule 8 (`.ai/patterns/layout.md`) and in the test that holds the rule
+//! (`DOMAIN_PREFIXES`, `engine/hub/src/store/tests.rs`). Every edit is worked out before any
+//! is written: a missing anchor, a name or a prefix already taken refuses with nothing changed.
+//!
+//! # Serves
+//!
+//! [`new_domain`] to the command line (`bebop new domain <name> --prefix <table_prefix>`),
+//! which then writes the map (`crate::map`), so the new domain is on it.
+//!
+//! # Settings
+//!
+//! None.
+//!
+//! # Depends on
+//!
+//! `crate::checks` (its error), the template folder in the repository.
+
+use std::path::Path;
+
+use crate::checks::Broken;
+
+/// The template, from the repository root.
+pub const TEMPLATE: &str = ".ai/patterns/domain-template";
+/// The hub's domains and its crate root.
+const DOMAINS: &str = "engine/hub/src";
+/// The test that holds layout rule 8.
+const PREFIX_TEST: &str = "engine/hub/src/store/tests.rs";
+/// The page that states layout rule 8.
+const LAYOUT: &str = ".ai/patterns/layout.md";
+/// Rule 8's list of prefixes ends where this text starts.
+const LAYOUT_ANCHOR: &str = ". Postgres only: no SQLite twin";
+/// The template's files a new domain starts with, as the template's `mod.rs` declares them.
+pub const FILES: [&str; 6] = [
+    "mod.rs",
+    "model.rs",
+    "store.rs",
+    "service.rs",
+    "http.rs",
+    "tests/mod.rs",
+];
+/// The template's placeholders.
+pub const PLACEHOLDERS: [&str; 3] = ["__Domain__", "__domain__", "__prefix__"];
+
+fn valid_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(|c| c.is_ascii_lowercase())
+        && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        && !name.ends_with('_')
+        && !name.contains("__")
+}
+
+/// `name` as a person reads it at the head of its front door: `client_catalog` is
+/// `Client catalog`.
+fn display(name: &str) -> String {
+    let spaced = name.replace('_', " ");
+    let mut chars = spaced.chars();
+    match chars.next() {
+        Some(first) => first.to_ascii_uppercase().to_string() + chars.as_str(),
+        None => spaced,
+    }
+}
+
+/// A template file's text for the domain `name` with tables `prefix`.
+pub fn fill(template: &str, name: &str, prefix: &str) -> String {
+    template
+        .replace("\r\n", "\n")
+        .replace("__Domain__", &display(name))
+        .replace("__domain__", name)
+        .replace("__prefix__", prefix)
+}
+
+/// `lib` with `mod <name>;` among its module lines, in name order: before the first module
+/// that sorts after it, and before that module's attributes.
+fn with_module(lib: &str, name: &str) -> Result<String, Broken> {
+    let lines: Vec<&str> = lib.lines().collect();
+    let module_of = |line: &str| -> Option<String> {
+        let rest = line
+            .strip_prefix("pub mod ")
+            .or_else(|| line.strip_prefix("pub(crate) mod "))
+            .or_else(|| line.strip_prefix("mod "))?;
+        rest.strip_suffix(';').map(str::to_owned)
+    };
+    if lines
+        .iter()
+        .any(|line| module_of(line).as_deref() == Some(name))
+    {
+        return Err(Broken::one(format!(
+            "{DOMAINS}/lib.rs already has `mod {name};`"
+        )));
+    }
+    let first = lines
+        .iter()
+        .position(|line| module_of(line).is_some())
+        .ok_or_else(|| Broken::one(format!("{DOMAINS}/lib.rs has no module lines")))?;
+    let mut at = lines.len();
+    let mut last_module = first;
+    for (index, line) in lines.iter().enumerate().skip(first) {
+        match module_of(line) {
+            Some(existing) if existing.as_str() > name => {
+                at = index;
+                while at > first && lines[at - 1].starts_with("#[") {
+                    at -= 1;
+                }
+                break;
+            }
+            Some(_) => last_module = index,
+            None if line.starts_with("#[") || line.trim().is_empty() => {}
+            None => break,
+        }
+    }
+    if at == lines.len() {
+        at = last_module + 1;
+    }
+    let mut out: Vec<String> = lines.iter().map(|line| (*line).to_owned()).collect();
+    out.insert(at, format!("mod {name};"));
+    Ok(out.join("\n") + "\n")
+}
+
+/// The prefix test with `(name, [prefix])` last in `DOMAIN_PREFIXES`.
+fn with_prefix_in_test(test: &str, name: &str, prefix: &str) -> Result<String, Broken> {
+    let start = test
+        .find("const DOMAIN_PREFIXES")
+        .ok_or_else(|| Broken::one(format!("{PREFIX_TEST} has no `const DOMAIN_PREFIXES`")))?;
+    let end = start
+        + test[start..]
+            .find("\n];")
+            .ok_or_else(|| Broken::one(format!("{PREFIX_TEST}: DOMAIN_PREFIXES has no `];`")))?;
+    if test[start..end].contains(&format!("\"{prefix}\"")) {
+        return Err(Broken::one(format!(
+            "the table prefix `{prefix}` is another domain's ({PREFIX_TEST})"
+        )));
+    }
+    Ok(format!(
+        "{}\n    (\"{name}\", &[\"{prefix}\"]),{}",
+        &test[..end],
+        &test[end..]
+    ))
+}
+
+/// The layout page with `<name> `<prefix>`` last in rule 8's list.
+fn with_prefix_in_layout(layout: &str, name: &str, prefix: &str) -> Result<String, Broken> {
+    let at = layout.find(LAYOUT_ANCHOR).ok_or_else(|| {
+        Broken::one(format!(
+            "{LAYOUT}: rule 8 no longer ends its list with {LAYOUT_ANCHOR:?}"
+        ))
+    })?;
+    let rule = layout[..at].rfind("\n8. ").unwrap_or(0);
+    if layout[rule..at].contains(&format!("`{prefix}`")) {
+        return Err(Broken::one(format!(
+            "the table prefix `{prefix}` is another domain's ({LAYOUT}, rule 8)"
+        )));
+    }
+    Ok(format!(
+        "{}; {name} `{prefix}`{}",
+        &layout[..at],
+        &layout[at..]
+    ))
+}
+
+fn read(root: &Path, path: &str) -> Result<String, Broken> {
+    std::fs::read_to_string(root.join(path))
+        .map(|text| text.replace("\r\n", "\n"))
+        .map_err(|e| Broken::one(format!("reading {path}: {e}")))
+}
+
+/// Write the domain `name`, whose tables carry `prefix`, from the template under `root`, and
+/// register it (its `mod` line, its prefix in rule 8 and in rule 8's test). What was written,
+/// and what is left to do by hand.
+pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, Broken> {
+    if !valid_name(name) {
+        return Err(Broken::one(format!(
+            "{name:?} is not a domain name: lowercase snake_case, starting with a letter"
+        )));
+    }
+    if !valid_name(prefix.trim_end_matches('_')) {
+        return Err(Broken::one(format!(
+            "{prefix:?} is not a table prefix: lowercase snake_case, ending with `_`"
+        )));
+    }
+    let prefix = format!("{}_", prefix.trim_end_matches('_'));
+    if root.join(DOMAINS).join(name).exists() {
+        return Err(Broken::one(format!("{DOMAINS}/{name}/ already exists")));
+    }
+    let mut writes: Vec<(String, String)> = Vec::new();
+    for file in FILES {
+        let template = read(root, &format!("{TEMPLATE}/{file}"))?;
+        writes.push((
+            format!("{DOMAINS}/{name}/{file}"),
+            fill(&template, name, &prefix),
+        ));
+    }
+    let lib = format!("{DOMAINS}/lib.rs");
+    writes.push((lib.clone(), with_module(&read(root, &lib)?, name)?));
+    writes.push((
+        PREFIX_TEST.to_owned(),
+        with_prefix_in_test(&read(root, PREFIX_TEST)?, name, &prefix)?,
+    ));
+    writes.push((
+        LAYOUT.to_owned(),
+        with_prefix_in_layout(&read(root, LAYOUT)?, name, &prefix)?,
+    ));
+    let mut said = Vec::new();
+    for (path, text) in writes {
+        let full = root.join(&path);
+        if let Some(parent) = full.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| Broken::one(format!("making {}: {e}", parent.display())))?;
+        }
+        std::fs::write(&full, text).map_err(|e| Broken::one(format!("writing {path}: {e}")))?;
+        said.push(format!("wrote {path}"));
+    }
+    said.push(format!(
+        "next: say what {name} is in its front door ({DOMAINS}/{name}/mod.rs), section by \
+section, true of the code; its tables come in a migration named after it, each starting \
+`{prefix}`; when it serves an endpoint, list it in {DOMAINS}/api/mod.rs and devtool/api-codegen"
+    ));
+    Ok(said)
+}
+
+#[cfg(test)]
+mod tests;
