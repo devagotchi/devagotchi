@@ -149,7 +149,7 @@ The desktop broker provides the file, search, edit and process tools in the tabl
 | Desktop app | `apps/desktop` | Tauri 2 native host and React/TypeScript inspector |
 | Website and public reference service | [`apps/website`](apps/website/README.md) | Product documentation, source download, and read-only HTTP/MCP reference routes |
 | AgenticFF | [`agenticff`](agenticff/src/lib.rs) | The agents' board: tickets claimed under a lease, worked, noted and handed off, approvals, notes that reach agents; in Postgres (a hub's, or the one `DEVAGOTCHI_BOARD_STORAGE_URL` names for a project's own board), events exported to ClickHouse when there is one. The hub serves it (MCP tools, `board` command line, pages) from `engine/hub/src/agenticff/` |
-| Store | [`platform/store`](platform/store/src/lib.rs) | The database the hub and AgenticFF share: Postgres in its own schema with tenant row-level security, or SQLite; retrying transactions; the migrations |
+| Store | [`platform/store`](platform/store/src/lib.rs) | The database the hub and AgenticFF share: Postgres in its own schema with tenant row-level security; retrying transactions; the migrations |
 | Contract authority | `platform/contracts/src/lib.rs` | Rust DTOs, strict decoding, generated JSON Schema and TypeScript |
 | Verification | `tests`, module tests, `verification` | Real process and protocol checks plus recorded evidence |
 

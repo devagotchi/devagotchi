@@ -5,7 +5,7 @@ This is the boundary. Check it before adding anything that only a hosted service
 | Lives in | What belongs there |
 |---|---|
 | **Core** (`devagotchi/devagotchi`, this repository, source-available under [FSL-1.1-ALv2](../../LICENSE)) | One environment with its owner and local users and permissions: the hub, AgenticFF boards, notes and approvals, the phone app, self-hosting, connectors for third-party AI clients, API keys, sign-in providers, signals, statistics, and environment settings |
-| **Multi-tenant** (this repository, the `tenancy` domain; its own crate outside the default build once [free edition](../dev/plans/free-edition.md) R4 lands) | Multiple customer environments on one service: customer provisioning, tenant organisations, public sign-up and its limits, `tenancy.mode multi`, `/operator`, tenant plans. The commercial build can turn it on; the standalone release does not carry it. Local accounts and permissions remain in core |
+| **Multi-tenant** (moving to the private `devagotchi/devagotchi-cloud` under [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md); until its M2 lands, the `tenancy` domain in this repository) | Multiple customer environments on one service: customer provisioning, tenant organisations, public sign-up and its limits, `tenancy.mode multi`, `/operator`, tenant plans. Only the enterprise build carries it; no multi-tenancy code stays in this public repository once M2 lands. Local accounts and permissions remain in core |
 | **Cloud** (the private repository `devagotchi/devagotchi-cloud`) | Hosted-service operations: billing, plan enforcement for a paid service, tenant provisioning at scale, hosted deployment configuration and secrets, and enterprise chat |
 
 Rules:
@@ -75,19 +75,19 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
 Decided by the operator on 2026-11-18:
 
 - **Three builds, one licence (FSL-1.1-ALv2 stays):**
-  - *The Shippin build*: commercial and multi-tenant. Today's multi-tenant `main` is its basis.
+  - *The Shippin build*: commercial and multi-tenant. Today's multi-tenant `main` is its basis; [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md) moves its tenancy code to `devagotchi/devagotchi-cloud`.
   - *The standalone GitHub release* (historical; local-user restriction superseded above): free, and tailored to **one** user. It does not offer
     managing other users or customers. The owner manages their own projects and their
     startup's systems. The Core row above was corrected to match: organisations and roles were
     listed there and now sit on the multi-tenant side. The standalone release gets there through
-    [free edition](../dev/plans/free-edition.md) R4 (tenancy as its own crate, out of the
-    default build). Until R4 lands, `/admin` shows a People section (sign-up limits and
+    [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md) M2 (tenancy moves to the
+    private repository). Until M2 lands, `/admin` shows a People section (sign-up limits and
     organisations, `engine/hub/src/settings/web/admin.rs:224`, `:231`, `:251-255`) even on a
-    single-owner hub; R4 removes it from the single-user build.
+    single-owner hub; M2 removes it from core.
   - *Managed deployments*: offer multi-tenancy. [ADR 0003](../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)
-    describes a paid instance as running "no tenancy code"; that line needs the operator's
-    reconciliation with this decision (proposed: a managed instance runs the multi-tenant build
-    when its customer wants accounts of its own).
+    describes a paid instance as running "no tenancy code"; [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md)
+    settles it: a managed instance runs the enterprise build from `devagotchi/devagotchi-cloud`,
+    and runs core alone when its customer wants no accounts of their own.
 - **AgenticFF is provided either by Devagotchi** (the library inside the hub, as today) **or by
   a separate service hosted by Shippin.** Both are the same AgenticFF on Postgres
   ([ADR 0005](../../docs/adr/0005-agenticff-postgres-everywhere.md)).
