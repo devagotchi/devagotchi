@@ -6,7 +6,6 @@
 588	agenticff/src/clickhouse.rs
 619	engine/hub/src/agenticff/issue_lifecycle/tests.rs
 566	engine/hub/src/identity/accounts/oauth/mod.rs
-506	engine/hub/src/identity/accounts/tenants/mod.rs
 761	engine/hub/src/identity/accounts/tenants/tests.rs
 919	engine/hub/src/identity/accounts/tests.rs
 674	engine/hub/src/identity/auth.rs
@@ -21,7 +20,6 @@
 564	engine/hub/src/notify/signals/mod.rs
 844	engine/hub/src/offers/tests.rs
 574	engine/hub/src/ops/analytics/tests.rs
-607	engine/hub/src/ops/web/analytics.rs
 540	engine/hub/src/settings/web/tests/admin.rs
 1522	engine/hub/src/site/model.rs
 813	engine/hub/src/site/tests.rs

@@ -46,6 +46,7 @@ pub mod machines;
 pub mod model;
 pub mod operator;
 pub mod orgs;
+mod store;
 pub(crate) mod web;
 
 #[cfg(test)]
