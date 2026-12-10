@@ -196,6 +196,7 @@ Plan: [connections-gateway](connections-gateway.md).
 | The typed API and its generated UI client | I | built (`devtool/api-codegen`, `--check` in CI) | |
 | CI on GitHub (Linux, Windows, macOS, ARM) and the lab forge (Linux) | I | built; the forge is unreachable since 2026-12-08 (its host shows a new name) | the operator's word on the forge's host |
 | The internal and official builds kept apart, with a check | I | absent (program step 8) | after R4 |
+| One canonical shape for a domain: a template, rules that say what each file is, a scaffold for new domains and endpoints, and a generated map | I | planned ([authoring-framework](authoring-framework.md)): layout rules 1, 4, 5, 7 and 8 have no bebop rule; 15 of the hub's 26 folders lack a front-door section; 260 files outside the role names | F1, after R4c |
 
 ## What is next, in order
 
@@ -216,12 +217,16 @@ Plan: [connections-gateway](connections-gateway.md).
      proving nothing provisions a second tenant through web, API, command line or MCP.
    - **R4d, deploys.** A hosted hub runs the cloud image (app.devagotchi.com too); the eight
      hosted e2e scripts run against the hosted build.
-3. **Step 8**: the `internal` feature for dev stats and diagnostics, the same way: group, then cut,
+3. **The authoring framework** ([authoring-framework](authoring-framework.md), operator,
+   2026-12-09): the domain template, `shape.front-door` and the other shape rules, `bebop map`
+   (a generated map of every domain) and `bebop new domain` / `new endpoint`, so new code starts
+   in the canonical shape and every domain is described in one place.
+4. **Step 8**: the `internal` feature for dev stats and diagnostics, the same way: group, then cut,
    with the check.
-4. **Waiting on the operator**: accepting [ADR 0006](https://github.com/devagotchi/devagotchi/pull/361)
+5. **Waiting on the operator**: accepting [ADR 0006](https://github.com/devagotchi/devagotchi/pull/361)
    (then identity I2, I3); the host for the commercial test deploy and how to reach it; the
    forge's host after its rename.
-5. **Then [program.md](program.md) step 7 in the operator's order**: Desktop Commander for the
+6. **Then [program.md](program.md) step 7 in the operator's order**: Desktop Commander for the
    solo founder (7a), AgenticFF and the AI gateway (7b), friends and family (7c, whose hosting
    half is the rows above).
 
