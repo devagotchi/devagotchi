@@ -30,7 +30,7 @@ use std::{
 
 use crate::{
     checks::{self, Broken, Selection, Workspace, examples, upkeep},
-    tree,
+    map, tree,
 };
 
 pub const USAGE: &str = "\
@@ -41,12 +41,14 @@ Usage:
   bebop rule test [<rule-id>] [--root <dir>]
   bebop baseline tighten [<rule-id>] [--root <dir>]
   bebop baseline seed <rule-id> [--root <dir>]
+  bebop map [--check] [--root <dir>]
 
 check runs every enforced rule over the tree (--all, the default) and reports each violation
 with the rule, why, what good looks like and the fix; --changed keeps the violations about the
 given paths. rule test runs each rule's examples/bad and examples/good trees. baseline tighten
 lowers numbers and drops resolved entries, and never adds one. baseline seed writes a rule's
-first baseline from today's tree and refuses when it already has one.
+first baseline from today's tree and refuses when it already has one. map writes docs/map.md,
+every domain of the hub read from the tree; --check writes nothing and fails when it is stale.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or a usage error.
 ";
@@ -160,6 +162,28 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             Ok(CLEAN)
         }
         ["baseline", "seed"] => Err(usage("baseline seed needs the rule's id")),
+        ["map", flags @ ..] if flags.iter().all(|f| *f == "--check") => {
+            let root = find_root(root, cwd)?;
+            let page = map::build(&Workspace::load(&root)?)?;
+            let path = root.join(map::PAGE);
+            if flags.is_empty() {
+                std::fs::write(&path, &page)
+                    .map_err(|e| Broken::one(format!("writing {}: {e}", map::PAGE)))?;
+                write(out, &format!("bebop map: wrote {}\n", map::PAGE))?;
+                return Ok(CLEAN);
+            }
+            let kept = std::fs::read_to_string(&path).unwrap_or_default();
+            if kept.replace("\r\n", "\n") == page {
+                write(out, &format!("bebop map: {} is current\n", map::PAGE))?;
+                Ok(CLEAN)
+            } else {
+                write(
+                    out,
+                    &format!("bebop map: {} is stale: run `bebop map`\n", map::PAGE),
+                )?;
+                Ok(FAILED)
+            }
+        }
         other => Err(usage(&format!(
             "{:?} is not a bebop command",
             other.join(" ")

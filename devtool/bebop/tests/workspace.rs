@@ -29,6 +29,21 @@ fn the_workspace_keeps_every_enforced_rule() {
     assert!(report.is_clean(), "{}", report.text());
 }
 
+/// The map (`docs/map.md`) is what `bebop map` makes of the tree now: a change to a domain's
+/// files, front door, endpoints, tools or tables, or to a baseline, regenerates it.
+#[test]
+fn the_map_is_current() {
+    let page = devagotchi_bebop::map::build(&workspace())
+        .unwrap_or_else(|broken| panic!("bebop stopped:\n  {}", broken.0.join("\n  ")));
+    let kept = std::fs::read_to_string(repository().join(devagotchi_bebop::map::PAGE))
+        .unwrap_or_default()
+        .replace("\r\n", "\n");
+    assert!(
+        kept == page,
+        "docs/map.md is stale: run `cargo run -p devagotchi-bebop -- map` and commit it"
+    );
+}
+
 #[test]
 fn every_rule_passes_its_examples() {
     let workspace = workspace();
