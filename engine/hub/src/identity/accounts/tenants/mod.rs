@@ -20,7 +20,7 @@
 
 use std::net::IpAddr;
 
-use crate::{ops::analytics::funnel, tenancy::access, tenancy::hosts::store::assign_random_in};
+use crate::{ops::analytics::funnel, tenancy::access};
 
 use super::*;
 
@@ -369,24 +369,10 @@ impl Accounts {
                 .bind(secs(now))
                 .execute(&mut *connection)
                 .await?;
-            sqlx::query("INSERT INTO tenancy_tenants (id, created_at) VALUES ($1, $2)")
-                .bind(&tenant)
-                .bind(secs(now))
-                .execute(&mut *connection)
+            // The one door a stranger's tenant is made through (`tenancy/store.rs`).
+            let access = self
+                .make_tenant_in(connection, &tenant, "first connect", now)
                 .await?;
-            self.store.scope(connection, &tenant).await?;
-            assign_random_in(connection, &tenant, &self.tenancy.domains, now).await?;
-            record_in(
-                connection,
-                &tenant,
-                "hub",
-                "tenant.created",
-                "first connect",
-                now,
-            )
-            .await?;
-            let access =
-                access::begin_in(connection, &tenant, &self.site(), self.counting, now).await?;
             sqlx::query(
                 "INSERT INTO auth_accounts (id, name, owner, created_at, tenant_id, provisional, last_active)
                  VALUES ($1, $2, 0, $3, $4, 1, $3)",

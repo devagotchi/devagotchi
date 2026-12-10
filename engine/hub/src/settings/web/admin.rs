@@ -140,7 +140,7 @@ pub async fn page(
     let live = |group| super::live::card(&state, group);
     // Visits are counted only on a hosted hub, so only its owner sees how long they are kept.
     // A single environment offers local users; organizations remain on hosted hubs.
-    let (visits, people_chip, people) = if state.hub.config.multi_tenant() {
+    let (visits, people_chip, people) = if state.hub.config.hosting().serves_customer_pages() {
         let orgs = row(
             "Organisations",
             "Members, teams, roles and invites",
@@ -155,7 +155,7 @@ pub async fn page(
             ),
         )
     } else {
-        crate::tenancy::web::people::section()
+        crate::identity::web::people::section()
     };
     let clients = format!("{} clients", devagotchi_connectors::all().len());
     let body = format!(

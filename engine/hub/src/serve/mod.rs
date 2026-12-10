@@ -120,11 +120,13 @@ pub(crate) async fn run(
     };
     // A hosted hub counts visits and its accounts' milestones for its operator, in its store.
     let analytics = match &accounts {
-        Some(accounts) if config.counts_visits() => Some(ops::analytics::Analytics::start_with(
-            accounts.store().clone(),
-            config.live_handle(),
-            &config.public_url,
-        )),
+        Some(accounts) if config.hosting().counts_for_operator() => {
+            Some(ops::analytics::Analytics::start_with(
+                accounts.store().clone(),
+                config.live_handle(),
+                &config.public_url,
+            ))
+        }
         _ => None,
     };
     // A downloads directory that does not check out is logged and left out: the hub still
@@ -327,7 +329,7 @@ pub(crate) async fn run(
     if let Some(owner) = config.owner_id() {
         eprintln!("devagotchi hub owner: {owner} reaches every broker");
     }
-    if config.multi_tenant() {
+    if config.hosting().is_hosted() {
         // How many operators, never who: they are people's sign-ins.
         eprintln!(
             "devagotchi hub is hosted (tenancy multi): each person's account and tenant are made when they first connect; {} operator sign-ins configured",
@@ -444,7 +446,7 @@ pub(crate) fn app(state: AppState) -> Router {
         )
         // Hosted organisations and invites; local project roles remain in both editions.
         .merge(
-            tenancy::orgs::api::routes(config.multi_tenant())
+            tenancy::orgs::api::routes(config.hosting().serves_customer_pages())
                 .layer(axum::extract::DefaultBodyLimit::max(16 * 1024))
                 .layer(middleware::from_fn_with_state(
                     state.clone(),
@@ -471,7 +473,7 @@ pub(crate) fn app(state: AppState) -> Router {
         )
         .merge(
             // The bar runs first: it marks the operator's requests, which are not counted.
-            web::router(true, state.hub.config.multi_tenant())
+            web::router(true, state.hub.config.hosting().serves_customer_pages())
                 .layer(middleware::from_fn_with_state(
                     state.clone(),
                     crate::ops::web::counted::count,
@@ -483,7 +485,10 @@ pub(crate) fn app(state: AppState) -> Router {
     let routes = state.hub.config.extensions.routes.clone();
     // Outermost, so every route (the edition's too) sees the host a request came to (C12).
     let layer = middleware::from_fn_with_state(state.clone(), tenancy::hosts::http::route);
-    routes.mount(router.with_state(state)).layer(layer)
+    let hub = crate::extensions::HubHandle::new(state.clone());
+    routes
+        .mount_with(router.with_state(state), hub)
+        .layer(layer)
 }
 
 #[cfg(test)]

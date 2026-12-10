@@ -37,7 +37,7 @@ impl Links {
     /// The name a machine's person knows it by: on a hosted hub, without its tenant's tag
     /// (`tenancy/machines.rs`).
     pub(super) fn shown(&self, device: &str) -> String {
-        if self.config.multi_tenant()
+        if self.config.hosting().tags_machines()
             && let Some((tag, name)) = device.split_once('-')
             && tag.len() == 13
             && tag.starts_with('t')

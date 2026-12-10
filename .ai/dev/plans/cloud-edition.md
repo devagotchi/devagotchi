@@ -105,6 +105,35 @@ every page that signs a person in stays central.
 
 Not in C12: custom domains (C15), the sign-in hand-off (C14), the edge in front of cells (C17).
 
+### Names (C13): how
+
+Increment 359, `increment-359/names`. Decision 5, built in core because a self-hosted hub with
+local people wants moderated names too; the word list is the site's.
+
+1. **The site's word list.** `content/names.json`: `reserved` (names nobody takes as a
+   username, matched whole), `blocked` (words no username or display name holds anywhere),
+   `allowed` (words a blocked word may sit inside). A site that gives the file gives all of
+   it; `check-site` refuses an entry that folds to nothing, or a blocked word under three
+   letters. The built-in site reserves the hub's addresses and the product's names and blocks
+   nothing: the hosted site (devagotchi-cloud) brings the list it serves.
+2. **Look-alikes.** Every name, and every entry, is folded before it is matched: compatibility
+   forms, accents, case, the common Cyrillic, Greek and digit look-alikes of Latin letters,
+   and separators. A refusal says why (`name_reserved` names what it reads as; `name_blocked`
+   never repeats the word; `name_is_email`).
+3. **Usernames.** A label of the one namespace (`tenancy_hosts`, kind `username`), one a tenant
+   (a unique index, migration 0054), taken on `/account/address` where the tenant's plan gives
+   one: the plan limit `usernames` (`0` none), set by the site's plans or a hosted edition's
+   `PlanPolicy`. A random name never holds a blocked word.
+4. **Display names.** An account's name, a preferred name, an organisation's slug and name are
+   held to the list as the site is served now; a preferred name kept from before still saves.
+   What a tenant names inside itself (projects, teams, tickets) is its own and is not checked.
+5. **Email is never a name.** A sign-in that gives no name, or an email or a blocked word for
+   one, leaves the account "Your account"; the app's greeting never comes from the sign-in
+   address; migration 0054 renames the accounts an email named.
+
+Not in C13: giving a username up and its forwarding (with C15's custom domains), reports of a
+name reaching the panel (C8's panel), Unicode's whole confusables table.
+
 ## Shape of the private repository
 
 ```
@@ -196,6 +225,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | Plan policy: a tenant's limits (machines, boards, AI apps) | the limits the operator sets on `/operator` | limits from the paid plan |
 | Tenant lifecycle: on create, suspend, delete | create on first connect (`tenancy.mode multi`) | provisioning, quotas, deletion with export |
 | Event sinks for board and account events | signals and ClickHouse (exist) | billing usage, chat |
+| The hub's handle for the edition's pages (`extensions::HubHandle`, `RouteMount::mount_with`, increment 363): who the signed-in operator is, what every tenant used, the hub's own page | routes that ask nothing (`mount`) | the panel's cost to serve and views (C18) |
 
 ## Milestones and tasks
 
@@ -206,7 +236,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C2b | Core: **support access grants** (above): `/admin` → Support access, a named person, role, expiry, revoke; their calls audited in the hub's chain and shown to the owner | free-edition D1 (sign-in) | hub tests: no grant no access, expiry ends it, revoke ends it within a second, every call audited, the owner sees it | not started |
 | C2c | Core: **one tenant's export and import** (all its rows, machines' keys included, as one signed archive), for a cell to instance move | free-edition R4 | round-trip test on Postgres between two databases | not started |
 | C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; shippinAI/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
-| C4 | Billing (D2) and the plan policy from it | C3, the gate in the roadmap | billing tests against the provider's test mode | not started |
+| C4 | Billing (D2) and the plan policy from it. Last of the money work (operator, 2026-12-08): friends and family run comped first ([comped plans and usage](comped-plans-and-usage.md)), and billing sets the basis `paid` the core already keeps | C3, C18, the gate in the roadmap | billing tests against the provider's test mode | not started |
 | C5 | Provisioning at scale | C3, the gate | tests on Postgres | not started |
 | C6 | Hosted staging deployment from `deploy/` | C4, C5 | the staging hub answers; a test tenant signs up and connects an AI | not started |
 | C7 | Enterprise chat | C6 | its own plan | not started |
@@ -214,9 +244,10 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C9 | Deploy targets for instances: a Shippin node first, then AWS, Google Cloud, Oracle and a custom host over SSH, each from the same release and install scripts. Edge to instance (agent-hub `085b588`, `server/internal/transport/tls.go`; absorbed 2026-11-18): the hub listens on a private address only; when the edge is another host, the core's optional `listen_tls` (certificate, key, client CA) requires TLS 1.3 and a client certificate from a CA dedicated to that edge, which verifies the hub's certificate, strips `Forwarded` and identity headers and is named in `trusted_proxies`. The hub has no TLS listener today (`cli/mod.rs:14`: "Put it behind the edge for TLS"). The instance's unit carries the hardening list of the Go `deploy/gold/devagotchi.service` (no capabilities, `ProtectSystem=strict`, `PrivateTmp`, `MemoryDenyWriteExecute`, credentials by `LoadCredential`); the Go Gold deploy inputs themselves (real owner, tenant and workspace IDs, a private address, a DNS zone) belong in the private repository's `deploy/`, never here (editions rule 3) | C8, a tagged release | an instance deployed, upgraded and rolled back on each target; an instance refuses a client with no certificate, a wrong-CA certificate, a wrong-EKU certificate and TLS 1.2, and starts only when certificate, key and client CA all load | not started |
 | C10 | **Devspaces on microVMs** (operator, 2026-11-15: "firecracker/microvms ... for scale including free tier"): a person's cloud devspace is a Firecracker microVM with the machine engine inside, joined to their hub like any machine; idle ones are snapshotted to disk and hold no memory; an AI call to a sleeping devspace resumes it from the snapshot (memory loaded lazily on fault) before the hub routes the call; disks are copy-on-write layers over one base image per OS. Free tier: limits on CPU-seconds, disk, egress and no outbound mail ports; paid: always-on if they want it. A person's AI clients sign in inside their own devspace by device code: the CLI waits there while the person opens the provider's link in their own browser with their own passkey or security key (no key forwarded); provider credentials live only in that devspace's private home, never on a shared volume, never readable by Support or Operations (agent-hub `34b15b9`, absorbed 2026-11-18) | C8; KVM on the host (bare metal, or nested virtualisation where the provider offers it) | resume to `echo ok` measured on each target; a thousand idle devspaces on one host hold no memory; a second devspace and a staff shell cannot read the first one's provider login | not started |
 | C12 | Tenant addresses (decision 3): each tenant has host names (`tenancy_hosts`: host, kind random, username or custom, verified); a request is routed by its `Host` to its tenant; the MCP resource is `https://<host>/mcp`; `tenancy.domains` lists the suffixes | C3 | hub tests: two tenants on two hosts of one cell never reach each other; an unknown host is refused; the MCP address per host | built (increment 358): `tenancy_hosts`, `tenancy.domains`, the host layer (`tenancy::hosts::http::route`) in place of the MCP transport's allowed hosts, discovery per host, tokens bound to their address, a random name at every creation and for every tenant without one when the store opens. Proven by `tenancy::hosts::tests` (two tenants on two hosts never reach each other; an unknown host refused; the MCP address per host). Usernames and custom domains: C13, C15 |
-| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | in progress: the random name (`identity::names`, increment 358); usernames, reserved names, display names, moderation to come |
+| C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | built (increment 359): the site's `content/names.json`, the fold, usernames on `/account/address` behind the plan limit `usernames`, display names held to the list, email never a name (migration 0054). Proven by `identity::names::tests`, `tenancy::hosts::tests::usernames`, `identity::tests::names`. Giving a username up and forwarding: with C15 |
 | C14 | Central sign-in (decision 4): one sign-in address under `devagotchi.com`; hubs on other domains hand off and back | C12 | a passkey made centrally signs in to a hub on `hub.shippin.app` and on a custom domain | not started |
 | C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | not started |
+| C18 | Cost to serve and the panel's views (operator, 2026-12-08, [comped plans and usage](comped-plans-and-usage.md)): the core keeps each tenant's plan basis (standard, comped, paid), cohort and end, and its usage a day and a tool at a time (`/api/v1/tenancy/usage`, increment 362); the cloud adds what each tenant costs (the cell's shared cost split by usage, direct costs exact) and the panel's views by plan, basis and cohort: what friends and family cost to give, beside what paying tenants bring | C3, increment 362 | cloud tests: a cell's cost split across tenants by their usage; the comped cohort's cost shown beside the paid | built: core #362 (`6dc7184b`) and #363 (`d3bb7c62`), cloud #4 (`fd32fcf9`): `/cloud/costs`, its allocation tests and the binary end to end |
 | C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
 | C17 | `tx-infra-dev` and `tx-infra-prod`: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
 | C11 | **Editions and networks** (operator, 2026-11-06, `increment-113/plan-editions-agenticff`, absorbed here 2026-11-15): an *edition* is everything that makes a deployment one brand (name, logo, colours, words, its surface hosts, sign-in options, plans, its network), stored in the database with the site directory as its defaults, versioned, edited on `/operator/edition` with preview, publish and roll back, no restart; nothing in code names a domain. A *network* on an edition names its identity provider (Nomen), its offers and its link endpoint; linking an account is OIDC account linking to that provider; an edition with no network shows no offers. A second edition, `shippin.online`, is a deployment of the same image (deploy files only). Per the 2026-11-06 ruling the white-label editor is a commercial feature, here. Open: who may edit an edition (proposed: the operator only). The Go hub hardcoded its central origin, first one domain and then another (agent-hub `34b15b9`, `016883d`); that is not carried over: a hub's origin is the edition's setting, and no hostname is a default in code | C3, A11 | an edition edited, published and rolled back without a restart; shippin.online served from the same image | not started |

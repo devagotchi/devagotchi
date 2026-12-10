@@ -209,6 +209,8 @@ pub struct PreferenceStore {
     store: Store,
     /// Unix seconds; tests move it.
     clock: Clock,
+    /// The site whose word list a name is held to (`identity::names`).
+    site: Arc<crate::site::SiteCell>,
 }
 
 impl PreferenceStore {
@@ -216,7 +218,14 @@ impl PreferenceStore {
         Self {
             store,
             clock: Arc::new(|| crate::agenticff::system_clock()() / 1000),
+            site: Arc::new(crate::site::SiteCell::new(crate::site::builtin())),
         }
+    }
+
+    /// A name is held to this site's word list, as the hub serves it.
+    pub fn with_site(mut self, site: Arc<crate::site::SiteCell>) -> Self {
+        self.site = site;
+        self
     }
 
     /// This person's preferences; the defaults for someone who never set any.
@@ -260,6 +269,11 @@ impl PreferenceStore {
                 Some(row) => stored(&row.try_get::<String, _>(0)?),
                 None => Preferences::default(),
             };
+            // A new name is held to the site's word list, and is never an email. A name kept
+            // from before stays, so a choice made elsewhere on the form still saves.
+            if let Some(name) = next.name.as_deref().filter(|_| next.name != before.name) {
+                self.site.get().names.check_display(name)?;
+            }
             let mut after = next.clone();
             after.schema = before.schema.max(SCHEMA);
             after.extra = before.extra.clone();

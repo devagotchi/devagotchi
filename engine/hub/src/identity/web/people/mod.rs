@@ -91,7 +91,9 @@ pub(crate) fn section() -> (String, String, String) {
 
 fn error(error: &devagotchi_contracts::BridgeError) -> Response {
     let status = match error.code.as_str() {
-        "not_found" | "not_available" | "not_granted" => return super::operator::hidden(),
+        "not_found" | "not_available" | "not_granted" => {
+            return crate::tenancy::web::operator::hidden();
+        }
         "version_conflict" => StatusCode::CONFLICT,
         "invalid_account" | "invalid_email" | "password_short" | "email_taken"
         | "owner_protected" | "no_password" => StatusCode::BAD_REQUEST,

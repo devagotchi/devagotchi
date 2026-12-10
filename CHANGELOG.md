@@ -16,6 +16,49 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Comped plans and what everyone uses (increment 362)
+
+- **A paid plan, given free.** On a hosted hub the operator page sets how each person holds
+  their plan: standard, comped or paid, with a cohort (`friends-and-family`), a note, and a
+  day a comped plan ends. Until then they have everything the plan gives; from that day they
+  are on the site's default plan, with nothing to run. Each change is in the tenant's chain.
+- **What everyone uses.** A hosted hub that counts (analytics on) meters every MCP call per
+  tenant, a day and a tool at a time: calls, failures, data in and out, estimated tokens and
+  time. Never what a call said. `/operator/usage` shows it by plan, basis and cohort, by
+  tenant and by tool, over 7, 30 or 90 days, and `GET /api/v1/tenancy/usage` answers the same
+  for the operator alone (`tenancy_usage_get`, in the UI's generated client). Migration 0055.
+
+### Hosting grouped in its own domain (R4a, R4b1)
+
+- **One seam.** Core asks what a hub that hosts many customers does differently by name, through
+  `HubConfig::hosting()` (`tenancy::model::Hosting`), never a bare "is it hosted?" anywhere else;
+  the bebop rule `boundary.hosting-through-the-seam` holds it.
+- **Grouped by what it is.** The operator's usage (its page, its endpoint and the answer behind
+  them) lives in `tenancy::operator`; the endpoint is `tenancy_usage_get` at
+  `/api/v1/tenancy/usage`. A single environment's local users (`/admin/users`) are core and live
+  in `identity`. Organisations or local users are chosen in one place, `tenancy::web`.
+- **One door for a customer's tenant (R4b2).** Every way someone new gets an account and a
+  tenant on a hosted hub (connecting an AI with no session, a first sign-in with a provider or a
+  password) makes it through `tenancy`'s one door (`tenancy/store.rs`), so the solo build cuts
+  hosting there. The operator's analytics page (`/operator/analytics`) lives in `tenancy::web`,
+  split by subject (the chart, traffic, the funnel, accounts).
+
+### A username for your hub, and names that are never your email (increment 359)
+
+- **A username of your own.** On a hosted hub, `/account/address` shows the address your AI
+  apps connect to and, where your plan gives one, takes a username for it
+  (`jesse.hub.devagotchi.com`). A username is one name across every address the hub gives:
+  once it is yours, nobody else can have it on any of them.
+- **Names the hub keeps, and words it does not allow.** The site's `content/names.json` lists
+  the names nobody may take and the words no name may hold. Look-alike letters, accents and
+  separators do not hide a word, and a refusal says why.
+- **Every name shown is held to that list.** An account's name, the name you are called by and
+  an organisation's name are checked when they are set.
+- **Your email is never your name.** A sign-in that gives no name leaves your account "Your
+  account" until you name it, and the app never greets you by your email. Accounts an email
+  named before are renamed.
+- Plans may now set `usernames` (`0` for none); a plan card does not list a limit of `0`.
+
 ### Every hosted tenant has its own address (increment 358)
 
 - **A hub's address of its own, on a hosted hub.** A hub that lists suffixes

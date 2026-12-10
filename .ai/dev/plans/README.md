@@ -10,7 +10,7 @@ and actual PR once created; use `not_created` before a PR exists, never invent a
 Plans are requested deliverables here, not a general permission to litter the repository
 with scratch notes. Private logs/evidence stay outside Git.
 
-Start with [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
+Start with [the roadmap](roadmap.md): every capability of the platform by domain, across the solo, commercial and internal builds, with its state, its evidence and what is next (2026-12-08). Then [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
 the phone before the next phase; the cloud waits until it is all proven. The work that gets
 the one-user edition there is ordered in [the one-user edition](one-user-edition.md)
 (increments 208 onward). Then the
@@ -37,5 +37,6 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 [Root steps: the AI asks, the person approves with a passkey, it runs once as root](root-steps.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);
 [Documents on a machine: PDF, Excel and Word](documents.md); [Token economy: every answer worth its tokens](token-economy.md); [macOS machines](macos.md); [The solo release, built on one branch](solo-release.md); [PDF: write_pdf, read_pdf and the shared font pack (spec, approved 2026-11-30)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
-[v0.1.0 release readiness](v0.1-release-readiness.md).
+[v0.1.0 release readiness](v0.1-release-readiness.md);
+[Comped plans and usage: friends and family on a paid plan, and what everyone uses](comped-plans-and-usage.md).
 Broader product delivery remains in the [canonical release plan](../../../docs/implementation-and-release-plan.md).

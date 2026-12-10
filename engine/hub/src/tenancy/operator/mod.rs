@@ -31,6 +31,8 @@ pub struct TenantView {
     pub last_active: Option<u64>,
     /// AI apps and terminals connected now (each live refresh-token family).
     pub clients: usize,
+    /// Its addresses (`tenancy::hosts`), oldest first: its random name, its username.
+    pub hosts: Vec<(String, crate::tenancy::hosts::HostKind)>,
 }
 
 /// `tenant`'s view, inside a transaction scoped to it.
@@ -98,6 +100,7 @@ async fn view_in(
     .bind(secs(now))
     .fetch_one(&mut *connection)
     .await?;
+    let hosts = crate::tenancy::hosts::store::hosts_in(connection, tenant).await?;
     Ok(TenantView {
         tenant: tenant.to_string(),
         access,
@@ -107,6 +110,7 @@ async fn view_in(
         made_by,
         last_active,
         clients: usize::try_from(clients).unwrap_or(0),
+        hosts,
     })
 }
 
@@ -133,6 +137,10 @@ impl Accounts {
         })
     }
 }
+
+pub mod http;
+pub mod model;
+pub mod service;
 
 #[cfg(test)]
 mod tests;

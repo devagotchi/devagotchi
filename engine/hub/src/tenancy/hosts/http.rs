@@ -26,13 +26,18 @@ impl TenantHost {
     /// Where this host's clients start: `<scheme>://<host>`, in the scheme of the hub's own
     /// address.
     pub fn base(&self, public_url: &str) -> String {
-        let scheme = if public_url.starts_with("http://") {
-            "http"
-        } else {
-            "https"
-        };
-        format!("{scheme}://{}", self.host)
+        base_url(&self.host, public_url)
     }
+}
+
+/// Where `host`'s clients start: `<scheme>://<host>`, in the scheme of the hub's own address.
+pub fn base_url(host: &str, public_url: &str) -> String {
+    let scheme = if public_url.starts_with("http://") {
+        "http"
+    } else {
+        "https"
+    };
+    format!("{scheme}://{host}")
 }
 
 /// Whether this hub routes by host: a hosted hub with its own accounts that lists suffixes.

@@ -12,13 +12,25 @@
     "waiting": "You're on the {product} early-access list since {since}, and nothing runs for you here until you're in. You'll get an email when you're in. Your account: {account}",
     "waiting_title": "You're on the early-access list",
     "account_waiting": "**You're on the early-access list** since {since}. You'll get an email when you're in; until then your AI can sign in and ask who it is, and nothing else runs. Secure your account below so the email reaches you.",
-    "account_admitted": "You're in since {since}, on the **{plan}** plan.",
+    "account_admitted": "You're in since {since}, on the **{plan}** plan. [Your hub's address](/account/address)",
     "limit": "Your {plan} plan holds {limit} here, and you have {count}. The plans: {plans}",
     "limit_title": "Your plan's limit",
     "admitted_email": {
       "subject": "You're in: {product}",
       "body": "You're in. Your {product} account is ready, and your AI can use it now.\n\nYour account: {account}\n\nIf you did not ask to join, ignore this email."
     }
+  },
+  "address": {
+    "title": "Your hub's address",
+    "intro": "Your AI apps connect to your hub at this address:",
+    "username_title": "A username",
+    "username_intro": "Choose a username and your hub has an address of your own. A username is one name across every address this hub gives: once it is yours, nobody else can have it on any of them.",
+    "username_label": "Username: lowercase letters, digits and hyphens",
+    "username_suffix": "At",
+    "username_button": "Take this username",
+    "paid": "A username of your own comes with a paid plan. The plans: {plans}",
+    "refused_title": "That username can't be yours",
+    "not_from_here": "That came from another site, so nothing was changed. Take a username on your address page itself."
   },
   "operator": {
     "title": "Operator",
@@ -55,7 +67,20 @@
     "change_plan": "Change plan",
     "admitted_line": "{when}, by {by}",
     "usage_of": "{count} of {limit}",
-    "usage_unlimited": "{count}, no limit"
+    "usage_unlimited": "{count}, no limit",
+    "grant": {
+      "basis": "How it is held",
+      "standard": "Standard",
+      "comped": "Comped (free)",
+      "paid": "Paid",
+      "cohort": "Cohort",
+      "ends": "Ends",
+      "note": "Note",
+      "comped_until": "Comped for {cohort} until {ends}",
+      "comped_open": "Comped for {cohort}, no end",
+      "comped_ended": "Comped until {ends}: now on the default plan",
+      "bad_date": "{ends} is not a date: write it as YYYY-MM-DD."
+    }
   },
   "analytics": {
     "title": "Analytics",
@@ -122,6 +147,35 @@
       "mobile": "Phone",
       "tablet": "Tablet",
       "desktop": "Computer"
+    }
+  },
+  "usage": {
+    "title": "Usage",
+    "operator_link": "What everyone uses, by plan, cohort and tool: [usage](/operator/usage).",
+    "intro": "Every MCP call each tenant made, counted a day at a time: calls, failures, data, estimated tokens and time. Never what a call said. Comped tenants are on a paid plan for free, so their use is what that plan costs to give.",
+    "off": "This hub meters nothing: its analytics are off (`analytics.enabled`), or it is not a hosted hub.",
+    "range": "Show",
+    "range_days": "{n} days",
+    "groups_title": "By plan, how it is held, and cohort",
+    "tenants_title": "By tenant",
+    "tools_title": "By tool",
+    "empty": "No calls in this range.",
+    "none": "none",
+    "columns": {
+      "plan": "Plan",
+      "basis": "Held",
+      "cohort": "Cohort",
+      "tenants": "Tenants",
+      "tenant": "Tenant",
+      "tool": "Tool",
+      "calls": "Calls",
+      "errors": "Failed",
+      "data_in": "Data in",
+      "data_out": "Data out",
+      "tokens": "Tokens (est.)",
+      "time": "Time",
+      "top_tools": "Most used",
+      "last_day": "Last used"
     }
   },
   "workflow": {

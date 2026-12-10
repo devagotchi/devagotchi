@@ -255,6 +255,7 @@ The directory holds:
 | `content/landing.json` | Every landing section's copy: the hero, how claiming works, How it works, the comparison and its evidence, features, plans and services, connecting an AI, self-hosting, what is coming, the questions, the closing, the footer, the popups, the glossary, and `custom` sections of your own |
 | `content/messages.json` | The sign-in email (`email.subject`, `email.body`, `{link}` is the one-time link), the getting-started ticket (`welcome.title`, `welcome.body`, `{hub}` is the hub's address), the line under every public page, and the words of a workflow's page (`workflow`) |
 | `content/workflows.json` | The setups an AI hands its person as one link (`workflow_start`): each an `id`, a `title`, an `intro` and its ordered `steps`, each a `kind` the hub runs (`machine` with an optional `os`: `linux`, `windows`, `docker` or `host`; `phone`; `ai_client` with its `client`: `claude`, `chatgpt`, `grok` or `cursor`; `secure_account`; `done`) with its own `title` and `text`; or, for one that cannot be done yet, `unavailable` and no steps. `check-site` refuses a kind or an OS the hub does not run |
+| `content/names.json` | Names (`identity::names`): `reserved`, the names nobody may take as a username (the hub's own addresses, the product's names, names that would pass for its staff), matched whole; `blocked`, the words no username or display name may hold anywhere; `allowed`, the words a blocked word may sit inside (`assessment`). Every name is folded before it is matched (compatibility forms, accents, case, letters of other scripts and digits that pass for Latin ones, separators), so a look-alike does not hide a word. A site that gives the file gives all of it. The built-in one reserves the hub's addresses and the product's names and blocks nothing: a hosted site brings its own list |
 | `content/docs.md`, `privacy.md`, `terms.md`, `support.md` | The public pages, in Markdown |
 | `content/llms.md` | What an AI reads at `/llms.txt` (`{site}`: where the public pages live; `{hub}`, `{mcp}` and the join lines: this hub) |
 | `assets/` | The logo, icon, mascot, diagram, link-preview picture and fonts: SVG, PNG, JPEG, WebP, GIF, ICO, WOFF2, WOFF |
@@ -282,9 +283,11 @@ does not (blocks nest; `{retention_days}` is its `analytics.retention_days`).
 
 **Plans** are what a hosted hub holds each tenant to, and what the Plans section shows. A
 plan's `limits` name only what the hub counts and refuses past, per tenant: `projects`
-(boards it binds), `machines` (machines it adds, enrolled or with a live code) and `clients`
-(AI apps and terminals connected at once); a limit is a number or `"unlimited"`, and one a
-plan leaves out stays the config's (`account_boards.free_limit`, the machine quota).
+(boards it binds), `machines` (machines it adds, enrolled or with a live code), `clients`
+(AI apps and terminals connected at once) and `usernames` (whether it may take a username for
+its address, `/account/address`: `0` none; a tenant holds at most one); a limit is a number or
+`"unlimited"`, and one a plan leaves out stays the config's (`account_boards.free_limit`, the
+machine quota; for `usernames`, one). A card does not list a limit of `0`.
 `check-site` refuses any other limit, so a plan never claims one the hub does not enforce.
 `"default": true` marks the plan a new tenant starts on (else the first). A plan's `price` is
 text, never computed; there is no billing. `content/landing.json` `plans.limits` says how each
@@ -597,6 +600,16 @@ gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
   account's own (`board_bind`), tokens die with their account, and configured brokers need a
   grant as before. `tenancy/tests/tenants.rs` drives every MCP tool and every account page as one
   tenant with another's ids, on SQLite and Postgres.
+- **Addresses and names** (`tenancy/hosts/`, `identity/names/`; the cloud plan's C12, C13).
+  With `tenancy.domains` listing suffixes, every tenant gets a friendly random name on one of
+  them (`quiet-falcon-17.hub.example`), never one holding a blocked word, and a request on it
+  is that tenant's; a host nobody holds is refused. A label is one namespace across every
+  suffix. Where its plan gives one (`usernames`), a person takes a username for their hub on
+  `/account/address`, held to the site's `content/names.json`, and both addresses reach it.
+  Every name a hub shows of a person or a tenant (an account's, a preferred name, an
+  organisation's) is held to the same list, and an email is never a name: a sign-in that gives
+  no name leaves the account "Your account" until its person names it (migration 0054 renamed
+  the accounts an email named).
 - **Early access and plans** (`tenancy/access/`, `tenancy/gate.rs`). The site's
   `early_access.mode` decides whether a new tenant is let in at once (`open`) or waits
   (`early_access`). A waiting tenant's account is made and secured exactly as above, and its

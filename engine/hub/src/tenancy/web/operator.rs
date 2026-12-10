@@ -7,8 +7,10 @@
 //!   reveal itself.
 //! - The waiting list: each tenant's joining, sign-ins, whether it is secured, the AI app
 //!   that made it and its last activity; check any number and let them in at once, each on
-//!   the plan picked on its row. The list of those let in: each one's plan (changed on its
-//!   row), its use against the plan's limits, and when and by whom it was let in.
+//!   the plan picked on its row. The list of those let in: each one's plan and how it holds
+//!   it (changed on its row: standard, comped for a cohort until a day, or paid; increment
+//!   362, `tenancy/access/model.rs`), its use against the plan's limits, and when and by whom
+//!   it was let in. What everyone used is on `/operator/usage` (`ops/web/usage.rs`).
 //! - A status line says what `early_access.mode` is now and how to change it: in the site,
 //!   never here.
 //! - Its analytics (`/operator/analytics`, `analytics.rs`) are a link away.
@@ -133,11 +135,12 @@ pub async fn page(
     }
     let body = format!(
         "<h1>{}</h1><p class=\"meta\" id=\"sign-up\">{} {}</p>\
-<p class=\"meta\" id=\"analytics-link\">{}</p>{done}{}{}",
+<p class=\"meta\" id=\"analytics-link\">{} {}</p>{done}{}{}",
         escape(&copy.title),
         Ctx::new(&site).inline(status),
         Ctx::new(&site).inline(&copy.how_to_change),
         Ctx::new(&site).inline(&site.messages.analytics.operator_link),
+        Ctx::new(&site).inline(&site.messages.usage.operator_link),
         waiting_list(&site, &waiting),
         admitted_list(&site, &admitted, &usage),
     );
@@ -261,6 +264,9 @@ async fn usage_of(
             let count = match *key {
                 "machines" => machines,
                 "projects" => projects,
+                "usernames" => (view.hosts.iter())
+                    .filter(|(_, kind)| *kind == crate::tenancy::hosts::HostKind::Username)
+                    .count(),
                 _ => view.clients,
             };
             let text = match plan.as_ref().map(|plan| plan.cap(key)) {
@@ -307,12 +313,13 @@ fn admitted_list(site: &Site, admitted: &[TenantView], usage: &[String]) -> Stri
                 .map(utc)
                 .unwrap_or_else(|| never.clone());
             let by = view.access.admitted_by.clone().unwrap_or_default();
+            let (fields, held) = super::grant::fields(site, view);
             format!(
                 "<tr><td><code>{tenant}</code></td><td>{}</td><td>{}</td>\
 <td><form class=\"row-form\" method=\"post\" action=\"/operator/plan\">\
 <input type=\"hidden\" name=\"tenant\" value=\"{tenant}\">\
-<select name=\"plan\" aria-label=\"{}\">{}</select> <button type=\"submit\">{}</button></form></td>\
-<td>{usage}</td></tr>",
+<select name=\"plan\" aria-label=\"{}\">{}</select>{fields} <button type=\"submit\">{}</button>\
+</form>{held}</td><td>{usage}</td></tr>",
                 sign_ins(site, view),
                 escape(
                     &Ctx::new(site)
@@ -380,17 +387,11 @@ pub async fn admit(
     see_other(&format!("/operator?done=admitted&n={let_in}#waiting"), &[])
 }
 
-#[derive(Deserialize)]
-pub struct PlanChange {
-    tenant: String,
-    plan: String,
-}
-
-/// `POST /operator/plan`: put one tenant on another plan.
+/// `POST /operator/plan`: put one tenant on another plan, held as the row says.
 pub async fn plan(
     State(state): State<AppState>,
     headers: HeaderMap,
-    Form(change): Form<PlanChange>,
+    Form(change): Form<super::grant::PlanChange>,
 ) -> Response {
     let Some(operator) = operator(&state, &headers).await else {
         return hidden();
@@ -401,9 +402,14 @@ pub async fn plan(
     let Some(hub) = &state.passkeys else {
         return hidden();
     };
+    let tenant = change.tenant.clone();
+    let grant = match super::grant::grant_of(change) {
+        Ok(grant) => grant,
+        Err(error) => return refused(&error),
+    };
     match hub
         .accounts()
-        .set_plan(&change.tenant, &change.plan, &operator.id)
+        .set_grant(&tenant, &grant, &operator.id)
         .await
     {
         Ok(()) => see_other("/operator?done=plan#admitted", &[]),
@@ -414,7 +420,7 @@ pub async fn plan(
 /// A step the store refused (a plan the site does not list, a tenant it does not have).
 fn refused(error: &devagotchi_contracts::BridgeError) -> Response {
     let status = match error.code.as_str() {
-        "unknown_plan" | "unknown_tenant" => StatusCode::BAD_REQUEST,
+        "unknown_plan" | "unknown_tenant" | "invalid_grant" => StatusCode::BAD_REQUEST,
         _ => {
             eprintln!("devagotchi-hub: account store: {}", error.message);
             return crate::web::routes::unavailable();

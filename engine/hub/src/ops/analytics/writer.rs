@@ -13,7 +13,7 @@
 //! written.
 
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     sync::{
         Arc,
         atomic::{AtomicU64, Ordering},
@@ -129,7 +129,20 @@ fn answer(_: Vec<Record>) {}
 /// its day's visits may be gone already, and it would only go again.
 async fn write(store: &Store, batch: &[Record], retention_days: u32) -> BridgeResult<()> {
     let keep_from = keep_from(retention_days, now_secs());
+    // A batch's calls, summed: one write per tenant, tool and day.
+    let mut usage: BTreeMap<(i64, String, String), super::model::Usage> = BTreeMap::new();
+    for record in batch {
+        if let Record::Usage(call) = record {
+            usage
+                .entry(call.key())
+                .and_modify(|sum| sum.add(call))
+                .or_insert_with(|| call.clone());
+        }
+    }
     transaction!(store, |connection| {
+        for sum in usage.values() {
+            super::store::add_in(connection, sum).await?;
+        }
         for record in batch {
             match record {
                 Record::View(view) if view.day < keep_from => {}
@@ -164,6 +177,7 @@ async fn write(store: &Store, batch: &[Record], retention_days: u32) -> BridgeRe
                         funnel::note_in(connection, &tenant, kind, "", *at).await?;
                     }
                 }
+                Record::Usage(_) => {}
                 #[cfg(test)]
                 Record::Flush(_) => {}
             }

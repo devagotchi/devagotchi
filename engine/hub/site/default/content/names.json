@@ -1,0 +1,17 @@
+{
+  "reserved": [
+    "www", "api", "app", "apps", "hub", "hubs", "mcp", "edge", "relay", "link", "broker",
+    "auth", "oauth", "login", "logout", "signin", "signup", "register", "account", "accounts",
+    "admin", "administrator", "operator", "operators", "root", "system", "sysadmin",
+    "status", "docs", "help", "support", "contact", "about", "blog", "news",
+    "mail", "email", "smtp", "imap", "pop", "mx", "dns", "ns1", "ns2", "cdn", "static", "assets",
+    "cloud", "panel", "dashboard", "console", "billing", "pricing", "plans", "security", "abuse",
+    "postmaster", "hostmaster", "webmaster", "noreply", "no-reply",
+    "staff", "team", "official", "moderator", "owner",
+    "test", "dev", "staging", "preview", "beta", "alpha", "demo", "localhost",
+    "devagotchi", "shippin", "nomen", "vaultix", "wardenclyffe", "agenticff", "rroflow", "clyffy",
+    "liftoffdb"
+  ],
+  "blocked": [],
+  "allowed": []
+}

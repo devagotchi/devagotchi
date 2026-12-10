@@ -267,14 +267,13 @@ pub struct Plan {
     pub cta: Option<Action>,
 }
 
-/// The limits a plan may set: each one the hub counts per tenant and refuses past
-/// (`access.rs`). `projects`: boards a tenant binds (`board_bind`); `machines`: machines it
-/// adds (`machine_add`, Add a machine), enrolled or with a live code; `clients`: AI apps
-/// and terminals connected at once (each live refresh-token family).
-pub const LIMIT_KEYS: [&str; 3] = ["projects", "machines", "clients"];
+/// The limits a plan may set, each counted per tenant and refused past (`access.rs`):
+/// `projects` boards it binds (`board_bind`); `machines` machines it adds, enrolled or with a
+/// live code; `clients` AI apps and terminals connected at once (live refresh-token families);
+/// `usernames` a username for its address (`0` none; at most one, `tenancy::hosts`).
+pub const LIMIT_KEYS: [&str; 4] = ["projects", "machines", "clients", "usernames"];
 
-/// Limit names an earlier site could word in `content/landing.json` but no plan may set
-/// any more, because the hub does not count them: their words are accepted, never drawn.
+/// Limits an earlier site worded but no plan sets now (uncounted): accepted, never drawn.
 const RETIRED_LIMIT_WORDS: [&str; 1] = ["idle_days"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -884,10 +883,14 @@ pub struct Messages {
     pub page_footer: String,
     /// Early access and plans on a hosted hub (`tenancy/access/`).
     pub access: AccessCopy,
+    /// A person's hub address and username (`tenancy/web/address.rs`).
+    pub address: crate::tenancy::hosts::AddressCopy,
     /// The operator page (`tenancy/web/operator.rs`).
     pub operator: OperatorCopy,
     /// The operator's analytics page (`ops/web/analytics.rs`).
     pub analytics: AnalyticsCopy,
+    /// The operator's usage page (`ops/web/usage.rs`, `ops/analytics/model.rs`).
+    pub usage: crate::ops::analytics::model::UsageCopy,
     /// The workflow page (`workflows/web/mod.rs`) and what a workflow's steps stand at.
     pub workflow: super::workflows::WorkflowCopy,
     /// The sign-in page of a hosted hub (`identity/web/sign_in.rs`). Plain text.
@@ -1289,21 +1292,18 @@ impl Default for SignInMessages {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OperatorCopy {
-    /// The page's title and heading.
+    /// The page's title and heading; on the operator's account page, the way here (inline).
     pub title: String,
-    /// On the operator's account page, the way to it (inline markup).
     pub account_link: String,
-    /// What sign-up is now, by `early_access.mode` (inline markup).
+    /// What sign-up is now, by `early_access.mode`, and how to change it (inline markup).
     pub status_open: String,
     pub status_early_access: String,
-    /// How to change it: `site.json`, then the site push (inline markup).
     pub how_to_change: String,
-    /// What a done step says (inline markup): `{n}`, how many were let in.
+    /// What a done step says (inline markup): `{n}`, how many were let in. Then: let in
+    /// pressed with nobody checked, and a post from another site, refused.
     pub done_admitted: String,
     pub done_plan: String,
-    /// Let in pressed with nobody checked.
     pub none_picked: String,
-    /// A post from another site, refused.
     pub not_from_here: String,
     pub waiting_title: String,
     pub waiting_empty: String,
@@ -1315,10 +1315,9 @@ pub struct OperatorCopy {
     pub no_sign_ins: String,
     /// Where there is nothing to show (no activity, no AI app).
     pub never: String,
-    /// The accessible names of a row's checkbox and plan picker: `{tenant}`.
+    /// The accessible names of a row's checkbox and plan picker (`{tenant}`); the buttons.
     pub pick: String,
     pub plan_for: String,
-    /// The buttons.
     pub admit: String,
     pub change_plan: String,
     /// When and by whom a tenant was let in: `{when}`, `{by}`.
@@ -1326,6 +1325,8 @@ pub struct OperatorCopy {
     /// A limit's use: `{count}` and `{limit}` (the plan's, worded), or with no limit.
     pub usage_of: String,
     pub usage_unlimited: String,
+    /// How a plan is held: comped, its cohort and end (`tenancy/access/model.rs`).
+    pub grant: crate::tenancy::access::GrantCopy,
 }
 
 /// The operator's analytics page (`ops/web/analytics.rs`). Inline markup where it says so.
@@ -1463,9 +1464,8 @@ pub struct AccessCopy {
     pub account_waiting: String,
     /// The account page once it is in (inline markup): `{since}`, `{plan}` (its name).
     pub account_admitted: String,
-    /// A plan's limit reached: `{plan}`, `{limit}` and `{count}` (worded as the Plans
-    /// section words them), `{plans}` (where the plans are: `links.plans`, else this hub's
-    /// `/#plans`).
+    /// A plan's limit reached: `{plan}`, `{limit}`, `{count}` (as Plans words them) and
+    /// `{plans}` (`links.plans`, else this hub's `/#plans`).
     pub limit: String,
     /// The heading over that on a page (an AI app past the plan's `clients`).
     pub limit_title: String,

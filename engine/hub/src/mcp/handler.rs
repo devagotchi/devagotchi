@@ -130,6 +130,17 @@ impl ServerHandler for Hub {
             started,
         )];
         hops.extend(traced.hops());
+        // What the call weighed: kept with its detail, and added to its tenant's usage today
+        // (`ops::analytics::model`, on a hub that counts).
+        let cost = devagotchi_mcp::cost::call(arguments.as_ref(), &answer, started.elapsed());
+        if let (Some(analytics), Some(tenant)) = (
+            &self.analytics,
+            subject
+                .as_ref()
+                .and_then(|subject| subject.tenant.as_deref()),
+        ) {
+            analytics.usage(tenant, &tool, failed, &cost);
+        }
         tracing::info!(
             target: "hub",
             request_id = traced.request_id(),
@@ -153,11 +164,7 @@ impl ServerHandler for Hub {
                     failed,
                     arguments: devagotchi_mcp::recent::arguments(arguments.as_ref()),
                     output,
-                    cost: Some(devagotchi_mcp::cost::call(
-                        arguments.as_ref(),
-                        &answer,
-                        started.elapsed(),
-                    )),
+                    cost: Some(cost),
                     request_id: Some(traced.request_id().to_string()),
                     hops,
                 },

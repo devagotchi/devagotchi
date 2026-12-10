@@ -12,7 +12,7 @@ use crate::{
 impl Accounts {
     /// Make an account. There is at most one owner, and an id is never reused.
     pub async fn create(&self, id: &str, name: &str, owner: bool) -> BridgeResult<Account> {
-        let name = check_name(id, name)?;
+        let name = self.check_name(id, name)?;
         let now = now_secs();
         let tenant = transaction!(&self.store, |connection| {
             let tenant = tenants::home_in(connection).await?;
@@ -88,22 +88,26 @@ pub(crate) fn account_disabled(account: &str) -> BridgeError {
     BridgeError::new("account_disabled", format!("{account} is disabled"))
 }
 
-/// An account id and name the hub accepts; the name trimmed.
-pub(super) fn check_name<'a>(id: &str, name: &'a str) -> BridgeResult<&'a str> {
-    if !valid_account_id(id) {
-        return Err(BridgeError::new(
-            "invalid_account",
-            format!("{id:?} is not an account id"),
-        ));
+impl Accounts {
+    /// An account id and name the hub accepts; the name trimmed. The name is shown to others,
+    /// so it is held to the site's word list and is never an email (`identity::names`).
+    pub(super) fn check_name<'a>(&self, id: &str, name: &'a str) -> BridgeResult<&'a str> {
+        if !valid_account_id(id) {
+            return Err(BridgeError::new(
+                "invalid_account",
+                format!("{id:?} is not an account id"),
+            ));
+        }
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > 64 || name.chars().any(char::is_control) {
+            return Err(BridgeError::new(
+                "invalid_account",
+                "a name is 1 to 64 printable characters",
+            ));
+        }
+        self.site().names.check_display(name)?;
+        Ok(name)
     }
-    let name = name.trim();
-    if name.is_empty() || name.chars().count() > 64 || name.chars().any(char::is_control) {
-        return Err(BridgeError::new(
-            "invalid_account",
-            "a name is 1 to 64 printable characters",
-        ));
-    }
-    Ok(name)
 }
 
 /// `create`, inside a transaction the caller holds, scoped to `tenant`; `name` already

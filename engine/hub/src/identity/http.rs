@@ -124,7 +124,7 @@ pub async fn identity_consent_get(
     let hub = state.passkeys.clone().expect("checked");
     // As the approval page: on a hosted hub with `anonymous_connect`, Connect makes the
     // account of someone with no session; elsewhere they sign in or up first.
-    let anonymous = state.hub.config.multi_tenant() && state.hub.config.live().anonymous_connect;
+    let anonymous = state.hub.config.connects_anonymously();
     let sign_in = format!(
         "/auth/login?return_to={}",
         encode(&authorize::this_request(&query))

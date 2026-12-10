@@ -360,10 +360,21 @@ impl HubConfig {
         self.tenancy.multi()
     }
 
-    /// Whether this hub counts visits and its accounts' milestones: a hosted hub, its
-    /// operator's page the one place they are read, with `analytics.enabled`.
-    pub fn counts_visits(&self) -> bool {
-        self.multi_tenant() && self.analytics.enabled
+    /// Whether someone with no session may connect an AI client straight away, the hub making
+    /// their account: a hub that takes strangers, with `anonymous_connect` on (`/admin`).
+    pub fn connects_anonymously(&self) -> bool {
+        self.hosting().takes_strangers() && self.live().anonymous_connect
+    }
+
+    /// Whether `subject` is this hub's operator: its owner, on a hub that hosts others.
+    pub fn is_operator(&self, subject: &str) -> bool {
+        self.hosting().is_operator(self.is_owner(subject))
+    }
+
+    /// What this hub does differently for hosting many customers, by question: the one place
+    /// core outside `tenancy/` asks it (`tenancy::model::Hosting`, free-edition R4a).
+    pub fn hosting(&self) -> crate::tenancy::model::Hosting {
+        crate::tenancy::model::Hosting::new(self.tenancy.multi(), self.analytics.enabled)
     }
 
     /// Whether a new hub may be claimed from the browser with the code in its log (16c):
