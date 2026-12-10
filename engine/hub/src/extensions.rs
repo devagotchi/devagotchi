@@ -114,10 +114,11 @@ impl HubHandle {
             .map(|subject| subject.id)
     }
 
-    /// What every tenant used in the `days` that end today: `ops_usage_get`'s answer
-    /// (`ops/http.rs`). `days` is one of [`crate::api::models::ops::USAGE_DAYS`].
-    pub async fn usage(&self, days: u32) -> BridgeResult<crate::api::models::ops::UsageAnswer> {
-        crate::ops::http::usage_of(&self.state, days).await
+    /// What every tenant used in the `days` that end today: `tenancy_usage_get`'s answer
+    /// (`tenancy/operator/http.rs`). `days` is one of
+    /// [`crate::api::models::tenancy::USAGE_DAYS`].
+    pub async fn usage(&self, days: u32) -> BridgeResult<crate::api::models::tenancy::UsageAnswer> {
+        crate::tenancy::operator::http::usage_of(&self.state, days).await
     }
 
     /// The hub's page, in its site's frame, around `body`: HTML the edition escaped itself.

@@ -169,7 +169,7 @@ pub async fn page(
         escape(&me.name),
     );
 
-    // A one-user hub manages no other people, so it has no Organisations card (`one_user`).
+    // A single environment has no organisations: the hosting seam says which pages exist.
     let orgs = match state.hub.boards.orgs() {
         Some(orgs) if state.hub.config.hosting().serves_customer_pages() => {
             let rows: Vec<String> = match orgs.of_subject(&subject.id).await {

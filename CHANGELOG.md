@@ -25,8 +25,18 @@ install, not a production promotion. The gap that is still open is in
 - **What everyone uses.** A hosted hub that counts (analytics on) meters every MCP call per
   tenant, a day and a tool at a time: calls, failures, data in and out, estimated tokens and
   time. Never what a call said. `/operator/usage` shows it by plan, basis and cohort, by
-  tenant and by tool, over 7, 30 or 90 days, and `GET /api/v1/ops/usage` answers the same for
-  the operator alone (`ops_usage_get`, in the UI's generated client). Migration 0055.
+  tenant and by tool, over 7, 30 or 90 days, and `GET /api/v1/tenancy/usage` answers the same
+  for the operator alone (`tenancy_usage_get`, in the UI's generated client). Migration 0055.
+
+### Hosting grouped in its own domain (R4a, R4b1)
+
+- **One seam.** Core asks what a hub that hosts many customers does differently by name, through
+  `HubConfig::hosting()` (`tenancy::model::Hosting`), never a bare "is it hosted?" anywhere else;
+  the bebop rule `boundary.hosting-through-the-seam` holds it.
+- **Grouped by what it is.** The operator's usage (its page, its endpoint and the answer behind
+  them) lives in `tenancy::operator`; the endpoint is `tenancy_usage_get` at
+  `/api/v1/tenancy/usage`. A single environment's local users (`/admin/users`) are core and live
+  in `identity`. Organisations or local users are chosen in one place, `tenancy::web`.
 
 ### A username for your hub, and names that are never your email (increment 359)
 

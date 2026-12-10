@@ -155,7 +155,7 @@ pub async fn page(
             ),
         )
     } else {
-        crate::tenancy::web::people::section()
+        crate::identity::web::people::section()
     };
     let clients = format!("{} clients", devagotchi_connectors::all().len());
     let body = format!(

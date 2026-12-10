@@ -22,7 +22,9 @@
 //!   invites.
 //! - The gate every MCP tool passes on a hosted hub: a waiting tenant is answered, a plan
 //!   caps what a tenant holds (`gate`, `machines`).
-//! - `/operator`: tenants, early access and plans (`operator`, `crate::tenancy::web::operator`).
+//! - `/operator`: tenants, early access and plans (`operator`, `crate::tenancy::web::operator`);
+//!   `/operator/usage` and `tenancy_usage_get`: what every tenant used, by plan, basis and
+//!   cohort, by tenant and by tool (`operator::{model, service, http}`, `web::usage`).
 //! - Tenant addresses (`hosts`, the cloud plan's C12): a request on a tenant's host is that
 //!   tenant's, and a host nobody holds is refused. `/account/address` shows a person their
 //!   hub's addresses and takes a username where their plan gives one (C13, `web::address`).

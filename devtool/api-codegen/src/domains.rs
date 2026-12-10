@@ -59,9 +59,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<ops::DevStats>()
                 .register::<ops::DevStatsSet>()
                 .register::<ops::DiagnosticsExport>()
-                .register::<ops::DiagnosticsMade>()
-                .register::<ops::UsageQuery>()
-                .register::<ops::UsageAnswer>())
+                .register::<ops::DiagnosticsMade>())
         }
         "machines" => {
             use devagotchi_hub::api::models::machines;
@@ -96,6 +94,12 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
         "feedback" => {
             use devagotchi_hub::api::models::feedback;
             Ok(Registry::default().register::<feedback::FeedbackDraft>())
+        }
+        "tenancy" => {
+            use devagotchi_hub::api::models::tenancy;
+            Ok(Registry::default()
+                .register::<tenancy::UsageQuery>()
+                .register::<tenancy::UsageAnswer>())
         }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \

@@ -360,12 +360,6 @@ impl HubConfig {
         self.tenancy.multi()
     }
 
-    /// Whether this hub counts visits and its accounts' milestones: a hosted hub, its
-    /// operator's page the one place they are read, with `analytics.enabled`.
-    pub fn counts_visits(&self) -> bool {
-        self.hosting().counts_for_operator()
-    }
-
     /// Whether someone with no session may connect an AI client straight away, the hub making
     /// their account: a hub that takes strangers, with `anonymous_connect` on (`/admin`).
     pub fn connects_anonymously(&self) -> bool {

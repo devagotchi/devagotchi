@@ -26,6 +26,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("knowledge", crate::knowledge::http::ENDPOINTS),
         ("input", crate::input::http::ENDPOINTS),
         ("feedback", crate::feedback::http::ENDPOINTS),
+        ("tenancy", crate::tenancy::operator::http::ENDPOINTS),
     ]
 }
 
@@ -39,6 +40,7 @@ pub mod models {
     pub use crate::knowledge::model as knowledge;
     pub use crate::machines::model as machines;
     pub use crate::ops::model as ops;
+    pub use crate::tenancy::operator::model as tenancy;
 }
 
 /// Every endpoint, across the domains.

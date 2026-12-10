@@ -30,8 +30,10 @@ use serde::Deserialize;
 /// authorization server for AI clients (32b) and the browser claim of a new hub (16c):
 /// `/claim`, `/.well-known/oauth-authorization-server` and `/oauth/*`. It is false only in
 /// `auth.mode devagotchi`, whose own authorization server (`crate::oauth`) serves `/claim`
-/// and the metadata itself: axum refuses the same path twice. `multi_tenant`: `one_user`.
-pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
+/// and the metadata itself: axum refuses the same path twice. `customer_pages`: the hosting
+/// seam's answer (`HubConfig::hosting()`), organisations on a hosted hub or a single
+/// environment's local users.
+pub fn router(hub_authorization: bool, customer_pages: bool) -> Router<AppState> {
     let router = Router::new()
         .route("/", get(root))
         .route("/account", get(account))
@@ -44,7 +46,7 @@ pub fn router(hub_authorization: bool, multi_tenant: bool) -> Router<AppState> {
         .route("/assets/hub.css", get(css))
         // The phone control app's frame and home (`app/`).
         .merge(super::app::routes())
-        .merge(super::one_user::routes(multi_tenant))
+        .merge(crate::tenancy::web::people_routes(customer_pages))
         // Each domain's pages, from its own `web`.
         .merge(crate::identity::web::routes())
         .merge(crate::client_catalog::http::routes())

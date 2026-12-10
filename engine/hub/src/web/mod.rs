@@ -31,7 +31,6 @@
 //! - Redirects are not followed when talking to Nomen.
 
 pub(crate) mod app;
-mod one_user;
 pub(crate) mod pages;
 pub(crate) mod routes;
 pub(crate) mod style;

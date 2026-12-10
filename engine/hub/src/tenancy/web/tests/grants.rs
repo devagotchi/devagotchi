@@ -2,7 +2,7 @@
 //! `.ai/dev/plans/comped-plans-and-usage.md`): the operator puts a person on a paid plan for
 //! free, for a cohort, until a day, and the person's next call is on it; the row says so and
 //! the chain records it; a bad end, cohort or basis changes nothing; what the person's AI calls
-//! is metered and shown on `/operator/usage` and by `ops_usage_get`, to the operator alone; and
+//! is metered and shown on `/operator/usage` and by `tenancy_usage_get`, to the operator alone; and
 //! a comped plan that has ended is the site's default plan. On the test Postgres
 //! (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it).
 
@@ -23,7 +23,9 @@ async fn plan_form(hub: &Hosted, cookie: &str, fields: &[(&str, &str)]) -> (u16,
 }
 
 async fn usage(hub: &Hosted, cookie: Option<&str>, query: &str) -> (u16, Value) {
-    let response = hub.get(&format!("/api/v1/ops/usage{query}"), cookie).await;
+    let response = hub
+        .get(&format!("/api/v1/tenancy/usage{query}"), cookie)
+        .await;
     let status = response.status().as_u16();
     (status, response.json().await.unwrap_or(Value::Null))
 }
