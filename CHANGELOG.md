@@ -37,6 +37,11 @@ install, not a production promotion. The gap that is still open is in
   them) lives in `tenancy::operator`; the endpoint is `tenancy_usage_get` at
   `/api/v1/tenancy/usage`. A single environment's local users (`/admin/users`) are core and live
   in `identity`. Organisations or local users are chosen in one place, `tenancy::web`.
+- **One door for a customer's tenant (R4b2).** Every way someone new gets an account and a
+  tenant on a hosted hub (connecting an AI with no session, a first sign-in with a provider or a
+  password) makes it through `tenancy`'s one door (`tenancy/store.rs`), so the solo build cuts
+  hosting there. The operator's analytics page (`/operator/analytics`) lives in `tenancy::web`,
+  split by subject (the chart, traffic, the funnel, accounts).
 
 ### A username for your hub, and names that are never your email (increment 359)
 

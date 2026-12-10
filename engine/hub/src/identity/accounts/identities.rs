@@ -307,37 +307,9 @@ impl Accounts {
                 )
                 .into());
             }
-            sqlx::query("INSERT INTO tenancy_tenants (id, created_at) VALUES ($1, $2)")
-                .bind(&fresh_tenant)
-                .bind(secs(now))
-                .execute(&mut *connection)
+            // The one door a stranger's tenant is made through (`tenancy/store.rs`).
+            self.make_tenant_in(connection, &fresh_tenant, &proven.provider, now)
                 .await?;
-            self.store.scope(connection, &fresh_tenant).await?;
-            crate::tenancy::hosts::store::assign_random_in(
-                connection,
-                &fresh_tenant,
-                &self.tenancy.domains,
-                &self.site().names,
-                now,
-            )
-            .await?;
-            tenants::record_in(
-                connection,
-                &fresh_tenant,
-                "hub",
-                "tenant.created",
-                &proven.provider,
-                now,
-            )
-            .await?;
-            crate::tenancy::access::begin_in(
-                connection,
-                &fresh_tenant,
-                &self.site(),
-                self.counting,
-                now,
-            )
-            .await?;
             create_in(
                 &self.store,
                 connection,

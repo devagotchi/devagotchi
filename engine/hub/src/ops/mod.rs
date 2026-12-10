@@ -18,8 +18,8 @@
 //!
 //! - `/healthz`: whether the audit chain verifies, and the ClickHouse export's state.
 //! - `/api/v1/projects/{project}/stats`: a board's statistics from ClickHouse (`warehouse`).
-//! - `/operator/analytics` and `/operator/analytics.csv`: the operator's numbers
-//!   (`crate::ops::web::analytics`, counted by `crate::ops::web::counted`).
+//! - The numbers the operator reads on `/operator/analytics` and `/operator/analytics.csv`
+//!   (`crate::tenancy::web::analytics`), counted by `crate::ops::web::counted`.
 //! - The usage it meters (`analytics::store`, `analytics_usage`) is read by the operator on
 //!   `/operator/usage` and through `tenancy_usage_get` (`crate::tenancy::operator`).
 //! - `devagotchi hub analytics-resend`: every board event marked to be sent again.
