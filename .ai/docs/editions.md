@@ -6,7 +6,7 @@ This is the boundary. Check it before adding anything that only a hosted service
 |---|---|
 | **Core** (`devagotchi/devagotchi`, this repository, source-available under [FSL-1.1-ALv2](../../LICENSE)) | One environment with its owner and local users and permissions: the hub, AgenticFF boards, notes and approvals, the phone app, self-hosting, connectors for third-party AI clients, API keys, sign-in providers, signals, statistics, and environment settings |
 | **Multi-tenant** (this repository, the `tenancy` domain; its own crate outside the default build once [free edition](../dev/plans/free-edition.md) R4 lands) | Multiple customer environments on one service: customer provisioning, tenant organisations, public sign-up and its limits, `tenancy.mode multi`, `/operator`, tenant plans. The commercial build can turn it on; the standalone release does not carry it. Local accounts and permissions remain in core |
-| **Cloud** (the private repository `shippinAI/devagotchi-cloud`) | Hosted-service operations: billing, plan enforcement for a paid service, tenant provisioning at scale, hosted deployment configuration and secrets, and enterprise chat |
+| **Cloud** (the private repository `devagotchi/devagotchi-cloud`) | Hosted-service operations: billing, plan enforcement for a paid service, tenant provisioning at scale, hosted deployment configuration and secrets, and enterprise chat |
 
 Rules:
 
@@ -47,7 +47,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
   `/operator`, plan limits) stays in this repository but as its own crate, outside the default
   build ([free edition plan](../dev/plans/free-edition.md), R4).
 - The commercial cloud is a marketing site and a hosted service at devagotchi.com, with a free
-  tier. Its repository is `shippinAI/devagotchi-cloud` (private, made 2026-11-14); none of its
+  tier. Its repository is `devagotchi/devagotchi-cloud` (private, made 2026-11-14); none of its
   deployment belongs in this repository.
 - Sign in with Shippin (Nomen) has a card on `/admin` -> Sign-in from a hub's first start. The
   switch on that card offers it, on once the issuer is saved, and turns it off without deleting

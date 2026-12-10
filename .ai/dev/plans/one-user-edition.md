@@ -26,7 +26,7 @@ is tracked in [release readiness](v0.1-release-readiness.md#self-hosted-baseline
   [the path](path.md): the path still decides what "done" means (the operator's own server and the phone), and
   this page orders the work that gets there.
 - Non-goals:
-  - the cloud edition, and `shippinAI/devagotchi-cloud`;
+  - the cloud edition, and `devagotchi/devagotchi-cloud`;
   - hosting multiple customer tenants in the self-hosted build;
   - a chat screen inside the hub (chat happens in Claude, ChatGPT and Codex).
 - Canonical architecture / related plans: [path](path.md),

@@ -98,7 +98,7 @@ These are requirements, not a claim that local-user management or deployment is 
 |---|---|
 | `devagotchi/devagotchi` (this one) | The hub, the broker, the link, the local MCP adapter, the phone app's pages, the plugins |
 | `devagotchi/agenthub` | AgenticFF. It is a git submodule at `agenticff` and keeps its own migration history |
-| `shippinAI/devagotchi-cloud` (private) | The commercial cloud: the control plane (panel), custom domains, placement and billing. Started 2026-12-06 at the operator's request, after the parity gaps in priority ([cloud edition](../.ai/dev/plans/cloud-edition.md), "Decisions of 2026-12-06") |
+| `devagotchi/devagotchi-cloud` (private) | The commercial cloud: the control plane (panel), custom domains, placement and billing. Started 2026-12-06 at the operator's request, after the parity gaps in priority ([cloud edition](../.ai/dev/plans/cloud-edition.md), "Decisions of 2026-12-06") |
 
 ## Licence and stage
 

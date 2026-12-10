@@ -8,7 +8,7 @@ not establish implemented behavior. All five preserved sources remain open until
 code, surfaces and source-specific acceptance are verified and merged.
 
 The public home is `devagotchi/devagotchi`; hosted-service work belongs in the private
-`shippinAI/devagotchi-cloud` repository ([editions](../../.ai/docs/editions.md)). Enterprise
+`devagotchi/devagotchi-cloud` repository ([editions](../../.ai/docs/editions.md)). Enterprise
 code, secrets, and hosted-service deployment configurations must never go in the public
 repository.
 

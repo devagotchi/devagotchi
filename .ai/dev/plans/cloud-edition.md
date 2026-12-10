@@ -137,7 +137,7 @@ name reaching the panel (C8's panel), Unicode's whole confusables table.
 ## Shape of the private repository
 
 ```
-devagotchi-cloud/                 private; organisation: shippinAI (D1, decided 2026-11-14)
+devagotchi-cloud/                 private; organisation: devagotchi (D1; moved from shippinAI 2026-12-10)
   core/                           git submodule: devagotchi/devagotchi at a commit on its main
                                   until core's first release, a v* tag from then on
   Cargo.toml                      workspace: crates/*, depending on core's crates by path
@@ -235,7 +235,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | done: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `engine/hub/src/extensions.rs`, on main |
 | C2b | Core: **support access grants** (above): `/admin` → Support access, a named person, role, expiry, revoke; their calls audited in the hub's chain and shown to the owner | free-edition D1 (sign-in) | hub tests: no grant no access, expiry ends it, revoke ends it within a second, every call audited, the owner sees it | not started |
 | C2c | Core: **one tenant's export and import** (all its rows, machines' keys included, as one signed archive), for a cell to instance move | free-edition R4 | round-trip test on Postgres between two databases | not started |
-| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; shippinAI/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
+| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; devagotchi/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
 | C4 | Billing (D2) and the plan policy from it. Last of the money work (operator, 2026-12-08): friends and family run comped first ([comped plans and usage](comped-plans-and-usage.md)), and billing sets the basis `paid` the core already keeps | C3, C18, the gate in the roadmap | billing tests against the provider's test mode | not started |
 | C5 | Provisioning at scale | C3, the gate | tests on Postgres | not started |
 | C6 | Hosted staging deployment from `deploy/` | C4, C5 | the staging hub answers; a test tenant signs up and connects an AI | not started |
@@ -254,13 +254,19 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 
 ## Risks and approved decisions
 
+- 2026-12-10, operator: the private repository lives under the `devagotchi` organisation
+  (ruled 2026-12-07; transferred by the operator on 2026-12-10 from `shippinAI`, where D1 had
+  put it on 2026-11-14). Its history, pull requests and numbers came with it. Its image is named
+  from the repository's own owner, `ghcr.io/devagotchi/devagotchi-cloud` (devagotchi-cloud,
+  branch `org-move/image-and-addresses`, not merged when this was written).
+
 - 2026-12-06, operator: the decisions above (shared Postgres with each customer's data theirs,
   dedicated placement as a paid option, addresses, central sign-in, names, tiers, order). Open:
   how to reach `tx-infra-dev` and `tx-infra-prod` (never by guessing a host).
 
 - 2026-11-15, operator: hosting is pooled for free and one instance per paying customer
   ([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)). The private
-  repository `shippinAI/devagotchi-cloud` exists (made 2026-11-14) with core at `v0.1.0`; C3's
+  repository `devagotchi/devagotchi-cloud` exists (made 2026-11-14) with core at `v0.1.0`; C3's
   repository step is done, its crates are not.
 
 Superseded 2026-11-14 by the [free edition plan](free-edition.md): multi-tenancy becomes its own
@@ -275,6 +281,6 @@ Each milestone records its own.
 
 ## Delivery
 
-C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is shippinAI/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
+C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is devagotchi/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
 Implementation: in progress. Push: not_verified. PR: per milestone.
 **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**
