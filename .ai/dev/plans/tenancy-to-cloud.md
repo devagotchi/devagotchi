@@ -50,6 +50,11 @@ PR's merge, cloud CI passes). Core merges first; the cloud pin follows.
 
 ## Risks
 
+- Core's CI starts hosted hubs from the core binary: eight browser scripts
+  (`.github/workflows/ci.yml:335-342`: operator, analytics, workflow, first connect, app and the
+  rest) and `install.sh --tenancy multi` (`tests/deploy_scripts.sh:179-216`). A slice that takes
+  a hosted page or the way in out of core takes its scripts with it to the cloud's CI, so from
+  M2c on every slice is CI work in both repositories.
 - Other work on core touches the same files (the authoring framework, F1 to F3). Each slice
   starts from current `main`.
 - A core slice that merges before its cloud slice leaves the cloud pinned to the older core
