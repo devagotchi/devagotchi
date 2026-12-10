@@ -78,7 +78,8 @@ written. So the shape drifts and is fixed after the fact.
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| F1 | The template folder; `shape.front-door` (engine `required_text`) with its examples and baseline; the four sections added to the front doors that are real domains | none | the rule's examples; the baseline lists only wiring folders | pending |
+| F1 | The template folder (`.ai/patterns/domain-template/`); the engine `required_text`; `shape.front-door`, proposed, with its examples and its seeded baseline | none | `bebop rule test shape.front-door`: bad flagged, good clean; the baseline lists the 9 domains without all four sections, and no wiring folder | in progress (`increment-369/front-door-rule`) |
+| F1b | The four sections written for those 9 domains (agenticff, client_catalog, config, kernel, knowledge, login, offers, site, workflows), each true of its code, and the baseline tightened to zero; then the operator's word to enforce the rule | F1 | an empty baseline | pending |
 | F2 | `bebop map` and `docs/map.md`, with `--check` in CI | F1 | the map lists every domain with its files, endpoints, tools, tables, pages and counts | pending |
 | F3 | `bebop new domain` and `bebop new endpoint`, from the template | F1 | a scaffolded test domain builds, passes bebop and appears in the map | pending |
 | F4 | `shape.tests-per-subject`, `shape.typed-api`, `naming.table-prefix` | F1 | each rule's examples; baselines of today's violations | pending |

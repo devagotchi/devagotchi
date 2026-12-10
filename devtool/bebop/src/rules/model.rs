@@ -143,6 +143,8 @@ pub enum Check {
     },
     /// No file in scope holds one of these texts, as written.
     ForbiddenText { texts: Vec<String> },
+    /// Every file in scope holds these texts, as written, in this order.
+    RequiredText { texts: Vec<String> },
 }
 
 impl Check {
@@ -158,6 +160,7 @@ impl Check {
             Check::DomainRoleFiles { .. } => "domain_role_files",
             Check::MembersInBuildContext { .. } => "members_in_build_context",
             Check::ForbiddenText { .. } => "forbidden_text",
+            Check::RequiredText { .. } => "required_text",
         }
     }
 }

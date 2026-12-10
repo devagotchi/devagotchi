@@ -305,7 +305,7 @@ struct BuildContext {
 
 const ENGINES: &str = "max_lines, module_home, forbidden_file_name, forbidden_folder_name, \
                        folder_case, crate_name_matches_folder, layer_folders, domain_role_files, \
-                       members_in_build_context, forbidden_text";
+                       members_in_build_context, forbidden_text, required_text";
 
 fn parse_check(mut table: toml::Table) -> Result<Check, String> {
     let engine = match table.remove("engine") {
@@ -360,6 +360,10 @@ fn parse_check(mut table: toml::Table) -> Result<Check, String> {
             let Texts { texts } = params(table, &engine)?;
             Check::ForbiddenText { texts }
         }
+        "required_text" => {
+            let Texts { texts } = params(table, &engine)?;
+            Check::RequiredText { texts }
+        }
         "domain_role_files" => {
             let Roles {
                 roots,
@@ -404,7 +408,7 @@ fn check_params(check: &Check) -> Vec<String> {
             }
         }
         Check::ForbiddenFolderName { names } => nonempty("names", names),
-        Check::ForbiddenText { texts } => nonempty("texts", texts),
+        Check::ForbiddenText { texts } | Check::RequiredText { texts } => nonempty("texts", texts),
         Check::CrateNameMatchesFolder { prefix } if prefix.trim().is_empty() => {
             problems.push("check.prefix: empty".to_owned());
         }
