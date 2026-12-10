@@ -1,0 +1,14 @@
+# shape.tests-per-subject: the violations on the tree when the rule was enforced.
+# <path>, sorted by path. The list only shrinks: fix the code, then run
+# `bebop baseline tighten`. Never add a line or raise a number to make a check pass.
+engine/hub/src/api/tests.rs
+engine/hub/src/catalog/tests.rs
+engine/hub/src/cli/tests.rs
+engine/hub/src/feedback/tests.rs
+engine/hub/src/login/tests.rs
+engine/hub/src/notify/tests.rs
+engine/hub/src/offers/tests.rs
+engine/hub/src/serve/tests.rs
+engine/hub/src/site/tests.rs
+engine/hub/src/store/tests.rs
+engine/hub/src/workflows/tests.rs

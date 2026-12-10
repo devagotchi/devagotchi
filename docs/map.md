@@ -6,38 +6,38 @@ then run `cargo run -p devagotchi-bebop -- map`. Never edit it by hand.
 
 Each folder of `engine/hub/src/`, shaped as [the domain template](../.ai/patterns/domain-template/README.md)
 says: what its front door says it is, its files, the endpoints it declares, the MCP tools it
-serves, the tables its sources name (as `engine/hub/migrations/` leaves them), and the bebop
+serves, the tables its sources name (as the hub's database holds them), and the bebop
 rules it does not keep yet (its open baseline entries). The wiring folders compose domains and
 come last.
 
 | Domain | What it is | Endpoints | MCP tools | Tables named | Open entries |
 |---|---|---|---|---|---|
-| [`agenticff`](../engine/hub/src/agenticff/mod.rs) | AgenticFF in the hub. | 0 | 26 | 8 | 42 |
-| [`catalog`](../engine/hub/src/catalog/mod.rs) | Editable environment catalog data. | 0 | 0 | 13 | 12 |
-| [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 1 | 0 |
-| [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 7 | 15 |
-| [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 7 | 0 |
-| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 5 | 0 |
-| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 6 | 0 | 27 | 52 |
-| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 2 | 0 | 5 | 0 |
-| [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 5 | 4 |
-| [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 2 | 0 |
-| [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 2 | 6 |
-| [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`). | 2 | 47 | 17 | 97 |
-| [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/patterns/layout.md`). | 0 | 6 | 4 | 13 |
-| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`). | 0 | 0 | 7 | 5 |
-| [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 8 | 4 |
-| [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 6 | 1 | 17 | 11 |
-| [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 8 | 1 |
-| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 8 | 28 |
-| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 1 | 0 | 16 | 14 |
-| [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 7 | 5 |
-| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 0 |
-| [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 3 | 0 |
-| [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 5 | 0 |
-| [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 3 | 0 |
+| [`agenticff`](../engine/hub/src/agenticff/mod.rs) | AgenticFF in the hub. | 0 | 26 | 10 | 42 |
+| [`catalog`](../engine/hub/src/catalog/mod.rs) | Editable environment catalog data. | 0 | 0 | 11 | 13 |
+| [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
+| [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
+| [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
+| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
+| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 6 | 0 | 50 | 52 |
+| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 2 | 0 | 1 | 0 |
+| [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
+| [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 0 | 0 |
+| [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 0 | 7 |
+| [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`). | 2 | 47 | 15 | 97 |
+| [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/patterns/layout.md`). | 0 | 6 | 0 | 13 |
+| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`). | 0 | 0 | 6 | 6 |
+| [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 1 | 5 |
+| [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 6 | 1 | 15 | 11 |
+| [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 3 | 1 |
+| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 4 | 29 |
+| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 1 | 0 | 14 | 14 |
+| [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
+| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 0 | 1 |
+| [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 0 | 1 |
+| [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 0 | 1 |
+| [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 8 | 1 |
 | [`tests`](../engine/hub/src/tests/mod.rs) | Checks over the hub's own source, across domains: the compiler-shaped walker (`sources`) the convention tests share. | 0 | 0 | 0 | 1 |
-| [`web`](../engine/hub/src/web/mod.rs) | The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`). | 0 | 0 | 6 | 12 |
+| [`web`](../engine/hub/src/web/mod.rs) | The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`). | 0 | 0 | 1 | 12 |
 
 ## agenticff
 
@@ -46,7 +46,7 @@ AgenticFF in the hub.
 - Files: `http/`, `issue_lifecycle/`, `mcp/`, `mod.rs`, `registry.rs`, `tests/`, `web/`
 - Endpoints: none
 - MCP tools: `approval_request`, `approval_wait`, `board_attach`, `board_bind`, `board_claim`, `board_complete`, `board_create`, `board_dep`, `board_events`, `board_force_release`, `board_get`, `board_handoff`, `board_heartbeat`, `board_inbox`, `board_issue_checkpoint`, `board_issue_context`, `board_list`, `board_note`, `board_prime`, `board_ready`, `board_release`, `board_settings`, `board_update`, `board_verify`, `board_wait`, `board_wake`
-- Tables named: `accounts`, `identities`, `links`, `machine_admissions`, `machine_grants`, `passkeys`, `sessions`, `tenants`
+- Tables named: `auth_sessions`, `board_events`, `board_outbox`, `board_projects`, `board_settings`, `board_tickets`, `board_workflows`, `machine_admissions`, `machine_grants`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 40, `naming.forbidden-folder-names` 1
 
 ## catalog
@@ -56,8 +56,8 @@ Editable environment catalog data.
 - Files: `access/`, `discovery.rs`, `kinds.rs`, `mod.rs`, `mutations.rs`, `presets/`, `references.rs`, `schema.rs`, `seed.rs`, `stored.rs`, `tests.rs`, `types/`, `validate.rs`, `web/`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `catalog_capabilities`, `catalog_capability_risks`, `catalog_chat_apps`, `catalog_docker_runtime_presets`, `catalog_grant_presets`, `catalog_risks`, `catalog_router_endpoints`, `catalog_seed_marks`, `catalog_shell_profiles`, `links`, `passkeys`, `tenants`
-- Open entries: `naming.domain-role-files` 12
+- Tables named: `auth_accounts`, `catalog_capabilities`, `catalog_capability_risks`, `catalog_chat_apps`, `catalog_docker_runtime_presets`, `catalog_grant_presets`, `catalog_risks`, `catalog_router_endpoints`, `catalog_seed_marks`, `catalog_shell_profiles`, `tenancy_events`
+- Open entries: `naming.domain-role-files` 12, `shape.tests-per-subject` 1
 
 ## client_catalog
 
@@ -66,7 +66,7 @@ The client catalog: how each AI client connects to this hub.
 - Files: `http.rs`, `mod.rs`, `tests/`
 - Endpoints: `connectors_list`
 - MCP tools: none
-- Tables named: `tenants`
+- Tables named: none
 - Open entries: none
 
 ## config
@@ -76,7 +76,7 @@ Hub configuration: who may reach which broker, and how callers are authenticated
 - Files: `access.rs`, `analytics.rs`, `auth.rs`, `file.rs`, `github.rs`, `live/`, `machines.rs`, `mod.rs`, `providers.rs`, `shippin.rs`, `signals.rs`, `site.rs`, `storage.rs`, `telemetry/`, `tenancy.rs`, `tests/`, `urls.rs`, `workflows.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `hub_settings`, `identities`, `links`, `passkeys`, `secrets`, `tenants`
+- Tables named: `hub_settings`
 - Open entries: `naming.domain-role-files` 15
 
 ## connections
@@ -86,7 +86,7 @@ Connections: a tenant's outside services, called through the hub (plan `.ai/dev/
 - Files: `apps/`, `ask/`, `catalog/`, `email/`, `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`, `vaultix/`
 - Endpoints: `connections_add`, `connections_call`, `connections_list`, `connections_remove`
 - MCP tools: `connection_add`, `connection_call`, `connections`, `email_send`
-- Tables named: `accounts`, `auth_api_keys`, `connector_keys`, `hub_settings`, `input_requests`, `secrets`, `tenants`
+- Tables named: `auth_api_keys`, `connector_keys`, `hub_settings`, `input_requests`
 - Open entries: none
 
 ## feedback
@@ -96,8 +96,8 @@ Feedback: a person tells the hub's owner, and through the default address the pr
 - Files: `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `tests.rs`
 - Endpoints: `feedback_get`
 - MCP tools: `give_feedback`
-- Tables named: `accounts`, `audit_entries`, `hub_settings`, `links`, `tenants`
-- Open entries: none
+- Tables named: `audit_entries`, `hub_settings`
+- Open entries: `shape.tests-per-subject` 1
 
 ## identity
 
@@ -106,7 +106,7 @@ Identity: who someone is on this hub and how they prove it: accounts, sign-in (e
 - Files: `accounts/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `preferences/`, `sealed.rs`, `service.rs`, `tests/`, `web/`
 - Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_consent_get`, `identity_move_guest_confirm`, `identity_move_guest_preview`
 - MCP tools: none
-- Tables named: `accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_nomen_sign_ins`, `auth_passwords`, `auth_preferences`, `auth_sign_in_settings`, `auth_web_sessions`, `identities`, `links`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `passkeys`, `push_subscriptions`, `secrets`, `sessions`, `tenancy_access`, `tenancy_clients`, `tenancy_offers`, `tenancy_workflows`, `tenants`
+- Tables named: `auth_account_starts`, `auth_accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_claim_codes`, `auth_email_links`, `auth_email_sends`, `auth_identities`, `auth_links`, `auth_nomen_sign_ins`, `auth_passkeys`, `auth_passwords`, `auth_preferences`, `auth_sessions`, `auth_sign_in_settings`, `auth_web_sessions`, `board_context_receipts`, `board_deps`, `board_events`, `board_fence`, `board_imports`, `board_issue_deliveries`, `board_issues`, `board_metadata`, `board_notes`, `board_outbox`, `board_projects`, `board_settings`, `board_sources`, `board_tickets`, `board_workflow_bindings`, `board_workflows`, `hub_secrets`, `hub_spent_challenges`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `push_subscriptions`, `store_request_receipts`, `tenancy_access`, `tenancy_clients`, `tenancy_events`, `tenancy_offers`, `tenancy_tenants`, `tenancy_workflows`
 - Open entries: `layout.file-size-cap` 12, `layout.tests-with-their-domain` 4, `naming.domain-role-files` 36
 
 ## input
@@ -116,7 +116,7 @@ Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-fac
 - Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
 - Endpoints: `input_get`, `input_submit`
 - MCP tools: none
-- Tables named: `accounts`, `input_requests`, `passkeys`, `secrets`, `tenants`
+- Tables named: `input_requests`
 - Open entries: none
 
 ## kernel
@@ -126,7 +126,7 @@ The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/d
 - Files: `authority.rs`, `handoff.rs`, `mcp.rs`, `mod.rs`, `schema.rs`, `stored.rs`, `tests/`
 - Endpoints: none
 - MCP tools: `dictionary_get`, `lexicon_handoff`, `lexicon_propose`, `lexicon_resolve`, `lexicon_review`
-- Tables named: `kernel_lexicon_authority`, `kernel_lexicon_entries`, `kernel_lexicon_events`, `kernel_lexicon_receipts`, `tenants`
+- Tables named: `kernel_lexicon_authority`, `kernel_lexicon_entries`, `kernel_lexicon_events`, `kernel_lexicon_receipts`
 - Open entries: `naming.domain-role-files` 4
 
 ## knowledge
@@ -136,7 +136,7 @@ Knowledge: the short explanations the UI shows beside the product, so a person l
 - Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `tests/`
 - Endpoints: `knowledge_list`
 - MCP tools: none
-- Tables named: `links`, `tenants`
+- Tables named: none
 - Open entries: none
 
 ## login
@@ -146,8 +146,8 @@ The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (
 - Files: `cli.rs`, `client.rs`, `file.rs`, `front.rs`, `hub.rs`, `issuer.rs`, `mod.rs`, `tests.rs`, `wire.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `sessions`
-- Open entries: `naming.domain-role-files` 6
+- Tables named: none
+- Open entries: `naming.domain-role-files` 6, `shape.tests-per-subject` 1
 
 ## machines
 
@@ -156,7 +156,7 @@ Machines: the computers, servers and devspaces that reach this hub, and everythi
 - Files: `access/`, `cli.rs`, `devices/`, `documents/`, `downloads.rs`, `files/`, `handoff/`, `history.rs`, `http.rs`, `join/`, `link/`, `manage.rs`, `mod.rs`, `model.rs`, `operations/`, `readiness/`, `root_steps/`, `routes.rs`, `run.rs`, `search.rs`, `searches/`, `system.rs`, `tests/`, `transfer/`, `update.rs`, `web/`
 - Endpoints: `machines_add`, `machines_ready_get`
 - MCP tools: `create_directory`, `delete_file`, `edit_docx`, `edit_file`, `edit_pdf`, `edit_xlsx`, `file_copy`, `get_config`, `get_file_info`, `get_recent_tool_calls`, `get_usage_stats`, `kill_process`, `list_directory`, `list_processes`, `machine_add`, `machine_inspect`, `machine_update`, `machines`, `move_file`, `operation_cancel`, `operation_get`, `operation_hand_off`, `operation_heartbeat`, `operation_input`, `operation_list`, `operation_read`, `operation_resize`, `operation_start`, `operation_wait`, `read_docx`, `read_file`, `read_image`, `read_multiple_files`, `read_pdf`, `read_url`, `read_xlsx`, `run`, `search_files`, `search_list`, `search_read`, `search_start`, `search_stop`, `set_config_value`, `write_docx`, `write_file`, `write_pdf`, `write_xlsx`
-- Tables named: `accounts`, `links`, `machine_access_notifications`, `machine_access_requests`, `machine_access_settings`, `machine_admissions`, `machine_devices`, `machine_enroll_codes`, `machine_grants`, `machine_resume_alerts`, `machine_root_steps`, `machine_sandbox_policies`, `passkeys`, `push_subscriptions`, `secrets`, `sessions`, `tenants`
+- Tables named: `auth_accounts`, `hub_secrets`, `machine_access_notifications`, `machine_access_requests`, `machine_access_settings`, `machine_admissions`, `machine_devices`, `machine_enroll_codes`, `machine_grants`, `machine_resume_alerts`, `machine_root_steps`, `machine_sandbox_policies`, `push_subscriptions`, `tenancy_events`, `tenancy_tenants`
 - Open entries: `layout.tests-with-their-domain` 22, `naming.domain-role-files` 75
 
 ## mcp
@@ -166,7 +166,7 @@ MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the m
 - Files: `callers/`, `handler.rs`, `hub.rs`, `machines.rs`, `mod.rs`, `output_schema.rs`, `schema.rs`, `service.rs`, `tests/`, `tools/`
 - Endpoints: none
 - MCP tools: `capabilities_list`, `machines_list`, `my_grants`, `request_access`, `wait_for_access`, `whoami`
-- Tables named: `accounts`, `links`, `secrets`, `sessions`
+- Tables named: none
 - Open entries: `naming.domain-role-files` 13
 
 ## notify
@@ -176,8 +176,8 @@ Notify: how the hub reaches people and other systems when something happens: Web
 - Files: `mail.rs`, `mod.rs`, `push/`, `signal_sinks.rs`, `signals/`, `tests.rs`, `web/`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `links`, `push_subscriptions`, `secrets`, `signal_cursors`, `signal_sinks`, `tenants`
-- Open entries: `layout.file-size-cap` 2, `naming.domain-role-files` 3
+- Tables named: `board_events`, `push_subscriptions`, `signal_cursors`, `signal_sinks`, `tenancy_events`, `tenancy_tenants`
+- Open entries: `layout.file-size-cap` 2, `naming.domain-role-files` 3, `shape.tests-per-subject` 1
 
 ## offers
 
@@ -186,8 +186,8 @@ The site's offers (increment 73): the network a site belongs to and its free off
 - Files: `mcp.rs`, `mod.rs`, `nomen.rs`, `stored.rs`, `tests.rs`, `web.rs`
 - Endpoints: none
 - MCP tools: `offers`, `offers_accept`
-- Tables named: `accounts`, `identities`, `links`, `passkeys`, `secrets`, `sessions`, `tenancy_offers`, `tenants`
-- Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 3
+- Tables named: `tenancy_offers`
+- Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 3, `shape.tests-per-subject` 1
 
 ## ops
 
@@ -196,7 +196,7 @@ Ops: what the hub records about itself and reports to its operator: the audit ch
 - Files: `analytics/`, `analytics_settings.rs`, `audit/`, `diagnostics/`, `health.rs`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `telemetry/`, `tests/`, `warehouse/`, `web/`
 - Endpoints: `ops_call_get`, `ops_dev_stats_get`, `ops_dev_stats_set`, `ops_diagnostics_export`, `ops_tokens_get`, `ops_tool_lists_get`
 - MCP tools: `diagnostics_get`
-- Tables named: `accounts`, `analytics_daily`, `analytics_events`, `analytics_settings`, `analytics_usage`, `analytics_views`, `audit_entries`, `hub_settings`, `identities`, `links`, `passkeys`, `sessions`, `telemetry_counts`, `telemetry_hub`, `telemetry_received`, `telemetry_reports`, `tenants`
+- Tables named: `analytics_daily`, `analytics_events`, `analytics_settings`, `analytics_usage`, `analytics_views`, `audit_entries`, `auth_sessions`, `board_outbox`, `hub_secrets`, `hub_settings`, `telemetry_counts`, `telemetry_hub`, `telemetry_received`, `telemetry_reports`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 2, `naming.domain-role-files` 9
 
 ## settings
@@ -206,7 +206,7 @@ Settings: the hub's own settings page, `/admin`, for its owner, and the settings
 - Files: `mod.rs`, `store.rs`, `web/`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `analytics_settings`, `hub_settings`, `links`, `passkeys`, `secrets`, `signal_sinks`, `tenants`
+- Tables named: `analytics_settings`, `hub_settings`, `signal_sinks`
 - Open entries: `layout.file-size-cap` 1
 
 ## site
@@ -216,8 +216,8 @@ The hub's site: every word, name, link, colour and picture its pages, its sign-i
 - Files: `access_copy.rs`, `agents_copy.rs`, `analytics_copy.rs`, `app_copy.rs`, `assets.rs`, `assets_tests.rs`, `brand_tests.rs`, `catalog_copy.rs`, `check.rs`, `configuration_copy.rs`, `discovery.rs`, `load.rs`, `markdown.rs`, `mod.rs`, `model.rs`, `offers.rs`, `plans.rs`, `projects_copy.rs`, `pwa.rs`, `style.rs`, `tests.rs`, `text.rs`, `walkthrough/`, `watch.rs`, `web/`, `workflows.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `links`, `passkeys`, `project_members`, `secrets`, `sessions`, `tenancy_workflows`, `tenants`
-- Open entries: `layout.file-size-cap` 5, `layout.tests-with-their-domain` 2, `naming.domain-role-files` 21
+- Tables named: `board_events`, `board_settings`, `project_members`, `tenancy_workflows`
+- Open entries: `layout.file-size-cap` 5, `layout.tests-with-their-domain` 2, `naming.domain-role-files` 21, `shape.tests-per-subject` 1
 
 ## tenancy
 
@@ -226,7 +226,7 @@ Tenancy: many people's spaces on one hub, run for others as a hosted service: wh
 - Files: `access/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `tests/`, `web/`
 - Endpoints: `tenancy_usage_get`
 - MCP tools: none
-- Tables named: `accounts`, `identities`, `links`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `passkeys`, `project_access`, `project_members`, `secrets`, `sessions`, `tenancy_access`, `tenancy_hosts`, `tenants`
+- Tables named: `auth_accounts`, `auth_identities`, `auth_sessions`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `project_access`, `project_members`, `tenancy_access`, `tenancy_events`, `tenancy_hosts`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 13
 
 ## workflows
@@ -236,8 +236,8 @@ Workflows with direct links (increment 68): the AI does the work, its person jus
 - Files: `mcp.rs`, `mod.rs`, `service.rs`, `status.rs`, `stored/`, `tests.rs`, `web/`
 - Endpoints: none
 - MCP tools: `workflow_cancel`, `workflow_list`, `workflow_start`, `workflow_status`, `workflow_wait`
-- Tables named: `accounts`, `identities`, `links`, `passkeys`, `sessions`, `tenancy_workflows`, `tenants`
-- Open entries: `layout.file-size-cap` 4, `naming.domain-role-files` 1
+- Tables named: `tenancy_workflows`
+- Open entries: `layout.file-size-cap` 4, `naming.domain-role-files` 1, `shape.tests-per-subject` 1
 
 ## api (wiring)
 
@@ -246,8 +246,8 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: `fixture_add`
 - MCP tools: none
-- Tables named: `accounts`
-- Open entries: none
+- Tables named: none
+- Open entries: `shape.tests-per-subject` 1
 
 ## cli (wiring)
 
@@ -256,8 +256,8 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `passkeys`, `sessions`
-- Open entries: none
+- Tables named: none
+- Open entries: `shape.tests-per-subject` 1
 
 ## serve (wiring)
 
@@ -266,8 +266,8 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `links`, `passkeys`, `secrets`, `sessions`
-- Open entries: none
+- Tables named: none
+- Open entries: `shape.tests-per-subject` 1
 
 ## store (wiring)
 
@@ -276,8 +276,8 @@ The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-e
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `oauth_tokens`, `secrets`
-- Open entries: none
+- Tables named: `auth_accounts`, `auth_identities`, `auth_passkeys`, `auth_sessions`, `hub_secrets`, `oauth_tokens`, `tenancy_events`, `tenancy_tenants`
+- Open entries: `shape.tests-per-subject` 1
 
 ## tests (wiring)
 
@@ -296,5 +296,5 @@ The shell of the hub's pages in a browser: the router that merges each domain's 
 - Files: `app/`, `assets/`, `http.rs`, `hub.css`, `mod.rs`, `pages.rs`, `pages/`, `routes.rs`, `style/`, `tests/`, `ui_build/`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `identities`, `links`, `passkeys`, `sessions`, `tenants`
+- Tables named: `board_tickets`
 - Open entries: `layout.file-size-cap` 3, `layout.module-home` 1, `naming.domain-role-files` 8

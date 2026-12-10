@@ -54,11 +54,15 @@ it one step at a time; until a step lands, the code it covers stays where it is.
 
 ## The table prefixes
 
-Rule 8 is enforced by `every_table_in_the_hub_schema_carries_its_domain_prefix` in
-`platform/store/src/tests.rs`: it migrates a new database on the test Postgres and lists the
-schema's tables; every one carries a prefix (the five made before the rule were renamed by
-migration 0029: `auth_passwords`, `auth_preferences`, `auth_api_keys`, `auth_sign_in_settings`,
-`connector_keys`). It runs in CI's `hub-postgres` job.
+The prefixes are listed once, in `naming.table-prefix`'s `[check.prefixes]`
+(`.ai/rules/naming/table-prefix/rule.toml`), and `bebop new domain` adds a new domain's there.
+Two checks read that list. bebop holds the migrations of the hub, AgenticFF and the store to it
+before a database is made (`naming.table-prefix`, proposed). And
+`every_table_in_the_hub_schema_carries_its_domain_prefix` (`engine/hub/src/store/tests.rs`)
+migrates a new database on the test Postgres and holds the schema's tables to it, in CI's
+`hub-postgres` job. Every table carries a prefix (the five made before the rule were renamed
+by migration 0029: `auth_passwords`, `auth_preferences`, `auth_api_keys`,
+`auth_sign_in_settings`, `connector_keys`).
 
 ## The rules that hold this page
 
@@ -74,6 +78,10 @@ its `rule.toml`, its shrink-only `baseline.txt` and its good and bad examples:
 | `naming.forbidden-folder-names`, `naming.folder-case` | N1 |
 | `naming.crate-name-matches-folder` | N2 |
 | `naming.domain-role-files` | N5, in the hub's domains |
+| `naming.table-prefix` (proposed) | rule 8: every table the migrations leave carries its domain's prefix |
+| `shape.front-door` (proposed) | rule 7: a domain's `mod.rs` answers *Owns*, *Serves*, *Settings*, *Depends on* |
+| `shape.tests-per-subject` (proposed) | rule 3, as the domain template starts it: `tests/`, a file per subject, never one `tests.rs` |
+| `shape.typed-api`, `shape.typed-api-listed` (proposed) | the typed API ([api](api.md)): a domain's `http.rs` declares `ENDPOINTS`, and `api::domains()` and api-codegen list it |
 
 `cargo run -p devagotchi-bebop -- check --all` runs them; CI runs them through
 `the_workspace_keeps_every_enforced_rule` in `devtool/bebop/tests/workspace.rs`.

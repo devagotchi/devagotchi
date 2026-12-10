@@ -96,3 +96,5 @@ axum = { version = "0.8", default-features = false, features = ["form"] }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect"] }
 # Root steps' tests check what the hub signs with the root helper's own check, and run it.
 devagotchi-root-helper = { path = "../../runtime/root-helper" }
+# The table-prefix test reads the one list of prefixes, `naming.table-prefix`'s rule.toml.
+toml = "1"

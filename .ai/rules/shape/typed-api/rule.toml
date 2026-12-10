@@ -1,0 +1,39 @@
+id = "shape.typed-api"
+category = "shape"
+statement = """
+A domain's `http.rs` declares its typed endpoints: `pub const ENDPOINTS: &[Endpoint]`, each \
+endpoint an `Endpoint` constant (`.ai/patterns/api.md`). The shell's `web/http.rs` mounts \
+other domains' routes and declares none."""
+why = """
+An endpoint declared once as data is what the UI's client, the MCP tools' inputs, the audit \
+line and the API's tests are all generated or checked from; a route written by hand beside \
+them is one none of those see. The typed API (`.ai/patterns/api.md`) is how every domain \
+serves HTTP, and the authoring framework (operator 2026-12-09) checks that each does."""
+sources = ["https://spec.openapis.org/oas/latest.html"]
+severity = "error"
+status = "proposed"
+version = 1
+
+[scope]
+include = ["engine/hub/src/*/http.rs"]
+exclude = [
+  "engine/hub/src/api/http.rs",
+  "engine/hub/src/cli/http.rs",
+  "engine/hub/src/serve/http.rs",
+  "engine/hub/src/store/http.rs",
+  "engine/hub/src/tests/http.rs",
+  "engine/hub/src/web/http.rs",
+]
+
+[check]
+engine = "required_text"
+texts = ["pub const ENDPOINTS: &[Endpoint]"]
+
+[guidance]
+expected = """
+`{file}` declares its domain's endpoints in `{text}`; it is {problem}."""
+fix = """
+Declare each endpoint `{file}` serves as a `pub const <VERB_NOUN>: Endpoint` and list them in \
+`pub const ENDPOINTS: &[Endpoint]`, mounting each from its declaration in `routes()` \
+(`.ai/patterns/api.md`); `bebop new endpoint` writes one in this shape."""
+example = "engine/hub/src/knowledge/http.rs"

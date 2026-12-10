@@ -1,6 +1,6 @@
 //! What a rule is, once read and checked: the fields of `rule.toml` as types.
 
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 use serde::Deserialize;
 
@@ -145,6 +145,20 @@ pub enum Check {
     ForbiddenText { texts: Vec<String> },
     /// Every file in scope holds these texts, as written, in this order.
     RequiredText { texts: Vec<String> },
+    /// Every file in scope is listed in each listing (`{folder}`: the folder that holds it).
+    ListedIn { listings: Vec<Listing> },
+    /// Every table the migrations in scope leave carries one of these prefixes, by domain.
+    TablePrefix {
+        prefixes: BTreeMap<String, Vec<String>>,
+    },
+}
+
+/// Where a file in scope must be listed: in `file`, as `text` with `{folder}` filled.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Listing {
+    pub file: String,
+    pub text: String,
 }
 
 impl Check {
@@ -161,6 +175,8 @@ impl Check {
             Check::MembersInBuildContext { .. } => "members_in_build_context",
             Check::ForbiddenText { .. } => "forbidden_text",
             Check::RequiredText { .. } => "required_text",
+            Check::ListedIn { .. } => "listed_in",
+            Check::TablePrefix { .. } => "table_prefix",
         }
     }
 }
