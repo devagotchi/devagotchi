@@ -108,12 +108,23 @@ impl Default for TenancyConfig {
     }
 }
 
+/// Why a build without the `hosted` feature refuses `tenancy.mode multi` (hosting-split R4c).
+pub const HOSTED_ONLY: &str = "tenancy.mode multi: hosting many customers is the commercial \
+build (devagotchi-cloud, ghcr.io/shippinai/devagotchi-cloud); this build runs one environment, \
+its owner's, with the people the owner adds";
+
 impl TenancyConfig {
+    /// Whether this hub hosts many customers: `tenancy.mode multi`, in a build with the
+    /// `hosted` feature. Without it this is never true, so every hosting question
+    /// (`tenancy::model::Hosting`) answers no.
     pub fn multi(&self) -> bool {
-        self.mode == TenancyMode::Multi
+        self.mode == TenancyMode::Multi && cfg!(feature = "hosted")
     }
 
     pub(crate) fn check(&self) -> Result<(), String> {
+        if self.mode == TenancyMode::Multi && !cfg!(feature = "hosted") {
+            return Err(HOSTED_ONLY.into());
+        }
         if self.domains.len() > 16 {
             return Err("tenancy.domains lists at most 16 suffixes".into());
         }

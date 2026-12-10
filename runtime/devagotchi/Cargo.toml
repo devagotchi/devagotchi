@@ -41,5 +41,10 @@ tokio = { workspace = true }
 # The documents crate's own pin.
 lopdf = { version = "=0.48.0", default-features = false }
 
+[features]
+# The commercial build's hosting (`devagotchi-hub/hosted`): CI's hosted end-to-end checks build
+# with it; the release and the core image do not (hosting-split R4c).
+hosted = ["devagotchi-hub/hosted"]
+
 [package.metadata.dist]
 dist = true

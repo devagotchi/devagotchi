@@ -84,6 +84,10 @@ specta-typescript = { workspace = true, optional = true }
 [features]
 # With the contracts' own (`NeedsInput`, `SecretSet`), which the input page's types carry.
 typescript = ["dep:specta", "dep:specta-typescript", "devagotchi-contracts/typescript"]
+# Hosting many customers on one hub (`tenancy.mode multi`): the commercial build, which
+# devagotchi-cloud turns on (hosting-split R4c). Without it the hub runs one environment, its
+# owner's: `tenancy.mode multi` is refused at start and every hosting question answers no.
+hosted = []
 
 [dev-dependencies]
 devagotchi-store = { workspace = true, features = ["testing"] }

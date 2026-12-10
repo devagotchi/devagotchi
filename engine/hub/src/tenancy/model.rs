@@ -1,9 +1,10 @@
 //! The hosting seam (free-edition R4a, `.ai/dev/plans/hosting-split.md`): every question core
 //! asks about a hub that hosts many customers, by name, in one place. Core asks
 //! `HubConfig::hosting()` instead of `multi_tenant()` where the answer matters (a bebop rule,
-//! `boundary.hosting-through-the-seam`, holds that), so hosting is grouped in this domain and
-//! the commercial build can compile it in or out here alone (R4c). Until then every answer
-//! follows `tenancy.mode`.
+//! `boundary.hosting-through-the-seam`, holds that), so hosting is grouped in this domain. Every
+//! answer follows `tenancy.mode multi`, which only the commercial build (the hub's `hosted`
+//! feature, R4c) accepts: in any other build each answer is no
+//! (`crate::config::TenancyConfig::multi`).
 
 /// What a hub that hosts many customers does differently, one question at a time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
