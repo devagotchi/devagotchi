@@ -9,6 +9,26 @@
 //! `clickhouse`), `signals.rs`, `site.rs`, `tenancy.rs`, `analytics.rs`, `providers.rs`,
 //! `github.rs`, `machines.rs`, `shippin.rs`, `telemetry.rs` and `workflows.rs`. `file.rs` reads the file
 //! and prepares the state directory; `urls.rs` holds the URL checks they share.
+//!
+//! # Owns
+//!
+//! No tables. The hub's config file (`hub.json`, read at start) and its live settings
+//! (`live.rs`, saved by `crate::settings` in `hub_settings`).
+//!
+//! # Serves
+//!
+//! [`HubConfig`] to every domain, and `HubConfig::hosting()`, the hosting seam's questions
+//! (`tenancy::model::Hosting`).
+//!
+//! # Settings
+//!
+//! - Every section of `hub.json`, deploy-time; `DEVAGOTCHI_*` variables over the file.
+//! - The live settings each page of `/admin` changes (`live.rs`).
+//!
+//! # Depends on
+//!
+//! `crate::site` (the site it reads and checks), `crate::extensions` (what an edition
+//! replaces), `crate::tenancy` (the hosting seam it answers through).
 
 use std::{
     path::Path,

@@ -4,15 +4,26 @@
 //! (states, what a change may do, how a phrase resolves) are `devagotchi-kernel`'s; this
 //! domain keeps what it decides and says who is asking.
 //!
-//! - **Owns:** the tables `kernel_lexicon_entries`, `kernel_lexicon_events` and
-//!   `kernel_lexicon_receipts` (migration 0032) and `kernel_lexicon_authority` (0033: who
-//!   holds each lexicon, this hub or Clyffy), one owner's rows at a time.
-//! - **Serves:** the MCP tools `dictionary_get`, `lexicon_resolve`, `lexicon_propose` and
-//!   `lexicon_review` (`mcp.rs`), and `lexicon_handoff` (`handoff.rs`). The owner is always
-//!   the signed-in subject, never an argument. Writes are refused while Clyffy holds it.
-//! - **Settings:** none. Every hub serves them.
-//! - **Depends on:** `devagotchi-kernel` (the lexicon, the dictionary), the hub's store
-//!   (`crate::store`), its identity (`Subject`) and its audit (writes are recorded).
+//! # Owns
+//!
+//! the tables `kernel_lexicon_entries`, `kernel_lexicon_events` and
+//! `kernel_lexicon_receipts` (migration 0032) and `kernel_lexicon_authority` (0033: who
+//! holds each lexicon, this hub or Clyffy), one owner's rows at a time.
+//!
+//! # Serves
+//!
+//! the MCP tools `dictionary_get`, `lexicon_resolve`, `lexicon_propose` and
+//! `lexicon_review` (`mcp.rs`), and `lexicon_handoff` (`handoff.rs`). The owner is always
+//! the signed-in subject, never an argument. Writes are refused while Clyffy holds it.
+//!
+//! # Settings
+//!
+//! none. Every hub serves them.
+//!
+//! # Depends on
+//!
+//! `devagotchi-kernel` (the lexicon, the dictionary), the hub's store
+//! (`crate::store`), its identity (`Subject`) and its audit (writes are recorded).
 
 pub mod authority;
 pub(crate) mod handoff;

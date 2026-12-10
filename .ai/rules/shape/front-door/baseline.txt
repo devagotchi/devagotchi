@@ -1,12 +1,3 @@
 # shape.front-door: the violations on the tree when the rule was enforced.
 # <path>, sorted by path. The list only shrinks: fix the code, then run
 # `bebop baseline tighten`. Never add a line or raise a number to make a check pass.
-engine/hub/src/agenticff/mod.rs
-engine/hub/src/client_catalog/mod.rs
-engine/hub/src/config/mod.rs
-engine/hub/src/kernel/mod.rs
-engine/hub/src/knowledge/mod.rs
-engine/hub/src/login/mod.rs
-engine/hub/src/offers/mod.rs
-engine/hub/src/site/mod.rs
-engine/hub/src/workflows/mod.rs

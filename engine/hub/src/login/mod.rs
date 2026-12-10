@@ -24,6 +24,25 @@
 //! of expiry; when Nomen cannot be reached, the account on file stays "signed in (offline)"
 //! for seven days past expiry, then "expired", and nothing here deletes it — only `logout`
 //! does. What a consumer does in each state is the consumer's call (board sync, packet 15).
+//!
+//! # Owns
+//!
+//! No tables. The one owner-only account file, `account.json` under the config directory.
+//!
+//! # Serves
+//!
+//! `devagotchi login`, `logout` and `whoami` (`cli`), and the account client other commands
+//! use to reach their hub (`client::AccountHub`).
+//!
+//! # Settings
+//!
+//! `--hub` or `DEVAGOTCHI_HUB` (or the hub a previous login saved), `--issuer`; the config
+//! directory. Nothing picks a hub for you.
+//!
+//! # Depends on
+//!
+//! The hub's RFC 8414 metadata and its device grant (`/device`), over the HTTP client this
+//! binary already carries; `devagotchi-contracts`.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
