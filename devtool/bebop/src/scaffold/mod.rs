@@ -14,7 +14,9 @@
 //! # Serves
 //!
 //! [`new_domain`] to the command line (`bebop new domain <name> --prefix <table_prefix>`),
-//! which then writes the map (`crate::map`), so the new domain is on it.
+//! and [`endpoint::new_endpoint`] (`bebop new endpoint <domain> <domain>_<verb> --plan <file>
+//! --row <id> [--post] [--path <path>]`), after which the command line formats the code and
+//! writes the map (`crate::map`), so the new piece is on it.
 //!
 //! # Settings
 //!
@@ -27,6 +29,11 @@
 use std::path::Path;
 
 use crate::checks::Broken;
+
+pub mod endpoint;
+
+/// The files a scaffold writes, each with its whole new text, worked out before any is written.
+type Writes = Vec<(String, String)>;
 
 /// The template, from the repository root.
 pub const TEMPLATE: &str = ".ai/patterns/domain-template";
@@ -166,6 +173,21 @@ fn with_prefix_in_layout(layout: &str, name: &str, prefix: &str) -> Result<Strin
     ))
 }
 
+/// Write each file, and say which.
+fn apply(root: &Path, writes: Writes) -> Result<Vec<String>, Broken> {
+    let mut said = Vec::new();
+    for (path, text) in writes {
+        let full = root.join(&path);
+        if let Some(parent) = full.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| Broken::one(format!("making {}: {e}", parent.display())))?;
+        }
+        std::fs::write(&full, text).map_err(|e| Broken::one(format!("writing {path}: {e}")))?;
+        said.push(format!("wrote {path}"));
+    }
+    Ok(said)
+}
+
 fn read(root: &Path, path: &str) -> Result<String, Broken> {
     std::fs::read_to_string(root.join(path))
         .map(|text| text.replace("\r\n", "\n"))
@@ -190,7 +212,7 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
     if root.join(DOMAINS).join(name).exists() {
         return Err(Broken::one(format!("{DOMAINS}/{name}/ already exists")));
     }
-    let mut writes: Vec<(String, String)> = Vec::new();
+    let mut writes: Writes = Vec::new();
     for file in FILES {
         let template = read(root, &format!("{TEMPLATE}/{file}"))?;
         writes.push((
@@ -208,20 +230,11 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
         LAYOUT.to_owned(),
         with_prefix_in_layout(&read(root, LAYOUT)?, name, &prefix)?,
     ));
-    let mut said = Vec::new();
-    for (path, text) in writes {
-        let full = root.join(&path);
-        if let Some(parent) = full.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|e| Broken::one(format!("making {}: {e}", parent.display())))?;
-        }
-        std::fs::write(&full, text).map_err(|e| Broken::one(format!("writing {path}: {e}")))?;
-        said.push(format!("wrote {path}"));
-    }
+    let mut said = apply(root, writes)?;
     said.push(format!(
         "next: say what {name} is in its front door ({DOMAINS}/{name}/mod.rs), section by \
 section, true of the code; its tables come in a migration named after it, each starting \
-`{prefix}`; when it serves an endpoint, list it in {DOMAINS}/api/mod.rs and devtool/api-codegen"
+`{prefix}`; `bebop new endpoint {name} {name}_<verb>` adds its endpoints"
     ));
     Ok(said)
 }

@@ -19,6 +19,8 @@ will do) and `__prefix__` its table prefix (layout rule 8). The authoring framew
 | `web/` | its server-rendered pages, until the UI replaces them | |
 | `tests/` | its tests, a file per subject (`tests/mod.rs` lists them) | a single growing `tests.rs` |
 
-A new domain also adds `("__domain__", crate::__domain__::http::ENDPOINTS)` to
-`engine/hub/src/api/mod.rs`, its model to `api::models`, its registry line to
-`devtool/api-codegen/src/domains.rs`, and its prefix to layout rule 8.
+`bebop new domain __domain__ --prefix __prefix__` writes these files and adds the domain's
+`mod` line and its prefix to layout rule 8 and its test. Its first `bebop new endpoint` adds
+`("__domain__", crate::__domain__::http::ENDPOINTS)` to `engine/hub/src/api/mod.rs`, its model
+to `api::models`, its registry line to `devtool/api-codegen/src/domains.rs`, and its routes to
+`engine/hub/src/web/http.rs`.

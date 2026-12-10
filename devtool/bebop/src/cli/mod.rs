@@ -43,6 +43,7 @@ Usage:
   bebop baseline seed <rule-id> [--root <dir>]
   bebop map [--check] [--root <dir>]
   bebop new domain <name> --prefix <table_prefix> [--root <dir>]
+  bebop new endpoint <domain> <domain>_<verb> --plan <file.md> --row <id> [--post] [--path <path>]
 
 check runs every enforced rule over the tree (--all, the default) and reports each violation
 with the rule, why, what good looks like and the fix; --changed keeps the violations about the
@@ -51,7 +52,9 @@ lowers numbers and drops resolved entries, and never adds one. baseline seed wri
 first baseline from today's tree and refuses when it already has one. map writes docs/map.md,
 every domain of the hub read from the tree; --check writes nothing and fails when it is stale.
 new domain writes engine/hub/src/<name>/ from .ai/patterns/domain-template, registers it (its
-mod line, its table prefix in layout rule 8 and its test) and rewrites the map.
+mod line, its table prefix in layout rule 8 and its test) and rewrites the map. new endpoint
+writes an endpoint where .ai/patterns/api.md puts each part (a GET, or a POST with --post),
+registers its domain and types, formats the code and rewrites the map.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or a usage error.
 ";
@@ -176,6 +179,38 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             Ok(CLEAN)
         }
         ["new", "domain", ..] => Err(usage("new domain needs <name> --prefix <table_prefix>")),
+        ["new", "endpoint", domain, name, flags @ ..] if !name.starts_with('-') => {
+            let wanted = endpoint_flags(domain, name, flags)?;
+            let root = find_root(root, cwd)?;
+            let mut said = scaffold::endpoint::new_endpoint(&root, &wanted)?;
+            let formatted = std::process::Command::new("cargo")
+                .args([
+                    "fmt",
+                    "-p",
+                    "devagotchi-hub",
+                    "-p",
+                    "devagotchi-api-codegen",
+                ])
+                .current_dir(&root)
+                .status();
+            if !formatted.is_ok_and(|status| status.success()) {
+                said.pop();
+                said.push("cargo fmt failed: run `cargo fmt --all` before building".to_owned());
+                return Err(Broken(said));
+            }
+            let page = map::build(&Workspace::load(&root)?)?;
+            std::fs::write(root.join(map::PAGE), &page)
+                .map_err(|e| Broken::one(format!("writing {}: {e}", map::PAGE)))?;
+            said.insert(
+                said.len() - 1,
+                format!("formatted the code; wrote {}", map::PAGE),
+            );
+            write(out, &(said.join("\n") + "\n"))?;
+            Ok(CLEAN)
+        }
+        ["new", "endpoint", ..] => Err(usage(
+            "new endpoint needs <domain> <domain>_<verb> --plan <file.md> --row <id>",
+        )),
         ["map", flags @ ..] if flags.iter().all(|f| *f == "--check") => {
             let root = find_root(root, cwd)?;
             let page = map::build(&Workspace::load(&root)?)?;
@@ -203,6 +238,48 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             other.join(" ")
         ))),
     }
+}
+
+fn endpoint_flags<'a>(
+    domain: &'a str,
+    name: &'a str,
+    flags: &[&'a str],
+) -> Result<scaffold::endpoint::Wanted<'a>, Broken> {
+    let (mut plan, mut row, mut path, mut post) = (None, None, None, false);
+    let mut at = 0;
+    while at < flags.len() {
+        let value = || {
+            flags
+                .get(at + 1)
+                .copied()
+                .ok_or_else(|| usage(&format!("{} needs a value", flags[at])))
+        };
+        match flags[at] {
+            "--plan" => plan = Some(value()?),
+            "--row" => row = Some(value()?),
+            "--path" => path = Some(value()?),
+            "--post" => {
+                post = true;
+                at += 1;
+                continue;
+            }
+            other => return Err(usage(&format!("{other:?} is not a new endpoint flag"))),
+        }
+        at += 2;
+    }
+    let (Some(plan), Some(row)) = (plan, row) else {
+        return Err(usage(
+            "new endpoint needs --plan <file.md> --row <id>: the plan row that says when an AI may call it",
+        ));
+    };
+    Ok(scaffold::endpoint::Wanted {
+        domain,
+        name,
+        post,
+        path,
+        plan,
+        row,
+    })
 }
 
 fn check_flags(flags: &[&str]) -> Result<(Selection, Format), Broken> {

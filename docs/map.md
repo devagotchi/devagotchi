@@ -37,7 +37,7 @@ come last.
 | [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 5 | 0 |
 | [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 3 | 0 |
 | [`tests`](../engine/hub/src/tests/mod.rs) | Checks over the hub's own source, across domains: the compiler-shaped walker (`sources`) the convention tests share. | 0 | 0 | 0 | 1 |
-| [`web`](../engine/hub/src/web/mod.rs) | The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`). | 0 | 0 | 6 | 12 |
+| [`web`](../engine/hub/src/web/mod.rs) | The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`). | 0 | 0 | 6 | 12 |
 
 ## agenticff
 
@@ -291,9 +291,9 @@ Checks over the hub's own source, across domains: the compiler-shaped walker (`s
 
 ## web (wiring)
 
-The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`).
+The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`).
 
-- Files: `app/`, `assets/`, `hub.css`, `mod.rs`, `pages.rs`, `pages/`, `routes.rs`, `style/`, `tests/`, `ui_build/`
+- Files: `app/`, `assets/`, `http.rs`, `hub.css`, `mod.rs`, `pages.rs`, `pages/`, `routes.rs`, `style/`, `tests/`, `ui_build/`
 - Endpoints: none
 - MCP tools: none
 - Tables named: `accounts`, `identities`, `links`, `passkeys`, `sessions`, `tenants`

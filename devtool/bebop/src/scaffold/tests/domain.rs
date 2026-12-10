@@ -5,7 +5,7 @@
 
 use std::fs;
 
-use super::*;
+use crate::scaffold::*;
 
 const LIB: &str = "//! The hub.\n\npub mod api;\nmod catalog;\n#[cfg(test)]\nmod test_keys;\nmod web;\n\nfn main() {}\n";
 const TEST: &str = "/// Prefixes.\nconst DOMAIN_PREFIXES: &[(&str, &[&str])] = &[\n    (\"catalog\", &[\"catalog_\"]),\n];\n\nfn after() {}\n";
