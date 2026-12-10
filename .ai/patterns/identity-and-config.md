@@ -26,6 +26,22 @@ terminals through the device grant. The owner configures the hub in one of two p
 The objective is the hub-settings plan's: a person running a hub never edits a file or an
 environment variable to configure it (`.ai/dev/plans/hub-settings.md`, Objective).
 
+## The three postures (ADR 0006)
+
+One identity module, set per installation
+([ADR 0006](../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md)):
+
+| Posture | Sign-in | Accounts |
+|---|---|---|
+| Standalone (default) | The hub's own: password, passkey, email link, the providers the owner adds | The hub's own |
+| Joined | The same, plus "Continue with Shippin", which links a Shippin ID | The hub's own, linkable |
+| Shippin-managed | "Continue with Shippin" only, for activated Shippin IDs; the owner keeps a passkey | The hub's own, one per Shippin ID |
+
+Rules: Nomen is the only identity provider and the hub never becomes one for another app; the
+hub stays the authorization server for its own API, so its tokens are its own; an AI acts for a
+person, is recorded with them, and stops when they are disabled; every identity row is in
+Postgres under row-level security. The tasks are in [the identity plan](../dev/plans/identity.md).
+
 ## Exemplar
 
 All ranges below were re-read at main 2b3feec.
