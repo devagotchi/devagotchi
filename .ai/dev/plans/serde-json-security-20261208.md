@@ -27,5 +27,7 @@ passed 52 tests, and the hub library suite passed 878 tests. The hosted matrix a
 
 ## Delivery
 
-Implementation: complete. Validation: cargo deny (all four) and focused suites passed locally on
-the branch with main merged in; hosted checks pending. Push: pending. PR: #360. Main: not_verified.
+Implementation: complete. Validation: on the branch with main merged in (2026-12-10), cargo deny
+passed all four categories locally; the local build was stopped by the system for low memory before
+any suite ran, so CI is the gate for the build and the suites (the focused suites above passed on
+2026-12-08, before serde 1.0.230). Push: d5dadb47. PR: #360. Main: not_verified.
