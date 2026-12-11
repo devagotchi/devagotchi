@@ -28,6 +28,14 @@ install, not a production promotion. The gap that is still open is in
   many succeeded, the AI apps you connected, calls by tool, your machines and where each is,
   and a live feed of each call, read again every five seconds.
 
+### What a hosted edition may ask the hub for billing (increment 379)
+
+- `extensions::HubHandle` lends an edition the person signed in and their tenant, the hub's
+  store (for the edition's own tables), its vault (a secret sealed with the hub's own key for one
+  name, never answered to a browser) and its plans, with `set_plan` to put a tenant on one as a
+  payment does. `Extensions::with_migrations` makes an edition's own tables at start, after the
+  hub's, under their own history. The cloud edition's billing (Stripe and PayPal) builds on them.
+
 ### The operator console, and the app's navigation (increment 377)
 
 - The app now has navigation: every page shows the domains you may see, built from each

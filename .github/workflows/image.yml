@@ -256,3 +256,31 @@ jobs:
           tag="$(jq -r '.tags[0]' <<< "$DOCKER_METADATA_OUTPUT_JSON")"
           docker pull --platform linux/amd64 "$tag"
           docker run --rm --platform linux/amd64 "$tag" --version
+
+  # The hosted edition (devagotchi/devagotchi-cloud) follows core's main: told here that main's
+  # image is published, it pins this commit within minutes instead of at its next schedule (its
+  # follow-core.yml; GitHub's schedules are late and sometimes skipped). Telling another
+  # repository needs a token GitHub's own cannot be: CLOUD_FOLLOW_TOKEN, a fine-grained token
+  # with Actions: write on devagotchi-cloud alone, set by the operator. Without it this step says
+  # so and the cloud follows on its schedule; it never fails the image.
+  hosted:
+    name: tell the hosted edition
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Start the cloud's follow-core
+        env:
+          GH_TOKEN: ${{ secrets.CLOUD_FOLLOW_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "No CLOUD_FOLLOW_TOKEN: the hosted edition follows on its own schedule." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh workflow run follow-core.yml -R devagotchi/devagotchi-cloud; then
+            echo "The hosted edition was told: it follows ${GITHUB_SHA::7} now." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::The hosted edition could not be told (the token's access?); it follows on its schedule."
+          fi
