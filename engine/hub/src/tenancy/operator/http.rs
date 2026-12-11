@@ -1,7 +1,8 @@
 //! The operator's usage as a typed endpoint (`.ai/patterns/api.md`, increment 362):
 //! [`TENANCY_USAGE_GET`], what every tenant used, for a hosted hub's operator alone; anyone else
 //! gets `not_found`, as the operator's pages answer. [`usage_of`] gathers the answer for it, for
-//! `/operator/usage` (`tenancy/web/usage.rs`) and for an edition (`HubHandle::usage`).
+//! `/operator/usage` (`tenancy/web/usage.rs`) and for an edition (`HubHandle::usage`). The
+//! operator console's endpoints (`tenancy/console/http.rs`) join [`ENDPOINTS`].
 
 use axum::{
     Json, Router,
@@ -16,6 +17,7 @@ use serde_json::json;
 use super::model::{USAGE_PATH, UsageAnswer, UsageQuery};
 use super::service;
 use crate::AppState;
+use crate::tenancy::console::http as console;
 
 /// What the endpoint answers with, each with its `next`.
 const REFUSALS: &[&str] = &["not_found", "not_from_this_hub", "invalid_request"];
@@ -35,7 +37,16 @@ pub const TENANCY_USAGE_GET: Endpoint = Endpoint {
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[TENANCY_USAGE_GET];
+/// The operator console's (`tenancy/console/http.rs`) are listed here, so one `tenancy` client
+/// carries them.
+pub const ENDPOINTS: &[Endpoint] = &[
+    TENANCY_USAGE_GET,
+    console::TENANCY_CONSOLE_GET,
+    console::TENANCY_ADMIT,
+    console::TENANCY_PLAN_SET,
+    console::TENANCY_ROLE_LINK_MAKE,
+    console::TENANCY_ROLE_REMOVE,
+];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
@@ -158,5 +169,7 @@ pub async fn tenancy_usage_get(
 }
 
 pub(crate) fn routes() -> Router<AppState> {
-    Router::new().route(TENANCY_USAGE_GET.path, get(tenancy_usage_get))
+    Router::new()
+        .route(TENANCY_USAGE_GET.path, get(tenancy_usage_get))
+        .merge(console::routes())
 }

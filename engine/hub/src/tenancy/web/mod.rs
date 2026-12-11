@@ -15,7 +15,7 @@ use crate::AppState;
 
 pub(crate) mod address;
 pub(crate) mod analytics;
-mod grant;
+pub(crate) mod grant;
 pub(crate) mod hosted;
 pub(crate) mod operator;
 pub(crate) mod orgs;

@@ -34,7 +34,7 @@
   },
   "operator": {
     "title": "Operator",
-    "account_link": "You run this hub: let people in and set their plans on the [operator page](/operator).",
+    "account_link": "You help run this hub: its customers, their plans and its staff are on the [operator console](/tenancy/customers).",
     "status_open": "Sign-up is **open**: everyone who connects is let in at once.",
     "status_early_access": "Sign-up is **early access**: everyone who connects waits here until you let them in.",
     "how_to_change": "To change it, set `early_access.mode` in the site's `site.json` to `open` or `early_access`, then run `hub-up.sh --site DIR --site-only`. Once it is open, people waiting are let in on their next request; nobody already in is ever put back.",

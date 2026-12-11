@@ -263,6 +263,22 @@ export type Scope =
 /**  Ask the person to approve risky steps. */
 "approvals";
 
+/**
+ *  `GET /api/v1/identity/session`: who the browser is signed in as, and which of the hub's own
+ *  pages their navigation shows them (the app shell, `ui/src/routes/(app)/+layout.svelte`).
+ */
+export type SessionAnswer = {
+	signed_in: boolean,
+	/**  The name they gave, if any. */
+	name: string | null,
+	/**  On a hosted hub's staff: the operator console is theirs to see. */
+	staff: boolean,
+	/**  An operator: they change what the console shows. */
+	operator: boolean,
+	/**  The hub's owner or an operator: the hub's settings are theirs. */
+	settings: boolean,
+};
+
 /**  The connection lengths offered, in hours, and the one chosen to start with. */
 export type SessionHours = {
 	offered: number[],
@@ -278,6 +294,14 @@ export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   path: "/api/v1/identity/consent",
   refusals: ["not_found", "client_unknown", "redirect_unregistered", "unsupported_response_type", "invalid_request", "invalid_target", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "consent: only the person lets an AI app act for them" },
+};
+/** `GET /api/v1/identity/session` */
+export const identitySessionGet: Endpoint<void, SessionAnswer> = {
+  name: "identity_session_get",
+  method: "GET",
+  path: "/api/v1/identity/session",
+  refusals: [],
+  ai: { kind: "person_only", why: "sign-in: it says who the browser itself is signed in as" },
 };
 /** `GET /api/v1/identity/move-guest` */
 export const identityMoveGuestPreview: Endpoint<void, MoveGuestPreview> = {

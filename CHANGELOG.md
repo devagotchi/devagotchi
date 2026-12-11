@@ -24,6 +24,18 @@ install, not a production promotion. The gap that is still open is in
   payment does. `Extensions::with_migrations` makes an edition's own tables at start, after the
   hub's, under their own history. The cloud edition's billing (Stripe and PayPal) builds on them.
 
+### The operator console, and the app's navigation (increment 377)
+
+- The app now has navigation: every page shows the domains you may see, built from each
+  domain's folder, who is signed in, your account and, for the owner or an operator, the hub's
+  settings. The hub's staff alone see **Operator**.
+- The operator console (`/tenancy/customers`, `/tenancy/staff`), in the app's design system:
+  every customer, those waiting first, with their plan and how it is held; let one in, or put
+  them on a plan, comped for a cohort until a day (friends and family). Who is on the staff, a
+  one-time staff or operator link to send, and taking a role away. Staff see it all and are told
+  a change needs an operator.
+- The account page and the role link now lead to the console.
+
 ### Staff roles: your own account runs the service (increment 376)
 
 - A hosted hub's staff are accounts holding a role: **operator** (the operator page, its changes

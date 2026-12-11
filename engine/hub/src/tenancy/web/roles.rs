@@ -335,7 +335,8 @@ pub async fn take(
     {
         Ok(role) => {
             state.hub.config.know_role(&subject.id, role, true);
-            see_other("/operator", &[])
+            // The operator console (`ui/src/routes/(app)/tenancy/`).
+            see_other("/tenancy/customers", &[])
         }
         Err(error) if error.code == "invalid_link" => pages::message(
             StatusCode::CONFLICT,

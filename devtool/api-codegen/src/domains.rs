@@ -39,6 +39,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::identity;
             Ok(Registry::default()
                 .register::<identity::AuthorizeQuery>()
+                .register::<identity::SessionAnswer>()
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
                 .register::<identity::MoveGuestConfirm>()
@@ -99,7 +100,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::tenancy;
             Ok(Registry::default()
                 .register::<tenancy::UsageQuery>()
-                .register::<tenancy::UsageAnswer>())
+                .register::<tenancy::UsageAnswer>()
+                .register::<tenancy::ConsoleAnswer>()
+                .register::<tenancy::AdmitIn>()
+                .register::<tenancy::PlanSet>()
+                .register::<tenancy::RoleLinkIn>()
+                .register::<tenancy::RoleLinkMade>()
+                .register::<tenancy::RoleRemoveIn>())
         }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \

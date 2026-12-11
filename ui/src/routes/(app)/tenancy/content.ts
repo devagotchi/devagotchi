@@ -1,0 +1,111 @@
+// Every word the operator console (/tenancy/customers, /tenancy/staff) shows (ui.md U8). The
+// customers, their plans, the staff and the links are the engine's (`tenancy_console_get`,
+// `tenancy_admit`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove`); these
+// are the words around them. `refusals` is checked against the codes those endpoints declare.
+
+const when = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+
+export const content = {
+  title: "Operator",
+  intro: "Run this hub as a service: who is in, on which plan, and who helps you run it.",
+  loading: "Reading the console…",
+  refusedTitle: "The console could not be read",
+  changeRefused: "That was not changed",
+  retry: "Try again",
+  goNext: "Go there",
+  staffOnly: {
+    title: "You see this as staff",
+    body: "You can see everything here. Changing it needs an operator.",
+  },
+  /** Unix seconds, as the engine keeps them. */
+  time: (secs: number) => `${when.format(new Date(secs * 1000))} UTC`,
+  signUp: {
+    open: "Sign-up is open: a new customer is in at once.",
+    early_access: "Sign-up is early access: a new customer waits until you let them in.",
+  } as Record<string, string>,
+  customers: {
+    title: "Customers",
+    caption: "Every customer, those waiting first",
+    columns: {
+      who: "Customer",
+      status: "Status",
+      plan: "Plan",
+      signIns: "Signs in with",
+      active: "Last active",
+      actions: "",
+    },
+    waiting: "Waiting",
+    in: "In",
+    secured: "Secured",
+    notSecured: "Not secured",
+    noSignIns: "Password only",
+    defaultPlan: "Default plan",
+    basis: { standard: "Standard", comped: "Comped", paid: "Paid" } as Record<string, string>,
+    cohort: (cohort: string) => `for ${cohort}`,
+    until: (at: string) => `until ${at}`,
+    never: "Not yet",
+    madeBy: (app: string) => `joined through ${app}`,
+    letIn: "Let in",
+    letInLabel: (tenant: string) => `Let ${tenant} in`,
+    letting: "Letting in…",
+    change: "Change plan",
+    changeLabel: (tenant: string) => `Change ${tenant}'s plan`,
+    empty: {
+      title: "No customers yet",
+      body: "When someone signs up or connects an AI app, they are listed here.",
+    },
+  },
+  plan: {
+    title: (tenant: string) => `Plan for ${tenant}`,
+    description: "Comp a friend or family member on a paid plan, for a cohort, until a day you choose.",
+    plan: "Plan",
+    basis: "How it is held",
+    cohort: "Cohort",
+    cohortHint: "Who it is for, such as friends or family. Usage is grouped by it.",
+    ends: "Ends on",
+    endsHint: "YYYY-MM-DD. Only a comped plan ends; leave it empty for no end.",
+    note: "Note",
+    save: "Save plan",
+    saving: "Saving…",
+    cancel: "Cancel",
+    close: "Close",
+  },
+  staff: {
+    title: "Staff",
+    caption: "Everyone who helps run this hub",
+    columns: { who: "Account", role: "Role", by: "Given by", since: "Since", actions: "" },
+    roles: { operator: "Operator", staff: "Staff" } as Record<string, string>,
+    you: "you",
+    server: "the server",
+    remove: "Take away",
+    removeLabel: (name: string, role: string) => `Take the ${role} role from ${name}`,
+    removing: "Taking away…",
+    empty: {
+      title: "Nobody holds a role yet",
+      body: "Make a link below and send it to the person who should help you.",
+    },
+  },
+  invite: {
+    title: "Add someone to the staff",
+    description:
+      "A one-time link: they open it signed in to their own account, and the role is theirs. They keep their own space.",
+    staff: "Make a staff link",
+    operator: "Make an operator link",
+    making: "Making…",
+    made: (role: string, minutes: number) => `A ${role} link. It works once, for ${minutes} minutes.`,
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Copy it by hand; the text is selected",
+  },
+  /** What each refusal the console's endpoints declare says, and its button. */
+  refusals: {
+    not_found: { title: "Not here", action: "Go to your account" },
+    not_from_this_hub: { title: "Only from this hub's own pages", action: "Open the console" },
+    invalid_request: { title: "That was not understood", action: "Try again" },
+    needs_operator: { title: "Only an operator can change this", action: "Back to the console" },
+    unknown_plan: { title: "That plan is not offered", action: "Try again" },
+    unknown_tenant: { title: "No such customer", action: "Read the console again" },
+    invalid_grant: { title: "That plan cannot be held that way", action: "Try again" },
+  } as Record<string, { title: string; action: string }>,
+  paths: { customers: "/tenancy/customers", staff: "/tenancy/staff" },
+};
