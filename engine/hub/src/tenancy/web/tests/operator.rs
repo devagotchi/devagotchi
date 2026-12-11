@@ -15,7 +15,11 @@ use crate::{
 
 /// A site directory under `dir`: the built-in site, or `base`'s, with `edit` applied to its
 /// site.json.
-fn site_dir(dir: &Path, base: Option<&Path>, edit: impl FnOnce(&mut Value)) -> std::path::PathBuf {
+pub(crate) fn site_dir(
+    dir: &Path,
+    base: Option<&Path>,
+    edit: impl FnOnce(&mut Value),
+) -> std::path::PathBuf {
     let site = dir.join("site");
     std::fs::create_dir_all(&site).unwrap();
     let mut value: Value = match base {

@@ -16,6 +16,13 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### What a hosted edition may ask the hub for billing (increment 379)
+
+- `extensions::HubHandle` lends an edition the person signed in and their tenant, the hub's
+  store (for the edition's own tables), its vault (a secret sealed with the hub's own key for one
+  name, never answered to a browser) and its plans, with `set_plan` to put a tenant on one as a
+  payment does. The cloud edition's billing (Stripe and PayPal) builds on them.
+
 ### Staff roles: your own account runs the service (increment 376)
 
 - A hosted hub's staff are accounts holding a role: **operator** (the operator page, its changes
