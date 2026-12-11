@@ -37,6 +37,22 @@ use devagotchi_contracts::{BridgeError, BridgeResult};
 use sha2::{Digest, Sha256};
 
 pub(crate) use http::page_leading_to;
+
+/// The home dashboard's page (`ui/src/routes/(app)/home/`).
+pub const HOME_PATH: &str = "/home";
+
+/// Where a signed-in person lands: their home dashboard when this hub's UI build has it, else
+/// their account page.
+pub(crate) fn landing(state: &crate::AppState) -> &'static str {
+    landing_in(state.hub.ui.as_deref())
+}
+
+/// [`landing`], for the build `ui` (none on a hub built without the UI).
+pub(crate) fn landing_in(ui: Option<&UiBuild>) -> &'static str {
+    let home = ui.is_some_and(|ui| ui.find(HOME_PATH).is_some());
+    if home { HOME_PATH } else { "/account" }
+}
+
 pub use http::serve;
 
 /// The environment variable that names the UI's build over the config's.

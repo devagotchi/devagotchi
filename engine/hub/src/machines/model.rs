@@ -48,3 +48,51 @@ pub struct MachineReady {
     /// What to do now; `null` once it is online.
     pub next: Option<String>,
 }
+
+/// `GET /api/v1/machines`: the person's machines and where each is now, the MCP tool
+/// `machines`' own answer, for the home dashboard (`ui/src/routes/(app)/home/`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MachinesAnswer {
+    pub machines: Vec<MachineRow>,
+}
+
+/// One machine, as the dashboard shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MachineRow {
+    /// The name to pass as `machine` to the machine tools.
+    pub name: String,
+    /// `local` (a broker on the hub's own host) or `linked` (a machine that dials in).
+    pub kind: String,
+    /// `online`, `link_up_broker_silent`, `offline`, `not_enrolled` or `revoked`.
+    pub status: String,
+    /// When it joined, in Unix seconds (linked machines).
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
+    pub enrolled_at: Option<u64>,
+    /// The person added it themself: only they reach it, and they can revoke it.
+    pub owned: bool,
+    /// The build it runs, as its link said.
+    pub build: Option<String>,
+    /// An update running on it, or how the last one failed.
+    pub update: Option<String>,
+    /// Why it is not online, and what to do.
+    pub note: Option<String>,
+    pub next: Option<String>,
+}
+
+impl From<crate::mcp::schema::Machine> for MachineRow {
+    fn from(machine: crate::mcp::schema::Machine) -> Self {
+        Self {
+            name: machine.name,
+            kind: machine.kind.to_string(),
+            status: machine.status.to_string(),
+            enrolled_at: machine.enrolled_at,
+            owned: machine.owned,
+            build: machine.build,
+            update: machine.update,
+            note: machine.note.map(str::to_string),
+            next: machine.next.map(str::to_string),
+        }
+    }
+}

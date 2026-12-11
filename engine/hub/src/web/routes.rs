@@ -5,6 +5,7 @@
 use super::{
     pages::{self, Viewer},
     safe_return_to,
+    ui_build::landing,
 };
 use crate::{
     AppState,
@@ -43,7 +44,7 @@ pub fn router(hub_authorization: bool, customer_pages: bool) -> Router<AppState>
         .route("/auth/logout", post(logout))
         .route("/auth/password/set", post(set_password))
         .route("/api/v1/me", get(me))
-        .route("/assets/hub.css", get(css))
+        .route("/assets/hub.css", get(super::style::css))
         // The phone control app's frame and home (`app/`).
         .merge(super::app::routes())
         .merge(crate::tenancy::web::people_routes(customer_pages))
@@ -179,7 +180,7 @@ async fn nomen_who(state: &AppState, web: &WebLogin, headers: &HeaderMap) -> Who
 
 /// `/`: the landing page. A hub that can be claimed offers only the claim; otherwise it says
 /// what the site's product is and where AIs connect, and offers one Sign in instead of
-/// sending a stranger straight to an identity provider. Signed in, it is your account.
+/// sending a stranger straight to an identity provider. Signed in: [`landing`].
 async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let public_url = state.hub.config.public_url.clone();
     if let Some(hub) = &state.passkeys
@@ -187,7 +188,7 @@ async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
     {
         // A hosted hub is never claimed: its page gets people started.
         return if hub.signed_in(&headers).await {
-            see_other("/account", &[])
+            see_other(landing(&state), &[])
         } else {
             pages::home(pages::Front::Hosted, &public_url)
         };
@@ -195,48 +196,18 @@ async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
     if let Some(hub) = &state.passkeys {
         return match hub.claimable().await {
             Ok(true) => pages::home(pages::Front::Unclaimed, &public_url),
-            Ok(false) if signed_in(&state, &headers).await => see_other("/account", &[]),
+            Ok(false) if signed_in(&state, &headers).await => see_other(landing(&state), &[]),
             Ok(false) => pages::home(pages::Front::Passkeys, &public_url),
             Err(()) => unavailable(),
         };
     }
     if signed_in(&state, &headers).await {
-        see_other("/account", &[])
+        see_other(landing(&state), &[])
     } else if state.web.is_some() {
         pages::home(pages::Front::Nomen, &public_url)
     } else {
         see_other("/docs", &[])
     }
-}
-
-/// The site's stylesheet. Revalidated on every use (a `304` while it is the same), so a
-/// site read again restyles every page at once.
-async fn css(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let site = state.hub.config.site();
-    let etag = site.stylesheet_etag();
-    let current = headers
-        .get(header::IF_NONE_MATCH)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|value| value.split(',').any(|tag| tag.trim() == etag));
-    let mut response = if current {
-        StatusCode::NOT_MODIFIED.into_response()
-    } else {
-        site.stylesheet().to_string().into_response()
-    };
-    let headers = response.headers_mut();
-    headers.insert(
-        header::CONTENT_TYPE,
-        HeaderValue::from_static("text/css; charset=utf-8"),
-    );
-    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
-    if let Ok(value) = HeaderValue::from_str(etag) {
-        headers.insert(header::ETAG, value);
-    }
-    headers.insert(
-        header::X_CONTENT_TYPE_OPTIONS,
-        HeaderValue::from_static("nosniff"),
-    );
-    response
 }
 
 async fn login(

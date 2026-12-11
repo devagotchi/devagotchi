@@ -29,7 +29,9 @@ pub(crate) async fn run(
     config.extensions = extensions;
     let url = store::postgres_url(config.storage_url())?;
     let schema = store::schema_for(config.storage_schema());
-    let board_store = store::open_in(&url, schema.as_deref()).await?;
+    // The hub's tables, AgenticFF's, and an edition's own (`Extensions::with_migrations`).
+    let board_store =
+        store::open_with(&url, schema.as_deref(), &config.extensions.migrations).await?;
     let config = Arc::new(config);
     // The running hub follows its site directory: a change is served without a restart,
     // and one that does not check out is refused while the site it had stays.

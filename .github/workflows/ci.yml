@@ -191,8 +191,9 @@ jobs:
         os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15", "macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     # The journey's two installs and its tools add minutes to every leg; Arm64 Windows and
-    # Intel macOS are the slowest runners.
-    timeout-minutes: 60
+    # Intel macOS are the slowest runners, and Intel macOS also compiles PostgreSQL (Homebrew
+    # has no Intel bottles since September 2026; tests/throwaway_postgres.sh).
+    timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 100 || 60 }}
     env:
       # Every hub these probes start keeps accounts and boards in Postgres (docs/adr/0001),
       # and a database holds one hub (migration 0007): a throwaway server on Linux

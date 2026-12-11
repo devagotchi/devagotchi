@@ -30,6 +30,21 @@ pub async fn open_in(url: &str, schema: Option<&str>) -> BridgeResult<Store> {
     Store::open_in(url, schema, &DATABASE).await
 }
 
+/// [`open_in`], and then an edition's own tables (`extensions::Extensions::with_migrations`),
+/// each under its own history table, after the hub's and AgenticFF's.
+pub async fn open_with(
+    url: &str,
+    schema: Option<&str>,
+    edition: &[&'static Migrator],
+) -> BridgeResult<Store> {
+    let all: Vec<&Migrator> = DATABASE
+        .iter()
+        .copied()
+        .chain(edition.iter().copied())
+        .collect();
+    Store::open_in(url, schema, &all).await
+}
+
 /// The hub's Postgres: the environment's URL (`DEVAGOTCHI_HUB_STORAGE_URL`), else the one its
 /// config names.
 pub(crate) fn postgres_url(configured: Option<&str>) -> BridgeResult<String> {
