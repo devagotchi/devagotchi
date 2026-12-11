@@ -6,6 +6,7 @@ use crate::{
     mcp::tools::AccessCaller,
 };
 use devagotchi_contracts::StartInput;
+use rmcp::{RoleServer, service::RequestContext};
 
 impl Hub {
     pub(crate) async fn send_for_request(
@@ -20,6 +21,11 @@ impl Hub {
             .get::<http::request::Parts>()
             .and_then(|p| p.extensions.get::<BearerVerifier>())
             .is_some_and(|v| v.accounts.is_some());
+        // A person on a machine their own account added: directly, as from its terminal
+        // (`person_on_own_machine`, below); everyone and everything else through grants, below.
+        if account_backed && self.person_on_own_machine(route, context).await {
+            return self.send_hinted(route, body).await;
+        }
         match (route, body) {
             (
                 route,
@@ -167,5 +173,37 @@ impl Hub {
             )
             .await?;
         Ok(output)
+    }
+}
+
+// A person on their own machine (operator, 2026-12-11: "Claude acts as you on machines you
+// own: no agent setup, no separate access request. Exactly like Desktop Commander"). Someone
+// signed in, or an AI app they approved on the connect screen and bound to no registered
+// agent, calling a machine their own account added, reaches it directly, as they would from
+// its own terminal. What the person let the app do is checked before any tool runs
+// (`mcp::handler`, the connect screen's switches), and every call is audited (`Hub::call`).
+// A registered agent, an API key, an organisation's session, or a machine someone else added
+// still goes through grants (`machines::access`).
+impl Hub {
+    /// Whether this call is a person's on a machine their own account added, live.
+    pub(crate) async fn person_on_own_machine(
+        &self,
+        route: &Route,
+        context: &RequestContext<RoleServer>,
+    ) -> bool {
+        let Route::Link(device) = route else {
+            return false;
+        };
+        let Ok(subject) = self.subject(context) else {
+            return false;
+        };
+        if subject.agent.is_some() || subject.org.is_some() || subject.via == "key" {
+            return false;
+        }
+        matches!(
+            self.links.device(device).await,
+            Ok(Some(found))
+                if found.owner.as_deref() == Some(subject.id.as_str()) && found.revoked_at.is_none()
+        )
     }
 }
