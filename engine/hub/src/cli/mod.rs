@@ -9,7 +9,7 @@ use devagotchi_contracts::{BridgeError, BridgeResult};
 
 use crate::{config, extensions, identity, machines, notify, ops, ops::audit::Audit, site, store};
 
-pub(crate) const USAGE: &str = "Usage:\n  devagotchi hub serve --state-dir ABS_PATH --config ABS_JSON\n  devagotchi hub enroll --state-dir ABS_PATH [--config ABS_JSON] --device NAME\n  devagotchi hub revoke --state-dir ABS_PATH [--config ABS_JSON] --device NAME\n  devagotchi hub devices --state-dir ABS_PATH [--config ABS_JSON]\n  devagotchi hub owner --state-dir ABS_PATH --config ABS_JSON [--name NAME] [--replace]\n  devagotchi hub set-password --state-dir ABS_PATH --config ABS_JSON --account ID --email ADDRESS --password-stdin\n  devagotchi hub test-accounts --state-dir ABS_PATH --config ABS_JSON [--admin-email ADDRESS] [--user-email ADDRESS]\n  devagotchi hub connect-nomen --state-dir ABS_PATH --config ABS_JSON --issuer URL --client-id ID --project ID\n  devagotchi hub check-site ABS_DIR\n  devagotchi hub check-mail --config ABS_JSON [--to ADDRESS]\n  devagotchi hub analytics-resend --config ABS_JSON\n  devagotchi board <command> …            the agents' board in this project (board --help)\n\nserve starts the bastion: an authenticated Streamable HTTP MCP endpoint at /mcp that routes\nrun and the operation, file, process, settings and read_url tools to machines by name. It answers\nwhoami, get_recent_tool_calls, get_usage_stats and the lexicon's tools (dictionary_get,\nlexicon_resolve, lexicon_propose, lexicon_review, lexicon_handoff) itself, and serves /healthz,\nRFC 9728 protected-resource metadata, and /link where machines' `devagotchi link` connects out.\nWith a `web` section, people sign in with Shippin at /account to see their machines;\n/api/v1/me returns the same view for a session or a bearer token. Put it behind the edge for TLS.\n\nenroll prints a one-time code (15 minutes) that binds one machine's key to NAME;\nrevoke cuts that machine off within seconds; devices lists enrolled machines. All three\nuse the hub's Postgres: the storage --config names, or DEVAGOTCHI_HUB_STORAGE_URL.\n\nowner (auth.mode hub) prints a one-time link (15 minutes) that makes the owner's passkey:\nthe first time it makes the owner's account, with the config's owner id if it names one;\nagain, it adds a passkey to the owner and ends the owner's other sessions; with --replace the\nlink also removes every other passkey of the owner (to take the account back).\n\nset-password (auth.mode hub) sets or replaces the local password of an existing account ID, for\nthe login address --email names (not a mailbox it proves). Run it on the hub's host with the hub's\nconfig and state, and pipe one UTF-8 password (8 to 4096 bytes) to stdin with --password-stdin:\nnever an argument, never typed into a terminal. An address another account uses is refused. The\naccount's browser sessions end; its passkeys, sign-ins and AI connections stay. No account is made.\n\ntest-accounts (auth.mode hub) gives two logins to develop and test with: admin, the hub's owner\n(made if there is none), and user, an ordinary account (made if there is none), at\nadmin@devagotchi.test and user@devagotchi.test unless named (.test reaches no mailbox). Each run\nprints two new passwords to stdout, once; the old ones stop working and the user's sessions end.\n\nconnect-nomen joins this hub to a Nomen with its owner's approval: it shows a code to confirm\non any device through the devagotchi-cli app (--client-id) of the hub's Nomen project (--project),\nthen adds the hub's own apps to that project (the key Nomen makes is written to the state\ndirectory, owner-only, and nowhere else), sets auth, owner and web in the config, and keeps a\ncopy of the old one. --issuer is that Nomen's https URL; there is no built-in one.\n\ncheck-site reads and checks a site directory (engine/hub/README.md, \"The site\") as serve would, and\nsays what is wrong and where; serve follows its site.dir and serves a change once it checks out.\n\ncheck-mail (auth.mode hub) connects to auth.email's mail server as serve would, negotiates TLS and\nsigns in as its user, sending nothing; with --to it also sends one email that says this hub's mail\nworks, to read in that mailbox. It prints the server's refusal and never the password; the running\nhub reports the same in /healthz under mail.\n\nanalytics-resend marks every board event in the hub's Postgres to be sent to ClickHouse again,\nas after a ClickHouse that lost its data: the running hub sends them, and ClickHouse keeps one\nrow per event. /healthz reports the export under analytics.";
+pub(crate) const USAGE: &str = "Usage:\n  devagotchi hub serve --state-dir ABS_PATH --config ABS_JSON\n  devagotchi hub enroll --state-dir ABS_PATH [--config ABS_JSON] --device NAME\n  devagotchi hub revoke --state-dir ABS_PATH [--config ABS_JSON] --device NAME\n  devagotchi hub devices --state-dir ABS_PATH [--config ABS_JSON]\n  devagotchi hub owner --state-dir ABS_PATH --config ABS_JSON [--name NAME] [--replace]\n  devagotchi hub role-link --state-dir ABS_PATH --config ABS_JSON [--role operator|staff]\n  devagotchi hub set-password --state-dir ABS_PATH --config ABS_JSON --account ID --email ADDRESS --password-stdin\n  devagotchi hub test-accounts --state-dir ABS_PATH --config ABS_JSON [--admin-email ADDRESS] [--user-email ADDRESS]\n  devagotchi hub connect-nomen --state-dir ABS_PATH --config ABS_JSON --issuer URL --client-id ID --project ID\n  devagotchi hub check-site ABS_DIR\n  devagotchi hub check-mail --config ABS_JSON [--to ADDRESS]\n  devagotchi hub analytics-resend --config ABS_JSON\n  devagotchi board <command> …            the agents' board in this project (board --help)\n\nserve starts the bastion: an authenticated Streamable HTTP MCP endpoint at /mcp that routes\nrun and the operation, file, process, settings and read_url tools to machines by name. It answers\nwhoami, get_recent_tool_calls, get_usage_stats and the lexicon's tools (dictionary_get,\nlexicon_resolve, lexicon_propose, lexicon_review, lexicon_handoff) itself, and serves /healthz,\nRFC 9728 protected-resource metadata, and /link where machines' `devagotchi link` connects out.\nWith a `web` section, people sign in with Shippin at /account to see their machines;\n/api/v1/me returns the same view for a session or a bearer token. Put it behind the edge for TLS.\n\nenroll prints a one-time code (15 minutes) that binds one machine's key to NAME;\nrevoke cuts that machine off within seconds; devices lists enrolled machines. All three\nuse the hub's Postgres: the storage --config names, or DEVAGOTCHI_HUB_STORAGE_URL.\n\nowner (auth.mode hub) prints a one-time link (15 minutes) that makes the owner's passkey:\nthe first time it makes the owner's account, with the config's owner id if it names one;\nagain, it adds a passkey to the owner and ends the owner's other sessions; with --replace the\nlink also removes every other passkey of the owner (to take the account back).\n\nrole-link (a hosted hub) prints a one-time link (15 minutes) that gives a staff role, operator unless\n--role says staff, to the account that opens it signed in: how the first operator takes the role\nwith their own account, which keeps its own space. Later ones come from the operator page.\n\nset-password (auth.mode hub) sets or replaces the local password of an existing account ID, for\nthe login address --email names (not a mailbox it proves). Run it on the hub's host with the hub's\nconfig and state, and pipe one UTF-8 password (8 to 4096 bytes) to stdin with --password-stdin:\nnever an argument, never typed into a terminal. An address another account uses is refused. The\naccount's browser sessions end; its passkeys, sign-ins and AI connections stay. No account is made.\n\ntest-accounts (auth.mode hub) gives two logins to develop and test with: admin, the hub's owner\n(made if there is none), and user, an ordinary account (made if there is none), at\nadmin@devagotchi.test and user@devagotchi.test unless named (.test reaches no mailbox). Each run\nprints two new passwords to stdout, once; the old ones stop working and the user's sessions end.\n\nconnect-nomen joins this hub to a Nomen with its owner's approval: it shows a code to confirm\non any device through the devagotchi-cli app (--client-id) of the hub's Nomen project (--project),\nthen adds the hub's own apps to that project (the key Nomen makes is written to the state\ndirectory, owner-only, and nowhere else), sets auth, owner and web in the config, and keeps a\ncopy of the old one. --issuer is that Nomen's https URL; there is no built-in one.\n\ncheck-site reads and checks a site directory (engine/hub/README.md, \"The site\") as serve would, and\nsays what is wrong and where; serve follows its site.dir and serves a change once it checks out.\n\ncheck-mail (auth.mode hub) connects to auth.email's mail server as serve would, negotiates TLS and\nsigns in as its user, sending nothing; with --to it also sends one email that says this hub's mail\nworks, to read in that mailbox. It prints the server's refusal and never the password; the running\nhub reports the same in /healthz under mail.\n\nanalytics-resend marks every board event in the hub's Postgres to be sent to ClickHouse again,\nas after a ClickHouse that lost its data: the running hub sends them, and ClickHouse keeps one\nrow per event. /healthz reports the export under analytics.";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Command {
@@ -38,6 +38,13 @@ pub(crate) enum Command {
         name: Option<String>,
         /// The link removes every other passkey of the owner when used.
         replace: bool,
+    },
+    /// A one-time link that gives a staff role to the signed-in account that opens it, on a
+    /// hosted hub (`identity::accounts::roles`): how its first operator takes the role.
+    RoleLink {
+        state: PathBuf,
+        config: PathBuf,
+        role: identity::accounts::roles::Role,
     },
     /// One-time code that makes the first claimed account the owner. Refuses when
     /// `hub.json` already names an owner.
@@ -76,6 +83,9 @@ pub(crate) fn parse_args(args: impl IntoIterator<Item = OsString>) -> BridgeResu
     }
     if args.first().is_some_and(|a| a == "owner") {
         return identity::cli::parse_owner(args.split_off(1));
+    }
+    if args.first().is_some_and(|a| a == "role-link") {
+        return identity::cli::parse_role_link(args.split_off(1));
     }
     if args.first().is_some_and(|a| a == "set-password") {
         return identity::cli::parse_set_password(args.split_off(1));
@@ -245,6 +255,37 @@ pub(crate) fn manage(command: Command) -> BridgeResult<()> {
             device,
         } => machines::cli::revoke(&state, config.as_deref(), &device)?,
         Command::Devices { state, config } => machines::cli::devices(&state, config.as_deref())?,
+        Command::RoleLink {
+            state,
+            config,
+            role,
+        } => {
+            let config = config::read(&config)?;
+            if !config.has_accounts() || !config.hosting().is_hosted() {
+                return Err(BridgeError::new(
+                    "invalid_cli",
+                    "role-link is for a hosted hub with its own accounts (auth.mode hub, tenancy.mode multi)",
+                ));
+            }
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
+            let token = runtime.block_on(async {
+                let accounts = identity::accounts_at(&state, &config).await?;
+                accounts.issue_role_link(role, "server").await
+            })?;
+            // The link is the one secret this prints; it goes to stdout only, once.
+            println!(
+                "{}/account/role#{token}",
+                config.public_url.trim_end_matches('/')
+            );
+            eprintln!(
+                "One-time link that gives the {} role to the account that opens it, signed in; valid {} minutes, once.\nOpen it, sign in or sign up with your own account, and take the role: your account page then leads to the operator page.",
+                role.as_str(),
+                identity::accounts::LINK_TTL_SECS / 60,
+            );
+        }
         Command::Owner {
             state,
             config,

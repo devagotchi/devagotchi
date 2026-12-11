@@ -887,6 +887,9 @@ pub struct Messages {
     pub address: crate::tenancy::hosts::AddressCopy,
     /// The operator page (`tenancy/web/operator.rs`).
     pub operator: OperatorCopy,
+    /// Staff roles' words (`tenancy/web/roles.rs`), built in unless the site says them.
+    #[serde(default)]
+    pub roles: crate::tenancy::model::RolesCopy,
     /// The operator's analytics page (`ops/web/analytics.rs`).
     pub analytics: AnalyticsCopy,
     /// The operator's usage page (`ops/web/usage.rs`, `ops/analytics/model.rs`).
@@ -907,39 +910,6 @@ pub struct Messages {
     /// The app's Go to sheet (`web/pages.rs`, `assets/app.js`).
     #[serde(default)]
     pub focus: FocusCopy,
-}
-
-/// The words of the ticket page's "Assign to an agent": the field, its suggestions' heading,
-/// the button, what the page says after, and the note the agent receives.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields, default)]
-pub struct DelegateCopy {
-    pub label: String,
-    pub hint: String,
-    pub button: String,
-    pub done: String,
-    pub note: String,
-    pub invalid: String,
-}
-
-impl Default for DelegateCopy {
-    fn default() -> Self {
-        let s = |text: &str| text.to_string();
-        Self {
-            label: s("Assign to an agent"),
-            hint: s("claude, codex, grok, or your agent's name"),
-            button: s("Assign"),
-            done: s(
-                "Assigned. The agent is told on its next call, and at once if it has a webhook.",
-            ),
-            note: s(
-                "This ticket is assigned to you. Claim it with board_claim when you take it on.",
-            ),
-            invalid: s(
-                "An agent's name is lowercase letters, digits and dashes, like codex or my-agent.",
-            ),
-        }
-    }
 }
 
 /// The words of the app's Go to sheet: its button, title and the places it lists. Its sections

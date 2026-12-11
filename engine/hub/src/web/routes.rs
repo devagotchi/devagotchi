@@ -416,8 +416,8 @@ async fn account(State(state): State<AppState>, headers: HeaderMap) -> Response 
                     linked: &linked,
                     access,
                     plan: plan.as_ref().map(|plan| plan.name.as_str()),
-                    // The hosted hub's operator: the way to the operator page.
-                    operator: state.passkeys.is_some() && state.hub.config.is_operator(&subject.id),
+                    // The hosted hub's staff (operators and staff roles): the way to the operator page.
+                    operator: state.passkeys.is_some() && state.hub.config.is_staff(&subject.id),
                 },
                 &machines,
             )

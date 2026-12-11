@@ -1,10 +1,13 @@
 //! `/operator`: where a hosted hub's operator lets people in and sets their plans
 //! (increment 64; what it changes is `tenancy/access/`'s).
 //!
-//! - Served only to the hub's owner, signed in, on a hosted hub (`tenancy.mode multi`): the
-//!   platform operator, whose `operators` sign-ins reach no other account. Anyone else, and
-//!   any other hub, gets the same empty 404 an unknown path gets, so the page does not
-//!   reveal itself.
+//! - Served only to the hub's staff, signed in, on a hosted hub (`tenancy.mode multi`): its
+//!   owner (the platform operator, whose `operators` sign-ins reach no other account) and the
+//!   accounts holding a staff role (`roles.rs`). Only an operator changes anything; staff are
+//!   told so. Anyone else, and any other hub, gets the same empty 404 an unknown path gets,
+//!   so the page does not reveal itself.
+//! - Its Staff section (`roles.rs`): who holds which role, one-time role links, and taking a
+//!   role away.
 //! - The waiting list: each tenant's joining, sign-ins, whether it is secured, the AI app
 //!   that made it and its last activity; check any number and let them in at once, each on
 //!   the plan picked on its row. The list of those let in: each one's plan and how it holds
@@ -48,14 +51,11 @@ use crate::{
 /// The most tenants each list shows.
 const MOST: u32 = 200;
 
-/// The signed-in operator behind this request, if it is one.
+/// The signed-in operator behind this request, if it is one: the hub's owner, or an account
+/// holding the operator role (`roles.rs`).
 pub(crate) async fn operator(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
-    let hub = state.passkeys.as_ref()?;
-    if !state.hub.config.multi_tenant() {
-        return None;
-    }
-    let subject = hub.who(headers).await.ok().flatten()?;
-    state.hub.config.is_owner(&subject.id).then_some(subject)
+    let subject = super::roles::staff(state, headers).await?;
+    state.hub.config.is_operator(&subject.id).then_some(subject)
 }
 
 /// What anyone but the operator gets: an unknown path's answer.
@@ -64,7 +64,7 @@ pub(crate) fn hidden() -> Response {
 }
 
 /// A post from another site: nothing changes.
-fn not_from_here() -> Response {
+pub(crate) fn not_from_here() -> Response {
     let site = pages::site();
     let copy = &site.messages.operator;
     pages::message(
@@ -88,7 +88,7 @@ pub async fn page(
     headers: HeaderMap,
     Query(done): Query<Done>,
 ) -> Response {
-    let Some(_operator) = operator(&state, &headers).await else {
+    let Some(me) = super::roles::staff(&state, &headers).await else {
         return hidden();
     };
     let Some(hub) = &state.passkeys else {
@@ -118,6 +118,7 @@ pub async fn page(
                 .inline(&copy.done_admitted),
         ),
         (Some("plan"), _) => Some(Ctx::new(&site).inline(&copy.done_plan)),
+        (Some("role"), _) => Some(escape(&site.messages.roles.removed)),
         (Some("none"), _) => Some(Ctx::new(&site).inline(&copy.none_picked)),
         _ => None,
     }
@@ -133,9 +134,20 @@ pub async fn page(
             }
         }
     }
+    let Ok(staff) = super::roles::section(&state, &site, &me).await else {
+        return unavailable();
+    };
+    let staff_note = if state.hub.config.is_operator(&me.id) {
+        String::new()
+    } else {
+        format!(
+            "<p class=\"note\" id=\"staff-note\">{}</p>",
+            escape(&site.messages.roles.staff_note)
+        )
+    };
     let body = format!(
-        "<h1>{}</h1><p class=\"meta\" id=\"sign-up\">{} {}</p>\
-<p class=\"meta\" id=\"analytics-link\">{} {}</p>{done}{}{}",
+        "<h1>{}</h1>{staff_note}<p class=\"meta\" id=\"sign-up\">{} {}</p>\
+<p class=\"meta\" id=\"analytics-link\">{} {}</p>{done}{}{}{staff}",
         escape(&copy.title),
         Ctx::new(&site).inline(status),
         Ctx::new(&site).inline(&copy.how_to_change),
@@ -352,8 +364,9 @@ pub async fn admit(
     headers: HeaderMap,
     Form(fields): Form<Vec<(String, String)>>,
 ) -> Response {
-    let Some(operator) = operator(&state, &headers).await else {
-        return hidden();
+    let operator = match super::roles::acting(&state, &headers).await {
+        Ok(subject) => subject,
+        Err(response) => return response,
     };
     if !same_origin(&headers, &state.hub.config.public_url) {
         return not_from_here();
@@ -393,8 +406,9 @@ pub async fn plan(
     headers: HeaderMap,
     Form(change): Form<super::grant::PlanChange>,
 ) -> Response {
-    let Some(operator) = operator(&state, &headers).await else {
-        return hidden();
+    let operator = match super::roles::acting(&state, &headers).await {
+        Ok(subject) => subject,
+        Err(response) => return response,
     };
     if !same_origin(&headers, &state.hub.config.public_url) {
         return not_from_here();

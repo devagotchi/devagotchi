@@ -21,7 +21,7 @@
 844	engine/hub/src/offers/tests.rs
 574	engine/hub/src/ops/analytics/tests.rs
 540	engine/hub/src/settings/web/tests/admin.rs
-1522	engine/hub/src/site/model.rs
+1492	engine/hub/src/site/model.rs
 813	engine/hub/src/site/tests.rs
 654	engine/hub/src/site/web/landing/mod.rs
 622	engine/hub/src/site/web/tests/discovery.rs
