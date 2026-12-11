@@ -116,7 +116,16 @@ if (-not $env:DEVAGOTCHI_HUB_JOIN_STORAGE_URL -or -not $env:DEVAGOTCHI_HUB_UPDAT
 
 # The link: join a hub running on this runner the way a Windows PC joins one, by installer.
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$port = Get-Random -Minimum 20000 -Maximum 40000
+# A port Windows hands out now, never one it reserves: a random pick can land in a range Hyper-V
+# or WinNAT excluded (`netsh interface ipv4 show excludedportrange protocol=tcp`), and the hub's
+# bind there fails with error 10013, as the join hub's did on windows-2022 (main 076563a4).
+function Get-FreePort {
+    $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
+    $listener.Start()
+    try { $listener.LocalEndpoint.Port } finally { $listener.Stop() }
+}
+
+$port = Get-FreePort
 $hubUrl = "http://127.0.0.1:$port"
 $hubState = Join-Path $env:RUNNER_TEMP 'hub-state'
 $hubCfg = Join-Path $env:RUNNER_TEMP 'hub.json'
@@ -192,7 +201,7 @@ $sums = foreach ($name in $zip, 'install-devagotchi.ps1') {
 }
 [System.IO.File]::WriteAllText((Join-Path $dist 'SHA256SUMS'), (($sums -join "`n") + "`n"), $utf8)
 [System.IO.File]::WriteAllText((Join-Path $dist 'VERSION'), "ci-join`n", $utf8)
-$jport = Get-Random -Minimum 40001 -Maximum 60000
+$jport = Get-FreePort
 $joinUrl = "http://127.0.0.1:$jport"
 $joinState = Join-Path $env:RUNNER_TEMP 'join-state'
 $joinCfg = Join-Path $env:RUNNER_TEMP 'join-hub.json'
