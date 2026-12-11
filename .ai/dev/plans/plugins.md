@@ -151,6 +151,26 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
   one_binary` (plugin hooks, native hooks, help) 3 passed; `agenticff::` 91 passed.
 - Not run: a signed-in Claude Code or Codex session, Grok Build (not installed here) (G7).
 
+2026-12-11, Windows 11, branch `increment-383/grok-muse-connect` (operator, 2026-12-11: plugins
+truly working, offered in the marketplaces of Muse, Grok, Claude and Codex):
+- `claude plugin validate` (Claude Code 2.1.346) on both plugins and the marketplace: passed,
+  nothing to report but the deliberate missing `version`.
+- `grok plugin validate` (grok 1.0.100) on both plugins: valid. In a throwaway home:
+  `grok plugin marketplace add devagotchi/devagotchi` added both plugins from GitHub;
+  `grok plugin install devagotchi@devagotchi --trust` installed it with its skills, but Grok
+  set up no MCP server from the manifest (`grok mcp list`: none): its `${user_config.hub_url}`
+  connector is Claude's. So Grok, like Codex, adds the hub itself: `grok mcp add devagotchi
+  --url https://app.devagotchi.com/mcp`, then `grok mcp doctor devagotchi` reached the hosted
+  hub and got its sign-in (`401`, `WWW-Authenticate` with the resource metadata). The connect
+  skill and the README say so; `plugins.rs` holds the skill to the Grok line.
+- The hosted hub answers a client's discovery: `/.well-known/oauth-protected-resource/mcp` and
+  `/.well-known/oauth-authorization-server` (issuer, `/oauth/register`, `/oauth/authorize`,
+  `/oauth/token`), and `/mcp` unsigned is `401` naming the scopes.
+- Meta Muse (launched 2026-09-08) takes a remote MCP server as a custom connector with OAuth,
+  per third-party guides; no Muse session here. Listing in its directory is an application at
+  muse.ai/platform, the operator's.
+- Not run: signing in from any client (the operator's, in a browser), a Muse session.
+
 ## Delivery
 
 Implementation: G1 done. Validation: above. Push: not_verified. PR: not_created.
