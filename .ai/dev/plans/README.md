@@ -18,7 +18,7 @@ the one-user edition there is ordered in [the one-user edition](one-user-edition
 [phone](mobile-experience.md), the [browser](browser-experience.md), the
 [plugins](plugins.md) and the [cloud edition](cloud-edition.md).
 
-Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte.
+Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [its overview](operator-overview.md).
 
 Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
 ([B1](desktop-commander-b1.md) and [B2](link-and-join-b2.md) merged;

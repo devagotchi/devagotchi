@@ -3,7 +3,7 @@
 // `engine/hub/src/tenancy/console/http.rs` writes them, with made-up customers and staff.
 
 import { ApiError } from "../../../api/call.ts";
-import type { ConsoleAnswer, CustomerRow, PlanChoice, RoleLinkMade, StaffRow } from "../../../api/generated/tenancy.ts";
+import type { ConsoleAnswer, CustomerRow, PlanChoice, RoleLinkMade, StaffRow, UsageAnswer, UsageTotals } from "../../../api/generated/tenancy.ts";
 
 const plans: PlanChoice[] = [
   { id: "free", name: "Free", default: true },
@@ -107,3 +107,37 @@ export const needsOperator = new ApiError(
   "/tenancy/customers",
   403,
 );
+
+const totals = (calls: number, errors: number): UsageTotals => ({
+  calls,
+  errors,
+  argument_bytes: calls * 120,
+  answer_bytes: calls * 900,
+  tokens: calls * 300,
+  duration_ms: calls * 140,
+});
+
+/** Thirty days of use: the comped customer busy, the waiting one not yet in. */
+export const usage: UsageAnswer = {
+  days: 30,
+  ranges: [7, 30, 90],
+  since: "2026-11-11",
+  metered: true,
+  total: totals(1240, 18),
+  groups: [
+    { plan: "pro", basis: "comped", cohort: "friends", tenants: 1, totals: totals(1180, 15) },
+    { plan: "free", basis: "standard", cohort: "", tenants: 1, totals: totals(60, 3) },
+  ],
+  tenants: [
+    { tenant: comped.tenant, plan: "pro", basis: "comped", cohort: "friends", ends: "2027-01-31", ended: false, totals: totals(1180, 15), top_tools: ["read_file", "operation_start"], last_day: "2026-12-10" },
+    { tenant: waiting.tenant, plan: "free", basis: "standard", cohort: "", ends: null, ended: false, totals: totals(60, 3), top_tools: ["whoami"], last_day: "2026-12-09" },
+  ],
+  tools: [
+    { tool: "read_file", tenants: 2, totals: totals(640, 2) },
+    { tool: "operation_start", tenants: 1, totals: totals(420, 12) },
+    { tool: "search_files", tenants: 1, totals: totals(180, 4) },
+  ],
+};
+
+/** A hub that does not count calls. */
+export const unmetered: UsageAnswer = { ...usage, metered: false, total: totals(0, 0), groups: [], tenants: [], tools: [] };

@@ -16,6 +16,13 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### The console's overview (increment 381)
+
+- The operator console opens on **Overview**: customers in, waiting, paid and comped; AI calls
+  and failures over 7, 30 or 90 days and how many customers were active; the plan mix; the
+  busiest tools across every customer; and the most active customers. Anyone waiting leads to
+  the Customers tab. Staff see usage too; changing anything stays an operator's.
+
 ### The operator console, and the app's navigation (increment 377)
 
 - The app now has navigation: every page shows the domains you may see, built from each

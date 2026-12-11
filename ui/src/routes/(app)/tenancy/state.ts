@@ -2,7 +2,7 @@
 // or shown with what a change is doing, what it recorded, or why it was refused.
 
 import type { ApiError } from "../../../api/call.ts";
-import type { ConsoleAnswer, RoleLinkMade } from "../../../api/generated/tenancy.ts";
+import type { ConsoleAnswer, RoleLinkMade, UsageAnswer } from "../../../api/generated/tenancy.ts";
 
 export type ConsoleState =
   | { kind: "loading" }
@@ -20,3 +20,9 @@ export type ConsoleState =
 
 /** A `next` that is one of the hub's pages, rather than words to read. */
 export const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
+
+/** The overview: the console and what everyone used over a range of days, read together. */
+export type OverviewState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | { kind: "shown"; console: ConsoleAnswer; usage: UsageAnswer };

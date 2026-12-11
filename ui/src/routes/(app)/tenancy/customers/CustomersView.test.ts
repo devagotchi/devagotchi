@@ -104,6 +104,6 @@ describe("CustomersView", () => {
       for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();
     }
     expect(meta.audience).toBe("staff");
-    expect(Object.keys(meta.tabs)).toEqual(["customers", "staff"]);
+    expect(Object.keys(meta.tabs)).toEqual(["overview", "customers", "staff"]);
   });
 });

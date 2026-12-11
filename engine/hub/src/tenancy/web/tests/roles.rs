@@ -130,6 +130,14 @@ async fn roles(hub: Hosted) {
         hub.get("/admin", Some(&theirs)).await.status().as_u16(),
         200
     );
+    // Reading changes nothing: staff read what everyone used, for the console's overview.
+    assert_eq!(
+        hub.get("/api/v1/tenancy/usage", Some(&theirs))
+            .await
+            .status()
+            .as_u16(),
+        200
+    );
 
     // The operator takes the role away: the page is an unknown path to them again.
     let removed = hub
