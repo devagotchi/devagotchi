@@ -40,7 +40,7 @@
 
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
-| B0 | Core's seams for an edition (`HubHandle`): the person signed in and their tenant, the store, the vault (`seal`, `open`), the plans and `set_plan`; `Extensions::with_migrations`, the edition's own tables made at start after the hub's | none | `tenancy::web::tests::edition` on Postgres | done locally (increment 379) |
+| B0 | Core's seams for an edition (`HubHandle`): the person signed in and their tenant, the store, the vault (`seal`, `open`), the plans and `set_plan`; `Extensions::with_migrations`, the edition's own tables made at start after the hub's; `api_codegen::client`, an edition's typed browser client written as core's are | none | `tenancy::web::tests::edition` on Postgres | done locally (increment 379) |
 | B1 | Cloud: `billing` providers connected from the console (Stripe, PayPal), checked with the provider, keys sealed; the `billing/` UI folder laid into core's app at build; Overview and Providers tabs | B0 | provider tests against recorded answers; the UI's checks; the image in core's stack | next |
 | B2 | Plans & prices: the site's plans mapped to each provider's prices | B1 | the same | planned |
 | B3 | Checkout and the customer portal; the customer's Plan page | B2 | the same | planned |
