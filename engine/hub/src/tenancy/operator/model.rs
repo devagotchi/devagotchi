@@ -105,3 +105,9 @@ pub struct UsageAnswer {
     /// Every tool called, the most calls first.
     pub tools: Vec<ToolUsage>,
 }
+
+// The operator console's wire types, so the `tenancy` client carries them too.
+pub use crate::tenancy::console::model::{
+    AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade,
+    RoleRemoveIn, StaffRow,
+};

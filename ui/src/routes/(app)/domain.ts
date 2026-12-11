@@ -10,4 +10,7 @@ export interface DomainMeta {
   icon: string;
   /** Its tabs, each a route folder under it, by folder name. */
   tabs: Record<string, { label: string; order: number }>;
+  /** Who it is shown to: everyone signed in (the default), or the hub's staff alone, as the
+   * engine says (`identity_session_get`). The engine refuses the rest either way. */
+  audience?: "everyone" | "staff";
 }

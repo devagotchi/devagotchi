@@ -141,12 +141,13 @@ async fn operator_page(hub: Hosted) {
         assert_eq!(status, 404);
     }
     let (_, account) = Hosted::text(hub.get("/account", Some(&person.cookie)).await).await;
-    assert!(!account.contains("/operator"), "{account}");
+    assert!(!account.contains("/tenancy/customers"), "{account}");
 
     // The operator's page: the mode and how to change it, and the person waiting.
     let operator = operator_cookie(&hub).await;
     let (_, account) = Hosted::text(hub.get("/account", Some(&operator)).await).await;
-    assert!(account.contains("href=\"/operator\""), "{account}");
+    // The account page leads the operator to the operator console (`ui/src/routes/(app)/tenancy/`).
+    assert!(account.contains("href=\"/tenancy/customers\""), "{account}");
     let (status, html) = page(&hub, Some(&operator)).await;
     assert_eq!(status, 200, "{html}");
     for expected in [
