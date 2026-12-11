@@ -8,8 +8,13 @@
 #   DEVAGOTCHI_HUB_STORAGE_URL=postgres://postgres@127.0.0.1:55432/e2e python tests/e2e.py …
 set -euo pipefail
 # On a macOS runner: Homebrew's PostgreSQL, as the runner's own user, the same address.
+# Homebrew builds no bottles for Intel macOS since September 2026: there an install compiles
+# PostgreSQL and what it needs from source. It must not also update Homebrew and upgrade every
+# formula the image already has (cmake, krb5 and seven more, past the job's hour on
+# 2026-12-11): it installs only what PostgreSQL is missing, against the image's formulae.
 if [ "$(uname -s)" = Darwin ]; then
   formula=postgresql@17
+  export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
   brew list "$formula" >/dev/null 2>&1 || brew install -q "$formula"
   bin=$(brew --prefix "$formula")/bin
   data=${RUNNER_TEMP:-/tmp}/dvg-pg
