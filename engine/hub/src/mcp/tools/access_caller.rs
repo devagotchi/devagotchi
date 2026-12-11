@@ -32,15 +32,8 @@ impl AccessCaller {
             .extensions
             .get::<http::request::Parts>()
             .ok_or_else(refused)?;
-        if parts
-            .headers
-            .contains_key(crate::agenticff::mcp::SEAT_HEADER)
-        {
-            return Err(BridgeError::new(
-                "not_granted",
-                "machine access uses the credential-bound principal, not a seat",
-            ));
-        }
+        // A seat header (the Claude Code plugin sends `X-Devagotchi-Seat`) names a board seat;
+        // machine access never reads it: the principal is the credential's, below.
         let subject = parts
             .extensions
             .get::<Subject>()
