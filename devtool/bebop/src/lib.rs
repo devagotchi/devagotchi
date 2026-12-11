@@ -13,12 +13,16 @@
 //! - [`baselines`]: the shrink-only lists of today's violations;
 //! - [`checks`]: a rule against the tree and its baseline, its examples, and baseline upkeep;
 //! - [`reports`]: one finding, two forms (XML and text);
+//! - [`map`]: every domain of the hub, read from the tree, as `docs/map.md`;
+//! - [`scaffold`]: a new domain of the hub, written from the template and registered;
 //! - [`cli`]: the `bebop` command line.
 
 pub mod baselines;
 pub mod checks;
 pub mod cli;
 pub mod engines;
+pub mod map;
 pub mod reports;
 pub mod rules;
+pub mod scaffold;
 pub mod tree;

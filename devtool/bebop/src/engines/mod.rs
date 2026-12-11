@@ -30,6 +30,7 @@ mod forbidden_text;
 mod layer_folders;
 mod max_lines;
 mod module_home;
+mod required_text;
 #[cfg(test)]
 mod tests;
 
@@ -115,6 +116,7 @@ pub fn run(check: &Check, tree: &Tree, scope: &Scope) -> Result<Outcome, String>
             ignore_file,
         } => build_context::run(tree, manifest, ignore_file)?,
         Check::ForbiddenText { texts } => forbidden_text::run(tree, scope, texts)?,
+        Check::RequiredText { texts } => required_text::run(tree, scope, texts)?,
     };
     found.sort_by(|a, b| a.file.cmp(&b.file));
     found.dedup_by(|a, b| a.file == b.file);
@@ -134,5 +136,6 @@ pub fn vars(check: &Check) -> &'static [&'static str] {
         Check::DomainRoleFiles { .. } => &["file", "name", "domain", "roles", "detail", "remedy"],
         Check::MembersInBuildContext { .. } => &["file", "member", "top", "manifest"],
         Check::ForbiddenText { .. } => &["file", "text", "line"],
+        Check::RequiredText { .. } => &["file", "text", "problem"],
     }
 }

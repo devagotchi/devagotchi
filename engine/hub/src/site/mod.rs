@@ -26,6 +26,29 @@
 //! values they change. The directory is read and checked once, when the hub starts; one
 //! that does not check out stops the start with what is wrong and where. With no directory
 //! the built-in default serves, compiled into the binary.
+//!
+//! # Owns
+//!
+//! No tables. The site directory above: its files, read and checked at start and again when
+//! they change (`watch`).
+//!
+//! # Serves
+//!
+//! - The public pages: the landing page, `/docs`, `/privacy`, `/terms`, `/support`, and
+//!   `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` (`web`).
+//! - `/assets/*`, the phone app's manifest (`pwa`), and every word, colour and name the other
+//!   domains' pages show.
+//! - `devagotchi hub check-site`.
+//!
+//! # Settings
+//!
+//! `site.dir` in the hub's config, or `DEVAGOTCHI_SITE_DIR` (deploy-time); the directory's
+//! content is the site's own.
+//!
+//! # Depends on
+//!
+//! `crate::knowledge` (its entries' content), `crate::identity` (the names list), `crate::web`
+//! (the page shell).
 
 pub(crate) mod access_copy;
 pub(crate) mod agents_copy;

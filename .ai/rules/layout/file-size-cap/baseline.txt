@@ -31,7 +31,6 @@
 622	engine/hub/src/web/routes.rs
 982	engine/hub/src/web/tests/mod.rs
 525	engine/hub/src/workflows/mcp.rs
-521	engine/hub/src/workflows/mod.rs
 625	engine/hub/src/workflows/stored/mod.rs
 1752	engine/hub/src/workflows/tests.rs
 1085	engine/hub/src/workflows/web/mod.rs

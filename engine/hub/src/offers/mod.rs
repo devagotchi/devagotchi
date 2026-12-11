@@ -17,6 +17,25 @@
 //! - **Off is gone.** With the site's offers off (or none listed), or on a hub with no
 //!   accounts of its own, the tools are not listed or served, the landing section and its
 //!   words are not drawn, and the instructions say nothing of it.
+//!
+//! # Owns
+//!
+//! `tenancy_offers` (migration 0012): each tenant's yes, in its words, with its time.
+//!
+//! # Serves
+//!
+//! The MCP tools `offers` and `offers_accept` (`mcp.rs`), and `/offers/<token>`, the one link
+//! that signs in with the network and links the account (`web.rs`).
+//!
+//! # Settings
+//!
+//! - The site's `offers` (`site.json`, `site/offers.rs`), on the site directory.
+//! - `shippin.provider` and `shippin.provisioning` (`config/shippin.rs`), deploy-time.
+//!
+//! # Depends on
+//!
+//! `crate::site` (the offerings and their words), `crate::identity` (the account, Nomen
+//! linking), `crate::config` (`shippin`).
 
 pub(crate) mod mcp;
 pub mod nomen;
