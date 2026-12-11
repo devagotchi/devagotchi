@@ -35,7 +35,10 @@ async fn roles(hub: Hosted) {
     let (_, mine) = signed_up(&hub, "jesse@example.com").await;
     // Before: my account has no way to the operator page, which answers me as an unknown path.
     let (_, account) = Hosted::text(hub.get("/account", Some(&mine)).await).await;
-    assert!(!account.contains("href=\"/operator\""), "{account}");
+    assert!(
+        !account.contains("href=\"/tenancy/customers\""),
+        "{account}"
+    );
     assert_eq!(
         hub.get("/operator", Some(&mine)).await.status().as_u16(),
         404
@@ -58,11 +61,11 @@ async fn roles(hub: Hosted) {
         .form("/account/role", Some(&mine), &[("token", &token)])
         .await;
     assert_eq!(taken.status().as_u16(), 303);
-    assert_eq!(taken.headers()["location"], "/operator");
+    assert_eq!(taken.headers()["location"], "/tenancy/customers");
 
     // My own account now leads to the operator page and the hub's settings.
     let (_, account) = Hosted::text(hub.get("/account", Some(&mine)).await).await;
-    assert!(account.contains("href=\"/operator\""), "{account}");
+    assert!(account.contains("href=\"/tenancy/customers\""), "{account}");
     let (status, operator) = Hosted::text(hub.get("/operator", Some(&mine)).await).await;
     assert_eq!(status, 200, "{operator}");
     for expected in [
@@ -105,7 +108,7 @@ async fn roles(hub: Hosted) {
 
     // Staff see the page and are told so; their account leads there; a change is refused.
     let (_, account) = Hosted::text(hub.get("/account", Some(&theirs)).await).await;
-    assert!(account.contains("href=\"/operator\""), "{account}");
+    assert!(account.contains("href=\"/tenancy/customers\""), "{account}");
     let (status, seen) = Hosted::text(hub.get("/operator", Some(&theirs)).await).await;
     assert_eq!(status, 200, "{seen}");
     assert!(
@@ -142,7 +145,10 @@ async fn roles(hub: Hosted) {
         404
     );
     let (_, account) = Hosted::text(hub.get("/account", Some(&theirs)).await).await;
-    assert!(!account.contains("href=\"/operator\""), "{account}");
+    assert!(
+        !account.contains("href=\"/tenancy/customers\""),
+        "{account}"
+    );
 
     // Signed out, the role link's page says to sign in or up first, and comes back.
     let (status, page) = Hosted::text(hub.get("/account/role", None).await).await;

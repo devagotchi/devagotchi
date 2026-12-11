@@ -434,3 +434,19 @@ pub struct ChainRecord {
     pub detail: String,
     pub hash: String,
 }
+
+/// `GET /api/v1/identity/session`: who the browser is signed in as, and which of the hub's own
+/// pages their navigation shows them (the app shell, `ui/src/routes/(app)/+layout.svelte`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct SessionAnswer {
+    pub signed_in: bool,
+    /// The name they gave, if any.
+    pub name: Option<String>,
+    /// On a hosted hub's staff: the operator console is theirs to see.
+    pub staff: bool,
+    /// An operator: they change what the console shows.
+    pub operator: bool,
+    /// The hub's owner or an operator: the hub's settings are theirs.
+    pub settings: bool,
+}

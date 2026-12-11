@@ -18,7 +18,7 @@ come last.
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 7 | 15 |
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 7 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 5 | 0 |
-| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 6 | 0 | 29 | 51 |
+| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 7 | 0 | 29 | 51 |
 | [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 2 | 0 | 5 | 0 |
 | [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 5 | 4 |
 | [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 2 | 0 |
@@ -30,7 +30,7 @@ come last.
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 6 | 1 | 17 | 10 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 8 | 1 |
 | [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 8 | 28 |
-| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 1 | 0 | 16 | 14 |
+| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 6 | 0 | 16 | 14 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 7 | 5 |
 | [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 0 |
 | [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 3 | 0 |
@@ -104,7 +104,7 @@ Feedback: a person tells the hub's owner, and through the default address the pr
 Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`).
 
 - Files: `accounts/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `preferences/`, `sealed.rs`, `service.rs`, `tests/`, `web/`
-- Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_consent_get`, `identity_move_guest_confirm`, `identity_move_guest_preview`
+- Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_consent_get`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_session_get`
 - MCP tools: none
 - Tables named: `accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_nomen_sign_ins`, `auth_passwords`, `auth_preferences`, `auth_role_links`, `auth_roles`, `auth_sign_in_settings`, `auth_web_sessions`, `identities`, `links`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `passkeys`, `push_subscriptions`, `secrets`, `sessions`, `tenancy_access`, `tenancy_clients`, `tenancy_offers`, `tenancy_workflows`, `tenants`
 - Open entries: `layout.file-size-cap` 11, `layout.tests-with-their-domain` 4, `naming.domain-role-files` 36
@@ -223,8 +223,8 @@ The hub's site: every word, name, link, colour and picture its pages, its sign-i
 
 Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`).
 
-- Files: `access/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `store.rs`, `tests/`, `web/`
-- Endpoints: `tenancy_usage_get`
+- Files: `access/`, `console/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `store.rs`, `tests/`, `web/`
+- Endpoints: `tenancy_admit`, `tenancy_console_get`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove`, `tenancy_usage_get`
 - MCP tools: none
 - Tables named: `accounts`, `identities`, `links`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `passkeys`, `project_access`, `project_members`, `secrets`, `sessions`, `tenancy_access`, `tenancy_hosts`, `tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 13

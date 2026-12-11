@@ -1,0 +1,109 @@
+import { render, screen, within } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { tenancyAdmit, tenancyConsoleGet, tenancyPlanSet, tenancyRoleLinkMake, tenancyRoleRemove } from "../../../../api/generated/tenancy.ts";
+import { content } from "../content.ts";
+import { asStaff, comped, console, empty, needsOperator, notFound, waiting } from "../fixtures.ts";
+import { meta } from "../meta.ts";
+import CustomersView from "./CustomersView.svelte";
+
+const t = content.customers;
+
+// jsdom has no showModal(): open and close only set the attribute, as the browser does.
+const original = { showModal: HTMLDialogElement.prototype.showModal, close: HTMLDialogElement.prototype.close };
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute("open");
+  };
+});
+afterAll(() => {
+  HTMLDialogElement.prototype.showModal = original.showModal;
+  HTMLDialogElement.prototype.close = original.close;
+});
+
+describe("CustomersView", () => {
+  it("says it is reading the console", () => {
+    render(CustomersView, { view: { kind: "loading" } });
+    expect(screen.getByRole("status").textContent).toBe(content.loading);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(content.title);
+  });
+
+  it("lists every customer: who waits, who is in, their plan and how it is held", () => {
+    render(CustomersView, { view: { kind: "shown", console } });
+    const table = screen.getByRole("table", { name: t.caption });
+    const [, first, second] = within(table).getAllByRole("row").map((row) => row.textContent ?? "");
+    expect(first).toContain(waiting.tenant);
+    expect(first).toContain(t.waiting);
+    expect(first).toContain(t.notSecured);
+    expect(first).toContain(t.madeBy("Claude"));
+    expect(second).toContain(t.in);
+    expect(second).toContain("Pro");
+    expect(second).toContain(t.basis.comped);
+    expect(second).toContain(t.cohort("friends"));
+    expect(second).toContain(t.until(content.time(comped.ends_at as number)));
+    expect(screen.getByText(content.signUp.early_access as string)).toBeTruthy();
+  });
+
+  it("lets a waiting customer in on the default plan, and only offers it for those waiting", async () => {
+    const onadmit = vi.fn();
+    render(CustomersView, { view: { kind: "shown", console }, onadmit });
+    await userEvent.click(screen.getByRole("button", { name: t.letInLabel(waiting.tenant) }));
+    expect(onadmit).toHaveBeenCalledWith(waiting.tenant, "free");
+    expect(screen.queryByRole("button", { name: t.letInLabel(comped.tenant) })).toBeNull();
+  });
+
+  it("comps a customer on a plan for a cohort until a day", async () => {
+    const onplan = vi.fn();
+    render(CustomersView, { view: { kind: "shown", console }, onplan });
+    await userEvent.click(screen.getByRole("button", { name: t.changeLabel(waiting.tenant) }));
+    const dialog = screen.getByRole("dialog", { name: content.plan.title(waiting.tenant) });
+    await userEvent.selectOptions(within(dialog).getByRole("combobox", { name: content.plan.plan }), "pro");
+    await userEvent.selectOptions(within(dialog).getByRole("combobox", { name: content.plan.basis }), "comped");
+    await userEvent.type(within(dialog).getByLabelText(content.plan.cohort), " family ");
+    await userEvent.type(within(dialog).getByLabelText(content.plan.ends), "2027-03-31");
+    await userEvent.click(screen.getByRole("button", { name: content.plan.save }));
+    expect(onplan).toHaveBeenCalledWith({ tenant: waiting.tenant, plan: "pro", basis: "comped", cohort: "family", ends: "2027-03-31", note: "" });
+  });
+
+  it("tells staff they only see it, and offers them no change", () => {
+    render(CustomersView, { view: { kind: "shown", console: asStaff } });
+    expect(screen.getByText(content.staffOnly.title)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: t.letInLabel(waiting.tenant) })).toBeNull();
+    expect(screen.queryByRole("button", { name: t.changeLabel(comped.tenant) })).toBeNull();
+  });
+
+  it("says nobody has joined yet", () => {
+    render(CustomersView, { view: { kind: "shown", console: empty } });
+    expect(screen.getByText(t.empty.title)).toBeTruthy();
+    expect(screen.getByText(content.signUp.open as string)).toBeTruthy();
+  });
+
+  it("shows a refusal with what to do next", async () => {
+    const onnext = vi.fn();
+    render(CustomersView, { view: { kind: "refused", error: notFound }, onnext });
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toContain(content.refusals.not_found?.title);
+    await userEvent.click(within(alert).getByRole("button", { name: content.refusals.not_found?.action }));
+    expect(onnext).toHaveBeenCalledWith("/");
+  });
+
+  it("says a change needs an operator and keeps the console", async () => {
+    const onretry = vi.fn();
+    render(CustomersView, { view: { kind: "shown", console: asStaff, error: needsOperator }, onretry });
+    expect(screen.getByRole("alert").textContent).toContain(content.refusals.needs_operator?.title);
+    expect(screen.getByRole("table", { name: t.caption })).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: content.refusals.needs_operator?.action }));
+    expect(onretry).toHaveBeenCalled();
+  });
+
+  it("has words for every refusal the console's endpoints declare, and a place in the navigation", () => {
+    for (const endpoint of [tenancyConsoleGet, tenancyAdmit, tenancyPlanSet, tenancyRoleLinkMake, tenancyRoleRemove]) {
+      for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();
+    }
+    expect(meta.audience).toBe("staff");
+    expect(Object.keys(meta.tabs)).toEqual(["customers", "staff"]);
+  });
+});

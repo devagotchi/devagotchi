@@ -8,6 +8,8 @@
 //!   the app (`connect-scopes-and-guest-merge.md` M4).
 //! - The connected apps (`identity::apps::http`): the person's AI apps, their switches and when
 //!   each session ends; changing the switches and ending a session (rule 7).
+//! - [`IDENTITY_SESSION_GET`]: who the browser is signed in as, and which of the hub's own pages
+//!   (the operator console, the settings) the app's navigation shows them.
 //! - [`IDENTITY_MOVE_GUEST_PREVIEW`] and [`IDENTITY_MOVE_GUEST_CONFIRM`]: moving the guest
 //!   account a browser is signed in to into the account its proven sign-in reached (§B). The
 //!   decisions are `service::move_guest`'s; the browser needs its session and the move cookie
@@ -60,12 +62,53 @@ pub const IDENTITY_CONSENT_GET: Endpoint = Endpoint {
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
 pub const ENDPOINTS: &[Endpoint] = &[
     IDENTITY_CONSENT_GET,
+    IDENTITY_SESSION_GET,
     IDENTITY_MOVE_GUEST_PREVIEW,
     IDENTITY_MOVE_GUEST_CONFIRM,
     super::apps::http::IDENTITY_APPS_LIST,
     super::apps::http::IDENTITY_APP_SCOPES_SET,
     super::apps::http::IDENTITY_APP_END,
 ];
+
+/// `identity_session_get`: who the browser is signed in as (or that it is not), and whether
+/// they are on the hosted hub's staff, an operator, or run the hub's settings.
+pub const IDENTITY_SESSION_GET: Endpoint = Endpoint {
+    name: "identity_session_get",
+    method: HttpMethod::Get,
+    path: "/api/v1/identity/session",
+    input: None,
+    output: "SessionAnswer",
+    refusals: &[],
+    ai: Ai::PersonOnly("sign-in: it says who the browser itself is signed in as"),
+};
+
+/// [`IDENTITY_SESSION_GET`]. Signed out is an answer, not a refusal: the shell shows sign-in.
+pub async fn identity_session_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    use crate::web::routes::{Who, who};
+    let config = &state.hub.config;
+    let session = match who(&state, &headers).await {
+        Who::Person(subject) => super::model::SessionAnswer {
+            signed_in: true,
+            name: subject.name.clone(),
+            staff: config.is_staff(&subject.id),
+            operator: config.is_operator(&subject.id),
+            settings: crate::settings::web::owner::is_owner(&state, &subject),
+        },
+        Who::SignedOut | Who::NotSetUp => super::model::SessionAnswer {
+            signed_in: false,
+            name: None,
+            staff: false,
+            operator: false,
+            settings: false,
+        },
+        Who::Unavailable => return crate::web::routes::unavailable(),
+    };
+    (
+        [(header::CACHE_CONTROL, HeaderValue::from_static("no-store"))],
+        Json(session),
+    )
+        .into_response()
+}
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
 pub(crate) fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
@@ -376,6 +419,7 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(super::apps::http::routes())
         .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
+        .route(IDENTITY_SESSION_GET.path, get(identity_session_get))
         .route(
             IDENTITY_MOVE_GUEST_PREVIEW.path,
             get(identity_move_guest_preview),
