@@ -173,8 +173,10 @@ impl HubHandle {
     }
 
     /// The site's plans, as the hub offers them: id and name, the default first among equals.
+    /// The hub's own site as it is now (`HubConfig::site`): an edition's routes are mounted
+    /// outside the page middleware, so the page's site would be the built-in one.
     pub fn plans(&self) -> Vec<PlanOffer> {
-        let site = crate::web::pages::site();
+        let site = self.state.hub.config.site();
         site.info
             .plans
             .iter()

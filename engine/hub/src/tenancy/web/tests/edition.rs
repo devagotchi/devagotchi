@@ -45,6 +45,9 @@ impl RouteMount for Edition {
                     assert!(hub.store().is_some());
                     // A payment puts the person's tenant on the paid plan.
                     let plans = hub.plans();
+                    // The hub's own site's plans, not the built-in site's.
+                    let ids: Vec<&str> = plans.iter().map(|plan| plan.id.as_str()).collect();
+                    assert_eq!(ids, ["free", "pro"]);
                     let paid = plans.iter().find(|plan| !plan.default).unwrap();
                     hub.set_plan(&tenant, &paid.id, "paid", "billing:stripe")
                         .await
