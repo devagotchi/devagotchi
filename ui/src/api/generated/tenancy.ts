@@ -91,6 +91,14 @@ export type RoleRemoveIn = {
 	role: string,
 };
 
+/**
+ *  `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once) or `early_access` (when an
+ *  operator lets them in). Kept in Postgres (`hub_settings`, `tenancy.sign_up`).
+ */
+export type SignUpSet = {
+	mode: string,
+};
+
 /**  One account holding a staff role. */
 export type StaffRow = {
 	account: string,
@@ -209,6 +217,14 @@ export const tenancyPlanSet: Endpoint<PlanSet, ConsoleAnswer> = {
   name: "tenancy_plan_set",
   method: "POST",
   path: "/api/v1/tenancy/plan",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+};
+/** `POST /api/v1/tenancy/sign-up` */
+export const tenancySignUpSet: Endpoint<SignUpSet, ConsoleAnswer> = {
+  name: "tenancy_sign_up_set",
+  method: "POST",
+  path: "/api/v1/tenancy/sign-up",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };

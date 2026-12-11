@@ -18,13 +18,15 @@
     onadmit?: (tenant: string, plan?: string) => void;
     /** Puts a customer on a plan, held as the form says. */
     onplan?: (change: PlanSet) => void;
+    /** Sets who gets in: `open` or `early_access`. */
+    onsignup?: (mode: string) => void;
     /** Reads the console again. */
     onretry?: () => void;
     /** Goes to a page a refusal named as its `next`. */
     onnext?: (path: string) => void;
   }
 
-  let { view, onadmit, onplan, onretry, onnext }: Props = $props();
+  let { view, onadmit, onplan, onsignup, onretry, onnext }: Props = $props();
 
   const t = content.customers;
   const shown = $derived(view.kind === "shown" ? view.console : undefined);
@@ -126,7 +128,22 @@
     {#if !view.console.can_change}
       <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.body}</Notice>
     {/if}
-    <p class="note" id="sign-up">{content.signUp[view.console.sign_up] ?? view.console.sign_up}</p>
+    <div class="sign-up" id="sign-up">
+      <p class="note">{content.signUp[view.console.sign_up] ?? view.console.sign_up}</p>
+      {#if view.console.can_change}
+        <div class="choice" role="group" aria-label={content.signUpChoice.label}>
+          {#each ["open", "early_access"] as const as mode (mode)}
+            <Button
+              tone={view.console.sign_up === mode ? "accent" : "neutral"}
+              emphasis={view.console.sign_up === mode ? "solid" : "outline"}
+              busy={view.busy === "sign-up"}
+              disabled={view.console.sign_up === mode}
+              onclick={() => onsignup?.(mode)}>{content.signUpChoice[mode]}</Button
+            >
+          {/each}
+        </div>
+      {/if}
+    </div>
     <Table caption={t.caption} {columns} rows={view.console.customers} rowKey={(row) => row.tenant} {cell}>
       {#snippet empty()}
         <Notice tone="info" title={t.empty.title}>{t.empty.body}</Notice>
@@ -166,6 +183,20 @@
   .intro {
     margin: 0;
     color: var(--cl-color-text-muted);
+  }
+
+  .sign-up {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-s);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-2xs);
   }
 
   .note {

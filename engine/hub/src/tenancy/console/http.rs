@@ -69,6 +69,18 @@ pub const TENANCY_PLAN_SET: Endpoint = Endpoint {
     ai: Ai::PersonOnly(STAFF_ONLY),
 };
 
+/// `tenancy_sign_up_set`: who gets in, open or early access, saved in Postgres. An operator
+/// only.
+pub const TENANCY_SIGN_UP_SET: Endpoint = Endpoint {
+    name: "tenancy_sign_up_set",
+    method: HttpMethod::Post,
+    path: "/api/v1/tenancy/sign-up",
+    input: Some("SignUpSet"),
+    output: "ConsoleAnswer",
+    refusals: CONSOLE_REFUSALS,
+    ai: Ai::PersonOnly(STAFF_ONLY),
+};
+
 /// `tenancy_role_link_make`: a one-time link that gives a staff role. An operator only.
 pub const TENANCY_ROLE_LINK_MAKE: Endpoint = Endpoint {
     name: "tenancy_role_link_make",
@@ -235,7 +247,7 @@ pub(crate) async fn console_of(
         .collect();
     Ok(ConsoleAnswer {
         can_change: state.hub.config.is_operator(&me.id),
-        sign_up: match site.sign_up() {
+        sign_up: match state.hub.config.sign_up() {
             crate::site::SignUp::Open => "open".into(),
             crate::site::SignUp::EarlyAccess => "early_access".into(),
         },
@@ -284,6 +296,40 @@ pub async fn tenancy_admit(
             .admit(&input.tenants, input.plan.as_deref(), &me.id)
             .await
     {
+        return refused_by_store(&error);
+    }
+    console(&state, &me).await
+}
+
+/// [`TENANCY_SIGN_UP_SET`].
+pub async fn tenancy_sign_up_set(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<super::model::SignUpSet>, JsonRejection>,
+) -> Response {
+    let me = match operator_of(&state, &headers).await {
+        Ok(me) => me,
+        Err(refusal) => return refusal,
+    };
+    let Json(input) = match input {
+        Ok(input) => input,
+        Err(rejection) => return invalid(rejection),
+    };
+    let Some(hub) = &state.passkeys else {
+        return crate::web::routes::unavailable();
+    };
+    if input.mode != "open" && input.mode != "early_access" {
+        return refused_by_store(&devagotchi_contracts::BridgeError::new(
+            "invalid_grant",
+            "who gets in is open or early_access",
+        ));
+    }
+    let accounts = hub.accounts();
+    let change = [("tenancy.sign_up".to_string(), input.mode)];
+    if let Err(error) = accounts.save_hub_settings(&me.id, &change).await {
+        return refused_by_store(&error);
+    }
+    if let Err(error) = crate::settings::store::apply_saved(&state.hub.config, accounts).await {
         return refused_by_store(&error);
     }
     console(&state, &me).await
@@ -398,6 +444,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .route(TENANCY_CONSOLE_GET.path, get(tenancy_console_get))
         .route(TENANCY_ADMIT.path, post(tenancy_admit))
         .route(TENANCY_PLAN_SET.path, post(tenancy_plan_set))
+        .route(TENANCY_SIGN_UP_SET.path, post(tenancy_sign_up_set))
         .route(TENANCY_ROLE_LINK_MAKE.path, post(tenancy_role_link_make))
         .route(TENANCY_ROLE_REMOVE.path, post(tenancy_role_remove))
 }

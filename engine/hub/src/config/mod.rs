@@ -335,6 +335,11 @@ impl HubConfig {
     }
 
     /// The `/admin` settings in force now (`config/live.rs`).
+    /// Who gets in now: the operator's choice (Postgres, the console) over the site's own.
+    pub fn sign_up(&self) -> crate::site::SignUp {
+        live::sign_up_of(&self.live().sign_up, &self.site())
+    }
+
     pub fn live(&self) -> LiveSettings {
         self.live.get()
     }
