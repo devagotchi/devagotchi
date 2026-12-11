@@ -18,6 +18,8 @@ the one-user edition there is ordered in [the one-user edition](one-user-edition
 [phone](mobile-experience.md), the [browser](browser-experience.md), the
 [plugins](plugins.md) and the [cloud edition](cloud-edition.md).
 
+Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10).
+
 Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
 ([B1](desktop-commander-b1.md) and [B2](link-and-join-b2.md) merged;
 [B2a: main builds again](main-builds.md) merged;

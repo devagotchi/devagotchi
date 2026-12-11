@@ -4,4 +4,5 @@ mod analytics;
 mod edition;
 mod grants;
 pub(crate) mod operator;
+mod roles;
 mod single_environment;

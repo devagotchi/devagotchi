@@ -19,6 +19,7 @@ mod grant;
 pub(crate) mod hosted;
 pub(crate) mod operator;
 pub(crate) mod orgs;
+pub(crate) mod roles;
 pub(crate) mod usage;
 
 #[cfg(test)]
@@ -51,4 +52,6 @@ pub(crate) fn routes() -> Router<AppState> {
         )
         // The typed API's endpoints (`tenancy/operator/http.rs`), mounted from their declarations.
         .merge(crate::tenancy::operator::http::routes())
+        // Staff roles: the role link's page and the operator page's Staff section's forms.
+        .merge(roles::routes())
 }

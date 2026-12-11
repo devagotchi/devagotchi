@@ -16,6 +16,19 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Staff roles: your own account runs the service (increment 376)
+
+- A hosted hub's staff are accounts holding a role: **operator** (the operator page, its changes
+  and the hub's settings) or **staff** (sees the operator page, changes nothing). A role holder
+  keeps their own space, as every customer does, and only they see the way to the staff pages
+  on their account page.
+- The first operator needs no mail and no Google: `devagotchi hub role-link` on the server prints
+  a one-time link; open it signed in to your own account (email and password are enough) and
+  take the role. Operators make further staff or operator links, and take roles away, in the
+  operator page's new Staff section. Each grant and removal is on the hub's event chain.
+- Before, only the hub's owner (an identity in `--operators`, which needs a verified email or a
+  linked sign-in) reached the operator page, so a hub with password sign-in alone had no way in.
+
 ### Comped plans and what everyone uses (increment 362)
 
 - **A paid plan, given free.** On a hosted hub the operator page sets how each person holds
