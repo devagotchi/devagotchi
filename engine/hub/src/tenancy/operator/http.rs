@@ -46,6 +46,8 @@ pub const ENDPOINTS: &[Endpoint] = &[
     console::TENANCY_ADMIT,
     console::TENANCY_PLAN_SET,
     console::TENANCY_SIGN_UP_SET,
+    crate::tenancy::plans::http::TENANCY_PLANS_GET,
+    crate::tenancy::plans::http::TENANCY_PLANS_SET,
     console::TENANCY_ROLE_LINK_MAKE,
     console::TENANCY_ROLE_REMOVE,
 ];
@@ -174,4 +176,5 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route(TENANCY_USAGE_GET.path, get(tenancy_usage_get))
         .merge(console::routes())
+        .merge(crate::tenancy::plans::http::routes())
 }

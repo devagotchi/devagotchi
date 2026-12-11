@@ -106,6 +106,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::AdmitIn>()
                 .register::<tenancy::PlanSet>()
                 .register::<tenancy::SignUpSet>()
+                .register::<tenancy::PlansAnswer>()
+                .register::<tenancy::PlansSet>()
                 .register::<tenancy::RoleLinkIn>()
                 .register::<tenancy::RoleLinkMade>()
                 .register::<tenancy::RoleRemoveIn>())

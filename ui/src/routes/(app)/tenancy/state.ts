@@ -2,7 +2,7 @@
 // or shown with what a change is doing, what it recorded, or why it was refused.
 
 import type { ApiError } from "../../../api/call.ts";
-import type { ConsoleAnswer, RoleLinkMade, UsageAnswer } from "../../../api/generated/tenancy.ts";
+import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, UsageAnswer } from "../../../api/generated/tenancy.ts";
 
 export type ConsoleState =
   | { kind: "loading" }
@@ -26,3 +26,9 @@ export type OverviewState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
   | { kind: "shown"; console: ConsoleAnswer; usage: UsageAnswer };
+
+/** The Plans tab: reading the plans, refused, or shown with a save running, done or refused. */
+export type PlansState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | { kind: "shown"; plans: PlansAnswer; busy?: boolean; done?: boolean; error?: ApiError };
