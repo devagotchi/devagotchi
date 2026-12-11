@@ -23,6 +23,11 @@ export const content = {
     open: "Sign-up is open: a new customer is in at once.",
     early_access: "Sign-up is early access: a new customer waits until you let them in.",
   } as Record<string, string>,
+  signUpChoice: {
+    label: "Who gets in",
+    open: "Everyone, at once",
+    early_access: "Only those I let in",
+  },
   overview: {
     title: "Overview",
     loading: "Reading the service…",

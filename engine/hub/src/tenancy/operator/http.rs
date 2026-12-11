@@ -45,6 +45,7 @@ pub const ENDPOINTS: &[Endpoint] = &[
     console::TENANCY_CONSOLE_GET,
     console::TENANCY_ADMIT,
     console::TENANCY_PLAN_SET,
+    console::TENANCY_SIGN_UP_SET,
     console::TENANCY_ROLE_LINK_MAKE,
     console::TENANCY_ROLE_REMOVE,
 ];

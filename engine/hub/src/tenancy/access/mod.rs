@@ -141,10 +141,11 @@ pub(crate) async fn begin_in(
     connection: &mut AnyConnection,
     tenant: &str,
     site: &Site,
+    sign_up: SignUp,
     counting: bool,
     now: u64,
 ) -> Result<Access, Failed> {
-    let waiting = site.sign_up() == SignUp::EarlyAccess;
+    let waiting = sign_up == SignUp::EarlyAccess;
     let access = Access {
         waiting,
         waiting_since: waiting.then_some(now),
@@ -210,6 +211,11 @@ impl Accounts {
     /// The site plans and early access are read from, as it is now.
     pub(crate) fn site(&self) -> Arc<Site> {
         self.site.get()
+    }
+
+    /// Who gets in now: the operator's choice (Postgres, the console) over the site's own.
+    pub(crate) fn sign_up(&self) -> SignUp {
+        crate::config::live::sign_up_of(&self.live.get().sign_up, &self.site())
     }
 
     /// Who hears that tenants were let in (set once, when the hub starts with mail).
@@ -304,7 +310,7 @@ impl Accounts {
             }
         };
         let mut admitted = None;
-        if access.waiting && (home || self.site().sign_up() == SignUp::Open) {
+        if access.waiting && (home || self.sign_up() == SignUp::Open) {
             let by = if home { HOME } else { OPEN_SIGN_UP };
             admitted = Some(self.admit_in(connection, &tenant, by, None, now).await?);
             access = read_in(connection, &tenant)
