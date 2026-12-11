@@ -12,7 +12,7 @@
     "waiting": "You're on the {product} early-access list since {since}, and nothing runs for you here until you're in. You'll get an email when you're in. Your account: {account}",
     "waiting_title": "You're on the early-access list",
     "account_waiting": "**You're on the early-access list** since {since}. You'll get an email when you're in; until then your AI can sign in and ask who it is, and nothing else runs. Secure your account below so the email reaches you.",
-    "account_admitted": "You're in since {since}, on the **{plan}** plan. [Your hub's address](/account/address)",
+    "account_admitted": "You're in since {since}, on the **{plan}** plan. [Open your dashboard](/home) · [Your hub's address](/account/address)",
     "limit": "Your {plan} plan holds {limit} here, and you have {count}. The plans: {plans}",
     "limit_title": "Your plan's limit",
     "admitted_email": {

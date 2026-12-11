@@ -56,6 +56,35 @@ export type MachineReadyQuery = {
 	name: string,
 };
 
+/**  One machine, as the dashboard shows it. */
+export type MachineRow = {
+	/**  The name to pass as `machine` to the machine tools. */
+	name: string,
+	/**  `local` (a broker on the hub's own host) or `linked` (a machine that dials in). */
+	kind: string,
+	/**  `online`, `link_up_broker_silent`, `offline`, `not_enrolled` or `revoked`. */
+	status: string,
+	/**  When it joined, in Unix seconds (linked machines). */
+	enrolled_at: number | null,
+	/**  The person added it themself: only they reach it, and they can revoke it. */
+	owned: boolean,
+	/**  The build it runs, as its link said. */
+	build: string | null,
+	/**  An update running on it, or how the last one failed. */
+	update: string | null,
+	/**  Why it is not online, and what to do. */
+	note: string | null,
+	next: string | null,
+};
+
+/**
+ *  `GET /api/v1/machines`: the person's machines and where each is now, the MCP tool
+ *  `machines`' own answer, for the home dashboard (`ui/src/routes/(app)/home/`).
+ */
+export type MachinesAnswer = {
+	machines: MachineRow[],
+};
+
 /**  Where a machine being added is: what the screen waits on. */
 export type ReadyState = 
 /**  It has not joined: its line has not run, or the code it shows is not approved yet. */
@@ -79,6 +108,14 @@ export const machinesAdd: Endpoint<MachineAdd, MachineAdded> = {
 };
 /** Who fills each field of `machinesAdd`'s input: the hub (`known`), the AI (`ai`), the person when asked (`ask`), or the person only, on the hub's own page (`secret`). */
 export const machinesAddFields = { name: "ai" } as const satisfies Record<keyof MachineAdd, FieldClass>;
+/** `GET /api/v1/machines` */
+export const machinesList: Endpoint<void, MachinesAnswer> = {
+  name: "machines_list",
+  method: "GET",
+  path: "/api/v1/machines",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "tool", tool: "machines", scope: "machines.read", effect: "read", anchor: "machines.home.list" },
+};
 /** `GET /api/v1/machines/{name}/ready` */
 export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
   name: "machines_ready_get",
