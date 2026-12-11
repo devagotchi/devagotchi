@@ -21,7 +21,8 @@ install, not a production promotion. The gap that is still open is in
 - `extensions::HubHandle` lends an edition the person signed in and their tenant, the hub's
   store (for the edition's own tables), its vault (a secret sealed with the hub's own key for one
   name, never answered to a browser) and its plans, with `set_plan` to put a tenant on one as a
-  payment does. The cloud edition's billing (Stripe and PayPal) builds on them.
+  payment does. `Extensions::with_migrations` makes an edition's own tables at start, after the
+  hub's, under their own history. The cloud edition's billing (Stripe and PayPal) builds on them.
 
 ### Staff roles: your own account runs the service (increment 376)
 

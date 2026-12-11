@@ -248,6 +248,9 @@ pub struct Extensions {
     pub tenants: Arc<dyn TenantHooks>,
     pub events: Arc<dyn EventHook>,
     pub routes: Arc<dyn RouteMount>,
+    /// The edition's own tables (billing's, `billing_*`), made at start after the hub's, each
+    /// migrator with its own history table.
+    pub migrations: Vec<&'static crate::store::Migrator>,
 }
 
 impl std::fmt::Debug for Extensions {
@@ -270,7 +273,14 @@ impl Extensions {
             tenants: Arc::new(CoreTenants),
             events: Arc::new(CoreEvents),
             routes: Arc::new(CoreRoutes),
+            migrations: Vec::new(),
         }
+    }
+
+    /// The edition's own tables: `migrations` runs at start, after the hub's and AgenticFF's.
+    pub fn with_migrations(mut self, migrations: &'static crate::store::Migrator) -> Self {
+        self.migrations.push(migrations);
+        self
     }
 
     pub fn with_plan(mut self, plan: Arc<dyn PlanPolicy>) -> Self {
