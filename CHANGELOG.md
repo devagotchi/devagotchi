@@ -16,6 +16,18 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### Home: your dashboard, guided (increment 380)
+
+- **Home** (`/home`) is where you land signed in, and first in the app's navigation. Getting
+  started is four steps that tick themselves off as you do them: connect your AI, add a
+  machine, run a first command, connect a service. The next one is lifted, with its button.
+- **Connect your AI** opens a guide: every AI the hub knows (Claude, ChatGPT, Codex, Cursor, VS
+  Code and more), grouped by where it runs, then its own steps, with the command or config to
+  copy and where the config lives on each system.
+- What your AI is doing, as it happens: machines online, calls in the last 24 hours and how
+  many succeeded, the AI apps you connected, calls by tool, your machines and where each is,
+  and a live feed of each call, read again every five seconds.
+
 ### The operator console, and the app's navigation (increment 377)
 
 - The app now has navigation: every page shows the domains you may see, built from each

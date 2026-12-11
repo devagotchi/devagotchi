@@ -5,6 +5,8 @@
 //! - [`MACHINES_ADD`]: add one of the person's machines: `machine_add`'s own answer, the line
 //!   for each system and where to approve the code the machine shows (`Hub::machine_added`).
 //!   It is the MCP tool `machine_add` too: the screen's button and the AI's tool are one action.
+//! - [`MACHINES_LIST`]: the person's machines and where each is now: the MCP tool `machines`'
+//!   own answer, for the home dashboard (`ui/src/routes/(app)/home/`).
 //! - [`MACHINES_READY_GET`]: where that machine is now (`machines::readiness`): not joined,
 //!   joined and not connected, connected with its broker silent, or online. The screen asks
 //!   again, less often each time, until it is online.
@@ -22,7 +24,7 @@ use axum::{
 use devagotchi_contracts::{Ai, AiFacet, BridgeError, Effect, Endpoint, HttpMethod};
 use serde_json::json;
 
-use super::model::{ADD_PATH, MachineAdd};
+use super::model::{ADD_PATH, MachineAdd, MachineRow, MachinesAnswer};
 use crate::AppState;
 use crate::identity::Subject;
 use crate::web::{
@@ -76,8 +78,29 @@ pub const MACHINES_READY_GET: Endpoint = Endpoint {
     ),
 };
 
+/// `machines_list`: the person's machines and where each is now. The same answer as the MCP
+/// tool `machines`.
+pub const MACHINES_LIST: Endpoint = Endpoint {
+    name: "machines_list",
+    method: HttpMethod::Get,
+    path: "/api/v1/machines",
+    input: None,
+    output: "MachinesAnswer",
+    refusals: &[
+        "not_from_this_hub",
+        "sign_in_required",
+        "issuer_unavailable",
+    ],
+    ai: Ai::Tool(AiFacet {
+        tool: "machines",
+        scope: Some("machines.read"),
+        effect: Effect::Read,
+        anchor: "machines.home.list",
+    }),
+};
+
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[MACHINES_ADD, MACHINES_READY_GET];
+pub const ENDPOINTS: &[Endpoint] = &[MACHINES_ADD, MACHINES_LIST, MACHINES_READY_GET];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
@@ -207,8 +230,21 @@ pub async fn machines_ready_get(
     answer(state.hub.machine_ready(&subject, &name).await)
 }
 
+/// [`MACHINES_LIST`].
+pub async fn machines_list(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let subject = match person(&state, &headers, false).await {
+        Ok(subject) => subject,
+        Err(refusal) => return refusal,
+    };
+    let machines = state.hub.machine_status(&subject).await;
+    answer(MachinesAnswer {
+        machines: machines.into_iter().map(MachineRow::from).collect(),
+    })
+}
+
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
+        .route(MACHINES_LIST.path, get(machines_list))
         .route(MACHINES_ADD.path, post(machines_add))
         .route(MACHINES_READY_GET.path, get(machines_ready_get))
 }
