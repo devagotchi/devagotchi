@@ -1,5 +1,5 @@
-// Every word the operator console (/tenancy/customers, /tenancy/staff) shows (ui.md U8). The
-// customers, their plans, the staff and the links are the engine's (`tenancy_console_get`,
+// Every word the operator console (/tenancy/overview, /tenancy/customers, /tenancy/staff) shows
+// (ui.md U8). The customers, their plans, the staff and the links are the engine's (`tenancy_console_get`,
 // `tenancy_admit`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove`); these
 // are the words around them. `refusals` is checked against the codes those endpoints declare.
 
@@ -23,6 +23,26 @@ export const content = {
     open: "Sign-up is open: a new customer is in at once.",
     early_access: "Sign-up is early access: a new customer waits until you let them in.",
   } as Record<string, string>,
+  overview: {
+    title: "Overview",
+    loading: "Reading the service…",
+    range: "Usage over",
+    rangeOption: (days: number) => `${days} days`,
+    tiles: {
+      customers: "Customers",
+      waiting: "Waiting to be let in",
+      paid: "On a paid plan",
+      comped: "Comped",
+      calls: (days: number) => `AI calls, ${days} days`,
+      errors: "Calls that failed",
+      active: (days: number) => `Active in ${days} days`,
+    },
+    plans: { title: "Plan mix", description: "Customers on each plan.", count: (n: number) => (n === 1 ? "1 customer" : `${n} customers`) },
+    tools: { title: "Busiest tools", description: "Calls by tool across every customer.", calls: (n: number) => (n === 1 ? "1 call" : `${n.toLocaleString("en")} calls`) },
+    top: { title: "Most active customers", label: "Most active customers", calls: (n: number) => `${n.toLocaleString("en")} calls`, empty: "No calls in this range." },
+    notMetered: "This hub does not count calls (analytics are off), so usage is empty.",
+    waitingAction: (n: number) => (n === 1 ? "1 person is waiting: let them in" : `${n} people are waiting: let them in`),
+  },
   customers: {
     title: "Customers",
     caption: "Every customer, those waiting first",

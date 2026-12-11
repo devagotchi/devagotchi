@@ -1,6 +1,7 @@
 //! The operator's usage as a typed endpoint (`.ai/patterns/api.md`, increment 362):
-//! [`TENANCY_USAGE_GET`], what every tenant used, for a hosted hub's operator alone; anyone else
-//! gets `not_found`, as the operator's pages answer. [`usage_of`] gathers the answer for it, for
+//! [`TENANCY_USAGE_GET`], what every tenant used, for a hosted hub's staff and operators (staff
+//! see everything and change nothing; reading usage changes nothing); anyone else gets
+//! `not_found`, as the operator's pages answer. [`usage_of`] gathers the answer for it, for
 //! `/operator/usage` (`tenancy/web/usage.rs`) and for an edition (`HubHandle::usage`). The
 //! operator console's endpoints (`tenancy/console/http.rs`) join [`ENDPOINTS`].
 
@@ -137,7 +138,7 @@ pub async fn tenancy_usage_get(
             USAGE_PATH,
         );
     }
-    if crate::tenancy::web::operator::operator(&state, &headers)
+    if crate::tenancy::web::roles::staff(&state, &headers)
         .await
         .is_none()
     {

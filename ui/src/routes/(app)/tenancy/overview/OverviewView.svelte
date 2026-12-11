@@ -1,0 +1,226 @@
+<!-- OverviewView: the service at a glance, for its staff. Customers (in, waiting, on a paid plan, comped), AI calls and failures over 7, 30 or 90 days, the plan mix, the busiest tools across every customer, and the most active customers; waiting customers lead to the Customers tab. -->
+<script lang="ts">
+  import Button from "#coldlight/primitives/Button/Button.svelte";
+  import Card from "#coldlight/primitives/Card/Card.svelte";
+  import List from "#coldlight/primitives/List/List.svelte";
+  import Meter from "#coldlight/primitives/Meter/Meter.svelte";
+  import Notice from "#coldlight/primitives/Notice/Notice.svelte";
+  import Select from "#coldlight/primitives/Select/Select.svelte";
+  import { content } from "../content.ts";
+  import { isPage, type OverviewState } from "../state.ts";
+
+  interface Props {
+    view: OverviewState;
+    /** Reads usage over another range of days. */
+    onrange?: (days: number) => void;
+    /** Reads the overview again. */
+    onretry?: () => void;
+    /** Goes to one of the hub's pages. */
+    onnext?: (path: string) => void;
+  }
+
+  let { view, onrange, onretry, onnext }: Props = $props();
+
+  const t = content.overview;
+  const shown = $derived(view.kind === "shown" ? view : undefined);
+  const customers = $derived(shown?.console.customers ?? []);
+  const waiting = $derived(customers.filter((row) => row.waiting).length);
+  const paid = $derived(customers.filter((row) => row.basis === "paid").length);
+  const comped = $derived(customers.filter((row) => row.basis === "comped").length);
+  const active = $derived(shown?.usage.tenants.filter((tenant) => tenant.totals.calls > 0).length ?? 0);
+  const defaultPlan = $derived(shown?.console.plans.find((plan) => plan.default)?.id);
+  // Each plan the site offers, with how many customers are on it (a customer with none is on the default).
+  const mix = $derived(
+    (shown?.console.plans ?? []).map((plan) => ({
+      plan,
+      count: customers.filter((row) => (row.plan ?? defaultPlan) === plan.id).length,
+    })),
+  );
+  const busiest = $derived(Math.max(1, ...(shown?.usage.tools.map((tool) => tool.totals.calls) ?? [])));
+  const top = $derived([...(shown?.usage.tenants ?? [])].sort((a, b) => b.totals.calls - a.totals.calls).slice(0, 5));
+
+  // The range shown, and the one picked: a new pick reads usage over it.
+  let days = $state("30");
+  $effect(() => {
+    if (shown) days = String(shown.usage.days);
+  });
+  $effect(() => {
+    if (shown && days !== String(shown.usage.days)) onrange?.(Number(days));
+  });
+</script>
+
+<div class="overview">
+  <header class="top">
+    <h1 class="title">{t.title}</h1>
+    {#if shown}
+      <Select
+        label={t.range}
+        width="fit"
+        options={shown.usage.ranges.map((range) => ({ value: String(range), label: t.rangeOption(range) }))}
+        bind:value={days}
+      />
+    {/if}
+  </header>
+
+  {#if view.kind === "loading"}
+    <p class="muted" role="status">{t.loading}</p>
+  {:else if view.kind === "refused"}
+    <Notice tone="danger" title={content.refusals[view.error.code]?.title ?? content.refusedTitle} live>
+      {view.error.message}
+      {#snippet next()}
+        {#if isPage(view.error.next) && view.error.next !== "/"}
+          <Button tone="accent" onclick={() => onnext?.(view.error.next as string)}>{content.goNext}</Button>
+        {:else}
+          <Button onclick={onretry}>{content.retry}</Button>
+        {/if}
+      {/snippet}
+    </Notice>
+  {:else if shown}
+    {#if waiting > 0}
+      <Notice tone="warning" title={t.waitingAction(waiting)}>
+        {content.signUp[shown.console.sign_up] ?? ""}
+        {#snippet next()}
+          <Button tone="accent" onclick={() => onnext?.(content.paths.customers)}>{content.customers.title}</Button>
+        {/snippet}
+      </Notice>
+    {/if}
+    {#if !shown.usage.metered}
+      <Notice tone="info" title={t.notMetered}>{t.notMetered}</Notice>
+    {/if}
+
+    <dl class="stats">
+      <div class="stat"><dt>{t.tiles.customers}</dt><dd>{customers.length}</dd></div>
+      <div class="stat"><dt>{t.tiles.waiting}</dt><dd>{waiting}</dd></div>
+      <div class="stat"><dt>{t.tiles.paid}</dt><dd>{paid}</dd></div>
+      <div class="stat"><dt>{t.tiles.comped}</dt><dd>{comped}</dd></div>
+      <div class="stat"><dt>{t.tiles.calls(shown.usage.days)}</dt><dd>{shown.usage.total.calls.toLocaleString("en")}</dd></div>
+      <div class="stat"><dt>{t.tiles.errors}</dt><dd>{shown.usage.total.errors.toLocaleString("en")}</dd></div>
+      <div class="stat"><dt>{t.tiles.active(shown.usage.days)}</dt><dd>{active}</dd></div>
+    </dl>
+
+    <div class="columns">
+      <Card title={t.plans.title} description={t.plans.description}>
+        <div class="meters">
+          {#each mix as each (each.plan.id)}
+            <Meter label={each.plan.name} value={each.count} max={Math.max(1, customers.length)} valueText={t.plans.count(each.count)} tone="neutral" />
+          {/each}
+        </div>
+      </Card>
+      <Card title={t.tools.title} description={t.tools.description}>
+        {#if shown.usage.tools.length === 0}
+          <p class="muted">{t.top.empty}</p>
+        {:else}
+          <div class="meters">
+            {#each shown.usage.tools.slice(0, 8) as tool (tool.tool)}
+              <Meter
+                label={tool.tool}
+                value={tool.totals.calls}
+                max={busiest}
+                valueText={t.tools.calls(tool.totals.calls)}
+                tone={tool.totals.errors > 0 ? "warning" : "accent"}
+              />
+            {/each}
+          </div>
+        {/if}
+      </Card>
+    </div>
+
+    <Card title={t.top.title}>
+      <List items={top} key={(tenant) => tenant.tenant} label={t.top.label} density="compact">
+        {#snippet item(tenant)}
+          <div class="tenant" data-tenant={tenant.tenant}>
+            <code class="id">{tenant.tenant}</code>
+            <span class="small">{shown.console.plans.find((plan) => plan.id === tenant.plan)?.name ?? tenant.plan} · {content.customers.basis[tenant.basis] ?? tenant.basis}</span>
+            <strong>{t.top.calls(tenant.totals.calls)}</strong>
+          </div>
+        {/snippet}
+        {#snippet empty()}
+          <p class="muted">{t.top.empty}</p>
+        {/snippet}
+      </List>
+    </Card>
+  {/if}
+</div>
+
+<style>
+  .overview {
+    display: grid;
+    gap: var(--cl-space-m);
+    padding: var(--cl-space-m) var(--cl-space-s);
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-s);
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .title {
+    margin: 0;
+    font: var(--cl-type-heading);
+  }
+
+  .muted {
+    margin: 0;
+    color: var(--cl-color-text-muted);
+  }
+
+  .small {
+    font: var(--cl-type-small);
+    color: var(--cl-color-text-muted);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18ch, 1fr));
+    gap: var(--cl-space-s);
+    margin: 0;
+  }
+
+  .stat {
+    display: grid;
+    gap: var(--cl-space-3xs);
+    padding: var(--cl-space-s);
+    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border-radius: var(--cl-radius-l);
+    background: var(--cl-color-surface);
+  }
+
+  .stat dt {
+    font: var(--cl-type-small);
+    color: var(--cl-color-text-muted);
+  }
+
+  .stat dd {
+    margin: 0;
+    font: var(--cl-type-title);
+    font-weight: var(--cl-weight-bold);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(36ch, 1fr));
+    gap: var(--cl-space-m);
+  }
+
+  .meters {
+    display: grid;
+    gap: var(--cl-space-xs);
+  }
+
+  .tenant {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--cl-space-s);
+    align-items: center;
+  }
+
+  .id {
+    overflow: hidden;
+    font-family: var(--cl-font-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

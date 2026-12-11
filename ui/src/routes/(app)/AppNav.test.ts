@@ -19,7 +19,7 @@ describe("AppNav", () => {
     expect(folders).toContain("connections");
     expect(folders).toContain("tenancy");
     expect(folders.indexOf("machines")).toBeLessThan(folders.indexOf("connections"));
-    expect(domains.find((domain) => domain.folder === "tenancy")?.href).toBe("/tenancy/customers");
+    expect(domains.find((domain) => domain.folder === "tenancy")?.href).toBe("/tenancy/overview");
   });
 
   it("shows a customer every domain but the staff's, and their account", () => {
@@ -36,7 +36,7 @@ describe("AppNav", () => {
     render(AppNav, { domains, session: operator, path: "/tenancy/staff" });
     expect(links(nav.label)).toContain("Operator");
     expect(screen.getByRole("link", { name: "Operator" }).getAttribute("aria-current")).toBe("page");
-    expect(links(nav.tabs("Operator"))).toEqual(["Customers", "Staff"]);
+    expect(links(nav.tabs("Operator"))).toEqual(["Overview", "Customers", "Staff"]);
     expect(screen.getByRole("link", { name: "Staff" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: nav.settings }).getAttribute("href")).toBe("/admin");
   });
