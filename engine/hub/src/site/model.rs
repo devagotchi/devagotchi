@@ -249,7 +249,7 @@ pub struct Mcp {
 /// plan to (`tenancy/access/`). `limits` names only what the hub counts and enforces
 /// ([`LIMIT_KEYS`]); a limit a plan leaves out is the hub config's (`account_boards.
 /// free_limit`, the machine quota, `tenancy.unsecured`).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Plan {
     pub id: String,
@@ -276,14 +276,14 @@ pub const LIMIT_KEYS: [&str; 4] = ["projects", "machines", "clients", "usernames
 /// Limits an earlier site worded but no plan sets now (uncounted): accepted, never drawn.
 const RETIRED_LIMIT_WORDS: [&str; 1] = ["idle_days"];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
 #[serde(untagged)]
 pub enum Limit {
     Count(u32),
     Word(Unlimited),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Unlimited {
     Unlimited,
@@ -394,32 +394,7 @@ impl SiteFile {
         if self.mcp.instructions.trim().is_empty() || self.mcp.instructions.len() > 16 * 1024 {
             return bad("mcp.instructions", "1 byte to 16 KiB");
         }
-        let mut ids = BTreeSet::new();
-        if self.plans.iter().filter(|plan| plan.default).count() > 1 {
-            return bad("plans", "at most one plan is marked \"default\": true");
-        }
-        for plan in &self.plans {
-            if !valid_key(&plan.id) || !ids.insert(plan.id.as_str()) {
-                return bad(&format!("plans {}", plan.id), "ids are unique, [a-z0-9_-]");
-            }
-            if plan.name.trim().is_empty() || plan.price.trim().is_empty() {
-                return bad(&format!("plans {}", plan.id), "a name and a price");
-            }
-            for key in plan.limits.keys() {
-                if !LIMIT_KEYS.contains(&key.as_str()) {
-                    return bad(
-                        &format!("plans {}.limits.{key}", plan.id),
-                        &format!(
-                            "the hub enforces only {}; a plan names no limit it does not count",
-                            LIMIT_KEYS.join(", ")
-                        ),
-                    );
-                }
-            }
-            if let Some(cta) = &plan.cta {
-                cta.check(&format!("site.json plans {}.cta", plan.id))?;
-            }
-        }
+        super::plans::check_plans(&self.plans)?;
         for service in &self.services {
             if service.name.trim().is_empty() {
                 return bad("services", "each has a name");
@@ -555,7 +530,7 @@ pub struct Hero {
 }
 
 /// A link that looks like a button.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Action {
     pub label: String,
@@ -565,7 +540,7 @@ pub struct Action {
 }
 
 impl Action {
-    fn check(&self, what: &str) -> Result<(), String> {
+    pub(super) fn check(&self, what: &str) -> Result<(), String> {
         if self.label.trim().is_empty() {
             return Err(format!("{what}: a label"));
         }

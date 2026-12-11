@@ -106,6 +106,7 @@ pub(crate) async fn run(
     }
     if let Some(accounts) = &accounts {
         crate::settings::store::apply_saved(&config, accounts).await?;
+        crate::tenancy::plans::store::apply_saved(&config, accounts).await?;
     }
     // A one-owner hub whose config names neither its owner nor its operators may be claimed
     // from the browser (`identity/accounts/claim/mod.rs`); its code is issued once the hub listens, below.

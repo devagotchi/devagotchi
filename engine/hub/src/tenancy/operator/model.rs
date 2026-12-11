@@ -111,3 +111,4 @@ pub use crate::tenancy::console::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade,
     RoleRemoveIn, SignUpSet, StaffRow,
 };
+pub use crate::tenancy::plans::model::{PlanRow, PlansAnswer, PlansSet};

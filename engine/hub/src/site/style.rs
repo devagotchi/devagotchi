@@ -73,6 +73,7 @@ fn normal_style() -> String {
     "normal".into()
 }
 
+#[derive(Clone)]
 pub struct Style {
     pub css: String,
     pub etag: String,

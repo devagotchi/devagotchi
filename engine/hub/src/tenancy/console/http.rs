@@ -133,7 +133,7 @@ fn from_here(state: &AppState, headers: &HeaderMap) -> bool {
 }
 
 /// The staff member behind a console request, or its refusal.
-async fn staff_of(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
+pub(crate) async fn staff_of(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
     if !from_here(state, headers) {
         return Err(refuse(
             StatusCode::FORBIDDEN,
@@ -148,7 +148,10 @@ async fn staff_of(state: &AppState, headers: &HeaderMap) -> Result<Subject, Resp
 }
 
 /// The operator behind a console change, or its refusal: staff are told only an operator can.
-async fn operator_of(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
+pub(crate) async fn operator_of(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<Subject, Response> {
     let subject = staff_of(state, headers).await?;
     if state.hub.config.is_operator(&subject.id) {
         Ok(subject)
@@ -163,7 +166,7 @@ async fn operator_of(state: &AppState, headers: &HeaderMap) -> Result<Subject, R
 }
 
 /// A step the store refused, or the store failing.
-fn refused_by_store(error: &devagotchi_contracts::BridgeError) -> Response {
+pub(crate) fn refused_by_store(error: &devagotchi_contracts::BridgeError) -> Response {
     match error.code.as_str() {
         "unknown_plan" | "unknown_tenant" | "invalid_grant" | "invalid_link" => refuse(
             StatusCode::BAD_REQUEST,
@@ -178,7 +181,7 @@ fn refused_by_store(error: &devagotchi_contracts::BridgeError) -> Response {
     }
 }
 
-fn invalid(rejection: JsonRejection) -> Response {
+pub(crate) fn invalid(rejection: JsonRejection) -> Response {
     refuse(
         StatusCode::BAD_REQUEST,
         "invalid_request",

@@ -36,7 +36,7 @@ describe("AppNav", () => {
     render(AppNav, { domains, session: operator, path: "/tenancy/staff" });
     expect(links(nav.label)).toContain("Operator");
     expect(screen.getByRole("link", { name: "Operator" }).getAttribute("aria-current")).toBe("page");
-    expect(links(nav.tabs("Operator"))).toEqual(["Overview", "Customers", "Staff"]);
+    expect(links(nav.tabs("Operator"))).toEqual(["Overview", "Customers", "Plans & prices", "Staff"]);
     expect(screen.getByRole("link", { name: "Staff" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: nav.settings }).getAttribute("href")).toBe("/admin");
   });

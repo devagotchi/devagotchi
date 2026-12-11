@@ -29,8 +29,8 @@ come last.
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 8 | 4 |
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 6 | 1 | 17 | 10 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 8 | 1 |
-| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 8 | 28 |
-| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 6 | 0 | 16 | 14 |
+| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 9 | 28 |
+| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 9 | 0 | 18 | 14 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 7 | 5 |
 | [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 0 |
 | [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 3 | 0 |
@@ -216,17 +216,17 @@ The hub's site: every word, name, link, colour and picture its pages, its sign-i
 - Files: `access_copy.rs`, `agents_copy.rs`, `analytics_copy.rs`, `app_copy.rs`, `assets.rs`, `assets_tests.rs`, `brand_tests.rs`, `catalog_copy.rs`, `check.rs`, `configuration_copy.rs`, `discovery.rs`, `load.rs`, `markdown.rs`, `mod.rs`, `model.rs`, `offers.rs`, `plans.rs`, `projects_copy.rs`, `pwa.rs`, `style.rs`, `tests.rs`, `text.rs`, `walkthrough/`, `watch.rs`, `web/`, `workflows.rs`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `links`, `passkeys`, `project_members`, `secrets`, `sessions`, `tenancy_workflows`, `tenants`
+- Tables named: `accounts`, `links`, `passkeys`, `project_members`, `secrets`, `sessions`, `tenancy_plans`, `tenancy_workflows`, `tenants`
 - Open entries: `layout.file-size-cap` 5, `layout.tests-with-their-domain` 2, `naming.domain-role-files` 21
 
 ## tenancy
 
 Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`).
 
-- Files: `access/`, `console/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `store.rs`, `tests/`, `web/`
-- Endpoints: `tenancy_admit`, `tenancy_console_get`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove`, `tenancy_usage_get`
+- Files: `access/`, `console/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `plans/`, `store.rs`, `tests/`, `web/`
+- Endpoints: `tenancy_admit`, `tenancy_console_get`, `tenancy_plan_set`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_role_link_make`, `tenancy_role_remove`, `tenancy_sign_up_set`, `tenancy_usage_get`
 - MCP tools: none
-- Tables named: `accounts`, `identities`, `links`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `passkeys`, `project_access`, `project_members`, `secrets`, `sessions`, `tenancy_access`, `tenancy_hosts`, `tenants`
+- Tables named: `accounts`, `hub_settings`, `identities`, `links`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `passkeys`, `project_access`, `project_members`, `secrets`, `sessions`, `tenancy_access`, `tenancy_hosts`, `tenancy_plans`, `tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 13
 
 ## workflows

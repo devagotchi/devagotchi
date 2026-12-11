@@ -18,7 +18,15 @@ const SETTLE: Duration = Duration::from_secs(1);
 
 /// The site the hub serves now; every holder of the hub's config sees the same one. Each change
 /// is counted, for what follows it (`changes`).
-pub struct SiteCell(RwLock<Arc<Site>>, tokio::sync::watch::Sender<u64>);
+/// The site the hub serves: the one read from the site directory (or built in), with the plans
+/// an operator saved on the console (Postgres, `tenancy_plans`) laid over its own, so a reload of
+/// the files keeps them.
+pub struct SiteCell {
+    served: RwLock<Arc<Site>>,
+    changes: tokio::sync::watch::Sender<u64>,
+    read: RwLock<Arc<Site>>,
+    plans: RwLock<Option<Vec<super::model::Plan>>>,
+}
 
 impl std::fmt::Debug for SiteCell {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -28,21 +36,58 @@ impl std::fmt::Debug for SiteCell {
 
 impl SiteCell {
     pub fn new(site: Arc<Site>) -> Self {
-        Self(RwLock::new(site), tokio::sync::watch::channel(0).0)
+        Self {
+            served: RwLock::new(site.clone()),
+            changes: tokio::sync::watch::channel(0).0,
+            read: RwLock::new(site),
+            plans: RwLock::new(None),
+        }
     }
 
     pub fn get(&self) -> Arc<Site> {
-        self.0.read().unwrap_or_else(|e| e.into_inner()).clone()
+        self.served
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
+    /// The site read from its files: served with the operator's plans over its own.
     pub fn set(&self, site: Arc<Site>) {
-        *self.0.write().unwrap_or_else(|e| e.into_inner()) = site;
-        self.1.send_modify(|changes| *changes += 1);
+        *self.read.write().unwrap_or_else(|e| e.into_inner()) = site;
+        self.serve();
+    }
+
+    /// The plans an operator saved (Postgres), or `None` for the site's own.
+    pub fn set_plans(&self, plans: Option<Vec<super::model::Plan>>) {
+        *self.plans.write().unwrap_or_else(|e| e.into_inner()) = plans;
+        self.serve();
+    }
+
+    /// Whether the plans served are an operator's rather than the site file's.
+    pub fn plans_saved(&self) -> bool {
+        self.plans
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_some()
+    }
+
+    fn serve(&self) {
+        let read = self.read.read().unwrap_or_else(|e| e.into_inner()).clone();
+        let served = match &*self.plans.read().unwrap_or_else(|e| e.into_inner()) {
+            Some(plans) => {
+                let mut site = (*read).clone();
+                site.info.plans = plans.clone();
+                Arc::new(site)
+            }
+            None => read,
+        };
+        *self.served.write().unwrap_or_else(|e| e.into_inner()) = served;
+        self.changes.send_modify(|changes| *changes += 1);
     }
 
     /// Wakes on each change from now on: the MCP sessions follow it (`crate::mcp::service`).
     pub fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
-        self.1.subscribe()
+        self.changes.subscribe()
     }
 }
 

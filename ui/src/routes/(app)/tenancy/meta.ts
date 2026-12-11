@@ -11,6 +11,7 @@ export const meta = {
   tabs: {
     overview: { label: "Overview", order: 1 },
     customers: { label: "Customers", order: 10 },
+    plans: { label: "Plans & prices", order: 15 },
     staff: { label: "Staff", order: 20 },
   },
   audience: "staff",
