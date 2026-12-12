@@ -211,6 +211,27 @@ impl ServerHandler for Hub {
         Ok(listed)
     }
 
+    /// The cards a chat may show beside a tool's answer (MCP Apps, `super::apps`).
+    async fn list_resources(
+        &self,
+        _request: Option<rmcp::model::PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<rmcp::model::ListResourcesResult, rmcp::ErrorData> {
+        Ok(rmcp::model::ListResourcesResult::with_all_items(
+            super::apps::resources(),
+        ))
+    }
+
+    async fn read_resource(
+        &self,
+        request: rmcp::model::ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<rmcp::model::ReadResourceResponse, rmcp::ErrorData> {
+        super::apps::read(&request.uri, &self.config.public_url)
+            .map(Into::into)
+            .ok_or_else(|| rmcp::ErrorData::resource_not_found("no such card", None))
+    }
+
     fn get_tool(&self, name: &str) -> Option<rmcp::model::Tool> {
         if !self.offered() && crate::offers::TOOLS.contains(&name) {
             return None;
@@ -238,6 +259,7 @@ impl ServerHandler for Hub {
             rmcp::model::ServerCapabilities::builder()
                 .enable_tools()
                 .enable_tool_list_changed()
+                .enable_resources()
                 .build(),
         )
         .with_server_info(site.mcp_info())
@@ -266,6 +288,7 @@ impl Hub {
             .into_iter()
             .filter(|tool| offered || !crate::offers::TOOLS.contains(&tool.name.as_ref()))
             .filter(|tool| scopes.allows(&tool.name))
+            .map(super::apps::with_card)
             .collect()
     }
 

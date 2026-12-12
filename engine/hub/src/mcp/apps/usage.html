@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your usage</title>
+<style>/*{{STYLE}}*/
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.figure { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--sunk); box-shadow: 0 2px 0 var(--depth); }
+.big { display: block; font-size: 24px; font-weight: 700; line-height: 1.1; text-shadow: 0 2px 0 var(--heading-depth); }
+.label { color: var(--muted); font-size: 12px; }
+.bars { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bar { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; align-items: center; gap: 8px; font-size: 12.5px; }
+.bar .tool { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { height: 10px; border-radius: 5px; background: var(--sunk); overflow: hidden; }
+.fill { height: 100%; width: 0; border-radius: 5px; background: var(--accent); transition: width .5s ease; }
+.bar:nth-child(2) .fill { background: #2f674e; }
+.bar:nth-child(3) .fill { background: #536427; }
+.bar:nth-child(4) .fill { background: #9c454c; }
+h2 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<main class="card rise">
+  <header class="head">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="6" y="6" width="36" height="36" rx="8" fill="#f5e7e2"/>
+      <rect x="12" y="26" width="5" height="10" rx="1.5" fill="#a8370b"/>
+      <rect x="21" y="18" width="5" height="18" rx="1.5" fill="#2f674e"/>
+      <rect x="30" y="12" width="5" height="24" rx="1.5" fill="#a8370b"/>
+      <circle cx="36" cy="10" r="3" fill="#c5ef5d"/>
+    </svg>
+    <div>
+      <h1>Your usage</h1>
+      <p class="sub" id="sub">Reading what your AI did…</p>
+    </div>
+  </header>
+  <div class="figures">
+    <div class="figure"><span class="big" id="calls">0</span><span class="label">calls</span></div>
+    <div class="figure"><span class="big" id="failed">0</span><span class="label">refused or failed</span></div>
+    <div class="figure"><span class="big" id="machines">0</span><span class="label">machines used</span></div>
+  </div>
+  <h2>Most used</h2>
+  <ul class="bars" id="bars"></ul>
+  <div class="row"><button class="action quiet" id="open" type="button">Open your activity</button></div>
+</main>
+<script>/*{{BRIDGE}}*/
+const HUB = /*{{HUB}}*/"";
+function draw(stats) {
+  stats = stats || {};
+  card.count(document.getElementById("calls"), stats.calls || 0);
+  card.count(document.getElementById("failed"), stats.failed || 0);
+  card.count(document.getElementById("machines"), (stats.machines || []).length);
+  document.getElementById("sub").textContent = stats.last_at ? `Last call ${new Date(stats.last_at).toLocaleString()}` : "No calls yet";
+  const tools = (stats.tools || []).slice().sort((a, b) => b.calls - a.calls).slice(0, 5);
+  const most = Math.max(1, ...tools.map((tool) => tool.calls));
+  const bars = document.getElementById("bars");
+  bars.replaceChildren();
+  for (const tool of tools) {
+    const bar = card.el("li", "bar");
+    const track = card.el("span", "track");
+    const fill = card.el("span", "fill");
+    track.append(fill);
+    bar.append(card.el("span", "tool", tool.name), track, card.el("span", "label", tool.calls.toLocaleString()));
+    bars.append(bar);
+    requestAnimationFrame(() => (fill.style.width = `${Math.max(4, (tool.calls / most) * 100)}%`));
+  }
+}
+document.getElementById("open").addEventListener("click", () => card.open(`${HUB}/home`));
+card.start(draw);
+</script>
+</body>
+</html>

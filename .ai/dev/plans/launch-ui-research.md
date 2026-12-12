@@ -80,6 +80,32 @@ The complaints are ranked by reactions and comments:
   - Grok and Meta Muse: nothing found.
   - So a card is never the only way: every answer stays in the tool's text too.
 
+### The exact shapes the cards use
+
+These come from the stable spec's text (<https://raw.githubusercontent.com/modelcontextprotocol/ext-apps/main/specification/2026-01-26/apps.mdx>). Everything is JSON-RPC 2.0 over `window.parent.postMessage(…, "*")`.
+
+**What the card sends**
+- `ui/initialize`, with `protocolVersion: "2026-01-26"`, `clientInfo` and `appCapabilities`.
+  - `availableDisplayModes` goes inside `appCapabilities`.
+  - The host answers with `hostContext`: `theme`, `displayMode` and `containerDimensions`.
+- `ui/notifications/initialized`. The host sends nothing before it.
+- `ui/notifications/size-changed`, with `{width, height}`.
+- `ui/open-link`, with `{url}`.
+  - The answer is `{}`.
+  - An error comes back if the person refused or the URL was invalid.
+
+**What the host sends**
+- `ui/notifications/tool-input`, with `{arguments}`.
+- `ui/notifications/tool-result`, whose params are the tool's `CallToolResult`.
+- `ui/notifications/host-context-changed`, with part of the host context (such as `theme`).
+
+**What the server sets**
+- On each resource:
+  - `mimeType` is `text/html;profile=mcp-app`;
+  - `_meta.ui.csp` can be left out, and the default then allows no requests;
+  - `_meta.ui.prefersBorder`.
+- On each tool: `_meta.ui.resourceUri`.
+
 ## The AI command lines, from their vendors (L15)
 
 **Claude Code** (<https://code.claude.com/docs/en/setup>)
