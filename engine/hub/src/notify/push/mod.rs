@@ -5,6 +5,7 @@
 //! (0600) and only its public half is ever served. A payload names the approval and links
 //! to it; it never carries the command text.
 
+pub mod service;
 pub mod subscriptions;
 pub use subscriptions::PushSubscription;
 
@@ -108,6 +109,8 @@ pub struct Push {
     subject: String,
     devices: Arc<Devices>,
     http: reqwest::Client,
+    /// Asks by email too, when the hub can send mail (`service.rs`).
+    mailing: std::sync::OnceLock<service::Mailing>,
 }
 
 impl Push {
@@ -140,6 +143,7 @@ impl Push {
             subject: subject.to_string(),
             devices,
             http,
+            mailing: std::sync::OnceLock::new(),
         })
     }
 

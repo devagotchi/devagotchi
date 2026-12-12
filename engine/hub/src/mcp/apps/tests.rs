@@ -64,6 +64,10 @@ fn the_tools_a_card_draws_name_it_and_the_rest_are_unchanged() {
     );
     let usage = serde_json::to_value(with_card(tool("get_usage_stats"))).unwrap();
     assert_eq!(usage["_meta"]["ui"]["resourceUri"], "ui://hub/usage");
+    for asking in ["request_access", "approval_request", "connection_add"] {
+        let tool = serde_json::to_value(with_card(tool(asking))).unwrap();
+        assert_eq!(tool["_meta"]["ui"]["resourceUri"], "ui://hub/ask", "{asking}");
+    }
     let run = serde_json::to_value(with_card(tool("run"))).unwrap();
     assert!(run.get("_meta").is_none(), "{run}");
 }

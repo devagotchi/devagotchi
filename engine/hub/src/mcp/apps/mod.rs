@@ -37,6 +37,14 @@ pub const CARDS: &[Card] = &[
         page: include_str!("machines.html"),
     },
     Card {
+        uri: "ui://hub/ask",
+        name: "ask",
+        title: "Waiting for you",
+        description: "Something an AI asked that only the person can answer, with the button that opens its one page.",
+        tools: &["request_access", "approval_request", "connection_add"],
+        page: include_str!("ask.html"),
+    },
+    Card {
         uri: "ui://hub/usage",
         name: "usage",
         title: "Your usage",

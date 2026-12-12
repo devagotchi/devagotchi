@@ -40,7 +40,7 @@ impl Hub {
             "url": format!("/approvals#{project}-{}", approval.id),
             "tag": approval.id,
         });
-        tokio::spawn(async move { push.notify(&people, &payload).await });
+        push.announce(people, payload);
         phones
     }
 

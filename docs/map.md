@@ -25,7 +25,7 @@ come last.
 | [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 2 | 6 |
 | [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`). | 5 | 47 | 17 | 97 |
 | [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/patterns/layout.md`). | 0 | 6 | 4 | 13 |
-| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`). | 0 | 0 | 7 | 5 |
+| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`). | 0 | 0 | 8 | 5 |
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 8 | 4 |
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 6 | 1 | 17 | 10 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 8 | 1 |
@@ -176,7 +176,7 @@ Notify: how the hub reaches people and other systems when something happens: Web
 - Files: `mail.rs`, `mod.rs`, `push/`, `signal_sinks.rs`, `signals/`, `tests.rs`, `web/`
 - Endpoints: none
 - MCP tools: none
-- Tables named: `accounts`, `links`, `push_subscriptions`, `secrets`, `signal_cursors`, `signal_sinks`, `tenants`
+- Tables named: `accounts`, `links`, `passkeys`, `push_subscriptions`, `secrets`, `signal_cursors`, `signal_sinks`, `tenants`
 - Open entries: `layout.file-size-cap` 2, `naming.domain-role-files` 3
 
 ## offers

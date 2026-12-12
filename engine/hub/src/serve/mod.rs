@@ -117,11 +117,10 @@ pub(crate) async fn run(
     };
     let push = match (&config.web, &passkeys) {
         (None, None) => None,
-        _ => Some(Arc::new(notify::push::Push::open(
-            &state_dir,
-            &config.public_url,
-            devices.clone(),
-        )?)),
+        _ => Some(Arc::new(
+            notify::push::Push::open(&state_dir, &config.public_url, devices.clone())?
+                .mailing(passkeys.as_deref().map(notify::push::service::Mailing::of)),
+        )),
     };
     // A hosted hub counts visits and its accounts' milestones for its operator, in its store.
     let analytics = match &accounts {
