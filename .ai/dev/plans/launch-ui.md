@@ -27,7 +27,7 @@
 | L4 | **Flat vector 2.0 visuals**: `Visual` (hub, machine, ai, phone, person, connect, empty), its style reference beside it | `ui/src/coldlight/blocks/Visual/` (`references.md`) | done |
 | L5 | **Flows** with SvelteFlow: `ConnectionMap`, the person, their AI apps, the hub and their machines as a live map | `ui/src/coldlight/patterns/ConnectionMap/` | done; the machine-add flow drawn as it happens comes with L8 |
 | L6 | Home and the console's Overview on L1 to L5: counting figures, calls over time, the setup map, calls by tool, plan mix, visuals in empty states, sections in order | `ui/src/routes/(app)/home/`, `.../tenancy/overview/` | done |
-| L7 | **Claim in the UI**: the commercial hub's built-in admin, its password changed at first login; the claim link an AI pastes, saying plainly the code is an installation formality | `engine/hub/src/identity/` (claim), its page in `ui/` | next |
+| L7 | **Claim in the UI**: a hosted hub nobody is set to run is claimed in the browser like a one-owner hub, and its owner runs it (`HubConfig::claim_allowed`, `Hosting::is_operator`). The claim link in its log (and in the chat, when an AI installed it) says the code is only an installation formality; there is no built-in password: the claimer sets their own (or a passkey) at once, and the code ends | `engine/hub/src/config/mod.rs`, `identity/web/claim.rs`, `serve/mod.rs` | done; a Svelte claim page with the theme next |
 | L8 | **Machines through the plugin**: the AI's `machine_add` sends the person to the browser; the request queues on the dashboard and by email; the phone app shows it and approves it | plugin skills, `machines/`, the PWA | next |
 | L9 | **The phone version**: layouts tailored to the phone, installed as the app | `ui/` | next |
 | L10 | **The chat overlay** on the commercial dashboard | the cloud edition's `ui/` | next |
@@ -39,4 +39,4 @@ app.devagotchi.com.
 
 ## Delivery
 
-**DELIVERY INCOMPLETE: L1 to L6 done, L7 (claim in the UI) next.**
+**DELIVERY INCOMPLETE: L1 to L7 done, L8 (machines through the plugin) next.**

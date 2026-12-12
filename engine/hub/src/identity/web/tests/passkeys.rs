@@ -205,7 +205,7 @@ async fn the_owner_link_can_set_a_local_password_without_a_passkey_or_external_p
     let claim_page = world.get("/claim", None).await.text().await.unwrap();
     assert!(
         claim_page.contains("id=\"claim-password\"")
-            && claim_page.contains("Use a local email and password instead"),
+            && claim_page.contains("only an installation formality"),
         "{claim_page}"
     );
     let claimed = world

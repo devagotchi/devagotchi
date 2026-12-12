@@ -183,8 +183,8 @@ impl HubSignIn {
     /// set with the one-time link from
     /// `devagotchi hub owner`, whatever the log says. `Err` when the store failed.
     pub(crate) async fn claimable(&self) -> Result<bool, ()> {
-        // A hosted hub is never claimed, and neither is one whose operators were set at
-        // deploy (`HubConfig::claim_allowed`).
+        // A hub whose owner or operators were set at deploy is never claimed
+        // (`HubConfig::claim_allowed`); a hosted hub nobody is set to run is.
         if !self.config.claim_allowed() {
             return Ok(false);
         }
