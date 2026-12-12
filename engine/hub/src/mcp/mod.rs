@@ -24,6 +24,7 @@
 //! `crate::ops` (audit, milestones), `crate::agenticff`, `crate::workflows`, `crate::offers`,
 //! `crate::connections` (their tools), `crate::config`.
 
+pub(crate) mod apps;
 mod callers;
 mod handler;
 mod hub;

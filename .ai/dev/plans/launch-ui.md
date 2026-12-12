@@ -101,7 +101,7 @@ How each is built (the decisions; the sources behind L14, L15 and L17 are in
 | L11 | **Cloud Admin shell and the avatar menu**: the left menu from nested `meta.ts` (Overview; Customers; Revenue; Settings), the operator console moved into it (`/tenancy/*` is now `/cloud/*`), the way back, buttons and headings with depth and motion | `ui/src/routes/(cloud)/`, `ui/src/coldlight/patterns/UserMenu/` | done |
 | L12 | **First run**: the claim (and an owner link) lands on `/welcome`: a username checked as it is typed (one namespace across the hub, migration 0058, `devagotchi.username_tenant`), the name and email, or **Fill from Google**, which links Google and fills the blanks; Home asks until it is done; sign-in takes a username or an email | `engine/hub/src/identity/accounts/profile/`, `identity/profile/`, `migrations/0058_usernames.sql`, `ui/src/routes/(app)/welcome/` | done |
 | L13 | **One ask, every surface**: the list, the one endpoint, the ask page; the dashboard, email, push and the chat link to it | `engine/hub/src/asks/`, `ui/src/routes/(app)/asks/` | next |
-| L14 | **In-chat cards** (MCP Apps): machines, an ask, activity | `engine/hub/src/mcp/` | next |
+| L14 | **In-chat cards** (MCP Apps): the MCP server serves `ui://hub/machines` and `ui://hub/usage` (`resources/list`, `resources/read`), and `machines` and `get_usage_stats` name them in `_meta.ui.resourceUri` (and ChatGPT's `openai/outputTemplate`). Each card is one HTML file on the hub's palette, flat with depth, counting and rising where motion is allowed, following the chat's theme, fetching nothing, opening the dashboard through the chat. The ask card comes with L13 | `engine/hub/src/mcp/apps/` | done (machines, usage); the ask card with L13 |
 | L15 | **AI sets up the machine and its AI command line**, from the vendors' installers | `engine/hub/src/machines/` | next |
 | L16 | **Insights and measurements**: the combined overview, traffic and usage, marketplace data, the switch | `ui/src/routes/(cloud)/cloud/insights/`, `engine/hub/src/ops/` | next |
 | L17 | **Desktop Commander parity, proven live** | `docs/`, a proof run on a real machine | next |
@@ -114,4 +114,4 @@ app.devagotchi.com.
 
 ## Delivery
 
-**DELIVERY INCOMPLETE: L1 to L8 (dashboard part), L11 and L12 done; L13 (one ask, every surface) next.**
+**DELIVERY INCOMPLETE: L1 to L8 (dashboard part), L11, L12 and L14 (machines and usage cards) done; L13 (one ask, every surface) next.**

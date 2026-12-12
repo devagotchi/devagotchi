@@ -163,7 +163,7 @@ Machines: the computers, servers and devspaces that reach this hub, and everythi
 
 MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/patterns/layout.md`).
 
-- Files: `callers/`, `handler.rs`, `hub.rs`, `machines.rs`, `mod.rs`, `output_schema.rs`, `schema.rs`, `service.rs`, `tests/`, `tools/`
+- Files: `apps/`, `callers/`, `handler.rs`, `hub.rs`, `machines.rs`, `mod.rs`, `output_schema.rs`, `schema.rs`, `service.rs`, `tests/`, `tools/`
 - Endpoints: none
 - MCP tools: `capabilities_list`, `machines_list`, `my_grants`, `request_access`, `wait_for_access`, `whoami`
 - Tables named: `accounts`, `links`, `secrets`, `sessions`
