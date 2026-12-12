@@ -290,7 +290,10 @@ pub async fn machines_list(State(state): State<AppState>, headers: HeaderMap) ->
 }
 
 /// The machines asking to join under a name `subject` asked to add.
-async fn waiting_for(state: &AppState, subject: &Subject) -> Result<MachinesWaiting, Response> {
+pub(crate) async fn waiting_for(
+    state: &AppState,
+    subject: &Subject,
+) -> Result<MachinesWaiting, Response> {
     let failed = |error: BridgeError| {
         eprintln!("devagotchi hub: machines waiting: {}", error.message);
         crate::web::routes::unavailable()

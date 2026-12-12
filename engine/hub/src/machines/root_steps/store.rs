@@ -226,6 +226,31 @@ pub async fn ask(
     })
 }
 
+/// `account`'s steps of `tenant` still waiting for it at `now_ms`, newest first, at most 50:
+/// what the person is asked (`input::asks`).
+pub async fn waiting_of(
+    store: &Store,
+    tenant: &str,
+    account: &str,
+    now_ms: u64,
+) -> BridgeResult<Vec<Step>> {
+    transaction!(store, |c| {
+        store.scope(c, tenant).await?;
+        let rows = sqlx::query(concat!(
+            "SELECT ",
+            columns!(),
+            " FROM machine_root_steps WHERE tenant_id = $1 AND account = $2 AND status = 'waiting'
+              AND asked_at > $3 ORDER BY asked_at DESC LIMIT 50"
+        ))
+        .bind(tenant)
+        .bind(account)
+        .bind(now_ms.saturating_sub(WAITING_FOR_MS) as i64)
+        .fetch_all(&mut *c)
+        .await?;
+        rows.iter().map(row).collect::<Result<Vec<_>, Failed>>()
+    })
+}
+
 /// The step `id` of `tenant`.
 pub async fn load(store: &Store, tenant: &str, id: &str) -> BridgeResult<Option<Step>> {
     transaction!(store, |c| {

@@ -181,6 +181,31 @@ impl Accounts {
         })
     }
 
+    /// `account`'s requests of `tenant` still open at `now`, newest first, at most 50: what the
+    /// person is asked (`input::asks`).
+    pub async fn open_inputs(
+        &self,
+        tenant: &str,
+        account: &str,
+        now: u64,
+    ) -> BridgeResult<Vec<StoredRequest>> {
+        transaction!(&self.store, |connection| {
+            self.store.scope(connection, tenant).await?;
+            let rows = sqlx::query(concat!(
+                "SELECT ",
+                columns!(),
+                " FROM input_requests WHERE tenant_id = $1 AND account = $2 AND state = 'open'
+                  AND expires_at > $3 ORDER BY created_at DESC LIMIT 50"
+            ))
+            .bind(tenant)
+            .bind(account)
+            .bind(secs(now))
+            .fetch_all(&mut *connection)
+            .await?;
+            Ok(rows.iter().map(stored).collect::<Result<Vec<_>, _>>()?)
+        })
+    }
+
     /// Mark the open request `id` answered by `by` at `now`, if it still is open (its time
     /// was checked when the answer arrived); it stays readable until `keep_until`. Whether it
     /// was. On the tenant's chain as `input.answered`.
