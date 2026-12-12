@@ -20,7 +20,9 @@ the one-user edition there is ordered in [the one-user edition](one-user-edition
 
 Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [home](home-dashboard.md), the person's dashboard, guided; [its overview](operator-overview.md).
 
-Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
+Active: [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md)
+([ADR 0006](../../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md), proposed 2026-12-07);
+[the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
 ([B1](desktop-commander-b1.md) and [B2](link-and-join-b2.md) merged;
 [B2a: main builds again](main-builds.md) merged;
 [B3: AgenticFF board operations](board-operations-b3.md) merged;

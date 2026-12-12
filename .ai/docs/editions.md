@@ -18,7 +18,13 @@ Rules:
 4. The license (FSL-1.1-ALv2) allows self-hosting for one's own and one's organization's use
    and forbids offering the core to others in a commercial service that competes with it; that
    is what the cloud sells. Each version becomes Apache-2.0 two years after it is published.
-5. Every setting a person changes has a guided page, grouped by what it is for. A setting that only
+5. **Identity** ([ADR 0006](../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md)): the
+   Shippin ID (Nomen) is the one identity across every app of the suite, and Nomen is the only
+   identity provider. Every app keeps its own sign-in (core) in one of three postures:
+   standalone (its own accounts, the self-hosted default), joined ("Continue with Shippin"
+   added) or Shippin-managed (the Shippin ID only, activated per app). No app becomes an
+   identity provider for another.
+6. Every setting a person changes has a guided page, grouped by what it is for. A setting that only
    exists as a file or an environment variable is unfinished.
 
 ## Current clarification: 2026-11-20
