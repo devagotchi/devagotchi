@@ -110,7 +110,7 @@ pub(crate) async fn run(
     }
     // A one-owner hub whose config names neither its owner nor its operators may be claimed
     // from the browser (`identity/accounts/claim/mod.rs`); its code is issued once the hub listens, below.
-    // A hosted hub (`tenancy.mode multi`) is never claimed.
+    // A hosted hub too, while nobody is set to run it: its owner is its operator.
     let claimable = match (&passkeys, &accounts) {
         (Some(_), Some(accounts)) if config.claim_allowed() => Some(accounts.clone()),
         _ => None,
@@ -356,7 +356,7 @@ pub(crate) async fn run(
     // log takes the host or its container platform, which is what owning the hub takes.
     if let Some(claim) = &claim_code {
         eprintln!(
-            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nRestarting the hub prints a new code. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
+            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints a new code. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
             web::utc(claim.expires_at),
             config.public_url.trim_end_matches('/'),
             claim.code,

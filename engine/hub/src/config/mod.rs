@@ -450,11 +450,13 @@ impl HubConfig {
         crate::tenancy::model::Hosting::new(self.tenancy.multi(), self.analytics.enabled)
     }
 
-    /// Whether a new hub may be claimed from the browser with the code in its log (16c):
-    /// one owner's hub whose config names neither its owner nor its operators. A hosted
-    /// hub is never claimed; an operator set at deploy has decided who runs it.
+    /// Whether a new hub may be claimed from the browser with the code in its log (16c): a hub
+    /// whose config names neither its owner nor its operators. A hosted hub too (operator,
+    /// 2026-12-12: "the commercial version needs to be properly built so that it can be claimed
+    /// via the UI itself"): its owner runs it (`Hosting::is_operator`). An owner or operators
+    /// set at deploy have decided who that is.
     pub fn claim_allowed(&self) -> bool {
-        !self.multi_tenant() && self.operators.is_empty() && self.owner.is_none()
+        self.operators.is_empty() && self.owner.is_none()
     }
 }
 

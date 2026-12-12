@@ -45,12 +45,15 @@ fn decided() -> Response {
     )
 }
 
-const FORM: &str = "<h1>Claim this hub</h1>\
-<p>This hub has no owner yet. Whoever claims it owns it: they reach every machine on it and \
-approve every AI that connects to it.</p>\
-<p>Claiming takes the code the hub printed in its log when it started. With Docker Compose, \
-on the hub's host: <code>docker compose logs hub</code>. Opening the link printed with it \
-fills the code in here.</p>\
+const FORM: &str = "<h1>Claim your Devagotchi</h1>\
+<p>This hub has no owner yet. Whoever claims it owns it: they run it, reach every machine on it \
+and approve every AI that connects to it.</p>\
+<p><strong>The claim code is only an installation formality.</strong> It proves you are the \
+one who installed this hub, and it works once. If you opened the link the installation gave \
+you, or your AI pasted it in your chat, it is already filled in below. Next you choose your own \
+password (or a passkey): there is no built-in password to keep.</p>\
+<p class=\"meta\">No link? The hub printed it in its log when it started: with Docker Compose, \
+on its host, <code>docker compose logs hub</code>.</p>\
 <form id=\"claim-form\">\
 <label>Claim code <input id=\"claim-code\" type=\"text\" required autocomplete=\"off\" \
 autocapitalize=\"characters\" spellcheck=\"false\" maxlength=\"64\" \
@@ -59,7 +62,7 @@ placeholder=\"XXXX-XXXX-XXXX-XXXX-XXXX-XXXX\"></label>\
 placeholder=\"Owner\"></label>\
 <p class=\"actions\"><button class=\"button primary\" id=\"passkey-claim\" type=\"submit\" disabled>\
 Claim this hub and make my passkey</button>\
-<button class=\"button\" id=\"claim-password\" type=\"button\" disabled>Use a local email and password instead</button></p></form>\
+<button class=\"button\" id=\"claim-password\" type=\"button\" disabled>Choose an email and password instead</button></p></form>\
 <p class=\"meta\" id=\"passkey-status\" role=\"status\"></p>\
 <p class=\"meta\">A passkey is optional. The claim code stops working after either sign-in \
 method is established. If the code has expired, restarting the hub prints a new one.</p>\
