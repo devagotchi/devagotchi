@@ -143,10 +143,15 @@ impl Accounts {
         Ok(account)
     }
 
-    /// The account `email` and `password` reach; `password_wrong` for an unknown address or a
-    /// wrong password alike, `slow_down` after too many failures.
+    /// The account `email` (or a username, launch L12) and `password` reach; `password_wrong`
+    /// for an unknown address or username or a wrong password alike, `slow_down` after too many
+    /// failures.
     pub async fn sign_in_password(&self, email: &str, password: &str) -> BridgeResult<Account> {
-        let email = normalize_email(email).unwrap_or_default();
+        let email = if email.contains('@') {
+            normalize_email(email).unwrap_or_default()
+        } else {
+            self.email_of_username(email).await?.unwrap_or_default()
+        };
         let now = now_secs();
         if self.too_many_failures(&email, now) {
             return Err(BridgeError::new(

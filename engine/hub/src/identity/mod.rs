@@ -56,6 +56,7 @@ pub mod model;
 pub mod names;
 pub mod nomen;
 pub mod preferences;
+pub mod profile;
 pub mod sealed;
 pub(crate) mod service;
 pub(crate) mod web;

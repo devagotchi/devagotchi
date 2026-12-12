@@ -278,13 +278,17 @@ pub fn needs(tool: &str) -> Option<Needs> {
         .map(|(_, needs)| *needs)
 }
 
-/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
 pub use super::apps::model::{
     AppChanged, AppEnd, AppScopesSet, AppSwitch, ConnectedApp, ConnectedApps,
 };
 /// The consent JSON's wire types live in `identity::consent`; the codegen reads them here.
 pub use super::consent::{
     ApprovalForm, AuthorizeQuery, ConsentAnswer, ConsentScope, FormField, SessionHours,
+};
+/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
+pub use super::profile::model::{
+    GoogleFill, ProfileAnswer, ProfileSet, UsernameAnswer, UsernameQuery, UsernameState,
+    WELCOME_PATH,
 };
 
 // Moving a guest account into a real one (`connect-scopes-and-guest-merge.md` §B).

@@ -1172,9 +1172,6 @@ impl Default for OrgsCopy {
     }
 }
 
-/// The phone control app's words (`web/app/`), every one of them: the tab bar, the install
-/// banner, the home page's cards and the offline page.
-
 /// The sign-in page's words (`identity/web/sign_in.rs`): Google, or an email and a password.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -1184,6 +1181,8 @@ pub struct SignInMessages {
     pub tab_in: String,
     pub tab_up: String,
     pub email: String,
+    /// The sign-in tab's field, which takes a username too (launch L12).
+    pub email_or_username: String,
     pub password: String,
     pub submit_in: String,
     pub submit_up: String,
@@ -1212,11 +1211,12 @@ impl Default for SignInMessages {
             tab_in: s("Sign in"),
             tab_up: s("Sign up"),
             email: s("Email"),
+            email_or_username: s("Email or username"),
             password: s("Password"),
             submit_in: s("Sign in"),
             submit_up: s("Create account"),
             forgot: s("Forgot password?"),
-            wrong: s("Email or password is wrong."),
+            wrong: s("Email, username or password is wrong."),
             taken: s("That email already has an account. Sign in instead."),
             short: s("Use at least {n} characters."),
             slow_down: s("Too many tries. Wait a few minutes."),

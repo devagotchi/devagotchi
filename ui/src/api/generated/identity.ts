@@ -178,6 +178,16 @@ export type FormField = {
 	value: string,
 };
 
+/**
+ *  Filling the profile from Google: whether this hub offers it, whether it is linked already,
+ *  and where to go to link it (and come back to `/welcome`).
+ */
+export type GoogleFill = {
+	offered: boolean,
+	linked: boolean,
+	href: string | null,
+};
+
 /**  How many of each. */
 export type MoveCounts = {
 	machines: number,
@@ -247,6 +257,28 @@ export type MovingItem = {
  */
 export type OffersMove = "none" | "moves" | "yours_kept";
 
+/**  `GET /api/v1/identity/profile`: the signed-in person's profile, and what Google can fill. */
+export type ProfileAnswer = {
+	/**  Their username; `None` until they choose one. */
+	username: string | null,
+	name: string,
+	email: string | null,
+	email_verified: boolean,
+	/**  The address their password signs in with, when they have one: shown, not changed here. */
+	sign_in_email: string | null,
+	google: GoogleFill,
+};
+
+/**
+ *  `POST /api/v1/identity/profile`: the username, name and (when the password does not sign in
+ *  with one) the address the person chose.
+ */
+export type ProfileSet = {
+	username: string,
+	name: string,
+	email: string | null,
+};
+
 /**
  *  One checkable permission: what a person lets a connected AI app do. A token holds a set
  *  of them (`identity::service::Scopes`); a tool needs one of them, or none ([`Needs`]).
@@ -286,6 +318,23 @@ export type SessionHours = {
 	/**  The form field the chosen length is sent in. */
 	field: string,
 };
+
+/**  Whether a username may be taken by the person asking. */
+export type UsernameAnswer = {
+	/**  The name as it would be kept: trimmed and lowercase. */
+	name: string,
+	state: UsernameState,
+	/**  The state in words, for the field's hint. */
+	message: string,
+};
+
+/**  `GET /api/v1/identity/username?name=`: the name to check. */
+export type UsernameQuery = {
+	name: string,
+};
+
+/**  `free` and `yours` may be taken; the rest say why not. */
+export type UsernameState = "free" | "yours" | "taken" | "invalid" | "reserved";
 
 /** `GET /api/v1/identity/consent` */
 export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
@@ -342,4 +391,28 @@ export const identityAppEnd: Endpoint<AppEnd, AppChanged> = {
   path: "/api/v1/identity/apps/end",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "account security: only the person ends an AI app's session" },
+};
+/** `GET /api/v1/identity/profile` */
+export const identityProfileGet: Endpoint<void, ProfileAnswer> = {
+  name: "identity_profile_get",
+  method: "GET",
+  path: "/api/v1/identity/profile",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
+};
+/** `GET /api/v1/identity/username` */
+export const identityUsernameCheck: Endpoint<UsernameQuery, UsernameAnswer> = {
+  name: "identity_username_check",
+  method: "GET",
+  path: "/api/v1/identity/username",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request"],
+  ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
+};
+/** `POST /api/v1/identity/profile` */
+export const identityProfileSet: Endpoint<ProfileSet, ProfileAnswer> = {
+  name: "identity_profile_set",
+  method: "POST",
+  path: "/api/v1/identity/profile",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "invalid_username", "username_reserved", "username_taken", "invalid_name", "invalid_email"],
+  ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
 };

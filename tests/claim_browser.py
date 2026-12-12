@@ -168,7 +168,13 @@ def main() -> int:
 
             # 4. Claim: the owner named, the passkey made, signed in.
             page.click("#passkey-claim")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            # With the UI built in, the claim lands on the page that finishes the account
+            # (username, name, email; launch L12); without it, on the account page.
+            page.wait_for_url(re.compile(rf"{re.escape(url)}/(welcome|account)$"), timeout=15_000)
+            if page.url.endswith("/welcome"):
+                page.wait_for_selector("text=Finish your account", timeout=15_000)
+                print("PASS the claim opened the page that finishes the account")
+                page.goto(f"{url}/account")
             text = page.inner_text("main")
             assert "Signed in as Jesse" in text and "You own this hub" in text, text
             print("PASS the claim made the owner's passkey and signed them in")
