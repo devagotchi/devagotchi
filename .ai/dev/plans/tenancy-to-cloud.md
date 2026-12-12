@@ -3,8 +3,12 @@
 - Issue / request: [ADR 0007](../../../docs/adr/0007-core-and-enterprise-boundary.md) M2 (operator,
   2026-12-07 and 2026-12-10): all multi-tenancy code lives in the private
   `devagotchi/devagotchi-cloud` and nowhere public. Replaces [hosting-split](hosting-split.md) R4c.
-- Stage: **alpha**. M3 (the provisioning adapter) and M6 (the CI boundary checks) wait for the
-  working alpha; this plan does not add them.
+- Stage: **alpha**. Slices M2b to M2h wait for the working alpha, with M3 (the provisioning
+  adapter) and M6 (the CI boundary checks): from M2c on each slice is CI work in both
+  repositories, and there is no CI work before a working alpha (operator, 2026-11-16 and
+  2026-12-10; decided 2026-12-12). Until then, new hosted work goes into
+  `devagotchi/devagotchi-cloud` behind `devagotchi_hub::extensions`, not into core's
+  `tenancy/`; the code already in `tenancy/` stays where it is.
 - Objective: `engine/hub/src/tenancy/` and the tenant parts of `offers/` leave core. Core keeps
   the home tenant, its row-level security scope, local users and their grants
   (`crate::accounts::tenants`, `crate::identity`). The cloud binary adds tenancy back through
@@ -40,13 +44,13 @@ PR's merge, cloud CI passes). Core merges first; the cloud pin follows.
 | Slice | What moves | Hook core keeps | Acceptance | State |
 |---|---|---|---|---|
 | M2a | This plan | none | reviewed | done |
-| M2b | Tenant test fixtures: `tenancy::tests::tenants` split into core's home-tenant fixture (`accounts::tenants` tests) and the hosted ones, which go with their slices | none | core suite unchanged | not started |
-| M2c | The seam as an extension: `Hosting`'s answers come from `Extensions` (`with_hosting`); core's default is the solo answer to every question; `tenancy.mode multi` without the cloud's answers is refused at start | `extensions::Hosting` | core suite; cloud starts hosted | not started |
-| M2d | The operator's pages: `/operator`, its plan form, `/operator/usage`, `/operator/analytics` (`tenancy::operator`, `web::{operator,grant,usage,analytics}`) | `HubHandle` reads for tenants, usage and analytics | cloud tests for each page; core has no `/operator` | not started |
-| M2e | Tenant addresses: `hosts`, `web::address`, their tables | a host resolver on `Extensions` | cloud's host tests; core serves its own address only | not started |
-| M2f | The way in: `web::hosted`, `access`, `gate`, the one door (`store::make_tenant_in`) | an admission hook; core admits its owner and local users only | cloud's sign-up and early-access tests | not started |
-| M2g | Organisations: `orgs`, `web::orgs` | none beyond M2c | cloud's organisation tests | not started |
-| M2h | Machine tags, the tenant parts of `offers`, and migrations `0007`, `0008`, `0012`, `0017` and tenancy's later ones | extension migrations run after core's | cloud starts on an empty database and on an existing one | not started |
+| M2b | Tenant test fixtures: `tenancy::tests::tenants` split into core's home-tenant fixture (`accounts::tenants` tests) and the hosted ones, which go with their slices | none | core suite unchanged | after the working alpha |
+| M2c | The seam as an extension: `Hosting`'s answers come from `Extensions` (`with_hosting`); core's default is the solo answer to every question; `tenancy.mode multi` without the cloud's answers is refused at start | `extensions::Hosting` | core suite; cloud starts hosted | after the working alpha |
+| M2d | The operator's pages: `/operator`, its plan form, `/operator/usage`, `/operator/analytics` (`tenancy::operator`, `web::{operator,grant,usage,analytics}`) | `HubHandle` reads for tenants, usage and analytics | cloud tests for each page; core has no `/operator` | after the working alpha |
+| M2e | Tenant addresses: `hosts`, `web::address`, their tables | a host resolver on `Extensions` | cloud's host tests; core serves its own address only | after the working alpha |
+| M2f | The way in: `web::hosted`, `access`, `gate`, the one door (`store::make_tenant_in`) | an admission hook; core admits its owner and local users only | cloud's sign-up and early-access tests | after the working alpha |
+| M2g | Organisations: `orgs`, `web::orgs` | none beyond M2c | cloud's organisation tests | after the working alpha |
+| M2h | Machine tags, the tenant parts of `offers`, and migrations `0007`, `0008`, `0012`, `0017` and tenancy's later ones | extension migrations run after core's | cloud starts on an empty database and on an existing one | after the working alpha |
 
 ## Risks
 
@@ -63,4 +67,4 @@ PR's merge, cloud CI passes). Core merges first; the cloud pin follows.
 
 ## Delivery
 
-Implementation: M2a. Validation: per PR, CI the gate. **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**
+Implementation: M2a done; M2b to M2h after the working alpha. Validation: per PR, CI the gate. **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**
