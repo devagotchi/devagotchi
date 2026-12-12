@@ -17,7 +17,7 @@
 </Story>
 
 <Story name="The operator, in the console">
-  <AppNav {domains} path="/tenancy/customers" session={{ signed_in: true, name: "Jesse", staff: true, operator: true, settings: true }} />
+  <AppNav {domains} path="/home" session={{ signed_in: true, name: "Jesse", staff: true, operator: true, settings: true }} />
 </Story>
 
 <Story name="Signed out">

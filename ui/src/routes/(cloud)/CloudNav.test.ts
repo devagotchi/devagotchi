@@ -1,0 +1,34 @@
+import { render, screen, within } from "@testing-library/svelte";
+import { describe, expect, it } from "vitest";
+import CloudNav from "./CloudNav.svelte";
+import { cloud } from "./cloud.ts";
+import { sections } from "./sections.ts";
+
+describe("CloudNav", () => {
+  it("builds the sections from every section folder's meta.ts, in order, pages nested", () => {
+    expect(sections.map((section) => section.folder)).toEqual(["overview", "customers", "revenue", "settings"]);
+    expect(sections[0]?.href).toBe("/cloud/overview/service");
+    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.href)).toEqual([
+      "/cloud/customers/accounts",
+      "/cloud/customers/staff",
+    ]);
+    // A page the engine serves names its own address.
+    const signIn = sections.find((section) => section.folder === "settings")?.pages[0];
+    expect(signIn?.href).toBe("/admin#sign-in");
+    expect(signIn?.external).toBe(true);
+  });
+
+  it("marks the section and the page a person is on", () => {
+    render(CloudNav, { sections, path: "/cloud/customers/staff" });
+    const menu = screen.getByRole("navigation", { name: cloud.menu });
+    const pages = within(menu).getByRole("list", { name: cloud.pagesOf("Customers") });
+    expect(within(pages).getByRole("link", { name: "Staff" }).getAttribute("aria-current")).toBe("page");
+    expect(within(pages).getByRole("link", { name: "Accounts" }).getAttribute("aria-current")).toBeNull();
+    expect(menu.querySelector("[data-current]")?.textContent).toContain("Customers");
+  });
+
+  it("marks a section of one page as the page itself", () => {
+    render(CloudNav, { sections, path: "/cloud/overview/service" });
+    expect(screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
+  });
+});

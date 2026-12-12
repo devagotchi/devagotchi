@@ -153,13 +153,17 @@
       }
     },
     "shade": {
+      "$description": "The tints of shadows.",
       "8": {
-        "$value": "rgba(14, 34, 24, 0.08)"
+        "$value": "rgba(20, 16, 14, 0.08)"
+      },
+      "14": {
+        "$value": "rgba(20, 16, 14, 0.14)",
+        "$description": "The flat band under a control that stands on the page (elevation.rest, elevation.lift)."
       },
       "22": {
-        "$value": "rgba(14, 34, 24, 0.22)"
-      },
-      "$description": "The tints of shadows."
+        "$value": "rgba(20, 16, 14, 0.22)"
+      }
     },
     "ink": {
       "$description": "Devagotchi's warm neutrals: canvas, surfaces, text and borders, in both themes.",

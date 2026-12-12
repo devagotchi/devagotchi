@@ -50,7 +50,10 @@
     color: var(--ink);
     font: var(--cl-type-label);
     cursor: pointer;
-    transition: background-color var(--cl-duration-fast) var(--cl-easing-standard);
+    transition:
+      background-color var(--cl-duration-fast) var(--cl-easing-standard),
+      box-shadow var(--cl-duration-fast) var(--cl-easing-standard),
+      translate var(--cl-duration-fast) var(--cl-easing-standard);
   }
 
   .button:disabled {
@@ -87,6 +90,8 @@
     --fill: var(--tone);
     --ink: var(--on-tone);
     --edge: var(--tone);
+
+    box-shadow: var(--cl-elevation-rest);
   }
 
   .button[data-emphasis="solid"]:hover:enabled {
@@ -98,6 +103,8 @@
     --fill: var(--cl-color-surface);
     --ink: var(--tone);
     --edge: var(--tone-edge);
+
+    box-shadow: var(--cl-elevation-rest);
   }
 
   .button[data-emphasis="quiet"] {
@@ -108,5 +115,18 @@
 
   .button:is([data-emphasis="outline"], [data-emphasis="quiet"]):hover:enabled {
     --fill: var(--cl-color-surface-sunk);
+  }
+
+  /* Flat vector depth: a solid or outline button stands on the page (elevation.rest, set with its
+     emphasis), rises under a pointer and goes down when pressed. Reduced motion sets the
+     durations to 0ms, so it only changes. */
+  .button:is([data-emphasis="solid"], [data-emphasis="outline"]):hover:enabled {
+    box-shadow: var(--cl-elevation-lift);
+    translate: 0 calc(-1 * var(--cl-line-thin));
+  }
+
+  .button:is([data-emphasis="solid"], [data-emphasis="outline"]):active:enabled {
+    box-shadow: none;
+    translate: 0 var(--cl-line-thick);
   }
 </style>

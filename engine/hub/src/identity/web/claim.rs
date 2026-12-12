@@ -45,7 +45,7 @@ fn decided() -> Response {
     )
 }
 
-const FORM: &str = "<h1>Claim your Devagotchi</h1>\
+const FORM: &str = "<h1>Claim your hub</h1>\
 <p>This hub has no owner yet. Whoever claims it owns it: they run it, reach every machine on it \
 and approve every AI that connects to it.</p>\
 <p><strong>The claim code is only an installation formality.</strong> It proves you are the \
