@@ -96,3 +96,31 @@ impl From<crate::mcp::schema::Machine> for MachineRow {
         }
     }
 }
+
+/// `GET /api/v1/machines/waiting`: the machines asking to join that this person asked to add,
+/// for the dashboard's "Waiting for you" (operator, 2026-12-12: a machine an AI adds queues on
+/// the dashboard, by email and on the phone).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MachinesWaiting {
+    pub waiting: Vec<MachineWaiting>,
+}
+
+/// One machine asking to join.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct MachineWaiting {
+    /// The name it asks to join as.
+    pub name: String,
+    /// When its request ends, in Unix seconds.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub expires_at: u64,
+}
+
+/// `POST /api/v1/machines/approve`: the code the machine shows, as the person reads it there.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct MachineApprove {
+    pub code: String,
+}

@@ -42,6 +42,11 @@ export type MachineAdded = {
 	server?: string | null,
 };
 
+/**  `POST /api/v1/machines/approve`: the code the machine shows, as the person reads it there. */
+export type MachineApprove = {
+	code: string,
+};
+
 /**  `GET /api/v1/machines/{name}/ready`: where the machine is, in the hub's words, and what to do. */
 export type MachineReady = {
 	name: string,
@@ -77,12 +82,29 @@ export type MachineRow = {
 	next: string | null,
 };
 
+/**  One machine asking to join. */
+export type MachineWaiting = {
+	/**  The name it asks to join as. */
+	name: string,
+	/**  When its request ends, in Unix seconds. */
+	expires_at: number,
+};
+
 /**
  *  `GET /api/v1/machines`: the person's machines and where each is now, the MCP tool
  *  `machines`' own answer, for the home dashboard (`ui/src/routes/(app)/home/`).
  */
 export type MachinesAnswer = {
 	machines: MachineRow[],
+};
+
+/**
+ *  `GET /api/v1/machines/waiting`: the machines asking to join that this person asked to add,
+ *  for the dashboard's "Waiting for you" (operator, 2026-12-12: a machine an AI adds queues on
+ *  the dashboard, by email and on the phone).
+ */
+export type MachinesWaiting = {
+	waiting: MachineWaiting[],
 };
 
 /**  Where a machine being added is: what the screen waits on. */
@@ -123,4 +145,20 @@ export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
   path: "/api/v1/machines/{name}/ready",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may ask where a new machine is; no tool reads its readiness yet" },
+};
+/** `GET /api/v1/machines/waiting` */
+export const machinesWaitingGet: Endpoint<void, MachinesWaiting> = {
+  name: "machines_waiting_get",
+  method: "GET",
+  path: "/api/v1/machines/waiting",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a machine joins a person's account only when that person approves the code it shows" },
+};
+/** `POST /api/v1/machines/approve` */
+export const machinesApprove: Endpoint<MachineApprove, MachinesWaiting> = {
+  name: "machines_approve",
+  method: "POST",
+  path: "/api/v1/machines/approve",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "wrong_code", "not_yours"],
+  ai: { kind: "person_only", why: "a machine joins a person's account only when that person approves the code it shows" },
 };

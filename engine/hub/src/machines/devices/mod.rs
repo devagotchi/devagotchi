@@ -329,6 +329,21 @@ impl Devices {
         })
     }
 
+    /// The names `owner` asked to add whose code still waits (unused, unexpired): a machine
+    /// asking to join under one of them is theirs to approve (`machines_waiting_get`).
+    pub async fn asked_by(&self, owner: &str) -> BridgeResult<Vec<String>> {
+        transaction!(&self.store, |connection| {
+            Ok(sqlx::query_scalar(
+                "SELECT DISTINCT device FROM machine_enroll_codes
+                 WHERE owner = $1 AND used_at IS NULL AND expires_at >= $2",
+            )
+            .bind(owner)
+            .bind(secs(now_secs()))
+            .fetch_all(&mut *connection)
+            .await?)
+        })
+    }
+
     /// The machines `owner` added, by name, revoked ones included.
     pub async fn owned_by(&self, owner: &str) -> BridgeResult<Vec<Device>> {
         transaction!(&self.store, |connection| {

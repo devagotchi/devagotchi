@@ -16,6 +16,8 @@
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Sparkline from "#coldlight/primitives/Sparkline/Sparkline.svelte";
   import Checklist from "./Checklist.svelte";
+  import Waiting from "./Waiting.svelte";
+  import type { ApiError } from "../../../api/call.ts";
   import ConnectGuide from "./ConnectGuide.svelte";
   import { content } from "./content.ts";
   import { stepsOf, statusTone, successRate, type CatalogState, type HomeState } from "./state.ts";
@@ -31,9 +33,15 @@
     onretry?: () => void;
     /** Goes to one of the hub's pages. */
     onpage?: (path: string) => void;
+    /** Approves a machine waiting to join, with the code it shows. */
+    onapprove?: (code: string) => void;
+    /** An approval is running. */
+    approving?: boolean;
+    /** Why the last approval was refused. */
+    approveError?: ApiError;
   }
 
-  let { view, catalog, now, onguide, onretry, onpage }: Props = $props();
+  let { view, catalog, now, onguide, onretry, onpage, onapprove, approving = false, approveError }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.dashboard : undefined);
   const steps = $derived(shown ? stepsOf(shown, content.machineTools) : undefined);
@@ -91,6 +99,10 @@
       {/snippet}
     </Notice>
   {:else if shown && steps}
+    {#if shown.waiting && shown.waiting.waiting.length > 0}
+      <Waiting waiting={shown.waiting.waiting} {now} busy={approving} error={approveError} {onapprove} />
+    {/if}
+
     {#if !allDone}
       <Checklist {steps} onconnect={guide} onasks={() => (asksOpen = true)} {onpage} />
     {:else}

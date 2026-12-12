@@ -4,7 +4,7 @@
   import { ApiError, call } from "../../../api/call.ts";
   import { connectorsList } from "../../../api/generated/client-catalog.ts";
   import { identityAppsList, identitySessionGet } from "../../../api/generated/identity.ts";
-  import { machinesList } from "../../../api/generated/machines.ts";
+  import { machinesApprove, machinesList, machinesWaitingGet } from "../../../api/generated/machines.ts";
   import { opsTokensGet } from "../../../api/generated/ops.ts";
   import { content } from "./content.ts";
   import HomeView from "./HomeView.svelte";
@@ -21,14 +21,15 @@
 
   async function load() {
     try {
-      const [session, machines, activity, apps] = await Promise.all([
+      const [session, machines, activity, apps, waiting] = await Promise.all([
         call(identitySessionGet, undefined),
         call(machinesList, undefined),
         call(opsTokensGet, { hours: 24 }),
         call(identityAppsList, undefined),
+        call(machinesWaitingGet, undefined),
       ]);
       now = Date.now();
-      view = { kind: "shown", dashboard: { session, machines, activity, apps }, at: now };
+      view = { kind: "shown", dashboard: { session, machines, activity, apps, waiting }, at: now };
     } catch (error) {
       // A dashboard already shown stays while one reading fails; the first reading shows why.
       if (view.kind !== "shown") view = { kind: "refused", error: asApiError(error) };
@@ -50,6 +51,22 @@
     }
   }
 
+  let approving = $state(false);
+  let approveError = $state<ApiError | undefined>();
+
+  async function approve(code: string) {
+    approving = true;
+    approveError = undefined;
+    try {
+      await call(machinesApprove, { code });
+      await load();
+    } catch (error) {
+      approveError = asApiError(error);
+    } finally {
+      approving = false;
+    }
+  }
+
   function page(path: string) {
     window.location.assign(path);
   }
@@ -67,4 +84,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<HomeView {view} {catalog} {now} onguide={guide} onretry={retry} onpage={page} />
+<HomeView {view} {catalog} {now} {approving} {approveError} onapprove={approve} onguide={guide} onretry={retry} onpage={page} />

@@ -201,6 +201,26 @@ impl Accounts {
         })
     }
 
+    /// Machines waiting for a person to approve them: the name each asks to join as, and when
+    /// its request ends. Hub-wide: a request names no account until it is approved; the
+    /// dashboard shows a person only the names they asked to add (`machines_waiting_get`).
+    pub async fn waiting_machines(&self) -> BridgeResult<Vec<(String, u64)>> {
+        let mut connection = self.store.read().await?;
+        let rows: Vec<(String, i64)> = sqlx::query_as(
+            "SELECT machine, expires_at FROM oauth_devices
+             WHERE machine IS NOT NULL AND account IS NULL AND denied = 0 AND expires_at > $1
+             ORDER BY expires_at",
+        )
+        .bind(secs(now_secs()))
+        .fetch_all(&mut *connection)
+        .await
+        .map_err(store_error)?;
+        Ok(rows
+            .into_iter()
+            .map(|(name, ends)| (name, unsecs(ends)))
+            .collect())
+    }
+
     /// The grant a person's code names, while it waits for them.
     pub async fn pending_device(&self, user_code: &str) -> BridgeResult<Option<DevicePending>> {
         let Some(code) = normalize_user_code(user_code) else {
