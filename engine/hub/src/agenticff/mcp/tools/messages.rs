@@ -75,9 +75,11 @@ impl Hub {
         // The URL is checked (resolved, public) before the call and refused inside it, so a
         // refused URL is audited like any other refusal (G7).
         let checked = match &input.url {
-            Some(url) => crate::agenticff::wake::target(url, !self.config.multi_tenant())
-                .await
-                .map(drop),
+            Some(url) => {
+                crate::agenticff::wake::target(url, self.config.hosting().wakes_private_networks())
+                    .await
+                    .map(drop)
+            }
             None => Ok(()),
         };
         self.board_call(

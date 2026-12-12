@@ -221,7 +221,7 @@ async fn a_store_a_newer_hub_migrated_still_opens() {
 }
 
 /// Each domain's table prefixes (`.ai/patterns/layout.md`, "Tables carry their domain").
-const DOMAIN_PREFIXES: [(&str, &[&str]); 12] = [
+const DOMAIN_PREFIXES: &[(&str, &[&str])] = &[
     ("catalog", &["catalog_"]),
     ("store receipts", &["store_"]),
     ("identity", &["auth_", "oauth_"]),

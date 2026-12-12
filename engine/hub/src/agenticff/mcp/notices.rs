@@ -20,7 +20,7 @@ impl Hub {
     /// A note was left for `to`: call its webhook, at most once a window.
     pub(crate) fn wake_recipient(&self, project: &str, board: Arc<Board>, to: &str) {
         use crate::agenticff::wake::{self, Admit};
-        let allow_private = !self.config.multi_tenant();
+        let allow_private = self.config.hosting().wakes_private_networks();
         let limits = self.boards.wake_limits.clone();
         let key = format!("{project}\0{to}");
         let delay = match limits.admit(&key, std::time::Instant::now(), wake::WINDOW) {

@@ -138,5 +138,9 @@ impl Accounts {
     }
 }
 
+pub mod http;
+pub mod model;
+pub mod service;
+
 #[cfg(test)]
 mod tests;

@@ -63,7 +63,7 @@ fn page(state: &AppState, name: &str) -> Response {
 /// Which of a page's `::: …` blocks this hub shows.
 pub(crate) fn kind(state: &AppState) -> &'static str {
     if state.passkeys.is_some() {
-        if state.hub.config.multi_tenant() {
+        if state.hub.config.hosting().is_hosted() {
             "hosted"
         } else {
             "passkeys"

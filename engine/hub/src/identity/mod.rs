@@ -85,7 +85,7 @@ pub(crate) async fn configured_accounts(
 ) -> devagotchi_contracts::BridgeResult<accounts::Accounts> {
     // A hosted hub on Postgres keeps its tenants apart in the database as well: its queries
     // run as a role row-level security holds, or it does not start.
-    if config.multi_tenant() && !store.enforced() {
+    if config.hosting().requires_row_security() && !store.enforced() {
         return Err(devagotchi_contracts::BridgeError::new(
             "account_store",
             "a hosted hub (tenancy.mode multi) on Postgres runs its queries as the role devagotchi_hub, held to row-level security, and its login role cannot switch to that role; see engine/hub/README.md, \"The store\"",
@@ -97,11 +97,11 @@ pub(crate) async fn configured_accounts(
         .with_tenancy(config.tenancy.clone(), config.operators.clone())
         .with_live(config.live_handle())
         .with_site(config.site_cell(), &config.public_url)
-        .with_analytics(config.counts_visits())
+        .with_analytics(config.hosting().counts_for_operator())
         .with_extensions(config.extensions.clone());
     // A hosted hub that lists suffixes gives every tenant without an address a random name:
     // those made before it listed them, and its home tenant (tenant addresses, C12).
-    if config.multi_tenant() {
+    if config.hosting().is_hosted() {
         let domains = &config.tenancy.domains;
         let named = crate::tenancy::hosts::store::assign_missing(
             &accounts.store,

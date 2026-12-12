@@ -10,7 +10,7 @@
 //! | Plan limits (`projects`, `machines`, `clients`) | the plan the operator set | its own numbers |
 //! | Tenant lifecycle | create a tenant on first connect | provisioning, suspend, delete |
 //! | In-process events | record nothing | billing usage, chat |
-//! | Extra routes | none | its own pages, beside the hub's |
+//! | Extra routes | none | its own pages, beside the hub's, asking the hub through [`HubHandle`] |
 //!
 //! Board and account events already leave through signal sinks and, when configured,
 //! ClickHouse. Those stay. `EventHook` is an in-process listener for the same process,
@@ -18,7 +18,12 @@
 
 use std::sync::Arc;
 
-use axum::Router;
+use axum::{
+    Router,
+    http::{HeaderMap, StatusCode},
+    response::Response,
+};
+use devagotchi_contracts::BridgeResult;
 
 /// How many of one kind a tenant may hold. `Unset` leaves the hub's own config.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -73,11 +78,160 @@ pub trait EventHook: Send + Sync {
 }
 
 /// Routes merged onto the hub's after its own are in place. They do not see the hub's
-/// state; an edition keeps its own. The default adds none.
+/// state; an edition keeps its own, and asks the hub what its operator's pages need through
+/// the [`HubHandle`] `mount_with` is given. The default adds none.
 pub trait RouteMount: Send + Sync {
     fn mount(&self, router: Router) -> Router {
         router
     }
+
+    /// `mount`, with the hub's handle for routes that ask the hub (an operator's page). The
+    /// default mounts as `mount` does.
+    fn mount_with(&self, router: Router, hub: HubHandle) -> Router {
+        let _ = hub;
+        self.mount(router)
+    }
+}
+
+/// What an edition's routes may ask the hub (cloud edition C18, C4): who the signed-in operator
+/// or person is, what every tenant used, the hub's own page around the edition's words, its
+/// store (for the edition's own tables, under its own migration history), its vault (sealing a
+/// secret in Postgres-kept form that never goes back to a browser) and its plans (putting a
+/// tenant on one, as a payment does). Cloned into each handler. It answers only these; the hub's
+/// state stays the hub's.
+#[derive(Clone)]
+pub struct HubHandle {
+    state: crate::AppState,
+}
+
+impl HubHandle {
+    pub(crate) fn new(state: crate::AppState) -> Self {
+        Self { state }
+    }
+
+    /// The signed-in operator's account id behind `headers`, on a hosted hub; `None` for
+    /// anyone else, as `/operator` decides (`tenancy/web/operator.rs`).
+    pub async fn operator(&self, headers: &HeaderMap) -> Option<String> {
+        crate::tenancy::web::operator::operator(&self.state, headers)
+            .await
+            .map(|subject| subject.id)
+    }
+
+    /// What every tenant used in the `days` that end today: `tenancy_usage_get`'s answer
+    /// (`tenancy/operator/http.rs`). `days` is one of
+    /// [`crate::api::models::tenancy::USAGE_DAYS`].
+    pub async fn usage(&self, days: u32) -> BridgeResult<crate::api::models::tenancy::UsageAnswer> {
+        crate::tenancy::operator::http::usage_of(&self.state, days).await
+    }
+
+    /// The hub's page, in its site's frame, around `body`: HTML the edition escaped itself.
+    pub fn page(status: StatusCode, title: &str, body: &str) -> Response {
+        crate::web::pages::html(status, title, body)
+    }
+
+    /// `text` with HTML's special characters escaped, as the hub's pages escape theirs.
+    pub fn escape(text: &str) -> String {
+        crate::web::pages::escape(text)
+    }
+
+    /// What anyone but the operator gets: the empty 404 an unknown path gets.
+    pub fn hidden() -> Response {
+        crate::tenancy::web::operator::hidden()
+    }
+
+    /// The person signed in behind `headers`: their account, its tenant, and their name.
+    pub async fn person(&self, headers: &HeaderMap) -> Option<Person> {
+        let hub = self.state.passkeys.as_ref()?;
+        let subject = hub.who(headers).await.ok().flatten()?;
+        Some(Person {
+            account: subject.id,
+            tenant: subject.tenant,
+            name: subject.name,
+        })
+    }
+
+    /// The hub's store, for an edition's own tables: it migrates them itself, with its own
+    /// history table (`devagotchi_store::Migrator`), inside the hub's database.
+    pub fn store(&self) -> Option<crate::store::Store> {
+        let hub = self.state.passkeys.as_ref()?;
+        Some(hub.accounts().store.clone())
+    }
+
+    /// `secret`, sealed with the hub's own key and bound to `name`: what an edition keeps in
+    /// its tables in place of a key, which only [`Self::open`] with the same name reads back.
+    pub fn seal(&self, name: &str, secret: &str) -> Option<String> {
+        Some(self.state.passkeys.as_ref()?.sealer().seal(name, secret))
+    }
+
+    /// A value [`Self::seal`] sealed for `name`, opened; `None` when it is not one.
+    pub fn open(&self, name: &str, sealed: &str) -> Option<String> {
+        self.state
+            .passkeys
+            .as_ref()?
+            .sealer()
+            .open_value(name, sealed)
+    }
+
+    /// The site's plans, as the hub offers them: id and name, the default first among equals.
+    /// The hub's own site as it is now (`HubConfig::site`): an edition's routes are mounted
+    /// outside the page middleware, so the page's site would be the built-in one.
+    pub fn plans(&self) -> Vec<PlanOffer> {
+        let site = self.state.hub.config.site();
+        site.info
+            .plans
+            .iter()
+            .map(|plan| PlanOffer {
+                id: plan.id.clone(),
+                name: crate::site::Ctx::new(&site).plain(&plan.name),
+                default: plan.default,
+            })
+            .collect()
+    }
+
+    /// Put `tenant` on `plan`, held as `basis` (`standard`, `comped` or `paid`), as `by` (for a
+    /// payment, `billing:<provider>`) did it: what a subscription that starts or ends does.
+    pub async fn set_plan(
+        &self,
+        tenant: &str,
+        plan: &str,
+        basis: &str,
+        by: &str,
+    ) -> BridgeResult<()> {
+        let hub = self.state.passkeys.as_ref().ok_or_else(|| {
+            devagotchi_contracts::BridgeError::new("unavailable", "this hub has no accounts")
+        })?;
+        let basis = crate::tenancy::access::model::Basis::parse(basis).ok_or_else(|| {
+            devagotchi_contracts::BridgeError::new(
+                "invalid_grant",
+                format!("{basis:?} is not standard, comped or paid"),
+            )
+        })?;
+        let grant = crate::tenancy::access::model::Grant {
+            plan: plan.to_string(),
+            basis,
+            cohort: String::new(),
+            note: String::new(),
+            ends_at: None,
+        };
+        hub.accounts().set_grant(tenant, &grant, by).await
+    }
+}
+
+/// The person signed in, as an edition sees them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Person {
+    pub account: String,
+    /// Their tenant on a hub that hosts others.
+    pub tenant: Option<String>,
+    pub name: Option<String>,
+}
+
+/// One of the site's plans, as an edition offers it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlanOffer {
+    pub id: String,
+    pub name: String,
+    pub default: bool,
 }
 
 struct CorePlan;
@@ -96,6 +250,9 @@ pub struct Extensions {
     pub tenants: Arc<dyn TenantHooks>,
     pub events: Arc<dyn EventHook>,
     pub routes: Arc<dyn RouteMount>,
+    /// The edition's own tables (billing's, `billing_*`), made at start after the hub's, each
+    /// migrator with its own history table.
+    pub migrations: Vec<&'static crate::store::Migrator>,
 }
 
 impl std::fmt::Debug for Extensions {
@@ -118,7 +275,14 @@ impl Extensions {
             tenants: Arc::new(CoreTenants),
             events: Arc::new(CoreEvents),
             routes: Arc::new(CoreRoutes),
+            migrations: Vec::new(),
         }
+    }
+
+    /// The edition's own tables: `migrations` runs at start, after the hub's and AgenticFF's.
+    pub fn with_migrations(mut self, migrations: &'static crate::store::Migrator) -> Self {
+        self.migrations.push(migrations);
+        self
     }
 
     pub fn with_plan(mut self, plan: Arc<dyn PlanPolicy>) -> Self {
@@ -173,6 +337,11 @@ impl Extensions {
     /// The hub's router plus any routes this edition added.
     pub fn mount(&self, router: Router) -> Router {
         self.routes.mount(router)
+    }
+
+    /// The hub's router plus any routes this edition added, given the hub's handle.
+    pub fn mount_with(&self, router: Router, hub: HubHandle) -> Router {
+        self.routes.mount_with(router, hub)
     }
 }
 

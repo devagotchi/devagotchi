@@ -26,7 +26,7 @@ pub async fn page(State(state): State<AppState>) -> Response {
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    if state.hub.config.multi_tenant() {
+    if state.hub.config.hosting().is_hosted() {
         return crate::tenancy::web::hosted::nothing_to_claim();
     }
     match hub.claimable().await {

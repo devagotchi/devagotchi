@@ -149,7 +149,7 @@ pub async fn make(
             .await?,
     };
     let tools: BTreeSet<String> = model::declared_tools();
-    let hub = model::this_hub(config.multi_tenant(), started, now);
+    let hub = model::this_hub(config.hosting().is_hosted(), started, now);
     let id = hex::encode(crate::machines::random::<16>());
     Ok(model::make(id, day, hub, &made, &tools))
 }

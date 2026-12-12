@@ -69,9 +69,13 @@ mod resume;
 pub(crate) use resume::ResumeReason;
 mod resume_ack;
 pub(crate) use resume_ack::ResumeAction;
+// An agent's resume warning (`resume_agent.rs`): only its tests call it so far.
+#[cfg(test)]
 mod resume_agent;
 mod terms;
-pub(crate) use requests::{RequestInput, Requested, TaskRequest};
+#[cfg(test)]
+pub(crate) use requests::Requested;
+pub(crate) use requests::{RequestInput, TaskRequest};
 pub(crate) use terms::{GrantTerms, Narrow};
 mod settings;
 pub(crate) use settings::AccessSettings;

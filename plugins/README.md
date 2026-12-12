@@ -49,8 +49,25 @@ account for now (no seat of its own yet), so the hooks plugin is not offered the
 
 ## Grok Build
 
-Grok Build reads Claude Code marketplaces: `grok plugin marketplace add devagotchi/devagotchi`,
-then install `devagotchi`. Not yet checked in a real Grok session.
+```
+grok plugin marketplace add devagotchi/devagotchi
+grok plugin install devagotchi@devagotchi --trust
+grok mcp add devagotchi --url <your hub>/mcp
+grok mcp login devagotchi
+```
+
+Grok Build reads this repository's Claude Code marketplace and installs the skills, but not the
+connector: it cannot ask for your hub, so you add it (`https://app.devagotchi.com` for hosted),
+or ask Grok to "connect Devagotchi". `grok mcp doctor devagotchi` checks it. Checked with grok
+1.0.100 on 2026-12-11 in a throwaway home: the marketplace added from GitHub, the plugin
+installed, and the hosted hub answered with its sign-in (`grok mcp doctor`); signing in is the
+person's, in their browser.
+
+## Meta Muse
+
+Muse takes a remote MCP server as a custom connector: Settings, Connectors, **Add custom
+connector**, paste `<your hub>/mcp`, and sign in. It has no plugin of its own here; the hub's
+OAuth is what Muse uses. Not yet checked in a real Muse session (Muse is US and Canada only).
 
 ## For maintainers
 

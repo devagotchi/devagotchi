@@ -13,6 +13,8 @@ pub(crate) struct Ended {
     pub generation: String,
     pub reason: String,
 }
+/// What revoking a machine's grants ended: only its tests call `revoke_machine` so far.
+#[cfg(test)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Revoked {
     pub machine: String,
@@ -114,6 +116,8 @@ impl Access {
     }
     /// Account ownership is established by the authenticated machine adapter. Restrict
     /// the update to that account and enrollment so name reuse cannot affect a new device.
+    /// Only its tests call it so far.
+    #[cfg(test)]
     pub(crate) async fn revoke_machine(
         &self,
         person: &str,

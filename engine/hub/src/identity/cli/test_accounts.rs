@@ -131,7 +131,7 @@ pub(crate) async fn make(
         // A hosted hub makes anyone's account at sign-up, in a tenant of its own. A one-owner
         // hub makes no account at sign-up but the owner's, so the test user is made as a
         // person the owner adds: an ordinary account on the owner's hub.
-        None if config.multi_tenant() => {
+        None if config.hosting().takes_strangers() => {
             accounts
                 .sign_up_password(&options.user_email, user_password)
                 .await?

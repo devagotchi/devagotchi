@@ -10,13 +10,15 @@ and actual PR once created; use `not_created` before a PR exists, never invent a
 Plans are requested deliverables here, not a general permission to litter the repository
 with scratch notes. Private logs/evidence stay outside Git.
 
-Start with [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
+Start with [the roadmap](roadmap.md): every capability of the platform by domain, across the solo, commercial and internal builds, with its state, its evidence and what is next (2026-12-08). Then [the program](program.md): every operator instruction in one place, the target structure, the order of the work and its status (2026-11-25). It replaces the order of the plans below. Then [the path](path.md): every feature asked for, in order, each proven on the operator's own server and
 the phone before the next phase; the cloud waits until it is all proven. The work that gets
 the one-user edition there is ordered in [the one-user edition](one-user-edition.md)
 (increments 208 onward). Then the
 [roadmap](roadmap.md): AgenticFF ([factory](agenticff-factory.md)), the
 [phone](mobile-experience.md), the [browser](browser-experience.md), the
 [plugins](plugins.md) and the [cloud edition](cloud-edition.md).
+
+Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [home](home-dashboard.md), the person's dashboard, guided; [its overview](operator-overview.md).
 
 Active: [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md)
 ([ADR 0006](../../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md), proposed 2026-12-07);
@@ -39,5 +41,7 @@ Active: [Identity: one Shippin ID for every app, and every app its own sign-in](
 [Root steps: the AI asks, the person approves with a passkey, it runs once as root](root-steps.md);
 [Structure cleanup](structure-cleanup.md); [The kernel](kernel.md);
 [Documents on a machine: PDF, Excel and Word](documents.md); [Token economy: every answer worth its tokens](token-economy.md); [macOS machines](macos.md); [The solo release, built on one branch](solo-release.md); [PDF: write_pdf, read_pdf and the shared font pack (spec, approved 2026-11-30)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
-[v0.1.0 release readiness](v0.1-release-readiness.md).
+[v0.1.0 release readiness](v0.1-release-readiness.md);
+[Comped plans and usage: friends and family on a paid plan, and what everyone uses](comped-plans-and-usage.md);
+[The authoring framework: one canonical shape, checked, scaffolded and mapped](authoring-framework.md).
 Broader product delivery remains in the [canonical release plan](../../../docs/implementation-and-release-plan.md).

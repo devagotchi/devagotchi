@@ -1,0 +1,70 @@
+<!-- /home: the person's dashboard. Reads who they are, their machines, what their AI did and the AI apps they connected through the generated client, then again every few seconds while the tab is shown, so a call shows up as it happens (HomeView). The guide's catalog of AI clients is read when it first opens. -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { ApiError, call } from "../../../api/call.ts";
+  import { connectorsList } from "../../../api/generated/client-catalog.ts";
+  import { identityAppsList, identitySessionGet } from "../../../api/generated/identity.ts";
+  import { machinesList } from "../../../api/generated/machines.ts";
+  import { opsTokensGet } from "../../../api/generated/ops.ts";
+  import { content } from "./content.ts";
+  import HomeView from "./HomeView.svelte";
+  import type { CatalogState, HomeState } from "./state.ts";
+
+  /** How often the dashboard is read again while it is shown. */
+  const EVERY_MS = 5_000;
+
+  let view = $state<HomeState>({ kind: "loading" });
+  let catalog = $state<CatalogState>({ kind: "closed" });
+  let now = $state(Date.now());
+
+  const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
+
+  async function load() {
+    try {
+      const [session, machines, activity, apps] = await Promise.all([
+        call(identitySessionGet, undefined),
+        call(machinesList, undefined),
+        call(opsTokensGet, { hours: 24 }),
+        call(identityAppsList, undefined),
+      ]);
+      now = Date.now();
+      view = { kind: "shown", dashboard: { session, machines, activity, apps }, at: now };
+    } catch (error) {
+      // A dashboard already shown stays while one reading fails; the first reading shows why.
+      if (view.kind !== "shown") view = { kind: "refused", error: asApiError(error) };
+    }
+  }
+
+  async function retry() {
+    view = { kind: "loading" };
+    await load();
+  }
+
+  async function guide() {
+    if (catalog.kind === "shown" || catalog.kind === "loading") return;
+    catalog = { kind: "loading" };
+    try {
+      catalog = { kind: "shown", catalog: await call(connectorsList, undefined) };
+    } catch (error) {
+      catalog = { kind: "refused", error: asApiError(error) };
+    }
+  }
+
+  function page(path: string) {
+    window.location.assign(path);
+  }
+
+  onMount(() => {
+    void load();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && view.kind === "shown") void load();
+    }, EVERY_MS);
+    return () => window.clearInterval(timer);
+  });
+</script>
+
+<svelte:head>
+  <title>{content.title}</title>
+</svelte:head>
+
+<HomeView {view} {catalog} {now} onguide={guide} onretry={retry} onpage={page} />

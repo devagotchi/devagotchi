@@ -6,6 +6,29 @@
 //! serves it: its MCP tools (`mcp`), the tenant registry that opens hosted boards
 //! (`registry`), the GitHub webhook and issue routes (`issue_lifecycle`). Its pages are in
 //! `agenticff/web/`. Contract: `docs/agent-board.md`.
+//!
+//! # Owns
+//!
+//! No tables of the hub's own: the board's `board_*` tables are the `devagotchi-agenticff`
+//! crate's, in its own migration chain (`agenticff/`), in the hub's Postgres.
+//!
+//! # Serves
+//!
+//! - The board's MCP tools (`mcp`): `board_*` and `approval_request`, `approval_wait`.
+//! - AgenticFF's HTTP API (`http`): projects and their boards, principals, access requests,
+//!   grants, policies and events.
+//! - The GitHub webhook and issue routes (`issue_lifecycle`), and its pages (`web`).
+//!
+//! # Settings
+//!
+//! - `boards`, `account_boards` and `grants` in the hub's config (deploy-time).
+//! - `github.repositories` and `DEVAGOTCHI_GITHUB_WEBHOOK_SECRET` (deploy-time).
+//! - Each board's own settings, on its board pages.
+//!
+//! # Depends on
+//!
+//! `devagotchi-agenticff` (the board), `crate::identity` (who is asking), `crate::machines`
+//! (access to run on machines), `crate::store` and `crate::ops` (the audit chain).
 
 pub use devagotchi_agenticff::*;
 

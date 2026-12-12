@@ -15,11 +15,16 @@
 //!
 //! # Serves
 //!
+//! - The hosting seam (`model::Hosting`, free-edition R4a): every question core asks about a
+//!   hub that hosts many customers, by name, through `HubConfig::hosting()`; nothing outside
+//!   this domain and `config` asks `multi_tenant()` (bebop `boundary.hosting-through-the-seam`).
 //! - The organisations API (`orgs::api`): organisations, members, teams, project roles,
 //!   invites.
 //! - The gate every MCP tool passes on a hosted hub: a waiting tenant is answered, a plan
 //!   caps what a tenant holds (`gate`, `machines`).
-//! - `/operator`: tenants, early access and plans (`operator`, `crate::tenancy::web::operator`).
+//! - `/operator`: tenants, early access and plans (`operator`, `crate::tenancy::web::operator`);
+//!   `/operator/usage` and `tenancy_usage_get`: what every tenant used, by plan, basis and
+//!   cohort, by tenant and by tool (`operator::{model, service, http}`, `web::usage`).
 //! - Tenant addresses (`hosts`, the cloud plan's C12): a request on a tenant's host is that
 //!   tenant's, and a host nobody holds is refused. `/account/address` shows a person their
 //!   hub's addresses and takes a username where their plan gives one (C13, `web::address`).
@@ -35,11 +40,16 @@
 //! `crate::machines`.
 
 pub mod access;
+pub mod console;
 pub mod gate;
 pub mod hosts;
 pub mod machines;
+pub mod model;
 pub mod operator;
 pub mod orgs;
+pub mod plans;
+pub mod service;
+mod store;
 pub(crate) mod web;
 
 #[cfg(test)]

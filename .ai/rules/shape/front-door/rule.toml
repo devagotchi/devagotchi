@@ -1,0 +1,45 @@
+id = "shape.front-door"
+category = "shape"
+statement = """
+Every domain's front door, `engine/hub/src/<domain>/mod.rs`, describes the domain in its module \
+docs under four headings, in this order: `# Owns` (its tables, by prefix), `# Serves` (its \
+routes, MCP tools and pages), `# Settings` (each with the page it is set on, or deploy-time) and \
+`# Depends on` (the domains and crates it uses). The wiring folders (`api`, `cli`, `serve`, \
+`store`, `tests`, `web`) compose domains and are not one."""
+why = """
+One file then tells a person or an agent what a domain is, what it holds and what it touches, \
+before any of its code is read, and every domain answers the same four questions in the same \
+place: layout rule 7 (`.ai/patterns/layout.md`, free-edition R0). On main at 31c20e21 only 11 of \
+the hub's 26 folders had all four. The authoring framework (`.ai/dev/plans/authoring-framework.md`, \
+operator 2026-12-09) makes the written shape a checked one; the template a new domain starts \
+from is `.ai/patterns/domain-template/mod.rs`."""
+sources = ["https://doc.rust-lang.org/rustdoc/how-to-write-documentation.html"]
+severity = "error"
+status = "proposed"
+version = 1
+
+[scope]
+include = ["engine/hub/src/*/mod.rs"]
+exclude = [
+  "engine/hub/src/api/mod.rs",
+  "engine/hub/src/cli/mod.rs",
+  "engine/hub/src/serve/mod.rs",
+  "engine/hub/src/store/mod.rs",
+  "engine/hub/src/tests/mod.rs",
+  "engine/hub/src/web/mod.rs",
+]
+
+[check]
+engine = "required_text"
+texts = ["//! # Owns", "//! # Serves", "//! # Settings", "//! # Depends on"]
+
+[guidance]
+expected = """
+`{file}` describes its domain under `# Owns`, `# Serves`, `# Settings`, `# Depends on`, in that \
+order; `{text}` is {problem}."""
+fix = """
+Add the domain's sections to the module docs of `{file}`, in order, from \
+`.ai/patterns/domain-template/mod.rs`: what tables it owns (by prefix, or none), what it serves, \
+the settings it reads and where each is set, and what it depends on. Say what is true of the \
+code today; a section with nothing in it says so."""
+example = "engine/hub/src/tenancy/mod.rs"

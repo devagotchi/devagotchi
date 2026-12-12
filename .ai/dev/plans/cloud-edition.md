@@ -138,7 +138,7 @@ name reaching the panel (C8's panel), Unicode's whole confusables table.
 ## Shape of the private repository
 
 ```
-devagotchi-cloud/                 private; organisation: shippinAI (D1, decided 2026-11-14)
+devagotchi-cloud/                 private; organisation: devagotchi (D1; moved from shippinAI 2026-12-10)
   core/                           git submodule: devagotchi/devagotchi at a commit on its main
                                   until core's first release, a v* tag from then on
   Cargo.toml                      workspace: crates/*, depending on core's crates by path
@@ -226,6 +226,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | Plan policy: a tenant's limits (machines, boards, AI apps) | the limits the operator sets on `/operator` | limits from the paid plan |
 | Tenant lifecycle: on create, suspend, delete | create on first connect (`tenancy.mode multi`) | provisioning, quotas, deletion with export |
 | Event sinks for board and account events | signals and ClickHouse (exist) | billing usage, chat |
+| The hub's handle for the edition's pages (`extensions::HubHandle`, `RouteMount::mount_with`, increment 363): who the signed-in operator is, what every tenant used, the hub's own page | routes that ask nothing (`mount`) | the panel's cost to serve and views (C18) |
 
 ## Milestones and tasks
 
@@ -235,8 +236,8 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | done: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `engine/hub/src/extensions.rs`, on main |
 | C2b | Core: **support access grants** (above): `/admin` → Support access, a named person, role, expiry, revoke; their calls audited in the hub's chain and shown to the owner | free-edition D1 (sign-in) | hub tests: no grant no access, expiry ends it, revoke ends it within a second, every call audited, the owner sees it | not started |
 | C2c | Core: **one tenant's export and import** (all its rows, machines' keys included, as one signed archive), for a cell to instance move | free-edition R4 | round-trip test on Postgres between two databases | not started |
-| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; shippinAI/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
-| C4 | Billing (D2) and the plan policy from it | C3, the gate in the roadmap | billing tests against the provider's test mode | not started |
+| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; devagotchi/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
+| C4 | Billing (D2) and the plan policy from it. Last of the money work (operator, 2026-12-08): friends and family run comped first ([comped plans and usage](comped-plans-and-usage.md)), and billing sets the basis `paid` the core already keeps | C3, C18, the gate in the roadmap | billing tests against the provider's test mode | not started |
 | C5 | Provisioning at scale | C3, the gate | tests on Postgres | not started |
 | C6 | Hosted staging deployment from `deploy/` | C4, C5 | the staging hub answers; a test tenant signs up and connects an AI | not started |
 | C7 | Enterprise chat | C6 | its own plan | not started |
@@ -247,11 +248,18 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | built (increment 359): the site's `content/names.json`, the fold, usernames on `/account/address` behind the plan limit `usernames`, display names held to the list, email never a name (migration 0054). Proven by `identity::names::tests`, `tenancy::hosts::tests::usernames`, `identity::tests::names`. Giving a username up and forwarding: with C15 |
 | C14 | Superseded 2026-12-07 by [ADR 0006](../../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md): the hub's own central sign-in is withdrawn; hosted apps sign in with the Shippin ID ([identity plan](identity.md) I2, I4, I9) | — | — | withdrawn: the started branch was never pushed |
 | C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | not started |
+| C18 | Cost to serve and the panel's views (operator, 2026-12-08, [comped plans and usage](comped-plans-and-usage.md)): the core keeps each tenant's plan basis (standard, comped, paid), cohort and end, and its usage a day and a tool at a time (`/api/v1/tenancy/usage`, increment 362); the cloud adds what each tenant costs (the cell's shared cost split by usage, direct costs exact) and the panel's views by plan, basis and cohort: what friends and family cost to give, beside what paying tenants bring | C3, increment 362 | cloud tests: a cell's cost split across tenants by their usage; the comped cohort's cost shown beside the paid | built: core #362 (`6dc7184b`) and #363 (`d3bb7c62`), cloud #4 (`fd32fcf9`): `/cloud/costs`, its allocation tests and the binary end to end |
 | C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
 | C17 | `tx-infra-dev` and `tx-infra-prod`: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
 | C11 | **Editions and networks** (operator, 2026-11-06, `increment-113/plan-editions-agenticff`, absorbed here 2026-11-15): an *edition* is everything that makes a deployment one brand (name, logo, colours, words, its surface hosts, sign-in options, plans, its network), stored in the database with the site directory as its defaults, versioned, edited on `/operator/edition` with preview, publish and roll back, no restart; nothing in code names a domain. A *network* on an edition names its identity provider (Nomen), its offers and its link endpoint; linking an account is OIDC account linking to that provider; an edition with no network shows no offers. A second edition, `shippin.online`, is a deployment of the same image (deploy files only). Per the 2026-11-06 ruling the white-label editor is a commercial feature, here. Open: who may edit an edition (proposed: the operator only). The Go hub hardcoded its central origin, first one domain and then another (agent-hub `34b15b9`, `016883d`); that is not carried over: a hub's origin is the edition's setting, and no hostname is a default in code | C3, A11 | an edition edited, published and rolled back without a restart; shippin.online served from the same image | not started |
 
 ## Risks and approved decisions
+
+- 2026-12-10, operator: the private repository lives under the `devagotchi` organisation
+  (ruled 2026-12-07; transferred by the operator on 2026-12-10 from `shippinAI`, where D1 had
+  put it on 2026-11-14). Its history, pull requests and numbers came with it. Its image is named
+  from the repository's own owner, `ghcr.io/devagotchi/devagotchi-cloud` (devagotchi-cloud,
+  branch `org-move/image-and-addresses`, not merged when this was written).
 
 - 2026-12-06, operator: the decisions above (shared Postgres with each customer's data theirs,
   dedicated placement as a paid option, addresses, central sign-in, names, tiers, order). Open:
@@ -259,7 +267,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 
 - 2026-11-15, operator: hosting is pooled for free and one instance per paying customer
   ([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)). The private
-  repository `shippinAI/devagotchi-cloud` exists (made 2026-11-14) with core at `v0.1.0`; C3's
+  repository `devagotchi/devagotchi-cloud` exists (made 2026-11-14) with core at `v0.1.0`; C3's
   repository step is done, its crates are not.
 
 Superseded 2026-11-14 by the [free edition plan](free-edition.md): multi-tenancy becomes its own
@@ -274,6 +282,6 @@ Each milestone records its own.
 
 ## Delivery
 
-C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is shippinAI/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
+C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is devagotchi/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
 Implementation: in progress. Push: not_verified. PR: per milestone.
 **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**

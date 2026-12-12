@@ -28,6 +28,7 @@ pub mod passkey;
 mod passwords;
 pub mod people;
 pub mod receipts;
+pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;
 pub mod tenants;
@@ -342,7 +343,7 @@ impl Accounts {
     }
 
     /// These accounts recording each tenant's milestones when `counting`
-    /// (`HubConfig::counts_visits`).
+    /// (`Hosting::counts_for_operator`).
     pub fn with_analytics(mut self, counting: bool) -> Self {
         self.counting = counting;
         self

@@ -29,6 +29,53 @@ fn the_workspace_keeps_every_enforced_rule() {
     assert!(report.is_clean(), "{}", report.text());
 }
 
+/// The map (`docs/map.md`) is what `bebop map` makes of the tree now: a change to a domain's
+/// files, front door, endpoints, tools or tables, or to a baseline, regenerates it.
+#[test]
+fn the_map_is_current() {
+    let page = devagotchi_bebop::map::build(&workspace())
+        .unwrap_or_else(|broken| panic!("bebop stopped:\n  {}", broken.0.join("\n  ")));
+    let kept = std::fs::read_to_string(repository().join(devagotchi_bebop::map::PAGE))
+        .unwrap_or_default()
+        .replace("\r\n", "\n");
+    assert!(
+        kept == page,
+        "docs/map.md is stale: run `cargo run -p devagotchi-bebop -- map` and commit it"
+    );
+}
+
+/// The domain template fills: every placeholder is one `bebop new domain` replaces, and the
+/// front door it writes has the four sections `shape.front-door` asks for.
+#[test]
+fn the_domain_template_fills_every_placeholder() {
+    use devagotchi_bebop::scaffold::{FILES, PLACEHOLDERS, TEMPLATE, fill};
+    for file in FILES {
+        let template = std::fs::read_to_string(repository().join(TEMPLATE).join(file))
+            .unwrap_or_else(|e| panic!("{TEMPLATE}/{file}: {e}"));
+        let filled = fill(&template, "shop_items", "shop_");
+        for placeholder in PLACEHOLDERS {
+            assert!(!filled.contains(placeholder), "{file} keeps {placeholder}");
+        }
+        assert!(
+            !filled.contains("__"),
+            "{file} has a placeholder bebop does not fill"
+        );
+        if file == "mod.rs" {
+            for section in [
+                "//! # Owns",
+                "//! # Serves",
+                "//! # Settings",
+                "//! # Depends on",
+            ] {
+                assert!(
+                    filled.contains(section),
+                    "the template's front door lacks {section}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn every_rule_passes_its_examples() {
     let workspace = workspace();

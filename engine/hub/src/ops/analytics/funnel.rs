@@ -4,7 +4,7 @@
 //! and first completed (`workflows.rs`) are kept beside them.
 //!
 //! Never for the home tenant (the operator's own), and only on a hub that counts
-//! (`HubConfig::counts_visits`): the account store writes its own in the transaction that
+//! (`Hosting::counts_for_operator`): the account store writes its own in the transaction that
 //! does the step (`Accounts::counting`), the rest go through `Analytics::event`.
 
 use sqlx::AnyConnection;

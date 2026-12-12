@@ -1,0 +1,46 @@
+id = "boundary.hosting-through-the-seam"
+category = "boundary"
+statement = """
+Core asks what a hub that hosts many customers does differently only through the hosting seam, \
+`HubConfig::hosting()` (`tenancy::model::Hosting`), by the question's name. `multi_tenant()` and \
+`counts_visits()` are asked only inside `tenancy/` and `config/`."""
+why = """
+On main at d3bb7c62 core asked "is this hub hosted?" in 41 places across 14 folders, so hosting \
+could not be taken out of the solo build without a compile switch at every one of them \
+(free-edition R4, `.ai/dev/plans/hosting-split.md`). Asked by name through one seam, hosting is \
+grouped in its domain, and the commercial build compiles it in or out there alone (R4c). The \
+operator agreed this way, grouped first and then cut, with the rule, on 2026-12-08. Tests may \
+set up either mode, so they are out of scope."""
+sources = ["https://martinfowler.com/bliki/PresentationDomainDataLayering.html"]
+severity = "error"
+status = "enforced"
+version = 1
+
+[scope]
+include = ["engine/hub/src/**/*.rs"]
+exclude = [
+  "engine/hub/src/tenancy/**",
+  "engine/hub/src/config/**",
+  "**/tests/**",
+  "**/tests.rs",
+  "**/*_tests.rs",
+]
+
+[check]
+engine = "forbidden_text"
+texts = ["multi_tenant()", "counts_visits()"]
+
+[guidance]
+expected = """
+`{file}` asks the hosting seam its question by name, never `{text}` (line {line})."""
+fix = """
+Ask `config.hosting()` the question this place needs: `is_hosted` (reports and the log), \
+`takes_strangers` (sign-up, device codes, Connect with no session), `serves_customer_pages` \
+(organisations, the operator's pages), `counts_for_operator` or `is_operator`, `tags_machines`, \
+`requires_row_security`, `wakes_private_networks`. If none fits, add the question to \
+`engine/hub/src/tenancy/model.rs`, named for what this place needs."""
+example = "engine/hub/src/tenancy/model.rs"
+
+[approval]
+by = "operator"
+date = "2026-12-08"

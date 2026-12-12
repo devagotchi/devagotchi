@@ -61,7 +61,7 @@ async fn so_far(state: &AppState, now: u64) -> devagotchi_contracts::BridgeResul
         }
     }
     let tools = model::declared_tools();
-    let hub = model::this_hub(state.hub.config.multi_tenant(), started, now);
+    let hub = model::this_hub(state.hub.config.hosting().is_hosted(), started, now);
     Ok(model::make("0".repeat(32), &today, hub, &made, &tools))
 }
 

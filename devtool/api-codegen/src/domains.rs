@@ -39,6 +39,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::identity;
             Ok(Registry::default()
                 .register::<identity::AuthorizeQuery>()
+                .register::<identity::SessionAnswer>()
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
                 .register::<identity::MoveGuestConfirm>()
@@ -64,6 +65,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
         "machines" => {
             use devagotchi_hub::api::models::machines;
             Ok(Registry::default()
+                .register::<machines::MachinesAnswer>()
                 .register::<machines::MachineAdd>()
                 .register::<machines::MachineAdded>()
                 .register::<machines::MachineReadyQuery>()
@@ -94,6 +96,22 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
         "feedback" => {
             use devagotchi_hub::api::models::feedback;
             Ok(Registry::default().register::<feedback::FeedbackDraft>())
+        }
+        "tenancy" => {
+            use devagotchi_hub::api::models::tenancy;
+            Ok(Registry::default()
+                .register::<tenancy::UsageQuery>()
+                .register::<tenancy::UsageAnswer>()
+                .register::<tenancy::ConsoleAnswer>()
+                .register::<tenancy::AdmitIn>()
+                .register::<tenancy::PlanSet>()
+                .register::<tenancy::SignUpSet>()
+                .register::<tenancy::PlansAnswer>()
+                .register::<tenancy::PlansSet>()
+                .register::<tenancy::ServiceAnswer>()
+                .register::<tenancy::RoleLinkIn>()
+                .register::<tenancy::RoleLinkMade>()
+                .register::<tenancy::RoleRemoveIn>())
         }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \

@@ -199,7 +199,7 @@ async fn answer(
             None,
         );
     }
-    if tab == Tab::Up && !state.hub.config.multi_tenant() {
+    if tab == Tab::Up && !state.hub.config.hosting().takes_strangers() {
         return pages::message(
             StatusCode::NOT_FOUND,
             "Sign-up is not available",
@@ -258,7 +258,7 @@ async fn answer(
         &return_to,
         tab,
         Some(&notice),
-        state.hub.config.multi_tenant(),
+        state.hub.config.hosting().takes_strangers(),
     );
     *response.status_mut() = status;
     response

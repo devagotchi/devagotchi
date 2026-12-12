@@ -109,7 +109,7 @@ pub async fn draft(
         crate::ops::diagnostics::BUILD,
         std::env::consts::OS,
         std::env::consts::ARCH,
-        if config.multi_tenant() {
+        if config.hosting().is_hosted() {
             "hosted"
         } else {
             "self-hosted"

@@ -12,7 +12,7 @@
     "waiting": "You're on the {product} early-access list since {since}, and nothing runs for you here until you're in. You'll get an email when you're in. Your account: {account}",
     "waiting_title": "You're on the early-access list",
     "account_waiting": "**You're on the early-access list** since {since}. You'll get an email when you're in; until then your AI can sign in and ask who it is, and nothing else runs. Secure your account below so the email reaches you.",
-    "account_admitted": "You're in since {since}, on the **{plan}** plan. [Your hub's address](/account/address)",
+    "account_admitted": "You're in since {since}, on the **{plan}** plan. [Open your dashboard](/home) · [Your hub's address](/account/address)",
     "limit": "Your {plan} plan holds {limit} here, and you have {count}. The plans: {plans}",
     "limit_title": "Your plan's limit",
     "admitted_email": {
@@ -34,7 +34,7 @@
   },
   "operator": {
     "title": "Operator",
-    "account_link": "You run this hub: let people in and set their plans on the [operator page](/operator).",
+    "account_link": "You help run this hub: its customers, their plans and its staff are on the [operator console](/tenancy/customers).",
     "status_open": "Sign-up is **open**: everyone who connects is let in at once.",
     "status_early_access": "Sign-up is **early access**: everyone who connects waits here until you let them in.",
     "how_to_change": "To change it, set `early_access.mode` in the site's `site.json` to `open` or `early_access`, then run `hub-up.sh --site DIR --site-only`. Once it is open, people waiting are let in on their next request; nobody already in is ever put back.",
@@ -67,7 +67,20 @@
     "change_plan": "Change plan",
     "admitted_line": "{when}, by {by}",
     "usage_of": "{count} of {limit}",
-    "usage_unlimited": "{count}, no limit"
+    "usage_unlimited": "{count}, no limit",
+    "grant": {
+      "basis": "How it is held",
+      "standard": "Standard",
+      "comped": "Comped (free)",
+      "paid": "Paid",
+      "cohort": "Cohort",
+      "ends": "Ends",
+      "note": "Note",
+      "comped_until": "Comped for {cohort} until {ends}",
+      "comped_open": "Comped for {cohort}, no end",
+      "comped_ended": "Comped until {ends}: now on the default plan",
+      "bad_date": "{ends} is not a date: write it as YYYY-MM-DD."
+    }
   },
   "analytics": {
     "title": "Analytics",
@@ -134,6 +147,35 @@
       "mobile": "Phone",
       "tablet": "Tablet",
       "desktop": "Computer"
+    }
+  },
+  "usage": {
+    "title": "Usage",
+    "operator_link": "What everyone uses, by plan, cohort and tool: [usage](/operator/usage).",
+    "intro": "Every MCP call each tenant made, counted a day at a time: calls, failures, data, estimated tokens and time. Never what a call said. Comped tenants are on a paid plan for free, so their use is what that plan costs to give.",
+    "off": "This hub meters nothing: its analytics are off (`analytics.enabled`), or it is not a hosted hub.",
+    "range": "Show",
+    "range_days": "{n} days",
+    "groups_title": "By plan, how it is held, and cohort",
+    "tenants_title": "By tenant",
+    "tools_title": "By tool",
+    "empty": "No calls in this range.",
+    "none": "none",
+    "columns": {
+      "plan": "Plan",
+      "basis": "Held",
+      "cohort": "Cohort",
+      "tenants": "Tenants",
+      "tenant": "Tenant",
+      "tool": "Tool",
+      "calls": "Calls",
+      "errors": "Failed",
+      "data_in": "Data in",
+      "data_out": "Data out",
+      "tokens": "Tokens (est.)",
+      "time": "Time",
+      "top_tools": "Most used",
+      "last_day": "Last used"
     }
   },
   "workflow": {

@@ -330,7 +330,71 @@ impl Site {
         ] {
             checks.push((what, text.as_str(), vars, inline));
         }
+        let grant = &operator.grant;
+        let (cohort, ends) = (("cohort", "friends-and-family"), ("ends", "2027-03-01"));
+        for (what, text, vars) in [
+            ("operator.grant.basis", &grant.basis, vec![]),
+            ("operator.grant.standard", &grant.standard, vec![]),
+            ("operator.grant.comped", &grant.comped, vec![]),
+            ("operator.grant.paid", &grant.paid, vec![]),
+            ("operator.grant.cohort", &grant.cohort, vec![]),
+            ("operator.grant.ends", &grant.ends, vec![]),
+            ("operator.grant.note", &grant.note, vec![]),
+            (
+                "operator.grant.comped_until",
+                &grant.comped_until,
+                vec![cohort, ends],
+            ),
+            (
+                "operator.grant.comped_open",
+                &grant.comped_open,
+                vec![cohort],
+            ),
+            (
+                "operator.grant.comped_ended",
+                &grant.comped_ended,
+                vec![ends],
+            ),
+            ("operator.grant.bad_date", &grant.bad_date, vec![ends]),
+        ] {
+            checks.push((what, text.as_str(), vars, false));
+        }
         checks.extend(self.analytics_checks());
+        checks.extend(self.messages.usage.checks());
         checks
     }
+}
+
+/// The rules every plan list meets, the site file's and the one an operator saves on the
+/// console (`tenancy_plans_set`, kept in Postgres): unique ids, a name and a price each, at most
+/// one default, only limits the hub counts.
+pub fn check_plans(plans: &[Plan]) -> Result<(), String> {
+    let bad = |what: &str, why: &str| Err(format!("site.json {what}: {why}"));
+    let mut ids = std::collections::BTreeSet::new();
+    if plans.iter().filter(|plan| plan.default).count() > 1 {
+        return bad("plans", "at most one plan is marked \"default\": true");
+    }
+    for plan in plans {
+        if !super::model::valid_key(&plan.id) || !ids.insert(plan.id.as_str()) {
+            return bad(&format!("plans {}", plan.id), "ids are unique, [a-z0-9_-]");
+        }
+        if plan.name.trim().is_empty() || plan.price.trim().is_empty() {
+            return bad(&format!("plans {}", plan.id), "a name and a price");
+        }
+        for key in plan.limits.keys() {
+            if !super::model::LIMIT_KEYS.contains(&key.as_str()) {
+                return bad(
+                    &format!("plans {}.limits.{key}", plan.id),
+                    &format!(
+                        "the hub enforces only {}; a plan names no limit it does not count",
+                        super::model::LIMIT_KEYS.join(", ")
+                    ),
+                );
+            }
+        }
+        if let Some(cta) = &plan.cta {
+            cta.check(&format!("site.json plans {}.cta", plan.id))?;
+        }
+    }
+    Ok(())
 }

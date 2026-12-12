@@ -9,12 +9,33 @@
 //! `clickhouse`), `signals.rs`, `site.rs`, `tenancy.rs`, `analytics.rs`, `providers.rs`,
 //! `github.rs`, `machines.rs`, `shippin.rs`, `telemetry.rs` and `workflows.rs`. `file.rs` reads the file
 //! and prepares the state directory; `urls.rs` holds the URL checks they share.
+//!
+//! # Owns
+//!
+//! No tables. The hub's config file (`hub.json`, read at start) and its live settings
+//! (`live.rs`, saved by `crate::settings` in `hub_settings`).
+//!
+//! # Serves
+//!
+//! [`HubConfig`] to every domain, and `HubConfig::hosting()`, the hosting seam's questions
+//! (`tenancy::model::Hosting`).
+//!
+//! # Settings
+//!
+//! - Every section of `hub.json`, deploy-time; `DEVAGOTCHI_*` variables over the file.
+//! - The live settings each page of `/admin` changes (`live.rs`).
+//!
+//! # Depends on
+//!
+//! `crate::site` (the site it reads and checks), `crate::extensions` (what an edition
+//! replaces), `crate::tenancy` (the hosting seam it answers through).
 
 use std::{
     path::Path,
-    sync::{Arc, OnceLock},
+    sync::{Arc, OnceLock, RwLock},
 };
 
+use crate::identity::accounts::roles::{Role, RoleHolder};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use serde::Deserialize;
 
@@ -169,6 +190,11 @@ pub struct HubConfig {
     /// one the accounts store names, learned once at start or when it is made.
     #[serde(skip)]
     owner_cell: Arc<OnceLock<String>>,
+    /// The accounts that hold a staff role, as every holder of this config sees them: loaded
+    /// from the accounts store at start and changed with each grant or removal
+    /// (`identity::accounts::roles`).
+    #[serde(skip)]
+    roles_cell: Arc<RwLock<KnownRoles>>,
     /// The site `site` names, read and checked when the config is parsed, and again by
     /// the running hub whenever its directory changes (`site::watch`).
     #[serde(skip, default = "site::default_site")]
@@ -309,6 +335,11 @@ impl HubConfig {
     }
 
     /// The `/admin` settings in force now (`config/live.rs`).
+    /// Who gets in now: the operator's choice (Postgres, the console) over the site's own.
+    pub fn sign_up(&self) -> crate::site::SignUp {
+        live::sign_up_of(&self.live().sign_up, &self.site())
+    }
+
     pub fn live(&self) -> LiveSettings {
         self.live.get()
     }
@@ -360,10 +391,63 @@ impl HubConfig {
         self.tenancy.multi()
     }
 
-    /// Whether this hub counts visits and its accounts' milestones: a hosted hub, its
-    /// operator's page the one place they are read, with `analytics.enabled`.
-    pub fn counts_visits(&self) -> bool {
-        self.multi_tenant() && self.analytics.enabled
+    /// Whether someone with no session may connect an AI client straight away, the hub making
+    /// their account: a hub that takes strangers, with `anonymous_connect` on (`/admin`).
+    pub fn connects_anonymously(&self) -> bool {
+        self.hosting().takes_strangers() && self.live().anonymous_connect
+    }
+
+    /// Whether `subject` is this hub's operator, on a hub that hosts others: its owner, or an
+    /// account holding the operator role (`identity::accounts::roles`).
+    pub fn is_operator(&self, subject: &str) -> bool {
+        self.hosting()
+            .is_operator(self.is_owner(subject) || self.holds_role(subject, Role::Operator))
+    }
+
+    /// Whether `subject` is on this hosted hub's staff: an operator, or an account holding the
+    /// staff role. Staff see the operator page; only an operator changes anything there.
+    pub fn is_staff(&self, subject: &str) -> bool {
+        self.is_operator(subject)
+            || (self.hosting().is_hosted() && self.holds_role(subject, Role::Staff))
+    }
+
+    /// Whether `subject` holds `role`, as the running hub knows it.
+    pub fn holds_role(&self, subject: &str, role: Role) -> bool {
+        let known = self
+            .roles_cell
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        match role {
+            Role::Operator => known.operators.contains(subject),
+            Role::Staff => known.staff.contains(subject),
+        }
+    }
+
+    /// Take every role holder the accounts store names, for every holder of this config at
+    /// once: what the hub knows at start.
+    pub fn know_roles(&self, holders: &[RoleHolder]) {
+        let mut known = self
+            .roles_cell
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *known = KnownRoles::default();
+        for holder in holders {
+            known.set(&holder.account, holder.role, true);
+        }
+    }
+
+    /// One grant (`held`) or removal, as the store just recorded it.
+    pub fn know_role(&self, account: &str, role: Role, held: bool) {
+        self.roles_cell
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .set(account, role, held);
+    }
+
+    /// What this hub does differently for hosting many customers, by question: the one place
+    /// core outside `tenancy/` asks it (`tenancy::model::Hosting`, free-edition R4a).
+    pub fn hosting(&self) -> crate::tenancy::model::Hosting {
+        crate::tenancy::model::Hosting::new(self.tenancy.multi(), self.analytics.enabled)
     }
 
     /// Whether a new hub may be claimed from the browser with the code in its log (16c):
@@ -371,6 +455,27 @@ impl HubConfig {
     /// hub is never claimed; an operator set at deploy has decided who runs it.
     pub fn claim_allowed(&self) -> bool {
         !self.multi_tenant() && self.operators.is_empty() && self.owner.is_none()
+    }
+}
+
+/// The accounts that hold each staff role, as the running hub knows them.
+#[derive(Debug, Default)]
+pub struct KnownRoles {
+    operators: std::collections::BTreeSet<String>,
+    staff: std::collections::BTreeSet<String>,
+}
+
+impl KnownRoles {
+    fn set(&mut self, account: &str, role: Role, held: bool) {
+        let set = match role {
+            Role::Operator => &mut self.operators,
+            Role::Staff => &mut self.staff,
+        };
+        if held {
+            set.insert(account.to_string());
+        } else {
+            set.remove(account);
+        }
     }
 }
 
