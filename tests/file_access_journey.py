@@ -107,8 +107,13 @@ def main():
                 time.sleep(.2)
             else:
                 raise AssertionError("machine never online")
-            refused = person.tool("read_file", {"machine": "files", "path": "a.txt"})
-            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
+            # The person's own approved client reads on a machine their own account added, as
+            # them, with nothing set up (operator, 2026-12-11, #384). Bound to a registered
+            # agent below (`register`), it is that agent, and every step after goes through grants.
+            own = person.tool("read_file", {"machine": "files", "path": "a.txt"})
+            assert not own.get("isError"), own
+            assert payload(own)["sha256"] == hashlib.sha256(b"alpha\nbeta\n").hexdigest(), own
+            print("PASS the person's own approved client reads on their own machine", flush=True)
             register(person, "files")
             once = grant(person, "batch-once", "fs.read", "once")
             batch = tool(person, "read_multiple_files", paths=["a.txt", "b.txt"])

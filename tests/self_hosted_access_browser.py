@@ -10,8 +10,10 @@ from mcp_payload import payload
 
 def grant_command_access(page, ai, machine: str) -> str:
     url = ai.hub
-    denied = ai.tool("run", {"machine": machine, "command": "echo not-authorized"})
-    assert denied.get("isError") and payload(denied)["code"] == "not_granted", denied
+    # The person's own approved client runs on their own machine as them (operator,
+    # 2026-12-11, #384); bound to a registered agent below, it needs a grant.
+    own = ai.tool("run", {"machine": machine, "command": "echo as-the-person"})
+    assert not own.get("isError") and payload(own)["output"].strip() == "as-the-person", own
 
     page.goto(f"{url}/app/agents/new")
     page.locator("input[name=id]").fill("phone-agent")
@@ -23,6 +25,8 @@ def grant_command_access(page, ai, machine: str) -> str:
     binding.locator("input[name=enabled]").check()
     binding.locator("button[type=submit]").click()
     assert "Currently assigned to: phone-agent (Enabled)" in page.inner_text("main")
+    denied = ai.tool("run", {"machine": machine, "command": "echo not-authorized"})
+    assert denied.get("isError") and payload(denied)["code"] == "grant_required", denied
 
     def get(path):
         response = page.request.get(url + path)
@@ -55,7 +59,7 @@ def grant_command_access(page, ai, machine: str) -> str:
     approved = ai.tool("wait_for_access", {"request_id": group["group_id"], "timeout_s": 0})
     assert not approved.get("isError"), approved
     assert payload(approved)["status"] == "approved", approved
-    print("PASS unbound execution refused; owner registered, bound and approved the real agent")
+    print("PASS the person's own client ran; bound to a registered agent it was refused until the owner approved")
     identity = payload(ai.tool("whoami"))
     assert identity["agent"] == f"@agent:{identity['subject']}:phone-agent", identity
     return identity["agent"]
