@@ -41,7 +41,12 @@ pub const CARDS: &[Card] = &[
         name: "ask",
         title: "Waiting for you",
         description: "Something an AI asked that only the person can answer, with the button that opens its one page.",
-        tools: &["request_access", "approval_request", "connection_add"],
+        tools: &[
+            "request_access",
+            "approval_request",
+            "connection_add",
+            "ai_cli_install",
+        ],
         page: include_str!("ask.html"),
     },
     Card {
