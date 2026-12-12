@@ -3,7 +3,10 @@
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
   import List from "#coldlight/primitives/List/List.svelte";
-  import Meter from "#coldlight/primitives/Meter/Meter.svelte";
+  import BarChart from "#coldlight/primitives/BarChart/BarChart.svelte";
+  import CountUp from "#coldlight/primitives/CountUp/CountUp.svelte";
+  import Donut from "#coldlight/primitives/Donut/Donut.svelte";
+  import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content } from "../content.ts";
@@ -40,7 +43,6 @@
       count: customers.filter((row) => (row.plan ?? defaultPlan) === plan.id).length,
     })),
   );
-  const busiest = $derived(Math.max(1, ...(shown?.usage.tools.map((tool) => tool.totals.calls) ?? [])));
   const top = $derived([...(shown?.usage.tenants ?? [])].sort((a, b) => b.totals.calls - a.totals.calls).slice(0, 5));
 
   // The range shown, and the one picked: a new pick reads usage over it.
@@ -89,50 +91,49 @@
       </Notice>
     {/if}
     {#if shown.service}
-      <Setup service={shown.service} {billing} {onnext} />
-      <Health service={shown.service} />
+      <Reveal step={0}><Setup service={shown.service} {billing} {onnext} /></Reveal>
+      <Reveal step={1}><Health service={shown.service} /></Reveal>
     {/if}
     {#if !shown.usage.metered}
       <Notice tone="info" title={t.notMetered}>{t.notMetered}</Notice>
     {/if}
 
-    <dl class="stats">
-      <div class="stat"><dt>{t.tiles.customers}</dt><dd>{customers.length}</dd></div>
-      <div class="stat"><dt>{t.tiles.waiting}</dt><dd>{waiting}</dd></div>
-      <div class="stat"><dt>{t.tiles.paid}</dt><dd>{paid}</dd></div>
-      <div class="stat"><dt>{t.tiles.comped}</dt><dd>{comped}</dd></div>
-      <div class="stat"><dt>{t.tiles.calls(shown.usage.days)}</dt><dd>{shown.usage.total.calls.toLocaleString("en")}</dd></div>
-      <div class="stat"><dt>{t.tiles.errors}</dt><dd>{shown.usage.total.errors.toLocaleString("en")}</dd></div>
-      <div class="stat"><dt>{t.tiles.active(shown.usage.days)}</dt><dd>{active}</dd></div>
-    </dl>
+    <Reveal step={2}>
+      <dl class="stats">
+        <div class="stat"><dt>{t.tiles.customers}</dt><dd><CountUp value={customers.length} /></dd></div>
+        <div class="stat"><dt>{t.tiles.waiting}</dt><dd><CountUp value={waiting} /></dd></div>
+        <div class="stat"><dt>{t.tiles.paid}</dt><dd><CountUp value={paid} /></dd></div>
+        <div class="stat"><dt>{t.tiles.comped}</dt><dd><CountUp value={comped} /></dd></div>
+        <div class="stat"><dt>{t.tiles.calls(shown.usage.days)}</dt><dd><CountUp value={shown.usage.total.calls} /></dd></div>
+        <div class="stat"><dt>{t.tiles.errors}</dt><dd><CountUp value={shown.usage.total.errors} /></dd></div>
+        <div class="stat"><dt>{t.tiles.active(shown.usage.days)}</dt><dd><CountUp value={active} /></dd></div>
+      </dl>
+    </Reveal>
 
-    <div class="columns">
-      <Card title={t.plans.title} description={t.plans.description}>
-        <div class="meters">
-          {#each mix as each (each.plan.id)}
-            <Meter label={each.plan.name} value={each.count} max={Math.max(1, customers.length)} valueText={t.plans.count(each.count)} tone="neutral" />
-          {/each}
-        </div>
-      </Card>
-      <Card title={t.tools.title} description={t.tools.description}>
-        {#if shown.usage.tools.length === 0}
-          <p class="muted">{t.top.empty}</p>
-        {:else}
-          <div class="meters">
-            {#each shown.usage.tools.slice(0, 8) as tool (tool.tool)}
-              <Meter
-                label={tool.tool}
-                value={tool.totals.calls}
-                max={busiest}
-                valueText={t.tools.calls(tool.totals.calls)}
-                tone={tool.totals.errors > 0 ? "warning" : "accent"}
-              />
-            {/each}
-          </div>
-        {/if}
-      </Card>
-    </div>
+    <Reveal step={3}>
+      <div class="columns">
+        <Card title={t.plans.title} description={t.plans.description}>
+          <Donut
+            label={t.plans.title}
+            total={String(customers.length)}
+            parts={mix.map((each) => ({ label: each.plan.name, value: each.count, valueText: t.plans.count(each.count) }))}
+            size="large"
+          />
+        </Card>
+        <Card title={t.tools.title} description={t.tools.description}>
+          {#if shown.usage.tools.length === 0}
+            <p class="muted">{t.top.empty}</p>
+          {:else}
+            <BarChart
+              label={t.tools.title}
+              bars={shown.usage.tools.slice(0, 8).map((tool) => ({ label: tool.tool, value: tool.totals.calls, valueText: t.tools.calls(tool.totals.calls) }))}
+            />
+          {/if}
+        </Card>
+      </div>
+    </Reveal>
 
+    <Reveal step={4}>
     <Card title={t.top.title}>
       <List items={top} key={(tenant) => tenant.tenant} label={t.top.label} density="compact">
         {#snippet item(tenant)}
@@ -147,6 +148,7 @@
         {/snippet}
       </List>
     </Card>
+    </Reveal>
   {/if}
 </div>
 
@@ -211,11 +213,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(36ch, 1fr));
     gap: var(--cl-space-m);
-  }
-
-  .meters {
-    display: grid;
-    gap: var(--cl-space-xs);
   }
 
   .tenant {

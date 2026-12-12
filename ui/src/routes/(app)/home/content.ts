@@ -70,6 +70,21 @@ export const content = {
     successRate: (rate: number) => `${rate}%`,
     apps: "AI apps connected",
   },
+  map: {
+    title: "Your setup",
+    you: "You",
+    signedIn: "Signed in",
+    connected: "Connected",
+    hub: "Devagotchi",
+    summary: (apps: number, machines: number, online: number) =>
+      apps === 0 && machines === 0
+        ? "You and your hub: connect an AI app and add a machine to fill this in."
+        : `You, ${apps} AI app${apps === 1 ? "" : "s"}, your hub and ${machines} machine${machines === 1 ? "" : "s"}, ${online} online.`,
+  },
+  pace: {
+    label: "Calls, last two hours",
+    valueText: (n: number) => (n === 1 ? "1 in the last ten minutes" : `${n} in the last ten minutes`),
+  },
   tools: {
     title: "What your AI used",
     description: "Calls by tool in the last 24 hours.",

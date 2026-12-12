@@ -66,7 +66,7 @@ describe("HomeView", () => {
     expect(screen.getByText(content.start.allDone)).toBeTruthy();
     expect(screen.getByText(content.stats.machinesOf(1, 2))).toBeTruthy();
     expect(screen.getByText(content.stats.successRate(successRate(42, 2)))).toBeTruthy();
-    expect(screen.getByRole("meter", { name: "read_file" })).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: content.tools.title })).getByText("read_file")).toBeTruthy();
     const machines = screen.getByRole("list", { name: content.machines.label });
     expect(within(machines).getByText(content.machines.status.offline as string)).toBeTruthy();
     expect(within(machines).getByText("Start it on that machine: devagotchi link start")).toBeTruthy();
