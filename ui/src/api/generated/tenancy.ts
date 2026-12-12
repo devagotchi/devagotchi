@@ -125,6 +125,40 @@ export type RoleRemoveIn = {
 	role: string,
 };
 
+/**  `GET /api/v1/tenancy/service`: the service's setup and health, as its staff see it. */
+export type ServiceAnswer = {
+	/**  The build that is live (`main-<sha>` or a release) and its channel. */
+	build: string,
+	channel: string,
+	/**  The address customers reach the service at. */
+	public_url: string,
+	/**  The sign-in providers offered on the sign-in page (Google, GitHub, OpenID Connect). */
+	sign_in: SignInOffered[],
+	/**  Where Google sends a person back after sign-in: what Google's console asks for. */
+	google_callback: string,
+	/**  Whether the hub can send email (password resets, "you're in"). */
+	mail: boolean,
+	/**  `open` or `early_access`, and whether an operator chose it (rather than the site file). */
+	sign_up: string,
+	sign_up_chosen: boolean,
+	/**  How many plans customers choose from, and whether an operator saved them. */
+	plans: number,
+	plans_saved: boolean,
+	/**  Operators (config and roles) and staff. */
+	operators: number,
+	staff: number,
+	/**  Whether the database holds every query to one customer's rows. */
+	tenant_isolation: boolean,
+	/**  Whether the person asking may change things (an operator). */
+	can_change: boolean,
+};
+
+/**  A sign-in provider this hub offers: its name (`/auth/provider/<name>`) and its button's words. */
+export type SignInOffered = {
+	name: string,
+	label: string,
+};
+
 /**
  *  `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once) or `early_access` (when an
  *  operator lets them in). Kept in Postgres (`hub_settings`, `tenancy.sign_up`).
@@ -277,6 +311,14 @@ export const tenancyPlansSet: Endpoint<PlansSet, PlansAnswer> = {
   path: "/api/v1/tenancy/plans",
   refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "invalid_grant"],
   ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
+};
+/** `GET /api/v1/tenancy/service` */
+export const tenancyServiceGet: Endpoint<void, ServiceAnswer> = {
+  name: "tenancy_service_get",
+  method: "GET",
+  path: "/api/v1/tenancy/service",
+  refusals: ["not_found", "not_from_this_hub"],
+  ai: { kind: "person_only", why: "the service's setup and health: its staff, signed in" },
 };
 /** `POST /api/v1/tenancy/role-link` */
 export const tenancyRoleLinkMake: Endpoint<RoleLinkIn, RoleLinkMade> = {

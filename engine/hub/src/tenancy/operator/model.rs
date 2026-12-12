@@ -112,3 +112,4 @@ pub use crate::tenancy::console::model::{
     RoleRemoveIn, SignUpSet, StaffRow,
 };
 pub use crate::tenancy::plans::model::{PlanRow, PlansAnswer, PlansSet};
+pub use crate::tenancy::service::model::{ServiceAnswer, SignInOffered};
