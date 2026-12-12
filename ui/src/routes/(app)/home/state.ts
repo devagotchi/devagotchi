@@ -6,7 +6,7 @@
 import type { ApiError } from "../../../api/call.ts";
 import type { ConnectorsAnswer } from "../../../api/generated/client-catalog.ts";
 import type { ConnectedApps, SessionAnswer } from "../../../api/generated/identity.ts";
-import type { MachinesAnswer } from "../../../api/generated/machines.ts";
+import type { MachinesAnswer, MachinesWaiting } from "../../../api/generated/machines.ts";
 import type { TokensAnswer } from "../../../api/generated/ops.ts";
 
 export type Dashboard = {
@@ -14,6 +14,8 @@ export type Dashboard = {
   machines: MachinesAnswer;
   activity: TokensAnswer;
   apps: ConnectedApps;
+  /** Machines asking to join that this person asked to add, waiting for their approval. */
+  waiting?: MachinesWaiting;
 };
 
 export type HomeState =

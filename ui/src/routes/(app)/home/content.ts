@@ -70,6 +70,14 @@ export const content = {
     successRate: (rate: number) => `${rate}%`,
     apps: "AI apps connected",
   },
+  waiting: {
+    title: "Waiting for you",
+    asks: (name: string) => `${name} asks to join`,
+    body: "Type the code this machine shows to let it in. Only you can approve it, and it joins as yours.",
+    code: "Code it shows",
+    approve: "Approve",
+    ends: (at: string) => `Ends ${at}`,
+  },
   map: {
     title: "Your setup",
     you: "You",

@@ -24,7 +24,10 @@ use axum::{
 use devagotchi_contracts::{Ai, AiFacet, BridgeError, Effect, Endpoint, HttpMethod};
 use serde_json::json;
 
-use super::model::{ADD_PATH, MachineAdd, MachineRow, MachinesAnswer};
+use super::model::{
+    ADD_PATH, MachineAdd, MachineApprove, MachineRow, MachineWaiting, MachinesAnswer,
+    MachinesWaiting,
+};
 use crate::AppState;
 use crate::identity::Subject;
 use crate::web::{
@@ -100,7 +103,51 @@ pub const MACHINES_LIST: Endpoint = Endpoint {
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[MACHINES_ADD, MACHINES_LIST, MACHINES_READY_GET];
+pub const ENDPOINTS: &[Endpoint] = &[
+    MACHINES_ADD,
+    MACHINES_LIST,
+    MACHINES_READY_GET,
+    MACHINES_WAITING_GET,
+    MACHINES_APPROVE,
+];
+
+/// `machines_waiting_get`: the machines asking to join that this person asked to add.
+pub const MACHINES_WAITING_GET: Endpoint = Endpoint {
+    name: "machines_waiting_get",
+    method: HttpMethod::Get,
+    path: "/api/v1/machines/waiting",
+    input: None,
+    output: "MachinesWaiting",
+    refusals: &[
+        "not_from_this_hub",
+        "sign_in_required",
+        "issuer_unavailable",
+    ],
+    ai: Ai::PersonOnly(
+        "a machine joins a person's account only when that person approves the code it shows",
+    ),
+};
+
+/// `machines_approve`: approve a machine asking to join, with the code it shows. Only a name
+/// this person asked to add; anything else is `not_yours`.
+pub const MACHINES_APPROVE: Endpoint = Endpoint {
+    name: "machines_approve",
+    method: HttpMethod::Post,
+    path: "/api/v1/machines/approve",
+    input: Some("MachineApprove"),
+    output: "MachinesWaiting",
+    refusals: &[
+        "not_from_this_hub",
+        "sign_in_required",
+        "issuer_unavailable",
+        "invalid_request",
+        "wrong_code",
+        "not_yours",
+    ],
+    ai: Ai::PersonOnly(
+        "a machine joins a person's account only when that person approves the code it shows",
+    ),
+};
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
@@ -242,8 +289,117 @@ pub async fn machines_list(State(state): State<AppState>, headers: HeaderMap) ->
     })
 }
 
+/// The machines asking to join under a name `subject` asked to add.
+async fn waiting_for(state: &AppState, subject: &Subject) -> Result<MachinesWaiting, Response> {
+    let failed = |error: BridgeError| {
+        eprintln!("devagotchi hub: machines waiting: {}", error.message);
+        crate::web::routes::unavailable()
+    };
+    let Some(hub) = &state.passkeys else {
+        return Ok(MachinesWaiting {
+            waiting: Vec::new(),
+        });
+    };
+    let asked = state
+        .hub
+        .links
+        .devices()
+        .asked_by(&subject.id)
+        .await
+        .map_err(failed)?;
+    let waiting = hub.accounts().waiting_machines().await.map_err(failed)?;
+    Ok(MachinesWaiting {
+        waiting: waiting
+            .into_iter()
+            .filter(|(name, _)| asked.contains(&state.hub.stored_name(subject, name)))
+            .map(|(name, expires_at)| MachineWaiting { name, expires_at })
+            .collect(),
+    })
+}
+
+/// [`MACHINES_WAITING_GET`].
+pub async fn machines_waiting_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let subject = match person(&state, &headers, false).await {
+        Ok(subject) => subject,
+        Err(refusal) => return refusal,
+    };
+    match waiting_for(&state, &subject).await {
+        Ok(waiting) => answer(waiting),
+        Err(refusal) => refusal,
+    }
+}
+
+/// [`MACHINES_APPROVE`].
+pub async fn machines_approve(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<MachineApprove>, JsonRejection>,
+) -> Response {
+    let subject = match person(&state, &headers, true).await {
+        Ok(subject) => subject,
+        Err(refusal) => return refusal,
+    };
+    let Json(input) = match input {
+        Ok(input) => input,
+        Err(rejection) => {
+            return refuse(
+                StatusCode::BAD_REQUEST,
+                "invalid_request",
+                &rejection.body_text(),
+                ADD_PATH,
+            );
+        }
+    };
+    let Some(hub) = &state.passkeys else {
+        return crate::web::routes::unavailable();
+    };
+    let wrong = || {
+        refuse(
+            StatusCode::BAD_REQUEST,
+            "wrong_code",
+            "That code does not match a machine waiting to join. Type the code your machine shows now.",
+            "/home",
+        )
+    };
+    let pending = match hub.accounts().pending_device(&input.code).await {
+        Ok(Some(pending)) => pending,
+        Ok(None) => return wrong(),
+        Err(_) => return crate::web::routes::unavailable(),
+    };
+    let Some(name) = pending.machine else {
+        return wrong();
+    };
+    let asked = match state.hub.links.devices().asked_by(&subject.id).await {
+        Ok(asked) => asked,
+        Err(_) => return crate::web::routes::unavailable(),
+    };
+    if !asked.contains(&state.hub.stored_name(&subject, &name)) {
+        return refuse(
+            StatusCode::FORBIDDEN,
+            "not_yours",
+            "That machine is not one you asked to add. Add it first (Machines, Add a machine), then approve it.",
+            ADD_PATH,
+        );
+    }
+    match hub
+        .accounts()
+        .decide_device(&input.code, &subject.id, true)
+        .await
+    {
+        Ok(true) => {}
+        Ok(false) => return wrong(),
+        Err(_) => return crate::web::routes::unavailable(),
+    }
+    match waiting_for(&state, &subject).await {
+        Ok(waiting) => answer(waiting),
+        Err(refusal) => refusal,
+    }
+}
+
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
+        .route(MACHINES_WAITING_GET.path, get(machines_waiting_get))
+        .route(MACHINES_APPROVE.path, post(machines_approve))
         .route(MACHINES_LIST.path, get(machines_list))
         .route(MACHINES_ADD.path, post(machines_add))
         .route(MACHINES_READY_GET.path, get(machines_ready_get))

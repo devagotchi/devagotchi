@@ -66,6 +66,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::machines;
             Ok(Registry::default()
                 .register::<machines::MachinesAnswer>()
+                .register::<machines::MachinesWaiting>()
+                .register::<machines::MachineApprove>()
                 .register::<machines::MachineAdd>()
                 .register::<machines::MachineAdded>()
                 .register::<machines::MachineReadyQuery>()
