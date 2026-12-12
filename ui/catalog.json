@@ -46,6 +46,45 @@
       "path": "src/coldlight/primitives/Badge/"
     },
     {
+      "name": "BarChart",
+      "level": "primitive",
+      "summary": "A few named amounts side by side as bars that grow into place, with their words beside them.",
+      "use": "Comparing up to about ten amounts the API gave: calls by tool, customers by plan, machines by status.",
+      "avoid": "A single share of a whole (use Meter), a series over time (use Sparkline), parts of one whole (use Donut).",
+      "variants": {
+        "colour": {
+          "description": "How the bars are coloured.",
+          "default": "series",
+          "values": {
+            "series": "Each bar the next chart colour: ember, mint, lime, coral.",
+            "accent": "Every bar in the accent: one measure, ranked."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "bars",
+          "type": "Array<{ label: string; value: number; valueText: string }>",
+          "required": true,
+          "description": "The amounts, in the order to show them, from the API."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the chart compares (Calls by tool), read out as the list's name."
+        },
+        {
+          "name": "colour",
+          "type": "'series' | 'accent'",
+          "description": "See the colour variants."
+        }
+      ],
+      "a11y": "A list named by its label, each item its label and its value in words; the bar is hidden from screen readers, so the chart is read, not guessed from lengths.",
+      "example": "<BarChart label=\"Calls by tool\" bars={[{ label: \"read_file\", value: 640, valueText: \"640 calls\" }]} />",
+      "path": "src/coldlight/primitives/BarChart/"
+    },
+    {
       "name": "Button",
       "level": "primitive",
       "summary": "A control that does one thing when pressed.",
@@ -219,6 +258,45 @@
       "path": "src/coldlight/primitives/Code/"
     },
     {
+      "name": "CountUp",
+      "level": "primitive",
+      "summary": "A number that counts up to its value when it appears, and to each new value after.",
+      "use": "A headline figure the API gave (calls today, customers, machines online), where seeing it rise tells the person it is live.",
+      "avoid": "Money, a version or an id: numbers that must never be shown in between. Text that is not a count.",
+      "variants": {
+        "size": {
+          "description": "How large the number stands.",
+          "default": "figure",
+          "values": {
+            "inline": "In a sentence, as large as the text around it.",
+            "figure": "A stat tile's number.",
+            "hero": "The one figure a screen is about."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "description": "The count, from the API. A new value counts on from the shown one."
+        },
+        {
+          "name": "suffix",
+          "type": "string",
+          "description": "Words or a sign after the number (%, calls)."
+        },
+        {
+          "name": "size",
+          "type": "'inline' | 'figure' | 'hero'",
+          "description": "See the size variants."
+        }
+      ],
+      "a11y": "Plain text: a screen reader reads the number when it reaches it, after the count (0.7s). Under reduced motion it shows the value at once.",
+      "example": "<CountUp value={1240} />",
+      "path": "src/coldlight/primitives/CountUp/"
+    },
+    {
       "name": "Dialog",
       "level": "primitive",
       "summary": "A modal window over the page that holds one task or one question until it is answered or closed.",
@@ -344,6 +422,51 @@
       "a11y": "A list of lines labelled by `label`. Each added or removed line starts with its word, read aloud and hidden on screen; the + and − markers and the colours repeat it for sighted readers, so colour is never the only signal. A scrolling diff can be reached and scrolled with the keyboard.",
       "example": "<Diff label=\"config.toml\" before={current} after={incoming} addedLabel=\"Added\" removedLabel=\"Removed\" />",
       "path": "src/coldlight/primitives/Diff/"
+    },
+    {
+      "name": "Donut",
+      "level": "primitive",
+      "summary": "The parts of one whole as a ring, its total in the middle and every part named in the legend.",
+      "use": "Two to six parts that add up to something the API counted: customers by plan, machines by status.",
+      "avoid": "Amounts that do not add up to one whole (use BarChart), or more than six parts (use a table).",
+      "variants": {
+        "size": {
+          "description": "How large the ring is.",
+          "default": "small",
+          "values": {
+            "small": "In a card beside other figures.",
+            "large": "The one chart a card is about."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "parts",
+          "type": "Array<{ label: string; value: number; valueText: string }>",
+          "required": true,
+          "description": "The parts, in the order to show them, from the API."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the whole is (Customers by plan)."
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "required": true,
+          "description": "The whole, as the middle shows it (12)."
+        },
+        {
+          "name": "size",
+          "type": "'small' | 'large'",
+          "description": "See the size variants."
+        }
+      ],
+      "a11y": "The ring is one image named by its label and total; every part is in the legend in words, so no colour has to be told apart.",
+      "example": "<Donut label=\"Customers by plan\" total=\"12\" parts={[{ label: \"Free\", value: 9, valueText: \"9\" }]} />",
+      "path": "src/coldlight/primitives/Donut/"
     },
     {
       "name": "Field",
@@ -639,6 +762,80 @@
       "path": "src/coldlight/primitives/Popover/"
     },
     {
+      "name": "Pulse",
+      "level": "primitive",
+      "summary": "A small dot that breathes, beside words that say what is live.",
+      "use": "A state that is happening now: a machine online, a hub listening, an operation running. The words say it; the dot shows it is live.",
+      "avoid": "A state that is over or settled (use Badge), or anything that needs the person to act (use Notice).",
+      "variants": {
+        "tone": {
+          "description": "What is live. The words say it too.",
+          "default": "live",
+          "values": {
+            "live": "Online and answering: the mint spark.",
+            "accent": "This screen's own live thing: the ember accent.",
+            "pending": "Waiting on someone: the lime glow.",
+            "danger": "Live but failing: the coral."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is live, in a word or two (Online, Listening)."
+        },
+        {
+          "name": "tone",
+          "type": "'live' | 'accent' | 'pending' | 'danger'",
+          "description": "See the tone variants."
+        }
+      ],
+      "a11y": "The words carry the state; the dot is hidden from screen readers and never the only sign. Under reduced motion every duration is 0, so it is still.",
+      "example": "<Pulse label=\"Online\" />",
+      "path": "src/coldlight/primitives/Pulse/"
+    },
+    {
+      "name": "Reveal",
+      "level": "primitive",
+      "summary": "Content that rises into place the first time it scrolls into view, a step after the one before it.",
+      "use": "Around each card or section of a dashboard, with its place in the order as `step`, so a screen arrives in reading order instead of all at once.",
+      "avoid": "Anything the person is already looking at when it changes (use the component's own transition), and dialogs (they have their own).",
+      "variants": {
+        "from": {
+          "description": "Where it rises from.",
+          "default": "below",
+          "values": {
+            "below": "Up from a little below: the usual, for cards and sections.",
+            "left": "In from a little to the left: items of a list that reads across.",
+            "none": "Only fading in: something that must not move."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": true,
+          "description": "What rises into place."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "description": "Its place in the order, from 0: each step waits a little more."
+        },
+        {
+          "name": "from",
+          "type": "'below' | 'left' | 'none'",
+          "description": "See the from variants."
+        }
+      ],
+      "a11y": "Only how it appears changes: the content is in the page, in order, from the start, for a screen reader and the keyboard. Under reduced motion it is simply there.",
+      "example": "<Reveal step={1}><Card title=\"Machines\">…</Card></Reveal>",
+      "path": "src/coldlight/primitives/Reveal/"
+    },
+    {
       "name": "Select",
       "level": "primitive",
       "summary": "A labelled choice of one value from a known list, on the platform's own picker.",
@@ -706,6 +903,53 @@
       "a11y": "A native <select> with a <label> bound to it, so the label is its accessible name and the platform's picker, keyboard and screen reader handling all apply. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.",
       "example": "<Select label=\"Region\" options={regions} bind:value={region} />",
       "path": "src/coldlight/primitives/Select/"
+    },
+    {
+      "name": "Sparkline",
+      "level": "primitive",
+      "summary": "The shape of a series over time, in a small line and its area, with words for what it is and where it ended.",
+      "use": "Beside a figure, to show how it got there: calls per hour today, sign-ups per day this month. The API gives the values in order.",
+      "avoid": "A series whose exact values matter (use a table), or one with fewer than three points (write the numbers).",
+      "variants": {
+        "tone": {
+          "description": "The series' colour, from the chart series. The words say what it is too.",
+          "default": "accent",
+          "values": {
+            "accent": "The measure the screen is about (ember).",
+            "live": "Something live or growing well (mint).",
+            "pending": "Something waiting or new (lime).",
+            "danger": "Failures or refusals (coral)."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "values",
+          "type": "number[]",
+          "required": true,
+          "description": "The series, oldest first, from the API."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the series is (Calls per hour)."
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "required": true,
+          "description": "Where it ended, in words (42 in the last hour)."
+        },
+        {
+          "name": "tone",
+          "type": "'accent' | 'live' | 'pending' | 'danger'",
+          "description": "See the tone variants."
+        }
+      ],
+      "a11y": "The drawing is one image named by its label and value text; the same words are visible under it, so nothing depends on the line's shape or colour.",
+      "example": "<Sparkline values={[3, 5, 4, 9, 12]} label=\"Calls per hour\" valueText=\"12 in the last hour\" />",
+      "path": "src/coldlight/primitives/Sparkline/"
     },
     {
       "name": "Table",
@@ -968,6 +1212,58 @@
       "path": "src/coldlight/blocks/Term/"
     },
     {
+      "name": "Visual",
+      "level": "block",
+      "summary": "One of Devagotchi's flat vector 2.0 illustrations, drawn in the theme's colours with a spark of life (references.md).",
+      "use": "Beside a heading, in an empty state or a guide, to show at a glance what a screen or step is about: the hub, a machine, an AI app, the phone, a connection, or nothing yet.",
+      "avoid": "Saying something only the picture says: the words must say it too. Status (use Badge or Pulse).",
+      "variants": {
+        "kind": {
+          "description": "What it shows.",
+          "default": "hub",
+          "values": {
+            "hub": "The service: Devagotchi itself.",
+            "machine": "A person's computer or server.",
+            "ai": "An AI app: Claude, ChatGPT, Grok, Codex.",
+            "phone": "The installed app on a phone, with a notification.",
+            "person": "The person: you, the customer, the operator.",
+            "connect": "Two things joined: a connection being made.",
+            "empty": "Nothing here yet: an open box."
+          }
+        },
+        "size": {
+          "description": "How large it is drawn.",
+          "default": "medium",
+          "values": {
+            "small": "Beside a line of text or in a list.",
+            "medium": "Beside a card's heading or in an empty state.",
+            "large": "The one picture of a screen: a welcome, a guide."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "kind",
+          "type": "'hub' | 'machine' | 'ai' | 'phone' | 'person' | 'connect' | 'empty'",
+          "required": true,
+          "description": "See the kind variants."
+        },
+        {
+          "name": "size",
+          "type": "'small' | 'medium' | 'large'",
+          "description": "See the size variants."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "What it shows, when that adds to the words around it; without it, it is decoration and hidden from screen readers."
+        }
+      ],
+      "a11y": "Decoration by default (aria-hidden); with a label it is an image named by it. Its twinkle is opacity only, and still under reduced motion.",
+      "example": "<Visual kind=\"machine\" />",
+      "path": "src/coldlight/blocks/Visual/"
+    },
+    {
       "name": "ConflictResolver",
       "level": "pattern",
       "summary": "The friendly popup for a change that meets a newer version: keep yours, take the incoming one, or merge both, with a red and green preview before anything is written.",
@@ -1040,6 +1336,69 @@
       "a11y": "A modal Dialog: focus stays inside and Escape cancels. The choices are a radio group with a legend, each choice reads its line counts, and the preview is a labelled Diff whose added and removed lines are read with their words.",
       "example": "<ConflictResolver bind:open title=\"config.toml changed while you were editing\" name=\"config.toml\" {existing} {incoming} {merged} {labels} onresolve={(choice, text) => api.files.write(path, text)} />",
       "path": "src/coldlight/patterns/ConflictResolver/"
+    },
+    {
+      "name": "ConnectionMap",
+      "level": "pattern",
+      "summary": "A person's whole setup as a live map: them, their AI apps, the hub and their machines, each link flowing while it is live (SvelteFlow).",
+      "use": "On a dashboard, so the person sees at a glance what is connected to what and what is online; the summary under it says the same in words.",
+      "avoid": "Editing connections (it is read-only), or more than about eight machines (use a list).",
+      "variants": {
+        "height": {
+          "description": "How much room the map takes.",
+          "default": "compact",
+          "values": {
+            "compact": "A card on a dashboard.",
+            "tall": "The one picture of a screen."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the map is (Your setup), its accessible name."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "The map in words, shown under it (You, Claude, the hub and 2 machines, 1 online)."
+        },
+        {
+          "name": "person",
+          "type": "{ id; title; detail }",
+          "required": true,
+          "description": "The person, first on the map."
+        },
+        {
+          "name": "apps",
+          "type": "Array<{ id; title; detail }>",
+          "required": true,
+          "description": "The AI apps they connected."
+        },
+        {
+          "name": "hub",
+          "type": "{ id; title; detail }",
+          "required": true,
+          "description": "The hub."
+        },
+        {
+          "name": "machines",
+          "type": "Array<{ id; title; detail; live }>",
+          "required": true,
+          "description": "Their machines, `live` when online."
+        },
+        {
+          "name": "height",
+          "type": "'compact' | 'tall'",
+          "description": "See the height variants."
+        }
+      ],
+      "a11y": "A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.",
+      "example": "<ConnectionMap label=\"Your setup\" summary=\"You, Claude, the hub and dabo, online\" person={…} apps={…} hub={…} machines={…} />",
+      "path": "src/coldlight/patterns/ConnectionMap/"
     }
   ],
   "tokens": [
@@ -1604,6 +1963,58 @@
       "description": "The text of a line a change removes.",
       "value": "#733238",
       "dark": "#f4babf"
+    },
+    {
+      "name": "color.series-1",
+      "css": "--cl-color-series-1",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's first series (ember): the measure the chart is about.",
+      "value": "#a8370b",
+      "dark": "#cf9179"
+    },
+    {
+      "name": "color.series-2",
+      "css": "--cl-color-series-2",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's second series (mint).",
+      "value": "#2f674e",
+      "dark": "#68e4ad"
+    },
+    {
+      "name": "color.series-3",
+      "css": "--cl-color-series-3",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's third series (lime).",
+      "value": "#536427",
+      "dark": "#c5ef5d"
+    },
+    {
+      "name": "color.series-4",
+      "css": "--cl-color-series-4",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's fourth series (coral).",
+      "value": "#9c454c",
+      "dark": "#e66570"
+    },
+    {
+      "name": "color.glow",
+      "css": "--cl-color-glow",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The lime glow of a visual's highlight: never text, never the only sign of anything.",
+      "value": "#c5ef5d"
+    },
+    {
+      "name": "color.spark",
+      "css": "--cl-color-spark",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text.",
+      "value": "#68e4ad"
     },
     {
       "name": "elevation.raised",

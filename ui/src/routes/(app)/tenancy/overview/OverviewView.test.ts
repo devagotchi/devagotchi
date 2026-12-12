@@ -32,8 +32,9 @@ describe("OverviewView", () => {
 
   it("draws the plan mix, the busiest tools and the most active customer first", () => {
     render(OverviewView, { view: { kind: "shown", console, usage } });
-    expect(screen.getByRole("meter", { name: "Pro" })).toBeTruthy();
-    expect(screen.getByRole("meter", { name: "read_file" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: `${t.plans.title}: 2` })).toBeTruthy();
+    expect(screen.getByText("Pro")).toBeTruthy();
+    expect(within(screen.getByRole("list", { name: t.tools.title })).getByText("read_file")).toBeTruthy();
     const top = within(screen.getByRole("list", { name: t.top.label })).getAllByRole("listitem");
     expect(top[0]?.textContent).toContain(comped.tenant);
     expect(top[1]?.textContent).toContain(waiting.tenant);

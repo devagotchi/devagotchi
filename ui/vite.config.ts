@@ -13,6 +13,7 @@ export default defineConfig({
   ],
   test: {
     environment: "jsdom",
+    setupFiles: ["src/coldlight/testing/browser.ts"],
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
   },
 });

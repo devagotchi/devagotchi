@@ -79,6 +79,30 @@
     },
     "diff-removed-text": {
       "$value": "{palette.coral.200}"
+    },
+    "series-1": {
+      "$value": "{palette.ember.300}",
+      "$description": "A chart's first series (ember): the measure the chart is about."
+    },
+    "series-2": {
+      "$value": "{palette.mint.300}",
+      "$description": "A chart's second series (mint)."
+    },
+    "series-3": {
+      "$value": "{palette.lime.200}",
+      "$description": "A chart's third series (lime)."
+    },
+    "series-4": {
+      "$value": "{palette.coral.400}",
+      "$description": "A chart's fourth series (coral)."
+    },
+    "glow": {
+      "$value": "{palette.lime.200}",
+      "$description": "The lime glow of a visual's highlight: never text, never the only sign of anything."
+    },
+    "spark": {
+      "$value": "{palette.mint.300}",
+      "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
     }
   }
 }

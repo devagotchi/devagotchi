@@ -7,8 +7,14 @@
   import Code from "#coldlight/primitives/Code/Code.svelte";
   import Dialog from "#coldlight/primitives/Dialog/Dialog.svelte";
   import List from "#coldlight/primitives/List/List.svelte";
-  import Meter from "#coldlight/primitives/Meter/Meter.svelte";
+  import Visual from "#coldlight/blocks/Visual/Visual.svelte";
+  import ConnectionMap from "#coldlight/patterns/ConnectionMap/ConnectionMap.svelte";
+  import BarChart from "#coldlight/primitives/BarChart/BarChart.svelte";
+  import CountUp from "#coldlight/primitives/CountUp/CountUp.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
+  import Pulse from "#coldlight/primitives/Pulse/Pulse.svelte";
+  import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
+  import Sparkline from "#coldlight/primitives/Sparkline/Sparkline.svelte";
   import Checklist from "./Checklist.svelte";
   import ConnectGuide from "./ConnectGuide.svelte";
   import { content } from "./content.ts";
@@ -33,7 +39,19 @@
   const steps = $derived(shown ? stepsOf(shown, content.machineTools) : undefined);
   const allDone = $derived(steps ? steps.connect && steps.machine && steps.run : false);
   const online = $derived(shown?.machines.machines.filter((machine) => machine.status === "online").length ?? 0);
-  const busiest = $derived(Math.max(1, ...(shown?.activity.tools.map((tool) => tool.calls) ?? [])));
+  const bars = $derived(
+    (shown?.activity.tools ?? []).map((tool) => ({ label: tool.tool, value: tool.calls, valueText: content.tools.calls(tool.calls) })),
+  );
+  // Calls in each ten minutes of the last two hours, oldest first, from the recent calls.
+  const pace = $derived.by(() => {
+    const buckets = Array.from({ length: 12 }, () => 0);
+    for (const call of shown?.activity.recent ?? []) {
+      const ago = Math.floor((now - new Date(call.at).getTime()) / 600_000);
+      if (ago >= 0 && ago < 12) buckets[11 - ago] = (buckets[11 - ago] ?? 0) + 1;
+    }
+    return buckets;
+  });
+  const host = $derived(typeof window === "undefined" ? "" : window.location.host);
   const firstMachine = $derived(shown?.machines.machines.find((machine) => machine.status === "online")?.name ?? content.asks.anyMachine);
 
   let guideOpen = $state(false);
@@ -47,14 +65,15 @@
 
 <div class="home">
   <header class="top">
-    <div>
-      <h1 class="title">{content.welcome(shown?.session.name ?? null)}</h1>
-      <p class="muted">{content.intro}</p>
+    <div class="hello">
+      <Visual kind="hub" size="medium" />
+      <div>
+        <h1 class="title">{content.welcome(shown?.session.name ?? null)}</h1>
+        <p class="muted">{content.intro}</p>
+      </div>
     </div>
     {#if view.kind === "shown"}
-      <span class="live" title={content.updated(content.ago(new Date(view.at).toISOString(), now))}>
-        <span class="pulse" aria-hidden="true"></span>{content.live}
-      </span>
+      <span title={content.updated(content.ago(new Date(view.at).toISOString(), now))}><Pulse label={content.live} /></span>
     {/if}
   </header>
 
@@ -78,41 +97,53 @@
       <p class="done" role="status">{content.start.allDone}</p>
     {/if}
 
-    <dl class="stats">
-      <div class="stat">
-        <dt>{content.stats.machines}</dt>
-        <dd>{content.stats.machinesOf(online, shown.machines.machines.length)}</dd>
-      </div>
-      <div class="stat">
-        <dt>{content.stats.calls}</dt>
-        <dd>{shown.activity.calls.toLocaleString("en")}</dd>
-      </div>
-      <div class="stat">
-        <dt>{content.stats.success}</dt>
-        <dd>{content.stats.successRate(successRate(shown.activity.calls, shown.activity.failed))}</dd>
-      </div>
-      <div class="stat">
-        <dt>{content.stats.apps}</dt>
-        <dd>{shown.apps.apps.length}</dd>
-      </div>
-    </dl>
+    <Reveal step={1}>
+      <dl class="stats">
+        <div class="stat">
+          <dt>{content.stats.machines}</dt>
+          <dd><CountUp value={online} suffix=" of {shown.machines.machines.length}" /></dd>
+        </div>
+        <div class="stat">
+          <dt>{content.stats.calls}</dt>
+          <dd><CountUp value={shown.activity.calls} /></dd>
+          <Sparkline values={pace} label={content.pace.label} valueText={content.pace.valueText(pace[11] ?? 0)} tone="live" />
+        </div>
+        <div class="stat">
+          <dt>{content.stats.success}</dt>
+          <dd><CountUp value={successRate(shown.activity.calls, shown.activity.failed)} suffix="%" /></dd>
+        </div>
+        <div class="stat">
+          <dt>{content.stats.apps}</dt>
+          <dd><CountUp value={shown.apps.apps.length} /></dd>
+        </div>
+      </dl>
+    </Reveal>
 
+    <Reveal step={2}>
+      <Card title={content.map.title}>
+        <ConnectionMap
+          label={content.map.title}
+          summary={content.map.summary(shown.apps.apps.length, shown.machines.machines.length, online)}
+          person={{ id: "you", title: shown.session.name ?? content.map.you, detail: content.map.signedIn }}
+          apps={shown.apps.apps.map((app) => ({ id: `app-${app.id}`, title: app.name, detail: content.map.connected }))}
+          hub={{ id: "hub", title: content.map.hub, detail: host }}
+          machines={shown.machines.machines.map((machine) => ({
+            id: `machine-${machine.name}`,
+            title: machine.name,
+            detail: content.machines.status[machine.status] ?? machine.status,
+            live: machine.status === "online",
+          }))}
+        />
+      </Card>
+    </Reveal>
+
+    <Reveal step={3}>
     <div class="columns">
       <Card title={content.tools.title} description={content.tools.description}>
         {#if shown.activity.tools.length === 0}
-          <p class="muted">{content.tools.empty}</p>
+          <div class="empty"><Visual kind="ai" size="small" /><p class="muted">{content.tools.empty}</p></div>
         {:else}
-          <div class="meters">
-            {#each shown.activity.tools as tool (tool.tool)}
-              <Meter
-                label={tool.tool}
-                value={tool.calls}
-                max={busiest}
-                valueText={content.tools.calls(tool.calls)}
-                tone={tool.failed > 0 ? "warning" : "accent"}
-              />
-            {/each}
-          </div>
+          <BarChart label={content.tools.title} {bars} />
         {/if}
       </Card>
 
@@ -142,6 +173,7 @@
           {/snippet}
           {#snippet empty()}
             <div class="empty">
+              <Visual kind="machine" size="small" />
               <strong>{content.machines.empty.title}</strong>
               <span class="muted">{content.machines.empty.body}</span>
             </div>
@@ -149,7 +181,9 @@
         </List>
       </Card>
     </div>
+    </Reveal>
 
+    <Reveal step={4}>
     <Card title={content.activity.title}>
       <List items={shown.activity.recent} key={(call) => String(call.seq)} label={content.activity.label} density="compact">
         {#snippet item(call)}
@@ -163,12 +197,14 @@
         {/snippet}
         {#snippet empty()}
           <div class="empty">
+            <Visual kind="connect" size="small" />
             <strong>{content.activity.empty.title}</strong>
             <span class="muted">{content.activity.empty.body}</span>
           </div>
         {/snippet}
       </List>
     </Card>
+    </Reveal>
   {/if}
 </div>
 
@@ -215,28 +251,10 @@
     color: var(--cl-color-text-muted);
   }
 
-  .live {
-    display: inline-flex;
-    gap: var(--cl-space-2xs);
+  .hello {
+    display: flex;
+    gap: var(--cl-space-s);
     align-items: center;
-    padding: var(--cl-space-3xs) var(--cl-space-xs);
-    border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-success-subtle);
-    font: var(--cl-type-label);
-  }
-
-  .pulse {
-    inline-size: var(--cl-space-xs);
-    block-size: var(--cl-space-xs);
-    border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-success);
-    animation: pulse calc(var(--cl-duration-normal) * 8) var(--cl-easing-standard) infinite alternate;
-  }
-
-  @keyframes pulse {
-    to {
-      opacity: var(--cl-opacity-disabled);
-    }
   }
 
   .done {
@@ -256,10 +274,12 @@
   .stat {
     display: grid;
     gap: var(--cl-space-3xs);
+    align-content: start;
     padding: var(--cl-space-s);
     border: var(--cl-line-thin) solid var(--cl-color-border);
     border-radius: var(--cl-radius-l);
     background: var(--cl-color-surface);
+    box-shadow: var(--cl-elevation-raised);
   }
 
   .stat dt {
@@ -277,11 +297,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(36ch, 1fr));
     gap: var(--cl-space-m);
-  }
-
-  .meters {
-    display: grid;
-    gap: var(--cl-space-xs);
   }
 
   .machine {
@@ -330,11 +345,5 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pulse {
-      animation: none;
-    }
   }
 </style>
