@@ -97,7 +97,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<input::InputQuery>()
                 .register::<input::InputRequest>()
                 .register::<input::InputSubmit>()
-                .register::<input::InputAnswered>())
+                .register::<input::InputAnswered>()
+                .register::<input::AsksAnswer>())
         }
         "feedback" => {
             use devagotchi_hub::api::models::feedback;

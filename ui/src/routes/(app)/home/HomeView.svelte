@@ -16,7 +16,7 @@
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Sparkline from "#coldlight/primitives/Sparkline/Sparkline.svelte";
   import Checklist from "./Checklist.svelte";
-  import Waiting from "./Waiting.svelte";
+  import AsksList from "../asks/AsksList.svelte";
   import type { ApiError } from "../../../api/call.ts";
   import ConnectGuide from "./ConnectGuide.svelte";
   import { content } from "./content.ts";
@@ -109,8 +109,14 @@
       </Notice>
     {/if}
 
-    {#if shown.waiting && shown.waiting.waiting.length > 0}
-      <Waiting waiting={shown.waiting.waiting} {now} busy={approving} error={approveError} {onapprove} />
+    {#if shown.asks && shown.asks.asks.length > 0}
+      <Card title={content.waiting.title} emphasis="raised">
+        <AsksList asks={shown.asks.asks.slice(0, 3)} busy={approving} error={approveError} oncode={onapprove} />
+        {#if shown.asks.asks.length > 3}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own asks page -->
+          <a href={content.waiting.all.path}>{content.waiting.all.label(shown.asks.asks.length)}</a>
+        {/if}
+      </Card>
     {/if}
 
     {#if !allDone}

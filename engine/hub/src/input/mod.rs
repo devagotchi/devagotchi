@@ -30,6 +30,7 @@
 //! (adding a connection, the first action that asks), `mcp` (the audit), `web` (the origin
 //! check).
 
+pub(crate) mod asks;
 pub(crate) mod http;
 pub mod model;
 pub(crate) mod service;

@@ -19,7 +19,7 @@ come last.
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 7 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 5 | 0 |
 | [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 10 | 0 | 29 | 51 |
-| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 2 | 0 | 5 | 0 |
+| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 6 | 0 |
 | [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 5 | 4 |
 | [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 2 | 0 |
 | [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 2 | 6 |
@@ -113,10 +113,10 @@ Identity: who someone is on this hub and how they prove it: accounts, sign-in (e
 
 Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4).
 
-- Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
-- Endpoints: `input_get`, `input_submit`
+- Files: `asks/`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Endpoints: `asks_list`, `input_get`, `input_submit`
 - MCP tools: none
-- Tables named: `accounts`, `input_requests`, `passkeys`, `secrets`, `tenants`
+- Tables named: `accounts`, `input_requests`, `links`, `passkeys`, `secrets`, `tenants`
 - Open entries: none
 
 ## kernel

@@ -4,7 +4,8 @@
   import { ApiError, call } from "../../../api/call.ts";
   import { connectorsList } from "../../../api/generated/client-catalog.ts";
   import { identityAppsList, identityProfileGet, identitySessionGet } from "../../../api/generated/identity.ts";
-  import { machinesApprove, machinesList, machinesWaitingGet } from "../../../api/generated/machines.ts";
+  import { asksList } from "../../../api/generated/input.ts";
+  import { machinesApprove, machinesList } from "../../../api/generated/machines.ts";
   import { opsTokensGet } from "../../../api/generated/ops.ts";
   import { content } from "./content.ts";
   import HomeView from "./HomeView.svelte";
@@ -21,16 +22,16 @@
 
   async function load() {
     try {
-      const [session, machines, activity, apps, waiting, profile] = await Promise.all([
+      const [session, machines, activity, apps, asks, profile] = await Promise.all([
         call(identitySessionGet, undefined),
         call(machinesList, undefined),
         call(opsTokensGet, { hours: 24 }),
         call(identityAppsList, undefined),
-        call(machinesWaitingGet, undefined),
+        call(asksList, undefined),
         call(identityProfileGet, undefined).catch(() => undefined),
       ]);
       now = Date.now();
-      view = { kind: "shown", dashboard: { session, machines, activity, apps, waiting, profile }, at: now };
+      view = { kind: "shown", dashboard: { session, machines, activity, apps, asks, profile }, at: now };
     } catch (error) {
       // A dashboard already shown stays while one reading fails; the first reading shows why.
       if (view.kind !== "shown") view = { kind: "refused", error: asApiError(error) };
