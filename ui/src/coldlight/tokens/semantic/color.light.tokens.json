@@ -129,6 +129,10 @@
     "spark": {
       "$value": "{palette.mint.300}",
       "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
+    },
+    "text-depth": {
+      "$value": "{palette.ember.200}",
+      "$description": "The warm offset under a heading: flat vector depth for text. Never the only sign of anything."
     }
   }
 }

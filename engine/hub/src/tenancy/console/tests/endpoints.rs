@@ -232,7 +232,7 @@ async fn console(hub: Hosted) {
     .await;
     assert_eq!(status, 403);
     assert_eq!(refused["error"]["code"], "needs_operator");
-    assert_eq!(refused["error"]["next"], "/tenancy/customers");
+    assert_eq!(refused["error"]["next"], "/cloud/customers/accounts");
 
     // The operator takes the role away: the console is not there for them any more.
     let account = view["staff"]

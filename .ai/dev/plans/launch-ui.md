@@ -32,6 +32,81 @@
 | L9 | **The phone version**: layouts tailored to the phone, installed as the app | `ui/` | next |
 | L10 | **The chat overlay** on the commercial dashboard | the cloud edition's `ui/` | next |
 
+## Second wave (operator, 2026-12-12 evening)
+
+The request, in short:
+- Claiming is tested for real on the commercial server, on its Postgres. The first-run steps are:
+  - the claimer sets the built-in admin's new password;
+  - they give a username, checked for availability as it is typed, plus their email and name, or take all of these from Google;
+  - all of it is written to Postgres.
+- Google sign-in, and username and password sign-in.
+- A Desktop Commander that answers its users' complaints and does more.
+- An approval asked by the AI (through the plugin) is answered on the dashboard, by email, on the phone, or from the chat. Wherever it is answered, it is the same view and the same endpoint.
+- The plugin shows stylized visuals in the chat that still load fast.
+- The look is flat vector 2.0 with depth: text has elevation, and buttons change surface with motion when used.
+- Each role sees its own features:
+  - a customer whose role allows it has **Cloud Admin** in the avatar menu (top right), and a way back to the customer view;
+  - Cloud Admin is a panel with a left menu: a primary taxonomy with nested routes.
+- Dashboards with charts, plus an overview that combines them. Own tracking or AdSense, and the AI marketplaces' data, ahead of submitting the plugins to every marketplace.
+- The AI prompts the person to add a machine, they click yes, and the machine activates. On request, the AI installs Claude or Codex from the vendor's latest stable release. For Claude, the person clicks a link in the chat to approve the install, as its terms require, and that click is effortless.
+- Each person's data and machines are strictly grouped under their identity.
+- PDF and every Desktop Commander feature, plus the most requested ones, working and proven.
+- A way to turn measurement on, so the service can be measured and improved.
+
+How each is built (the decisions; the sources behind L14, L15 and L17 are in
+[launch-ui-research.md](launch-ui-research.md)):
+
+- **One ask, every surface.** Every decision waits in one list, `GET /api/v1/asks`, and is answered through one endpoint. The kinds:
+  - a machine asking to join;
+  - a request for access to a machine;
+  - a root step;
+  - an AI's `approval_request`;
+  - installing an AI's command line.
+
+  The dashboard card, the phone page, the email, the push and the in-chat card are all views of the same ask, and all link to its one page, `/asks/<id>`. Answered anywhere, it is answered everywhere, because the state is the row in Postgres. Each kind keeps its own owner and store; asks is a read model over them, not a second store.
+
+  Deciding stays the person's act, signed in to the hub, with a passkey for a root step. It is never a tool call from the chat: an AI cannot approve its own request, and a chat client's tool call carries the AI's token, not the person.
+- **Roles in the shell.** The avatar menu (top right) holds:
+  - who is signed in;
+  - Your account;
+  - **Cloud Admin**, for staff and operators only;
+  - Sign out.
+
+  Cloud Admin is its own shell at `/cloud/…`. Its left menu is built from nested `meta.ts` files, sections and then their pages, so the folders are the taxonomy:
+  - Overview;
+  - Customers: accounts, sign-ups, staff;
+  - Revenue: plans, payments;
+  - Product: marketplaces, releases;
+  - Insights;
+  - Settings.
+
+  Its menu has a way back to the customer view. The engine refuses whatever a role may not do, so the menu only mirrors the engine.
+- **First run.** Claim, then the password, then **Finish your account**:
+  - a username, checked live: unique hub-wide, case-insensitive, letters, digits and dashes;
+  - the name and email;
+  - or **Continue with Google**, which fills them.
+
+  Then Home. Sign-in takes a username or an email.
+- **Measurements.** Turned on and off in Cloud Admin, Settings, in the same build; no internal build. They are first party, kept in the hub's own store, with no third-party tracker on the dashboard and its CSP kept strict.
+
+  AdSense shows ads; it does not measure. If ads are wanted, they belong on the marketing site, not in a customer's console.
+- **In-chat UI.** Small cards rendered in the chat (MCP Apps, `ui://`), each one self-contained, on the same tokens. A decision shown there links to its ask page.
+- **Machines and AI command lines.** `machine_add`, then the person runs the line, then the ask, then online. Installing Claude Code or Codex is an ask carrying the vendor's own installer, latest stable, and runs only once the person approves it.
+- **Proof.**
+  - Desktop Commander parity: a matrix of its tools and its users' top complaints, with each row proven on a real machine through app.devagotchi.com.
+  - Isolation: two accounts on the commercial server, each seeing only their own machines and data.
+
+| Milestone | What | Where it lives | State |
+|---|---|---|---|
+| L11 | **Cloud Admin shell and the avatar menu**: the left menu from nested `meta.ts` (Overview; Customers; Revenue; Settings), the operator console moved into it (`/tenancy/*` is now `/cloud/*`), the way back, buttons and headings with depth and motion | `ui/src/routes/(cloud)/`, `ui/src/coldlight/patterns/UserMenu/` | done |
+| L12 | **First run**: username (live check), name and email after the claim, or from Google; sign-in by username or email | `engine/hub/src/identity/`, a migration, `ui/src/routes/(app)/welcome/` | next |
+| L13 | **One ask, every surface**: the list, the one endpoint, the ask page; the dashboard, email, push and the chat link to it | `engine/hub/src/asks/`, `ui/src/routes/(app)/asks/` | next |
+| L14 | **In-chat cards** (MCP Apps): machines, an ask, activity | `engine/hub/src/mcp/` | next |
+| L15 | **AI sets up the machine and its AI command line**, from the vendors' installers | `engine/hub/src/machines/` | next |
+| L16 | **Insights and measurements**: the combined overview, traffic and usage, marketplace data, the switch | `ui/src/routes/(cloud)/cloud/insights/`, `engine/hub/src/ops/` | next |
+| L17 | **Desktop Commander parity, proven live** | `docs/`, a proof run on a real machine | next |
+| L18 | **Isolation, proven live** with two accounts | a proof run on app.devagotchi.com | next |
+
 ## Validation
 
 Each milestone: the UI's check, lint and build; its stories in Storybook; then what it shows on
@@ -39,4 +114,4 @@ app.devagotchi.com.
 
 ## Delivery
 
-**DELIVERY INCOMPLETE: L1 to L7 done, L8 (machines through the plugin) next.**
+**DELIVERY INCOMPLETE: L1 to L8 (dashboard part) and L11 done; L12 (first run) next.**

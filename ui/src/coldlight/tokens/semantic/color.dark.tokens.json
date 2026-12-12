@@ -103,6 +103,10 @@
     "spark": {
       "$value": "{palette.mint.300}",
       "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
+    },
+    "text-depth": {
+      "$value": "{palette.ember.950}",
+      "$description": "The deep offset under a heading on the dark canvas: flat vector depth for text."
     }
   }
 }

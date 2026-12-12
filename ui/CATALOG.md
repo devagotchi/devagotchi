@@ -412,6 +412,7 @@ A small panel a button opens beside itself, for a few lines a person asks to see
 | `title` (required) | `string` | The panel's heading, and its accessible name. |
 | `closeLabel` (required) | `string` | The accessible name of the panel's close button (Close). |
 | `children` (required) | `Snippet` | The panel's content. |
+| `trigger` | `Snippet` | What the button shows in place of its words (an avatar); the words become its accessible name. |
 | `open` | `boolean` | Whether the panel is showing. Bindable. |
 | `align` | `'start' \| 'end'` | See the align variants. |
 
@@ -766,6 +767,35 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 
 **Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
 
+#### UserMenu
+
+Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. [src/coldlight/patterns/UserMenu/](src/coldlight/patterns/UserMenu/)
+
+**Use:** Once, at the end of an app shell's top bar, for whoever is signed in.
+
+**Instead:** Navigation within a view (use the view's own menu or tabs), or anyone signed out (show a Sign in link).
+
+```svelte
+<UserMenu name="Jesse" role="Operator" label="Your menu" closeLabel="Close" items={[{ label: "Cloud Admin", href: "/cloud", switch: true }]} />
+```
+
+**view** (default `customer`): Which view the shell is: the avatar's ring says so, so a person always knows where they are.
+
+- `customer`: The person's own dashboard.
+- `admin`: Cloud Admin: running the service.
+
+| Prop | Type | |
+|---|---|---|
+| `name` (required) | `string` | Who is signed in, as the hub knows them. |
+| `role` (required) | `string` | Their role in words (Operator, Staff, Customer). |
+| `label` (required) | `string` | The avatar button's accessible name (Your menu). |
+| `closeLabel` (required) | `string` | The accessible name of the menu's close button (Close). |
+| `items` (required) | `UserMenuItem[]` | Where the menu goes, in order; a `switch` item is the move to another view. |
+| `signOut` | `{ label; action }` | The sign-out button and the address its form posts to. |
+| `view` | `'customer' \| 'admin'` | See the view variants. |
+
+**Accessibility:** A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.
+
 ## Tokens: roles
 
 | Token | Use it for | Light | Dark |
@@ -843,13 +873,16 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 | `var(--cl-color-series-4)` | A chart's fourth series (coral). | `#9c454c` | `#e66570` |
 | `var(--cl-color-glow)` | The lime glow of a visual's highlight: never text, never the only sign of anything. | `#c5ef5d` | same |
 | `var(--cl-color-spark)` | The mint spark of a visual's live part: an online machine, a moving signal. Never text. | `#68e4ad` | same |
+| `var(--cl-color-text-depth)` | The warm offset under a heading: flat vector depth for text. Never the only sign of anything. | `#e7c7bb` | `#2f0f03` |
 
 ## Tokens: composites
 
 | Token | Use it for | Light | Dark |
 |---|---|---|---|
-| `var(--cl-elevation-raised)` | A card that sits slightly above the canvas. | `0rem 0.0625rem 0.1875rem 0rem rgba(14, 34, 24, 0.08)` | same |
-| `var(--cl-elevation-overlay)` | A dialog or popover over the page. | `0rem 0.75rem 2rem 0rem rgba(14, 34, 24, 0.22)` | same |
+| `var(--cl-elevation-raised)` | A card that sits slightly above the canvas. | `0rem 0.0625rem 0.1875rem 0rem rgba(20, 16, 14, 0.08)` | same |
+| `var(--cl-elevation-rest)` | Flat vector depth: the solid band under a button at rest, as if it stood on the page. | `0rem 0.125rem 0rem 0rem rgba(20, 16, 14, 0.14)` | same |
+| `var(--cl-elevation-lift)` | The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none. | `0rem 0.25rem 0rem 0rem rgba(20, 16, 14, 0.14)` | same |
+| `var(--cl-elevation-overlay)` | A dialog or popover over the page. | `0rem 0.75rem 2rem 0rem rgba(20, 16, 14, 0.22)` | same |
 | `var(--cl-focus-width)` | The width of the focus ring. | `0.125rem` | same |
 | `var(--cl-focus-offset)` | The gap between a control and its focus ring. | `0.125rem` | same |
 | `var(--cl-type-body)` | Running text. | `400 clamp(1rem, 0.9489rem + 0.2273vw, 1.125rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |

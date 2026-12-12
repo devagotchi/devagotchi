@@ -75,6 +75,7 @@
   .title {
     margin: 0;
     font: var(--cl-type-title);
+    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-text-depth);
   }
 
   .description {

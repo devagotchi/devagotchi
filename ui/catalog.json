@@ -747,6 +747,11 @@
           "description": "The panel's content."
         },
         {
+          "name": "trigger",
+          "type": "Snippet",
+          "description": "What the button shows in place of its words (an avatar); the words become its accessible name."
+        },
+        {
           "name": "open",
           "type": "boolean",
           "description": "Whether the panel is showing. Bindable."
@@ -1399,6 +1404,68 @@
       "a11y": "A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.",
       "example": "<ConnectionMap label=\"Your setup\" summary=\"You, Claude, the hub and dabo, online\" person={…} apps={…} hub={…} machines={…} />",
       "path": "src/coldlight/patterns/ConnectionMap/"
+    },
+    {
+      "name": "UserMenu",
+      "level": "pattern",
+      "summary": "Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out.",
+      "use": "Once, at the end of an app shell's top bar, for whoever is signed in.",
+      "avoid": "Navigation within a view (use the view's own menu or tabs), or anyone signed out (show a Sign in link).",
+      "variants": {
+        "view": {
+          "description": "Which view the shell is: the avatar's ring says so, so a person always knows where they are.",
+          "default": "customer",
+          "values": {
+            "customer": "The person's own dashboard.",
+            "admin": "Cloud Admin: running the service."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "Who is signed in, as the hub knows them."
+        },
+        {
+          "name": "role",
+          "type": "string",
+          "required": true,
+          "description": "Their role in words (Operator, Staff, Customer)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The avatar button's accessible name (Your menu)."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": true,
+          "description": "The accessible name of the menu's close button (Close)."
+        },
+        {
+          "name": "items",
+          "type": "UserMenuItem[]",
+          "required": true,
+          "description": "Where the menu goes, in order; a `switch` item is the move to another view."
+        },
+        {
+          "name": "signOut",
+          "type": "{ label; action }",
+          "description": "The sign-out button and the address its form posts to."
+        },
+        {
+          "name": "view",
+          "type": "'customer' | 'admin'",
+          "description": "See the view variants."
+        }
+      ],
+      "a11y": "A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.",
+      "example": "<UserMenu name=\"Jesse\" role=\"Operator\" label=\"Your menu\" closeLabel=\"Close\" items={[{ label: \"Cloud Admin\", href: \"/cloud\", switch: true }]} />",
+      "path": "src/coldlight/patterns/UserMenu/"
     }
   ],
   "tokens": [
@@ -2017,12 +2084,37 @@
       "value": "#68e4ad"
     },
     {
+      "name": "color.text-depth",
+      "css": "--cl-color-text-depth",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The warm offset under a heading: flat vector depth for text. Never the only sign of anything.",
+      "value": "#e7c7bb",
+      "dark": "#2f0f03"
+    },
+    {
       "name": "elevation.raised",
       "css": "--cl-elevation-raised",
       "layer": "composite",
       "type": "shadow",
       "description": "A card that sits slightly above the canvas.",
-      "value": "0rem 0.0625rem 0.1875rem 0rem rgba(14, 34, 24, 0.08)"
+      "value": "0rem 0.0625rem 0.1875rem 0rem rgba(20, 16, 14, 0.08)"
+    },
+    {
+      "name": "elevation.rest",
+      "css": "--cl-elevation-rest",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Flat vector depth: the solid band under a button at rest, as if it stood on the page.",
+      "value": "0rem 0.125rem 0rem 0rem rgba(20, 16, 14, 0.14)"
+    },
+    {
+      "name": "elevation.lift",
+      "css": "--cl-elevation-lift",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none.",
+      "value": "0rem 0.25rem 0rem 0rem rgba(20, 16, 14, 0.14)"
     },
     {
       "name": "elevation.overlay",
@@ -2030,7 +2122,7 @@
       "layer": "composite",
       "type": "shadow",
       "description": "A dialog or popover over the page.",
-      "value": "0rem 0.75rem 2rem 0rem rgba(14, 34, 24, 0.22)"
+      "value": "0rem 0.75rem 2rem 0rem rgba(20, 16, 14, 0.22)"
     },
     {
       "name": "focus.width",

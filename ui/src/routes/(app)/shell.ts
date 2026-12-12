@@ -3,18 +3,33 @@
 // engine says (`identity_session_get`); the engine refuses everyone else either way.
 
 import type { SessionAnswer } from "../../api/generated/identity.ts";
+import type { UserMenuItem } from "#coldlight/patterns/UserMenu/UserMenu.variants.ts";
 import type { DomainMeta } from "./domain.ts";
 
 export const nav = {
   label: "Hub",
-  signedInAs: (name: string) => `Signed in as ${name}`,
   you: "You",
+  yourMenu: "Your menu",
+  close: "Close",
   account: "Your account",
   settings: "Hub settings",
+  cloudAdmin: { label: "Cloud Admin", detail: "Run the service: customers, plans, settings" },
   signIn: "Sign in",
+  signOut: "Sign out",
+  role: (session: SessionAnswer) => (session.operator ? "Operator" : session.staff ? "Staff" : "Customer"),
   tabs: (domain: string) => `${domain} views`,
-  paths: { account: "/account", settings: "/admin", signIn: "/auth/login" },
+  paths: { account: "/account", settings: "/admin", signIn: "/auth/login", signOut: "/auth/logout", cloud: "/cloud" },
 };
+
+/** Where `session`'s menu goes: Cloud Admin first for the hub's staff, then their account and, for
+ * the hub's owner or an operator, its settings. The engine refuses whatever a role may not do. */
+export function menuOf(session: SessionAnswer): UserMenuItem[] {
+  return [
+    ...(session.staff ? [{ ...nav.cloudAdmin, href: nav.paths.cloud, switch: true }] : []),
+    { label: nav.account, href: nav.paths.account },
+    ...(session.settings ? [{ label: nav.settings, href: nav.paths.settings }] : []),
+  ];
+}
 
 /** One domain in the navigation: its label, where it goes, and its tabs. */
 export interface NavDomain {

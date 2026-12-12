@@ -118,7 +118,7 @@ fn answer(body: impl serde::Serialize) -> Response {
 }
 
 /// The console's address in the UI.
-const CONSOLE_PATH: &str = "/tenancy/customers";
+const CONSOLE_PATH: &str = "/cloud/customers/accounts";
 
 /// Whether a request came from this hub's own pages: a browser says so in `Sec-Fetch-Site`,
 /// and a post carries the hub's own `Origin`.
