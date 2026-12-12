@@ -2,7 +2,7 @@
 // or shown with what a change is doing, what it recorded, or why it was refused.
 
 import type { ApiError } from "../../../api/call.ts";
-import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, UsageAnswer } from "../../../api/generated/tenancy.ts";
+import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
 
 export type ConsoleState =
   | { kind: "loading" }
@@ -25,7 +25,7 @@ export const isPage = (next: string | undefined): next is string => next !== und
 export type OverviewState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
-  | { kind: "shown"; console: ConsoleAnswer; usage: UsageAnswer };
+  | { kind: "shown"; console: ConsoleAnswer; usage: UsageAnswer; /** What is set up and how it runs. */ service?: ServiceAnswer };
 
 /** The Plans tab: reading the plans, refused, or shown with a save running, done or refused. */
 export type PlansState =

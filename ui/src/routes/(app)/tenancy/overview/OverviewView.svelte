@@ -8,9 +8,13 @@
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content } from "../content.ts";
   import { isPage, type OverviewState } from "../state.ts";
+  import Health from "./Health.svelte";
+  import Setup from "./Setup.svelte";
 
   interface Props {
     view: OverviewState;
+    /** Whether this edition has Billing, for the setup's payments step. */
+    billing?: boolean;
     /** Reads usage over another range of days. */
     onrange?: (days: number) => void;
     /** Reads the overview again. */
@@ -19,7 +23,7 @@
     onnext?: (path: string) => void;
   }
 
-  let { view, onrange, onretry, onnext }: Props = $props();
+  let { view, billing = false, onrange, onretry, onnext }: Props = $props();
 
   const t = content.overview;
   const shown = $derived(view.kind === "shown" ? view : undefined);
@@ -83,6 +87,10 @@
           <Button tone="accent" onclick={() => onnext?.(content.paths.customers)}>{content.customers.title}</Button>
         {/snippet}
       </Notice>
+    {/if}
+    {#if shown.service}
+      <Setup service={shown.service} {billing} {onnext} />
+      <Health service={shown.service} />
     {/if}
     {#if !shown.usage.metered}
       <Notice tone="info" title={t.notMetered}>{t.notMetered}</Notice>
