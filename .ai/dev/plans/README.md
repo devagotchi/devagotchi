@@ -18,7 +18,7 @@ the one-user edition there is ordered in [the one-user edition](one-user-edition
 [phone](mobile-experience.md), the [browser](browser-experience.md), the
 [plugins](plugins.md) and the [cloud edition](cloud-edition.md).
 
-Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [home](home-dashboard.md), the person's dashboard, guided; [its overview](operator-overview.md).
+Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [home](home-dashboard.md), the person's dashboard, guided; [its overview](operator-overview.md); [launch](launch-ui.md), the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay.
 
 Active: [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md)
 ([ADR 0006](../../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md), proposed 2026-12-07);

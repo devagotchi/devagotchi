@@ -1377,8 +1377,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The page behind everything.",
-      "value": "#f3f5f1",
-      "dark": "#0e1411"
+      "value": "#fbf8f5",
+      "dark": "#14100e"
     },
     {
       "name": "color.surface",
@@ -1387,7 +1387,7 @@
       "type": "color",
       "description": "A card, panel, dialog or field: anything that sits on the canvas.",
       "value": "#ffffff",
-      "dark": "#161e1a"
+      "dark": "#1f1915"
     },
     {
       "name": "color.surface-sunk",
@@ -1395,8 +1395,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "An inset area inside a surface: code, a table header, a quiet button on hover.",
-      "value": "#e8ede6",
-      "dark": "#121915"
+      "value": "#f4efea",
+      "dark": "#1a1512"
     },
     {
       "name": "color.text",
@@ -1404,8 +1404,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Body text and headings.",
-      "value": "#16201a",
-      "dark": "#e4eae5"
+      "value": "#211a16",
+      "dark": "#efe8e2"
     },
     {
       "name": "color.text-muted",
@@ -1413,8 +1413,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Secondary text: hints, captions, timestamps.",
-      "value": "#56615a",
-      "dark": "#9aa79f"
+      "value": "#6a5d54",
+      "dark": "#a99c92"
     },
     {
       "name": "color.border",
@@ -1422,8 +1422,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The line around a surface, field or table cell.",
-      "value": "#d8dfd6",
-      "dark": "#2a3530"
+      "value": "#e3dad2",
+      "dark": "#3a312b"
     },
     {
       "name": "color.accent",
@@ -1431,8 +1431,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The one main action on a screen, links, the selected tab.",
-      "value": "#2f6b4f",
-      "dark": "#7cc4a0"
+      "value": "#a8370b",
+      "dark": "#cf9179"
     },
     {
       "name": "color.on-accent",
@@ -1441,7 +1441,7 @@
       "type": "color",
       "description": "Text and icons on an accent background.",
       "value": "#ffffff",
-      "dark": "#0e1411"
+      "dark": "#14100e"
     },
     {
       "name": "color.accent-subtle",
@@ -1449,8 +1449,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "A quiet accent background: a selected row, an info notice.",
-      "value": "#e2efe7",
-      "dark": "#1d4433"
+      "value": "#f5e7e2",
+      "dark": "#2f0f03"
     },
     {
       "name": "color.accent-hover",
@@ -1458,8 +1458,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "A solid accent control under the pointer.",
-      "value": "#163828",
-      "dark": "#e2efe7"
+      "value": "#7e2908",
+      "dark": "#e7c7bb"
     },
     {
       "name": "color.success",
@@ -1467,8 +1467,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Done, online, allowed.",
-      "value": "#1f7a45",
-      "dark": "#6fd39a"
+      "value": "#2f674e",
+      "dark": "#68e4ad"
     },
     {
       "name": "color.success-subtle",
@@ -1476,8 +1476,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The background of a success notice or badge.",
-      "value": "#e3f3e8",
-      "dark": "#13301f"
+      "value": "#e8fbf3",
+      "dark": "#13291f"
     },
     {
       "name": "color.warning",
@@ -1503,8 +1503,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Waiting on someone or something: an approval, a running job.",
-      "value": "#8f560a",
-      "dark": "#e3ad55"
+      "value": "#536427",
+      "dark": "#c5ef5d"
     },
     {
       "name": "color.pending-subtle",
@@ -1512,8 +1512,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The background of a pending notice or badge.",
-      "value": "#f8ecd9",
-      "dark": "#33240c"
+      "value": "#f5fce2",
+      "dark": "#20260f"
     },
     {
       "name": "color.danger",
@@ -1521,8 +1521,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Failed, refused, revoked, or an action that destroys something.",
-      "value": "#a33a2c",
-      "dark": "#f08a7a"
+      "value": "#9c454c",
+      "dark": "#e66570"
     },
     {
       "name": "color.on-danger",
@@ -1531,7 +1531,7 @@
       "type": "color",
       "description": "Text and icons on a danger background.",
       "value": "#ffffff",
-      "dark": "#0e1411"
+      "dark": "#14100e"
     },
     {
       "name": "color.danger-subtle",
@@ -1539,8 +1539,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The background of an error notice or badge.",
-      "value": "#f8e3df",
-      "dark": "#3a1b17"
+      "value": "#fce9eb",
+      "dark": "#2e1416"
     },
     {
       "name": "color.danger-hover",
@@ -1548,8 +1548,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "A solid danger control under the pointer.",
-      "value": "#7a2418",
-      "dark": "#f6c1b8"
+      "value": "#733238",
+      "dark": "#eb848d"
     },
     {
       "name": "color.focus",
@@ -1557,8 +1557,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The keyboard focus ring.",
-      "value": "#2f6b4f",
-      "dark": "#7cc4a0"
+      "value": "#a8370b",
+      "dark": "#68e4ad"
     },
     {
       "name": "color.overlay",
@@ -1575,8 +1575,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The background of a line a change adds (green).",
-      "value": "#e3f3e8",
-      "dark": "#13301f"
+      "value": "#e8fbf3",
+      "dark": "#13291f"
     },
     {
       "name": "color.diff-added-text",
@@ -1584,8 +1584,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The text of a line a change adds.",
-      "value": "#14532d",
-      "dark": "#b8ebc9"
+      "value": "#234e3b",
+      "dark": "#bbf3da"
     },
     {
       "name": "color.diff-removed",
@@ -1593,8 +1593,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The background of a line a change removes (red).",
-      "value": "#f8e3df",
-      "dark": "#3a1b17"
+      "value": "#fce9eb",
+      "dark": "#2e1416"
     },
     {
       "name": "color.diff-removed-text",
@@ -1602,8 +1602,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The text of a line a change removes.",
-      "value": "#7a2418",
-      "dark": "#f6c1b8"
+      "value": "#733238",
+      "dark": "#f4babf"
     },
     {
       "name": "elevation.raised",
