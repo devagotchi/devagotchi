@@ -179,9 +179,11 @@ def main() -> int:
             linked, _ = start([args.devagotchi, "link", "run", "--state-dir",
                                str(work / "link-state")], "link", work)
             processes.append(linked)
-            refused = person.tool("run", {"machine": "desk", "command": "echo counted"})
-            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
-            print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
+            # The person's own approved client runs on a machine their own account added, as
+            # them (operator, 2026-12-11, #384): the funnel's first command run counts it.
+            ran = person.tool("run", {"machine": "desk", "command": "echo counted"})
+            assert not ran.get("isError") and payload(ran)["output"].strip() == "counted", ran
+            print("PASS enrollment completed; the person's own approved client runs on their own machine")
 
             # 3. Nobody but the operator gets the page or its CSV.
             for path in ["/operator/analytics", "/operator/analytics.csv?days=7"]:

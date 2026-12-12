@@ -311,9 +311,11 @@ def main() -> int:
             assert states == ["done", "done"], status
             assert status["steps"][0]["fact"] == "desk is online.", status
             assert status["state"] == "completed", status
-            refused = ai.tool("run", {"machine": "desk", "command": "echo from-the-link"})
-            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
-            print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
+            # The person's own approved client runs on a machine their own account added, as
+            # them (operator, 2026-12-11, #384).
+            ran = ai.tool("run", {"machine": "desk", "command": "echo from-the-link"})
+            assert not ran.get("isError") and payload(ran)["output"].strip() == "from-the-link", ran
+            print("PASS enrollment completed; the person's own approved client runs on their own machine")
 
             # Without JavaScript: the finished link shows it is done, with no code; an open
             # one's Check again shows where it stands.
