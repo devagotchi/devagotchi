@@ -19,6 +19,8 @@ pub struct Session {
     #[allow(dead_code)] // shown on the account page (32a-3)
     pub created_at: u64,
     pub last_seen: u64,
+    /// The tenant's host it was handed off to (C14); `None`: the hub's own address.
+    pub host: Option<String>,
 }
 
 impl Accounts {
@@ -58,13 +60,28 @@ impl Accounts {
         })
     }
 
-    /// The live session `token` names, if any: not idle too long, not past its limit, on
-    /// an account that is not disabled. Seeing it counts as using it.
+    /// The live session `token` names on the hub's own address, if any: not idle too long,
+    /// not past its limit, on an account that is not disabled. Seeing it counts as using it.
     pub async fn session(&self, token: &str) -> BridgeResult<Option<Session>> {
         self.session_at(token, now_secs()).await
     }
 
+    /// `session`, for a request on host `at` (`None`: the hub's own address). A session
+    /// counts only on the host it was opened for (`handoff`): anywhere else it is no session.
+    pub async fn session_on(&self, token: &str, at: Option<&str>) -> BridgeResult<Option<Session>> {
+        self.session_on_at(token, at, now_secs()).await
+    }
+
     pub(crate) async fn session_at(&self, token: &str, now: u64) -> BridgeResult<Option<Session>> {
+        self.session_on_at(token, None, now).await
+    }
+
+    pub(crate) async fn session_on_at(
+        &self,
+        token: &str,
+        at: Option<&str>,
+        now: u64,
+    ) -> BridgeResult<Option<Session>> {
         if !token.starts_with("dgs_") || token.len() > 128 {
             return Ok(None);
         }
@@ -80,7 +97,7 @@ impl Accounts {
             let found = sqlx::query(concat!(
                 "SELECT ",
                 account_columns_a!(),
-                ", s.created_at, s.last_seen, s.expires_at
+                ", s.created_at, s.last_seen, s.expires_at, s.host
                  FROM auth_sessions s JOIN auth_accounts a ON a.id = s.account
                  WHERE s.hash = $1"
             ))
@@ -93,12 +110,15 @@ impl Accounts {
                         account: account_row(&row)?,
                         created_at: unsecs(row.try_get(7)?),
                         last_seen: unsecs(row.try_get(8)?),
+                        host: row.try_get(10)?,
                     },
                     unsecs(row.try_get(9)?),
                 ))
             })
             .transpose()?;
-            let Some((mut session, expires_at)) = found else {
+            // Opened for another host: no session here, and not a use of it.
+            let Some((mut session, expires_at)) = found.filter(|(found, _)| found.host.as_deref() == at)
+            else {
                 return Ok(None);
             };
             // Past its limit, idle too long, on a disabled account, or on an account nobody
@@ -201,6 +221,19 @@ pub(crate) async fn insert_session(
     random: [u8; 32],
     now: u64,
 ) -> Result<String, Failed> {
+    insert(connection, tenant, account, passkey, None, random, now).await
+}
+
+/// `insert_session`, for `host` (`None`: the hub's own address; a tenant's host: a hand-off).
+pub(crate) async fn insert(
+    connection: &mut AnyConnection,
+    tenant: &str,
+    account: &str,
+    passkey: Option<&[u8]>,
+    host: Option<&str>,
+    random: [u8; 32],
+    now: u64,
+) -> Result<String, Failed> {
     let token = format!("dgs_{}", URL_SAFE_NO_PAD.encode(random));
     sqlx::query("DELETE FROM auth_sessions WHERE expires_at <= $1 OR last_seen + $2 <= $1")
         .bind(secs(now))
@@ -217,8 +250,8 @@ pub(crate) async fn insert_session(
     .execute(&mut *connection)
     .await?;
     sqlx::query(
-        "INSERT INTO auth_sessions (hash, account, passkey, created_at, last_seen, expires_at, tenant_id)
-         VALUES ($1, $2, $3, $4, $4, $5, $6)",
+        "INSERT INTO auth_sessions (hash, account, passkey, created_at, last_seen, expires_at, tenant_id, host)
+         VALUES ($1, $2, $3, $4, $4, $5, $6, $7)",
     )
     .bind(hash(&token))
     .bind(account)
@@ -226,6 +259,7 @@ pub(crate) async fn insert_session(
     .bind(secs(now))
     .bind(secs(now + SESSION_MAX_SECS))
     .bind(tenant)
+    .bind(host)
     .execute(&mut *connection)
     .await?;
     Ok(token)

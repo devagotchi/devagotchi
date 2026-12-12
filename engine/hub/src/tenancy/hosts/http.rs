@@ -2,7 +2,7 @@
 
 use axum::{
     extract::{Request, State},
-    http::{StatusCode, header},
+    http::{HeaderMap, Method, StatusCode, header},
     middleware::Next,
     response::{IntoResponse, Response},
 };
@@ -11,6 +11,7 @@ use super::model::{normalize, resources_at};
 use super::store;
 use crate::{
     AppState,
+    config::HubConfig,
     identity::{Subject, service::Scopes},
 };
 
@@ -75,7 +76,11 @@ pub fn mcp_hosts(
 /// The hosts that are the hub's own: its address, the site's product domain (and its `www.`),
 /// its listen address, and loopback.
 pub fn own(state: &AppState, host: &str) -> bool {
-    let config = &state.hub.config;
+    own_host(&state.hub.config, host)
+}
+
+/// [`own`], from the hub's config.
+pub fn own_host(config: &HubConfig, host: &str) -> bool {
     if matches!(host, "localhost" | "127.0.0.1" | "::1") {
         return true;
     }
@@ -96,6 +101,61 @@ pub fn own(state: &AppState, host: &str) -> bool {
     normalize(&config.listen).is_some_and(|listen| listen == host)
 }
 
+/// The host a browser session is for on a request with `headers`: `None` on the hub's own
+/// address (and on any hub that does not route by host), else the tenant's host it came to.
+/// A session counts only there (`identity::accounts::handoff`).
+pub fn session_host(config: &HubConfig, headers: &HeaderMap) -> Option<String> {
+    let tenancy = &config.tenancy;
+    if !tenancy.multi() || tenancy.domains.is_empty() {
+        return None;
+    }
+    let host = headers
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok())
+        .and_then(normalize)?;
+    (!own_host(config, &host)).then_some(host)
+}
+
+/// The paths only the hub's own address serves: signing in, an AI app's authorization,
+/// claiming and owning a hub, and the operator. A tenant's host spends a hand-off and signs
+/// out on its own, and still serves the authorization server's metadata (it names the hub's
+/// own endpoints) for an AI app that looks for it there.
+fn central(path: &str) -> bool {
+    const CENTRAL: [&str; 8] = [
+        "/auth", "/oauth", "/passkey", "/owner", "/claim", "/device", "/operator", "/admin",
+    ];
+    !matches!(path, "/auth/handoff/return" | "/auth/logout")
+        && CENTRAL.iter().any(|central| {
+            path == *central || path.strip_prefix(central).is_some_and(|rest| rest.starts_with('/'))
+        })
+}
+
+/// A request for a central path on a tenant's `host`: a page goes to the hub's own address
+/// (signing in, through a hand-off back to `host`); anything else is misdirected (421).
+fn to_central(config: &HubConfig, host: &str, request: &Request) -> Response {
+    let public_url = config.public_url.trim_end_matches('/');
+    if !matches!(*request.method(), Method::GET | Method::HEAD) {
+        let said = format!("Sign-in and authorization are at {public_url}.");
+        return (StatusCode::MISDIRECTED_REQUEST, said).into_response();
+    }
+    let uri = request.uri();
+    let location = if uri.path() == "/auth/login" {
+        let asked = form_urlencoded::parse(uri.query().unwrap_or_default().as_bytes())
+            .find(|(key, _)| key == "return_to")
+            .map(|(_, value)| value.into_owned());
+        let return_to = crate::web::safe_return_to(asked.as_deref().unwrap_or("/app"));
+        let query = form_urlencoded::Serializer::new(String::new())
+            .append_pair("host", host)
+            .append_pair("return_to", return_to)
+            .finish();
+        format!("{public_url}/auth/handoff?{query}")
+    } else {
+        let path = uri.path_and_query().map(|p| p.as_str()).unwrap_or("/");
+        format!("{public_url}{path}")
+    };
+    (StatusCode::SEE_OTHER, [(header::LOCATION, location)]).into_response()
+}
+
 /// The host a request names: its URI's authority (HTTP/2), else its `Host` header.
 fn request_host(request: &Request) -> Option<String> {
     let raw = request
@@ -113,9 +173,10 @@ fn request_host(request: &Request) -> Option<String> {
 }
 
 /// Every request passes here on a hub that routes by host. The hub's own hosts go on as
-/// before; a tenant's host is marked on the request ([`TenantHost`]); any other host is
-/// refused, which is also what keeps DNS rebinding out of `/mcp`. Behind a proxy the request
-/// keeps its `Host` (the bundled Caddy passes it through).
+/// before; a tenant's host is marked on the request ([`TenantHost`]), and its central paths go
+/// to the hub's own address ([`to_central`]); any other host is refused, which is also what
+/// keeps DNS rebinding out of `/mcp`. Behind a proxy the request keeps its `Host` (the bundled
+/// Caddy passes it through).
 pub async fn route(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
     if !routes_hosts(&state) {
         return next.run(request).await;
@@ -130,6 +191,9 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
         return next.run(request).await;
     };
     match store::tenant_of(&sign_in.accounts().store, &host).await {
+        Ok(Some(_)) if central(request.uri().path()) => {
+            to_central(&state.hub.config, &host, &request)
+        }
         Ok(Some(tenant)) => {
             request.extensions_mut().insert(TenantHost { host, tenant });
             next.run(request).await

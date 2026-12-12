@@ -1,5 +1,6 @@
 //! Identity's pages: claiming a new hub (`/claim`), signing in (passkeys, a password, an email
-//! link, Google, GitHub, OpenID Connect, Nomen), the device grant (`/device`), the OAuth
+//! link, Google, GitHub, OpenID Connect, Nomen), the hand-off of a sign-in to a tenant's own
+//! address (`/auth/handoff`, C14), the device grant (`/device`), the OAuth
 //! server's browser steps (`/oauth/*`), and the account's own app pages: Me (`/app/me`), API
 //! keys (`/app/keys`) and registered agents (`/app/agents`). The accounts and their rules are
 //! in `crate::identity::accounts`; these pages show them and act through them.
@@ -18,6 +19,7 @@ pub(crate) mod claim;
 pub(crate) mod consent;
 pub(crate) mod device;
 pub(crate) mod email;
+pub(crate) mod handoff;
 pub(crate) mod keys;
 pub(crate) mod me;
 pub(crate) mod move_guest;
@@ -60,6 +62,8 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/auth/provider/{name}/callback", get(providers::callback))
         .route("/auth/email", get(email::page).post(email::ask))
         .route("/auth/email/verify", post(email::verify))
+        .route("/auth/handoff", get(handoff::start))
+        .route("/auth/handoff/return", get(handoff::finish))
         .merge(sign_in::routes())
         .merge(agents::routes())
         .route("/app/me", get(me::page).post(me::save))

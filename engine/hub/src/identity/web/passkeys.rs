@@ -34,6 +34,7 @@ use crate::{
     AppState,
     config::HubConfig,
     identity::Subject,
+    tenancy::hosts::http::session_host,
     identity::accounts::{
         Accounts, Ceremony, LinkPurpose,
         passkey::{self, Assertion, Registration, Relying},
@@ -177,11 +178,10 @@ impl HubSignIn {
         &self.accounts
     }
 
-    /// Whether this hub can be claimed from the browser (`identity/accounts/claim/mod.rs`): a one-owner
-    /// hub whose config names no owner and no operators, and no owner can sign in yet. A
-    /// config that names its owner has decided who that is: their passkey or password is
-    /// set with the one-time link from
-    /// `devagotchi hub owner`, whatever the log says. `Err` when the store failed.
+    /// Whether this hub can be claimed from the browser (`identity/accounts/claim/mod.rs`): a
+    /// one-owner hub whose config names no owner and no operators, and no owner can sign in yet.
+    /// A config that names its owner has decided who that is: their passkey or password is set
+    /// with the one-time link from `devagotchi hub owner`, whatever the log says. `Err`: no store.
     pub(crate) async fn claimable(&self) -> Result<bool, ()> {
         // A hosted hub is never claimed, and neither is one whose operators were set at
         // deploy (`HubConfig::claim_allowed`).
@@ -242,13 +242,13 @@ impl HubSignIn {
         format!("{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}")
     }
 
-    /// The account behind this request's session cookie. `Err` when the store failed.
+    /// The account behind this request's session cookie, on its host. `Err`: the store failed.
     pub async fn who(&self, headers: &HeaderMap) -> Result<Option<Subject>, ()> {
         let Some(token) = cookie_value(headers, self.session_cookie()) else {
             return Ok(None);
         };
-        let accounts = self.accounts.clone();
-        match tokio::spawn(async move { accounts.session(&token).await }).await {
+        let (accounts, at) = (self.accounts.clone(), session_host(&self.config, headers));
+        match tokio::spawn(async move { accounts.session_on(&token, at.as_deref()).await }).await {
             Ok(Ok(Some(session))) => Ok(Some(self.accounts.subject(&session.account, "passkey"))),
             Ok(Ok(None)) => Ok(None),
             Ok(Err(error)) => {
@@ -264,9 +264,9 @@ impl HubSignIn {
         let Some(token) = cookie_value(headers, self.session_cookie()) else {
             return false;
         };
-        let accounts = self.accounts.clone();
+        let (accounts, at) = (self.accounts.clone(), session_host(&self.config, headers));
         matches!(
-            tokio::spawn(async move { accounts.session(&token).await }).await,
+            tokio::spawn(async move { accounts.session_on(&token, at.as_deref()).await }).await,
             Ok(Ok(Some(_)))
         )
     }

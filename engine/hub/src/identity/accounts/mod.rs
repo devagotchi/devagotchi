@@ -18,6 +18,7 @@ mod challenges;
 pub mod claim;
 pub mod clients;
 pub mod email;
+pub mod handoff;
 pub mod identities;
 mod links;
 mod machine_access;
