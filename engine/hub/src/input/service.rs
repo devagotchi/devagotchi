@@ -293,6 +293,8 @@ pub(crate) async fn kept(
             let connections = hub.connections.as_deref().ok_or_else(no_connections)?;
             connections.kept_for(tenant, &request.given).await
         }
+        // An install's go-ahead asks no secret.
+        crate::machines::clis::service::AI_CLI_INSTALL => Ok(BTreeSet::new()),
         other => Err(unknown_action(other)),
     }
 }
@@ -312,6 +314,9 @@ pub(crate) async fn finish(
             connections
                 .answer_add(tenant, by, &request.given, answers)
                 .await
+        }
+        crate::machines::clis::service::AI_CLI_INSTALL => {
+            crate::machines::clis::service::finish(answers)
         }
         other => Err(unknown_action(other)),
     }
