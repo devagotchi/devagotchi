@@ -244,7 +244,7 @@ impl Hub {
             "url": format!("{PAGE}/{}", step.id),
             "tag": step.id,
         });
-        tokio::spawn(async move { push.notify(&people, &payload).await });
+        push.announce(people, payload);
     }
 
     /// What a call answers while its step waits for its person.
