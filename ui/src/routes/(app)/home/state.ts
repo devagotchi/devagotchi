@@ -5,7 +5,7 @@
 
 import type { ApiError } from "../../../api/call.ts";
 import type { ConnectorsAnswer } from "../../../api/generated/client-catalog.ts";
-import type { ConnectedApps, SessionAnswer } from "../../../api/generated/identity.ts";
+import type { ConnectedApps, ProfileAnswer, SessionAnswer } from "../../../api/generated/identity.ts";
 import type { MachinesAnswer, MachinesWaiting } from "../../../api/generated/machines.ts";
 import type { TokensAnswer } from "../../../api/generated/ops.ts";
 
@@ -16,6 +16,8 @@ export type Dashboard = {
   apps: ConnectedApps;
   /** Machines asking to join that this person asked to add, waiting for their approval. */
   waiting?: MachinesWaiting;
+  /** Their profile: while it has no username, Home asks them to finish their account. */
+  profile?: ProfileAnswer;
 };
 
 export type HomeState =

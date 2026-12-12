@@ -99,6 +99,16 @@
       {/snippet}
     </Notice>
   {:else if shown && steps}
+    {#if shown.profile && !shown.profile.username}
+      <Notice tone="info" title={content.finish.title}>
+        {content.finish.body}
+        {#snippet next()}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own welcome page -->
+          <a href={content.finish.path}>{content.finish.action}</a>
+        {/snippet}
+      </Notice>
+    {/if}
+
     {#if shown.waiting && shown.waiting.waiting.length > 0}
       <Waiting waiting={shown.waiting.waiting} {now} busy={approving} error={approveError} {onapprove} />
     {/if}

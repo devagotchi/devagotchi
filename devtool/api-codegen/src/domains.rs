@@ -47,7 +47,11 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::ConnectedApps>()
                 .register::<identity::AppScopesSet>()
                 .register::<identity::AppEnd>()
-                .register::<identity::AppChanged>())
+                .register::<identity::AppChanged>()
+                .register::<identity::ProfileAnswer>()
+                .register::<identity::ProfileSet>()
+                .register::<identity::UsernameQuery>()
+                .register::<identity::UsernameAnswer>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;

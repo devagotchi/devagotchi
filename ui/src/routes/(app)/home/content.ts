@@ -70,6 +70,12 @@ export const content = {
     successRate: (rate: number) => `${rate}%`,
     apps: "AI apps connected",
   },
+  finish: {
+    title: "Finish your account",
+    body: "Choose your username, the name the hub greets you by, and where it writes to you.",
+    action: "Finish now",
+    path: "/welcome",
+  },
   waiting: {
     title: "Waiting for you",
     asks: (name: string) => `${name} asks to join`,

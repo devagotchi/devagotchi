@@ -47,6 +47,17 @@ pub(crate) fn landing(state: &crate::AppState) -> &'static str {
     landing_in(state.hub.ui.as_deref())
 }
 
+/// Where an account that was just made or claimed goes: the page that finishes it (username,
+/// name, email; launch L12) when this hub's UI build has it, else the account page.
+pub(crate) fn welcome(state: &crate::AppState) -> &'static str {
+    let ui = state.hub.ui.as_deref();
+    if ui.is_some_and(|ui| ui.find(crate::identity::model::WELCOME_PATH).is_some()) {
+        crate::identity::model::WELCOME_PATH
+    } else {
+        "/account"
+    }
+}
+
 /// [`landing`], for the build `ui` (none on a hub built without the UI).
 pub(crate) fn landing_in(ui: Option<&UiBuild>) -> &'static str {
     let home = ui.is_some_and(|ui| ui.find(HOME_PATH).is_some());

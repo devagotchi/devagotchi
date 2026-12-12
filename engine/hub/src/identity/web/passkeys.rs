@@ -29,7 +29,7 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::web::{cookie_value, pages, safe_return_to};
+use crate::web::{cookie_value, pages, safe_return_to, ui_build::welcome as to};
 use crate::{
     AppState,
     config::HubConfig,
@@ -548,7 +548,7 @@ pub async fn owner_password(
         .set_password_from_owner_link(&form.link, &form.email, &form.password)
         .await
     {
-        Ok(account) => super::session::open_and_return(&hub, None, &account, "/account", &[]).await,
+        Ok(account) => super::session::open_and_return(&hub, None, &account, to(&state), &[]).await,
         Err(error) if error.code == "password_short" || error.code == "invalid_email" => {
             pages::message(
                 StatusCode::BAD_REQUEST,
@@ -837,7 +837,7 @@ pub async fn register(
         Ok(Ok((account, token))) => {
             // An owner link only ever names the owner.
             hub.learn_owner(&account);
-            hub.signed_in_to(&token, "/account")
+            hub.signed_in_to(&token, to(&state))
         }
         Ok(Err(error)) => match error.code.as_str() {
             "invalid_link" | "invalid_ceremony" => expired(),

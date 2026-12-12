@@ -68,6 +68,9 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::apps::http::IDENTITY_APPS_LIST,
     super::apps::http::IDENTITY_APP_SCOPES_SET,
     super::apps::http::IDENTITY_APP_END,
+    super::profile::http::IDENTITY_PROFILE_GET,
+    super::profile::http::IDENTITY_USERNAME_CHECK,
+    super::profile::http::IDENTITY_PROFILE_SET,
 ];
 
 /// `identity_session_get`: who the browser is signed in as (or that it is not), and whether
@@ -418,6 +421,7 @@ pub async fn identity_move_guest_confirm(
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(super::apps::http::routes())
+        .merge(super::profile::http::routes())
         .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
         .route(IDENTITY_SESSION_GET.path, get(identity_session_get))
         .route(

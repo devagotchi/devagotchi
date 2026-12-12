@@ -99,7 +99,7 @@ How each is built (the decisions; the sources behind L14, L15 and L17 are in
 | Milestone | What | Where it lives | State |
 |---|---|---|---|
 | L11 | **Cloud Admin shell and the avatar menu**: the left menu from nested `meta.ts` (Overview; Customers; Revenue; Settings), the operator console moved into it (`/tenancy/*` is now `/cloud/*`), the way back, buttons and headings with depth and motion | `ui/src/routes/(cloud)/`, `ui/src/coldlight/patterns/UserMenu/` | done |
-| L12 | **First run**: username (live check), name and email after the claim, or from Google; sign-in by username or email | `engine/hub/src/identity/`, a migration, `ui/src/routes/(app)/welcome/` | next |
+| L12 | **First run**: the claim (and an owner link) lands on `/welcome`: a username checked as it is typed (one namespace across the hub, migration 0058, `devagotchi.username_tenant`), the name and email, or **Fill from Google**, which links Google and fills the blanks; Home asks until it is done; sign-in takes a username or an email | `engine/hub/src/identity/accounts/profile/`, `identity/profile/`, `migrations/0058_usernames.sql`, `ui/src/routes/(app)/welcome/` | done |
 | L13 | **One ask, every surface**: the list, the one endpoint, the ask page; the dashboard, email, push and the chat link to it | `engine/hub/src/asks/`, `ui/src/routes/(app)/asks/` | next |
 | L14 | **In-chat cards** (MCP Apps): machines, an ask, activity | `engine/hub/src/mcp/` | next |
 | L15 | **AI sets up the machine and its AI command line**, from the vendors' installers | `engine/hub/src/machines/` | next |
@@ -114,4 +114,4 @@ app.devagotchi.com.
 
 ## Delivery
 
-**DELIVERY INCOMPLETE: L1 to L8 (dashboard part) and L11 done; L12 (first run) next.**
+**DELIVERY INCOMPLETE: L1 to L8 (dashboard part), L11 and L12 done; L13 (one ask, every surface) next.**

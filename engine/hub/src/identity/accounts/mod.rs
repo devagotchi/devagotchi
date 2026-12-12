@@ -27,6 +27,7 @@ pub mod oauth;
 pub mod passkey;
 mod passwords;
 pub mod people;
+pub mod profile;
 pub mod receipts;
 pub mod roles;
 pub mod sessions;
