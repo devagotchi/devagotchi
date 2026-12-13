@@ -139,7 +139,10 @@ impl Hub {
         invocation: FileInvocation,
         context: &RequestContext<RoleServer>,
     ) -> Result<Option<FileSession>, BridgeError> {
-        if !account_backed(context) {
+        // A person on their own machine needs no grant session: the call reaches it directly,
+        // as `call` sends every other tool's (`person_on_own_machine`; the live parity run of
+        // 2026-12-12 found read_multiple_files and read_image refused there).
+        if !account_backed(context) || self.person_on_own_machine(route, context).await {
             return Ok(None);
         }
         match route {
