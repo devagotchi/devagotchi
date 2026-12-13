@@ -114,6 +114,11 @@ def main():
             assert not own.get("isError"), own
             assert payload(own)["sha256"] == hashlib.sha256(b"alpha\nbeta\n").hexdigest(), own
             print("PASS the person's own approved client reads on their own machine", flush=True)
+            # So do the two tools that open a file session (the live parity run of 2026-12-12
+            # found them refused there): several files at once, and an image.
+            many = person.tool("read_multiple_files", {"machine": "files", "paths": ["a.txt", "b.txt"]})
+            assert not many.get("isError"), many
+            print("PASS the person's own approved client reads several files on their own machine", flush=True)
             register(person, "files")
             once = grant(person, "batch-once", "fs.read", "once")
             batch = tool(person, "read_multiple_files", paths=["a.txt", "b.txt"])
