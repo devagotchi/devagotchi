@@ -48,6 +48,14 @@ on:
     tags:
       - '**[0-9]+.[0-9]+.[0-9]+*'
 
+# Hand-added beyond dist's template (operator, 2026-12-13: the hosted server keeps up with what
+# merges): one Release runs per branch or tag, and only the newest waits. GitHub cancels a
+# waiting run when a newer one joins the group, so a burst of merges builds the last of them
+# and never queues the ones it contains.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   # Run 'dist plan' (or host) to determine what tasks we need to do
   plan:
@@ -62,6 +70,9 @@ jobs:
       # building; without this, it kept main from building too (2b3feec to 86b9d8b built
       # nothing). Only a tag publishes.
       building: ${{ startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' }}
+      # Hand-added: dist's build matrix in two, the macOS targets apart (`matrices` below).
+      matrix-main: ${{ steps.matrices.outputs.main }}
+      matrix-apple: ${{ steps.matrices.outputs.apple }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
@@ -90,6 +101,15 @@ jobs:
           echo "dist ran successfully"
           cat plan-dist-manifest.json
           echo "manifest=$(jq -c "." plan-dist-manifest.json)" >> "$GITHUB_OUTPUT"
+      # Hand-added beyond dist's template: the build matrix in two, so the hub image (which
+      # carries only the Linux and Windows builds, image.yml) waits for those and never for the
+      # macOS runners, which build beside them (`build-local-artifacts-apple`).
+      - id: matrices
+        shell: bash
+        run: |
+          split() { jq -c ".ci.github.artifacts_matrix | .include = ((.include // []) | map(select(any(.targets[]; test(\"apple-darwin\")) $1)))" plan-dist-manifest.json; }
+          echo "main=$(split '| not')" >> "$GITHUB_OUTPUT"
+          echo "apple=$(split '')" >> "$GITHUB_OUTPUT"
       - name: "Upload dist-manifest.json"
         uses: actions/upload-artifact@v7
         with:
@@ -102,7 +122,7 @@ jobs:
     # Let the initial task tell us to not run (currently very blunt)
     needs:
       - plan
-    if: ${{ fromJson(needs.plan.outputs.val).ci.github.artifacts_matrix.include != null && (needs.plan.outputs.building == 'true' || fromJson(needs.plan.outputs.val).ci.github.pr_run_mode == 'upload') }}
+    if: ${{ fromJson(needs.plan.outputs.matrix-main).include[0] != null && (needs.plan.outputs.building == 'true' || fromJson(needs.plan.outputs.val).ci.github.pr_run_mode == 'upload') }}
     strategy:
       fail-fast: false
       # Target platforms/runners are computed by dist in create-release.
@@ -115,7 +135,9 @@ jobs:
       # Typically there will be:
       # - 1 "global" task that builds universal installers
       # - N "local" tasks that build each platform's binaries and platform-specific installers
-      matrix: ${{ fromJson(needs.plan.outputs.val).ci.github.artifacts_matrix }}
+      # Hand-added: the Linux and Windows targets (the plan's `matrices`); macOS builds in
+      # build-local-artifacts-apple below.
+      matrix: ${{ fromJson(needs.plan.outputs.matrix-main) }}
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container && matrix.container.image || null }}
     env:
@@ -125,7 +147,7 @@ jobs:
       "attestations": "write"
       "contents": "read"
       "id-token": "write"
-    steps:
+    steps: &build-local-steps
       - name: enable windows longpaths
         run: |
           git config --global core.longpaths true
@@ -227,11 +249,34 @@ jobs:
             ${{ steps.cargo-dist.outputs.paths }}
             ${{ env.BUILD_MANIFEST_NAME }}
 
+  # Hand-added beyond dist's template: the macOS targets, built beside the others with the very
+  # same steps (the anchor above), so what needs only Linux and Windows (the hub image) never
+  # waits for macOS runners. Everything that publishes needs both.
+  build-local-artifacts-apple:
+    name: build-local-artifacts (${{ join(matrix.targets, ', ') }})
+    needs:
+      - plan
+    if: ${{ fromJson(needs.plan.outputs.matrix-apple).include[0] != null && (needs.plan.outputs.building == 'true' || fromJson(needs.plan.outputs.val).ci.github.pr_run_mode == 'upload') }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix-apple) }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container && matrix.container.image || null }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BUILD_MANIFEST_NAME: target/distrib/${{ join(matrix.targets, '-') }}-dist-manifest.json
+    permissions:
+      "attestations": "write"
+      "contents": "read"
+      "id-token": "write"
+    steps: *build-local-steps
+
   # Build and package all the platform-agnostic(ish) things
   build-global-artifacts:
     needs:
       - plan
       - build-local-artifacts
+      - build-local-artifacts-apple
     runs-on: "ubuntu-22.04"
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -282,6 +327,7 @@ jobs:
     needs:
       - plan
       - build-local-artifacts
+      - build-local-artifacts-apple
     runs-on: "ubuntu-22.04"
     timeout-minutes: 10
     steps:
@@ -329,6 +375,7 @@ jobs:
     needs:
       - plan
       - build-local-artifacts
+      - build-local-artifacts-apple
       - build-global-artifacts
       - custom-release-installers
     uses: ./.github/workflows/install-check.yml
@@ -340,7 +387,8 @@ jobs:
     # from this run's own archives, so every hub from it hands out the Linux and Windows
     # builds of its commit at /join; a machine joins it before anything is pushed, and main and
     # release tags publish it to GHCR (image.yml). It needs the packages and attestation
-    # permissions image.yml's jobs ask for. A release does not wait on it.
+    # permissions image.yml's jobs ask for. A release does not wait on it, and it waits only for
+    # the Linux and Windows builds it carries, never macOS (build-local-artifacts-apple).
     needs:
       - plan
       - build-local-artifacts
@@ -358,12 +406,13 @@ jobs:
     needs:
       - plan
       - build-local-artifacts
+      - build-local-artifacts-apple
       - build-global-artifacts
       - custom-release-installers
       - custom-install-check
     # Only run if we're "publishing", and only if plan, local and global didn't fail (skipped is fine).
     # Hand-added: our installers must have been built, never skipped, for a release.
-    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && needs.custom-release-installers.result == 'success' && (needs.custom-install-check.result == 'skipped' || needs.custom-install-check.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success') }}
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.publishing == 'true' && (needs.build-global-artifacts.result == 'skipped' || needs.build-global-artifacts.result == 'success') && needs.custom-release-installers.result == 'success' && (needs.custom-install-check.result == 'skipped' || needs.custom-install-check.result == 'success') && (needs.build-local-artifacts.result == 'skipped' || needs.build-local-artifacts.result == 'success') && (needs.build-local-artifacts-apple.result == 'skipped' || needs.build-local-artifacts-apple.result == 'success') }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     runs-on: "ubuntu-22.04"
