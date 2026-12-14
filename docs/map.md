@@ -17,6 +17,7 @@ come last.
 | [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
+| [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
 | [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 10 | 0 | 52 | 51 |
 | [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
@@ -87,6 +88,16 @@ Connections: a tenant's outside services, called through the hub (plan `.ai/dev/
 - Endpoints: `connections_add`, `connections_call`, `connections_list`, `connections_remove`
 - MCP tools: `connection_add`, `connection_call`, `connections`, `email_send`
 - Tables named: `auth_api_keys`, `connector_keys`, `hub_settings`, `input_requests`
+- Open entries: none
+
+## events
+
+Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded".
+
+- Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Endpoints: `events_list`
+- MCP tools: none
+- Tables named: `events_stream`
 - Open entries: none
 
 ## feedback

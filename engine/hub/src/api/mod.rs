@@ -27,6 +27,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("input", crate::input::http::ENDPOINTS),
         ("feedback", crate::feedback::http::ENDPOINTS),
         ("tenancy", crate::tenancy::operator::http::ENDPOINTS),
+        ("events", crate::events::http::ENDPOINTS),
     ]
 }
 
@@ -34,6 +35,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
 /// `devtool/api-codegen` (its `src/domains.rs`).
 pub mod models {
     pub use crate::connections::model as connections;
+    pub use crate::events::model as events;
     pub use crate::feedback::model as feedback;
     pub use crate::identity::model as identity;
     pub use crate::input::model as input;

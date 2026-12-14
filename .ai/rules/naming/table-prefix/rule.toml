@@ -40,6 +40,7 @@ ops = ["audit_", "analytics_", "telemetry_"]
 settings = ["hub_"]
 store = ["store_"]
 tenancy = ["tenancy_", "org_", "project_"]
+events = ["events_"]
 
 [guidance]
 expected = """
