@@ -9,6 +9,7 @@ export const meta = {
   pages: {
     "sign-in": { label: "Sign-in", order: 1, href: "/admin#sign-in" },
     email: { label: "Email", order: 2, href: "/admin#mail" },
+    measurements: { label: "Measurements", order: 3, href: "/admin#visits" },
     hub: { label: "All hub settings", order: 9, href: "/admin" },
   },
 } satisfies SectionMeta;

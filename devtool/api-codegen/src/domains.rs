@@ -64,7 +64,9 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<ops::DevStats>()
                 .register::<ops::DevStatsSet>()
                 .register::<ops::DiagnosticsExport>()
-                .register::<ops::DiagnosticsMade>())
+                .register::<ops::DiagnosticsMade>()
+                .register::<ops::InsightsQuery>()
+                .register::<ops::InsightsAnswer>())
         }
         "machines" => {
             use devagotchi_hub::api::models::machines;
