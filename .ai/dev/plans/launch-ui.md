@@ -113,6 +113,13 @@ How each is built (the decisions; the sources behind L14, L15 and L17 are in
 - the install ends with the claim link and what to do with it.
 
 The chain was checked in code: a claim teaches the hub its owner, and a hosted hub's owner is its operator, so Cloud Admin is in their menu | `deploy/compose/install.sh`, `deploy/compose/README.md` | done; the reset of app.devagotchi.com is the operator's run |
+| L21 | **The plugin knows which hub it is pointed at** (operator, 2026-12-14: one plugin on every marketplace, "based on their endpoint knows if its commercial or self-hosted"). Every hub answers `/.well-known/devagotchi.json` with:
+- its edition: `cloud` (devagotchi.com) or `self-hosted` (one owner's);
+- its MCP address and where to sign in;
+- whether anyone may sign up;
+- its claim page, only while it is claimable.
+
+Nothing about anyone on it. The connect skill reads it first and guides each person by it. The editions doc sets out how each edition is claimed and run | `engine/hub/src/site/web/discovery.rs`, `plugins/devagotchi/skills/connect/`, `.ai/docs/editions.md` | done |
 | L19 | **app.devagotchi.com keeps up with main** (operator, 2026-12-13: "have it where tx pulls the latest changes and lets us see as we get the saas"). The path: a merge, then core's Release builds it, then the hub image (`sha-<core7>`), then the cloud's follow-core pins it and checks it, then the cloud image `:main`, then Texas pulls it within 5 minutes. What held it back, and the fix: the macOS builds now run as a job of their own (`build-local-artifacts-apple`), but the image still waits for them, because it carries them: #402 let it go ahead without them, so a3ef2d7a's image failed to stage the macOS archives, and #406 restored the wait; queued Releases piled up behind each other (now one runs and only the newest waits); merged pull requests' CI kept the macOS runners (`closed.yml` cancels it); and the cloud's 10-minute schedule fired three times in 30 hours, because GitHub throttles it, so core's image job must start follow-core itself (`hosted`, which needs `CLOUD_FOLLOW_TOKEN`: the operator's step) | `.github/workflows/release.yml`, `.github/workflows/closed.yml`, `.github/workflows/image.yml` | done but for `CLOUD_FOLLOW_TOKEN` |
 
 ## Validation

@@ -28,11 +28,20 @@ as and on which hub, and stop here unless they asked to change hubs.
 
   Never make up or suggest a hostname; use exactly the one they give.
 
-## 3. Check the hub answers
+## 3. Check the hub answers, and which hub it is
 
-Fetch `<hub>/.well-known/oauth-protected-resource/mcp` if you can (a shell or a web fetch). A
-JSON answer naming `<hub>/mcp` means it is a Devagotchi hub. Anything else: tell them what came
-back (no answer, a certificate error, a page that is not a hub) and ask them to check the
+Fetch `<hub>/.well-known/devagotchi.json` if you can (a shell or a web fetch). The answer says:
+- `edition`: `cloud` is the devagotchi.com service, where anyone signs in or creates a free
+  account; `self-hosted` is one owner's hub, for the owner and the people they add;
+- `mcp`: its MCP address;
+- `sign_in`: where to sign in;
+- `sign_up` (cloud only): `open` (an account at once) or `early_access` (the service's staff let
+  people in);
+- `claim`: present only while nobody owns a self-hosted hub yet.
+
+No such answer: fetch `<hub>/.well-known/oauth-protected-resource/mcp` instead. A JSON answer
+naming `<hub>/mcp` means it is a Devagotchi hub on an older build. Anything else: tell them what
+came back (no answer, a certificate error, a page that is not a hub) and ask them to check the
 address. Do not go on with an address that does not answer.
 
 ## 4. Connect this client
@@ -57,10 +66,17 @@ their hub filled in.
 
 ## 5. Sign in
 
-Signing in opens the hub in their browser. The first sign-in on the hosted hub creates their
-free account; on a new self-hosted hub, the first person to sign in claims it as its owner. Wait
-for them to finish, then call `whoami`, and say who they are signed in as and on which hub. Only
-call it connected when `whoami` answers.
+Signing in opens the hub in their browser. What they see depends on the hub (step 3):
+- **cloud, `open`:** their first sign-in creates their free account.
+- **cloud, `early_access`:** it puts them on the list, and the service's staff let them in.
+- **self-hosted with `claim`:** nobody owns it yet. Its owner claims it with the link their
+  install printed (it is also in the hub's log). The code in that link only proves they
+  installed it. Never ask them for the code, and never guess it. They then choose a password and
+  their username.
+- **self-hosted, claimed:** the owner, or someone the owner added, signs in.
+
+Wait for them to finish, then call `whoami`, and say who they are signed in as and on which hub.
+Only call it connected when `whoami` answers.
 
 ## 6. Next
 
