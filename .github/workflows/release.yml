@@ -101,9 +101,9 @@ jobs:
           echo "dist ran successfully"
           cat plan-dist-manifest.json
           echo "manifest=$(jq -c "." plan-dist-manifest.json)" >> "$GITHUB_OUTPUT"
-      # Hand-added beyond dist's template: the build matrix in two, so the hub image (which
-      # carries only the Linux and Windows builds, image.yml) waits for those and never for the
-      # macOS runners, which build beside them (`build-local-artifacts-apple`).
+      # Hand-added beyond dist's template: the build matrix in two, the macOS targets apart
+      # (`build-local-artifacts-apple`), so their runners are a job of their own. Everything
+      # that publishes, the hub image included, needs both halves.
       - id: matrices
         shell: bash
         run: |
@@ -136,7 +136,7 @@ jobs:
       # - 1 "global" task that builds universal installers
       # - N "local" tasks that build each platform's binaries and platform-specific installers
       # Hand-added: the Linux and Windows targets (the plan's `matrices`); macOS builds in
-      # build-local-artifacts-apple below.
+      # build-local-artifacts-apple below, and the hub image waits for both.
       matrix: ${{ fromJson(needs.plan.outputs.matrix-main) }}
     runs-on: ${{ matrix.runner }}
     container: ${{ matrix.container && matrix.container.image || null }}
@@ -250,8 +250,7 @@ jobs:
             ${{ env.BUILD_MANIFEST_NAME }}
 
   # Hand-added beyond dist's template: the macOS targets, built beside the others with the very
-  # same steps (the anchor above), so what needs only Linux and Windows (the hub image) never
-  # waits for macOS runners. Everything that publishes needs both.
+  # same steps (the anchor above). Everything that publishes, the hub image included, needs both.
   build-local-artifacts-apple:
     name: build-local-artifacts (${{ join(matrix.targets, ', ') }})
     needs:
@@ -387,11 +386,13 @@ jobs:
     # from this run's own archives, so every hub from it hands out the Linux and Windows
     # builds of its commit at /join; a machine joins it before anything is pushed, and main and
     # release tags publish it to GHCR (image.yml). It needs the packages and attestation
-    # permissions image.yml's jobs ask for. A release does not wait on it, and it waits only for
-    # the Linux and Windows builds it carries, never macOS (build-local-artifacts-apple).
+    # permissions image.yml's jobs ask for. A release does not wait on it. It carries every
+    # build, macOS's too (scripts/stage-downloads.sh requires all six archives, so a Mac that
+    # joins installs its own), so it waits for both halves of the matrix.
     needs:
       - plan
       - build-local-artifacts
+      - build-local-artifacts-apple
     uses: ./.github/workflows/image.yml
     with:
       plan: ${{ needs.plan.outputs.val }}
