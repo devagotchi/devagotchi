@@ -27,6 +27,30 @@ Rules:
 6. Every setting a person changes has a guided page, grouped by what it is for. A setting that only
    exists as a file or an environment variable is unfinished.
 
+## How each edition is claimed and run (2026-12-14)
+
+The operator, 2026-12-14: a self-hosted iteration a solo founder runs alone, or the free tier
+where devagotchi.com runs the instance with its staff and support, and the plugin telling which
+from the hub it is pointed at.
+
+| | Self-hosted (core) | devagotchi.com (cloud) |
+|---|---|---|
+| Who installs it | the founder, `install.sh` on their server | Devagotchi, `install.sh --tenancy multi` on the service's servers |
+| Who runs it | its owner: whoever claims it with the link the install prints (the code only proves they installed it), then a password and their username | its operators: named at deploy (`--operators`), or, with none named, whoever claims it in the browser. Their staff are added from Cloud Admin, Staff |
+| Their panel | Home, and the hub's settings (`/admin`) | the same, plus **Cloud Admin** in the avatar menu: Overview, Insights, Customers, Revenue, Settings |
+| Everyone else | the people the owner adds | customers: an account when they sign up or their AI connects, open or by early access |
+| Starting over | `install.sh --reset DOMAIN` (a backup first) | the same, only when it is truly needed |
+
+**How the plugin tells them apart.** Every hub answers `/.well-known/devagotchi.json` with:
+- `edition` (`cloud` or `self-hosted`);
+- its MCP address;
+- where to sign in;
+- whether anyone may sign up;
+- where it is claimed, only while it can be.
+
+The plugin's connect skill reads it before anything else and guides the person by it: one
+plugin for both editions, set by its hub address.
+
 ## Current clarification: 2026-11-20
 
 The first GitHub release is self-hosted / indie: one installation, one environment, an owner

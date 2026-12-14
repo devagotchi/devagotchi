@@ -28,6 +28,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/llms-full.txt", get(discovery::llms_full))
         .route("/robots.txt", get(discovery::robots))
         .route("/sitemap.xml", get(discovery::sitemap))
+        .route("/.well-known/devagotchi.json", get(discovery::hub_card))
         // The site's own files: its logo, icon, pictures and fonts.
         .route("/assets/{file}", get(media::asset))
         // The site's knowledge, as JSON for the UI's help (`knowledge/`).

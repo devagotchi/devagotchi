@@ -1,5 +1,6 @@
 //! The routes search engines and AI agents read (`site/discovery.rs` makes their words):
-//! `/llms.txt`, `/llms-full.txt`, `/robots.txt` and `/sitemap.xml`. No sign-in, nothing
+//! `/llms.txt`, `/llms-full.txt`, `/robots.txt`, `/sitemap.xml`, and which hub this is
+//! (`/.well-known/devagotchi.json`). No sign-in, nothing
 //! counted as a visit. They answer the same on this hub's own host and on the site's
 //! marketing domain when that reaches the hub: the public pages at the site's addresses, the
 //! MCP address and the join lines at this hub's `public_url`, and robots naming the sitemap
@@ -74,4 +75,43 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
         discovery::sitemap_xml(&site, &state.hub.config.public_url, landing),
         "application/xml; charset=utf-8",
     )
+}
+
+/// `/.well-known/devagotchi.json`: which hub this is, for the plugin and any AI app before it signs
+/// in (operator, 2026-12-14: the plugin "based on their endpoint knows if its commercial or
+/// self-hosted"). Its edition, `cloud` (the devagotchi.com service: whoever comes signs in or
+/// signs up) or `self-hosted` (one owner's hub: the owner and the people they add sign in). Where to
+/// sign in, and while nobody has claimed it, where it is claimed. Nothing about anyone on it.
+pub async fn hub_card(State(state): State<AppState>) -> Response {
+    let config = &state.hub.config;
+    let base = config.public_url.trim_end_matches('/');
+    let hosted = config.hosting().is_hosted();
+    let claimable = match &state.passkeys {
+        Some(hub) => hub.claimable().await.unwrap_or(false),
+        None => false,
+    };
+    let sign_up = hosted.then(|| match config.sign_up() {
+        crate::site::SignUp::Open => "open",
+        crate::site::SignUp::EarlyAccess => "early_access",
+    });
+    let card = serde_json::json!({
+        "schema": "devagotchi.hub/v1",
+        "name": config.site().info.product.name,
+        "edition": if hosted { "cloud" } else { "self-hosted" },
+        "url": base,
+        "mcp": format!("{base}/mcp"),
+        "sign_in": format!("{base}/auth/login"),
+        "sign_up": sign_up,
+        "claim": claimable.then(|| format!("{base}/claim")),
+        "build": crate::ops::diagnostics::BUILD,
+    });
+    let mut response = axum::Json(card).into_response();
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    response.headers_mut().insert(
+        header::ACCESS_CONTROL_ALLOW_ORIGIN,
+        HeaderValue::from_static("*"),
+    );
+    response
 }
