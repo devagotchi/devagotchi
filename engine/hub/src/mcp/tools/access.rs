@@ -92,6 +92,11 @@ impl Hub {
         caller.request_scope(&input.machine, project.as_deref())?;
         let request = RequestInput { machine, selection: input.selection, duration: input.duration, reason: input.reason, task: input.task, uses_max: input.uses_max };
         let result = access.request(&caller.subject.id, &caller.actor(), board.as_ref().map(|b| b.hosted()), &binding, &facts.catalog(), &request, &input.request_id).await?;
+        if let (false, Some(push)) = (result.replayed, &self.push) {
+            let asker = caller.subject.client.clone().unwrap_or_else(|| "An AI".to_string());
+            let person = caller.subject.id.clone();
+            push.announce(vec![person], json!({"title": "Machine access asked for", "body": format!("{asker} asks for access to {}", input.machine), "url": "/asks", "tag": input.request_id}));
+        }
         Ok(Json(json!({"result":result.result,"replayed":result.replayed,"machine_capabilities":facts})))
         }.await;
         let result = result.and_then(|Json(value)| {

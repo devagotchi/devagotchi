@@ -16,6 +16,58 @@ prerelease tag would not move the `:latest` image. The project stage stays alpha
 install, not a production promotion. The gap that is still open is in
 [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
 
+### The console's overview (increment 381)
+
+- The operator console opens on **Overview**: customers in, waiting, paid and comped; AI calls
+  and failures over 7, 30 or 90 days and how many customers were active; the plan mix; the
+  busiest tools across every customer; and the most active customers. Anyone waiting leads to
+  the Customers tab. Staff see usage too; changing anything stays an operator's.
+
+### Home: your dashboard, guided (increment 380)
+
+- **Home** (`/home`) is where you land signed in, and first in the app's navigation. Getting
+  started is four steps that tick themselves off as you do them: connect your AI, add a
+  machine, run a first command, connect a service. The next one is lifted, with its button.
+- **Connect your AI** opens a guide: every AI the hub knows (Claude, ChatGPT, Codex, Cursor, VS
+  Code and more), grouped by where it runs, then its own steps, with the command or config to
+  copy and where the config lives on each system.
+- What your AI is doing, as it happens: machines online, calls in the last 24 hours and how
+  many succeeded, the AI apps you connected, calls by tool, your machines and where each is,
+  and a live feed of each call, read again every five seconds.
+
+### What a hosted edition may ask the hub for billing (increment 379)
+
+- `extensions::HubHandle` lends an edition the person signed in and their tenant, the hub's
+  store (for the edition's own tables), its vault (a secret sealed with the hub's own key for one
+  name, never answered to a browser) and its plans, with `set_plan` to put a tenant on one as a
+  payment does. `Extensions::with_migrations` makes an edition's own tables at start, after the
+  hub's, under their own history. The cloud edition's billing (Stripe and PayPal) builds on them.
+
+### The operator console, and the app's navigation (increment 377)
+
+- The app now has navigation: every page shows the domains you may see, built from each
+  domain's folder, who is signed in, your account and, for the owner or an operator, the hub's
+  settings. The hub's staff alone see **Operator**.
+- The operator console (`/tenancy/customers`, `/tenancy/staff`), in the app's design system:
+  every customer, those waiting first, with their plan and how it is held; let one in, or put
+  them on a plan, comped for a cohort until a day (friends and family). Who is on the staff, a
+  one-time staff or operator link to send, and taking a role away. Staff see it all and are told
+  a change needs an operator.
+- The account page and the role link now lead to the console.
+
+### Staff roles: your own account runs the service (increment 376)
+
+- A hosted hub's staff are accounts holding a role: **operator** (the operator page, its changes
+  and the hub's settings) or **staff** (sees the operator page, changes nothing). A role holder
+  keeps their own space, as every customer does, and only they see the way to the staff pages
+  on their account page.
+- The first operator needs no mail and no Google: `devagotchi hub role-link` on the server prints
+  a one-time link; open it signed in to your own account (email and password are enough) and
+  take the role. Operators make further staff or operator links, and take roles away, in the
+  operator page's new Staff section. Each grant and removal is on the hub's event chain.
+- Before, only the hub's owner (an identity in `--operators`, which needs a verified email or a
+  linked sign-in) reached the operator page, so a hub with password sign-in alone had no way in.
+
 ### Comped plans and what everyone uses (increment 362)
 
 - **A paid plan, given free.** On a hosted hub the operator page sets how each person holds
@@ -37,6 +89,11 @@ install, not a production promotion. The gap that is still open is in
   them) lives in `tenancy::operator`; the endpoint is `tenancy_usage_get` at
   `/api/v1/tenancy/usage`. A single environment's local users (`/admin/users`) are core and live
   in `identity`. Organisations or local users are chosen in one place, `tenancy::web`.
+- **One door for a customer's tenant (R4b2).** Every way someone new gets an account and a
+  tenant on a hosted hub (connecting an AI with no session, a first sign-in with a provider or a
+  password) makes it through `tenancy`'s one door (`tenancy/store.rs`), so the solo build cuts
+  hosting there. The operator's analytics page (`/operator/analytics`) lives in `tenancy::web`,
+  split by subject (the chart, traffic, the funnel, accounts).
 
 ### A username for your hub, and names that are never your email (increment 359)
 

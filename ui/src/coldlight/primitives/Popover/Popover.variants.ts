@@ -22,6 +22,7 @@ export const meta = {
     { name: "title", type: "string", required: true, description: "The panel's heading, and its accessible name." },
     { name: "closeLabel", type: "string", required: true, description: "The accessible name of the panel's close button (Close)." },
     { name: "children", type: "Snippet", required: true, description: "The panel's content." },
+    { name: "trigger", type: "Snippet", description: "What the button shows in place of its words (an avatar); the words become its accessible name." },
     { name: "open", type: "boolean", description: "Whether the panel is showing. Bindable." },
     { name: "align", type: "'start' | 'end'", description: "See the align variants." },
   ],

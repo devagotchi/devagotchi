@@ -5,8 +5,8 @@ This is the boundary. Check it before adding anything that only a hosted service
 | Lives in | What belongs there |
 |---|---|
 | **Core** (`devagotchi/devagotchi`, this repository, source-available under [FSL-1.1-ALv2](../../LICENSE)) | One environment with its owner and local users and permissions: the hub, AgenticFF boards, notes and approvals, the phone app, self-hosting, connectors for third-party AI clients, API keys, sign-in providers, signals, statistics, and environment settings |
-| **Multi-tenant** (this repository, the `tenancy` domain; its own crate outside the default build once [free edition](../dev/plans/free-edition.md) R4 lands) | Multiple customer environments on one service: customer provisioning, tenant organisations, public sign-up and its limits, `tenancy.mode multi`, `/operator`, tenant plans. The commercial build can turn it on; the standalone release does not carry it. Local accounts and permissions remain in core |
-| **Cloud** (the private repository `shippinAI/devagotchi-cloud`) | Hosted-service operations: billing, plan enforcement for a paid service, tenant provisioning at scale, hosted deployment configuration and secrets, and enterprise chat |
+| **Multi-tenant** (moving to the private `devagotchi/devagotchi-cloud` under [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md); until its M2 lands, the `tenancy` domain in this repository) | Multiple customer environments on one service: customer provisioning, tenant organisations, public sign-up and its limits, `tenancy.mode multi`, `/operator`, tenant plans. Only the enterprise build carries it; no multi-tenancy code stays in this public repository once M2 lands. Local accounts and permissions remain in core |
+| **Cloud** (the private repository `devagotchi/devagotchi-cloud`) | Hosted-service operations: billing, plan enforcement for a paid service, tenant provisioning at scale, hosted deployment configuration and secrets, and enterprise chat |
 
 Rules:
 
@@ -18,7 +18,13 @@ Rules:
 4. The license (FSL-1.1-ALv2) allows self-hosting for one's own and one's organization's use
    and forbids offering the core to others in a commercial service that competes with it; that
    is what the cloud sells. Each version becomes Apache-2.0 two years after it is published.
-5. Every setting a person changes has a guided page, grouped by what it is for. A setting that only
+5. **Identity** ([ADR 0006](../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md)): the
+   Shippin ID (Nomen) is the one identity across every app of the suite, and Nomen is the only
+   identity provider. Every app keeps its own sign-in (core) in one of three postures:
+   standalone (its own accounts, the self-hosted default), joined ("Continue with Shippin"
+   added) or Shippin-managed (the Shippin ID only, activated per app). No app becomes an
+   identity provider for another.
+6. Every setting a person changes has a guided page, grouped by what it is for. A setting that only
    exists as a file or an environment variable is unfinished.
 
 ## Current clarification: 2026-11-20
@@ -47,7 +53,7 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
   `/operator`, plan limits) stays in this repository but as its own crate, outside the default
   build ([free edition plan](../dev/plans/free-edition.md), R4).
 - The commercial cloud is a marketing site and a hosted service at devagotchi.com, with a free
-  tier. Its repository is `shippinAI/devagotchi-cloud` (private, made 2026-11-14); none of its
+  tier. Its repository is `devagotchi/devagotchi-cloud` (private, made 2026-11-14); none of its
   deployment belongs in this repository.
 - Sign in with Shippin (Nomen) has a card on `/admin` -> Sign-in from a hub's first start. The
   switch on that card offers it, on once the issuer is saved, and turns it off without deleting
@@ -75,19 +81,19 @@ Decided by the operator on 2026-11-14, and recorded so this repository does not 
 Decided by the operator on 2026-11-18:
 
 - **Three builds, one licence (FSL-1.1-ALv2 stays):**
-  - *The Shippin build*: commercial and multi-tenant. Today's multi-tenant `main` is its basis.
+  - *The Shippin build*: commercial and multi-tenant. Today's multi-tenant `main` is its basis; [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md) moves its tenancy code to `devagotchi/devagotchi-cloud`.
   - *The standalone GitHub release* (historical; local-user restriction superseded above): free, and tailored to **one** user. It does not offer
     managing other users or customers. The owner manages their own projects and their
     startup's systems. The Core row above was corrected to match: organisations and roles were
     listed there and now sit on the multi-tenant side. The standalone release gets there through
-    [free edition](../dev/plans/free-edition.md) R4 (tenancy as its own crate, out of the
-    default build). Until R4 lands, `/admin` shows a People section (sign-up limits and
+    [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md) M2 (tenancy moves to the
+    private repository). Until M2 lands, `/admin` shows a People section (sign-up limits and
     organisations, `engine/hub/src/settings/web/admin.rs:224`, `:231`, `:251-255`) even on a
-    single-owner hub; R4 removes it from the single-user build.
+    single-owner hub; M2 removes it from core.
   - *Managed deployments*: offer multi-tenancy. [ADR 0003](../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)
-    describes a paid instance as running "no tenancy code"; that line needs the operator's
-    reconciliation with this decision (proposed: a managed instance runs the multi-tenant build
-    when its customer wants accounts of its own).
+    describes a paid instance as running "no tenancy code"; [ADR 0007](../../docs/adr/0007-core-and-enterprise-boundary.md)
+    settles it: a managed instance runs the enterprise build from `devagotchi/devagotchi-cloud`,
+    and runs core alone when its customer wants no accounts of their own.
 - **AgenticFF is provided either by Devagotchi** (the library inside the hub, as today) **or by
   a separate service hosted by Shippin.** Both are the same AgenticFF on Postgres
   ([ADR 0005](../../docs/adr/0005-agenticff-postgres-everywhere.md)).

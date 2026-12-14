@@ -33,7 +33,7 @@
 | Build | For | Made of | Built by | What still separates it |
 |---|---|---|---|---|
 | **Solo / founder (S)**, the official release | One person or a team on their own hub: everything Desktop Commander does, done better, plus AgenticFF and the AI gateway; an owner and local users | `devagotchi` from the release pipeline alone ([program.md](program.md) §6) | GitHub: `release.yml`, `image.yml` (`ghcr.io/devagotchi/devagotchi`) | **R4**: hosting many customers is still compiled in, off by config. No release tag until a true baseline (operator, 2026-12-07) |
-| **Commercial (C)**, powered by Shippin | People who want it hosted: free and paid tiers, friends and family comped, dedicated placement as a paid option ([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)) | Core with hosting on, started by `devagotchi-cloud` (`serve_with`) with the cloud's own pieces | `shippinAI/devagotchi-cloud` CI | Its image and deploy (the dry run of 2026-12-07); R4's `hosted` feature |
+| **Commercial (C)**, powered by Shippin | People who want it hosted: free and paid tiers, friends and family comped, dedicated placement as a paid option ([ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md)) | Core with hosting on, started by `devagotchi-cloud` (`serve_with`) with the cloud's own pieces | `devagotchi/devagotchi-cloud` CI | Its image and deploy (the dry run of 2026-12-07); tenancy from core ([ADR 0007](../../../docs/adr/0007-core-and-enterprise-boundary.md) M2) |
 | **Internal (I)** | Developing and measuring the product | The workspace plus `devtool/` (bebop, api-codegen), with dev stats and diagnostics | Local, GitHub CI, the lab forge (Linux) | **Step 8** of [program.md](program.md): the `internal` feature and the check that the official build holds no internal part |
 
 ## The domains
@@ -111,8 +111,8 @@ Plan: [connections-gateway](connections-gateway.md).
 
 ### Hosting: tenants, plans and the operator (commercial)
 
-`engine/hub/src/tenancy/` in core, behind R4's `hosted` feature once it lands;
-`shippinAI/devagotchi-cloud` for billing, the panel and placement. Plans:
+`engine/hub/src/tenancy/` in core until [ADR 0007](../../../docs/adr/0007-core-and-enterprise-boundary.md) M2 moves it;
+`devagotchi/devagotchi-cloud` for billing, the panel and placement. Plans:
 [cloud-edition](cloud-edition.md), [comped-plans-and-usage](comped-plans-and-usage.md),
 [free-edition](free-edition.md) R4, [ADR 0003](../../../docs/adr/0003-hosting-pooled-free-per-instance-paid.md).
 
@@ -215,7 +215,7 @@ Plan: [connections-gateway](connections-gateway.md).
    - **R4b, grouped.** Every hosted-only piece under `tenancy/` by concern (`access`,
      `operator` with the usage page from `ops/web`, `orgs`, `hosts`); local users move out of
      `tenancy/` into `identity`, since they are core.
-   - **R4c, cut.** The `hosted` feature compiles one domain and its routes in or out; the solo
+   - **R4c, cut.** Superseded by [ADR 0007](../../../docs/adr/0007-core-and-enterprise-boundary.md) M2 (2026-12-10): `tenancy/` moves to `devagotchi/devagotchi-cloud`. As first planned: the `hosted` feature compiles one domain and its routes in or out; the solo
      build refuses `tenancy.mode multi`; CI runs the hub's tests in both builds, the solo one
      proving nothing provisions a second tenant through web, API, command line or MCP.
    - **R4d, deploys.** A hosted hub runs the cloud image (app.devagotchi.com too); the eight
@@ -237,7 +237,7 @@ Plan: [connections-gateway](connections-gateway.md).
 
 | # | Decision | State |
 |---|---|---|
-| D1 | The organisation of the private cloud repository | decided 2026-11-14: `shippinAI` |
+| D1 | The organisation of the private cloud repository | decided 2026-11-14: `shippinAI`; changed by the operator 2026-12-07 to `devagotchi`, and the repository transferred there by him on 2026-12-10 |
 | D2 | Billing provider | decided 2026-11-14: Stripe, last of the money work (2026-12-08) |
 | D3 | When to tag a release | decided 2026-12-07: not before a true baseline |
 | D4 | One Shippin ID for every app (ADR 0006) | proposed, awaiting acceptance |

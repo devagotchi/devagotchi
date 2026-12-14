@@ -153,13 +153,188 @@
       }
     },
     "shade": {
+      "$description": "The tints of shadows.",
       "8": {
-        "$value": "rgba(14, 34, 24, 0.08)"
+        "$value": "rgba(20, 16, 14, 0.08)"
+      },
+      "14": {
+        "$value": "rgba(20, 16, 14, 0.14)",
+        "$description": "The flat band under a control that stands on the page (elevation.rest, elevation.lift)."
       },
       "22": {
-        "$value": "rgba(14, 34, 24, 0.22)"
+        "$value": "rgba(20, 16, 14, 0.22)"
+      }
+    },
+    "ink": {
+      "$description": "Devagotchi's warm neutrals: canvas, surfaces, text and borders, in both themes.",
+      "0": {
+        "$type": "color",
+        "$value": "#ffffff"
       },
-      "$description": "The tints of shadows."
+      "50": {
+        "$type": "color",
+        "$value": "#fbf8f5"
+      },
+      "75": {
+        "$type": "color",
+        "$value": "#f4efea"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#efe8e2"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#e3dad2"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#a99c92"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#6a5d54"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#3a312b"
+      },
+      "850": {
+        "$type": "color",
+        "$value": "#211a16"
+      },
+      "875": {
+        "$type": "color",
+        "$value": "#1f1915"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#1a1512"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#14100e"
+      }
+    },
+    "ember": {
+      "$description": "Devagotchi's brand ember, #A8370B at 700: the accent, focus and main actions.",
+      "50": {
+        "$type": "color",
+        "$value": "#faf3f0"
+      },
+      "100": {
+        "$type": "color",
+        "$value": "#f5e7e2"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#e7c7bb"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#cf9179"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#be6948"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#a8370b"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#7e2908"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#5c1e06"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#2f0f03"
+      }
+    },
+    "mint": {
+      "$description": "Devagotchi's mint, #68E4AD at 300: success, online, done; the dark theme's focus.",
+      "100": {
+        "$type": "color",
+        "$value": "#e8fbf3"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#bbf3da"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#68e4ad"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#2f674e"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#234e3b"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#13291f"
+      }
+    },
+    "lime": {
+      "$description": "Devagotchi's lime, #C5EF5D at 200: pending, new and highlighted.",
+      "100": {
+        "$type": "color",
+        "$value": "#f5fce2"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#c5ef5d"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#536427"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#3f4c1e"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#20260f"
+      }
+    },
+    "coral": {
+      "$description": "Devagotchi's coral, #E66570 at 400: danger, failed, refused.",
+      "100": {
+        "$type": "color",
+        "$value": "#fce9eb"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#f4babf"
+      },
+      "300": {
+        "$type": "color",
+        "$value": "#eb848d"
+      },
+      "400": {
+        "$type": "color",
+        "$value": "#e66570"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#9c454c"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#733238"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#2e1416"
+      }
     }
   }
 }

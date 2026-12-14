@@ -85,7 +85,7 @@ pub const INPUT_SUBMIT: Endpoint = Endpoint {
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
-pub const ENDPOINTS: &[Endpoint] = &[INPUT_GET, INPUT_SUBMIT];
+pub const ENDPOINTS: &[Endpoint] = &[INPUT_GET, INPUT_SUBMIT, super::asks::http::ASKS_LIST];
 
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
     (
@@ -301,4 +301,5 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route(INPUT_GET.path, get(input_get))
         .route(INPUT_SUBMIT.path, post(input_submit))
+        .merge(super::asks::http::routes())
 }

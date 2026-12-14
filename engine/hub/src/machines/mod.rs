@@ -45,6 +45,7 @@
 
 pub(crate) mod access;
 pub(crate) mod cli;
+pub mod clis;
 pub mod devices;
 pub mod documents;
 pub mod downloads;

@@ -29,7 +29,9 @@ pub(crate) async fn run(
     config.extensions = extensions;
     let url = store::postgres_url(config.storage_url())?;
     let schema = store::schema_for(config.storage_schema());
-    let board_store = store::open_in(&url, schema.as_deref()).await?;
+    // The hub's tables, AgenticFF's, and an edition's own (`Extensions::with_migrations`).
+    let board_store =
+        store::open_with(&url, schema.as_deref(), &config.extensions.migrations).await?;
     let config = Arc::new(config);
     // The running hub follows its site directory: a change is served without a restart,
     // and one that does not check out is refused while the site it had stays.
@@ -63,6 +65,8 @@ pub(crate) async fn run(
                 .learn_owner(&owner.id)
                 .map_err(|why| BridgeError::new("invalid_config", why))?;
         }
+        // Who holds a staff role (`identity::accounts::roles`), known before the first request.
+        config.know_roles(&accounts.role_holders().await?);
         Some(accounts)
     } else {
         None
@@ -102,21 +106,21 @@ pub(crate) async fn run(
     }
     if let Some(accounts) = &accounts {
         crate::settings::store::apply_saved(&config, accounts).await?;
+        crate::tenancy::plans::store::apply_saved(&config, accounts).await?;
     }
     // A one-owner hub whose config names neither its owner nor its operators may be claimed
     // from the browser (`identity/accounts/claim/mod.rs`); its code is issued once the hub listens, below.
-    // A hosted hub (`tenancy.mode multi`) is never claimed.
+    // A hosted hub too, while nobody is set to run it: its owner is its operator.
     let claimable = match (&passkeys, &accounts) {
         (Some(_), Some(accounts)) if config.claim_allowed() => Some(accounts.clone()),
         _ => None,
     };
     let push = match (&config.web, &passkeys) {
         (None, None) => None,
-        _ => Some(Arc::new(notify::push::Push::open(
-            &state_dir,
-            &config.public_url,
-            devices.clone(),
-        )?)),
+        _ => Some(Arc::new(
+            notify::push::Push::open(&state_dir, &config.public_url, devices.clone())?
+                .mailing(passkeys.as_deref().map(notify::push::service::Mailing::of)),
+        )),
     };
     // A hosted hub counts visits and its accounts' milestones for its operator, in its store.
     let analytics = match &accounts {
@@ -351,7 +355,7 @@ pub(crate) async fn run(
     // log takes the host or its container platform, which is what owning the hub takes.
     if let Some(claim) = &claim_code {
         eprintln!(
-            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nRestarting the hub prints a new code. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
+            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints a new code. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
             web::utc(claim.expires_at),
             config.public_url.trim_end_matches('/'),
             claim.code,

@@ -3,6 +3,58 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**  One thing the person is asked. */
+export type Ask = {
+	/**  `<kind>:<its own id>`, the same on every surface. */
+	id: string,
+	kind: AskKind,
+	/**  What is asked, in a line (dabo asks to join; Claude asks to run as root on dabo). */
+	title: string,
+	detail: string | null,
+	/**  The AI app or agent that asked, when one did. */
+	asked_by: string | null,
+	machine: string | null,
+	/**  When it was asked and when it stops waiting, in Unix seconds. */
+	asked_at: number | null,
+	expires_at: number | null,
+	/**  Its one page, where it is answered. */
+	page: string,
+	answer: AskAnswer,
+};
+
+/**
+ *  How an ask is answered: with the code the machine shows, typed wherever the list is, or on
+ *  its page.
+ */
+export type AskAnswer = "code" | "page";
+
+/**  Where an ask comes from. */
+export type AskKind = 
+/**  A machine asking to join (a device grant): approved with the code it shows. */
+"join" | 
+/**  An AI asking for access to a machine (`request_access`). */
+"access" | 
+/**  An AI asking to run one command as root: approved with a passkey. */
+"root_step" | 
+/**  An agent's approval on a board (`approval_request`). */
+"approval" | 
+/**  An AI asking for something only the person can give (`/input`). */
+"input";
+
+/**
+ *  `GET /api/v1/asks`: everything waiting for the signed-in person to decide or answer, from
+ *  every place the hub asks (launch L13; operator, 2026-12-12: "whatever one gets answered its the
+ *  same view/endpoint"). Each ask has one page where it is answered; the dashboard, the phone,
+ *  the email, the push and the chat all show this list and link to that page, so an ask
+ *  answered anywhere leaves every list at once.
+ */
+export type AsksAnswer = {
+	/**  Newest first. */
+	asks: Ask[],
+	/**  The kinds that could not be read just now: while any is named, the list is partial. */
+	unread: AskKind[],
+};
+
 /**
  *  What answering did: the line the account recorded, and each secret as anyone sees it
  *  from now on: set, never its value.
@@ -104,4 +156,12 @@ export const inputSubmit: Endpoint<InputSubmit, InputAnswered> = {
   path: "/api/v1/input/submit",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "input_not_yours", "input_expired", "input_answered", "input_missing", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a secret: only the person answers, signed in as the account the request was made for; a secret typed here goes to the sealed store, never to an AI" },
+};
+/** `GET /api/v1/asks` */
+export const asksList: Endpoint<void, AsksAnswer> = {
+  name: "asks_list",
+  method: "GET",
+  path: "/api/v1/asks",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "what waits for the person is answered by the person, never by an AI for them" },
 };

@@ -279,6 +279,13 @@ sudo ./install.sh --domain app.example.com --rp-id example.com --tenancy multi \
 - `--operators` lists who operates it: `email:<verified address>`, or `<provider>:<subject>`
   (`google:`, `github:`, `nomen:`). Their sign-in is the hub's owner, with no claim. A
   one-owner hub with operators set is not claimed either.
+- Your own account can run it instead, with nothing but email and password: sign up on the
+  hub, then on the server run
+  `docker compose exec hub devagotchi hub role-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json`
+  and open the link it prints (15 minutes, once) while signed in. Your account page then leads
+  to the operator page and the hub's settings; you keep your own space. More staff and
+  operators come from the operator page's Staff section (`--role staff` makes a staff link
+  here).
 - `--google`, `--github`, `--nomen ISSUER` (OpenID Connect at the issuer you pass) and `--email-from ADDRESS`
   (sign-in links by email) turn on each way in. Their ids and secrets come from `--env-file`
   (KEY=VALUE lines, as the secret store writes them) or from the environment, and stay in

@@ -241,3 +241,14 @@ async fn the_hub_serves_the_move_screen_with_noindex_and_no_discovery_head() {
         "{head}"
     );
 }
+
+#[test]
+fn a_person_signed_in_lands_on_their_home_when_the_build_has_it_else_their_account() {
+    let shell = format!("/{}", super::SHELL);
+    let page: &[u8] = b"<!doctype html><html><head></head><body></body></html>";
+    let with_home = UiBuild::from_table(&[(shell.as_str(), page), ("/home.html", page)]).unwrap();
+    let without = UiBuild::from_table(&[(shell.as_str(), page)]).unwrap();
+    assert_eq!(super::landing_in(Some(&with_home)), "/home");
+    assert_eq!(super::landing_in(Some(&without)), "/account");
+    assert_eq!(super::landing_in(None), "/account");
+}

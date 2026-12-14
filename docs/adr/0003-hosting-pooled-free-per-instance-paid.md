@@ -5,7 +5,7 @@ Status: accepted. Date: 2026-11-15. Amended 2026-12-06: decisions 2 and 4 (below
 ## Authority and scope
 
 The operator chose this on 2026-11-15 ("Hybrid: pooled free, per-instance paid") when asked
-how the official hosted Devagotchi is run. It shapes the private `shippinAI/devagotchi-cloud`
+how the official hosted Devagotchi is run. It shapes the private `devagotchi/devagotchi-cloud`
 repository and the parts of this core it relies on. It changes no self-hosted behaviour.
 
 ## Context

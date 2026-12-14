@@ -9,11 +9,13 @@
     title: string;
     closeLabel: string;
     children: Snippet;
+    /** What the button shows in place of its words (an avatar); the words become its accessible name. */
+    trigger?: Snippet;
     open?: boolean;
     align?: PopoverAlign;
   }
 
-  let { label, title, closeLabel, children, open = $bindable(false), align = meta.variants.align.default }: Props = $props();
+  let { label, title, closeLabel, children, trigger, open = $bindable(false), align = meta.variants.align.default }: Props = $props();
 
   const id = $props.id();
   const triggerId = `${id}-trigger`;
@@ -69,7 +71,16 @@
 <svelte:window {onkeydown} {onpointerdown} />
 
 <div bind:this={root} class="popover" data-align={align}>
-  <Button id={triggerId} aria-expanded={open} aria-controls={panelId} onclick={toggle}>{label}</Button>
+  <Button
+    id={triggerId}
+    aria-expanded={open}
+    aria-controls={panelId}
+    aria-label={trigger ? label : undefined}
+    emphasis={trigger ? "quiet" : undefined}
+    onclick={toggle}
+  >
+    {#if trigger}{@render trigger()}{:else}{label}{/if}
+  </Button>
   <div bind:this={panel} class="panel" id={panelId} role="dialog" aria-labelledby={titleId} tabindex="-1" hidden={!open}>
     <header class="head">
       <p class="title" id={titleId}>{title}</p>

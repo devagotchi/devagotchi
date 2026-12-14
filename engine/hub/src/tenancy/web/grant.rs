@@ -80,6 +80,20 @@ pub struct PlanChange {
     note: String,
 }
 
+/// The grant the operator console's plan change asks for (`tenancy/console/`): as [`grant_of`].
+pub(crate) fn grant_from(
+    set: crate::tenancy::console::model::PlanSet,
+) -> Result<Grant, devagotchi_contracts::BridgeError> {
+    grant_of(PlanChange {
+        tenant: set.tenant,
+        plan: set.plan,
+        basis: set.basis,
+        cohort: set.cohort,
+        ends: set.ends,
+        note: set.note,
+    })
+}
+
 /// The grant a plan form asks for: refused when its basis is not one, or it is comped and its
 /// end is not a date. Only a comped plan ends, so the end a row still shows is dropped when the
 /// operator moves it to standard or paid.

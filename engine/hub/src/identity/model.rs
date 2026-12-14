@@ -278,13 +278,17 @@ pub fn needs(tool: &str) -> Option<Needs> {
         .map(|(_, needs)| *needs)
 }
 
-/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
 pub use super::apps::model::{
     AppChanged, AppEnd, AppScopesSet, AppSwitch, ConnectedApp, ConnectedApps,
 };
 /// The consent JSON's wire types live in `identity::consent`; the codegen reads them here.
 pub use super::consent::{
     ApprovalForm, AuthorizeQuery, ConsentAnswer, ConsentScope, FormField, SessionHours,
+};
+/// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
+pub use super::profile::model::{
+    GoogleFill, ProfileAnswer, ProfileSet, UsernameAnswer, UsernameQuery, UsernameState,
+    WELCOME_PATH,
 };
 
 // Moving a guest account into a real one (`connect-scopes-and-guest-merge.md` §B).
@@ -433,4 +437,20 @@ pub struct ChainRecord {
     pub event: String,
     pub detail: String,
     pub hash: String,
+}
+
+/// `GET /api/v1/identity/session`: who the browser is signed in as, and which of the hub's own
+/// pages their navigation shows them (the app shell, `ui/src/routes/(app)/+layout.svelte`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct SessionAnswer {
+    pub signed_in: bool,
+    /// The name they gave, if any.
+    pub name: Option<String>,
+    /// On a hosted hub's staff: the operator console is theirs to see.
+    pub staff: bool,
+    /// An operator: they change what the console shows.
+    pub operator: bool,
+    /// The hub's owner or an operator: the hub's settings are theirs.
+    pub settings: bool,
 }

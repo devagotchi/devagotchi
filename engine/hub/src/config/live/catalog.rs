@@ -136,6 +136,19 @@ pub const SETTINGS: &[Setting] = &[
         env: None,
     },
     Setting {
+        key: "tenancy.sign_up",
+        group: Group::SignUp,
+        label: "Who gets in",
+        help: "open: a new customer is in at once. early_access: they wait until an operator lets them in (Operator, Customers). Empty: what the site says.",
+        kind: Kind::Text {
+            max: 16,
+            check: check_sign_up,
+            placeholder: "open or early_access",
+            empty: "Empty: the site's own setting.",
+        },
+        env: None,
+    },
+    Setting {
         key: "tenancy.unsecured.machines",
         group: Group::SignUp,
         label: "Machines an unsecured account may add",
@@ -302,7 +315,19 @@ pub const SPLIT_SECTIONS: &[(&str, &str)] = &[
 
 /// Settings that exist only on `/admin`, with no key in the config file.
 #[cfg(test)]
-pub const PAGE_ONLY: &[&str] = &["passwords.min_length", "feedback.address"];
+pub const PAGE_ONLY: &[&str] = &[
+    "passwords.min_length",
+    "feedback.address",
+    "tenancy.sign_up",
+];
+
+/// `tenancy.sign_up`: empty (the site's), `open` or `early_access`.
+pub fn check_sign_up(value: &str) -> Result<(), String> {
+    match value {
+        "" | "open" | "early_access" => Ok(()),
+        _ => Err("open, early_access, or empty for the site's own setting".into()),
+    }
+}
 
 /// The value a setting has: a number, a switch or text.
 #[derive(Debug, Clone, PartialEq, Eq)]

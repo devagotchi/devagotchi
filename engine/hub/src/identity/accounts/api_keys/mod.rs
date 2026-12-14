@@ -31,7 +31,10 @@ mod tests;
 
 pub use model::{ApiKey, DURATIONS, KeyLimits, NewKey};
 use model::{MAX_NAMED, invalid};
-pub use scope::{ALWAYS, Scope, scope_for};
+pub use scope::Scope;
+// The scope map's own names, which the hub's tests hold each tool and endpoint to.
+#[cfg(test)]
+pub use scope::{ALWAYS, scope_for};
 
 const PREFIX: &str = "dgk_";
 /// The keys one account may hold at once.

@@ -364,3 +364,37 @@ impl Site {
         checks
     }
 }
+
+/// The rules every plan list meets, the site file's and the one an operator saves on the
+/// console (`tenancy_plans_set`, kept in Postgres): unique ids, a name and a price each, at most
+/// one default, only limits the hub counts.
+pub fn check_plans(plans: &[Plan]) -> Result<(), String> {
+    let bad = |what: &str, why: &str| Err(format!("site.json {what}: {why}"));
+    let mut ids = std::collections::BTreeSet::new();
+    if plans.iter().filter(|plan| plan.default).count() > 1 {
+        return bad("plans", "at most one plan is marked \"default\": true");
+    }
+    for plan in plans {
+        if !super::model::valid_key(&plan.id) || !ids.insert(plan.id.as_str()) {
+            return bad(&format!("plans {}", plan.id), "ids are unique, [a-z0-9_-]");
+        }
+        if plan.name.trim().is_empty() || plan.price.trim().is_empty() {
+            return bad(&format!("plans {}", plan.id), "a name and a price");
+        }
+        for key in plan.limits.keys() {
+            if !super::model::LIMIT_KEYS.contains(&key.as_str()) {
+                return bad(
+                    &format!("plans {}.limits.{key}", plan.id),
+                    &format!(
+                        "the hub enforces only {}; a plan names no limit it does not count",
+                        super::model::LIMIT_KEYS.join(", ")
+                    ),
+                );
+            }
+        }
+        if let Some(cta) = &plan.cta {
+            cta.check(&format!("site.json plans {}.cta", plan.id))?;
+        }
+    }
+    Ok(())
+}

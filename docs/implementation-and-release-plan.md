@@ -13,7 +13,7 @@ the GitHub self-hosted / indie release: one environment with its owner and local
 without multiple customer tenants. Test that edition in Docker during development. Then
 build the separate optimized commercial public offering with a free tier. The current
 repository boundary is [editions](../.ai/docs/editions.md), which records the private
-`shippinAI/devagotchi-cloud` repository; the older claim here that it did not exist is stale.
+`devagotchi/devagotchi-cloud` repository; the older claim here that it did not exist is stale.
 The current acceptance and integration receipt is
 [release readiness](../.ai/dev/plans/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 

@@ -43,6 +43,31 @@ A short label for the state of something: online, approved, waiting, failed. [sr
 
 **Accessibility:** Plain inline text, read in its place: it has no role and takes no focus. Its words carry the meaning, so a screen reader and a colour-blind reader get the same state.
 
+#### BarChart
+
+A few named amounts side by side as bars that grow into place, with their words beside them. [src/coldlight/primitives/BarChart/](src/coldlight/primitives/BarChart/)
+
+**Use:** Comparing up to about ten amounts the API gave: calls by tool, customers by plan, machines by status.
+
+**Instead:** A single share of a whole (use Meter), a series over time (use Sparkline), parts of one whole (use Donut).
+
+```svelte
+<BarChart label="Calls by tool" bars={[{ label: "read_file", value: 640, valueText: "640 calls" }]} />
+```
+
+**colour** (default `series`): How the bars are coloured.
+
+- `series`: Each bar the next chart colour: ember, mint, lime, coral.
+- `accent`: Every bar in the accent: one measure, ranked.
+
+| Prop | Type | |
+|---|---|---|
+| `bars` (required) | `Array<{ label: string; value: number; valueText: string }>` | The amounts, in the order to show them, from the API. |
+| `label` (required) | `string` | What the chart compares (Calls by tool), read out as the list's name. |
+| `colour` | `'series' \| 'accent'` | See the colour variants. |
+
+**Accessibility:** A list named by its label, each item its label and its value in words; the bar is hidden from screen readers, so the chart is read, not guessed from lengths.
+
 #### Button
 
 A control that does one thing when pressed. [src/coldlight/primitives/Button/](src/coldlight/primitives/Button/)
@@ -135,6 +160,32 @@ Code, a path, a command or an ID, set in the code face and kept exactly as writt
 
 **Accessibility:** Inline it is a <code>; as a block it is <pre><code>, focusable so a keyboard can scroll a long line. The copy button is a Button, at least 48 dp. A copy is announced through a polite live region (role=status). If the clipboard refuses, the text is selected instead, ready to copy by hand.
 
+#### CountUp
+
+A number that counts up to its value when it appears, and to each new value after. [src/coldlight/primitives/CountUp/](src/coldlight/primitives/CountUp/)
+
+**Use:** A headline figure the API gave (calls today, customers, machines online), where seeing it rise tells the person it is live.
+
+**Instead:** Money, a version or an id: numbers that must never be shown in between. Text that is not a count.
+
+```svelte
+<CountUp value={1240} />
+```
+
+**size** (default `figure`): How large the number stands.
+
+- `inline`: In a sentence, as large as the text around it.
+- `figure`: A stat tile's number.
+- `hero`: The one figure a screen is about.
+
+| Prop | Type | |
+|---|---|---|
+| `value` (required) | `number` | The count, from the API. A new value counts on from the shown one. |
+| `suffix` | `string` | Words or a sign after the number (%, calls). |
+| `size` | `'inline' \| 'figure' \| 'hero'` | See the size variants. |
+
+**Accessibility:** Plain text: a screen reader reads the number when it reaches it, after the count (0.7s). Under reduced motion it shows the value at once.
+
 #### Dialog
 
 A modal window over the page that holds one task or one question until it is answered or closed. [src/coldlight/primitives/Dialog/](src/coldlight/primitives/Dialog/)
@@ -193,6 +244,32 @@ Two versions of a text, line by line: what a change keeps, removes (red) and add
 | `wrap` | `'scroll' \| 'wrap'` | See the wrap variants. |
 
 **Accessibility:** A list of lines labelled by `label`. Each added or removed line starts with its word, read aloud and hidden on screen; the + and − markers and the colours repeat it for sighted readers, so colour is never the only signal. A scrolling diff can be reached and scrolled with the keyboard.
+
+#### Donut
+
+The parts of one whole as a ring, its total in the middle and every part named in the legend. [src/coldlight/primitives/Donut/](src/coldlight/primitives/Donut/)
+
+**Use:** Two to six parts that add up to something the API counted: customers by plan, machines by status.
+
+**Instead:** Amounts that do not add up to one whole (use BarChart), or more than six parts (use a table).
+
+```svelte
+<Donut label="Customers by plan" total="12" parts={[{ label: "Free", value: 9, valueText: "9" }]} />
+```
+
+**size** (default `small`): How large the ring is.
+
+- `small`: In a card beside other figures.
+- `large`: The one chart a card is about.
+
+| Prop | Type | |
+|---|---|---|
+| `parts` (required) | `Array<{ label: string; value: number; valueText: string }>` | The parts, in the order to show them, from the API. |
+| `label` (required) | `string` | What the whole is (Customers by plan). |
+| `total` (required) | `string` | The whole, as the middle shows it (12). |
+| `size` | `'small' \| 'large'` | See the size variants. |
+
+**Accessibility:** The ring is one image named by its label and total; every part is in the legend in words, so no colour has to be told apart.
 
 #### Field
 
@@ -335,10 +412,63 @@ A small panel a button opens beside itself, for a few lines a person asks to see
 | `title` (required) | `string` | The panel's heading, and its accessible name. |
 | `closeLabel` (required) | `string` | The accessible name of the panel's close button (Close). |
 | `children` (required) | `Snippet` | The panel's content. |
+| `trigger` | `Snippet` | What the button shows in place of its words (an avatar); the words become its accessible name. |
 | `open` | `boolean` | Whether the panel is showing. Bindable. |
 | `align` | `'start' \| 'end'` | See the align variants. |
 
 **Accessibility:** The button says whether the panel is open (aria-expanded) and which panel it opens (aria-controls). Opening moves focus into the panel, a non-modal dialog named by its title; Escape and the close button close it and put focus back on the button. A press outside it closes it, and so does moving focus out of it. The button and the close button are at least 48 dp.
+
+#### Pulse
+
+A small dot that breathes, beside words that say what is live. [src/coldlight/primitives/Pulse/](src/coldlight/primitives/Pulse/)
+
+**Use:** A state that is happening now: a machine online, a hub listening, an operation running. The words say it; the dot shows it is live.
+
+**Instead:** A state that is over or settled (use Badge), or anything that needs the person to act (use Notice).
+
+```svelte
+<Pulse label="Online" />
+```
+
+**tone** (default `live`): What is live. The words say it too.
+
+- `live`: Online and answering: the mint spark.
+- `accent`: This screen's own live thing: the ember accent.
+- `pending`: Waiting on someone: the lime glow.
+- `danger`: Live but failing: the coral.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What is live, in a word or two (Online, Listening). |
+| `tone` | `'live' \| 'accent' \| 'pending' \| 'danger'` | See the tone variants. |
+
+**Accessibility:** The words carry the state; the dot is hidden from screen readers and never the only sign. Under reduced motion every duration is 0, so it is still.
+
+#### Reveal
+
+Content that rises into place the first time it scrolls into view, a step after the one before it. [src/coldlight/primitives/Reveal/](src/coldlight/primitives/Reveal/)
+
+**Use:** Around each card or section of a dashboard, with its place in the order as `step`, so a screen arrives in reading order instead of all at once.
+
+**Instead:** Anything the person is already looking at when it changes (use the component's own transition), and dialogs (they have their own).
+
+```svelte
+<Reveal step={1}><Card title="Machines">…</Card></Reveal>
+```
+
+**from** (default `below`): Where it rises from.
+
+- `below`: Up from a little below: the usual, for cards and sections.
+- `left`: In from a little to the left: items of a list that reads across.
+- `none`: Only fading in: something that must not move.
+
+| Prop | Type | |
+|---|---|---|
+| `children` (required) | `Snippet` | What rises into place. |
+| `step` | `number` | Its place in the order, from 0: each step waits a little more. |
+| `from` | `'below' \| 'left' \| 'none'` | See the from variants. |
+
+**Accessibility:** Only how it appears changes: the content is in the page, in order, from the start, for a screen reader and the keyboard. Under reduced motion it is simply there.
 
 #### Select
 
@@ -370,6 +500,34 @@ A labelled choice of one value from a known list, on the platform's own picker. 
 | `name` | `string` | The form field's name. |
 
 **Accessibility:** A native <select> with a <label> bound to it, so the label is its accessible name and the platform's picker, keyboard and screen reader handling all apply. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.
+
+#### Sparkline
+
+The shape of a series over time, in a small line and its area, with words for what it is and where it ended. [src/coldlight/primitives/Sparkline/](src/coldlight/primitives/Sparkline/)
+
+**Use:** Beside a figure, to show how it got there: calls per hour today, sign-ups per day this month. The API gives the values in order.
+
+**Instead:** A series whose exact values matter (use a table), or one with fewer than three points (write the numbers).
+
+```svelte
+<Sparkline values={[3, 5, 4, 9, 12]} label="Calls per hour" valueText="12 in the last hour" />
+```
+
+**tone** (default `accent`): The series' colour, from the chart series. The words say what it is too.
+
+- `accent`: The measure the screen is about (ember).
+- `live`: Something live or growing well (mint).
+- `pending`: Something waiting or new (lime).
+- `danger`: Failures or refusals (coral).
+
+| Prop | Type | |
+|---|---|---|
+| `values` (required) | `number[]` | The series, oldest first, from the API. |
+| `label` (required) | `string` | What the series is (Calls per hour). |
+| `valueText` (required) | `string` | Where it ended, in words (42 in the last hour). |
+| `tone` | `'accent' \| 'live' \| 'pending' \| 'danger'` | See the tone variants. |
+
+**Accessibility:** The drawing is one image named by its label and value text; the same words are visible under it, so nothing depends on the line's shape or colour.
 
 #### Table
 
@@ -514,6 +672,42 @@ A word a person may not know, marked in the text, that explains itself in one se
 
 **Accessibility:** The word is a button in the text, so keyboard and touch reach it; its meaning is its description (aria-describedby), read by a screen reader with the word whether or not it is showing. It shows on hover, focus and tap, and Escape hides it (Tooltip).
 
+#### Visual
+
+One of Devagotchi's flat vector 2.0 illustrations, drawn in the theme's colours with a spark of life (references.md). [src/coldlight/blocks/Visual/](src/coldlight/blocks/Visual/)
+
+**Use:** Beside a heading, in an empty state or a guide, to show at a glance what a screen or step is about: the hub, a machine, an AI app, the phone, a connection, or nothing yet.
+
+**Instead:** Saying something only the picture says: the words must say it too. Status (use Badge or Pulse).
+
+```svelte
+<Visual kind="machine" />
+```
+
+**kind** (default `hub`): What it shows.
+
+- `hub`: The service: Devagotchi itself.
+- `machine`: A person's computer or server.
+- `ai`: An AI app: Claude, ChatGPT, Grok, Codex.
+- `phone`: The installed app on a phone, with a notification.
+- `person`: The person: you, the customer, the operator.
+- `connect`: Two things joined: a connection being made.
+- `empty`: Nothing here yet: an open box.
+
+**size** (default `medium`): How large it is drawn.
+
+- `small`: Beside a line of text or in a list.
+- `medium`: Beside a card's heading or in an empty state.
+- `large`: The one picture of a screen: a welcome, a guide.
+
+| Prop | Type | |
+|---|---|---|
+| `kind` (required) | `'hub' \| 'machine' \| 'ai' \| 'phone' \| 'person' \| 'connect' \| 'empty'` | See the kind variants. |
+| `size` | `'small' \| 'medium' \| 'large'` | See the size variants. |
+| `label` | `string` | What it shows, when that adds to the words around it; without it, it is decoration and hidden from screen readers. |
+
+**Accessibility:** Decoration by default (aria-hidden); with a label it is an image named by it. Its twinkle is opacity only, and still under reduced motion.
+
 ### Patterns
 
 #### ConflictResolver
@@ -543,6 +737,64 @@ The friendly popup for a change that meets a newer version: keep yours, take the
 | `oncancel` | `() => void` | Called when the person closes it without choosing. |
 
 **Accessibility:** A modal Dialog: focus stays inside and Escape cancels. The choices are a radio group with a legend, each choice reads its line counts, and the preview is a labelled Diff whose added and removed lines are read with their words.
+
+#### ConnectionMap
+
+A person's whole setup as a live map: them, their AI apps, the hub and their machines, each link flowing while it is live (SvelteFlow). [src/coldlight/patterns/ConnectionMap/](src/coldlight/patterns/ConnectionMap/)
+
+**Use:** On a dashboard, so the person sees at a glance what is connected to what and what is online; the summary under it says the same in words.
+
+**Instead:** Editing connections (it is read-only), or more than about eight machines (use a list).
+
+```svelte
+<ConnectionMap label="Your setup" summary="You, Claude, the hub and dabo, online" person={…} apps={…} hub={…} machines={…} />
+```
+
+**height** (default `compact`): How much room the map takes.
+
+- `compact`: A card on a dashboard.
+- `tall`: The one picture of a screen.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the map is (Your setup), its accessible name. |
+| `summary` (required) | `string` | The map in words, shown under it (You, Claude, the hub and 2 machines, 1 online). |
+| `person` (required) | `{ id; title; detail }` | The person, first on the map. |
+| `apps` (required) | `Array<{ id; title; detail }>` | The AI apps they connected. |
+| `hub` (required) | `{ id; title; detail }` | The hub. |
+| `machines` (required) | `Array<{ id; title; detail; live }>` | Their machines, `live` when online. |
+| `height` | `'compact' \| 'tall'` | See the height variants. |
+
+**Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
+
+#### UserMenu
+
+Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. [src/coldlight/patterns/UserMenu/](src/coldlight/patterns/UserMenu/)
+
+**Use:** Once, at the end of an app shell's top bar, for whoever is signed in.
+
+**Instead:** Navigation within a view (use the view's own menu or tabs), or anyone signed out (show a Sign in link).
+
+```svelte
+<UserMenu name="Jesse" role="Operator" label="Your menu" closeLabel="Close" items={[{ label: "Cloud Admin", href: "/cloud", switch: true }]} />
+```
+
+**view** (default `customer`): Which view the shell is: the avatar's ring says so, so a person always knows where they are.
+
+- `customer`: The person's own dashboard.
+- `admin`: Cloud Admin: running the service.
+
+| Prop | Type | |
+|---|---|---|
+| `name` (required) | `string` | Who is signed in, as the hub knows them. |
+| `role` (required) | `string` | Their role in words (Operator, Staff, Customer). |
+| `label` (required) | `string` | The avatar button's accessible name (Your menu). |
+| `closeLabel` (required) | `string` | The accessible name of the menu's close button (Close). |
+| `items` (required) | `UserMenuItem[]` | Where the menu goes, in order; a `switch` item is the move to another view. |
+| `signOut` | `{ label; action }` | The sign-out button and the address its form posts to. |
+| `view` | `'customer' \| 'admin'` | See the view variants. |
+
+**Accessibility:** A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.
 
 ## Tokens: roles
 
@@ -589,39 +841,48 @@ The friendly popup for a change that meets a newer version: keep yours, take the
 | `var(--cl-duration-fast)` | A hover or press. Reduced motion sets every duration to 0ms. | `120ms` | same |
 | `var(--cl-duration-normal)` | A dialog or panel opening. | `200ms` | same |
 | `var(--cl-easing-standard)` | Every transition. | `cubic-bezier(0.2, 0, 0, 1)` | same |
-| `var(--cl-color-canvas)` | The page behind everything. | `#f3f5f1` | `#0e1411` |
-| `var(--cl-color-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#ffffff` | `#161e1a` |
-| `var(--cl-color-surface-sunk)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#e8ede6` | `#121915` |
-| `var(--cl-color-text)` | Body text and headings. | `#16201a` | `#e4eae5` |
-| `var(--cl-color-text-muted)` | Secondary text: hints, captions, timestamps. | `#56615a` | `#9aa79f` |
-| `var(--cl-color-border)` | The line around a surface, field or table cell. | `#d8dfd6` | `#2a3530` |
-| `var(--cl-color-accent)` | The one main action on a screen, links, the selected tab. | `#2f6b4f` | `#7cc4a0` |
-| `var(--cl-color-on-accent)` | Text and icons on an accent background. | `#ffffff` | `#0e1411` |
-| `var(--cl-color-accent-subtle)` | A quiet accent background: a selected row, an info notice. | `#e2efe7` | `#1d4433` |
-| `var(--cl-color-accent-hover)` | A solid accent control under the pointer. | `#163828` | `#e2efe7` |
-| `var(--cl-color-success)` | Done, online, allowed. | `#1f7a45` | `#6fd39a` |
-| `var(--cl-color-success-subtle)` | The background of a success notice or badge. | `#e3f3e8` | `#13301f` |
+| `var(--cl-color-canvas)` | The page behind everything. | `#fbf8f5` | `#14100e` |
+| `var(--cl-color-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#ffffff` | `#1f1915` |
+| `var(--cl-color-surface-sunk)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#f4efea` | `#1a1512` |
+| `var(--cl-color-text)` | Body text and headings. | `#211a16` | `#efe8e2` |
+| `var(--cl-color-text-muted)` | Secondary text: hints, captions, timestamps. | `#6a5d54` | `#a99c92` |
+| `var(--cl-color-border)` | The line around a surface, field or table cell. | `#e3dad2` | `#3a312b` |
+| `var(--cl-color-accent)` | The one main action on a screen, links, the selected tab. | `#a8370b` | `#cf9179` |
+| `var(--cl-color-on-accent)` | Text and icons on an accent background. | `#ffffff` | `#14100e` |
+| `var(--cl-color-accent-subtle)` | A quiet accent background: a selected row, an info notice. | `#f5e7e2` | `#2f0f03` |
+| `var(--cl-color-accent-hover)` | A solid accent control under the pointer. | `#7e2908` | `#e7c7bb` |
+| `var(--cl-color-success)` | Done, online, allowed. | `#2f674e` | `#68e4ad` |
+| `var(--cl-color-success-subtle)` | The background of a success notice or badge. | `#e8fbf3` | `#13291f` |
 | `var(--cl-color-warning)` | Needs attention but nothing failed: offline, expiring. | `#7d6219` | `#e0c063` |
 | `var(--cl-color-warning-subtle)` | The background of a warning notice or badge. | `#f6efd9` | `#332a10` |
-| `var(--cl-color-pending)` | Waiting on someone or something: an approval, a running job. | `#8f560a` | `#e3ad55` |
-| `var(--cl-color-pending-subtle)` | The background of a pending notice or badge. | `#f8ecd9` | `#33240c` |
-| `var(--cl-color-danger)` | Failed, refused, revoked, or an action that destroys something. | `#a33a2c` | `#f08a7a` |
-| `var(--cl-color-on-danger)` | Text and icons on a danger background. | `#ffffff` | `#0e1411` |
-| `var(--cl-color-danger-subtle)` | The background of an error notice or badge. | `#f8e3df` | `#3a1b17` |
-| `var(--cl-color-danger-hover)` | A solid danger control under the pointer. | `#7a2418` | `#f6c1b8` |
-| `var(--cl-color-focus)` | The keyboard focus ring. | `#2f6b4f` | `#7cc4a0` |
+| `var(--cl-color-pending)` | Waiting on someone or something: an approval, a running job. | `#536427` | `#c5ef5d` |
+| `var(--cl-color-pending-subtle)` | The background of a pending notice or badge. | `#f5fce2` | `#20260f` |
+| `var(--cl-color-danger)` | Failed, refused, revoked, or an action that destroys something. | `#9c454c` | `#e66570` |
+| `var(--cl-color-on-danger)` | Text and icons on a danger background. | `#ffffff` | `#14100e` |
+| `var(--cl-color-danger-subtle)` | The background of an error notice or badge. | `#fce9eb` | `#2e1416` |
+| `var(--cl-color-danger-hover)` | A solid danger control under the pointer. | `#733238` | `#eb848d` |
+| `var(--cl-color-focus)` | The keyboard focus ring. | `#a8370b` | `#68e4ad` |
 | `var(--cl-color-overlay)` | The dimming behind a dialog. | `rgba(14, 34, 24, 0.5)` | `rgba(3, 8, 6, 0.66)` |
-| `var(--cl-color-diff-added)` | The background of a line a change adds (green). | `#e3f3e8` | `#13301f` |
-| `var(--cl-color-diff-added-text)` | The text of a line a change adds. | `#14532d` | `#b8ebc9` |
-| `var(--cl-color-diff-removed)` | The background of a line a change removes (red). | `#f8e3df` | `#3a1b17` |
-| `var(--cl-color-diff-removed-text)` | The text of a line a change removes. | `#7a2418` | `#f6c1b8` |
+| `var(--cl-color-diff-added)` | The background of a line a change adds (green). | `#e8fbf3` | `#13291f` |
+| `var(--cl-color-diff-added-text)` | The text of a line a change adds. | `#234e3b` | `#bbf3da` |
+| `var(--cl-color-diff-removed)` | The background of a line a change removes (red). | `#fce9eb` | `#2e1416` |
+| `var(--cl-color-diff-removed-text)` | The text of a line a change removes. | `#733238` | `#f4babf` |
+| `var(--cl-color-series-1)` | A chart's first series (ember): the measure the chart is about. | `#a8370b` | `#cf9179` |
+| `var(--cl-color-series-2)` | A chart's second series (mint). | `#2f674e` | `#68e4ad` |
+| `var(--cl-color-series-3)` | A chart's third series (lime). | `#536427` | `#c5ef5d` |
+| `var(--cl-color-series-4)` | A chart's fourth series (coral). | `#9c454c` | `#e66570` |
+| `var(--cl-color-glow)` | The lime glow of a visual's highlight: never text, never the only sign of anything. | `#c5ef5d` | same |
+| `var(--cl-color-spark)` | The mint spark of a visual's live part: an online machine, a moving signal. Never text. | `#68e4ad` | same |
+| `var(--cl-color-text-depth)` | The warm offset under a heading: flat vector depth for text. Never the only sign of anything. | `#e7c7bb` | `#2f0f03` |
 
 ## Tokens: composites
 
 | Token | Use it for | Light | Dark |
 |---|---|---|---|
-| `var(--cl-elevation-raised)` | A card that sits slightly above the canvas. | `0rem 0.0625rem 0.1875rem 0rem rgba(14, 34, 24, 0.08)` | same |
-| `var(--cl-elevation-overlay)` | A dialog or popover over the page. | `0rem 0.75rem 2rem 0rem rgba(14, 34, 24, 0.22)` | same |
+| `var(--cl-elevation-raised)` | A card that sits slightly above the canvas. | `0rem 0.0625rem 0.1875rem 0rem rgba(20, 16, 14, 0.08)` | same |
+| `var(--cl-elevation-rest)` | Flat vector depth: the solid band under a button at rest, as if it stood on the page. | `0rem 0.125rem 0rem 0rem rgba(20, 16, 14, 0.14)` | same |
+| `var(--cl-elevation-lift)` | The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none. | `0rem 0.25rem 0rem 0rem rgba(20, 16, 14, 0.14)` | same |
+| `var(--cl-elevation-overlay)` | A dialog or popover over the page. | `0rem 0.75rem 2rem 0rem rgba(20, 16, 14, 0.22)` | same |
 | `var(--cl-focus-width)` | The width of the focus ring. | `0.125rem` | same |
 | `var(--cl-focus-offset)` | The gap between a control and its focus ring. | `0.125rem` | same |
 | `var(--cl-type-body)` | Running text. | `400 clamp(1rem, 0.9489rem + 0.2273vw, 1.125rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |

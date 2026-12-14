@@ -50,8 +50,12 @@ def refused(person, machine, code):
 
 
 def register(person, machine):
-    """The signed-in person binds its actual OAuth client; registration alone grants nothing."""
-    refused(person, machine, "not_granted")
+    """The person's own approved client runs on their own machine as them, with nothing set
+    up (operator, 2026-12-11: like Desktop Commander). Bound to a registered agent it is that
+    agent, which goes through grants: registration alone grants nothing."""
+    ran = person.tool("run", {"machine": machine, "command": "echo person-runs"})
+    assert not ran.get("isError") and "person-runs" in payload(ran).get("output", ""), ran
+    print("PASS the person's own approved client runs on their own machine", flush=True)
     subject = payload(person.tool("whoami"))["subject"]
     form(person, "/app/agents", {
         "account": subject, "id": "image-join", "name": "Image join agent",
@@ -72,7 +76,7 @@ def register(person, machine):
         "acknowledged": [{"id": rid, "version": risks[rid]["version"]}
                          for rid in settings["unsandboxed_risk_ids"]],
     }, method="PUT", key="image-join-policy")
-    print("PASS unregistered and unapproved execution refused; human bound the OAuth agent", flush=True)
+    print("PASS bound to a registered agent, the client needs a grant; human bound the OAuth agent", flush=True)
 
 
 def approve(person, machine):

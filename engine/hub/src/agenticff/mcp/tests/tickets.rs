@@ -4,8 +4,9 @@ use super::*;
 
 /// P2c: a ticket carries routing context, not proof that a command executed: the one
 /// machine this session addressed, the token's seat, this MCP session and the board's
-/// repo. An unregistered AI is refused execution. After addressing two machines the
-/// machine is left empty.
+/// repo. The person's own client reaches its own machines directly (operator, 2026-12-11,
+/// #384), but neither is online, so each run is refused and nothing executes. After addressing
+/// two machines the machine is left empty.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_execution() {
     use serde_json::json;
@@ -54,7 +55,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
         .put_settings(&Actor::human("jesse"), &settings)
         .unwrap();
 
-    // Routing is known, but this provisional client's unbound identity may not run.
+    // Routing is known; the machine is enrolled but offline, so nothing runs.
     let ran = hub
         .call(
             &mut person,
@@ -65,7 +66,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
     assert!(refused(&ran), "{ran}");
     assert_eq!(
         devagotchi_mcp::outputs::payload_of(&ran)["code"],
-        "not_granted",
+        "broker_offline",
         "{ran}"
     );
     let first = devagotchi_mcp::outputs::payload_of(
@@ -115,7 +116,7 @@ async fn a_ticket_after_a_refused_run_keeps_routing_context_without_claiming_exe
     assert!(refused(&ran), "{ran}");
     assert_eq!(
         devagotchi_mcp::outputs::payload_of(&ran)["code"],
-        "not_granted",
+        "broker_offline",
         "{ran}"
     );
     let second = devagotchi_mcp::outputs::payload_of(

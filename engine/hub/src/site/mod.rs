@@ -67,7 +67,7 @@ mod load;
 mod markdown;
 pub(crate) mod model;
 pub mod offers;
-mod plans;
+pub mod plans;
 pub(crate) mod projects_copy;
 pub(crate) mod pwa;
 mod style;
@@ -89,8 +89,8 @@ pub use assets::Asset;
 use load::builtin_files;
 pub use markdown::Page;
 pub use model::{
-    Action, Band, Front, Item, Landing, Limit, Messages, Plan, SignUp, SiteFile, Step, Variants,
-    safe_href,
+    Action, Band, Front, Item, LIMIT_KEYS, Landing, Limit, Messages, Plan, SignUp, SiteFile, Step,
+    Unlimited, Variants, safe_href,
 };
 pub use plans::Cap;
 pub use text::Ctx;
@@ -121,6 +121,7 @@ const TEXT_FILES: [&str; 12] = [
 const MAX_TEXT_BYTES: u64 = 1024 * 1024;
 
 /// A loaded, checked site.
+#[derive(Clone)]
 pub struct Site {
     /// Where it was read from; `None` for the built-in default.
     pub dir: Option<PathBuf>,

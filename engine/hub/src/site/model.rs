@@ -249,7 +249,7 @@ pub struct Mcp {
 /// plan to (`tenancy/access/`). `limits` names only what the hub counts and enforces
 /// ([`LIMIT_KEYS`]); a limit a plan leaves out is the hub config's (`account_boards.
 /// free_limit`, the machine quota, `tenancy.unsecured`).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Plan {
     pub id: String,
@@ -276,14 +276,14 @@ pub const LIMIT_KEYS: [&str; 4] = ["projects", "machines", "clients", "usernames
 /// Limits an earlier site worded but no plan sets now (uncounted): accepted, never drawn.
 const RETIRED_LIMIT_WORDS: [&str; 1] = ["idle_days"];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
 #[serde(untagged)]
 pub enum Limit {
     Count(u32),
     Word(Unlimited),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Unlimited {
     Unlimited,
@@ -394,32 +394,7 @@ impl SiteFile {
         if self.mcp.instructions.trim().is_empty() || self.mcp.instructions.len() > 16 * 1024 {
             return bad("mcp.instructions", "1 byte to 16 KiB");
         }
-        let mut ids = BTreeSet::new();
-        if self.plans.iter().filter(|plan| plan.default).count() > 1 {
-            return bad("plans", "at most one plan is marked \"default\": true");
-        }
-        for plan in &self.plans {
-            if !valid_key(&plan.id) || !ids.insert(plan.id.as_str()) {
-                return bad(&format!("plans {}", plan.id), "ids are unique, [a-z0-9_-]");
-            }
-            if plan.name.trim().is_empty() || plan.price.trim().is_empty() {
-                return bad(&format!("plans {}", plan.id), "a name and a price");
-            }
-            for key in plan.limits.keys() {
-                if !LIMIT_KEYS.contains(&key.as_str()) {
-                    return bad(
-                        &format!("plans {}.limits.{key}", plan.id),
-                        &format!(
-                            "the hub enforces only {}; a plan names no limit it does not count",
-                            LIMIT_KEYS.join(", ")
-                        ),
-                    );
-                }
-            }
-            if let Some(cta) = &plan.cta {
-                cta.check(&format!("site.json plans {}.cta", plan.id))?;
-            }
-        }
+        super::plans::check_plans(&self.plans)?;
         for service in &self.services {
             if service.name.trim().is_empty() {
                 return bad("services", "each has a name");
@@ -555,7 +530,7 @@ pub struct Hero {
 }
 
 /// A link that looks like a button.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Action {
     pub label: String,
@@ -565,7 +540,7 @@ pub struct Action {
 }
 
 impl Action {
-    fn check(&self, what: &str) -> Result<(), String> {
+    pub(super) fn check(&self, what: &str) -> Result<(), String> {
         if self.label.trim().is_empty() {
             return Err(format!("{what}: a label"));
         }
@@ -887,6 +862,9 @@ pub struct Messages {
     pub address: crate::tenancy::hosts::AddressCopy,
     /// The operator page (`tenancy/web/operator.rs`).
     pub operator: OperatorCopy,
+    /// Staff roles' words (`tenancy/web/roles.rs`), built in unless the site says them.
+    #[serde(default)]
+    pub roles: crate::tenancy::model::RolesCopy,
     /// The operator's analytics page (`ops/web/analytics.rs`).
     pub analytics: AnalyticsCopy,
     /// The operator's usage page (`ops/web/usage.rs`, `ops/analytics/model.rs`).
@@ -907,39 +885,6 @@ pub struct Messages {
     /// The app's Go to sheet (`web/pages.rs`, `assets/app.js`).
     #[serde(default)]
     pub focus: FocusCopy,
-}
-
-/// The words of the ticket page's "Assign to an agent": the field, its suggestions' heading,
-/// the button, what the page says after, and the note the agent receives.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields, default)]
-pub struct DelegateCopy {
-    pub label: String,
-    pub hint: String,
-    pub button: String,
-    pub done: String,
-    pub note: String,
-    pub invalid: String,
-}
-
-impl Default for DelegateCopy {
-    fn default() -> Self {
-        let s = |text: &str| text.to_string();
-        Self {
-            label: s("Assign to an agent"),
-            hint: s("claude, codex, grok, or your agent's name"),
-            button: s("Assign"),
-            done: s(
-                "Assigned. The agent is told on its next call, and at once if it has a webhook.",
-            ),
-            note: s(
-                "This ticket is assigned to you. Claim it with board_claim when you take it on.",
-            ),
-            invalid: s(
-                "An agent's name is lowercase letters, digits and dashes, like codex or my-agent.",
-            ),
-        }
-    }
 }
 
 /// The words of the app's Go to sheet: its button, title and the places it lists. Its sections
@@ -1227,9 +1172,6 @@ impl Default for OrgsCopy {
     }
 }
 
-/// The phone control app's words (`web/app/`), every one of them: the tab bar, the install
-/// banner, the home page's cards and the offline page.
-
 /// The sign-in page's words (`identity/web/sign_in.rs`): Google, or an email and a password.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, default)]
@@ -1239,6 +1181,8 @@ pub struct SignInMessages {
     pub tab_in: String,
     pub tab_up: String,
     pub email: String,
+    /// The sign-in tab's field, which takes a username too (launch L12).
+    pub email_or_username: String,
     pub password: String,
     pub submit_in: String,
     pub submit_up: String,
@@ -1267,11 +1211,12 @@ impl Default for SignInMessages {
             tab_in: s("Sign in"),
             tab_up: s("Sign up"),
             email: s("Email"),
+            email_or_username: s("Email or username"),
             password: s("Password"),
             submit_in: s("Sign in"),
             submit_up: s("Create account"),
             forgot: s("Forgot password?"),
-            wrong: s("Email or password is wrong."),
+            wrong: s("Email, username or password is wrong."),
             taken: s("That email already has an account. Sign in instead."),
             short: s("Use at least {n} characters."),
             slow_down: s("Too many tries. Wait a few minutes."),

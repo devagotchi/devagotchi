@@ -258,7 +258,8 @@ def main() -> int:
             page.click("#passkey-register")
             page.wait_for_url(f"{url}/account", timeout=15_000)
             assert "You own this hub" in page.inner_text("main")
-            assert page.locator("a[href='/operator']").count() == 1, "the account page leads there"
+            # The account page leads the operator to the operator console (ui/src/routes/(app)/tenancy/).
+            assert page.locator("a[href='/tenancy/customers']").count() == 1, "the account page leads there"
             print("PASS the operator signed in with a passkey")
 
             # 2. A person connects an AI client, and waits.
@@ -277,6 +278,25 @@ def main() -> int:
             assert call(f"{url}/operator", headers={"Cookie": person.cookie})[0] == 404
             assert call(f"{url}/operator")[0] == 404
             print("PASS the person waits, and the operator page is a 404 to them")
+
+            # 2b. The operator console in the app, with JavaScript: the operator sees the person
+            # waiting and the Operator entry in the navigation; the person sees neither.
+            page = signing.new_page()
+            page.goto(f"{url}/tenancy/customers")
+            page.wait_for_selector(f"text={tenant}", timeout=15_000)
+            text = page.inner_text("body")
+            assert "Every customer, those waiting first" in text and "Waiting" in text, text
+            assert page.get_by_role("link", name="Operator").count() == 1, "the navigation shows the console"
+            assert page.get_by_role("button", name=f"Let {tenant} in").count() == 1, text
+            theirs = browser.new_context()
+            theirs.add_cookies([{"name": c.split("=", 1)[0], "value": c.split("=", 1)[1], "url": url}
+                                for c in person.cookie.split("; ") if "=" in c])
+            mine = theirs.new_page()
+            mine.goto(f"{url}/tenancy/customers")
+            mine.wait_for_selector("text=Not here", timeout=15_000)
+            assert mine.get_by_role("link", name="Operator").count() == 0, "a customer sees no console"
+            assert tenant not in mine.inner_text("body")
+            print("PASS the console shows the operator who waits, and nothing to the person")
 
             # 3. The operator's page, with JavaScript off, on a screen narrower than its
             # tables (they scroll in their box): let them in on the Pro plan.

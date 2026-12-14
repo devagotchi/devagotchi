@@ -307,37 +307,9 @@ impl Accounts {
                 )
                 .into());
             }
-            sqlx::query("INSERT INTO tenancy_tenants (id, created_at) VALUES ($1, $2)")
-                .bind(&fresh_tenant)
-                .bind(secs(now))
-                .execute(&mut *connection)
+            // The one door a stranger's tenant is made through (`tenancy/store.rs`).
+            self.make_tenant_in(connection, &fresh_tenant, &proven.provider, now)
                 .await?;
-            self.store.scope(connection, &fresh_tenant).await?;
-            crate::tenancy::hosts::store::assign_random_in(
-                connection,
-                &fresh_tenant,
-                &self.tenancy.domains,
-                &self.site().names,
-                now,
-            )
-            .await?;
-            tenants::record_in(
-                connection,
-                &fresh_tenant,
-                "hub",
-                "tenant.created",
-                &proven.provider,
-                now,
-            )
-            .await?;
-            crate::tenancy::access::begin_in(
-                connection,
-                &fresh_tenant,
-                &self.site(),
-                self.counting,
-                now,
-            )
-            .await?;
             create_in(
                 &self.store,
                 connection,
@@ -405,11 +377,55 @@ impl Accounts {
                 .into());
             }
             insert_identity(connection, &holder, proven, self.counting, now).await?;
+            let name = self.fill_blanks(connection, &holder, proven, now).await?;
             Ok(Account {
                 provisional: false,
+                name,
                 ..holder
             })
         })
+    }
+
+    /// What a sign-in linked to `holder` fills in that it lacks (operator, 2026-12-12: "or obtain
+    /// all of that via google auth"): its name while it has none ([`UNNAMED`], or a claim's
+    /// default), and its address while it has none, verified when the provider verified it. The
+    /// name it has after.
+    async fn fill_blanks(
+        &self,
+        connection: &mut sqlx::AnyConnection,
+        holder: &Account,
+        proven: &Proven,
+        now: u64,
+    ) -> Result<String, sqlx::Error> {
+        let blank = holder.name == UNNAMED || holder.name == super::claim::DEFAULT_NAME;
+        let given = proven
+            .name
+            .as_deref()
+            .and_then(|name| self.check_name(&holder.id, name.trim()).ok())
+            .filter(|name| !name.is_empty());
+        let name = match (blank, given) {
+            (true, Some(given)) => {
+                sqlx::query("UPDATE auth_accounts SET name = $1 WHERE id = $2")
+                    .bind(given)
+                    .bind(&holder.id)
+                    .execute(&mut *connection)
+                    .await?;
+                given.to_string()
+            }
+            _ => holder.name.clone(),
+        };
+        if let Some(email) = proven.verified_email.as_deref() {
+            sqlx::query(
+                "UPDATE auth_accounts SET email = $1, email_verified_at = $2
+                 WHERE id = $3 AND email IS NULL",
+            )
+            .bind(email)
+            .bind(secs(now))
+            .bind(&holder.id)
+            .execute(&mut *connection)
+            .await?;
+        }
+        Ok(name)
     }
 
     /// The account a proven sign-in is linked to, if any.

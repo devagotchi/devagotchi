@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting for you</title>
+<style>/*{{STYLE}}*/
+.what { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.where { margin: 0; color: var(--muted); font-size: 12.5px; }
+.pulse { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.pulse::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--glow); animation: beat 1.8s ease-in-out infinite; }
+@keyframes beat { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .pulse::before { animation: none; } }
+</style>
+</head>
+<body>
+<main class="card rise">
+  <header class="head">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="12" y="4" width="24" height="40" rx="6" fill="#a8370b"/>
+      <rect x="15" y="9" width="18" height="26" rx="2" fill="#f5e7e2"/>
+      <circle cx="24" cy="39" r="2" fill="#f5e7e2"/>
+      <path d="M19 22l4 4 7-8" fill="none" stroke="#2f674e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="36" cy="8" r="4" fill="#c5ef5d"/>
+    </svg>
+    <div>
+      <h1>Waiting for you</h1>
+      <p class="pulse">Only you can answer this</p>
+    </div>
+  </header>
+  <p class="what" id="what">Your AI asked you something.</p>
+  <p class="where">Answer it once: here, on your phone or from the email. It leaves every list when you do.</p>
+  <div class="row"><button class="action" id="open" type="button">Open to answer</button></div>
+</main>
+<script>/*{{BRIDGE}}*/
+const HUB = /*{{HUB}}*/"";
+let page = `${HUB}/asks`;
+// The ask's own page, as the tool answered it: an approval's url, an input request's next, or
+// the list of everything waiting.
+function draw(answer) {
+  answer = answer || {};
+  const result = answer.result || {};
+  const link = answer.url || answer.next || result.url || answer.page;
+  if (typeof link === "string" && link) page = link.startsWith("http") ? link : `${HUB}${link}`;
+  const said = answer.title || answer.message || (answer.approval && answer.approval.title) || (result.requests && result.requests[0] && result.requests[0].reason);
+  if (said) document.getElementById("what").textContent = said;
+}
+document.getElementById("open").addEventListener("click", () => card.open(page));
+card.start(draw);
+</script>
+</body>
+</html>

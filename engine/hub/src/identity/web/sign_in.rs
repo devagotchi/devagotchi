@@ -103,7 +103,7 @@ pub fn page(
     let body = format!(
         "<h1>{title}</h1>{ways}{tabs}{notice}\
 <form method=\"post\" action=\"{action}\"><input type=\"hidden\" name=\"return_to\" value=\"{to}\">\
-<label>{email} <input type=\"email\" name=\"email\" required autocomplete=\"email\" maxlength=\"254\"></label>\
+<label>{email} <input type=\"{kind}\" name=\"email\" required autocomplete=\"{id}\" maxlength=\"254\"></label>\
 <label>{password} <input type=\"password\" name=\"password\" required autocomplete=\"{complete}\"></label>\
 <p class=\"actions\"><button class=\"button primary\" type=\"submit\">{submit}</button></p></form>\
 {forgot}",
@@ -114,7 +114,20 @@ pub fn page(
         tabs = tabs,
         notice = notice.unwrap_or_default(),
         to = e(return_to),
-        email = e(&words.email),
+        email = e(match tab {
+            Tab::In => &words.email_or_username,
+            Tab::Up => &words.email,
+        }),
+        kind = if matches!(tab, Tab::In) {
+            "text"
+        } else {
+            "email"
+        },
+        id = if matches!(tab, Tab::In) {
+            "username"
+        } else {
+            "email"
+        },
         password = e(&words.password),
         submit = e(submit),
         forgot = if allow_signup || hub.providers.email.get().is_some() {
@@ -149,11 +162,11 @@ pub(crate) fn password_form(hub: &HubSignIn, return_to: &str) -> String {
     };
     format!(
         "<form method=\"post\" action=\"/auth/password\"><input type=\"hidden\" name=\"return_to\" value=\"{}\">\
-<label>{} <input type=\"email\" name=\"email\" required autocomplete=\"email\" maxlength=\"254\"></label>\
+<label>{} <input type=\"text\" name=\"email\" required autocomplete=\"username\" maxlength=\"254\"></label>\
 <label>{} <input type=\"password\" name=\"password\" required autocomplete=\"current-password\"></label>\
 <p class=\"actions\"><button class=\"button\" type=\"submit\">{}</button></p></form>{}",
         pages::escape(return_to),
-        pages::escape(&words.email),
+        pages::escape(&words.email_or_username),
         pages::escape(&words.password),
         pages::escape(&words.submit_in),
         forgot

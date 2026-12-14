@@ -90,6 +90,19 @@ impl Hub {
         // is one `ok`, whichever doors it went through.
         let (place, target) = Connections::line(&call.service, &call.name);
         let action = CONNECTIONS_ADD.audit_name();
+        if let (Ok(ConnectionAddAnswer::Asked(asked)), Some(push), true) =
+            (&result, &self.push, call.request.trim().is_empty())
+        {
+            let asker = subject
+                .client
+                .clone()
+                .unwrap_or_else(|| "An AI".to_string());
+            let person = subject.id.clone();
+            push.announce(
+                vec![person],
+                serde_json::json!({ "title": "Your AI needs something from you", "body": format!("{asker}: {}", asked.message), "url": asked.next, "tag": asked.request }),
+            );
+        }
         let outcome = match &result {
             Ok(ConnectionAddAnswer::Asked(_)) => Some("needs_input"),
             Ok(ConnectionAddAnswer::Added(_)) if !call.request.trim().is_empty() => {

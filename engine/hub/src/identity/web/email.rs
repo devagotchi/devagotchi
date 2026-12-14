@@ -202,7 +202,12 @@ it, tell whoever operates the hub. Nothing in this email does anything.\n"
         self.send_text(to, &subject, &body).await
     }
 
-    async fn send_text(&self, to: &str, subject: &str, body: &str) -> Result<(), String> {
+    pub(crate) async fn send_text(
+        &self,
+        to: &str,
+        subject: &str,
+        body: &str,
+    ) -> Result<(), String> {
         let sent = mail::send(
             &self.server,
             self.password.as_deref(),

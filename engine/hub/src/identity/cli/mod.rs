@@ -62,6 +62,46 @@ pub(crate) fn parse_owner(args: Vec<OsString>) -> BridgeResult<Command> {
     }
 }
 
+/// `hub role-link --state-dir ABS --config ABS [--role operator|staff]`: operator unless named.
+pub(crate) fn parse_role_link(args: Vec<OsString>) -> BridgeResult<Command> {
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        return Ok(Command::Help);
+    }
+    let (mut state, mut config, mut role) = (None, None, None);
+    let mut iter = args.into_iter();
+    while let Some(flag) = iter.next() {
+        let value = iter
+            .next()
+            .ok_or_else(|| BridgeError::new("invalid_cli", "flag without a value"))?;
+        match flag.to_str() {
+            Some("--state-dir") if state.is_none() => state = Some(PathBuf::from(value)),
+            Some("--config") if config.is_none() => config = Some(PathBuf::from(value)),
+            Some("--role") if role.is_none() => {
+                role = Some(
+                    crate::identity::accounts::roles::Role::parse(&value.to_string_lossy())
+                        .ok_or_else(|| {
+                            BridgeError::new("invalid_cli", "--role is operator or staff")
+                        })?,
+                );
+            }
+            _ => return Err(BridgeError::new("invalid_cli", "unexpected flag")),
+        }
+    }
+    match (state, config) {
+        (Some(state), Some(config)) if state.is_absolute() && config.is_absolute() => {
+            Ok(Command::RoleLink {
+                state,
+                config,
+                role: role.unwrap_or(crate::identity::accounts::roles::Role::Operator),
+            })
+        }
+        _ => Err(BridgeError::new(
+            "invalid_cli",
+            "role-link needs --state-dir ABS_PATH --config ABS_JSON",
+        )),
+    }
+}
+
 /// `hub set-password`: which account, which login address, and where the hub keeps them.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct SetPassword {
