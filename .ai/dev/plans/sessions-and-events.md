@@ -50,7 +50,7 @@ Read 2026-12-14 at main `67f98813`.
 
 | Milestone | What | Where it lives | Acceptance | State |
 |---|---|---|---|---|
-| E1 | **The stream**: `account_events` (migration, tenant RLS, a cursor `seq`), the catalog of kinds and their words, the writer (in the change's own transaction where it can be), `events_list` from a cursor | `engine/hub/src/events/`, a migration | Postgres tests: append, read from a cursor, never another tenant's; the catalog's words for each kind | next |
+| E1 | **The stream**: `events_stream` (migration 0059, tenant row-level security, a global `seq` for cursors, a `NOTIFY` on `devagotchi_events` per insert); the catalog of kinds and their words (`events::model::Kind`); `Events::append_for` (its tenant found from the account) and `store::append_in` for producers already in a transaction; `events_list` after a cursor. Its first producer is the one the request named: an operation reaching a final state, seen through a machine's link (`machines::link::calls::jobs_saw`), appends "Machine dabo responded: exit 0" to the machine owner's stream | `engine/hub/src/events/` (scaffolded by `bebop new domain` and `bebop new endpoint`), `migrations/0059_events_stream.sql`, `machines/link/calls.rs` | catalog test; Postgres test: each account reads its own events from its cursor and never another's, even under the other's tenant | done |
 | E2 | **The producers**: a machine came online, went offline, responded (an operation settled); an ask is waiting or was answered; an AI app connected or ended | each owner (`machines/link/presence`, the broker's settle path, `input::asks`, `identity/apps`) | each producer's test writes one event, in words from the catalog | after E1 |
 | E3 | **Live**: `events_stream` (server-sent events, woken by Postgres `NOTIFY`); Home's activity and the phone app's feed read the stream, not their own polls | `engine/hub/src/events/http.rs`, `ui/src/routes/(app)/home/`, the phone app | an event appears on Home and the phone within a second, in the catalog's words | after E2 |
 | E4 | **The plugin**: an MCP notification on the account's open sessions for the kinds its switches allow, and `events_since` (a cursor) to catch up | `engine/hub/src/mcp/`, `identity::model::TOOLS` | a connected AI app is told "Machine dabo responded" the moment the dashboard is | after E3 |
@@ -77,4 +77,4 @@ Read 2026-12-14 at main `67f98813`.
 
 ## Delivery
 
-**DELIVERY INCOMPLETE: E1 next.**
+**DELIVERY INCOMPLETE: E1 done; E2 (the other producers) next.**

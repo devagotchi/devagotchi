@@ -122,6 +122,12 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::RoleLinkMade>()
                 .register::<tenancy::RoleRemoveIn>())
         }
+        "events" => {
+            use devagotchi_hub::api::models::events;
+            Ok(Registry::default()
+                .register::<events::EventsListQuery>()
+                .register::<events::EventsListAnswer>())
+        }
         other => Err(format!(
             "the hub lists the domain `{other}`, but devtool/api-codegen/src/domains.rs has no \
              types for it: add a line registering its model's wire types"

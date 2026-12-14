@@ -180,8 +180,19 @@ impl Links {
             .ok()
             .and_then(|v| v.as_str().map(str::to_string))
             .unwrap_or_default();
+        let finished = |state: &str| {
+            matches!(
+                state,
+                "succeeded" | "failed" | "cancelled" | "timed_out" | "interrupted"
+            )
+        };
         let mut jobs = self.jobs.lock().expect("jobs");
         let kept = jobs.entry(device.to_string()).or_default();
+        let known = kept.iter().find(|j| j.operation_id == view.operation_id);
+        let was_finished = known.is_some_and(|job| finished(&job.state));
+        if finished(&state) && !was_finished && (known.is_some() || start.is_some()) {
+            self.responded(device, &state, view.exit_code);
+        }
         if let Some(job) = kept
             .iter_mut()
             .find(|j| j.operation_id == view.operation_id)
@@ -198,6 +209,39 @@ impl Links {
             });
             kept.truncate(RECENT_JOBS);
         }
+    }
+
+    /// "Machine dabo responded" on its owner's stream (ADR 0008): an operation of `device`
+    /// finished, seen for the first time. In the background, so the link never waits on it.
+    fn responded(&self, device: &str, state: &str, exit_code: Option<i32>) {
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else {
+            return;
+        };
+        let devices = self.devices.clone();
+        let device = device.to_string();
+        let detail = match (state, exit_code) {
+            ("succeeded", Some(code)) => format!("exit {code}"),
+            ("failed", Some(code)) => format!("failed, exit {code}"),
+            (state, _) => state.replace('_', " "),
+        };
+        runtime.spawn(async move {
+            let Ok(Some(found)) = devices.get(&device).await else {
+                return;
+            };
+            let Some(owner) = found.owner else {
+                return;
+            };
+            let happened = crate::events::model::Happened {
+                kind: crate::events::model::Kind::MachineResponded,
+                subject: &found.name,
+                detail: Some(&detail),
+                link: Some("/home"),
+            };
+            let events = crate::events::service::Events::new(devices.store.clone());
+            if let Err(error) = events.append_for(&owner, &happened).await {
+                eprintln!("devagotchi hub: events: {}", error.message);
+            }
+        });
     }
 
     /// `device`'s recent routed operations, newest first.
