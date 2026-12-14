@@ -23,8 +23,14 @@
     (`tests/compose_join_access.py`) get through it.
   - The Devagotchi plugin was not installed in the operator's Claude Code; it now is (user scope,
     `hub_url` https://app.devagotchi.com, `plugin:devagotchi:devagotchi`, needs sign-in).
-- PR: increment 385 (A1 to A4); later increments for A6, A7
-- Branch / baseline: `increment-385/ai-identity` from `main`
+- PR: increment 385 merges this plan (absorbed 2026-12-13); A1 to A4 in later increments, then A6, A7
+- Since written (reconciled 2026-12-13):
+  - #384: the person's own approved AI app acts as them on the machines their own account added,
+    with no agent, grant or sandbox policy to set up.
+  - #401: Claude, through app.devagotchi.com, used every Desktop Commander tool's counterpart on
+    the operator's own machine ([docs/parity/desktop-commander.md](../../../docs/parity/desktop-commander.md)).
+  - So A5's outcome holds, by that route. A2 to A4 remain for what #384 leaves to grants: shared
+    machines, other people's machines, and a standing baseline an identity carries.
 - Objective: a person connects Claude (or Muse, Grok, Codex/ChatGPT, a custom OpenAI client) and
   in the same approval gives it an identity and a baseline of what it may do, for 1, 8 or 24
   hours or 30, 60 or a chosen number of days; Claude then works on their machines with nothing
@@ -41,7 +47,7 @@
 | A2 | The AI identity: approving a connection creates (or reuses) the account's registered agent for that client (`claude`, `muse`, `grok`, `codex`, `chatgpt`, or a name for a custom client) and binds the OAuth client to it, in the approval's own transaction; the Apps page gives an existing connection one | A1 | identity tests: after approve, `whoami` names `@agent:<account>:claude` and `run` no longer refuses `not_granted` | not started |
 | A3 | Templates: a baseline per client (Claude, Meta Muse, Grok, Codex/ChatGPT, custom/OpenAI): what it may do (run commands, read and write files in its workspace; reach the network or the whole disk only when chosen), shown in plain words on the approval screen, each line one the person can turn off | A2 | the templates as data with tests that each names only catalog capabilities; the screen's stories and tests | not started |
 | A4 | The baseline applied: standing grants on each of the person's machines, machines added later included, until the session ends; where a machine has no sandbox, one plain sentence and a checkbox on the same screen take the place of the API-only sandbox policy | A3 | e2e: the journey connects Claude through the guided screen alone and `run` answers, with no scripted agent forms (`compose_join_access.register` retired from it) | not started |
-| A5 | The operator's proof: Claude Code with the plugin, signed in to app.devagotchi.com, runs a command and writes a file on their machine with nothing but sign-in and the one approval | A4 deployed | the operator's run, recorded here | not started |
+| A5 | The operator's proof: Claude Code with the plugin, signed in to app.devagotchi.com, runs a command and writes a file on their machine with nothing but sign-in and the one approval | #384 | `hostname` and a file round trip on dabo (2026-12-11), then the whole parity run (#401) | done, by #384's route |
 | A6 | The pushed certificate: the plugin receives a client certificate bound to the AI identity, renewed by the hub, so the connection is the identity's own and not only a bearer token | A2 | a design note first (what the client presents, where it is kept, how it is revoked) | later |
 | A7 | The private network: from HTTPS to a tailnet-like intranet; a page that sets up Cloudflare Tunnel, Tailscale, or Devagotchi itself as the host | A6 | a design note first | later |
 
@@ -59,4 +65,4 @@ journey for A4; the operator's run for A5.
 
 ## Delivery
 
-Implementation: not started. **DELIVERY INCOMPLETE: NOT STARTED**
+Implementation: A5 done by #384's route; A1 to A4, A6, A7 not started. **DELIVERY INCOMPLETE**
