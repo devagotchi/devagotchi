@@ -52,6 +52,13 @@ PR's merge, cloud CI passes). Core merges first; the cloud pin follows.
 | M2g | Organisations: `orgs`, `web::orgs` | none beyond M2c | cloud's organisation tests | after the working alpha |
 | M2h | Machine tags, the tenant parts of `offers`, and migrations `0007`, `0008`, `0012`, `0017` and tenancy's later ones | extension migrations run after core's | cloud starts on an empty database and on an existing one | after the working alpha |
 
+R4c's work in progress, before this plan replaced it: a compile-time `hosted` cargo feature,
+with `tenancy.mode multi` refused in a build without it. It is kept at the tag
+`archive/increment-375-hosted-cut` (commit c88b10a4); the branch was retired on 2026-12-13.
+
+It cannot ship as it stands, because the cloud image runs core's own binary, so the hosted
+server would refuse to start. M2c's runtime seam (`Extensions`) replaces it.
+
 ## Risks
 
 - Core's CI starts hosted hubs from the core binary: eight browser scripts

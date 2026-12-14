@@ -20,6 +20,8 @@ the one-user edition there is ordered in [the one-user edition](one-user-edition
 
 Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [home](home-dashboard.md), the person's dashboard, guided; [its overview](operator-overview.md); [launch](launch-ui.md), the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay.
 
+Active: [Claude works on the first try: an AI identity at connect](ai-identity-at-connect.md) (session lengths, an identity per AI, templates; A5 done by #384).
+
 Active: [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md)
 ([ADR 0006](../../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md), proposed 2026-12-07);
 [the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
