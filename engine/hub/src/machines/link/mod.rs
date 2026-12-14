@@ -163,6 +163,9 @@ pub struct Job {
     /// The operation's state as the broker last answered it (`running`, `succeeded`, …).
     pub state: String,
     pub exit_code: Option<i32>,
+    /// The AI client and session that started it, when a tool call did: what its
+    /// `machine.responded` event is credited to, whichever call sees it finish.
+    pub by: Option<crate::events::model::Acting>,
 }
 
 /// What asking a machine to update came to.

@@ -96,10 +96,19 @@ impl ServerHandler for Hub {
             .as_ref()
             .is_some_and(|subject| self.audit.diagnostics.dev_stats_on(&subject.id));
         let traced = devagotchi_diagnostics::trace::Call::new(debug);
+        // Whatever the call causes on the account's stream is credited to this client and
+        // session (`events::service::acting`, ADR 0008).
+        let acting = crate::events::model::Acting {
+            session: session.clone(),
+            client: subject.as_ref().and_then(|subject| subject.client.clone()),
+        };
         // The call's own audit line names it, so its arguments and output are kept by it.
         let (raw, line) = devagotchi_diagnostics::trace::scope(
             traced.clone(),
-            crate::ops::audit::details::watching(router.call(call)),
+            crate::ops::audit::details::watching(crate::events::service::acting(
+                acting,
+                router.call(call),
+            )),
         )
         .await;
         if devagotchi_mcp::arguments::refused_arguments(known, &raw).is_some()

@@ -190,8 +190,21 @@ impl Links {
         let kept = jobs.entry(device.to_string()).or_default();
         let known = kept.iter().find(|j| j.operation_id == view.operation_id);
         let was_finished = known.is_some_and(|job| finished(&job.state));
+        // Who started it: kept with the job, else the call that is starting it now.
+        let by = match known {
+            Some(job) => job.by.clone(),
+            None => start
+                .as_ref()
+                .and_then(|_| crate::events::service::acting_now()),
+        };
         if finished(&state) && !was_finished && (known.is_some() || start.is_some()) {
-            self.responded(device, &state, view.exit_code);
+            self.responded(
+                device,
+                &view.operation_id,
+                &state,
+                view.exit_code,
+                by.clone(),
+            );
         }
         if let Some(job) = kept
             .iter_mut()
@@ -206,24 +219,32 @@ impl Links {
                 command,
                 state,
                 exit_code: view.exit_code,
+                by,
             });
             kept.truncate(RECENT_JOBS);
         }
     }
 
-    /// "Machine dabo responded" on its owner's stream (ADR 0008): an operation of `device`
-    /// finished, seen for the first time. In the background, so the link never waits on it.
-    fn responded(&self, device: &str, state: &str, exit_code: Option<i32>) {
+    /// "Machine dabo responded" on its owner's stream (ADR 0008): operation `operation` of
+    /// `device` finished, seen for the first time, credited to the AI client and session `by`
+    /// that started it. In the background, so the link never waits on it.
+    fn responded(
+        &self,
+        device: &str,
+        operation: &str,
+        state: &str,
+        exit_code: Option<i32>,
+        by: Option<crate::events::model::Acting>,
+    ) {
+        use crate::events::model::{ActorKind, Happened, Kind, Named};
         let Ok(runtime) = tokio::runtime::Handle::try_current() else {
             return;
         };
         let devices = self.devices.clone();
         let device = device.to_string();
-        let detail = match (state, exit_code) {
-            ("succeeded", Some(code)) => format!("exit {code}"),
-            ("failed", Some(code)) => format!("failed, exit {code}"),
-            (state, _) => state.replace('_', " "),
-        };
+        let facts = serde_json::json!({
+            "operation": operation, "state": state, "exit_code": exit_code,
+        });
         runtime.spawn(async move {
             let Ok(Some(found)) = devices.get(&device).await else {
                 return;
@@ -231,10 +252,17 @@ impl Links {
             let Some(owner) = found.owner else {
                 return;
             };
-            let happened = crate::events::model::Happened {
-                kind: crate::events::model::Kind::MachineResponded,
-                subject: &found.name,
-                detail: Some(&detail),
+            let machine = Named {
+                id: &found.name,
+                name: &found.name,
+            };
+            let happened = Happened {
+                kind: Kind::MachineResponded,
+                actor_kind: ActorKind::Machine,
+                actor: machine,
+                subject: None,
+                acting: by.as_ref(),
+                facts,
                 link: Some("/home"),
             };
             let events = crate::events::service::Events::new(devices.store.clone());

@@ -8,12 +8,34 @@ export type Event = {
 	seq: number,
 	/**  Its kind's id (`machine.responded` …). */
 	kind: string,
-	subject: string,
-	/**  What happened, in the catalog's words. */
+	actor: EventActor,
+	subject: EventSubject | null,
+	/**  The MCP session it came through, as a label. */
+	session: string | null,
+	/**  The AI client it came through. */
+	client: string | null,
+	/**  The kind's own facts. */
+	facts: unknown,
+	/**  What happened, in the catalog's words, written as it is read. */
 	words: string,
 	link: string | null,
 	/**  When, in Unix seconds. */
 	at: number,
+};
+
+/**  Who acted, as the wire carries it. */
+export type EventActor = {
+	/**  `machine`, `person`, `ai` or `system`. */
+	kind: string,
+	id: string,
+	/**  Its name when it acted. */
+	name: string,
+};
+
+/**  What an event is about, as the wire carries it. */
+export type EventSubject = {
+	id: string,
+	name: string,
 };
 
 /**  `GET /api/v1/activity`: its answer, oldest first, and the cursor to read after next. */

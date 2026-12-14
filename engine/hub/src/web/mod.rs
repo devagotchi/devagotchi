@@ -71,9 +71,10 @@ pub(crate) fn from_this_hub(headers: &axum::http::HeaderMap, public_url: &str) -
 }
 
 /// Every web page's top bar says whether the browser is signed in: the account and a
-/// one-tap Sign out, or Sign in back to this page (`pages::Bar`). On a hub waiting to be
-/// claimed, nobody can sign in, so it offers nothing. The page is drawn with the hub's site
-/// (`pages::SITE`).
+/// one-tap Sign out, or Sign in back to this page (`pages::Bar`). On a one-owner hub waiting
+/// to be claimed, nobody can sign in, so it offers nothing; a hosted hub's customers sign in
+/// whether or not anyone has claimed running it yet (#393 made a hosted hub claimable). The
+/// page is drawn with the hub's site (`pages::SITE`).
 ///
 /// It also marks a request from the signed-in operator of a hosted hub (`OperatorVisit`),
 /// so the operator's own visits are not counted (`counted.rs`).
@@ -83,6 +84,7 @@ pub async fn bar(
     next: axum::middleware::Next,
 ) -> axum::response::Response {
     let unclaimed = match &state.passkeys {
+        Some(_) if state.hub.config.hosting().is_hosted() => false,
         Some(hub) => matches!(hub.claimable().await, Ok(true)),
         None => false,
     };

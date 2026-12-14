@@ -706,7 +706,7 @@ async fn link_with_a_wrong_password_links_nothing_and_signs_nobody_in() {
         assert!(set_cookie(&refused, "dg_session").is_none(), "no session");
         let (status, page) = Hosted::text(refused).await;
         assert_eq!(status, 400, "{page}");
-        assert!(page.contains("Email or password is wrong."), "{page}");
+        assert!(page.contains("That password is wrong."), "{page}");
         assert!(
             page.contains(">Keep separate<") && page.contains("Forgot password?"),
             "{page}"
