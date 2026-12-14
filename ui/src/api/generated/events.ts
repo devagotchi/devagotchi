@@ -16,7 +16,7 @@ export type Event = {
 	at: number,
 };
 
-/**  `GET /api/v1/events`: its answer, oldest first, and the cursor to read after next. */
+/**  `GET /api/v1/activity`: its answer, oldest first, and the cursor to read after next. */
 export type EventsListAnswer = {
 	events: Event[],
 	/**  The last `seq` in `events`, or the cursor asked for when there are none. */
@@ -24,7 +24,7 @@ export type EventsListAnswer = {
 };
 
 /**
- *  `GET /api/v1/events?after=&limit=`: the cursor to read after (the last `seq` read; 0 or none
+ *  `GET /api/v1/activity?after=&limit=`: the cursor to read after (the last `seq` read; 0 or none
  *  from the start) and how many at most (1 to 200, default 50).
  */
 export type EventsListQuery = {
@@ -32,11 +32,11 @@ export type EventsListQuery = {
 	limit: number | null,
 };
 
-/** `GET /api/v1/events` */
+/** `GET /api/v1/activity` */
 export const eventsList: Endpoint<EventsListQuery, EventsListAnswer> = {
   name: "events_list",
   method: "GET",
-  path: "/api/v1/events",
+  path: "/api/v1/activity",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "sessions-and-events.md E4: the plugin reads the stream through events_since" },
 };

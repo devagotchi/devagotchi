@@ -61,7 +61,8 @@ Read 2026-12-14 at main `67f98813`.
 
 ## Validation
 
-- Postgres tests for the stream, its cursor and its tenant boundary.
+- Increment 412 follows up [#408](https://github.com/devagotchi/devagotchi/pull/408). The signed-in account reads `GET /api/v1/activity`. AgenticFF serves board history at `GET /api/v1/events`.
+- Build the startup router for both tenancy modes without Postgres. With Postgres, read the account feed over HTTP from a cursor, check its tenant boundary, and exercise board history through its existing API tests.
 - Each producer's test.
 - UI check, lint, tests and build for each screen.
 - E8 is the operator's live run.
@@ -77,4 +78,6 @@ Read 2026-12-14 at main `67f98813`.
 
 ## Delivery
 
-**DELIVERY INCOMPLETE: E1 done; E2 (the other producers) next.**
+E1 reached main in #408. Its [Postgres CI job](https://github.com/devagotchi/devagotchi/actions/runs/49192449421/job/151330579173) reported the duplicate GET after merge. Increment 412 reproduces the panic with the old route. The new route passes the startup test in both tenancy modes, account and board isolation tests on disposable Postgres, and generated client verification.
+
+**DELIVERY INCOMPLETE. The route correction is local. E2 remains open.**

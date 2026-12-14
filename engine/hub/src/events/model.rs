@@ -89,7 +89,7 @@ pub struct Happened<'a> {
     pub link: Option<&'a str>,
 }
 
-/// `GET /api/v1/events?after=&limit=`: the cursor to read after (the last `seq` read; 0 or none
+/// `GET /api/v1/activity?after=&limit=`: the cursor to read after (the last `seq` read; 0 or none
 /// from the start) and how many at most (1 to 200, default 50).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
@@ -100,7 +100,7 @@ pub struct EventsListQuery {
     pub limit: Option<u32>,
 }
 
-/// `GET /api/v1/events`: its answer, oldest first, and the cursor to read after next.
+/// `GET /api/v1/activity`: its answer, oldest first, and the cursor to read after next.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct EventsListAnswer {

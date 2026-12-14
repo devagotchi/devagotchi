@@ -24,9 +24,10 @@ async fn state_for(
     }
     let config = Arc::new(HubConfig::parse(&value.to_string()).unwrap());
     config::prepare_state_dir(dir).unwrap();
+    let store = store::testing::postgres().await?.store;
     let accounts = if config.has_accounts() {
         Some(Arc::new(
-            identity::accounts::Accounts::open(store::testing::postgres().await?.store)
+            identity::accounts::Accounts::open(store.clone())
                 .await
                 .unwrap()
                 .with_tokens(config.token_config()),
@@ -37,20 +38,25 @@ async fn state_for(
     let passkeys = accounts.clone().and_then(|accounts| {
         crate::identity::web::passkeys::HubSignIn::new(config.clone(), accounts).map(Arc::new)
     });
-    let devices = machines::devices::test_registry().await?;
-    let audit = crate::ops::audit::test_audit().await?;
+    let verifier = Verifier::from_hub_config(&config, &store, accounts)
+        .await
+        .unwrap();
+    Some(router_state(config, store, verifier, passkeys))
+}
+
+fn router_state(
+    config: Arc<HubConfig>,
+    store: store::Store,
+    verifier: Verifier,
+    passkeys: Option<Arc<identity::web::passkeys::HubSignIn>>,
+) -> AppState {
+    let devices = Arc::new(Devices::new(store.clone()));
+    let audit = Arc::new(Audit::new(store.clone()));
     let links = Arc::new(Links::new(config.clone(), devices, audit.clone()));
-    let test_store = crate::store::testing::postgres().await?;
-    Some(AppState {
-        verifier: Arc::new(
-            Verifier::from_hub_config(&config, &test_store.store, accounts)
-                .await
-                .unwrap(),
-        ),
+    AppState {
+        verifier: Arc::new(verifier),
         hub: Hub {
-            boards: Arc::new(
-                agenticff::mcp::Boards::new(&config, test_store.store.clone()).unwrap(),
-            ),
+            boards: Arc::new(agenticff::mcp::Boards::new(&config, store).unwrap()),
             config,
             audit,
             links,
@@ -67,7 +73,27 @@ async fn state_for(
         issue_store: Arc::new(crate::agenticff::issue_lifecycle::IssueLifecycleStore::disabled()),
         web: None,
         passkeys,
-    })
+    }
+}
+
+/// Axum checks overlapping methods when the real router is assembled, before any request.
+#[tokio::test]
+async fn app_builds_without_overlapping_routes() {
+    for tenancy in ["single", "multi"] {
+        let value = serde_json::json!({
+            "listen": "127.0.0.1:1", "public_url": "http://127.0.0.1:9",
+            "auth": { "mode": "hub" }, "tenancy": { "mode": tenancy },
+            "brokers": [], "grants": []
+        });
+        let config = HubConfig::parse(&value.to_string()).unwrap();
+        let store = devagotchi_store::testing::closed_store().await;
+        let _router = app(router_state(
+            Arc::new(config),
+            store,
+            Verifier::Closed,
+            None,
+        ));
+    }
 }
 
 /// Every auth mode builds the router (axum panics on a path mounted twice) and mounts
