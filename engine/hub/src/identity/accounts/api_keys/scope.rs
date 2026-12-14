@@ -102,8 +102,10 @@ pub fn scope_for(tool: &str) -> Option<Scope> {
         "operation_input" | "operation_resize" | "operation_heartbeat" => Scope::MachinesRun,
         "kill_process" | "read_url" | "operation_hand_off" => Scope::MachinesRun,
         "set_config_value" => Scope::MachinesManage,
-        "machine_add" | "machine_update" | "workflow_list" | "workflow_start"
-        | "workflow_status" | "workflow_wait" | "workflow_cancel" => Scope::MachinesManage,
+        "machine_add" | "machine_update" | "ai_cli_install" | "workflow_list"
+        | "workflow_start" | "workflow_status" | "workflow_wait" | "workflow_cancel" => {
+            Scope::MachinesManage
+        }
         "read_file" | "read_multiple_files" | "read_image" => Scope::FilesRead,
         "list_directory" | "get_file_info" | "search_files" => Scope::FilesRead,
         "search_start" | "search_read" | "search_stop" | "search_list" => Scope::FilesRead,

@@ -81,6 +81,10 @@ pub const TOOLS: [(&str, &[(&[&str], &str)]); 8] = [
                 "Updates a machine to the hub's current build now, after its running jobs finish. Machines also update themselves within the hour.",
             ),
             (
+                &["ai_cli_install"],
+                "Installs Claude Code or Codex on one of your machines with its maker's own installer, only after you press Install.",
+            ),
+            (
                 &["whoami"],
                 "Who it is signed in as, and the boards it may use.",
             ),

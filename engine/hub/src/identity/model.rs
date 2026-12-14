@@ -224,6 +224,8 @@ pub const TOOLS: &[(&str, Needs)] = &[
     // machines.manage: machines, their broker settings, access, and outside services.
     ("machine_add", Switch(MachinesManage)),
     ("machine_update", Switch(MachinesManage)),
+    // It only asks the person, who presses Install themselves; the install itself is `run`.
+    ("ai_cli_install", Switch(MachinesManage)),
     ("machine_inspect", Switch(MachinesManage)),
     ("get_config", Switch(MachinesManage)),
     ("set_config_value", Switch(MachinesManage)),
