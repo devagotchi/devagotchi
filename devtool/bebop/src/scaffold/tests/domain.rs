@@ -1,14 +1,14 @@
 //! A new domain from the template: its files with its name and prefix, its `mod` line in name
-//! order before the attributes of the module after it, its prefix in rule 8 and its test, and
-//! a refusal, with nothing written, of a bad name or prefix, a domain or module that exists,
-//! a prefix that is taken and a missing anchor.
+//! order before the attributes of the module after it, its prefix in rule 8 and in the rule's
+//! list, and a refusal, with nothing written, of a bad name or prefix, a domain or module that
+//! exists, a prefix that is taken or overlaps one, and a missing anchor.
 
 use std::fs;
 
-use super::*;
+use crate::scaffold::*;
 
 const LIB: &str = "//! The hub.\n\npub mod api;\nmod catalog;\n#[cfg(test)]\nmod test_keys;\nmod web;\n\nfn main() {}\n";
-const TEST: &str = "/// Prefixes.\nconst DOMAIN_PREFIXES: &[(&str, &[&str])] = &[\n    (\"catalog\", &[\"catalog_\"]),\n];\n\nfn after() {}\n";
+const PREFIXES: &str = "id = \"naming.table-prefix\"\n\n[check]\nengine = \"table_prefix\"\n\n[check.prefixes]\ncatalog = [\"catalog_\"]\nidentity = [\"auth_\", \"oauth_\"]\n\n[guidance]\nfix = \"x\"\n";
 const RULE: &str = "8. **Tables carry their domain.** catalog `catalog_`; input\n   `input_`. Postgres only: no SQLite twin (ADR 0001).\n";
 
 fn repo() -> tempfile::TempDir {
@@ -25,7 +25,7 @@ fn repo() -> tempfile::TempDir {
         );
     }
     put(&format!("{DOMAINS}/lib.rs"), LIB);
-    put(PREFIX_TEST, TEST);
+    put(PREFIX_RULE, PREFIXES);
     put(LAYOUT, RULE);
     dir
 }
@@ -55,8 +55,11 @@ fn a_new_domain_is_written_from_the_template_and_registered() {
         "after catalog, before test_keys and its attribute"
     );
     assert_eq!(
-        text(&dir, PREFIX_TEST),
-        TEST.replace("\n];", "\n    (\"shop_items\", &[\"shop_\"]),\n];")
+        text(&dir, PREFIX_RULE),
+        PREFIXES.replace(
+            "\"oauth_\"]\n\n",
+            "\"oauth_\"]\nshop_items = [\"shop_\"]\n\n"
+        )
     );
     assert_eq!(
         text(&dir, LAYOUT),
@@ -89,6 +92,14 @@ fn a_new_domain_refuses_what_it_cannot_write_straight_and_writes_nothing() {
         new_domain(dir.path(), "shop", "catalog").is_err(),
         "a prefix that is taken"
     );
+    assert!(
+        new_domain(dir.path(), "oauth_apps", "oauth_apps").is_err(),
+        "a prefix inside another domain's"
+    );
+    assert!(
+        new_domain(dir.path(), "identity", "who").is_err(),
+        "a domain the list has (its module line is not there yet)"
+    );
     fs::create_dir_all(dir.path().join(DOMAINS).join("orders")).unwrap();
     assert!(
         new_domain(dir.path(), "orders", "order").is_err(),
@@ -108,5 +119,9 @@ fn a_new_domain_refuses_what_it_cannot_write_straight_and_writes_nothing() {
         LIB,
         "lib.rs unchanged"
     );
-    assert_eq!(text(&dir, PREFIX_TEST), TEST, "the prefix test unchanged");
+    assert_eq!(
+        text(&dir, PREFIX_RULE),
+        PREFIXES,
+        "the prefix list unchanged"
+    );
 }

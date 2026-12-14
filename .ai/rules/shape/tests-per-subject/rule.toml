@@ -1,0 +1,33 @@
+id = "shape.tests-per-subject"
+category = "shape"
+statement = """
+A domain's tests are a `tests/` folder with a file per subject, listed by `tests/mod.rs`: \
+`engine/hub/src/<domain>/tests/`, never a single `engine/hub/src/<domain>/tests.rs`."""
+why = """
+A single `tests.rs` gathers every subject a domain has, grows with each one, and is split only \
+once it is past the size cap (layout rule 6), by then one long file a reader cannot hold. A \
+file per subject from the start keeps each test file about one thing and its name says which. \
+The domain template starts every domain so (`.ai/patterns/domain-template/README.md`, the \
+authoring framework, operator 2026-12-09); the Rust Book groups tests by what they test. The \
+domains with a `tests.rs` when the rule arrived are on its baseline."""
+sources = ["https://doc.rust-lang.org/book/ch11-03-test-organization.html"]
+severity = "error"
+status = "proposed"
+version = 1
+
+[scope]
+include = ["engine/hub/src/*/tests.rs"]
+
+[check]
+engine = "forbidden_file_name"
+patterns = ["tests.rs"]
+
+[guidance]
+expected = """
+The tests of `{file}`'s domain are `tests/<subject>.rs`, each file one subject, listed by \
+`tests/mod.rs`; not one `{name}`."""
+fix = """
+Make `tests/` beside `{file}`: move its tests into `tests/<subject>.rs` by what each tests, \
+list each file in `tests/mod.rs` (`mod <subject>;`), and delete `{name}`. The domain's \
+`#[cfg(test)] mod tests;` stays as it is."""
+example = "engine/hub/src/tenancy/tests/mod.rs"

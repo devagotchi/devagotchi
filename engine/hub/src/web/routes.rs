@@ -48,15 +48,12 @@ pub fn router(hub_authorization: bool, customer_pages: bool) -> Router<AppState>
         // The phone control app's frame and home (`app/`).
         .merge(super::app::routes())
         .merge(crate::tenancy::web::people_routes(customer_pages))
-        // Each domain's pages, from its own `web`.
+        // Each domain's pages, from its own `web`, and the typed endpoints of those without.
+        .merge(super::http::routes())
         .merge(crate::identity::web::routes())
-        .merge(crate::client_catalog::http::routes())
         .merge(crate::agenticff::web::routes())
         .merge(crate::machines::web::routes())
         .merge(crate::catalog::web::routes())
-        .merge(crate::connections::http::routes())
-        .merge(crate::input::http::routes())
-        .merge(crate::feedback::http::routes())
         .merge(crate::settings::web::routes())
         .merge(crate::tenancy::web::routes())
         .merge(crate::ops::web::routes())

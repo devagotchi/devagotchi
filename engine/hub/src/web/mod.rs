@@ -1,5 +1,6 @@
 //! The shell of the hub's pages in a browser: the router that merges each domain's pages
 //! (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`),
+//! the typed endpoints of the domains without pages (`http.rs`),
 //! the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and
 //! styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every
 //! page shares (`from_this_hub`, `safe_return_to`).
@@ -31,6 +32,7 @@
 //! - Redirects are not followed when talking to Nomen.
 
 pub(crate) mod app;
+pub(crate) mod http;
 pub(crate) mod pages;
 pub(crate) mod routes;
 pub(crate) mod style;

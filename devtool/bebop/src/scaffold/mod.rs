@@ -7,14 +7,17 @@
 //!
 //! Nothing stored. It writes `engine/hub/src/<name>/` from the template and registers the
 //! domain where the repository lists domains: its `mod` line in the hub's `lib.rs`, its table
-//! prefix in layout rule 8 (`.ai/patterns/layout.md`) and in the test that holds the rule
-//! (`DOMAIN_PREFIXES`, `engine/hub/src/store/tests.rs`). Every edit is worked out before any
-//! is written: a missing anchor, a name or a prefix already taken refuses with nothing changed.
+//! prefix in layout rule 8 (`.ai/patterns/layout.md`) and in the rule that holds it
+//! (`naming.table-prefix`'s `[check.prefixes]`, which its Postgres test reads too). Every edit
+//! is worked out before any is written: a missing anchor, a name taken, or a prefix that is
+//! another domain's or overlaps one, refuses with nothing changed.
 //!
 //! # Serves
 //!
 //! [`new_domain`] to the command line (`bebop new domain <name> --prefix <table_prefix>`),
-//! which then writes the map (`crate::map`), so the new domain is on it.
+//! and [`endpoint::new_endpoint`] (`bebop new endpoint <domain> <domain>_<verb> --plan <file>
+//! --row <id> [--post] [--path <path>]`), after which the command line formats the code and
+//! writes the map (`crate::map`), so the new piece is on it.
 //!
 //! # Settings
 //!
@@ -28,12 +31,17 @@ use std::path::Path;
 
 use crate::checks::Broken;
 
+pub mod endpoint;
+
+/// The files a scaffold writes, each with its whole new text, worked out before any is written.
+type Writes = Vec<(String, String)>;
+
 /// The template, from the repository root.
 pub const TEMPLATE: &str = ".ai/patterns/domain-template";
 /// The hub's domains and its crate root.
 const DOMAINS: &str = "engine/hub/src";
-/// The test that holds layout rule 8.
-const PREFIX_TEST: &str = "engine/hub/src/store/tests.rs";
+/// The rule that holds layout rule 8, with the one list of prefixes.
+const PREFIX_RULE: &str = ".ai/rules/naming/table-prefix/rule.toml";
 /// The page that states layout rule 8.
 const LAYOUT: &str = ".ai/patterns/layout.md";
 /// Rule 8's list of prefixes ends where this text starts.
@@ -125,24 +133,42 @@ fn with_module(lib: &str, name: &str) -> Result<String, Broken> {
     Ok(out.join("\n") + "\n")
 }
 
-/// The prefix test with `(name, [prefix])` last in `DOMAIN_PREFIXES`.
-fn with_prefix_in_test(test: &str, name: &str, prefix: &str) -> Result<String, Broken> {
-    let start = test
-        .find("const DOMAIN_PREFIXES")
-        .ok_or_else(|| Broken::one(format!("{PREFIX_TEST} has no `const DOMAIN_PREFIXES`")))?;
+/// The rule `naming.table-prefix` with `<name> = ["<prefix>"]` last in `[check.prefixes]`,
+/// the one list of prefixes (the rule, the Postgres test and this scaffold read it).
+fn with_prefix_in_rule(rule: &str, name: &str, prefix: &str) -> Result<String, Broken> {
+    let header = "[check.prefixes]\n";
+    let start = rule
+        .find(header)
+        .ok_or_else(|| Broken::one(format!("{PREFIX_RULE} has no `{}`", header.trim())))?
+        + header.len();
     let end = start
-        + test[start..]
-            .find("\n];")
-            .ok_or_else(|| Broken::one(format!("{PREFIX_TEST}: DOMAIN_PREFIXES has no `];`")))?;
-    if test[start..end].contains(&format!("\"{prefix}\"")) {
-        return Err(Broken::one(format!(
-            "the table prefix `{prefix}` is another domain's ({PREFIX_TEST})"
-        )));
+        + rule[start..]
+            .find("\n[")
+            .map_or(rule.len() - start, |n| n + 1);
+    let section = &rule[start..end];
+    for line in section.lines() {
+        let Some((key, list)) = line.split_once('=') else {
+            continue;
+        };
+        let key = key.trim();
+        if key == name {
+            return Err(Broken::one(format!(
+                "{PREFIX_RULE} already lists the domain `{name}`"
+            )));
+        }
+        for existing in list.split('"').skip(1).step_by(2) {
+            if prefix.starts_with(existing) || existing.starts_with(prefix) {
+                return Err(Broken::one(format!(
+                    "the table prefix `{prefix}` overlaps `{existing}`, {key}'s ({PREFIX_RULE})"
+                )));
+            }
+        }
     }
+    let at = start + section.trim_end().len();
     Ok(format!(
-        "{}\n    (\"{name}\", &[\"{prefix}\"]),{}",
-        &test[..end],
-        &test[end..]
+        "{}\n{name} = [\"{prefix}\"]{}",
+        &rule[..at],
+        &rule[at..]
     ))
 }
 
@@ -164,6 +190,21 @@ fn with_prefix_in_layout(layout: &str, name: &str, prefix: &str) -> Result<Strin
         &layout[..at],
         &layout[at..]
     ))
+}
+
+/// Write each file, and say which.
+fn apply(root: &Path, writes: Writes) -> Result<Vec<String>, Broken> {
+    let mut said = Vec::new();
+    for (path, text) in writes {
+        let full = root.join(&path);
+        if let Some(parent) = full.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| Broken::one(format!("making {}: {e}", parent.display())))?;
+        }
+        std::fs::write(&full, text).map_err(|e| Broken::one(format!("writing {path}: {e}")))?;
+        said.push(format!("wrote {path}"));
+    }
+    Ok(said)
 }
 
 fn read(root: &Path, path: &str) -> Result<String, Broken> {
@@ -190,7 +231,7 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
     if root.join(DOMAINS).join(name).exists() {
         return Err(Broken::one(format!("{DOMAINS}/{name}/ already exists")));
     }
-    let mut writes: Vec<(String, String)> = Vec::new();
+    let mut writes: Writes = Vec::new();
     for file in FILES {
         let template = read(root, &format!("{TEMPLATE}/{file}"))?;
         writes.push((
@@ -201,27 +242,18 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
     let lib = format!("{DOMAINS}/lib.rs");
     writes.push((lib.clone(), with_module(&read(root, &lib)?, name)?));
     writes.push((
-        PREFIX_TEST.to_owned(),
-        with_prefix_in_test(&read(root, PREFIX_TEST)?, name, &prefix)?,
+        PREFIX_RULE.to_owned(),
+        with_prefix_in_rule(&read(root, PREFIX_RULE)?, name, &prefix)?,
     ));
     writes.push((
         LAYOUT.to_owned(),
         with_prefix_in_layout(&read(root, LAYOUT)?, name, &prefix)?,
     ));
-    let mut said = Vec::new();
-    for (path, text) in writes {
-        let full = root.join(&path);
-        if let Some(parent) = full.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|e| Broken::one(format!("making {}: {e}", parent.display())))?;
-        }
-        std::fs::write(&full, text).map_err(|e| Broken::one(format!("writing {path}: {e}")))?;
-        said.push(format!("wrote {path}"));
-    }
+    let mut said = apply(root, writes)?;
     said.push(format!(
         "next: say what {name} is in its front door ({DOMAINS}/{name}/mod.rs), section by \
 section, true of the code; its tables come in a migration named after it, each starting \
-`{prefix}`; when it serves an endpoint, list it in {DOMAINS}/api/mod.rs and devtool/api-codegen"
+`{prefix}`; `bebop new endpoint {name} {name}_<verb>` adds its endpoints"
     ));
     Ok(said)
 }

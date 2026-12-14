@@ -3,6 +3,7 @@
 mod build_context;
 mod crate_names;
 mod domain_roles;
+mod listings;
 mod max_lines;
 mod module_home;
 mod names;

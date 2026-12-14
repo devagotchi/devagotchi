@@ -2,11 +2,11 @@
 //!
 //! # Owns
 //!
-//! The rule format (`model`) and its reading (`load`). A rule is
-//! `<boundary>/.ai/rules/<category>/<name>/rule.toml`, its id is `<category>.<name>`, and its
-//! folder holds its `baseline.txt` and its `examples/good/` and `examples/bad/` trees. Every
-//! field is required unless marked, unknown fields are refused, and a malformed rule names
-//! its file and field.
+//! The rule format (`model`), its reading (`load`), and the reading of its `[check]`
+//! (`check`). A rule is `<boundary>/.ai/rules/<category>/<name>/rule.toml`, its id is
+//! `<category>.<name>`, and its folder holds its `baseline.txt` and its `examples/good/` and
+//! `examples/bad/` trees. Every field is required unless marked, unknown fields are refused,
+//! and a malformed rule names its file and field.
 //!
 //! # Serves
 //!
@@ -22,10 +22,11 @@
 //! `crate::tree` (where rules are found, and that a guidance example exists) and
 //! `crate::engines` (the values each engine gives a guidance text).
 
+mod check;
 mod load;
 mod model;
 #[cfg(test)]
 mod tests;
 
 pub use load::{RuleError, load, parse, placeholders};
-pub use model::{Approval, Case, Check, Guidance, Rule, ScopeSpec, Severity, Status};
+pub use model::{Approval, Case, Check, Guidance, Listing, Rule, ScopeSpec, Severity, Status};

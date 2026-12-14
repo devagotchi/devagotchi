@@ -1,0 +1,43 @@
+id = "shape.typed-api-listed"
+category = "shape"
+statement = """
+A domain that declares typed endpoints is listed where the typed API is gathered: its line in \
+`api::domains()` (`crate::<domain>::http::ENDPOINTS`, `engine/hub/src/api/mod.rs`) and its \
+arm in api-codegen's registry (`"<domain>" =>`, `devtool/api-codegen/src/domains.rs`)."""
+why = """
+`ENDPOINTS` that no list names are served but never reach the UI's generated client or the \
+API's tests, and nothing fails: CI does not deny the dead-code warning such a constant gives. \
+The typed API (`.ai/patterns/api.md`, steps 2 and 3) lists a domain with its first endpoint, \
+and `bebop new endpoint` does so; this rule holds a domain written by hand to the same."""
+sources = ["https://spec.openapis.org/oas/latest.html"]
+severity = "error"
+status = "proposed"
+version = 1
+
+[scope]
+include = ["engine/hub/src/*/http.rs"]
+exclude = [
+  "engine/hub/src/api/http.rs",
+  "engine/hub/src/cli/http.rs",
+  "engine/hub/src/serve/http.rs",
+  "engine/hub/src/store/http.rs",
+  "engine/hub/src/tests/http.rs",
+  "engine/hub/src/web/http.rs",
+]
+
+[check]
+engine = "listed_in"
+listings = [
+  { file = "engine/hub/src/api/mod.rs", text = "crate::{folder}::http::ENDPOINTS" },
+  { file = "devtool/api-codegen/src/domains.rs", text = "\"{folder}\" =>" },
+]
+
+[guidance]
+expected = """
+`{folder}`, whose endpoints `{file}` declares, is listed in `{listing}` as `{text}`."""
+fix = """
+Add `{folder}` to `{listing}`: its line `("{folder}", crate::{folder}::http::ENDPOINTS)` in \
+`api::domains()` and `pub use crate::{folder}::model as {folder};` in `api::models`, or its arm \
+in api-codegen's `registry` registering its wire types; then run \
+`cargo run -p devagotchi-api-codegen`. `bebop new endpoint` does both with a domain's first."""
+example = "engine/hub/src/api/mod.rs"

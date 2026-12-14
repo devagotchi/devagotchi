@@ -18,7 +18,7 @@
 //! # Depends on
 //!
 //! `crate::rules` (the check), `crate::tree` (the tree and the scope), and `toml` to read a
-//! crate's `Cargo.toml`.
+//! crate's `Cargo.toml`. `table_prefix` lends its reading of migrations to `crate::map`.
 
 mod build_context;
 mod crate_names;
@@ -28,9 +28,11 @@ mod folder_case;
 mod folder_names;
 mod forbidden_text;
 mod layer_folders;
+mod listed_in;
 mod max_lines;
 mod module_home;
 mod required_text;
+pub(crate) mod table_prefix;
 #[cfg(test)]
 mod tests;
 
@@ -117,6 +119,8 @@ pub fn run(check: &Check, tree: &Tree, scope: &Scope) -> Result<Outcome, String>
         } => build_context::run(tree, manifest, ignore_file)?,
         Check::ForbiddenText { texts } => forbidden_text::run(tree, scope, texts)?,
         Check::RequiredText { texts } => required_text::run(tree, scope, texts)?,
+        Check::ListedIn { listings } => listed_in::run(tree, scope, listings)?,
+        Check::TablePrefix { prefixes } => table_prefix::run(tree, scope, prefixes)?,
     };
     found.sort_by(|a, b| a.file.cmp(&b.file));
     found.dedup_by(|a, b| a.file == b.file);
@@ -137,5 +141,7 @@ pub fn vars(check: &Check) -> &'static [&'static str] {
         Check::MembersInBuildContext { .. } => &["file", "member", "top", "manifest"],
         Check::ForbiddenText { .. } => &["file", "text", "line"],
         Check::RequiredText { .. } => &["file", "text", "problem"],
+        Check::ListedIn { .. } => &["file", "folder", "listing", "text"],
+        Check::TablePrefix { .. } => &["file", "table", "prefixes"],
     }
 }

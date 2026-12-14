@@ -220,21 +220,34 @@ async fn a_store_a_newer_hub_migrated_still_opens() {
     }
 }
 
-/// Each domain's table prefixes (`.ai/patterns/layout.md`, "Tables carry their domain").
-const DOMAIN_PREFIXES: &[(&str, &[&str])] = &[
-    ("catalog", &["catalog_"]),
-    ("store receipts", &["store_"]),
-    ("identity", &["auth_", "oauth_"]),
-    ("tenancy", &["tenancy_", "org_", "project_"]),
-    ("agenticff", &["board_"]),
-    ("hub settings and secrets", &["hub_"]),
-    ("machines", &["machine_"]),
-    ("notify", &["push_", "mail_", "signal_"]),
-    ("ops", &["audit_", "analytics_", "telemetry_"]),
-    ("connectors", &["connector_"]),
-    ("kernel", &["kernel_"]),
-    ("input", &["input_"]),
-];
+/// Each domain's table prefixes: `naming.table-prefix`'s `[check.prefixes]`
+/// (`.ai/rules/naming/table-prefix/rule.toml`), the one list of them (layout rule 8).
+fn domain_prefixes() -> Vec<(String, Vec<String>)> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../.ai/rules/naming/table-prefix/rule.toml");
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("reading {}: {e}", path.display()));
+    let rule: toml::Table = text
+        .parse()
+        .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let prefixes = rule
+        .get("check")
+        .and_then(|check| check.get("prefixes"))
+        .and_then(toml::Value::as_table)
+        .unwrap_or_else(|| panic!("{} has no [check.prefixes]", path.display()));
+    prefixes
+        .iter()
+        .map(|(domain, list)| {
+            let list = list
+                .as_array()
+                .unwrap_or_else(|| panic!("check.prefixes.{domain} is not a list"))
+                .iter()
+                .map(|p| p.as_str().expect("a prefix is a string").to_owned())
+                .collect();
+            (domain.clone(), list)
+        })
+        .collect()
+}
 
 #[tokio::test]
 async fn every_table_in_the_hub_schema_carries_its_domain_prefix() {
@@ -250,17 +263,19 @@ async fn every_table_in_the_hub_schema_carries_its_domain_prefix() {
     .await
     .unwrap();
     assert!(!tables.is_empty(), "the migrated store has no tables");
+    let domain_prefixes = domain_prefixes();
+    assert!(!domain_prefixes.is_empty(), "no prefixes in the rule");
     let prefixed = |name: &str| {
-        DOMAIN_PREFIXES
+        domain_prefixes
             .iter()
-            .any(|(_, prefixes)| prefixes.iter().any(|p| name.starts_with(p)))
+            .any(|(_, prefixes)| prefixes.iter().any(|p| name.starts_with(p.as_str())))
     };
     let mut broken = Vec::new();
     for table in &tables {
         if !prefixed(table) {
             broken.push(format!(
                 "{table}: no domain prefix; name it after its domain ({})",
-                DOMAIN_PREFIXES
+                domain_prefixes
                     .iter()
                     .map(|(domain, p)| format!("{domain}: {}", p.join(" ")))
                     .collect::<Vec<_>>()

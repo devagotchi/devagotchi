@@ -1,0 +1,51 @@
+id = "naming.table-prefix"
+category = "naming"
+statement = """
+Every table in the hub's Postgres schema starts with its domain's prefix (layout rule 8), as \
+the migrations of the hub, AgenticFF and the store leave it. `[check.prefixes]` is the one \
+list of prefixes: this rule, the Postgres test that reads the migrated schema \
+(`every_table_in_the_hub_schema_carries_its_domain_prefix`) and `bebop new domain` all use it."""
+why = """
+A table named for its domain says who owns it wherever it shows up: a query, a migration, a \
+backup, a log. One schema holds every domain's tables, so a name without its domain is one a \
+reader must look up (layout rule 8, `.ai/patterns/layout.md`; the five made before the rule \
+were renamed by migration 0029). The Postgres test holds the migrated schema in CI's \
+hub-postgres job; this rule says so in the same report as every other shape rule, before a \
+database is made."""
+sources = ["https://www.postgresql.org/docs/current/ddl-schemas.html"]
+severity = "error"
+status = "proposed"
+version = 1
+
+[scope]
+include = [
+  "engine/hub/migrations/*.sql",
+  "agenticff/migrations/*.sql",
+  "platform/store/migrations/*.sql",
+]
+
+[check]
+engine = "table_prefix"
+
+[check.prefixes]
+agenticff = ["board_"]
+catalog = ["catalog_"]
+connections = ["connector_"]
+identity = ["auth_", "oauth_"]
+input = ["input_"]
+kernel = ["kernel_"]
+machines = ["machine_"]
+notify = ["push_", "mail_", "signal_"]
+ops = ["audit_", "analytics_", "telemetry_"]
+settings = ["hub_"]
+store = ["store_"]
+tenancy = ["tenancy_", "org_", "project_"]
+
+[guidance]
+expected = """
+The table `{table}`, made in `{file}`, starts with its domain's prefix ({prefixes})."""
+fix = """
+Name `{table}` after the domain that owns it, in a new migration (`ALTER TABLE … RENAME TO \
+<prefix><name>`; never edit an applied one). A new domain's prefix is added with \
+`bebop new domain <name> --prefix <prefix>`, which writes it here and in layout rule 8."""
+example = "engine/hub/migrations"

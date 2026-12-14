@@ -68,6 +68,11 @@ AI's token). The endpoint's own name is not written as well: no alias.
 
 ## Adding an endpoint, in order
 
+`bebop new endpoint <domain> <domain>_<verb> --plan <file.md> --row <id> [--post] [--path <path>]`
+writes steps 1 to 3 (empty types for you to fill), mounts a domain without pages from
+`engine/hub/src/web/http.rs` (a domain with pages merges its routes in its own `web/`), formats
+the code and rewrites the map; then do 4 and 5.
+
 1. Its types in the domain's `model.rs`, with the derives above; for a tool, each input field's
    class.
 2. Its `Endpoint` constant with its `ai`, its handler and its `routes()` line in `http.rs`; the
