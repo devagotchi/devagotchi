@@ -8,6 +8,9 @@
 #        --hub-bind 10.0.0.20                                     # behind a proxy you run
 #   sudo ./install.sh --domain app.example.com --tenancy multi \
 #        --operators email:you@example.com --google --env-file /run/hub.env   # hosted
+#   sudo ./install.sh --domain app.example.com --tenancy multi --operators none # hosted,
+#        claimed in the browser by whoever installs it (the link this prints at the end)
+#   sudo ./install.sh --reset app.example.com --operators none            # start over
 #   sudo ./install.sh --domain hub.example.com --site /srv/my-site        # its own site
 #   sudo ./install.sh --site /srv/my-site --site-only                     # a site change
 #
@@ -55,7 +58,9 @@ A hosted hub, who runs it, and how people sign in (see engine/hub/README.md):
                        operator is set; multi: a hosted service, an account for everyone who
                        connects, never claimed. A re-run that omits this keeps the tenancy
                        already in .env
-  --operators LIST     who operates it, comma separated: email:ADDRESS or PROVIDER:SUBJECT
+  --operators LIST     who operates it, comma separated: email:ADDRESS or PROVIDER:SUBJECT.
+                       `none` clears them: the hub is then claimed in the browser, and
+                       whoever claims it runs it (the link this script prints at the end)
   --analytics on|off   a hosted hub counts visits and its accounts' milestones for its
                        operator page (default on)
   --analytics-retention-days N
@@ -72,6 +77,10 @@ A hosted hub, who runs it, and how people sign in (see engine/hub/README.md):
                        the ones named this run. Omitting all three keeps the providers in .env
   --email-from ADDRESS sign-in links by email from ADDRESS: DEVAGOTCHI_SMTP_URL
                        (smtps://user@host:465 or smtp://user@host:587) and DEVAGOTCHI_SMTP_PASSWORD
+  --reset DOMAIN        start this hub over: back it up (backup.sh, kept in backups/), then
+                       delete its data (Postgres, its state, ClickHouse) and install fresh,
+                       unclaimed. DOMAIN must be this hub's own, typed as a confirmation. Its
+                       TLS certificates are kept. Everything else on it is gone
   --env-file FILE      read those variables from FILE (KEY=VALUE lines, as the secret store
                        writes them) rather than from this command's environment; a re-run
                        keeps the values .env already has for any it is not given
@@ -82,6 +91,7 @@ domain="" public_url="" rp_id="" edge=caddy hub_bind=127.0.0.1 hub_port=8787
 track="" channel="" tag="" dir=/opt/devagotchi-hub source=""
 repo=devagotchi/devagotchi ref="" print_ref=false timer=true site="" site_only=false no_site=false
 tenancy="" operators="" proxies="" google=false github=false nomen="" email_from="" env_file=""
+reset=""
 analytics="" analytics_days=""
 tenancy_set=false operators_set=false analytics_set=false analytics_days_set=false
 proxies_set=false sign_in_set=false email_set=false
@@ -106,7 +116,8 @@ while [[ $# -gt 0 ]]; do
     --site-only) site_only=true; shift ;;
     --no-site) no_site=true; shift ;;
     --tenancy) tenancy="$2"; tenancy_set=true; shift 2 ;;
-    --operators) operators="$2"; operators_set=true; shift 2 ;;
+    --operators) operators="$2"; [[ "$operators" == none ]] && operators=""; operators_set=true; shift 2 ;;
+    --reset) reset="$2"; shift 2 ;;
     --analytics) analytics="$2"; analytics_set=true; shift 2 ;;
     --analytics-retention-days) analytics_days="$2"; analytics_days_set=true; shift 2 ;;
     --trusted-proxies) proxies="$2"; proxies_set=true; shift 2 ;;
@@ -131,6 +142,12 @@ $no_site && [[ -n "$site" ]] && die "--site and --no-site, not both"
 # The image this hub follows. release is :latest (stable tags only). main is the moving
 # development image. A tag pins one release, including a prerelease. --track names an image.
 image_base=ghcr.io/devagotchi/devagotchi
+# A re-run that names no image keeps the one this hub already follows (its .env), so running it
+# again, or starting over, never moves a hub onto another image (a hosted hub follows the cloud
+# edition's).
+if [[ -z "$track" && -z "$tag" && -z "$channel" && -f "$dir/.env" ]]; then
+  track=$(sed -n "s/^DEVAGOTCHI_TRACK=//p" "$dir/.env" | tail -1 | tr -d "'\"")
+fi
 if [[ -z "$track" ]]; then
   if [[ -n "$tag" ]]; then
     [[ -z "$channel" ]] || die "--tag replaces --channel"
@@ -215,6 +232,9 @@ if $site_only; then
   say "done: the hub serves the site from $dir/site (it follows the directory; no restart needed)"
   exit 0
 fi
+# Starting over names the hub, and a re-run keeps the domain it has.
+[[ -z "$domain" && -n "$reset" ]] && domain="$reset"
+[[ -z "$domain" && -f "$dir/.env" ]] && domain=$(sed -n "s/^DEVAGOTCHI_DOMAIN=//p" "$dir/.env" | tail -1 | tr -d "'\"")
 [[ -n "$domain" ]] || { usage >&2; exit 2; }
 [[ "$domain" =~ ^[A-Za-z0-9.-]+$ ]] || die "--domain $domain is not a host name"
 [[ "$edge" == caddy || "$edge" == external ]] || die "--edge is caddy or external"
@@ -411,6 +431,23 @@ done
 mv "$dir/.env.new" "$dir/.env"
 umask 022
 
+# Starting over (--reset): a last backup, then this hub's data volumes gone, so it comes up
+# fresh and unclaimed. The TLS certificates (caddy-data) stay, so starting over again and again
+# never runs into the certificate authority's limits.
+if [[ -n "$reset" ]]; then
+  [[ "$reset" == "$domain" ]] || die "--reset names the hub to start over, as a confirmation: --reset $domain"
+  if [[ -f "$dir/.env" ]] && (cd "$dir" && docker compose ps --quiet postgres 2>/dev/null | grep -q .); then
+    say "starting $domain over: a last backup first"
+    DEVAGOTCHI_DIR="$dir" "$dir/backup.sh" || die "the last backup failed, so nothing was deleted; see backup.sh's output"
+  fi
+  project=$(cd "$dir" && docker compose config 2>/dev/null | sed -n 's/^name: //p' | head -1)
+  [[ -n "$project" ]] || die "could not read this stack's name in $dir"
+  (cd "$dir" && docker compose down --remove-orphans) || die "could not stop the stack in $dir"
+  for volume in postgres-data postgres-socket hub-state clickhouse-data; do
+    docker volume rm "${project}_${volume}" >/dev/null 2>&1 && say "deleted ${project}_${volume}"
+  done
+fi
+
 # First start (or a re-run): the stack up, then update.sh pins the track's digest and
 # deploys it, health-checked, exactly as the timer will every few minutes.
 services=(postgres hub); [[ "$edge" == caddy ]] && services+=(caddy)
@@ -485,10 +522,12 @@ fi
 
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"
 printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,\nand nothing in its first day. Read each report on %s/admin/telemetry; docs/telemetry.md says what is in it.\n' "$public_url"
-if [[ "$tenancy" == multi ]]; then
-  printf '\nA hosted hub: nobody claims it. Each person gets an account the first time their AI connects to %s/mcp.\n' "$public_url"
+if [[ "$tenancy" == multi && -n "$operators" ]]; then
+  printf '\nA hosted service, run by %s: they sign in and find Cloud Admin in their menu. Each customer gets an account when they sign up or their AI connects to %s/mcp.\n' "$operators" "$public_url"
+elif [[ "$tenancy" == multi ]]; then
+  printf '\nA hosted service, run by whoever claims it (the link below): Cloud Admin is in their menu. Each customer gets an account when they sign up or their AI connects to %s/mcp.\n' "$public_url"
 fi
 claim=$(cd "$dir" && docker compose logs --no-color hub 2>/dev/null | grep -o "https\?://[^ ]*/claim#[0-9A-Z-]*" | tail -1 || true)
 if [[ -n "$claim" ]]; then
-  printf '\nClaim it: open this link on the phone or computer that will hold your passkey.\n  %s\n(It works until you make the passkey; `cd %s && docker compose restart hub` prints a new one.)\n' "$claim" "$dir"
+  printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(`cd %s && docker compose restart hub` prints a new one while it is unclaimed.)\n' "$claim" "$dir"
 fi

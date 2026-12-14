@@ -209,6 +209,35 @@ sudo ./install.sh --domain hub.example.com --edge external   # behind a proxy yo
 
 In a Proxmox VE container, `deploy/proxmox/hub-up.sh` runs it for you (`deploy/proxmox/README.md`).
 
+### Claiming a hosted service, and starting over
+
+A hosted service (`--tenancy multi`) whose config names no operators is claimed in the browser
+by whoever installed it. The install ends by printing its claim link:
+1. Open the link.
+2. Choose a password (or a passkey).
+3. Give your username, name and email, or fill them from Google.
+
+Whoever claims it runs it: Cloud Admin is in their menu, and from its Staff page they add the
+people who help (staff see everything there; only an operator changes things).
+
+The code in the link is only an installation formality: it proves you installed the hub, and it
+works once. While nobody has claimed it, `docker compose restart hub` prints a new one.
+
+```bash
+sudo ./install.sh --domain app.example.com --tenancy multi --operators none   # hosted, claimed in the browser
+sudo ./install.sh --reset app.example.com --operators none                    # start over, then claim it again
+```
+
+What `--reset` does:
+- Takes a last backup (kept with the others) and then deletes the hub's data: its Postgres, its
+  state and ClickHouse.
+- Installs fresh and unclaimed, following the same image as before.
+- Keeps the TLS certificates.
+
+The domain you pass it must be the hub's own: that is the confirmation. `--operators none` clears
+operators an earlier install set, so the hub can be claimed. A re-run that names no image keeps
+the one the hub already follows.
+
 ### The hub's site
 
 What the hub's pages say and look like (its name, copy, colours, pictures, the sign-in email
