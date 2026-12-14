@@ -6,7 +6,7 @@ import { sections } from "./sections.ts";
 
 describe("CloudNav", () => {
   it("builds the sections from every section folder's meta.ts, in order, pages nested", () => {
-    expect(sections.map((section) => section.folder)).toEqual(["overview", "customers", "revenue", "settings"]);
+    expect(sections.map((section) => section.folder)).toEqual(["overview", "insights", "customers", "revenue", "settings"]);
     expect(sections[0]?.href).toBe("/cloud/overview/service");
     expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.href)).toEqual([
       "/cloud/customers/accounts",

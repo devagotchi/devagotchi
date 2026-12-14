@@ -31,6 +31,7 @@
 //! The tables are migration 0009's, `analytics_*` since 0030: hub-scoped, like `hub_secrets`.
 
 pub mod funnel;
+pub(crate) mod http;
 pub mod model;
 pub mod report;
 pub mod store;

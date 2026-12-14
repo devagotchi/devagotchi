@@ -356,3 +356,80 @@ pub struct DiagnosticsGot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub next: Option<String>,
 }
+
+/// `GET /api/v1/ops/insights?days=`: the range to read, 7, 30 or 90 days (default 30).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct InsightsQuery {
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
+    pub days: Option<i64>,
+}
+
+/// What the service did over a range (launch L16; operator, 2026-12-12: "dashboard charts over
+/// and over and then one that combines those visuals like an overview"): the operator's
+/// analytics report (`ops::analytics::report`) for Cloud Admin's Insights. Totals only, never
+/// anything of one visitor. `on` is false while the hub keeps no measurements.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InsightsAnswer {
+    pub on: bool,
+    pub days: u32,
+    /// How many days the hub keeps measurements.
+    pub retention_days: u32,
+    /// Each day of the range, oldest first.
+    pub daily: Vec<InsightsDay>,
+    pub pages: Vec<InsightsCount>,
+    pub referrers: Vec<InsightsCount>,
+    /// `source|medium|campaign`.
+    pub campaigns: Vec<InsightsCount>,
+    pub devices: Vec<InsightsCount>,
+    pub funnel: InsightsFunnel,
+    /// Accounts made in the range by AI client family, and secured by sign-in.
+    pub clients: Vec<InsightsShare>,
+    pub sign_ins: Vec<InsightsShare>,
+    /// Customers waiting to be let in now, and active in the last 7 and 30 days.
+    pub waiting: u32,
+    pub active_week: u32,
+    pub active_month: u32,
+}
+
+/// One day's page views and visitors.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InsightsDay {
+    /// The day, `YYYY-MM-DD` (UTC).
+    pub day: String,
+    pub views: u32,
+    pub visitors: u32,
+}
+
+/// A thing counted over the range: its views, and its visitors summed day by day.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InsightsCount {
+    pub item: String,
+    pub views: u32,
+    pub visitors: u32,
+}
+
+/// How many of something, by name.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InsightsShare {
+    pub item: String,
+    pub count: u32,
+}
+
+/// The way in over the range: visitors, then the accounts made, and how many of those got to
+/// each later step so far.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InsightsFunnel {
+    pub visitors: u32,
+    pub made: u32,
+    pub secured: u32,
+    pub admitted: u32,
+    pub machine: u32,
+    pub operation: u32,
+}
