@@ -47,7 +47,11 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::ConnectedApps>()
                 .register::<identity::AppScopesSet>()
                 .register::<identity::AppEnd>()
-                .register::<identity::AppChanged>())
+                .register::<identity::AppChanged>()
+                .register::<identity::ProfileAnswer>()
+                .register::<identity::ProfileSet>()
+                .register::<identity::UsernameQuery>()
+                .register::<identity::UsernameAnswer>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;
@@ -60,11 +64,16 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<ops::DevStats>()
                 .register::<ops::DevStatsSet>()
                 .register::<ops::DiagnosticsExport>()
-                .register::<ops::DiagnosticsMade>())
+                .register::<ops::DiagnosticsMade>()
+                .register::<ops::InsightsQuery>()
+                .register::<ops::InsightsAnswer>())
         }
         "machines" => {
             use devagotchi_hub::api::models::machines;
             Ok(Registry::default()
+                .register::<machines::MachinesAnswer>()
+                .register::<machines::MachinesWaiting>()
+                .register::<machines::MachineApprove>()
                 .register::<machines::MachineAdd>()
                 .register::<machines::MachineAdded>()
                 .register::<machines::MachineReadyQuery>()
@@ -90,7 +99,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<input::InputQuery>()
                 .register::<input::InputRequest>()
                 .register::<input::InputSubmit>()
-                .register::<input::InputAnswered>())
+                .register::<input::InputAnswered>()
+                .register::<input::AsksAnswer>())
         }
         "feedback" => {
             use devagotchi_hub::api::models::feedback;
@@ -104,6 +114,10 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::ConsoleAnswer>()
                 .register::<tenancy::AdmitIn>()
                 .register::<tenancy::PlanSet>()
+                .register::<tenancy::SignUpSet>()
+                .register::<tenancy::PlansAnswer>()
+                .register::<tenancy::PlansSet>()
+                .register::<tenancy::ServiceAnswer>()
                 .register::<tenancy::RoleLinkIn>()
                 .register::<tenancy::RoleLinkMade>()
                 .register::<tenancy::RoleRemoveIn>())

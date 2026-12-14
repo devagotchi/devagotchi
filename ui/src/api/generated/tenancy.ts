@@ -60,6 +60,24 @@ export type PlanChoice = {
 	default: boolean,
 };
 
+/**  One plan as the console shows and edits it. */
+export type PlanRow = {
+	/**  `[a-z0-9_-]`, unique: what a customer's plan is kept as. */
+	id: string,
+	name: string,
+	/**  The price as it reads: "Free", "$12 a month". */
+	price: string,
+	/**  The plan a new customer starts on. */
+	default: boolean,
+	/**
+	 *  Per limit the hub counts (`limit_keys`): a number, or `null` for unlimited. A limit left
+	 *  out is the hub's own.
+	 */
+	limits: { [key in string]: number | null },
+	/**  What the plan gives, a line each, as the landing page lists it. */
+	features: string[],
+};
+
 /**
  *  `POST /api/v1/tenancy/plan`: put a customer on a plan, held as `basis` says: `standard`,
  *  `comped` (for a cohort, until a day `YYYY-MM-DD` if it ends, and why) or `paid`.
@@ -71,6 +89,22 @@ export type PlanSet = {
 	cohort?: string,
 	ends?: string,
 	note?: string,
+};
+
+/**  `GET /api/v1/tenancy/plans`: the plans in force, and whether an operator saved them. */
+export type PlansAnswer = {
+	plans: PlanRow[],
+	/**  The limits a plan may set. */
+	limit_keys: string[],
+	/**  The operator's plans (Postgres), not the site file's. */
+	saved: boolean,
+	/**  Whether the person reading may change them (an operator). */
+	can_change: boolean,
+};
+
+/**  `POST /api/v1/tenancy/plans`: the whole list, in order. An operator only. */
+export type PlansSet = {
+	plans: PlanRow[],
 };
 
 /**  `POST /api/v1/tenancy/role-link`: a one-time link that gives `role` (`operator` or `staff`). */
@@ -89,6 +123,48 @@ export type RoleLinkMade = {
 export type RoleRemoveIn = {
 	account: string,
 	role: string,
+};
+
+/**  `GET /api/v1/tenancy/service`: the service's setup and health, as its staff see it. */
+export type ServiceAnswer = {
+	/**  The build that is live (`main-<sha>` or a release) and its channel. */
+	build: string,
+	channel: string,
+	/**  The address customers reach the service at. */
+	public_url: string,
+	/**  The sign-in providers offered on the sign-in page (Google, GitHub, OpenID Connect). */
+	sign_in: SignInOffered[],
+	/**  Where Google sends a person back after sign-in: what Google's console asks for. */
+	google_callback: string,
+	/**  Whether the hub can send email (password resets, "you're in"). */
+	mail: boolean,
+	/**  `open` or `early_access`, and whether an operator chose it (rather than the site file). */
+	sign_up: string,
+	sign_up_chosen: boolean,
+	/**  How many plans customers choose from, and whether an operator saved them. */
+	plans: number,
+	plans_saved: boolean,
+	/**  Operators (config and roles) and staff. */
+	operators: number,
+	staff: number,
+	/**  Whether the database holds every query to one customer's rows. */
+	tenant_isolation: boolean,
+	/**  Whether the person asking may change things (an operator). */
+	can_change: boolean,
+};
+
+/**  A sign-in provider this hub offers: its name (`/auth/provider/<name>`) and its button's words. */
+export type SignInOffered = {
+	name: string,
+	label: string,
+};
+
+/**
+ *  `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once) or `early_access` (when an
+ *  operator lets them in). Kept in Postgres (`hub_settings`, `tenancy.sign_up`).
+ */
+export type SignUpSet = {
+	mode: string,
 };
 
 /**  One account holding a staff role. */
@@ -211,6 +287,38 @@ export const tenancyPlanSet: Endpoint<PlanSet, ConsoleAnswer> = {
   path: "/api/v1/tenancy/plan",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+};
+/** `POST /api/v1/tenancy/sign-up` */
+export const tenancySignUpSet: Endpoint<SignUpSet, ConsoleAnswer> = {
+  name: "tenancy_sign_up_set",
+  method: "POST",
+  path: "/api/v1/tenancy/sign-up",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+};
+/** `GET /api/v1/tenancy/plans` */
+export const tenancyPlansGet: Endpoint<void, PlansAnswer> = {
+  name: "tenancy_plans_get",
+  method: "GET",
+  path: "/api/v1/tenancy/plans",
+  refusals: ["not_found", "not_from_this_hub"],
+  ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
+};
+/** `POST /api/v1/tenancy/plans` */
+export const tenancyPlansSet: Endpoint<PlansSet, PlansAnswer> = {
+  name: "tenancy_plans_set",
+  method: "POST",
+  path: "/api/v1/tenancy/plans",
+  refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "invalid_grant"],
+  ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
+};
+/** `GET /api/v1/tenancy/service` */
+export const tenancyServiceGet: Endpoint<void, ServiceAnswer> = {
+  name: "tenancy_service_get",
+  method: "GET",
+  path: "/api/v1/tenancy/service",
+  refusals: ["not_found", "not_from_this_hub"],
+  ai: { kind: "person_only", why: "the service's setup and health: its staff, signed in" },
 };
 /** `POST /api/v1/tenancy/role-link` */
 export const tenancyRoleLinkMake: Endpoint<RoleLinkIn, RoleLinkMade> = {

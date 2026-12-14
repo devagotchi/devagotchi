@@ -15,7 +15,11 @@ use crate::{
 
 /// A site directory under `dir`: the built-in site, or `base`'s, with `edit` applied to its
 /// site.json.
-fn site_dir(dir: &Path, base: Option<&Path>, edit: impl FnOnce(&mut Value)) -> std::path::PathBuf {
+pub(crate) fn site_dir(
+    dir: &Path,
+    base: Option<&Path>,
+    edit: impl FnOnce(&mut Value),
+) -> std::path::PathBuf {
     let site = dir.join("site");
     std::fs::create_dir_all(&site).unwrap();
     let mut value: Value = match base {
@@ -141,13 +145,16 @@ async fn operator_page(hub: Hosted) {
         assert_eq!(status, 404);
     }
     let (_, account) = Hosted::text(hub.get("/account", Some(&person.cookie)).await).await;
-    assert!(!account.contains("/tenancy/customers"), "{account}");
+    assert!(!account.contains("/cloud/customers/accounts"), "{account}");
 
     // The operator's page: the mode and how to change it, and the person waiting.
     let operator = operator_cookie(&hub).await;
     let (_, account) = Hosted::text(hub.get("/account", Some(&operator)).await).await;
-    // The account page leads the operator to the operator console (`ui/src/routes/(app)/tenancy/`).
-    assert!(account.contains("href=\"/tenancy/customers\""), "{account}");
+    // The account page leads the operator to the operator console (`ui/src/routes/(cloud)/cloud/`).
+    assert!(
+        account.contains("href=\"/cloud/customers/accounts\""),
+        "{account}"
+    );
     let (status, html) = page(&hub, Some(&operator)).await;
     assert_eq!(status, 200, "{html}");
     for expected in [

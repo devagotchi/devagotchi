@@ -107,7 +107,7 @@ pub async fn page(
     };
     let site = pages::site();
     let copy = &site.messages.operator;
-    let status = match site.sign_up() {
+    let status = match state.hub.config.sign_up() {
         SignUp::Open => &copy.status_open,
         SignUp::EarlyAccess => &copy.status_early_access,
     };

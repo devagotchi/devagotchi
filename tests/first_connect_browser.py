@@ -190,7 +190,8 @@ def main() -> int:
             print("PASS approved in the browser; machine_add's Linux line finished")
             browser.close()
 
-        # 5. Enrollment is visible but does not grant execution authority.
+        # 5. Enrolled, the machine runs the person's own approved client as them, with nothing
+        # set up (operator, 2026-12-11, #384).
         online = []
         for _ in range(60):
             listed = payload(ai.tool("machines"))["machines"]
@@ -199,9 +200,9 @@ def main() -> int:
                 break
             time.sleep(0.5)
         assert online, listed
-        refused = ai.tool("run", {"machine": "desk", "command": "echo ok"})
-        assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
-        print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
+        ran = ai.tool("run", {"machine": "desk", "command": "echo ok"})
+        assert not ran.get("isError") and payload(ran)["output"].strip() == "ok", ran
+        print("PASS enrollment completed; the person's own approved client runs on their own machine")
     finally:
         for process in reversed(processes):
             process.terminate()

@@ -36,6 +36,7 @@ impl Hub {
             + Self::hand_off_router()
             + Self::transfer_router()
             + Self::feedback_router()
+            + Self::clis_router()
     }
 }
 

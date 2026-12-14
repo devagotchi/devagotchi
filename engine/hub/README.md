@@ -554,7 +554,9 @@ for passkeys already made. Plain `http` works only on loopback, for tests.
 
 ### A hosted hub: accounts on first connect (`tenancy.mode multi`)
 
-app.devagotchi.com is a multi-tenant control plane, never claimed. Everyone who connects
+app.devagotchi.com is a multi-tenant control plane. Until a config or the environment names its
+operators, it is claimed once in the browser, like a one-owner hub, and its owner runs it (the
+claim link in its log; the code is only an installation formality). Everyone who connects
 gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
 
 ```jsonc

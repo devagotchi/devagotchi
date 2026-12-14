@@ -47,6 +47,8 @@ pub mod machines;
 pub mod model;
 pub mod operator;
 pub mod orgs;
+pub mod plans;
+pub mod service;
 mod store;
 pub(crate) mod web;
 

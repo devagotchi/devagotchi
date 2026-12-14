@@ -12,12 +12,17 @@ use crate::{AppState, site::discovery};
 
 /// Where private pages live: behind sign-in, kept out of search results. `/account/` holds the
 /// account's own screens (`/account/move-guest`), `/ops/` a person's devtools (`/ops/tokens`),
-/// `/apps` their connected AI apps, `/machines/` adding a machine (`/machines/add`),
+/// `/home` the person's dashboard, `/cloud/` Cloud Admin (staff only), `/apps` their
+/// connected AI apps, `/machines/` adding a machine (`/machines/add`),
 /// `/connections` their outside services, `/input` the page where they answer what an AI asked
 /// for, `/feedback` where they write feedback, and `/oauth/` the approval screen
 /// (`/oauth/authorize`); robots.txt keeps crawlers out of them too.
-const PRIVATE_ROOTS: [&str; 9] = [
+const PRIVATE_ROOTS: [&str; 13] = [
     "/app",
+    "/home",
+    "/asks",
+    "/welcome",
+    "/cloud",
     "/account",
     "/ops",
     "/apps",

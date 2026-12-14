@@ -12,6 +12,26 @@
       },
       "$description": "A card that sits slightly above the canvas."
     },
+    "rest": {
+      "$value": {
+        "color": "{palette.shade.14}",
+        "offsetX": "0rem",
+        "offsetY": "0.125rem",
+        "blur": "0rem",
+        "spread": "0rem"
+      },
+      "$description": "Flat vector depth: the solid band under a button at rest, as if it stood on the page."
+    },
+    "lift": {
+      "$value": {
+        "color": "{palette.shade.14}",
+        "offsetX": "0rem",
+        "offsetY": "0.25rem",
+        "blur": "0rem",
+        "spread": "0rem"
+      },
+      "$description": "The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none."
+    },
     "overlay": {
       "$value": {
         "color": "{palette.shade.22}",

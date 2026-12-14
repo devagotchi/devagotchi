@@ -1,0 +1,132 @@
+<!-- Checklist: the four steps of getting started, each ticked from what the hub answered (connected an AI, added a machine, ran a command, called a service), with the one to do next lifted and its action ready. -->
+<script lang="ts">
+  import Button from "#coldlight/primitives/Button/Button.svelte";
+  import Card from "#coldlight/primitives/Card/Card.svelte";
+  import Meter from "#coldlight/primitives/Meter/Meter.svelte";
+  import { content } from "./content.ts";
+  import type { Steps } from "./state.ts";
+
+  interface Props {
+    steps: Steps;
+    /** Opens the guide that connects an AI. */
+    onconnect?: () => void;
+    /** Opens the first things to ask. */
+    onasks?: () => void;
+    /** Goes to one of the hub's pages (adding a machine, connections). */
+    onpage?: (path: string) => void;
+  }
+
+  let { steps, onconnect, onasks, onpage }: Props = $props();
+
+  const t = content.start;
+  const order = ["connect", "machine", "run", "service"] as const;
+  const done = $derived(order.filter((step) => steps[step]).length);
+  // The step to do next: the first not done, the optional one last.
+  const next = $derived(order.find((step) => !steps[step]));
+
+  function act(step: (typeof order)[number]) {
+    if (step === "connect") onconnect?.();
+    else if (step === "machine") onpage?.(content.paths.addMachine);
+    else if (step === "run") onasks?.();
+    else onpage?.(content.paths.connections);
+  }
+</script>
+
+<Card title={t.title} description={t.description} emphasis="raised">
+  <div class="progress">
+    <Meter label={t.title} value={done} max={order.length} valueText={t.progress(done, order.length)} />
+  </div>
+  <ol class="steps">
+    {#each order as step, index (step)}
+      {@const words = t.steps[step]}
+      <li class="step" class:done={steps[step]} class:next={next === step} data-step={step}>
+        <span class="mark" aria-hidden="true">{steps[step] ? "✓" : index + 1}</span>
+        <div class="words">
+          <strong>{words.title}</strong>
+          <span class="body">{steps[step] ? t.done : words.body}</span>
+        </div>
+        {#if !steps[step]}
+          <Button tone={next === step ? "accent" : "neutral"} onclick={() => act(step)}>{words.action}</Button>
+        {/if}
+      </li>
+    {/each}
+  </ol>
+</Card>
+
+<style>
+  .progress {
+    margin-block-end: var(--cl-space-s);
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--cl-space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--cl-space-s);
+    align-items: center;
+    padding: var(--cl-space-xs) var(--cl-space-s);
+    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border-radius: var(--cl-radius-m);
+    background: var(--cl-color-surface);
+    transition:
+      background var(--cl-duration-normal) var(--cl-easing-standard),
+      border-color var(--cl-duration-normal) var(--cl-easing-standard);
+  }
+
+  .step.next {
+    border-color: var(--cl-color-accent);
+    background: var(--cl-color-accent-subtle);
+  }
+
+  .step.done {
+    background: var(--cl-color-surface-sunk);
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    inline-size: var(--cl-space-l);
+    block-size: var(--cl-space-l);
+    border-radius: var(--cl-radius-pill);
+    border: var(--cl-line-thick) solid var(--cl-color-border);
+    font-weight: var(--cl-weight-bold);
+  }
+
+  .next .mark {
+    border-color: var(--cl-color-accent);
+    color: var(--cl-color-accent);
+  }
+
+  .done .mark {
+    border-color: var(--cl-color-success);
+    background: var(--cl-color-success);
+    color: var(--cl-color-canvas);
+  }
+
+  .words {
+    display: grid;
+    gap: var(--cl-space-3xs);
+  }
+
+  .body {
+    font: var(--cl-type-small);
+    color: var(--cl-color-text-muted);
+  }
+
+  .done strong {
+    color: var(--cl-color-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step {
+      transition: none;
+    }
+  }
+</style>

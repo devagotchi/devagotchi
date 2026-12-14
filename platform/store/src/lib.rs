@@ -81,6 +81,8 @@ pub enum Lookup<'a> {
     Offer(&'a str),
     /// A tenant's host name, lowercase (migration 0053, tenant addresses).
     Host(&'a str),
+    /// An account's username, any case (migration 0058, usernames).
+    Username(&'a str),
 }
 
 /// The role the hub's queries run as on Postgres (migration 0007).
@@ -216,6 +218,12 @@ impl Store {
                     .fetch_one(&mut *connection)
                     .await;
             }
+            if let Lookup::Username(name) = lookup {
+                return sqlx::query_scalar("SELECT devagotchi.username_tenant($1)")
+                    .bind(name)
+                    .fetch_one(&mut *connection)
+                    .await;
+            }
             let (kind, key, extra): (&str, String, Option<&str>) = match lookup {
                 Lookup::Account(id) => ("account", id.to_string(), None),
                 Lookup::Session(hash) => ("session", hash.to_string(), None),
@@ -228,7 +236,7 @@ impl Store {
                 }
                 Lookup::Email(email) => ("email", email.to_string(), None),
                 Lookup::Owner => ("owner", String::new(), None),
-                Lookup::Workflow(_) | Lookup::Offer(_) | Lookup::Host(_) => {
+                Lookup::Workflow(_) | Lookup::Offer(_) | Lookup::Host(_) | Lookup::Username(_) => {
                     unreachable!("answered above")
                 }
             };

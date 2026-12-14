@@ -44,8 +44,10 @@ impl Accounts {
         &self,
         subject: &crate::identity::Subject,
     ) -> BridgeResult<Option<devagotchi_agenticff::policy::Identity>> {
-        if subject.org.is_some() || subject.agent.is_none() && matches!(subject.via, "hub" | "key")
-        {
+        // A person, signed in or through an AI app they approved on the connect screen, acts
+        // as themself (operator, 2026-12-11); an API key with no registered agent, or an
+        // organisation's session, still needs one.
+        if subject.org.is_some() || subject.agent.is_none() && subject.via == "key" {
             return Err(BridgeError::new(
                 "not_granted",
                 "machine access needs a person or credential-bound registered agent",

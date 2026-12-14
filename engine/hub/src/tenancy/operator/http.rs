@@ -1,6 +1,7 @@
 //! The operator's usage as a typed endpoint (`.ai/patterns/api.md`, increment 362):
-//! [`TENANCY_USAGE_GET`], what every tenant used, for a hosted hub's operator alone; anyone else
-//! gets `not_found`, as the operator's pages answer. [`usage_of`] gathers the answer for it, for
+//! [`TENANCY_USAGE_GET`], what every tenant used, for a hosted hub's staff and operators (staff
+//! see everything and change nothing; reading usage changes nothing); anyone else gets
+//! `not_found`, as the operator's pages answer. [`usage_of`] gathers the answer for it, for
 //! `/operator/usage` (`tenancy/web/usage.rs`) and for an edition (`HubHandle::usage`). The
 //! operator console's endpoints (`tenancy/console/http.rs`) join [`ENDPOINTS`].
 
@@ -44,6 +45,10 @@ pub const ENDPOINTS: &[Endpoint] = &[
     console::TENANCY_CONSOLE_GET,
     console::TENANCY_ADMIT,
     console::TENANCY_PLAN_SET,
+    console::TENANCY_SIGN_UP_SET,
+    crate::tenancy::plans::http::TENANCY_PLANS_GET,
+    crate::tenancy::plans::http::TENANCY_PLANS_SET,
+    crate::tenancy::service::http::TENANCY_SERVICE_GET,
     console::TENANCY_ROLE_LINK_MAKE,
     console::TENANCY_ROLE_REMOVE,
 ];
@@ -137,7 +142,7 @@ pub async fn tenancy_usage_get(
             USAGE_PATH,
         );
     }
-    if crate::tenancy::web::operator::operator(&state, &headers)
+    if crate::tenancy::web::roles::staff(&state, &headers)
         .await
         .is_none()
     {
@@ -172,4 +177,6 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route(TENANCY_USAGE_GET.path, get(tenancy_usage_get))
         .merge(console::routes())
+        .merge(crate::tenancy::plans::http::routes())
+        .merge(crate::tenancy::service::http::routes())
 }

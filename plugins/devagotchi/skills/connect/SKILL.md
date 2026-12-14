@@ -46,6 +46,12 @@ their hub filled in.
 - **Codex:** with the person's OK, run `codex mcp add devagotchi --url <hub>/mcp`, then
   `codex mcp login devagotchi`, which opens their browser to sign in. If the Devagotchi tools do
   not appear afterwards, ask them to restart Codex (the app's Restart, or a new CLI session).
+- **Grok Build:** with the person's OK, run `grok mcp add devagotchi --url <hub>/mcp`, then
+  `grok mcp login devagotchi`, which opens their browser to sign in. Grok installs this plugin's
+  skills but not its connector (it cannot ask for the hub), so the hub is added this way.
+  `grok mcp doctor devagotchi` says whether it is reachable and signed in.
+- **Meta Muse:** the person opens Settings, Connectors, **Add custom connector**, and pastes
+  `<hub>/mcp`; Muse asks them to sign in. You cannot open Muse's settings yourself; ask them to.
 - **Another client:** add a remote MCP server at `<hub>/mcp` in that client's connector
   settings, and sign in when it asks.
 

@@ -128,6 +128,7 @@ fn no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat(
     let connect = text("plugins/devagotchi/skills/connect/SKILL.md");
     for step in [
         "codex mcp add devagotchi --url <hub>/mcp",
+        "grok mcp add devagotchi --url <hub>/mcp",
         "/plugin configure devagotchi@devagotchi",
     ] {
         assert!(connect.contains(step), "the connect skill shows `{step}`");

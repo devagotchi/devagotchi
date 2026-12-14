@@ -3,40 +3,40 @@
     "$description": "The same colour roles in the dark theme. Descriptions live in color.light.tokens.json.",
     "$type": "color",
     "canvas": {
-      "$value": "{palette.moss.950}"
+      "$value": "{palette.ink.950}"
     },
     "surface": {
-      "$value": "{palette.moss.875}"
+      "$value": "{palette.ink.875}"
     },
     "surface-sunk": {
-      "$value": "{palette.moss.900}"
+      "$value": "{palette.ink.900}"
     },
     "text": {
-      "$value": "{palette.moss.100}"
+      "$value": "{palette.ink.100}"
     },
     "text-muted": {
-      "$value": "{palette.moss.400}"
+      "$value": "{palette.ink.400}"
     },
     "border": {
-      "$value": "{palette.moss.800}"
+      "$value": "{palette.ink.800}"
     },
     "accent": {
-      "$value": "{palette.pine.300}"
+      "$value": "{palette.ember.300}"
     },
     "on-accent": {
-      "$value": "{palette.moss.950}"
+      "$value": "{palette.ink.950}"
     },
     "accent-subtle": {
-      "$value": "{palette.pine.800}"
+      "$value": "{palette.ember.950}"
     },
     "accent-hover": {
-      "$value": "{palette.pine.100}"
+      "$value": "{palette.ember.200}"
     },
     "success": {
-      "$value": "{palette.leaf.300}"
+      "$value": "{palette.mint.300}"
     },
     "success-subtle": {
-      "$value": "{palette.leaf.950}"
+      "$value": "{palette.mint.950}"
     },
     "warning": {
       "$value": "{palette.ochre.300}"
@@ -45,40 +45,68 @@
       "$value": "{palette.ochre.950}"
     },
     "pending": {
-      "$value": "{palette.amber.300}"
+      "$value": "{palette.lime.200}"
     },
     "pending-subtle": {
-      "$value": "{palette.amber.950}"
+      "$value": "{palette.lime.950}"
     },
     "danger": {
-      "$value": "{palette.brick.300}"
+      "$value": "{palette.coral.400}"
     },
     "on-danger": {
-      "$value": "{palette.moss.950}"
+      "$value": "{palette.ink.950}"
     },
     "danger-subtle": {
-      "$value": "{palette.brick.950}"
+      "$value": "{palette.coral.950}"
     },
     "danger-hover": {
-      "$value": "{palette.brick.200}"
+      "$value": "{palette.coral.300}"
     },
     "focus": {
-      "$value": "{palette.pine.300}"
+      "$value": "{palette.mint.300}"
     },
     "overlay": {
       "$value": "{palette.veil.dark}"
     },
     "diff-added": {
-      "$value": "{palette.leaf.950}"
+      "$value": "{palette.mint.950}"
     },
     "diff-added-text": {
-      "$value": "{palette.leaf.200}"
+      "$value": "{palette.mint.200}"
     },
     "diff-removed": {
-      "$value": "{palette.brick.950}"
+      "$value": "{palette.coral.950}"
     },
     "diff-removed-text": {
-      "$value": "{palette.brick.200}"
+      "$value": "{palette.coral.200}"
+    },
+    "series-1": {
+      "$value": "{palette.ember.300}",
+      "$description": "A chart's first series (ember): the measure the chart is about."
+    },
+    "series-2": {
+      "$value": "{palette.mint.300}",
+      "$description": "A chart's second series (mint)."
+    },
+    "series-3": {
+      "$value": "{palette.lime.200}",
+      "$description": "A chart's third series (lime)."
+    },
+    "series-4": {
+      "$value": "{palette.coral.400}",
+      "$description": "A chart's fourth series (coral)."
+    },
+    "glow": {
+      "$value": "{palette.lime.200}",
+      "$description": "The lime glow of a visual's highlight: never text, never the only sign of anything."
+    },
+    "spark": {
+      "$value": "{palette.mint.300}",
+      "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
+    },
+    "text-depth": {
+      "$value": "{palette.ember.950}",
+      "$description": "The deep offset under a heading on the dark canvas: flat vector depth for text."
     }
   }
 }

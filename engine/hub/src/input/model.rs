@@ -83,3 +83,67 @@ pub struct InputAnswered {
     pub recorded: String,
     pub secrets: Vec<SecretSet>,
 }
+
+/// `GET /api/v1/asks`: everything waiting for the signed-in person to decide or answer, from
+/// every place the hub asks (launch L13; operator, 2026-12-12: "whatever one gets answered its the
+/// same view/endpoint"). Each ask has one page where it is answered; the dashboard, the phone,
+/// the email, the push and the chat all show this list and link to that page, so an ask
+/// answered anywhere leaves every list at once.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct AsksAnswer {
+    /// Newest first.
+    pub asks: Vec<Ask>,
+    /// The kinds that could not be read just now: while any is named, the list is partial.
+    pub unread: Vec<AskKind>,
+}
+
+/// One thing the person is asked.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct Ask {
+    /// `<kind>:<its own id>`, the same on every surface.
+    pub id: String,
+    pub kind: AskKind,
+    /// What is asked, in a line (dabo asks to join; Claude asks to run as root on dabo).
+    pub title: String,
+    pub detail: Option<String>,
+    /// The AI app or agent that asked, when one did.
+    pub asked_by: Option<String>,
+    pub machine: Option<String>,
+    /// When it was asked and when it stops waiting, in Unix seconds.
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
+    pub asked_at: Option<u64>,
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
+    pub expires_at: Option<u64>,
+    /// Its one page, where it is answered.
+    pub page: String,
+    pub answer: AskAnswer,
+}
+
+/// Where an ask comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum AskKind {
+    /// A machine asking to join (a device grant): approved with the code it shows.
+    Join,
+    /// An AI asking for access to a machine (`request_access`).
+    Access,
+    /// An AI asking to run one command as root: approved with a passkey.
+    RootStep,
+    /// An agent's approval on a board (`approval_request`).
+    Approval,
+    /// An AI asking for something only the person can give (`/input`).
+    Input,
+}
+
+/// How an ask is answered: with the code the machine shows, typed wherever the list is, or on
+/// its page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum AskAnswer {
+    Code,
+    Page,
+}

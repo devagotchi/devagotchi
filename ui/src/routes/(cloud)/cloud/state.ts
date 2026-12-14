@@ -1,0 +1,34 @@
+// The operator console's state, shared by its two tabs (customers, staff): reading it, refused,
+// or shown with what a change is doing, what it recorded, or why it was refused.
+
+import type { ApiError } from "../../../api/call.ts";
+import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
+
+export type ConsoleState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | {
+      kind: "shown";
+      console: ConsoleAnswer;
+      /** What a change is doing now: the customer or staff row it is about, or `invite`. */
+      busy?: string;
+      /** A role link just made, shown once. */
+      made?: RoleLinkMade;
+      /** Why the last change was not made. */
+      error?: ApiError;
+    };
+
+/** A `next` that is one of the hub's pages, rather than words to read. */
+export const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
+
+/** The overview: the console and what everyone used over a range of days, read together. */
+export type OverviewState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | { kind: "shown"; console: ConsoleAnswer; usage: UsageAnswer; /** What is set up and how it runs. */ service?: ServiceAnswer };
+
+/** The Plans tab: reading the plans, refused, or shown with a save running, done or refused. */
+export type PlansState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | { kind: "shown"; plans: PlansAnswer; busy?: boolean; done?: boolean; error?: ApiError };

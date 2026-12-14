@@ -1,7 +1,8 @@
-<!-- AppNav: the app's navigation, built from the domains' meta.ts (ui.md U3): each domain the person may see, the current one's tabs, and who is signed in, with their account and, for the hub's owner or an operator, its settings. -->
+<!-- AppNav: the app's navigation, built from the domains' meta.ts (ui.md U3): each domain the person may see, the current one's tabs, and who is signed in as their avatar menu (UserMenu): Cloud Admin for the hub's staff, their account, the hub's settings for its owner or an operator, and signing out. -->
 <script lang="ts">
   import type { SessionAnswer } from "../../api/generated/identity.ts";
-  import { nav, shownTo, type NavDomain } from "./shell.ts";
+  import UserMenu from "#coldlight/patterns/UserMenu/UserMenu.svelte";
+  import { menuOf, nav, shownTo, type NavDomain } from "./shell.ts";
 
   interface Props {
     domains: NavDomain[];
@@ -26,13 +27,14 @@
   </nav>
   <div class="who">
     {#if session?.signed_in}
-      <span class="note">{nav.signedInAs(session.name ?? nav.you)}</span>
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own account page, served by the engine -->
-      <a class="link" href={nav.paths.account}>{nav.account}</a>
-      {#if session.settings}
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own settings page, served by the engine -->
-        <a class="link" href={nav.paths.settings}>{nav.settings}</a>
-      {/if}
+      <UserMenu
+        name={session.name ?? nav.you}
+        role={nav.role(session)}
+        label={nav.yourMenu}
+        closeLabel={nav.close}
+        items={menuOf(session)}
+        signOut={{ label: nav.signOut, action: nav.paths.signOut }}
+      />
     {:else if session}
       <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's own sign-in page, served by the engine -->
       <a class="link" href={nav.paths.signIn}>{nav.signIn}</a>
@@ -87,10 +89,5 @@
   .link[aria-current="page"] {
     color: var(--cl-color-accent);
     text-decoration: underline;
-  }
-
-  .note {
-    font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
   }
 </style>

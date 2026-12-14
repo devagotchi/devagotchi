@@ -18,9 +18,11 @@ the one-user edition there is ordered in [the one-user edition](one-user-edition
 [phone](mobile-experience.md), the [browser](browser-experience.md), the
 [plugins](plugins.md) and the [cloud edition](cloud-edition.md).
 
-Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte.
+Active: [staff roles](staff-roles.md), one account and the roles it holds on a hosted hub (2026-12-10); [the operator console](operator-console.md), the app's navigation and the console in Svelte; [home](home-dashboard.md), the person's dashboard, guided; [its overview](operator-overview.md); [launch](launch-ui.md), the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay.
 
-Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
+Active: [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md)
+([ADR 0006](../../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md), proposed 2026-12-07);
+[the rewrite: every major area on its golden pattern](rewrite.md), batch by batch
 ([B1](desktop-commander-b1.md) and [B2](link-and-join-b2.md) merged;
 [B2a: main builds again](main-builds.md) merged;
 [B3: AgenticFF board operations](board-operations-b3.md) merged;
@@ -41,5 +43,6 @@ Active: [the rewrite: every major area on its golden pattern](rewrite.md), batch
 [Documents on a machine: PDF, Excel and Word](documents.md); [Token economy: every answer worth its tokens](token-economy.md); [macOS machines](macos.md); [The solo release, built on one branch](solo-release.md); [PDF: write_pdf, read_pdf and the shared font pack (spec, approved 2026-11-30)](write-pdf.md); [dev build on the phone, dev stats and diagnostics export (spec, in review)](dev-build-and-diagnostics.md);
 [v0.1.0 release readiness](v0.1-release-readiness.md);
 [Comped plans and usage: friends and family on a paid plan, and what everyone uses](comped-plans-and-usage.md);
-[The authoring framework: one canonical shape, checked, scaffolded and mapped](authoring-framework.md).
+[The authoring framework: one canonical shape, checked, scaffolded and mapped](authoring-framework.md);
+[Tenancy to the cloud repository: ADR 0007 M2, slice by slice](tenancy-to-cloud.md).
 Broader product delivery remains in the [canonical release plan](../../../docs/implementation-and-release-plan.md).

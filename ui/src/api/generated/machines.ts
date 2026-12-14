@@ -42,6 +42,11 @@ export type MachineAdded = {
 	server?: string | null,
 };
 
+/**  `POST /api/v1/machines/approve`: the code the machine shows, as the person reads it there. */
+export type MachineApprove = {
+	code: string,
+};
+
 /**  `GET /api/v1/machines/{name}/ready`: where the machine is, in the hub's words, and what to do. */
 export type MachineReady = {
 	name: string,
@@ -54,6 +59,52 @@ export type MachineReady = {
 /**  `GET /api/v1/machines/{name}/ready`: the machine, by the name the person gave it. */
 export type MachineReadyQuery = {
 	name: string,
+};
+
+/**  One machine, as the dashboard shows it. */
+export type MachineRow = {
+	/**  The name to pass as `machine` to the machine tools. */
+	name: string,
+	/**  `local` (a broker on the hub's own host) or `linked` (a machine that dials in). */
+	kind: string,
+	/**  `online`, `link_up_broker_silent`, `offline`, `not_enrolled` or `revoked`. */
+	status: string,
+	/**  When it joined, in Unix seconds (linked machines). */
+	enrolled_at: number | null,
+	/**  The person added it themself: only they reach it, and they can revoke it. */
+	owned: boolean,
+	/**  The build it runs, as its link said. */
+	build: string | null,
+	/**  An update running on it, or how the last one failed. */
+	update: string | null,
+	/**  Why it is not online, and what to do. */
+	note: string | null,
+	next: string | null,
+};
+
+/**  One machine asking to join. */
+export type MachineWaiting = {
+	/**  The name it asks to join as. */
+	name: string,
+	/**  When its request ends, in Unix seconds. */
+	expires_at: number,
+};
+
+/**
+ *  `GET /api/v1/machines`: the person's machines and where each is now, the MCP tool
+ *  `machines`' own answer, for the home dashboard (`ui/src/routes/(app)/home/`).
+ */
+export type MachinesAnswer = {
+	machines: MachineRow[],
+};
+
+/**
+ *  `GET /api/v1/machines/waiting`: the machines asking to join that this person asked to add,
+ *  for the dashboard's "Waiting for you" (operator, 2026-12-12: a machine an AI adds queues on
+ *  the dashboard, by email and on the phone).
+ */
+export type MachinesWaiting = {
+	waiting: MachineWaiting[],
 };
 
 /**  Where a machine being added is: what the screen waits on. */
@@ -79,6 +130,14 @@ export const machinesAdd: Endpoint<MachineAdd, MachineAdded> = {
 };
 /** Who fills each field of `machinesAdd`'s input: the hub (`known`), the AI (`ai`), the person when asked (`ask`), or the person only, on the hub's own page (`secret`). */
 export const machinesAddFields = { name: "ai" } as const satisfies Record<keyof MachineAdd, FieldClass>;
+/** `GET /api/v1/machines` */
+export const machinesList: Endpoint<void, MachinesAnswer> = {
+  name: "machines_list",
+  method: "GET",
+  path: "/api/v1/machines",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "tool", tool: "machines", scope: "machines.read", effect: "read", anchor: "machines.home.list" },
+};
 /** `GET /api/v1/machines/{name}/ready` */
 export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
   name: "machines_ready_get",
@@ -86,4 +145,20 @@ export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
   path: "/api/v1/machines/{name}/ready",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may ask where a new machine is; no tool reads its readiness yet" },
+};
+/** `GET /api/v1/machines/waiting` */
+export const machinesWaitingGet: Endpoint<void, MachinesWaiting> = {
+  name: "machines_waiting_get",
+  method: "GET",
+  path: "/api/v1/machines/waiting",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a machine joins a person's account only when that person approves the code it shows" },
+};
+/** `POST /api/v1/machines/approve` */
+export const machinesApprove: Endpoint<MachineApprove, MachinesWaiting> = {
+  name: "machines_approve",
+  method: "POST",
+  path: "/api/v1/machines/approve",
+  refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "wrong_code", "not_yours"],
+  ai: { kind: "person_only", why: "a machine joins a person's account only when that person approves the code it shows" },
 };

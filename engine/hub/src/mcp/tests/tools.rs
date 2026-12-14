@@ -28,12 +28,14 @@ fn every_hub_tool_follows_the_pattern() {
 /// `operation_hand_off` (parity C8): the lexicon tools' enum options were described twice, in
 /// the schema and in the description, and now only in the description. `file_copy` (parity C7)
 /// too, and the list shrank: seven contract enums told their options in the field's doc and
-/// again on each option.
+/// again on each option. `ai_cli_install` (launch L15) added a tool, and the list still shrank:
+/// `lexicon_handoff` takes Clyffy's bundle as JSON, read as the bundle on arrival, so the
+/// bundle's whole schema is no longer in every AI's list.
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
-    tools: 97,
-    tools_bytes: 123_741,
+    tools: 98,
+    tools_bytes: 121_625,
     instructions_bytes: 1_958,
-    text_tokens: 31_424,
+    text_tokens: 30_895,
 };
 
 #[test]

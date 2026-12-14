@@ -109,5 +109,7 @@ pub struct UsageAnswer {
 // The operator console's wire types, so the `tenancy` client carries them too.
 pub use crate::tenancy::console::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade,
-    RoleRemoveIn, StaffRow,
+    RoleRemoveIn, SignUpSet, StaffRow,
 };
+pub use crate::tenancy::plans::model::{PlanRow, PlansAnswer, PlansSet};
+pub use crate::tenancy::service::model::{ServiceAnswer, SignInOffered};

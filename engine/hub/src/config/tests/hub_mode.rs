@@ -243,6 +243,10 @@ fn a_hosted_hub_and_its_operators_come_from_the_config_or_the_environment() {
     hosted["operators"] = serde_json::json!(["email:ops@example.com"]);
     let config = parse(&hosted).unwrap();
     assert!(config.multi_tenant() && !config.claim_allowed());
+    // A hosted hub nobody is set to run is claimed in the browser; its owner runs it.
+    let mut unrun = hub();
+    unrun["tenancy"] = serde_json::json!({ "mode": "multi" });
+    assert!(parse(&unrun).unwrap().claim_allowed());
     assert_eq!(config.tenancy.unsecured.machines, 1);
 
     // The environment sets both over the file, as a deploy does from .env and the secrets.

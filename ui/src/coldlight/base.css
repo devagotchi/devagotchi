@@ -20,6 +20,11 @@
     font: var(--cl-type-body);
   }
 
+  /* Flat vector depth for a page's heading: a warm offset under it (Card's title has the same). */
+  h1 {
+    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-text-depth);
+  }
+
   :focus-visible {
     outline: var(--cl-focus-width) solid var(--cl-color-focus);
     outline-offset: var(--cl-focus-offset);

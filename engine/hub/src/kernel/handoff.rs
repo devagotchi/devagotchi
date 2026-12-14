@@ -62,9 +62,10 @@ pub struct HandoffInput {
     /// The step; the description says what each does.
     pub action: Step,
     /// Clyffy's lexicon as a `devagotchi.lexicon.bundle/1` (preview, export, mirror, restore),
-    /// with `from: clyffy` and the `owner_id` that `status` gives.
+    /// with `from: clyffy` and the `owner_id` that `status` gives. Taken as JSON and read as
+    /// the bundle on arrival, so its whole schema is not in every AI's tool list.
     #[serde(default)]
-    pub bundle: Option<LexiconBundleV1>,
+    pub bundle: Option<serde_json::Value>,
     /// The epoch the step is for (`complete`).
     #[serde(default)]
     pub epoch: Option<u64>,
@@ -100,6 +101,15 @@ fn now() -> f64 {
 
 /// One step for `owner`, against where their lexicon stands now.
 async fn step(stored: &Stored, owner: &str, input: HandoffInput) -> Answer<HandoffOutput> {
+    let bundle: Option<LexiconBundleV1> = input
+        .bundle
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(|error| {
+            LexiconError::Invalid(format!(
+                "bundle is not a devagotchi.lexicon.bundle/1: {error}"
+            ))
+        })?;
     let at = stored.authority(owner).await?;
     let mut out = HandoffOutput {
         owner_id: owner.to_string(),
@@ -117,7 +127,7 @@ async fn step(stored: &Stored, owner: &str, input: HandoffInput) -> Answer<Hando
     match input.action {
         Step::Status => {}
         Step::Preview => {
-            let bundle = need(input.bundle, "bundle")?;
+            let bundle = need(bundle.clone(), "bundle")?;
             let merged = preview(owner, &stored.entries_of(owner).await?, &bundle)?;
             out.replaced = merged.superseded.len();
             out.entries = merged.entries.len();
@@ -134,7 +144,7 @@ async fn step(stored: &Stored, owner: &str, input: HandoffInput) -> Answer<Hando
         }
         Step::Export => {
             let ours = stored.entries_of(owner).await?;
-            let handover = export(&at, owner, now(), &ours, input.bundle.as_ref())?;
+            let handover = export(&at, owner, now(), &ours, bundle.as_ref())?;
             let entries = handover.bundle.entries();
             stored.moved(owner, at, at, Some(&entries)).await?;
             out.replaced = handover.superseded;
@@ -142,15 +152,15 @@ async fn step(stored: &Stored, owner: &str, input: HandoffInput) -> Answer<Hando
             out.bundle = Some(handover.bundle);
         }
         Step::Mirror => {
-            let entries = take_in(&at, owner, &need(input.bundle, "bundle")?)?;
+            let entries = take_in(&at, owner, &need(bundle.clone(), "bundle")?)?;
             stored.moved(owner, at, at, Some(&entries)).await?;
             out.entries = entries.len();
         }
         Step::Restore => {
             let restoring = at.begin_restore()?;
-            let entries = input
-                .bundle
-                .map(|bundle| take_in(&restoring, owner, &bundle))
+            let entries = bundle
+                .as_ref()
+                .map(|bundle| take_in(&restoring, owner, bundle))
                 .transpose()?;
             let home = restoring.complete_restore(restoring.epoch)?;
             stored.moved(owner, at, home, entries.as_deref()).await?;

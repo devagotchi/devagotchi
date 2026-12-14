@@ -113,6 +113,73 @@ export type HopTime = {
 	micros: number,
 };
 
+/**
+ *  What the service did over a range (launch L16; operator, 2026-12-12: "dashboard charts over
+ *  and over and then one that combines those visuals like an overview"): the operator's
+ *  analytics report (`ops::analytics::report`) for Cloud Admin's Insights. Totals only, never
+ *  anything of one visitor. `on` is false while the hub keeps no measurements.
+ */
+export type InsightsAnswer = {
+	on: boolean,
+	days: number,
+	/**  How many days the hub keeps measurements. */
+	retention_days: number,
+	/**  Each day of the range, oldest first. */
+	daily: InsightsDay[],
+	pages: InsightsCount[],
+	referrers: InsightsCount[],
+	/**  `source|medium|campaign`. */
+	campaigns: InsightsCount[],
+	devices: InsightsCount[],
+	funnel: InsightsFunnel,
+	/**  Accounts made in the range by AI client family, and secured by sign-in. */
+	clients: InsightsShare[],
+	sign_ins: InsightsShare[],
+	/**  Customers waiting to be let in now, and active in the last 7 and 30 days. */
+	waiting: number,
+	active_week: number,
+	active_month: number,
+};
+
+/**  A thing counted over the range: its views, and its visitors summed day by day. */
+export type InsightsCount = {
+	item: string,
+	views: number,
+	visitors: number,
+};
+
+/**  One day's page views and visitors. */
+export type InsightsDay = {
+	/**  The day, `YYYY-MM-DD` (UTC). */
+	day: string,
+	views: number,
+	visitors: number,
+};
+
+/**
+ *  The way in over the range: visitors, then the accounts made, and how many of those got to
+ *  each later step so far.
+ */
+export type InsightsFunnel = {
+	visitors: number,
+	made: number,
+	secured: number,
+	admitted: number,
+	machine: number,
+	operation: number,
+};
+
+/**  `GET /api/v1/ops/insights?days=`: the range to read, 7, 30 or 90 days (default 30). */
+export type InsightsQuery = {
+	days: number | null,
+};
+
+/**  How many of something, by name. */
+export type InsightsShare = {
+	item: string,
+	count: number,
+};
+
 /**  One MCP session's calls in the window: an AI client's one connection. */
 export type SessionTokens = {
 	/**
@@ -242,4 +309,12 @@ export const opsDiagnosticsExport: Endpoint<DiagnosticsExport, DiagnosticsMade> 
   path: "/api/v1/ops/diagnostics",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable", "export_failed"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet" },
+};
+/** `GET /api/v1/ops/insights` */
+export const opsInsightsGet: Endpoint<InsightsQuery, InsightsAnswer> = {
+  name: "ops_insights_get",
+  method: "GET",
+  path: "/api/v1/ops/insights",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the service's numbers are for the people who run it, in Cloud Admin" },
 };

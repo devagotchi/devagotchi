@@ -179,9 +179,11 @@ def main() -> int:
             linked, _ = start([args.devagotchi, "link", "run", "--state-dir",
                                str(work / "link-state")], "link", work)
             processes.append(linked)
-            refused = person.tool("run", {"machine": "desk", "command": "echo counted"})
-            assert refused.get("isError") and payload(refused)["code"] == "not_granted", refused
-            print("PASS enrollment completed; an unregistered OAuth client cannot execute commands")
+            # The person's own approved client runs on a machine their own account added, as
+            # them (operator, 2026-12-11, #384): the funnel's first command run counts it.
+            ran = person.tool("run", {"machine": "desk", "command": "echo counted"})
+            assert not ran.get("isError") and payload(ran)["output"].strip() == "counted", ran
+            print("PASS enrollment completed; the person's own approved client runs on their own machine")
 
             # 3. Nobody but the operator gets the page or its CSV.
             for path in ["/operator/analytics", "/operator/analytics.csv?days=7"]:
@@ -200,11 +202,11 @@ def main() -> int:
             assert step(text, "Accounts made") == ["1", "100.0%"], text
             assert step(text, "Let in")[0] == "1", text
             assert step(text, "First machine") == ["1", "100.0%"], text
-            assert step(text, "First command run") == ["0", "0.0%"], text
+            assert step(text, "First command run") == ["1", "100.0%"], text
             for want in ["newsletter", "email", "launch", "/docs", "/privacy", "Computer"]:
                 assert want in text, (want, text)
             assert board.locator("#clients tr", has_text="Claude").inner_text().split()[-1] == "1"
-            assert "0 in the last 7 days" in board.locator("#active").inner_text()
+            assert "1 in the last 7 days" in board.locator("#active").inner_text()
             assert "Waiting for early access now: 0." in text, text
             print("PASS the operator sees the visits, the campaign and the funnel move")
 
@@ -214,7 +216,7 @@ def main() -> int:
             csv = Path(download.value.path()).read_text()
             assert csv.startswith("day,metric,item,views,visitors"), csv
             assert re.search(r"^\d{4}-\d\d-\d\d,total,,3,1\r?$", csv, re.M), csv
-            assert ",event,operation," not in csv, csv
+            assert ",event,operation," in csv, csv
             print("PASS the daily totals download as CSV")
             browser.close()
     finally:

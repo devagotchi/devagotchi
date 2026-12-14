@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your machines</title>
+<style>/*{{STYLE}}*/
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tile { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--sunk); box-shadow: 0 2px 0 var(--depth); }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.tile[data-status="online"] .dot { background: var(--spark); box-shadow: 0 0 0 3px color-mix(in srgb, var(--spark) 30%, transparent); animation: beat 1.8s ease-in-out infinite; }
+.tile[data-status="online"] .state { color: var(--live); }
+.tile[data-status="link_up_broker_silent"] .dot { background: var(--glow); }
+.tile[data-status="offline"] .dot, .tile[data-status="revoked"] .dot { background: var(--coral); }
+.kind { color: var(--muted); font-size: 12px; }
+.empty { margin: 0; color: var(--muted); }
+@keyframes beat { 50% { box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .tile .dot { animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="card rise">
+  <header class="head">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="6" y="10" width="36" height="24" rx="5" fill="#a8370b"/>
+      <rect x="10" y="14" width="28" height="16" rx="2" fill="#f5e7e2"/>
+      <rect x="18" y="36" width="12" height="4" rx="1" fill="#7e2908"/>
+      <rect x="12" y="40" width="24" height="3" rx="1.5" fill="#7e2908"/>
+      <circle cx="34" cy="18" r="3" fill="#68e4ad"/>
+      <path d="M14 26h8M14 22h12" stroke="#a8370b" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Your machines</h1>
+      <p class="sub" id="sub">Reading your machines…</p>
+    </div>
+  </header>
+  <ul class="tiles" id="tiles"></ul>
+  <div class="row"><button class="action" id="open" type="button">Open your dashboard</button></div>
+</main>
+<script>/*{{BRIDGE}}*/
+const HUB = /*{{HUB}}*/"";
+const WORDS = { online: "online", link_up_broker_silent: "waking up", offline: "offline", not_enrolled: "not joined yet", revoked: "removed" };
+function draw(answer) {
+  const machines = (answer && answer.machines) || [];
+  const tiles = document.getElementById("tiles");
+  tiles.replaceChildren();
+  const online = machines.filter((machine) => machine.status === "online").length;
+  document.getElementById("sub").textContent = machines.length
+    ? `${machines.length} ${machines.length === 1 ? "machine" : "machines"}, ${online} online`
+    : "No machines yet";
+  if (!machines.length) {
+    tiles.append(card.el("li", "empty", "Ask your AI to add one: it gives you one line to run."));
+    return;
+  }
+  machines.forEach((machine, index) => {
+    const tile = card.el("li", "tile rise");
+    tile.dataset.status = machine.status;
+    tile.style.animationDelay = `${index * 40}ms`;
+    const state = card.el("span", "state");
+    state.append(card.el("span", "dot"), card.el("span", "", WORDS[machine.status] || machine.status));
+    tile.append(card.el("span", "name", machine.name), state, card.el("span", "kind", machine.kind));
+    tiles.append(tile);
+  });
+}
+document.getElementById("open").addEventListener("click", () => card.open(`${HUB}/home`));
+card.start(draw);
+</script>
+</body>
+</html>

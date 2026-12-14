@@ -339,7 +339,7 @@ fn tokens_and_messages_give_only_what_they_change() {
     // Its accent and one radius; every other token is the built-in one.
     assert!(css.contains("--accent: #7a3cff;"), "{css}");
     assert!(css.contains("--radius-m: 4px;"));
-    assert!(css.contains("--bg: #f3f5f1;"));
+    assert!(css.contains("--bg: #fbf8f5;"));
     assert!(css.contains("--radius-l: 12px;"));
     assert_eq!(site.theme_color(), "#7a3cff");
     // Its email; the page footer it left out is the built-in one, in its words.

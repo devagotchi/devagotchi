@@ -90,6 +90,15 @@ pub struct AdmitIn {
     pub plan: Option<String>,
 }
 
+/// `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once) or `early_access` (when an
+/// operator lets them in). Kept in Postgres (`hub_settings`, `tenancy.sign_up`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct SignUpSet {
+    pub mode: String,
+}
+
 /// `POST /api/v1/tenancy/plan`: put a customer on a plan, held as `basis` says: `standard`,
 /// `comped` (for a cohort, until a day `YYYY-MM-DD` if it ends, and why) or `paid`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
