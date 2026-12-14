@@ -53,4 +53,8 @@ allow-dirty = ["ci"]
 aarch64-unknown-linux-gnu = "ubuntu-22.04-arm"
 aarch64-pc-windows-msvc = "windows-11-arm"
 aarch64-apple-darwin = "macos-15"
-x86_64-apple-darwin = "macos-15-intel"
+# The Intel build is cross-compiled on Apple silicon (operator, 2026-12-14: what merges reaches the
+# hosted server without waiting hours): GitHub's Intel macOS runners are scarce and slow (one
+# build took 80 minutes), and Rust builds x86_64-apple-darwin on arm64 with the same SDK. The
+# install check still runs the result on a real Intel Mac (install-check.yml, macos-15-intel).
+x86_64-apple-darwin = "macos-15"
