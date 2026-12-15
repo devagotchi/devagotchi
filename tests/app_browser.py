@@ -48,6 +48,7 @@ from workflow_browser import Connector, downloads
 from self_hosted_access_browser import grant_command_access
 from app_board_live_browser import live_board
 from mcp_payload import payload
+from first_run import landed
 
 EMAIL, PASSWORD = "phone@example.com", "a good password"
 
@@ -205,7 +206,7 @@ def main() -> int:
             page.locator("input[name=email]").fill(EMAIL)
             page.locator("input[name=password]").fill(PASSWORD)
             page.click("#owner-password-submit")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             page.goto(ai.authorize_url)
             page.click("button[value=approve]")
             page.wait_for_url(re.compile(re.escape(ai.redirect) + r"\?.*code="), timeout=15_000)

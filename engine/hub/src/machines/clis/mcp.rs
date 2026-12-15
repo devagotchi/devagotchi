@@ -68,6 +68,11 @@ impl Hub {
                 "installing an AI's command line takes an account on this hub",
             )
         })?;
+        // Only a machine the caller may run on, by the same rule as `run`: anyone else's is
+        // not found, so no install is ever asked about another account's machine.
+        self.resolve(subject, &input.machine)
+            .await
+            .map_err(|Json(error)| error)?;
         let installer = installer(input.cli, input.system);
         let inputs = Inputs::new(&accounts);
         let public_url = &self.config.public_url;

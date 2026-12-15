@@ -5,6 +5,12 @@ name: ci
 # installer (since 2026-12-03; from 2026-11-24 a pull request ran Ubuntu and Windows 2025
 # only, and the legs it skipped broke main after each merge). e2e runs each test step even
 # when an earlier one failed, so one run shows every failure.
+#
+# The Ubuntu x86_64 legs run on va, the lab's CI VM (`forge-ci`, its runners in
+# `/opt/gh-runners`), with warm caches, but only for trusted events: a push here, or a pull
+# request from a branch of this repository. A pull request from a fork never reaches va; it runs
+# on GitHub's own runners, as every other leg does (ARM, Windows, macOS, and host-install, which
+# needs a real systemd).
 on:
   pull_request:
   push:
@@ -13,9 +19,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; main's runs always finish, so every
+# commit on main gets its whole matrix (cancelled, main went days without one).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   repository-owner:
@@ -49,7 +57,7 @@ jobs:
         # with the rest. ubuntu-24.04-arm and windows-11-arm run the same tests natively on
         # 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
         os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-24.04' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -78,7 +86,7 @@ jobs:
     # want of a server fail instead (platform/store/src/testing.rs server_url), so nothing here
     # passes without running.
     name: hub (postgres)
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -106,7 +114,7 @@ jobs:
     # Postgres over a Unix socket and Caddy for TLS, brought up as a user would, then
     # checked through Caddy by deploy/compose/check.sh.
     name: hub (compose)
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -151,7 +159,7 @@ jobs:
     # against a stand-in Proxmox host. Not the image GHCR publishes: that exists only once
     # the commit is on main (release.yml, image.yml).
     name: hub (deploy scripts)
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -189,7 +197,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15", "macos-15-intel"]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-24.04' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || matrix.os }}
     # The journey's two installs and its tools add minutes to every leg; Arm64 Windows and
     # Intel macOS are the slowest runners, and Intel macOS also compiles PostgreSQL (Homebrew
     # has no Intel bottles since September 2026; tests/throwaway_postgres.sh).

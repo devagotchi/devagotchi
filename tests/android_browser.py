@@ -35,6 +35,7 @@ import urllib.request
 from pathlib import Path
 
 from claim_browser import free_port, serve, settled, stop, wait_ready
+from first_run import landed
 
 PHONE = "Pixel 7"
 WIDTH = 412
@@ -168,7 +169,7 @@ def main() -> int:
                 time.sleep(0.05)
             page.fill("#claim-name", "Jesse")
             page.click("#passkey-claim")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             assert "You own this hub" in page.inner_text("main"), settled(page)
             print(f"PASS the owner claimed the one-user hub on a {PHONE}")
 

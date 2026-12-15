@@ -40,6 +40,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from mcp_payload import payload
+from first_run import landed
 
 
 def free_port() -> int:
@@ -148,7 +149,7 @@ def main() -> int:
                 "automaticPresenceSimulation": True}})
             page.goto(owner_link)
             page.click("#passkey-register")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             page.click("header form button")
             page.wait_for_url(f"{url}/signed-out")
             print("PASS the owner's passkey is made; signed out")

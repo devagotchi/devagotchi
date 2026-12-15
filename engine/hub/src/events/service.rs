@@ -1,15 +1,33 @@
 //! Events's operations: the one owner every interface (HTTP, MCP, the command line) calls.
 //! Pure where it can be: the handlers hand it what they read.
 
+use std::future::Future;
+
 use devagotchi_contracts::BridgeResult;
 
-use super::model::{Event, EventsListAnswer, Happened};
+use super::model::{Acting, Event, EventsListAnswer, Happened, worded};
 use super::store;
 use crate::store::{Store, transaction};
 
 /// The most events one read returns, and how many when none is asked.
 pub const LIMIT_MAX: u32 = 200;
 pub const LIMIT_DEFAULT: u32 = 50;
+
+tokio::task_local! {
+    static ACTING: Acting;
+}
+
+/// Run `call` as `by`: what an event it causes is credited to. The MCP handler runs each tool
+/// call so, and a producer reads it with [`acting_now`], as the audit finds a call's line
+/// (`ops::audit::details::watching`), without threading it through every tool.
+pub async fn acting<F: Future>(by: Acting, call: F) -> F::Output {
+    ACTING.scope(by, call).await
+}
+
+/// Who the running call acts for, inside [`acting`]; `None` outside one.
+pub fn acting_now() -> Option<Acting> {
+    ACTING.try_with(Clone::clone).ok()
+}
 
 /// The stream, on the hub's store.
 #[derive(Clone)]
@@ -47,7 +65,7 @@ impl Events {
         })
     }
 
-    /// `account`'s events of `tenant` after `after`, oldest first, at most `limit`.
+    /// `account`'s events of `tenant` after `after`, oldest first, at most `limit`, worded.
     pub async fn since(
         &self,
         tenant: &str,
@@ -60,6 +78,7 @@ impl Events {
             self.store.scope(connection, tenant).await?;
             Ok(store::since_in(connection, tenant, account, after.max(0), limit).await?)
         })
+        .map(|events: Vec<Event>| events.into_iter().map(worded).collect())
     }
 }
 

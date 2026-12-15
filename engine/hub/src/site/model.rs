@@ -1200,6 +1200,8 @@ pub struct SignInMessages {
     pub keep_separate: String,
     /// Above the Link form's password field: linking takes the account's password.
     pub link_password: String,
+    /// The Link form's refusal: only a password was typed there, the address is known.
+    pub link_wrong: String,
 }
 
 impl Default for SignInMessages {
@@ -1229,6 +1231,7 @@ impl Default for SignInMessages {
             link: s("Link"),
             keep_separate: s("Keep separate"),
             link_password: s("Enter this account's password to link Google to it."),
+            link_wrong: s("That password is wrong."),
         }
     }
 }

@@ -30,6 +30,22 @@ pub struct TestStore {
     pub dir: tempfile::TempDir,
 }
 
+/// A closed pool for tests that construct services without executing queries.
+pub async fn closed_store() -> Store {
+    install_default_drivers();
+    let pool = AnyPoolOptions::new()
+        .connect_lazy("postgres://localhost/unused")
+        .unwrap();
+    pool.close().await;
+    Store {
+        admin: pool.clone(),
+        pool,
+        enforced: true,
+        place: "closed test store".into(),
+        schema: None,
+    }
+}
+
 /// A new database on the test server, brought up to date with `migrations`, or `None`
 /// without a server.
 pub async fn postgres_with(migrations: &[&Migrator]) -> Option<TestStore> {

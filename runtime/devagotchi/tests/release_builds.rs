@@ -3,12 +3,30 @@
 //! platform on a pull request). From 2b3feec to 86b9d8b the release workflow passed on main
 //! with every build job skipped, so no hub image or archive of main existed to deploy, and
 //! nothing failed. This reads `.github/workflows/release.yml` and fails if that can recur.
+//!
+//! The build runs as two jobs since #402, one per half of dist's matrix: the macOS targets
+//! (`build-local-artifacts-apple`, `matrix-apple`) beside every other (`build-local-artifacts`,
+//! `matrix-main`), with the very same steps (the YAML anchor `build-local-steps`). Both must run
+//! on main, both are attested by those shared steps, and the hub image, which carries every
+//! build, waits for both (#406).
 
 mod support;
 
 use std::fs;
 
-const BUILD_LOCAL: &str = "if: ${{ fromJson(needs.plan.outputs.val).ci.github.artifacts_matrix.include != null && (needs.plan.outputs.building == 'true' ||";
+/// Each build job and the half of the matrix it runs.
+const BUILD_JOBS: [(&str, &str); 2] = [
+    ("build-local-artifacts", "matrix-main"),
+    ("build-local-artifacts-apple", "matrix-apple"),
+];
+/// The condition a build job runs under, for its half of the matrix.
+fn build_if(matrix: &str) -> String {
+    format!(
+        "if: ${{{{ fromJson(needs.plan.outputs.{matrix}).include[0] != null && (needs.plan.outputs.building == 'true' ||"
+    )
+}
+const STEPS_DEFINED: &str = "steps: &build-local-steps";
+const STEPS_SHARED: &str = "steps: *build-local-steps";
 const BUILDING: &str =
     "building: ${{ startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' }}";
 const PUBLISHING: &str = "publishing: ${{ startsWith(github.ref, 'refs/tags/') }}";
@@ -51,9 +69,30 @@ fn main_builds(workflow: &str) -> Result<(), String> {
             return Err(format!("the plan job's `{what}` output is not `{output}`"));
         }
     }
+    for (name, matrix) in BUILD_JOBS {
+        let body = job(&workflow, name).ok_or_else(|| format!("no {name} job"))?;
+        if !body.contains(&build_if(matrix)) {
+            return Err(format!(
+                "{name} does not run its half of the matrix ({matrix}) when `building` (main or a tag)"
+            ));
+        }
+    }
     let local = job(&workflow, "build-local-artifacts").ok_or("no build-local-artifacts job")?;
-    if !local.contains(BUILD_LOCAL) {
-        return Err("build-local-artifacts does not run when `building` (main or a tag)".into());
+    // The macOS half runs the same steps, its Attest included.
+    if !local.contains(STEPS_DEFINED) {
+        return Err("build-local-artifacts' steps are not the shared `build-local-steps`".into());
+    }
+    let apple = job(&workflow, "build-local-artifacts-apple")
+        .ok_or("no build-local-artifacts-apple job")?;
+    if !apple.contains(STEPS_SHARED) {
+        return Err("build-local-artifacts-apple does not run the shared steps".into());
+    }
+    // The image carries every build: it waits for both halves.
+    let image = job(&workflow, "custom-hub-image").ok_or("no custom-hub-image job")?;
+    for (name, _) in BUILD_JOBS {
+        if !image.contains(&format!("      - {name}\n")) {
+            return Err(format!("custom-hub-image does not wait for {name}"));
+        }
     }
     let attest = local.find("- name: Attest").ok_or("no Attest step")?;
     if !local[attest..].contains(ATTEST_IF) {
@@ -102,6 +141,18 @@ fn the_check_fails_where_main_would_not_build() {
         good.replace(
             "needs.plan.outputs.building == 'true' ||",
             "needs.plan.outputs.publishing == 'true' ||",
+        ),
+        // Only the macOS half stops building on main.
+        good.replace(
+            &build_if("matrix-apple"),
+            "if: ${{ fromJson(needs.plan.outputs.matrix-apple).include[0] != null && (needs.plan.outputs.publishing == 'true' ||",
+        ),
+        // The macOS half gets steps of its own, without the Attest.
+        good.replace(STEPS_SHARED, "steps: []"),
+        // #402: the image stopped waiting for the macOS builds it carries.
+        good.replace(
+            "      - build-local-artifacts\n      - build-local-artifacts-apple\n    uses: ./.github/workflows/image.yml",
+            "      - build-local-artifacts\n    uses: ./.github/workflows/image.yml",
         ),
         // e94174a: main built but was never attested.
         good.replace(
