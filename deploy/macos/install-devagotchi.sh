@@ -293,10 +293,13 @@ plist() {
 # ------------------------------------------------------------------ uninstall
 if [ $UNINSTALL = 1 ]; then
     step "Uninstall (for $ACCOUNT)"
-    for agent in $LINK $BROKER $UPDATE; do
+    # The update agent first: it re-runs this installer, which writes the other agents' plists,
+    # so one already applying an update could put back a plist just removed. Every agent is
+    # unloaded before any plist goes, as on Linux.
+    for agent in $UPDATE $LINK $BROKER; do
         [ "$SERVICES" = none ] || unload "$agent"
-        rm -f "$AGENTS_DIR/$agent.plist"
     done
+    for agent in $UPDATE $LINK $BROKER; do rm -f "$AGENTS_DIR/$agent.plist"; done
     stop_background link
     stop_background broker
     if [ -L "$HOME/.local/bin/devagotchi" ]; then rm -f "$HOME/.local/bin/devagotchi"; fi
