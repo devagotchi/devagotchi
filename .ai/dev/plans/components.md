@@ -7,6 +7,9 @@
   commander at minimal".
 - Pattern: [ui.md](../../patterns/ui.md) already says one UI app (U1), and every Rust-string page
   converted to Svelte and then deleted. The product drifted from it; this plan brings it back.
+  The operator's experience requirements are its rules U14 to U19: people who do not code, AI and
+  machine as one, the assistant always there, light and dark never white, crisp and elevated,
+  and the AI web-development stages.
 - PR: one per milestone; this plan first (`increment-421/components-plan`).
 - Objective: every screen, and every card in the chat, is built from one tested component set
   on one shell with one look. Behaviour comes from maintained libraries; the look comes from
@@ -55,7 +58,7 @@ Screenshots of app.devagotchi.com's public pages at 1440 and 390 pixels wide, li
 | D1 | **Behaviour from Bits UI 2.x, look from ColdLight's tokens.** Every interactive component (dialog, popover, menu, select, combobox, tabs, tooltip, switch, checkbox) wraps a Bits UI primitive | Headless, accessible and maintained for Svelte 5: focus management, keyboard and ARIA we stop writing by hand |
 | D2 | **Maintained libraries for the rest**, current versions on 2026-12-15:<br>• LayerChart 2.17 for charts<br>• Shiki 4.6 for code<br>• xterm.js 6 for the terminal<br>• marked 18 with DOMPurify 3.5 for markdown<br>• sveltekit-superforms 3.1 with Valibot 1.6 for forms<br>• svelte-sonner 1.2 for toasts<br>• @simplewebauthn/browser 14.2 on the page with `webauthn-rs` on the hub for passkeys<br>• `openidconnect` on the hub for Google | Each replaces hand-written code that has gaps (sign-in-and-sessions: the passkey verifier, the unchecked ID token) |
 | D3 | **One shell for everyone.**<br>• The logo, the product's name and the person's menu at the top.<br>• A side menu on a computer, a bottom bar on a phone.<br>• Cloud Admin is a section of that shell for staff, in the same look; Hub settings a section for a self-hosted owner.<br>• Signed out, every app page goes to sign-in and back | One product, one look; the two admins separated by who they are for, not by two designs |
-| D4 | **The look is the operator's choice.** Three directions are shown on one page before C1; the tokens make the choice one file | The current palette was not the operator's |
+| D4 | **The operator's palette, never white.**<br>• Ember `#A8370B`, mint `#68E4AD`, lime `#C5EF5D`, coral `#E66570` ([launch-ui.md](launch-ui.md) L1, the operator's on 2026-12-12).<br>• Light and dark, with tinted surfaces and no pure white ([ui.md](../../patterns/ui.md) U17).<br>• C0 shows it applied for the operator's approval | The operator chose the palette; a first draft of this plan wrongly said otherwise |
 
 ## The component set
 
@@ -73,6 +76,8 @@ for its behaviour, and Storybook's accessibility check.
 | Charts | BarChart, Donut, Sparkline | Line and Area, all on LayerChart |
 | Content | Code, Diff, Term, Visual | Markdown, CodeBlock (Shiki), Terminal (xterm.js), FilePreview, FolderTree |
 | Sign-in | (none) | SignInCard, PasskeyButton, ProviderButton, SessionList |
+| Assistant | (none) | AssistantDock (the always-present chat overlay, U16), its message list, composer and inline cards |
+| Building with AI | (none) | StageTracker (U19's nine stages), LivePreview with visual edits, Checkpoints |
 | Chat cards | three, as separate HTML | the same components, built for the card bundle |
 
 ## Screens, by the components they use
@@ -87,12 +92,14 @@ for its behaviour, and Storybook's accessibility check.
 | Hub settings (self-hosted owner) | forms on superforms, Switch, Toast |
 | Cloud Admin: overview, insights, customers, staff, plans, payments | StatTile, charts, DataTable, Sheet for a customer's detail |
 | Chat cards: file, folder, terminal, machines, usage, ask | FilePreview, FolderTree, Terminal, StatTile |
+| Every signed-in screen (commercial) | AssistantDock, docked at the right or as a phone's bottom sheet |
+| Build a web app (U19) | the assistant beside a LivePreview, the StageTracker, Checkpoints |
 
 ## Milestones
 
 | Id | Milestone | Acceptance | Status |
 |---|---|---|---|
-| C0 | **Three looks to choose from**: one page showing the shell, sign-in, a table and a chart in three palettes, light and dark | the operator picks one | next |
+| C0 | **The look applied**: the shell with the assistant dock, sign-in, the chat cards and the components, in the operator's palette, light and dark, never white (U17) | the operator approves it | in progress ([canvas](https://claude.ai/artifact/2U8CsyXCMiNHUnfLqcMNVG)) |
 | C1 | **Foundations**: the chosen tokens, Bits UI and the libraries in D2, and the components above with their stories | every component's stories render in both themes at both widths; the accessibility check passes | after C0 |
 | C2 | **One shell**: AppShell everywhere; Cloud Admin and Hub settings as its sections; signed-out pages go to sign-in | the old `/app` frame and the three headers are gone | after C1 |
 | C3 | **Sign-in**: sign in, sign up, claim, welcome and Security in Svelte, passkeys on webauthn-rs and SimpleWebAuthn, Google on openidconnect; the Rust pages deleted | sign-in-and-sessions S1 to S5, shown working on Texas | after C2 |
