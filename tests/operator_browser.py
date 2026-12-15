@@ -295,7 +295,8 @@ def main() -> int:
                                 for c in person.cookie.split("; ") if "=" in c])
             mine = theirs.new_page()
             mine.goto(f"{url}/cloud/customers/accounts")
-            mine.wait_for_selector("text=Not here", timeout=15_000)
+            # Cloud Admin's shell tells someone with no role it is not theirs (cloud.ts staffOnly).
+            mine.wait_for_selector("text=Cloud Admin is for the people who run this hub", timeout=15_000)
             assert tenant not in mine.inner_text("body")
             print("PASS the console shows the operator who waits, and nothing to the person")
 
