@@ -121,7 +121,7 @@ impl Hub {
         Ok(route)
     }
 
-    pub(super) async fn resolve(
+    pub(crate) async fn resolve(
         &self,
         subject: &Subject,
         broker: &str,

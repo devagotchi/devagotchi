@@ -68,6 +68,7 @@ import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from first_run import landed
 
 HERE = Path(__file__).resolve().parent
 PROTOCOL_VERSION = "2025-11-25"
@@ -584,7 +585,7 @@ def claim(page, url: str, log: Path) -> None:
     until(lambda: not page.evaluate("location.hash"), "the claim code left the address bar")
     page.fill("#claim-name", "Owner")
     page.click("#passkey-claim")
-    page.wait_for_url(f"{url}/account", timeout=15_000)
+    landed(page, url)
     assert "You own this hub" in page.inner_text("main")
     page.click("header form button")
     page.wait_for_url(f"{url}/signed-out")

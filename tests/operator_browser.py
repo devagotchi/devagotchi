@@ -38,6 +38,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from mcp_payload import payload
+from first_run import landed
 
 ROOT = Path(__file__).resolve().parent.parent
 REDIRECT = "http://127.0.0.1:9/callback"
@@ -256,7 +257,7 @@ def main() -> int:
             }})
             page.goto(link)
             page.click("#passkey-register")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             assert "You own this hub" in page.inner_text("main")
             # The account page leads the operator to the operator console (ui/src/routes/(app)/tenancy/).
             assert page.locator("a[href='/tenancy/customers']").count() == 1, "the account page leads there"
