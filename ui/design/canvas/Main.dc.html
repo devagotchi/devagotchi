@@ -12,8 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.light{--bg:#F1EAE4;--surface:#F7F1EC;--raised:#FAF5F1;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--ok:#0B6B47;--okbg:#D3F4E6;--okdot:#2FBF85;--warn:#9E2A3D;--warnbg:#FBE1E5;--hi:#3F5208;--hibg:#E8F6BF;--off:#7A6A5F;--offbg:#E8DED6;--shadow:0 1px 2px rgba(60,30,15,.07),0 4px 14px rgba(60,30,15,.07);--lift:0 2px 4px rgba(60,30,15,.09),0 14px 30px rgba(60,30,15,.14)}
-.dark{--bg:#16110E;--surface:#1F1915;--raised:#27201B;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--ok:#68E4AD;--okbg:#133A2B;--okdot:#68E4AD;--warn:#F08A97;--warnbg:#3A1E22;--hi:#C5EF5D;--hibg:#2E3A12;--off:#B8A79B;--offbg:#2C241F;--shadow:0 1px 2px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.35);--lift:0 2px 4px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.5)}
+.light{--link:#A8370B;--bg:#F1EAE4;--surface:#F7F1EC;--raised:#FAF5F1;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--ok:#0B6B47;--okbg:#D3F4E6;--okdot:#2FBF85;--warn:#9E2A3D;--warnbg:#FBE1E5;--hi:#3F5208;--hibg:#E8F6BF;--off:#7A6A5F;--offbg:#E8DED6;--shadow:0 1px 2px rgba(60,30,15,.07),0 4px 14px rgba(60,30,15,.07);--lift:0 2px 4px rgba(60,30,15,.09),0 14px 30px rgba(60,30,15,.14)}
+.dark{--link:#F0875A;--bg:#16110E;--surface:#1F1915;--raised:#27201B;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--ok:#68E4AD;--okbg:#133A2B;--okdot:#68E4AD;--warn:#F08A97;--warnbg:#3A1E22;--hi:#C5EF5D;--hibg:#2E3A12;--off:#B8A79B;--offbg:#2C241F;--shadow:0 1px 2px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.35);--lift:0 2px 4px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.5)}
 .app{-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","tnum"}
 .nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
 .nav a:hover{background:var(--soft);color:var(--text)}
@@ -30,7 +30,7 @@ body{margin:0}
 @keyframes flow{to{stroke-dashoffset:-28}}
 @media (prefers-reduced-motion:reduce){.flow{animation:none}}
 .mp{position:absolute;right:0;width:21%;height:36px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--raised);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);font-size:13px;font-weight:600;white-space:nowrap}
-a{color:var(--accent)}a:hover{color:var(--text)}
+a{color:var(--link)}a:hover{color:var(--text)}
 </style>
 </helmet>
 <div class="app {{theme}}" style="min-height: 1100px; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; display: flex; flex-wrap: wrap">

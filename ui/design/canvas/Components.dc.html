@@ -9,39 +9,48 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.light{--bg:#F1EAE4;--surface:#F7F1EC;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--ok:#0B6B47;--okbg:#D3F4E6;--warn:#9E2A3D;--warnbg:#FBE1E5;--bad:#8F1D2C;--badbg:#F6D5D9;--hi:#3F5208;--hibg:#E8F6BF;--off:#7A6A5F;--offbg:#E8DED6;--e1:0 1px 2px rgba(60,30,15,.07);--e2:0 1px 2px rgba(60,30,15,.07),0 4px 12px rgba(60,30,15,.07);--e3:0 2px 4px rgba(60,30,15,.09),0 12px 28px rgba(60,30,15,.13);--e4:0 4px 8px rgba(60,30,15,.1),0 24px 48px rgba(60,30,15,.18)}
-.dark{--bg:#16110E;--surface:#1F1915;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--ok:#68E4AD;--okbg:#133A2B;--warn:#F08A97;--warnbg:#3A1E22;--bad:#FF9AA5;--badbg:#3D1A1F;--hi:#C5EF5D;--hibg:#2E3A12;--off:#B8A79B;--offbg:#2C241F;--e1:0 1px 2px rgba(0,0,0,.45);--e2:0 1px 2px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.35);--e3:0 2px 4px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.5);--e4:0 4px 8px rgba(0,0,0,.55),0 28px 56px rgba(0,0,0,.6)}
-.app{-webkit-font-smoothing:antialiased}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--e2);padding:20px;display:flex;flex-direction:column;gap:14px}
-.h{margin:0;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.light{--link:#A8370B;--bg:#F1EAE4;--surface:#F7F1EC;--raised:#FAF5F1;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--danger:#8F1D2C;--ok:#0B6B47;--okbg:#D3F4E6;--warn:#9E2A3D;--warnbg:#FBE1E5;--bad:#8F1D2C;--badbg:#F6D5D9;--hi:#3F5208;--hibg:#E8F6BF;--off:#7A6A5F;--offbg:#E8DED6;--mint:#2FBF85;--e1:0 1px 2px rgba(60,30,15,.07);--e2:0 1px 2px rgba(60,30,15,.07),0 4px 12px rgba(60,30,15,.07);--e3:0 2px 4px rgba(60,30,15,.09),0 12px 28px rgba(60,30,15,.13);--e4:0 4px 8px rgba(60,30,15,.1),0 24px 48px rgba(60,30,15,.18)}
+.dark{--link:#F0875A;--bg:#16110E;--surface:#1F1915;--raised:#27201B;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--danger:#BE3A49;--ok:#68E4AD;--okbg:#133A2B;--warn:#F08A97;--warnbg:#3A1E22;--bad:#FF9AA5;--badbg:#3D1A1F;--hi:#C5EF5D;--hibg:#2E3A12;--off:#B8A79B;--offbg:#2C241F;--mint:#68E4AD;--e1:0 1px 2px rgba(0,0,0,.45);--e2:0 1px 2px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.35);--e3:0 2px 4px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.5);--e4:0 4px 8px rgba(0,0,0,.55),0 28px 56px rgba(0,0,0,.6)}
+.app{-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--e2);padding:20px;display:flex;flex-direction:column;gap:14px}
+.h{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .b{height:40px;padding:0 16px;border-radius:10px;font:600 14px Inter,sans-serif;cursor:pointer;border:1px solid transparent}
 .cap{font-size:12px;color:var(--muted);text-align:center}
 .st .b{padding:0 8px;white-space:nowrap}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:20px;padding:3px 10px}
-a{color:var(--accent)}a:hover{color:var(--text)}
+.kbd{font:600 11px 'JetBrains Mono',monospace;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.in{height:42px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:400 15px Inter,sans-serif;color:var(--text);background:var(--raised)}
+.sw{height:64px;border-radius:12px;display:flex;align-items:flex-end;padding:8px 10px;box-sizing:border-box;font-size:18px;font-weight:800;box-shadow:var(--e2)}
+a{color:var(--link)}a:hover{color:var(--text)}
 </style>
 </helmet>
-<div class="app {{theme}}" style="min-height: 900px; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; padding: 36px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px">
+<div class="app {{theme}}" style="min-height: 1010px; background-color: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; padding: 28px 32px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-content: start">
   <section class="panel">
     <h2 class="h">Buttons, and how they move</h2>
-    <div style="display: flex; flex-wrap: wrap; gap: 10px"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e2)">Primary</button><button class="b" style="background: var(--surface); color: var(--text); border-color: var(--line); box-shadow: var(--e1)">Secondary</button><button class="b" style="background: transparent; color: var(--accent)">Ghost</button><button class="b" style="background: var(--bad); color: #FAF5F1; box-shadow: var(--e2)">End session</button></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e2)">Primary</button><button class="b" style="background: var(--raised); color: var(--text); border-color: var(--line); box-shadow: var(--e1)">Secondary</button><button class="b" style="background: transparent; color: var(--link)">Ghost</button><button class="b" style="background: var(--danger); color: #FAF5F1; box-shadow: var(--e2)">End session</button><button class="b" aria-label="Add a machine" style="width: 40px; padding: 0; background: var(--raised); border-color: var(--line); color: var(--text); box-shadow: var(--e1); display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button></div>
     <div class="st" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: end">
       <div style="display: flex; flex-direction: column; gap: 6px"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e2)">Save</button><span class="cap">Rest</span></div>
-      <div style="display: flex; flex-direction: column; gap: 6px"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e3); transform: translateY(-1px)">Save</button><span class="cap">Hover: lifts</span></div>
+      <div style="display: flex; flex-direction: column; gap: 6px; position: relative"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e3); transform: translateY(-2px)">Save</button><svg aria-hidden="true" width="18" height="20" viewBox="0 0 18 20" style="position: absolute; right: 10px; top: 22px"><path d="M2 1l13 9-6 1.2L12.5 18l-2.6 1.2L6.4 12.4 2 16z" fill="#22160F" stroke="#FAF5F1" stroke-width="1.4" stroke-linejoin="round"></path></svg><span class="cap">Hover: lifts</span></div>
       <div style="display: flex; flex-direction: column; gap: 6px"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: inset 0 2px 4px rgba(0,0,0,.25); transform: translateY(1px)">Save</button><span class="cap">Pressed: sinks</span></div>
       <div style="display: flex; flex-direction: column; gap: 6px"><button class="b" disabled style="background: var(--soft); color: var(--muted); cursor: not-allowed">Save</button><span class="cap">Disabled</span></div>
       <div style="display: flex; flex-direction: column; gap: 6px"><button class="b" aria-label="Saving" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e2); display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"></path></svg>Saving</button><span class="cap">Working</span></div>
     </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+      <div role="group" aria-label="Theme" style="display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--soft); border: 1px solid var(--line)"><button type="button" aria-pressed="false" style="border: 0; background: transparent; cursor: pointer; padding: 6px 12px; font: 600 13px Inter, sans-serif; color: var(--muted)">Light</button><button type="button" aria-pressed="true" style="border: 0; cursor: pointer; padding: 6px 12px; font: 600 13px Inter, sans-serif; color: var(--text); background: var(--raised); border-radius: 8px; box-shadow: var(--e2)">Dark</button><button type="button" aria-pressed="false" style="border: 0; background: transparent; cursor: pointer; padding: 6px 12px; font: 600 13px Inter, sans-serif; color: var(--muted)">Auto</button></div>
+      <button class="b" style="background: var(--raised); color: var(--text); border-color: var(--line); box-shadow: var(--e1); display: inline-flex; align-items: center; gap: 8px">Ask Devagotchi<span class="kbd">Ctrl J</span></button>
+      <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none">Learn more →</a>
+    </div>
   </section>
   <section class="panel">
     <h2 class="h">Fields</h2>
+    <label style="display: flex; align-items: center; gap: 10px; height: 44px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 12px; padding: 0 8px 0 12px; background: var(--raised); box-shadow: var(--e1)"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span style="flex: 1; font-size: 15px; color: var(--muted)">Search machines, files and activity</span><span class="kbd">Ctrl K</span></label>
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
-      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Machine name<input value="lab-01" style="height: 42px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: 400 15px Inter, sans-serif; color: var(--text); background: var(--surface)"><span style="font-weight: 400; color: var(--muted)">What your AI calls it</span></label>
-      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Focused<input value="studio-mac" style="height: 42px; border: 1px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 10px; padding: 0 12px; font: 400 15px Inter, sans-serif; color: var(--text); background: var(--surface); outline: none"><span style="font-weight: 400; color: var(--muted)">A ring you can see</span></label>
-      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Username<input value="ad" aria-invalid="true" style="height: 42px; border: 1px solid var(--bad); border-radius: 10px; padding: 0 12px; font: 400 15px Inter, sans-serif; color: var(--text); background: var(--surface)"><span style="font-weight: 500; color: var(--bad)">At least 3 letters or digits</span></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Machine name<input class="in" value="lab-01"><span style="font-weight: 400; color: var(--muted)">What your AI calls it</span></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Focused<input class="in" value="studio-mac" style="border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); outline: none"><span style="font-weight: 400; color: var(--muted)">A ring you can see</span></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Username<input class="in" value="ad" aria-invalid="true" style="border-color: var(--bad)"><span style="font-weight: 500; color: var(--bad)">At least 3 letters or digits</span></label>
       <div style="display: flex; flex-direction: column; gap: 12px; justify-content: center">
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500">Ask before installing<span role="switch" aria-checked="true" style="width: 40px; height: 24px; border-radius: 12px; background: var(--accent); position: relative; box-shadow: inset 0 1px 2px rgba(0,0,0,.15)"><span style="position: absolute; top: 2px; left: 18px; width: 20px; height: 20px; border-radius: 10px; background: #FAF5F1; box-shadow: var(--e2)"></span></span></label>
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 500">Email me each sign-in<span role="switch" aria-checked="false" style="width: 40px; height: 24px; border-radius: 12px; background: var(--line); position: relative"><span style="position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 10px; background: #FAF5F1; box-shadow: var(--e2)"></span></span></label>
@@ -49,51 +58,71 @@ a{color:var(--accent)}a:hover{color:var(--text)}
     </div>
   </section>
   <section class="panel">
-    <h2 class="h">Status, tooltip, menu</h2>
-    <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="badge" style="color: var(--ok); background: var(--okbg)"><span style="width: 6px; height: 6px; border-radius: 3px; background: var(--ok)"></span>Online</span><span class="badge" style="color: var(--off); background: var(--offbg)"><span style="width: 6px; height: 6px; border-radius: 3px; background: var(--off)"></span>Offline</span><span class="badge" style="color: var(--warn); background: var(--warnbg)">Waiting for you</span><span class="badge" style="color: var(--bad); background: var(--badbg)">Failed, exit 2</span><span class="badge" style="color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent)">Pro plan</span></div>
-    <div style="display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap">
-      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
-        <div role="tooltip" style="background: var(--text); color: var(--bg); font-size: 13px; font-weight: 500; border-radius: 8px; padding: 7px 10px; box-shadow: var(--e3); max-width: 220px">Ends every other place you are signed in</div>
-        <button class="b" style="background: var(--surface); border-color: var(--line); color: var(--text)">Sign out elsewhere</button>
+    <h2 class="h">Status, tooltip, menu, a machine</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="badge" style="color: var(--ok); background: var(--okbg)"><span style="width: 6px; height: 6px; border-radius: 3px; background: var(--ok)"></span>Online</span><span class="badge" style="color: var(--off); background: var(--offbg)"><span style="width: 6px; height: 6px; border-radius: 3px; background: var(--off)"></span>Offline</span><span class="badge" style="color: var(--warn); background: var(--warnbg)">Waiting for you</span><span class="badge" style="color: var(--bad); background: var(--badbg)">Failed, exit 2</span><span class="badge" style="color: var(--hi); background: var(--hibg)">New</span><span class="badge" style="color: var(--link); background: color-mix(in srgb, var(--accent) 12%, transparent)">Pro plan</span></div>
+    <div style="display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px">
+        <div role="tooltip" style="position: relative; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 500; border-radius: 8px; padding: 7px 10px; box-shadow: var(--e3); max-width: 200px">Ends every other place you are signed in<span aria-hidden="true" style="position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: var(--text); transform: rotate(45deg)"></span></div>
+        <button class="b" style="background: var(--raised); border-color: var(--line); color: var(--text); box-shadow: var(--e1)">Sign out elsewhere</button>
       </div>
-      <div role="menu" style="width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--e4); padding: 6px; display: flex; flex-direction: column">
-        <div style="padding: 8px 10px; font-size: 12px; color: var(--muted)">Signed in as jesse</div>
-        <a role="menuitem" href="#" style="padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--text); text-decoration: none; background: var(--soft)">Your account</a>
-        <a role="menuitem" href="#" style="padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--text); text-decoration: none">Cloud Admin</a>
-        <a role="menuitem" href="#" style="padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--text); text-decoration: none">Security</a>
+      <div role="menu" style="width: 210px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--e4); padding: 6px; display: flex; flex-direction: column">
+        <div style="padding: 6px 10px; font-size: 12px; color: var(--muted)">Signed in as jesse</div>
+        <a role="menuitem" href="#" style="padding: 7px 10px; border-radius: 8px; font-size: 14px; color: var(--text); text-decoration: none; background: var(--soft)">Your account</a>
+        <a role="menuitem" href="#" style="padding: 7px 10px; border-radius: 8px; font-size: 14px; color: var(--text); text-decoration: none">Cloud Admin</a>
+        <a role="menuitem" href="#" style="padding: 7px 10px; border-radius: 8px; font-size: 14px; color: var(--text); text-decoration: none">Security</a>
         <div style="height: 1px; background: var(--line); margin: 4px 0"></div>
-        <a role="menuitem" href="#" style="padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--bad); text-decoration: none">Sign out</a>
+        <a role="menuitem" href="#" style="padding: 7px 10px; border-radius: 8px; font-size: 14px; color: var(--bad); text-decoration: none">Sign out</a>
       </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); box-shadow: var(--e2)">
+      <span style="width: 34px; height: 34px; border-radius: 10px; background: var(--soft); display: grid; place-items: center; flex: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 34 34"><rect x="5" y="4" width="24" height="8" rx="2" fill="none" stroke="var(--text)" stroke-width="2"></rect><rect x="5" y="13" width="24" height="8" rx="2" fill="none" stroke="var(--text)" stroke-width="2"></rect><rect x="5" y="22" width="24" height="8" rx="2" fill="none" stroke="var(--text)" stroke-width="2"></rect></svg></span>
+      <div style="line-height: 1.3"><div style="font-size: 14px; font-weight: 700">lab-01</div><div style="font-size: 12px; color: var(--muted)">Ubuntu 24.04 · dials out</div></div>
+      <span class="badge" style="color: var(--warn); background: var(--warnbg)">Waiting for you</span>
+      <svg aria-hidden="true" width="70" height="24" viewBox="0 0 70 24" style="margin-left: auto"><path d="M1 18 L12 14 L22 16 L34 8 L46 11 L58 4 L69 7" fill="none" stroke="var(--mint)" stroke-width="2" stroke-linecap="round"></path></svg>
+      <button type="button" aria-label="More for lab-01" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--muted)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
     </div>
   </section>
   <section class="panel">
-    <h2 class="h">Elevation and a toast</h2>
-    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
-      <div style="height: 76px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e1); display: grid; place-items: center; font-size: 13px; font-weight: 600">Flat</div>
-      <div style="height: 76px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e2); display: grid; place-items: center; font-size: 13px; font-weight: 600">Card</div>
-      <div style="height: 76px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e3); display: grid; place-items: center; font-size: 13px; font-weight: 600">Lifted</div>
-      <div style="height: 76px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--e4); display: grid; place-items: center; font-size: 13px; font-weight: 600">Menu</div>
+    <h2 class="h">Elevation, an approval, a toast</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; height: 70px">
+      <div style="height: 58px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--e1); display: grid; place-items: center; font-size: 13px; font-weight: 600">Flat</div>
+      <div style="height: 58px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--e2); display: grid; place-items: center; font-size: 13px; font-weight: 600; transform: translateY(-3px)">Card</div>
+      <div style="height: 58px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--e3); display: grid; place-items: center; font-size: 13px; font-weight: 600; transform: translateY(-6px)">Lifted</div>
+      <div style="height: 58px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--e4); display: grid; place-items: center; font-size: 13px; font-weight: 600; transform: translateY(-10px)">Menu</div>
     </div>
-    <div role="status" style="display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--e4); padding: 12px 14px">
+    <div style="border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line)); border-radius: 14px; background: var(--raised); box-shadow: var(--e3); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span class="badge" style="color: var(--warn); background: var(--warnbg)">Waiting for you</span><span style="color: var(--muted)">Claude Code asked · 1 min ago</span></div>
+      <div style="font-size: 16px; font-weight: 700">Install Codex on lab-01?</div>
+      <div style="font-size: 13.5px; color: var(--muted)">It installs with OpenAI's own installer. Nothing runs until you choose.</div>
+      <div style="display: flex; gap: 8px; margin-top: 2px"><button class="b" style="background: var(--accent); color: #FAF5F1; box-shadow: var(--e2)">Install</button><button class="b" style="background: var(--raised); color: var(--text); border-color: var(--line)">Not now</button></div>
+    </div>
+    <div role="status" style="display: flex; align-items: center; gap: 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--e4); padding: 12px 14px">
       <span style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--okbg); color: var(--ok); display: grid; place-items: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"></path></svg></span>
       <div style="flex: 1; font-size: 14px"><b style="font-weight: 600">Codex installed on lab-01</b><div style="font-size: 13px; color: var(--muted)">Sign in once on that machine to use it.</div></div>
       <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none">Open</a>
     </div>
   </section>
-  <section class="panel" style="grid-column: span 2">
-    <h2 class="h">Type: Inter for words, JetBrains Mono for machines</h2>
-    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: baseline">
-      <span style="font-size: 32px; font-weight: 700; letter-spacing: -0.03em">Page title 32</span>
-      <span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Section 22</span>
-      <span style="font-size: 16px; font-weight: 600">Card title 16</span>
-      <span style="font-size: 15px">Body text 15, easy to read</span>
-      <span style="font-size: 13px; color: var(--muted)">Hint 13</span>
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--soft); border-radius: 6px; padding: 2px 8px">exit 0 · 1.2s</span>
+  <section class="panel" style="grid-column: span 2; flex-direction: row; flex-wrap: wrap; gap: 28px">
+    <div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 12px">
+      <h2 class="h">The palette: ember, mint, lime, coral, never white</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><div class="sw" style="background: #A8370B; color: #FAF5F1">Aa</div><div style="font-size: 13px; font-weight: 700">Ember</div><div style="font: 500 12px 'JetBrains Mono', monospace; color: var(--muted)">#A8370B</div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div class="sw" style="background: #68E4AD; color: #0B3B28">Aa</div><div style="font-size: 13px; font-weight: 700">Mint</div><div style="font: 500 12px 'JetBrains Mono', monospace; color: var(--muted)">#68E4AD</div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div class="sw" style="background: #C5EF5D; color: #2B3A05">Aa</div><div style="font-size: 13px; font-weight: 700">Lime</div><div style="font: 500 12px 'JetBrains Mono', monospace; color: var(--muted)">#C5EF5D</div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div class="sw" style="background: #E66570; color: #2A0A10">Aa</div><div style="font-size: 13px; font-weight: 700">Coral</div><div style="font: 500 12px 'JetBrains Mono', monospace; color: var(--muted)">#E66570</div></div>
+      </div>
+      <div style="display: flex; gap: 8px; font-size: 12px; font-weight: 600"><span style="flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line)">Page</span><span style="flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line)">Surface</span><span style="flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line); box-shadow: var(--e2)">Raised</span><span style="flex: 1; padding: 8px 10px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line)">Soft</span></div>
+    </div>
+    <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px">
+      <h2 class="h">Type: Inter for words, JetBrains Mono for machines</h2>
+      <span style="font-size: 32px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.1">Page title 32</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: baseline"><span style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Section 22</span><span style="font-size: 16px; font-weight: 600">Card title 16</span><span style="font-size: 15px">Body 15</span><span style="font-size: 13px; color: var(--muted)">Hint 13</span></div>
+      <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--soft); border-radius: 6px; padding: 3px 8px">exit 0 · 128 passed · 1.2s</span>
     </div>
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":1010}}'>
 class Component extends DCLogic {
 renderVals() {
 return { theme: (this.props.dark ?? false) ? 'dark' : 'light' };

@@ -12,8 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.light{--bg:#F1EAE4;--surface:#F7F1EC;--raised:#FAF5F1;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--ok:#0B6B47;--okbg:#D3F4E6;--mint:#2FBF85;--coral:#E66570;--lime:#C5EF5D;--term:#22160F;--shadow:0 1px 2px rgba(60,30,15,.07),0 6px 18px rgba(60,30,15,.09);--lift:0 2px 6px rgba(60,30,15,.1),0 22px 44px rgba(60,30,15,.18)}
-.dark{--bg:#16110E;--surface:#1F1915;--raised:#27201B;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--ok:#68E4AD;--okbg:#133A2B;--mint:#68E4AD;--coral:#F08A97;--lime:#C5EF5D;--term:#100C0A;--shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4);--lift:0 2px 6px rgba(0,0,0,.5),0 22px 44px rgba(0,0,0,.55)}
+.light{--link:#A8370B;--bg:#F1EAE4;--surface:#F7F1EC;--raised:#FAF5F1;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--ok:#0B6B47;--okbg:#D3F4E6;--mint:#2FBF85;--coral:#E66570;--lime:#C5EF5D;--term:#22160F;--shadow:0 1px 2px rgba(60,30,15,.07),0 6px 18px rgba(60,30,15,.09);--lift:0 2px 6px rgba(60,30,15,.1),0 22px 44px rgba(60,30,15,.18)}
+.dark{--link:#F0875A;--bg:#16110E;--surface:#1F1915;--raised:#27201B;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--ok:#68E4AD;--okbg:#133A2B;--mint:#68E4AD;--coral:#F08A97;--lime:#C5EF5D;--term:#100C0A;--shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.4);--lift:0 2px 6px rgba(0,0,0,.5),0 22px 44px rgba(0,0,0,.55)}
 .app{-webkit-font-smoothing:antialiased;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
 .flow{stroke-dasharray:5 9;animation:flow 1.3s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-28}}
@@ -28,10 +28,10 @@ body{margin:0}
 .mach{position:absolute;right:0;width:25%;white-space:nowrap;box-sizing:border-box;padding:10px 12px;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
 .mini{background:var(--raised);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:150px}
 .mono{font-family:'JetBrains Mono',monospace}
-a{color:var(--accent)}a:hover{color:var(--text)}
+a{color:var(--link)}a:hover{color:var(--text)}
 </style>
 </helmet>
-<div class="app {{theme}}" style="background-color: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; min-height: 1340px">
+<div class="app {{theme}}" style="background-color: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; min-height: 1410px">
   <header style="max-width: 1240px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
     <div style="display: flex; align-items: center; gap: 10px"><div style="width: 32px; height: 32px; border-radius: 9px; background: var(--accent); display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FAF5F1" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="9.5" cy="11" r="1"></circle><circle cx="14.5" cy="11" r="1"></circle><path d="M9.5 15c1.5 1.2 3.5 1.2 5 0"></path></svg></div><b style="font-size: 17px; letter-spacing: -0.02em">Devagotchi</b></div>
     <nav aria-label="Site" style="display: flex; gap: 22px; font-size: 14px; font-weight: 500; flex-wrap: wrap"><a href="#how" style="color: var(--muted); text-decoration: none">How it works</a><a href="#" style="color: var(--muted); text-decoration: none">Compared</a><a href="#" style="color: var(--muted); text-decoration: none">Self-host</a><a href="#" style="color: var(--muted); text-decoration: none">Pricing</a></nav>
@@ -66,7 +66,7 @@ a{color:var(--accent)}a:hover{color:var(--text)}
       <div class="mach" style="top: 30.5%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="18" rx="2.5" fill="var(--soft)" stroke="var(--text)" stroke-width="1.5"></rect><rect x="6" y="8" width="22" height="12" rx="1" fill="#F3D6C7"></rect><path d="M13 23v5h8v-5M10 29h14" stroke="var(--text)" stroke-width="1.5"></path></svg><div><div style="font-size: 13px; font-weight: 700">home PC</div><div style="font-size: 11px; color: var(--muted)">Windows · dials out</div></div></div>
       <div class="mach" style="top: 55%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect x="6" y="7" width="22" height="15" rx="2" fill="var(--soft)" stroke="var(--text)" stroke-width="1.5"></rect><rect x="9" y="10" width="16" height="9" rx="1" fill="#D3F4E6"></rect><path d="M3 25h28l-2 3H5z" fill="var(--soft)" stroke="var(--text)" stroke-width="1.5"></path></svg><div><div style="font-size: 13px; font-weight: 700">laptop</div><div style="font-size: 11px; color: var(--muted)">macOS · dials out</div></div></div>
       <div class="mach" style="top: 79.5%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><path d="M10 25h15a6 6 0 0 0 0-12 8 8 0 0 0-15-2 6 6 0 0 0 0 14z" fill="#E8F6BF" stroke="var(--text)" stroke-width="1.5"></path></svg><div><div style="font-size: 13px; font-weight: 700">devspace</div><div style="font-size: 11px; color: var(--muted)">Cloud · dials out</div></div></div>
-      <div class="mono" style="position: absolute; left: 30%; top: -7%; width: 44%; box-sizing: border-box; background: var(--term); color: #EFE3DA; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.6; box-shadow: var(--lift)"><span style="color: #C5EF5D">$</span> df -h /<br><span style="color: #E66570">97% full</span> · /var/log/app 31 GB<span class="blink" style="display: inline-block; width: 7px; height: 13px; background: #EFE3DA; margin-left: 4px; vertical-align: -2px"></span></div>
+      <div class="mono" style="position: absolute; left: 30%; top: -7%; width: 44%; box-sizing: border-box; background: var(--term); color: #EFE3DA; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.6; box-shadow: var(--lift)"><span style="color: #C5EF5D">$</span> df -h /<br><span style="color: #E66570">97% full</span> · /var/log/app 31 GB<span class="blink" style="display: inline-block; width: 7px; height: 13px; background: #EFE3DA; margin-left: 4px; vertical-align: -2px"></span></div>
       <div class="float" style="position: absolute; left: 41%; top: 72%; width: 25%; box-sizing: border-box; background: var(--term); border-radius: 22px; padding: 8px; box-shadow: var(--lift); transform: rotate(-4deg)">
         <div style="background: var(--raised); border-radius: 15px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
           <div style="font-size: 10px; font-weight: 700; color: var(--coral); letter-spacing: .04em; text-transform: uppercase">Approval needed</div>
@@ -78,7 +78,7 @@ a{color:var(--accent)}a:hover{color:var(--text)}
   </section>
   <section id="how" style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 80px; display: flex; flex-direction: column; gap: 28px">
     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
-      <div style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent)">How it works</div>
+      <div style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--link)">How it works</div>
       <h2 style="margin: 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.035em">Five steps.<br>The first three take a minute.</h2>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
@@ -91,7 +91,7 @@ a{color:var(--accent)}a:hover{color:var(--text)}
         <div><b style="font-size: 16px">2. Approve</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Approve it once, and your AI is connected.</div></div>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px">
-        <div class="mini" style="background: var(--term); color: #EFE3DA; border-color: transparent"><div class="mono" style="font-size: 11px; line-height: 1.6; word-break: break-all"><span style="color: #C5EF5D">$</span> curl -fsSL https://app.devagotchi.com/join/dvg-3f9a… | sh</div><div class="mono" style="font-size: 11px; color: #B8A79B">installing…</div><div class="mono" style="font-size: 11px; color: #68E4AD">✓ server is linked to your hub</div></div>
+        <div class="mini" style="background: var(--term); color: #EFE3DA"><div class="mono" style="font-size: 11px; line-height: 1.6; word-break: break-all"><span style="color: #C5EF5D">$</span> curl -fsSL https://app.devagotchi.com/join/dvg-3f9a… | sh</div><div class="mono" style="font-size: 11px; color: #B8A79B">installing…</div><div class="mono" style="font-size: 11px; color: #68E4AD">✓ server is linked to your hub</div></div>
         <div><b style="font-size: 16px">3. Add a machine</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Your AI hands you one line. Paste it, and the machine is online.</div></div>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px">
@@ -111,7 +111,7 @@ a{color:var(--accent)}a:hover{color:var(--text)}
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1340}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1410}}'>
 class Component extends DCLogic {
 renderVals() {
 return { theme: (this.props.dark ?? false) ? 'dark' : 'light' };
