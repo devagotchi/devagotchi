@@ -8,7 +8,8 @@
   gets surface material: unique flat vector 2.0 visuals in co-located code; tooltips, popup
   modals, motion and effects, organised and clearly named for app-wide use. Svelte 5 runes,
   SvelteKit, SvelteFlow and motion set up properly, for easy-to-absorb visuals and logs, with a
-  tailored phone version. Colours **#A8370B, #68E4AD, #C5EF5D, #E66570**. References created and
+  tailored phone version. Colours **#A8370B, #68E4AD, #C5EF5D, #E66570** (on 2026-12-15 the
+  operator replaced #A8370B with spring **#CCFC93**, the light gradient; see L1). References created and
   kept co-located. The commercial version is claimed in the UI itself, an AI may paste the claim
   link in chat with plain words that the claim code is only an installation formality, and the
   built-in admin password must be changed at first login. Signing in to the cloud opens a
@@ -21,7 +22,7 @@
 
 | Milestone | What | Where it lives | State |
 |---|---|---|---|
-| L1 | **The Devagotchi theme**: the four colours as ColdLight palette ramps (ember #A8370B, mint #68E4AD, lime #C5EF5D, coral #E66570) mapped to the semantic colours in light and dark, every pair WCAG AA (the token build refuses less); the server-rendered pages' palette (`engine/hub/site/default/tokens.json`) the same | `ui/src/coldlight/tokens/`, `engine/hub/site/default/tokens.json` | done |
+| L1 | **The Devagotchi theme**: the four colours as ColdLight palette ramps (ember #A8370B, mint #68E4AD, lime #C5EF5D, coral #E66570) mapped to the semantic colours in light and dark, every pair WCAG AA (the token build refuses less); the server-rendered pages' palette (`engine/hub/site/default/tokens.json`) the same | `ui/src/coldlight/tokens/`, `engine/hub/site/default/tokens.json` | done with ember; spring `#CCFC93` replaces ember (the operator's, 2026-12-15), redone in [components.md](components.md) C1 |
 | L2 | **Motion and effects**, app-wide and named: `Reveal` (motion's `inView` and `animate`), `CountUp` (`svelte/motion` Tween), `Pulse`; reduced motion respected | `ui/src/coldlight/primitives/{Reveal,CountUp,Pulse}/` | done |
 | L3 | **Charts**: `Sparkline`, `BarChart`, `Donut`, SVG on tokens (the chart series `--cl-color-series-1..4`), drawn in with CSS | `ui/src/coldlight/primitives/{Sparkline,BarChart,Donut}/` | done |
 | L4 | **Flat vector 2.0 visuals**: `Visual` (hub, machine, ai, phone, person, connect, empty), its style reference beside it | `ui/src/coldlight/blocks/Visual/` (`references.md`) | done |

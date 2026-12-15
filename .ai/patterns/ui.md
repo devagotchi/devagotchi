@@ -156,11 +156,16 @@ template).
   terminal, the ask).
 - Asking it and clicking the screen do the same things (U15).
 
-**U17. Light and dark, never white.**
-- Two themes, both built from the operator's palette (L1): ember `#A8370B`, mint `#68E4AD`, lime
-  `#C5EF5D`, coral `#E66570`.
-- No page, panel or surface is pure white (`#FFFFFF`), nor pure black in dark. Light grounds and
-  surfaces are tinted from the palette's ramps. Every text pair meets WCAG AA.
+**U17. Light and dark, never white, never plain black.**
+- Two themes, both built from the operator's palette (L1). Spring `#CCFC93` leads; it replaced
+  ember on 2026-12-15. With it: mint `#68E4AD`, lime `#C5EF5D`, coral `#E66570`.
+- **Light:** grounds and surfaces tinted from spring, never beige. The signature gradient runs
+  from spring into mint.
+- **Dark:** a deep green ground, never plain black, with the four colours at full strength on it.
+- Each colour has a shade for text and lines in each theme that meets contrast: the deep shade
+  in light, the colour itself in dark. Its fills (tiles, the gradient) carry ink text in both.
+- No page, panel or surface is pure white (`#FFFFFF`), nor pure black in dark. Every text pair
+  meets WCAG AA.
 - Check: the token build refuses `#FFFFFF` and `#000000` as a surface.
 
 **U18. Crisp and elevated.**
@@ -168,7 +173,16 @@ template).
   plus a monospace for machine output.
 - **Edges:** one-pixel hairlines.
 - **Elevation:** a four-step shadow scale (flat, card, lifted, overlay), each step used for one
-  role.
+  role, and glass above them.
+- **Flat vector 2.0:** flat fills and crisp vector shapes with one soft shadow per step. The
+  gradient is kept for brand moments: the mark, the passkey, the person's own chat bubble.
+- **Glass, at times:** only on layers that float over the page: the assistant dock, a header,
+  menus, toasts, notifications. Never on a list or a page section.
+  - Blur of at most 16 px.
+  - A solid surface when the browser lacks `backdrop-filter` or the person asks for
+    `prefers-reduced-transparency`.
+- **Fast:** colour, gradient and glass are CSS, and visuals are inline SVG. No raster image is
+  used for decoration.
 - **Motion:** an interactive element lifts on hover and sinks on press, within 120 ms, and stays
   still under `prefers-reduced-motion`.
 
@@ -208,7 +222,8 @@ brief, the spec, the pull request) and shows it back to them in plain words.
 - A route added without its domain folder and `meta.ts`.
 - A hand-written navigation list.
 - A component without a story.
-- A pure white surface (U17), or a palette other than the operator's.
+- A pure white surface or a plain black one (U17), or a palette other than the operator's.
+- Glass on anything that does not float, or a gradient used as decoration (U18).
 - A capability only the AI can reach, or only the UI (U15).
 - The assistant as a page of its own instead of the dock on every screen (U16).
 - Jargon a person must understand to finish a task (U14).
