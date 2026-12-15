@@ -99,7 +99,7 @@ for its behaviour, and Storybook's accessibility check.
 
 | Id | Milestone | Acceptance | Status |
 |---|---|---|---|
-| C0 | **The look applied**: the shell with the assistant dock, sign-in, the chat cards and the components, in the operator's palette, light and dark, never white (U17) | the operator approves it | in progress ([canvas](https://claude.ai/artifact/2U8CsyXCMiNHUnfLqcMNVG)) |
+| C0 | **The look applied**: the shell with the assistant dock, sign-in, the chat cards and the components, in the operator's palette, light and dark, never white (U17) | the operator approves it | in progress ([ui/design](../../../ui/design/README.md), the [canvas](https://claude.ai/artifact/2U8CsyXCMiNHUnfLqcMNVG)) |
 | C1 | **Foundations**: the chosen tokens, Bits UI and the libraries in D2, and the components above with their stories | every component's stories render in both themes at both widths; the accessibility check passes | after C0 |
 | C2 | **One shell**: AppShell everywhere; Cloud Admin and Hub settings as its sections; signed-out pages go to sign-in | the old `/app` frame and the three headers are gone | after C1 |
 | C3 | **Sign-in**: sign in, sign up, claim, welcome and Security in Svelte, passkeys on webauthn-rs and SimpleWebAuthn, Google on openidconnect; the Rust pages deleted | sign-in-and-sessions S1 to S5, shown working on Texas | after C2 |

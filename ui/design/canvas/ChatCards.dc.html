@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Devagotchi cards in the chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.light{--bg:#F1EAE4;--surface:#F7F1EC;--line:#E2D5CB;--text:#22160F;--muted:#6B5A4E;--soft:#EDE3DB;--accent:#A8370B;--sel:#F6DDD0;--shadow:0 1px 2px rgba(60,30,15,.07),0 6px 18px rgba(60,30,15,.08);--lift:0 2px 4px rgba(60,30,15,.09),0 14px 30px rgba(60,30,15,.14)}
+.dark{--bg:#16110E;--surface:#1F1915;--line:#3A2F28;--text:#F6EEE8;--muted:#B8A79B;--soft:#2C241F;--accent:#B84716;--sel:#3A2419;--shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.38);--lift:0 2px 4px rgba(0,0,0,.5),0 16px 32px rgba(0,0,0,.5)}
+.app{-webkit-font-smoothing:antialiased}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chip{font-size:12px;font-weight:600;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 8px}
+.ib{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:600 13px Inter,sans-serif;cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:14px;border-bottom:1px solid var(--line)}
+.mono{font-family:'JetBrains Mono',monospace}
+a{color:var(--accent)}a:hover{color:var(--text)}
+</style>
+</helmet>
+<div class="app {{theme}}" style="min-height: 900px; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; padding: 40px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+  <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="align-self: flex-end; max-width: 440px; background: var(--soft); border-radius: 16px 16px 4px 16px; padding: 12px 16px; font-size: 15px">Show me the README on dabo, then run the tests.</div>
+    <div style="font-size: 15px; line-height: 1.5; color: var(--text)">Here is the README from <b>dabo</b>. The tests are running below.</div>
+    <div class="card">
+      <div class="bar">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"></path><path d="M14 3v4h4M9 13h6M9 17h6"></path></svg>
+        <div style="font-weight: 600; font-size: 14px">README.md</div><span class="chip">dabo</span><span class="mono" style="font-size: 12px; color: var(--muted)">C:\work\app</span>
+        <div style="margin-left: auto; display: flex; gap: 6px"><button class="ib">Preview</button><button class="ib" style="background: var(--soft); border-color: transparent; color: var(--muted)">Source</button><button class="ib" aria-label="Open full size">Open</button></div>
+      </div>
+      <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.6">
+        <div style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Acme App</div>
+        <p style="margin: 0; color: var(--muted)">A small web app with an API and a worker. This file is rendered as it would be on GitHub: headings, lists, tables and code.</p>
+        <div style="font-size: 16px; font-weight: 600">Getting started</div>
+        <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px"><li>Install Node 24 and pnpm</li><li>Copy <span class="mono" style="font-size: 13px; background: var(--soft); border-radius: 5px; padding: 1px 6px">.env.example</span> to <span class="mono" style="font-size: 13px; background: var(--soft); border-radius: 5px; padding: 1px 6px">.env</span></li><li>Run the tests before every push</li></ul>
+        <div class="mono" style="background: #22160F; color: #EFE3DA; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.7"><span style="color: #B8A79B"># install and test</span><br><span style="color: #FF9B7A">pnpm</span> install<br><span style="color: #FF9B7A">pnpm</span> test <span style="color: #7EC8FF">--coverage</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div class="card">
+      <div class="bar">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+        <nav aria-label="Folder" style="display: flex; align-items: center; gap: 6px; font-size: 14px"><a href="#" style="text-decoration: none; font-weight: 500">dabo</a><span style="color: var(--muted)">/</span><a href="#" style="text-decoration: none; font-weight: 500">work</a><span style="color: var(--muted)">/</span><b style="font-weight: 600">app</b></nav>
+        <span style="margin-left: auto; font-size: 12px; color: var(--muted)">6 items</span>
+      </div>
+      <div class="row" style="background: var(--soft); font-size: 12px; font-weight: 600; color: var(--muted)"><span style="flex: 1">Name</span><span style="width: 80px; text-align: right">Size</span><span style="width: 110px; text-align: right">Changed</span></div>
+      <div class="row"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="var(--accent)" stroke="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span style="flex: 1; font-weight: 500">src</span><span style="width: 80px; text-align: right; color: var(--muted)">14 items</span><span style="width: 110px; text-align: right; color: var(--muted)">Today</span></div>
+      <div class="row"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="var(--accent)" stroke="none"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span style="flex: 1; font-weight: 500">tests</span><span style="width: 80px; text-align: right; color: var(--muted)">9 items</span><span style="width: 110px; text-align: right; color: var(--muted)">Today</span></div>
+      <div class="row" style="background: var(--sel); box-shadow: inset 2px 0 0 var(--accent)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"></path></svg><span style="flex: 1; font-weight: 600">README.md</span><span style="width: 80px; text-align: right; color: var(--muted)">2.1 KB</span><span style="width: 110px; text-align: right; color: var(--muted)">2 min ago</span></div>
+      <div class="row"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"></path></svg><span style="flex: 1">package.json</span><span style="width: 80px; text-align: right; color: var(--muted)">1.4 KB</span><span style="width: 110px; text-align: right; color: var(--muted)">Yesterday</span></div>
+      <div class="row" style="border-bottom: 0"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"></path></svg><span style="flex: 1">report.pdf</span><span style="width: 80px; text-align: right; color: var(--muted)">310 KB</span><span style="width: 110px; text-align: right; color: var(--muted)">Dec 12</span></div>
+    </div>
+    <div class="card" style="border-color: color-mix(in srgb, var(--accent) 35%, var(--line))">
+      <div class="bar">
+        <span style="width: 8px; height: 8px; border-radius: 4px; background: #2FBF85; box-shadow: 0 0 0 4px rgba(104,228,173,.25)"></span>
+        <div class="mono" style="font-weight: 500; font-size: 13px">pnpm test --coverage</div><span class="chip">dabo</span>
+        <span style="margin-left: auto; font-size: 12px; color: var(--muted)">Running · 0:42</span>
+        <button class="ib">Stop</button>
+      </div>
+      <div class="mono" style="background: #1A1411; color: #EFE3DA; padding: 14px 16px; font-size: 13px; line-height: 1.75">
+        <div><span style="color: #68E4AD">✓</span> api/auth.test.ts <span style="color: #A89487">(24 tests) 1.2s</span></div>
+        <div><span style="color: #68E4AD">✓</span> api/files.test.ts <span style="color: #A89487">(41 tests) 2.8s</span></div>
+        <div><span style="color: #68E4AD">✓</span> worker/queue.test.ts <span style="color: #A89487">(18 tests) 0.9s</span></div>
+        <div><span style="color: #C5EF5D">●</span> web/checkout.test.ts <span style="color: #A89487">running…</span></div>
+        <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px"><span style="flex: 1; height: 4px; border-radius: 2px; background: #33281F"><span style="display: block; width: 72%; height: 4px; border-radius: 2px; background: var(--accent)"></span></span><span style="color: #B8A79B">83 of 115</span></div>
+      </div>
+      <div style="padding: 10px 14px; font-size: 13px; color: var(--muted)">Claude reads this as it runs. You can stop it here or from your phone.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: (this.props.dark ?? false) ? 'dark' : 'light' };
+}
+}
+</script>
+</body>
+</html>
