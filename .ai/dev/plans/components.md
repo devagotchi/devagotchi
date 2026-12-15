@@ -1,0 +1,124 @@
+# Components first: one shell, one component set, every screen built from them
+
+- Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json)
+- Issue / request: the operator, 2026-12-15: "properly get this planned out where we properly
+  focus on getting our components properly planned out"; before that, the UI is "pathetic",
+  with "awful color schemes" and "zero friendly UI or login", and does not "rival desktop
+  commander at minimal".
+- Pattern: [ui.md](../../patterns/ui.md) already says one UI app (U1), and every Rust-string page
+  converted to Svelte and then deleted. The product drifted from it; this plan brings it back.
+- PR: one per milestone; this plan first (`increment-421/components-plan`).
+- Objective: every screen, and every card in the chat, is built from one tested component set
+  on one shell with one look. Behaviour comes from maintained libraries; the look comes from
+  our tokens; each screen is checked by looking at it.
+- Non-goals: new product features before C4 (the operator, 2026-12-15: stop features, fix the
+  foundation); the marketing site's redesign (its landing page stays until C7).
+
+## What is wrong today (verified 2026-12-15)
+
+Screenshots of app.devagotchi.com's public pages at 1440 and 390 pixels wide, light theme;
+`main-67f9881`. The signed-in pages wait for the operator's browser to connect.
+
+1. **Three looks for one product.**
+   - The landing and sign-in pages (Rust) have the logo and a warm header.
+   - The app (Svelte, `/home`) has no logo and a flat row of eight words: Home, Asks,
+     Machines, Apps, Connections, Ops, Requests, Feedback.
+   - Cloud Admin has a green dot for a logo and a header of its own; its menu's background
+     stops partway down the page.
+2. **Two signed-in apps.** The old Rust frame at `/app` (Overview, AgenticFF, Approvals,
+   Machines, You) and the Svelte app at `/home` both exist.
+3. **Signed out, the app shows errors instead of sending people to sign in.**
+   - `/home` shows a red "Your hub could not be read" under the whole menu.
+   - `/cloud` shows Cloud Admin's full menu to anyone, with a warning.
+4. **Sign-in is bare.**
+   - The form is 730 pixels wide and the tab labels are tiny.
+   - "Sign in" appears twice.
+   - No passkey or Google button is offered on the page.
+   - Nothing says what the product is.
+5. **Still Rust-string pages:** sign-in and sign-up, the claim, the owner link, the account
+   page, hub settings (`/admin`), approvals, `/operator` and the old `/app` frame.
+6. **The components are all hand-built**: 21 primitives, 4 blocks and 3 patterns, focus traps
+   and menus included.
+   - Missing what an app shell needs: switch, checkbox, radio, toast, side sheet, dropdown menu,
+     command palette, skeleton loaders, empty states, a data table that sorts, filters and
+     pages, line and area charts, a code view with highlighting, a terminal, a file preview and
+     a folder tree.
+   - No headless component library, no chart, code or terminal library, and no form library
+     in `ui/package.json`.
+7. **The chat has three cards** (machines, usage, asks). Desktop Commander's visible UI is file
+   previews and a folder browser in the chat; we have neither.
+
+## Decisions proposed
+
+| | Decision | Why |
+|---|---|---|
+| D1 | **Behaviour from Bits UI 2.x, look from ColdLight's tokens.** Every interactive component (dialog, popover, menu, select, combobox, tabs, tooltip, switch, checkbox) wraps a Bits UI primitive | Headless, accessible and maintained for Svelte 5: focus management, keyboard and ARIA we stop writing by hand |
+| D2 | **Maintained libraries for the rest**, current versions on 2026-12-15:<br>• LayerChart 2.17 for charts<br>• Shiki 4.6 for code<br>• xterm.js 6 for the terminal<br>• marked 18 with DOMPurify 3.5 for markdown<br>• sveltekit-superforms 3.1 with Valibot 1.6 for forms<br>• svelte-sonner 1.2 for toasts<br>• @simplewebauthn/browser 14.2 on the page with `webauthn-rs` on the hub for passkeys<br>• `openidconnect` on the hub for Google | Each replaces hand-written code that has gaps (sign-in-and-sessions: the passkey verifier, the unchecked ID token) |
+| D3 | **One shell for everyone.**<br>• The logo, the product's name and the person's menu at the top.<br>• A side menu on a computer, a bottom bar on a phone.<br>• Cloud Admin is a section of that shell for staff, in the same look; Hub settings a section for a self-hosted owner.<br>• Signed out, every app page goes to sign-in and back | One product, one look; the two admins separated by who they are for, not by two designs |
+| D4 | **The look is the operator's choice.** Three directions are shown on one page before C1; the tokens make the choice one file | The current palette was not the operator's |
+
+## The component set
+
+What exists, and what is added on D1 and D2. Each component has a story for every state, tests
+for its behaviour, and Storybook's accessibility check.
+
+| Group | Has | Adds |
+|---|---|---|
+| Foundations | tokens (colour, type, space, elevation, motion), light and dark | the chosen palette; a type scale and spacing that hold on a phone |
+| Shell | UserMenu | AppShell, SideNav, BottomNav, TopBar, PageHeader, Breadcrumbs |
+| Inputs | Field, Select | TextField, PasswordField (length meter), Combobox, Checkbox, Switch, Radio, OTP field, form errors from Valibot |
+| Feedback | Notice, Pulse | Toast, Skeleton, EmptyState, Progress, Spinner |
+| Overlays | Dialog, Popover, Tooltip | AlertDialog, Sheet, DropdownMenu, CommandPalette |
+| Data | Table, List, Card, Badge, Meter, CountUp | DataTable (sort, filter, pages), StatTile, Avatar, KeyValue, ActivityFeed |
+| Charts | BarChart, Donut, Sparkline | Line and Area, all on LayerChart |
+| Content | Code, Diff, Term, Visual | Markdown, CodeBlock (Shiki), Terminal (xterm.js), FilePreview, FolderTree |
+| Sign-in | (none) | SignInCard, PasskeyButton, ProviderButton, SessionList |
+| Chat cards | three, as separate HTML | the same components, built for the card bundle |
+
+## Screens, by the components they use
+
+| Screen | Built from |
+|---|---|
+| Sign in, sign up, claim, welcome | SignInCard, PasskeyButton, ProviderButton, TextField, PasswordField |
+| Home | PageHeader, StatTile, ActivityFeed, EmptyState |
+| Machines, and one machine | DataTable, Badge, Terminal, FolderTree, FilePreview |
+| Apps, Asks, Activity | List, Switch, AlertDialog, ActivityFeed |
+| Security | SessionList, PasswordField, AlertDialog (sign-in-and-sessions S1 to S6) |
+| Hub settings (self-hosted owner) | forms on superforms, Switch, Toast |
+| Cloud Admin: overview, insights, customers, staff, plans, payments | StatTile, charts, DataTable, Sheet for a customer's detail |
+| Chat cards: file, folder, terminal, machines, usage, ask | FilePreview, FolderTree, Terminal, StatTile |
+
+## Milestones
+
+| Id | Milestone | Acceptance | Status |
+|---|---|---|---|
+| C0 | **Three looks to choose from**: one page showing the shell, sign-in, a table and a chart in three palettes, light and dark | the operator picks one | next |
+| C1 | **Foundations**: the chosen tokens, Bits UI and the libraries in D2, and the components above with their stories | every component's stories render in both themes at both widths; the accessibility check passes | after C0 |
+| C2 | **One shell**: AppShell everywhere; Cloud Admin and Hub settings as its sections; signed-out pages go to sign-in | the old `/app` frame and the three headers are gone | after C1 |
+| C3 | **Sign-in**: sign in, sign up, claim, welcome and Security in Svelte, passkeys on webauthn-rs and SimpleWebAuthn, Google on openidconnect; the Rust pages deleted | sign-in-and-sessions S1 to S5, shown working on Texas | after C2 |
+| C4 | **The app's screens**: Home, Machines, Apps, Asks, Activity | each shown at both widths and themes | after C2 |
+| C5 | **The two admins**: Cloud Admin's settings in Svelte, never a link into `/admin`; Hub settings for a self-hosted owner; `/admin` and `/operator` deleted | an operator and an owner each see only their own | after C2 |
+| C6 | **Desktop Commander's UI in the chat, and more**: file preview (markdown, HTML, images, PDF pages, highlighted code), folder browser, live terminal for `run` and long operations | each card shown in Claude on a real machine | after C1 |
+| C7 | **Nothing left in Rust strings**: the landing page and the public pages | `engine/*/web/` holds no page HTML | after C5 |
+
+## Validation
+
+- Every PR that changes a screen carries screenshots at 1440 and 390 pixels wide, light and
+  dark, taken by Playwright from the built UI (`tests/`). "Returns 200" is not a check of a
+  screen.
+- Every component state has a Storybook story, checked for accessibility.
+- Behaviour is tested with Testing Library.
+- After each merge, the screen is looked at on Texas.
+
+## Risks
+
+- **Rebuilding on Bits UI touches every component.** Each one keeps its props and its
+  stories, so the screens move one at a time.
+- **More dependencies.** Each is maintained, current, and pinned by the lock file. Dependabot
+  updates them.
+- **Signed-in screenshots need the operator's browser.** Until then, the built UI is shot from
+  recorded fixtures.
+
+## Delivery
+
+**DELIVERY INCOMPLETE: proposed, awaiting the operator's look (C0) and decisions D1 to D3.**
