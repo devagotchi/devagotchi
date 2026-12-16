@@ -55,3 +55,35 @@
     <p>A card with no title is a plain surface.</p>
   </Card>
 </Story>
+
+<Story name="A light and a dark section on one page" asChild>
+  <div class="sections">
+    {#each ["light", "dark"] as mode (mode)}
+      <section class="section" data-mode={mode} aria-label="{mode} section">
+        <Card emphasis="raised" title="office-pc" description="Windows 11 · online">
+          {#snippet actions()}
+            <Button tone="accent" emphasis="solid">Open</Button>
+          {/snippet}
+          <Badge tone="success">Online</Badge>
+        </Card>
+      </section>
+    {/each}
+  </div>
+</Story>
+
+<style>
+  /* Each section takes its mode from data-mode and paints its own canvas: the cards inside follow,
+     with no colour of their own (ui.md U20). */
+  .sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(30ch, 1fr));
+    gap: var(--cl-space-s);
+  }
+
+  .section {
+    padding: var(--cl-space-m);
+    border-radius: var(--cl-radius-l);
+    background: var(--cl-color-canvas);
+    color: var(--cl-color-text);
+  }
+</style>

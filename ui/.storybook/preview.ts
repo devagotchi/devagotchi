@@ -14,7 +14,8 @@ const preview: Preview = {
   initialGlobals: { theme: "light" },
   decorators: [
     (story, context) => {
-      document.documentElement.dataset.theme = String(context.globals.theme ?? "light");
+      // The page's mode, as data-mode sets it on any element (ui.md U20).
+      document.documentElement.dataset.mode = String(context.globals.theme ?? "light");
       return story();
     },
   ],
