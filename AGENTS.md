@@ -19,14 +19,16 @@ from an unrelated passing test.
 
 - Read the task, relevant code and [implementation plan](docs/implementation-and-release-plan.md).
   Preserve unrelated dirty work. Resolve contradictions explicitly; never invent consent.
-- Every new or adopted PR needs a linked plan under [.ai/dev/plans](.ai/dev/plans/README.md):
-  objective, non-goals, milestones, tasks/dependencies, measurable acceptance, validation,
-  risks and delivery status. Reconcile an existing plan rather than creating a second truth.
+- Work on main (operator, 2026-12-16; trunk-based development): run the focused checks, commit,
+  and push to `main` the same day. No branch, PR or worktree unless the operator asks for one;
+  work is never left on a branch, unpushed or uncommitted. A plan under
+  [.ai/dev/plans](.ai/dev/plans/README.md) only for work that spans days; reconcile an existing
+  plan rather than creating a second truth.
 - Explain consequential corrections with the reason, tradeoff and recommendation; agree
   on material scope, behavior, privacy or authority changes before implementing them.
-- Read the effective operator policy with `devagotchi ai policy show`. Managed defaults:
-  validated branch pushes permitted; merge requires explicit approval. Advanced capabilities
-  require operator acknowledgment, not a model's assessment of competence.
+- Read the effective operator policy with `devagotchi ai policy show`. Validated pushes to
+  `main` are permitted (above). Advanced capabilities require operator acknowledgment, not a
+  model's assessment of competence.
 
 ## Implementation
 
@@ -56,10 +58,9 @@ from an unrelated passing test.
 
 - Follow [the validation contract](.ai/dev/workflow.md#validation). Run focused tests during
   iteration and the applicable pre-push suite before publishing. Report unrun gates honestly.
-- End each delivery report with **DELIVERY INCOMPLETE** unless the change is verified,
-  pushed and confirmed merged to `main`. State `implementation`, `validation`, `push`,
-  `PR`, and `main` separately. Local code, a commit, a push and a merge are different states.
-  Do not auto-merge or push unrelated dirty work to make the warning disappear.
+- End each delivery report with **DELIVERY INCOMPLETE** unless the change is verified and
+  pushed to `main`. State `implementation`, `validation` and `main` separately. Local code, a
+  commit and a push are different states. Do not push unrelated dirty work.
 - No production promotion from a version string, branch name or test result. Only the
   explicit DG-LIFECYCLE-1 promotion record enables production-specific obligations.
   Security, tests, privacy, authorization and honest reporting apply in alpha too.
@@ -75,7 +76,7 @@ from an unrelated passing test.
   [task graph](docs/task-graph-and-mesh-contract.md), [board contract](docs/agent-board.md).
 - [Absorbed product design](docs/devagotchi/README.md), [development environment](deploy/devspace/README.md),
   [security baseline](docs/security-baseline.md).
-- One concern per PR; `increment-N/<topic>` branches. Preserve license/notices and approval
+- Commits small and on `main`. Preserve license/notices and approval
   boundaries. Accepted decision rows/ADRs are not silently reopened.
   New canonical ADRs use the project's approved ADR component unless the operator
   explicitly authorizes an alternative.
