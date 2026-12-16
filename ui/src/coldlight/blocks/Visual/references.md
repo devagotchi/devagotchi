@@ -12,7 +12,7 @@ vector 2.0 visuals that will be colocated code"). A new visual follows it and is
   circles, pill shapes. No outlines; edges come from colour.
 - **One backdrop blob** behind each object in `soft` (the accent's subtle tint), slightly off
   centre, so visuals sit on the page instead of floating.
-- **Light from the brand**: the object's body in `body` (ember), its working parts in `spark`
+- **Light from the brand**: the object's body in `body` (spring), its working parts in `spark`
   (mint, live) and `glow` (lime, new or waiting), and `surface` for screens and paper.
 - **A spark of life**: two or three small mint or lime dots or arcs around the object, the only
   decoration. They twinkle (opacity only) unless motion is reduced.

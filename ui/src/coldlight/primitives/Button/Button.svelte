@@ -35,7 +35,9 @@
 </button>
 
 <style>
-  /* A tone names two colours; an emphasis decides where they go. */
+  /* A tone names its colours (a fill, what stands on the fill, and how it reads on a surface);
+     an emphasis decides where they go. The accent tone fills with the action colour (ink in
+     light, spring in dark) and reads as the accent (ui.md U17). */
   .button {
     display: inline-flex;
     align-items: center;
@@ -70,13 +72,15 @@
     --tone-hover: var(--cl-color-text-muted);
     --on-tone: var(--cl-color-surface);
     --tone-edge: var(--cl-color-border);
+    --tone-ink: var(--cl-color-text);
   }
 
   .button[data-tone="accent"] {
-    --tone: var(--cl-color-accent);
-    --tone-hover: var(--cl-color-accent-hover);
-    --on-tone: var(--cl-color-on-accent);
+    --tone: var(--cl-color-action);
+    --tone-hover: var(--cl-color-action-hover);
+    --on-tone: var(--cl-color-on-action);
     --tone-edge: var(--cl-color-accent);
+    --tone-ink: var(--cl-color-accent);
   }
 
   .button[data-tone="danger"] {
@@ -84,6 +88,7 @@
     --tone-hover: var(--cl-color-danger-hover);
     --on-tone: var(--cl-color-on-danger);
     --tone-edge: var(--cl-color-danger);
+    --tone-ink: var(--cl-color-danger);
   }
 
   .button[data-emphasis="solid"] {
@@ -101,7 +106,7 @@
 
   .button[data-emphasis="outline"] {
     --fill: var(--cl-color-surface);
-    --ink: var(--tone);
+    --ink: var(--tone-ink);
     --edge: var(--tone-edge);
 
     box-shadow: var(--cl-elevation-rest);
@@ -109,7 +114,7 @@
 
   .button[data-emphasis="quiet"] {
     --fill: transparent;
-    --ink: var(--tone);
+    --ink: var(--tone-ink);
     --edge: transparent;
   }
 

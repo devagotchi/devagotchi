@@ -14,7 +14,7 @@ fn every_card_is_a_listed_mcp_app_whose_page_is_whole() {
         // Its style and bridge are in it, the hub's address is a JSON string, nothing is left
         // to fill and nothing is fetched from anywhere.
         assert!(
-            text.contains("ui/initialize") && text.contains("--accent: #a8370b"),
+            text.contains("ui/initialize") && text.contains("--accent: #2b6a12"),
             "{}",
             card.uri
         );

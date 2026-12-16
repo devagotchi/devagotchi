@@ -57,7 +57,7 @@ A few named amounts side by side as bars that grow into place, with their words 
 
 **colour** (default `series`): How the bars are coloured.
 
-- `series`: Each bar the next chart colour: ember, mint, lime, coral.
+- `series`: Each bar the next chart colour: spring, mint, lime, coral.
 - `accent`: Every bar in the accent: one measure, ranked.
 
 | Prop | Type | |
@@ -433,7 +433,7 @@ A small dot that breathes, beside words that say what is live. [src/coldlight/pr
 **tone** (default `live`): What is live. The words say it too.
 
 - `live`: Online and answering: the mint spark.
-- `accent`: This screen's own live thing: the ember accent.
+- `accent`: This screen's own live thing: the spring accent.
 - `pending`: Waiting on someone: the lime glow.
 - `danger`: Live but failing: the coral.
 
@@ -515,7 +515,7 @@ The shape of a series over time, in a small line and its area, with words for wh
 
 **tone** (default `accent`): The series' colour, from the chart series. The words say what it is too.
 
-- `accent`: The measure the screen is about (ember).
+- `accent`: The measure the screen is about (spring).
 - `live`: Something live or growing well (mint).
 - `pending`: Something waiting or new (lime).
 - `danger`: Failures or refusals (coral).
@@ -841,48 +841,51 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-duration-fast)` | A hover or press. Reduced motion sets every duration to 0ms. | `120ms` | same |
 | `var(--cl-duration-normal)` | A dialog or panel opening. | `200ms` | same |
 | `var(--cl-easing-standard)` | Every transition. | `cubic-bezier(0.2, 0, 0, 1)` | same |
-| `var(--cl-color-canvas)` | The page behind everything. | `#fbf8f5` | `#14100e` |
-| `var(--cl-color-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#ffffff` | `#1f1915` |
-| `var(--cl-color-surface-sunk)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#f4efea` | `#1a1512` |
-| `var(--cl-color-text)` | Body text and headings. | `#211a16` | `#efe8e2` |
-| `var(--cl-color-text-muted)` | Secondary text: hints, captions, timestamps. | `#6a5d54` | `#a99c92` |
-| `var(--cl-color-border)` | The line around a surface, field or table cell. | `#e3dad2` | `#3a312b` |
-| `var(--cl-color-accent)` | The one main action on a screen, links, the selected tab. | `#a8370b` | `#cf9179` |
-| `var(--cl-color-on-accent)` | Text and icons on an accent background. | `#ffffff` | `#14100e` |
-| `var(--cl-color-accent-subtle)` | A quiet accent background: a selected row, an info notice. | `#f5e7e2` | `#2f0f03` |
-| `var(--cl-color-accent-hover)` | A solid accent control under the pointer. | `#7e2908` | `#e7c7bb` |
+| `var(--cl-color-canvas)` | The page behind everything. | `#ecf4e2` | `#0e1d17` |
+| `var(--cl-color-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#f8fcf2` | `#1a3128` |
+| `var(--cl-color-surface-sunk)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#e2eed6` | `#132620` |
+| `var(--cl-color-text)` | Body text and headings. | `#11211a` | `#ecf4e2` |
+| `var(--cl-color-text-muted)` | Secondary text: hints, captions, timestamps. | `#4a5e50` | `#a3bfab` |
+| `var(--cl-color-border)` | The line around a surface, field or table cell. | `#d0e0c2` | `#2e4c3e` |
+| `var(--cl-color-accent)` | Links, the selected tab, a mark or line that carries the brand: the colour of the brand you can read. | `#2b6a12` | `#ccfc93` |
+| `var(--cl-color-on-accent)` | Text and icons on an accent background. | `#ccfc93` | `#0e1d17` |
+| `var(--cl-color-accent-subtle)` | A quiet accent background: a selected row, an info notice. | `#ddf7be` | `#2a4420` |
+| `var(--cl-color-accent-hover)` | A solid accent control under the pointer. | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-color-action)` | The fill of the one main action on a screen (a primary button): ink in light, spring in dark. | `#11211a` | `#ccfc93` |
+| `var(--cl-color-on-action)` | Text and icons on an action: spring on ink in light, ink on spring in dark. | `#ccfc93` | `#0e1d17` |
+| `var(--cl-color-action-hover)` | An action under the pointer. | `#2e4c3e` | `#ddf7be` |
 | `var(--cl-color-success)` | Done, online, allowed. | `#2f674e` | `#68e4ad` |
 | `var(--cl-color-success-subtle)` | The background of a success notice or badge. | `#e8fbf3` | `#13291f` |
 | `var(--cl-color-warning)` | Needs attention but nothing failed: offline, expiring. | `#7d6219` | `#e0c063` |
 | `var(--cl-color-warning-subtle)` | The background of a warning notice or badge. | `#f6efd9` | `#332a10` |
 | `var(--cl-color-pending)` | Waiting on someone or something: an approval, a running job. | `#536427` | `#c5ef5d` |
 | `var(--cl-color-pending-subtle)` | The background of a pending notice or badge. | `#f5fce2` | `#20260f` |
-| `var(--cl-color-danger)` | Failed, refused, revoked, or an action that destroys something. | `#9c454c` | `#e66570` |
-| `var(--cl-color-on-danger)` | Text and icons on a danger background. | `#ffffff` | `#14100e` |
+| `var(--cl-color-danger)` | Failed, refused, revoked, or an action that destroys something. | `#9c454c` | `#eb848d` |
+| `var(--cl-color-on-danger)` | Text and icons on a danger background. | `#f8fcf2` | `#0e1d17` |
 | `var(--cl-color-danger-subtle)` | The background of an error notice or badge. | `#fce9eb` | `#2e1416` |
-| `var(--cl-color-danger-hover)` | A solid danger control under the pointer. | `#733238` | `#eb848d` |
-| `var(--cl-color-focus)` | The keyboard focus ring. | `#a8370b` | `#68e4ad` |
+| `var(--cl-color-danger-hover)` | A solid danger control under the pointer. | `#733238` | `#f4babf` |
+| `var(--cl-color-focus)` | The keyboard focus ring. | `#2b6a12` | `#ccfc93` |
 | `var(--cl-color-overlay)` | The dimming behind a dialog. | `rgba(14, 34, 24, 0.5)` | `rgba(3, 8, 6, 0.66)` |
 | `var(--cl-color-diff-added)` | The background of a line a change adds (green). | `#e8fbf3` | `#13291f` |
 | `var(--cl-color-diff-added-text)` | The text of a line a change adds. | `#234e3b` | `#bbf3da` |
 | `var(--cl-color-diff-removed)` | The background of a line a change removes (red). | `#fce9eb` | `#2e1416` |
 | `var(--cl-color-diff-removed-text)` | The text of a line a change removes. | `#733238` | `#f4babf` |
-| `var(--cl-color-series-1)` | A chart's first series (ember): the measure the chart is about. | `#a8370b` | `#cf9179` |
+| `var(--cl-color-series-1)` | A chart's first series (spring): the measure the chart is about. | `#4c8a14` | `#ccfc93` |
 | `var(--cl-color-series-2)` | A chart's second series (mint). | `#2f674e` | `#68e4ad` |
 | `var(--cl-color-series-3)` | A chart's third series (lime). | `#536427` | `#c5ef5d` |
 | `var(--cl-color-series-4)` | A chart's fourth series (coral). | `#9c454c` | `#e66570` |
 | `var(--cl-color-glow)` | The lime glow of a visual's highlight: never text, never the only sign of anything. | `#c5ef5d` | same |
 | `var(--cl-color-spark)` | The mint spark of a visual's live part: an online machine, a moving signal. Never text. | `#68e4ad` | same |
-| `var(--cl-color-text-depth)` | The warm offset under a heading: flat vector depth for text. Never the only sign of anything. | `#e7c7bb` | `#2f0f03` |
+| `var(--cl-color-text-depth)` | The spring offset under a heading: flat vector depth for text. Never the only sign of anything. | `#ccfc93` | `#15260f` |
 
 ## Tokens: composites
 
 | Token | Use it for | Light | Dark |
 |---|---|---|---|
-| `var(--cl-elevation-raised)` | A card that sits slightly above the canvas. | `0rem 0.0625rem 0.1875rem 0rem rgba(20, 16, 14, 0.08)` | same |
-| `var(--cl-elevation-rest)` | Flat vector depth: the solid band under a button at rest, as if it stood on the page. | `0rem 0.125rem 0rem 0rem rgba(20, 16, 14, 0.14)` | same |
-| `var(--cl-elevation-lift)` | The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none. | `0rem 0.25rem 0rem 0rem rgba(20, 16, 14, 0.14)` | same |
-| `var(--cl-elevation-overlay)` | A dialog or popover over the page. | `0rem 0.75rem 2rem 0rem rgba(20, 16, 14, 0.22)` | same |
+| `var(--cl-elevation-raised)` | A card that sits slightly above the canvas. | `0rem 0.0625rem 0.1875rem 0rem rgba(17, 40, 25, 0.08)` | same |
+| `var(--cl-elevation-rest)` | Flat vector depth: the solid band under a button at rest, as if it stood on the page. | `0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)` | same |
+| `var(--cl-elevation-lift)` | The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none. | `0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14)` | same |
+| `var(--cl-elevation-overlay)` | A dialog or popover over the page. | `0rem 0.75rem 2rem 0rem rgba(17, 40, 25, 0.22)` | same |
 | `var(--cl-focus-width)` | The width of the focus ring. | `0.125rem` | same |
 | `var(--cl-focus-offset)` | The gap between a control and its focus ring. | `0.125rem` | same |
 | `var(--cl-type-body)` | Running text. | `400 clamp(1rem, 0.9489rem + 0.2273vw, 1.125rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |

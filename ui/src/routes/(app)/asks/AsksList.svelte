@@ -118,10 +118,10 @@
     align-items: center;
     min-block-size: var(--cl-size-target);
     padding-inline: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-accent);
+    border: var(--cl-line-thin) solid var(--cl-color-action);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-accent);
-    color: var(--cl-color-on-accent);
+    background: var(--cl-color-action);
+    color: var(--cl-color-on-action);
     font: var(--cl-type-label);
     text-decoration: none;
     box-shadow: var(--cl-elevation-rest);

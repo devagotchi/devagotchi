@@ -22,7 +22,7 @@
 
 | Milestone | What | Where it lives | State |
 |---|---|---|---|
-| L1 | **The Devagotchi theme**: the four colours as ColdLight palette ramps (ember #A8370B, mint #68E4AD, lime #C5EF5D, coral #E66570) mapped to the semantic colours in light and dark, every pair WCAG AA (the token build refuses less); the server-rendered pages' palette (`engine/hub/site/default/tokens.json`) the same | `ui/src/coldlight/tokens/`, `engine/hub/site/default/tokens.json` | done with ember; spring `#CCFC93` replaces ember (the operator's, 2026-12-15), redone in [components.md](components.md) C1 |
+| L1 | **The Devagotchi theme**: the four colours as ColdLight palette ramps (ember #A8370B, mint #68E4AD, lime #C5EF5D, coral #E66570) mapped to the semantic colours in light and dark, every pair WCAG AA (the token build refuses less); the server-rendered pages' palette (`engine/hub/site/default/tokens.json`) the same | `ui/src/coldlight/tokens/`, `engine/hub/site/default/tokens.json` | done with ember; redone with spring `#CCFC93` in place of ember (the operator's, 2026-12-15) in [components.md](components.md) C1, with the MCP cards |
 | L2 | **Motion and effects**, app-wide and named: `Reveal` (motion's `inView` and `animate`), `CountUp` (`svelte/motion` Tween), `Pulse`; reduced motion respected | `ui/src/coldlight/primitives/{Reveal,CountUp,Pulse}/` | done |
 | L3 | **Charts**: `Sparkline`, `BarChart`, `Donut`, SVG on tokens (the chart series `--cl-color-series-1..4`), drawn in with CSS | `ui/src/coldlight/primitives/{Sparkline,BarChart,Donut}/` | done |
 | L4 | **Flat vector 2.0 visuals**: `Visual` (hub, machine, ai, phone, person, connect, empty), its style reference beside it | `ui/src/coldlight/blocks/Visual/` (`references.md`) | done |
