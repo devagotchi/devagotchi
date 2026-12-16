@@ -1,13 +1,26 @@
-//! A hosted hub's accounts end to end: it offers no claim, a terminal signs in to a new
-//! account with one approve, and an account adds machines only up to its quota.
+//! A hosted hub's accounts end to end: its founder claims it until it is run, never a customer;
+//! a terminal signs in to a new account with one approve, and an account adds machines only up
+//! to its quota.
 
 use axum::http::header;
 use serde_json::{Value, json};
 
+use super::hosted::hosted_with;
 use super::tenants::{Hosted, Person, hosted, refused, set_cookie};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_hosted_hub_offers_no_claim_and_says_so_everywhere() {
+async fn a_hosted_hub_its_operators_run_offers_no_claim() {
+    let hub = or_skip!(hosted_with(
+        None,
+        |_, _| json!({ "operators": ["email:operator@devagotchi.test"] })
+    ));
+    let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
+    assert_eq!(status, 404);
+    assert!(page.contains("Nothing to claim here"), "{page}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_hosted_hub_nobody_runs_offers_its_founder_the_claim_and_says_so_everywhere() {
     let hub = or_skip!(hosted());
     let (status, page) = Hosted::text(hub.get("/", None).await).await;
     assert_eq!(status, 200);
@@ -15,9 +28,10 @@ async fn a_hosted_hub_offers_no_claim_and_says_so_everywhere() {
         page.contains("Get started") && !page.contains("Claim this hub"),
         "{page}"
     );
+    // Nobody is set to run it, so its founder claims it with the code from its log.
     let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
-    assert_eq!(status, 404);
-    assert!(page.contains("Nothing to claim here"), "{page}");
+    assert_eq!(status, 200);
+    assert!(page.contains("Claim your hub"), "{page}");
     let refused = hub
         .http
         .post(format!("{}/claim", hub.url))

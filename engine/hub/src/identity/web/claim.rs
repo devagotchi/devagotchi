@@ -20,17 +20,19 @@ use super::passkeys;
 use crate::web::pages;
 use crate::{AppState, ops::audit::AuditEntry};
 
-/// `GET /claim`: the claim form on a hub that can be claimed; a pointer to sign-in on one
-/// whose owner is decided.
+/// `GET /claim`: the claim form on a hub that can be claimed, hosted or not: a hosted hub nobody
+/// is set to run is claimed by its founder here, who then runs it (`HubConfig::claim_allowed`,
+/// `HubConfig::is_operator`). Once its owner is decided, a pointer to sign-in; on a hosted hub
+/// (its operators set at deploy, or its founder's claim made) customers have nothing to claim.
 pub async fn page(State(state): State<AppState>) -> Response {
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    if state.hub.config.hosting().is_hosted() {
-        return crate::tenancy::web::hosted::nothing_to_claim();
-    }
     match hub.claimable().await {
         Ok(true) => passkeys::scripted("Claim this hub", FORM),
+        Ok(false) if state.hub.config.hosting().is_hosted() => {
+            crate::tenancy::web::hosted::nothing_to_claim()
+        }
         Ok(false) => decided(),
         Err(()) => crate::web::routes::unavailable(),
     }
