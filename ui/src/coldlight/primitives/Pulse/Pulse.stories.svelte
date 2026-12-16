@@ -12,7 +12,7 @@
   const tones = Object.keys(meta.variants.tone.values) as Array<keyof typeof meta.variants.tone.values>;
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each tones as tone (tone)}
     <p><Pulse label={tone} {tone} /></p>
   {/each}

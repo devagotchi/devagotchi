@@ -9,26 +9,26 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <StaffView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Empty">
+<Story name="Empty" asChild>
   <StaffView view={{ kind: "shown", console: empty }} oninvite={() => {}} />
 </Story>
 
-<Story name="Full">
+<Story name="Full" asChild>
   <StaffView view={{ kind: "shown", console }} oninvite={() => {}} onremove={() => {}} />
 </Story>
 
-<Story name="Link made">
+<Story name="Link made" asChild>
   <StaffView view={{ kind: "shown", console, made: staffLink }} oninvite={() => {}} onremove={() => {}} />
 </Story>
 
-<Story name="As staff">
+<Story name="As staff" asChild>
   <StaffView view={{ kind: "shown", console: asStaff }} />
 </Story>
 
-<Story name="Refused">
+<Story name="Refused" asChild>
   <StaffView view={{ kind: "refused", error: notFound }} onnext={() => {}} />
 </Story>

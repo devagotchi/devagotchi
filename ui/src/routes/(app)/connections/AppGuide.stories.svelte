@@ -9,6 +9,6 @@
   });
 </script>
 
-<Story name="Full">
+<Story name="Full" asChild>
   <AppGuide callUrl={list.call_url} keysUrl={list.keys_url} />
 </Story>

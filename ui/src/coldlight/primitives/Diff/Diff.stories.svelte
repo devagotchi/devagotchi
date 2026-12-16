@@ -15,11 +15,11 @@
     "Friends and family sign in with the link you send them. Each one sees only the machines you share with them, and every action is recorded in the audit log.";
 </script>
 
-<Story name="A change to a file">
+<Story name="A change to a file" asChild>
   <Diff label="hub.toml" before={current} after={incoming} addedLabel="Added" removedLabel="Removed" />
 </Story>
 
-<Story name="Wrapped prose">
+<Story name="Wrapped prose" asChild>
   <Diff
     label="Invitation text"
     wrap="wrap"
@@ -30,7 +30,7 @@
   />
 </Story>
 
-<Story name="No change">
+<Story name="No change" asChild>
   <Diff label="hub.toml" before={current} after={current} addedLabel="Added" removedLabel="Removed">
     {#snippet unchanged()}Both versions are the same; there is nothing to write.{/snippet}
   </Diff>

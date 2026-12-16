@@ -9,22 +9,22 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <OverviewView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="A month of use">
+<Story name="A month of use" asChild>
   <OverviewView view={{ kind: "shown", console, usage }} />
 </Story>
 
-<Story name="As staff">
+<Story name="As staff" asChild>
   <OverviewView view={{ kind: "shown", console: asStaff, usage }} />
 </Story>
 
-<Story name="No customers yet">
+<Story name="No customers yet" asChild>
   <OverviewView view={{ kind: "shown", console: empty, usage: unmetered }} />
 </Story>
 
-<Story name="Not staff">
+<Story name="Not staff" asChild>
   <OverviewView view={{ kind: "refused", error: notFound }} />
 </Story>

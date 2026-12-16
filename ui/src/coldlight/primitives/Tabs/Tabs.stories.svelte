@@ -38,19 +38,19 @@
   <p>The {id} view of office-pc.</p>
 {/snippet}
 
-<Story name="Default">
+<Story name="Default" asChild>
   <Tabs label="Machine views" tabs={views} panel={viewPanel} />
 </Story>
 
-<Story name="Second tab selected">
+<Story name="Second tab selected" asChild>
   <Tabs label="Machine views" tabs={views} selected="sessions" panel={viewPanel} />
 </Story>
 
-<Story name="With a disabled tab">
+<Story name="With a disabled tab" asChild>
   <Tabs label="Machine views" tabs={withDisabled} panel={viewPanel} />
 </Story>
 
-<Story name="More tabs than fit, scrolling inside">
+<Story name="More tabs than fit, scrolling inside" asChild>
   <div style:max-inline-size="40ch">
     <Tabs label="Machine views" tabs={many} selected="audit" panel={viewPanel} />
   </div>

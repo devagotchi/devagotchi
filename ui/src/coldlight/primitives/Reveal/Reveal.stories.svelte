@@ -10,7 +10,7 @@
   });
 </script>
 
-<Story name="A screen in order">
+<Story name="A screen in order" asChild>
   {#each ["Get the service ready", "How it runs", "Customers", "Usage"] as title, step (title)}
     <Reveal {step}><p>{title}</p></Reveal>
   {/each}

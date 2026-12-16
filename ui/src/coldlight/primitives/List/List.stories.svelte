@@ -35,13 +35,13 @@
   {/if}
 {/snippet}
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each densities as density (density)}
     <List {density} items={machines} {key} item={machine} label="Machines ({density})" />
   {/each}
 </Story>
 
-<Story name="Empty">
+<Story name="Empty" asChild>
   <List items={[]} {key} item={machine} label="Machines">
     {#snippet empty()}
       <p>No machines yet. Connect one to see it here.</p>
@@ -49,6 +49,6 @@
   </List>
 </Story>
 
-<Story name="One item">
+<Story name="One item" asChild>
   <List items={machines.slice(0, 1)} {key} item={machine} label="Machines" />
 </Story>

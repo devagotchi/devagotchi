@@ -21,10 +21,10 @@
   ];
 </script>
 
-<Story name="Compact">
+<Story name="Compact" asChild>
   <ConnectionMap label="Your setup" summary="You, 2 AI apps, the hub and 2 machines, 1 online" {person} {apps} {hub} {machines} />
 </Story>
 
-<Story name="Tall, nothing connected yet">
+<Story name="Tall, nothing connected yet" asChild>
   <ConnectionMap label="Your setup" summary="You and the hub: connect an AI app and add a machine" {person} apps={[]} {hub} machines={[]} height="tall" />
 </Story>

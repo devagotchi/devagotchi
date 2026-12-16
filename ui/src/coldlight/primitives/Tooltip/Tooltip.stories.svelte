@@ -14,7 +14,7 @@
   const tip = "Run commands, scripts and builds on the machines you connected, and stop them.";
 </script>
 
-<Story name="Every placement">
+<Story name="Every placement" asChild>
   {#each placements as placement (placement)}
     <p class="row">
       <Tooltip text={tip} {placement}>
@@ -24,7 +24,7 @@
   {/each}
 </Story>
 
-<Story name="On a switch">
+<Story name="On a switch" asChild>
   <p class="row">
     <Tooltip text={tip}>
       {#snippet children(hint)}

@@ -14,7 +14,7 @@
   const emphases = Object.keys(meta.variants.emphasis.values) as Array<keyof typeof meta.variants.emphasis.values>;
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each emphases as emphasis (emphasis)}
     <Card {emphasis} title="A {emphasis} card" description={meta.variants.emphasis.values[emphasis]}>
       <p>Its content.</p>
@@ -22,7 +22,7 @@
   {/each}
 </Story>
 
-<Story name="With actions">
+<Story name="With actions" asChild>
   <Card title="office-pc" description="Windows 11 · last seen just now">
     {#snippet actions()}
       <Button>Inspect</Button>
@@ -32,7 +32,7 @@
   </Card>
 </Story>
 
-<Story name="Narrow, with actions">
+<Story name="Narrow, with actions" asChild>
   <div style:max-inline-size="30ch">
     <Card title="office-pc" description="Windows 11">
       {#snippet actions()}
@@ -43,14 +43,14 @@
   </div>
 </Story>
 
-<Story name="Heading level">
+<Story name="Heading level" asChild>
   <h2>Fleet</h2>
   <Card title="Machines" headingLevel={3}>
     <p>The title is an h3, under the section's h2.</p>
   </Card>
 </Story>
 
-<Story name="Content only">
+<Story name="Content only" asChild>
   <Card>
     <p>A card with no title is a plain surface.</p>
   </Card>

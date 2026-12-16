@@ -9,34 +9,34 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <AppsView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Empty">
+<Story name="Empty" asChild>
   <AppsView view={{ kind: "shown", apps: none }} />
 </Story>
 
-<Story name="Full">
+<Story name="Full" asChild>
   <AppsView view={{ kind: "shown", apps }} onswitch={() => {}} onend={() => {}} />
 </Story>
 
-<Story name="Saving">
+<Story name="Saving" asChild>
   <AppsView view={{ kind: "shown", apps, saving: claude.id }} />
 </Story>
 
-<Story name="Recorded">
+<Story name="Recorded" asChild>
   <AppsView view={{ kind: "shown", apps: turnedOn.apps, recorded: turnedOn.recorded }} onswitch={() => {}} onend={() => {}} />
 </Story>
 
-<Story name="Change refused">
+<Story name="Change refused" asChild>
   <AppsView view={{ kind: "shown", apps, error: gone }} onretry={() => {}} />
 </Story>
 
-<Story name="Refused">
+<Story name="Refused" asChild>
   <AppsView view={{ kind: "refused", error: signedOut }} onnext={() => {}} />
 </Story>
 
-<Story name="Error">
+<Story name="Error" asChild>
   <AppsView view={{ kind: "refused", error: unavailable }} onretry={() => {}} />
 </Story>

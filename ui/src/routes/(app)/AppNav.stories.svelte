@@ -12,14 +12,14 @@
   });
 </script>
 
-<Story name="A customer">
+<Story name="A customer" asChild>
   <AppNav {domains} path="/connections" session={{ signed_in: true, name: "Sam", staff: false, operator: false, settings: false }} />
 </Story>
 
-<Story name="The operator, in the console">
+<Story name="The operator, in the console" asChild>
   <AppNav {domains} path="/home" session={{ signed_in: true, name: "Jesse", staff: true, operator: true, settings: true }} />
 </Story>
 
-<Story name="Signed out">
+<Story name="Signed out" asChild>
   <AppNav {domains} path="/connections" session={{ signed_in: false, name: null, staff: false, operator: false, settings: false }} />
 </Story>

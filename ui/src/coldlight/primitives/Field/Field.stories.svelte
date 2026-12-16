@@ -13,23 +13,23 @@
   const types: FieldType[] = ["text", "email", "password", "url", "search", "number"];
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each widths as width (width)}
     <Field {width} label="Machine name ({width})" value="office-pc" />
   {/each}
 </Story>
 
-<Story name="Every type">
+<Story name="Every type" asChild>
   {#each types as type (type)}
     <Field {type} label="A {type} field" />
   {/each}
 </Story>
 
-<Story name="With a hint">
+<Story name="With a hint" asChild>
   <Field label="Email" type="email" autocomplete="email" hint="We send the sign-in link here." />
 </Story>
 
-<Story name="Error">
+<Story name="Error" asChild>
   <Field
     label="Port"
     type="number"
@@ -39,14 +39,14 @@
   />
 </Story>
 
-<Story name="Required">
+<Story name="Required" asChild>
   <Field label="Name (required)" required />
 </Story>
 
-<Story name="Disabled">
+<Story name="Disabled" asChild>
   <Field label="Hub URL" type="url" value="https://hub.example" hint="Set by your organisation." disabled />
 </Story>
 
-<Story name="Multiline">
+<Story name="Multiline" asChild>
   <Field label="Description" multiline hint="What this machine is for." />
 </Story>

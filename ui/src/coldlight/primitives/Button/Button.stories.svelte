@@ -13,7 +13,7 @@
   const emphases = Object.keys(meta.variants.emphasis.values) as Array<keyof typeof meta.variants.emphasis.values>;
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each emphases as emphasis (emphasis)}
     <p>
       {#each tones as tone (tone)}
@@ -23,10 +23,10 @@
   {/each}
 </Story>
 
-<Story name="Busy">
+<Story name="Busy" asChild>
   <Button tone="accent" emphasis="solid" busy>Deploying</Button>
 </Story>
 
-<Story name="Disabled">
+<Story name="Disabled" asChild>
   <Button disabled>Approve</Button>
 </Story>

@@ -12,7 +12,7 @@
   const tones = Object.keys(meta.variants.tone.values) as Array<keyof typeof meta.variants.tone.values>;
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each tones as tone, index (tone)}
     <Sparkline values={[2, 4, 3, 6, 5, 9, 7, 11 + index]} label={tone} valueText="{11 + index} in the last hour" {tone} />
   {/each}

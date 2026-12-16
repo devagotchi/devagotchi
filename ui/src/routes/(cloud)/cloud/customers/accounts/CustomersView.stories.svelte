@@ -9,30 +9,30 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <CustomersView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Empty">
+<Story name="Empty" asChild>
   <CustomersView view={{ kind: "shown", console: empty }} />
 </Story>
 
-<Story name="Full">
+<Story name="Full" asChild>
   <CustomersView view={{ kind: "shown", console }} onadmit={() => {}} onplan={() => {}} />
 </Story>
 
-<Story name="Letting in">
+<Story name="Letting in" asChild>
   <CustomersView view={{ kind: "shown", console, busy: waiting.tenant }} />
 </Story>
 
-<Story name="As staff">
+<Story name="As staff" asChild>
   <CustomersView view={{ kind: "shown", console: asStaff }} />
 </Story>
 
-<Story name="Change refused">
+<Story name="Change refused" asChild>
   <CustomersView view={{ kind: "shown", console: asStaff, error: needsOperator }} onretry={() => {}} />
 </Story>
 
-<Story name="Refused">
+<Story name="Refused" asChild>
   <CustomersView view={{ kind: "refused", error: notFound }} onnext={() => {}} />
 </Story>

@@ -9,27 +9,27 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <CallsView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Dev stats off">
+<Story name="Dev stats off" asChild>
   <CallsView view={{ kind: "shown", stats: off, tokens }} ontoggle={() => {}} onexport={() => {}} />
 </Story>
 
-<Story name="Dev stats on">
+<Story name="Dev stats on" asChild>
   <CallsView view={{ kind: "shown", stats: on, tokens }} ontoggle={() => {}} onexport={() => {}} />
 </Story>
 
-<Story name="Release build">
+<Story name="Release build" asChild>
   <CallsView view={{ kind: "shown", stats: release, tokens }} ontoggle={() => {}} onexport={() => {}} />
 </Story>
 
-<Story name="Exporting">
+<Story name="Exporting" asChild>
   <CallsView view={{ kind: "shown", stats: on, tokens, exported: { kind: "making" } }} />
 </Story>
 
-<Story name="Exported">
+<Story name="Exported" asChild>
   <CallsView
     view={{ kind: "shown", stats: on, tokens, exported: { kind: "made", made, canShare: true } }}
     onsave={() => {}}
@@ -37,10 +37,10 @@
   />
 </Story>
 
-<Story name="Export failed">
+<Story name="Export failed" asChild>
   <CallsView view={{ kind: "shown", stats: on, tokens, exported: { kind: "refused", error: exportFailed } }} onexport={() => {}} />
 </Story>
 
-<Story name="Refused">
+<Story name="Refused" asChild>
   <CallsView view={{ kind: "refused", error: signedOut }} onnext={() => {}} />
 </Story>

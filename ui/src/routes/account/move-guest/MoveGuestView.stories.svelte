@@ -9,34 +9,34 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <MoveGuestView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Refused">
+<Story name="Refused" asChild>
   <MoveGuestView view={{ kind: "refused", error: expired }} onnext={() => {}} />
 </Story>
 
-<Story name="Error">
+<Story name="Error" asChild>
   <MoveGuestView view={{ kind: "refused", error: unavailable }} onretry={() => {}} />
 </Story>
 
-<Story name="Full">
+<Story name="Full" asChild>
   <MoveGuestView view={{ kind: "preview", preview }} onconfirm={() => {}} />
 </Story>
 
-<Story name="Conflict">
+<Story name="Conflict" asChild>
   <MoveGuestView view={{ kind: "preview", preview: clashing }} onconfirm={() => {}} />
 </Story>
 
-<Story name="Moving">
+<Story name="Moving" asChild>
   <MoveGuestView view={{ kind: "preview", preview, confirming: true }} />
 </Story>
 
-<Story name="Move refused">
+<Story name="Move refused" asChild>
   <MoveGuestView view={{ kind: "preview", preview: clashing, error: nameTaken }} onconfirm={() => {}} onretry={() => {}} />
 </Story>
 
-<Story name="Done">
+<Story name="Done" asChild>
   <MoveGuestView view={{ kind: "done", receipt }} />
 </Story>

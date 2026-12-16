@@ -17,7 +17,7 @@
   ];
 </script>
 
-<Story name="Every alignment">
+<Story name="Every alignment" asChild>
   {#each aligns as align (align)}
     <div class="row" data-align={align}>
       <Popover label="What it can never do" title="Whatever its switches say" closeLabel="Close" {align}>
@@ -29,7 +29,7 @@
   {/each}
 </Story>
 
-<Story name="Open">
+<Story name="Open" asChild>
   <div class="row">
     <Popover label="What it can never do" title="Whatever its switches say" closeLabel="Close" open>
       <ul class="lines">

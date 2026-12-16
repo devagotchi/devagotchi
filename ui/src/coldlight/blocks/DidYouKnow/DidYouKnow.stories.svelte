@@ -22,10 +22,10 @@
   ];
 </script>
 
-<Story name="Several facts">
+<Story name="Several facts" asChild>
   <DidYouKnow {...words} {facts} />
 </Story>
 
-<Story name="One fact">
+<Story name="One fact" asChild>
   <DidYouKnow {...words} facts={facts.slice(0, 1)} />
 </Story>

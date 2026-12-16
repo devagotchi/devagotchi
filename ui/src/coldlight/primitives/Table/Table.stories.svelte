@@ -54,21 +54,21 @@
   No machines are connected yet. Add one from Machines, then come back.
 {/snippet}
 
-<Story name="Every density">
+<Story name="Every density" asChild>
   {#each densities as density (density)}
     <Table caption="Machines ({density})" {columns} rows={machines} rowKey={(m) => m.id} cell={machineCell} {density} />
   {/each}
 </Story>
 
-<Story name="Caption hidden">
+<Story name="Caption hidden" asChild>
   <Table caption="Machines" captionHidden {columns} rows={machines} rowKey={(m) => m.id} cell={machineCell} />
 </Story>
 
-<Story name="Empty">
+<Story name="Empty" asChild>
   <Table caption="Machines" {columns} rows={[] as Machine[]} rowKey={(m) => m.id} cell={machineCell} empty={noMachines} />
 </Story>
 
-<Story name="Wider than its container, scrolling inside">
+<Story name="Wider than its container, scrolling inside" asChild>
   <div style:max-inline-size="40ch">
     <Table caption="Machines" columns={wide} rows={machines} rowKey={(m) => m.id} cell={machineCell} />
   </div>

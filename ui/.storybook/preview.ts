@@ -1,5 +1,7 @@
 import type { Preview } from "@storybook/sveltekit";
 import "../src/coldlight/tokens/build/tokens.css";
+// The page as the app has it: the canvas, never Storybook's white or black frame (U17).
+import "../src/coldlight/base.css";
 
 /** Every story renders in both themes, and an accessibility failure fails the story (U7, U13). */
 const preview: Preview = {

@@ -13,7 +13,7 @@
   const tones = Object.keys(meta.variants.tone.values) as Array<keyof typeof meta.variants.tone.values>;
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each tones as tone (tone)}
     <Notice {tone} title="A {tone} notice">
       {meta.variants.tone.values[tone]}
@@ -21,7 +21,7 @@
   {/each}
 </Story>
 
-<Story name="Refused, with a fix">
+<Story name="Refused, with a fix" asChild>
   <Notice tone="danger" title="Deploy refused">
     Port 80 needs administrator rights on office-pc, and the broker runs as an ordinary account.
     {#snippet next()}
@@ -30,7 +30,7 @@
   </Notice>
 </Story>
 
-<Story name="Warning, with two next steps">
+<Story name="Warning, with two next steps" asChild>
   <Notice tone="warning" title="Token expires in 2 days">
     Agents using it will be refused once it expires.
     {#snippet next()}
@@ -40,7 +40,7 @@
   </Notice>
 </Story>
 
-<Story name="Live">
+<Story name="Live" asChild>
   <Notice tone="success" title="Settings saved" live>
     Audit line 4812 records the change.
   </Notice>
@@ -49,7 +49,7 @@
   </Notice>
 </Story>
 
-<Story name="Narrow">
+<Story name="Narrow" asChild>
   <div style:max-inline-size="30ch">
     <Notice tone="danger" title="Deploy refused">
       Port 80 needs administrator rights.

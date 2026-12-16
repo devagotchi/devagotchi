@@ -10,7 +10,7 @@
   });
 </script>
 
-<Story name="In a sentence">
+<Story name="In a sentence" asChild>
   <p class="line">
     Each machine runs a <Term word="broker" text="The small program on each machine that runs what your AI asks and keeps a job going even when the AI disconnects." />,
     and the board gives every <Term word="ticket" text="One piece of work on the board, small enough to finish and check." placement="below" /> one owner at a time.

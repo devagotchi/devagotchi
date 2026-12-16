@@ -13,7 +13,7 @@
   let closedOpen = $state(false);
 </script>
 
-<Story name="Neutral">
+<Story name="Neutral" asChild>
   <Dialog open title="Rename machine" description="The new name shows on every board." closeLabel="Close">
     <p>office-pc will be renamed for everyone on this hub.</p>
     {#snippet actions()}
@@ -23,7 +23,7 @@
   </Dialog>
 </Story>
 
-<Story name="Danger">
+<Story name="Danger" asChild>
   <Dialog open tone="danger" title="Revoke this token?" description="Agents using it lose access at once." closeLabel="Close">
     <p>The token ending in 7f3a is used by two agents.</p>
     {#snippet actions()}
@@ -33,13 +33,13 @@
   </Dialog>
 </Story>
 
-<Story name="Without actions">
+<Story name="Without actions" asChild>
   <Dialog open title="Keyboard shortcuts" closeLabel="Close">
     <p>Press ? anywhere to open this list.</p>
   </Dialog>
 </Story>
 
-<Story name="Closed, with its trigger">
+<Story name="Closed, with its trigger" asChild>
   <Button onclick={() => (closedOpen = true)}>Open the dialog</Button>
   <Dialog bind:open={closedOpen} title="Rename machine" closeLabel="Close">
     <p>Escape or the close button closes it.</p>

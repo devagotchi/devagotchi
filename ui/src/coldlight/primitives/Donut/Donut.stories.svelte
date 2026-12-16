@@ -17,7 +17,7 @@
   ];
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   <Donut label="small" total="15" {parts} size="small" />
   <Donut label="large" total="15" {parts} size="large" />
 </Story>

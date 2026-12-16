@@ -9,14 +9,14 @@
   });
 </script>
 
-<Story name="Ready">
+<Story name="Ready" asChild>
   <ConnectView view={{ kind: "ready", answer }} />
 </Story>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <ConnectView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Failed">
+<Story name="Failed" asChild>
   <ConnectView view={{ kind: "failed", error: refused }} onretry={() => {}} />
 </Story>

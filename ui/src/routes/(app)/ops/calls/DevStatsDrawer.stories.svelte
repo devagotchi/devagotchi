@@ -9,10 +9,10 @@
   });
 </script>
 
-<Story name="With calls">
+<Story name="With calls" asChild>
   <DevStatsDrawer stats={on} calls={tokens.recent} />
 </Story>
 
-<Story name="No calls">
+<Story name="No calls" asChild>
   <DevStatsDrawer stats={on} calls={[]} />
 </Story>

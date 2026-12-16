@@ -17,17 +17,17 @@
   ];
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   {#each widths as width (width)}
     <Select {width} label="Region ({width})" options={regions} value="eu" />
   {/each}
 </Story>
 
-<Story name="With a hint">
+<Story name="With a hint" asChild>
   <Select label="Region" options={regions} hint="Where this board's data is kept." />
 </Story>
 
-<Story name="Error">
+<Story name="Error" asChild>
   <Select
     label="Region"
     options={regions}
@@ -36,10 +36,10 @@
   />
 </Story>
 
-<Story name="Required">
+<Story name="Required" asChild>
   <Select label="Region (required)" options={regions} required />
 </Story>
 
-<Story name="Disabled">
+<Story name="Disabled" asChild>
   <Select label="Region" options={regions} value="eu" hint="Set by your organisation." disabled />
 </Story>

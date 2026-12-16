@@ -38,7 +38,7 @@
   let openWithoutMerge = $state(true);
 </script>
 
-<Story name="Incoming, existing or both">
+<Story name="Incoming, existing or both" asChild>
   <Button onclick={() => (openWithMerge = true)}>Show the conflict</Button>
   <ConflictResolver
     bind:open={openWithMerge}
@@ -53,7 +53,7 @@
   />
 </Story>
 
-<Story name="No merge offered">
+<Story name="No merge offered" asChild>
   <Button onclick={() => (openWithoutMerge = true)}>Show the conflict</Button>
   <ConflictResolver
     bind:open={openWithoutMerge}

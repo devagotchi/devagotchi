@@ -17,7 +17,7 @@
   ];
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   <BarChart label="series" {bars} colour="series" />
   <BarChart label="accent" {bars} colour="accent" />
 </Story>

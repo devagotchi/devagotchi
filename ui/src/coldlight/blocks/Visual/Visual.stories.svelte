@@ -13,13 +13,13 @@
   const sizes = Object.keys(meta.variants.size.values) as Array<keyof typeof meta.variants.size.values>;
 </script>
 
-<Story name="Every kind">
+<Story name="Every kind" asChild>
   {#each kinds as kind (kind)}
     <Visual {kind} size="large" label={kind} />
   {/each}
 </Story>
 
-<Story name="Every size">
+<Story name="Every size" asChild>
   {#each sizes as size (size)}
     <Visual kind="hub" {size} label={size} />
   {/each}

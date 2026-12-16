@@ -16,15 +16,15 @@
   };
 </script>
 
-<Story name="Closed">
+<Story name="Closed" asChild>
   <div class="row"><KnowledgeDrop {...drop} closeLabel="Close" /></div>
 </Story>
 
-<Story name="Its own button words">
+<Story name="Its own button words" asChild>
   <div class="row"><KnowledgeDrop {...drop} label="Why?" closeLabel="Close" /></div>
 </Story>
 
-<Story name="Without references">
+<Story name="Without references" asChild>
   <div class="row"><KnowledgeDrop {...drop} refs={[]} closeLabel="Close" /></div>
 </Story>
 

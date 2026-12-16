@@ -9,22 +9,22 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <HomeView view={{ kind: "loading" }} catalog={{ kind: "closed" }} now={NOW} />
 </Story>
 
-<Story name="Signed out">
+<Story name="Signed out" asChild>
   <HomeView view={{ kind: "refused", error: signedOut }} catalog={{ kind: "closed" }} now={NOW} />
 </Story>
 
-<Story name="First visit">
+<Story name="First visit" asChild>
   <HomeView view={{ kind: "shown", dashboard: fresh, at: NOW }} catalog={{ kind: "shown", catalog }} now={NOW} />
 </Story>
 
-<Story name="Halfway">
+<Story name="Halfway" asChild>
   <HomeView view={{ kind: "shown", dashboard: halfway, at: NOW }} catalog={{ kind: "shown", catalog }} now={NOW} />
 </Story>
 
-<Story name="Working">
+<Story name="Working" asChild>
   <HomeView view={{ kind: "shown", dashboard: working, at: NOW }} catalog={{ kind: "shown", catalog }} now={NOW} />
 </Story>

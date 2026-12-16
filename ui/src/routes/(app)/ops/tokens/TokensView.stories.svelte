@@ -9,38 +9,38 @@
   });
 </script>
 
-<Story name="Loading">
+<Story name="Loading" asChild>
   <TokensView view={{ kind: "loading" }} />
 </Story>
 
-<Story name="Empty">
+<Story name="Empty" asChild>
   <TokensView view={{ kind: "shown", tokens: empty, lists }} onwindow={() => {}} />
 </Story>
 
-<Story name="Full">
+<Story name="Full" asChild>
   <TokensView view={{ kind: "shown", tokens, lists }} onwindow={() => {}} onopen={() => {}} />
 </Story>
 
-<Story name="Refused">
+<Story name="Refused" asChild>
   <TokensView view={{ kind: "refused", error: signedOut }} onnext={() => {}} />
 </Story>
 
-<Story name="Error">
+<Story name="Error" asChild>
   <TokensView view={{ kind: "refused", error: unavailable }} onretry={() => {}} />
 </Story>
 
-<Story name="Measuring again">
+<Story name="Measuring again" asChild>
   <TokensView view={{ kind: "shown", tokens, lists, reloading: true }} />
 </Story>
 
-<Story name="Call opening">
+<Story name="Call opening" asChild>
   <TokensView view={{ kind: "shown", tokens, lists, call: { kind: "loading", seq: 401 } }} />
 </Story>
 
-<Story name="Call detail">
+<Story name="Call detail" asChild>
   <TokensView view={{ kind: "shown", tokens, lists, call: { kind: "shown", detail: call } }} onclose={() => {}} onopen={() => {}} />
 </Story>
 
-<Story name="Call not kept">
+<Story name="Call not kept" asChild>
   <TokensView view={{ kind: "shown", tokens, lists, call: { kind: "refused", seq: 12, error: notKept } }} onclose={() => {}} />
 </Story>

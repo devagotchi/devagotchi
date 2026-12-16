@@ -12,7 +12,7 @@
   const tones = Object.keys(meta.variants.tone.values) as Array<keyof typeof meta.variants.tone.values>;
 </script>
 
-<Story name="Every variant">
+<Story name="Every variant" asChild>
   <p>
     {#each tones as tone (tone)}
       <Badge {tone}>{tone}</Badge>
@@ -20,7 +20,7 @@
   </p>
 </Story>
 
-<Story name="Beside a name">
+<Story name="Beside a name" asChild>
   <p>office-pc <Badge tone="success">Online</Badge></p>
   <p>web-1 <Badge tone="warning">Offline for 3 days</Badge></p>
   <p>deploy-hub <Badge tone="pending">Waiting for approval</Badge></p>
