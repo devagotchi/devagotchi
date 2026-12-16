@@ -785,9 +785,11 @@ which secures it. A sign-in already linked elsewhere is refused, never moved.
 
 ### Claiming a new hub (16c)
 
-A one-owner hub (`tenancy.mode single`, with no `operators`) is claimed in a browser, with a code only someone who can read its log has. A hub
+A one-owner hub (`tenancy.mode single`, with no `operators`) is claimed in a browser, with a code only someone who can reach its host has. A hub
 whose config names no `owner` and whose owner has no passkey yet prints a claim link to its
-log each time it starts (with Docker Compose: `docker compose logs hub`):
+log each time it starts (with Docker Compose: `docker compose logs hub`), and on its host
+`devagotchi hub claim-link --state-dir DIR --config FILE` hands out a new one, replacing it
+(the installer's way, `deploy/compose/install.sh`; it prints nothing once the hub is claimed):
 
 ```
 devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before 2026-11-02 18:00 UTC:

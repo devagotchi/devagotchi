@@ -1,5 +1,5 @@
 //! The hub's command line: each verb's accepted forms, and the operator commands that reach
-//! the store (`owner`, `check-mail`).
+//! the store (`owner`, `claim-link`, `check-mail`).
 
 use super::*;
 
@@ -247,6 +247,103 @@ fn owner_takes_a_state_dir_a_config_and_maybe_a_name() {
         parse_args(["owner", "--state-dir", STATE].map(OsString::from)).is_err(),
         "the config says where the link points"
     );
+}
+
+#[test]
+fn claim_link_takes_a_state_dir_and_a_config() {
+    let claim = |args: &[&str]| parse_args(args.iter().map(OsString::from));
+    assert_eq!(
+        claim(&["claim-link", "--state-dir", STATE, "--config", CONFIG]).unwrap(),
+        Command::ClaimLink {
+            state: STATE.into(),
+            config: CONFIG.into(),
+        }
+    );
+    assert!(claim(&["claim-link", "--state-dir", STATE]).is_err());
+    assert!(claim(&["claim-link", "--state-dir", "s", "--config", CONFIG]).is_err());
+    assert!(
+        claim(&[
+            "claim-link",
+            "--state-dir",
+            STATE,
+            "--config",
+            CONFIG,
+            "--name",
+            "x"
+        ])
+        .is_err()
+    );
+}
+
+/// The installer's claim: the link `claim-link` prints claims the hub; a second one replaces
+/// it; each is on the audit chain without the code; a config that names its owner, or a hub
+/// without its own accounts, is refused.
+#[test]
+fn the_claim_link_command_hands_out_the_claim_while_nobody_has() {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let Some(url) = runtime.block_on(store::testing::empty_postgres()) else {
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let state = dir.path().join("state");
+    let config = |auth: serde_json::Value, owner: Option<&str>| {
+        let mut value = serde_json::json!({
+            "listen": "127.0.0.1:1",
+            "public_url": "http://127.0.0.1:8787",
+            "auth": auth,
+            "brokers": [],
+            "grants": [],
+            "storage": { "url": url }
+        });
+        if let Some(owner) = owner {
+            value["owner"] = owner.into();
+        }
+        crate::config::HubConfig::parse(&value.to_string()).unwrap()
+    };
+    let tokens = dir.path().join("tokens.json");
+    std::fs::write(&tokens, "{}").unwrap();
+    let dev = config(
+        serde_json::json!({ "mode": "dev", "tokens_file": tokens }),
+        None,
+    );
+    assert_eq!(
+        identity::cli::claim_link(&state, &dev).unwrap_err().code,
+        "invalid_cli"
+    );
+    let named = config(
+        serde_json::json!({ "mode": "hub" }),
+        Some("395290028818825218"),
+    );
+    assert_eq!(
+        identity::cli::claim_link(&state, &named).unwrap_err().code,
+        "invalid_cli"
+    );
+
+    let hub = config(serde_json::json!({ "mode": "hub" }), None);
+    let (first, _) = identity::cli::claim_link(&state, &hub).unwrap().unwrap();
+    let (second, expires_at) = identity::cli::claim_link(&state, &hub).unwrap().unwrap();
+    assert!(
+        second.starts_with("http://127.0.0.1:8787/claim#"),
+        "{second}"
+    );
+    assert!(expires_at > crate::machines::now_secs());
+    let code = |link: &str| link.split_once('#').unwrap().1.to_string();
+    let (refused, claimed, chain) = runtime.block_on(async {
+        let store = store::open(&url).await.unwrap();
+        let accounts = identity::accounts::Accounts::open(store.clone())
+            .await
+            .unwrap();
+        let refused = accounts.claim(&code(&first), None).await.unwrap_err();
+        let claimed = accounts.claim(&code(&second), Some("Jesse")).await.unwrap();
+        let chain = Audit::new(store).verify().await.unwrap();
+        (refused, claimed, chain)
+    });
+    assert_eq!(refused.code, "wrong_code", "the newer link replaced it");
+    assert_eq!(claimed.0.name, "Jesse");
+    assert!(chain.ok && chain.entries == 2, "{chain:?}");
 }
 
 #[test]

@@ -8,20 +8,21 @@ cp .env.example .env        # set DEVAGOTCHI_DOMAIN to the name that points at t
 docker compose up -d
 ```
 
-Then claim it: the hub prints a claim link to its log when it starts. Open it, give your name,
+Then claim it: the hub hands out its claim link on this box. Open it, give your name,
 and choose either **Claim this hub and make my passkey** or **Use a local email and password
 instead**. The local email is only a login name; it needs no Google account or mail server.
 You are signed in as its owner.
 
 ```bash
-docker compose logs hub | grep -A1 "Claim it in a browser"
+docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json
 #   https://<DEVAGOTCHI_DOMAIN>/claim#XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
 ```
 
-Until then, `https://<DEVAGOTCHI_DOMAIN>/` offers only the claim, and only the code from the
-log claims it: reading the log takes this box or its container platform, so nobody who just
-found the address can. The code works for a day (`claim_secs`); `docker compose restart hub`
-prints a new one, and only the newest works. Establishing either owner sign-in method ends it.
+Until then, `https://<DEVAGOTCHI_DOMAIN>/` offers only the claim, and only the code in that link
+claims it: getting one takes this box or its container platform, so nobody who just found the
+address can. The code works for a day (`claim_secs`). Each run of `claim-link` hands out a new
+one, as each start of the hub does (it prints one to its log, for a platform without a shell),
+and only the newest works; once the hub is claimed, `claim-link` prints nothing. Establishing either owner sign-in method ends it.
 On the box,
 `docker compose exec hub devagotchi hub owner --state-dir /var/lib/devagotchi --config
 /etc/devagotchi/hub.json` prints a one-time owner link instead; it can make a passkey or set
@@ -225,7 +226,8 @@ Whoever claims it runs it: Cloud Admin is in their menu, and from its Staff page
 people who help (staff see everything there; only an operator changes things).
 
 The code in the link is only an installation formality: it proves you installed the hub, and it
-works once. While nobody has claimed it, `docker compose restart hub` prints a new one.
+works once. The installer asks the hub for it (`devagotchi hub claim-link`), and prints the
+command that hands out a new one while nobody has claimed it.
 
 ```bash
 sudo ./install.sh --domain app.example.com --tenancy multi --operators none   # hosted, claimed in the browser

@@ -1,5 +1,6 @@
 //! The identity domain's operator commands, run on the hub's own host with its config and
 //! state: `devagotchi hub owner` (a one-time link for the owner, printed once),
+//! `devagotchi hub claim-link` (a new link to claim the hub while nobody has, printed once),
 //! `devagotchi hub set-password` (a password for an existing account, read from stdin) and
 //! `devagotchi hub test-accounts` (an admin and a user login to develop with,
 //! `test_accounts.rs`). A secret never comes in an argument and never reaches a log or the
@@ -100,6 +101,75 @@ pub(crate) fn parse_role_link(args: Vec<OsString>) -> BridgeResult<Command> {
             "role-link needs --state-dir ABS_PATH --config ABS_JSON",
         )),
     }
+}
+
+/// `hub claim-link --state-dir ABS --config ABS`.
+pub(crate) fn parse_claim_link(args: Vec<OsString>) -> BridgeResult<Command> {
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        return Ok(Command::Help);
+    }
+    let (mut state, mut config) = (None, None);
+    let mut iter = args.into_iter();
+    while let Some(flag) = iter.next() {
+        let value = iter
+            .next()
+            .ok_or_else(|| BridgeError::new("invalid_cli", "flag without a value"))?;
+        match flag.to_str() {
+            Some("--state-dir") if state.is_none() => state = Some(PathBuf::from(value)),
+            Some("--config") if config.is_none() => config = Some(PathBuf::from(value)),
+            _ => return Err(BridgeError::new("invalid_cli", "unexpected flag")),
+        }
+    }
+    match (state, config) {
+        (Some(state), Some(config)) if state.is_absolute() && config.is_absolute() => {
+            Ok(Command::ClaimLink { state, config })
+        }
+        _ => Err(BridgeError::new(
+            "invalid_cli",
+            "claim-link needs --state-dir ABS_PATH --config ABS_JSON",
+        )),
+    }
+}
+
+/// `hub claim-link`: a new claim link, `{auth}/claim#CODE`, with when it stops working, while the
+/// hub is unclaimed; `None` once it is claimed. Issuing one replaces the code the hub printed
+/// at start and any earlier link, and is on the audit chain (that one was issued, never the
+/// code). Refused on a hub without its own accounts, and on one whose config names who runs it.
+pub(crate) fn claim_link(
+    state: &std::path::Path,
+    config: &crate::config::HubConfig,
+) -> BridgeResult<Option<(String, u64)>> {
+    if !config.has_accounts() {
+        return Err(BridgeError::new(
+            "invalid_cli",
+            "claim-link is for a hub with its own accounts (auth.mode hub)",
+        ));
+    }
+    if !config.claim_allowed() {
+        return Err(BridgeError::new(
+            "invalid_cli",
+            "this hub's config names who runs it (owner or operators), so it is not claimed in a browser: devagotchi hub owner, or role-link on a hosted hub, gives them their link",
+        ));
+    }
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
+    let claim = runtime.block_on(async {
+        let accounts = accounts_at(state, config).await?;
+        let claim = accounts.issue_claim_code().await?;
+        if claim.is_some() {
+            let audit = Audit::new(accounts.store().clone());
+            operator_event(&audit, "account.claim_code", "", "", "ok").await?;
+        }
+        Ok::<_, BridgeError>(claim)
+    })?;
+    Ok(claim.map(|claim| {
+        (
+            format!("{}/claim#{}", config.auth_url(), claim.code),
+            claim.expires_at,
+        )
+    }))
 }
 
 /// `hub set-password`: which account, which login address, and where the hub keeps them.

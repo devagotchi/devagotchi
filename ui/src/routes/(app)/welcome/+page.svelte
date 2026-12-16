@@ -1,7 +1,6 @@
-<!-- /welcome: finishing an account. Reads the profile, asks the engine about the username as it is typed (a moment after the last key), saves, then opens the dashboard. -->
+<!-- /welcome: finishing an account. Reads the profile, asks the engine about the username as it is typed (a moment after the last key), saves, then goes to the hub's root, which opens each person's own place (Cloud Admin for the operator, Home for a customer). -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
   import { ApiError, call } from "../../../api/call.ts";
   import { identityProfileGet, identityProfileSet, identityUsernameCheck, type UsernameAnswer } from "../../../api/generated/identity.ts";
   import WelcomeView from "./WelcomeView.svelte";
@@ -38,8 +37,7 @@
     saveError = undefined;
     try {
       await call(identityProfileSet, { username: choice.username, name: choice.name, email: choice.email || null });
-      // eslint-disable-next-line svelte/no-navigation-without-resolve -- the person's own dashboard
-      await goto(content.paths.home);
+      window.location.assign(content.paths.next);
     } catch (error) {
       saveError = asApiError(error);
     } finally {

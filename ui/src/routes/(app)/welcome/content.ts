@@ -35,5 +35,8 @@ export const content = {
     invalid_name: "That name cannot be used",
     invalid_email: "That is not an email address",
   } as Record<string, string>,
-  paths: { home: "/home" },
+  // Where finishing (or skipping) goes: the hub's root, which sends each person to their own
+  // place, the operator and staff to Cloud Admin and a customer to Home (launch 1.4). The hub
+  // answers `/`, not the UI, so it is a full page load.
+  paths: { next: "/" },
 };

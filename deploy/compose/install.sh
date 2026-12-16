@@ -62,9 +62,9 @@ The hub's site: its name, copy, colours and pictures (engine/hub/README.md, "The
   --no-site            back to the hub's built-in site
 A hosted hub, who runs it, and how people sign in (see engine/hub/README.md):
   --tenancy single|multi
-                       single on a first install: one owner's hub, claimed from its log when no
-                       operator is set; multi: a hosted service, an account for everyone who
-                       connects, never claimed. A re-run that omits this keeps the tenancy
+                       single on a first install: one owner's hub, claimed in the browser
+                       (the link this script prints at the end) when no operator is set;
+                       multi: a hosted service, an account for everyone who connects. A re-run that omits this keeps the tenancy
                        already in .env
   --operators LIST     who operates it, comma separated: email:ADDRESS or PROVIDER:SUBJECT.
                        `none` clears them: the hub is then claimed in the browser, and
@@ -268,10 +268,12 @@ if [[ -n "$hosts" ]]; then
   hub_hosts="{\"site\":\"$hosts\",\"auth\":\"auth.$hosts\",\"mcp\":\"mcp.$hosts\",\"api\":\"api.$hosts\"}"
   caddy_sites="$hosts, www.$hosts, $domain, auth.$hosts, mcp.$hosts, api.$hosts"
   mcp_url="https://mcp.$hosts/mcp"
+  auth_url="https://auth.$hosts"
 else
   hub_hosts=null
   caddy_sites="$domain"
   mcp_url="$public_url/mcp"
+  auth_url="$public_url"
 fi
 rp_id="${rp_id:-$domain}"
 [[ -z "$tenancy" || "$tenancy" == single || "$tenancy" == multi ]] || die "--tenancy is single or multi"
@@ -562,7 +564,20 @@ if [[ "$tenancy" == multi && -n "$operators" ]]; then
 elif [[ "$tenancy" == multi ]]; then
   printf '\nA hosted service, run by whoever claims it (the link below): Cloud Admin is in their menu. Each customer gets an account when they sign up or their AI connects to %s.\n' "$mcp_url"
 fi
-claim=$(cd "$dir" && docker compose logs --no-color hub 2>/dev/null | grep -o "https\?://[^ ]*/claim#[0-9A-Z-]*" | tail -1 || true)
-if [[ -n "$claim" ]]; then
-  printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(`cd %s && docker compose restart hub` prints a new one while it is unclaimed.)\n' "$claim" "$dir"
+# Nobody named to run it: the hub asks for its founder's claim. The hub hands the link out itself
+# (`devagotchi hub claim-link`), a new one each time, replacing the one it printed when it
+# started; nothing is read from its log. Once it is claimed, the command prints nothing.
+if [[ -z "$operators" ]]; then
+  claim_link="docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json"
+  if claim=$(cd "$dir" && $claim_link 2>"$dir/.claim-link.err"); then
+    if [[ -n "$claim" ]]; then
+      printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(A new link, replacing this one, while it is unclaimed: cd %s && %s)\n' "$claim" "$dir" "$claim_link"
+    else
+      say "the hub is claimed: its owner signs in at $auth_url/auth/login"
+    fi
+  else
+    cat "$dir/.claim-link.err" >&2
+    say "the hub did not hand out its claim link (above). Try again with: cd $dir && $claim_link"
+  fi
+  rm -f "$dir/.claim-link.err"
 fi

@@ -101,8 +101,8 @@
           {/if}
           <div class="actions">
             <Button tone="accent" type="submit" busy={saving} disabled={!ready}>{t.save}</Button>
-            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the person's own dashboard -->
-            <a class="later" href={t.paths.home}>{t.skip}</a>
+            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's root, which sends each person to their own place -->
+            <a class="later" href={t.paths.next} data-sveltekit-reload>{t.skip}</a>
           </div>
         </form>
       </Card>
