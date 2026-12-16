@@ -259,10 +259,12 @@ jobs:
 
   # The hosted edition (devagotchi/devagotchi-cloud) follows core's main: told here that main's
   # image is published, it pins this commit within minutes instead of at its next schedule (its
-  # follow-core.yml; GitHub's schedules are late and sometimes skipped). Telling another
-  # repository needs a token GitHub's own cannot be: CLOUD_FOLLOW_TOKEN, a fine-grained token
-  # with Actions: write on devagotchi-cloud alone, set by the operator. Without it this step says
-  # so and the cloud follows on its schedule; it never fails the image.
+  # follow-core.yml; GitHub's schedules fire a few times a day). Telling another repository needs a
+  # token GitHub's own cannot be. Preferred: the operator's GitHub App (CLOUD_APP_ID and
+  # CLOUD_APP_KEY, the app installed on devagotchi-cloud with Actions: write), which gives each
+  # run a token that expires within the hour. Otherwise CLOUD_FOLLOW_TOKEN, a fine-grained token
+  # with Actions: write on devagotchi-cloud alone. With neither, this says so and the cloud follows
+  # on its schedule; it never fails the image.
   hosted:
     name: tell the hosted edition
     needs: publish
@@ -270,13 +272,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
+    env:
+      CLOUD_APP_ID: ${{ secrets.CLOUD_APP_ID }}
     steps:
+      - name: A token from the GitHub App, for devagotchi-cloud alone
+        id: app
+        if: env.CLOUD_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.CLOUD_APP_ID }}
+          private-key: ${{ secrets.CLOUD_APP_KEY }}
+          owner: devagotchi
+          repositories: devagotchi-cloud
       - name: Start the cloud's follow-core
         env:
-          GH_TOKEN: ${{ secrets.CLOUD_FOLLOW_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token || secrets.CLOUD_FOLLOW_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "No CLOUD_FOLLOW_TOKEN: the hosted edition follows on its own schedule." >> "$GITHUB_STEP_SUMMARY"
+            echo "No GitHub App (CLOUD_APP_ID) and no CLOUD_FOLLOW_TOKEN: the hosted edition follows on its own schedule." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if gh workflow run follow-core.yml -R devagotchi/devagotchi-cloud; then
