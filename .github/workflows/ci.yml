@@ -1,26 +1,30 @@
 name: ci
 
-# A pull request runs the Linux gate: core, the hub on Postgres, the compose stack, the deploy
-# scripts and e2e, on ubuntu-24.04 (about 30 minutes). A pull request that changes only plans,
-# docs, design boards or top-level notes runs none of it. Every push to main, and a run started
-# by hand (workflow_dispatch, on any branch), runs every OS leg (ARM, Windows 2022 and 2025,
-# Windows ARM, macOS on Apple silicon and Intel) and the host installers.
-# Why (operator, 2026-12-15): of the 40 runs before this, one passed, after 767 minutes; the
-# failures that mattered were on the Linux legs, and when main was broken every OS failed the
-# same way, while Intel macOS alone took 78 to 100 minutes a run. A platform failure now shows
-# on main after the merge and is fixed forward. e2e runs each test step even when an earlier
-# one failed, so one run shows every failure.
+# Until a real release (operator, 2026-12-16), CI is a fast report, not a gate:
+# - every push to main and every pull request: core (build and every test) and the hub on
+#   Postgres, on ubuntu-24.04, in parallel, about 15 minutes; it blocks nothing;
+# - a pull request that changes only plans, docs, design boards or top-level notes: nothing;
+# - nightly, and by hand (workflow_dispatch, any branch): everything, every OS leg (ARM,
+#   Windows 2022 and 2025, Windows ARM, macOS on Apple silicon and Intel), e2e, the compose
+#   stack, the deploy scripts and the host installers.
+# Why: of the 40 runs before 2026-12-15, one passed, after 767 minutes; the failures that
+# mattered were on Linux, a broken main failed every OS the same way, and Intel macOS alone
+# took 78 to 100 minutes a run. A platform failure shows in the nightly run and is fixed on
+# main. Releases do not wait on this workflow (release.yml runs on every push to main).
+# e2e runs each test step even when an earlier one failed, so one run shows every failure.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "41 9 * * *"   # nightly, 01:41 in California: the whole matrix on main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -78,7 +82,7 @@ jobs:
         # exits, libproc members, the pseudo-terminal, the bounded child's memory watchdog)
         # with the rest. ubuntu-24.04-arm and windows-11-arm run the same tests natively on
         # 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]') }}
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]' || '["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -139,7 +143,7 @@ jobs:
     # checked through Caddy by deploy/compose/check.sh.
     name: hub (compose)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -186,7 +190,7 @@ jobs:
     # the commit is on main (release.yml, image.yml).
     name: hub (deploy scripts)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -222,11 +226,11 @@ jobs:
     # the hub, and the token numbers; on every leg.
     name: e2e (${{ matrix.os }})
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15", "macos-15-intel"]') }}
+        os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15", "macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     # The journey's two installs and its tools add minutes to every leg; Arm64 Windows and
     # Intel macOS are the slowest runners, and Intel macOS also compiles PostgreSQL (Homebrew
@@ -430,7 +434,7 @@ jobs:
     # revoke that leaves the link down, and uninstall (deploy/macos/ci-install-check.sh).
     name: host-install (${{ matrix.os }})
     needs: changes
-    if: github.event_name != 'pull_request' && needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
