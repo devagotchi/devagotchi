@@ -317,7 +317,8 @@
     "link_title": "{email} already has an account. Link Google to it?",
     "link": "Link",
     "keep_separate": "Keep separate",
-    "link_password": "Enter this account's password to link Google to it."
+    "link_password": "Enter this account's password to link Google to it.",
+    "link_wrong": "That password is wrong."
   },
   "app": {
     "catalog": {

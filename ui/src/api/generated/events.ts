@@ -8,15 +8,37 @@ export type Event = {
 	seq: number,
 	/**  Its kind's id (`machine.responded` …). */
 	kind: string,
-	subject: string,
-	/**  What happened, in the catalog's words. */
+	actor: EventActor,
+	subject: EventSubject | null,
+	/**  The MCP session it came through, as a label. */
+	session: string | null,
+	/**  The AI client it came through. */
+	client: string | null,
+	/**  The kind's own facts. */
+	facts: unknown,
+	/**  What happened, in the catalog's words, written as it is read. */
 	words: string,
 	link: string | null,
 	/**  When, in Unix seconds. */
 	at: number,
 };
 
-/**  `GET /api/v1/events`: its answer, oldest first, and the cursor to read after next. */
+/**  Who acted, as the wire carries it. */
+export type EventActor = {
+	/**  `machine`, `person`, `ai` or `system`. */
+	kind: string,
+	id: string,
+	/**  Its name when it acted. */
+	name: string,
+};
+
+/**  What an event is about, as the wire carries it. */
+export type EventSubject = {
+	id: string,
+	name: string,
+};
+
+/**  `GET /api/v1/activity`: its answer, oldest first, and the cursor to read after next. */
 export type EventsListAnswer = {
 	events: Event[],
 	/**  The last `seq` in `events`, or the cursor asked for when there are none. */
@@ -24,7 +46,7 @@ export type EventsListAnswer = {
 };
 
 /**
- *  `GET /api/v1/events?after=&limit=`: the cursor to read after (the last `seq` read; 0 or none
+ *  `GET /api/v1/activity?after=&limit=`: the cursor to read after (the last `seq` read; 0 or none
  *  from the start) and how many at most (1 to 200, default 50).
  */
 export type EventsListQuery = {
@@ -32,11 +54,11 @@ export type EventsListQuery = {
 	limit: number | null,
 };
 
-/** `GET /api/v1/events` */
+/** `GET /api/v1/activity` */
 export const eventsList: Endpoint<EventsListQuery, EventsListAnswer> = {
   name: "events_list",
   method: "GET",
-  path: "/api/v1/events",
+  path: "/api/v1/activity",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "sessions-and-events.md E4: the plugin reads the stream through events_since" },
 };

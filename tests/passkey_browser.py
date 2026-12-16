@@ -28,6 +28,7 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
+from first_run import landed
 
 
 def free_port() -> int:
@@ -122,7 +123,7 @@ def main() -> int:
             assert page.url == f"{url}/owner", f"the token stayed in the address bar: {page.url}"
             assert page.evaluate("location.hash") == ""
             page.click("#passkey-register")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             text = page.inner_text("main")
             # 2. The account page.
             assert "Signed in as Jesse" in text and "You own this hub" in text, text
@@ -161,7 +162,7 @@ def main() -> int:
             page.goto(replaced)
             page.click("#passkey-register")
             try:
-                page.wait_for_url(f"{url}/account", timeout=15_000)
+                landed(page, url)
             except Exception:
                 raise SystemExit("--replace did not sign in: " + page.inner_text("#passkey-status"))
             page.click("header form button")
@@ -186,7 +187,7 @@ def main() -> int:
             page.fill('input[name="email"]', "owner@example.com")
             page.fill('input[name="password"]', "a local password without email")
             page.click("#owner-password-submit")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             assert "Signed in as Jesse" in page.inner_text("main")
             page.click("header form button")
             page.wait_for_url(f"{url}/signed-out")

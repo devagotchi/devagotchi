@@ -192,7 +192,8 @@ out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.e
 [[ "$(env_get DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS)" == 30 ]] || fail ".env names how long raw visits are kept"
 grep -q "test-secret-not-real" <<<"$out" && fail "install.sh printed a secret"
 grep -q "/claim#" <<<"$out" && fail "a hosted hub prints no claim link"
-grep -q "nobody claims it" <<<"$out" || fail "install.sh says a hosted hub is not claimed"
+grep -q "run by email:ops@test.example: they sign in and find Cloud Admin" <<<"$out" \
+  || fail "install.sh says who runs a hosted hub, and where they find it"
 curl -fsS "http://127.0.0.1:$port/" | grep -q "Get started" || fail "the hosted landing page gets people started"
 [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/claim")" == 404 ]] || fail "/claim is a 404 on a hosted hub"
 curl -fsS "http://127.0.0.1:$port/auth/login" | grep -q "Continue with Google" || fail "the sign-in page offers Google"

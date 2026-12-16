@@ -183,7 +183,7 @@ pub async fn link(
     let account = match done {
         Ok(account) => account,
         Err(error) if error.code == "password_wrong" => {
-            return again(StatusCode::BAD_REQUEST, &words.wrong);
+            return again(StatusCode::BAD_REQUEST, &words.link_wrong);
         }
         Err(error) if error.code == "slow_down" => {
             return again(StatusCode::TOO_MANY_REQUESTS, &words.slow_down);

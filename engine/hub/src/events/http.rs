@@ -19,11 +19,11 @@ use super::service::{Events, LIMIT_DEFAULT, events_list as answered};
 use crate::AppState;
 use crate::web::routes::{Who, who};
 
-/// `events_list`: GET /api/v1/events.
+/// `events_list`: the signed-in account's activity.
 pub const EVENTS_LIST: Endpoint = Endpoint {
     name: "events_list",
     method: HttpMethod::Get,
-    path: "/api/v1/events",
+    path: "/api/v1/activity",
     input: Some("EventsListQuery"),
     output: "EventsListAnswer",
     refusals: &[

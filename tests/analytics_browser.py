@@ -33,6 +33,7 @@ from pathlib import Path
 
 from operator_browser import Person, call, free_port, wait_ready
 from mcp_payload import payload
+from first_run import landed
 
 # A person's browser. Headless Chrome names itself in its User-Agent, and robots are not
 # counted, so the visitor's browser says what a person's would.
@@ -128,7 +129,7 @@ def main() -> int:
             }})
             page.goto(link)
             page.click("#passkey-register")
-            page.wait_for_url(f"{url}/account", timeout=15_000)
+            landed(page, url)
             operator = browser.new_context(java_script_enabled=False,
                                            viewport={"width": 390, "height": 900},
                                            user_agent=PERSON_UA)

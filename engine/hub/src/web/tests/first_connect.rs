@@ -205,7 +205,8 @@ async fn a_wrong_password_says_so_on_the_same_page() {
     let (status, page) = Hosted::text(wrong).await;
     assert_eq!(status, 400);
     assert!(
-        page.contains("Email or password is wrong.") && page.contains("action=\"/auth/password\""),
+        page.contains("Email, username or password is wrong.")
+            && page.contains("action=\"/auth/password\""),
         "{page}"
     );
     let right = hub
