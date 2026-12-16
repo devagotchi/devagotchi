@@ -73,7 +73,7 @@ async fn context(
 ) -> Result<Context, Response> {
     let actor = crate::web::app::person(state, headers, "/app/agents").await?;
     if change
-        && (!crate::agenticff::web::approvals::same_origin(headers, &state.hub.config.public_url)
+        && (!crate::agenticff::web::approvals::same_origin(headers, &state.hub.config)
             || headers
                 .get("sec-fetch-site")
                 .is_some_and(|value| value != "same-origin"))

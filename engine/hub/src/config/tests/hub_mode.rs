@@ -370,3 +370,97 @@ fn sign_in_providers_take_their_secrets_from_the_environment_or_a_file() {
         assert!(!refused.message.contains("S3CRET-VALUE"));
     }
 }
+
+fn with_hosts() -> serde_json::Value {
+    let mut config = hub();
+    config["hosts"] = serde_json::json!({
+        "site": "devagotchi.com",
+        "auth": "auth.devagotchi.com",
+        "mcp": "mcp.devagotchi.com",
+        "api": "api.devagotchi.com"
+    });
+    config
+}
+
+#[test]
+fn the_product_on_hosts_of_its_own_has_one_passkey_domain_and_an_address_for_each_part() {
+    let config = parse(&with_hosts()).unwrap();
+    // One relying party for every host, so a passkey made on sign-in works on the app.
+    assert_eq!(config.rp_id().as_deref(), Some("devagotchi.com"));
+    assert_eq!(config.site_url(), "https://devagotchi.com");
+    assert_eq!(config.auth_url(), "https://auth.devagotchi.com");
+    assert_eq!(config.mcp_endpoint(), "https://mcp.devagotchi.com/mcp");
+    assert_eq!(config.api_url(), "https://api.devagotchi.com");
+    // Without hosts, every part is at the hub's address.
+    let single = parse(&hub()).unwrap();
+    assert_eq!(single.auth_url(), "https://app.devagotchi.com");
+    assert_eq!(single.mcp_endpoint(), "https://app.devagotchi.com/mcp");
+    assert_eq!(single.site_url(), "https://app.devagotchi.com");
+
+    // The development loop: names under .localhost over plain http, its port on every host.
+    let mut local = with_hosts();
+    local["public_url"] = serde_json::json!("http://app.devagotchi.localhost:5173");
+    local["hosts"] = serde_json::json!({
+        "site": "devagotchi.localhost",
+        "auth": "auth.devagotchi.localhost",
+        "mcp": "mcp.devagotchi.localhost",
+        "api": "api.devagotchi.localhost"
+    });
+    let local = parse(&local).unwrap();
+    assert_eq!(local.auth_url(), "http://auth.devagotchi.localhost:5173");
+    assert_eq!(local.rp_id().as_deref(), Some("devagotchi.localhost"));
+}
+
+#[test]
+fn hosts_are_plain_names_under_the_site_named_once_with_the_hubs_own_accounts() {
+    for (field, value, why) in [
+        ("auth", "auth.example.com", "not under the site"),
+        ("mcp", "app.devagotchi.com", "named twice"),
+        ("api", "auth.devagotchi.com", "named twice"),
+        ("auth", "https://auth.devagotchi.com", "lowercase host name"),
+        ("mcp", "mcp.devagotchi.com:8443", "lowercase host name"),
+        ("api", "API.devagotchi.com", "lowercase host name"),
+        ("site", "localhost", "lowercase host name"),
+    ] {
+        let mut config = with_hosts();
+        config["hosts"][field] = serde_json::json!(value);
+        let message = refused(&config);
+        assert!(message.contains(why), "{field}={value}: {message}");
+    }
+    // The app (public_url) is under the site too.
+    let mut outside = with_hosts();
+    outside["public_url"] = serde_json::json!("https://hub.example.com");
+    assert!(refused(&outside).contains("not under the site"));
+    // A passkey domain other than the site's would bind passkeys to one host.
+    let mut rp = with_hosts();
+    rp["auth"]["rp_id"] = serde_json::json!("app.devagotchi.com");
+    assert!(refused(&rp).contains("leave rp_id out"));
+    let mut unknown = with_hosts();
+    unknown["hosts"]["status"] = serde_json::json!("status.devagotchi.com");
+    refused(&unknown);
+}
+
+#[test]
+fn a_deploy_sets_the_hosts_from_its_environment() {
+    let hosts = r#"{"site":"devagotchi.com","auth":"auth.devagotchi.com","mcp":"mcp.devagotchi.com","api":"api.devagotchi.com"}"#;
+    let config = HubConfig::parse_with(&hub().to_string(), |name| {
+        (name == "DEVAGOTCHI_HUB_HOSTS").then(|| hosts.to_string())
+    })
+    .unwrap();
+    assert_eq!(config.auth_url(), "https://auth.devagotchi.com");
+    // `null` clears what the file names.
+    let config = HubConfig::parse_with(&with_hosts().to_string(), |name| {
+        (name == "DEVAGOTCHI_HUB_HOSTS").then(|| "null".to_string())
+    })
+    .unwrap();
+    assert!(config.hosts.is_none());
+    let bad = HubConfig::parse_with(&hub().to_string(), |name| {
+        (name == "DEVAGOTCHI_HUB_HOSTS").then(|| "{".to_string())
+    })
+    .expect_err("refused");
+    assert!(
+        bad.message.contains("DEVAGOTCHI_HUB_HOSTS"),
+        "{}",
+        bad.message
+    );
+}

@@ -32,7 +32,12 @@ fn text(body: String, content_type: &'static str) -> Response {
 pub async fn llms(State(state): State<AppState>) -> Response {
     let site = state.hub.config.site();
     text(
-        discovery::llms_txt(&site, &state.hub.config.public_url, kind(&state)),
+        discovery::llms_txt(
+            &site,
+            &state.hub.config.public_url,
+            &state.hub.config.mcp_endpoint(),
+            kind(&state),
+        ),
         "text/plain; charset=utf-8",
     )
 }
@@ -44,6 +49,7 @@ pub async fn llms_full(State(state): State<AppState>) -> Response {
         discovery::llms_full_txt(
             &site,
             &state.hub.config.public_url,
+            &state.hub.config.mcp_endpoint(),
             kind(&state),
             switch(&state),
             state.hub.config.live().retention_days,
@@ -81,10 +87,14 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
 /// in (operator, 2026-12-14: the plugin "based on their endpoint knows if its commercial or
 /// self-hosted"). Its edition, `cloud` (the devagotchi.com service: whoever comes signs in or
 /// signs up) or `self-hosted` (one owner's hub: the owner and the people they add sign in). Where to
-/// sign in, and while nobody has claimed it, where it is claimed. Nothing about anyone on it.
+/// sign in, and while nobody has claimed it, where it is claimed. Each address on its own host
+/// when the product has hosts of its own (`config/hosts.rs`): `site` the public site, `url` the
+/// app, `mcp` the endpoint AI apps connect to, `sign_in` and `claim` sign-in's, `api` the
+/// public API. Nothing about anyone on it.
 pub async fn hub_card(State(state): State<AppState>) -> Response {
     let config = &state.hub.config;
     let base = config.public_url.trim_end_matches('/');
+    let auth = config.auth_url();
     let hosted = config.hosting().is_hosted();
     let claimable = match &state.passkeys {
         Some(hub) => hub.claimable().await.unwrap_or(false),
@@ -98,11 +108,13 @@ pub async fn hub_card(State(state): State<AppState>) -> Response {
         "schema": "devagotchi.hub/v1",
         "name": config.site().info.product.name,
         "edition": if hosted { "cloud" } else { "self-hosted" },
+        "site": config.site_url(),
         "url": base,
-        "mcp": format!("{base}/mcp"),
-        "sign_in": format!("{base}/auth/login"),
+        "mcp": config.mcp_endpoint(),
+        "api": format!("{}/api", config.api_url()),
+        "sign_in": format!("{auth}/auth/login"),
         "sign_up": sign_up,
-        "claim": claimable.then(|| format!("{base}/claim")),
+        "claim": claimable.then(|| format!("{auth}/claim")),
         "build": crate::ops::diagnostics::BUILD,
     });
     let mut response = axum::Json(card).into_response();

@@ -552,6 +552,39 @@ email/password credentials. Nothing else needs to be running. `rp_id` is the
 passkeys' relying party: the hub's host or a parent domain of it, and it can never change
 for passkeys already made. Plain `http` works only on loopback, for tests.
 
+### The product on hosts of its own (`hosts`)
+
+```jsonc
+"public_url": "https://app.devagotchi.com",       // the app: the signed-in product
+"hosts": {
+  "site": "devagotchi.com",                       // the public site: landing, docs, legal
+  "auth": "auth.devagotchi.com",                  // sign-in, the claim, the OAuth issuer
+  "mcp": "mcp.devagotchi.com",                    // where AI apps connect: https://mcp.devagotchi.com/mcp
+  "api": "api.devagotchi.com"                     // the public API
+}
+```
+
+A hosted service answers each part of the product on its own host, as commercial services do
+(`config/hosts.rs`, commercial-launch 1.1). Each path has a home (`web/hosts.rs`): the site's
+pages on the site, sign-in, the claim and OAuth on auth, `/mcp` and its protected-resource
+metadata on mcp, `/api` on api (and on the app and auth, whose pages call it), every other path
+on the app. A request on another of these hosts gets a 308 to the path's home (`www.` goes to
+the site), so links, bookmarks and forms keep working and search engines index each page once.
+The UI build's files, `/healthz`, `/sw.js`, the manifest, `robots.txt` and
+`/.well-known/devagotchi.json` answer on every host; any other host (loopback, the listen
+address, a tenant's) is not split.
+
+Every host is the site's domain or under it, so one passkey relying party (the site's domain,
+which `rp_id` must be or leave out) and one session cookie (`__Secure-dg_session`, `Domain=` the
+site's) cover them: sign in on auth, arrive signed in on the app. The OAuth issuer is auth's
+address; tokens are for `https://<mcp>/mcp`, and the card (`/.well-known/devagotchi.json`) names
+`site`, `url` (the app), `mcp`, `api`, `sign_in` and `claim` on their hosts, which is how
+`devagotchi login` finds sign-in and MCP from whichever address it is given. An AI app connected
+before the split reconnects once (its token was for the app's `/mcp`). `DEVAGOTCHI_HUB_HOSTS`
+(JSON, `null` to clear) overrides the file; `deploy/compose/install.sh --hosts SITE` writes it
+with the edge's names. The development loop (`scripts/dev.sh`) runs the same split under
+`devagotchi.localhost`.
+
 ### A hosted hub: accounts on first connect (`tenancy.mode multi`)
 
 app.devagotchi.com is a multi-tenant control plane. Until a config or the environment names its

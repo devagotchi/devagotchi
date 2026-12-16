@@ -93,7 +93,9 @@ pub(crate) async fn require_bearer(
     mut request: Request,
     next: Next,
 ) -> Response {
-    let public_url = state.hub.config.public_url.clone();
+    // The MCP endpoint's own address (`hosts.mcp`, else the hub's): what its tokens are for
+    // and where its metadata is; a tenant's host keeps the scheme.
+    let public_url = state.hub.config.mcp_url();
     // The host the request came to: a tenant's, when the hub routes by host (C12).
     let host = request
         .extensions()
@@ -239,16 +241,12 @@ fn challenge(status: StatusCode, metadata: &str, error: Option<&str>) -> Respons
     response
 }
 
-/// The address a request reached: a tenant's host (C12), else the hub's own.
+/// The address a request reached: a tenant's host (C12), else the MCP endpoint's own
+/// (`hosts.mcp`, or the hub's address).
 fn reached(state: &AppState, host: Option<&crate::tenancy::hosts::TenantHost>) -> String {
     match host {
         Some(host) => host.base(&state.hub.config.public_url),
-        None => state
-            .hub
-            .config
-            .public_url
-            .trim_end_matches('/')
-            .to_string(),
+        None => state.hub.config.mcp_url(),
     }
 }
 
@@ -283,7 +281,7 @@ fn resource_metadata(state: &AppState, resource: String) -> Response {
     resource_documents(
         &mut body,
         &state.hub.config.site(),
-        &state.hub.config.public_url,
+        &state.hub.config.site_url(),
     );
     if state.hub.config.has_accounts() {
         // The hub is its own authorization server (32b).
@@ -302,7 +300,7 @@ fn resource_metadata(state: &AppState, resource: String) -> Response {
 }
 
 /// RFC 9728's human-readable fields: the product's name, and where its docs, privacy
-/// policy and terms are on this hub.
+/// policy and terms are on the site (`site_url`: its own host, or the hub's address).
 pub(crate) fn resource_documents(
     body: &mut serde_json::Value,
     site: &site::Site,

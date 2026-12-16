@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # The whole product on this machine, for development: Postgres (Docker), the hub built from this
-# checkout, and the app's pages with live reload. Open http://localhost:5173: an edit to a page shows
-# at once, and the hub answers its API, sign-in and its own pages through the same address
-# (ui/vite.config.ts). Nothing is released or published to see a change.
+# checkout, and the app's pages with live reload. Open http://app.devagotchi.localhost:5173: an edit
+# to a page shows at once, and the hub answers its API, sign-in and its own pages through the same
+# server (ui/vite.config.ts). Nothing is released or published to see a change.
+#
+# The product's hosts as the hosted service has them (engine/hub/src/config/hosts.rs), under
+# devagotchi.localhost, which browsers send to this machine with no DNS: the site at
+# devagotchi.localhost, the app at app., sign-in at auth., AI apps at mcp.…/mcp, the API at api.
+# (all on port 5173). http://localhost:5173 answers everything too, unsplit.
 #
 #   scripts/dev.sh            start it all (Ctrl+C stops the hub and the page server)
 #
@@ -19,6 +24,7 @@ pg_port=56432
 # one collides with the ranges Windows reserves for Hyper-V and WSL, and with other tools).
 hub_port=${DEVAGOTCHI_DEV_HUB_PORT:-$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")}
 page_port=5173
+site=devagotchi.localhost
 mkdir -p "$dev/state"
 
 # Postgres: the project's own container on the one major the project runs (deploy/postgres.version),
@@ -46,11 +52,12 @@ if ! docker exec dvg-pg psql -U postgres -Atc "SELECT 1 FROM pg_database WHERE d
 fi
 export DEVAGOTCHI_HUB_STORAGE_URL="postgres://postgres@127.0.0.1:$pg_port/devhub"
 
-# The hub: one person's hub, its public address the page server's.
+# The hub: one person's hub, its public address the page server's, on the product's hosts.
 cat > "$dev/hub.json" <<JSON
 {
   "listen": "127.0.0.1:$hub_port",
-  "public_url": "http://localhost:$page_port",
+  "public_url": "http://app.$site:$page_port",
+  "hosts": { "site": "$site", "auth": "auth.$site", "mcp": "mcp.$site", "api": "api.$site" },
   "auth": { "mode": "hub" },
   "tenancy": { "mode": "single" },
   "machines": { "auto_update": false },
@@ -77,6 +84,6 @@ if [ ! -s "$dev/logins.txt" ]; then
   echo "Two logins to develop with are in .dev/logins.txt"
 fi
 
-echo "Open http://localhost:$page_port  (hub log: .dev/hub.log)"
+echo "Open http://app.$site:$page_port  (the site: http://$site:$page_port, sign-in: http://auth.$site:$page_port; hub log: .dev/hub.log)"
 cd "$root/ui"
-DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" npm run dev
+DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_SITE="$site" npm run dev

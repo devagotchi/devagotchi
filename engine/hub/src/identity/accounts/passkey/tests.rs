@@ -5,10 +5,20 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 
 use super::{soft::*, *};
 
-const RP: Relying<'static> = Relying {
-    rp_id: "devagotchi.com",
-    origin: "https://app.devagotchi.com",
-};
+static ORIGINS: std::sync::LazyLock<[String; 2]> = std::sync::LazyLock::new(|| {
+    [
+        "https://app.devagotchi.com".to_string(),
+        "https://auth.devagotchi.com".to_string(),
+    ]
+});
+
+/// The hosted hub: passkeys for devagotchi.com, run on the app's pages or sign-in's.
+fn rp() -> Relying<'static> {
+    Relying {
+        rp_id: "devagotchi.com",
+        origins: &ORIGINS[..],
+    }
+}
 
 fn stored(credential: &NewCredential) -> Stored<'_> {
     Stored {
@@ -25,14 +35,14 @@ fn every_algorithm_registers_and_signs_in() {
         let mut phone = Authenticator::new(alg);
         let challenge = crate::machines::random::<32>();
         let credential =
-            verify_registration(RP, &challenge, phone.register(&challenge).registration())
+            verify_registration(rp(), &challenge, phone.register(&challenge).registration())
                 .unwrap_or_else(|refusal| panic!("{alg:?} registration: {refusal}"));
         assert_eq!(credential.id, phone.id);
         assert_eq!(credential.alg, alg);
         assert_eq!(credential.public_key, phone.spki());
         let challenge = crate::machines::random::<32>();
         let sent = phone.assert(&challenge);
-        let count = check_assertion(RP, &challenge, stored(&credential), sent.assertion())
+        let count = check_assertion(rp(), &challenge, stored(&credential), sent.assertion())
             .unwrap_or_else(|refusal| panic!("{alg:?} assertion: {refusal}"));
         assert_eq!(count, 1);
     }
@@ -44,14 +54,14 @@ fn registration_refusals() {
     let challenge = [7u8; 32];
     let good = phone.register(&challenge);
     let refused = |sent: &Sent, challenge: &[u8]| {
-        verify_registration(RP, challenge, sent.registration()).unwrap_err()
+        verify_registration(rp(), challenge, sent.registration()).unwrap_err()
     };
 
-    assert!(verify_registration(RP, &challenge, good.registration()).is_ok());
+    assert!(verify_registration(rp(), &challenge, good.registration()).is_ok());
     assert_eq!(refused(&good, &[8u8; 32]).0, "challenge");
 
     let mut sent = good.clone();
-    sent.client_data_json = client_data("webauthn.get", &challenge, RP.origin, None);
+    sent.client_data_json = client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None);
     assert_eq!(refused(&sent, &challenge).0, "client data type");
 
     let mut sent = good.clone();
@@ -64,7 +74,12 @@ fn registration_refusals() {
     assert_eq!(refused(&sent, &challenge).0, "origin");
 
     let mut sent = good.clone();
-    sent.client_data_json = client_data("webauthn.create", &challenge, RP.origin, Some(true));
+    sent.client_data_json = client_data(
+        "webauthn.create",
+        &challenge,
+        rp().origins[0].as_str(),
+        Some(true),
+    );
     assert_eq!(refused(&sent, &challenge).0, "cross-origin");
 
     let mut sent = good.clone();
@@ -72,15 +87,15 @@ fn registration_refusals() {
     assert_eq!(refused(&sent, &challenge).0, "rp id");
 
     let mut sent = good.clone();
-    sent.authenticator_data = phone.auth_data(RP.rp_id, FLAG_UV | FLAG_AT, true);
+    sent.authenticator_data = phone.auth_data(rp().rp_id, FLAG_UV | FLAG_AT, true);
     assert_eq!(refused(&sent, &challenge).0, "user not present");
 
     let mut sent = good.clone();
-    sent.authenticator_data = phone.auth_data(RP.rp_id, FLAG_UP | FLAG_AT, true);
+    sent.authenticator_data = phone.auth_data(rp().rp_id, FLAG_UP | FLAG_AT, true);
     assert_eq!(refused(&sent, &challenge).0, "user not verified");
 
     let mut sent = good.clone();
-    sent.authenticator_data = phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false);
+    sent.authenticator_data = phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false);
     assert_eq!(refused(&sent, &challenge).0, "no attested credential");
 
     let mut sent = good.clone();
@@ -113,10 +128,10 @@ fn assertion_refusals() {
     let mut phone = Authenticator::new(Alg::Es256);
     let challenge = [9u8; 32];
     let credential =
-        verify_registration(RP, &challenge, phone.register(&challenge).registration()).unwrap();
+        verify_registration(rp(), &challenge, phone.register(&challenge).registration()).unwrap();
     let good = phone.assert(&challenge);
     let refused = |sent: &Sent, challenge: &[u8]| {
-        check_assertion(RP, challenge, stored(&credential), sent.assertion()).unwrap_err()
+        check_assertion(rp(), challenge, stored(&credential), sent.assertion()).unwrap_err()
     };
 
     assert_eq!(refused(&good, &[1u8; 32]).0, "challenge");
@@ -127,23 +142,43 @@ fn assertion_refusals() {
 
     // Valid signatures over the wrong things.
     let wrong_type = phone.signed(
-        client_data("webauthn.create", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false),
+        client_data(
+            "webauthn.create",
+            &challenge,
+            rp().origins[0].as_str(),
+            None,
+        ),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(refused(&wrong_type, &challenge).0, "client data type");
     let wrong_origin = phone.signed(
         client_data("webauthn.get", &challenge, "https://evil.example", None),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(refused(&wrong_origin, &challenge).0, "origin");
+    // A page on sign-in's own host (the product's `hosts.auth`) runs the same ceremony for the
+    // same passkey.
+    let on_sign_in_host = phone.signed(
+        client_data("webauthn.get", &challenge, rp().origins[1].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
+    );
+    assert!(
+        check_assertion(
+            rp(),
+            &challenge,
+            stored(&credential),
+            on_sign_in_host.assertion()
+        )
+        .is_ok()
+    );
     let wrong_rp = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
         phone.auth_data("evil.example", FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(refused(&wrong_rp, &challenge).0, "rp id");
     let unverified = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UP, false),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UP, false),
     );
     assert_eq!(refused(&unverified, &challenge).0, "user not verified");
 
@@ -155,7 +190,7 @@ fn assertion_refusals() {
     // The counter it reports, for the store to compare with what it holds
     // (`accounts::tests::signing_in_moves_the_counter_forward…`).
     assert_eq!(
-        check_assertion(RP, &challenge, stored(&credential), good.assertion()),
+        check_assertion(rp(), &challenge, stored(&credential), good.assertion()),
         Ok(1)
     );
 }
@@ -167,15 +202,15 @@ fn authenticators_that_keep_no_counter_still_sign_in() {
     let challenge = [3u8; 32];
     let mut registered = phone.register(&challenge);
     registered.authenticator_data =
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_AT | FLAG_BE, true);
-    let credential = verify_registration(RP, &challenge, registered.registration()).unwrap();
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_AT | FLAG_BE, true);
+    let credential = verify_registration(rp(), &challenge, registered.registration()).unwrap();
     phone.count = 0;
-    let client = client_data("webauthn.get", &challenge, RP.origin, None);
-    let data = phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_BE, false);
+    let client = client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None);
+    let data = phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_BE, false);
     let sent = phone.signed(client, data);
     // 0 is reported as it is; the store takes 0 after 0 and refuses 0 after anything else.
     assert_eq!(
-        check_assertion(RP, &challenge, stored(&credential), sent.assertion()),
+        check_assertion(rp(), &challenge, stored(&credential), sent.assertion()),
         Ok(0)
     );
 }
@@ -186,15 +221,15 @@ fn backup_eligibility_is_recorded() {
     let challenge = [5u8; 32];
     let mut sent = phone.register(&challenge);
     sent.authenticator_data =
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_AT | FLAG_BE, true);
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_AT | FLAG_BE, true);
     assert!(
-        verify_registration(RP, &challenge, sent.registration())
+        verify_registration(rp(), &challenge, sent.registration())
             .unwrap()
             .backup_eligible
     );
     let sent = phone.register(&challenge);
     assert!(
-        !verify_registration(RP, &challenge, sent.registration())
+        !verify_registration(rp(), &challenge, sent.registration())
             .unwrap()
             .backup_eligible
     );
@@ -215,16 +250,16 @@ fn rsa_keys_must_be_2048_to_8192_bits_when_registered() {
     sent.alg = Alg::Rs256.cose();
     sent.public_key = hex::decode(RSA_1024_SPKI).unwrap();
     assert_eq!(
-        verify_registration(RP, &challenge, sent.registration()),
+        verify_registration(rp(), &challenge, sent.registration()),
         Err(Refusal("rsa key size"))
     );
     // A 2048-bit key is the smallest accepted.
     let rsa = Authenticator::new(Alg::Rs256);
-    assert!(verify_registration(RP, &challenge, rsa.register(&challenge).registration()).is_ok());
+    assert!(verify_registration(rp(), &challenge, rsa.register(&challenge).registration()).is_ok());
     // 8200 bits: over the largest accepted.
     sent.public_key = rsa_spki(8200);
     assert_eq!(
-        verify_registration(RP, &challenge, sent.registration()),
+        verify_registration(rp(), &challenge, sent.registration()),
         Err(Refusal("rsa key size"))
     );
 }
@@ -279,7 +314,7 @@ fn a_checked_sign_in_carries_what_was_verified_and_needs_the_user_handle() {
     let mut phone = Authenticator::new(Alg::Es256);
     let challenge = [8u8; 32];
     let credential =
-        verify_registration(RP, &challenge, phone.register(&challenge).registration()).unwrap();
+        verify_registration(rp(), &challenge, phone.register(&challenge).registration()).unwrap();
     assert_eq!(
         credential.challenge, challenge,
         "registered against this challenge"
@@ -295,7 +330,7 @@ fn a_checked_sign_in_carries_what_was_verified_and_needs_the_user_handle() {
     };
     let sent = phone.assert(&challenge);
     let handle = b"acct_aaaaaaaaaaaaaaaaaaaaaaaaaa";
-    let checked = check_sign_in(RP, &challenge, &row, sent.assertion(), Some(handle)).unwrap();
+    let checked = check_sign_in(rp(), &challenge, &row, sent.assertion(), Some(handle)).unwrap();
     assert_eq!(checked.id, row.id);
     assert_eq!(
         checked.public_key, row.public_key,
@@ -306,7 +341,7 @@ fn a_checked_sign_in_carries_what_was_verified_and_needs_the_user_handle() {
     assert_eq!(checked.challenge, challenge);
     // Every sign-in here is with a discoverable passkey, which always returns its handle.
     assert_eq!(
-        check_sign_in(RP, &challenge, &row, sent.assertion(), None).unwrap_err(),
+        check_sign_in(rp(), &challenge, &row, sent.assertion(), None).unwrap_err(),
         Refusal("user handle")
     );
     // Another passkey's assertion is refused before anything is returned.
@@ -314,7 +349,7 @@ fn a_checked_sign_in_carries_what_was_verified_and_needs_the_user_handle() {
     let mut theirs = row.clone();
     theirs.public_key = other.spki();
     assert_eq!(
-        check_sign_in(RP, &challenge, &theirs, sent.assertion(), Some(handle)).unwrap_err(),
+        check_sign_in(rp(), &challenge, &theirs, sent.assertion(), Some(handle)).unwrap_err(),
         Refusal("signature")
     );
 }
@@ -327,10 +362,10 @@ fn malformed_authenticator_data_is_refused_without_reading_past_it() {
     let refused = |data: Vec<u8>| {
         let mut sent = good.clone();
         sent.authenticator_data = data;
-        verify_registration(RP, &challenge, sent.registration()).unwrap_err()
+        verify_registration(rp(), &challenge, sent.registration()).unwrap_err()
     };
     let header = |length: u16| {
-        let mut data = phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_AT, false);
+        let mut data = phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_AT, false);
         data.extend_from_slice(&[0u8; 16]);
         data.extend_from_slice(&length.to_be_bytes());
         data
@@ -357,45 +392,45 @@ fn backup_state_needs_eligibility_and_eligibility_never_changes() {
     // Backed up (BS) but not eligible (BE) is a contradiction the spec says to refuse.
     let mut sent = phone.register(&challenge);
     sent.authenticator_data =
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_AT | FLAG_BS, true);
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_AT | FLAG_BS, true);
     assert_eq!(
-        verify_registration(RP, &challenge, sent.registration()),
+        verify_registration(rp(), &challenge, sent.registration()),
         Err(Refusal("backup state"))
     );
 
     let single =
-        verify_registration(RP, &challenge, phone.register(&challenge).registration()).unwrap();
+        verify_registration(rp(), &challenge, phone.register(&challenge).registration()).unwrap();
     assert!(!single.backup_eligible);
     let bs_only = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_BS, false),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_BS, false),
     );
     assert_eq!(
-        check_assertion(RP, &challenge, stored(&single), bs_only.assertion()),
+        check_assertion(rp(), &challenge, stored(&single), bs_only.assertion()),
         Err(Refusal("backup state"))
     );
     // Eligibility is fixed when a credential is made: a change means another credential.
     phone.count = 1;
     let now_eligible = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV | FLAG_BE | FLAG_BS, false),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV | FLAG_BE | FLAG_BS, false),
     );
     assert_eq!(
-        check_assertion(RP, &challenge, stored(&single), now_eligible.assertion()),
+        check_assertion(rp(), &challenge, stored(&single), now_eligible.assertion()),
         Err(Refusal("backup eligibility"))
     );
     let mut synced = single.clone();
     synced.backup_eligible = true;
     let not_eligible = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(
-        check_assertion(RP, &challenge, stored(&synced), not_eligible.assertion()),
+        check_assertion(rp(), &challenge, stored(&synced), not_eligible.assertion()),
         Err(Refusal("backup eligibility"))
     );
     assert_eq!(
-        check_assertion(RP, &challenge, stored(&synced), now_eligible.assertion()),
+        check_assertion(rp(), &challenge, stored(&synced), now_eligible.assertion()),
         Ok(1)
     );
 }
@@ -405,59 +440,72 @@ fn embedded_and_padded_client_data_is_refused() {
     let mut phone = Authenticator::new(Alg::Es256);
     let challenge = [1u8; 32];
     let credential =
-        verify_registration(RP, &challenge, phone.register(&challenge).registration()).unwrap();
+        verify_registration(rp(), &challenge, phone.register(&challenge).registration()).unwrap();
     // A page framed in another site carries topOrigin; the hub's pages are never framed.
-    let mut framed: serde_json::Value =
-        serde_json::from_slice(&client_data("webauthn.create", &challenge, RP.origin, None))
-            .unwrap();
+    let mut framed: serde_json::Value = serde_json::from_slice(&client_data(
+        "webauthn.create",
+        &challenge,
+        rp().origins[0].as_str(),
+        None,
+    ))
+    .unwrap();
     framed["topOrigin"] = "https://evil.example".into();
     let mut sent = phone.register(&challenge);
     sent.client_data_json = serde_json::to_vec(&framed).unwrap();
     assert_eq!(
-        verify_registration(RP, &challenge, sent.registration()),
+        verify_registration(rp(), &challenge, sent.registration()),
         Err(Refusal("cross-origin"))
     );
     // The challenge is compared exactly: base64url without padding, as browsers send it.
-    let mut padded: serde_json::Value =
-        serde_json::from_slice(&client_data("webauthn.create", &challenge, RP.origin, None))
-            .unwrap();
+    let mut padded: serde_json::Value = serde_json::from_slice(&client_data(
+        "webauthn.create",
+        &challenge,
+        rp().origins[0].as_str(),
+        None,
+    ))
+    .unwrap();
     padded["challenge"] = format!("{}=", URL_SAFE_NO_PAD.encode(challenge)).into();
     let mut sent = phone.register(&challenge);
     sent.client_data_json = serde_json::to_vec(&padded).unwrap();
     assert_eq!(
-        verify_registration(RP, &challenge, sent.registration()),
+        verify_registration(rp(), &challenge, sent.registration()),
         Err(Refusal("challenge"))
     );
 
     // The same checks on the sign-in side, each under a valid signature.
     let refused = |sent: &Sent| {
-        check_assertion(RP, &challenge, stored(&credential), sent.assertion()).unwrap_err()
+        check_assertion(rp(), &challenge, stored(&credential), sent.assertion()).unwrap_err()
     };
     phone.count = 1;
     framed["type"] = "webauthn.get".into();
     let framed = phone.signed(
         serde_json::to_vec(&framed).unwrap(),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(refused(&framed).0, "cross-origin");
     let cross = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, Some(true)),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false),
+        client_data(
+            "webauthn.get",
+            &challenge,
+            rp().origins[0].as_str(),
+            Some(true),
+        ),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(refused(&cross).0, "cross-origin");
     let absent = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UV, false),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UV, false),
     );
     assert_eq!(refused(&absent).0, "user not present");
     let short = phone.signed(
-        client_data("webauthn.get", &challenge, RP.origin, None),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false)[..36].to_vec(),
+        client_data("webauthn.get", &challenge, rp().origins[0].as_str(), None),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false)[..36].to_vec(),
     );
     assert_eq!(refused(&short).0, "authenticator data");
     let garbled = phone.signed(
         b"{\"type\":".to_vec(),
-        phone.auth_data(RP.rp_id, FLAG_UP | FLAG_UV, false),
+        phone.auth_data(rp().rp_id, FLAG_UP | FLAG_UV, false),
     );
     assert_eq!(refused(&garbled).0, "client data");
 }
@@ -470,7 +518,7 @@ fn a_checked_sign_in_leaves_the_counter_to_the_store() {
     let mut phone = Authenticator::new(Alg::Es256);
     let challenge = [9u8; 32];
     let credential =
-        verify_registration(RP, &challenge, phone.register(&challenge).registration()).unwrap();
+        verify_registration(rp(), &challenge, phone.register(&challenge).registration()).unwrap();
     let row = crate::identity::accounts::Passkey {
         id: credential.id.clone(),
         account: "acct_aaaaaaaaaaaaaaaaaaaaaaaaaa".into(),
@@ -481,7 +529,7 @@ fn a_checked_sign_in_leaves_the_counter_to_the_store() {
         backup_eligible: credential.backup_eligible,
     };
     let sent = phone.assert(&challenge);
-    let checked = check_sign_in(RP, &challenge, &row, sent.assertion(), Some(b"acct_x")).unwrap();
+    let checked = check_sign_in(rp(), &challenge, &row, sent.assertion(), Some(b"acct_x")).unwrap();
     assert_eq!(
         checked.sign_count, 1,
         "behind the stored 7, for the store to refuse"

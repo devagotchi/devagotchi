@@ -368,7 +368,7 @@ pub async fn admit(
         Ok(subject) => subject,
         Err(response) => return response,
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return not_from_here();
     }
     let Some(hub) = &state.passkeys else {
@@ -410,7 +410,7 @@ pub async fn plan(
         Ok(subject) => subject,
         Err(response) => return response,
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return not_from_here();
     }
     let Some(hub) = &state.passkeys else {

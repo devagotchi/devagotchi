@@ -231,6 +231,10 @@ pub const DEPLOY_TIME: &[(&str, &str)] = &[
         "the hub's own address; install.sh sets it with the domain",
     ),
     (
+        "hosts",
+        "the product's other hosts (site, sign-in, MCP, API); each needs DNS and a certificate at the edge, so install.sh --hosts sets them with the edge's names",
+    ),
+    (
         "auth",
         "how callers prove who they are and how long tokens live; sign-in providers and email are on /admin (an auth.email here pins the Email card)",
     ),

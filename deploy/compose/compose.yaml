@@ -145,7 +145,12 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}-caddy
     image: ${DEVAGOTCHI_CADDY_IMAGE:-caddy:2@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e}
     depends_on: [hub]
-    command: ["caddy", "reverse-proxy", "--from", "${DEVAGOTCHI_DOMAIN:?set DEVAGOTCHI_DOMAIN in .env}", "--to", "hub:8787"]
+    # Every name this stack answers to, each with its own certificate, all to the hub, which
+    # sends each path on to the host that answers it (engine/hub/src/web/hosts.rs).
+    configs:
+      - source: caddy
+        target: /etc/caddy/Caddyfile
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
     ports:
       - "${DEVAGOTCHI_HTTP_PORT:-80}:80"
       - "${DEVAGOTCHI_HTTPS_PORT:-443}:443"
@@ -156,6 +161,14 @@ services:
     restart: unless-stopped
 
 configs:
+  caddy:
+    # DEVAGOTCHI_CADDY_SITES: the names, comma separated (install.sh --hosts writes the site,
+    # its www., the app, auth., mcp. and api.); unset, the hub's own domain alone. The request's
+    # Host goes through to the hub unchanged.
+    content: |
+      ${DEVAGOTCHI_CADDY_SITES:-${DEVAGOTCHI_DOMAIN:?set DEVAGOTCHI_DOMAIN in .env}} {
+      	reverse_proxy hub:8787
+      }
   hub:
     # The hub's config (engine/hub/README.md). Its own accounts and passkeys; its store is
     # the Postgres above, over the shared socket. The sign-in providers and the email link
@@ -167,6 +180,7 @@ configs:
       {
         "listen": "0.0.0.0:8787",
         "public_url": "${DEVAGOTCHI_PUBLIC_URL:-https://${DEVAGOTCHI_DOMAIN:?set DEVAGOTCHI_DOMAIN in .env}}",
+        "hosts": ${DEVAGOTCHI_HUB_HOSTS:-null},
         "auth": {
           "mode": "hub",
           "rp_id": "${DEVAGOTCHI_RP_ID:-${DEVAGOTCHI_DOMAIN}}",

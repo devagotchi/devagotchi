@@ -46,8 +46,14 @@ pub struct HubSignIn {
     accounts: Arc<Accounts>,
     config: Arc<HubConfig>,
     rp_id: String,
-    origin: String,
+    /// The origins of the pages that run ceremonies and post to the JSON endpoints: the app's,
+    /// and sign-in's own host's when the product has one (`crate::web::page_origins`).
+    origins: Vec<String>,
     secure: bool,
+    /// The domain the session cookie is for when the product has hosts of its own: the site's,
+    /// so a session opened on sign-in's host is the app's too (`config/hosts.rs`). `None`: the
+    /// cookie is the hub's host's alone (`__Host-`).
+    cookie_domain: Option<String>,
     /// Seen claimed: the owner has a durable sign-in (`claimed`).
     claimed: AtomicBool,
     /// Sign in with Google, GitHub, OpenID Connect providers and the email link.
@@ -83,13 +89,17 @@ impl HubSignIn {
     /// Passkey sign-in for a hub in `auth.mode hub`; `None` in any other mode.
     pub fn new(config: Arc<HubConfig>, accounts: Arc<Accounts>) -> Option<Self> {
         let rp_id = config.rp_id()?;
-        let origin = origin_of(&config.public_url)?;
+        let origins = crate::web::page_origins(&config);
+        if origins.is_empty() {
+            return None;
+        }
         Some(Self {
             secure: config.public_url.starts_with("https://"),
+            cookie_domain: config.hosts.as_ref().map(|hosts| hosts.site.clone()),
             accounts,
             config,
             rp_id,
-            origin,
+            origins,
             claimed: AtomicBool::new(false),
             providers: super::providers::Providers::none(),
         })
@@ -216,15 +226,17 @@ impl HubSignIn {
     pub(crate) fn relying(&self) -> Relying<'_> {
         Relying {
             rp_id: &self.rp_id,
-            origin: &self.origin,
+            origins: &self.origins,
         }
     }
 
+    /// The session cookie's name: `__Host-` when it is the hub's host's alone, `__Secure-` when
+    /// it is for the site's domain (`cookie_domain`), plain over loopback http.
     pub fn session_cookie(&self) -> &'static str {
-        if self.secure {
-            "__Host-dg_session"
-        } else {
-            "dg_session"
+        match (self.secure, self.cookie_domain.is_some()) {
+            (true, false) => "__Host-dg_session",
+            (true, true) => "__Secure-dg_session",
+            (false, _) => "dg_session",
         }
     }
 
@@ -236,10 +248,16 @@ impl HubSignIn {
         }
     }
 
-    /// A `Set-Cookie` value; `max_age` 0 deletes the cookie.
+    /// A `Set-Cookie` value; `max_age` 0 deletes the cookie. The session cookie is for the
+    /// site's domain when the product has hosts of its own (`cookie_domain`); every other
+    /// cookie (a ceremony's challenge, a provider's state) stays with the host that set it.
     pub fn cookie(&self, name: &str, value: &str, max_age: u64) -> String {
         let secure = if self.secure { "; Secure" } else { "" };
-        format!("{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}")
+        let domain = match &self.cookie_domain {
+            Some(domain) if name == self.session_cookie() => format!("; Domain={domain}"),
+            _ => String::new(),
+        };
+        format!("{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{domain}{secure}")
     }
 
     /// The account behind this request's session cookie. `Err` when the store failed.
@@ -306,7 +324,7 @@ impl HubSignIn {
         if header("sec-fetch-site").is_some_and(|site| site != "same-origin") {
             return false;
         }
-        header("origin") == Some(self.origin.as_str())
+        header("origin").is_some_and(|origin| self.origins.iter().any(|own| own == origin))
     }
 
     fn challenge_from(&self, headers: &HeaderMap) -> Option<Vec<u8>> {
@@ -535,7 +553,7 @@ pub async fn owner_password(
     let Some(hub) = state.passkeys.clone() else {
         return crate::web::routes::not_set_up();
     };
-    if !crate::agenticff::web::approvals::same_origin(&headers, &hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

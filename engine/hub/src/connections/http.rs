@@ -169,7 +169,7 @@ async fn person(
     if site.is_some_and(|site| site != "same-origin") {
         return Err(Box::new(not_from_this_hub()));
     }
-    if changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url) {
+    if changing && !crate::web::from_this_hub(headers, &state.hub.config) {
         return Err(Box::new(not_from_this_hub()));
     }
     let not_here = || {

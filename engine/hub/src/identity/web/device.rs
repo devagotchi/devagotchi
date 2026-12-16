@@ -118,7 +118,8 @@ pub async fn start(State(state): State<AppState>, Form(asked): Form<DeviceReques
     let scope = crate::identity::service::Scopes::asked(asked.scope.as_deref()).claim();
     match hub.accounts().start_device(client, &scope, &resource).await {
         Ok(started) => {
-            let base = state.hub.config.public_url.trim_end_matches('/');
+            // The device page is sign-in's: on its own host when the product has one.
+            let base = state.hub.config.auth_url();
             let mut response = Json(json!({
                 "device_code": started.device_code,
                 "user_code": started.user_code,

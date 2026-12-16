@@ -89,13 +89,7 @@ fn refused(error: &BridgeError) -> Response {
 
 async fn change(state: &AppState, headers: &HeaderMap, here: &str) -> Result<Subject, Response> {
     let subject = person(state, headers, here).await?;
-    let origin = crate::identity::web::passkeys::origin_of(&state.hub.config.public_url);
-    if origin.is_none()
-        || headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) != origin.as_deref()
-        || headers
-            .get("sec-fetch-site")
-            .is_some_and(|v| v != "same-origin")
-    {
+    if !crate::web::from_this_hub(headers, &state.hub.config) {
         return Err(StatusCode::FORBIDDEN.into_response());
     }
     if let Some(error) = state.hub.waiting_refusal(&subject) {

@@ -75,7 +75,7 @@ async fn signed_in(state: &AppState, headers: &HeaderMap, here: &str) -> Result<
 /// A change: from this hub's page, by a person signed in, whose tenant is not waiting.
 async fn changer(state: &AppState, headers: &HeaderMap, here: &str) -> Result<Subject, Response> {
     let copy = &site().messages.orgs;
-    if !same_origin(headers, &state.hub.config.public_url) {
+    if !same_origin(headers, &state.hub.config) {
         return Err(page(
             StatusCode::FORBIDDEN,
             &copy.title,

@@ -84,7 +84,7 @@ pub async fn subscribe(
     if state.hub.push.is_none() {
         return plain(StatusCode::NOT_FOUND, "push_not_set_up");
     }
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return plain(StatusCode::FORBIDDEN, "not_same_origin");
     }
     let subject = match who(&state, &headers).await {

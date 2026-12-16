@@ -93,7 +93,7 @@ pub async fn save(
             Some(("/admin#vaultix", "Hub settings")),
         )
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return refused(
             StatusCode::FORBIDDEN,
             "Change this from the hub's own settings page.",

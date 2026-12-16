@@ -356,9 +356,9 @@ pub fn message(
 }
 
 /// `/` for someone not signed in: the product page (`landing.rs`). A hub nobody owns offers
-/// only the claim. The MCP address is this hub's own `public_url`, never a hosted one.
-pub fn home(front: Front, public_url: &str) -> Response {
-    let (title, body) = crate::site::web::landing::page(&front, public_url);
+/// only the claim. The MCP address (`mcp`) is this hub's own endpoint, never a hosted one.
+pub fn home(front: Front, public_url: &str, mcp: &str) -> Response {
+    let (title, body) = crate::site::web::landing::page(&front, public_url, mcp);
     let site = site();
     let meta = crate::site::discovery::head(
         &site,
@@ -369,7 +369,7 @@ pub fn home(front: Front, public_url: &str) -> Response {
             description: "",
             // A hub nobody owns yet is not one to find.
             noindex: front == Front::Unclaimed,
-            json_ld: crate::site::discovery::landing_json_ld(&site, front, public_url),
+            json_ld: crate::site::discovery::landing_json_ld(&site, front, public_url, mcp),
         },
     );
     render(StatusCode::OK, &title, &body, Kind::Landing, &meta)

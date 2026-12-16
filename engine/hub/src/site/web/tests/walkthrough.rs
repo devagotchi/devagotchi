@@ -12,7 +12,7 @@ use crate::{
 const URL: &str = "https://hub.example.org";
 
 fn body(front: Front) -> String {
-    page(&front, URL).1
+    page(&front, URL, &format!("{URL}/mcp")).1
 }
 
 #[test]

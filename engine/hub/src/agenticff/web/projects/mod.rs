@@ -75,7 +75,7 @@ async fn access(
     changing: bool,
 ) -> Result<Subject, Response> {
     let subject = person(state, headers, "/app/projects").await?;
-    if changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url) {
+    if changing && !crate::web::from_this_hub(headers, &state.hub.config) {
         return Err(StatusCode::FORBIDDEN.into_response());
     }
     Ok(subject)

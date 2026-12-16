@@ -1,0 +1,113 @@
+# Devagotchi as a commercial product: the whole list
+
+The operator's, restated 2026-12-16 ("the product is devagotchi.com, auth.devagotchi.com,
+mcp.devagotchi.com", first said about two weeks earlier and recorded nowhere until now). One list;
+the other plans (launch-ui.md, components.md, cloud-edition.md, telemetry-and-feedback.md,
+dev-build-and-diagnostics.md) are reconciled into it, not repeated. An item is done only when its
+"done when" is verified; nothing is committed before that, and nothing a person sees is pushed
+before the operator has looked at it in the local loop (scripts/dev.sh).
+
+Evidence for the counts: three read-only inventories of the repository, 2026-12-16 (118 settings,
+7 with a Svelte screen, 84 with no UI; 20 Svelte routes, 64 server-rendered pages; 108 mutating
+API endpoints, 91 with no UI caller).
+
+## 1. Domains and identity
+
+| # | Item | Done when |
+|---|---|---|
+| 1.1 | **One service on its own hosts, as a commercial SaaS is.** devagotchi.com: the public site (landing, pricing, docs, blog, legal), built for search. app.devagotchi.com: the signed-in product, the customer's dashboard and, by role, Cloud Admin. auth.devagotchi.com: sign-in for everyone and the OAuth issuer for AI apps. mcp.devagotchi.com: the MCP endpoint AIs connect to. api.devagotchi.com: the public API for integrations. status.devagotchi.com is 9.7's, served apart from this server so it answers when this server does not. **Built 2026-12-16:** the hub's `hosts` (`config/hosts.rs`), each path's home and the 308s (`web/hosts.rs`), the edge's names (`deploy/compose`, `install.sh --hosts devagotchi.com`), the development loop on `devagotchi.localhost`. | Each host's paths answer and the others redirect (308), tested (`web/tests/hosts.rs`, done); then live on the commercial server: DNS for auth., mcp., api. (the operator's), `install.sh --hosts devagotchi.com` there. |
+| 1.2 | **OAuth on the new hosts.** Issuer https://auth.devagotchi.com; mcp.devagotchi.com's protected-resource metadata names it; tokens are for https://mcp.devagotchi.com/mcp. AI apps connected before reconnect once (their token was for the app's `/mcp`); `devagotchi login` reads the hub's card and finds sign-in and MCP wherever they are. **Built 2026-12-16**, with an AI app's whole connect through auth to mcp tested end to end. | Claude, ChatGPT and Codex connect to mcp.devagotchi.com end to end, live. |
+| 1.3 | **One sign-in across the hosts.** Passkeys with relying party devagotchi.com, accepted from pages on the app and on auth; the session cookie `__Secure-dg_session` for .devagotchi.com. **Built 2026-12-16**, tested (the cookie's domain, a passkey from auth's origin). | Sign in on auth.devagotchi.com, arrive signed in on app.devagotchi.com: in the local loop, then live. |
+| 1.4 | **Each person lands in their own place.** A visitor: the landing page. A customer: their Home. Staff: Cloud Admin, read-only. The operator: Cloud Admin. | A test signs in as each and checks where they land. |
+| 1.5 | **The operator set up through the UI.** The founder's first sign-in on a fresh install becomes the operator through a setup wizard (passkey or password, profile), or the installer names the founder by email. No claim code read from a server log. | Done on a fresh install in the local loop, then on the commercial server. |
+| 1.6 | **GitHub sign-in** beside Google, email and passkeys. | A GitHub account signs in on auth.devagotchi.com. |
+
+## 2. Postgres
+
+| # | Item | Done when |
+|---|---|---|
+| 2.1 | **One version, 19** (deploy/postgres.version). Done for the tests, CI and the dev loop. Left: the self-hosted compose stack, with an upgrade path for an installed 18 (backup, dump, start 19, restore); AgenticFF's own CI; devagotchi-cloud's check; a CI check that every pin agrees. | The deploy test upgrades a real 18 install; the pin check passes. |
+| 2.2 | **Queries through SeaQuery** (sea-query 1.0.2, sea-query-sqlx 0.9.1, on sqlx 0.9). The 959 raw queries converted module by module, the commercial dashboard's modules first (tenancy, analytics, identity). Migrations and row-level security policies stay SQL. A repository rule then refuses new raw queries outside migrations. | Each converted module's tests pass on Postgres 19; the rule is in place. |
+| 2.3 | **Postgres in Cloud Admin:** version, size, connections, health; backups run, listed, downloaded and restored from the UI. | Done on the commercial server from the UI. |
+
+## 3. Roles and privileged access
+
+| # | Item | Done when |
+|---|---|---|
+| 3.1 | **Measurement tables under row-level security** (visits, counts, telemetry), readable by staff and the operator alone. | Tests: a non-staff account is refused at the endpoint and in the database. |
+| 3.2 | **A roles screen:** operator, staff, customer, organisation roles and agents, granted and revoked from the UI. | Each role has a test; the screen is looked at. |
+| 3.3 | **Privileged access (PAM):** root steps, unsandboxed grants and operator actions need a fresh passkey check, are audited, and are listed on a screen. | Tests for the step-up and the audit row. |
+| 3.4 | **Support access:** staff see a customer's account only with the customer's consent, for a limited time, audited. | Tests for consent, expiry and audit. |
+
+## 4. The commercial dashboard (Cloud Admin)
+
+| # | Item | Done when |
+|---|---|---|
+| 4.1 | **The growth measurements:** sign-up to admission to first machine to first command; weekly active people; retention; usage per plan; errors; cost to serve (built). Recorded once, charted. | The charts show real data on the commercial server. |
+| 4.2 | **Customers:** list, admission, early-access terms, plans, notes. The work stranded on devagotchi-cloud's `commercial/action-history` (8 commits, 63 files), reviewed against the approved look, then merged. | Looked at in the local loop; its tests pass. |
+| 4.3 | **Billing:** checkout, subscriptions, invoices (Stripe and PayPal connect today). | A test-mode purchase completes. |
+| 4.4 | **Service health:** the hub, Postgres, machines online, the running build, the last release. | Shown on the commercial server. |
+| 4.5 | **Every hub setting in Cloud Admin:** the 27 that only an old server page edits move into the app; the 37 with no UI get a screen (sign-in providers, mail, tenancy, telemetry, the site and its branding, limits). | The settings inventory shows none without a screen. |
+
+## 5. The customer product
+
+| # | Item | Done when |
+|---|---|---|
+| 5.1 | **The shell, the assistant dock (glass) and Home**, as the approved boards (ui/design). | Matches the boards in both themes; looked at in the local loop. |
+| 5.2 | **Machines:** list, detail, update, revoke, and every machine setting (54, 47 with no UI): broker limits, files and shells, access settings, sandbox policies, updates. | The machine settings inventory shows none without a screen. |
+| 5.3 | **Approvals on the phone and in the browser:** push reaching a real phone, the app installed on a real phone, the approval email. | An approval made on a real phone. |
+| 5.4 | **The board in plain words:** projects, tickets, approvals, workflows, from the 64 server-rendered pages into the app. | Each page's actions work from the app; the Rust page is deleted. |
+| 5.5 | **Connecting an AI app:** a wizard for Claude, ChatGPT, Codex, Cursor and Grok. | Each connects through the wizard. |
+| 5.6 | **Security:** sessions (where each came from), end one or all others, change the password (the endpoints are built; there is no screen). | Done from the screen. |
+| 5.7 | **Keys, agents, connections and secrets:** API keys, agents, the 27 connections (OAuth where the provider offers it), Vaultix for secrets. | Each is managed from its screen. |
+| 5.8 | **No action without a screen:** each of the 91 API actions no screen calls gets one, or is removed. | The endpoint inventory shows none. |
+
+## 6. The Desktop Commander promise, proven
+
+| # | Item | Done when |
+|---|---|---|
+| 6.1 | **Parity on Linux and macOS machines** (proven on Windows, 2026-12-12, docs/parity/desktop-commander.md). | Every tool's counterpart called through mcp.devagotchi.com on each OS. |
+| 6.2 | **A non-technical walkthrough:** commands, files and PDF asked in plain words, recorded with every rough edge. | Recorded; each rough edge becomes an item here. |
+
+## 7. devagotchi.com, the public site
+
+| # | Item | Done when |
+|---|---|---|
+| 7.1 | **The landing page, pricing, docs and comparison**, as the approved Landing board. | Looked at; live on devagotchi.com. |
+| 7.2 | **SEO:** meta and Open Graph tags, structured data, sitemap, robots and llms.txt (these exist), a page-load budget, Search Console. | An audit passes on devagotchi.com. |
+
+## 8. Deploy and development
+
+| # | Item | Done when |
+|---|---|---|
+| 8.1 | **The local loop** (scripts/dev.sh): Postgres 19, the hub, the app with live reload. | Done 2026-12-16. |
+| 8.2 | **Release tells the cloud by itself** (image.yml, done in code). Needs the operator's GitHub App (CLOUD_APP_ID, CLOUD_APP_KEY). | A merge reaches the commercial server with no one starting anything. |
+| 8.3 | **The Linux hub image without waiting for the macOS builds.** | A merge reaches the commercial server in under 30 minutes. |
+| 8.4 | **The commercial server's setup in a repository:** hosts, edge, environment, operator, backups. It is undocumented today. | A new server is brought up from it. |
+
+## 9. What any commercial SaaS needs beyond the product
+
+| # | Item | Done when |
+|---|---|---|
+| 9.1 | **Legal:** terms, privacy policy, data processing agreement, subprocessors list, cookie consent that declines the non-essential by default. | Published on devagotchi.com and linked from sign-up. |
+| 9.2 | **A person's own data:** export everything, and delete the account and its data (GDPR). | Done from the app, with the deletion tested. |
+| 9.3 | **Email that arrives:** SPF, DKIM and DMARC for devagotchi.com; transactional mail (sign-in, approvals, receipts) from one sender; support@ and hello@ that reach the operator. | Mail-tester score passes; each kind of mail received. |
+| 9.4 | **Billing for real:** trials, upgrades and downgrades, coupons, refunds, failed-payment retries and notices, tax (Stripe Tax), invoices a customer downloads. | Each tried in the payment provider's test mode. |
+| 9.5 | **Teams:** organisations, invites, roles within a team, a seat per member; enterprise SSO later. | A team of three works on shared machines. |
+| 9.6 | **Support:** a help centre on devagotchi.com, a contact form that opens a ticket on the operator's own board, the assistant dock answering from the docs. | A ticket raised and answered. |
+| 9.7 | **Status and incidents:** status.devagotchi.com with each service's health and past incidents; the operator alerted on the phone when something fails. | A test outage shows on the status page and alerts the phone. |
+| 9.8 | **Watching the service:** uptime checks on every host, errors collected and grouped, logs searchable, the cost of each customer. | The operator sees each from Cloud Admin. |
+| 9.9 | **Abuse and security:** rate limits per account and per address, sign-up abuse checks, an edge in front (DDoS and TLS), security.txt and a way to report vulnerabilities, secrets rotated on a schedule. | Each tested; security.txt published. |
+| 9.10 | **Backups proven:** daily backups kept off the server, a restore drill done and timed. | A restore done from a real backup. |
+| 9.11 | **A place to try first:** a staging copy of the commercial service that gets each build before customers do. | Each build reaches staging, then production. |
+| 9.12 | **What changed:** release notes in the app and on devagotchi.com, and the update notice. | Shown for each release. |
+| 9.13 | **Limits a customer can see:** each plan's limits shown, usage against them, a clear message and an upgrade when one is reached. | Tried on each plan. |
+
+## 10. Open work to finish or close
+
+| # | Item | Done when |
+|---|---|---|
+| 10.1 | devagotchi-cloud `commercial/action-history`: item 4.2. | Merged or replaced. |
+| 10.2 | #419 (CI on the va runners): folded into main or closed. | No open PR left. |
+| 10.3 | Dependabot, monthly, one PR per ecosystem. | Each merged when its check passes. |
+| 10.4 | What exists only in the Go agent-hub (the AI gateway, Studio): kept, absorbed or dropped. | Decided by the operator. |

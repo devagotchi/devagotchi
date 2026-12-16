@@ -11,6 +11,8 @@
 #   sudo ./install.sh --domain app.example.com --tenancy multi --operators none # hosted,
 #        claimed in the browser by whoever installs it (the link this prints at the end)
 #   sudo ./install.sh --reset app.example.com --operators none            # start over
+#   sudo ./install.sh --domain app.example.com --tenancy multi --hosts example.com
+#        # the product on hosts of its own: example.com, app., auth., mcp. and api.
 #   sudo ./install.sh --domain hub.example.com --site /srv/my-site        # its own site
 #   sudo ./install.sh --site /srv/my-site --site-only                     # a site change
 #
@@ -24,7 +26,13 @@ usage() {
 install.sh --domain NAME [options]
   --domain NAME        the name people and AI clients reach the hub at (required)
   --public-url URL     when clients use another URL than https://NAME
-  --rp-id NAME         the passkeys' relying party: NAME or a parent domain (default NAME)
+  --rp-id NAME         the passkeys' relying party: NAME or a parent domain (default NAME;
+                       SITE with --hosts)
+  --hosts SITE|none    the product on hosts of its own (engine/hub/src/config/hosts.rs):
+                       SITE the public site (and www.SITE), NAME the app, auth.SITE sign-in,
+                       mcp.SITE where AI apps connect, api.SITE the public API. NAME is under
+                       SITE. This stack's Caddy takes all of them. `none`: everything at NAME.
+                       A re-run that omits it keeps what .env has
   --edge caddy|external
                        caddy (default): this stack's Caddy takes ports 80 and 443 for NAME;
                        external: a proxy elsewhere terminates TLS and reaches the hub's port
@@ -94,12 +102,14 @@ tenancy="" operators="" proxies="" google=false github=false nomen="" email_from
 reset=""
 analytics="" analytics_days=""
 tenancy_set=false operators_set=false analytics_set=false analytics_days_set=false
+hosts="" hosts_set=false
 proxies_set=false sign_in_set=false email_set=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --domain) domain="$2"; shift 2 ;;
     --public-url) public_url="$2"; shift 2 ;;
     --rp-id) rp_id="$2"; shift 2 ;;
+    --hosts) hosts="$2"; [[ "$hosts" == none ]] && hosts=""; hosts_set=true; shift 2 ;;
     --edge) edge="$2"; shift 2 ;;
     --hub-bind) hub_bind="$2"; shift 2 ;;
     --hub-port) hub_port="$2"; shift 2 ;;
@@ -242,6 +252,27 @@ fi
 [[ $EUID -eq 0 ]] || die "run it as root (it installs Docker and systemd units)"
 domain="${domain,,}"; rp_id="${rp_id,,}"
 public_url="${public_url:-https://$domain}"
+# The product's hosts: a re-run keeps them unless --hosts names others (or none).
+if ! $hosts_set && [[ -f "$dir/.env" ]]; then
+  hosts=$(sed -n "s/^DEVAGOTCHI_HOSTS_SITE=//p" "$dir/.env" | tail -1 | tr -d "'\"")
+fi
+hosts="${hosts,,}"
+if [[ -n "$hosts" ]]; then
+  [[ "$hosts" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || die "--hosts $hosts is a domain name like example.com"
+  [[ "$domain" == *".$hosts" ]] || die "--hosts $hosts: the app's name $domain is under it (app.$hosts)"
+  for part in auth mcp api; do
+    [[ "$domain" != "$part.$hosts" ]] || die "--hosts $hosts: $part.$hosts is $part's, not the app's"
+  done
+  [[ -z "$rp_id" || "$rp_id" == "$hosts" ]] || die "--rp-id $rp_id: with --hosts, passkeys belong to $hosts"
+  rp_id="$hosts"
+  hub_hosts="{\"site\":\"$hosts\",\"auth\":\"auth.$hosts\",\"mcp\":\"mcp.$hosts\",\"api\":\"api.$hosts\"}"
+  caddy_sites="$hosts, www.$hosts, $domain, auth.$hosts, mcp.$hosts, api.$hosts"
+  mcp_url="https://mcp.$hosts/mcp"
+else
+  hub_hosts=null
+  caddy_sites="$domain"
+  mcp_url="$public_url/mcp"
+fi
 rp_id="${rp_id:-$domain}"
 [[ -z "$tenancy" || "$tenancy" == single || "$tenancy" == multi ]] || die "--tenancy is single or multi"
 [[ "$operators" =~ ^[A-Za-z0-9@._+:,-]*$ ]] || die "--operators is email:ADDRESS or PROVIDER:SUBJECT, comma separated"
@@ -396,6 +427,10 @@ cat > "$dir/.env.new" <<EOF
 DEVAGOTCHI_DOMAIN=$domain
 DEVAGOTCHI_PUBLIC_URL=$public_url
 DEVAGOTCHI_RP_ID=$rp_id
+# The product's hosts (--hosts): the site's domain, the hub's hosts, the names Caddy serves.
+DEVAGOTCHI_HOSTS_SITE=$hosts
+DEVAGOTCHI_HUB_HOSTS='$hub_hosts'
+DEVAGOTCHI_CADDY_SITES=$caddy_sites
 DEVAGOTCHI_HUB_BIND=$hub_bind
 DEVAGOTCHI_HUB_PORT=$hub_port
 DEVAGOTCHI_CHANNEL=$channel
@@ -523,9 +558,9 @@ fi
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"
 printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,\nand nothing in its first day. Read each report on %s/admin/telemetry; docs/telemetry.md says what is in it.\n' "$public_url"
 if [[ "$tenancy" == multi && -n "$operators" ]]; then
-  printf '\nA hosted service, run by %s: they sign in and find Cloud Admin in their menu. Each customer gets an account when they sign up or their AI connects to %s/mcp.\n' "$operators" "$public_url"
+  printf '\nA hosted service, run by %s: they sign in and find Cloud Admin in their menu. Each customer gets an account when they sign up or their AI connects to %s.\n' "$operators" "$mcp_url"
 elif [[ "$tenancy" == multi ]]; then
-  printf '\nA hosted service, run by whoever claims it (the link below): Cloud Admin is in their menu. Each customer gets an account when they sign up or their AI connects to %s/mcp.\n' "$public_url"
+  printf '\nA hosted service, run by whoever claims it (the link below): Cloud Admin is in their menu. Each customer gets an account when they sign up or their AI connects to %s.\n' "$mcp_url"
 fi
 claim=$(cd "$dir" && docker compose logs --no-color hub 2>/dev/null | grep -o "https\?://[^ ]*/claim#[0-9A-Z-]*" | tail -1 || true)
 if [[ -n "$claim" ]]; then

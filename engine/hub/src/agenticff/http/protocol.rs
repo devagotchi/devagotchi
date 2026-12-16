@@ -10,7 +10,7 @@ pub(super) async fn get(State(state): State<AppState>, caller: Caller, scope: Sc
     let project = scope
         .project
         .ok_or_else(|| invalid("project is required"))?;
-    let url = format!("{}/mcp", state.hub.config.public_url.trim_end_matches('/'));
+    let url = state.hub.config.mcp_endpoint();
     let connect = json!({
         "schema": devagotchi_connectors::SCHEMA,
         "mcp_url": url,

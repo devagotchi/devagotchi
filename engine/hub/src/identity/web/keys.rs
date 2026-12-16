@@ -305,7 +305,7 @@ fn refused(why: &str) -> Response {
 }
 
 async fn gate(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
-    if !same_origin(headers, &state.hub.config.public_url) {
+    if !same_origin(headers, &state.hub.config) {
         return Err(pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

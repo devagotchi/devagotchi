@@ -311,7 +311,7 @@ pub async fn ask(
             None,
         );
     };
-    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",
@@ -438,7 +438,7 @@ pub async fn verify(
             None,
         );
     }
-    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

@@ -52,7 +52,7 @@ async fn person(
     if state.web.is_none() && state.passkeys.is_none() {
         return Err(Box::new(not_set_up()));
     }
-    if !same_origin(headers, &state.hub.config.public_url) {
+    if !same_origin(headers, &state.hub.config) {
         return Err(Box::new(pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

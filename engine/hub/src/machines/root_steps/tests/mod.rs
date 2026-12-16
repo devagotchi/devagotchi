@@ -66,7 +66,7 @@ pub(super) async fn world(passkey: bool) -> Option<World> {
         let sent = phone.register(&challenge);
         let relying = Relying {
             rp_id: "127.0.0.1",
-            origin: &hub.url,
+            origins: std::slice::from_ref(&hub.url),
         };
         let credential = verify_registration(relying, &challenge, sent.registration()).unwrap();
         hub.accounts

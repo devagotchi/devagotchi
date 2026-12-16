@@ -167,7 +167,7 @@ pub(super) async fn open(
     let cursor = input.cursor(&caller)?;
     if !caller.headers.contains_key(header::AUTHORIZATION)
         && caller.headers.contains_key(header::ORIGIN)
-        && !crate::web::from_this_hub(&caller.headers, &state.hub.config.public_url)
+        && !crate::web::from_this_hub(&caller.headers, &state.hub.config)
     {
         return Err(BridgeError::new("not_granted", "browser streams come from this hub").into());
     }

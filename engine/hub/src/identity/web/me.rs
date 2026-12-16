@@ -314,7 +314,7 @@ pub async fn save(
 ) -> Response {
     let site = words();
     let copy = &site.messages.me;
-    if !approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !approvals::same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             &copy.not_saved,

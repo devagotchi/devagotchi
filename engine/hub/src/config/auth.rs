@@ -7,7 +7,10 @@ use std::{collections::BTreeSet, path::Path};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use serde::Deserialize;
 
-use super::{EmailConfig, HubConfig, ProviderConfig, check_rp_id, loopback_http, url_host};
+use super::{
+    EmailConfig, HubConfig, ProviderConfig, browser_loopback_http, check_rp_id, loopback_http,
+    url_host,
+};
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -349,7 +352,9 @@ impl HubConfig {
                     email.check(env).map_err(invalid)?;
                 }
                 // Passkeys work only in a secure context: https, or this machine's loopback.
-                if !self.public_url.starts_with("https://") && !loopback_http(&self.public_url) {
+                if !self.public_url.starts_with("https://")
+                    && !browser_loopback_http(&self.public_url)
+                {
                     return Err(invalid(
                         "auth.mode hub needs an https public_url (plain http only on loopback, for tests)"
                             .into(),
@@ -359,6 +364,14 @@ impl HubConfig {
                     .ok_or_else(|| invalid("public_url has no host".into()))?;
                 if let Some(rp_id) = rp_id {
                     check_rp_id(rp_id, &host).map_err(invalid)?;
+                    if let Some(hosts) = &self.hosts
+                        && *rp_id != hosts.site
+                    {
+                        return Err(invalid(format!(
+                            "auth.rp_id {rp_id:?}: with hosts, passkeys belong to the site's domain {} so one works on every host; leave rp_id out",
+                            hosts.site
+                        )));
+                    }
                 }
                 if let Some(nomen) = self.auth.nomen() {
                     nomen.check("auth.nomen").map_err(invalid)?;
@@ -478,13 +491,18 @@ impl HubConfig {
         }
     }
 
-    /// The passkeys' relying party, in hub mode: `auth.rp_id`, or the hub's own host.
+    /// The passkeys' relying party, in hub mode: `auth.rp_id`, else the site's domain when
+    /// the product has hosts of its own (`hosts`), so a passkey made on one works on all of
+    /// them, else the hub's own host.
     pub fn rp_id(&self) -> Option<String> {
         match &self.auth {
             AuthConfig::Hub {
                 rp_id: Some(rp_id), ..
             } => Some(rp_id.clone()),
-            AuthConfig::Hub { rp_id: None, .. } => url_host(&self.public_url),
+            AuthConfig::Hub { rp_id: None, .. } => match &self.hosts {
+                Some(hosts) => Some(hosts.site.clone()),
+                None => url_host(&self.public_url),
+            },
             _ => None,
         }
     }

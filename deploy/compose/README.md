@@ -205,6 +205,10 @@ since is lost. The second refills ClickHouse.
 sudo ./install.sh --domain hub.example.com                   # with this stack's Caddy
 sudo ./install.sh --domain hub.example.com --edge external   # behind a proxy you run; it
                                                              # reaches the hub on --hub-bind:--hub-port
+sudo ./install.sh --domain app.example.com --tenancy multi --hosts example.com
+                                   # a hosted service on hosts of its own: the site at example.com,
+                                   # the app at app., sign-in at auth., AI apps at mcp.example.com/mcp,
+                                   # the API at api.; each needs a DNS record to this box
 ```
 
 In a Proxmox VE container, `deploy/proxmox/hub-up.sh` runs it for you (`deploy/proxmox/README.md`).
@@ -404,7 +408,7 @@ out: `/join` is off until the hub's config names a directory of them).
 | `postgres` | Postgres 18, the hub's store: accounts, passkeys, sessions, AI connections | Nothing over the network: it has no network (`network_mode: none`) and listens on a Unix socket in a volume only the hub mounts. With no TCP port there is no password to keep. Data checksums are on. |
 | `clickhouse` | ClickHouse 25.8, the board events for statistics (ADR 0001): the hub exports each event from its Postgres outbox, at least once, and ClickHouse keeps one row per event | The hub alone, on the compose network, as user `devagotchi` with the password `install.sh` made in `.env`; no published port |
 | `hub` | The one `devagotchi` binary (D20), built by GitHub from a known commit; no shell, runs as `nonroot` with no capabilities and no privilege escalation, writing only to its state volume | Caddy, on the compose network |
-| `caddy` | TLS for `DEVAGOTCHI_DOMAIN`, certificates from Let's Encrypt | Ports 80 and 443 (and 443/udp for HTTP/3) |
+| `caddy` | TLS for `DEVAGOTCHI_DOMAIN` (or every name in `DEVAGOTCHI_CADDY_SITES`), certificates from Let's Encrypt | Ports 80 and 443 (and 443/udp for HTTP/3) |
 
 State lives in named volumes: `postgres-data` (the database), `clickhouse-data` (the
 statistics), `hub-state` (the hub's keys and machine enrolments), `caddy-data`
@@ -430,6 +434,8 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 |---|---|---|
 | `DEVAGOTCHI_DOMAIN` | (required) | The name the hub is reached at; Caddy gets its certificate for it. `localhost` works for a try-out, with Caddy's own certificate. |
 | `DEVAGOTCHI_PUBLIC_URL` | `https://<DEVAGOTCHI_DOMAIN>` | The URL clients use, when it differs (another port, another proxy in front). Passkeys and AI clients are bound to it. |
+| `DEVAGOTCHI_HUB_HOSTS` | `null` | The product on hosts of its own (`engine/hub/src/config/hosts.rs`): `{"site":…,"auth":…,"mcp":…,"api":…}`, each under the site's domain, the app at `DEVAGOTCHI_DOMAIN`. `install.sh --hosts SITE` writes it, with `DEVAGOTCHI_RP_ID` the site's domain. |
+| `DEVAGOTCHI_CADDY_SITES` | `<DEVAGOTCHI_DOMAIN>` | Every name this stack's Caddy serves and gets a certificate for, comma separated (`install.sh --hosts` writes the site, its `www.`, the app, `auth.`, `mcp.` and `api.`). |
 | `DEVAGOTCHI_IMAGE` | `ghcr.io/devagotchi/devagotchi:latest` | The hub image. `install.sh` writes a digest pin. `docker compose up --build` builds it from this checkout instead. |
 | `DEVAGOTCHI_HTTP_PORT`, `DEVAGOTCHI_HTTPS_PORT` | `80`, `443` | Where Caddy listens on the host. |
 | `DEVAGOTCHI_PG_SHARED_BUFFERS` | `256MB` | About a quarter of the box's RAM. |

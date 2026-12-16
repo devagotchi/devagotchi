@@ -154,7 +154,7 @@ pub async fn update(
     let here = format!("/app/machines/{}", crate::web::encode(&name));
     let site = words();
     let copy = &site.messages.app;
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             &copy.update_now,

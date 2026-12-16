@@ -42,7 +42,7 @@ pub(crate) async fn bearer_or_session(
         && let Some(subject) = crate::web::session_subject(&state, request.headers()).await
     {
         if request.method() != Method::GET
-            && !crate::web::from_this_hub(request.headers(), &state.hub.config.public_url)
+            && !crate::web::from_this_hub(request.headers(), &state.hub.config)
         {
             return (
                 StatusCode::FORBIDDEN,

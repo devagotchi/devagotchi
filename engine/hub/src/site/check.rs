@@ -25,7 +25,13 @@ impl Site {
             Front::Hosted,
         ] {
             let ctx = Ctx::checking(self);
-            crate::site::web::landing::render(self, &ctx, front, "https://hub.example.org");
+            crate::site::web::landing::render(
+                self,
+                &ctx,
+                front,
+                "https://hub.example.org",
+                "https://hub.example.org/mcp",
+            );
             errors.extend(
                 ctx.errors()
                     .into_iter()
@@ -51,7 +57,11 @@ impl Site {
             }
         }
         for front in markdown::DOC_FRONTS {
-            let ctx = discovery::llms_ctx(Ctx::checking(self), "https://hub.example.org");
+            let ctx = discovery::llms_ctx(
+                Ctx::checking(self),
+                "https://hub.example.org",
+                "https://hub.example.org/mcp",
+            );
             self.llms.markdown(&ctx, &[front]);
             errors.extend(
                 ctx.errors()

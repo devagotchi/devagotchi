@@ -75,14 +75,18 @@ pub(crate) struct Ahead {
     suggestions: Vec<Suggestion>,
 }
 
-/// A decision must come from this hub's own page, not another site's form.
-pub(crate) fn same_origin(headers: &HeaderMap, public_url: &str) -> bool {
+/// A form must come from this hub's own page, not another site's: the browser says so
+/// (`Sec-Fetch-Site`), else its `Origin` is one of the hub's page origins (the app's, and
+/// sign-in's when the product has hosts of its own: `crate::web::page_origins`).
+pub(crate) fn same_origin(headers: &HeaderMap, config: &crate::config::HubConfig) -> bool {
     let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
     if let Some(site) = header("sec-fetch-site") {
         return site == "same-origin";
     }
     match header("origin") {
-        Some(origin) => public_url.trim_end_matches('/') == origin,
+        Some(origin) => crate::web::page_origins(config)
+            .iter()
+            .any(|own| own == origin),
         None => true,
     }
 }
@@ -175,7 +179,7 @@ pub(crate) async fn pending(
 /// "Send me a test approval": a harmless approval on the person's first board, pushed to
 /// their own phones only.
 pub async fn test(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",
@@ -258,7 +262,7 @@ pub async fn decide(
     headers: HeaderMap,
     Form(form): Form<Decide>,
 ) -> Response {
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

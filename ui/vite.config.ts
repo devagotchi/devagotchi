@@ -1,6 +1,7 @@
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { svelteTesting } from "@testing-library/svelte/vite";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 // The whole product on this machine (scripts/dev.sh): with DEVAGOTCHI_DEV_HUB set to a local hub,
@@ -16,6 +17,35 @@ const HUB_PATHS =
   "claim|billing|authorize|add\\.ps1)(/|\\?|$)|^/$";
 // Pages under those segments that are this app's own when opened (the hub posts their forms).
 const APP_PAGES = /^\/(machines\/add|account\/move-guest|oauth\/authorize)(\?|$)/;
+// The product's hosts in development (scripts/dev.sh): the site's domain, the app on `app.` under it.
+const site = process.env.DEVAGOTCHI_DEV_SITE;
+
+// The hub sends a page to the host that answers it (engine/hub/src/web/hosts.rs), but this server
+// answers the app's own pages itself, on any host: a page opened on another of the product's hosts
+// (after signing in on auth., say) goes to the app's host here too, as the hub sends it there.
+function appPagesOnTheAppsHost(): Plugin {
+  return {
+    name: "devagotchi-app-pages-on-the-apps-host",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const host = (req.headers.host ?? "").toLowerCase();
+        const name = host.replace(/:\d+$/, "");
+        const page = req.method === "GET" && (req.headers.accept ?? "").includes("text/html");
+        const own = name === `app.${site}` || !(name === site || name.endsWith(`.${site}`));
+        // The hub's paths go on through the proxy (which serves APP_PAGES here on their own hosts).
+        const hubs = new RegExp(HUB_PATHS).test(req.url ?? "");
+        if (!site || !page || own || hubs) {
+          next();
+          return;
+        }
+        const port = host.match(/:(\d+)$/)?.[1];
+        res.statusCode = 308;
+        res.setHeader("Location", `http://app.${site}${port ? `:${port}` : ""}${req.url ?? "/"}`);
+        res.end();
+      });
+    },
+  };
+}
 
 export default defineConfig({
   server: hub
@@ -32,6 +62,7 @@ export default defineConfig({
       }
     : undefined,
   plugins: [
+    ...(hub && site ? [appPagesOnTheAppsHost()] : []),
     // The hub serves this static build (ui.md U1); every route behind sign-in falls back to the shell.
     sveltekit({
       adapter: adapter({ fallback: "shell.html" }),

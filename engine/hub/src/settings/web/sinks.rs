@@ -265,7 +265,7 @@ pub async fn save(
             Some(("/admin#sinks", "Hub settings")),
         )
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return refused(
             StatusCode::FORBIDDEN,
             "Change this from the hub's own settings page.",
@@ -335,7 +335,7 @@ pub async fn remove(
     let Some(hub) = &state.passkeys else {
         return hidden();
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not removed",

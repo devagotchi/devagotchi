@@ -131,7 +131,7 @@ pub async fn go(
     let (Ok(engine), Some(hub)) = (state.hub.offers_engine(), &state.passkeys) else {
         return not_found();
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return see_other(&path(&token), &[]);
     }
     let now = now_secs();

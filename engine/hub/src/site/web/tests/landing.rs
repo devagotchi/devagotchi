@@ -16,7 +16,7 @@ use crate::{
 const URL: &str = "https://hub.example.org";
 
 fn body(front: Front) -> String {
-    page(&front, URL).1
+    page(&front, URL, &format!("{URL}/mcp")).1
 }
 
 async fn served(response: Response) -> (String, String) {
@@ -92,7 +92,11 @@ fn ai_apps_connect_at_this_hubs_own_address_and_nothing_else_is_hard_coded() {
         );
     }
     // The address is escaped like every other value.
-    let (_, odd) = page(&Front::Passkeys, "https://hub.example.org/a\"<b>/");
+    let (_, odd) = page(
+        &Front::Passkeys,
+        "https://hub.example.org/a\"<b>/",
+        "https://hub.example.org/a\"<b>/mcp",
+    );
     assert!(odd.contains("<code>https://hub.example.org/a&quot;&lt;b&gt;/mcp</code>"));
 }
 
@@ -170,7 +174,7 @@ async fn the_page_needs_nothing_the_plain_csp_refuses() {
         Front::Nomen,
         Front::Hosted,
     ] {
-        let (csp, html) = served(home(front, URL)).await;
+        let (csp, html) = served(home(front, URL, &format!("{URL}/mcp"))).await;
         assert!(
             csp.starts_with("default-src 'none'; style-src 'self'; script-src 'self';")
                 && !csp.contains("unsafe")
@@ -414,6 +418,7 @@ async fn a_search_result_shows_what_it_does_and_an_icon() {
     let (_, html) = served(crate::web::pages::home(
         Front::Passkeys,
         "https://hub.example",
+        "https://hub.example/mcp",
     ))
     .await;
     assert!(

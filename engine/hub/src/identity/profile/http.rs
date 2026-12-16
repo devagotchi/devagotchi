@@ -97,7 +97,7 @@ async fn person(
         .get("sec-fetch-site")
         .and_then(|value| value.to_str().ok());
     let foreign = site.is_some_and(|site| site != "same-origin")
-        || changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url);
+        || changing && !crate::web::from_this_hub(headers, &state.hub.config);
     if foreign {
         return Err(refuse(
             StatusCode::FORBIDDEN,

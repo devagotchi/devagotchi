@@ -355,10 +355,10 @@ async fn the_landing_pages_json_ld_parses_and_says_only_what_the_page_shows() {
     // not to be indexed.
     let site = site::builtin();
     assert_eq!(
-        discovery::landing_json_ld(&site, Front::Unclaimed, url).len(),
+        discovery::landing_json_ld(&site, Front::Unclaimed, url, &format!("{url}/mcp")).len(),
         1
     );
-    let new = crate::web::pages::home(Front::Unclaimed, url);
+    let new = crate::web::pages::home(Front::Unclaimed, url, &format!("{url}/mcp"));
     let new = axum::body::to_bytes(new.into_body(), usize::MAX)
         .await
         .unwrap();
@@ -468,7 +468,7 @@ async fn a_neutral_site_shows_none_of_the_built_in_one_to_crawlers_or_agents() {
     );
     assert!(llms.contains(&format!("Connect at `{url}/mcp`")));
     let builtin = site::builtin();
-    let defaults = discovery::llms_txt(&builtin, url, "hosted");
+    let defaults = discovery::llms_txt(&builtin, url, &format!("{url}/mcp"), "hosted");
     let mut surfaces = vec![("/llms.txt".to_string(), llms)];
     for path in [
         "/llms-full.txt",

@@ -65,7 +65,7 @@ async fn access(
     workflow: bool,
     changing: bool,
 ) -> Result<(Arc<Board>, String, bool), Response> {
-    if changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url) {
+    if changing && !crate::web::from_this_hub(headers, &state.hub.config) {
         return Err(StatusCode::FORBIDDEN.into_response());
     }
     let subject = person(state, headers, &render::href(project, workflow)).await?;

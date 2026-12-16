@@ -51,7 +51,7 @@ pub async fn act(
     let here = format!("/app/tickets/{}/{}", encode(&project), encode(&id));
     let site = words();
     let copy = &site.messages.app;
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             &copy.ticket_unknown,

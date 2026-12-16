@@ -128,7 +128,7 @@ fn from_here(state: &AppState, headers: &HeaderMap) -> bool {
         .and_then(|value| value.to_str().ok())
         .is_none_or(|site| site == "same-origin");
     let origin = headers.get(header::ORIGIN).is_none()
-        || crate::agenticff::web::approvals::same_origin(headers, &state.hub.config.public_url);
+        || crate::agenticff::web::approvals::same_origin(headers, &state.hub.config);
     site && origin
 }
 

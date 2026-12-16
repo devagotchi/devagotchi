@@ -58,8 +58,13 @@ async fn no_other_product_is_named_in_the_site_any_page_or_the_mcp_surface() {
         Front::Hosted,
     ] {
         let ctx = Ctx::new(&site);
-        let (title, body) =
-            crate::site::web::landing::render(&site, &ctx, front, "https://hub.example.org");
+        let (title, body) = crate::site::web::landing::render(
+            &site,
+            &ctx,
+            front,
+            "https://hub.example.org",
+            "https://hub.example.org/mcp",
+        );
         assert_names_no_other_product(
             front.key(),
             &format!("{title}{}", without_comparison(&body)),

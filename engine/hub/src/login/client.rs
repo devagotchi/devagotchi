@@ -33,6 +33,23 @@ pub fn configured_hub() -> Option<String> {
         .filter(|hub| hub.len() > "https://".len())
 }
 
+/// The MCP endpoint the account on file was given for `hub` at login (on a host of its own
+/// when the product has one), when that login recorded one for this same hub.
+fn saved_mcp(path: &Path, hub: &str) -> Option<String> {
+    match super::read(path).ok()? {
+        Some(Stored::Account(account))
+            if account
+                .hub
+                .as_deref()
+                .map(|saved| saved.trim_end_matches('/'))
+                == Some(hub) =>
+        {
+            account.mcp.filter(|mcp| super::hub::belongs(hub, mcp))
+        }
+        _ => None,
+    }
+}
+
 /// The hub the account on file signed in to, when that login recorded one.
 pub fn saved_hub(path: &std::path::Path) -> Option<String> {
     match super::read(path).ok()? {
@@ -106,7 +123,7 @@ impl Session {
             .map_err(|error| error.to_string())?;
         Ok(Self {
             hub: hub.to_string(),
-            endpoint: format!("{hub}/mcp"),
+            endpoint: saved_mcp(account_file, hub).unwrap_or_else(|| format!("{hub}/mcp")),
             account_file: account_file.to_path_buf(),
             seat: seat.map(str::to_string),
             http,
@@ -118,6 +135,11 @@ impl Session {
 
     pub fn hub(&self) -> &str {
         &self.hub
+    }
+
+    /// The MCP endpoint this session posts to.
+    pub fn endpoint(&self) -> &str {
+        &self.endpoint
     }
 
     /// The access token to send now: refreshed when due, refused when there is none.

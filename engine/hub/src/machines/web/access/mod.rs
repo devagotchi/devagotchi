@@ -79,7 +79,7 @@ async fn owner(
     if subject.org.is_some()
         || subject.agent.is_some()
         || headers.contains_key(crate::agenticff::mcp::SEAT_HEADER)
-        || changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url)
+        || changing && !crate::web::from_this_hub(headers, &state.hub.config)
     {
         return Err(StatusCode::FORBIDDEN.into_response());
     }

@@ -83,7 +83,7 @@ async fn decider(
     headers: &HeaderMap,
     project: &str,
 ) -> Result<(Subject, std::sync::Arc<crate::agenticff::Board>), Response> {
-    if !same_origin(headers, &state.hub.config.public_url) {
+    if !same_origin(headers, &state.hub.config) {
         return Err(pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

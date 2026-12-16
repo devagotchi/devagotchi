@@ -41,3 +41,18 @@ pub(super) fn loopback_http(url: &str) -> bool {
             Some("127.0.0.1" | "localhost" | "[::1]" | "::1")
         )
 }
+
+/// An address a browser on this machine treats as secure over plain `http://`: loopback, or a
+/// name under `.localhost`, which browsers resolve to loopback themselves (RFC 6761 §6.3), as
+/// the development loop's hosts are. Only for what the browser reaches (passkeys, cookies),
+/// never for an address the hub itself fetches, whose resolver may send such a name anywhere.
+pub(super) fn browser_loopback_http(url: &str) -> bool {
+    loopback_http(url)
+        || url.parse::<http::Uri>().is_ok_and(|uri| {
+            uri.scheme_str() == Some("http")
+                && uri.authority().is_some_and(|a| !a.as_str().contains('@'))
+                && uri
+                    .host()
+                    .is_some_and(|host| host.to_ascii_lowercase().ends_with(".localhost"))
+        })
+}

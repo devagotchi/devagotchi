@@ -62,6 +62,103 @@ pub(super) async fn hub_metadata(
     Ok(metadata)
 }
 
+/// Where a hub's parts are, as its `/.well-known/devagotchi.json` names them (every host of
+/// the product answers it): the app (`url`), sign-in (`sign_in`'s origin) and the MCP endpoint
+/// (`mcp`), each on a host of its own when the product has them (`config/hosts.rs`). A hub
+/// that names none of them, or answers no card, has all three at its own address.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Addresses {
+    pub app: String,
+    pub auth: String,
+    pub mcp: String,
+}
+
+impl Addresses {
+    fn at(hub: &str) -> Self {
+        Self {
+            app: hub.to_string(),
+            auth: hub.to_string(),
+            mcp: format!("{hub}/mcp"),
+        }
+    }
+}
+
+/// The host of an absolute URL, lowercased, and its scheme.
+fn scheme_host(url: &str) -> Option<(&str, String)> {
+    let (scheme, rest) = url.split_once("://")?;
+    let authority = rest.split('/').next()?;
+    let host = authority
+        .rsplit_once(':')
+        .map_or(authority, |(host, port)| {
+            if port.bytes().all(|b| b.is_ascii_digit()) {
+                host
+            } else {
+                authority
+            }
+        });
+    Some((scheme, host.to_ascii_lowercase()))
+}
+
+/// Whether `url` is one of the hub's own addresses: in the hub's scheme, on its host or under
+/// the domain its host is under (`app.example.com` takes `auth.example.com`; `example.com`
+/// takes `auth.example.com`). A card cannot send the login anywhere else.
+pub(super) fn belongs(hub: &str, url: &str) -> bool {
+    let (Some((hub_scheme, hub_host)), Some((scheme, host))) = (scheme_host(hub), scheme_host(url))
+    else {
+        return false;
+    };
+    if scheme != hub_scheme || host.is_empty() {
+        return false;
+    }
+    if host == hub_host {
+        return true;
+    }
+    if hub_host.parse::<std::net::IpAddr>().is_ok() {
+        return false;
+    }
+    let parent = match hub_host.split_once('.') {
+        Some((_, parent)) if parent.contains('.') || parent == "localhost" => parent,
+        _ => hub_host.as_str(),
+    };
+    host.ends_with(&format!(".{parent}")) || host == parent
+}
+
+/// The hub's parts (`Addresses`), from its card; its own address for any it does not name or
+/// names outside its own domain.
+pub(super) async fn hub_addresses(http: &reqwest::Client, hub: &str) -> Addresses {
+    let fallback = Addresses::at(hub);
+    let card = match http
+        .get(format!("{hub}/.well-known/devagotchi.json"))
+        .send()
+        .await
+    {
+        Ok(response) if response.status().is_success() => {
+            read_json::<serde_json::Value>(response).await.ok()
+        }
+        _ => None,
+    };
+    let Some(card) = card else {
+        return fallback;
+    };
+    let named = |field: &str| {
+        card[field]
+            .as_str()
+            .map(|url| url.trim_end_matches('/').to_string())
+            .filter(|url| belongs(hub, url))
+    };
+    let auth = named("sign_in").and_then(|sign_in| {
+        sign_in
+            .strip_suffix("/auth/login")
+            .map(str::to_string)
+            .filter(|auth| belongs(hub, auth))
+    });
+    Addresses {
+        app: named("url").unwrap_or(fallback.app),
+        auth: auth.unwrap_or(fallback.auth),
+        mcp: named("mcp").unwrap_or(fallback.mcp),
+    }
+}
+
 /// One endpoint the metadata names: on the hub itself, or the hub is not trusted with it.
 pub(super) fn hub_endpoint(metadata: &serde_json::Value, hub: &str, name: &str) -> Option<String> {
     metadata[name]
@@ -77,8 +174,10 @@ pub(super) fn hub_endpoint(metadata: &serde_json::Value, hub: &str, name: &str) 
 pub(super) async fn hub_device_login(hub: &str, tell: &mut dyn Write) -> Result<Account, Refusal> {
     let hub = hub.trim_end_matches('/');
     let http = hub_http()?;
+    // Sign-in may be on a host of its own (`auth.example.com` beside `app.example.com`).
+    let at = hub_addresses(&http, hub).await;
     let agent = http
-        .post(format!("{hub}/auth/agent/start"))
+        .post(format!("{}/auth/agent/start", at.auth))
         .form(&[("client_id", HUB_CLIENT), ("agent", "cli")])
         .send()
         .await
@@ -96,22 +195,23 @@ pub(super) async fn hub_device_login(hub: &str, tell: &mut dyn Write) -> Result<
             "Signed in. To keep this account, open {url}\nCode: {claim}"
         );
         return Ok(Account {
-            issuer: hub.to_string(),
+            issuer: at.auth.clone(),
             client_id: HUB_CLIENT.into(),
             subject,
             username: None,
             email: None,
-            hub: Some(hub.to_string()),
+            hub: Some(at.app.clone()),
+            mcp: Some(at.mcp.clone()),
             access_token: access.to_string(),
             refresh_token: started["refresh_token"].as_str().map(str::to_string),
             expires_at: unix_now() + started["expires_in"].as_u64().unwrap_or(3600),
             signed_in_at: unix_now(),
         });
     }
-    let metadata = hub_metadata(&http, hub).await?;
+    let metadata = hub_metadata(&http, &at.auth).await?;
     let (Some(device), Some(token)) = (
-        hub_endpoint(&metadata, hub, "device_authorization_endpoint"),
-        hub_endpoint(&metadata, hub, "token_endpoint"),
+        hub_endpoint(&metadata, &at.auth, "device_authorization_endpoint"),
+        hub_endpoint(&metadata, &at.auth, "token_endpoint"),
     ) else {
         return Err(Refusal::Refused(format!(
             "{hub} offers no sign-in from a terminal (no device authorization endpoint)"
@@ -173,7 +273,7 @@ pub(super) async fn hub_device_login(hub: &str, tell: &mut dyn Write) -> Result<
         let status = response.status();
         if status.is_success() {
             let tokens: TokenAnswer = read_json(response).await?;
-            return hub_account(&http, hub, tokens).await;
+            return hub_account(&http, &at, tokens).await;
         }
         let error: OAuthError = read_json(response).await.unwrap_or_default();
         match error.error.as_str() {
@@ -194,12 +294,13 @@ pub(super) async fn hub_device_login(hub: &str, tell: &mut dyn Write) -> Result<
 }
 
 /// The account a hub's tokens speak for: a signed token names it (`auth.mode devagotchi`);
-/// an opaque one (`auth.mode hub`) is asked about at the hub's `/api/v1/me`.
+/// an opaque one (`auth.mode hub`) is asked about at the app's `/api/v1/me`.
 pub(super) async fn hub_account(
     http: &reqwest::Client,
-    hub: &str,
+    at: &Addresses,
     tokens: TokenAnswer,
 ) -> Result<Account, Refusal> {
+    let hub = at.app.as_str();
     let now = unix_now();
     let (subject, username) = match jwt_sub(&tokens.access_token) {
         Some(subject) => (subject, None),
@@ -231,12 +332,13 @@ pub(super) async fn hub_account(
         }
     };
     Ok(Account {
-        issuer: hub.to_string(),
+        issuer: at.auth.clone(),
         client_id: HUB_CLIENT.into(),
         subject,
         username,
         email: None,
-        hub: Some(hub.to_string()),
+        hub: Some(at.app.clone()),
+        mcp: Some(at.mcp.clone()),
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,
         expires_at: now + tokens.expires_in.unwrap_or(3600),
@@ -287,6 +389,7 @@ pub(super) async fn hub_refresh(account: &Account) -> Result<Account, Refusal> {
         username: account.username.clone(),
         email: account.email.clone(),
         hub: account.hub.clone(),
+        mcp: account.mcp.clone(),
         access_token: access,
         refresh_token: body["refresh_token"]
             .as_str()

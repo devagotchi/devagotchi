@@ -221,7 +221,7 @@ pub async fn save_sign_in(
     let refused = |status: StatusCode, why: &str| {
         pages::message(status, "Not saved", why, Some(("/admin", "Hub settings")))
     };
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return refused(
             StatusCode::FORBIDDEN,
             "Change this from the hub's own settings page.",

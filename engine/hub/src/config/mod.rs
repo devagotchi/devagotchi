@@ -44,6 +44,7 @@ pub(crate) mod analytics;
 mod auth;
 mod file;
 pub(crate) mod github;
+pub(crate) mod hosts;
 pub(crate) mod live;
 pub(crate) mod machines;
 pub(crate) mod providers;
@@ -64,6 +65,7 @@ pub use auth::{
 };
 pub(crate) use file::{prepare_state_dir, read};
 pub use github::GithubConfig;
+pub use hosts::HostsConfig;
 pub use live::{Live, LiveSettings, Pinned};
 pub use machines::MachinesConfig;
 pub use providers::{EmailConfig, ProviderConfig, ProviderKind};
@@ -75,7 +77,7 @@ pub use telemetry::TelemetryConfig;
 use tenancy::check_operator;
 pub use tenancy::{OPERATORS_ENV, TENANCY_ENV, TenancyConfig, TenancyMode, is_operator};
 pub(crate) use urls::url_host;
-use urls::{check_rp_id, loopback_http};
+use urls::{browser_loopback_http, check_rp_id, loopback_http};
 pub use workflows::WorkflowsConfig;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -87,6 +89,11 @@ pub struct HubConfig {
     /// The hub's own HTTPS URL as clients see it. It is the protected resource
     /// identifier (RFC 9728) and the `resource` hosted clients send.
     pub public_url: String,
+    /// The product's other hosts (`config/hosts.rs`): the public site, sign-in, the MCP
+    /// endpoint and the public API, each on its own beside the app at `public_url`. Absent:
+    /// everything answers at `public_url`. `DEVAGOTCHI_HUB_HOSTS` (JSON) overrides it.
+    #[serde(default)]
+    pub hosts: Option<HostsConfig>,
     pub auth: AuthConfig,
     /// More OpenID Connect issuers whose signed JWTs the hub accepts next to `auth`, such
     /// as the devagotchi.com site's sign-in, so a person signed in there reaches their own
@@ -218,11 +225,12 @@ impl HubConfig {
         Self::parse_with(text, |_| None)
     }
 
-    /// `parse`, with `DEVAGOTCHI_HUB_TENANCY`, `DEVAGOTCHI_HUB_OPERATORS`,
+    /// `parse`, with `DEVAGOTCHI_HUB_TENANCY`, `DEVAGOTCHI_HUB_OPERATORS`, `DEVAGOTCHI_HUB_HOSTS`,
     /// `DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS`,
     /// `DEVAGOTCHI_HUB_DOWNLOADS` and `DEVAGOTCHI_SITE_DIR` from `env` over the file's
     /// `tenancy.mode`, `operators`, `analytics`, `downloads` and `site.dir`: how a deploy sets
-    /// them from `.env` or the secret store. The site directory is read and checked here, so a
+    /// them from `.env` or the secret store (`DEVAGOTCHI_HUB_HOSTS` over `hosts`, `null` to clear
+    /// it). The site directory is read and checked here, so a
     /// bad one stops the start.
     pub fn parse_with(text: &str, env: impl Fn(&str) -> Option<String>) -> BridgeResult<Self> {
         let raw: serde_json::Value = serde_json::from_str(text)
@@ -246,6 +254,10 @@ impl HubConfig {
                 .filter(|entry| !entry.is_empty())
                 .map(str::to_string)
                 .collect();
+        }
+        if let Some(hosts) = env(hosts::HOSTS_ENV).filter(|hosts| !hosts.trim().is_empty()) {
+            config.hosts = serde_json::from_str(hosts.trim())
+                .map_err(|error| invalid(format!("{}: {error}", hosts::HOSTS_ENV)))?;
         }
         config.analytics = config.analytics.from_env(&env).map_err(invalid)?;
         config.telemetry = config.telemetry.from_env(&env).map_err(invalid)?;
@@ -290,6 +302,15 @@ impl HubConfig {
             return Err(invalid("public_url must be an absolute http(s) URL".into()));
         }
         self.tenancy.check().map_err(invalid)?;
+        if let Some(hosts) = &self.hosts {
+            hosts.check(&self.public_url).map_err(invalid)?;
+            if !matches!(self.auth, AuthConfig::Hub { .. }) {
+                return Err(invalid(
+                    "hosts need the hub's own accounts (auth.mode hub): sign-in moves to hosts.auth"
+                        .into(),
+                ));
+            }
+        }
         self.analytics.check().map_err(invalid)?;
         self.telemetry.check().map_err(invalid)?;
         self.workflows.check().map_err(invalid)?;

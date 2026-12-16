@@ -89,11 +89,6 @@ fn link_path(token: &str) -> String {
     format!("/go/{token}")
 }
 
-/// This hub's MCP address, what an AI client is given.
-fn mcp_url(state: &AppState) -> String {
-    format!("{}/mcp", state.hub.config.public_url.trim_end_matches('/'))
-}
-
 /// The name an AI client adds this hub under: the product's, as a name a command line takes.
 fn server_name(site: &Site) -> String {
     let name: String = site
@@ -495,7 +490,7 @@ data-return-to=\"{}\" disabled>{}</button></p><p class=\"meta\" id=\"passkey-sta
     /// under (`{server}`).
     fn words(&self) -> Ctx<'_> {
         Ctx::new(self.site)
-            .with("mcp", mcp_url(self.state))
+            .with("mcp", self.state.hub.config.mcp_endpoint())
             .with("server", server_name(self.site))
     }
 
@@ -796,7 +791,7 @@ pub async fn command(
     Form(form): Form<CommandForm>,
 ) -> Response {
     let now = now_secs();
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return cross_site(&token);
     }
     let (row, subject) = match found(&state, &token, now).await {
@@ -881,7 +876,7 @@ pub async fn phone(
     Json(sub): Json<crate::notify::web::Subscription>,
 ) -> Response {
     let now = now_secs();
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return crate::notify::web::plain(StatusCode::FORBIDDEN, "not_same_origin");
     }
     let (row, subject) = match found(&state, &token, now).await {
@@ -932,7 +927,7 @@ pub async fn client(
     Form(form): Form<ClientForm>,
 ) -> Response {
     let now = now_secs();
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return cross_site(&token);
     }
     let (row, subject) = match found(&state, &token, now).await {
@@ -999,7 +994,7 @@ pub async fn keep(
     Form(form): Form<KeepForm>,
 ) -> Response {
     let now = now_secs();
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return cross_site(&token);
     }
     let path = link_path(&token);

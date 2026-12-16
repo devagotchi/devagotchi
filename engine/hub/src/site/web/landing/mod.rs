@@ -35,16 +35,23 @@ pub fn head() -> &'static str {
     "<script src=\"/assets/landing.js\" defer></script>"
 }
 
-/// The title and body of `/` for this kind of hub, with the site the request is served.
-pub fn page(front: &Front, public_url: &str) -> (String, String) {
+/// The title and body of `/` for this kind of hub, with the site the request is served, and
+/// the MCP endpoint it gives AI apps (`mcp`).
+pub fn page(front: &Front, public_url: &str, mcp: &str) -> (String, String) {
     let site = crate::web::pages::site();
     let ctx = Ctx::new(&site);
-    render(&site, &ctx, *front, public_url)
+    render(&site, &ctx, *front, public_url, mcp)
 }
 
 /// The landing page drawn with `ctx` (`site.rs` checks every front this way at start).
-pub(crate) fn render(site: &Site, ctx: &Ctx, front: Front, public_url: &str) -> (String, String) {
-    let ctx = with_page_vars(ctx, site, front, public_url);
+pub(crate) fn render(
+    site: &Site,
+    ctx: &Ctx,
+    front: Front,
+    public_url: &str,
+    mcp: &str,
+) -> (String, String) {
+    let ctx = with_page_vars(ctx, site, front, public_url, mcp);
     let landing = &site.landing;
     let title = pick(&landing.title, front)
         .map(|t| ctx.plain(t))
@@ -76,8 +83,9 @@ fn with_page_vars<'a>(
     site: &'a Site,
     front: Front,
     public_url: &str,
+    mcp: &str,
 ) -> PageCtx<'a> {
-    let mcp = format!("{}/mcp", public_url.trim_end_matches('/'));
+    let mcp = mcp.to_string();
     let host = public_url
         .split("://")
         .nth(1)

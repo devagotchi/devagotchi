@@ -134,7 +134,8 @@ pub fn cli(hub: Option<&str>, account_file: &Path, seat: Option<&str>) -> ExitCo
         }
     };
     eprintln!(
-        "devagotchi mcp --hub: relaying stdio to {hub}/mcp as the account on file{}",
+        "devagotchi mcp --hub: relaying stdio to {} as the account on file{}",
+        front.session.endpoint(),
         seat.map(|s| format!(", seat {s}")).unwrap_or_default()
     );
     match runtime.block_on(serve(front)) {

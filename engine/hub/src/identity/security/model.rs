@@ -73,13 +73,14 @@ pub struct PasswordChange {
 }
 
 /// The browser and system a `User-Agent` names, and the kind of device: what the page says
-/// instead of the raw string. Order matters: Edge and Opera say "Chrome" too, and Chrome says
-/// "Safari".
-pub fn device_of(user_agent: Option<&str>) -> (String, &'static str) {
+/// instead of the raw string. `product` is the site's product name, which its own app names in
+/// its `User-Agent`. Order matters: Edge and Opera say "Chrome" too, and Chrome says "Safari".
+pub fn device_of(user_agent: Option<&str>, product: &str) -> (String, &'static str) {
     let Some(agent) = user_agent.map(str::trim).filter(|agent| !agent.is_empty()) else {
         return ("A browser".to_string(), "unknown");
     };
     let has = |part: &str| agent.contains(part);
+    let app = format!("The {product} app");
     let browser = if has("Edg/") {
         "Edge"
     } else if has("OPR/") {
@@ -90,8 +91,8 @@ pub fn device_of(user_agent: Option<&str>) -> (String, &'static str) {
         "Chrome"
     } else if has("Safari/") && has("Version/") {
         "Safari"
-    } else if has("Devagotchi") {
-        "The Devagotchi app"
+    } else if !product.is_empty() && has(product) {
+        app.as_str()
     } else {
         "A browser"
     };

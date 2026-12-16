@@ -32,6 +32,7 @@
 //! - Redirects are not followed when talking to Nomen.
 
 pub(crate) mod app;
+pub(crate) mod hosts;
 pub(crate) mod http;
 pub(crate) mod pages;
 pub(crate) mod routes;
@@ -60,11 +61,30 @@ pub(crate) async fn session_subject(
     }
 }
 
-/// A browser change must name this hub's exact origin; fetch metadata cannot override it.
-pub(crate) fn from_this_hub(headers: &axum::http::HeaderMap, public_url: &str) -> bool {
-    let origin = crate::identity::web::passkeys::origin_of(public_url);
-    origin.is_some()
-        && headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()) == origin.as_deref()
+/// The origins of the hub's own pages, as a browser writes an origin: the app's
+/// (`public_url`), and sign-in's when the product has hosts of its own (`hosts.auth`), whose
+/// pages (sign-in, the founder's claim, the approval screen) change things too.
+pub(crate) fn page_origins(config: &crate::config::HubConfig) -> Vec<String> {
+    let mut urls = vec![config.public_url.clone()];
+    if config.hosts.is_some() {
+        urls.push(config.auth_url());
+    }
+    urls.iter()
+        .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
+        .collect()
+}
+
+/// A browser change must name one of the hub's own pages' exact origins (`page_origins`) and
+/// come from that same origin; fetch metadata cannot override it.
+pub(crate) fn from_this_hub(
+    headers: &axum::http::HeaderMap,
+    config: &crate::config::HubConfig,
+) -> bool {
+    let origins = page_origins(config);
+    headers
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|origin| origins.iter().any(|own| own == origin))
         && headers
             .get("sec-fetch-site")
             .is_none_or(|v| v == "same-origin")

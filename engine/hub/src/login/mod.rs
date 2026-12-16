@@ -101,6 +101,10 @@ pub struct Account {
     /// uses it when no hub is named again. An issuer login leaves it empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hub: Option<String>,
+    /// The MCP endpoint that hub named at login (`/.well-known/devagotchi.json` `mcp`: on a host
+    /// of its own when the product has one). Absent: the hub's `/mcp`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mcp: Option<String>,
     access_token: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     refresh_token: Option<String>,
@@ -149,6 +153,7 @@ impl Account {
             username: None,
             email: None,
             hub: None,
+            mcp: None,
             access_token: token.into(),
             refresh_token: None,
             expires_at,

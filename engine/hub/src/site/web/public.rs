@@ -27,10 +27,7 @@ fn page(state: &AppState, name: &str) -> Response {
         );
     };
     let ctx = Ctx::new(&site)
-        .with(
-            "mcp",
-            format!("{}/mcp", state.hub.config.public_url.trim_end_matches('/')),
-        )
+        .with("mcp", state.hub.config.mcp_endpoint())
         .with("updated", page.updated.clone())
         .with(
             "retention_days",

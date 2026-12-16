@@ -64,22 +64,40 @@ pub fn mcp_hosts(
         .and_then(|rest| rest.split('/').next())
         .unwrap_or_default()
         .to_string();
-    config.with_allowed_hosts([
+    let mut allowed = vec![
         public_host,
         hub.listen.clone(),
         "localhost".into(),
         "127.0.0.1".into(),
-    ])
+    ];
+    // The MCP endpoint's own host, when the product has hosts of its own (with the port of
+    // the hub's address, as the transport compares them).
+    if hub.hosts.is_some() {
+        allowed.push(
+            hub.mcp_url()
+                .split("://")
+                .nth(1)
+                .unwrap_or_default()
+                .to_string(),
+        );
+    }
+    config.with_allowed_hosts(allowed)
 }
 
-/// The hosts that are the hub's own: its address, the site's product domain (and its `www.`),
-/// its listen address, and loopback.
+/// The hosts that are the hub's own: its address, the product's other hosts (`hosts`) and the
+/// site's `www.`, the site's product domain (and its `www.`), its listen address, and loopback.
 pub fn own(state: &AppState, host: &str) -> bool {
     let config = &state.hub.config;
     if matches!(host, "localhost" | "127.0.0.1" | "::1") {
         return true;
     }
     if crate::config::urls::url_host(&config.public_url).as_deref() == Some(host) {
+        return true;
+    }
+    if let Some(hosts) = &config.hosts
+        && (host.strip_prefix("www.").unwrap_or(host) == hosts.site
+            || [&hosts.auth, &hosts.mcp, &hosts.api].contains(&&host.to_string()))
+    {
         return true;
     }
     let domain = config

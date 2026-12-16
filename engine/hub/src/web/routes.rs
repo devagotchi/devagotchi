@@ -180,6 +180,7 @@ async fn nomen_who(state: &AppState, web: &WebLogin, headers: &HeaderMap) -> Who
 /// sending a stranger straight to an identity provider. Signed in: [`landing`].
 async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let public_url = state.hub.config.public_url.clone();
+    let mcp = state.hub.config.mcp_endpoint();
     if let Some(hub) = &state.passkeys
         && state.hub.config.hosting().takes_strangers()
     {
@@ -187,21 +188,21 @@ async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
         return if hub.signed_in(&headers).await {
             see_other(landing(&state), &[])
         } else {
-            pages::home(pages::Front::Hosted, &public_url)
+            pages::home(pages::Front::Hosted, &public_url, &mcp)
         };
     }
     if let Some(hub) = &state.passkeys {
         return match hub.claimable().await {
-            Ok(true) => pages::home(pages::Front::Unclaimed, &public_url),
+            Ok(true) => pages::home(pages::Front::Unclaimed, &public_url, &mcp),
             Ok(false) if signed_in(&state, &headers).await => see_other(landing(&state), &[]),
-            Ok(false) => pages::home(pages::Front::Passkeys, &public_url),
+            Ok(false) => pages::home(pages::Front::Passkeys, &public_url, &mcp),
             Err(()) => unavailable(),
         };
     }
     if signed_in(&state, &headers).await {
         see_other(landing(&state), &[])
     } else if state.web.is_some() {
-        pages::home(pages::Front::Nomen, &public_url)
+        pages::home(pages::Front::Nomen, &public_url, &mcp)
     } else {
         see_other("/docs", &[])
     }
@@ -398,7 +399,7 @@ async fn account(State(state): State<AppState>, headers: HeaderMap) -> Response 
 
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
     // Another site cannot sign you out, here or in your browser.
-    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Sign out from this hub's own page",
@@ -536,7 +537,7 @@ async fn set_password(
     let Some(hub) = state.passkeys.clone() else {
         return not_set_up();
     };
-    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config.public_url) {
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             "Not from this hub",

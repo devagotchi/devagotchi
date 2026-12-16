@@ -65,7 +65,7 @@ async fn access(
     let subject = person(state, headers, "/app/catalog").await?;
     if subject.org.is_some()
         || headers.contains_key(crate::agenticff::mcp::SEAT_HEADER)
-        || changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url)
+        || changing && !crate::web::from_this_hub(headers, &state.hub.config)
     {
         return Err(StatusCode::FORBIDDEN.into_response());
     }

@@ -28,15 +28,10 @@ pub const CONNECTORS_LIST: Endpoint = Endpoint {
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).
 pub const ENDPOINTS: &[Endpoint] = &[CONNECTORS_LIST];
 
-/// The hub's MCP endpoint, which every client connects to.
-pub(crate) fn mcp_url(state: &AppState) -> String {
-    format!("{}/mcp", state.hub.config.public_url.trim_end_matches('/'))
-}
-
 /// [`CONNECTORS_LIST`]. The answer depends only on the catalog and the hub's address, so a
 /// browser and a shared cache may keep it for five minutes.
 pub async fn connectors_list(State(state): State<AppState>) -> Response {
-    let answer = devagotchi_connectors::answer(&mcp_url(&state));
+    let answer = devagotchi_connectors::answer(&state.hub.config.mcp_endpoint());
     (
         [(header::CACHE_CONTROL, "public, max-age=300")],
         Json(answer),

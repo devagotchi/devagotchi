@@ -133,7 +133,7 @@ pub async fn take(
     let site = pages::site();
     let copy = &site.messages.address;
     let back = Some((PATH, copy.title.as_str()));
-    if !same_origin(&headers, &state.hub.config.public_url) {
+    if !same_origin(&headers, &state.hub.config) {
         return pages::message(
             StatusCode::FORBIDDEN,
             &copy.title,

@@ -979,4 +979,5 @@ async fn a_new_board_says_how_to_start_and_one_tap_tests_the_phone() {
 }
 
 mod first_connect;
+mod hosts;
 mod naming;

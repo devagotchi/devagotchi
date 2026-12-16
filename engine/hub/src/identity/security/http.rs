@@ -152,7 +152,7 @@ async fn person(
         .get("sec-fetch-site")
         .and_then(|value| value.to_str().ok());
     let foreign = site.is_some_and(|site| site != "same-origin")
-        || changing && !crate::web::from_this_hub(headers, &state.hub.config.public_url);
+        || changing && !crate::web::from_this_hub(headers, &state.hub.config);
     if foreign {
         return Err(refuse(
             StatusCode::FORBIDDEN,
@@ -213,6 +213,8 @@ async fn shown(
         (Ok(sessions), Ok(profile)) => (sessions, profile),
         (Err(error), _) | (_, Err(error)) => return store_failed(&error),
     };
+    // The product's own app names it in its `User-Agent`: the site's name, never the code's.
+    let product = hub.site().name().to_string();
     let now = crate::machines::now_secs();
     let fresh = sessions
         .iter()
@@ -223,7 +225,7 @@ async fn shown(
         sessions: sessions
             .into_iter()
             .map(|session| {
-                let (device, kind) = device_of(session.user_agent.as_deref());
+                let (device, kind) = device_of(session.user_agent.as_deref(), &product);
                 BrowserSession {
                     id: session.id,
                     device,

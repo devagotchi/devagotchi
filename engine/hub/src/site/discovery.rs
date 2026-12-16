@@ -79,15 +79,16 @@ pub fn request_base(site: &Site, public_url: &str, host: Option<&str>) -> String
 }
 
 /// `ctx` with what `content/llms.md` names: this hub's address (`{hub}`), where the site's
-/// public pages live (`{site}`), the hub's MCP address, and the one line that joins a
-/// machine on each system (with `<code>` where `machine_add`'s code goes).
-pub fn llms_ctx<'a>(ctx: Ctx<'a>, public_url: &str) -> Ctx<'a> {
+/// public pages live (`{site}`), the hub's MCP endpoint (`mcp`: on its own host when the
+/// product has one), and the one line that joins a machine on each system (with `<code>`
+/// where `machine_add`'s code goes).
+pub fn llms_ctx<'a>(ctx: Ctx<'a>, public_url: &str, mcp: &str) -> Ctx<'a> {
     let hub = base(public_url);
     let join = |os: &str| crate::mcp::join_line(hub, os, "<code>");
     let site = site_base(ctx.site, public_url);
     ctx.with("hub", hub)
         .with("site", site)
-        .with("mcp", format!("{hub}/mcp"))
+        .with("mcp", mcp.to_string())
         .with("join_linux", join("linux"))
         .with("join_windows", join("windows"))
         .with("join_docker", join("docker"))
@@ -111,9 +112,9 @@ pub fn instructions_ctx<'a>(ctx: Ctx<'a>, public_url: &str) -> Ctx<'a> {
 }
 
 /// `/llms.txt` on a hub of `kind` (`passkeys`, `hosted`, `nomen` or `other`).
-pub fn llms_txt(site: &Site, public_url: &str, kind: &str) -> String {
+pub fn llms_txt(site: &Site, public_url: &str, mcp: &str, kind: &str) -> String {
     site.llms
-        .markdown(&llms_ctx(Ctx::new(site), public_url), &[kind])
+        .markdown(&llms_ctx(Ctx::new(site), public_url, mcp), &[kind])
 }
 
 /// `/llms-full.txt`: `/llms.txt`, then each public page as this hub shows it (`switch`:
@@ -121,19 +122,19 @@ pub fn llms_txt(site: &Site, public_url: &str, kind: &str) -> String {
 pub fn llms_full_txt(
     site: &Site,
     public_url: &str,
+    mcp: &str,
     kind: &str,
     switch: &str,
     retention_days: u32,
 ) -> String {
-    let hub = base(public_url);
     let pages = site_base(site, public_url);
-    let mut out = llms_txt(site, public_url, kind);
+    let mut out = llms_txt(site, public_url, mcp, kind);
     for name in PAGES {
         let Some(page) = site.pages.get(name) else {
             continue;
         };
         let ctx = Ctx::new(site)
-            .with("mcp", format!("{hub}/mcp"))
+            .with("mcp", mcp.to_string())
             .with("updated", page.updated.clone())
             .with("retention_days", retention_days.to_string());
         out.push_str(&format!("\n---\n\n<{pages}/{name}>\n\n"));
@@ -310,10 +311,10 @@ fn json_in_html(value: &Value) -> String {
 
 /// The landing page's JSON-LD for `front`: the software always; its questions and its
 /// steps only where the page shows them (a new hub shows only the claim).
-pub fn landing_json_ld(site: &Site, front: Front, public_url: &str) -> Vec<Value> {
+pub fn landing_json_ld(site: &Site, front: Front, public_url: &str, mcp: &str) -> Vec<Value> {
     let hub = base(public_url);
     let pages = site_base(site, public_url);
-    let ctx = Ctx::new(site).with("mcp", format!("{hub}/mcp"));
+    let ctx = Ctx::new(site).with("mcp", mcp.to_string());
     let info = &site.info;
     let mut software = json!({
         "@context": "https://schema.org",

@@ -26,7 +26,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 pub(crate) use super::authorize::resource_for;
-use super::authorize::{Checked, back_to, check, public_url, refuse_page, this_request};
+use super::authorize::{Checked, back_to, check, issuer, refuse_page, this_request};
 use super::device::device_wait;
 use super::{ai_session, consent};
 use crate::config::AiSession;
@@ -102,7 +102,7 @@ pub async fn metadata(State(state): State<AppState>) -> Response {
             "this hub is not an authorization server",
         );
     }
-    let base = public_url(&state);
+    let base = issuer(&state);
     no_store(
         Json(json!({
             "issuer": base,
@@ -350,7 +350,7 @@ pub async fn decide(
                 params.push(("state", sent));
             }
             see_other(
-                &back_to(&checked.redirect_uri, &params, &public_url(&state)),
+                &back_to(&checked.redirect_uri, &params, &issuer(&state)),
                 &cookies,
             )
         }
@@ -415,7 +415,7 @@ async fn approve(
         params.push(("state", sent));
     }
     see_other(
-        &back_to(&checked.redirect_uri, &params, &public_url(state)),
+        &back_to(&checked.redirect_uri, &params, &issuer(state)),
         &cookies,
     )
 }

@@ -190,6 +190,7 @@ impl Issuer {
             username: info.preferred_username.filter(|u| !u.is_empty()),
             email: info.email.filter(|e| !e.is_empty()),
             hub: None,
+            mcp: None,
             access_token: tokens.access_token,
             refresh_token: tokens.refresh_token,
             expires_at: now + tokens.expires_in.unwrap_or(3600),

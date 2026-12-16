@@ -248,6 +248,7 @@ async fn current_refreshes_when_due_and_keeps_the_file_otherwise() {
         username: Some("hades".into()),
         email: None,
         hub: None,
+        mcp: None,
         access_token: "at-1".into(),
         refresh_token: Some("rt-1".into()),
         expires_at: now + 60, // within REFRESH_AHEAD
@@ -384,6 +385,7 @@ mod front {
                 username: Some("hades".into()),
                 email: None,
                 hub: None,
+                mcp: None,
                 access_token: token.into(),
                 refresh_token: None,
                 expires_at: now + 3600,
@@ -475,4 +477,43 @@ mod front {
             "a seat is a name"
         );
     }
+}
+
+#[test]
+fn a_hubs_card_may_name_its_own_hosts_and_no_others() {
+    use super::hub::belongs;
+    let app = "https://app.devagotchi.com";
+    for own in [
+        "https://app.devagotchi.com/mcp",
+        "https://auth.devagotchi.com",
+        "https://mcp.devagotchi.com/mcp",
+        "https://devagotchi.com",
+    ] {
+        assert!(belongs(app, own), "{own}");
+    }
+    // The site's address names the hosts under it.
+    assert!(belongs(
+        "https://devagotchi.com",
+        "https://auth.devagotchi.com"
+    ));
+    for foreign in [
+        "https://auth.evil.example",
+        "https://devagotchi.com.evil.example",
+        "https://evil-devagotchi.com",
+        "http://auth.devagotchi.com",
+        "https://com",
+    ] {
+        assert!(!belongs(app, foreign), "{foreign}");
+    }
+    // A hub on an address has no hosts beside it.
+    assert!(belongs(
+        "http://127.0.0.1:8787",
+        "http://127.0.0.1:8787/mcp"
+    ));
+    assert!(!belongs("http://127.0.0.1:8787", "http://127.0.0.2:8787"));
+    // The development loop's names.
+    assert!(belongs(
+        "http://app.devagotchi.localhost:5173",
+        "http://auth.devagotchi.localhost:5173"
+    ));
 }

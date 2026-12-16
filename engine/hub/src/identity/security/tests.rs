@@ -42,11 +42,16 @@ fn a_user_agent_names_its_browser_system_and_kind_of_device() {
             "Chrome on Android",
             "phone",
         ),
+        (
+            Some("Devagotchi/0.9 (Windows NT 10.0; Win64; x64)"),
+            "The Devagotchi app on Windows",
+            "computer",
+        ),
         (Some("curl/8.11.0"), "A browser", "unknown"),
         (None, "A browser", "unknown"),
         (Some("  "), "A browser", "unknown"),
     ] {
-        let (named, sort) = device_of(agent);
+        let (named, sort) = device_of(agent, "Devagotchi");
         assert_eq!((named.as_str(), sort), (device, kind), "{agent:?}");
     }
 }

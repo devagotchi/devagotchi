@@ -41,7 +41,13 @@ fn everything(site: &Site) -> Vec<(String, String)> {
         Front::Hosted,
     ] {
         let ctx = Ctx::new(site);
-        let (title, body) = landing::render(site, &ctx, front, "https://hub.example.org");
+        let (title, body) = landing::render(
+            site,
+            &ctx,
+            front,
+            "https://hub.example.org",
+            "https://hub.example.org/mcp",
+        );
         out.push((
             format!("landing {}", front.key()),
             format!("{title}\n{body}"),
@@ -106,12 +112,12 @@ fn everything(site: &Site) -> Vec<(String, String)> {
     for kind in DOC_FRONTS {
         out.push((
             format!("llms.txt ({kind})"),
-            super::discovery::llms_txt(site, url, kind),
+            super::discovery::llms_txt(site, url, &format!("{url}/mcp"), kind),
         ));
         for switch in SWITCHES {
             out.push((
                 format!("llms-full.txt ({kind}, {switch})"),
-                super::discovery::llms_full_txt(site, url, kind, switch, 90),
+                super::discovery::llms_full_txt(site, url, &format!("{url}/mcp"), kind, switch, 90),
             ));
         }
     }
@@ -131,7 +137,7 @@ fn everything(site: &Site) -> Vec<(String, String)> {
             title: &site.info.product.tagline,
             description: "",
             noindex: false,
-            json_ld: super::discovery::landing_json_ld(site, front, url),
+            json_ld: super::discovery::landing_json_ld(site, front, url, &format!("{url}/mcp")),
         };
         out.push((
             format!("landing head ({})", front.key()),
@@ -178,7 +184,13 @@ fn the_built_in_site_checks_out_and_says_what_the_hub_always_said() {
             .any(|s| s.id == "plans" && !s.on)
     );
     let ctx = Ctx::new(&site);
-    let (_, page) = landing::render(&site, &ctx, Front::Passkeys, "https://hub.example.org");
+    let (_, page) = landing::render(
+        &site,
+        &ctx,
+        Front::Passkeys,
+        "https://hub.example.org",
+        "https://hub.example.org/mcp",
+    );
     assert!(!page.contains("id=\"plans\""));
     // Every asset it names is served under its hash; nothing else is.
     let names: Vec<&str> = site.assets.keys().map(String::as_str).collect();
@@ -212,7 +224,13 @@ fn a_neutral_site_names_nothing_of_the_built_in_one_anywhere() {
     }
     // And it is its own: its name, its operator, its links and its sign-in label.
     let ctx = Ctx::new(&site);
-    let (title, page) = landing::render(&site, &ctx, Front::Nomen, "https://hub.example.org");
+    let (title, page) = landing::render(
+        &site,
+        &ctx,
+        Front::Nomen,
+        "https://hub.example.org",
+        "https://hub.example.org/mcp",
+    );
     assert_eq!(title, "A relay between your assistant and your computers");
     assert!(page.contains("Log in with Example ID"), "{page}");
     assert!(page.contains("Run by Example Operator Ltd."), "{page}");

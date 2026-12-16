@@ -141,7 +141,7 @@ impl Verifier {
             };
             primary = Verifier::Hub {
                 accounts,
-                issuer: config.public_url.trim_end_matches('/').to_string(),
+                issuer: config.auth_url(),
                 nomen,
             };
         }

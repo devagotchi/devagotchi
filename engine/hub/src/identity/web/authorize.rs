@@ -55,13 +55,16 @@ impl Refused {
     }
 }
 
-pub(crate) fn public_url(state: &AppState) -> String {
-    state
-        .hub
-        .config
-        .public_url
-        .trim_end_matches('/')
-        .to_string()
+/// The authorization server's address (RFC 8414 `issuer`): sign-in's own host when the
+/// product has hosts of its own (`hosts.auth`), else the hub's address.
+pub(crate) fn issuer(state: &AppState) -> String {
+    state.hub.config.auth_url()
+}
+
+/// The address the hub's tokens are for: the MCP endpoint's host (`hosts.mcp`), else the
+/// hub's address; clients are given its `/mcp`.
+pub(crate) fn resource_base(state: &AppState) -> String {
+    state.hub.config.mcp_url()
 }
 
 /// The resources a token may be for: the hub, or its `/mcp` (what clients are given); on a hub
@@ -69,7 +72,7 @@ pub(crate) fn public_url(state: &AppState) -> String {
 /// token for a tenant's host is checked when its tokens are minted
 /// (`crate::tenancy::hosts::store::resource_is_tenants_in`).
 pub(crate) async fn resource_for(state: &AppState, asked: Option<&str>) -> Option<String> {
-    let base = public_url(state);
+    let base = resource_base(state);
     let mcp = format!("{base}/mcp");
     match asked.map(|r| r.trim_end_matches('/')) {
         None | Some("") => Some(mcp),
@@ -155,7 +158,7 @@ pub(crate) async fn check(state: &AppState, query: &AuthorizeQuery) -> Result<Ch
             why: "It sends you back to an address the app did not register.",
         });
     }
-    let issuer = public_url(state);
+    let issuer = issuer(state);
     let fail = |code: &'static str, description: String| {
         let mut params = vec![("error", code), ("error_description", description.as_str())];
         if let Some(sent) = query.state.as_deref() {

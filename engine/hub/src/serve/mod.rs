@@ -359,7 +359,8 @@ pub(crate) async fn run(
         eprintln!(
             "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints a new code. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
             web::utc(claim.expires_at),
-            config.public_url.trim_end_matches('/'),
+            // The claim is sign-in's: on its own host when the product has one.
+            config.auth_url(),
             claim.code,
             state_dir.display(),
             config_path.display()

@@ -52,11 +52,12 @@ impl Alg {
 
 /// Who the ceremony is for: the relying party id the passkey is bound to (decision 1:
 /// `devagotchi.com` on the hosted hub, the hub's own host when self-hosted) and the exact
-/// origin of the page that ran it.
+/// origins of the pages that may run it (the app's, and sign-in's own host when the product
+/// has one: `config/hosts.rs`).
 #[derive(Debug, Clone, Copy)]
 pub struct Relying<'a> {
     pub rp_id: &'a str,
-    pub origin: &'a str,
+    pub origins: &'a [String],
 }
 
 /// Why a ceremony was refused. For the operator's log; a person is only told it failed.
@@ -283,7 +284,7 @@ fn check_client_data(
     if data.challenge != URL_SAFE_NO_PAD.encode(challenge) {
         return Err(Refusal("challenge"));
     }
-    if data.origin != relying.origin {
+    if !relying.origins.contains(&data.origin) {
         return Err(Refusal("origin"));
     }
     // The hub's pages are never framed: a ceremony run inside another site's page carries

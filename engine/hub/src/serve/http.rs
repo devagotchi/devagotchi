@@ -102,6 +102,9 @@ pub(crate) fn router(state: AppState) -> Router {
     // Every path no route above answers: the UI's build (`web/ui_build`), else a 404.
     let router = router.fallback(web::ui_build::serve);
     let routes = state.hub.config.extensions.routes.clone();
+    // Inside the tenant layer, so a tenant's host is marked before it: a product host that does
+    // not answer a path sends it on to the one that does (commercial-launch 1.1).
+    let split = middleware::from_fn_with_state(state.clone(), web::hosts::split);
     // Outermost, so every route (the edition's too) sees the host a request came to (C12).
     let layer = middleware::from_fn_with_state(state.clone(), tenancy::hosts::http::route);
     // Where each request came from, for a session it opens (sign-in-and-sessions S1).
@@ -109,6 +112,7 @@ pub(crate) fn router(state: AppState) -> Router {
     let hub = crate::extensions::HubHandle::new(state.clone());
     routes
         .mount_with(router.with_state(state), hub)
+        .layer(split)
         .layer(layer)
         .layer(origin)
 }
