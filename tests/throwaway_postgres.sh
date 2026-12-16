@@ -7,13 +7,15 @@
 #   tests/throwaway_postgres.sh e2e claim passkey
 #   DEVAGOTCHI_HUB_STORAGE_URL=postgres://postgres@127.0.0.1:55432/e2e python tests/e2e.py …
 set -euo pipefail
+# The one PostgreSQL major the project runs, everywhere (deploy/postgres.version).
+version=$(tr -d '[:space:]' < "$(dirname "$0")/../deploy/postgres.version")
 # On a macOS runner: Homebrew's PostgreSQL, as the runner's own user, the same address.
 # Homebrew builds no bottles for Intel macOS since September 2026: there an install compiles
 # PostgreSQL and what it needs from source. It must not also update Homebrew and upgrade every
 # formula the image already has (cmake, krb5 and seven more, past the job's hour on
 # 2026-12-11): it installs only what PostgreSQL is missing, against the image's formulae.
 if [ "$(uname -s)" = Darwin ]; then
-  formula=postgresql@17
+  formula=postgresql@$version
   export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
   brew list "$formula" >/dev/null 2>&1 || brew install -q "$formula"
   bin=$(brew --prefix "$formula")/bin
@@ -27,10 +29,16 @@ if [ "$(uname -s)" = Darwin ]; then
   echo "postgres://postgres@127.0.0.1:55432 is up; databases: ${*:-(none, the default 'postgres' only)}"
   exit 0
 fi
-if ! ls /usr/lib/postgresql/*/bin/initdb >/dev/null 2>&1; then
-  sudo apt-get update -q && sudo apt-get install -yq postgresql
+# On Linux: that major from the PostgreSQL project's own apt repository (apt.postgresql.org), not
+# whatever the runner image happens to carry; no cluster of its own on 5432.
+bin=/usr/lib/postgresql/$version/bin
+if [ ! -x "$bin/initdb" ]; then
+  sudo apt-get update -q
+  sudo apt-get install -yq postgresql-common
+  sudo sed -i 's/^#\?create_main_cluster.*/create_main_cluster = false/' /etc/postgresql-common/createcluster.conf
+  sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+  sudo apt-get install -yq "postgresql-$version"
 fi
-bin=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
 sudo install -d -o postgres -m 700 /var/tmp/dvg-pg
 sudo -u postgres "$bin/initdb" -D /var/tmp/dvg-pg/data -U postgres --auth=trust -E UTF8 >/dev/null
 sudo -u postgres "$bin/pg_ctl" -D /var/tmp/dvg-pg/data -l /var/tmp/dvg-pg/log -w \

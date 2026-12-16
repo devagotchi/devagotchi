@@ -239,11 +239,10 @@ jobs:
     env:
       # Every hub these probes start keeps accounts and boards in Postgres (docs/adr/0001),
       # and a database holds one hub (migration 0007): a throwaway server on Linux
-      # (tests/throwaway_postgres.sh), the runner image's own PostgreSQL on windows-2022 and
-      # windows-2025 (installed, disabled, user postgres/root), PostgreSQL 17 from Chocolatey
-      # on windows-11-arm (whose image has none; the x64 build, under emulation, with the
-      # same user and password), and Homebrew's on macOS (tests/throwaway_postgres.sh, the
-      # same address as Linux's), with an empty database under it for each step's hubs.
+      # (tests/throwaway_postgres.sh), on Windows the same major from Chocolatey (user
+      # postgres/root; the runner images' own stays off), and Homebrew's on macOS
+      # (tests/throwaway_postgres.sh, the same address as Linux's), with an empty database under
+      # it for each step's hubs. One major everywhere: deploy/postgres.version.
       DEVAGOTCHI_PG: ${{ (startsWith(matrix.os, 'ubuntu') || startsWith(matrix.os, 'macos')) && 'postgres://postgres@127.0.0.1:55432' || 'postgres://postgres:root@127.0.0.1:5432' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -276,19 +275,15 @@ jobs:
       - name: Start a throwaway Postgres (macOS)
         if: runner.os == 'macOS'
         run: tests/throwaway_postgres.sh file_access e2e journey
-      - name: Start the runner's PostgreSQL service
-        if: matrix.os == 'windows-2022' || matrix.os == 'windows-2025'
+      - name: Install PostgreSQL (Windows)
+        if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Get-Service postgresql* | Set-Service -StartupType Manual
-          Get-Service postgresql* | Start-Service
-      - name: Install PostgreSQL (windows-11-arm)
-        if: matrix.os == 'windows-11-arm'
-        shell: pwsh
-        run: |
-          choco install postgresql17 --version 17.12.3 -y --no-progress --params '/Password:root /Port:5432'
-          if ($LASTEXITCODE -ne 0) { throw "installing PostgreSQL 17 failed" }
-          "PGBIN=$env:ProgramFiles\PostgreSQL\17\bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $v = (Get-Content deploy/postgres.version -Raw).Trim()
+          Get-Service postgresql* -ErrorAction SilentlyContinue | Stop-Service -ErrorAction SilentlyContinue
+          choco install "postgresql$v" -y --no-progress --params '/Password:root /Port:5432'
+          if ($LASTEXITCODE -ne 0) { throw "installing PostgreSQL $v failed" }
+          "PGBIN=$env:ProgramFiles\PostgreSQL\$v\bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: The hubs' databases (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
