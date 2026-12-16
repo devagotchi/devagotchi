@@ -121,6 +121,98 @@ The original AgenticFF screens, by the domain each goes to:
 - Keyboard first, with labelled controls and 48 dp touch targets.
 - Svelte's accessibility warnings fail the build.
 
+## The product's experience (the operator's requirements)
+
+These six rules hold every screen to what the operator asked for: on 2026-12-12 (the colours, the
+chat overlay, tooltips, modals, motion) and on 2026-12-15 (people who do not code, AI and machine
+as one, the assistant always there, light and dark but never white, the AI web-development
+template).
+
+**U14. Built for people who do not code.**
+- Every screen states its outcome in plain words ("dabo finished: all tests passed"), and keeps
+  the technical detail one step away: in an expandable detail, a tooltip, or a Term with its
+  KnowledgeDrop ([knowledge.md](knowledge.md)).
+- No task asks the person to know what a port, token, CLI flag or exit code is. The product
+  carries the industry terms; the person sees what they mean.
+- Check: each screen's primary task can be finished by reading only its visible words.
+
+**U15. AI and machine are one surface.**
+- Every capability is one operation, reached the same way by the person's click and by the AI's
+  MCP tool call: one typed endpoint (`http.rs`) and one tool (`mcp.rs`) over one service.
+- What the AI does and what the person does land in the same activity stream (ADR 0008),
+  credited to who acted, and show in the same components. The person sees outcomes, never the
+  transport.
+- The operator, 2026-12-15: "MCP baked in so machine code and AI both work as one and the user
+  will not be able to tell the difference."
+- Check: no capability exists only for the AI or only in the UI.
+
+**U16. The assistant is always there** (commercial edition).
+- A chat overlay, the assistant dock, is present on every signed-in screen. It is never a page
+  of its own.
+  - On a computer: docked at the right, collapsible, opened with a keyboard shortcut.
+  - On a phone: a bottom sheet.
+- It knows the screen and what is selected on it.
+- Its answers render as the app's own components (the machine card, the file preview, the
+  terminal, the ask).
+- Asking it and clicking the screen do the same things (U15).
+
+**U17. Light and dark, never white, never plain black.**
+- Two themes, both built from the operator's palette (L1). Spring `#CCFC93` leads; it replaced
+  ember on 2026-12-15. With it: mint `#68E4AD`, lime `#C5EF5D`, coral `#E66570`.
+- **Light:** grounds and surfaces tinted from spring, never beige. The signature gradient runs
+  from spring into mint.
+- **Dark:** a deep green ground, never plain black, with the four colours at full strength on it.
+- Each colour has a shade for text and lines in each theme that meets contrast: the deep shade
+  in light, the colour itself in dark. Its fills (tiles, the gradient) carry ink text in both.
+- No page, panel or surface is pure white (`#FFFFFF`), nor pure black in dark. Every text pair
+  meets WCAG AA.
+- Check: the token build refuses `#FFFFFF` and `#000000` as a surface.
+
+**U18. Crisp and elevated.**
+- **Type:** one UI typeface with tabular figures and a five-step scale (13, 15, 16, 22, 32),
+  plus a monospace for machine output.
+- **Edges:** one-pixel hairlines.
+- **Elevation:** a four-step shadow scale (flat, card, lifted, overlay), each step used for one
+  role, and glass above them.
+- **Flat vector 2.0:** flat fills and crisp vector shapes with one soft shadow per step. The
+  gradient is kept for brand moments: the mark, the passkey, the person's own chat bubble.
+- **Glass, at times:** only on layers that float over the page: the assistant dock, a header,
+  menus, toasts, notifications. Never on a list or a page section.
+  - Blur of at most 16 px.
+  - A solid surface when the browser lacks `backdrop-filter` or the person asks for
+    `prefers-reduced-transparency`.
+- **Fast:** colour, gradient and glass are CSS, and visuals are inline SVG. No raster image is
+  used for decoration.
+- **Motion:** an interactive element lifts on hover and sinks on press, within 120 ms, and stays
+  still under `prefers-reduced-motion`.
+
+**U19. Guided as a senior engineer would guide.** For a person building a web app with their AI,
+the product follows the loop the leading AI app builders proved:
+- chat beside a live preview;
+- planning before building;
+- visual edits on the preview;
+- checkpoints with one-step rollback;
+- one-click deploy to a live address.
+
+It walks the person through the delivery stages a senior engineer runs. Each stage is named in
+plain words, records its industry artifact, and shows what the AI does next and what the person
+approves.
+
+| Stage | What the person sees | What the product records |
+|---|---|---|
+| 1. Brief | what they want, in their words | a product brief: users, problem, core flows (PRD) |
+| 2. Plan | the pages, the data, what done means | spec, data model (ERD), decisions (ADRs), acceptance criteria |
+| 3. Workspace | a machine to build on, its secrets kept safe | environment provisioning; secrets in Vaultix |
+| 4. Start | the app's skeleton in their look | project template and design tokens |
+| 5. Build | each change in the preview, undo at any step | commits and pull requests, reviewed diffs, checkpoints |
+| 6. Data and sign-in | where things are kept, who can get in | schema and migrations, authentication |
+| 7. Check | "everything works" or what does not | tests, accessibility and performance budgets (CI gates) |
+| 8. Ship | a link to try, then live on their address | preview deployments, promotion, custom domain and TLS (CD) |
+| 9. Run | is it up, who uses it, what went wrong | logs, errors, uptime, analytics, rollback (observability) |
+
+The person speaks in their own words; the product authors it in the platform's terms (the
+brief, the spec, the pull request) and shows it back to them in plain words.
+
 ## Anti-patterns
 
 - CSS written by hand outside the token build. A page restyling another page's classes.
@@ -130,6 +222,11 @@ The original AgenticFF screens, by the domain each goes to:
 - A route added without its domain folder and `meta.ts`.
 - A hand-written navigation list.
 - A component without a story.
+- A pure white surface or a plain black one (U17), or a palette other than the operator's.
+- Glass on anything that does not float, or a gradient used as decoration (U18).
+- A capability only the AI can reach, or only the UI (U15).
+- The assistant as a page of its own instead of the dock on every screen (U16).
+- Jargon a person must understand to finish a task (U14).
 
 ## What this replaces
 

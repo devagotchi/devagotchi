@@ -153,106 +153,94 @@
       }
     },
     "shade": {
-      "$description": "The tints of shadows.",
+      "$description": "The tints of shadows: deep green, never plain black.",
       "8": {
-        "$value": "rgba(20, 16, 14, 0.08)"
+        "$value": "rgba(17, 40, 25, 0.08)"
       },
       "14": {
-        "$value": "rgba(20, 16, 14, 0.14)",
+        "$value": "rgba(17, 40, 25, 0.14)",
         "$description": "The flat band under a control that stands on the page (elevation.rest, elevation.lift)."
       },
       "22": {
-        "$value": "rgba(20, 16, 14, 0.22)"
+        "$value": "rgba(17, 40, 25, 0.22)"
       }
     },
     "ink": {
-      "$description": "Devagotchi's warm neutrals: canvas, surfaces, text and borders, in both themes.",
-      "0": {
+      "$description": "Devagotchi's neutrals, tinted from spring: canvas, surfaces, text and borders, in both themes. No step is pure white or pure black (ui.md U17).",
+      "25": {
         "$type": "color",
-        "$value": "#ffffff"
+        "$value": "#f8fcf2"
       },
       "50": {
         "$type": "color",
-        "$value": "#fbf8f5"
+        "$value": "#ecf4e2"
       },
       "75": {
         "$type": "color",
-        "$value": "#f4efea"
-      },
-      "100": {
-        "$type": "color",
-        "$value": "#efe8e2"
+        "$value": "#e2eed6"
       },
       "200": {
         "$type": "color",
-        "$value": "#e3dad2"
+        "$value": "#d0e0c2"
       },
       "400": {
         "$type": "color",
-        "$value": "#a99c92"
+        "$value": "#a3bfab"
       },
       "600": {
         "$type": "color",
-        "$value": "#6a5d54"
-      },
-      "800": {
-        "$type": "color",
-        "$value": "#3a312b"
-      },
-      "850": {
-        "$type": "color",
-        "$value": "#211a16"
-      },
-      "875": {
-        "$type": "color",
-        "$value": "#1f1915"
-      },
-      "900": {
-        "$type": "color",
-        "$value": "#1a1512"
-      },
-      "950": {
-        "$type": "color",
-        "$value": "#14100e"
-      }
-    },
-    "ember": {
-      "$description": "Devagotchi's brand ember, #A8370B at 700: the accent, focus and main actions.",
-      "50": {
-        "$type": "color",
-        "$value": "#faf3f0"
-      },
-      "100": {
-        "$type": "color",
-        "$value": "#f5e7e2"
-      },
-      "200": {
-        "$type": "color",
-        "$value": "#e7c7bb"
-      },
-      "300": {
-        "$type": "color",
-        "$value": "#cf9179"
-      },
-      "400": {
-        "$type": "color",
-        "$value": "#be6948"
+        "$value": "#4a5e50"
       },
       "700": {
         "$type": "color",
-        "$value": "#a8370b"
+        "$value": "#2e4c3e"
       },
       "800": {
         "$type": "color",
-        "$value": "#7e2908"
+        "$value": "#1a3128"
+      },
+      "850": {
+        "$type": "color",
+        "$value": "#132620"
       },
       "900": {
         "$type": "color",
-        "$value": "#5c1e06"
+        "$value": "#11211a"
       },
       "950": {
         "$type": "color",
-        "$value": "#2f0f03"
+        "$value": "#0e1d17"
+      }
+    },
+    "spring": {
+      "$description": "Devagotchi's brand spring, #CCFC93 at 200 (the operator's, 2026-12-15; it replaced ember): the dark theme's accent and focus, the light theme's text on an action; 700 is the light theme's accent, links and focus.",
+      "100": {
+        "$type": "color",
+        "$value": "#ddf7be"
+      },
+      "200": {
+        "$type": "color",
+        "$value": "#ccfc93"
+      },
+      "600": {
+        "$type": "color",
+        "$value": "#4c8a14"
+      },
+      "700": {
+        "$type": "color",
+        "$value": "#2b6a12"
+      },
+      "800": {
+        "$type": "color",
+        "$value": "#1f4f0c"
+      },
+      "900": {
+        "$type": "color",
+        "$value": "#2a4420"
+      },
+      "950": {
+        "$type": "color",
+        "$value": "#15260f"
       }
     },
     "mint": {

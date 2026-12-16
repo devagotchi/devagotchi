@@ -7,8 +7,9 @@
 //   tokens.json each token's name, CSS property, layer, type, description and values, which the
 //               catalog (scripts/catalog/build.ts) publishes for people and AIs.
 // Primitive tokens are resolved but never emitted, so a component cannot reach a raw value.
-// The build fails, saying how to fix it, on two names that collide and on a text colour that
-// does not reach WCAG AA contrast on the background it is meant for, in either theme.
+// The build fails, saying how to fix it, on two names that collide, on a text colour that
+// does not reach WCAG AA contrast on the background it is meant for, in either theme, and on a
+// ground (the canvas or a surface) that is pure white or pure black (ui.md U17).
 
 import { mkdir, writeFile } from "node:fs/promises";
 import StyleDictionary from "style-dictionary";
@@ -34,6 +35,8 @@ export const READABLE_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["color.accent", "color.accent-subtle"],
   ["color.on-accent", "color.accent"],
   ["color.on-accent", "color.accent-hover"],
+  ["color.on-action", "color.action"],
+  ["color.on-action", "color.action-hover"],
   ["color.danger", "color.surface"],
   ["color.danger", "color.danger-subtle"],
   ["color.on-danger", "color.danger"],
@@ -49,6 +52,9 @@ export const READABLE_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["color.diff-added-text", "color.diff-added"],
   ["color.diff-removed-text", "color.diff-removed"],
 ];
+
+/** The grounds everything stands on; none may be pure white or pure black (ui.md U17). */
+export const GROUNDS: ReadonlyArray<string> = ["color.canvas", "color.surface", "color.surface-sunk"];
 
 type Mode = "light" | "dark";
 
@@ -146,6 +152,27 @@ function checkContrast(byMode: Record<Mode, Map<string, BuiltToken>>): void {
   if (problems.length) fail(problems);
 }
 
+function checkGrounds(byMode: Record<Mode, Map<string, BuiltToken>>): void {
+  const problems: string[] = [];
+  for (const mode of ["light", "dark"] as const) {
+    for (const name of GROUNDS) {
+      const token = byMode[mode].get(name);
+      if (!token) {
+        problems.push(`${mode}: ${name} is listed in GROUNDS but is not a token. Add it, or take it out.`);
+        continue;
+      }
+      const value = token.value.trim().toLowerCase();
+      if (["#fff", "#ffffff", "#000", "#000000", "white", "black"].includes(value)) {
+        problems.push(
+          `${mode}: ${name} is ${token.value}; no ground is pure white or pure black (ui.md U17). ` +
+            "Point it at a tinted step of palette.ink in primitive/color.tokens.json.",
+        );
+      }
+    }
+  }
+  if (problems.length) fail(problems);
+}
+
 function block(selector: string, lines: string[], indent = ""): string {
   return `${indent}${selector} {\n${lines.map((l) => `${indent}  ${l}`).join("\n")}\n${indent}}`;
 }
@@ -197,6 +224,7 @@ const tokens = light.map((t) => {
 });
 checkNames(tokens);
 checkContrast(byMode);
+checkGrounds(byMode);
 
 await mkdir(OUT, { recursive: true });
 await Promise.all([

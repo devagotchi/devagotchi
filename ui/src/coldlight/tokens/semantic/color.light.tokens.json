@@ -7,7 +7,7 @@
       "$description": "The page behind everything."
     },
     "surface": {
-      "$value": "{palette.ink.0}",
+      "$value": "{palette.ink.25}",
       "$description": "A card, panel, dialog or field: anything that sits on the canvas."
     },
     "surface-sunk": {
@@ -15,7 +15,7 @@
       "$description": "An inset area inside a surface: code, a table header, a quiet button on hover."
     },
     "text": {
-      "$value": "{palette.ink.850}",
+      "$value": "{palette.ink.900}",
       "$description": "Body text and headings."
     },
     "text-muted": {
@@ -27,20 +27,32 @@
       "$description": "The line around a surface, field or table cell."
     },
     "accent": {
-      "$value": "{palette.ember.700}",
-      "$description": "The one main action on a screen, links, the selected tab."
+      "$value": "{palette.spring.700}",
+      "$description": "Links, the selected tab, a mark or line that carries the brand: the colour of the brand you can read."
     },
     "on-accent": {
-      "$value": "{palette.ink.0}",
+      "$value": "{palette.spring.200}",
       "$description": "Text and icons on an accent background."
     },
     "accent-subtle": {
-      "$value": "{palette.ember.100}",
+      "$value": "{palette.spring.100}",
       "$description": "A quiet accent background: a selected row, an info notice."
     },
     "accent-hover": {
-      "$value": "{palette.ember.800}",
+      "$value": "{palette.spring.800}",
       "$description": "A solid accent control under the pointer."
+    },
+    "action": {
+      "$value": "{palette.ink.900}",
+      "$description": "The fill of the one main action on a screen (a primary button): ink in light, spring in dark."
+    },
+    "on-action": {
+      "$value": "{palette.spring.200}",
+      "$description": "Text and icons on an action: spring on ink in light, ink on spring in dark."
+    },
+    "action-hover": {
+      "$value": "{palette.ink.700}",
+      "$description": "An action under the pointer."
     },
     "success": {
       "$value": "{palette.mint.700}",
@@ -71,7 +83,7 @@
       "$description": "Failed, refused, revoked, or an action that destroys something."
     },
     "on-danger": {
-      "$value": "{palette.ink.0}",
+      "$value": "{palette.ink.25}",
       "$description": "Text and icons on a danger background."
     },
     "danger-subtle": {
@@ -83,7 +95,7 @@
       "$description": "A solid danger control under the pointer."
     },
     "focus": {
-      "$value": "{palette.ember.700}",
+      "$value": "{palette.spring.700}",
       "$description": "The keyboard focus ring."
     },
     "overlay": {
@@ -107,8 +119,8 @@
       "$description": "The text of a line a change removes."
     },
     "series-1": {
-      "$value": "{palette.ember.700}",
-      "$description": "A chart's first series (ember): the measure the chart is about."
+      "$value": "{palette.spring.600}",
+      "$description": "A chart's first series (spring): the measure the chart is about."
     },
     "series-2": {
       "$value": "{palette.mint.700}",
@@ -131,8 +143,8 @@
       "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
     },
     "text-depth": {
-      "$value": "{palette.ember.200}",
-      "$description": "The warm offset under a heading: flat vector depth for text. Never the only sign of anything."
+      "$value": "{palette.spring.200}",
+      "$description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything."
     }
   }
 }

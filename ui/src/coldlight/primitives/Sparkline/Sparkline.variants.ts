@@ -11,7 +11,7 @@ export const meta = {
       description: "The series' colour, from the chart series. The words say what it is too.",
       default: "accent",
       values: {
-        accent: "The measure the screen is about (ember).",
+        accent: "The measure the screen is about (spring).",
         live: "Something live or growing well (mint).",
         pending: "Something waiting or new (lime).",
         danger: "Failures or refusals (coral).",

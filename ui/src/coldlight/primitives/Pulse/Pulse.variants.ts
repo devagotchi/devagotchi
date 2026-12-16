@@ -12,7 +12,7 @@ export const meta = {
       default: "live",
       values: {
         live: "Online and answering: the mint spark.",
-        accent: "This screen's own live thing: the ember accent.",
+        accent: "This screen's own live thing: the spring accent.",
         pending: "Waiting on someone: the lime glow.",
         danger: "Live but failing: the coral.",
       },

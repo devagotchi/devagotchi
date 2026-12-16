@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Devagotchi: your AI gets your server</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+/* theme: the same in every board (render.py checks it) */
+.light{--bg:#ECF4E2;--surface:#F3F8EB;--raised:#F8FCF2;--soft:#E2EED6;--line:#D0E0C2;--sel:#DDF7BE;--text:#11211A;--muted:#4A5E50;--link:#2B6A12;--focus:#2B6A12;--accent:#4C8A14;--pri:#11211A;--onpri:#CCFC93;--ink:#11211A;--inktext:#CCFC93;--ok:#0A6A46;--okbg:#D2F3E3;--warn:#A3283A;--warnbg:#FADDE2;--bad:#A3283A;--badbg:#FADDE2;--danger:#B02E3F;--ondanger:#FDEFF1;--hi:#3D5108;--hibg:#E6F6BC;--off:#56685B;--offbg:#E0EAD6;--mintline:#13945F;--limeline:#6E8C0C;--coralline:#C9414F;--term:#11211A;--termtext:#E3F2D6;--termmuted:#93AE9B;--w1:rgba(204,252,147,.9);--w2:rgba(104,228,173,.34);--w3:rgba(197,239,93,.32);--dot:rgba(17,33,26,.07);--glass:rgba(246,251,238,.58);--glassline:rgba(17,33,26,.1);--glasshi:rgba(251,255,244,.9);--pulse:rgba(76,138,20,.35);--glow:0 8px 22px -8px rgba(76,138,20,.55);--shadow:0 1px 2px rgba(17,40,25,.06),0 6px 18px rgba(17,40,25,.07);--lift:0 2px 6px rgba(17,40,25,.08),0 22px 44px rgba(17,40,25,.15);--wall:radial-gradient(60% 45% at 80% 8%,rgba(248,255,236,.75),transparent),linear-gradient(160deg,#CCFC93,#68E4AD);--walltext:#11211A}
+.dark{--bg:#0E1D17;--surface:#132620;--raised:#1A3128;--soft:#21392F;--line:#2E4C3E;--sel:#26442C;--text:#E8F7DA;--muted:#A3BFAB;--link:#CCFC93;--focus:#CCFC93;--accent:#CCFC93;--pri:#CCFC93;--onpri:#0E1D17;--ink:#21392F;--inktext:#CCFC93;--ok:#68E4AD;--okbg:#113A2A;--warn:#FF9AA5;--warnbg:#3E1E25;--bad:#FF9AA5;--badbg:#3E1E25;--danger:#E66570;--ondanger:#1C0A0D;--hi:#C5EF5D;--hibg:#29390F;--off:#A3BFAB;--offbg:#21392F;--mintline:#68E4AD;--limeline:#C5EF5D;--coralline:#F08A97;--term:#07120D;--termtext:#E3F2D6;--termmuted:#93AE9B;--w1:rgba(204,252,147,.14);--w2:rgba(104,228,173,.13);--w3:rgba(197,239,93,.08);--dot:rgba(204,252,147,.06);--glass:rgba(26,49,40,.56);--glassline:rgba(204,252,147,.16);--glasshi:rgba(204,252,147,.12);--pulse:rgba(204,252,147,.4);--glow:0 10px 30px -8px rgba(204,252,147,.5);--shadow:0 1px 2px rgba(0,8,4,.45),0 6px 18px rgba(0,8,4,.35);--lift:0 2px 6px rgba(0,8,4,.5),0 22px 44px rgba(0,8,4,.55);--wall:radial-gradient(70% 50% at 78% 4%,rgba(204,252,147,.34),transparent),radial-gradient(60% 50% at 8% 100%,rgba(104,228,173,.24),transparent),#0A1712;--walltext:#E8F7DA}
+.light,.dark{--spring:#CCFC93;--mint:#68E4AD;--lime:#C5EF5D;--coral:#E66570;--onfill:#11211A;--grad:linear-gradient(135deg,#CCFC93,#68E4AD)}
+.app{-webkit-font-smoothing:antialiased}
+.wash{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.5px),radial-gradient(60% 46% at 0% 0%,var(--w1),transparent),radial-gradient(46% 40% at 100% 0%,var(--w2),transparent),radial-gradient(52% 44% at 78% 100%,var(--w3),transparent);background-size:22px 22px,100% 100%,100% 100%,100% 100%;background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid var(--glassline);box-shadow:var(--lift),inset 0 1px 0 var(--glasshi)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--raised)}}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--raised);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.mark{background:var(--grad);color:var(--onfill);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(17,33,26,.1),var(--glow)}
+.tile{display:grid;place-items:center;color:var(--onfill);box-shadow:inset 0 0 0 1px rgba(17,33,26,.1)}
+.pri{background:var(--pri);color:var(--onpri)}
+.only-dark{display:none}.dark .only-dark{display:inline}.dark .only-light{display:none}
+a{color:var(--link)}a:hover{color:var(--text)}
+/* end theme */
+.flow{stroke-dasharray:5 9;animation:flow 1.3s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:var(--lift),0 0 0 0 var(--pulse)}50%{box-shadow:var(--lift),0 0 0 18px transparent}}
+.light .hl{background:linear-gradient(transparent 58%,#CCFC93 58%,#CCFC93 94%,transparent 94%)}
+.dark .hl{color:#CCFC93}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-4deg)}}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.flow,.pulse,.float,.blink{animation:none}}
+.chip{position:absolute;left:0;width:22%;height:48px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font-size:14px;font-weight:600}
+.mach{position:absolute;right:0;width:25%;white-space:nowrap;box-sizing:border-box;padding:10px 12px;background:var(--raised);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}
+.mini{background:var(--raised);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.mono{font-family:'JetBrains Mono',monospace}
+</style>
+</helmet>
+<div class="app wash {{theme}}" style="color: var(--text); font-family: Inter, system-ui, sans-serif; min-height: 1410px; padding-top: 16px; box-sizing: border-box">
+  <header class="glass" style="max-width: 1176px; margin: 0 auto; padding: 10px 12px 10px 16px; border-radius: 16px; box-shadow: var(--shadow), inset 0 1px 0 var(--glasshi); display: flex; align-items: center; gap: 28px; flex-wrap: wrap">
+    <div style="display: flex; align-items: center; gap: 10px"><div class="mark" style="width: 32px; height: 32px; border-radius: 9px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="9.5" cy="11" r="1"></circle><circle cx="14.5" cy="11" r="1"></circle><path d="M9.5 15c1.5 1.2 3.5 1.2 5 0"></path></svg></div><b style="font-size: 17px; letter-spacing: -0.02em">Devagotchi</b></div>
+    <nav aria-label="Site" style="display: flex; gap: 22px; font-size: 14px; font-weight: 500; flex-wrap: wrap"><a href="#how" style="color: var(--muted); text-decoration: none">How it works</a><a href="#" style="color: var(--muted); text-decoration: none">Compared</a><a href="#" style="color: var(--muted); text-decoration: none">Self-host</a><a href="#" style="color: var(--muted); text-decoration: none">Pricing</a></nav>
+    <div style="margin-left: auto; display: flex; gap: 10px"><a href="#" style="height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--text)">Sign in</a><a href="#" style="height: 40px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 10px; background: var(--pri); color: var(--onpri); font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: var(--shadow)">Get started free</a></div>
+  </header>
+  <section style="max-width: 1240px; margin: 0 auto; padding: 40px 32px 56px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+    <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <span class="glass" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; border-radius: 20px; padding: 5px 12px; box-shadow: var(--shadow), inset 0 1px 0 var(--glasshi)"><span style="width: 7px; height: 7px; border-radius: 4px; background: var(--mintline)"></span>Works with Claude, ChatGPT, Codex, Cursor and Grok</span>
+      <h1 style="margin: 0; font-size: 60px; line-height: 1.02; font-weight: 800; letter-spacing: -0.045em">Your AI gets<br><span class="hl">your server.</span></h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 520px">Add one address to your AI app. Your servers, PCs and devspaces come online with one pasted line, and your AI works on them: commands, files, long jobs. Anything it cannot undo, it asks you first, on your phone.</p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="#" style="height: 52px; padding: 0 22px; display: inline-flex; align-items: center; border-radius: 12px; background: var(--pri); color: var(--onpri); font-size: 16px; font-weight: 700; text-decoration: none; box-shadow: var(--lift), var(--glow)">Connect your AI, free</a><a href="#how" style="height: 52px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); color: var(--text); font-size: 16px; font-weight: 600; text-decoration: none; box-shadow: var(--shadow)">See it work</a></div>
+      <div style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted)"><span>No sign-up form</span><span>·</span><span>No open ports</span><span>·</span><span>Every call on the record</span></div>
+    </div>
+    <div style="flex: 1 1 560px; min-width: 0; position: relative; aspect-ratio: 680 / 520; max-width: 680px">
+      <div style="position: absolute; left: 30%; top: 22%; width: 40%; height: 56%; border-radius: 50%; background: radial-gradient(closest-side, var(--w1), transparent)"></div>
+      <svg aria-hidden="true" viewBox="0 0 680 520" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" fill="none" stroke-width="2">
+        <g stroke="var(--accent)" class="flow"><path d="M150 74 C 205 74, 215 260, 262 260" vector-effect="non-scaling-stroke"></path><path d="M150 160 C 205 160, 215 260, 262 260" vector-effect="non-scaling-stroke"></path><path d="M150 260 L 262 260" vector-effect="non-scaling-stroke"></path><path d="M150 360 C 205 360, 215 260, 262 260" vector-effect="non-scaling-stroke"></path><path d="M150 446 C 205 446, 215 260, 262 260" vector-effect="non-scaling-stroke"></path></g>
+        <g stroke="var(--mintline)" class="flow"><path d="M418 260 C 470 260, 465 64, 510 64" vector-effect="non-scaling-stroke"></path><path d="M418 260 C 470 260, 465 192, 510 192" vector-effect="non-scaling-stroke"></path><path d="M418 260 C 470 260, 465 320, 510 320" vector-effect="non-scaling-stroke"></path><path d="M418 260 C 470 260, 465 448, 510 448" vector-effect="non-scaling-stroke"></path></g>
+      </svg>
+      <div class="chip" style="top: 9.6%"><span class="tile" style="width: 26px; height: 26px; border-radius: 8px; background: var(--spring); font-size: 12px; font-weight: 800">C</span>Claude</div>
+      <div class="chip" style="top: 26.2%"><span class="tile" style="width: 26px; height: 26px; border-radius: 8px; background: var(--mint); font-size: 12px; font-weight: 800">G</span>ChatGPT</div>
+      <div class="chip" style="top: 45.4%"><span class="tile" style="width: 26px; height: 26px; border-radius: 8px; background: var(--lime); font-size: 11px; font-weight: 800">Cx</span>Codex</div>
+      <div class="chip" style="top: 64.6%"><span class="tile" style="width: 26px; height: 26px; border-radius: 8px; background: var(--onfill); color: var(--spring); font-size: 11px; font-weight: 800">Cu</span>Cursor</div>
+      <div class="chip" style="top: 81.2%"><span class="tile" style="width: 26px; height: 26px; border-radius: 8px; background: var(--coral); font-size: 11px; font-weight: 800">Gk</span>Grok</div>
+      <div class="pulse glass" style="position: absolute; left: 38.5%; top: 31%; width: 23%; height: 38%; box-sizing: border-box; border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center">
+        <div class="mark" style="width: 46px; height: 46px; border-radius: 13px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="5"></rect><circle cx="9.5" cy="11" r="1"></circle><circle cx="14.5" cy="11" r="1"></circle><path d="M9.5 15c1.5 1.2 3.5 1.2 5 0"></path></svg></div>
+        <div style="font-size: 14px; font-weight: 700">Your hub</div>
+        <div class="mono" style="font-size: 10.5px; color: var(--muted); background: var(--soft); border-radius: 6px; padding: 2px 6px">app.devagotchi.com/mcp</div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; font-size: 10.5px; font-weight: 600; color: var(--muted)"><span>passkeys</span>·<span>approvals</span>·<span>audit</span></div>
+      </div>
+      <div class="mach" style="top: 6%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect x="5" y="4" width="24" height="8" rx="2.5" fill="var(--mint)"></rect><rect x="5" y="13" width="24" height="8" rx="2.5" fill="var(--mint)"></rect><rect x="5" y="22" width="24" height="8" rx="2.5" fill="var(--spring)"></rect><circle cx="10" cy="8" r="1.6" fill="var(--onfill)"></circle><circle cx="10" cy="17" r="1.6" fill="var(--onfill)"></circle><circle cx="10" cy="26" r="1.6" fill="var(--onfill)"></circle><path d="M15 8h9M15 17h9M15 26h9" stroke="var(--onfill)" stroke-width="1.5" stroke-linecap="round" opacity=".45"></path></svg><div><div style="font-size: 13px; font-weight: 700">server</div><div style="font-size: 11px; color: var(--muted)">Linux · dials out</div></div></div>
+      <div class="mach" style="top: 30.5%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="5" width="28" height="19" rx="3" fill="var(--text)"></rect><rect x="5.5" y="7.5" width="23" height="14" rx="1.5" fill="var(--spring)"></rect><path d="M13 24h8v4h-8z" fill="var(--text)"></path><rect x="9" y="27.5" width="16" height="2.5" rx="1.25" fill="var(--text)"></rect></svg><div><div style="font-size: 13px; font-weight: 700">home PC</div><div style="font-size: 11px; color: var(--muted)">Windows · dials out</div></div></div>
+      <div class="mach" style="top: 55%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><rect x="6" y="7" width="22" height="16" rx="2.5" fill="var(--text)"></rect><rect x="8.5" y="9.5" width="17" height="11" rx="1" fill="var(--mint)"></rect><path d="M2 24.5h30l-2.5 4h-25z" fill="var(--text)"></path></svg><div><div style="font-size: 13px; font-weight: 700">laptop</div><div style="font-size: 11px; color: var(--muted)">macOS · dials out</div></div></div>
+      <div class="mach" style="top: 79.5%"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34"><path d="M10 26h15a6 6 0 0 0 0-12 8 8 0 0 0-15-2 6 6 0 0 0 0 14z" fill="var(--lime)"></path><path d="M13.5 19.5l2.5 2.5 5-5" fill="none" stroke="var(--onfill)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><div><div style="font-size: 13px; font-weight: 700">devspace</div><div style="font-size: 11px; color: var(--muted)">Cloud · dials out</div></div></div>
+      <div class="mono" style="position: absolute; left: 30%; top: -7%; width: 44%; box-sizing: border-box; background: var(--term); color: var(--termtext); border: 1px solid var(--glassline); border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.6; box-shadow: var(--lift)"><span style="color: var(--lime)">$</span> df -h /<br><span style="color: #F08A97">97% full</span> · /var/log/app 31 GB<span class="blink" style="display: inline-block; width: 7px; height: 13px; background: var(--termtext); margin-left: 4px; vertical-align: -2px"></span></div>
+      <div class="float" style="position: absolute; left: 40%; top: 70%; width: 27%; box-sizing: border-box; background: var(--onfill); border: 1px solid var(--glassline); border-radius: 24px; padding: 6px; box-shadow: var(--lift); transform: rotate(-4deg)">
+        <div style="border-radius: 19px; padding: 9px 8px 8px; background: var(--wall)">
+          <div class="glass" style="border-radius: 13px; padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 5px; color: var(--text)">
+            <div style="font-size: 10px; font-weight: 800; color: var(--bad); letter-spacing: .04em; text-transform: uppercase">Approval needed</div>
+            <div style="font-size: 12.5px; font-weight: 600; line-height: 1.35">Delete logs older than 30 days on server?</div>
+            <div style="display: flex; gap: 6px"><span class="pri" style="flex: 1; text-align: center; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 6px 0">Approve</span><span style="flex: 1; text-align: center; font-size: 12px; font-weight: 600; background: var(--soft); border-radius: 8px; padding: 6px 0">Deny</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="how" style="max-width: 1240px; margin: 0 auto; padding: 24px 32px 80px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
+      <div style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--link)">How it works</div>
+      <h2 style="margin: 0; font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.035em">Five steps.<br>The first three take a minute.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="mini"><div style="font-size: 11px; color: var(--muted)">Claude · Settings · Connectors</div><div style="font-size: 13px; font-weight: 700">Add custom connector</div><div class="mono" style="font-size: 10px; border: 1px solid var(--focus); border-radius: 8px; padding: 7px 8px; background: var(--surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">app.devagotchi.com/mcp</div><span class="pri" style="align-self: flex-start; font-size: 12px; font-weight: 700; border-radius: 7px; padding: 5px 12px">Add</span></div>
+        <div><b style="font-size: 16px">1. Connect</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Add one address to your AI app.</div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="mini"><div class="mono" style="font-size: 10.5px; color: var(--muted)">app.devagotchi.com/oauth/authorize</div><div style="font-size: 14px; font-weight: 700">Connect Claude?</div><div style="font-size: 12px; color: var(--muted); line-height: 1.4">Your account is made now. No form.</div><span class="pri" style="align-self: flex-start; font-size: 12px; font-weight: 700; border-radius: 7px; padding: 5px 12px">Connect</span></div>
+        <div><b style="font-size: 16px">2. Approve</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Approve it once, and your AI is connected.</div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="mini" style="background: var(--term); color: var(--termtext)"><div class="mono" style="font-size: 11px; line-height: 1.6; word-break: break-all"><span style="color: var(--lime)">$</span> curl -fsSL https://app.devagotchi.com/join/dvg-3f9a… | sh</div><div class="mono" style="font-size: 11px; color: var(--termmuted)">installing…</div><div class="mono" style="font-size: 11px; color: var(--mint)">✓ server is linked to your hub</div></div>
+        <div><b style="font-size: 16px">3. Add a machine</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Your AI hands you one line. Paste it, and the machine is online.</div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="mini"><div style="align-self: flex-end; font-size: 12px; background: var(--grad); color: var(--onfill); border-radius: 10px 10px 3px 10px; padding: 5px 9px">Why is the site slow?</div><div class="mono" style="align-self: flex-start; font-size: 11px; background: var(--soft); border-radius: 6px; padding: 3px 7px">run · df -h /</div><div style="font-size: 12px; line-height: 1.4">The disk is <b>97% full</b>. Old logs take 31 GB.</div></div>
+        <div><b style="font-size: 16px">4. Work</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Commands, files, and long jobs that keep running when the chat ends.</div></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="mini" style="align-items: center"><div style="width: 140px; background: var(--onfill); border: 1px solid var(--glassline); border-radius: 18px; padding: 5px; box-shadow: var(--lift); transform: rotate(-3deg)"><div style="background: var(--wall); border-radius: 14px; padding: 8px 6px 6px"><div class="glass" style="border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 5px; color: var(--text)"><div style="font-size: 10px; font-weight: 800; letter-spacing: .04em; color: var(--bad)">APPROVE?</div><div style="font-size: 11.5px; font-weight: 600; line-height: 1.3">Delete old logs on server</div><div class="pri" style="font-size: 11px; font-weight: 700; border-radius: 6px; text-align: center; padding: 5px 0">Approve</div></div></div></div></div>
+        <div><b style="font-size: 16px">5. You decide</b><div style="font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px">Before anything it cannot undo, it asks. You approve on your phone.</div></div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px">
+      <div style="background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 8px"><div class="tile" style="width: 38px; height: 38px; border-radius: 11px; background: var(--mint)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></div><b style="font-size: 17px">No open ports</b><div style="font-size: 14px; color: var(--muted); line-height: 1.5">Each machine dials out to your hub. Nothing on it listens on the network.</div></div>
+      <div style="background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 8px"><div class="tile" style="width: 38px; height: 38px; border-radius: 11px; background: var(--spring)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"></path></svg></div><b style="font-size: 17px">Every call on the record</b><div style="font-size: 14px; color: var(--muted); line-height: 1.5">Which AI did what, on which machine, and what came back.</div></div>
+      <div style="background: var(--raised); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 8px"><div class="tile" style="width: 38px; height: 38px; border-radius: 11px; background: var(--lime)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg></div><b style="font-size: 17px">Windows, macOS, Linux</b><div style="font-size: 14px; color: var(--muted); line-height: 1.5">Servers, home PCs, laptops and devspaces, side by side in one place.</div></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1410}}'>
+class Component extends DCLogic {
+renderVals() {
+return { theme: (this.props.dark ?? false) ? 'dark' : 'light' };
+}
+}
+</script>
+</body>
+</html>

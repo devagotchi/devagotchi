@@ -1,17 +1,9 @@
 name: security
 
 on:
-  # Until alpha (operator, 2026-11-24): a pull request is checked only when it changes the
-  # dependency graph or this policy. An advisory published against an untouched crate shows
-  # up on main and in the weekly run, and is fixed on main, instead of failing every PR.
-  pull_request:
-    paths:
-      - Cargo.lock
-      - "**/Cargo.toml"
-      - deny.toml
-      - .github/workflows/security.yml
-  push:
-    branches: [main]
+  # Until a real release (operator, 2026-12-16): weekly and by hand only. An advisory is
+  # fixed on main when the weekly run shows it, not on every pull request or push.
+  workflow_dispatch:
   schedule:
     - cron: "17 6 * * 1"   # weekly: the advisory database moves without us
 

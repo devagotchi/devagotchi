@@ -11,7 +11,7 @@ export const meta = {
       description: "How the bars are coloured.",
       default: "series",
       values: {
-        series: "Each bar the next chart colour: ember, mint, lime, coral.",
+        series: "Each bar the next chart colour: spring, mint, lime, coral.",
         accent: "Every bar in the accent: one measure, ranked.",
       },
     },

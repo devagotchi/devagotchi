@@ -50,3 +50,4 @@ Active: [Identity: one Shippin ID for every app, and every app its own sign-in](
 [The authoring framework: one canonical shape, checked, scaffolded and mapped](authoring-framework.md);
 [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](tenancy-to-cloud.md).
 Broader product delivery remains in the [canonical release plan](../../../docs/implementation-and-release-plan.md).
+- [components.md](components.md): components first. One shell, one tested component set (Bits UI behaviour, ColdLight's look, maintained libraries for charts, code, terminal, markdown, forms and passkeys), every screen and chat card built from them, each checked by screenshots (proposed 2026-12-15).

@@ -56,7 +56,7 @@
           "description": "How the bars are coloured.",
           "default": "series",
           "values": {
-            "series": "Each bar the next chart colour: ember, mint, lime, coral.",
+            "series": "Each bar the next chart colour: spring, mint, lime, coral.",
             "accent": "Every bar in the accent: one measure, ranked."
           }
         }
@@ -778,7 +778,7 @@
           "default": "live",
           "values": {
             "live": "Online and answering: the mint spark.",
-            "accent": "This screen's own live thing: the ember accent.",
+            "accent": "This screen's own live thing: the spring accent.",
             "pending": "Waiting on someone: the lime glow.",
             "danger": "Live but failing: the coral."
           }
@@ -920,7 +920,7 @@
           "description": "The series' colour, from the chart series. The words say what it is too.",
           "default": "accent",
           "values": {
-            "accent": "The measure the screen is about (ember).",
+            "accent": "The measure the screen is about (spring).",
             "live": "Something live or growing well (mint).",
             "pending": "Something waiting or new (lime).",
             "danger": "Failures or refusals (coral)."
@@ -1803,8 +1803,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The page behind everything.",
-      "value": "#fbf8f5",
-      "dark": "#14100e"
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
     },
     {
       "name": "color.surface",
@@ -1812,8 +1812,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "A card, panel, dialog or field: anything that sits on the canvas.",
-      "value": "#ffffff",
-      "dark": "#1f1915"
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
     },
     {
       "name": "color.surface-sunk",
@@ -1821,8 +1821,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "An inset area inside a surface: code, a table header, a quiet button on hover.",
-      "value": "#f4efea",
-      "dark": "#1a1512"
+      "value": "#e2eed6",
+      "dark": "#132620"
     },
     {
       "name": "color.text",
@@ -1830,8 +1830,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Body text and headings.",
-      "value": "#211a16",
-      "dark": "#efe8e2"
+      "value": "#11211a",
+      "dark": "#ecf4e2"
     },
     {
       "name": "color.text-muted",
@@ -1839,8 +1839,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Secondary text: hints, captions, timestamps.",
-      "value": "#6a5d54",
-      "dark": "#a99c92"
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
     },
     {
       "name": "color.border",
@@ -1848,17 +1848,17 @@
       "layer": "semantic",
       "type": "color",
       "description": "The line around a surface, field or table cell.",
-      "value": "#e3dad2",
-      "dark": "#3a312b"
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
     },
     {
       "name": "color.accent",
       "css": "--cl-color-accent",
       "layer": "semantic",
       "type": "color",
-      "description": "The one main action on a screen, links, the selected tab.",
-      "value": "#a8370b",
-      "dark": "#cf9179"
+      "description": "Links, the selected tab, a mark or line that carries the brand: the colour of the brand you can read.",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
     },
     {
       "name": "color.on-accent",
@@ -1866,8 +1866,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Text and icons on an accent background.",
-      "value": "#ffffff",
-      "dark": "#14100e"
+      "value": "#ccfc93",
+      "dark": "#0e1d17"
     },
     {
       "name": "color.accent-subtle",
@@ -1875,8 +1875,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "A quiet accent background: a selected row, an info notice.",
-      "value": "#f5e7e2",
-      "dark": "#2f0f03"
+      "value": "#ddf7be",
+      "dark": "#2a4420"
     },
     {
       "name": "color.accent-hover",
@@ -1884,8 +1884,35 @@
       "layer": "semantic",
       "type": "color",
       "description": "A solid accent control under the pointer.",
-      "value": "#7e2908",
-      "dark": "#e7c7bb"
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "color.action",
+      "css": "--cl-color-action",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The fill of the one main action on a screen (a primary button): ink in light, spring in dark.",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "color.on-action",
+      "css": "--cl-color-on-action",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Text and icons on an action: spring on ink in light, ink on spring in dark.",
+      "value": "#ccfc93",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "color.action-hover",
+      "css": "--cl-color-action-hover",
+      "layer": "semantic",
+      "type": "color",
+      "description": "An action under the pointer.",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
     },
     {
       "name": "color.success",
@@ -1948,7 +1975,7 @@
       "type": "color",
       "description": "Failed, refused, revoked, or an action that destroys something.",
       "value": "#9c454c",
-      "dark": "#e66570"
+      "dark": "#eb848d"
     },
     {
       "name": "color.on-danger",
@@ -1956,8 +1983,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "Text and icons on a danger background.",
-      "value": "#ffffff",
-      "dark": "#14100e"
+      "value": "#f8fcf2",
+      "dark": "#0e1d17"
     },
     {
       "name": "color.danger-subtle",
@@ -1975,7 +2002,7 @@
       "type": "color",
       "description": "A solid danger control under the pointer.",
       "value": "#733238",
-      "dark": "#eb848d"
+      "dark": "#f4babf"
     },
     {
       "name": "color.focus",
@@ -1983,8 +2010,8 @@
       "layer": "semantic",
       "type": "color",
       "description": "The keyboard focus ring.",
-      "value": "#a8370b",
-      "dark": "#68e4ad"
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
     },
     {
       "name": "color.overlay",
@@ -2036,9 +2063,9 @@
       "css": "--cl-color-series-1",
       "layer": "semantic",
       "type": "color",
-      "description": "A chart's first series (ember): the measure the chart is about.",
-      "value": "#a8370b",
-      "dark": "#cf9179"
+      "description": "A chart's first series (spring): the measure the chart is about.",
+      "value": "#4c8a14",
+      "dark": "#ccfc93"
     },
     {
       "name": "color.series-2",
@@ -2088,9 +2115,9 @@
       "css": "--cl-color-text-depth",
       "layer": "semantic",
       "type": "color",
-      "description": "The warm offset under a heading: flat vector depth for text. Never the only sign of anything.",
-      "value": "#e7c7bb",
-      "dark": "#2f0f03"
+      "description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything.",
+      "value": "#ccfc93",
+      "dark": "#15260f"
     },
     {
       "name": "elevation.raised",
@@ -2098,7 +2125,7 @@
       "layer": "composite",
       "type": "shadow",
       "description": "A card that sits slightly above the canvas.",
-      "value": "0rem 0.0625rem 0.1875rem 0rem rgba(20, 16, 14, 0.08)"
+      "value": "0rem 0.0625rem 0.1875rem 0rem rgba(17, 40, 25, 0.08)"
     },
     {
       "name": "elevation.rest",
@@ -2106,7 +2133,7 @@
       "layer": "composite",
       "type": "shadow",
       "description": "Flat vector depth: the solid band under a button at rest, as if it stood on the page.",
-      "value": "0rem 0.125rem 0rem 0rem rgba(20, 16, 14, 0.14)"
+      "value": "0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)"
     },
     {
       "name": "elevation.lift",
@@ -2114,7 +2141,7 @@
       "layer": "composite",
       "type": "shadow",
       "description": "The same band, deeper, while a pointer is over the button: it rises to meet it. Pressed, it has none.",
-      "value": "0rem 0.25rem 0rem 0rem rgba(20, 16, 14, 0.14)"
+      "value": "0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14)"
     },
     {
       "name": "elevation.overlay",
@@ -2122,7 +2149,7 @@
       "layer": "composite",
       "type": "shadow",
       "description": "A dialog or popover over the page.",
-      "value": "0rem 0.75rem 2rem 0rem rgba(20, 16, 14, 0.22)"
+      "value": "0rem 0.75rem 2rem 0rem rgba(17, 40, 25, 0.22)"
     },
     {
       "name": "focus.width",

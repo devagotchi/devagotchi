@@ -6,31 +6,40 @@
       "$value": "{palette.ink.950}"
     },
     "surface": {
-      "$value": "{palette.ink.875}"
+      "$value": "{palette.ink.800}"
     },
     "surface-sunk": {
-      "$value": "{palette.ink.900}"
+      "$value": "{palette.ink.850}"
     },
     "text": {
-      "$value": "{palette.ink.100}"
+      "$value": "{palette.ink.50}"
     },
     "text-muted": {
       "$value": "{palette.ink.400}"
     },
     "border": {
-      "$value": "{palette.ink.800}"
+      "$value": "{palette.ink.700}"
     },
     "accent": {
-      "$value": "{palette.ember.300}"
+      "$value": "{palette.spring.200}"
     },
     "on-accent": {
       "$value": "{palette.ink.950}"
     },
     "accent-subtle": {
-      "$value": "{palette.ember.950}"
+      "$value": "{palette.spring.900}"
     },
     "accent-hover": {
-      "$value": "{palette.ember.200}"
+      "$value": "{palette.spring.100}"
+    },
+    "action": {
+      "$value": "{palette.spring.200}"
+    },
+    "on-action": {
+      "$value": "{palette.ink.950}"
+    },
+    "action-hover": {
+      "$value": "{palette.spring.100}"
     },
     "success": {
       "$value": "{palette.mint.300}"
@@ -51,7 +60,7 @@
       "$value": "{palette.lime.950}"
     },
     "danger": {
-      "$value": "{palette.coral.400}"
+      "$value": "{palette.coral.300}"
     },
     "on-danger": {
       "$value": "{palette.ink.950}"
@@ -60,10 +69,10 @@
       "$value": "{palette.coral.950}"
     },
     "danger-hover": {
-      "$value": "{palette.coral.300}"
+      "$value": "{palette.coral.200}"
     },
     "focus": {
-      "$value": "{palette.mint.300}"
+      "$value": "{palette.spring.200}"
     },
     "overlay": {
       "$value": "{palette.veil.dark}"
@@ -81,8 +90,8 @@
       "$value": "{palette.coral.200}"
     },
     "series-1": {
-      "$value": "{palette.ember.300}",
-      "$description": "A chart's first series (ember): the measure the chart is about."
+      "$value": "{palette.spring.200}",
+      "$description": "A chart's first series (spring): the measure the chart is about."
     },
     "series-2": {
       "$value": "{palette.mint.300}",
@@ -105,7 +114,7 @@
       "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
     },
     "text-depth": {
-      "$value": "{palette.ember.950}",
+      "$value": "{palette.spring.950}",
       "$description": "The deep offset under a heading on the dark canvas: flat vector depth for text."
     }
   }
