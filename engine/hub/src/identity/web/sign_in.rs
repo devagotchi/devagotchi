@@ -220,7 +220,8 @@ async fn answer(
             Some(("/auth/login", "Sign in")),
         );
     }
-    let return_to = safe_return_to(form.return_to.as_deref().unwrap_or("/account")).to_string();
+    let return_to =
+        safe_return_to(form.return_to.as_deref().unwrap_or(crate::web::ROOT)).to_string();
     let done = match tab {
         Tab::In => {
             hub.accounts()

@@ -3,9 +3,11 @@
 //! shell's own: `/`, sign in and out, the account page, `/api/v1/me` (a bearer token works too,
 //! for scripts and AI clients), the stylesheet and a workflow's link (`/go/<token>`).
 use super::{
+    ROOT,
+    hosts::Part,
     pages::{self, Viewer},
     safe_return_to,
-    ui_build::landing,
+    ui_build::{landing, landing_for},
 };
 use crate::{
     AppState,
@@ -20,7 +22,7 @@ use crate::{
 };
 use axum::{
     Router,
-    extract::{Query, State},
+    extract::{Extension, Query, State},
     http::{HeaderMap, HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
@@ -177,32 +179,49 @@ async fn nomen_who(state: &AppState, web: &WebLogin, headers: &HeaderMap) -> Who
 
 /// `/`: the landing page. A hub that can be claimed offers only the claim; otherwise it says
 /// what the site's product is and where AIs connect, and offers one Sign in instead of
-/// sending a stranger straight to an identity provider. Signed in: [`landing`].
-async fn root(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let public_url = state.hub.config.public_url.clone();
-    let mcp = state.hub.config.mcp_endpoint();
-    if let Some(hub) = &state.passkeys
-        && state.hub.config.hosting().takes_strangers()
-    {
-        // A hosted hub is never claimed: its page gets people started.
-        return if hub.signed_in(&headers).await {
-            see_other(landing(&state), &[])
-        } else {
-            pages::home(pages::Front::Hosted, &public_url, &mcp)
-        };
-    }
+/// sending a stranger straight to an identity provider. Signed in, each person goes to their
+/// own place ([`landing_for`], launch 1.4). With hosts of its own (`hosts`), the landing page
+/// is the site's: a visitor on the app's host is sent there, and a person signed in on the
+/// site to the app.
+async fn root(
+    State(state): State<AppState>,
+    on: Option<Extension<Part>>,
+    headers: HeaderMap,
+) -> Response {
+    let config = &state.hub.config;
+    let on = on.map(|Extension(part)| part);
+    let front = |page: pages::Front| match on {
+        Some(Part::App) => see_other(&format!("{}{ROOT}", config.site_url()), &[]),
+        _ => pages::home(page, &config.public_url, &config.mcp_endpoint()),
+    };
+    let arrive = |path: &str| match on {
+        Some(part) if part != Part::App => {
+            let app = config.public_url.trim_end_matches('/');
+            see_other(&format!("{app}{path}"), &[])
+        }
+        _ => see_other(path, &[]),
+    };
     if let Some(hub) = &state.passkeys {
-        return match hub.claimable().await {
-            Ok(true) => pages::home(pages::Front::Unclaimed, &public_url, &mcp),
-            Ok(false) if signed_in(&state, &headers).await => see_other(landing(&state), &[]),
-            Ok(false) => pages::home(pages::Front::Passkeys, &public_url, &mcp),
+        // A hosted hub is never claimed: its page gets people started.
+        let hosted = config.hosting().takes_strangers();
+        if !hosted {
+            match hub.claimable().await {
+                Ok(true) => return front(pages::Front::Unclaimed),
+                Ok(false) => {}
+                Err(()) => return unavailable(),
+            }
+        }
+        return match hub.who(&headers).await {
+            Ok(Some(subject)) => arrive(landing_for(&state, &subject.id)),
+            Ok(None) if hosted => front(pages::Front::Hosted),
+            Ok(None) => front(pages::Front::Passkeys),
             Err(()) => unavailable(),
         };
     }
     if signed_in(&state, &headers).await {
-        see_other(landing(&state), &[])
+        arrive(landing(&state))
     } else if state.web.is_some() {
-        pages::home(pages::Front::Nomen, &public_url, &mcp)
+        front(pages::Front::Nomen)
     } else {
         see_other("/docs", &[])
     }
@@ -220,7 +239,7 @@ async fn login(
         .clone()
         .filter(|_| state.hub.config.hosting().takes_strangers())
     {
-        let return_to = safe_return_to(query.return_to.as_deref().unwrap_or("/account"));
+        let return_to = safe_return_to(query.return_to.as_deref().unwrap_or(ROOT));
         if hub.signed_in(&headers).await {
             return see_other(return_to, &[]);
         }
@@ -237,7 +256,7 @@ async fn login(
     let Some(web) = state.web.clone() else {
         return not_set_up();
     };
-    let (login_state, url) = web.begin(query.return_to.as_deref().unwrap_or("/account"));
+    let (login_state, url) = web.begin(query.return_to.as_deref().unwrap_or(ROOT));
     let cookie = web.cookie(
         web.login_cookie(),
         &login_state,

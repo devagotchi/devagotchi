@@ -77,7 +77,7 @@ pub(crate) async fn start(
             StatusCode::TOO_MANY_REQUESTS,
             "Too many new accounts",
             "Too many accounts were made from your network in the last hour. Try again later, or sign in to the account you made.",
-            Some(("/auth/login?return_to=/account", "Sign in")),
+            Some(("/auth/login", "Sign in")),
         )),
         Ok(Err(error)) if error.code == "capacity" => Err(pages::message(
             StatusCode::SERVICE_UNAVAILABLE,

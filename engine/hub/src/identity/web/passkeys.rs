@@ -1077,7 +1077,7 @@ pub async fn sign_in(
             if account.owner {
                 hub.learn_owner(&account.id);
             }
-            let next = safe_return_to(input.return_to.as_deref().unwrap_or("/account"));
+            let next = safe_return_to(input.return_to.as_deref().unwrap_or(crate::web::ROOT));
             hub.signed_in_to(&token, next)
         }
         Ok(Err(error)) => match error.code.as_str() {
@@ -1119,7 +1119,7 @@ pub async fn login(
     headers: HeaderMap,
     Query(query): Query<crate::web::routes::LoginQuery>,
 ) -> Response {
-    let return_to = query.return_to.as_deref().unwrap_or("/account");
+    let return_to = query.return_to.as_deref().unwrap_or(crate::web::ROOT);
     match &state.passkeys {
         Some(hub) if hub.signed_in(&headers).await => {
             crate::web::routes::see_other(safe_return_to(return_to), &[])

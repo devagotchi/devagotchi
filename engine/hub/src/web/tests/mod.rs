@@ -802,11 +802,11 @@ async fn every_page_says_whether_you_are_signed_in_with_one_tap_in_or_out() {
     );
     assert!(!docs.contains("Sign out"));
 
-    // Signed in: `/` is your machines, and every page has Approvals, Machines and Sign out.
+    // Signed in: `/` is your Home, and every page has Approvals, Machines and Sign out.
     let session = w.sign_in("tok-owner").await;
     let home = w.get("/", Some(&session)).await;
     assert_eq!(home.status(), StatusCode::SEE_OTHER);
-    assert_eq!(location(&home), "/account");
+    assert_eq!(location(&home), "/home");
     let framed = w
         .get("/approvals", Some(&session))
         .await
@@ -980,4 +980,5 @@ async fn a_new_board_says_how_to_start_and_one_tap_tests_the_phone() {
 
 mod first_connect;
 mod hosts;
+mod landing;
 mod naming;

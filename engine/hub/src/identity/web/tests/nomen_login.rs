@@ -292,7 +292,7 @@ async fn sessions_end_with_the_token_and_return_paths_stay_on_the_hub() {
         .await;
     assert_eq!(
         location(&back),
-        "/account",
+        "/",
         "only a path on this hub is a return target"
     );
     let session = cookie_pair(&set_cookie(&back, "dg_session").unwrap());
@@ -314,11 +314,11 @@ async fn return_paths_cookies_dates_and_escaping() {
     for (asked, kept) in [
         ("/account", "/account"),
         ("/account?tab=machines", "/account?tab=machines"),
-        ("//evil.example", "/account"),
-        ("https://evil.example", "/account"),
-        ("/\\evil.example", "/account"),
-        ("/a\"><script>", "/account"),
-        ("", "/account"),
+        ("//evil.example", "/"),
+        ("https://evil.example", "/"),
+        ("/\\evil.example", "/"),
+        ("/a\"><script>", "/"),
+        ("", "/"),
     ] {
         assert_eq!(safe_return_to(asked), kept, "{asked}");
     }

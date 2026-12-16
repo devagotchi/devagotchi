@@ -363,6 +363,49 @@ async fn an_ai_app_connects_through_sign_in_to_the_mcp_host() {
     assert_eq!(session["signed_in"], true, "{session}");
 }
 
+/// The landing page is the site's (commercial-launch 1.4): a visitor on the app's host is sent
+/// there, and a person signed in on the site goes to their own place on the app's host.
+#[tokio::test]
+async fn the_landing_page_is_the_sites_and_a_person_signed_in_goes_to_the_app() {
+    let Some((hub, port)) = hub().await else {
+        return;
+    };
+    let host = |name: &str| format!("{name}:{port}");
+    let site = at("example.localhost", &port);
+    let app = at("app.example.localhost", &port);
+
+    // A visitor on the app's host is sent to the site, which has the landing page.
+    let visitor = get(&hub, &host("app.example.localhost"), "/").await;
+    assert_eq!(visitor.status(), StatusCode::SEE_OTHER);
+    assert_eq!(location(&visitor), format!("{site}/"));
+    let landing = get(&hub, &host("example.localhost"), "/").await;
+    assert_eq!(landing.status(), StatusCode::OK);
+
+    // A customer signed in goes from the site to their Home on the app's host.
+    let account = hub
+        .accounts
+        .sign_up_password("customer@example.com", "a long enough password")
+        .await
+        .unwrap();
+    let cookie = format!(
+        "dg_session={}",
+        hub.accounts.open_session(&account.id, None).await.unwrap()
+    );
+    let signed_in = |on: &str| {
+        hub.http
+            .get(format!("{}/", hub.url))
+            .header(header::HOST, host(on))
+            .header(header::COOKIE, &cookie)
+            .send()
+    };
+    let from_site = signed_in("example.localhost").await.unwrap();
+    assert_eq!(from_site.status(), StatusCode::SEE_OTHER);
+    assert_eq!(location(&from_site), format!("{app}/home"));
+    let on_app = signed_in("app.example.localhost").await.unwrap();
+    assert_eq!(on_app.status(), StatusCode::SEE_OTHER);
+    assert_eq!(location(&on_app), "/home");
+}
+
 /// The sign-in form on sign-in's host posts to it from its own page, whether or not the browser
 /// sends `Sec-Fetch-Site`: its origin is one of the hub's. Another site's form is refused.
 #[tokio::test]

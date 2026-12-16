@@ -43,7 +43,7 @@ fn decided() -> Response {
         StatusCode::OK,
         "This hub has an owner",
         "Its owner is decided already. If that is you, sign in with a configured provider, local password or passkey; on the hub's host, devagotchi hub owner issues a setup link.",
-        Some(("/auth/login?return_to=/account", "Sign in")),
+        Some(("/auth/login", "Sign in")),
     )
 }
 

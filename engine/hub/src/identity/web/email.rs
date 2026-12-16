@@ -359,7 +359,8 @@ pub async fn ask(
             return crate::web::routes::unavailable();
         }
     };
-    let return_to = safe_return_to(form.return_to.as_deref().unwrap_or("/account")).to_string();
+    let return_to =
+        safe_return_to(form.return_to.as_deref().unwrap_or(crate::web::ROOT)).to_string();
     let link = format!(
         "{}/auth/email?return_to={}#{token}",
         hub.public_url(),
@@ -400,7 +401,7 @@ pub async fn page(
             None,
         );
     }
-    let return_to = safe_return_to(opened.return_to.as_deref().unwrap_or("/account"));
+    let return_to = safe_return_to(opened.return_to.as_deref().unwrap_or(crate::web::ROOT));
     passkeys::scripted(
         "Sign in",
         &format!(
@@ -467,7 +468,8 @@ pub async fn verify(
         verified_email: Some(spent.email.clone()),
         name: None,
     };
-    let return_to = safe_return_to(form.return_to.as_deref().unwrap_or("/account")).to_string();
+    let return_to =
+        safe_return_to(form.return_to.as_deref().unwrap_or(crate::web::ROOT)).to_string();
     match spent.account {
         // Sent to add the address to an account: only in a browser signed in to it.
         Some(account) => match hub.who(&headers).await {

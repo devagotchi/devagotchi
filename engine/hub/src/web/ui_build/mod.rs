@@ -40,11 +40,26 @@ pub(crate) use http::page_leading_to;
 
 /// The home dashboard's page (`ui/src/routes/(app)/home/`).
 pub const HOME_PATH: &str = "/home";
+/// Cloud Admin's first page (`ui/src/routes/(cloud)/cloud/`): running the hosted service.
+pub const CLOUD_PATH: &str = "/cloud";
 
 /// Where a signed-in person lands: their home dashboard when this hub's UI build has it, else
 /// their account page.
 pub(crate) fn landing(state: &crate::AppState) -> &'static str {
     landing_in(state.hub.ui.as_deref())
+}
+
+/// Where `subject` lands, by role (launch 1.4): the hosted service's staff, its operators
+/// among them, on Cloud Admin, which staff see read-only (only an operator changes anything
+/// there, `tenancy::web::roles::acting`); everyone else on [`landing`].
+pub(crate) fn landing_for(state: &crate::AppState, subject: &str) -> &'static str {
+    let ui = state.hub.ui.as_deref();
+    let admin = ui.is_some_and(|ui| ui.find(CLOUD_PATH).is_some());
+    if admin && state.hub.config.is_staff(subject) {
+        CLOUD_PATH
+    } else {
+        landing_in(ui)
+    }
 }
 
 /// Where an account that was just made or claimed goes: the page that finishes it (username,

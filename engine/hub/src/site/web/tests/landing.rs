@@ -33,10 +33,7 @@ fn a_claimed_hub_shows_the_whole_product_page() {
     let html = body(Front::Passkeys);
     for (what, needle) in [
         ("hero", "<h1>Your AI gets your server.</h1>"),
-        (
-            "sign-in",
-            "href=\"/auth/login?return_to=/account\">Sign in</a>",
-        ),
+        ("sign-in", "href=\"/auth/login\">Sign in</a>"),
         ("how it works", "id=\"how\""),
         ("extended services", "id=\"features\""),
         ("connect", "id=\"connect\""),
@@ -124,7 +121,7 @@ fn a_hosted_hub_gets_people_started_and_never_offers_a_claim() {
     assert!(html.contains("Your account is made when it first connects"));
     assert!(html.contains(&format!("<code>{URL}/mcp</code>")));
     // Sign in for those who have an account, and nothing to claim.
-    assert!(html.contains("href=\"/auth/login?return_to=/account\">Sign in</a>"));
+    assert!(html.contains("href=\"/auth/login\">Sign in</a>"));
     for absent in ["href=\"/claim\"", "Claim this hub", "Waiting for its owner"] {
         assert!(!html.contains(absent), "{absent}");
     }
@@ -161,7 +158,7 @@ fn a_new_hub_leads_with_the_claim_and_offers_nothing_else() {
 #[test]
 fn nomen_hubs_sign_in_with_their_providers_label() {
     let html = body(Front::Nomen);
-    assert!(html.contains("href=\"/auth/login?return_to=/account\">Sign in with Shippin</a>"));
+    assert!(html.contains("href=\"/auth/login\">Sign in with Shippin</a>"));
     assert!(html.contains("A Shippin account is free."));
     assert!(!html.contains("/claim"));
 }

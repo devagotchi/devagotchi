@@ -152,7 +152,7 @@ pub async fn bar(
                     .uri()
                     .path_and_query()
                     .map(|p| p.as_str())
-                    .unwrap_or("/account"),
+                    .unwrap_or(ROOT),
             )
             .to_string(),
         }
@@ -163,7 +163,11 @@ pub async fn bar(
         .await
 }
 
-/// A path on this hub to return to after sign-in; anything else becomes `/account`.
+/// The hub's root: where a sign-in with nowhere else to go returns, and which sends each
+/// person on to their own place by role (`routes::root`, `ui_build::landing_for`).
+pub const ROOT: &str = "/";
+
+/// A path on this hub to return to after sign-in; anything else becomes [`ROOT`].
 pub fn safe_return_to(path: &str) -> &str {
     // Long enough for an OAuth authorization request coming back after sign-in.
     let ok = path.starts_with('/')
@@ -172,7 +176,7 @@ pub fn safe_return_to(path: &str) -> &str {
         && path
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"/-_.~?=&%".contains(&b));
-    if ok { path } else { "/account" }
+    if ok { path } else { ROOT }
 }
 
 pub(crate) fn cookie_value(headers: &HeaderMap, name: &str) -> Option<String> {

@@ -26,8 +26,9 @@ pub use walkthrough::script;
 use crate::site::{self, Action, Ctx, Front, Item, Limit, SignUp, Site, Step, Variants};
 use crate::web::pages::escape;
 
-/// Where Sign in goes from the landing page.
-const SIGN_IN: &str = "/auth/login?return_to=/account";
+/// Where Sign in goes from the landing page: sign-in with nowhere named, so each person then
+/// lands in their own place (`web::ROOT`).
+const SIGN_IN: &str = "/auth/login";
 
 /// What `/` adds to the head beside the app's manifest, icon and colour (`pages/head.rs`): the
 /// script that moves the setup walkthrough along, deferred (the page works without it).

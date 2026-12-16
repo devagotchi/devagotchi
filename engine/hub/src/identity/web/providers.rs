@@ -406,7 +406,7 @@ pub async fn start(
         s: random(),
         v: random(),
         n: random(),
-        r: safe_return_to(query.return_to.as_deref().unwrap_or("/account")).to_string(),
+        r: safe_return_to(query.return_to.as_deref().unwrap_or(crate::web::ROOT)).to_string(),
         l: query.link.as_deref() == Some("1"),
         t: now_secs(),
     };

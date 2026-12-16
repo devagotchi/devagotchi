@@ -15,9 +15,9 @@ fn page(title: &str, description: &str) -> String {
     )
 }
 
-/// A build of `ui/` as the hub reads one: a public page (`/connect`), three private ones
-/// (`/app/boards`, `/account/move-guest`, the approval screen `/oauth/authorize`), an
-/// immutable asset and the shell.
+/// A build of `ui/` as the hub reads one: a public page (`/connect`), five private ones
+/// (`/app/boards`, `/account/move-guest`, the approval screen `/oauth/authorize`, the home
+/// dashboard `/home` and Cloud Admin `/cloud`), an immutable asset and the shell.
 pub(crate) fn lay_down() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let write = |path: &str, text: &str| {
@@ -34,6 +34,8 @@ pub(crate) fn lay_down() -> tempfile::TempDir {
         ),
     );
     write("app/boards.html", &page("Boards", ""));
+    write("home.html", &page("Home", ""));
+    write("cloud.html", &page("Cloud Admin", ""));
     write("oauth/authorize.html", &page("Connect an app", ""));
     write(
         "account/move-guest.html",
@@ -54,7 +56,7 @@ pub(crate) fn fixture() -> Arc<UiBuild> {
 fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
     let dir = lay_down();
     let build = UiBuild::open(dir.path()).unwrap();
-    assert_eq!(build.len(), 6);
+    assert_eq!(build.len(), 8);
     assert_eq!(build.find("/connect").unwrap().0, "/connect.html");
     assert_eq!(build.find("/connect/").unwrap().0, "/connect.html");
     assert_eq!(build.find("/app/boards").unwrap().0, "/app/boards.html");

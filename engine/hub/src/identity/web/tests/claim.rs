@@ -144,14 +144,14 @@ async fn a_new_hub_is_claimed_from_the_browser_with_the_code_from_its_log() {
     );
     let landing = world.text("/", None).await;
     assert!(
-        landing.contains("/auth/login?return_to=/account")
+        landing.contains("href=\"/auth/login\"")
             && landing.contains(&format!("<code>{}/mcp</code>", world.url))
             && !landing.contains("/claim"),
         "{landing}"
     );
     let home = world.get("/", Some(&session)).await;
     assert_eq!(home.status(), 303);
-    assert_eq!(home.headers()[header::LOCATION], "/account");
+    assert_eq!(home.headers()[header::LOCATION], "/home");
 }
 
 #[tokio::test]

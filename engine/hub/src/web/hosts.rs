@@ -22,7 +22,9 @@ use crate::{
     tenancy::hosts::{TenantHost, model::normalize},
 };
 
-/// A part of the product, each on a host of its own.
+/// A part of the product, each on a host of its own. [`split`] puts the part a request came to
+/// on the request when that host answers it, so a page that answers on more than one host
+/// (`/` on the site and the app, `routes::root`) knows which one it is on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
     Site,
@@ -173,7 +175,7 @@ fn request_host(request: &Request) -> Option<String> {
 
 /// Every request passes here (outside the router, inside the tenant layer): a product host
 /// that does not answer the path sends it on to the one that does.
-pub async fn split(State(state): State<AppState>, request: Request, next: Next) -> Response {
+pub async fn split(State(state): State<AppState>, mut request: Request, next: Next) -> Response {
     let config = &state.hub.config;
     let Some(hosts) = &config.hosts else {
         return next.run(request).await;
@@ -197,6 +199,7 @@ pub async fn split(State(state): State<AppState>, request: Request, next: Next) 
         answers(at, path)
     };
     let Some(to) = to else {
+        request.extensions_mut().insert(at);
         return next.run(request).await;
     };
     let mut location = format!(
