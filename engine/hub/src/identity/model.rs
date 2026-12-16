@@ -292,6 +292,10 @@ pub use super::profile::model::{
     GoogleFill, ProfileAnswer, ProfileSet, UsernameAnswer, UsernameQuery, UsernameState,
     WELCOME_PATH,
 };
+/// The Security page's wire types live in `identity::security::model`.
+pub use super::security::model::{
+    BrowserSession, PasswordChange, PasswordState, SecurityAnswer, SessionEnd,
+};
 
 // Moving a guest account into a real one (`connect-scopes-and-guest-merge.md` §B).
 

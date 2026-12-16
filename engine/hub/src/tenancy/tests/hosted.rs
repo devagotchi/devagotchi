@@ -185,7 +185,7 @@ async fn hosted_as(
             .map(Arc::new),
     };
     let hub = state.hub.clone();
-    let app = serve::app(state);
+    let app = serve::http::router(state);
     tokio::spawn(async move {
         axum::serve(
             listener,

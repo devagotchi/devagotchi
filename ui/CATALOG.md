@@ -877,6 +877,14 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-color-glow)` | The lime glow of a visual's highlight: never text, never the only sign of anything. | `#c5ef5d` | same |
 | `var(--cl-color-spark)` | The mint spark of a visual's live part: an online machine, a moving signal. Never text. | `#68e4ad` | same |
 | `var(--cl-color-text-depth)` | The spring offset under a heading: flat vector depth for text. Never the only sign of anything. | `#ccfc93` | `#15260f` |
+| `var(--cl-color-brand)` | The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground. | `#ccfc93` | same |
+| `var(--cl-color-brand-end)` | Where the brand gradient ends (spring into mint). | `#68e4ad` | same |
+| `var(--cl-color-on-brand)` | Text and icons on the brand or its gradient, in both themes. | `#11211a` | same |
+| `var(--cl-color-glass)` | The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section. | `rgba(246, 251, 238, 0.62)` | `rgba(26, 49, 40, 0.6)` |
+| `var(--cl-color-glass-edge)` | The hairline around glass. | `rgba(17, 33, 26, 0.1)` | `rgba(204, 252, 147, 0.16)` |
+| `var(--cl-color-wash-1)` | The page's spring wash, from the top left. | `rgba(204, 252, 147, 0.9)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-color-wash-2)` | The page's mint wash, from the top right. | `rgba(104, 228, 173, 0.34)` | `rgba(104, 228, 173, 0.13)` |
+| `var(--cl-color-wash-3)` | The page's lime wash, from the foot. | `rgba(197, 239, 93, 0.32)` | `rgba(197, 239, 93, 0.08)` |
 
 ## Tokens: composites
 

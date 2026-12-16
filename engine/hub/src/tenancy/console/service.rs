@@ -5,7 +5,7 @@ use super::model::CustomerRow;
 use crate::tenancy::operator::TenantView;
 
 /// One customer as the console lists it.
-pub(crate) fn customer_row(view: &TenantView) -> CustomerRow {
+pub(crate) fn customer_row(view: &TenantView, can_change: bool) -> CustomerRow {
     let access = &view.access;
     CustomerRow {
         tenant: view.tenant.clone(),
@@ -18,6 +18,7 @@ pub(crate) fn customer_row(view: &TenantView) -> CustomerRow {
         plan: access.plan.clone(),
         basis: access.basis.as_str().to_string(),
         cohort: access.cohort.clone(),
+        note: can_change.then(|| access.note.clone()),
         ends_at: access.ends_at,
         secured: view.secured,
         sign_ins: view

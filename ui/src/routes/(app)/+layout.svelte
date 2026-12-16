@@ -1,4 +1,4 @@
-<!-- The app's pages: the navigation built from the domains' meta.ts (ui.md U3) with who is signed in, each page, the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
+<!-- The app's pages: the side menu built from the domains' meta.ts (ui.md U3) with who is signed in, each page, the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
@@ -41,6 +41,30 @@
   });
 </script>
 
-<AppNav {domains} {session} path={page.url.pathname} />
-{@render children()}
+<div class="app">
+  <AppNav {domains} {session} path={page.url.pathname} />
+  <div class="page">
+    {@render children()}
+  </div>
+</div>
 {#if drawer}<DevStatsDrawer stats={drawer.stats} calls={drawer.calls} />{/if}
+
+<style>
+  /* The side menu beside the page on a computer, above it on a phone, both on the spring wash
+     (ui.md U17): a CSS gradient, nothing downloaded. */
+  .app {
+    display: flex;
+    flex-wrap: wrap;
+    background-color: var(--cl-color-canvas);
+    background-image:
+      radial-gradient(60% 46% at 0% 0%, var(--cl-color-wash-1), transparent),
+      radial-gradient(46% 40% at 100% 0%, var(--cl-color-wash-2), transparent),
+      radial-gradient(52% 44% at 78% 100%, var(--cl-color-wash-3), transparent);
+    background-attachment: fixed;
+  }
+
+  .page {
+    flex: 999 1 60ch;
+    min-inline-size: 0;
+  }
+</style>

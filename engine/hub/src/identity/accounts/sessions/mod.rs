@@ -2,7 +2,12 @@
 //! `__Host-` cookie; the hub keeps only its SHA-256, the account, and the passkey that
 //! opened it. A session ends after [`SESSION_IDLE_SECS`] unused, at [`SESSION_MAX_SECS`]
 //! however much it is used, when its passkey is removed, when the account is disabled,
-//! when a one-time link for the account is spent, or when its person signs out.
+//! when a one-time link for the account is spent, or when its person signs out, ends it from
+//! the Security page, or changes their password elsewhere.
+//!
+//! Each session keeps where it was opened: the browser's user agent and the address it came
+//! from ([`Origin`], set around every request by `identity::security::http::origin`), so the
+//! person sees where they are signed in (sign-in-and-sessions S1).
 
 use super::*;
 
@@ -12,6 +17,56 @@ pub const SESSION_IDLE_SECS: u64 = 30 * 24 * 3600;
 pub const SESSION_MAX_SECS: u64 = 90 * 24 * 3600;
 /// Sessions one account keeps at once; past it the least recently used one ends.
 pub const MAX_SESSIONS_PER_ACCOUNT: usize = 50;
+/// A session opened this recently counts as a fresh sign-in: changing the password from it
+/// needs no current password.
+pub const FRESH_SECS: u64 = 10 * 60;
+
+/// Where the request being served came from: what a session opened during it keeps.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Origin {
+    /// The browser's `User-Agent`, at most 400 characters.
+    pub user_agent: Option<String>,
+    /// The client's address, through `tenancy.trusted_proxies`.
+    pub address: Option<String>,
+}
+
+tokio::task_local! {
+    static ORIGIN: Origin;
+}
+
+/// Serve `request` from `origin`: a session it opens keeps where it came from.
+pub async fn from_origin<F: std::future::Future>(origin: Origin, request: F) -> F::Output {
+    ORIGIN.scope(origin, request).await
+}
+
+/// Where the request being served came from; nothing outside one.
+pub fn origin() -> Origin {
+    ORIGIN.try_with(Clone::clone).unwrap_or_default()
+}
+
+/// One of an account's live sessions, as its Security page lists it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SessionSeen {
+    /// The first 16 hex digits of the session's hash: names it to end it, admits nothing.
+    pub id: String,
+    pub user_agent: Option<String>,
+    pub address: Option<String>,
+    pub created_at: u64,
+    pub last_seen: u64,
+    /// The session of the browser asking.
+    pub current: bool,
+}
+
+/// Which of an account's sessions a password change ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ending<'a> {
+    /// None (setting a first password, or the hub's own setup).
+    None,
+    /// Every one (the operator's reset).
+    All,
+    /// Every one but the session with this hash (the person changing it).
+    AllBut(&'a str),
+}
 
 #[derive(Debug, Clone)]
 pub struct Session {
@@ -175,19 +230,100 @@ impl Accounts {
         })
     }
 
-    /// End every session of `account`; how many there were.
-    #[allow(dead_code)] // "sign out everywhere" on the account page (32a-3)
-    pub async fn end_sessions(&self, account: &str) -> BridgeResult<u64> {
+    /// `account`'s live sessions, the one `current` names first, then the most recently used.
+    pub async fn sessions_of(
+        &self,
+        account: &str,
+        current: Option<&str>,
+    ) -> BridgeResult<Vec<SessionSeen>> {
+        let (now, current) = (now_secs(), current.map(hash));
+        let mut seen = transaction!(&self.store, |connection| {
+            self.enter(connection, crate::store::Lookup::Account(account))
+                .await?;
+            let rows = sqlx::query(
+                "SELECT hash, user_agent, address, created_at, last_seen FROM auth_sessions
+                 WHERE account = $1 AND expires_at > $2 AND last_seen + $3 > $2
+                 ORDER BY last_seen DESC, created_at DESC",
+            )
+            .bind(account)
+            .bind(secs(now))
+            .bind(secs(SESSION_IDLE_SECS))
+            .fetch_all(&mut *connection)
+            .await?;
+            rows.iter()
+                .map(|row| -> Result<SessionSeen, sqlx::Error> {
+                    let key: String = row.try_get(0)?;
+                    Ok(SessionSeen {
+                        id: key.chars().take(16).collect(),
+                        current: current.as_deref() == Some(key.as_str()),
+                        user_agent: row.try_get(1)?,
+                        address: row.try_get(2)?,
+                        created_at: unsecs(row.try_get(3)?),
+                        last_seen: unsecs(row.try_get(4)?),
+                    })
+                })
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(Into::into)
+        })?;
+        seen.sort_by_key(|session| !session.current);
+        Ok(seen)
+    }
+
+    /// End `account`'s session that `id` names ([`SessionSeen::id`]); false when it has none.
+    pub async fn end_session_of(&self, account: &str, id: &str) -> BridgeResult<bool> {
+        if id.len() != 16 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Ok(false);
+        }
         transaction!(&self.store, |connection| {
             self.enter(connection, crate::store::Lookup::Account(account))
                 .await?;
-            Ok(sqlx::query("DELETE FROM auth_sessions WHERE account = $1")
-                .bind(account)
-                .execute(&mut *connection)
-                .await?
-                .rows_affected())
+            let removed = sqlx::query(
+                "DELETE FROM auth_sessions WHERE account = $1 AND substr(hash, 1, 16) = $2",
+            )
+            .bind(account)
+            .bind(id.to_ascii_lowercase())
+            .execute(&mut *connection)
+            .await?
+            .rows_affected();
+            Ok(removed > 0)
         })
     }
+
+    /// End every session of `account` but the one `keep` names (none: every one); how many.
+    pub async fn end_sessions_but(&self, account: &str, keep: Option<&str>) -> BridgeResult<u64> {
+        let keep = keep.map(hash).unwrap_or_default();
+        transaction!(&self.store, |connection| {
+            self.enter(connection, crate::store::Lookup::Account(account))
+                .await?;
+            Ok(end_sessions_in(connection, account, Ending::AllBut(&keep)).await?)
+        })
+    }
+}
+
+/// End `account`'s sessions as `ending` says, in the caller's transaction; how many.
+pub(crate) async fn end_sessions_in(
+    connection: &mut AnyConnection,
+    account: &str,
+    ending: Ending<'_>,
+) -> Result<u64, sqlx::Error> {
+    let keep = match ending {
+        Ending::None => return Ok(0),
+        Ending::All => "",
+        Ending::AllBut(keep) => keep,
+    };
+    Ok(
+        sqlx::query("DELETE FROM auth_sessions WHERE account = $1 AND hash <> $2")
+            .bind(account)
+            .bind(keep)
+            .execute(&mut *connection)
+            .await?
+            .rows_affected(),
+    )
+}
+
+/// The hash a session token is kept by: what [`Ending::AllBut`] names.
+pub fn session_hash(token: &str) -> String {
+    hash(token)
 }
 
 /// Store a new session of `account` (of `tenant`, which the caller's transaction is scoped
@@ -216,9 +352,11 @@ pub(crate) async fn insert_session(
     .bind(secs(MAX_SESSIONS_PER_ACCOUNT as u64 - 1))
     .execute(&mut *connection)
     .await?;
+    let origin = origin();
     sqlx::query(
-        "INSERT INTO auth_sessions (hash, account, passkey, created_at, last_seen, expires_at, tenant_id)
-         VALUES ($1, $2, $3, $4, $4, $5, $6)",
+        "INSERT INTO auth_sessions
+           (hash, account, passkey, created_at, last_seen, expires_at, tenant_id, user_agent, address)
+         VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8)",
     )
     .bind(hash(&token))
     .bind(account)
@@ -226,6 +364,8 @@ pub(crate) async fn insert_session(
     .bind(secs(now))
     .bind(secs(now + SESSION_MAX_SECS))
     .bind(tenant)
+    .bind(origin.user_agent.map(|agent| agent.chars().take(400).collect::<String>()))
+    .bind(origin.address.map(|address| address.chars().take(64).collect::<String>()))
     .execute(&mut *connection)
     .await?;
     Ok(token)

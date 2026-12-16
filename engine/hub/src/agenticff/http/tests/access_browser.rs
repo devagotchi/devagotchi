@@ -238,7 +238,12 @@ async fn access_browser_refuses_other_origins_agents_seats_users_and_ended_sessi
         .0,
         StatusCode::FORBIDDEN
     );
-    admin.hub.accounts.end_sessions(&admin.owner).await.unwrap();
+    admin
+        .hub
+        .accounts
+        .end_sessions_but(&admin.owner, None)
+        .await
+        .unwrap();
     let response = admin
         .request(Method::POST, &path)
         .form(&form("expired"))

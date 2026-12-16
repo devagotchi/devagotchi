@@ -87,7 +87,7 @@ async fn app_builds_without_overlapping_routes() {
         });
         let config = HubConfig::parse(&value.to_string()).unwrap();
         let store = devagotchi_store::testing::closed_store().await;
-        let _router = app(router_state(
+        let _router = http::router(router_state(
             Arc::new(config),
             store,
             Verifier::Closed,
@@ -155,7 +155,7 @@ async fn app_builds_in_every_auth_mode() {
         let hub_mode = mode.starts_with("hub");
         assert_eq!(state.passkeys.is_some(), hub_mode, "{mode}");
         // Building the router is the check that matters: a path mounted twice panics.
-        let app = app(state);
+        let app = http::router(state);
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         tokio::spawn(async move {

@@ -8,6 +8,7 @@
 #[cfg(test)]
 mod tests;
 
+use super::sessions::{Ending, FRESH_SECS, session_hash};
 use super::{email::normalize_email, identities::Proven, *};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 
@@ -61,7 +62,7 @@ impl Accounts {
     /// A password at least as long as `/admin` → Passwords says (`passwords.min_length`, 8 by
     /// default, never under 8), counted in characters.
     pub(super) fn checked(&self, password: &str) -> BridgeResult<()> {
-        let min = self.live.get().password_min.max(8) as usize;
+        let min = self.password_min_length() as usize;
         if password.chars().count() >= min {
             Ok(())
         } else {
@@ -273,7 +274,62 @@ impl Accounts {
         email: &str,
         password: &str,
     ) -> BridgeResult<()> {
-        self.write_password(account, email, password, false).await
+        self.write_password(account, email, password, Ending::None)
+            .await
+    }
+
+    /// The person's own change of their password, from the browser holding `session`: the
+    /// current password must match, unless the account has none yet or the session signed in
+    /// within [`FRESH_SECS`] (`reauth_required` otherwise). Every other session of the account
+    /// ends in the same transaction, so a thief signed in elsewhere is signed out
+    /// (sign-in-and-sessions S1).
+    pub async fn change_password(
+        &self,
+        account: &str,
+        email: &str,
+        password: &str,
+        current: Option<&str>,
+        session: &str,
+    ) -> BridgeResult<()> {
+        let (held, opened) = transaction!(&self.store, |connection| {
+            self.enter(connection, Lookup::Account(account)).await?;
+            let held: Option<String> =
+                sqlx::query_scalar("SELECT hash FROM auth_passwords WHERE account_id = $1")
+                    .bind(account)
+                    .fetch_optional(&mut *connection)
+                    .await?;
+            let opened: Option<i64> = sqlx::query_scalar(
+                "SELECT created_at FROM auth_sessions WHERE account = $1 AND hash = $2",
+            )
+            .bind(account)
+            .bind(session_hash(session))
+            .fetch_optional(&mut *connection)
+            .await?;
+            Ok((held, opened.map(unsecs)))
+        })?;
+        let opened = opened.ok_or_else(|| {
+            BridgeError::new("sign_in_required", "sign in again to change your password")
+        })?;
+        match (
+            held,
+            current.map(str::trim).filter(|typed| !typed.is_empty()),
+        ) {
+            (Some(held), Some(typed)) => {
+                if !matches(Some(held), typed).await {
+                    return Err(wrong());
+                }
+            }
+            (Some(_), None) if now_secs().saturating_sub(opened) > FRESH_SECS => {
+                return Err(BridgeError::new(
+                    "reauth_required",
+                    "enter your current password to change it",
+                ));
+            }
+            _ => {}
+        }
+        let keep = session_hash(session);
+        self.write_password(account, email, password, Ending::AllBut(&keep))
+            .await
     }
 
     /// The hub operator's recovery of an existing account (`devagotchi hub set-password`): the
@@ -284,7 +340,8 @@ impl Accounts {
         email: &str,
         password: &str,
     ) -> BridgeResult<()> {
-        self.write_password(account, email, password, true).await
+        self.write_password(account, email, password, Ending::All)
+            .await
     }
 
     async fn write_password(
@@ -292,7 +349,7 @@ impl Accounts {
         account: &str,
         email: &str,
         password: &str,
-        end_sessions: bool,
+        ending: Ending<'_>,
     ) -> BridgeResult<()> {
         let email = normalize_email(email)
             .ok_or_else(|| BridgeError::new("invalid_email", "not an email address"))?;
@@ -340,12 +397,7 @@ impl Accounts {
                  ON CONFLICT (account_id) DO UPDATE SET email = excluded.email, hash = excluded.hash, updated_at = excluded.updated_at")
             .bind(&holder.id).bind(&holder.tenant).bind(&email).bind(&hash).bind(secs(now))
             .execute(&mut *connection).await?;
-            if end_sessions {
-                sqlx::query("DELETE FROM auth_sessions WHERE account = $1")
-                    .bind(&holder.id)
-                    .execute(&mut *connection)
-                    .await?;
-            }
+            super::sessions::end_sessions_in(connection, &holder.id, ending).await?;
             Ok(())
         })
     }

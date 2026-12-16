@@ -35,6 +35,8 @@ export function menuOf(session: SessionAnswer): UserMenuItem[] {
 export interface NavDomain {
   folder: string;
   label: string;
+  /** Its generic icon name, from its meta.ts. */
+  icon: string;
   href: string;
   audience: "everyone" | "staff";
   tabs: Array<{ folder: string; label: string; href: string }>;
@@ -49,7 +51,7 @@ export function domainsOf(metas: Record<string, { meta: DomainMeta }>): NavDomai
       const tabs = Object.entries(meta.tabs)
         .sort(([, a], [, b]) => a.order - b.order)
         .map(([tab, each]) => ({ folder: tab, label: each.label, href: `/${folder}/${tab}` }));
-      return { folder, label: meta.label, href: tabs[0]?.href ?? `/${folder}`, audience: meta.audience ?? "everyone", tabs };
+      return { folder, label: meta.label, icon: meta.icon, href: tabs[0]?.href ?? `/${folder}`, audience: meta.audience ?? "everyone", tabs };
     });
 }
 

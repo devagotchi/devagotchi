@@ -65,6 +65,23 @@ export type AuthorizeQuery = {
 	resource?: string | null,
 };
 
+/**  One place the person is signed in. */
+export type BrowserSession = {
+	/**  Names it to end it; admits nothing. */
+	id: string,
+	/**  "Chrome on Windows"; "A browser" when it did not say. */
+	device: string,
+	/**  `computer`, `phone` or `unknown`: the picture beside it. */
+	kind: string,
+	/**  The address it signed in from, when it was kept. */
+	address: string | null,
+	/**  When it signed in and when it was last used, in Unix seconds. */
+	signed_in_at: number,
+	last_active: number,
+	/**  The browser reading the page. */
+	current: boolean,
+};
+
 /**  One record on a tenant's chain. */
 export type ChainRecord = {
 	tenant: string,
@@ -257,6 +274,31 @@ export type MovingItem = {
  */
 export type OffersMove = "none" | "moves" | "yours_kept";
 
+/**
+ *  `POST /api/v1/identity/password`: the person's new password, with the email it signs in by
+ *  and, when the page asks for it, the current one.
+ */
+export type PasswordChange = {
+	email: string,
+	password: string,
+	current: string | null,
+};
+
+/**  The person's password, as the page offers to change it. */
+export type PasswordState = {
+	/**  Whether the account has one. */
+	set: boolean,
+	/**  The email it signs in with, when it has one. */
+	email: string | null,
+	/**
+	 *  Whether changing it asks for the current one: it does unless this browser signed in
+	 *  within the last 10 minutes.
+	 */
+	needs_current: boolean,
+	/**  The fewest characters a new one may have. */
+	min_length: number,
+};
+
 /**  `GET /api/v1/identity/profile`: the signed-in person's profile, and what Google can fill. */
 export type ProfileAnswer = {
 	/**  Their username; `None` until they choose one. */
@@ -295,6 +337,15 @@ export type Scope =
 /**  Ask the person to approve risky steps. */
 "approvals";
 
+/**  `GET /api/v1/identity/security`: where the person is signed in, and their password. */
+export type SecurityAnswer = {
+	/**  This browser first, then the most recently used. */
+	sessions: BrowserSession[],
+	password: PasswordState,
+	/**  What the change just made did, in words ("Signed out of 2 other sessions"). */
+	notice: string | null,
+};
+
 /**
  *  `GET /api/v1/identity/session`: who the browser is signed in as, and which of the hub's own
  *  pages their navigation shows them (the app shell, `ui/src/routes/(app)/+layout.svelte`).
@@ -309,6 +360,11 @@ export type SessionAnswer = {
 	operator: boolean,
 	/**  The hub's owner or an operator: the hub's settings are theirs. */
 	settings: boolean,
+};
+
+/**  `POST /api/v1/identity/sessions/end`: end the session `id` names. */
+export type SessionEnd = {
+	id: string,
 };
 
 /**  The connection lengths offered, in hours, and the one chosen to start with. */
@@ -415,4 +471,36 @@ export const identityProfileSet: Endpoint<ProfileSet, ProfileAnswer> = {
   path: "/api/v1/identity/profile",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "invalid_username", "username_reserved", "username_taken", "invalid_name", "invalid_email"],
   ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
+};
+/** `GET /api/v1/identity/security` */
+export const identitySecurityGet: Endpoint<void, SecurityAnswer> = {
+  name: "identity_security_get",
+  method: "GET",
+  path: "/api/v1/identity/security",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+};
+/** `POST /api/v1/identity/sessions/end` */
+export const identitySessionEnd: Endpoint<SessionEnd, SecurityAnswer> = {
+  name: "identity_session_end",
+  method: "POST",
+  path: "/api/v1/identity/sessions/end",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "session_not_found"],
+  ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+};
+/** `POST /api/v1/identity/sessions/end-others` */
+export const identitySessionsEndOthers: Endpoint<void, SecurityAnswer> = {
+  name: "identity_sessions_end_others",
+  method: "POST",
+  path: "/api/v1/identity/sessions/end-others",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+};
+/** `POST /api/v1/identity/password` */
+export const identityPasswordChange: Endpoint<PasswordChange, SecurityAnswer> = {
+  name: "identity_password_change",
+  method: "POST",
+  path: "/api/v1/identity/password",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "reauth_required", "password_wrong", "password_short", "invalid_email", "email_taken"],
+  ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
 };

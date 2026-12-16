@@ -35,6 +35,9 @@ pub struct CustomerRow {
     pub plan: Option<String>,
     pub basis: String,
     pub cohort: String,
+    /// The saved grant note for the operator editing it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     /// When a comped plan ends (seconds), if it does.
     #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
     pub ends_at: Option<u64>,
@@ -79,8 +82,8 @@ pub struct PlanChoice {
     pub default: bool,
 }
 
-/// `POST /api/v1/tenancy/admit`: let these waiting customers in, on this plan (`None`: the
-/// site's default).
+/// `POST /api/v1/tenancy/admit`: let these waiting customers in, on this plan if supplied.
+/// Omitting the plan preserves the tenant's current assignment.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]

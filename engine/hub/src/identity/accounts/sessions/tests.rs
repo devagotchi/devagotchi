@@ -112,7 +112,7 @@ async fn a_session_ends_when_idle_at_its_limit_or_when_ended() {
         assert!(!accounts.end_session(&one).await.unwrap(), "already ended");
         assert_eq!(who(&accounts, &one, T + 1).await, None);
         assert_eq!(who(&accounts, &two, T + 1).await, Some(A.to_string()));
-        assert_eq!(accounts.end_sessions(A).await.unwrap(), 1);
+        assert_eq!(accounts.end_sessions_but(A, None).await.unwrap(), 1);
         assert_eq!(who(&accounts, &two, T + 1).await, None);
         assert_eq!(
             who(&accounts, &theirs, T + 1).await,

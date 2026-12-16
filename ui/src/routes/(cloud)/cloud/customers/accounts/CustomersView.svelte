@@ -14,8 +14,8 @@
 
   interface Props {
     view: ConsoleState;
-    /** Lets a waiting customer in, on `plan` (the site's default when left out). */
-    onadmit?: (tenant: string, plan?: string) => void;
+    /** Lets a waiting customer in, on their assigned plan. */
+    onadmit?: (tenant: string) => void;
     /** Puts a customer on a plan, held as the form says. */
     onplan?: (change: PlanSet) => void;
     /** Sets who gets in: `open` or `early_access`. */
@@ -57,8 +57,8 @@
     plan = row.plan ?? defaultPlan ?? "";
     basis = row.basis;
     cohort = row.cohort;
-    ends = "";
-    note = "";
+    ends = row.ends_at == null ? "" : new Date(row.ends_at * 1000).toISOString().slice(0, 10);
+    note = row.note ?? "";
     open = true;
   }
 
@@ -104,7 +104,7 @@
   {:else if key === "actions" && shown?.can_change}
     <span class="actions">
       {#if row.waiting}
-        <Button tone="accent" emphasis="solid" aria-label={t.letInLabel(row.tenant)} busy={view.kind === "shown" && view.busy === row.tenant} onclick={() => onadmit?.(row.tenant, defaultPlan)}>
+        <Button tone="accent" emphasis="solid" aria-label={t.letInLabel(row.tenant)} busy={view.kind === "shown" && view.busy === row.tenant} onclick={() => onadmit?.(row.tenant)}>
           {view.kind === "shown" && view.busy === row.tenant ? t.letting : t.letIn}
         </Button>
       {/if}

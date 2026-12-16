@@ -4,8 +4,8 @@
 import type { Endpoint } from "../call.ts";
 
 /**
- *  `POST /api/v1/tenancy/admit`: let these waiting customers in, on this plan (`None`: the
- *  site's default).
+ *  `POST /api/v1/tenancy/admit`: let these waiting customers in, on this plan if supplied.
+ *  Omitting the plan preserves the tenant's current assignment.
  */
 export type AdmitIn = {
 	tenants: string[],
@@ -37,6 +37,8 @@ export type CustomerRow = {
 	plan: string | null,
 	basis: string,
 	cohort: string,
+	/**  The saved grant note for the operator editing it. */
+	note?: string | null,
 	/**  When a comped plan ends (seconds), if it does. */
 	ends_at: number | null,
 	/**  Whether it is secured (a password, a passkey or a linked sign-in). */

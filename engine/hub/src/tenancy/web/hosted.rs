@@ -48,10 +48,18 @@ pub(crate) async fn start(
 ) -> Result<(Subject, String), Response> {
     let accounts = hub.accounts().clone();
     let client = client.to_string();
-    let made = tokio::spawn(async move {
-        let (account, token) = accounts.start_unsecured(address, &client).await?;
-        Ok::<_, devagotchi_contracts::BridgeError>((accounts.subject(&account, "passkey"), token))
-    })
+    // Its own task, so the session it opens is told where the request came from.
+    let origin = crate::identity::accounts::sessions::origin();
+    let made = tokio::spawn(crate::identity::accounts::sessions::from_origin(
+        origin,
+        async move {
+            let (account, token) = accounts.start_unsecured(address, &client).await?;
+            Ok::<_, devagotchi_contracts::BridgeError>((
+                accounts.subject(&account, "passkey"),
+                token,
+            ))
+        },
+    ))
     .await;
     match made {
         Ok(Ok((subject, token))) => {

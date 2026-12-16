@@ -31,7 +31,7 @@
     }
   }
 
-  const admitted = (tenant: string, plan?: string) => change(tenant, () => call(tenancyAdmit, { tenants: [tenant], plan: plan ?? null }));
+  const admitted = (tenant: string) => change(tenant, () => call(tenancyAdmit, { tenants: [tenant], plan: null }));
   const planned = (set: PlanSet) => change(set.tenant, () => call(tenancyPlanSet, set));
   const signedUp = (mode: string) => change("sign-up", () => call(tenancySignUpSet, { mode }));
 

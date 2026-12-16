@@ -97,10 +97,10 @@ It is wired in `HubConfig::parse_with` (`config/mod.rs:209`) and `HubConfig::val
 Why it is the best: any OIDC provider is a config entry or an `/admin` card with no code. Its
 checks map onto OIDC Core §3.1.3.7 and Discovery §4.3.
 
-**Saving a record that holds a secret: `web/hub_settings_mail.rs`.** `apply_saved` (:31-44) is
-the same function at start (`serve/mod.rs:86`, as `web::apply_saved_mail`) and after a save.
-`save` (:171-273) refuses a file-set record with 409 (:196-201), keeps the sealed password on an
-empty field (:214-223), and checks against the live server before saving (:232-262).
+**Saving a record that holds a secret: `settings/web/mail.rs`.** `apply_saved` is the same
+function at start (`serve::run`) and after a save. `save` refuses a record the config file
+set with 409, keeps the sealed password when the field is left empty, and checks against the
+live server before saving.
 
 ## Where files go
 

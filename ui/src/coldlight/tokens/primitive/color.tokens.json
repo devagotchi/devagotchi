@@ -323,6 +323,39 @@
         "$type": "color",
         "$value": "#2e1416"
       }
+    },
+    "film": {
+      "$description": "Translucent colours: the glass of a layer that floats (ui.md U18) and the spring wash behind a page.",
+      "glass-light": {
+        "$value": "rgba(246, 251, 238, 0.62)"
+      },
+      "glass-dark": {
+        "$value": "rgba(26, 49, 40, 0.6)"
+      },
+      "edge-light": {
+        "$value": "rgba(17, 33, 26, 0.1)"
+      },
+      "edge-dark": {
+        "$value": "rgba(204, 252, 147, 0.16)"
+      },
+      "wash-spring-light": {
+        "$value": "rgba(204, 252, 147, 0.9)"
+      },
+      "wash-mint-light": {
+        "$value": "rgba(104, 228, 173, 0.34)"
+      },
+      "wash-lime-light": {
+        "$value": "rgba(197, 239, 93, 0.32)"
+      },
+      "wash-spring-dark": {
+        "$value": "rgba(204, 252, 147, 0.14)"
+      },
+      "wash-mint-dark": {
+        "$value": "rgba(104, 228, 173, 0.13)"
+      },
+      "wash-lime-dark": {
+        "$value": "rgba(197, 239, 93, 0.08)"
+      }
     }
   }
 }

@@ -35,6 +35,7 @@ export const comped: CustomerRow = {
   plan: "pro",
   basis: "comped",
   cohort: "friends",
+  note: "Early-access pilot",
   ends_at: 1801353600,
   secured: true,
   sign_ins: ["google (sam@example.com)"],
@@ -75,6 +76,7 @@ export const console: ConsoleAnswer = {
 export const asStaff: ConsoleAnswer = {
   ...console,
   can_change: false,
+  customers: [waiting, { ...comped, note: undefined }],
   staff: [
     { ...me, you: false },
     { ...helper, you: true },

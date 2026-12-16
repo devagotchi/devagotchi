@@ -77,7 +77,7 @@ pub(crate) async fn hub_audited(
         web: None,
         passkeys: None,
     };
-    let app = crate::serve::app(state);
+    let app = crate::serve::http::router(state);
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     Some((url, audit))
 }

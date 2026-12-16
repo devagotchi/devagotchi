@@ -270,6 +270,12 @@ async fn owner_in(connection: &mut AnyConnection) -> Result<Option<Account>, sql
 }
 
 impl Accounts {
+    /// The fewest characters a new password may have: `/admin` → Passwords
+    /// (`passwords.min_length`), never under 8.
+    pub fn password_min_length(&self) -> u32 {
+        self.live.get().password_min.max(8)
+    }
+
     /// Scope this transaction to the tenant `lookup` leads to, and say which; `None` (and
     /// nothing visible) when no row has that key (`store/mod.rs`, row-level security).
     pub(crate) async fn enter(

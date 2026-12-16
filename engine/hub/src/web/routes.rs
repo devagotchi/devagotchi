@@ -509,6 +509,7 @@ fn set_password_form() -> String {
 <label>Login email <input type=\"email\" name=\"email\" required autocomplete=\"email\" maxlength=\"254\"></label>\
 <p class=\"meta\">This is a login name, not a verified email address. Email recovery works only \
 after you prove mailbox access using a sign-in link.</p>\
+<label>Current password, if you have one <input type=\"password\" name=\"current\" autocomplete=\"current-password\"></label>\
 <label>{} <input type=\"password\" name=\"password\" required autocomplete=\"new-password\"></label>\
 <p class=\"actions\"><button class=\"button\" type=\"submit\">{}</button></p></form>",
         pages::escape(&words.password),
@@ -520,9 +521,13 @@ after you prove mailbox access using a sign-in link.</p>\
 struct NewPassword {
     email: String,
     password: String,
+    #[serde(default)]
+    current: String,
 }
 
-/// `POST /auth/password/set`: the signed-in account's password, set or changed.
+/// `POST /auth/password/set`: the signed-in account's password, set or changed, by the rule
+/// the Security page keeps (`Accounts::change_password`): the current one unless this browser
+/// signed in within 10 minutes, and every other session ends.
 async fn set_password(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -545,9 +550,11 @@ async fn set_password(
         Err(()) => return unavailable(),
     };
     let words = pages::site().messages.sign_in.clone();
+    let token = super::cookie_value(&headers, hub.session_cookie()).unwrap_or_default();
+    let current = Some(form.current.as_str()).filter(|typed| !typed.is_empty());
     match hub
         .accounts()
-        .set_password_for_email(&person.id, &form.email, &form.password)
+        .change_password(&person.id, &form.email, &form.password, current, &token)
         .await
     {
         Ok(()) => pages::message(
@@ -576,6 +583,22 @@ async fn set_password(
             &error.message,
             Some(("/account", "Back")),
         ),
+        Err(error) if error.code == "password_wrong" || error.code == "reauth_required" => {
+            let said = if error.code == "password_wrong" {
+                "Your current password is wrong."
+            } else {
+                "Enter your current password to change it."
+            };
+            pages::message(
+                StatusCode::FORBIDDEN,
+                &words.set_password,
+                said,
+                Some(("/account", "Back")),
+            )
+        }
+        Err(error) if error.code == "sign_in_required" => {
+            see_other("/auth/login?return_to=/account", &[])
+        }
         Err(error) if error.code == "no_email" => pages::message(
             StatusCode::BAD_REQUEST,
             &words.set_password,

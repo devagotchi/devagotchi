@@ -71,6 +71,10 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::profile::http::IDENTITY_PROFILE_GET,
     super::profile::http::IDENTITY_USERNAME_CHECK,
     super::profile::http::IDENTITY_PROFILE_SET,
+    super::security::http::IDENTITY_SECURITY_GET,
+    super::security::http::IDENTITY_SESSION_END,
+    super::security::http::IDENTITY_SESSIONS_END_OTHERS,
+    super::security::http::IDENTITY_PASSWORD_CHANGE,
 ];
 
 /// `identity_session_get`: who the browser is signed in as (or that it is not), and whether
@@ -422,6 +426,7 @@ pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(super::apps::http::routes())
         .merge(super::profile::http::routes())
+        .merge(super::security::http::routes())
         .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
         .route(IDENTITY_SESSION_GET.path, get(identity_session_get))
         .route(

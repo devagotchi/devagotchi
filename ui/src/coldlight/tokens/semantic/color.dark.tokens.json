@@ -116,6 +116,30 @@
     "text-depth": {
       "$value": "{palette.spring.950}",
       "$description": "The deep offset under a heading on the dark canvas: flat vector depth for text."
+    },
+    "brand": {
+      "$value": "{palette.spring.200}"
+    },
+    "brand-end": {
+      "$value": "{palette.mint.300}"
+    },
+    "on-brand": {
+      "$value": "{palette.ink.900}"
+    },
+    "glass": {
+      "$value": "{palette.film.glass-dark}"
+    },
+    "glass-edge": {
+      "$value": "{palette.film.edge-dark}"
+    },
+    "wash-1": {
+      "$value": "{palette.film.wash-spring-dark}"
+    },
+    "wash-2": {
+      "$value": "{palette.film.wash-mint-dark}"
+    },
+    "wash-3": {
+      "$value": "{palette.film.wash-lime-dark}"
     }
   }
 }

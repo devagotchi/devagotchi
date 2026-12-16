@@ -58,7 +58,7 @@ pub(crate) async fn local_accounts_hub()
             .map(Arc::new),
     };
     tokio::spawn(async move {
-        axum::serve(listener, crate::serve::app(state))
+        axum::serve(listener, crate::serve::http::router(state))
             .await
             .unwrap()
     });

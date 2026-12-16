@@ -2120,6 +2120,75 @@
       "dark": "#15260f"
     },
     {
+      "name": "color.brand",
+      "css": "--cl-color-brand",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground.",
+      "value": "#ccfc93"
+    },
+    {
+      "name": "color.brand-end",
+      "css": "--cl-color-brand-end",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Where the brand gradient ends (spring into mint).",
+      "value": "#68e4ad"
+    },
+    {
+      "name": "color.on-brand",
+      "css": "--cl-color-on-brand",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Text and icons on the brand or its gradient, in both themes.",
+      "value": "#11211a"
+    },
+    {
+      "name": "color.glass",
+      "css": "--cl-color-glass",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section.",
+      "value": "rgba(246, 251, 238, 0.62)",
+      "dark": "rgba(26, 49, 40, 0.6)"
+    },
+    {
+      "name": "color.glass-edge",
+      "css": "--cl-color-glass-edge",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The hairline around glass.",
+      "value": "rgba(17, 33, 26, 0.1)",
+      "dark": "rgba(204, 252, 147, 0.16)"
+    },
+    {
+      "name": "color.wash-1",
+      "css": "--cl-color-wash-1",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The page's spring wash, from the top left.",
+      "value": "rgba(204, 252, 147, 0.9)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "color.wash-2",
+      "css": "--cl-color-wash-2",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The page's mint wash, from the top right.",
+      "value": "rgba(104, 228, 173, 0.34)",
+      "dark": "rgba(104, 228, 173, 0.13)"
+    },
+    {
+      "name": "color.wash-3",
+      "css": "--cl-color-wash-3",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The page's lime wash, from the foot.",
+      "value": "rgba(197, 239, 93, 0.32)",
+      "dark": "rgba(197, 239, 93, 0.08)"
+    },
+    {
       "name": "elevation.raised",
       "css": "--cl-elevation-raised",
       "layer": "composite",

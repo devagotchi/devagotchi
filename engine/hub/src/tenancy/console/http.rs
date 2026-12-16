@@ -206,10 +206,11 @@ pub(crate) async fn console_of(
     let admitted = accounts
         .tenant_views(crate::tenancy::access::ADMITTED, MOST)
         .await?;
+    let can_change = state.hub.config.is_operator(&me.id);
     let customers: Vec<CustomerRow> = waiting
         .iter()
         .chain(admitted.iter())
-        .map(service::customer_row)
+        .map(|view| service::customer_row(view, can_change))
         .collect();
     let mut staff = Vec::new();
     for holder in accounts.role_holders().await? {
@@ -249,7 +250,7 @@ pub(crate) async fn console_of(
         })
         .collect();
     Ok(ConsoleAnswer {
-        can_change: state.hub.config.is_operator(&me.id),
+        can_change,
         sign_up: match state.hub.config.sign_up() {
             crate::site::SignUp::Open => "open".into(),
             crate::site::SignUp::EarlyAccess => "early_access".into(),

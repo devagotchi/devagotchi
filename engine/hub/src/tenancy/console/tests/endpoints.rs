@@ -150,35 +150,71 @@ async fn console(hub: Hosted) {
         .collect();
     assert_eq!(plans, ["free", "pro"]);
 
-    // Lets them in on Pro, then comps them on Free for a cohort until a day.
+    // The founder defines a plan in the catalog, assigns it before admission and keeps its terms.
+    let catalog: Value = hub
+        .http
+        .get(format!("{here}/api/v1/tenancy/plans"))
+        .header(header::COOKIE, &me)
+        .send()
+        .await
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let mut plans = catalog["plans"].as_array().unwrap().clone();
+    plans.push(json!({
+        "id": "pilot", "name": "Pilot", "price": "Early access", "default": false,
+        "limits": {"machines": 2}, "features": []
+    }));
+    let (status, saved) = change(
+        &hub,
+        "/api/v1/tenancy/plans",
+        &me,
+        json!({ "plans": plans }),
+        &here,
+    )
+    .await;
+    assert_eq!(status, 200, "{saved}");
+    let (status, view) = read(&hub, Some(&me)).await;
+    assert_eq!(status, 200, "{view}");
+    assert!(
+        view["plans"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|plan| plan["id"] == "pilot")
+    );
+    let (status, view) = change(
+        &hub,
+        "/api/v1/tenancy/plan",
+        &me,
+        json!({ "tenant": tenant, "plan": "pilot", "basis": "comped",
+                "cohort": "friends", "ends": "2027-01-31", "note": "Pilot terms" }),
+        &here,
+    )
+    .await;
+    assert_eq!(status, 200, "{view}");
+    assert_eq!(customer(&view, &tenant)["waiting"], true);
     let (status, view) = change(
         &hub,
         "/api/v1/tenancy/admit",
         &me,
-        json!({ "tenants": [tenant], "plan": "pro" }),
+        json!({ "tenants": [tenant] }),
         &here,
     )
     .await;
     assert_eq!(status, 200, "{view}");
     assert_eq!(customer(&view, &tenant)["waiting"], false);
-    assert_eq!(customer(&view, &tenant)["plan"], "pro");
-    let (status, view) = change(
-        &hub,
-        "/api/v1/tenancy/plan",
-        &me,
-        json!({ "tenant": tenant, "plan": "free", "basis": "comped",
-                "cohort": "friends", "ends": "2027-01-31" }),
-        &here,
-    )
-    .await;
-    assert_eq!(status, 200, "{view}");
     let row = customer(&view, &tenant);
     assert_eq!(
         (row["plan"].as_str(), row["basis"].as_str()),
-        (Some("free"), Some("comped"))
+        (Some("pilot"), Some("comped"))
     );
     assert_eq!(row["cohort"], "friends");
-    assert!(row["ends_at"].as_u64().is_some(), "{row}");
+    assert_eq!(row["note"], "Pilot terms");
+    assert_eq!(row["ends_at"], 1_801_353_600);
 
     // A staff link, shown once; a post from another site changes nothing.
     let (status, made) = change(
@@ -213,6 +249,7 @@ async fn console(hub: Hosted) {
     let (status, view) = read(&hub, Some(&staff)).await;
     assert_eq!(status, 200, "{view}");
     assert_eq!(view["can_change"], false);
+    assert!(customer(&view, &tenant).get("note").is_none());
     let staffed = session(&hub, Some(&staff)).await;
     assert_eq!(
         (

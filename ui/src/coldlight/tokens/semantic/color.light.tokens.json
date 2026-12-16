@@ -145,6 +145,38 @@
     "text-depth": {
       "$value": "{palette.spring.200}",
       "$description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything."
+    },
+    "brand": {
+      "$value": "{palette.spring.200}",
+      "$description": "The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground."
+    },
+    "brand-end": {
+      "$value": "{palette.mint.300}",
+      "$description": "Where the brand gradient ends (spring into mint)."
+    },
+    "on-brand": {
+      "$value": "{palette.ink.900}",
+      "$description": "Text and icons on the brand or its gradient, in both themes."
+    },
+    "glass": {
+      "$value": "{palette.film.glass-light}",
+      "$description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section."
+    },
+    "glass-edge": {
+      "$value": "{palette.film.edge-light}",
+      "$description": "The hairline around glass."
+    },
+    "wash-1": {
+      "$value": "{palette.film.wash-spring-light}",
+      "$description": "The page's spring wash, from the top left."
+    },
+    "wash-2": {
+      "$value": "{palette.film.wash-mint-light}",
+      "$description": "The page's mint wash, from the top right."
+    },
+    "wash-3": {
+      "$value": "{palette.film.wash-lime-light}",
+      "$description": "The page's lime wash, from the foot."
     }
   }
 }

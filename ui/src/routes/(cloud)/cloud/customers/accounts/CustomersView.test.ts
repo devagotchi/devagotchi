@@ -47,11 +47,11 @@ describe("CustomersView", () => {
     expect(screen.getByText(content.signUp.early_access as string)).toBeTruthy();
   });
 
-  it("lets a waiting customer in on the default plan, and only offers it for those waiting", async () => {
+  it("admits a waiting customer without overriding their assigned plan", async () => {
     const onadmit = vi.fn();
     render(CustomersView, { view: { kind: "shown", console }, onadmit });
     await userEvent.click(screen.getByRole("button", { name: t.letInLabel(waiting.tenant) }));
-    expect(onadmit).toHaveBeenCalledWith(waiting.tenant, "free");
+    expect(onadmit).toHaveBeenCalledWith(waiting.tenant);
     expect(screen.queryByRole("button", { name: t.letInLabel(comped.tenant) })).toBeNull();
   });
 
@@ -66,6 +66,17 @@ describe("CustomersView", () => {
     await userEvent.type(within(dialog).getByLabelText(content.plan.ends), "2027-03-31");
     await userEvent.click(screen.getByRole("button", { name: content.plan.save }));
     expect(onplan).toHaveBeenCalledWith({ tenant: waiting.tenant, plan: "pro", basis: "comped", cohort: "family", ends: "2027-03-31", note: "" });
+  });
+
+  it("preserves an existing grant's expiry and note when editing its cohort", async () => {
+    const onplan = vi.fn();
+    render(CustomersView, { view: { kind: "shown", console }, onplan });
+    await userEvent.click(screen.getByRole("button", { name: t.changeLabel(comped.tenant) }));
+    const dialog = within(screen.getByRole("dialog", { name: content.plan.title(comped.tenant) }));
+    await userEvent.clear(dialog.getByLabelText(content.plan.cohort));
+    await userEvent.type(dialog.getByLabelText(content.plan.cohort), "founders");
+    await userEvent.click(screen.getByRole("button", { name: content.plan.save }));
+    expect(onplan).toHaveBeenCalledWith({ tenant: comped.tenant, plan: "pro", basis: "comped", cohort: "founders", ends: "2027-01-31", note: "Early-access pilot" });
   });
 
   it("tells staff they only see it, and offers them no change", () => {
