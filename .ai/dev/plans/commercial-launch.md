@@ -11,6 +11,32 @@ Evidence for the counts: three read-only inventories of the repository, 2026-12-
 7 with a Svelte screen, 84 with no UI; 20 Svelte routes, 64 server-rendered pages; 108 mutating
 API endpoints, 91 with no UI caller).
 
+## The operator's order, 2026-12-17
+
+The operator: "the first step is the deployment for the commercial build should properly have UI
+where it first loads with an IP address and unique port for the operations panel … guide the user
+to claiming the operations panel, they create the first default password for the built in account,
+they then create their account, the roles … establish the foundation for subscriptions/one off
+purchases (one time credits) … grainular roles by major taxonomy … diagnostic/dev UI … Agentic
+Factory Flow properly working and loading". Built in this order; each step's items are below.
+
+1. **First run on the server's own address** (1.7, then 1.5's claim in the app): the operations
+   panel at `https://<IP>:<port>`, the claim, the built-in account's password, then the founder's
+   own account.
+2. **Roles by taxonomy** (3.5, then 3.2's screen).
+3. **What a customer buys** (4.6 in core; 4.3 and 9.4 in the cloud repository, billing.md).
+4. **The diagnostics a person can use deeply** (8.5).
+5. **AgenticFF in the app** (5.4, with agenticff-factory-flow.md's floor; its F4, built on a
+   branch of devagotchi/agenthub and not pushed, absorbed first).
+
+What exists, from two read-only inventories the same day: the installer needs `--domain` and has
+no address-only mode; the hub has one listener and refuses `http://` for its own accounts unless
+local; `hosts` refuses an IP; no built-in account exists (the claim page says "there is no
+built-in password to keep", a choice this order reverses); roles are owner, operator and staff,
+organisation roles and AgenticFF policies, with no permission model; core has plans and limits
+but no billing, credits or purchases; the ops screens show raw hop names with no explanation;
+AgenticFF's board is only the hub's server-drawn pages.
+
 ## 1. Domains and identity
 
 | # | Item | Done when |
@@ -21,6 +47,7 @@ API endpoints, 91 with no UI caller).
 | 1.4 | **Each person lands in their own place.** A visitor: the landing page. A customer: their Home. Staff: Cloud Admin, read-only. The operator: Cloud Admin. **Built 2026-12-16:** a sign-in with nowhere named returns to `/`, which sends each person on by role (`ui_build::landing_for`); the landing page's Sign in names nowhere; on the product's hosts a visitor on the app is sent to the site, and a person signed in on the site to the app. Staff are refused any change on Cloud Admin (`tenancy::web::roles::acting`). | A test signs in as each and checks where they land (`web/tests/landing.rs`, `web/tests/hosts.rs`, done); then live. |
 | 1.5 | **The operator set up through the UI.** The founder's first sign-in on a fresh install becomes the operator through a setup wizard (passkey or password, profile), or the installer names the founder by email. No claim code read from a server log. **Built 2026-12-16:** the installer asks the hub for the claim link (`devagotchi hub claim-link`, `identity::cli::claim_link`; a new one each run, nothing once claimed, on the audit chain without the code) instead of reading its log; the claim and owner links are on sign-in's host; finishing the profile (`/welcome`) goes to `/`, so the founder lands on Cloud Admin. Naming the founder by email was there already (`--operators email:ADDRESS`, a verified address). Still the hub's own server-drawn page: the claim itself (`identity/web/claim.rs`), to move into the app's UI with the operator looking at it in the local loop. | Done on a fresh install in the local loop, then on the commercial server. |
 | 1.6 | **GitHub sign-in** beside Google, email and passkeys. | A GitHub account signs in on auth.devagotchi.com. |
+| 1.7 | **First run on the server's own address** (the operator's order, step 1). `install.sh` with no domain brings the stack up with the operations panel at `https://<public IP>:<port>`, a port drawn once and kept: an IP certificate from Let's Encrypt (generally available 2026-01-15; six-day, renewed by Caddy), or, when port 80 or 443 cannot be reached, Caddy's own certificate with its SHA-256 fingerprint printed beside the link. The page guides the claim: (1) the built-in account's password, an account that signs in only on the panel's address (break-glass, never on the public hosts); (2) the founder's own account, which becomes the owner; (3) the domain, from the panel (1.1). No passkeys on an IP (a browser refuses an IP as a relying party): passwords until the domain. Today: `--domain` required (install.sh:246), one listener (serve/mod.rs:299), `http://` refused for the hub's own accounts (config/auth.rs:354), `hosts` refuses an IP (config/hosts/mod.rs:52). | On a fresh server: the installer prints the address and fingerprint, the founder claims it in a browser, signs in with each account, and the built-in one is refused on the public hosts. |
 
 ## 2. Postgres
 
@@ -38,6 +65,7 @@ API endpoints, 91 with no UI caller).
 | 3.2 | **A roles screen:** operator, staff, customer, organisation roles and agents, granted and revoked from the UI. | Each role has a test; the screen is looked at. |
 | 3.3 | **Privileged access (PAM):** root steps, unsandboxed grants and operator actions need a fresh passkey check, are audited, and are listed on a screen. | Tests for the step-up and the audit row. |
 | 3.4 | **Support access:** staff see a customer's account only with the customer's consent, for a limited time, audited. | Tests for consent, expiry and audit. |
+| 3.5 | **Permissions by taxonomy** (step 2). A permission is a domain and an action (`customers:read`, `billing:manage`, `machines:operate`, `staff:manage`, `settings:manage`, `support:access`, `audit:read`); a role is a named set of them. Built-in staff roles (Owner, Admin, Billing, Support, Operations, Read-only) and customer roles (Owner, Admin, Member, Billing, Viewer, beside the organisation roles that exist), custom roles from the screen (3.2). Checked in one place on the hub and in row-level security; every grant and revoke on the audit chain. References: Stripe's dashboard roles, GitHub's organisation and custom repository roles, AWS IAM's action names. | Each built-in role has a test for what it may and may not do; a custom role made and used from the UI. |
 
 ## 4. The commercial dashboard (Cloud Admin)
 
@@ -48,6 +76,7 @@ API endpoints, 91 with no UI caller).
 | 4.3 | **Billing:** checkout, subscriptions, invoices (Stripe and PayPal connect today). | A test-mode purchase completes. |
 | 4.4 | **Service health:** the hub, Postgres, machines online, the running build, the last release. | Shown on the commercial server. |
 | 4.5 | **Every hub setting in Cloud Admin:** the 27 that only an old server page edits move into the app; the 37 with no UI get a screen (sign-in providers, mail, tenancy, telemetry, the site and its branding, limits). | The settings inventory shows none without a screen. |
+| 4.6 | **What a customer buys** (step 3). Products of two kinds: a plan (recurring, what exists as `tenancy_plans` and its limits) and a one-time purchase (a pack of credits). A credits ledger in core: each grant (a purchase, a plan's monthly allowance, a gift from staff) and each spend (metered use, from `analytics_usage`) one row, with expiry and a balance the customer and staff both see; entitlements read the plan and the balance. Payments stay in the cloud repository (billing.md): a paid checkout grants through a core hook, as `set_plan` moves plans. | A test-mode one-time purchase grants credits, metered use spends them, and both sides see the same balance. |
 
 ## 5. The customer product
 
@@ -84,6 +113,7 @@ API endpoints, 91 with no UI caller).
 | 8.2 | **Release tells the cloud by itself** (image.yml, done in code). Needs the operator's GitHub App (CLOUD_APP_ID, CLOUD_APP_KEY). | A merge reaches the commercial server with no one starting anything. |
 | 8.3 | **The Linux hub image without waiting for the macOS builds.** | A merge reaches the commercial server in under 30 minutes. |
 | 8.4 | **The commercial server's setup in a repository:** hosts, edge, environment, operator, backups. It is undocumented today. | A new server is brought up from it. |
+| 8.5 | **The diagnostics a person can use deeply** (step 4; dev-build-and-diagnostics.md's D4 and D5 gaps). Every term on the ops screens explained where it is shown, from one glossary (`.ai/lexicon.yaml` feeding the product's `knowledge.json`, so the words cannot drift): "Took" and "Hops" become Duration and a waterfall of where the time went (span, trace, waterfall: the tracing vocabulary). Advanced logging switched from the UI with an end time, per account: today dev stats opens a process-wide debug window, so one account's switch logs everyone's calls at debug (platform/diagnostics/src/trace/mod.rs:135). Calls and their hops kept past a restart (today the newest 1,000, in memory) to feed the charts; AgenticFF's logs in the bundle. | The operator reads a slow call's waterfall and each term's tooltip, turns on advanced logging for one account, and sees only that account's calls at debug. |
 
 ## 9. What any commercial SaaS needs beyond the product
 
