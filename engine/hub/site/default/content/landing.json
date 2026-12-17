@@ -16,7 +16,7 @@
     },
     "lead": {
       "unclaimed": "Nobody owns this hub yet. Claiming it makes the owner's {term:passkey}: the owner reaches every machine on it and approves every AI that connects.",
-      "hosted": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. Your account is made the moment your AI connects, with no sign-up, and each machine joins with one line or one setup link.",
+      "hosted": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. Start for free with Google, GitHub or your email, and each machine joins with one line or one setup link.",
       "default": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address: this hub. You approve each AI once, and each machine joins with one line or one setup link."
     },
     "actions": {
@@ -29,9 +29,13 @@
       ],
       "hosted": [
         {
-          "label": "Get started",
-          "href": "#connect",
+          "label": "Start for free",
+          "href": "{sign_up_url}",
           "primary": true
+        },
+        {
+          "label": "Connect your AI",
+          "href": "#connect"
         }
       ],
       "default": [
@@ -50,7 +54,7 @@
       "unclaimed": "Claiming takes the {term:claim-code} the hub printed in its log when it started. {pop:claim|How claiming works}",
       "passkeys": "You sign in with a {term:passkey}. Want a hub of your own? [Run one with one command](#self-host).",
       "nomen": "A {label:nomen} account is free. [Docs](/docs)",
-      "hosted": "No form and nothing to claim: your account is made the moment your AI connects, and you secure it with a {term:passkey} afterwards. Have one already? [Sign in]({sign_in_url})."
+      "hosted": "Or skip the form: add the address to your AI app, and your account is made the moment it connects; you secure it with a {term:passkey} afterwards. Have one already? [Sign in]({sign_in_url})."
     },
     "walkthrough": {
       "label": "Getting started with {product}, step by step",
@@ -460,8 +464,8 @@
     "actions": {
       "hosted": [
         {
-          "label": "Get started",
-          "href": "#connect",
+          "label": "Start for free",
+          "href": "{sign_up_url}",
           "primary": true
         },
         {

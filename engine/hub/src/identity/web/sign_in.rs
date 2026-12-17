@@ -139,7 +139,11 @@ pub fn page(
             String::new()
         },
     );
-    let mut response = own_page(&words.title, &body);
+    let heading = match tab {
+        Tab::In => &words.title,
+        Tab::Up => &words.tab_up,
+    };
+    let mut response = own_page(heading, &body);
     (
         super::session::form_may_return(&mut response, return_to),
         response,
@@ -222,6 +226,13 @@ async fn answer(
     }
     let return_to =
         safe_return_to(form.return_to.as_deref().unwrap_or(crate::web::ROOT)).to_string();
+    // A new account with nowhere else to go finishes itself first (username, name, email), as a
+    // claim does; one signing in goes on to its own place.
+    let return_to = if tab == Tab::Up && return_to == crate::web::ROOT {
+        crate::web::ui_build::welcome(&state).to_string()
+    } else {
+        return_to
+    };
     let done = match tab {
         Tab::In => {
             hub.accounts()

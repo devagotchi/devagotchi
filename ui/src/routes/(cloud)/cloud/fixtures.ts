@@ -3,7 +3,16 @@
 // `engine/hub/src/tenancy/console/http.rs` writes them, with made-up customers and staff.
 
 import { ApiError } from "../../../api/call.ts";
-import type { ConsoleAnswer, CustomerRow, PlanChoice, RoleLinkMade, StaffRow, UsageAnswer, UsageTotals } from "../../../api/generated/tenancy.ts";
+import type {
+  ConsoleAnswer,
+  CustomerRow,
+  PlanChoice,
+  RoleLinkMade,
+  ServiceAnswer,
+  StaffRow,
+  UsageAnswer,
+  UsageTotals,
+} from "../../../api/generated/tenancy.ts";
 
 const plans: PlanChoice[] = [
   { id: "free", name: "Free", default: true },
@@ -143,3 +152,41 @@ export const usage: UsageAnswer = {
 
 /** A hub that does not count calls. */
 export const unmetered: UsageAnswer = { ...usage, metered: false, total: totals(0, 0), groups: [], tenants: [], tools: [] };
+
+/** A service just claimed, on its app's name only: email and Google set up, the rest to do. */
+export const freshService: ServiceAnswer = {
+  build: "main-024fa12",
+  channel: "main",
+  public_url: "https://app.example.com",
+  sign_in: [{ name: "google", label: "Google" }],
+  google_callback: "https://app.example.com/auth/provider/google/callback",
+  github_callback: "https://app.example.com/auth/provider/github/callback",
+  site_url: "https://app.example.com",
+  sitemap: "https://app.example.com/sitemap.xml",
+  hosts: false,
+  mail: true,
+  sign_up: "open",
+  sign_up_chosen: true,
+  plans: 2,
+  plans_saved: false,
+  operators: 1,
+  staff: 0,
+  tenant_isolation: true,
+  can_change: true,
+};
+
+/** The same service on its own domain, with every sign-in and its plans set up. */
+export const readyService: ServiceAnswer = {
+  ...freshService,
+  sign_in: [
+    { name: "google", label: "Google" },
+    { name: "github", label: "GitHub" },
+  ],
+  google_callback: "https://auth.example.com/auth/provider/google/callback",
+  github_callback: "https://auth.example.com/auth/provider/github/callback",
+  site_url: "https://example.com",
+  sitemap: "https://example.com/sitemap.xml",
+  hosts: true,
+  plans_saved: true,
+  staff: 1,
+};

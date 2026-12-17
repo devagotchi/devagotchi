@@ -1,4 +1,4 @@
-<!-- Setup: what the service needs before customers can sign up, pay and use it, as a checklist read from the engine (tenancy_service_get): Google sign-in, email, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready; its button opens a guide (Google, email: the exact steps and the address to copy) or the tab where it is done. -->
+<!-- Setup: the service from its claim to customers starting for free, in order, as a checklist read from the engine (tenancy_service_get): claimed, the domain, email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready; its button opens a guide (the exact steps, and the address or command to copy) or the tab where it is done. -->
 <script lang="ts">
   import type { ServiceAnswer } from "../../../../../api/generated/tenancy.ts";
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
@@ -23,11 +23,26 @@
   type Step = { id: string; ready: boolean | null; optional?: boolean; open: () => void };
 
   let googleOpen = $state(false);
+  let githubOpen = $state(false);
   let mailOpen = $state(false);
+  let domainOpen = $state(false);
+  let searchOpen = $state(false);
+
+  const offered = (name: string) => service.sign_in.some((provider) => provider.name === name);
+  /** The installer's command for this server: its app's name, and the domain it is a name of. */
+  const command = $derived.by(() => {
+    const app = new URL(service.public_url).hostname;
+    const domain = app.startsWith("app.") ? app.slice("app.".length) : app;
+    return `sudo ./install.sh --domain ${app} --hosts ${domain}`;
+  });
 
   const steps = $derived<Step[]>([
-    { id: "google", ready: service.sign_in.some((provider) => provider.name === "google"), open: () => (googleOpen = true) },
+    { id: "ownership", ready: true, open: () => onnext?.(content.paths.staff) },
+    { id: "domain", ready: service.hosts, open: () => (domainOpen = true) },
     { id: "mail", ready: service.mail, open: () => (mailOpen = true) },
+    { id: "google", ready: offered("google"), open: () => (googleOpen = true) },
+    { id: "github", ready: offered("github"), open: () => (githubOpen = true) },
+    { id: "search", ready: null, open: () => (searchOpen = true) },
     { id: "signUp", ready: service.sign_up_chosen, open: () => onnext?.(`${content.paths.customers}#sign-up`) },
     { id: "plans", ready: service.plans_saved, open: () => onnext?.("/cloud/revenue/plans") },
     ...(billing ? [{ id: "payments", ready: null, open: () => onnext?.("/billing/providers") }] : []),
@@ -80,6 +95,53 @@
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
     <a class="external" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">{t.google.consoleLink}</a>
     <Button tone="accent" onclick={() => onnext?.("/admin#sign-in")}>{t.google.settings}</Button>
+  {/snippet}
+</Dialog>
+
+<Dialog bind:open={githubOpen} title={t.github.title} description={t.github.description} closeLabel={t.close}>
+  <ol class="guide">
+    {#each t.github.steps as line, index (index)}
+      <li>{line}</li>
+    {/each}
+  </ol>
+  <p class="label">{t.github.redirect}</p>
+  <Code code={service.github_callback} {...copy} />
+  {#snippet actions()}
+    <!-- GitHub's own settings, outside this app: no route to resolve. -->
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+    <a class="external" href="https://github.com/settings/developers" target="_blank" rel="noopener noreferrer">{t.github.consoleLink}</a>
+    <Button tone="accent" onclick={() => onnext?.("/admin#sign-in")}>{t.github.settings}</Button>
+  {/snippet}
+</Dialog>
+
+<Dialog bind:open={domainOpen} title={t.domain.title} description={t.domain.description} closeLabel={t.close}>
+  <ol class="guide">
+    {#each t.domain.steps as line, index (index)}
+      <li>{line}</li>
+    {/each}
+  </ol>
+  <p class="label">{service.hosts ? t.domain.ready : t.domain.command}</p>
+  <Code code={service.hosts ? service.site_url : command} {...copy} />
+  {#snippet actions()}
+    <Button emphasis="quiet" onclick={() => (domainOpen = false)}>{t.close}</Button>
+  {/snippet}
+</Dialog>
+
+<Dialog bind:open={searchOpen} title={t.search.title} description={t.search.description} closeLabel={t.close}>
+  <ol class="guide">
+    {#each t.search.steps as line, index (index)}
+      <li>{line}</li>
+    {/each}
+  </ol>
+  <p class="label">{t.search.sitemap}</p>
+  <Code code={service.sitemap} {...copy} />
+  <p class="small">{t.search.already}</p>
+  {#snippet actions()}
+    <!-- The search engines' own consoles, outside this app: no route to resolve. -->
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+    <a class="external" href="https://www.bing.com/webmasters" target="_blank" rel="noopener noreferrer">{t.search.bingLink}</a>
+    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+    <a class="external" href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer">{t.search.consoleLink}</a>
   {/snippet}
 </Dialog>
 

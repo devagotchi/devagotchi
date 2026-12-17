@@ -48,7 +48,11 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
     let body = ServiceAnswer {
         build: crate::ops::diagnostics::BUILD.to_string(),
         channel: crate::ops::diagnostics::channel().to_string(),
-        google_callback: format!("{public_url}/auth/provider/google/callback"),
+        google_callback: config.provider_callback("google"),
+        github_callback: config.provider_callback("github"),
+        site_url: config.site_url(),
+        sitemap: format!("{}/sitemap.xml", config.site_url()),
+        hosts: config.hosts.is_some(),
         public_url,
         sign_in: hub
             .provider_names()

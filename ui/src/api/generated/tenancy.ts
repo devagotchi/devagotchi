@@ -138,6 +138,14 @@ export type ServiceAnswer = {
 	sign_in: SignInOffered[],
 	/**  Where Google sends a person back after sign-in: what Google's console asks for. */
 	google_callback: string,
+	/**  Where GitHub sends a person back after sign-in: what a GitHub OAuth app asks for. */
+	github_callback: string,
+	/**  The public site: the landing page, docs and legal pages search engines read. */
+	site_url: string,
+	/**  The site's sitemap, to give a search engine's console. */
+	sitemap: string,
+	/**  Whether the product has hosts of its own (site, app, sign-in, MCP, API: `hosts`). */
+	hosts: boolean,
 	/**  Whether the hub can send email (password resets, "you're in"). */
 	mail: boolean,
 	/**  `open` or `early_access`, and whether an operator chose it (rather than the site file). */

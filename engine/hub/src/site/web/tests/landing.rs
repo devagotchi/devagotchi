@@ -112,12 +112,17 @@ fn what_is_planned_says_it_is_coming() {
 #[test]
 fn a_hosted_hub_gets_people_started_and_never_offers_a_claim() {
     let html = body(Front::Hosted);
-    // Its first button gets you started at the address your AI connects to.
+    // Its first button starts you for free on sign-up; the second shows where your AI connects.
     let first = html.find("class=\"button primary\"").unwrap();
     assert!(
-        html[first..].starts_with("class=\"button primary\" href=\"#connect\">Get started</a>")
+        html[first..]
+            .starts_with("class=\"button primary\" href=\"/auth/login?tab=up\">Start for free</a>"),
+        "{}",
+        &html[first..first + 120]
     );
-    assert!(html.contains("your account is made the moment your AI connects"));
+    assert!(html.contains("href=\"#connect\">Connect your AI</a>"));
+    assert!(html.contains("Start for free with Google, GitHub or your email"));
+    assert!(html.contains("your account is made the moment it connects"));
     assert!(html.contains("Your account is made when it first connects"));
     assert!(html.contains(&format!("<code>{URL}/mcp</code>")));
     // Sign in for those who have an account, and nothing to claim.

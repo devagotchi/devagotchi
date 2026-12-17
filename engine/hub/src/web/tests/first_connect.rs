@@ -99,6 +99,8 @@ async fn sign_up_on_the_one_page_then_straight_back_to_the_app() {
         up.contains("action=\"/auth/password/new\"") && up.contains("Create account"),
         "{up}"
     );
+    // The browser's tab says what the page is for: signing up.
+    assert!(up.contains("<title>Sign up"), "{up}");
     // Sign up: back to the authorize request, signed in and fresh.
     let made = hub
         .form(

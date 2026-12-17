@@ -80,3 +80,32 @@ async fn each_person_signs_in_and_lands_in_their_own_place() {
         assert_eq!(page.status(), StatusCode::OK, "{email}: {place} is there");
     }
 }
+
+#[tokio::test]
+async fn a_new_customer_finishes_their_account_first_and_is_greeted_by_no_stand_in_name() {
+    let Some(hub) = hosted_with(None, |_, _| json!({})).await else {
+        return;
+    };
+    let made = hub
+        .form(
+            "/auth/password/new",
+            None,
+            &[("email", "new@example.com"), ("password", PASSWORD)],
+        )
+        .await;
+    assert_eq!(made.status(), StatusCode::SEE_OTHER);
+    assert_eq!(
+        location(&made),
+        "/welcome",
+        "sign-up goes on to finishing the account"
+    );
+    let cookie = set_cookie(&made, "dg_session").unwrap();
+    let session: serde_json::Value = hub
+        .get("/api/v1/identity/session", Some(&cookie))
+        .await
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(session["signed_in"], true, "{session}");
+    assert!(session["name"].is_null(), "no stand-in name: {session}");
+}

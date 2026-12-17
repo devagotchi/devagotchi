@@ -15,6 +15,7 @@
 //! origin, and every part works without the script.
 
 mod compare;
+mod faq;
 mod network;
 mod plans;
 mod popups;
@@ -30,6 +31,8 @@ use crate::web::pages::escape;
 /// Where Sign in goes from the landing page: sign-in with nowhere named, so each person then
 /// lands in their own place (`web::ROOT`).
 const SIGN_IN: &str = "/auth/login";
+/// Where Start for free goes: the same page, on its sign-up tab.
+const SIGN_UP: &str = "/auth/login?tab=up";
 
 /// What `/` adds to the head beside the app's manifest, icon and colour (`pages/head.rs`): the
 /// script that moves the setup walkthrough along, deferred (the page works without it).
@@ -106,7 +109,8 @@ fn with_page_vars<'a>(
         .with("mcp", mcp)
         .with("host", host.to_string())
         .with("sign_in", sign_in)
-        .with("sign_in_url", SIGN_IN),
+        .with("sign_in_url", SIGN_IN)
+        .with("sign_up_url", SIGN_UP),
     }
 }
 
@@ -283,7 +287,7 @@ fn section(ctx: &Ctx, front: Front, id: &str) -> String {
         "connect" => connect(ctx, front),
         "self-host" => self_host(ctx),
         "next" => next(ctx),
-        "faq" => faq(ctx),
+        "faq" => faq::section(ctx),
         "get-started" => closing(ctx, front),
         custom => match ctx.site.landing.custom.get(custom) {
             Some(band) => plain_band(ctx, custom, band, "items"),
@@ -521,31 +525,6 @@ fn plain_band(ctx: &Ctx, id: &str, band: &site::Band, list: &str) -> String {
 {}</h2>{}{items}</section>",
         ctx.inline(&band.title),
         intro(ctx, &band.intro),
-    )
-}
-
-fn faq(ctx: &Ctx) -> String {
-    let copy = &ctx.site.landing.faq;
-    let questions: String = copy
-        .questions
-        .iter()
-        .map(|q| {
-            format!(
-                "<details><summary>{}</summary><p>{}</p></details>",
-                ctx.inline(&q.q),
-                ctx.inline(&q.a)
-            )
-        })
-        .collect();
-    let meta = if copy.meta.is_empty() {
-        String::new()
-    } else {
-        format!("<p class=\"meta\">{}</p>", ctx.inline(&copy.meta))
-    };
-    format!(
-        "<section class=\"band faq\" id=\"faq\" aria-labelledby=\"faq-title\">\
-<h2 id=\"faq-title\">{}</h2>{questions}{meta}</section>",
-        ctx.inline(&copy.title)
     )
 }
 

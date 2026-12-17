@@ -96,7 +96,12 @@ pub async fn identity_session_get(State(state): State<AppState>, headers: Header
     let session = match who(&state, &headers).await {
         Who::Person(subject) => super::model::SessionAnswer {
             signed_in: true,
-            name: subject.name.clone(),
+            // A name the person gave, never the stand-in a new account carries until they do
+            // ("Your account", or a claim's "Owner"): the app then greets them without one.
+            name: subject.name.clone().filter(|name| {
+                name != super::accounts::identities::UNNAMED
+                    && name != super::accounts::claim::DEFAULT_NAME
+            }),
             staff: config.is_staff(&subject.id),
             operator: config.is_operator(&subject.id),
             settings: crate::settings::web::owner::is_owner(&state, &subject),

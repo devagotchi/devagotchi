@@ -11,7 +11,7 @@
 //! - `{term:<key>}` or `{term:<key>|shown}`: a glossary word with its tooltip.
 //!   `{pop:<claim|tools>|label}`: a button that opens that popup.
 //! - Whatever the page adds where it draws the copy: `{mcp}` (this hub's MCP address),
-//!   `{sign_in}`, `{sign_in_url}`, `{updated}`, `{retention_days}`, `{link}`, `{hub}`, `{n}`,
+//!   `{sign_in}`, `{sign_in_url}`, `{sign_up_url}`, `{updated}`, `{retention_days}`, `{link}`, `{hub}`, `{n}`,
 //!   and in `content/llms.md` where the public pages live `{site}` and the join lines
 //!   `{join_linux}`, `{join_windows}`, `{join_docker}`.
 //!

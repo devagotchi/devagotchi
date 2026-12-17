@@ -225,7 +225,8 @@ impl World {
         assert_eq!(response.status(), 200);
         let session = cookie(&response, "dg_session").expect("a session");
         let done: Value = response.json().await.unwrap();
-        assert_eq!(done["next"], "/account");
+        // The owner's first passkey: on to finishing the account (`ui_build::welcome`).
+        assert_eq!(done["next"], "/welcome");
         session
     }
 

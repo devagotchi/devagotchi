@@ -24,6 +24,14 @@ pub struct ServiceAnswer {
     pub sign_in: Vec<SignInOffered>,
     /// Where Google sends a person back after sign-in: what Google's console asks for.
     pub google_callback: String,
+    /// Where GitHub sends a person back after sign-in: what a GitHub OAuth app asks for.
+    pub github_callback: String,
+    /// The public site: the landing page, docs and legal pages search engines read.
+    pub site_url: String,
+    /// The site's sitemap, to give a search engine's console.
+    pub sitemap: String,
+    /// Whether the product has hosts of its own (site, app, sign-in, MCP, API: `hosts`).
+    pub hosts: bool,
     /// Whether the hub can send email (password resets, "you're in").
     pub mail: bool,
     /// `open` or `early_access`, and whether an operator chose it (rather than the site file).

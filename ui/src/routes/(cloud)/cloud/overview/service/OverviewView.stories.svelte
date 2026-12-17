@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import OverviewView from "./OverviewView.svelte";
-  import { asStaff, console, empty, notFound, unmetered, usage } from "../../fixtures.ts";
+  import { asStaff, console, empty, freshService, notFound, readyService, unmetered, usage } from "../../fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Operator/Overview",
@@ -15,6 +15,14 @@
 
 <Story name="A month of use" asChild>
   <OverviewView view={{ kind: "shown", console, usage }} />
+</Story>
+
+<Story name="Just claimed: the steps to get ready" asChild>
+  <OverviewView view={{ kind: "shown", console: empty, usage: unmetered, service: freshService }} />
+</Story>
+
+<Story name="Ready on its own domain" asChild>
+  <OverviewView view={{ kind: "shown", console, usage, service: readyService }} />
 </Story>
 
 <Story name="As staff" asChild>

@@ -247,7 +247,7 @@ async fn the_owner_link_can_set_a_local_password_without_a_passkey_or_external_p
         .await
         .unwrap();
     assert_eq!(setup.status(), 303);
-    assert_eq!(setup.headers()[header::LOCATION], "/account");
+    assert_eq!(setup.headers()[header::LOCATION], "/welcome");
     let session = cookie(&setup, "dg_session").unwrap();
     assert!(
         world
