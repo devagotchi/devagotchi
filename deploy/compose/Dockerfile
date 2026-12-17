@@ -14,6 +14,11 @@ FROM ${NODE_IMAGE} AS ui
 WORKDIR /ui
 COPY ui/package.json ui/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
+# The type sets that use the repository's own Inter (font.inter and font.serif): the token build
+# finds a face's file and its licence from the repository's root, which is / here, and refuses a
+# set without them.
+COPY engine/documents/fonts/web/ /engine/documents/fonts/web/
+COPY engine/documents/fonts/LICENSES/ /engine/documents/fonts/LICENSES/
 COPY ui/ ./
 RUN npm run build
 
