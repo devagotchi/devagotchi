@@ -89,7 +89,7 @@ pub struct HubConfig {
     /// The hub's own HTTPS URL as clients see it. It is the protected resource
     /// identifier (RFC 9728) and the `resource` hosted clients send.
     pub public_url: String,
-    /// The product's other hosts (`config/hosts.rs`): the public site, sign-in, the MCP
+    /// The product's other hosts (`config/hosts/mod.rs`): the public site, sign-in, the MCP
     /// endpoint and the public API, each on its own beside the app at `public_url`. Absent:
     /// everything answers at `public_url`. `DEVAGOTCHI_HUB_HOSTS` (JSON) overrides it.
     #[serde(default)]
@@ -255,10 +255,7 @@ impl HubConfig {
                 .map(str::to_string)
                 .collect();
         }
-        if let Some(hosts) = env(hosts::HOSTS_ENV).filter(|hosts| !hosts.trim().is_empty()) {
-            config.hosts = serde_json::from_str(hosts.trim())
-                .map_err(|error| invalid(format!("{}: {error}", hosts::HOSTS_ENV)))?;
-        }
+        config.hosts = hosts::from_env(config.hosts.take(), &env).map_err(invalid)?;
         config.analytics = config.analytics.from_env(&env).map_err(invalid)?;
         config.telemetry = config.telemetry.from_env(&env).map_err(invalid)?;
         config.signals.check().map_err(invalid)?;
@@ -302,15 +299,7 @@ impl HubConfig {
             return Err(invalid("public_url must be an absolute http(s) URL".into()));
         }
         self.tenancy.check().map_err(invalid)?;
-        if let Some(hosts) = &self.hosts {
-            hosts.check(&self.public_url).map_err(invalid)?;
-            if !matches!(self.auth, AuthConfig::Hub { .. }) {
-                return Err(invalid(
-                    "hosts need the hub's own accounts (auth.mode hub): sign-in moves to hosts.auth"
-                        .into(),
-                ));
-            }
-        }
+        hosts::validate(self).map_err(invalid)?;
         self.analytics.check().map_err(invalid)?;
         self.telemetry.check().map_err(invalid)?;
         self.workflows.check().map_err(invalid)?;

@@ -565,7 +565,7 @@ for passkeys already made. Plain `http` works only on loopback, for tests.
 ```
 
 A hosted service answers each part of the product on its own host, as commercial services do
-(`config/hosts.rs`, commercial-launch 1.1). Each path has a home (`web/hosts.rs`): the site's
+(`config/hosts/mod.rs`, commercial-launch 1.1). Each path has a home (`web/hosts/mod.rs`): the site's
 pages on the site, sign-in, the claim and OAuth on auth, `/mcp` and its protected-resource
 metadata on mcp, `/api` on api (and on the app and auth, whose pages call it), every other path
 on the app. A request on another of these hosts gets a 308 to the path's home (`www.` goes to

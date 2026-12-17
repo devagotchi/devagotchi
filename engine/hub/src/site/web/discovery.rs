@@ -88,7 +88,7 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
 /// self-hosted"). Its edition, `cloud` (the devagotchi.com service: whoever comes signs in or
 /// signs up) or `self-hosted` (one owner's hub: the owner and the people they add sign in). Where to
 /// sign in, and while nobody has claimed it, where it is claimed. Each address on its own host
-/// when the product has hosts of its own (`config/hosts.rs`): `site` the public site, `url` the
+/// when the product has hosts of its own (`config/hosts/mod.rs`): `site` the public site, `url` the
 /// app, `mcp` the endpoint AI apps connect to, `sign_in` and `claim` sign-in's, `api` the
 /// public API. Nothing about anyone on it.
 pub async fn hub_card(State(state): State<AppState>) -> Response {

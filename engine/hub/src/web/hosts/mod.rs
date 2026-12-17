@@ -1,4 +1,4 @@
-//! Which host answers which path, when the product has hosts of its own (`config/hosts.rs`,
+//! Which host answers which path, when the product has hosts of its own (`config/hosts/mod.rs`,
 //! commercial-launch 1.1). Each path has a home: the public site's pages on the site, sign-in
 //! and OAuth on auth, `/mcp` on mcp, `/api` on api (and on the app and auth, whose pages call
 //! it on their own origin), every other path on the app. A request on another host is sent to

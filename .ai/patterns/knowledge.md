@@ -43,7 +43,7 @@ or `deep`. Longer than the limit belongs in the docs, linked from a drop's `refs
   domain, a missing title, a text over its kind's limit, a link in a term, an unsafe href or an
   unsourced fact, with the id and the reason; the hub does not start on a bad site.
 - **No brand in the words.** The built-in entries say "this hub" and "the program", never the
-  product's name: a white-labelled site must not show it (`site/tests.rs`, `assert_no_brand`).
+  product's name: a white-labelled site must not show it (`site/tests/mod.rs`, `assert_no_brand`).
 - **One endpoint.** `GET /api/v1/knowledge` (`knowledge_list`) answers every entry with its id
   split into `domain` and `topic`; it is public content, cached five minutes.
 

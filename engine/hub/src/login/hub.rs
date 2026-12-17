@@ -64,7 +64,7 @@ pub(super) async fn hub_metadata(
 
 /// Where a hub's parts are, as its `/.well-known/devagotchi.json` names them (every host of
 /// the product answers it): the app (`url`), sign-in (`sign_in`'s origin) and the MCP endpoint
-/// (`mcp`), each on a host of its own when the product has them (`config/hosts.rs`). A hub
+/// (`mcp`), each on a host of its own when the product has them (`config/hosts/mod.rs`). A hub
 /// that names none of them, or answers no card, has all three at its own address.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Addresses {

@@ -13,11 +13,11 @@
 //! Every host is the site's domain or a name under it, the app's (`public_url`) too, so one
 //! passkey relying party (the site's domain) and one session cookie cover them all. Absent:
 //! everything answers at `public_url`, as a self-hosted hub does. Which path answers on which
-//! host is `web/hosts.rs`.
+//! host is `web/hosts/mod.rs`.
 
 use serde::Deserialize;
 
-use super::{HubConfig, urls::url_host};
+use super::{AuthConfig, HubConfig, urls::url_host};
 use crate::tenancy::hosts::model::normalize;
 
 /// The hosts as JSON over the file's `hosts` (`null` clears them): how a deploy sets them.
@@ -93,6 +93,35 @@ pub(crate) fn url_of(host: &str, public_url: &str) -> String {
     format!("{scheme}://{host}{port}")
 }
 
+/// `DEVAGOTCHI_HUB_HOSTS` (JSON) over the file's `hosts`: how a deploy sets them from `.env`;
+/// `null` clears them, and an empty value keeps the file's.
+pub(super) fn from_env(
+    file: Option<HostsConfig>,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Result<Option<HostsConfig>, String> {
+    match env(HOSTS_ENV).filter(|hosts| !hosts.trim().is_empty()) {
+        Some(hosts) => {
+            serde_json::from_str(hosts.trim()).map_err(|error| format!("{HOSTS_ENV}: {error}"))
+        }
+        None => Ok(file),
+    }
+}
+
+/// The hosts check out against the app's address, and sign-in is the hub's own: it moves to
+/// `hosts.auth`.
+pub(super) fn validate(config: &HubConfig) -> Result<(), String> {
+    let Some(hosts) = &config.hosts else {
+        return Ok(());
+    };
+    hosts.check(&config.public_url)?;
+    if !config.has_accounts() {
+        return Err(
+            "hosts need the hub's own accounts (auth.mode hub): sign-in moves to hosts.auth".into(),
+        );
+    }
+    Ok(())
+}
+
 /// Where each part of the product is reached: on its own host when `hosts` names one, else at
 /// `public_url`, the app's address. No trailing slash.
 impl HubConfig {
@@ -132,5 +161,21 @@ impl HubConfig {
     /// The public API.
     pub fn api_url(&self) -> String {
         self.at(|hosts| &hosts.api)
+    }
+
+    /// The passkeys' relying party, in hub mode: `auth.rp_id`, else the site's domain when
+    /// the product has hosts of its own (`hosts`), so a passkey made on one works on all of
+    /// them, else the hub's own host.
+    pub fn rp_id(&self) -> Option<String> {
+        match &self.auth {
+            AuthConfig::Hub {
+                rp_id: Some(rp_id), ..
+            } => Some(rp_id.clone()),
+            AuthConfig::Hub { rp_id: None, .. } => match &self.hosts {
+                Some(hosts) => Some(hosts.site.clone()),
+                None => url_host(&self.public_url),
+            },
+            _ => None,
+        }
     }
 }

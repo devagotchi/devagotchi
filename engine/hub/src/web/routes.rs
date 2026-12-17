@@ -5,8 +5,7 @@
 use super::{
     ROOT,
     hosts::Part,
-    pages::{self, Viewer},
-    safe_return_to,
+    pages, safe_return_to,
     ui_build::{landing, landing_for},
 };
 use crate::{
@@ -15,6 +14,7 @@ use crate::{
 };
 use crate::{
     identity::web::{
+        account,
         nomen::{Exchange, SessionToken, WebLogin},
         passkeys, sign_in,
     },
@@ -39,7 +39,7 @@ use serde::Deserialize;
 pub fn router(hub_authorization: bool, customer_pages: bool) -> Router<AppState> {
     let router = Router::new()
         .route("/", get(root))
-        .route("/account", get(account))
+        .route("/account", get(account::show))
         .route("/signed-out", get(signed_out))
         .route("/auth/login", get(login))
         .route("/auth/callback", get(callback))
@@ -355,67 +355,6 @@ async fn callback(
     )
 }
 
-async fn account(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    match who(&state, &headers).await {
-        Who::Person(subject) => {
-            let machines = state.hub.machine_status(&subject).await;
-            // A tenant's own history, on a hub with its own accounts: its chain only.
-            let events = match (&state.passkeys, &subject.tenant) {
-                (Some(hub), Some(tenant)) => {
-                    hub.accounts().events(tenant, 12).await.unwrap_or_default()
-                }
-                _ => Vec::new(),
-            };
-            let linked = match &state.passkeys {
-                Some(hub) => hub
-                    .accounts()
-                    .identities_of(&subject.id)
-                    .await
-                    .unwrap_or_default(),
-                None => Vec::new(),
-            };
-            let mut ways = state
-                .passkeys
-                .as_ref()
-                .map(|hub| hub.linking_ways())
-                .unwrap_or_default();
-            // A signed-in, durable account may create local credentials without an
-            // external identity provider or a verified mailbox.
-            if state.passkeys.is_some() && subject.provisional_until.is_none() {
-                ways.push_str(&set_password_form());
-            }
-            // Early access and plans, on a hosted hub.
-            let access = subject
-                .access
-                .as_ref()
-                .filter(|_| state.hub.config.hosting().serves_customer_pages());
-            let plan = state.hub.held_plan(&subject);
-            pages::account(
-                &Viewer {
-                    subject: &subject.id,
-                    name: subject.name.as_deref(),
-                    owner: state.hub.config.is_owner(&subject.id),
-                    hub_account: state.passkeys.is_some(),
-                    unsecured_until: subject
-                        .provisional_until
-                        .filter(|_| state.passkeys.is_some()),
-                    events: &events,
-                    ways: &ways,
-                    linked: &linked,
-                    access,
-                    plan: plan.as_ref().map(|plan| plan.name.as_str()),
-                    // The hosted hub's staff (operators and staff roles): the way to the operator page.
-                    operator: state.passkeys.is_some() && state.hub.config.is_staff(&subject.id),
-                },
-                &machines,
-            )
-        }
-        Who::SignedOut => see_other("/auth/login?return_to=/account", &[]),
-        Who::Unavailable => unavailable(),
-        Who::NotSetUp => not_set_up(),
-    }
-}
-
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
     // Another site cannot sign you out, here or in your browser.
     if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
@@ -519,22 +458,6 @@ async fn me(State(state): State<AppState>, headers: HeaderMap) -> Response {
         .headers_mut()
         .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     response
-}
-
-/// The account page's Set a password form (a hosted hub, `sign_in.rs`).
-fn set_password_form() -> String {
-    let words = &pages::site().messages.sign_in;
-    format!(
-        "<form method=\"post\" action=\"/auth/password/set\" id=\"password\">\
-<label>Login email <input type=\"email\" name=\"email\" required autocomplete=\"email\" maxlength=\"254\"></label>\
-<p class=\"meta\">This is a login name, not a verified email address. Email recovery works only \
-after you prove mailbox access using a sign-in link.</p>\
-<label>Current password, if you have one <input type=\"password\" name=\"current\" autocomplete=\"current-password\"></label>\
-<label>{} <input type=\"password\" name=\"password\" required autocomplete=\"new-password\"></label>\
-<p class=\"actions\"><button class=\"button\" type=\"submit\">{}</button></p></form>",
-        pages::escape(&words.password),
-        pages::escape(&words.set_password)
-    )
 }
 
 #[derive(Deserialize)]

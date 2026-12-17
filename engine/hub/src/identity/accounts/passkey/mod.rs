@@ -53,7 +53,7 @@ impl Alg {
 /// Who the ceremony is for: the relying party id the passkey is bound to (decision 1:
 /// `devagotchi.com` on the hosted hub, the hub's own host when self-hosted) and the exact
 /// origins of the pages that may run it (the app's, and sign-in's own host when the product
-/// has one: `config/hosts.rs`).
+/// has one: `config/hosts/mod.rs`).
 #[derive(Debug, Clone, Copy)]
 pub struct Relying<'a> {
     pub rp_id: &'a str,

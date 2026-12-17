@@ -12,6 +12,7 @@ use axum::{
 
 use crate::AppState;
 
+pub(crate) mod account;
 pub(crate) mod agents;
 pub(crate) mod ai_session;
 pub(crate) mod authorize;
@@ -24,6 +25,7 @@ pub(crate) mod me;
 pub(crate) mod move_guest;
 pub(crate) mod nomen;
 pub mod oauth;
+pub(crate) mod owner_password;
 pub(crate) mod passkeys;
 pub(crate) mod people;
 pub(crate) mod provider_apply;
@@ -43,7 +45,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/owner", get(passkeys::owner_page))
         .route(
             "/owner/password",
-            get(passkeys::owner_password_page).post(passkeys::owner_password),
+            get(owner_password::page).post(owner_password::set),
         )
         .route(
             "/passkey/register/options",
@@ -53,10 +55,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/passkey/sign-in/options", post(passkeys::sign_in_options))
         .route("/passkey/sign-in", post(passkeys::sign_in))
         .route("/assets/passkey.js", get(passkeys::script))
-        .route(
-            "/assets/owner-password.js",
-            get(passkeys::owner_password_script),
-        )
+        .route("/assets/owner-password.js", get(owner_password::script))
         .route("/auth/provider/link", post(provider_link::link))
         .route("/auth/provider/{name}", get(providers::start))
         .route("/auth/provider/{name}/callback", get(providers::callback))

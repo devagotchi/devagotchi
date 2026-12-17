@@ -292,7 +292,7 @@ guards ([G12](../patterns/README.md)). Single-crate source scans share the walke
      with the `brand_tests` scanner.
    - A listed file may shrink but never grow; an unlisted file must be at 0.
      `DEVAGOTCHI_WRITE_COPY=1` only lowers counts.
-   - In `engine/hub/src/site/tests.rs`: the built-in `messages.json` parses, and no section
+   - In `engine/hub/src/site/tests/mod.rs`: the built-in `messages.json` parses, and no section
      of `Messages`, and no field of a section, carries `#[serde(default)]`.
 5. **Rule 8: `web/app/tests.rs`, `every_app_framed_page_wears_the_persons_theme`.**
    - A `Hosted` person saves `theme=dark` on `/app/me`.
@@ -426,7 +426,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 - Pages with a POST form still under `no-referrer`: `approvals.rs` (`list`), `app/me.rs`
   (`page`), `operator.rs` (`page`), the `/orgs*` pages (`orgs.rs`), `pages.rs` (`account`
   when secured, and the bar's Sign out in `bar_html`), `email.rs` (`page`), `passkeys.rs`
-  (`owner_password_page`). Today they pass only because the browser sends `Sec-Fetch-Site`.
+  (`owner_password::page`). Today they pass only because the browser sends `Sec-Fetch-Site`.
   A browser that does not sends `Origin: null`, which today's check and rule 2's both refuse.
   -> Fixed by the `render` default.
 - `web/orgs.rs:1023-1026` (`invite_page`): sets `no-referrer` explicitly on a page with a POST

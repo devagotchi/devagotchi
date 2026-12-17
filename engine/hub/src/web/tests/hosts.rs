@@ -1,4 +1,4 @@
-//! The product on hosts of its own (`config/hosts.rs`, `web/hosts.rs`), over HTTP on the test
+//! The product on hosts of its own (`config/hosts/mod.rs`, `web/hosts/mod.rs`), over HTTP on the test
 //! Postgres: each host answers its own paths and sends the rest on, the card and the OAuth
 //! metadata name each host, and an AI app connects through sign-in's host to the MCP host with
 //! a session that is the app's too.

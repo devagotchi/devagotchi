@@ -19,7 +19,7 @@ come last.
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
-| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 10 | 0 | 52 | 51 |
+| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 14 | 0 | 52 | 51 |
 | [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
 | [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
 | [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 0 | 0 |
@@ -30,7 +30,7 @@ come last.
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 1 | 5 |
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 7 | 1 | 15 | 10 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 3 | 1 |
-| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 29 |
+| [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 28 |
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 10 | 0 | 16 | 14 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
 | [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 0 | 1 |
@@ -38,7 +38,7 @@ come last.
 | [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 0 | 1 |
 | [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 8 | 1 |
 | [`tests`](../engine/hub/src/tests/mod.rs) | Checks over the hub's own source, across domains: the compiler-shaped walker (`sources`) the convention tests share. | 0 | 0 | 0 | 1 |
-| [`web`](../engine/hub/src/web/mod.rs) | The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`). | 0 | 0 | 1 | 12 |
+| [`web`](../engine/hub/src/web/mod.rs) | The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`). | 0 | 0 | 1 | 11 |
 
 ## agenticff
 
@@ -74,7 +74,7 @@ The client catalog: how each AI client connects to this hub.
 
 Hub configuration: who may reach which broker, and how callers are authenticated.
 
-- Files: `access.rs`, `analytics.rs`, `auth.rs`, `file.rs`, `github.rs`, `live/`, `machines.rs`, `mod.rs`, `providers.rs`, `shippin.rs`, `signals.rs`, `site.rs`, `storage.rs`, `telemetry/`, `tenancy.rs`, `tests/`, `urls.rs`, `workflows.rs`
+- Files: `access.rs`, `analytics.rs`, `auth.rs`, `file.rs`, `github.rs`, `hosts/`, `live/`, `machines.rs`, `mod.rs`, `providers.rs`, `shippin.rs`, `signals.rs`, `site.rs`, `storage.rs`, `telemetry/`, `tenancy.rs`, `tests/`, `urls.rs`, `workflows.rs`
 - Endpoints: none
 - MCP tools: none
 - Tables named: `hub_settings`
@@ -114,8 +114,8 @@ Feedback: a person tells the hub's owner, and through the default address the pr
 
 Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`).
 
-- Files: `accounts/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `preferences/`, `profile/`, `sealed.rs`, `service.rs`, `tests/`, `web/`
-- Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_consent_get`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_profile_get`, `identity_profile_set`, `identity_session_get`, `identity_username_check`
+- Files: `accounts/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
+- Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_consent_get`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_password_change`, `identity_profile_get`, `identity_profile_set`, `identity_security_get`, `identity_session_end`, `identity_session_get`, `identity_sessions_end_others`, `identity_username_check`
 - MCP tools: none
 - Tables named: `auth_account_starts`, `auth_accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_claim_codes`, `auth_email_links`, `auth_email_sends`, `auth_identities`, `auth_links`, `auth_nomen_sign_ins`, `auth_passkeys`, `auth_passwords`, `auth_preferences`, `auth_role_links`, `auth_roles`, `auth_sessions`, `auth_sign_in_settings`, `auth_web_sessions`, `board_context_receipts`, `board_deps`, `board_events`, `board_fence`, `board_imports`, `board_issue_deliveries`, `board_issues`, `board_metadata`, `board_notes`, `board_outbox`, `board_projects`, `board_settings`, `board_sources`, `board_tickets`, `board_workflow_bindings`, `board_workflows`, `hub_secrets`, `hub_spent_challenges`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `push_subscriptions`, `store_request_receipts`, `tenancy_access`, `tenancy_clients`, `tenancy_events`, `tenancy_offers`, `tenancy_tenants`, `tenancy_workflows`
 - Open entries: `layout.file-size-cap` 11, `layout.tests-with-their-domain` 4, `naming.domain-role-files` 36
@@ -154,7 +154,7 @@ Knowledge: the short explanations the UI shows beside the product, so a person l
 
 The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22).
 
-- Files: `cli.rs`, `client.rs`, `file.rs`, `front.rs`, `hub.rs`, `issuer.rs`, `mod.rs`, `tests.rs`, `wire.rs`
+- Files: `cli.rs`, `client.rs`, `file.rs`, `front.rs`, `hub.rs`, `issuer.rs`, `mod.rs`, `tests/`, `wire.rs`
 - Endpoints: none
 - MCP tools: none
 - Tables named: none
@@ -224,11 +224,11 @@ Settings: the hub's own settings page, `/admin`, for its owner, and the settings
 
 The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code.
 
-- Files: `access_copy.rs`, `agents_copy.rs`, `analytics_copy.rs`, `app_copy.rs`, `assets.rs`, `assets_tests.rs`, `brand_tests.rs`, `catalog_copy.rs`, `check.rs`, `configuration_copy.rs`, `discovery.rs`, `load.rs`, `markdown.rs`, `mod.rs`, `model.rs`, `offers.rs`, `plans.rs`, `projects_copy.rs`, `pwa.rs`, `style.rs`, `tests.rs`, `text.rs`, `walkthrough/`, `watch.rs`, `web/`, `workflows.rs`
+- Files: `access_copy.rs`, `agents_copy.rs`, `analytics_copy.rs`, `app_copy.rs`, `assets.rs`, `assets_tests.rs`, `brand_tests.rs`, `catalog_copy.rs`, `check.rs`, `configuration_copy.rs`, `discovery.rs`, `load.rs`, `markdown.rs`, `mod.rs`, `model.rs`, `offers.rs`, `plans.rs`, `projects_copy.rs`, `pwa.rs`, `style.rs`, `tests/`, `text.rs`, `walkthrough/`, `watch.rs`, `web/`, `workflows.rs`
 - Endpoints: none
 - MCP tools: none
 - Tables named: `board_events`, `board_settings`, `project_members`, `tenancy_plans`, `tenancy_workflows`
-- Open entries: `layout.file-size-cap` 5, `layout.tests-with-their-domain` 2, `naming.domain-role-files` 21, `shape.tests-per-subject` 1
+- Open entries: `layout.file-size-cap` 4, `layout.tests-with-their-domain` 2, `naming.domain-role-files` 21, `shape.tests-per-subject` 1
 
 ## tenancy
 
@@ -274,7 +274,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 
 `devagotchi hub serve`: the running hub.
 
-- Files: `mod.rs`, `tests.rs`
+- Files: `http.rs`, `mod.rs`, `tests.rs`
 - Endpoints: none
 - MCP tools: none
 - Tables named: none
@@ -304,8 +304,8 @@ Checks over the hub's own source, across domains: the compiler-shaped walker (`s
 
 The shell of the hub's pages in a browser: the router that merges each domain's pages (`routes.rs`; every domain keeps its own in its `web/`, such as `crate::identity::web`), the typed endpoints of the domains without pages (`http.rs`), the page kit (`pages`), the phone app's frame and home (`app/`), the shared scripts and styles (`assets/`, `style/`, `hub.css`), the bar every page wears and the checks every page shares (`from_this_hub`, `safe_return_to`).
 
-- Files: `app/`, `assets/`, `http.rs`, `hub.css`, `mod.rs`, `pages.rs`, `pages/`, `routes.rs`, `style/`, `tests/`, `ui_build/`
+- Files: `app/`, `assets/`, `hosts/`, `http.rs`, `hub.css`, `mod.rs`, `pages.rs`, `pages/`, `routes.rs`, `style/`, `tests/`, `ui_build/`
 - Endpoints: none
 - MCP tools: none
 - Tables named: `board_tickets`
-- Open entries: `layout.file-size-cap` 3, `layout.module-home` 1, `naming.domain-role-files` 8
+- Open entries: `layout.file-size-cap` 2, `layout.module-home` 1, `naming.domain-role-files` 8

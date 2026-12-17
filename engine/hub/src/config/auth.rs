@@ -490,20 +490,4 @@ impl HubConfig {
             _ => TokenConfig::default(),
         }
     }
-
-    /// The passkeys' relying party, in hub mode: `auth.rp_id`, else the site's domain when
-    /// the product has hosts of its own (`hosts`), so a passkey made on one works on all of
-    /// them, else the hub's own host.
-    pub fn rp_id(&self) -> Option<String> {
-        match &self.auth {
-            AuthConfig::Hub {
-                rp_id: Some(rp_id), ..
-            } => Some(rp_id.clone()),
-            AuthConfig::Hub { rp_id: None, .. } => match &self.hosts {
-                Some(hosts) => Some(hosts.site.clone()),
-                None => url_host(&self.public_url),
-            },
-            _ => None,
-        }
-    }
 }

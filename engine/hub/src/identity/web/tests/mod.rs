@@ -1,5 +1,6 @@
 //! Identity's pages over HTTP, a file per subject.
 
+mod account;
 mod ai_session;
 mod claim;
 mod keys;
