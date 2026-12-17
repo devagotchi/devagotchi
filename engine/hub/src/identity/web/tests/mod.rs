@@ -6,6 +6,7 @@ mod claim;
 mod keys;
 mod machine_device;
 mod nomen_login;
+mod panel;
 pub(crate) mod passkey_world;
 pub(crate) mod passkeys;
 mod shippin;

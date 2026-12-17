@@ -28,19 +28,26 @@ async fn a_hosted_hub_nobody_runs_offers_its_founder_the_claim_and_says_so_every
         page.contains("Get started") && !page.contains("Claim this hub"),
         "{page}"
     );
-    // Nobody is set to run it, so its founder claims it with the code from its log.
+    // Nobody is set to run it, so its founder claims it with the code from its log, as its
+    // operations panel: the built-in account's password first (commercial-launch 1.7).
     let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
     assert_eq!(status, 200);
-    assert!(page.contains("Claim your hub"), "{page}");
+    assert!(
+        page.contains("Claim your operations panel") && page.contains("id=\"claim-builtin\""),
+        "{page}"
+    );
     let refused = hub
         .http
         .post(format!("{}/claim", hub.url))
         .header(header::ORIGIN, &hub.url)
-        .json(&json!({ "code": "0000-0000-0000-0000-0000-0000" }))
+        .json(&json!({
+            "code": "0000-0000-0000-0000-0000-0000",
+            "builtin_password": "correct horse battery"
+        }))
         .send()
         .await
         .unwrap();
-    assert_ne!(refused.status(), 200);
+    assert_eq!(refused.status(), 403, "a wrong code");
     // Signed in to a new account: every page says it is not secured, and the account page
     // offers the passkey without being in the way.
     let mut person = hub.first_connect("Claude").await;

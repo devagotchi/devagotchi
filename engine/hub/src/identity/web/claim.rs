@@ -8,6 +8,9 @@
 //!   endpoints), and answers a right code with the passkey's registration options and a
 //!   one-time owner link. The browser may make a passkey or use that link to set a password.
 //! - Either credential path signs the owner in and ends the claim code.
+//! - A hosted hub's claim is its operations panel's first page (commercial-launch 1.7): the
+//!   built-in account's password first (`identity/accounts/builtin`), then the founder's own
+//!   account on the owner link's password page. No passkey here: a browser makes none for an IP.
 
 use axum::{
     extract::State,
@@ -29,6 +32,9 @@ pub async fn page(State(state): State<AppState>) -> Response {
         return crate::web::routes::not_set_up();
     };
     match hub.claimable().await {
+        Ok(true) if state.hub.config.hosting().is_hosted() => {
+            passkeys::scripted("Claim your operations panel", PANEL_FORM)
+        }
         Ok(true) => passkeys::scripted("Claim this hub", FORM),
         Ok(false) if state.hub.config.hosting().is_hosted() => {
             crate::tenancy::web::hosted::nothing_to_claim()
@@ -70,11 +76,41 @@ Claim this hub and make my passkey</button>\
 method is established. If the code has expired, restarting the hub prints a new one.</p>\
 <noscript><p>Claiming this hub needs JavaScript for this page.</p></noscript>";
 
+/// A hosted hub's claim: the built-in account's password, then the founder's own account.
+const PANEL_FORM: &str = "<h1>Claim your operations panel</h1>\
+<p>This server runs a new service that nobody has claimed yet. Claiming it takes two steps: the \
+built-in account's password here, then your own account, which owns the service.</p>\
+<p class=\"meta\">The claim code proves you installed it; the installer printed this page's link \
+with the code in it. No link? On the server, <code>docker compose logs hub</code>.</p>\
+<form id=\"claim-form\">\
+<label>Claim code <input id=\"claim-code\" type=\"text\" required autocomplete=\"off\" \
+autocapitalize=\"characters\" spellcheck=\"false\" maxlength=\"64\" \
+placeholder=\"XXXX-XXXX-XXXX-XXXX-XXXX-XXXX\"></label>\
+<h2>Step 1: the built-in account</h2>\
+<p>The built-in account, <code>admin</code>, signs in only here, at this server's own address, \
+never on your public site. It is the way in if your own sign-in is ever lost: keep its password \
+somewhere safe.</p>\
+<input type=\"text\" autocomplete=\"username\" value=\"admin\" hidden>\
+<label>Built-in account password <input id=\"claim-builtin\" type=\"password\" required \
+autocomplete=\"new-password\" minlength=\"8\"></label>\
+<h2>Step 2: your own account</h2>\
+<p>Next you choose your email and password, then your name and username. Your account owns the \
+service and runs it from Cloud Admin.</p>\
+<label>Your name <input id=\"claim-name\" type=\"text\" maxlength=\"64\" autocomplete=\"name\" \
+placeholder=\"Owner\"></label>\
+<p class=\"actions\"><button class=\"button primary\" id=\"claim-password\" type=\"submit\" \
+disabled>Claim and create my account</button></p></form>\
+<p class=\"meta\" id=\"passkey-status\" role=\"status\"></p>\
+<noscript><p>Claiming needs JavaScript for this page.</p></noscript>";
+
 #[derive(Deserialize)]
 pub struct ClaimIn {
     code: String,
     #[serde(default)]
     name: Option<String>,
+    /// The built-in account's password: a hosted hub's claim needs it.
+    #[serde(default)]
+    builtin_password: Option<String>,
 }
 
 /// `POST /claim`: a right code makes the owner (once) and answers with passkey options and
@@ -102,15 +138,28 @@ pub async fn claim(
         Err(()) => return passkeys::store_failed("a claim could not be checked"),
     }
     let name = input.name.filter(|name| !name.trim().is_empty());
+    let hosted = state.hub.config.hosting().is_hosted();
+    let builtin = input
+        .builtin_password
+        .filter(|password| hosted && !password.is_empty());
+    if hosted && builtin.is_none() {
+        return passkeys::refuse(
+            StatusCode::BAD_REQUEST,
+            "builtin_password",
+            "Choose the built-in account's password.",
+        );
+    }
     let accounts = hub.accounts().clone();
     let audit = state.hub.audit.clone();
     // The claim and its audit row finish together even if the browser goes away: a claim
     // that cannot be recorded is refused, and its link is never handed out.
     let done = tokio::spawn(async move {
-        let (owner, link) = accounts.claim(&input.code, name.as_deref()).await?;
+        let claimed = accounts
+            .claim(&input.code, name.as_deref(), builtin.as_deref())
+            .await?;
         audit
             .record(&AuditEntry {
-                subject: &owner.id,
+                subject: &claimed.owner.id,
                 via: "claim",
                 tool: "account.claim",
                 broker: "",
@@ -118,16 +167,20 @@ pub async fn claim(
                 outcome: "ok",
             })
             .await?;
-        Ok::<_, devagotchi_contracts::BridgeError>((owner, link))
+        Ok::<_, devagotchi_contracts::BridgeError>(claimed)
     })
     .await;
     match done {
-        Ok(Ok((owner, link))) => {
+        Ok(Ok(claimed)) => {
             eprintln!(
                 "devagotchi-hub: claimed by {:?} ({}); preparing owner sign-in",
-                owner.name, owner.id
+                claimed.owner.name, claimed.owner.id
             );
-            passkeys::registration(hub, link, true).await
+            if let Some(builtin) = &claimed.builtin {
+                let operator = crate::identity::accounts::roles::Role::Operator;
+                state.hub.config.know_role(builtin, operator, true);
+            }
+            passkeys::registration(hub, claimed.link, true).await
         }
         Ok(Err(error)) => match error.code.as_str() {
             "wrong_code" => passkeys::refuse(
@@ -136,6 +189,11 @@ pub async fn claim(
                 "That is not this hub's claim code. Use the newest one in the hub's log: it prints a new one each time it starts.",
             ),
             "claimed" => refused_claimed(),
+            "password_short" => passkeys::refuse(
+                StatusCode::BAD_REQUEST,
+                "builtin_password",
+                &format!("The built-in account's password: {}.", error.message),
+            ),
             "invalid_account" => passkeys::refuse(
                 StatusCode::BAD_REQUEST,
                 "invalid_name",

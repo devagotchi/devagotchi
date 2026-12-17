@@ -37,15 +37,25 @@ pub(crate) async fn world() -> Option<World> {
 
 /// A hub whose config names `owner`, as an existing hub's names its Nomen subject.
 pub(crate) async fn world_owned_by(owner: Option<&str>) -> Option<World> {
-    world_configured(owner, None).await
+    world_configured(owner, None, false).await
+}
+
+/// A hosted hub nobody has claimed, on an IP address and port as a fresh server is: its
+/// operations panel (commercial-launch 1.7).
+pub(crate) async fn world_hosted() -> Option<World> {
+    world_configured(None, None, true).await
 }
 
 /// A hub drawn with the site directory `site` (`site.dir`).
 pub(crate) async fn world_with_site(site: &std::path::Path) -> Option<World> {
-    world_configured(None, Some(site)).await
+    world_configured(None, Some(site), false).await
 }
 
-async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -> Option<World> {
+async fn world_configured(
+    owner: Option<&str>,
+    site: Option<&std::path::Path>,
+    hosted: bool,
+) -> Option<World> {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let dir = tempfile::tempdir().unwrap();
@@ -64,6 +74,9 @@ async fn world_configured(owner: Option<&str>, site: Option<&std::path::Path>) -
                 }
                 if let Some(site) = site {
                     value["site"] = json!({ "dir": site });
+                }
+                if hosted {
+                    value["tenancy"] = json!({ "mode": "multi" });
                 }
                 value
             }

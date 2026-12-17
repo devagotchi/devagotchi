@@ -246,6 +246,21 @@ async fn answer(
         }
     };
     let words = hub.site().messages.sign_in.clone();
+    // The built-in account signs in only on the operations panel's own address
+    // (`identity/accounts/builtin`): a right password anywhere else is refused, saying where.
+    let done = match done {
+        Ok(account) => match hub.accounts().is_builtin(&account.id).await {
+            Ok(true) if !state.hub.config.on_panel(&request_host(&headers)) => {
+                Err(devagotchi_contracts::BridgeError::new(
+                    "panel_only",
+                    "The built-in account signs in only at the operations panel, this server's own address.",
+                ))
+            }
+            Ok(_) => Ok(account),
+            Err(error) => Err(error),
+        },
+        Err(error) => Err(error),
+    };
     let (status, notice) = match done {
         Ok(account) => {
             let current = hub.who(&headers).await.ok().flatten();
@@ -269,7 +284,7 @@ async fn answer(
                     .replace("{n}", &state.hub.config.live().password_min.to_string()),
             ),
             "password_wrong" | "invalid_email" => (StatusCode::BAD_REQUEST, words.wrong),
-            "account_disabled" => (StatusCode::FORBIDDEN, error.message),
+            "account_disabled" | "panel_only" => (StatusCode::FORBIDDEN, error.message),
             _ => {
                 return {
                     eprintln!("devagotchi-hub: account store: {}", error.message);
@@ -384,4 +399,13 @@ async fn forgot_sent(
         StatusCode::OK => pages::message(StatusCode::OK, &words.forgot, &words.reset_sent, None),
         _ => sent,
     }
+}
+
+/// The `Host` a request named, as the browser wrote it (with any port).
+fn request_host(headers: &HeaderMap) -> String {
+    headers
+        .get(axum::http::header::HOST)
+        .and_then(|host| host.to_str().ok())
+        .unwrap_or_default()
+        .to_string()
 }

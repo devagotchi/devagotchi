@@ -13,6 +13,10 @@
 #   scripts/dev.sh            one person's hub, as a self-hosted owner has it
 #   scripts/dev.sh --hosted   the hosted service, as devagotchi.com has it: open sign-up, Start for
 #                             free, Cloud Admin for its operator; its own database and state
+#   scripts/dev.sh --first-run  the hosted service as a fresh server first opens, on its IP address
+#                             and port with no domain: the operations panel's claim, the built-in
+#                             account, then the founder's own (commercial-launch 1.7); its own
+#                             database and state, kept until you start over (it says how)
 #   (Ctrl+C stops the hub and the page server)
 #
 # Two logins to develop with, admin (the hub's owner) and user, are written to .dev/logins.txt on
@@ -22,10 +26,12 @@
 set -euo pipefail
 
 hosted=false
+first_run=false
 for arg in "$@"; do
   case "$arg" in
     --hosted) hosted=true ;;
-    *) echo "scripts/dev.sh: unknown option $arg (only --hosted)" >&2; exit 2 ;;
+    --first-run) hosted=true; first_run=true ;;
+    *) echo "scripts/dev.sh: unknown option $arg (--hosted or --first-run)" >&2; exit 2 ;;
   esac
 done
 
@@ -39,6 +45,10 @@ if $hosted; then
   database=devhub_hosted
   tenancy='{ "mode": "multi", "anonymous_connect": true }'
 fi
+if $first_run; then
+  dev="$root/.dev/first-run"
+  database=devhub_first_run
+fi
 pg_port=56432
 # The hub's own port, behind the page server: one the system says is free at this start (a fixed
 # one collides with the ranges Windows reserves for Hyper-V and WSL, and with other tools).
@@ -51,6 +61,14 @@ const tryPort = (p) => { const s = net.createServer(); s.once('error', () => try
   s.listen(p, '127.0.0.1', () => s.close(() => console.log(p))); };
 tryPort(5173);")}
 site=devagotchi.localhost
+# A fresh server has only its address: the app at this machine's IP and the page server's port, no
+# hosts. Otherwise the product's hosts under devagotchi.localhost.
+public_url="http://app.$site:$page_port"
+hosts="{ \"site\": \"$site\", \"auth\": \"auth.$site\", \"mcp\": \"mcp.$site\", \"api\": \"api.$site\" }"
+if $first_run; then
+  public_url="http://127.0.0.1:$page_port"
+  hosts=null
+fi
 mkdir -p "$dev/state"
 
 # Postgres: the project's own container on the one major the project runs (deploy/postgres.version),
@@ -83,8 +101,8 @@ export DEVAGOTCHI_HUB_STORAGE_URL="postgres://postgres@127.0.0.1:$pg_port/$datab
 cat > "$dev/hub.json" <<JSON
 {
   "listen": "127.0.0.1:$hub_port",
-  "public_url": "http://app.$site:$page_port",
-  "hosts": { "site": "$site", "auth": "auth.$site", "mcp": "mcp.$site", "api": "api.$site" },
+  "public_url": "$public_url",
+  "hosts": $hosts,
   "auth": { "mode": "hub" },
   "tenancy": $tenancy,
   "machines": { "auto_update": false },
@@ -124,6 +142,13 @@ elif [ ! -s "$dev/logins.txt" ]; then
   echo "Two logins to develop with are in ${dev#"$root/"}/logins.txt"
 fi
 
+if $first_run; then
+  echo "The operations panel: $public_url  (the built-in account signs in only there; hub log: ${dev#"$root/"}/hub.log)"
+  echo "To start over: stop this, then rm -rf ${dev#"$root/"} and docker exec dvg-pg dropdb -U postgres $database"
+  cd "$root/ui"
+  DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev
+  exit
+fi
 echo "Open http://app.$site:$page_port  (the site: http://$site:$page_port, sign-in: http://auth.$site:$page_port; hub log: ${dev#"$root/"}/hub.log)"
 cd "$root/ui"
 DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_SITE="$site" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev

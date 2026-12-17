@@ -146,7 +146,17 @@
           throw new Error("Enter the claim code from the hub's log.");
         }
         const name = document.getElementById("claim-name").value.trim();
-        const { link: claimed } = await post("/claim", { code, name: name || null });
+        const body = { code, name: name || null };
+        // A hosted hub's claim sets the built-in account's password first.
+        const builtin = document.getElementById("claim-builtin");
+        if (builtin) {
+          if (!builtin.value) {
+            builtin.focus();
+            throw new Error("Choose the built-in account's password.");
+          }
+          body.builtin_password = builtin.value;
+        }
+        const { link: claimed } = await post("/claim", body);
         location.assign("/owner/password#" + encodeURIComponent(claimed));
       } catch (error) {
         say(error.message);

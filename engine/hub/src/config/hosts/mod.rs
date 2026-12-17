@@ -178,4 +178,25 @@ impl HubConfig {
             _ => None,
         }
     }
+
+    /// The operations panel's address (commercial-launch 1.7): the app's own while it is an IP
+    /// address, a server no domain points at yet, where the founder claims it. `None` on a
+    /// domain. The built-in account signs in only here; a browser makes no passkey for an IP.
+    pub fn panel_url(&self) -> Option<&str> {
+        url_host(&self.public_url)
+            .is_some_and(|host| host.parse::<std::net::IpAddr>().is_ok())
+            .then_some(self.public_url.as_str())
+    }
+
+    /// Whether a request whose `Host` header was `host` came to the operations panel.
+    pub fn on_panel(&self, host: &str) -> bool {
+        self.panel_url()
+            .and_then(crate::identity::web::passkeys::origin_of)
+            .and_then(|origin| {
+                origin
+                    .split_once("://")
+                    .map(|(_, authority)| authority.to_string())
+            })
+            .is_some_and(|authority| authority.eq_ignore_ascii_case(host.trim()))
+    }
 }

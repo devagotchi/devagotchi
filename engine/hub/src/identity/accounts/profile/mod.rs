@@ -223,8 +223,14 @@ impl Accounts {
     /// The address the password of the account holding `name` signs in with, if any: a
     /// sign-in by username (`passwords::sign_in_password`).
     pub(crate) async fn email_of_username(&self, name: &str) -> BridgeResult<Option<String>> {
-        let Ok(name) = check_username(name) else {
-            return Ok(None);
+        // The built-in account's username is reserved for everyone else, so it is read as itself.
+        let name = if name.trim().eq_ignore_ascii_case(super::builtin::USERNAME) {
+            super::builtin::USERNAME.to_string()
+        } else {
+            let Ok(name) = check_username(name) else {
+                return Ok(None);
+            };
+            name
         };
         transaction!(&self.store, |connection| {
             if self

@@ -336,13 +336,16 @@ fn the_claim_link_command_hands_out_the_claim_while_nobody_has() {
         let accounts = identity::accounts::Accounts::open(store.clone())
             .await
             .unwrap();
-        let refused = accounts.claim(&code(&first), None).await.unwrap_err();
-        let claimed = accounts.claim(&code(&second), Some("Jesse")).await.unwrap();
+        let refused = accounts.claim(&code(&first), None, None).await.unwrap_err();
+        let claimed = accounts
+            .claim(&code(&second), Some("Jesse"), None)
+            .await
+            .unwrap();
         let chain = Audit::new(store).verify().await.unwrap();
         (refused, claimed, chain)
     });
     assert_eq!(refused.code, "wrong_code", "the newer link replaced it");
-    assert_eq!(claimed.0.name, "Jesse");
+    assert_eq!(claimed.owner.name, "Jesse");
     assert!(chain.ok && chain.entries == 2, "{chain:?}");
 }
 

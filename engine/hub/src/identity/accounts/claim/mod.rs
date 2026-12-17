@@ -42,6 +42,15 @@ pub const DEFAULT_NAME: &str = "Owner";
 const CODE_BYTES: usize = 15;
 const CODE_CHARS: usize = CODE_BYTES * 8 / 5;
 
+/// What a claim made: the owner, the one-time link for the owner's own sign-in, and the built-in
+/// account's id when this claim made it (`builtin.rs`).
+#[derive(Debug)]
+pub struct Claimed {
+    pub owner: Account,
+    pub link: String,
+    pub builtin: Option<String>,
+}
+
 /// A claim code as printed, and when it stops working (Unix seconds).
 pub struct ClaimCode {
     pub code: String,
@@ -163,13 +172,29 @@ impl Accounts {
 
     /// Claim the hub with the code it printed: the owner made if there is none yet, named
     /// `name` (an owner made without a passkey keeps theirs when it is `None`; a new one is
-    /// "Owner"), and a one-time owner link for the claimant's sign-in. `claimed` once
-    /// the owner has any durable sign-in; `wrong_code` for any code that is not the live one. Whether
-    /// the hub may be claimed at all (its config names no owner) is the caller's to check.
-    pub async fn claim(&self, code: &str, name: Option<&str>) -> BridgeResult<(Account, String)> {
+    /// "Owner"), and a one-time owner link for the claimant's sign-in. With `builtin`, the
+    /// built-in account too, signed in by that password (a hosted hub's claim, `builtin.rs`),
+    /// unless the hub has one. `claimed` once the owner has any durable sign-in; `wrong_code`
+    /// for any code that is not the live one; `password_short` for a built-in password too
+    /// short. Whether the hub may be claimed at all (its config names no owner) is the caller's
+    /// to check.
+    pub async fn claim(
+        &self,
+        code: &str,
+        name: Option<&str>,
+        builtin: Option<&str>,
+    ) -> BridgeResult<Claimed> {
+        let builtin = match builtin {
+            Some(password) => {
+                self.checked(password)?;
+                Some(super::passwords::hash_of(password).await?)
+            }
+            None => None,
+        };
         self.claim_at(
             code,
             name,
+            builtin.as_deref(),
             crate::machines::random::<16>(),
             crate::machines::random::<32>(),
             now_secs(),
@@ -181,10 +206,11 @@ impl Accounts {
         &self,
         code: &str,
         name: Option<&str>,
+        builtin_hash: Option<&str>,
         id_random: [u8; 16],
         link_random: [u8; 32],
         now: u64,
-    ) -> BridgeResult<(Account, String)> {
+    ) -> BridgeResult<Claimed> {
         let id = new_account_id(id_random);
         let name = name.map(|name| self.check_name(&id, name)).transpose()?;
         // Nothing that cannot be a code opens a write.
@@ -192,7 +218,7 @@ impl Accounts {
             .map(|code| hash(&code))
             .ok_or_else(wrong_code)?;
         let token = link_token(link_random);
-        let owner = transaction!(&self.store, |connection| {
+        let claimed = transaction!(&self.store, |connection| {
             if self.claimed_in(connection).await? {
                 return Err(BridgeError::new("claimed", "this hub already has an owner").into());
             }
@@ -246,9 +272,17 @@ impl Accounts {
                 false,
             )
             .await?;
-            Ok(owner)
+            let builtin = match builtin_hash {
+                Some(hash) => self.make_builtin_in(connection, hash, now).await?,
+                None => None,
+            };
+            Ok(Claimed {
+                owner,
+                link: token.clone(),
+                builtin,
+            })
         })?;
-        Ok((owner, token))
+        Ok(claimed)
     }
 }
 
