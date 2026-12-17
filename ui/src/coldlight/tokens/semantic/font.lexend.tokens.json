@@ -1,0 +1,42 @@
+{
+  "$extensions": {
+    "devagotchi.typeset": {
+      "label": "Lexend",
+      "about": "Lexend, drawn to ease visual strain and help reading speed, with JetBrains Mono for code.",
+      "faces": [
+        {
+          "package": "@fontsource-variable/lexend",
+          "css": [
+            "wght.css"
+          ]
+        },
+        {
+          "package": "@fontsource-variable/jetbrains-mono",
+          "css": [
+            "wght.css",
+            "wght-italic.css"
+          ]
+        }
+      ]
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "ui": {
+      "$value": "{family.lexend}",
+      "$description": "Interface text: controls, labels, hints."
+    },
+    "text": {
+      "$value": "{family.lexend}",
+      "$description": "Running text: what a person reads."
+    },
+    "display": {
+      "$value": "{family.lexend}",
+      "$description": "Headings and large numbers."
+    },
+    "mono": {
+      "$value": "{family.jetbrains-mono}",
+      "$description": "Code, paths, commands and IDs."
+    }
+  }
+}

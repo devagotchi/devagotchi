@@ -77,7 +77,7 @@ A control that does one thing when pressed. [src/coldlight/primitives/Button/](s
 **Instead:** Going to another page: use a link. Choosing one of several options: use Tabs or Select.
 
 ```svelte
-<Button tone="accent" emphasis="solid" onclick={save}>Save</Button>
+<Button tone="accent" emphasis="solid" icon={Check} onclick={save}>Save</Button>
 ```
 
 **tone** (default `neutral`): What kind of action it is.
@@ -92,17 +92,29 @@ A control that does one thing when pressed. [src/coldlight/primitives/Button/](s
 - `outline`: Edged: a normal action beside others.
 - `quiet`: Text only: a minor or repeated action, such as one in every row of a table.
 
+**interaction** (default `tap`): How it answers a hand (motion/interaction.ts): under a pointer or focus the label lights, then the icon; pressed, the surface sinks and a wave spreads from where it was pressed. Chosen from what it is when not given: a toggle (pressed given), caution (danger), commit (solid), otherwise tap.
+
+- `tap`: An ordinary action beside others: it lights, sinks a little and spreads a soft wave.
+- `commit`: The one action a screen is for: its icon steps forward, it sinks deeper and a bright wave runs through its fill.
+- `go`: Going somewhere (next, open, back): the label is underlined and the arrow slides on; it barely sinks.
+- `toggle`: Turning something on or off: the wave fills the surface in the on colour, and the surface settles.
+- `caution`: Something that destroys or refuses: it lights in danger, does not rise, and comes back without bouncing.
+
 | Prop | Type | |
 |---|---|---|
 | `children` (required) | `Snippet` | The label: a verb for what it does (Save, Approve). |
 | `tone` | `'neutral' \| 'accent' \| 'danger'` | See the tone variants. |
 | `emphasis` | `'solid' \| 'outline' \| 'quiet'` | See the emphasis variants. |
 | `busy` | `boolean` | The action is running: the button is disabled and says so to screen readers. |
+| `icon` | `LucideIcon` | An icon beside the label (from @lucide/svelte): it lights a beat after the label. |
+| `iconAt` | `'start' \| 'end'` | Which side of the label the icon is on; start unless an arrow that leads on (end). |
+| `interaction` | `'tap' \| 'commit' \| 'go' \| 'toggle' \| 'caution'` | See the interaction variants; chosen from the others when not given. |
+| `pressed` | `boolean` | Makes it a toggle that is on or off, said to screen readers (aria-pressed). |
 | `disabled` | `boolean` | The action cannot run now. Say why nearby. |
 | `type` | `'button' \| 'submit' \| 'reset'` | Defaults to button; a form's own button is submit. |
 | `onclick` | `(event: MouseEvent) => void` | What pressing it does. |
 
-**Accessibility:** A native <button>: Enter and Space press it, and it is labelled by its text. When busy it carries aria-busy. It is at least 48 dp in both directions.
+**Accessibility:** A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is checked for contrast by the token build. It is at least 48 dp in both directions, and nothing moves under reduced motion.
 
 #### Card
 
@@ -303,6 +315,25 @@ A labelled text input, or a labelled text area when it takes more than one line.
 | `autocomplete` | `string` | What the browser may fill in: email, username, current-password, off. |
 
 **Accessibility:** A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.
+
+#### Icon
+
+A small line drawing beside words: one of Lucide's icons, drawn in the colour of the text around it. [src/coldlight/primitives/Icon/](src/coldlight/primitives/Icon/)
+
+**Use:** Beside a label that names the same thing (a button's action, a menu item, a list row), so the eye finds it faster. Its colour follows the text, so a control lights it as it lights its label.
+
+**Instead:** Standing alone as the only sign of what something does: give the control words, or give the icon a label. Pictures that explain (use Visual).
+
+```svelte
+<Icon of={ArrowRight} />
+```
+
+| Prop | Type | |
+|---|---|---|
+| `of` (required) | `LucideIcon` | Which icon: a component from @lucide/svelte, such as ArrowRight or Check. |
+| `label` | `string` | What it means, when nothing beside it says so: it is then announced as an image. Without it, it is hidden from screen readers. |
+
+**Accessibility:** Hidden from screen readers (aria-hidden) when it sits beside words that say the same; with a label it is an image with that name. Its strokes are the text colour, so they keep the text's contrast.
 
 #### List
 
@@ -767,6 +798,38 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 
 **Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
 
+#### RouteMap
+
+Who reaches which outside service through the hub, as a map the person edits (SvelteFlow): AI apps, apps and agents on the left, services on the right, a line for each route. [src/coldlight/patterns/RouteMap/](src/coldlight/patterns/RouteMap/)
+
+**Use:** Managing routes: drawing a line from an app to a service grants the route, removing it takes it away, and picking either end opens its panel with every route as a checkbox and the screen's own settings for it.
+
+**Instead:** Showing a setup without changing it (use ConnectionMap). More than about a dozen on a side (add a search and a list beside it).
+
+```svelte
+<RouteMap label="Routes" summary="2 apps reach 3 services" {reachers} {services} {routes} words={…} onroute={grant} onunroute={revoke} />
+```
+
+**height** (default `tall`): How much room the map takes.
+
+- `compact`: A card on a dashboard.
+- `tall`: The one picture of a screen.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the map is (Routes), its accessible name. |
+| `summary` (required) | `string` | The map in words, shown under it (3 apps reach 4 services through your hub). |
+| `reachers` (required) | `Array<{ id; title; detail; kind: 'ai' \| 'app' }>` | What calls out: AI apps and agents (kind ai), apps with their keys (kind app). |
+| `services` (required) | `Array<{ id; title; detail }>` | The outside services the hub holds a connection to. |
+| `routes` (required) | `Array<{ from; to; live? }>` | Who may reach what: from a reacher's id to a service's id, live while calls go through it. |
+| `words` (required) | `RouteMapWords` | The panel's words: reaches, reachedBy, close, nothing, and routes(count) for each end. |
+| `onroute` (required) | `(route) => void` | The person asked for a route (a line drawn, a box ticked). The map draws it once `routes` has it: the screen grants it first. |
+| `onunroute` (required) | `(route) => void` | The person took a route away (a line deleted, a box cleared). The map drops it once `routes` no longer has it. |
+| `details` | `Snippet<[id]>` | More of the picked end's settings, under its routes in the panel: a service's key, an app's limits. |
+| `height` | `'compact' \| 'tall'` | See the height variants. |
+
+**Accessibility:** A figure named by its label, with its summary in words. Every end is a button (Tab, then Enter) that opens a panel named after it, where each possible route is a labelled checkbox: everything a line does, a keyboard does there. A picked line is deleted with Backspace.
+
 #### UserMenu
 
 Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out. [src/coldlight/patterns/UserMenu/](src/coldlight/patterns/UserMenu/)
@@ -795,6 +858,19 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `view` | `'customer' \| 'admin'` | See the view variants. |
 
 **Accessibility:** A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.
+
+## Type sets
+
+`data-font="<name>"` on any element sets the type for everything inside it (ui.md U20); the first is the default. A set is one file, `src/coldlight/tokens/semantic/font.<name>.tokens.json`: its four font roles and, in `$extensions["devagotchi.typeset"]`, its label, what it is for and its fonts (a package with its licence, or a file in the repository with the licence beside it). The token build finds it; nothing else changes.
+
+| Name | Label | For |
+|---|---|---|
+| `system` | System | Each computer's own interface font (Segoe UI, San Francisco, Roboto) with DIN for headings: nothing to download. The default. |
+| `atkinson` | Atkinson Hyperlegible | Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0). |
+| `geist` | Geist | Geist and Geist Mono: a crisp, modern interface face and its own code face. |
+| `inter` | Inter | Inter 4.1 for everything you read, the same on every computer, with JetBrains Mono for code. Inter comes from the repository's font pack, shared with generated documents. |
+| `lexend` | Lexend | Lexend, drawn to ease visual strain and help reading speed, with JetBrains Mono for code. |
+| `serif` | Serif for reading | Source Serif 4 for running text and headings, for long reading (docs, reports), with Inter kept for controls and JetBrains Mono for code. |
 
 ## Tokens: roles
 
@@ -825,6 +901,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-line-thin)` | Borders and dividers. | `0.0625rem` | same |
 | `var(--cl-line-thick)` | The underline of the selected tab. | `0.125rem` | same |
 | `var(--cl-size-target)` | The smallest touch target: 48 dp, for every control (U13). | `3rem` | same |
+| `var(--cl-size-icon)` | An icon beside a label: a button's, a menu item's. | `1.25rem` | same |
 | `var(--cl-size-measure)` | The widest a column of running text gets. | `65ch` | same |
 | `var(--cl-size-dialog)` | The width of a dialog on a wide screen. | `34rem` | same |
 | `var(--cl-size-popover)` | The widest a tooltip or popover gets. | `20rem` | same |
@@ -833,12 +910,10 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-weight-bold)` | Headings. | `650` | same |
 | `var(--cl-leading-tight)` | Headings and controls. | `1.2` | same |
 | `var(--cl-leading-normal)` | Running text. | `1.5` | same |
-| `var(--cl-font-ui)` | Every piece of interface text. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
-| `var(--cl-font-display)` | Headings and large numbers. | `'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
-| `var(--cl-font-mono)` | Code, paths, commands and IDs. | `ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace` | same |
 | `var(--cl-opacity-disabled)` | A control that cannot be used right now. | `0.45` | same |
 | `var(--cl-layer-overlay)` | The stacking of a tooltip or popover over the content around it (z-index). | `10` | same |
 | `var(--cl-duration-fast)` | A hover or press. Reduced motion sets every duration to 0ms. | `120ms` | same |
+| `var(--cl-duration-follow)` | How long one layer of a control waits after the one before it answers: the label lights, then the icon (ui.md U18). 0ms under reduced motion. | `40ms` | same |
 | `var(--cl-duration-normal)` | A dialog or panel opening. | `200ms` | same |
 | `var(--cl-easing-standard)` | Every transition. | `cubic-bezier(0.2, 0, 0, 1)` | same |
 | `var(--cl-color-canvas)` | The page behind everything. | `#ecf4e2` | `#0e1d17` |
@@ -882,9 +957,19 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-color-on-brand)` | Text and icons on the brand or its gradient, in both themes. | `#11211a` | same |
 | `var(--cl-color-glass)` | The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section. | `rgba(246, 251, 238, 0.62)` | `rgba(26, 49, 40, 0.6)` |
 | `var(--cl-color-glass-edge)` | The hairline around glass. | `rgba(17, 33, 26, 0.1)` | `rgba(204, 252, 147, 0.16)` |
+| `var(--cl-color-on-action-lit)` | A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon. | `#68e4ad` | `#2b6a12` |
+| `var(--cl-color-on-danger-lit)` | A label and its icon on a danger fill when the control answers a hand. | `#fce9eb` | `#2e1416` |
+| `var(--cl-color-sheen-on-fill)` | The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast. | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
+| `var(--cl-color-wave)` | The light that spreads through a control's surface from where it is pressed, on an edged or quiet control. | `#ddf7be` | `#2a4420` |
+| `var(--cl-color-wave-on-fill)` | The light that spreads from where it is pressed, through a filled control. | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-color-sheen)` | The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own. | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
 | `var(--cl-color-wash-1)` | The page's spring wash, from the top left. | `rgba(204, 252, 147, 0.9)` | `rgba(204, 252, 147, 0.14)` |
 | `var(--cl-color-wash-2)` | The page's mint wash, from the top right. | `rgba(104, 228, 173, 0.34)` | `rgba(104, 228, 173, 0.13)` |
 | `var(--cl-color-wash-3)` | The page's lime wash, from the foot. | `rgba(197, 239, 93, 0.32)` | `rgba(197, 239, 93, 0.08)` |
+| `var(--cl-font-ui)` | Interface text: controls, labels, hints. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
+| `var(--cl-font-text)` | Running text: what a person reads. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
+| `var(--cl-font-display)` | Headings and large numbers. | `'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
+| `var(--cl-font-mono)` | Code, paths, commands and IDs. | `ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace` | same |
 
 ## Tokens: composites
 

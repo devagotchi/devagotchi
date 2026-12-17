@@ -1,0 +1,43 @@
+{
+  "$extensions": {
+    "devagotchi.typeset": {
+      "label": "Atkinson Hyperlegible",
+      "about": "Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0).",
+      "faces": [
+        {
+          "package": "@fontsource-variable/atkinson-hyperlegible-next",
+          "css": [
+            "wght.css",
+            "wght-italic.css"
+          ]
+        },
+        {
+          "package": "@fontsource-variable/atkinson-hyperlegible-mono",
+          "css": [
+            "wght.css",
+            "wght-italic.css"
+          ]
+        }
+      ]
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "ui": {
+      "$value": "{family.atkinson}",
+      "$description": "Interface text: controls, labels, hints."
+    },
+    "text": {
+      "$value": "{family.atkinson}",
+      "$description": "Running text: what a person reads."
+    },
+    "display": {
+      "$value": "{family.atkinson}",
+      "$description": "Headings and large numbers."
+    },
+    "mono": {
+      "$value": "{family.atkinson-mono}",
+      "$description": "Code, paths, commands and IDs."
+    }
+  }
+}

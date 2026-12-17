@@ -86,6 +86,9 @@
       "3": {
         "$value": "0.1875rem"
       },
+      "20": {
+        "$value": "1.25rem"
+      },
       "48": {
         "$value": "3rem"
       },
@@ -101,6 +104,9 @@
       }
     },
     "time": {
+      "40": {
+        "$value": "40ms"
+      },
       "120": {
         "$value": "120ms"
       },
@@ -153,6 +159,85 @@
         "Roboto",
         "Helvetica Neue",
         "sans-serif"
+      ]
+    },
+    "inter": {
+      "$value": [
+        "Inter Variable",
+        "Inter",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "sans-serif"
+      ]
+    },
+    "atkinson": {
+      "$value": [
+        "Atkinson Hyperlegible Next Variable",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "sans-serif"
+      ]
+    },
+    "atkinson-mono": {
+      "$value": [
+        "Atkinson Hyperlegible Mono Variable",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Cascadia Mono",
+        "Consolas",
+        "monospace"
+      ]
+    },
+    "lexend": {
+      "$value": [
+        "Lexend Variable",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "sans-serif"
+      ]
+    },
+    "geist": {
+      "$value": [
+        "Geist Variable",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "sans-serif"
+      ]
+    },
+    "geist-mono": {
+      "$value": [
+        "Geist Mono Variable",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Cascadia Mono",
+        "Consolas",
+        "monospace"
+      ]
+    },
+    "jetbrains-mono": {
+      "$value": [
+        "JetBrains Mono Variable",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Cascadia Mono",
+        "Consolas",
+        "monospace"
+      ]
+    },
+    "source-serif": {
+      "$value": [
+        "Source Serif 4 Variable",
+        "Georgia",
+        "Cambria",
+        "serif"
       ]
     },
     "din": {

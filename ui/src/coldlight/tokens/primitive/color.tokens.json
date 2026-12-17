@@ -355,6 +355,24 @@
       },
       "wash-lime-dark": {
         "$value": "rgba(197, 239, 93, 0.08)"
+      },
+      "sheen-light": {
+        "$value": "rgba(246, 255, 232, 0.55)"
+      },
+      "sheen-dark": {
+        "$value": "rgba(204, 252, 147, 0.14)"
+      },
+      "sheen-on-fill-light": {
+        "$value": "rgba(204, 252, 147, 0.16)"
+      },
+      "sheen-on-fill-dark": {
+        "$value": "rgba(14, 29, 23, 0.1)"
+      },
+      "wave-light": {
+        "$value": "rgba(204, 252, 147, 0.26)"
+      },
+      "wave-dark": {
+        "$value": "rgba(14, 29, 23, 0.22)"
       }
     }
   }

@@ -108,6 +108,17 @@
             "outline": "Edged: a normal action beside others.",
             "quiet": "Text only: a minor or repeated action, such as one in every row of a table."
           }
+        },
+        "interaction": {
+          "description": "How it answers a hand (motion/interaction.ts): under a pointer or focus the label lights, then the icon; pressed, the surface sinks and a wave spreads from where it was pressed. Chosen from what it is when not given: a toggle (pressed given), caution (danger), commit (solid), otherwise tap.",
+          "default": "tap",
+          "values": {
+            "tap": "An ordinary action beside others: it lights, sinks a little and spreads a soft wave.",
+            "commit": "The one action a screen is for: its icon steps forward, it sinks deeper and a bright wave runs through its fill.",
+            "go": "Going somewhere (next, open, back): the label is underlined and the arrow slides on; it barely sinks.",
+            "toggle": "Turning something on or off: the wave fills the surface in the on colour, and the surface settles.",
+            "caution": "Something that destroys or refuses: it lights in danger, does not rise, and comes back without bouncing."
+          }
         }
       },
       "props": [
@@ -133,6 +144,26 @@
           "description": "The action is running: the button is disabled and says so to screen readers."
         },
         {
+          "name": "icon",
+          "type": "LucideIcon",
+          "description": "An icon beside the label (from @lucide/svelte): it lights a beat after the label."
+        },
+        {
+          "name": "iconAt",
+          "type": "'start' | 'end'",
+          "description": "Which side of the label the icon is on; start unless an arrow that leads on (end)."
+        },
+        {
+          "name": "interaction",
+          "type": "'tap' | 'commit' | 'go' | 'toggle' | 'caution'",
+          "description": "See the interaction variants; chosen from the others when not given."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "description": "Makes it a toggle that is on or off, said to screen readers (aria-pressed)."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "description": "The action cannot run now. Say why nearby."
@@ -148,8 +179,8 @@
           "description": "What pressing it does."
         }
       ],
-      "a11y": "A native <button>: Enter and Space press it, and it is labelled by its text. When busy it carries aria-busy. It is at least 48 dp in both directions.",
-      "example": "<Button tone=\"accent\" emphasis=\"solid\" onclick={save}>Save</Button>",
+      "a11y": "A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is checked for contrast by the token build. It is at least 48 dp in both directions, and nothing moves under reduced motion.",
+      "example": "<Button tone=\"accent\" emphasis=\"solid\" icon={Check} onclick={save}>Save</Button>",
       "path": "src/coldlight/primitives/Button/"
     },
     {
@@ -545,6 +576,30 @@
       "a11y": "A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.",
       "example": "<Field label=\"Email\" type=\"email\" autocomplete=\"email\" hint=\"We send the sign-in link here.\" bind:value={email} />",
       "path": "src/coldlight/primitives/Field/"
+    },
+    {
+      "name": "Icon",
+      "level": "primitive",
+      "summary": "A small line drawing beside words: one of Lucide's icons, drawn in the colour of the text around it.",
+      "use": "Beside a label that names the same thing (a button's action, a menu item, a list row), so the eye finds it faster. Its colour follows the text, so a control lights it as it lights its label.",
+      "avoid": "Standing alone as the only sign of what something does: give the control words, or give the icon a label. Pictures that explain (use Visual).",
+      "variants": {},
+      "props": [
+        {
+          "name": "of",
+          "type": "LucideIcon",
+          "required": true,
+          "description": "Which icon: a component from @lucide/svelte, such as ArrowRight or Check."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "What it means, when nothing beside it says so: it is then announced as an image. Without it, it is hidden from screen readers."
+        }
+      ],
+      "a11y": "Hidden from screen readers (aria-hidden) when it sits beside words that say the same; with a label it is an image with that name. Its strokes are the text colour, so they keep the text's contrast.",
+      "example": "<Icon of={ArrowRight} />",
+      "path": "src/coldlight/primitives/Icon/"
     },
     {
       "name": "List",
@@ -1406,6 +1461,86 @@
       "path": "src/coldlight/patterns/ConnectionMap/"
     },
     {
+      "name": "RouteMap",
+      "level": "pattern",
+      "summary": "Who reaches which outside service through the hub, as a map the person edits (SvelteFlow): AI apps, apps and agents on the left, services on the right, a line for each route.",
+      "use": "Managing routes: drawing a line from an app to a service grants the route, removing it takes it away, and picking either end opens its panel with every route as a checkbox and the screen's own settings for it.",
+      "avoid": "Showing a setup without changing it (use ConnectionMap). More than about a dozen on a side (add a search and a list beside it).",
+      "variants": {
+        "height": {
+          "description": "How much room the map takes.",
+          "default": "tall",
+          "values": {
+            "compact": "A card on a dashboard.",
+            "tall": "The one picture of a screen."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the map is (Routes), its accessible name."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "description": "The map in words, shown under it (3 apps reach 4 services through your hub)."
+        },
+        {
+          "name": "reachers",
+          "type": "Array<{ id; title; detail; kind: 'ai' | 'app' }>",
+          "required": true,
+          "description": "What calls out: AI apps and agents (kind ai), apps with their keys (kind app)."
+        },
+        {
+          "name": "services",
+          "type": "Array<{ id; title; detail }>",
+          "required": true,
+          "description": "The outside services the hub holds a connection to."
+        },
+        {
+          "name": "routes",
+          "type": "Array<{ from; to; live? }>",
+          "required": true,
+          "description": "Who may reach what: from a reacher's id to a service's id, live while calls go through it."
+        },
+        {
+          "name": "words",
+          "type": "RouteMapWords",
+          "required": true,
+          "description": "The panel's words: reaches, reachedBy, close, nothing, and routes(count) for each end."
+        },
+        {
+          "name": "onroute",
+          "type": "(route) => void",
+          "required": true,
+          "description": "The person asked for a route (a line drawn, a box ticked). The map draws it once `routes` has it: the screen grants it first."
+        },
+        {
+          "name": "onunroute",
+          "type": "(route) => void",
+          "required": true,
+          "description": "The person took a route away (a line deleted, a box cleared). The map drops it once `routes` no longer has it."
+        },
+        {
+          "name": "details",
+          "type": "Snippet<[id]>",
+          "description": "More of the picked end's settings, under its routes in the panel: a service's key, an app's limits."
+        },
+        {
+          "name": "height",
+          "type": "'compact' | 'tall'",
+          "description": "See the height variants."
+        }
+      ],
+      "a11y": "A figure named by its label, with its summary in words. Every end is a button (Tab, then Enter) that opens a panel named after it, where each possible route is a labelled checkbox: everything a line does, a keyboard does there. A picked line is deleted with Backspace.",
+      "example": "<RouteMap label=\"Routes\" summary=\"2 apps reach 3 services\" {reachers} {services} {routes} words={…} onroute={grant} onunroute={revoke} />",
+      "path": "src/coldlight/patterns/RouteMap/"
+    },
+    {
       "name": "UserMenu",
       "level": "pattern",
       "summary": "Who is signed in, as an avatar at the top right that opens their menu: their account, the other view their role allows (Cloud Admin, or back to their dashboard), and signing out.",
@@ -1466,6 +1601,38 @@
       "a11y": "A Popover: the avatar is a button named by its label that says whether the menu is open; the menu is a non-modal dialog titled by the person's name, closed with Escape. Its places are plain links, and signing out is a form's button, so it works without script.",
       "example": "<UserMenu name=\"Jesse\" role=\"Operator\" label=\"Your menu\" closeLabel=\"Close\" items={[{ label: \"Cloud Admin\", href: \"/cloud\", switch: true }]} />",
       "path": "src/coldlight/patterns/UserMenu/"
+    }
+  ],
+  "typeSets": [
+    {
+      "name": "system",
+      "label": "System",
+      "about": "Each computer's own interface font (Segoe UI, San Francisco, Roboto) with DIN for headings: nothing to download. The default."
+    },
+    {
+      "name": "atkinson",
+      "label": "Atkinson Hyperlegible",
+      "about": "Atkinson Hyperlegible Next and Mono, from the Braille Institute, for low vision: no two letters alike (I, l and 1; O and 0)."
+    },
+    {
+      "name": "geist",
+      "label": "Geist",
+      "about": "Geist and Geist Mono: a crisp, modern interface face and its own code face."
+    },
+    {
+      "name": "inter",
+      "label": "Inter",
+      "about": "Inter 4.1 for everything you read, the same on every computer, with JetBrains Mono for code. Inter comes from the repository's font pack, shared with generated documents."
+    },
+    {
+      "name": "lexend",
+      "label": "Lexend",
+      "about": "Lexend, drawn to ease visual strain and help reading speed, with JetBrains Mono for code."
+    },
+    {
+      "name": "serif",
+      "label": "Serif for reading",
+      "about": "Source Serif 4 for running text and headings, for long reading (docs, reports), with Inter kept for controls and JetBrains Mono for code."
     }
   ],
   "tokens": [
@@ -1670,6 +1837,14 @@
       "value": "3rem"
     },
     {
+      "name": "size.icon",
+      "css": "--cl-size-icon",
+      "layer": "semantic",
+      "type": "dimension",
+      "description": "An icon beside a label: a button's, a menu item's.",
+      "value": "1.25rem"
+    },
+    {
       "name": "size.measure",
       "css": "--cl-size-measure",
       "layer": "semantic",
@@ -1734,30 +1909,6 @@
       "value": "1.5"
     },
     {
-      "name": "font.ui",
-      "css": "--cl-font-ui",
-      "layer": "semantic",
-      "type": "fontFamily",
-      "description": "Every piece of interface text.",
-      "value": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
-    },
-    {
-      "name": "font.display",
-      "css": "--cl-font-display",
-      "layer": "semantic",
-      "type": "fontFamily",
-      "description": "Headings and large numbers.",
-      "value": "'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    },
-    {
-      "name": "font.mono",
-      "css": "--cl-font-mono",
-      "layer": "semantic",
-      "type": "fontFamily",
-      "description": "Code, paths, commands and IDs.",
-      "value": "ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace"
-    },
-    {
       "name": "opacity.disabled",
       "css": "--cl-opacity-disabled",
       "layer": "semantic",
@@ -1780,6 +1931,14 @@
       "type": "duration",
       "description": "A hover or press. Reduced motion sets every duration to 0ms.",
       "value": "120ms"
+    },
+    {
+      "name": "duration.follow",
+      "css": "--cl-duration-follow",
+      "layer": "semantic",
+      "type": "duration",
+      "description": "How long one layer of a control waits after the one before it answers: the label lights, then the icon (ui.md U18). 0ms under reduced motion.",
+      "value": "40ms"
     },
     {
       "name": "duration.normal",
@@ -2162,6 +2321,60 @@
       "dark": "rgba(204, 252, 147, 0.16)"
     },
     {
+      "name": "color.on-action-lit",
+      "css": "--cl-color-on-action-lit",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon.",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "color.on-danger-lit",
+      "css": "--cl-color-on-danger-lit",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A label and its icon on a danger fill when the control answers a hand.",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "color.sheen-on-fill",
+      "css": "--cl-color-sheen-on-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast.",
+      "value": "rgba(204, 252, 147, 0.16)",
+      "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "color.wave",
+      "css": "--cl-color-wave",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The light that spreads through a control's surface from where it is pressed, on an edged or quiet control.",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "color.wave-on-fill",
+      "css": "--cl-color-wave-on-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The light that spreads from where it is pressed, through a filled control.",
+      "value": "rgba(204, 252, 147, 0.26)",
+      "dark": "rgba(14, 29, 23, 0.22)"
+    },
+    {
+      "name": "color.sheen",
+      "css": "--cl-color-sheen",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own.",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
       "name": "color.wash-1",
       "css": "--cl-color-wash-1",
       "layer": "semantic",
@@ -2187,6 +2400,38 @@
       "description": "The page's lime wash, from the foot.",
       "value": "rgba(197, 239, 93, 0.32)",
       "dark": "rgba(197, 239, 93, 0.08)"
+    },
+    {
+      "name": "font.ui",
+      "css": "--cl-font-ui",
+      "layer": "semantic",
+      "type": "fontFamily",
+      "description": "Interface text: controls, labels, hints.",
+      "value": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    },
+    {
+      "name": "font.text",
+      "css": "--cl-font-text",
+      "layer": "semantic",
+      "type": "fontFamily",
+      "description": "Running text: what a person reads.",
+      "value": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif"
+    },
+    {
+      "name": "font.display",
+      "css": "--cl-font-display",
+      "layer": "semantic",
+      "type": "fontFamily",
+      "description": "Headings and large numbers.",
+      "value": "'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    },
+    {
+      "name": "font.mono",
+      "css": "--cl-font-mono",
+      "layer": "semantic",
+      "type": "fontFamily",
+      "description": "Code, paths, commands and IDs.",
+      "value": "ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace"
     },
     {
       "name": "elevation.raised",

@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import Badge from "../Badge/Badge.svelte";
+  import { typeSets } from "../../tokens/build/fonts.ts";
   import Button from "../Button/Button.svelte";
   import Card from "./Card.svelte";
   import { meta } from "./Card.variants.ts";
@@ -71,6 +72,22 @@
   </div>
 </Story>
 
+<Story name="The same card in each type set" asChild>
+  <div class="sections">
+    {#each typeSets as set (set.name)}
+      <section class="section" data-font={set.name} aria-label="{set.label} type set">
+        <Card emphasis="raised" title={set.label} description={set.about}>
+          {#snippet actions()}
+            <Button tone="accent" emphasis="solid">Open</Button>
+          {/snippet}
+          <p class="sample">Your AI asked to restart nginx on office-pc at 14:02. 1,284 requests a minute.</p>
+          <code class="code">systemctl restart nginx  # Il1 O0</code>
+        </Card>
+      </section>
+    {/each}
+  </div>
+</Story>
+
 <style>
   /* Each section takes its mode from data-mode and paints its own canvas: the cards inside follow,
      with no colour of their own (ui.md U20). */
@@ -78,6 +95,15 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(30ch, 1fr));
     gap: var(--cl-space-s);
+  }
+
+  .sample {
+    margin: 0;
+    font: var(--cl-type-body);
+  }
+
+  .code {
+    font: var(--cl-type-code);
   }
 
   .section {

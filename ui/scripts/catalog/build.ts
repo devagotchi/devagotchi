@@ -10,6 +10,7 @@ import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { BuiltToken } from "../tokens/build.ts";
 import type { ComponentMeta, Level } from "../../src/coldlight/catalog/types.ts";
+import { typeSets } from "../../src/coldlight/tokens/build/fonts.ts";
 
 const UI = new URL("../../", import.meta.url);
 const ROOT = new URL("src/coldlight/", UI);
@@ -93,6 +94,19 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
       out.push("", `**Accessibility:** ${entry.a11y}`, "");
     }
   }
+  out.push(
+    "## Type sets",
+    "",
+    "`data-font=\"<name>\"` on any element sets the type for everything inside it (ui.md U20); the first is the default. " +
+      "A set is one file, `src/coldlight/tokens/semantic/font.<name>.tokens.json`: its four font roles and, in " +
+      "`$extensions[\"devagotchi.typeset\"]`, its label, what it is for and its fonts (a package with its licence, or a file " +
+      "in the repository with the licence beside it). The token build finds it; nothing else changes.",
+    "",
+    "| Name | Label | For |",
+    "|---|---|---|",
+    ...typeSets.map((set) => `| \`${set.name}\` | ${cell(set.label)} | ${cell(set.about)} |`),
+    "",
+  );
   for (const layer of ["semantic", "composite"] as const) {
     out.push(`## ${layer === "semantic" ? "Tokens: roles" : "Tokens: composites"}`, "", "| Token | Use it for | Light | Dark |", "|---|---|---|---|");
     for (const token of list.filter((t) => t.layer === layer)) {
@@ -106,7 +120,7 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
 const list = tokens();
 const entries = await components();
 const files = {
-  "catalog.json": `${JSON.stringify({ generatedBy: "ui/scripts/catalog/build.ts", rules: RULES, components: entries, tokens: list }, null, 2)}\n`,
+  "catalog.json": `${JSON.stringify({ generatedBy: "ui/scripts/catalog/build.ts", rules: RULES, components: entries, typeSets, tokens: list }, null, 2)}\n`,
   "CATALOG.md": markdown(list, entries),
 };
 

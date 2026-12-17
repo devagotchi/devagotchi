@@ -114,6 +114,10 @@
       "$value": "{scale.width.48}",
       "$description": "The smallest touch target: 48 dp, for every control (U13)."
     },
+    "icon": {
+      "$value": "{scale.width.20}",
+      "$description": "An icon beside a label: a button's, a menu item's."
+    },
     "measure": {
       "$value": "{scale.width.measure}",
       "$description": "The widest a column of running text gets."
@@ -153,21 +157,6 @@
       "$description": "Running text."
     }
   },
-  "font": {
-    "$type": "fontFamily",
-    "ui": {
-      "$value": "{family.system}",
-      "$description": "Every piece of interface text."
-    },
-    "display": {
-      "$value": "{family.din}",
-      "$description": "Headings and large numbers."
-    },
-    "mono": {
-      "$value": "{family.mono}",
-      "$description": "Code, paths, commands and IDs."
-    }
-  },
   "opacity": {
     "$type": "number",
     "disabled": {
@@ -187,6 +176,10 @@
     "fast": {
       "$value": "{scale.time.120}",
       "$description": "A hover or press. Reduced motion sets every duration to 0ms."
+    },
+    "follow": {
+      "$value": "{scale.time.40}",
+      "$description": "How long one layer of a control waits after the one before it answers: the label lights, then the icon (ui.md U18). 0ms under reduced motion."
     },
     "normal": {
       "$value": "{scale.time.200}",

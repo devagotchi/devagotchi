@@ -1,0 +1,43 @@
+{
+  "$extensions": {
+    "devagotchi.typeset": {
+      "label": "Geist",
+      "about": "Geist and Geist Mono: a crisp, modern interface face and its own code face.",
+      "faces": [
+        {
+          "package": "@fontsource-variable/geist",
+          "css": [
+            "wght.css",
+            "wght-italic.css"
+          ]
+        },
+        {
+          "package": "@fontsource-variable/geist-mono",
+          "css": [
+            "wght.css",
+            "wght-italic.css"
+          ]
+        }
+      ]
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "ui": {
+      "$value": "{family.geist}",
+      "$description": "Interface text: controls, labels, hints."
+    },
+    "text": {
+      "$value": "{family.geist}",
+      "$description": "Running text: what a person reads."
+    },
+    "display": {
+      "$value": "{family.geist}",
+      "$description": "Headings and large numbers."
+    },
+    "mono": {
+      "$value": "{family.geist-mono}",
+      "$description": "Code, paths, commands and IDs."
+    }
+  }
+}

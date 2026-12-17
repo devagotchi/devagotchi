@@ -4,7 +4,7 @@
     "$type": "typography",
     "body": {
       "$value": {
-        "fontFamily": "{font.ui}",
+        "fontFamily": "{font.text}",
         "fontSize": "{step.0}",
         "fontWeight": "{weight.regular}",
         "lineHeight": "{leading.normal}"

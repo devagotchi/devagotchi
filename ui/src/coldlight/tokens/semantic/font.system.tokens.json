@@ -1,0 +1,28 @@
+{
+  "$extensions": {
+    "devagotchi.typeset": {
+      "label": "System",
+      "about": "Each computer's own interface font (Segoe UI, San Francisco, Roboto) with DIN for headings: nothing to download. The default.",
+      "faces": []
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "ui": {
+      "$value": "{family.system}",
+      "$description": "Interface text: controls, labels, hints."
+    },
+    "text": {
+      "$value": "{family.system}",
+      "$description": "Running text: what a person reads."
+    },
+    "display": {
+      "$value": "{family.din}",
+      "$description": "Headings and large numbers."
+    },
+    "mono": {
+      "$value": "{family.mono}",
+      "$description": "Code, paths, commands and IDs."
+    }
+  }
+}

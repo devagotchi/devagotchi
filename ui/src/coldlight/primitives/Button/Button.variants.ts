@@ -1,4 +1,5 @@
 import type { ComponentMeta } from "../../catalog/types.ts";
+import { interactions } from "../../motion/interaction.ts";
 
 export const meta = {
   name: "Button",
@@ -25,18 +26,34 @@ export const meta = {
         quiet: "Text only: a minor or repeated action, such as one in every row of a table.",
       },
     },
+    interaction: {
+      description:
+        "How it answers a hand (motion/interaction.ts): under a pointer or focus the label lights, then the icon; pressed, the surface sinks and a wave spreads from where it was pressed. Chosen from what it is when not given: a toggle (pressed given), caution (danger), commit (solid), otherwise tap.",
+      default: "tap",
+      values: {
+        tap: interactions.tap.purpose,
+        commit: interactions.commit.purpose,
+        go: interactions.go.purpose,
+        toggle: interactions.toggle.purpose,
+        caution: interactions.caution.purpose,
+      },
+    },
   },
   props: [
     { name: "children", type: "Snippet", required: true, description: "The label: a verb for what it does (Save, Approve)." },
     { name: "tone", type: "'neutral' | 'accent' | 'danger'", description: "See the tone variants." },
     { name: "emphasis", type: "'solid' | 'outline' | 'quiet'", description: "See the emphasis variants." },
     { name: "busy", type: "boolean", description: "The action is running: the button is disabled and says so to screen readers." },
+    { name: "icon", type: "LucideIcon", description: "An icon beside the label (from @lucide/svelte): it lights a beat after the label." },
+    { name: "iconAt", type: "'start' | 'end'", description: "Which side of the label the icon is on; start unless an arrow that leads on (end)." },
+    { name: "interaction", type: "'tap' | 'commit' | 'go' | 'toggle' | 'caution'", description: "See the interaction variants; chosen from the others when not given." },
+    { name: "pressed", type: "boolean", description: "Makes it a toggle that is on or off, said to screen readers (aria-pressed)." },
     { name: "disabled", type: "boolean", description: "The action cannot run now. Say why nearby." },
     { name: "type", type: "'button' | 'submit' | 'reset'", description: "Defaults to button; a form's own button is submit." },
     { name: "onclick", type: "(event: MouseEvent) => void", description: "What pressing it does." },
   ],
-  a11y: "A native <button>: Enter and Space press it, and it is labelled by its text. When busy it carries aria-busy. It is at least 48 dp in both directions.",
-  example: '<Button tone="accent" emphasis="solid" onclick={save}>Save</Button>',
+  a11y: "A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is checked for contrast by the token build. It is at least 48 dp in both directions, and nothing moves under reduced motion.",
+  example: '<Button tone="accent" emphasis="solid" icon={Check} onclick={save}>Save</Button>',
 } as const satisfies ComponentMeta;
 
 export type ButtonTone = keyof typeof meta.variants.tone.values;

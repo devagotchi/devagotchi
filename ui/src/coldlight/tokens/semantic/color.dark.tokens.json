@@ -132,6 +132,24 @@
     "glass-edge": {
       "$value": "{palette.film.edge-dark}"
     },
+    "on-action-lit": {
+      "$value": "{palette.spring.700}"
+    },
+    "on-danger-lit": {
+      "$value": "{palette.coral.950}"
+    },
+    "sheen-on-fill": {
+      "$value": "{palette.film.sheen-on-fill-dark}"
+    },
+    "wave": {
+      "$value": "{palette.spring.900}"
+    },
+    "wave-on-fill": {
+      "$value": "{palette.film.wave-dark}"
+    },
+    "sheen": {
+      "$value": "{palette.film.sheen-dark}"
+    },
     "wash-1": {
       "$value": "{palette.film.wash-spring-dark}"
     },

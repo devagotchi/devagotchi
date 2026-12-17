@@ -13,11 +13,20 @@
     display: contents;
   }
 
+  /* Crisp type: the font's own kerning and optical sizes, never a weight or slant the browser fakes,
+     and grey-scale smoothing where the system offers it. Controls keep words out of anything that
+     scales (motion/interaction.ts), so they stay sharp while they move. */
   body {
     margin: 0;
     background: var(--cl-color-canvas);
     color: var(--cl-color-text);
     font: var(--cl-type-body);
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    font-synthesis: none;
+    text-rendering: optimizelegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Flat vector depth for a page's heading: a warm offset under it (Card's title has the same). */

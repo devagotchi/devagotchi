@@ -1,3 +1,4 @@
+import { Check } from "@lucide/svelte";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
@@ -36,6 +37,37 @@ describe("Button", () => {
     expect(button.getAttribute("aria-busy")).toBe("true");
     await userEvent.click(button);
     expect(onclick).not.toHaveBeenCalled();
+  });
+
+  it("answers as what it is when no interaction is given, and as told when one is", () => {
+    const kinds = [
+      [{}, "tap"],
+      [{ tone: "accent", emphasis: "solid" }, "commit"],
+      [{ tone: "danger" }, "caution"],
+      [{ pressed: false }, "toggle"],
+      [{ interaction: "go" }, "go"],
+    ] as const;
+    for (const [props, kind] of kinds) {
+      const { unmount } = render(Button, { children: label("Do it"), ...props });
+      expect(screen.getByRole("button", { name: "Do it" }).dataset.interaction).toBe(kind);
+      unmount();
+    }
+  });
+
+  it("is a toggle that says whether it is on", async () => {
+    render(Button, { children: label("Notifications"), pressed: true });
+    expect(screen.getByRole("button", { name: "Notifications", pressed: true })).toBeTruthy();
+  });
+
+  it("keeps its icon from screen readers, and its words apart from the surface that sinks and gives", () => {
+    render(Button, { children: label("Save"), icon: Check, iconAt: "end" });
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button.querySelector('.icon[data-at="end"] [aria-hidden="true"] svg')).toBeTruthy();
+    const surface = button.querySelector('[data-layer="surface"]');
+    expect(surface?.getAttribute("aria-hidden")).toBe("true");
+    expect(surface?.querySelector('[data-layer="wave"]')).toBeTruthy();
+    expect(surface?.textContent).toBe("");
+    expect(button.querySelector('[data-layer="content"] .label')?.textContent).toBe("Save");
   });
 
   it("styles every variant it declares, and no other", () => {

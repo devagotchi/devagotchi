@@ -166,6 +166,30 @@
       "$value": "{palette.film.edge-light}",
       "$description": "The hairline around glass."
     },
+    "on-action-lit": {
+      "$value": "{palette.mint.300}",
+      "$description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon."
+    },
+    "on-danger-lit": {
+      "$value": "{palette.coral.100}",
+      "$description": "A label and its icon on a danger fill when the control answers a hand."
+    },
+    "sheen-on-fill": {
+      "$value": "{palette.film.sheen-on-fill-light}",
+      "$description": "The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast."
+    },
+    "wave": {
+      "$value": "{palette.spring.100}",
+      "$description": "The light that spreads through a control's surface from where it is pressed, on an edged or quiet control."
+    },
+    "wave-on-fill": {
+      "$value": "{palette.film.wave-light}",
+      "$description": "The light that spreads from where it is pressed, through a filled control."
+    },
+    "sheen": {
+      "$value": "{palette.film.sheen-light}",
+      "$description": "The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own."
+    },
     "wash-1": {
       "$value": "{palette.film.wash-spring-light}",
       "$description": "The page's spring wash, from the top left."

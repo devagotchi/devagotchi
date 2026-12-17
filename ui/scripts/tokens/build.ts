@@ -5,6 +5,8 @@
 //               mode inside it (emit.ts, ui.md U20), and every duration 0ms under
 //               prefers-reduced-motion;
 //   tokens.ts   a map from each token's name to its `var(--cl-*)`, for TypeScript;
+//   fonts.ts    every type set (semantic/font.<name>.tokens.json): its name, label and what it is
+//               for, for a picker and for Storybook's Font switch;
 //   tokens.json each token's name, CSS property, layer, type, description and values, which the
 //               catalog (scripts/catalog/build.ts) publishes for people and AIs.
 // Primitive tokens are resolved but never emitted, so a component cannot reach a raw value.
@@ -12,10 +14,12 @@
 // does not reach WCAG AA contrast on the background it is meant for, in either theme, and on a
 // ground (the canvas or a surface) that is pure white or pure black (ui.md U17).
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { relative, resolve as resolvePath } from "node:path";
 import StyleDictionary from "style-dictionary";
 import { contrast } from "./contrast.ts";
-import { css, modeProblems, ts } from "./emit.ts";
+import { css, modeProblems, ts, typeSets, type Face, type TypeSet } from "./emit.ts";
 
 const SOURCES = "src/coldlight/tokens";
 const OUT = `${SOURCES}/build`;
@@ -53,6 +57,17 @@ export const READABLE_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["color.text", "color.pending-subtle"],
   ["color.diff-added-text", "color.diff-added"],
   ["color.diff-removed-text", "color.diff-removed"],
+  // A control answering a hand: its lit label on its fill, at rest and under the pointer, and an
+  // edged or quiet control's lit label on the sunk hover fill.
+  ["color.on-action-lit", "color.action"],
+  ["color.on-action-lit", "color.action-hover"],
+  ["color.on-action-lit", "color.text"],
+  ["color.on-danger-lit", "color.danger"],
+  ["color.on-danger-lit", "color.danger-hover"],
+  ["color.accent", "color.surface-sunk"],
+  ["color.accent-hover", "color.surface-sunk"],
+  ["color.danger-hover", "color.surface-sunk"],
+  ["color.accent-hover", "color.accent-subtle"],
 ];
 
 /** The grounds everything stands on; none may be pure white or pure black (ui.md U17). */
@@ -86,12 +101,16 @@ const TRANSFORMS = [
   "typography/css/shorthand",
 ];
 
-async function resolve(mode: Mode): Promise<BuiltToken[]> {
+/** The type set every page has unless a scope says otherwise (data-font, ui.md U20). */
+export const DEFAULT_FONT = "system";
+
+async function resolve(mode: Mode, font = DEFAULT_FONT): Promise<BuiltToken[]> {
   const sd = new StyleDictionary({
     source: [
       `${SOURCES}/primitive/**/*.tokens.json`,
       `${SOURCES}/semantic/size.tokens.json`,
       `${SOURCES}/semantic/color.${mode}.tokens.json`,
+      `${SOURCES}/semantic/font.${font}.tokens.json`,
       `${SOURCES}/composite/**/*.tokens.json`,
     ],
     usesDtcg: true,
@@ -176,6 +195,70 @@ function checkGrounds(byMode: Record<Mode, Map<string, BuiltToken>>): void {
 }
 
 const [light, dark] = await Promise.all([resolve("light"), resolve("dark")]);
+// Every type set beside the default one, from its semantic/font.<name>.tokens.json: each writes the
+// tokens its fonts change (the font roles, and every type shorthand that names one) whole.
+const fontNames = (await readdir(`${SOURCES}/semantic`))
+  .map((file) => /^font\.(.+)\.tokens\.json$/.exec(file)?.[1])
+  .filter((name): name is string => name !== undefined)
+  .sort((a, b) => (a === DEFAULT_FONT ? -1 : b === DEFAULT_FONT ? 1 : a.localeCompare(b)));
+if (!fontNames.includes(DEFAULT_FONT)) {
+  fail([`semantic/font.${DEFAULT_FONT}.tokens.json is missing: the default type set has to exist.`]);
+}
+const lightByName = new Map(light.map((t) => [t.name, t]));
+const fontSets = await Promise.all(fontNames.map(async (name) => [name, await resolve("light", name)] as const));
+const changedByFont = new Set<string>();
+for (const [, set] of fontSets) {
+  for (const t of set) if (lightByName.get(t.name)?.value !== t.value) changedByFont.add(t.name);
+}
+const fonts = Object.fromEntries(
+  fontSets.map(([name, set]) => [name, set.filter((t) => changedByFont.has(t.name))]),
+);
+// What each type set says about itself and the fonts it brings, in its file's
+// `$extensions["devagotchi.typeset"]`: a font from a package (its CSS, with every alphabet's file and
+// the licence the package ships) or a file in the repository, with the licence beside it.
+interface Declared {
+  label?: string;
+  about?: string;
+  faces?: Array<{ package: string; css: string[] } | (Omit<Face, "file"> & { file: string; licence: string })>;
+}
+const root = resolvePath("..");
+const sets: TypeSet[] = [];
+const imports = new Set<string>();
+const faceByFile = new Map<string, Face>();
+const typeProblems: string[] = [];
+for (const name of fontNames) {
+  const file = `${SOURCES}/semantic/font.${name}.tokens.json`;
+  const declared = (JSON.parse(await readFile(file, "utf8")) as { $extensions?: Record<string, Declared> }).$extensions?.[
+    "devagotchi.typeset"
+  ];
+  if (!declared?.label || !declared.about) {
+    typeProblems.push(`${file} needs $extensions["devagotchi.typeset"] with a label and an about: what a person sees when they choose it.`);
+    continue;
+  }
+  sets.push({ name, label: declared.label, about: declared.about });
+  for (const face of declared.faces ?? []) {
+    if ("package" in face) {
+      const dir = resolvePath("node_modules", face.package);
+      if (!existsSync(resolvePath(dir, "LICENSE"))) {
+        typeProblems.push(`${name}: ${face.package} is not installed, or ships no LICENSE: npm install --save-dev ${face.package}.`);
+      }
+      for (const sheet of face.css) {
+        if (!existsSync(resolvePath(dir, sheet))) typeProblems.push(`${name}: ${face.package} has no ${sheet}.`);
+        imports.add(`${face.package}/${sheet}`);
+      }
+    } else {
+      if (!existsSync(resolvePath(root, face.file))) typeProblems.push(`${name}: ${face.file} does not exist.`);
+      if (!existsSync(resolvePath(root, face.licence))) {
+        typeProblems.push(`${name}: ${face.file} needs its licence beside it; ${face.licence} does not exist.`);
+      }
+      // A face's file is named from the repository's root; the CSS names it from where tokens.css is.
+      const from = relative(resolvePath(OUT), resolvePath(root, face.file)).replaceAll("\\", "/");
+      faceByFile.set(face.file, { family: face.family, file: from, style: face.style, weight: face.weight });
+    }
+  }
+}
+if (typeProblems.length) fail(typeProblems);
+const faces = [...faceByFile.values()];
 const byMode = {
   light: new Map(light.map((t) => [t.name, t])),
   dark: new Map(dark.map((t) => [t.name, t])),
@@ -192,7 +275,8 @@ checkGrounds(byMode);
 
 await mkdir(OUT, { recursive: true });
 await Promise.all([
-  writeFile(`${OUT}/tokens.css`, css(tokens)),
+  writeFile(`${OUT}/tokens.css`, css(tokens, { fonts, faces, imports: [...imports] })),
+  writeFile(`${OUT}/fonts.ts`, typeSets(sets)),
   writeFile(`${OUT}/tokens.ts`, ts(tokens)),
   writeFile(`${OUT}/tokens.json`, `${JSON.stringify(tokens, null, 2)}\n`),
 ]);
