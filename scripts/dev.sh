@@ -4,12 +4,16 @@
 # to a page shows at once, and the hub answers its API, sign-in and its own pages through the same
 # server (ui/vite.config.ts). Nothing is released or published to see a change.
 #
-# The product's hosts as the hosted service has them (engine/hub/src/config/hosts.rs), under
+# The product's hosts as the hosted service has them (engine/hub/src/config/hosts/mod.rs), under
 # devagotchi.localhost, which browsers send to this machine with no DNS: the site at
 # devagotchi.localhost, the app at app., sign-in at auth., AI apps at mcp.…/mcp, the API at api.
-# (all on port 5173). http://localhost:5173 answers everything too, unsplit.
+# (on port 5173, or the first free one after it). http://localhost:<port> answers everything too,
+# unsplit.
 #
-#   scripts/dev.sh            start it all (Ctrl+C stops the hub and the page server)
+#   scripts/dev.sh            one person's hub, as a self-hosted owner has it
+#   scripts/dev.sh --hosted   the hosted service, as devagotchi.com has it: open sign-up, Start for
+#                             free, Cloud Admin for its operator; its own database and state
+#   (Ctrl+C stops the hub and the page server)
 #
 # Two logins to develop with, admin (the hub's owner) and user, are written to .dev/logins.txt on
 # the first start (`devagotchi hub test-accounts`). .dev/ holds the hub's state and log and is not
@@ -17,13 +21,35 @@
 # tests' databases.
 set -euo pipefail
 
+hosted=false
+for arg in "$@"; do
+  case "$arg" in
+    --hosted) hosted=true ;;
+    *) echo "scripts/dev.sh: unknown option $arg (only --hosted)" >&2; exit 2 ;;
+  esac
+done
+
 root=$(cd "$(dirname "$0")/.." && pwd)
 dev="$root/.dev"
+database=devhub
+tenancy='{ "mode": "single" }'
+if $hosted; then
+  # The hosted service keeps its own state and database, so the one-owner hub's stay as they are.
+  dev="$root/.dev/hosted"
+  database=devhub_hosted
+  tenancy='{ "mode": "multi", "anonymous_connect": true }'
+fi
 pg_port=56432
 # The hub's own port, behind the page server: one the system says is free at this start (a fixed
 # one collides with the ranges Windows reserves for Hyper-V and WSL, and with other tools).
 hub_port=${DEVAGOTCHI_DEV_HUB_PORT:-$(node -e "const s=require('net').createServer().listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")}
-page_port=5173
+# The page server's port: 5173, or the first after it that nothing holds on 127.0.0.1, where browsers
+# send *.localhost (another project's dev server often has 5173).
+page_port=${DEVAGOTCHI_DEV_PORT:-$(node -e "
+const net = require('net');
+const tryPort = (p) => { const s = net.createServer(); s.once('error', () => tryPort(p + 1));
+  s.listen(p, '127.0.0.1', () => s.close(() => console.log(p))); };
+tryPort(5173);")}
 site=devagotchi.localhost
 mkdir -p "$dev/state"
 
@@ -47,25 +73,31 @@ else
 fi
 for _ in $(seq 1 60); do docker exec dvg-pg pg_isready -U postgres -q && break; sleep 1; done
 docker exec dvg-pg pg_isready -U postgres -q
-if ! docker exec dvg-pg psql -U postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'devhub'" | grep -q 1; then
-  docker exec dvg-pg createdb -U postgres devhub
+if ! docker exec dvg-pg psql -U postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '$database'" | grep -q 1; then
+  docker exec dvg-pg createdb -U postgres "$database"
 fi
-export DEVAGOTCHI_HUB_STORAGE_URL="postgres://postgres@127.0.0.1:$pg_port/devhub"
+export DEVAGOTCHI_HUB_STORAGE_URL="postgres://postgres@127.0.0.1:$pg_port/$database"
 
-# The hub: one person's hub, its public address the page server's, on the product's hosts.
+# The hub: one person's hub (or, --hosted, the hosted service), its public address the page
+# server's, on the product's hosts.
 cat > "$dev/hub.json" <<JSON
 {
   "listen": "127.0.0.1:$hub_port",
   "public_url": "http://app.$site:$page_port",
   "hosts": { "site": "$site", "auth": "auth.$site", "mcp": "mcp.$site", "api": "api.$site" },
   "auth": { "mode": "hub" },
-  "tenancy": { "mode": "single" },
+  "tenancy": $tenancy,
   "machines": { "auto_update": false },
   "brokers": [],
   "grants": []
 }
 JSON
 (cd "$root" && cargo build --bin devagotchi)
+# The hub decides some things by the pages the UI has (where a person lands: /home, Cloud Admin,
+# /welcome), as the image's embedded build tells it. Here it reads a build of this checkout's UI;
+# the page server still serves every page live.
+(cd "$root/ui" && npm run build >/dev/null)
+export DEVAGOTCHI_HUB_UI="$root/ui/build"
 target="${CARGO_TARGET_DIR:-$root/target}"
 bin="$target/debug/devagotchi"
 [ -x "$bin.exe" ] && bin="$bin.exe"
@@ -79,11 +111,19 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 
-if [ ! -s "$dev/logins.txt" ]; then
+if $hosted; then
+  # As the installer does: the founder claims the service in the browser, with the hub's own link.
+  claim=$("$bin" hub claim-link --state-dir "$dev/state" --config "$dev/hub.json" 2>/dev/null || true)
+  if [ -n "$claim" ]; then
+    echo "Claim the hosted service: $claim"
+  else
+    echo "The hosted service is claimed: its owner signs in at http://auth.$site:$page_port/auth/login"
+  fi
+elif [ ! -s "$dev/logins.txt" ]; then
   "$bin" hub test-accounts --state-dir "$dev/state" --config "$dev/hub.json" >"$dev/logins.txt"
-  echo "Two logins to develop with are in .dev/logins.txt"
+  echo "Two logins to develop with are in ${dev#"$root/"}/logins.txt"
 fi
 
-echo "Open http://app.$site:$page_port  (the site: http://$site:$page_port, sign-in: http://auth.$site:$page_port; hub log: .dev/hub.log)"
+echo "Open http://app.$site:$page_port  (the site: http://$site:$page_port, sign-in: http://auth.$site:$page_port; hub log: ${dev#"$root/"}/hub.log)"
 cd "$root/ui"
-DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_SITE="$site" npm run dev
+DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_SITE="$site" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev

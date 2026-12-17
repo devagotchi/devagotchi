@@ -19,6 +19,10 @@ const HUB_PATHS =
 const APP_PAGES = /^\/(machines\/add|account\/move-guest|oauth\/authorize)(\?|$)/;
 // The product's hosts in development (scripts/dev.sh): the site's domain, the app on `app.` under it.
 const site = process.env.DEVAGOTCHI_DEV_SITE;
+// Where this server listens: the port scripts/dev.sh chose, on 127.0.0.1, where a browser sends
+// *.localhost. Strict: a port another program holds is refused, never shared, so a page cannot
+// come from that program instead.
+const port = Number(process.env.DEVAGOTCHI_DEV_PORT ?? 5173);
 
 // The hub sends a page to the host that answers it (engine/hub/src/web/hosts.rs), but this server
 // answers the app's own pages itself, on any host: a page opened on another of the product's hosts
@@ -50,7 +54,8 @@ function appPagesOnTheAppsHost(): Plugin {
 export default defineConfig({
   server: hub
     ? {
-        port: 5173,
+        host: "127.0.0.1",
+        port,
         strictPort: true,
         proxy: {
           [HUB_PATHS]: {
