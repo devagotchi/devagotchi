@@ -162,10 +162,7 @@ pub(crate) fn render(
 }
 
 fn callback_of(state: &AppState, name: &str) -> String {
-    format!(
-        "{}/auth/provider/{name}/callback",
-        state.hub.config.public_url.trim_end_matches('/')
-    )
+    state.hub.config.provider_callback(name)
 }
 
 fn sign_in_card(

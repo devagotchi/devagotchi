@@ -163,6 +163,11 @@ impl HubSignIn {
     }
 
     /// The site this hub's pages and messages read.
+    /// The hub's config, as it was when sign-in started.
+    pub(crate) fn config(&self) -> &HubConfig {
+        &self.config
+    }
+
     pub(crate) fn site(&self) -> Arc<crate::site::Site> {
         self.config.site()
     }

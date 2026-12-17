@@ -390,11 +390,20 @@ fn the_product_on_hosts_of_its_own_has_one_passkey_domain_and_an_address_for_eac
     assert_eq!(config.site_url(), "https://devagotchi.com");
     assert_eq!(config.auth_url(), "https://auth.devagotchi.com");
     assert_eq!(config.mcp_endpoint(), "https://mcp.devagotchi.com/mcp");
+    // What Google's and GitHub's consoles are given: on sign-in's host.
+    assert_eq!(
+        config.provider_callback("github"),
+        "https://auth.devagotchi.com/auth/provider/github/callback"
+    );
     assert_eq!(config.api_url(), "https://api.devagotchi.com");
     // Without hosts, every part is at the hub's address.
     let single = parse(&hub()).unwrap();
     assert_eq!(single.auth_url(), "https://app.devagotchi.com");
     assert_eq!(single.mcp_endpoint(), "https://app.devagotchi.com/mcp");
+    assert_eq!(
+        single.provider_callback("google"),
+        "https://app.devagotchi.com/auth/provider/google/callback"
+    );
     assert_eq!(single.site_url(), "https://app.devagotchi.com");
 
     // The development loop: names under .localhost over plain http, its port on every host.

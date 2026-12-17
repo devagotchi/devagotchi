@@ -74,6 +74,26 @@ pub(crate) fn page_origins(config: &crate::config::HubConfig) -> Vec<String> {
         .collect()
 }
 
+/// Where a form on one of the product's hosts may lead, beside its own origin, when the product
+/// has hosts of its own: the site, the app and sign-in. A browser holds a form's redirects to the
+/// page's `form-action` too, so a sign-in posted on sign-in's host that ends on the app (or the
+/// site's `/`) needs them named. Empty with one host: `'self'` is all there is.
+pub(crate) fn form_origins(config: &crate::config::HubConfig) -> String {
+    if config.hosts.is_none() {
+        return String::new();
+    }
+    let mut origins: Vec<String> = [
+        config.site_url(),
+        config.public_url.clone(),
+        config.auth_url(),
+    ]
+    .iter()
+    .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
+    .collect();
+    origins.dedup();
+    origins.join(" ")
+}
+
 /// A browser change must name one of the hub's own pages' exact origins (`page_origins`) and
 /// come from that same origin; fetch metadata cannot override it.
 pub(crate) fn from_this_hub(
@@ -158,8 +178,12 @@ pub async fn bar(
         }
     };
     let site = state.hub.config.site();
+    let forms: std::sync::Arc<str> = form_origins(&state.hub.config).into();
     pages::BAR
-        .scope(bar, pages::SITE.scope(site, next.run(request)))
+        .scope(
+            bar,
+            pages::SITE.scope(site, pages::FORM_TO.scope(forms, next.run(request))),
+        )
         .await
 }
 

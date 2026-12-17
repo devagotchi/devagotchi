@@ -186,6 +186,15 @@ form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
     } else {
         policy.to_string()
     };
+    // On the product's own hosts, a form may lead on to the others (sign-in to the app).
+    let forms = super::FORM_TO
+        .try_with(|origins| origins.clone())
+        .unwrap_or_default();
+    let policy = if forms.is_empty() {
+        policy
+    } else {
+        policy.replace("form-action 'self'", &format!("form-action 'self' {forms}"))
+    };
     HeaderValue::from_str(&policy)
         .unwrap_or_else(|_| HeaderValue::from_static("default-src 'none'"))
 }

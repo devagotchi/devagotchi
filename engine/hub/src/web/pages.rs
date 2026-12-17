@@ -53,6 +53,9 @@ tokio::task_local! {
     pub static BAR: Bar;
     /// The site this request is drawn with: the hub's (`web::bar` sets it).
     pub static SITE: Arc<Site>;
+    /// The product's other origins a form on this page may lead to (`web::form_origins`),
+    /// space separated; empty with one host.
+    pub static FORM_TO: Arc<str>;
 }
 
 /// The site the current request is drawn with; the built-in one outside a request.

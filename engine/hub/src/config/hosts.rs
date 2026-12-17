@@ -113,6 +113,12 @@ impl HubConfig {
         self.at(|hosts| &hosts.auth)
     }
 
+    /// Where a sign-in provider (Google, GitHub, an OpenID Connect one) sends a person back: on
+    /// sign-in's host, the address its operator registers with the provider.
+    pub fn provider_callback(&self, provider: &str) -> String {
+        format!("{}/auth/provider/{provider}/callback", self.auth_url())
+    }
+
     /// The MCP endpoint's host (the endpoint is its `/mcp`).
     pub fn mcp_url(&self) -> String {
         self.at(|hosts| &hosts.mcp)

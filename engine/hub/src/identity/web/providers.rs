@@ -440,7 +440,7 @@ pub async fn start(
 }
 
 fn callback_uri(hub: &HubSignIn, name: &str) -> String {
-    format!("{}/auth/provider/{name}/callback", hub.public_url())
+    hub.config().provider_callback(name)
 }
 
 #[derive(Deserialize)]

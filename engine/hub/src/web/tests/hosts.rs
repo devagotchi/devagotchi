@@ -406,6 +406,39 @@ async fn the_landing_page_is_the_sites_and_a_person_signed_in_goes_to_the_app() 
     assert_eq!(location(&on_app), "/home");
 }
 
+/// A form on sign-in's host may lead on to the site and the app (a browser holds a form's
+/// redirects to `form-action`): signing up ends on the app, the site's `/` on the way.
+#[tokio::test]
+async fn sign_ins_forms_may_lead_on_to_the_site_and_the_app_and_nowhere_else() {
+    let Some((hub, port)) = hub().await else {
+        return;
+    };
+    let page = get(
+        &hub,
+        &format!("auth.example.localhost:{port}"),
+        "/auth/login?tab=up",
+    )
+    .await;
+    let policy = page.headers()[header::CONTENT_SECURITY_POLICY]
+        .to_str()
+        .unwrap()
+        .to_string();
+    let form_action = policy
+        .split(';')
+        .map(str::trim)
+        .find(|directive| directive.starts_with("form-action"))
+        .unwrap();
+    assert_eq!(
+        form_action,
+        format!(
+            "form-action 'self' {} {} {}",
+            at("example.localhost", &port),
+            at("app.example.localhost", &port),
+            at("auth.example.localhost", &port)
+        )
+    );
+}
+
 /// The sign-in form on sign-in's host posts to it from its own page, whether or not the browser
 /// sends `Sec-Fetch-Site`: its origin is one of the hub's. Another site's form is refused.
 #[tokio::test]
