@@ -17,7 +17,9 @@
 #                             and port with no domain: the operations panel's claim, the built-in
 #                             account, then the founder's own (commercial-launch 1.7); its own
 #                             database and state, kept until you start over (it says how)
-#   (Ctrl+C stops the hub and the page server)
+#   --open                    open the page in the browser once it answers (the claim, when there is
+#                             one to make)
+#   (Ctrl+C stops the hub and the page server; a new run stops an earlier one of this checkout first)
 #
 # Two logins to develop with, admin (the hub's owner) and user, are written to .dev/logins.txt on
 # the first start (`devagotchi hub test-accounts`). .dev/ holds the hub's state and log and is not
@@ -27,16 +29,44 @@ set -euo pipefail
 
 hosted=false
 first_run=false
+open_page=false
 for arg in "$@"; do
   case "$arg" in
     --hosted) hosted=true ;;
     --first-run) hosted=true; first_run=true ;;
-    *) echo "scripts/dev.sh: unknown option $arg (--hosted or --first-run)" >&2; exit 2 ;;
+    --open) open_page=true ;;
+    *) echo "scripts/dev.sh: unknown option $arg (--hosted, --first-run, --open)" >&2; exit 2 ;;
   esac
 done
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 dev="$root/.dev"
+
+# A process and everything it started: on Windows a page server is a child of npm, which a plain
+# kill leaves running (holding the page port, Vite's one-server lock and the hub's binary).
+stop_tree() {
+  if [ -r "/proc/$1/winpid" ]; then
+    taskkill //F //T //PID "$(cat "/proc/$1/winpid")" >/dev/null 2>&1 || true
+  else
+    kill "$1" 2>/dev/null || true
+  fi
+}
+# An earlier run of this checkout (any mode) is stopped first: one page server and one hub binary
+# per checkout.
+running="$root/.dev/running.pids"
+mkdir -p "$root/.dev"
+if [ -s "$running" ]; then
+  while read -r pid; do [ -n "$pid" ] && stop_tree "$pid"; done <"$running"
+  : >"$running"
+  sleep 1
+fi
+open_url() {
+  case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*) cmd.exe //c start "" "$1" >/dev/null 2>&1 || true ;;
+    Darwin) open "$1" || true ;;
+    *) xdg-open "$1" >/dev/null 2>&1 || true ;;
+  esac
+}
 database=devhub
 tenancy='{ "mode": "single" }'
 if $hosted; then
@@ -122,13 +152,15 @@ bin="$target/debug/devagotchi"
 
 "$bin" hub serve --state-dir "$dev/state" --config "$dev/hub.json" >"$dev/hub.log" 2>&1 &
 hub_pid=$!
-trap 'kill "$hub_pid" 2>/dev/null || true' EXIT
+echo "$hub_pid" >>"$running"
+trap 'stop_tree "$hub_pid"; [ -n "${page_pid:-}" ] && stop_tree "$page_pid"; : >"$running"' EXIT
 for _ in $(seq 1 60); do
   curl -fsS "http://127.0.0.1:$hub_port/healthz" >/dev/null 2>&1 && break
   kill -0 "$hub_pid" 2>/dev/null || { echo "the hub stopped; its log:" >&2; tail -40 "$dev/hub.log" >&2; exit 1; }
   sleep 1
 done
 
+claim=""
 if $hosted; then
   # As the installer does: the founder claims the service in the browser, with the hub's own link.
   claim=$("$bin" hub claim-link --state-dir "$dev/state" --config "$dev/hub.json" 2>/dev/null || true)
@@ -143,12 +175,28 @@ elif [ ! -s "$dev/logins.txt" ]; then
 fi
 
 if $first_run; then
+  page="$public_url"
   echo "The operations panel: $public_url  (the built-in account signs in only there; hub log: ${dev#"$root/"}/hub.log)"
   echo "To start over: stop this, then rm -rf ${dev#"$root/"} and docker exec dvg-pg dropdb -U postgres $database"
-  cd "$root/ui"
-  DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev
-  exit
+else
+  page="http://app.$site:$page_port"
+  echo "Open $page  (the site: http://$site:$page_port, sign-in: http://auth.$site:$page_port; hub log: ${dev#"$root/"}/hub.log)"
 fi
-echo "Open http://app.$site:$page_port  (the site: http://$site:$page_port, sign-in: http://auth.$site:$page_port; hub log: ${dev#"$root/"}/hub.log)"
 cd "$root/ui"
-DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_SITE="$site" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev
+if $first_run; then
+  DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev &
+else
+  DEVAGOTCHI_DEV_HUB="http://127.0.0.1:$hub_port" DEVAGOTCHI_DEV_SITE="$site" DEVAGOTCHI_DEV_PORT="$page_port" npm run dev &
+fi
+page_pid=$!
+echo "$page_pid" >>"$running"
+for _ in $(seq 1 120); do
+  curl -fsS -o /dev/null "http://127.0.0.1:$page_port/healthz" 2>/dev/null && break
+  kill -0 "$page_pid" 2>/dev/null || { echo "the page server stopped" >&2; exit 1; }
+  sleep 1
+done
+echo "Ready: $page"
+if $open_page; then
+  open_url "${claim:-$page}"
+fi
+wait "$page_pid"
