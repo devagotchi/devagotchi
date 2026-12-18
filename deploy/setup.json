@@ -42,6 +42,7 @@
       "id": "claim_url",
       "class": "exposed",
       "from": "install",
+      "line": "claim_url=",
       "why": "Single-use, 24 hours, only its hash kept, spent within minutes by the operator setting the built-in account's password (.ai/dev/plans/ai-operated-deployment.md, A3)."
     },
     {

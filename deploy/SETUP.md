@@ -53,7 +53,8 @@ program can follow; this file and that one say the same thing.
    - self-hosted: `install.sh --domain <domain>`
    Show the command first (rule 3). It installs Docker if missing, Postgres, Caddy with
    certificates for every host, a timer that follows each new image and rolls back an unhealthy
-   one, and nightly backups. It ends by printing the claim link.
+   one, and nightly backups. It ends by printing the claim link on a line of its own,
+   `claim_url=<link>`.
 6. **Claim.** Give the operator the claim link. On it they set the built-in account's password,
    save its recovery codes when the page shows them (`.ai/dev/plans/ai-operated-deployment.md`,
    S5), then make their own account. You do nothing on that page.

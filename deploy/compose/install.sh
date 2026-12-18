@@ -575,6 +575,9 @@ if [[ -z "$operators" ]]; then
   claim_link="docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json"
   if claim=$(cd "$dir" && $claim_link 2>"$dir/.claim-link.err"); then
     if [[ -n "$claim" ]]; then
+      # The same link as one line a program reads (deploy/setup.json, `claim_url`): an AI that ran
+      # this hands it to the operator without parsing the words around it.
+      printf '\nclaim_url=%s\n' "$claim"
       printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(A new link, replacing this one, while it is unclaimed: cd %s && %s)\n' "$claim" "$dir" "$claim_link"
     else
       say "the hub is claimed: its owner signs in at $auth_url/auth/login"

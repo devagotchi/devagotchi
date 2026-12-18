@@ -132,6 +132,24 @@ fn every_installer_flag_the_runbook_passes_is_one_the_installer_takes() {
 }
 
 #[test]
+fn the_installer_prints_each_line_the_runbook_reads() {
+    let (setup, prose, installer) = runbook();
+    for input in inputs(&setup) {
+        let Some(line) = input["line"].as_str() else {
+            continue;
+        };
+        assert!(
+            installer.contains(&format!("printf '\\n{line}%s")),
+            "install.sh prints no `{line}` line"
+        );
+        assert!(
+            prose.contains(&format!("`{line}<link>`")),
+            "SETUP.md does not say {line}"
+        );
+    }
+}
+
+#[test]
 fn the_prose_names_every_input_the_data_does() {
     let (setup, prose, _) = runbook();
     for input in inputs(&setup) {
