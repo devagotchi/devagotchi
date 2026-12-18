@@ -30,9 +30,13 @@ keep_env() {
 # update that brings a new compose.yaml never changes the major under a stack's data.
 POSTGRES_19="postgres:19-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241"
 POSTGRES_18="postgres:18-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8"
+# A second argument (install.sh's --reset) says the data is being deleted: the stack starts as a
+# new one, on the project's major.
 postgres_image() {
-  local file="$1"
-  if [[ -f "$file" ]]; then
+  local file="$1" starting_over="${2:-}"
+  if [[ -n "$starting_over" ]]; then
+    printf '%s' "$POSTGRES_19"
+  elif [[ -f "$file" ]]; then
     keep_env DEVAGOTCHI_POSTGRES_IMAGE "$POSTGRES_18" false "$file"
   else
     printf '%s' "$POSTGRES_19"

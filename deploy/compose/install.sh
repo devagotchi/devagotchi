@@ -402,7 +402,7 @@ analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_da
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
 # Telemetry has no flag: a deploy that set these in .env by hand keeps them (docs/telemetry.md).
 # Postgres's image: 19 for a new stack, the one it was installed with otherwise (env.sh).
-postgres_image=$(postgres_image "$dir/.env")
+postgres_image=$(postgres_image "$dir/.env" "$reset")
 telemetry=$(keep_env DEVAGOTCHI_TELEMETRY "" false "$dir/.env")
 telemetry_endpoint=$(keep_env DEVAGOTCHI_TELEMETRY_ENDPOINT "" false "$dir/.env")
 telemetry_receive=$(keep_env DEVAGOTCHI_TELEMETRY_RECEIVE "" false "$dir/.env")

@@ -34,6 +34,10 @@ echo "PASS install.sh keeps omitted tenancy, operators and Shippin settings"
 [[ "$(postgres_image "$dir/.env")" == "$POSTGRES_18" ]]
 printf 'DEVAGOTCHI_POSTGRES_IMAGE=%s\n' "$POSTGRES_19" >> "$dir/.env"
 [[ "$(postgres_image "$dir/.env")" == "$POSTGRES_19" ]]
+# Starting over (--reset) deletes the data: the project's major, whatever .env said.
+[[ "$(postgres_image "$dir/.env" app.example.com)" == "$POSTGRES_19" ]]
+sed -i 's/^DEVAGOTCHI_POSTGRES_IMAGE=.*$/DEVAGOTCHI_POSTGRES_IMAGE=old/' "$dir/.env"
+[[ "$(postgres_image "$dir/.env" app.example.com)" == "$POSTGRES_19" ]]
 # The pin is the project's major.
 [[ "$POSTGRES_19" == "postgres:$(tr -d '[:space:]' < "$root/deploy/postgres.version")-bookworm@"* ]]
 echo "install_env_keep: ok"
