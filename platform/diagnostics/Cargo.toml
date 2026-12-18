@@ -21,8 +21,8 @@ uuid = { workspace = true }
 # The logging every process shares (dev build and diagnostics spec, section 3): the facade,
 # its registry and RUST_LOG-style filter, and the daily-rotating file appender. MIT, tokio-rs.
 tracing = { workspace = true }
-tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["std", "registry", "env-filter"] }
-tracing-appender = "=0.2.5"
+tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["std", "registry", "env-filter"] }
+tracing-appender = "=0.2.6"
 # The bundle (`devagotchi-diag-<build>-<time>.zip`): the same pinned zip, deflate alone, that
 # the documents crate reads Office files with, so no new crate.
 zip = { version = "=9.9.0", default-features = false, features = ["deflate"] }
