@@ -157,7 +157,7 @@
         list.append(item);
       }
       const file =
-        "Devagotchi built-in account (admin): recovery codes\n" +
+        "Built-in account (admin): recovery codes\n" +
         "Server: " + location.origin + "\n" +
         "Made: " + new Date().toISOString() + "\n" +
         "Each code works once. Keep this file away from the server.\n\n" +
@@ -168,7 +168,7 @@
       download.className = "button";
       download.id = "recovery-download";
       download.textContent = "Download";
-      download.download = "devagotchi-recovery-codes.txt";
+      download.download = "recovery-codes-" + location.hostname + ".txt";
       download.href = URL.createObjectURL(new Blob([file], { type: "text/plain" }));
       const copy = document.createElement("button");
       copy.className = "button";
