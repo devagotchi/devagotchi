@@ -84,6 +84,8 @@ impl Accounts {
     }
 
     /// A new set of recovery codes for `account`, the old one gone; shown once by the caller.
+    /// Only the tests call it until the Security page offers a new set (commercial-bar, AAL2).
+    #[cfg(test)]
     pub async fn issue_recovery_codes(&self, account: &str) -> BridgeResult<Vec<String>> {
         let now = now_secs();
         transaction!(&self.store, |connection| {
@@ -96,7 +98,9 @@ impl Accounts {
         })
     }
 
-    /// How many of `account`'s recovery codes are still unused.
+    /// How many of `account`'s recovery codes are still unused. Only the tests call it until the
+    /// Security page shows the count.
+    #[cfg(test)]
     pub async fn recovery_codes_left(&self, account: &str) -> BridgeResult<usize> {
         transaction!(&self.store, |connection| {
             if self

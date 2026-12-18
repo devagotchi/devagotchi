@@ -166,7 +166,7 @@ export const providersList: Endpoint<void, ProvidersAnswer> = {
   method: "GET",
   path: "/api/v1/providers",
   refusals: ["not_found", "not_from_this_hub", "issuer_unavailable"],
-  ai: { kind: "later", why: "platform-foundations R2: the providers tools come with the providers:manage permission" },
+  ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
 };
 /** `POST /api/v1/providers/connect` */
 export const providersConnect: Endpoint<ProviderConnect, ProvidersChanged> = {
@@ -174,7 +174,7 @@ export const providersConnect: Endpoint<ProviderConnect, ProvidersChanged> = {
   method: "POST",
   path: "/api/v1/providers/connect",
   refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "unknown_provider", "invalid_credentials", "invalid_label", "label_taken", "credentials_refused", "check_failed", "issuer_unavailable"],
-  ai: { kind: "later", why: "platform-foundations R2: the providers tools come with the providers:manage permission" },
+  ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
 };
 /** `POST /api/v1/providers/check` */
 export const providersCheck: Endpoint<ProviderAccountRef, ProvidersChanged> = {
@@ -182,7 +182,7 @@ export const providersCheck: Endpoint<ProviderAccountRef, ProvidersChanged> = {
   method: "POST",
   path: "/api/v1/providers/check",
   refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "account_not_found", "secret_unreadable", "unknown_provider", "issuer_unavailable"],
-  ai: { kind: "later", why: "platform-foundations R2: the providers tools come with the providers:manage permission" },
+  ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
 };
 /** `POST /api/v1/providers/use` */
 export const providersUse: Endpoint<ProviderAccountRef, ProvidersChanged> = {
@@ -190,7 +190,7 @@ export const providersUse: Endpoint<ProviderAccountRef, ProvidersChanged> = {
   method: "POST",
   path: "/api/v1/providers/use",
   refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "account_not_found", "issuer_unavailable"],
-  ai: { kind: "later", why: "platform-foundations R2: the providers tools come with the providers:manage permission" },
+  ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
 };
 /** `POST /api/v1/providers/disconnect` */
 export const providersDisconnect: Endpoint<ProviderAccountRef, ProvidersChanged> = {
@@ -198,5 +198,5 @@ export const providersDisconnect: Endpoint<ProviderAccountRef, ProvidersChanged>
   method: "POST",
   path: "/api/v1/providers/disconnect",
   refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "account_not_found", "issuer_unavailable"],
-  ai: { kind: "later", why: "platform-foundations R2: the providers tools come with the providers:manage permission" },
+  ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
 };
