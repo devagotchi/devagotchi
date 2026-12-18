@@ -32,9 +32,11 @@ fn commands(setup: &Value) -> Vec<String> {
         for key in ["run", "check", "operator_runs"] {
             match &step[key] {
                 Value::String(text) => out.push(text.clone()),
-                Value::Object(by_edition) => {
-                    out.extend(by_edition.values().filter_map(|v| v.as_str().map(str::to_string)))
-                }
+                Value::Object(by_edition) => out.extend(
+                    by_edition
+                        .values()
+                        .filter_map(|v| v.as_str().map(str::to_string)),
+                ),
                 _ => {}
             }
         }
@@ -56,7 +58,10 @@ fn every_input_has_a_class_and_no_secret_is_asked_in_the_conversation() {
             .iter()
             .any(|word| id.contains(word));
         if secret {
-            assert_ne!(class, "ask", "{id} is a secret: never asked in the conversation");
+            assert_ne!(
+                class, "ask",
+                "{id} is a secret: never asked in the conversation"
+            );
         }
     }
     for wanted in ["domain", "server", "ssh_user", "edition"] {
@@ -77,7 +82,11 @@ fn every_step_needs_declared_inputs_and_every_placeholder_is_one() {
         .collect();
     for step in setup["steps"].as_array().unwrap() {
         for need in step["needs"].as_array().into_iter().flatten() {
-            assert!(ids.contains(need.as_str().unwrap()), "{}: {need}", step["id"]);
+            assert!(
+                ids.contains(need.as_str().unwrap()),
+                "{}: {need}",
+                step["id"]
+            );
         }
     }
     for command in commands(&setup) {
@@ -106,13 +115,19 @@ fn every_installer_flag_the_runbook_passes_is_one_the_installer_takes() {
             }
         }
     }
-    assert!(flags.contains("--domain") && flags.contains("--track"), "{flags:?}");
+    assert!(
+        flags.contains("--domain") && flags.contains("--track"),
+        "{flags:?}"
+    );
     for flag in &flags {
         assert!(
             installer.contains(&format!("    {flag})")),
             "install.sh takes no {flag}"
         );
-        assert!(prose.contains(flag.as_str()), "SETUP.md does not say {flag}");
+        assert!(
+            prose.contains(flag.as_str()),
+            "SETUP.md does not say {flag}"
+        );
     }
 }
 
@@ -121,6 +136,9 @@ fn the_prose_names_every_input_the_data_does() {
     let (setup, prose, _) = runbook();
     for input in inputs(&setup) {
         let id = input["id"].as_str().unwrap();
-        assert!(prose.contains(&format!("`{id}`")), "SETUP.md does not name {id}");
+        assert!(
+            prose.contains(&format!("`{id}`")),
+            "SETUP.md does not name {id}"
+        );
     }
 }
