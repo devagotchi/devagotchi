@@ -17,7 +17,7 @@
     {
       "id": "server",
       "class": "ask",
-      "prompt": "What is the server's IP address or host name? (Ubuntu 24.04 or Debian 12, x86_64, ports 80 and 443 open)"
+      "prompt": "What is the server's IP address or host name? (Debian or Ubuntu, x86_64, ports 80 and 443 open)"
     },
     {
       "id": "ssh_user",
@@ -72,7 +72,7 @@
       "id": "connect",
       "needs": ["server", "ssh_user"],
       "run": "ssh {ssh_user}@{server} 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'",
-      "expect": "x86_64, and ubuntu 24.04 or debian 12"
+      "expect": "x86_64, and debian or ubuntu (any release the installer installs Docker on)"
     },
     {
       "id": "registry",

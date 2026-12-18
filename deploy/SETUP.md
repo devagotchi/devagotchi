@@ -29,7 +29,7 @@ program can follow; this file and that one say the same thing.
 |---|---|---|
 | `edition` | ask | "Is this the commercial service (the hosted product, from devagotchi-cloud) or a self-hosted hub for yourself?" |
 | `domain` | ask | "Which domain will the product launch on?" The public site is that domain; the app is `app.` under it. |
-| `server` | ask | "What is the server's IP address or host name?" It must run Ubuntu 24.04 or Debian 12 on x86_64 (the commercial image is x86_64 only today), with ports 80 and 443 open. |
+| `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 80 and 443 open. |
 | `ssh_user` | ask | "Which user do I sign in to it as over SSH?" |
 | `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
 | `dns_records` | derived | From `domain` and `server`: A records for `domain`, `app.`, `auth.`, `mcp.` and `api.` under it, pointing at `server`, DNS only (not proxied). Show them; the operator adds them where the domain's DNS is answered, or connects that provider later in Cloud Admin → Settings → Providers. |
@@ -43,7 +43,8 @@ program can follow; this file and that one say the same thing.
 2. **DNS.** Show `dns_records`. Wait until the operator says they are added, then check each name
    resolves to `server` (`dig +short app.<domain>`). Certificates fail until they do.
 3. **Connect.** `ssh <ssh_user>@<server> 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'`:
-   x86_64, and Ubuntu 24.04 or Debian 12. Stop and tell the operator if not.
+   x86_64, and Debian or Ubuntu. Stop and tell the operator if not; another Linux needs Docker
+   Engine with Compose 2.23 or later installed first, and the installer says so.
 4. **Registry** (commercial only). Ask the operator to run, in their own terminal, on the server:
    `ssh <ssh_user>@<server> 'docker login ghcr.io -u <their GitHub user>'` and to paste the
    token at its prompt, not to you. Docker is installed by step 5 if missing; if `docker` is not
