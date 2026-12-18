@@ -20,7 +20,7 @@ name = "devagotchi"
 path = "src/main.rs"
 
 [build-dependencies]
-tauri-build = { version = "=2.8.0", features = [] }
+tauri-build = { version = "=2.8.1", features = [] }
 
 [dependencies]
 # The inspector links only the contracts and the typed client, never the broker.
