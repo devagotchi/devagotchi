@@ -56,8 +56,8 @@ program can follow; this file and that one say the same thing.
    one, and nightly backups. It ends by printing the claim link on a line of its own,
    `claim_url=<link>`.
 6. **Claim.** Give the operator the claim link. On it they set the built-in account's password,
-   save its recovery codes when the page shows them (`.ai/dev/plans/ai-operated-deployment.md`,
-   S5), then make their own account. You do nothing on that page.
+   save its recovery codes (shown once, to download or copy), then make their own account. You do
+   nothing on that page.
 7. **Providers.** Tell the operator where to connect the services the product runs on: Cloud
    Admin → Settings → Providers (DNS, email, text messages, sign-in, payments, telemetry). Each
    key is typed there by the operator and checked by its provider.

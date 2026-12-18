@@ -47,6 +47,19 @@ async fn the_panel_is_claimed_with_the_built_in_password_and_it_signs_in_only_th
         )
         .await;
     assert_eq!(claimed.status(), 200);
+    let claimed: Value = claimed.json().await.unwrap();
+    let codes: Vec<String> = claimed["recovery_codes"]
+        .as_array()
+        .expect("the built-in account's recovery codes, shown once")
+        .iter()
+        .map(|code| code.as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(codes.len(), 10);
+    assert!(
+        claimed["link"]
+            .as_str()
+            .is_some_and(|link| !link.is_empty())
+    );
     let owner = world
         .accounts
         .owner()
@@ -104,4 +117,52 @@ async fn sign_in(world: &super::passkey_world::World, host: Option<&str>) -> req
         request = request.header(header::HOST, host);
     }
     request.send().await.unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_recovery_code_signs_the_built_in_account_in_once_and_only_on_the_panel() {
+    let world = or_skip!(world_hosted());
+    let code = world
+        .accounts
+        .issue_claim_code()
+        .await
+        .unwrap()
+        .unwrap()
+        .code;
+    let claimed = world
+        .accounts
+        .claim(&code, None, Some(BUILTIN_PASSWORD))
+        .await
+        .unwrap();
+    let sign_in = |host: Option<&'static str>, code: String| {
+        let world = &world;
+        async move {
+            let mut request = world
+                .http
+                .post(format!("{}/auth/recovery", world.url))
+                .header(header::ORIGIN, &world.url)
+                .form(&[
+                    ("login", "admin"),
+                    ("code", code.as_str()),
+                    ("return_to", "/account"),
+                ]);
+            if let Some(host) = host {
+                request = request.header(header::HOST, host);
+            }
+            request.send().await.unwrap()
+        }
+    };
+    // The sign-in page offers it on the panel.
+    let page = world.get("/auth/login", None).await.text().await.unwrap();
+    assert!(page.contains("href=\"/auth/recovery\""), "{page}");
+
+    let elsewhere = sign_in(Some("app.example.test"), claimed.recovery_codes[1].clone()).await;
+    assert_eq!(elsewhere.status(), 403);
+    assert!(cookie(&elsewhere, "dg_session").is_none());
+
+    let first = sign_in(None, claimed.recovery_codes[0].clone()).await;
+    assert_eq!(first.status(), 303);
+    assert!(cookie(&first, "dg_session").is_some());
+    let again = sign_in(None, claimed.recovery_codes[0].clone()).await;
+    assert_eq!(again.status(), 400, "a code works once");
 }

@@ -73,7 +73,7 @@ impl Accounts {
         }
     }
 
-    fn too_many_failures(&self, email: &str, now: u64) -> bool {
+    pub(super) fn too_many_failures(&self, email: &str, now: u64) -> bool {
         let mut failures = self
             .password_failures
             .lock()

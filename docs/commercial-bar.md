@@ -42,7 +42,7 @@ authenticator assurance levels (AAL).
 | AAL1 | Google, GitHub, any OpenID Connect provider | Met | `identity/web/providers.rs`; Microsoft, Apple, GitLab from the catalog: platform-foundations P5 |
 | AAL2 | A passkey (WebAuthn) | Met | `identity/accounts/passkey` |
 | AAL2 | An authenticator app (TOTP) as a second factor | Missing | to add to sign-in-and-sessions |
-| AAL2 | Recovery codes: single-use, stored hashed, shown once | Missing | ai-operated-deployment S5 |
+| AAL2 | Recovery codes: single-use, stored hashed, shown once | Partial | the built-in account's, at the claim (`identity/accounts/recovery`); every account's from its Security page: to add |
 | AAL3 | Staff on a hardware-bound passkey, and step-up before privileged actions | Missing | commercial-launch 3.3 |
 
 | Practice | Stands | Shown by |

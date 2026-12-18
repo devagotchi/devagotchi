@@ -106,7 +106,7 @@ pub fn page(
 <label>{email} <input type=\"{kind}\" name=\"email\" required autocomplete=\"{id}\" maxlength=\"254\"></label>\
 <label>{password} <input type=\"password\" name=\"password\" required autocomplete=\"{complete}\"></label>\
 <p class=\"actions\"><button class=\"button primary\" type=\"submit\">{submit}</button></p></form>\
-{forgot}",
+{forgot}{recovery}",
         title = e(match tab {
             Tab::In => &words.title,
             Tab::Up => &words.tab_up,
@@ -137,6 +137,12 @@ pub fn page(
             )
         } else {
             String::new()
+        },
+        // On the operations panel, where the built-in account's recovery codes work.
+        recovery = if hub.config().panel_url().is_some() {
+            "<p><a href=\"/auth/recovery\">Use a recovery code</a></p>"
+        } else {
+            ""
         },
     );
     let heading = match tab {
@@ -402,7 +408,7 @@ async fn forgot_sent(
 }
 
 /// The `Host` a request named, as the browser wrote it (with any port).
-fn request_host(headers: &HeaderMap) -> String {
+pub(super) fn request_host(headers: &HeaderMap) -> String {
     headers
         .get(axum::http::header::HOST)
         .and_then(|host| host.to_str().ok())

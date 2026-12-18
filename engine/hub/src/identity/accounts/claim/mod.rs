@@ -43,12 +43,25 @@ const CODE_BYTES: usize = 15;
 const CODE_CHARS: usize = CODE_BYTES * 8 / 5;
 
 /// What a claim made: the owner, the one-time link for the owner's own sign-in, and the built-in
-/// account's id when this claim made it (`builtin.rs`).
-#[derive(Debug)]
+/// account's id with its recovery codes, shown once, when this claim made it (`builtin`,
+/// `recovery`).
 pub struct Claimed {
     pub owner: Account,
     pub link: String,
     pub builtin: Option<String>,
+    pub recovery_codes: Vec<String>,
+}
+
+impl std::fmt::Debug for Claimed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Claimed({}, link <redacted>, built-in {:?}, {} recovery codes <redacted>)",
+            self.owner.id,
+            self.builtin,
+            self.recovery_codes.len()
+        )
+    }
 }
 
 /// A claim code as printed, and when it stops working (Unix seconds).
@@ -65,10 +78,16 @@ impl std::fmt::Debug for ClaimCode {
 
 /// `random` as a code, in groups of four.
 fn encode(random: [u8; CODE_BYTES]) -> String {
-    let mut plain = String::with_capacity(CODE_CHARS);
+    crockford(&random)
+}
+
+/// `random` in Crockford's base32, in groups of four: how every code a person reads back is
+/// written (claim codes, recovery codes).
+pub(super) fn crockford(random: &[u8]) -> String {
+    let mut plain = String::with_capacity(random.len() * 8 / 5 + 1);
     let (mut buffer, mut bits) = (0u32, 0u32);
     for byte in random {
-        buffer = (buffer << 8) | u32::from(byte);
+        buffer = (buffer << 8) | u32::from(*byte);
         bits += 8;
         while bits >= 5 {
             bits -= 5;
@@ -86,7 +105,13 @@ fn encode(random: [u8; CODE_BYTES]) -> String {
 /// A code as someone typed or pasted it, in the one form its hash is kept under; `None`
 /// when it cannot be a code.
 pub fn normalize(input: &str) -> Option<String> {
-    let mut out = String::with_capacity(CODE_CHARS);
+    crockford_normalized(input, CODE_CHARS)
+}
+
+/// A Crockford code of `chars` characters as typed: any case, dashes and spaces optional, `O`
+/// read as `0`, `I` and `L` as `1`.
+pub(super) fn crockford_normalized(input: &str, chars: usize) -> Option<String> {
+    let mut out = String::with_capacity(chars);
     for c in input.chars() {
         let c = match c.to_ascii_uppercase() {
             '-' | ' ' | '\t' => continue,
@@ -94,12 +119,12 @@ pub fn normalize(input: &str) -> Option<String> {
             'I' | 'L' => '1',
             c => c,
         };
-        if !c.is_ascii() || !ALPHABET.contains(&(c as u8)) || out.len() == CODE_CHARS {
+        if !c.is_ascii() || !ALPHABET.contains(&(c as u8)) || out.len() == chars {
             return None;
         }
         out.push(c);
     }
-    (out.len() == CODE_CHARS).then_some(out)
+    (out.len() == chars).then_some(out)
 }
 
 fn wrong_code() -> BridgeError {
@@ -276,10 +301,18 @@ impl Accounts {
                 Some(hash) => self.make_builtin_in(connection, hash, now).await?,
                 None => None,
             };
+            let recovery_codes = match &builtin {
+                Some(id) => {
+                    let home = super::tenants::home_in(connection).await?;
+                    self.issue_recovery_in(connection, id, &home, now).await?
+                }
+                None => Vec::new(),
+            };
             Ok(Claimed {
                 owner,
                 link: token.clone(),
                 builtin,
+                recovery_codes,
             })
         })?;
         Ok(claimed)

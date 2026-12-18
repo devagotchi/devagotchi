@@ -9,13 +9,15 @@
 //!   one-time owner link. The browser may make a passkey or use that link to set a password.
 //! - Either credential path signs the owner in and ends the claim code.
 //! - A hosted hub's claim is its operations panel's first page (commercial-launch 1.7): the
-//!   built-in account's password first (`identity/accounts/builtin`), then the founder's own
-//!   account on the owner link's password page. No passkey here: a browser makes none for an IP.
+//!   built-in account's password first (`identity/accounts/builtin`), then its recovery codes,
+//!   shown once (`identity/accounts/recovery`), then the founder's own account on the owner
+//!   link's password page. No passkey here: a browser makes none for an IP.
 
 use axum::{
+    Json,
     extract::State,
-    http::{HeaderMap, StatusCode},
-    response::Response,
+    http::{HeaderMap, StatusCode, header},
+    response::{IntoResponse, Response},
 };
 use serde::Deserialize;
 
@@ -179,6 +181,15 @@ pub async fn claim(
             if let Some(builtin) = &claimed.builtin {
                 let operator = crate::identity::accounts::roles::Role::Operator;
                 state.hub.config.know_role(builtin, operator, true);
+            }
+            if hosted {
+                // The panel's claim: the owner link for the founder's own account next, and the
+                // built-in account's recovery codes, which the page shows this once.
+                let answer = serde_json::json!({
+                    "link": claimed.link,
+                    "recovery_codes": claimed.recovery_codes,
+                });
+                return ([(header::CACHE_CONTROL, "no-store")], Json(answer)).into_response();
             }
             passkeys::registration(hub, claimed.link, true).await
         }

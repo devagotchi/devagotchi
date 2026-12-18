@@ -30,6 +30,7 @@ mod passwords;
 pub mod people;
 pub mod profile;
 pub mod receipts;
+pub mod recovery;
 pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;

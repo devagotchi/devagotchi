@@ -31,6 +31,7 @@ pub(crate) mod people;
 pub(crate) mod provider_apply;
 pub(crate) mod provider_link;
 pub(crate) mod providers;
+pub(crate) mod recovery;
 pub(crate) mod session;
 pub(crate) mod sessions;
 pub(crate) mod sign_in;
@@ -56,6 +57,10 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/passkey/sign-in", post(passkeys::sign_in))
         .route("/assets/passkey.js", get(passkeys::script))
         .route("/assets/owner-password.js", get(owner_password::script))
+        .route(
+            "/auth/recovery",
+            get(recovery::page).post(recovery::sign_in),
+        )
         .route("/auth/provider/link", post(provider_link::link))
         .route("/auth/provider/{name}", get(providers::start))
         .route("/auth/provider/{name}/callback", get(providers::callback))
