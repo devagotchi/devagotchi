@@ -1,0 +1,38 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "otlp",
+  "kind": "telemetry",
+  "name": "Any OpenTelemetry collector",
+  "vendor": "opentelemetry",
+  "summary": "Sends the service's traces, metrics and logs over OTLP/HTTP to a collector you run, which forwards them wherever you choose.",
+  "website": "https://opentelemetry.io",
+  "requirements": "An OpenTelemetry Collector (or any OTLP/HTTP receiver) reachable from the hub over HTTPS: the hub sends nothing over plain HTTP, so the receiver must serve TLS.",
+  "credentials": [
+    {
+      "id": "collector",
+      "label": "Collector address",
+      "secret": false,
+      "hint": "Host, port and any path of the collector's OTLP/HTTP receiver, without https://, e.g. otel.example.com:4318. The signal paths /v1/traces, /v1/metrics and /v1/logs go after it."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://opentelemetry.io/docs/specs/otel/protocol/exporter/",
+    "steps": [
+      "Run an OpenTelemetry Collector with an OTLP receiver on HTTP (OTLP/HTTP's default port is 4318) behind TLS.",
+      "Enter its address here; the collector needs no credential from the hub."
+    ]
+  },
+  "connect": {
+    "via": "otlp",
+    "endpoint": "https://{collector}"
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://opentelemetry.io/docs/specs/otlp/",
+      "https://opentelemetry.io/docs/specs/otel/protocol/exporter/"
+    ],
+    "gaps": "Generic by design: no collector was read. A collector that requires authentication cannot be reached with this entry, which sends no credential. OpenTelemetry's default OTLP/HTTP endpoint is http://localhost:4318, plain HTTP; serving TLS on the receiver is the operator's to set up."
+  }
+}

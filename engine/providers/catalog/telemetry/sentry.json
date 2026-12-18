@@ -1,0 +1,62 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "sentry",
+  "kind": "telemetry",
+  "name": "Sentry",
+  "vendor": "sentry",
+  "summary": "Receives the service's traces and logs over OTLP at a Sentry project's OTLP endpoint; Sentry takes no OTLP metrics.",
+  "website": "https://sentry.io",
+  "requirements": "A Sentry organization and project. Sentry does not support OTLP metrics, so only traces and logs arrive.",
+  "credentials": [
+    {
+      "id": "org_id",
+      "label": "Organization ID",
+      "secret": false,
+      "hint": "The number in the o<orgId> part of the project's ingest host."
+    },
+    {
+      "id": "project_id",
+      "label": "Project ID",
+      "secret": false,
+      "hint": "The project's numeric ID, the last part of its DSN."
+    },
+    {
+      "id": "public_key",
+      "label": "Public key",
+      "secret": true,
+      "hint": "The project's public client key from Client Keys (DSN). Sentry treats it as safe to publish; the hub keeps it sealed anyway."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://docs.sentry.io/concepts/otlp/direct/traces/",
+    "steps": [
+      "In Sentry, open the project's settings, then Client Keys (DSN).",
+      "Copy the public key and the project ID, and the organization ID from the o<orgId> ingest host."
+    ]
+  },
+  "connect": {
+    "via": "otlp",
+    "endpoint": "https://o{org_id}.ingest.sentry.io/api/{project_id}/integration/otlp",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "x-sentry-auth",
+          "value": "sentry sentry_key={public_key}"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.sentry.io/concepts/otlp/",
+      "https://docs.sentry.io/concepts/otlp/direct/",
+      "https://docs.sentry.io/concepts/otlp/direct/traces/",
+      "https://docs.sentry.io/concepts/otlp/direct/logs/",
+      "https://docs.sentry.io/concepts/key-terms/dsn-explainer/"
+    ],
+    "gaps": "Sentry documents per-signal URLs (.../integration/otlp/v1/traces and .../v1/logs); the base endpoint here is those without /v1/<signal>. The pages read show only the host o<orgId>.ingest.sentry.io; whether organizations in another data region use another host was not confirmed, so compare with the host in the project's DSN. The pages read do not list the accepted encodings (their examples use the OTLP HTTP exporters) nor say exactly where the organization ID appears on the Client Keys page. Span events are dropped; span links and array attributes are shown but not searchable."
+  }
+}

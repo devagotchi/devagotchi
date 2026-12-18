@@ -1,0 +1,60 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "grafana-cloud",
+  "kind": "telemetry",
+  "name": "Grafana Cloud",
+  "vendor": "grafana",
+  "summary": "Receives the service's traces, metrics and logs over OTLP at your Grafana Cloud stack's OTLP gateway.",
+  "recommended": true,
+  "website": "https://grafana.com",
+  "pricing": "The Free tier includes 10k active metric series a month, 50 GB of logs and 50 GB of traces ingested a month, each kept 14 days.",
+  "requirements": "A Grafana Cloud stack; its OTLP endpoint, instance ID and token come from the stack's OpenTelemetry tile.",
+  "credentials": [
+    {
+      "id": "otlp_host",
+      "label": "OTLP endpoint host",
+      "secret": false,
+      "hint": "The host of the OTLP endpoint on the stack's OpenTelemetry tile, e.g. otlp-gateway-prod-us-east-0.grafana.net (the endpoint ends in /otlp)."
+    },
+    {
+      "id": "instance_id",
+      "label": "Instance ID",
+      "secret": false,
+      "hint": "The instance ID shown on the OpenTelemetry tile's Configure page; it is the Basic auth username."
+    },
+    {
+      "id": "api_token",
+      "label": "Access policy token",
+      "secret": true,
+      "hint": "A Grafana Cloud access policy token with metrics:write, logs:write and traces:write; it is the Basic auth password."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://grafana.com/docs/grafana-cloud/send-data/otlp/send-data-otlp/",
+    "steps": [
+      "Open your Grafana Cloud stack and choose Configure on the OpenTelemetry tile.",
+      "Copy the OTLP endpoint's host and the instance ID shown there.",
+      "Generate a token there (or make an access policy token with metrics:write, logs:write and traces:write) and copy it."
+    ]
+  },
+  "connect": {
+    "via": "otlp",
+    "endpoint": "https://{otlp_host}/otlp",
+    "auth": {
+      "type": "basic",
+      "username": "{instance_id}",
+      "password": "{api_token}"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://grafana.com/docs/grafana-cloud/send-data/otlp/send-data-otlp/",
+      "https://grafana.com/docs/grafana-cloud/monitor-applications/application-observability/collector/opentelemetry-collector/",
+      "https://grafana.com/docs/grafana-cloud/security-and-account-management/authentication-and-permissions/access-policies/",
+      "https://grafana.com/pricing/"
+    ],
+    "gaps": "Grafana's OTLP page gives the gateway as https://otlp-gateway-<region>.grafana.net/otlp but says the host may differ, so the host is asked for. The Basic auth pairing (instance ID as username, token as password) is from Grafana's Collector page; the OTLP page itself only generates the variables. The pages read do not state which scopes the OpenTelemetry tile's token gets, whether gRPC is accepted, or whether a token is shown only once."
+  }
+}

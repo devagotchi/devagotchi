@@ -1,0 +1,87 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "namecheap",
+  "kind": "dns",
+  "name": "Namecheap",
+  "vendor": "namecheap",
+  "summary": "Answers DNS for domains in your Namecheap account; the hub changes their host records through Namecheap's API from a whitelisted IPv4 address.",
+  "recommended": false,
+  "website": "https://www.namecheap.com",
+  "pricing": null,
+  "requirements": "API access must be turned on, which Namecheap allows only when the account has at least 20 domains, at least $50 on its balance, at least $50 spent in the last 2 years, or any SSL purchase. Calls work only from an IPv4 address on the API whitelist (the hub's public address). The domain uses Namecheap's DNS.",
+  "credentials": [
+    {
+      "id": "api_user",
+      "label": "API username",
+      "secret": false,
+      "hint": "Your Namecheap account username: it is the API username."
+    },
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "Issued on the Namecheap API Access page once API access is on."
+    },
+    {
+      "id": "client_ip",
+      "label": "Whitelisted IPv4 address",
+      "secret": false,
+      "hint": "The public IPv4 address the hub calls from, added to the API whitelist. IPv6 is not accepted."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://ap.www.namecheap.com/settings/tools/apiaccess/",
+    "steps": [
+      "Sign in, open Profile, then Tools, and choose Namecheap API Access under Business & Dev Tools.",
+      "Turn API access on and copy the API key.",
+      "Edit the whitelisted IPs and add the hub's public IPv4 address.",
+      "Give the hub your account username as the API username."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.namecheap.com",
+    "auth": {
+      "type": "query",
+      "params": [
+        {
+          "name": "ApiUser",
+          "value": "{api_user}"
+        },
+        {
+          "name": "ApiKey",
+          "value": "{api_key}"
+        },
+        {
+          "name": "UserName",
+          "value": "{api_user}"
+        },
+        {
+          "name": "ClientIp",
+          "value": "{client_ip}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/xml.response?Command=namecheap.domains.getList",
+      "expect": "Status=\"OK\""
+    }
+  },
+  "nameservers": [
+    "*.registrar-servers.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://www.namecheap.com/support/api/intro/",
+      "https://www.namecheap.com/support/api/global-parameters/",
+      "https://www.namecheap.com/support/api/methods/domains/get-list/",
+      "https://www.namecheap.com/support/knowledgebase/article.aspx/9739/63/api-faq/",
+      "https://www.namecheap.com/support/knowledgebase/article.aspx/10837/93/how-to-find-your-domains-dns-provider/",
+      "https://www.namecheap.com/support/knowledgebase/article.aspx/923/10/what-is-your-basicdns/"
+    ],
+    "gaps": "Namecheap's API pages answer automated reads with HTTP 403, so the endpoint, the global parameters and getList were read from search excerpts of those pages; the knowledge-base pages were read directly. The intro says success is read from the ApiResponse Status, but the literal Status=\"OK\" (and that a refusal still comes back as HTTP 200) was not seen verbatim. The API-access page URL was not opened. The API key reaches the whole account: nothing limits it to one domain. Which of BasicDNS (dns1/dns2), PremiumDNS (pdns1/pdns2) and FreeDNS (freedns1-5) .registrar-servers.com the DNS methods manage was not confirmed; the pattern covers all three. Whether BasicDNS costs anything is not stated."
+  }
+}

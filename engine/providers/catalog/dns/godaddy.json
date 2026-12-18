@@ -1,0 +1,57 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "godaddy",
+  "kind": "dns",
+  "name": "GoDaddy",
+  "vendor": "godaddy",
+  "summary": "Answers DNS for domains on GoDaddy's nameservers; the hub keeps their records through the Domains v3 API with a Personal Access Token.",
+  "recommended": false,
+  "website": "https://www.godaddy.com",
+  "pricing": null,
+  "requirements": "The account holds at least one domain, or is on a plan that grants domain management; the domain uses GoDaddy's nameservers.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Personal Access Token",
+      "secret": true,
+      "hint": "Scopes domains.domain:read and domains.dns:update. It expires on the date chosen, at most one year out."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://developer.godaddy.com/personal-access-token",
+    "steps": [
+      "Sign in to the Personal Access Token page and select Generate Token.",
+      "Name the token and choose how long it stays valid (up to one year).",
+      "Under Permissions, grant domains.domain:read and domains.dns:update.",
+      "Select Create Token and copy it: GoDaddy shows it once."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.godaddy.com/v3/domains",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/domain-names?pageSize=1"
+    }
+  },
+  "nameservers": [
+    "*.domaincontrol.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developer.godaddy.com/getstarted",
+      "https://developer.godaddy.com/docs/api-users/auth",
+      "https://developer.godaddy.com/docs/api-users/auth/how-to",
+      "https://developer.godaddy.com/docs/api-users/domains/manage/dns",
+      "https://developer.godaddy.com/openapi/domains-v3.json",
+      "https://www.godaddy.com/resources/skills/how-to-check-dns-and-diagnose-common-issues"
+    ],
+    "gaps": "Scopes limit what a token does, not which domains: it reaches every domain in the account. The current pages give no domain-count rule for Domains v3 (only at least one domain); an ineligible account gets 403 with a code the pages do not name. The v3 launch scope says TLDs with eligibility requirements (.us, .ca, .eu) answer UNSUPPORTED_TLD; whether that applies to DNS records was not confirmed. GoDaddy says only that its nameservers usually include domaincontrol.com (its API examples show ns01/ns02.domaincontrol.com). The Classic sso-key developer key, deprecated for Domains through 2026, is not used."
+  }
+}

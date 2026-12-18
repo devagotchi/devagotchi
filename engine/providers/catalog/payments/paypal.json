@@ -1,0 +1,59 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "paypal",
+  "kind": "payments",
+  "name": "PayPal",
+  "vendor": "paypal",
+  "summary": "Takes PayPal payments for plans and one-time purchases through PayPal's REST API, with the client ID and secret of a PayPal REST app.",
+  "website": "https://www.paypal.com",
+  "requirements": "Live credentials need a verified Premier or verified Business PayPal account; PayPal also asks for a Business account to go live.",
+  "credentials": [
+    {
+      "id": "client_id",
+      "label": "Client ID",
+      "secret": false,
+      "hint": "The live client ID of the REST API app."
+    },
+    {
+      "id": "client_secret",
+      "label": "Client secret",
+      "secret": true,
+      "hint": "The live secret of the same app; sandbox credentials do not work against the live API."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://developer.paypal.com/api/rest/",
+    "steps": [
+      "Log in to the PayPal Developer Dashboard with the account that will own the app.",
+      "Open Apps & Credentials and switch the Sandbox/Live toggle to Live.",
+      "Under REST API apps, use the default application or choose Create App.",
+      "Copy the app's client ID and client secret."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api-m.paypal.com",
+    "auth": {
+      "type": "basic",
+      "username": "{client_id}",
+      "password": "{client_secret}"
+    },
+    "check": {
+      "method": "POST",
+      "path": "/v1/oauth2/token",
+      "form": "grant_type=client_credentials",
+      "expect": "access_token"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developer.paypal.com/api/rest/authentication/",
+      "https://developer.paypal.com/api/rest/",
+      "https://developer.paypal.com/api/rest/production/",
+      "https://developer.paypal.com/api/rest/requests/"
+    ],
+    "gaps": "This entry is for live: base https://api-m.paypal.com. Sandbox apps use https://api-m.sandbox.paypal.com, which this entry does not reach. The check only obtains an access token (OAuth 2.0 client credentials); every other call sends that token as Authorization: Bearer, which this entry's auth does not describe. Pricing was not read."
+  }
+}

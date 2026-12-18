@@ -1,0 +1,55 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "honeycomb",
+  "kind": "telemetry",
+  "name": "Honeycomb",
+  "vendor": "honeycomb",
+  "summary": "Receives the service's traces, metrics and logs over OTLP at Honeycomb's US or EU API, with an environment's ingest key.",
+  "website": "https://www.honeycomb.io",
+  "requirements": "A Honeycomb team and environment; only a Team Owner can create API keys.",
+  "credentials": [
+    {
+      "id": "api_host",
+      "label": "API host",
+      "secret": false,
+      "hint": "api.honeycomb.io for the US, api.eu1.honeycomb.io for the EU."
+    },
+    {
+      "id": "ingest_key",
+      "label": "Ingest API key",
+      "secret": true,
+      "hint": "An Ingest key of the environment; give it \"Can create services/datasets\" so new services appear (its permissions cannot be changed later)."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://docs.honeycomb.io/configure/environments/manage-api-keys",
+    "steps": [
+      "In Honeycomb, open the Environments selector, then Manage Environments, and select the environment's name.",
+      "Open the API Keys view, then Ingest, and choose Create Ingest API Key.",
+      "Name it, tick Can create services/datasets, and choose Create.",
+      "Copy the Key Secret before choosing Done: Honeycomb returns it only on creation."
+    ]
+  },
+  "connect": {
+    "via": "otlp",
+    "endpoint": "https://{api_host}",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "x-honeycomb-team",
+          "value": "{ingest_key}"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.honeycomb.io/send-data/opentelemetry/",
+      "https://docs.honeycomb.io/configure/environments/manage-api-keys"
+    ],
+    "gaps": "Honeycomb Classic also needs an x-honeycomb-dataset header, which this entry does not send. The pages read do not say how metrics are routed to a dataset. Pricing was not read."
+  }
+}

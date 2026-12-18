@@ -1,0 +1,64 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "vonage",
+  "kind": "sms",
+  "name": "Vonage",
+  "vendor": "vonage",
+  "summary": "Sends text messages through Vonage's SMS API with the account's API key and secret.",
+  "website": "https://developer.vonage.com",
+  "requirements": "US: application-to-person SMS from a 10DLC number needs a brand (vetted for a trust score) and a campaign registered with The Campaign Registry, and the number linked to that campaign. Messages from unregistered toll-free numbers are blocked, so toll-free numbers must be registered too.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": false,
+      "hint": "In the Vonage API Dashboard's API settings."
+    },
+    {
+      "id": "api_secret",
+      "label": "API secret",
+      "secret": true,
+      "hint": "An account can hold two secrets at once, so one can be replaced without downtime."
+    },
+    {
+      "id": "from_number",
+      "label": "Sender",
+      "secret": false,
+      "hint": "The Vonage number to send from, in E.164 form. Alphanumeric sender IDs are not supported in every country."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://dashboard.nexmo.com/settings",
+    "steps": [
+      "Sign in to the Vonage API Dashboard and open API Settings.",
+      "Copy the API key.",
+      "Copy an API secret, or create a new one there.",
+      "Note the Vonage number messages will be sent from."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://rest.nexmo.com",
+    "auth": {
+      "type": "basic",
+      "username": "{api_key}",
+      "password": "{api_secret}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/account/get-balance"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developer.vonage.com/en/api/account",
+      "https://developer.vonage.com/en/api/sms",
+      "https://developer.vonage.com/en/getting-started/concepts/authentication",
+      "https://developer.vonage.com/en/10-dlc/technical-details",
+      "https://developer.vonage.com/en/tfn-registration/guides/register-a-tfn"
+    ],
+    "gaps": "Vonage's trial-account limits are on support pages (api.support.vonage.com) that refused automated reading, so none are recorded. The Account API page does not document its answer to bad credentials. Prices are per destination country and were not read. This uses the SMS API on rest.nexmo.com; Vonage's Messages API is not modelled."
+  }
+}

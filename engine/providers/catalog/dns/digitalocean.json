@@ -1,0 +1,58 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "digitalocean",
+  "kind": "dns",
+  "name": "DigitalOcean",
+  "vendor": "digitalocean",
+  "summary": "Answers DNS for domains added to your DigitalOcean account; the hub keeps their records with a personal access token limited to domain scopes.",
+  "recommended": false,
+  "website": "https://www.digitalocean.com",
+  "pricing": "DNS management on DigitalOcean is free.",
+  "requirements": "The domain is added to the DigitalOcean account and its registrar points to DigitalOcean's name servers.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "Personal access token",
+      "secret": true,
+      "hint": "Custom scopes domain:read, domain:create, domain:update and domain:delete."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://cloud.digitalocean.com",
+    "steps": [
+      "In the Control Panel, click Account, then API, to open the Tokens tab.",
+      "In Personal access tokens, click Generate New Token, name it and choose when it expires.",
+      "Choose Custom Scopes and select domain read, create, update and delete.",
+      "Click Generate Token and copy it: the secret is only shown once."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.digitalocean.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v2/domains"
+    }
+  },
+  "nameservers": [
+    "ns1.digitalocean.com",
+    "ns2.digitalocean.com",
+    "ns3.digitalocean.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.digitalocean.com/reference/api/create-personal-access-token/",
+      "https://docs.digitalocean.com/reference/api/scopes/",
+      "https://docs.digitalocean.com/products/networking/dns/reference/api/domains/",
+      "https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/",
+      "https://docs.digitalocean.com/products/networking/dns/details/pricing/"
+    ],
+    "gaps": "Scopes limit a token to domains and their records, not to one domain: it reaches every domain the team holds. The documentation gives no direct address for the Tokens page, so the steps start at the Control Panel."
+  }
+}

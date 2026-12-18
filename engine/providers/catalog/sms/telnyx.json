@@ -1,0 +1,67 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "telnyx",
+  "kind": "sms",
+  "name": "Telnyx",
+  "vendor": "telnyx",
+  "summary": "Sends text messages through Telnyx's Messaging API with one API key.",
+  "website": "https://telnyx.com",
+  "pricing": "US: $0.004 per message part from a long code (10DLC), $0.0055 from a toll-free number, plus carrier fees passed through at cost.",
+  "requirements": "US: application-to-person messages from 10DLC numbers need brand and campaign registration with The Campaign Registry (2 to 3 business days). Toll-free numbers need toll-free verification; unverified ones get limited throughput and carrier filtering. Trial accounts send only to the one verified phone number configured, and allow a single phone number order.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "Sent as a Bearer token."
+    },
+    {
+      "id": "from_number",
+      "label": "Sender",
+      "secret": false,
+      "optional": true,
+      "hint": "A Telnyx number in E.164 form, a short code or an alphanumeric sender ID. Needed unless a messaging profile's number pool sends."
+    },
+    {
+      "id": "messaging_profile_id",
+      "label": "Messaging profile ID",
+      "secret": false,
+      "optional": true,
+      "hint": "Needed to send from a number pool, or with an alphanumeric sender ID."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://portal.telnyx.com/#/app/api-keys",
+    "steps": [
+      "Open API Keys in the Telnyx Mission Control Portal and create a key.",
+      "Copy the key.",
+      "Note the number to send from, or the ID of the messaging profile whose number pool sends."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.telnyx.com/v2",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_key}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/balance"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developers.telnyx.com/docs/overview",
+      "https://developers.telnyx.com/docs/development/api-fundamentals/first-api-request",
+      "https://developers.telnyx.com/api/messaging/send-message",
+      "https://developers.telnyx.com/docs/messaging/getting-started/choosing-your-sender-type",
+      "https://developers.telnyx.com/docs/messaging/toll-free-verification",
+      "https://developers.telnyx.com/docs/account-setup/using-trial-account",
+      "https://telnyx.com/pricing/messaging"
+    ],
+    "gaps": "Whether a new API key is shown only once was not stated. The trial's daily message limit is on a page not read. What happens to unregistered 10DLC traffic, beyond registration being required and enforced by carriers, was not stated."
+  }
+}

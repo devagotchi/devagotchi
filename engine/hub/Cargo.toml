@@ -18,6 +18,7 @@ path = "src/lib.rs"
 [dependencies]
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true }
+devagotchi-providers = { workspace = true }
 devagotchi-ipc = { workspace = true }
 # Request ids, hops, the JSON-lines log and the diagnostics bundle (dev build and diagnostics).
 devagotchi-diagnostics = { workspace = true }
@@ -50,6 +51,8 @@ hmac = "0.13"
 form_urlencoded = "1"
 http = "1"
 tower-service = "0.3"
+sea-query = { workspace = true }
+sea-query-sqlx = { workspace = true }
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "form"] }
 # The email sign-in link's SMTP client (`notify/mail.rs`): the same rustls, aws-lc-rs and platform
 # verifier reqwest already brings, so no new TLS stack.
@@ -83,7 +86,12 @@ specta-typescript = { workspace = true, optional = true }
 
 [features]
 # With the contracts' own (`NeedsInput`, `SecretSet`), which the input page's types carry.
-typescript = ["dep:specta", "dep:specta-typescript", "devagotchi-contracts/typescript"]
+typescript = [
+    "dep:specta",
+    "dep:specta-typescript",
+    "devagotchi-contracts/typescript",
+    "devagotchi-providers/typescript",
+]
 
 [dev-dependencies]
 devagotchi-store = { workspace = true, features = ["testing"] }

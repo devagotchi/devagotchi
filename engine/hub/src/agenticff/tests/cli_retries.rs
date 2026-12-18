@@ -42,6 +42,7 @@ pub(crate) async fn local_accounts_hub()
             workflows: None,
             offers: None,
             connections: None,
+            providers: None,
             routed: Default::default(),
             sessions: Default::default(),
             push: None,

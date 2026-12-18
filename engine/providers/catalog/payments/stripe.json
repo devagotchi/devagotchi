@@ -1,0 +1,55 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "stripe",
+  "kind": "payments",
+  "name": "Stripe",
+  "vendor": "stripe",
+  "summary": "Takes card and other payments for plans and one-time purchases; the hub calls Stripe's API with a restricted key limited to what it needs.",
+  "recommended": true,
+  "website": "https://stripe.com",
+  "pricing": "In the United States, 2.9% + $0.30 per successful domestic card transaction, pay as you go, with no setup or closure fees (stripe.com/pricing; other countries and payment methods differ).",
+  "requirements": "A Stripe account. Sandbox keys work at once; taking real payments needs live mode and a live-mode key created with its permissions.",
+  "credentials": [
+    {
+      "id": "secret_key",
+      "label": "Restricted API key",
+      "secret": true,
+      "hint": "Prefer a restricted key (rk_..., rk_live_... in live mode) over a full-access secret key (sk_...): give it the balance_read permission, which the check uses, plus only the permissions billing needs. A sandbox's full-access key starts sk_test_."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://dashboard.stripe.com/apikeys",
+    "steps": [
+      "On the API keys page, choose sandbox or live mode, then Create secret key.",
+      "Choose building your own integration, then assign permissions: a template such as Recurring subscriptions and billing, or custom permissions, and include the balance_read permission (search for it by name).",
+      "Name the key and choose Create key.",
+      "Copy the key at once: in live mode Stripe shows it one time and cannot recover it.",
+      "Optionally attach an access policy that allows only the hub's addresses."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.stripe.com",
+    "auth": {
+      "type": "bearer",
+      "credential": "{secret_key}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v1/balance",
+      "expect": "\"balance\""
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.stripe.com/api/authentication",
+      "https://docs.stripe.com/keys",
+      "https://docs.stripe.com/keys/permissions-reference",
+      "https://docs.stripe.com/api/balance/balance_retrieve",
+      "https://stripe.com/pricing"
+    ],
+    "gaps": "Stripe documents HTTP Basic (the key as username) as its usual scheme and bearer auth as the alternative; this entry uses bearer. The exact restricted-key permissions the hub's subscriptions and one-time purchases need are not listed here yet. A webhook signing secret is separate from API keys and is not part of this entry. Sandbox and live keys reach separate data, so the check proves only the mode the key belongs to. The pages read do not say whether a Stripe-Version header should be pinned."
+  }
+}

@@ -67,6 +67,7 @@ fn router_state(
             workflows: None,
             offers: None,
             connections: None,
+            providers: None,
             routed: Default::default(),
             sessions: Default::default(),
         },

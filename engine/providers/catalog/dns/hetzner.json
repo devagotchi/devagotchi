@@ -1,0 +1,58 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "hetzner",
+  "kind": "dns",
+  "name": "Hetzner DNS",
+  "vendor": "hetzner",
+  "summary": "Answers DNS for zones in a Hetzner Console project; the hub keeps their records through the Hetzner Cloud API with that project's token.",
+  "recommended": false,
+  "website": "https://www.hetzner.com",
+  "pricing": "Hetzner does not charge for DNS zones.",
+  "requirements": "The zone is in a project in Hetzner Console (tokens from the old DNS Console do not work with the Cloud API), and the domain's registrar points to the zone's assigned Hetzner name servers.",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "API token",
+      "secret": true,
+      "hint": "A project API token with Read & Write permission."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.hetzner.com",
+    "steps": [
+      "Open the project that holds the zone in Hetzner Console. Tokens are scoped per project, so a project holding only this zone keeps the token away from everything else.",
+      "Go to Security, then API tokens, and select Generate API token.",
+      "Enter a description and choose Read & Write.",
+      "Copy the token: it cannot be viewed again once the window is closed."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.hetzner.cloud/v1",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/zones"
+    }
+  },
+  "nameservers": [
+    "*.ns.hetzner.com",
+    "*.ns.hetzner.de"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.hetzner.cloud/reference/cloud",
+      "https://docs.hetzner.cloud/cloud.spec.json",
+      "https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/",
+      "https://docs.hetzner.com/networking/dns/overview/",
+      "https://docs.hetzner.com/networking/dns/migration-to-hetzner-console/features-and-differences/",
+      "https://docs.hetzner.com/networking/dns/faq/nameservers/"
+    ],
+    "gaps": "Hetzner's DNS pages show the name servers only as placeholders; hydrogen.ns.hetzner.com, oxygen.ns.hetzner.com and helium.ns.hetzner.de come from the Cloud API's zone-file example, so the patterns assume assigned servers sit under ns.hetzner.com and ns.hetzner.de. A Read & Write token reaches every resource in its project, not only DNS. The old DNS Console API (dns.hetzner.com) is not used. Hetzner's other DNS services (dedicated servers, webhosting) were not checked."
+  }
+}

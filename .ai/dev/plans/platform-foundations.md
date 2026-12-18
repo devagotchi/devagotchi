@@ -1,0 +1,72 @@
+# Platform foundations: one provider registry, full RBAC on Postgres, true telemetry
+
+- Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json)
+- Request: the operator, 2026-12-17: "extend the proper folders and files where we have a provider
+  catalog that will get reused cross site and UI, email/sms provider, third party auth provider,
+  full RBAC support where we have postgres fully utilized and implemented and any tools we need to
+  properly decide on for supporting a product like this commercially, true telemetry". Before it:
+  "integrate cloudflare … namecheap or 1and1, godaddy, porkbun … separate provider catalogs
+  properly organized and sorted".
+- Reconciles: [commercial-launch.md](commercial-launch.md) 1.5 to 1.8, 3.1 to 3.5, 4.5, 8.5, 9.3,
+  9.8; [connections-gateway.md](connections-gateway.md); [billing.md](billing.md);
+  [telemetry-and-feedback.md](telemetry-and-feedback.md); [staff-roles.md](staff-roles.md);
+  [dev-build-and-diagnostics.md](dev-build-and-diagnostics.md). Each keeps its own rows; this plan
+  owns the three foundations they share.
+
+## What exists (two read-only inventories, 2026-12-17)
+
+- **Five provider lists, no registry.** The connections catalog (27 services agents call, no
+  kind field, `connections/catalog/model.rs`); sign-in providers (Google, GitHub, OIDC in the
+  config and `auth_sign_in_settings`, guides hard-coded in `sign_in_cards.rs`); mail as SMTP
+  rows in `hub_settings` with provider names only in help text; the AI clients
+  (`engine/connectors`, one JSON per client, the pattern to follow); the environment catalog.
+  No SMS, no DNS, no registrar, no payments code in core.
+- **Secrets** are sealed with AES-256-GCM bound to their name (`identity/sealed.rs`), in six
+  tables each of its own; no general place for a provider's keys.
+- **No permission model.** Six mechanisms check access: `is_owner` (about 18 sites),
+  `is_operator` (10), `is_staff` (5), organisation roles (about 54), AgenticFF policy (22) and
+  token scopes (38). Postgres row-level security has one shape, `tenant_only`; no policy looks
+  at a role; measurement tables, `auth_roles` and `tenancy_plans` have none.
+- **Telemetry** is a daily anonymous report, first-party product analytics, JSON-lines logs with
+  request ids and hops, and an in-memory call list. No OpenTelemetry, no metrics, no error
+  reporting, no web vitals.
+
+## Decisions
+
+| | Decision | Why |
+|---|---|---|
+| D1 | **A provider is data.** New crate `engine/providers` (`devagotchi-providers`), the connectors pattern ([connectors.md](../../patterns/connectors.md)): one file per provider, `catalog/<kind>/<id>.json`, the folder its kind; schema `devagotchi.provider/v1` generated from the types; compiled in; every fact with the vendor's page and the date it was read, what is unconfirmed in `gaps`. Kinds: `dns`, `email`, `sms`, `sign-in`, `payments`, `telemetry`. A vendor in several kinds has one file in each (Amazon SES and SNS, Twilio and SendGrid). | One source for the hub's API, its MCP tools, Cloud Admin, the public site's integrations and the CLI; a provider is added in one file and reviewed in a pull request |
+| D2 | **What differs is a field; what cannot be a field is an adapter.** Credentials, where to get them, the call that proves them, SMTP presets, OIDC issuers and scopes, nameserver patterns, OTLP endpoints and headers are data. Record changes at a DNS provider, sending through an HTTP email or SMS API and payment checkouts differ too much: one adapter per provider behind one trait per kind, as billing.md does for payments. | The data never grows a little language; an adapter is plain, tested code |
+| D3 | **A connected provider is a row.** Hub domain `engine/hub/src/providers`, prefix `providers_`: `providers_accounts` (kind, provider, label, settings JSON without secrets, each secret sealed under `provider:<account>:<field>` with its hint, when it was last checked and what the check said, which one is in use for its kind) with every connect, check, use and disconnect on the audit chain. Keys go in and never come back. | One vault for every kind instead of a seventh table |
+| D4 | **Permissions are `domain:action`, roles are sets of them, and Postgres enforces them too.** Domain `engine/hub/src/authz`, prefix `authz_`: the permissions as data in Rust (a typed `Permission`), `authz_roles` (built-in and custom, hub or tenant scope), `authz_role_permissions`, `authz_grants` (account, role, tenant, who, when, until). One check in Rust (`Authz::can`, from memory, as roles are now) and one in Postgres (`devagotchi.authz_can(permission)`, SECURITY DEFINER, reading `devagotchi.account` set per transaction beside `devagotchi.tenant`), used by row-level security on every staff-read table. `auth_roles` moves into it (operator to Admin, staff to Read-only) and goes. | Checked where the code runs and where the data is; a missed check in Rust still cannot read another tenant's or the service's rows |
+| D5 | **Built-in roles, custom roles later the same way.** Hub: Owner (implicit, everything), Admin, Billing, Support, Operations, Read-only. Tenant: Owner, Admin, Member, Billing, Viewer, mapped onto the organisation roles that exist. References: Stripe's dashboard roles, GitHub's organisation and custom roles, AWS IAM's action names. An authorization engine (Cedar, OpenFGA, SpiceDB) is not taken now: role sets fit; relationship-based sharing is reconsidered if sharing between tenants grows. | Industry-standard shape with no new service to run |
+| D6 | **OpenTelemetry is the one telemetry standard.** Traces, metrics and logs over OTLP (`opentelemetry`, `opentelemetry-otlp`, `tracing-opentelemetry`), off unless an endpoint is set (`OTEL_EXPORTER_OTLP_ENDPOINT`, or a connected `telemetry` provider); the request id becomes the trace id and each hop a span. RED metrics per route and tool, pool and queue gauges, business counters. The browser reports web vitals and errors first-party, honouring DNT, GPC and the analytics switch. The backend is the operator's choice in the catalog (Grafana Cloud, Honeycomb, Datadog, SigNoz, Sentry, any OTLP collector); the commercial server's own is an OpenTelemetry Collector into Grafana's stack. | One instrumentation, any backend; the daily anonymous report and product analytics stay as they are |
+| D7 | **New queries go through SeaQuery** (commercial-launch 2.2) in the new domains from their first line; migrations and policies stay SQL. | The new code adds nothing to the conversion |
+| D8 | **The tools a commercial service runs on, chosen:** email Postmark (transactional) with Amazon SES for volume and any SMTP; SMS Twilio (US numbers need 10DLC or toll-free registration first) with Vonage, Telnyx and Amazon SNS; sign-in Google, GitHub, Microsoft, Apple, GitLab and any OpenID Connect; DNS Cloudflare, with Porkbun, Namecheap, GoDaddy, IONOS, Route 53, DigitalOcean and Hetzner; payments Stripe and PayPal (billing.md); telemetry as D6. Each is a catalog entry, recommended first. | Decided once, written where the product reads it |
+
+## Milestones
+
+| Id | Milestone | Done when |
+|---|---|---|
+| P1 | The catalog crate: types, schema, the renderer the API uses, validation tests (folder is kind, file is id, one recommended per kind, every credential a check uses exists, sources dated) | `cargo test -p devagotchi-providers` passes with the schema current |
+| P2 | The catalog's entries, each from the vendor's own pages: DNS, email, SMS, sign-in, payments, telemetry (D8) | every entry `docs`-verified or its gaps written |
+| P3 | Connected providers: `providers_accounts` under the vault, connect, check (the entry's call), use, disconnect; one typed endpoint and one MCP tool each (U15); audit | tests on Postgres: a key never answered, a wrong key refused by its check, each action on the chain |
+| P4 | Cloud Admin → Providers: a tab per kind, recommended first then by name, the connect form drawn from the entry, check and status | looked at by the operator in the local loop |
+| P5 | Consumers: mail through the email provider in use (SMTP presets first, then HTTP adapters), sign-in providers from the catalog (replacing the hard-coded guides), SMS for alerts and codes, DNS for 1.8, telemetry for T1 | each consumer's tests pass; the old lists are gone |
+| R1 | Permissions and built-in roles as data; `authz_*` tables; `auth_roles` and role links moved in | migration tests: today's operators are Admins, staff Read-only |
+| R2 | `Authz::can` and `devagotchi.authz_can`; `devagotchi.account` set per transaction | each built-in role has a test of what it may and may not do, in Rust and in Postgres |
+| R3 | Every `is_operator`, `is_staff` and staff wrapper becomes a permission check; measurement tables and plans under row-level security by permission (commercial-launch 3.1) | no call site left; a non-staff account refused at the endpoint and in the database |
+| R4 | Cloud Admin → Staff and roles: roles, their permissions, grants with an end date (3.2), custom roles | looked at; a custom role made and used |
+| R5 | Tenant roles over the organisation roles; step-up for privileged actions (3.3); support access with consent (3.4) | their own tests |
+| T1 | OpenTelemetry in the hub: traces with the request id, RED metrics, logs, OTLP export off by default | a local collector receives a call's trace with its hops as spans |
+| T2 | The link, broker and machine engine join the trace | one trace from the AI's call to the machine |
+| T3 | The browser's web vitals and errors, first-party | seen in the backend from the local loop |
+| T4 | The commercial server's collector and dashboards; alerts to the operator's phone (9.7, 9.8) | a test outage alerts |
+
+Order: P1, P2, P3, R1, R2, P4, T1, R3, P5, R4, T2, T3, R5, T4. Each step is committed with its
+tests; nothing a person sees is pushed before the operator has looked at it in the local loop.
+
+## Non-goals here
+
+A tenant connecting its own providers (the connections gateway keeps that); usage-based billing;
+a policy language; replacing the daily anonymous report or first-party analytics.

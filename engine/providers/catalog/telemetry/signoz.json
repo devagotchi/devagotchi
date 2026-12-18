@@ -1,0 +1,55 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "signoz",
+  "kind": "telemetry",
+  "name": "SigNoz Cloud",
+  "vendor": "signoz",
+  "summary": "Receives the service's traces, metrics and logs over OTLP at your SigNoz Cloud region's ingest endpoint, with an ingestion key.",
+  "website": "https://signoz.io",
+  "requirements": "A SigNoz Cloud account. Data sent to a region other than the account's never shows up, so the region must match.",
+  "credentials": [
+    {
+      "id": "region",
+      "label": "Region",
+      "secret": false,
+      "hint": "us, in or eu: the part after ingest. in the Ingestion URL under Settings, Ingestion."
+    },
+    {
+      "id": "ingestion_key",
+      "label": "Ingestion key",
+      "secret": true,
+      "hint": "From Settings, Ingestion; sent as is, with no Bearer prefix."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://signoz.io/docs/ingestion/signoz-cloud/overview/",
+    "steps": [
+      "In SigNoz, open Settings, then Ingestion.",
+      "Note the region in the Ingestion URL (ingest.<region>.signoz.cloud) and copy the Ingestion Key."
+    ]
+  },
+  "connect": {
+    "via": "otlp",
+    "endpoint": "https://ingest.{region}.signoz.cloud:443",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "signoz-ingestion-key",
+          "value": "{ingestion_key}"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://signoz.io/docs/ingestion/signoz-cloud/overview/",
+      "https://signoz.io/docs/ingestion/opentelemetry-environment-variables/",
+      "https://signoz.io/docs/migration/migrate-from-opentelemetry/cloud/",
+      "https://signoz.io/docs/gcp-monitoring/compute-engine/tracing/"
+    ],
+    "gaps": "The region table (US, IN, EU) was read on a SigNoz guide page; the overview page's own table did not render. SigNoz names the settings page both Settings > Ingestion and Settings > Ingestion Settings. Pricing was not read."
+  }
+}

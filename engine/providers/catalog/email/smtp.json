@@ -1,0 +1,52 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "smtp",
+  "kind": "email",
+  "name": "Any SMTP server",
+  "vendor": "smtp",
+  "summary": "Sends the product's email through any mail server that accepts authenticated message submission on port 587 with STARTTLS.",
+  "website": "https://www.rfc-editor.org/rfc/rfc6409",
+  "requirements": "The server accepts message submission (RFC 6409) on port 587, upgraded with STARTTLS, and authenticates the sender with a username and password.",
+  "credentials": [
+    {
+      "id": "host",
+      "label": "SMTP host",
+      "secret": false,
+      "hint": "The submission host your mail provider names, such as smtp.example.com."
+    },
+    {
+      "id": "username",
+      "label": "Username",
+      "secret": false
+    },
+    {
+      "id": "password",
+      "label": "Password",
+      "secret": true
+    }
+  ],
+  "get_credentials": {
+    "url": "https://www.rfc-editor.org/rfc/rfc6409",
+    "steps": [
+      "Ask your mail provider or administrator for the SMTP submission host, and confirm it accepts port 587 with STARTTLS.",
+      "Get the username and password of the account this service sends as."
+    ]
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "{host}",
+    "port": 587,
+    "tls": "starttls",
+    "username": "{username}",
+    "password": "{password}"
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://www.rfc-editor.org/rfc/rfc6409",
+      "https://www.rfc-editor.org/rfc/rfc8314"
+    ],
+    "gaps": "There is no vendor: the host, account, limits and sender rules are the operator's mail provider's. RFC 8314 prefers implicit TLS on port 465; this entry fixes port 587 with STARTTLS, so a server that offers only 465 is not covered."
+  }
+}

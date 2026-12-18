@@ -1,0 +1,71 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "apple",
+  "kind": "sign-in",
+  "name": "Sign in with Apple",
+  "vendor": "apple",
+  "summary": "Lets people sign in with their Apple Account through Sign in with Apple's OpenID Connect sign-in.",
+  "website": "https://developer.apple.com/documentation/signinwithapple",
+  "requirements": "An Apple Developer Program membership (the Team ID belongs to one), a primary App ID enabled for Sign in with Apple, a Services ID for this website, and a Sign in with Apple private key; Apple's page also says a web service needs \"an existing app in the App Store that uses Sign in with Apple\". Return URLs must be HTTPS on a domain name: Apple refuses an IP address or localhost, so the sign-in host needs a domain first.",
+  "credentials": [
+    {
+      "id": "client_id",
+      "label": "Services ID",
+      "secret": false,
+      "hint": "The identifier of the Services ID registered for this website; it is the client_id. Case-sensitive, and must not contain the Team ID."
+    },
+    {
+      "id": "team_id",
+      "label": "Team ID",
+      "secret": false,
+      "hint": "10 characters, shown under Membership details in the developer account."
+    },
+    {
+      "id": "key_id",
+      "label": "Key ID",
+      "secret": false,
+      "hint": "10 characters, shown below the key's name under Keys."
+    },
+    {
+      "id": "private_key",
+      "label": "Private key (.p8)",
+      "secret": true,
+      "hint": "The whole text of the .p8 file downloaded for a key with Sign in with Apple enabled. Apple lets you download it once."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://developer.apple.com/account/resources",
+    "steps": [
+      "In Certificates, Identifiers & Profiles, make sure an App ID has Sign in with Apple enabled as a primary App ID.",
+      "Under Identifiers, choose the add button (+), select Services ID, enter a description and a unique identifier, and register it.",
+      "Select the Services ID, select Sign in with Apple, choose Configure, pick the primary App ID, and under Website URLs give the sign-in host's domain and the return URL the hub shows: <sign-in host>/auth/provider/apple/callback. Choose Done, Continue, then Save.",
+      "Under Keys, choose the add button (+), name the key, tick Sign in with Apple (associated with the primary App ID), choose Continue and Confirm, then Download the .p8 file: it cannot be downloaded again.",
+      "Copy the Key ID shown below the key's name, and the Team ID from Membership details."
+    ]
+  },
+  "connect": {
+    "via": "oidc",
+    "issuer": "https://appleid.apple.com",
+    "scopes": [
+      "openid",
+      "name",
+      "email"
+    ]
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.",
+      "https://developer.apple.com/documentation/signinwithapplerestapi/generate-and-validate-tokens",
+      "https://developer.apple.com/documentation/accountorganizationaldatasharing/creating-a-client-secret",
+      "https://developer.apple.com/documentation/signinwithapple/configuring-your-environment-for-sign-in-with-apple",
+      "https://developer.apple.com/help/account/configure-app-capabilities/configure-sign-in-with-apple-for-the-web/",
+      "https://developer.apple.com/help/account/keys/create-a-private-key",
+      "https://developer.apple.com/help/account/keys/get-a-key-identifier",
+      "https://developer.apple.com/help/glossary/team-id",
+      "https://appleid.apple.com/.well-known/openid-configuration"
+    ],
+    "gaps": "Apple has no static client secret: the hub must sign one itself, a JWT with header alg ES256 and kid = Key ID, claims iss = Team ID, iat, exp at most 15777000 seconds (six months) after iat, aud = https://appleid.apple.com and sub = the Services ID, signed with the private key, and must renew it before it expires. Apple's token endpoint takes only client_secret_post. When any scope is asked for, response_mode must be form_post, so the callback receives a POST. The user's name arrives only in the first authorization's user form field, never in the ID token, and must be sanitized and stored then. Apple's authorization page lists name and email as the valid scopes; openid is listed only in the discovery document. Whether a website without an App Store app can use it was not confirmed beyond the quoted sentence; the help page for the web asks only for a primary App ID."
+  }
+}

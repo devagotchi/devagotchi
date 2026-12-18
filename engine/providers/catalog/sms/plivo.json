@@ -1,0 +1,70 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "plivo",
+  "kind": "sms",
+  "name": "Plivo",
+  "vendor": "plivo",
+  "summary": "Sends text messages through Plivo's Message API with the account's Auth ID and Auth Token.",
+  "website": "https://www.plivo.com",
+  "requirements": "SMS and MMS are included only in Plivo's Enterprise plan (in the US data region), not in the pay-as-you-go Professional plan. US: 10DLC long codes need a brand and a campaign registered with The Campaign Registry and the numbers linked to that campaign; unregistered long codes are held to 1 message a second and 2,000 a day. Toll-free numbers need verification.",
+  "credentials": [
+    {
+      "id": "auth_id",
+      "label": "Auth ID",
+      "secret": false,
+      "hint": "On the Plivo console, beside the Auth Token."
+    },
+    {
+      "id": "auth_token",
+      "label": "Auth Token",
+      "secret": true
+    },
+    {
+      "id": "from_number",
+      "label": "Sender (src)",
+      "secret": false,
+      "optional": true,
+      "hint": "The Plivo number or sender ID to send from. Give this or a Powerpack UUID."
+    },
+    {
+      "id": "powerpack_uuid",
+      "label": "Powerpack UUID",
+      "secret": false,
+      "optional": true,
+      "hint": "A Powerpack that picks the sender from its numbers. Give this or a sender."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://cx.plivo.com/home",
+    "steps": [
+      "Sign in to the Plivo console and open API Keys.",
+      "Copy the Auth ID and the Auth Token.",
+      "Note the Plivo number to send from, or the UUID of a Powerpack that holds your senders."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.plivo.com/v1",
+    "auth": {
+      "type": "basic",
+      "username": "{auth_id}",
+      "password": "{auth_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/Account/{auth_id}/"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://www.plivo.com/docs/account/api/request/authentication",
+      "https://www.plivo.com/docs/account/api/account",
+      "https://www.plivo.com/docs/messaging/api/message/send-a-message",
+      "https://www.plivo.com/docs/faq/account/plans",
+      "https://docs.plivo.com/docs/faq/messaging/us-messaging"
+    ],
+    "gaps": "Trial-account limits appear only on Plivo's legacy support pages and are not recorded. SMS prices are not published for the Professional plan, since SMS is Enterprise-only. Whether unregistered 10DLC or unverified toll-free traffic is blocked was not stated on the current pages. The console path to API Keys comes from Plivo's troubleshooting table."
+  }
+}

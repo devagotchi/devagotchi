@@ -1,0 +1,54 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "oidc",
+  "kind": "sign-in",
+  "name": "Any OpenID Connect provider",
+  "vendor": "oidc",
+  "summary": "Lets people sign in through any identity provider that publishes an OpenID Connect discovery document, such as a company's own single sign-on.",
+  "website": "https://openid.net",
+  "requirements": "The provider serves its discovery document at <issuer>/.well-known/openid-configuration over HTTPS, and lets you register a confidential web client with a redirect URL.",
+  "credentials": [
+    {
+      "id": "issuer_host",
+      "label": "Issuer (host and path)",
+      "secret": false,
+      "hint": "The provider's issuer without https:// and without a trailing slash, with its path when it has one, e.g. login.example.com or sso.example.com/realms/main. It must match the issuer the discovery document names exactly."
+    },
+    {
+      "id": "client_id",
+      "label": "Client ID",
+      "secret": false
+    },
+    {
+      "id": "client_secret",
+      "label": "Client secret",
+      "secret": true
+    }
+  ],
+  "get_credentials": {
+    "url": "https://openid.net/specs/openid-connect-discovery-1_0.html",
+    "steps": [
+      "In your identity provider's admin console, register a new web (confidential) client for OpenID Connect.",
+      "Add the callback URL the hub shows as an allowed redirect URL: <sign-in host>/auth/provider/oidc/callback.",
+      "Allow the openid, email and profile scopes for the client.",
+      "Copy the client ID and client secret, and the provider's issuer URL (its discovery document is at <issuer>/.well-known/openid-configuration)."
+    ]
+  },
+  "connect": {
+    "via": "oidc",
+    "issuer": "https://{issuer_host}",
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://openid.net/specs/openid-connect-discovery-1_0.html"
+    ],
+    "gaps": "Generic by design: the steps differ by provider and none was read. OpenID Connect Discovery requires the issuer to be HTTPS with no query or fragment, and the issuer in the document to equal the URL it was fetched from and every ID token's iss; a provider that publishes a templated issuer (Microsoft's common authority does) fails that check. Whether a given provider supports the email and profile scopes, and how it authenticates the client at its token endpoint, is read from its discovery document, not from this entry."
+  }
+}

@@ -40,6 +40,9 @@ pub struct Hub {
     /// The account's outside services, called through the hub (`crate::connections`), on a
     /// hub with its own accounts.
     pub connections: Option<Arc<crate::connections::Connections>>,
+    /// The hub's own accounts at the catalog's providers (`crate::providers`), on a hub with its
+    /// own accounts.
+    pub providers: Option<Arc<crate::providers::service::Providers>>,
     /// The machines this MCP session's calls were routed to (the service makes one `Hub`
     /// per session, `for_session`): what fills a new ticket's `machine` (P2c).
     pub routed: Arc<Mutex<Routed>>,

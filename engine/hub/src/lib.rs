@@ -28,6 +28,7 @@ mod mcp;
 mod notify;
 mod offers;
 mod ops;
+mod providers;
 mod serve;
 mod settings;
 mod site;

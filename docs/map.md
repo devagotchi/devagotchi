@@ -29,6 +29,7 @@ come last.
 | [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`). | 0 | 0 | 6 | 6 |
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 1 | 5 |
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 7 | 1 | 15 | 10 |
+| [`providers`](../engine/hub/src/providers/mod.rs) | Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3). | 5 | 0 | 1 | 0 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 0 | 0 | 3 | 1 |
 | [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 28 |
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 10 | 0 | 16 | 14 |
@@ -209,6 +210,16 @@ Ops: what the hub records about itself and reports to its operator: the audit ch
 - MCP tools: `diagnostics_get`
 - Tables named: `analytics_daily`, `analytics_events`, `analytics_settings`, `analytics_usage`, `analytics_views`, `audit_entries`, `auth_sessions`, `board_outbox`, `hub_secrets`, `hub_settings`, `telemetry_counts`, `telemetry_hub`, `telemetry_received`, `telemetry_reports`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 9
+
+## providers
+
+Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3).
+
+- Files: `check/`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Endpoints: `providers_check`, `providers_connect`, `providers_disconnect`, `providers_list`, `providers_use`
+- MCP tools: none
+- Tables named: `providers_accounts`
+- Open entries: none
 
 ## settings
 

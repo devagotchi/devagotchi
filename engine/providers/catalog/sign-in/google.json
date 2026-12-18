@@ -1,0 +1,53 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "google",
+  "kind": "sign-in",
+  "name": "Google",
+  "vendor": "google",
+  "summary": "Lets people sign in with their Google account through Google's OpenID Connect sign-in.",
+  "recommended": true,
+  "website": "https://developers.google.com/identity",
+  "requirements": "A Google Cloud project with its branding (the consent screen: product name, logo, home page) filled in. Google accepts only HTTPS callback URLs on a domain name: a raw IP address is refused (localhost excepted), so the sign-in host needs a domain first.",
+  "credentials": [
+    {
+      "id": "client_id",
+      "label": "Client ID",
+      "secret": false,
+      "hint": "Shown at the top of the client's page, reached from the Clients page."
+    },
+    {
+      "id": "client_secret",
+      "label": "Client secret",
+      "secret": true,
+      "hint": "Shown beside the client ID on the client's page."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.developers.google.com/auth/clients",
+    "steps": [
+      "Select or create the Google Cloud project, and fill in its Branding page if Google asks for it.",
+      "On the Clients page, choose Create Client and select Web application as the application type.",
+      "Under the client's authorized redirect URIs, add the callback URL the hub shows: <sign-in host>/auth/provider/google/callback (HTTPS, a domain name, no wildcard).",
+      "Choose Create, then copy the client ID and client secret from the top of the client's page."
+    ]
+  },
+  "connect": {
+    "via": "oidc",
+    "issuer": "https://accounts.google.com",
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developers.google.com/identity/openid-connect/openid-connect",
+      "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "https://accounts.google.com/.well-known/openid-configuration"
+    ],
+    "gaps": "Google says an ID token's iss is either https://accounts.google.com or accounts.google.com (no scheme), so the hub must accept both where a strict check compares iss to the issuer. With the profile scope the profile claims 'might (but is not guaranteed to)' be present. The pages read do not name the redirect URI field exactly, and do not say when Google requires app verification before people outside the project can sign in."
+  }
+}

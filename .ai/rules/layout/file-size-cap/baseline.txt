@@ -22,12 +22,12 @@
 574	engine/hub/src/ops/analytics/tests.rs
 540	engine/hub/src/settings/web/tests/admin.rs
 1470	engine/hub/src/site/model.rs
-591	engine/hub/src/site/web/landing/mod.rs
+570	engine/hub/src/site/web/landing/mod.rs
 622	engine/hub/src/site/web/tests/discovery.rs
 562	engine/hub/src/site/workflows.rs
 1082	engine/hub/src/tenancy/web/orgs.rs
 556	engine/hub/src/web/routes.rs
-955	engine/hub/src/web/tests/mod.rs
+917	engine/hub/src/web/tests/mod.rs
 525	engine/hub/src/workflows/mcp.rs
 625	engine/hub/src/workflows/stored/mod.rs
 1752	engine/hub/src/workflows/tests.rs

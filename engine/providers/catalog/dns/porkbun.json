@@ -1,0 +1,73 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "porkbun",
+  "kind": "dns",
+  "name": "Porkbun",
+  "vendor": "porkbun",
+  "summary": "Answers DNS for domains in your Porkbun account; the hub adds and keeps its records with an API key that can be limited to one domain and to DNS changes.",
+  "recommended": false,
+  "website": "https://porkbun.com",
+  "pricing": "Porkbun says its DNS management is free.",
+  "requirements": "The domain is in your Porkbun account, uses Porkbun's nameservers, and is opted in to API access (Domain Management, the domain's Details, or Opt In All Domains on the API settings page).",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "The key's public value, starting pk1_."
+    },
+    {
+      "id": "secret_api_key",
+      "label": "Secret API key",
+      "secret": true,
+      "hint": "The key's secret value, starting sk1_."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://porkbun.com/account/api",
+    "steps": [
+      "Open API Access in your Porkbun account and create a key.",
+      "Give the key the DNS permission (read is always included) and limit its allowed domains to the domain this service runs on.",
+      "Copy the API key (pk1_...) and the secret API key (sk1_...).",
+      "Turn on API access for that domain: Domain Management, the domain's Details."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.porkbun.com/api/json/v3",
+    "auth": {
+      "type": "body",
+      "fields": [
+        {
+          "name": "apikey",
+          "value": "{api_key}"
+        },
+        {
+          "name": "secretapikey",
+          "value": "{secret_api_key}"
+        }
+      ]
+    },
+    "check": {
+      "method": "POST",
+      "path": "/ping",
+      "expect": "credentialsValid"
+    }
+  },
+  "nameservers": [
+    "*.ns.porkbun.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://porkbun.com/api/json/v3/documentation",
+      "https://porkbun.com/llms-full.txt",
+      "https://porkbun.com/llms/guides/getting-started",
+      "https://porkbun.com/llms/dns",
+      "https://kb.porkbun.com/article/63-how-to-switch-to-porkbuns-nameservers",
+      "https://porkbun.com/products/dns_management"
+    ],
+    "gaps": "/ping answers SUCCESS without credentials too, and the documentation does not say which HTTP status an invalid key gets (errors are listed as 400), so the check also requires credentialsValid, which ping adds only for valid credentials. The default nameservers (curitiba, fortaleza, maceio, salvador .ns.porkbun.com) come from the knowledge base, not the API reference. Porkbun also accepts the pair as X-API-Key and X-Secret-API-Key headers; the JSON body is its primary method. Whether DNS stays free for a domain not registered at Porkbun was not confirmed."
+  }
+}

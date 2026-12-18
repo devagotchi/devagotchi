@@ -1,0 +1,58 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "microsoft",
+  "kind": "sign-in",
+  "name": "Microsoft",
+  "vendor": "microsoft",
+  "summary": "Lets people sign in with a personal Microsoft account or a work or school account through Microsoft Entra ID's OpenID Connect sign-in.",
+  "website": "https://learn.microsoft.com/en-us/entra/identity-platform/",
+  "requirements": "An app registration in Microsoft Entra ID whose supported account types are \"Any Entra ID Tenant + Personal Microsoft accounts\", so the common authority accepts both kinds of account. Microsoft's guide asks for an Azure account and at least the Application Developer role to register it.",
+  "credentials": [
+    {
+      "id": "client_id",
+      "label": "Application (client) ID",
+      "secret": false,
+      "hint": "Shown on the app registration's Overview page."
+    },
+    {
+      "id": "client_secret",
+      "label": "Client secret",
+      "secret": true,
+      "hint": "The secret's Value, not its Secret ID. It lasts at most 24 months (Microsoft recommends under 12) and Microsoft recommends a certificate over a secret in production."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://entra.microsoft.com",
+    "steps": [
+      "In the Microsoft Entra admin center, open Entra ID, then App registrations, and choose New registration.",
+      "Give it a name and, under Supported account types, choose Any Entra ID Tenant + Personal Microsoft accounts; choose Register and copy the Application (client) ID from the Overview page.",
+      "Under Manage, open Authentication, choose Add Redirect URI, pick the Web platform, and enter the callback URL the hub shows: <sign-in host>/auth/provider/microsoft/callback. Choose Configure.",
+      "Open Certificates & secrets, then Client secrets, and choose New client secret; pick an expiry and choose Add.",
+      "Copy the secret's Value at once: Microsoft never displays it again after you leave the page."
+    ]
+  },
+  "connect": {
+    "via": "oidc",
+    "issuer": "https://login.microsoftonline.com/common/v2.0",
+    "scopes": [
+      "openid",
+      "profile",
+      "email"
+    ]
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/howto-convert-app-to-be-multi-tenant",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/id-token-claims-reference",
+      "https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation",
+      "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"
+    ],
+    "gaps": "The common authority is not an issuer itself: its discovery document gives issuer as the template https://login.microsoftonline.com/{tenantid}/v2.0, so a client that requires the document's issuer to equal the URL it fetched (as OpenID Connect Discovery says) will refuse it. The hub must validate iss per token instead: iss must be https://login.microsoftonline.com/<tid>/v2.0 with <tid> the token's own tid claim (Microsoft: multitenant apps check the published issuer against iss and that iss carries the tid). Personal Microsoft accounts sign in with tid 9188040d-6c67-4c5b-b112-36a304b66dad. Key accounts on oid+tid or sub, never email or preferred_username: Microsoft says email is not guaranteed correct and is mutable. Microsoft's userinfo endpoint is https://graph.microsoft.com/oidc/userinfo. Use https://login.microsoftonline.com/organizations/v2.0 instead to refuse personal accounts."
+  }
+}

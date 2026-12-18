@@ -1,0 +1,70 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "route53",
+  "kind": "dns",
+  "name": "Amazon Route 53",
+  "vendor": "amazon",
+  "summary": "Answers DNS for a hosted zone in your AWS account; the hub changes its records with an IAM user's access key limited to that zone.",
+  "recommended": false,
+  "website": "https://aws.amazon.com/route53/",
+  "pricing": "$0.50 per hosted zone per month for the first 25 hosted zones, $0.10 for each after; standard queries $0.40 per million (first billion a month).",
+  "requirements": "A public hosted zone for the domain in the AWS account, with its four name servers set at the registrar, and an IAM user whose policy allows route53:ListHostedZones on all resources and route53:ListResourceRecordSets and route53:ChangeResourceRecordSets on that hosted zone.",
+  "credentials": [
+    {
+      "id": "access_key_id",
+      "label": "Access key ID",
+      "secret": false,
+      "hint": "The IAM user's access key ID, listed on its Security credentials tab."
+    },
+    {
+      "id": "secret_access_key",
+      "label": "Secret access key",
+      "secret": true,
+      "hint": "Shown only when the access key is created."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.aws.amazon.com/iam/",
+    "steps": [
+      "In the IAM console, choose Users and create a user for this service.",
+      "Attach a policy that allows route53:ListHostedZones on \"*\", route53:ListResourceRecordSets and route53:ChangeResourceRecordSets on arn:aws:route53:::hostedzone/<your zone's ID>, and route53:GetChange on arn:aws:route53:::change/*.",
+      "On the user's Security credentials tab, in Access keys, choose Create access key, then Other.",
+      "Copy the access key ID and the secret access key: this is the only time the secret can be seen."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://route53.amazonaws.com",
+    "auth": {
+      "type": "aws-sigv4",
+      "access_key": "{access_key_id}",
+      "secret_key": "{secret_access_key}",
+      "region": "us-east-1",
+      "service": "route53"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/2013-04-01/hostedzone?maxitems=1"
+    }
+  },
+  "nameservers": [
+    "ns-*.awsdns-*.com",
+    "ns-*.awsdns-*.net",
+    "ns-*.awsdns-*.org",
+    "ns-*.awsdns-*.co.uk"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.aws.amazon.com/general/latest/gr/r53.html",
+      "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ListHostedZones.html",
+      "https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonroute53.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-keys-admin-managed.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/white-label-name-servers.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-concepts.html",
+      "https://aws.amazon.com/route53/pricing/"
+    ],
+    "gaps": "AWS shows its name servers only by example (ns-2048.awsdns-64.com, and the same form under .net, .org and .co.uk) and does not publish the range of either number; the patterns match any ns-<n>.awsdns-<n> under those four domains."
+  }
+}

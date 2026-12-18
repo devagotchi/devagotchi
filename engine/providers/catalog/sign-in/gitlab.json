@@ -1,0 +1,53 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "gitlab",
+  "kind": "sign-in",
+  "name": "GitLab",
+  "vendor": "gitlab",
+  "summary": "Lets people sign in with their GitLab.com account through GitLab's OpenID Connect sign-in.",
+  "website": "https://gitlab.com",
+  "requirements": "A GitLab.com OAuth application owned by a user or a group, with the openid, profile and email scopes selected. A self-managed GitLab instance is connected with the Any OpenID Connect provider entry instead.",
+  "credentials": [
+    {
+      "id": "client_id",
+      "label": "Application ID",
+      "secret": false,
+      "hint": "Shown in the Application ID field after the application is saved."
+    },
+    {
+      "id": "client_secret",
+      "label": "Secret",
+      "secret": true,
+      "hint": "Copied from the Secret field right after the application is created; Renew secret replaces a lost one."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://docs.gitlab.com/integration/oauth_provider/",
+    "steps": [
+      "On GitLab.com, select your avatar, then Edit profile, then Access, then Applications (or, for a group, the group's Settings, then Applications).",
+      "Select Add new application and enter a Name.",
+      "In Redirect URI, enter the callback URL the hub shows: <sign-in host>/auth/provider/gitlab/callback.",
+      "Under Scopes, select openid, profile and email, then select Save application.",
+      "Copy the Application ID, and copy the Secret at once: GitLab shows it only right after the application is created."
+    ]
+  },
+  "connect": {
+    "via": "oidc",
+    "issuer": "https://gitlab.com",
+    "scopes": [
+      "openid",
+      "profile",
+      "email"
+    ]
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.gitlab.com/integration/openid_connect_provider/",
+      "https://docs.gitlab.com/integration/oauth_provider/",
+      "https://gitlab.com/.well-known/openid-configuration"
+    ],
+    "gaps": "GitLab includes email and email_verified only when the application has the email scope and the user has a public email address. The pages read do not mention a Confidential setting on the application, nor a direct URL to the Applications page."
+  }
+}

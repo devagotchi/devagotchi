@@ -201,6 +201,18 @@ pub(crate) async fn run(
         )),
         None => None,
     };
+    // The hub's own accounts at the catalog's providers (`providers`), sealed with the same key.
+    let providers = match &accounts {
+        Some(accounts) => Some(
+            crate::providers::service::Providers::new(
+                accounts.store().clone(),
+                identity::Sealer::open(&state_dir)
+                    .map_err(|why| BridgeError::new("invalid_config", why))?,
+            )
+            .map_err(|why| BridgeError::new("invalid_config", why))?,
+        ),
+        None => None,
+    };
     let verifier = Arc::new(Verifier::from_hub_config(&config, &board_store, accounts).await?);
     let web = crate::identity::web::nomen::WebLogin::for_hub(&config, &state_dir, &board_store)?
         .map(Arc::new);
@@ -286,6 +298,7 @@ pub(crate) async fn run(
             workflows,
             offers,
             connections,
+            providers,
             routed: Default::default(),
             sessions: Default::default(),
         },

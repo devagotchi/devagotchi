@@ -175,6 +175,13 @@ async fn hosted_as(
                 )
                 .unwrap(),
             )),
+            providers: Some(
+                crate::providers::service::Providers::new(
+                    accounts.store().clone(),
+                    crate::identity::Sealer::ephemeral(),
+                )
+                .unwrap(),
+            ),
             routed: Default::default(),
             sessions: Default::default(),
         },

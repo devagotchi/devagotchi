@@ -1,0 +1,47 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "resend",
+  "kind": "email",
+  "name": "Resend",
+  "vendor": "resend",
+  "summary": "Sends the product's email over Resend's SMTP service with one API key.",
+  "website": "https://resend.com",
+  "pricing": "Free plan: 3,000 emails a month, at most 100 a day, 3 domains. Pro: $20 a month for 50,000 emails.",
+  "requirements": "At least one domain must be added and verified in Resend before it sends.",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "A key with Sending access is enough, and it can be limited to the domain this service sends from."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://resend.com/api-keys",
+    "steps": [
+      "In the Resend dashboard, open the API keys page and choose Create API Key.",
+      "Name the key, choose Sending access, and optionally restrict it to the domain this service sends from.",
+      "Copy the key: Resend does not show its value again."
+    ]
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "smtp.resend.com",
+    "port": 587,
+    "tls": "starttls",
+    "username": "resend",
+    "password": "{api_key}"
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://resend.com/docs/send-with-smtp",
+      "https://resend.com/docs/create-an-api-key",
+      "https://resend.com/docs/dashboard/api-keys/introduction",
+      "https://resend.com/docs/dashboard/domains/introduction",
+      "https://resend.com/pricing"
+    ],
+    "gaps": "Resend also accepts 25 and 2587 (STARTTLS) and 465 and 2465 (implicit TLS); 587 is used. What an account without a verified domain may send, and to whom, was not stated on the pages read."
+  }
+}

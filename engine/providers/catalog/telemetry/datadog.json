@@ -1,0 +1,59 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "datadog",
+  "kind": "telemetry",
+  "name": "Datadog",
+  "vendor": "datadog",
+  "summary": "Receives the service's traces, metrics and logs over OTLP at your Datadog site's direct OTLP intake, with no Agent or Collector in between.",
+  "website": "https://www.datadoghq.com",
+  "requirements": "A Datadog account and an API key. The metrics intake requires delta temporality for monotonic sums, histograms and exponential histograms: cumulative ones are acknowledged and dropped. Traces take only http/protobuf or http/json (no gRPC); logs take http/protobuf.",
+  "credentials": [
+    {
+      "id": "site",
+      "label": "Datadog site",
+      "secret": false,
+      "hint": "The site parameter: datadoghq.com (US1), us3.datadoghq.com, us5.datadoghq.com, datadoghq.eu, ap1.datadoghq.com, ap2.datadoghq.com, uk1.datadoghq.com, ddog-gov.com or us2.ddog-gov.com. My Preferences shows the account's site."
+    },
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "An organization API key (not an application key)."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://docs.datadoghq.com/account_management/api-app-keys/",
+    "steps": [
+      "In Datadog, open your profile avatar, then My Preferences, and note the site shown at the top.",
+      "Open Organization settings, then the API keys tab, and choose New Key.",
+      "Name the key, choose Create API key, and copy it."
+    ]
+  },
+  "connect": {
+    "via": "otlp",
+    "endpoint": "https://otlp.{site}",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "dd-api-key",
+          "value": "{api_key}"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest/",
+      "https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest/traces/",
+      "https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest/metrics/",
+      "https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest/logs/",
+      "https://docs.datadoghq.com/getting_started/site/",
+      "https://docs.datadoghq.com/account_management/api-app-keys/",
+      "https://github.com/DataDog/documentation/blob/master/shared/regions.yaml"
+    ],
+    "gaps": "The rendered pages fill the endpoint by a site selector; the per-site hosts (otlp.<site>/v1/traces, /v1/metrics, /v1/logs for every site listed) were read from Datadog's own documentation source, shared/regions.yaml. The pages do not say whether the direct intake is generally available or in preview. Trace metrics are not computed unless trace exports also carry compute_stats=true in their headers, which this entry does not send. Datadog's limits are 5.1 MiB uncompressed per metrics or logs request and 15 MiB per traces request (413 above). The pages do not say who may create an API key or whether its value stays viewable."
+  }
+}

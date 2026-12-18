@@ -1,0 +1,76 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "amazon-sns",
+  "kind": "sms",
+  "name": "Amazon SNS",
+  "vendor": "amazon",
+  "summary": "Sends text messages through Amazon Simple Notification Service in the AWS Region you choose, signed with an IAM access key.",
+  "website": "https://aws.amazon.com/sns/",
+  "requirements": "New accounts start in the SMS sandbox, in each Region: messages go only to verified destination numbers (up to 10) until the account moves out of it. A US recipient needs an origination number configured in the account (10DLC, toll-free or short code): a 10DLC number needs a US 10DLC brand registration and then a campaign registration, and a toll-free number its own registration, in AWS End User Messaging SMS. The default account spend threshold for SMS is 1.00 USD.",
+  "credentials": [
+    {
+      "id": "access_key_id",
+      "label": "Access key ID",
+      "secret": false,
+      "hint": "An IAM user's access key; the user needs permission to publish SMS and to read the account's SMS sandbox status."
+    },
+    {
+      "id": "secret_access_key",
+      "label": "Secret access key",
+      "secret": true,
+      "hint": "Shown once, when the access key is created."
+    },
+    {
+      "id": "region",
+      "label": "AWS Region",
+      "secret": false,
+      "hint": "A Region that supports SMS messaging, such as us-east-1."
+    },
+    {
+      "id": "origination_number",
+      "label": "Origination number",
+      "secret": false,
+      "optional": true,
+      "hint": "A 10DLC, toll-free or short code number configured in the account for the destination country, sent as AWS.MM.SMS.OriginationNumber; without it SNS chooses one from the account's configuration."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.aws.amazon.com/iam",
+    "steps": [
+      "Sign in to the IAM console as the IAM user this service will use.",
+      "Choose your user name in the upper right, then Security credentials.",
+      "Under Access keys, choose Create access key, choose Other, then Next, then Create access key.",
+      "Choose Show or Download .csv file: it is the only time the secret access key can be saved.",
+      "In the Amazon SNS console, under Origination numbers, note the number to send from."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://sns.{region}.amazonaws.com",
+    "auth": {
+      "type": "aws-sigv4",
+      "access_key": "{access_key_id}",
+      "secret_key": "{secret_access_key}",
+      "region": "{region}",
+      "service": "sns"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/?Action=GetSMSSandboxAccountStatus&Version=2010-03-31"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.aws.amazon.com/sns/latest/api/API_GetSMSSandboxAccountStatus.html",
+      "https://docs.aws.amazon.com/sns/latest/dg/sns-sms-sandbox.html",
+      "https://docs.aws.amazon.com/sns/latest/dg/sms_sending-overview.html",
+      "https://docs.aws.amazon.com/sns/latest/dg/channels-sms-originating-identities.html",
+      "https://docs.aws.amazon.com/general/latest/gr/sns.html",
+      "https://docs.aws.amazon.com/sms-voice/latest/userguide/registrations-create.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-key-self-managed.html"
+    ],
+    "gaps": "The check carries its Query API parameters in the query string, as AWS's sample request does; a POST form body was not read in SNS's pages. The IAM action names the check and sending need were not read. Per-message SMS prices are not stated plainly: the SNS SMS pricing page lists US 10DLC registration fees and a 2021 toll-free carrier fee and points to usage reports. Which Regions support SMS was not read. AWS advises alternatives to long-term access keys where they fit."
+  }
+}

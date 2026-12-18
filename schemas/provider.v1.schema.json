@@ -1,0 +1,608 @@
+{
+  "$defs": {
+    "Auth": {
+      "description": "How a call to the provider's API carries the credentials.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "`Authorization: Bearer <credential>`.",
+          "properties": {
+            "credential": {
+              "type": "string"
+            },
+            "type": {
+              "const": "bearer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "credential"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Headers of the provider's own.",
+          "properties": {
+            "headers": {
+              "items": {
+                "$ref": "#/$defs/Field"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "headers",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "headers"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "HTTP Basic, each part a template.",
+          "properties": {
+            "password": {
+              "type": "string"
+            },
+            "type": {
+              "const": "basic",
+              "type": "string"
+            },
+            "username": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "username",
+            "password"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Query parameters on every call.",
+          "properties": {
+            "params": {
+              "items": {
+                "$ref": "#/$defs/Field"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "params"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Fields of every call's JSON body.",
+          "properties": {
+            "fields": {
+              "items": {
+                "$ref": "#/$defs/Field"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "body",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "fields"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "AWS Signature Version 4: the access key, its secret, the region (each a template) and the\nAWS service the calls are signed for.",
+          "properties": {
+            "access_key": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "secret_key": {
+              "type": "string"
+            },
+            "service": {
+              "type": "string"
+            },
+            "type": {
+              "const": "aws-sigv4",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "access_key",
+            "secret_key",
+            "region",
+            "service"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Check": {
+      "additionalProperties": false,
+      "description": "The call that proves the credentials work. Its path may name credentials (`{account_sid}`).",
+      "properties": {
+        "body": {
+          "default": null,
+          "description": "A JSON body, for a check that is a POST.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expect": {
+          "default": null,
+          "description": "Text the answer must hold beside a 2xx status, for an API that answers 200 to a refusal.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "form": {
+          "default": null,
+          "description": "A form body (`application/x-www-form-urlencoded`), for a check that is a POST.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "path"
+      ],
+      "type": "object"
+    },
+    "Connect": {
+      "description": "How the hub reaches the provider.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "An HTTP API: its origin (every call goes there and nowhere else; a template where it is\nper region or per account), how the credentials go with a call, and the call that proves\nthem.",
+          "properties": {
+            "auth": {
+              "$ref": "#/$defs/Auth"
+            },
+            "base": {
+              "type": "string"
+            },
+            "check": {
+              "$ref": "#/$defs/Check"
+            },
+            "via": {
+              "const": "api",
+              "type": "string"
+            }
+          },
+          "required": [
+            "via",
+            "base",
+            "auth",
+            "check"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "SMTP submission, its username and password templates of the credentials.",
+          "properties": {
+            "host": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            },
+            "port": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "tls": {
+              "$ref": "#/$defs/Tls"
+            },
+            "username": {
+              "type": "string"
+            },
+            "via": {
+              "const": "smtp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "via",
+            "host",
+            "port",
+            "tls",
+            "username",
+            "password"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "OpenID Connect: the issuer (its discovery document at\n`<issuer>/.well-known/openid-configuration`), a template where it is per customer, and\nthe scopes asked for.",
+          "properties": {
+            "issuer": {
+              "type": "string"
+            },
+            "scopes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "via": {
+              "const": "oidc",
+              "type": "string"
+            }
+          },
+          "required": [
+            "via",
+            "issuer",
+            "scopes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "OAuth 2.0 sign-in that is not OpenID Connect: its endpoints and scopes.",
+          "properties": {
+            "authorize_url": {
+              "type": "string"
+            },
+            "scopes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "token_url": {
+              "type": "string"
+            },
+            "userinfo_url": {
+              "type": "string"
+            },
+            "via": {
+              "const": "oauth2",
+              "type": "string"
+            }
+          },
+          "required": [
+            "via",
+            "authorize_url",
+            "token_url",
+            "userinfo_url",
+            "scopes"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "OTLP export over HTTP: the endpoint (a template where it is per account), and how the\ncredentials go with each export; none for a collector of the operator's own.",
+          "properties": {
+            "auth": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Auth"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "endpoint": {
+              "type": "string"
+            },
+            "via": {
+              "const": "otlp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "via",
+            "endpoint"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Credential": {
+      "additionalProperties": false,
+      "description": "One thing the operator gives the hub to use a provider: an API token, an account id.",
+      "properties": {
+        "hint": {
+          "default": null,
+          "description": "What it looks like or which permission it needs, as the vendor says.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "`[a-z0-9_]`: how the entry's templates name it (`{api_token}`).",
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "optional": {
+          "default": false,
+          "description": "The provider works without it.",
+          "type": "boolean"
+        },
+        "secret": {
+          "description": "Sealed in the hub's vault and never shown again; only a hint (its last characters) is.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "secret"
+      ],
+      "type": "object"
+    },
+    "Field": {
+      "additionalProperties": false,
+      "description": "A header (or query parameter) whose value is a template of the entry's credentials:\n`Bearer {api_token}`, `{prefix}.{secret}`.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Guide": {
+      "additionalProperties": false,
+      "description": "Where and how the operator gets the credentials.",
+      "properties": {
+        "steps": {
+          "description": "What to do there, in order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "url": {
+          "description": "The vendor's page where they are made.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "steps"
+      ],
+      "type": "object"
+    },
+    "Kind": {
+      "description": "What a provider is for: the catalog it is listed in.",
+      "oneOf": [
+        {
+          "const": "dns",
+          "description": "Answers a domain's DNS, so the product's hosts and certificates can be set up.",
+          "type": "string"
+        },
+        {
+          "const": "email",
+          "description": "Sends the product's email: sign-in links, password resets, receipts, alerts.",
+          "type": "string"
+        },
+        {
+          "const": "sms",
+          "description": "Sends text messages: sign-in codes and alerts.",
+          "type": "string"
+        },
+        {
+          "const": "sign-in",
+          "description": "Signs people in with an account they already have.",
+          "type": "string"
+        },
+        {
+          "const": "payments",
+          "description": "Takes payments: plans and one-time purchases.",
+          "type": "string"
+        },
+        {
+          "const": "telemetry",
+          "description": "Receives the service's traces, metrics and logs.",
+          "type": "string"
+        }
+      ]
+    },
+    "Proof": {
+      "description": "How far an entry has been proven.",
+      "oneOf": [
+        {
+          "const": "docs",
+          "description": "Read from the vendor's documentation.",
+          "type": "string"
+        },
+        {
+          "const": "ci",
+          "description": "A real account connected in this repository's tests.",
+          "type": "string"
+        }
+      ]
+    },
+    "Tls": {
+      "description": "How an SMTP connection is secured.",
+      "oneOf": [
+        {
+          "const": "starttls",
+          "description": "Plain, then STARTTLS (port 587).",
+          "type": "string"
+        },
+        {
+          "const": "implicit",
+          "description": "TLS from the first byte (port 465).",
+          "type": "string"
+        }
+      ]
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "properties": {
+        "docs": {
+          "description": "The vendor's pages this was read from.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gaps": {
+          "default": null,
+          "description": "What the documentation did not confirm.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "$ref": "#/$defs/Proof"
+        },
+        "on": {
+          "description": "`YYYY-MM-DD`.",
+          "type": "string"
+        },
+        "test": {
+          "default": null,
+          "description": "The test that proves it, when `level` is `ci`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "level",
+        "on",
+        "docs"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One provider of one kind.",
+  "properties": {
+    "connect": {
+      "$ref": "#/$defs/Connect"
+    },
+    "credentials": {
+      "items": {
+        "$ref": "#/$defs/Credential"
+      },
+      "type": "array"
+    },
+    "get_credentials": {
+      "$ref": "#/$defs/Guide"
+    },
+    "id": {
+      "description": "`[a-z0-9-]`, the file's name, unique in its kind.",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind",
+      "description": "The folder it lives in."
+    },
+    "name": {
+      "type": "string"
+    },
+    "nameservers": {
+      "default": [],
+      "description": "For DNS: nameserver host patterns that say a domain's DNS is answered here\n(`*.ns.cloudflare.com`), so the panel names the provider from a lookup.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "pricing": {
+      "default": null,
+      "description": "What it costs, as the vendor says, when it says.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recommended": {
+      "default": false,
+      "description": "The catalog's first choice for its kind: exactly one per kind.",
+      "type": "boolean"
+    },
+    "requirements": {
+      "default": null,
+      "description": "What an account needs before the API works (a number of domains, a registration).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "type": "string"
+    },
+    "summary": {
+      "description": "What it does for the operator, in one sentence.",
+      "type": "string"
+    },
+    "vendor": {
+      "description": "`[a-z0-9-]`: the company, the same in each kind it has an entry in.",
+      "type": "string"
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification"
+    },
+    "website": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "name",
+    "vendor",
+    "summary",
+    "website",
+    "credentials",
+    "get_credentials",
+    "connect",
+    "verification"
+  ],
+  "title": "Provider",
+  "type": "object"
+}

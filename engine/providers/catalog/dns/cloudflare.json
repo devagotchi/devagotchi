@@ -1,0 +1,54 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "cloudflare",
+  "kind": "dns",
+  "name": "Cloudflare",
+  "vendor": "cloudflare",
+  "summary": "Answers your domain's DNS for free; the hub adds and keeps its records with a token limited to that one domain.",
+  "recommended": true,
+  "website": "https://www.cloudflare.com",
+  "pricing": "DNS is included in Cloudflare's Free plan.",
+  "requirements": "The domain uses Cloudflare's nameservers (it is a zone in your Cloudflare account).",
+  "credentials": [
+    {
+      "id": "api_token",
+      "label": "API token",
+      "secret": true,
+      "hint": "Made from the \"Edit zone DNS\" template, limited to this zone: Zone, DNS, Edit."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://dash.cloudflare.com/profile/api-tokens",
+    "steps": [
+      "Open My Profile, then API Tokens, and choose Create Token.",
+      "Use the \"Edit zone DNS\" template.",
+      "Under Zone Resources, include only the domain this service runs on.",
+      "Create the token and copy it: Cloudflare shows it once."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.cloudflare.com/client/v4",
+    "auth": {
+      "type": "bearer",
+      "credential": "{api_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/user/tokens/verify",
+      "expect": "\"active\""
+    }
+  },
+  "nameservers": [
+    "*.ns.cloudflare.com"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/",
+      "https://developers.cloudflare.com/api/resources/user/subresources/tokens/methods/verify/"
+    ],
+    "gaps": "An account-owned token is verified at /accounts/{account_id}/tokens/verify instead; this entry checks a user token."
+  }
+}

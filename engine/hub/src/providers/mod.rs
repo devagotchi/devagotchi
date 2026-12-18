@@ -1,0 +1,35 @@
+//! Providers: the hub's own accounts at the services it runs on (DNS, email, text messages,
+//! sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its
+//! credentials proven by the provider before they are kept (platform-foundations P3).
+//!
+//! # Owns
+//!
+//! In the hub's Postgres: `providers_accounts` (migration 0063): each connected account, its
+//! settings that are not secret, each secret sealed under `provider:<id>:<credential>` with only a
+//! hint beside it, what its last check said, and the one in use per kind.
+//!
+//! # Serves
+//!
+//! - Its typed API (`http::ENDPOINTS`): `providers_list`, `providers_connect`,
+//!   `providers_check`, `providers_use`, `providers_disconnect`, for Cloud Admin's Providers
+//!   screen. Staff see; an operator changes.
+//! - The account a kind uses, opened, for the domain that sends through it (`Providers::in_use`).
+//!
+//! # Settings
+//!
+//! None of its own: the accounts are the settings, kept from Cloud Admin.
+//!
+//! # Depends on
+//!
+//! `devagotchi-providers` for the catalog and its templates; `identity::Sealer` for the
+//! secrets; `connections::catalog::{target, hint}` for a call's origin check and a secret's hint;
+//! `tenancy::console::http` for who may see and change; the audit chain for every change.
+
+pub mod check;
+pub mod http;
+pub mod model;
+pub mod service;
+pub mod store;
+
+#[cfg(test)]
+mod tests;

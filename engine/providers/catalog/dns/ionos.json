@@ -1,0 +1,70 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "ionos",
+  "kind": "dns",
+  "name": "IONOS",
+  "vendor": "ionos",
+  "summary": "Answers DNS for domains in your IONOS account; the hub keeps their records through the IONOS hosting DNS API with an API key.",
+  "recommended": false,
+  "website": "https://www.ionos.com",
+  "pricing": null,
+  "requirements": "The account is signed up for API access to Hosting Services (the IONOS API product, under its Domains API terms), and the domain's zone is in that account on IONOS name servers.",
+  "credentials": [
+    {
+      "id": "public_prefix",
+      "label": "Public prefix",
+      "secret": false,
+      "hint": "The key's public prefix, listed in the API Keys portal."
+    },
+    {
+      "id": "secret",
+      "label": "Secret",
+      "secret": true,
+      "hint": "The key's secret part, shown only when the key is created."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://developer.hosting.ionos.com/keys",
+    "steps": [
+      "Sign up for API access to Hosting Services on your account (my.ionos.com, product ionos-api) and accept its terms.",
+      "Open the API Keys portal and click Create New Key.",
+      "Give the key a label you will recognize.",
+      "Copy both the public prefix and the secret: the secret is never shown again."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.hosting.ionos.com/dns",
+    "auth": {
+      "type": "headers",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "value": "{public_prefix}.{secret}"
+        }
+      ]
+    },
+    "check": {
+      "method": "GET",
+      "path": "/v1/zones"
+    }
+  },
+  "nameservers": [
+    "*.ui-dns.com",
+    "*.ui-dns.de",
+    "*.ui-dns.org",
+    "*.ui-dns.biz"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://developer.hosting.ionos.com/docs/getstarted",
+      "https://developer.hosting.ionos.com/docs/dns",
+      "https://developer.hosting.ionos.com/assets/kms-swagger-specs/dns.yaml",
+      "https://www.ionos.com/help/domains/general-information-about-dns-settings/default-dns-settings-for-11-ionos-domains/",
+      "https://www.ionos.com/help/domains/glossary-important-terms-and-topics-explained/name-server/"
+    ],
+    "gaps": "The developer portal draws its pages in the browser: the getting-started steps and the X-API-Key format were read from the portal's own application bundle, the endpoints from its DNS OpenAPI file. Nothing says a key can be limited to one zone; keys reach the whole account. Whether the API product costs anything is not stated. The help pages give the name servers as ns1ZZZ.ui-dns.{de,biz,org,com}; whether IONOS Cloud DNS, a separate product with its own API, answers from ui-dns hosts too was not checked, and the patterns could not tell the two apart. Each key is limited to 1200 requests an hour."
+  }
+}

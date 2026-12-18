@@ -92,6 +92,14 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<connections::CallIn>()
                 .register::<connections::CallAnswer>())
         }
+        "providers" => {
+            use devagotchi_hub::api::models::providers;
+            Ok(Registry::default()
+                .register::<providers::ProvidersAnswer>()
+                .register::<providers::ProviderConnect>()
+                .register::<providers::ProviderAccountRef>()
+                .register::<providers::ProvidersChanged>())
+        }
         "knowledge" => {
             use devagotchi_hub::api::models::knowledge;
             Ok(Registry::default().register::<knowledge::KnowledgeAnswer>())

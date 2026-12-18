@@ -4,6 +4,7 @@ members = [
     "platform/contracts",
     "platform/diagnostics",
     "engine/connectors",
+    "engine/providers",
     "engine/documents",
     "platform/ipc",
     "engine/machine-engine",
@@ -26,6 +27,7 @@ default-members = [
     "platform/contracts",
     "platform/diagnostics",
     "engine/connectors",
+    "engine/providers",
     "engine/documents",
     "platform/ipc",
     "engine/machine-engine",
@@ -54,6 +56,7 @@ repository = "https://github.com/devagotchi/devagotchi"
 devagotchi-contracts = { path = "platform/contracts" }
 devagotchi-diagnostics = { path = "platform/diagnostics" }
 devagotchi-connectors = { path = "engine/connectors" }
+devagotchi-providers = { path = "engine/providers" }
 devagotchi-documents = { path = "engine/documents" }
 devagotchi-ipc = { path = "platform/ipc" }
 devagotchi-machine-engine = { path = "engine/machine-engine" }
@@ -83,6 +86,9 @@ rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
 # standalone ones too (ADR 0005); the machine's own journals are rusqlite (the kernel and the
 # machine engine, `.ai/dev/plans/path.md` decision 1).
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "any", "migrate", "macros"] }
+# Queries built as values, bound through sqlx (commercial-launch 2.2; platform-foundations D7).
+sea-query = { version = "1.0.2", default-features = false, features = ["backend-postgres", "derive"] }
+sea-query-sqlx = { version = "0.9.1", default-features = false, features = ["sqlx-any", "sqlx-postgres", "runtime-tokio"] }
 sha2 = "0.11.1"
 uuid = { version = "1", features = ["v4"] }
 # The logging facade every process writes through (`platform/diagnostics`).

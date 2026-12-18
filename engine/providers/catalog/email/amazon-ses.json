@@ -1,0 +1,60 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "amazon-ses",
+  "kind": "email",
+  "name": "Amazon SES",
+  "vendor": "amazon",
+  "summary": "Sends the product's email through Amazon Simple Email Service's SMTP interface in the AWS Region you choose.",
+  "website": "https://aws.amazon.com/ses/",
+  "pricing": "$0.10 per 1,000 outbound emails. New AWS customers receive up to $200 in AWS Free Tier credits.",
+  "requirements": "New accounts start in the SES sandbox, separately in each Region: mail goes only to verified addresses and domains (or the mailbox simulator), at most 200 messages per 24 hours and 1 a second, until production access is granted (AWS answers a request within 96 hours). Every From, Source, Sender and Return-Path identity must be verified, in production too.",
+  "credentials": [
+    {
+      "id": "region",
+      "label": "AWS Region",
+      "secret": false,
+      "hint": "The Region the SMTP credentials were made in, such as us-east-1. SES has no SMTP endpoint in af-south-1, ap-south-2, ap-southeast-3, ap-southeast-5, ca-west-1, eu-central-2, eu-south-1, il-central-1, me-central-1 or me-south-1."
+    },
+    {
+      "id": "smtp_username",
+      "label": "SMTP user name",
+      "secret": false,
+      "hint": "A 20-character string of letters and numbers. SMTP credentials are not your AWS access keys and are valid in one Region only."
+    },
+    {
+      "id": "smtp_password",
+      "label": "SMTP password",
+      "secret": true,
+      "hint": "Shown once, when the SMTP credentials are created."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://console.aws.amazon.com/ses/",
+    "steps": [
+      "Open the Amazon SES console in the Region this service will send from. Your IAM user needs iam:CreateUser, iam:CreateGroup, iam:PutGroupPolicy, iam:AddUserToGroup and iam:CreateAccessKey.",
+      "Choose SMTP settings in the left navigation pane, then Create SMTP Credentials; the IAM console opens.",
+      "Name the SMTP user (or keep the default name) and choose Create user.",
+      "Choose Show under SMTP password and copy the user name and password, or download the .csv file: they cannot be shown again."
+    ]
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "email-smtp.{region}.amazonaws.com",
+    "port": 587,
+    "tls": "starttls",
+    "username": "{smtp_username}",
+    "password": "{smtp_password}"
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/smtp-connect.html",
+      "https://docs.aws.amazon.com/general/latest/gr/ses.html",
+      "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html",
+      "https://aws.amazon.com/ses/pricing/"
+    ],
+    "gaps": "AWS now recommends Mail Manager SMTP credentials; this entry uses the IAM-based SMTP credentials against the Region's email-smtp endpoint. The FIPS (email-smtp-fips) and dual-stack (.api.aws) hosts are not offered. Ports 2587 (STARTTLS) and 465/2465 (TLS Wrapper) also work; 587 is used. Charges beyond the base per-email rate (attachments, dedicated IPs, add-ons) are not recorded."
+  }
+}

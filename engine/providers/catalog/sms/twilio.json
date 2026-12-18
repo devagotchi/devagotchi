@@ -1,0 +1,75 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "twilio",
+  "kind": "sms",
+  "name": "Twilio",
+  "vendor": "twilio",
+  "summary": "Sends sign-in codes and alerts as text messages through Twilio's Messaging API with the account SID and auth token.",
+  "recommended": true,
+  "website": "https://www.twilio.com",
+  "pricing": "US: $0.0083 per outbound SMS segment from a long code or a toll-free number, plus carrier fees; a leased number costs $1.15 a month (long code) or $2.15 a month (toll-free).",
+  "requirements": "US: every application-to-person message from a 10-digit long code needs A2P 10DLC registration (a Brand and a Campaign), and registering needs a paid account; unregistered traffic pays extra carrier fees and is filtered more. Toll-free numbers must be verified before they send to the US or Canada. Trial accounts send only to verified numbers (up to 5) and only in the sign-up country.",
+  "credentials": [
+    {
+      "id": "account_sid",
+      "label": "Account SID",
+      "secret": false,
+      "hint": "On the first page of the Twilio Console, under Account Info."
+    },
+    {
+      "id": "auth_token",
+      "label": "Auth token",
+      "secret": true,
+      "hint": "Under Account Info, beside the Account SID."
+    },
+    {
+      "id": "from_number",
+      "label": "Sender number",
+      "secret": false,
+      "optional": true,
+      "hint": "An SMS-capable Twilio number in E.164 form (+15551234567). Give this or a Messaging Service SID."
+    },
+    {
+      "id": "messaging_service_sid",
+      "label": "Messaging Service SID",
+      "secret": false,
+      "optional": true,
+      "hint": "MG followed by 32 hexadecimal characters; Twilio picks the sender from the service's pool. Give this or a sender number."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://www.twilio.com/console",
+    "steps": [
+      "Sign in to the Twilio Console.",
+      "On its first page, under Account Info, copy the Account SID and the Auth Token.",
+      "Copy the SMS-capable Twilio number to send from, or the SID of a Messaging Service that holds your senders."
+    ]
+  },
+  "connect": {
+    "via": "api",
+    "base": "https://api.twilio.com",
+    "auth": {
+      "type": "basic",
+      "username": "{account_sid}",
+      "password": "{auth_token}"
+    },
+    "check": {
+      "method": "GET",
+      "path": "/2010-04-01/Accounts/{account_sid}.json"
+    }
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://www.twilio.com/docs/usage/requests-to-twilio",
+      "https://www.twilio.com/docs/iam/api/account",
+      "https://www.twilio.com/docs/messaging/api/message-resource",
+      "https://www.twilio.com/docs/messaging/compliance/a2p-10dlc",
+      "https://www.twilio.com/docs/messaging/guides/how-to-use-your-free-trial-account",
+      "https://www.twilio.com/docs/twilio-cli/general-usage/profiles",
+      "https://www.twilio.com/en-us/sms/pricing/us"
+    ],
+    "gaps": "Twilio's examples prefer an API key SID and secret for Basic auth; this entry uses the Account SID and Auth Token, which Twilio also documents. The status the account fetch answers to bad credentials is not stated on the pages read. Whether unregistered 10DLC traffic is blocked outright, rather than charged and filtered, was not confirmed."
+  }
+}

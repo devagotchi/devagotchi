@@ -1,0 +1,46 @@
+{
+  "schema": "devagotchi.provider/v1",
+  "id": "sendgrid",
+  "kind": "email",
+  "name": "SendGrid",
+  "vendor": "twilio",
+  "summary": "Sends the product's email through Twilio SendGrid's SMTP relay with an API key.",
+  "website": "https://www.twilio.com/en-us/sendgrid",
+  "pricing": "Free trial: 100 emails a day for 60 days. The Essentials plan starts at $19.95 a month; the exact price depends on volume.",
+  "requirements": "Twilio requires a verified Sender Identity before sending: domain authentication (recommended for production) or single sender verification (suited to testing).",
+  "credentials": [
+    {
+      "id": "api_key",
+      "label": "API key",
+      "secret": true,
+      "hint": "Custom Access with the Mail Send permission is enough."
+    }
+  ],
+  "get_credentials": {
+    "url": "https://app.sendgrid.com/settings/api_keys",
+    "steps": [
+      "Open Settings, then API Keys, and choose Create API Key.",
+      "Name the key, choose Custom Access, and grant Mail Send.",
+      "Choose Create & View and copy the key: the console shows it only once."
+    ]
+  },
+  "connect": {
+    "via": "smtp",
+    "host": "smtp.sendgrid.net",
+    "port": 587,
+    "tls": "starttls",
+    "username": "apikey",
+    "password": "{api_key}"
+  },
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-17",
+    "docs": [
+      "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/integrating-with-the-smtp-api",
+      "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/sender-identity",
+      "https://www.twilio.com/en-us/products/email-api/pricing"
+    ],
+    "gaps": "SendGrid's SMTP page calls port 587 a \"TLS connection\" and port 465 \"SSL\" without naming STARTTLS; 587 is taken here as STARTTLS. The email volume the $19.95 Essentials price covers is not stated."
+  }
+}
