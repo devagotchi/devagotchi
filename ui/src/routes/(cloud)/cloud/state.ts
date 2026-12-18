@@ -3,6 +3,7 @@
 
 import type { ApiError } from "../../../api/call.ts";
 import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
+import type { CheckResult, ProvidersAnswer } from "../../../api/generated/providers.ts";
 
 export type ConsoleState =
   | { kind: "loading" }
@@ -32,3 +33,10 @@ export type PlansState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
   | { kind: "shown"; plans: PlansAnswer; busy?: boolean; done?: boolean; error?: ApiError };
+
+/** Settings → Providers: reading them, refused, or shown with a change running, what it recorded
+ * and the provider's check, or why it was refused. */
+export type ProvidersState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | { kind: "shown"; answer: ProvidersAnswer; busy?: boolean; recorded?: string; check?: CheckResult | null; error?: ApiError };

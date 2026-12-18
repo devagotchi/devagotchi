@@ -12,8 +12,10 @@ describe("CloudNav", () => {
       "/cloud/customers/accounts",
       "/cloud/customers/staff",
     ]);
-    // A page the engine serves names its own address.
-    const signIn = sections.find((section) => section.folder === "settings")?.pages[0];
+    // Settings starts with its own Providers page; a page the engine serves names its own address.
+    const [providers, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
+    expect(providers?.href).toBe("/cloud/settings/providers");
+    expect(providers?.external).toBe(false);
     expect(signIn?.href).toBe("/admin#sign-in");
     expect(signIn?.external).toBe(true);
   });
