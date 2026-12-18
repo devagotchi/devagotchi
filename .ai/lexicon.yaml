@@ -314,3 +314,147 @@ terms:
     means: "plugins/devagotchi: skills that guide the AI through connect, machines and boards"
     where: [plugins/devagotchi]
     also: [Claude plugin, Codex plugin, skill]
+
+  # Who a person is (docs/commercial-bar.md, section 3)
+
+  - term: account and identity
+    plain: "an account is the person here; an identity is one way they get in (their email, Google, GitHub, a passkey), and one account can have several"
+    means: "auth_accounts holds the person; auth_identities holds each (provider, subject) that signs in to it; linking adds an identity, never a second account"
+    where: [engine/hub/src/identity/accounts/identities.rs]
+    also: [login method, "sign-in method", "linked accounts", "connected accounts", "sign in with"]
+
+  - term: assurance level
+    plain: "how sure the service is that it is really you: an email link is a start, a passkey is stronger, a hardware key the strongest"
+    means: "NIST SP 800-63B-4's authenticator assurance levels: AAL1 one factor (email link or password), AAL2 two factors or a phishing-resistant passkey, AAL3 hardware-bound; a person starts at AAL1 and steps up"
+    where: [docs/commercial-bar.md, engine/hub/src/identity/accounts/passkey/mod.rs]
+    also: [AAL, "email first", "step up security", "stronger sign-in", "progressive security"]
+
+  - term: magic link
+    plain: "a sign-in link sent to your email that signs you in when you open it, with no password"
+    means: "a one-time token mailed to a verified address; proves control of the mailbox (AAL1)"
+    where: [engine/hub/src/identity/accounts/email.rs]
+    also: [email link, "sign-in link", "passwordless email", "email login"]
+
+  - term: passkey
+    plain: "a sign-in your phone or computer keeps for you and unlocks with your face, finger or PIN; nothing to type and nothing to steal by phishing"
+    means: "a WebAuthn credential bound to the site's relying party id; phishing-resistant, AAL2; synced by the person's passkey manager"
+    where: [engine/hub/src/identity/accounts/passkey/mod.rs]
+    also: [WebAuthn, FIDO2, "face id login", "fingerprint login", passwordless]
+
+  - term: MFA
+    plain: "a second proof after the first: a code from an app, a passkey, a security key"
+    means: "multi-factor authentication; TOTP (an authenticator app's six digits) is the common second factor; a passkey is both factors at once"
+    where: [docs/commercial-bar.md]
+    also: [2FA, "two-factor", TOTP, "authenticator app", "Google Authenticator"]
+
+  - term: step-up
+    plain: "being asked to prove it is you again before something sensitive, even when already signed in"
+    means: "a fresh authentication (recent sign-in or a passkey touch) required before a privileged action; here a 10-minute fresh window before a password change"
+    where: [engine/hub/src/identity/accounts/sessions/mod.rs]
+    also: [re-authentication, "confirm it's you", "sudo mode", reauth]
+
+  - term: recovery codes
+    plain: "a short list of one-use codes you save somewhere safe, to get back in if you lose your other way in"
+    means: "NIST look-up secrets: issued once over an authenticated session, stored only as hashes, each used once, a new set voids the old"
+    where: [.ai/dev/plans/ai-operated-deployment.md]
+    also: [backup codes, "account recovery", "lost my phone", "emergency codes"]
+
+  - term: break-glass account
+    plain: "the built-in admin account kept for emergencies, which signs in only at the server's own address"
+    means: "a local administrator independent of the operator's own identity and of outside providers; restricted to the operations panel and audited"
+    where: [engine/hub/src/identity/accounts/builtin/mod.rs]
+    also: [built-in account, admin account, "emergency access", "root account"]
+
+  - term: claim
+    plain: "the first visit to a new server, where the person who installed it makes it theirs"
+    means: "a one-time, short-lived bootstrap code (only its hash kept) that the first credentials replace; exposed to the installing AI by design"
+    where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/dev/plans/ai-operated-deployment.md]
+    also: [bootstrap, "first run", "initial setup", "setup code", onboarding]
+
+  - term: SSO
+    plain: "signing in with an account you already have somewhere else, like your company's Google or Microsoft account"
+    means: "single sign-on through an identity provider (IdP) over OpenID Connect or SAML; an organisation may bring its own IdP"
+    where: [engine/hub/src/identity/web/providers.rs, engine/providers/catalog/sign-in/oidc.json]
+    also: [OIDC, OpenID Connect, SAML, IdP, "identity provider", "sign in with Google"]
+
+  - term: SCIM
+    plain: "an organisation's directory adding and removing its people here automatically"
+    means: "System for Cross-domain Identity Management: the IdP provisions and deprovisions accounts and groups; follows SSO for organisations"
+    where: [docs/commercial-bar.md]
+    also: [provisioning, "directory sync", deprovisioning, "user provisioning"]
+
+  # Who may do what (docs/commercial-bar.md, section 4)
+
+  - term: organisation
+    plain: "a shared space for a team, with its own members, roles and projects, apart from each person's own space"
+    means: "a tenant of kind organisation, with org roles (owner, admin, member, agent, viewer), teams, project roles and invites"
+    where: [engine/hub/src/tenancy/orgs/mod.rs]
+    also: [org, workspace, team, company account, "solo or team"]
+
+  - term: RBAC
+    plain: "access by role: give someone a role like Billing or Support and they can do exactly what that role allows"
+    means: "role-based access control; permissions are domain:action, a role is a named set of them, a grant gives one account one role, until a time or for good"
+    where: [engine/hub/src/authz/model.rs, engine/hub/migrations/0064_authz.sql]
+    also: [roles, permissions, "who can do what", "access control", "staff roles"]
+
+  - term: row-level security
+    plain: "the database itself refusing to show one customer's rows to another, even if the code forgets to check"
+    means: "Postgres RLS policies on every tenant table (tenant_only) and, for staff tables, by permission (devagotchi.authz_can)"
+    where: [engine/hub/migrations/0007_tenant_rls.sql, engine/hub/migrations/0064_authz.sql]
+    also: [RLS, "tenant isolation", "data isolation", multi-tenancy]
+
+  - term: least privilege
+    plain: "giving each person, AI or key only what it needs and nothing more"
+    means: "the smallest scope or role that does the job: scoped OAuth tokens and API keys, read-only roles, grants that end"
+    where: [engine/hub/src/authz/model.rs]
+    also: [scopes, "minimum access", "need to know"]
+
+  - term: control plane
+    plain: "the part that runs the service itself (accounts, plans, settings, Cloud Admin), as opposed to the part doing the customers' work"
+    means: "control plane: management and configuration; data plane: the machines, brokers and calls the customers' AIs make"
+    where: [.ai/dev/plans/control-plane-overview.md]
+    also: [data plane, "management plane", "admin side"]
+
+  # Running it as a service (docs/commercial-bar.md, sections 5 to 7)
+
+  - term: runbook
+    plain: "written steps for a job, here the steps an AI follows to set up a server, with what it must ask the operator"
+    means: "deploy/SETUP.md in prose and deploy/setup.json as data, each operator input classed ask, page, derived, exposed or shown-once"
+    where: [deploy/SETUP.md, deploy/setup.json]
+    also: [setup guide, "deploy instructions", playbook, "set this up for me"]
+
+  - term: elicitation
+    plain: "the AI asking you for something it cannot know: a plain answer in the chat, or a secret on a page of its own so the AI never sees it"
+    means: "MCP elicitation: form mode for ordinary fields, URL mode (MCP 2025-11-25) for secrets, which never pass through the client"
+    where: [.ai/dev/plans/ai-operated-deployment.md, engine/hub/src/input/mod.rs]
+    also: [operator input, needs input, "ask the user", "secure input"]
+
+  - term: provider
+    plain: "an outside service this one runs on: DNS, email, text messages, sign-in, payments, telemetry"
+    means: "an entry of the provider catalog (engine/providers), one file per provider; an operator connects an account at it on Cloud Admin's Providers screen"
+    where: [engine/providers/README.md, engine/hub/src/providers/mod.rs]
+    also: [integration, "third party", vendor, "service provider"]
+
+  - term: OpenTelemetry
+    plain: "the standard way a service reports what it is doing, so any monitoring tool can show it"
+    means: "OTel: traces (a call's spans), metrics and logs over OTLP to a collector or a vendor; the request id is the trace id"
+    where: [.ai/dev/plans/platform-foundations.md]
+    also: [OTel, OTLP, telemetry, observability, tracing, monitoring]
+
+  - term: SLO
+    plain: "a promise the service keeps itself to, like answering in under a second 99.9% of the time, and the alert when it does not"
+    means: "service level objective over a service level indicator (SLI); breaches page the operator; the status page shows them"
+    where: [.ai/dev/plans/commercial-launch.md]
+    also: [SLA, SLI, uptime, "status page", alerting]
+
+  - term: staging
+    plain: "a copy of the service where a change runs before real customers see it"
+    means: "an environment that takes each build before production, with its own data, hosts and keys"
+    where: [.ai/dev/plans/commercial-launch.md]
+    also: [preview, "test environment", "pre-production"]
+
+  - term: build provenance
+    plain: "a signed record of exactly which code and workflow made an image, so a server can trust what it runs"
+    means: "a SLSA build-provenance attestation, signed in CI for every main and release image"
+    where: [.github/workflows/image.yml]
+    also: [attestation, SLSA, "signed images", "supply chain"]
