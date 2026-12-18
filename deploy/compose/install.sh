@@ -401,6 +401,8 @@ analytics=$(keep_env DEVAGOTCHI_HUB_ANALYTICS "$analytics" "$analytics_set" "$di
 analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_days" "$analytics_days_set" "$dir/.env")
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
 # Telemetry has no flag: a deploy that set these in .env by hand keeps them (docs/telemetry.md).
+# Postgres's image: 19 for a new stack, the one it was installed with otherwise (env.sh).
+postgres_image=$(postgres_image "$dir/.env")
 telemetry=$(keep_env DEVAGOTCHI_TELEMETRY "" false "$dir/.env")
 telemetry_endpoint=$(keep_env DEVAGOTCHI_TELEMETRY_ENDPOINT "" false "$dir/.env")
 telemetry_receive=$(keep_env DEVAGOTCHI_TELEMETRY_RECEIVE "" false "$dir/.env")
@@ -438,6 +440,8 @@ DEVAGOTCHI_HUB_PORT=$hub_port
 DEVAGOTCHI_CHANNEL=$channel
 DEVAGOTCHI_TRACK=$track
 DEVAGOTCHI_EDGE=$edge
+# Postgres's image: 19 for a new stack, the one it was installed with otherwise (above).
+DEVAGOTCHI_POSTGRES_IMAGE=$postgres_image
 DEVAGOTCHI_PG_SHARED_BUFFERS=${shared}MB
 DEVAGOTCHI_PG_EFFECTIVE_CACHE_SIZE=${cache}MB
 DEVAGOTCHI_IMAGE=${pinned:-$track}

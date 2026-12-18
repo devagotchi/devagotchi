@@ -22,3 +22,19 @@ keep_env() {
     printf '%s' "$given"
   fi
 }
+
+# Postgres's image (commercial-launch 2.1; ai-operated-deployment S3). A new stack runs the
+# project's major (deploy/postgres.version), pinned by digest. A stack installed before
+# DEVAGOTCHI_POSTGRES_IMAGE was written runs 18 (compose.yaml's default then) and keeps it, written
+# down, until its data is upgraded. The value in .env wins over compose.yaml's default, so an
+# update that brings a new compose.yaml never changes the major under a stack's data.
+POSTGRES_19="postgres:19-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241"
+POSTGRES_18="postgres:18-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8"
+postgres_image() {
+  local file="$1"
+  if [[ -f "$file" ]]; then
+    keep_env DEVAGOTCHI_POSTGRES_IMAGE "$POSTGRES_18" false "$file"
+  else
+    printf '%s' "$POSTGRES_19"
+  fi
+}

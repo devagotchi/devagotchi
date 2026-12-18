@@ -26,7 +26,7 @@ Checked against the code on 2026-12-18. A line changes only with the code or the
 |---|---|---|
 | Postgres, each tenant's rows kept apart by row-level security | Met | `engine/hub/migrations/0007_tenant_rls.sql` |
 | Forward-only migrations, run and tested on every start | Met | `engine/hub/migrations`, `platform/store` |
-| One Postgres major everywhere (19) | Partial | the dev loop runs 19; `deploy/compose/compose.yaml` still defaults to 18: ai-operated-deployment S3 |
+| One Postgres major everywhere (19) | Partial | a new stack runs 19 (`deploy/compose/env.sh`); a stack installed before keeps 18 until its upgrade: commercial-launch 2.1 |
 | Secrets sealed, never shown again, only a hint | Met | `engine/hub/src/identity/sealed.rs`, `engine/hub/src/providers` |
 | Nightly backups | Met | `deploy/compose/backup.sh` and its timer |
 | A restore proven from a real backup | Missing | commercial-launch 9.10 |

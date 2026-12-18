@@ -54,7 +54,7 @@
 |---|---|---|---|
 | S1 | `deploy/SETUP.md` and `deploy/setup.json` (A1, A2), held to the installer by a test | an AI given only the repository asks for exactly the `ask` inputs and nothing else | written 2026-12-18 |
 | S2 | The commercial repository's `AGENTS.md` and README send an AI to `core/deploy/SETUP.md` with `--track ghcr.io/devagotchi/devagotchi-cloud:main` | an AI given only the commercial repository reaches S1 | to do |
-| S3 | Postgres 19 in the stack: `compose.yaml` still defaults to `postgres:18` (found 2026-12-17); pinned by digest, with the upgrade of an 18 volume (commercial-launch 2.1) | a fresh install runs 19; an 18 install upgrades | to do |
+| S3 | Postgres 19 in the stack: `compose.yaml` still defaults to `postgres:18` (found 2026-12-17); pinned by digest, with the upgrade of an 18 volume (commercial-launch 2.1) | a fresh install runs 19; an 18 install upgrades | new stacks: built 2026-12-18 (install.sh writes 19 by digest; a stack installed before keeps 18, written down, so an update cannot change the major under its data; `tests/install_env_keep.sh`); the 18 upgrade: to do |
 | S4 | The claim's built-in account, signed in only on the panel (commercial-launch 1.7; commit 7498cbe9) | on main and on a fresh server | built, not on main |
 | S5 | Recovery codes for the built-in account (A4) | tests: shown once, each used once, hashed, rate-limited, a new set voids the old | to do |
 | S6 | The installer prints the claim link as a line an AI can read (`claim_url=…`), beside the person's words | S1's runbook hands it over without parsing prose | to do |

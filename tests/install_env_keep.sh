@@ -27,3 +27,13 @@ providers="$(keep_env DEVAGOTCHI_HUB_PROVIDERS '[]' false "$dir/.env")"
 [[ "$(keep_env DEVAGOTCHI_HUB_EMAIL null false "$dir/.env")" == null ]]
 [[ "$(keep_env DEVAGOTCHI_HUB_TENANCY "" false "$dir/missing.env")" == "" ]]
 echo "PASS install.sh keeps omitted tenancy, operators and Shippin settings"
+
+# Postgres's image: 19 for a new stack (no .env yet), 18 kept for a stack installed before the
+# line was written, and whatever a stack's .env says once it is there.
+[[ "$(postgres_image "$dir/none.env")" == "$POSTGRES_19" ]]
+[[ "$(postgres_image "$dir/.env")" == "$POSTGRES_18" ]]
+printf 'DEVAGOTCHI_POSTGRES_IMAGE=%s\n' "$POSTGRES_19" >> "$dir/.env"
+[[ "$(postgres_image "$dir/.env")" == "$POSTGRES_19" ]]
+# The pin is the project's major.
+[[ "$POSTGRES_19" == "postgres:$(tr -d '[:space:]' < "$root/deploy/postgres.version")-bookworm@"* ]]
+echo "install_env_keep: ok"
