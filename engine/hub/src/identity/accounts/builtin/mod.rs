@@ -4,7 +4,7 @@
 //! becomes the owner. One per hub (`auth_accounts.builtin`, migration 0062):
 //!
 //! - the username `admin`, which nobody else may hold (`profile::RESERVED`);
-//! - the operator role, so it reaches Cloud Admin and the hub's settings;
+//! - the Admin role (`authz`, an operator's), so it reaches Cloud Admin and the hub's settings;
 //! - a password login under `.invalid` (RFC 2606), so no mail ever reaches it and nobody can
 //!   sign up with the address;
 //! - a sign-in only on the operations panel's own address (`HubConfig::on_panel`), never on the
@@ -75,10 +75,10 @@ impl Accounts {
         .execute(&mut *connection)
         .await?;
         sqlx::query(
-            "INSERT INTO auth_roles (account_id, role, granted_by, granted_at) VALUES ($1, $2, 'claim', $3)",
+            "INSERT INTO authz_grants (account_id, role_id, granted_by, granted_at) VALUES ($1, $2, 'claim', $3)",
         )
         .bind(&id)
-        .bind(super::roles::Role::Operator.as_str())
+        .bind(super::roles::Role::Operator.authz_id())
         .bind(secs(now))
         .execute(&mut *connection)
         .await?;

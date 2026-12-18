@@ -42,6 +42,7 @@ store = ["store_"]
 tenancy = ["tenancy_", "org_", "project_"]
 events = ["events_"]
 providers = ["providers_"]
+authz = ["authz_"]
 
 [guidance]
 expected = """

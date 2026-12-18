@@ -67,7 +67,9 @@ pub(crate) async fn run(
                 .learn_owner(&owner.id)
                 .map_err(|why| BridgeError::new("invalid_config", why))?;
         }
-        // Who holds a staff role (`identity::accounts::roles`), known before the first request.
+        // The built-in roles as the code says (`authz`), then who holds a staff role
+        // (`identity::accounts::roles`), known before the first request.
+        crate::authz::service::Authz::open(accounts.store().clone()).await?;
         config.know_roles(&accounts.role_holders().await?);
         Some(accounts)
     } else {

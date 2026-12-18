@@ -10,6 +10,7 @@
 extern crate devagotchi_store;
 pub mod agenticff;
 pub mod api;
+mod authz;
 mod catalog;
 mod cli;
 mod client_catalog;

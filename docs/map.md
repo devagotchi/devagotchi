@@ -13,13 +13,14 @@ come last.
 | Domain | What it is | Endpoints | MCP tools | Tables named | Open entries |
 |---|---|---|---|---|---|
 | [`agenticff`](../engine/hub/src/agenticff/mod.rs) | AgenticFF in the hub. | 0 | 26 | 10 | 42 |
+| [`authz`](../engine/hub/src/authz/mod.rs) | Authorization (platform-foundations D4, D5; R1, R2): every permission the hub checks as `domain:action`, roles as named sets of them, and grants of a role to an account, until a time or for good. | 0 | 0 | 3 | 0 |
 | [`catalog`](../engine/hub/src/catalog/mod.rs) | Editable environment catalog data. | 0 | 0 | 11 | 13 |
 | [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
-| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 14 | 0 | 52 | 51 |
+| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 14 | 0 | 53 | 51 |
 | [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
 | [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
 | [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 0 | 0 |
@@ -50,6 +51,16 @@ AgenticFF in the hub.
 - MCP tools: `approval_request`, `approval_wait`, `board_attach`, `board_bind`, `board_claim`, `board_complete`, `board_create`, `board_dep`, `board_events`, `board_force_release`, `board_get`, `board_handoff`, `board_heartbeat`, `board_inbox`, `board_issue_checkpoint`, `board_issue_context`, `board_list`, `board_note`, `board_prime`, `board_ready`, `board_release`, `board_settings`, `board_update`, `board_verify`, `board_wait`, `board_wake`
 - Tables named: `auth_sessions`, `board_events`, `board_outbox`, `board_projects`, `board_settings`, `board_tickets`, `board_workflows`, `machine_admissions`, `machine_grants`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 40, `naming.forbidden-folder-names` 1
+
+## authz
+
+Authorization (platform-foundations D4, D5; R1, R2): every permission the hub checks as `domain:action`, roles as named sets of them, and grants of a role to an account, until a time or for good.
+
+- Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Endpoints: none
+- MCP tools: none
+- Tables named: `authz_grants`, `authz_role_permissions`, `authz_roles`
+- Open entries: none
 
 ## catalog
 
@@ -118,7 +129,7 @@ Identity: who someone is on this hub and how they prove it: accounts, sign-in (e
 - Files: `accounts/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
 - Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_consent_get`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_password_change`, `identity_profile_get`, `identity_profile_set`, `identity_security_get`, `identity_session_end`, `identity_session_get`, `identity_sessions_end_others`, `identity_username_check`
 - MCP tools: none
-- Tables named: `auth_account_starts`, `auth_accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_claim_codes`, `auth_email_links`, `auth_email_sends`, `auth_identities`, `auth_links`, `auth_nomen_sign_ins`, `auth_passkeys`, `auth_passwords`, `auth_preferences`, `auth_role_links`, `auth_roles`, `auth_sessions`, `auth_sign_in_settings`, `auth_web_sessions`, `board_context_receipts`, `board_deps`, `board_events`, `board_fence`, `board_imports`, `board_issue_deliveries`, `board_issues`, `board_metadata`, `board_notes`, `board_outbox`, `board_projects`, `board_settings`, `board_sources`, `board_tickets`, `board_workflow_bindings`, `board_workflows`, `hub_secrets`, `hub_spent_challenges`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `push_subscriptions`, `store_request_receipts`, `tenancy_access`, `tenancy_clients`, `tenancy_events`, `tenancy_offers`, `tenancy_tenants`, `tenancy_workflows`
+- Tables named: `auth_account_starts`, `auth_accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_claim_codes`, `auth_email_links`, `auth_email_sends`, `auth_identities`, `auth_links`, `auth_nomen_sign_ins`, `auth_passkeys`, `auth_passwords`, `auth_preferences`, `auth_role_links`, `auth_sessions`, `auth_sign_in_settings`, `auth_web_sessions`, `authz_grants`, `authz_roles`, `board_context_receipts`, `board_deps`, `board_events`, `board_fence`, `board_imports`, `board_issue_deliveries`, `board_issues`, `board_metadata`, `board_notes`, `board_outbox`, `board_projects`, `board_settings`, `board_sources`, `board_tickets`, `board_workflow_bindings`, `board_workflows`, `hub_secrets`, `hub_spent_challenges`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `push_subscriptions`, `store_request_receipts`, `tenancy_access`, `tenancy_clients`, `tenancy_events`, `tenancy_offers`, `tenancy_tenants`, `tenancy_workflows`
 - Open entries: `layout.file-size-cap` 11, `layout.tests-with-their-domain` 4, `naming.domain-role-files` 36
 
 ## input

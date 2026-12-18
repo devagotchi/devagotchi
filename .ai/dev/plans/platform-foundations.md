@@ -66,6 +66,14 @@
 Order: P1, P2, P3, R1, R2, P4, T1, R3, P5, R4, T2, T3, R5, T4. Each step is committed with its
 tests; nothing a person sees is pushed before the operator has looked at it in the local loop.
 
+## Status
+
+- 2026-12-17: P1 to P4 built (33 entries; `providers_accounts`; Cloud Admin → Settings →
+  Providers), R1 and R2 built (`authz_*`, migration 0064; Admin, Billing, Support, Operations,
+  Read-only; `Authz::can` and `devagotchi.authz_can` agree for every role and permission in the
+  tests; 0056's staff roles moved in). Committed, waiting for the operator's look before main.
+  Next: T1, then R3 (the call sites and row-level security by permission).
+
 ## Non-goals here
 
 A tenant connecting its own providers (the connections gateway keeps that); usage-based billing;

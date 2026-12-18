@@ -1,4 +1,5 @@
-//! Staff roles: one account, and the roles it holds (`auth_roles`, migration 0056). An operator
+//! Staff roles: one account, and the roles it holds (`authz_grants`, migrations 0056 and 0064: an
+//! operator holds the built-in Admin role, staff Read-only, `crate::authz`). An operator
 //! runs the hosted service; staff see the operator page. Each holder keeps the space every
 //! account has, so they see the service as a customer too, and the way to the staff pages
 //! shows only to them (`tenancy::web::roles`).
@@ -40,6 +41,23 @@ impl Role {
             _ => None,
         }
     }
+
+    /// The built-in role it is in `authz_roles` (migration 0064): an operator is an Admin, staff
+    /// are Read-only.
+    pub fn authz_id(self) -> &'static str {
+        match self {
+            Role::Operator => "admin",
+            Role::Staff => "read-only",
+        }
+    }
+
+    pub fn from_authz(id: &str) -> Option<Role> {
+        match id {
+            "admin" => Some(Role::Operator),
+            "read-only" => Some(Role::Staff),
+            _ => None,
+        }
+    }
 }
 
 /// One account holding one role.
@@ -61,15 +79,18 @@ impl Accounts {
     pub async fn role_holders(&self) -> BridgeResult<Vec<RoleHolder>> {
         transaction!(&self.store, |connection| {
             let rows = sqlx::query(
-                "SELECT account_id, role, granted_by, granted_at FROM auth_roles
-                 ORDER BY account_id, role",
+                "SELECT account_id, role_id, granted_by, granted_at FROM authz_grants
+                 WHERE role_id IN ('admin', 'read-only')
+                   AND (expires_at IS NULL OR expires_at > $1)
+                 ORDER BY account_id, role_id",
             )
+            .bind(secs(now_secs()))
             .fetch_all(&mut *connection)
             .await?;
             let mut holders = Vec::with_capacity(rows.len());
             for row in &rows {
-                let role: String = row.try_get("role")?;
-                let Some(role) = Role::parse(&role) else {
+                let role: String = row.try_get("role_id")?;
+                let Some(role) = Role::from_authz(&role) else {
                     continue;
                 };
                 holders.push(RoleHolder {
@@ -106,7 +127,7 @@ impl Accounts {
                  VALUES ($1, $2, $3, $4, $5)",
             )
             .bind(hash(&token))
-            .bind(role.as_str())
+            .bind(role.authz_id())
             .bind(by)
             .bind(secs(now))
             .bind(secs(now + LINK_TTL_SECS))
@@ -157,15 +178,15 @@ impl Accounts {
                 return Err(refused("This role link has run out. Ask for a new one.").into());
             }
             let role: String = row.try_get("role")?;
-            let role = Role::parse(&role)
+            let role = Role::from_authz(&role)
                 .ok_or_else(|| refused("This role link names no role this hub knows."))?;
             sqlx::query(
-                "INSERT INTO auth_roles (account_id, role, granted_by, granted_at)
+                "INSERT INTO authz_grants (account_id, role_id, granted_by, granted_at)
                  SELECT $1, $2, issued_by, $3 FROM auth_role_links WHERE hash = $4
-                 ON CONFLICT (account_id, role) DO NOTHING",
+                 ON CONFLICT (account_id, role_id) DO NOTHING",
             )
             .bind(account)
-            .bind(role.as_str())
+            .bind(role.authz_id())
             .bind(secs(now))
             .bind(hash(token))
             .execute(&mut *connection)
@@ -196,13 +217,14 @@ impl Accounts {
         let now = now_secs();
         let home = self.home_tenant().await?;
         transaction!(&self.store, |connection| {
-            let removed = sqlx::query("DELETE FROM auth_roles WHERE account_id = $1 AND role = $2")
-                .bind(account)
-                .bind(role.as_str())
-                .execute(&mut *connection)
-                .await?
-                .rows_affected()
-                > 0;
+            let removed =
+                sqlx::query("DELETE FROM authz_grants WHERE account_id = $1 AND role_id = $2")
+                    .bind(account)
+                    .bind(role.authz_id())
+                    .execute(&mut *connection)
+                    .await?
+                    .rows_affected()
+                    > 0;
             if removed {
                 self.store.scope(connection, &home).await?;
                 tenants::record_in(
