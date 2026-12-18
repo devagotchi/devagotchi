@@ -1,0 +1,102 @@
+{
+  "schema": "devagotchi.setup/v1",
+  "about": "The steps an AI follows to set up a Devagotchi server with its operator (deploy/SETUP.md, which says the same in prose). Each input has a class: ask (the operator states it; never inferred), page (a secret the operator types on their own page or terminal; never in the conversation), derived (worked out and shown before use), exposed (may pass through the AI by design), shown-once (made by the server, shown to the operator once).",
+  "inputs": [
+    {
+      "id": "edition",
+      "class": "ask",
+      "prompt": "Is this the commercial service (the hosted product, from devagotchi-cloud) or a self-hosted hub for yourself?",
+      "choices": ["commercial", "self-hosted"]
+    },
+    {
+      "id": "domain",
+      "class": "ask",
+      "prompt": "Which domain will the product launch on?",
+      "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+    },
+    {
+      "id": "server",
+      "class": "ask",
+      "prompt": "What is the server's IP address or host name? (Ubuntu 24.04 or Debian 12, x86_64, ports 80 and 443 open)"
+    },
+    {
+      "id": "ssh_user",
+      "class": "ask",
+      "prompt": "Which user do I sign in to it as over SSH?"
+    },
+    {
+      "id": "registry_token",
+      "class": "page",
+      "when": "edition == commercial",
+      "prompt": "Run the registry login on the server yourself and paste your GitHub token (read:packages) at its prompt, not here."
+    },
+    {
+      "id": "dns_records",
+      "class": "derived",
+      "from": ["domain", "server"],
+      "records": ["{domain}", "app.{domain}", "auth.{domain}", "mcp.{domain}", "api.{domain}"],
+      "type": "A",
+      "proxied": false
+    },
+    {
+      "id": "claim_url",
+      "class": "exposed",
+      "from": "install",
+      "why": "Single-use, 24 hours, only its hash kept, spent within minutes by the operator setting the built-in account's password (.ai/dev/plans/ai-operated-deployment.md, A3)."
+    },
+    {
+      "id": "builtin_password",
+      "class": "page",
+      "prompt": "Set the built-in account's password on the claim page."
+    },
+    {
+      "id": "recovery_codes",
+      "class": "shown-once",
+      "prompt": "Save the recovery codes the claim page shows; they are not shown again."
+    }
+  ],
+  "steps": [
+    {
+      "id": "ask",
+      "needs": ["edition", "domain", "server", "ssh_user"],
+      "do": "Ask each input, repeat them back, and wait for the operator's yes."
+    },
+    {
+      "id": "dns",
+      "needs": ["dns_records"],
+      "do": "Show the records; wait for the operator; then check each resolves to the server.",
+      "check": "dig +short app.{domain}"
+    },
+    {
+      "id": "connect",
+      "needs": ["server", "ssh_user"],
+      "run": "ssh {ssh_user}@{server} 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'",
+      "expect": "x86_64, and ubuntu 24.04 or debian 12"
+    },
+    {
+      "id": "registry",
+      "when": "edition == commercial",
+      "needs": ["registry_token"],
+      "operator_runs": "ssh {ssh_user}@{server} 'docker login ghcr.io -u <their GitHub user>'"
+    },
+    {
+      "id": "install",
+      "needs": ["domain", "server", "ssh_user", "edition"],
+      "show_first": true,
+      "run": {
+        "commercial": "install.sh --domain app.{domain} --hosts {domain} --tenancy multi --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
+        "self-hosted": "install.sh --domain {domain}"
+      },
+      "produces": ["claim_url"]
+    },
+    {
+      "id": "claim",
+      "needs": ["claim_url", "builtin_password", "recovery_codes"],
+      "do": "Give the operator the claim link; they set the built-in account's password, save its recovery codes, then make their own account."
+    },
+    {
+      "id": "providers",
+      "do": "Send the operator to Cloud Admin, Settings, Providers to connect DNS, email, text messages, sign-in, payments and telemetry; each key is typed there by the operator."
+    }
+  ]
+}
