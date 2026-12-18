@@ -15,6 +15,12 @@ actual supported end-to-end workflows are accepted. Merge is not certification.
 Do not claim production readiness, stability, universal client support, or completion
 from an unrelated passing test.
 
+## Asked to set up a server?
+
+Follow [deploy/SETUP.md](deploy/SETUP.md) (the steps as data: `deploy/setup.json`): ask the operator
+for each input it marks `ask`, never for a secret in the conversation, and show each command before
+running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same runbook.
+
 ## Before work
 
 - Read the task, relevant code and [implementation plan](docs/implementation-and-release-plan.md).
