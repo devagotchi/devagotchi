@@ -36,7 +36,7 @@ operator's Forgejo (on platinum) is theirs to use for the builds it pulls (item 
 
 | Sprint | Goal | Items | Exit, checked on the preview server | Dates |
 |---|---|---|---|---|
-| 0 | **A preview server that follows main** | 01 to 05 | the operator's VM installed with one line and no domain, claimed, `devagotchi server status` shows it; a push to main is there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
+| 0 | **The commercial server as it should stand: its addresses, its panel, and every push on it** | 01 to 05, 55, 56 | on devagotchi.com: the operations panel answers on the public IP and its port with Cloud Admin alone; `app.` is the customer's space; each host answers its own part; `devagotchi server status` on the server; a push there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
 | 1 | **One shape for every screen, then set it up from its screens** | 50 to 54, then 06 to 10 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
 | 2 | **The phone as the assistant** | 11 to 15 | on the operator's phone: a push arrives, kinds switched off stay quiet, an approval answered "always in this project" is not asked again, full access per project ends by itself | 2027-01-01 to 01-08 |
 | 3 | **Updates reach people and their AI** | 16 to 18 | a new build shows "what changed" in the app, and the operator's AI says it in chat; Claude Code, Codex, Grok Build and ChatGPT each signed in to the preview server | 01-09 to 01-16 |
@@ -111,6 +111,8 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 52 | The customer app is ten one-off pages at one level; machines has only "add"; AgenticFF and a person's settings are absent from the app | bar 10 | High | the pages moved into their domains on the U21 shape (machines: overview, list, detail, add; identity: apps, keys, security, profile; input: asks; ops: calls, tokens), each with its eight files | 1 | 2027-01-03 | Open |
 | 53 | Settings are in three places (Cloud Admin, the server-drawn `/admin`, the server-drawn account pages) and not grouped by the taxonomy | bar 10 | High | one Settings area, sections by domain, for a person and for the operator; each domain's settings page also in its domain (with item 08) | 1 | 2027-01-03 | Open |
 | 54 | Every list has one fixed view | bar 10 | Moderate | cards, table and timeline of the same rows, the view and filter in the address | 1 | 2027-01-03 | Open |
+| 55 | No operations panel of its own: Cloud Admin is served on `app.devagotchi.com`, the customers' address, and nothing answers on the server's IP | the operator 2026-12-17, 2026-12-19; docs/platform.md "The addresses" | High | a second listener on the public IP and a port drawn once at install (as WHM's 2087 beside cPanel's 2083), serving Cloud Admin alone, with its certificate (a Let's Encrypt IP certificate, else Caddy's own with its fingerprint printed); the customers' hosts never serve Cloud Admin; the operator signs in there | 0 | 12-23 | Active |
+| 56 | Every host answers `/` with the marketing page | docs/platform.md "The addresses" | High | `devagotchi.com` the site; `app.` the customer's Home, or sign-in; `auth.` sign-in; `mcp.` and `api.` a page saying what the address is for, with a link to the site | 0 | 12-23 | Active |
 
 ## Sprint 0, in detail
 

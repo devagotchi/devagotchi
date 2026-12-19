@@ -20,6 +20,23 @@ words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works to
   commercial repository follows it; every installed hub updates itself from the channel it
   follows (B below).
 
+## The addresses: who goes where
+
+The operator, 2026-12-17 and 19: the operations panel on the server's own IP address and a port of
+its own, and each customer in their own hosted space. As hosting products split them (cPanel: the
+administrator's WHM on port 2087, beside each customer's cPanel on 2083, docs.cpanel.net "How to log
+in to your server or account"). Read on devagotchi.com on 2026-12-19.
+
+| Address | What it is | Who uses it | Today |
+|---|---|---|---|
+| `https://<public IP>:<port>` | **The operations panel**: Cloud Admin (customers, staff, plans, insights, providers, the service's settings), and nothing else. Its port is drawn once at install and kept. Never served on a customer's address | the operator and staff | **missing**: nothing answers on 23.156.136.173; Cloud Admin is served on `app.` (POA&M 55) |
+| `devagotchi.com` | the public site: landing, pricing, docs, legal | everyone | built |
+| `app.devagotchi.com` | **a customer's hosted space**: their Home, machines, AI apps, approvals, board, their own settings; only their own data (row-level security) | each signed-in customer | **partial**: the space exists, but `/` shows the marketing page and Cloud Admin is here too (POA&M 55, 56) |
+| `auth.devagotchi.com` | sign in, sign up, the AI-app approval screen, account security | anyone signing in | **partial**: `/` shows the marketing page instead of sending to sign-in (POA&M 56) |
+| `mcp.devagotchi.com` | where AI apps connect (`/mcp`) | AI apps | **partial**: `/mcp` built; `/` shows the marketing page (POA&M 56) |
+| `api.devagotchi.com` | the typed API, for a customer's own code | programs | **partial**: `/` shows the marketing page (POA&M 56) |
+| `<name>.devagotchi.com`, or the customer's own domain | a customer's own hub address: a generated name free, their username or own domain paid | that customer | **missing** (POA&M 44) |
+
 ## A. Running the service: the control plane
 
 | Module (industry term) | In Devagotchi | Code | Its screen | Stands | Finishes it |
