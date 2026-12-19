@@ -22,14 +22,27 @@ words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works to
 
 ## The addresses: who goes where
 
-The operator, 2026-12-17 and 19: the operations panel on the server's own IP address and a port of
-its own, and each customer in their own hosted space. As hosting products split them (cPanel: the
-administrator's WHM on port 2087, beside each customer's cPanel on 2083, docs.cpanel.net "How to log
-in to your server or account"). Read on devagotchi.com on 2026-12-19.
+The operator, 2026-12-17 and 19: an operations panel of its own, apart from each customer's hosted
+space, as hosting products split them (cPanel: the administrator's WHM beside each customer's cPanel,
+docs.cpanel.net "How to log in to your server or account"; cPanel also serves both on service
+subdomains, `whm.` and `cpanel.`). The panel is on a name, not the server's bare IP and an unusual
+port, because (corrected 2026-12-19, with the operator's leave to correct):
+
+- a browser makes no passkey for an IP address (WebAuthn's relying party is a domain), so the most
+  privileged screen would be held to passwords, where administrators need phishing-resistant sign-in
+  (NIST SP 800-63B AAL3; CISA's phishing-resistant MFA guidance);
+- an IP has only a six-day Let's Encrypt certificate or a self-signed one, and self-signed warnings
+  teach people to click through them;
+- a port nobody expects hides nothing: scanners find every open port within hours;
+- a session cookie shared by every host (`.devagotchi.com`) lets a fault on any customer page reach
+  the panel; a host-only `__Host-` cookie (RFC 6265bis) on the panel's own name does not.
+
+Read on devagotchi.com on 2026-12-19.
 
 | Address | What it is | Who uses it | Today |
 |---|---|---|---|
-| `https://<public IP>:<port>` | **The operations panel**: Cloud Admin (customers, staff, plans, insights, providers, the service's settings), and nothing else. Its port is drawn once at install and kept. Never served on a customer's address | the operator and staff | **missing**: nothing answers on 23.156.136.173; Cloud Admin is served on `app.` (POA&M 55) |
+| `ops.devagotchi.com` | **The operations panel**: Cloud Admin (customers, staff, plans, insights, providers, the service's settings), and nothing else; never served on a customer's address. Its own sign-in and session (a host-only `__Host-` cookie, never the customers' domain-wide one), staff on passkeys, and the edge may admit only the operator's networks | the operator and staff | **missing**: Cloud Admin is served on `app.` (POA&M 55) |
+| `https://<public IP>:<port>` | the first run only, before a domain exists: the claim and the domain step (as Portainer and Proxmox open on their address), then it hands over to `ops.` | the person installing | **missing** (POA&M 03) |
 | `devagotchi.com` | the public site: landing, pricing, docs, legal | everyone | built |
 | `app.devagotchi.com` | **a customer's hosted space**: their Home, machines, AI apps, approvals, board, their own settings; only their own data (row-level security) | each signed-in customer | **partial**: the space exists, but `/` shows the marketing page and Cloud Admin is here too (POA&M 55, 56) |
 | `auth.devagotchi.com` | sign in, sign up, the AI-app approval screen, account security | anyone signing in | **partial**: `/` shows the marketing page instead of sending to sign-in (POA&M 56) |
