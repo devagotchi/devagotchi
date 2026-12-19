@@ -40,7 +40,7 @@ self-managed, GitLab.com, professional services; Grafana: OSS, Cloud, Enterprise
 
 | | Solo founder (self-hosted core) | devagotchi.com (hosted) | Managed, or an expert |
 |---|---|---|---|
-| What it is | the Desktop Commander competitor on the founder's own server: their machines, AI apps, documents, board, phone | the same product run by Devagotchi: a free space for anyone, paid tiers, a dedicated hub as a paid option (ADR 0003) | Devagotchi runs the founder's own instance on infrastructure they name, or an expert helps them run theirs |
+| What it is | the more limited release, on the founder's own server: one owner and the people they add; their machines, AI apps, documents, board, phone; Postgres, ClickHouse optional | the same product run by Devagotchi: a free space for anyone, paid tiers, a dedicated hub as a paid option (ADR 0003) | Devagotchi runs the founder's own instance on infrastructure they name, or an expert helps them run theirs |
 | Who installs it | the founder: one line on a fresh VM (`install.sh`) | Devagotchi, on the service's servers (`--tenancy multi`) | Devagotchi, from the operations panel or by hand |
 | Who runs it | its owner: whoever claims it with the setup link the install prints, then their own account; no built-in account | whoever claims it with its setup link runs the service; email operators named at install join once verified | the customer owns it; Devagotchi's access is granted by them, timed and audited (ADR 0003, decision 5) |
 | Their panel | the app, and its Settings, grouped by domain (ui.md U21) | the operations panel on `ops.` (Cloud Admin) apart from the customers' `app.` (docs/platform.md, "The addresses") | the operations panel, per instance |

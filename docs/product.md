@@ -9,6 +9,59 @@ another document says something different, this page holds and the other documen
 The product statement below is the operator's, given on 2026-11-18. The status table was
 checked against the code and tests at `main` 2b3feec.
 
+## The operator's intent, 2026-12-19
+
+In the operator's words, each stated as the industry states it, with where it stands (checked
+2026-12-19) and the [POA&M](../.ai/dev/plans/poam.md) item that delivers it. This section holds
+over any other document that says otherwise.
+
+1. **Two releases to stand on.** "the solo/founder where they get postgres and optional clickhouse
+   … then we have the commercial built version". *Open core*: a **self-managed** release, the more
+   limited one (one owner and the people they add, on their own server: Postgres, ClickHouse
+   optional), and the **SaaS** release, devagotchi.com, the official branded product with every
+   feature. *Stands:* both run from one core; ClickHouse is always installed today (66).
+2. **devagotchi.com is the server we work on, and it becomes production.** "I do not need preview
+   … i am working on the same server that will eventually become the production". *One
+   environment, promoted in place*: a VM runs Postgres, and that Postgres runs Devagotchi for every
+   customer. No separate preview server. *Stands:* running on 23.156.136.173; its addresses were
+   changed today by a preview install line (57).
+3. **Each customer gets a truly tailored hub.** "users get the experience of a truly tailored
+   hub". *Multi-tenant SaaS, pooled*: each customer a tenant in the shared Postgres, kept apart by
+   row-level security, that feels like their own hub: their space, their address, their settings.
+   *Stands:* the spaces are built; their own address is 44; the space's screens are 50 to 54.
+4. **Thresholds that move a customer before they outgrow the shared database, and tiers that
+   pay for the move.** "by the time i need to move them from maybe a shared postgres instance to
+   their own dedicated vm or instance, their payment tier will align". *Pool and silo tenancy*
+   (as AWS's SaaS guidance names them; ADR 0003): every tenant measured (machines, calls, storage,
+   database load); thresholds named per placement; Cloud Admin shows who is near one; the tier
+   that crosses it is the one that pays for a dedicated cell or VM; the move keeps their address.
+   *Stands:* plans and their limits exist; nothing measures a tenant against a threshold (63);
+   the move is 67.
+5. **Stats from every self-managed install.** "I need to be able to get stats on deployed instances
+   that are self-managed". *Product telemetry from self-managed installs*: each install sends one
+   anonymous report a day (counts, build, OS, outcome codes; never content) to devagotchi.com,
+   which shows installs, versions and activity. *Stands:* sending and receiving are built
+   (`ops/telemetry`, `telemetry_received`); no screen shows what was received (62).
+6. **Measurements behind enforced roles.** "a product that has RBAC enforced UI that I can have
+   for measurements". *RBAC*: every measurement screen and its endpoint checks a permission
+   (`insights:read`, `customers:read` …), in Rust and in Postgres. *Stands:* the permission
+   model is built; the measurement screens check "is staff", not a permission (64, then 31).
+7. **AgenticFF is AgentHub.** "agenthub and agenticFF where the same thing". One product, renamed
+   on 2026-11-29: the board and the factory flow, and what the Go agent-hub had (the AI gateway,
+   Studio) is AgenticFF's to absorb, not a second product (commercial-launch 10.4).
+8. **Honest and aligned.** "its not even representing the actual landing page at all nothing is
+   honest anymore or aligned". *One source of truth for claims*: the landing page says only what
+   the product does (anything else marked as coming), and the app looks like the landing page.
+   *Stands:* the landing page's step "Ask for your server" promises a server on request, which
+   nothing in this core does (the commercial site's claims are not yet checked one by one); the
+   app's screens do not share the landing page's look (65).
+9. **Friendly, organised screens.** One taxonomy, the same shape in every domain, drill-down, list
+   views (ui.md U21; 50 to 54).
+10. **The Desktop Commander competitor, with the phone as the assistant.** Tools including PDF,
+    plugins in the AI marketplaces, messages into a running AI session, the app on Android then
+    iPhone, and work kept moving from the phone while machines run (11 to 14, 18, 46, 58, 61).
+11. **A solo founder may ask an expert, or have their own instance managed** (59, 60).
+
 ## The product
 
 Devagotchi is the central point for a solo developer. It has four parts, joined by a hub

@@ -25,27 +25,27 @@ their detail; this file decides **the order and when an item is done**.
 
 ## The preview server
 
-devagotchi.com itself (the operator, 2026-12-19): the VM on the operator's bare-metal server in the
-datacenter, on the commercial image that follows `main` (a push to core moves the commercial
-repository's pin, which builds its image, which the server pulls within five minutes). It is the
-acceptance environment for every sprint, and grows into the service. Until staging exists (item 40)
-it is also where customers would be, so nothing is pointed at it for them before then. The
-operator's Forgejo (on platinum) is theirs to use for the builds it pulls (item 04).
+devagotchi.com itself (the operator, 2026-12-19: "i am working on the same server that will
+eventually become the production"): the VM on the operator's bare-metal server in the datacenter,
+on the commercial image that follows `main` (a push to core moves the commercial repository's pin,
+which builds its image, which the server pulls within five minutes). It is where every sprint is
+accepted, and it becomes production in place. There is no separate preview server. The operator's
+Forgejo (on platinum) is theirs to use for the builds it pulls (item 04).
 
 ## Sprints
 
 | Sprint | Goal | Items | Exit, checked on the preview server | Dates |
 |---|---|---|---|---|
-| 0 | **The commercial server as it should stand: its addresses, its panel, and every push on it** | 01 to 05, 55 to 57 | on devagotchi.com: the operations panel answers on the public IP and its port with Cloud Admin alone; `app.` is the customer's space; each host answers its own part; `devagotchi server status` on the server; a push there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
-| 1 | **One shape for every screen, then set it up from its screens** | 50 to 54, then 06 to 10 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
+| 0 | **The commercial server as it should stand: its addresses, its panel, and every push on it** | 01 to 05, 55 to 57, 65 | on devagotchi.com: the operations panel answers on the public IP and its port with Cloud Admin alone; `app.` is the customer's space; each host answers its own part; `devagotchi server status` on the server; a push there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
+| 1 | **One shape for every screen, then set it up from its screens, then measure it** | 50 to 54, then 06 to 10, 62 to 64 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
 | 2 | **The phone as the assistant** | 11 to 15, 58 | on the operator's phone: a push arrives, kinds switched off stay quiet, an approval answered "always in this project" is not asked again, full access per project ends by itself | 2027-01-01 to 01-08 |
 | 3 | **Their AI works everywhere: updates, every client, every OS** | 16 to 18, 61 | a new build shows "what changed" in the app, and the operator's AI says it in chat; Claude Code, Codex, Grok Build and ChatGPT each signed in to the preview server | 01-09 to 01-16 |
-| 4 | **A server anyone can run** | 19 to 24 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
+| 4 | **A server anyone can run** | 19 to 24, 66 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
 | 5 | **Every screen, every state** | 25 to 30 | the settings and actions ratchets at zero for what a person does; WCAG 2.2 AA in CI; writes queued offline | 01-25 to 02-01 |
 | 6 | **Who may do what** | 31 to 35 | permissions checked at every call; roles granted from a screen; privileged actions ask for a fresh passkey | 02-02 to 02-09 |
 | 7 | **See it running** | 36 to 40 | traces and errors in the backend; a status page; an alert on the operator's phone from a test outage; flags | 02-10 to 02-17 |
 | 8 | **Sell it** | 41 to 45, 59 | a test-mode purchase; terms linked from sign-up; a person exports and deletes their data; a customer on their own domain | 02-18 to 02-25 |
-| 9 | **The work itself, everywhere** | 46 to 49, 60 | AgenticFF's board and approvals in the app and on the phone; a local view in an AI desktop client | 02-26 to 03-05 |
+| 9 | **The work itself, everywhere** | 46 to 49, 60, 67 | AgenticFF's board and approvals in the app and on the phone; a local view in an AI desktop client | 02-26 to 03-05 |
 
 Dates are the schedule as set on 2026-12-19; each change is written in the item's row, and a sprint's change in its own row.
 
@@ -113,11 +113,17 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 54 | Every list has one fixed view | bar 10 | Moderate | cards, table and timeline of the same rows, the view and filter in the address | 1 | 2027-01-03 | Open |
 | 55 | No operations panel of its own: Cloud Admin is served on `app.devagotchi.com`, the customers' address | the operator 2026-12-17, 2026-12-19; docs/platform.md "The addresses" | High | `ops.devagotchi.com` serves Cloud Admin alone and the customers' hosts never do (55a); its own sign-in with a host-only `__Host-` session cookie, staff on passkeys (55b); the edge may admit only the operator's networks. Corrected 2026-12-19 from "the public IP and a port of its own": no passkeys on an IP, no lasting certificate, a port hides nothing (docs/platform.md) | 0 | 12-23 | Active |
 | 56 | Every host answers `/` with the marketing page | docs/platform.md "The addresses" | High | `devagotchi.com` the site; `app.` the customer's Home, or sign-in; `auth.` sign-in; `mcp.` and `api.` a page saying what the address is for, with a link to the site | 0 | 12-23 | Active |
-| 57 | The preview server and the service are one server, so each push reaches customers untested, and a command meant for a new preview VM changed the live service's domain and dropped its hosts (seen 2026-12-19: every host answers every path, the hub names itself preview.devagotchi.com) | the operator 2026-12-19; bar 5 | High | now: the live server put back with its own flags (the operator, on the server). Before the first customer: a preview VM of its own (`preview.`, following `main`) running the solo founder's edition, as a founder installs it, beside the hosted service on releases only (`--channel release`), each build on the preview first (with item 40) | 0 | 12-23 | Active |
+| 57 | The live service's addresses were changed by a preview install line on 2026-12-19: every host answers every path and the hub names itself preview.devagotchi.com | the operator 2026-12-19; seen from outside | High | the live server put back with its own flags by the operator (no data lost); a separate preview server is not wanted: devagotchi.com is where work happens and it becomes production (docs/product.md, intent 2) | 0 | 12-23 | Waits: the operator's `.env` lines |
 | 58 | The person's running AI is told nothing while it works: an approval answered, a note left or a machine finishing reaches the phone but not the AI session (the operator 2026-12-19: "channels for the AI") | the operator 2026-12-19; sessions-and-events E4; plugins G4 | High | the hub sends an MCP notification on the account's open sessions for the kinds the person allows, and the plugin brings it into the session where the client takes pushed messages (Claude Code's channels); `events_since` catches up a session that was away | 2 | 01-08 | Open |
 | 59 | A solo founder has no way to reach an expert, or to hand their instance to a managed service, from their own app | the operator 2026-12-19; .ai/docs/editions.md | Moderate | "Talk to an expert" in the self-hosted app: what they need, sent with their consent to devagotchi.com's support (a ticket on the operator's board, commercial-launch 9.6); the managed and expert offers on devagotchi.com | 8 | 02-25 | Open |
 | 60 | A managed instance is set up by hand | cloud-edition (managed hosting); ADR 0003 | Moderate | the operations panel makes, updates, backs up and restores an instance on infrastructure the customer names, each step audited | 9 | 03-05 | Open |
 | 61 | The Desktop Commander promise is proven on Windows only (2026-12-12) | commercial-launch 6.1, 6.2; docs/parity/desktop-commander.md | High | every tool's counterpart called through mcp.devagotchi.com on Linux and macOS machines; a non-technical walkthrough recorded, each rough edge an item | 3 | 01-16 | Open |
+| 62 | Self-managed installs report to devagotchi.com, but no screen shows what they report | docs/product.md intent 5 | High | Cloud Admin → Installs: how many installs, on which build, OS and processor, active in the last day, week and month, from `telemetry_received`; nothing personal ever shown | 1 | 2027-01-03 | Open |
+| 63 | Nothing measures a tenant against the point where it should leave the shared database | docs/product.md intent 4; ADR 0003 | High | each tenant's machines, calls, storage and database load measured daily; thresholds named per placement in the service's settings; Cloud Admin → Customers shows who is near one, and the tier that pays for the move | 1 | 2027-01-03 | Open |
+| 64 | The measurement screens check "is staff", not a permission | docs/product.md intent 6 | High | Insights, Installs, Customers and Revenue and their endpoints check their permissions (`insights:read`, `customers:read`, `billing:read`), in Rust and Postgres; a screen a role may not see is not in its navigation | 1 | 2027-01-03 | Open |
+| 65 | The landing page promises what the product does not do, and the app does not look like it | docs/product.md intent 8 | High | every claim on devagotchi.com checked against the product, each one not true marked "coming" or removed; the app's screens take the landing page's look | 0 | 12-23 | Open |
+| 66 | ClickHouse is always installed on a self-managed server | docs/product.md intent 1 | Moderate | `install.sh --analytics off` installs no ClickHouse; the hub runs without it | 4 | 01-24 | Open |
+| 67 | A customer cannot be moved from the shared database to a dedicated cell or VM | docs/product.md intent 4; ADR 0003 C2c | Moderate | the operations panel exports a tenant and imports it into its new placement; its address does not change | 9 | 03-05 | Open |
 
 ## Sprint 0, in detail
 

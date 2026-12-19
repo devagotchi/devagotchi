@@ -141,4 +141,4 @@ AgenticFF's board is only the hub's server-drawn pages.
 | 10.1 | devagotchi-cloud `commercial/action-history`: item 4.2. | Merged or replaced. |
 | 10.2 | #419 (CI on the va runners): folded into main or closed. | No open PR left. |
 | 10.3 | Dependabot, monthly, one PR per ecosystem. | Each merged when its check passes. |
-| 10.4 | What exists only in the Go agent-hub (the AI gateway, Studio): kept, absorbed or dropped. | Decided by the operator. |
+| 10.4 | AgenticFF is AgentHub, renamed on 2026-11-29 (the operator, 2026-12-19: "agenthub and agenticFF where the same thing"): what exists only in the Go agent-hub (the AI gateway, Studio) is AgenticFF's to absorb, not a second product. | Absorbed into AgenticFF, or dropped by the operator. |
