@@ -242,7 +242,9 @@ fn a_hosted_hub_and_its_operators_come_from_the_config_or_the_environment() {
     hosted["tenancy"] = serde_json::json!({ "mode": "multi", "unsecured": { "machines": 1 } });
     hosted["operators"] = serde_json::json!(["email:ops@example.com"]);
     let config = parse(&hosted).unwrap();
-    assert!(config.multi_tenant() && !config.claim_allowed());
+    // Operators named at deploy leave the claim open: an email operator counts only once
+    // verified, which a fresh server cannot do yet.
+    assert!(config.multi_tenant() && config.claim_allowed());
     // A hosted hub nobody is set to run is claimed in the browser; its owner runs it.
     let mut unrun = hub();
     unrun["tenancy"] = serde_json::json!({ "mode": "multi" });
@@ -268,10 +270,10 @@ fn a_hosted_hub_and_its_operators_come_from_the_config_or_the_environment() {
         wrong.message
     );
 
-    // A one-owner hub with operators set at deploy is not claimed either.
+    // A one-owner hub with operators set at deploy is still claimed with its setup code.
     let mut operated = hub();
     operated["operators"] = serde_json::json!(["nomen:395290028818825218"]);
-    assert!(!parse(&operated).unwrap().claim_allowed());
+    assert!(parse(&operated).unwrap().claim_allowed());
 
     // A hosted hub needs the hub's own accounts, has no configured owner, and takes only
     // operator entries it can match.

@@ -42,25 +42,15 @@ pub const DEFAULT_NAME: &str = "Owner";
 const CODE_BYTES: usize = 15;
 const CODE_CHARS: usize = CODE_BYTES * 8 / 5;
 
-/// What a claim made: the owner, the one-time link for the owner's own sign-in, and the built-in
-/// account's id with its recovery codes, shown once, when this claim made it (`builtin`,
-/// `recovery`).
+/// What a claim made: the owner, and the one-time link for the owner's own sign-in.
 pub struct Claimed {
     pub owner: Account,
     pub link: String,
-    pub builtin: Option<String>,
-    pub recovery_codes: Vec<String>,
 }
 
 impl std::fmt::Debug for Claimed {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "Claimed({}, link <redacted>, built-in {:?}, {} recovery codes <redacted>)",
-            self.owner.id,
-            self.builtin,
-            self.recovery_codes.len()
-        )
+        write!(f, "Claimed({}, link <redacted>)", self.owner.id)
     }
 }
 
@@ -82,7 +72,7 @@ fn encode(random: [u8; CODE_BYTES]) -> String {
 }
 
 /// `random` in Crockford's base32, in groups of four: how every code a person reads back is
-/// written (claim codes, recovery codes).
+/// written (claim codes).
 pub(super) fn crockford(random: &[u8]) -> String {
     let mut plain = String::with_capacity(random.len() * 8 / 5 + 1);
     let (mut buffer, mut bits) = (0u32, 0u32);
@@ -197,29 +187,13 @@ impl Accounts {
 
     /// Claim the hub with the code it printed: the owner made if there is none yet, named
     /// `name` (an owner made without a passkey keeps theirs when it is `None`; a new one is
-    /// "Owner"), and a one-time owner link for the claimant's sign-in. With `builtin`, the
-    /// built-in account too, signed in by that password (a hosted hub's claim, `builtin.rs`),
-    /// unless the hub has one. `claimed` once the owner has any durable sign-in; `wrong_code`
-    /// for any code that is not the live one; `password_short` for a built-in password too
-    /// short. Whether the hub may be claimed at all (its config names no owner) is the caller's
-    /// to check.
-    pub async fn claim(
-        &self,
-        code: &str,
-        name: Option<&str>,
-        builtin: Option<&str>,
-    ) -> BridgeResult<Claimed> {
-        let builtin = match builtin {
-            Some(password) => {
-                self.checked(password)?;
-                Some(super::passwords::hash_of(password).await?)
-            }
-            None => None,
-        };
+    /// "Owner"), and a one-time owner link for the claimant's sign-in. `claimed` once the owner
+    /// has any durable sign-in; `wrong_code` for any code that is not the live one. Whether the
+    /// hub may be claimed at all (its config names no owner) is the caller's to check.
+    pub async fn claim(&self, code: &str, name: Option<&str>) -> BridgeResult<Claimed> {
         self.claim_at(
             code,
             name,
-            builtin.as_deref(),
             crate::machines::random::<16>(),
             crate::machines::random::<32>(),
             now_secs(),
@@ -231,7 +205,6 @@ impl Accounts {
         &self,
         code: &str,
         name: Option<&str>,
-        builtin_hash: Option<&str>,
         id_random: [u8; 16],
         link_random: [u8; 32],
         now: u64,
@@ -297,22 +270,9 @@ impl Accounts {
                 false,
             )
             .await?;
-            let builtin = match builtin_hash {
-                Some(hash) => self.make_builtin_in(connection, hash, now).await?,
-                None => None,
-            };
-            let recovery_codes = match &builtin {
-                Some(id) => {
-                    let home = super::tenants::home_in(connection).await?;
-                    self.issue_recovery_in(connection, id, &home, now).await?
-                }
-                None => Vec::new(),
-            };
             Ok(Claimed {
                 owner,
                 link: token.clone(),
-                builtin,
-                recovery_codes,
             })
         })?;
         Ok(claimed)

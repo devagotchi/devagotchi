@@ -14,8 +14,8 @@
 #   scripts/dev.sh --hosted   the hosted service, as devagotchi.com has it: open sign-up, Start for
 #                             free, Cloud Admin for its operator; its own database and state
 #   scripts/dev.sh --first-run  the hosted service as a fresh server first opens, on its IP address
-#                             and port with no domain: the operations panel's claim, the built-in
-#                             account, then the founder's own (commercial-launch 1.7); its own
+#                             and port with no domain: the claim, where the founder makes their own
+#                             owner account (ai-operated-deployment "First run"); its own
 #                             database and state, kept until you start over (it says how)
 #   --open                    open the page in the browser once it answers (the claim, when there is
 #                             one to make)
@@ -176,7 +176,7 @@ fi
 
 if $first_run; then
   page="$public_url"
-  echo "The operations panel: $public_url  (the built-in account signs in only there; hub log: ${dev#"$root/"}/hub.log)"
+  echo "The operations panel: $public_url  (hub log: ${dev#"$root/"}/hub.log)"
   echo "To start over: stop this, then rm -rf ${dev#"$root/"} and docker exec dvg-pg dropdb -U postgres $database"
 else
   page="http://app.$site:$page_port"

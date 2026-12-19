@@ -42,14 +42,14 @@ authenticator assurance levels (AAL).
 | AAL1 | Google, GitHub, any OpenID Connect provider | Met | `identity/web/providers.rs`; Microsoft, Apple, GitLab from the catalog: platform-foundations P5 |
 | AAL2 | A passkey (WebAuthn) | Met | `identity/accounts/passkey` |
 | AAL2 | An authenticator app (TOTP) as a second factor | Missing | to add to sign-in-and-sessions |
-| AAL2 | Recovery codes: single-use, stored hashed, shown once | Partial | the built-in account's, at the claim (`identity/accounts/recovery`); every account's from its Security page: to add |
+| AAL2 | Recovery codes: single-use, stored hashed, shown once | Missing | removed with the built-in account (2026-12-19); every account's from its Security page: to add |
 | AAL3 | Staff on a hardware-bound passkey, and step-up before privileged actions | Missing | commercial-launch 3.3 |
 
 | Practice | Stands | Shown by |
 |---|---|---|
 | Sessions a person can see and end | Met | sign-in-and-sessions S1 |
 | A fresh sign-in (10 minutes) before changing a password | Met | `FRESH_SECS`, `identity/accounts/sessions` |
-| A break-glass account for the operator, only on the server's own address | Partial | `identity/accounts/builtin`, not on main yet |
+| No default or built-in account: the person with the server makes their own on a one-time setup link; lost access is recovered on the server (`devagotchi hub owner`) | Met | `identity/accounts/claim`, `ai-operated-deployment.md` "First run" |
 | An organisation brings its own sign-in (SSO: OIDC, then SAML) | Missing | to add |
 | An organisation's people provisioned from its directory (SCIM) | Missing | to add, after SSO |
 

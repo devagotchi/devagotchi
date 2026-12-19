@@ -134,80 +134,11 @@
     await makePasskey(options);
   }
 
-  // The built-in account's recovery codes, shown this once: the page goes on only once the
-  // person says they have saved them (identity/accounts/recovery).
-  function showRecoveryCodes(codes) {
-    return new Promise((resolve) => {
-      const form = document.getElementById("claim-form");
-      const section = document.createElement("section");
-      section.id = "recovery-codes";
-      const heading = document.createElement("h2");
-      heading.textContent = "Save the built-in account's recovery codes";
-      heading.tabIndex = -1;
-      const about = document.createElement("p");
-      about.textContent =
-        "Each code signs the built-in account in once, at this server's own address, if its password is lost. " +
-        "They are shown only now: download them or copy them somewhere safe, away from this server.";
-      const list = document.createElement("ol");
-      for (const code of codes) {
-        const item = document.createElement("li");
-        const text = document.createElement("code");
-        text.textContent = code;
-        item.append(text);
-        list.append(item);
-      }
-      const file =
-        "Built-in account (admin): recovery codes\n" +
-        "Server: " + location.origin + "\n" +
-        "Made: " + new Date().toISOString() + "\n" +
-        "Each code works once. Keep this file away from the server.\n\n" +
-        codes.join("\n") + "\n";
-      const actions = document.createElement("p");
-      actions.className = "actions";
-      const download = document.createElement("a");
-      download.className = "button";
-      download.id = "recovery-download";
-      download.textContent = "Download";
-      download.download = "recovery-codes-" + location.hostname + ".txt";
-      download.href = URL.createObjectURL(new Blob([file], { type: "text/plain" }));
-      const copy = document.createElement("button");
-      copy.className = "button";
-      copy.type = "button";
-      copy.textContent = "Copy";
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(codes.join("\n"));
-          say("Copied.");
-        } catch (error) {
-          say("Copying is not allowed here; download them instead.");
-        }
-      });
-      actions.append(download, copy);
-      const saved = document.createElement("label");
-      const check = document.createElement("input");
-      check.type = "checkbox";
-      check.id = "recovery-saved";
-      saved.append(check, " I have saved them somewhere safe");
-      const go = document.createElement("button");
-      go.className = "button primary";
-      go.type = "button";
-      go.id = "recovery-continue";
-      go.textContent = "Continue to your own account";
-      go.disabled = true;
-      check.addEventListener("change", () => {
-        go.disabled = !check.checked;
-      });
-      go.addEventListener("click", () => resolve());
-      const next = document.createElement("p");
-      next.className = "actions";
-      next.append(go);
-      section.append(heading, about, list, actions, saved, next);
-      form.hidden = true;
-      form.after(section);
-      heading.focus();
-    });
-  }
-
+  // On a server's IP address (before it has a domain) a browser makes no passkey, so the claim
+  // offers the password path alone.
+  const onAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname) || location.hostname.startsWith("[");
+  const passkeyClaim = document.getElementById("passkey-claim");
+  if (onAddress && passkeyClaim) passkeyClaim.hidden = true;
   const claimPasswordButton = document.getElementById("claim-password");
   if (claimPasswordButton) {
     claimPasswordButton.disabled = false;
@@ -220,20 +151,7 @@
           throw new Error("Enter the claim code from the hub's log.");
         }
         const name = document.getElementById("claim-name").value.trim();
-        const body = { code, name: name || null };
-        // A hosted hub's claim sets the built-in account's password first.
-        const builtin = document.getElementById("claim-builtin");
-        if (builtin) {
-          if (!builtin.value) {
-            builtin.focus();
-            throw new Error("Choose the built-in account's password.");
-          }
-          body.builtin_password = builtin.value;
-        }
-        const answer = await post("/claim", body);
-        if (Array.isArray(answer.recovery_codes) && answer.recovery_codes.length > 0) {
-          await showRecoveryCodes(answer.recovery_codes);
-        }
+        const answer = await post("/claim", { code, name: name || null });
         location.assign("/owner/password#" + encodeURIComponent(answer.link));
       } catch (error) {
         say(error.message);

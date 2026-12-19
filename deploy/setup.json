@@ -43,17 +43,12 @@
       "class": "exposed",
       "from": "install",
       "line": "claim_url=",
-      "why": "Single-use, 24 hours, only its hash kept, spent within minutes by the operator setting the built-in account's password (.ai/dev/plans/ai-operated-deployment.md, A3)."
+      "why": "Single-use, 24 hours, only its hash kept, spent within minutes by the operator creating their own owner account (.ai/dev/plans/ai-operated-deployment.md, First run)."
     },
     {
-      "id": "builtin_password",
+      "id": "owner_account",
       "class": "page",
-      "prompt": "Set the built-in account's password on the claim page."
-    },
-    {
-      "id": "recovery_codes",
-      "class": "shown-once",
-      "prompt": "Save the recovery codes the claim page shows; they are not shown again."
+      "prompt": "Create your owner account on the claim page: a passkey, or an email and password. There is no built-in or default account."
     }
   ],
   "steps": [
@@ -92,8 +87,8 @@
     },
     {
       "id": "claim",
-      "needs": ["claim_url", "builtin_password", "recovery_codes"],
-      "do": "Give the operator the claim link; they set the built-in account's password, save its recovery codes, then make their own account."
+      "needs": ["claim_url", "owner_account"],
+      "do": "Give the operator the claim link; they create their own owner account on it and land in Cloud Admin. Lost access later: on the server, devagotchi hub owner prints a one-time link."
     },
     {
       "id": "providers",

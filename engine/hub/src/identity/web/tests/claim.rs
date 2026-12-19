@@ -6,6 +6,7 @@ use axum::http::header;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde_json::{Value, json};
 
+use super::passkey_world::world_hosted;
 use crate::identity::web::tests::passkeys::{World, b64, cookie, world, world_owned_by};
 
 impl World {
@@ -270,4 +271,33 @@ async fn a_hub_whose_config_names_its_owner_is_never_claimed() {
         world.accounts.owner().await.unwrap().is_none(),
         "nothing was made"
     );
+}
+
+/// A hosted hub is claimed as every hub is, as current self-hosted products do it
+/// (`ai-operated-deployment.md`, "First run"): one page, the setup code from the install, then
+/// the claimant's own account. No built-in or default account is offered or made, and whoever
+/// claims it runs the service.
+#[tokio::test]
+async fn a_hosted_hub_is_claimed_like_any_other_and_its_claimant_runs_it() {
+    let world = or_skip!(world_hosted());
+    let page = world.text("/claim", None).await;
+    assert!(page.contains("Claim your hub"), "{page}");
+    assert!(page.contains("id=\"claim-password\""), "{page}");
+    assert!(
+        !page.contains("claim-builtin"),
+        "no built-in account: {page}"
+    );
+
+    let code = world.printed().await;
+    let (session, account) = world.claim(&code, Some("Jesse")).await;
+    assert!(world.config.is_operator(&account), "the claimant runs it");
+    assert_eq!(
+        world.accounts.owner().await.unwrap().unwrap().id,
+        account,
+        "one owner, nobody else"
+    );
+    let me = world.text("/account", Some(&session)).await;
+    assert!(me.contains("Jesse"), "{me}");
+    // Claimed once: the page says there is nothing to claim.
+    assert_eq!(world.get("/claim", None).await.status(), 404);
 }

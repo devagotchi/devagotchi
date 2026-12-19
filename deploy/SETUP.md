@@ -18,9 +18,8 @@ program can follow; this file and that one say the same thing.
 3. **Show before you act.** A `derived` value (the DNS records, the installer's command line) is
    shown to the operator, with what it will do, before you use it.
 4. **The claim link is yours to pass on.** It is `exposed` by design: you hand it to the operator,
-   who spends it within minutes by setting the built-in account's password and making their own
-   account. It works once, for 24 hours, and the server keeps only its hash
-   (`.ai/dev/plans/ai-operated-deployment.md`, A3).
+   who spends it within minutes by creating their own owner account. It works once, for 24 hours,
+   and the server keeps only its hash (`.ai/dev/plans/ai-operated-deployment.md`, "First run").
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
 
 ## The inputs
@@ -34,8 +33,7 @@ program can follow; this file and that one say the same thing.
 | `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
 | `dns_records` | derived | From `domain` and `server`: A records for `domain`, `app.`, `auth.`, `mcp.` and `api.` under it, pointing at `server`, DNS only (not proxied). Show them; the operator adds them where the domain's DNS is answered, or connects that provider later in Cloud Admin → Settings → Providers. |
 | `claim_url` | exposed | Printed by the installer. Hand it to the operator. |
-| `builtin_password` | page | Typed by the operator on the claim page. |
-| `recovery_codes` | shown-once | Shown to the operator on the claim page, to download and keep elsewhere. Never ask for them. |
+| `owner_account` | page | The operator's own passkey, or email and password, made on the claim page. Never ask for either. |
 
 ## The steps
 
@@ -56,9 +54,10 @@ program can follow; this file and that one say the same thing.
    certificates for every host, a timer that follows each new image and rolls back an unhealthy
    one, and nightly backups. It ends by printing the claim link on a line of its own,
    `claim_url=<link>`.
-6. **Claim.** Give the operator the claim link. On it they set the built-in account's password,
-   save its recovery codes (shown once, to download or copy), then make their own account. You do
-   nothing on that page.
+6. **Claim.** Give the operator the claim link. On it they create their own owner account (a
+   passkey, or an email and password); there is no built-in or default account. You do nothing on
+   that page. If they lose access later, `devagotchi hub owner` on the server prints a one-time
+   link that gives the owner a new sign-in.
 7. **Providers.** Tell the operator where to connect the services the product runs on: Cloud
    Admin → Settings → Providers (DNS, email, text messages, sign-in, payments, telemetry). Each
    key is typed there by the operator and checked by its provider.

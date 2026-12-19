@@ -353,23 +353,11 @@ terms:
     where: [engine/hub/src/identity/accounts/sessions/mod.rs]
     also: [re-authentication, "confirm it's you", "sudo mode", reauth]
 
-  - term: recovery codes
-    plain: "a short list of one-use codes you save somewhere safe, to get back in if you lose your other way in"
-    means: "NIST look-up secrets: issued once over an authenticated session, stored only as hashes, each used once, a new set voids the old"
-    where: [.ai/dev/plans/ai-operated-deployment.md]
-    also: [backup codes, "account recovery", "lost my phone", "emergency codes"]
-
-  - term: break-glass account
-    plain: "the built-in admin account kept for emergencies, which signs in only at the server's own address"
-    means: "a local administrator independent of the operator's own identity and of outside providers; restricted to the operations panel and audited"
-    where: [engine/hub/src/identity/accounts/builtin/mod.rs]
-    also: [built-in account, admin account, "emergency access", "root account"]
-
   - term: claim
     plain: "the first visit to a new server, where the person who installed it makes it theirs"
-    means: "a one-time, short-lived bootstrap code (only its hash kept) that the first credentials replace; exposed to the installing AI by design"
+    means: "a one-time setup code from the install (only its hash kept) that lets the person with the server make their own owner account; no built-in or default account, as Portainer's setup token and Jenkins' initial password; exposed to the installing AI by design"
     where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/dev/plans/ai-operated-deployment.md]
-    also: [bootstrap, "first run", "initial setup", "setup code", onboarding]
+    also: [bootstrap, "first run", "initial setup", "setup code", "setup token", onboarding, "initial admin", "built-in account", "default password"]
 
   - term: SSO
     plain: "signing in with an account you already have somewhere else, like your company's Google or Microsoft account"

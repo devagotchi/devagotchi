@@ -1,4 +1,4 @@
-//! A hosted hub's accounts end to end: its founder claims it until it is run, never a customer;
+//! A hosted hub's accounts end to end: its founder claims it with the setup code, never a customer;
 //! a terminal signs in to a new account with one approve, and an account adds machines only up
 //! to its quota.
 
@@ -8,15 +8,18 @@ use serde_json::{Value, json};
 use super::hosted::hosted_with;
 use super::tenants::{Hosted, Person, hosted, refused, set_cookie};
 
+/// An operator named by email at install counts only once that address is verified, which a
+/// fresh server without email delivery cannot do: so the claim stays open for whoever has the
+/// setup code, or nobody could run the new server (ai-operated-deployment "First run" 3).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_hosted_hub_its_operators_run_offers_no_claim() {
+async fn a_hosted_hub_with_an_operator_named_by_email_is_still_claimed_with_its_setup_code() {
     let hub = or_skip!(hosted_with(
         None,
         |_, _| json!({ "operators": ["email:operator@devagotchi.test"] })
     ));
     let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
-    assert_eq!(status, 404);
-    assert!(page.contains("Nothing to claim here"), "{page}");
+    assert_eq!(status, 200);
+    assert!(page.contains("Claim your hub"), "{page}");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -28,22 +31,19 @@ async fn a_hosted_hub_nobody_runs_offers_its_founder_the_claim_and_says_so_every
         page.contains("Get started") && !page.contains("Claim this hub"),
         "{page}"
     );
-    // Nobody is set to run it, so its founder claims it with the code from its log, as its
-    // operations panel: the built-in account's password first (commercial-launch 1.7).
+    // Nobody is set to run it, so its founder claims it with the setup code, on the same page
+    // as any hub: their own account, no built-in one (ai-operated-deployment "First run").
     let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
     assert_eq!(status, 200);
     assert!(
-        page.contains("Claim your operations panel") && page.contains("id=\"claim-builtin\""),
+        page.contains("Claim your hub") && !page.contains("claim-builtin"),
         "{page}"
     );
     let refused = hub
         .http
         .post(format!("{}/claim", hub.url))
         .header(header::ORIGIN, &hub.url)
-        .json(&json!({
-            "code": "0000-0000-0000-0000-0000-0000",
-            "builtin_password": "correct horse battery"
-        }))
+        .json(&json!({ "code": "0000-0000-0000-0000-0000-0000" }))
         .send()
         .await
         .unwrap();

@@ -460,13 +460,16 @@ impl HubConfig {
         crate::tenancy::model::Hosting::new(self.tenancy.multi(), self.analytics.enabled)
     }
 
-    /// Whether a new hub may be claimed from the browser with the code in its log (16c): a hub
-    /// whose config names neither its owner nor its operators. A hosted hub too (operator,
-    /// 2026-12-12: "the commercial version needs to be properly built so that it can be claimed
-    /// via the UI itself"): its owner runs it (`Hosting::is_operator`). An owner or operators
-    /// set at deploy have decided who that is.
+    /// Whether a new hub may be claimed from the browser with the setup code the install printed
+    /// (16c): a hub whose config names no owner, hosted or not (operator, 2026-12-12: "the
+    /// commercial version needs to be properly built so that it can be claimed via the UI
+    /// itself"); whoever claims it owns and runs it (`Hosting::is_operator`). Operators named at
+    /// deploy do not close the claim (operator, 2026-12-19): an `email:` operator counts only
+    /// once that address is verified, which needs the email delivery a fresh server does not
+    /// have yet, so closing the claim on it left a new server with nobody able to run it. The
+    /// setup code still keeps strangers out (`ai-operated-deployment.md`, "First run").
     pub fn claim_allowed(&self) -> bool {
-        self.operators.is_empty() && self.owner.is_none()
+        self.owner.is_none()
     }
 }
 

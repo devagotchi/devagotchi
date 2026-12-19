@@ -13,7 +13,6 @@
 mod account;
 pub mod agents;
 pub mod api_keys;
-pub mod builtin;
 mod catalog;
 mod challenges;
 pub mod claim;
@@ -30,7 +29,6 @@ mod passwords;
 pub mod people;
 pub mod profile;
 pub mod receipts;
-pub mod recovery;
 pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;

@@ -106,7 +106,7 @@ pub fn page(
 <label>{email} <input type=\"{kind}\" name=\"email\" required autocomplete=\"{id}\" maxlength=\"254\"></label>\
 <label>{password} <input type=\"password\" name=\"password\" required autocomplete=\"{complete}\"></label>\
 <p class=\"actions\"><button class=\"button primary\" type=\"submit\">{submit}</button></p></form>\
-{forgot}{recovery}",
+{forgot}",
         title = e(match tab {
             Tab::In => &words.title,
             Tab::Up => &words.tab_up,
@@ -137,12 +137,6 @@ pub fn page(
             )
         } else {
             String::new()
-        },
-        // On the operations panel, where the built-in account's recovery codes work.
-        recovery = if hub.config().panel_url().is_some() {
-            "<p><a href=\"/auth/recovery\">Use a recovery code</a></p>"
-        } else {
-            ""
         },
     );
     let heading = match tab {
@@ -252,21 +246,6 @@ async fn answer(
         }
     };
     let words = hub.site().messages.sign_in.clone();
-    // The built-in account signs in only on the operations panel's own address
-    // (`identity/accounts/builtin`): a right password anywhere else is refused, saying where.
-    let done = match done {
-        Ok(account) => match hub.accounts().is_builtin(&account.id).await {
-            Ok(true) if !state.hub.config.on_panel(&request_host(&headers)) => {
-                Err(devagotchi_contracts::BridgeError::new(
-                    "panel_only",
-                    "The built-in account signs in only at the operations panel, this server's own address.",
-                ))
-            }
-            Ok(_) => Ok(account),
-            Err(error) => Err(error),
-        },
-        Err(error) => Err(error),
-    };
     let (status, notice) = match done {
         Ok(account) => {
             let current = hub.who(&headers).await.ok().flatten();
@@ -290,7 +269,7 @@ async fn answer(
                     .replace("{n}", &state.hub.config.live().password_min.to_string()),
             ),
             "password_wrong" | "invalid_email" => (StatusCode::BAD_REQUEST, words.wrong),
-            "account_disabled" | "panel_only" => (StatusCode::FORBIDDEN, error.message),
+            "account_disabled" => (StatusCode::FORBIDDEN, error.message),
             _ => {
                 return {
                     eprintln!("devagotchi-hub: account store: {}", error.message);
@@ -405,13 +384,4 @@ async fn forgot_sent(
         StatusCode::OK => pages::message(StatusCode::OK, &words.forgot, &words.reset_sent, None),
         _ => sent,
     }
-}
-
-/// The `Host` a request named, as the browser wrote it (with any port).
-pub(super) fn request_host(headers: &HeaderMap) -> String {
-    headers
-        .get(axum::http::header::HOST)
-        .and_then(|host| host.to_str().ok())
-        .unwrap_or_default()
-        .to_string()
 }

@@ -261,7 +261,7 @@ async fn the_owner_link_can_set_a_local_password_without_a_passkey_or_external_p
     assert_eq!(
         world
             .accounts
-            .claim(&claim_code.code, None, None)
+            .claim(&claim_code.code, None)
             .await
             .unwrap_err()
             .code,

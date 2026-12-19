@@ -41,7 +41,6 @@ async fn claim(accounts: &Accounts, code: &str, now: u64) -> BridgeResult<(Accou
         .claim_at(
             code,
             Some("Jesse"),
-            None,
             [7; 16],
             crate::machines::random::<32>(),
             now,
@@ -148,14 +147,7 @@ async fn the_code_claims_the_hub_until_the_owner_has_a_sign_in() {
             link: second,
             ..
         } = accounts
-            .claim_at(
-                &printed.code,
-                Some("  J.  "),
-                None,
-                [8; 16],
-                [9; 32],
-                NOW + 60,
-            )
+            .claim_at(&printed.code, Some("  J.  "), [8; 16], [9; 32], NOW + 60)
             .await
             .unwrap();
         assert_eq!(
@@ -246,7 +238,7 @@ async fn an_owner_made_on_the_host_without_a_passkey_is_claimed_as_is() {
         let made = accounts.ensure_owner(None, "Jesse", [5; 16]).await.unwrap();
         let code = issue(&accounts, 1, NOW).await.code;
         let Claimed { owner, .. } = accounts
-            .claim_at(&code, None, None, [7; 16], [1; 32], NOW)
+            .claim_at(&code, None, [7; 16], [1; 32], NOW)
             .await
             .unwrap();
         assert_eq!((&owner.id, owner.name.as_str()), (&made.id, "Jesse"));
@@ -258,7 +250,7 @@ async fn an_owner_made_on_the_host_without_a_passkey_is_claimed_as_is() {
         // A claim with no name makes the owner "Owner".
         let code = issue(&accounts, 1, NOW).await.code;
         let Claimed { owner, .. } = accounts
-            .claim_at(&code, None, None, [7; 16], [1; 32], NOW)
+            .claim_at(&code, None, [7; 16], [1; 32], NOW)
             .await
             .unwrap();
         assert_eq!(owner.name, DEFAULT_NAME);
@@ -271,7 +263,7 @@ async fn names_are_checked_before_anything_changes() {
         let code = issue(&accounts, 1, NOW).await.code;
         for bad in ["", "   ", "a\nb", &"x".repeat(65), &"名".repeat(65)] {
             let refused = accounts
-                .claim_at(&code, Some(bad), None, [7; 16], [1; 32], NOW)
+                .claim_at(&code, Some(bad), [7; 16], [1; 32], NOW)
                 .await
                 .unwrap_err();
             assert_eq!(refused.code, "invalid_account", "{bad:?}");
@@ -280,7 +272,7 @@ async fn names_are_checked_before_anything_changes() {
         // A name is counted in characters, not bytes.
         let long = "名".repeat(64);
         let Claimed { owner, .. } = accounts
-            .claim_at(&code, Some(&long), None, [7; 16], [1; 32], NOW)
+            .claim_at(&code, Some(&long), [7; 16], [1; 32], NOW)
             .await
             .unwrap();
         assert_eq!(owner.name, long);

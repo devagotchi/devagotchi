@@ -134,7 +134,7 @@ pub(crate) fn parse_claim_link(args: Vec<OsString>) -> BridgeResult<Command> {
 /// `hub claim-link`: a new claim link, `{auth}/claim#CODE`, with when it stops working, while the
 /// hub is unclaimed; `None` once it is claimed. Issuing one replaces the code the hub printed
 /// at start and any earlier link, and is on the audit chain (that one was issued, never the
-/// code). Refused on a hub without its own accounts, and on one whose config names who runs it.
+/// code). Refused on a hub without its own accounts, and on one whose config names its owner.
 pub(crate) fn claim_link(
     state: &std::path::Path,
     config: &crate::config::HubConfig,
@@ -148,7 +148,7 @@ pub(crate) fn claim_link(
     if !config.claim_allowed() {
         return Err(BridgeError::new(
             "invalid_cli",
-            "this hub's config names who runs it (owner or operators), so it is not claimed in a browser: devagotchi hub owner, or role-link on a hosted hub, gives them their link",
+            "this hub's config names its owner, so it is not claimed in a browser: devagotchi hub owner gives them their link",
         ));
     }
     let runtime = tokio::runtime::Builder::new_current_thread()
