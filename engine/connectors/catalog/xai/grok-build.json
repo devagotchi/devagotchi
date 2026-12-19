@@ -1,0 +1,56 @@
+{
+  "schema": "devagotchi.connector/v1",
+  "id": "grok-build",
+  "name": "Grok Build",
+  "vendor": "xai",
+  "surface": "cli",
+  "remote_mcp": true,
+  "transports": [
+    "streamable-http",
+    "stdio"
+  ],
+  "auth": {
+    "oauth": true,
+    "dynamic_client_registration": null,
+    "bearer_header": true
+  },
+  "install": {
+    "kind": "cli-command",
+    "command": "grok mcp add {name} {url}",
+    "config_path": {
+      "macos": "~/.grok/config.toml",
+      "linux": "~/.grok/config.toml",
+      "windows": "~/.grok/config.toml"
+    },
+    "project_config_path": ".grok/config.toml (grok mcp add --scope project)",
+    "format": "toml",
+    "snippet": "[mcp_servers.{name}]\nurl = \"{url}\"",
+    "ui_steps": [
+      "OAuth: grok mcp login {name}, which opens the browser",
+      "grok mcp doctor {name} says whether it is reachable and signed in"
+    ]
+  },
+  "plugin": {
+    "steps": [
+      "grok plugin marketplace add devagotchi/devagotchi",
+      "grok plugin install devagotchi@devagotchi --trust",
+      "grok mcp add {name} {url}",
+      "grok mcp login {name}"
+    ]
+  },
+  "instructions_file": null,
+  "hooks": true,
+  "plan_limits": null,
+  "aliases": [
+    "grok-build"
+  ],
+  "verification": {
+    "level": "docs",
+    "on": "2026-12-18",
+    "docs": [
+      "https://docs.grok.com/build/features/skills-plugins-marketplaces.md"
+    ],
+    "test": null,
+    "gaps": "The docs page says Grok reads Claude Code marketplaces, plugins, skills and MCPs, and gives plugin hooks GROK_PLUGIN_ROOT; it documents no grok mcp command (docs.grok.com/build/features/mcp.md answered 404 on 2026-12-18). The commands, the config file and its TOML are from grok 1.0.100 itself on 2026-12-18: its --help, and grok mcp add run in a throwaway home (it also takes --url). The marketplace add, the plugin install and the hosted hub's sign-in prompt were run in a throwaway home on 2026-12-11 (plugins/README.md). The plugin's own connector is not used: Grok cannot ask for the hub, so the hub is added with grok mcp add. DCR not stated."
+  }
+}

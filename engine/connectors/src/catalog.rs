@@ -61,6 +61,10 @@ pub(super) const FILES: &[(&str, &str)] = &[
         "openrouter/openrouter.json",
         include_str!("../catalog/openrouter/openrouter.json"),
     ),
+    (
+        "xai/grok-build.json",
+        include_str!("../catalog/xai/grok-build.json"),
+    ),
     ("xai/grok.json", include_str!("../catalog/xai/grok.json")),
     ("zed/zed.json", include_str!("../catalog/zed/zed.json")),
 ];

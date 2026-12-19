@@ -11,9 +11,24 @@ Your boards, notes and approvals live on your hub, so every client you install t
 the same board.
 
 **Hosted or self-hosted.** The plugin names no hub until you choose one. Hosted connects to
-`https://mcp.devagotchi.com` (your account is at `https://app.devagotchi.com`): a free account, signed in with Google or email. Self-hosted is
-your own hub's address; add a port only if it is not the default (443). Ask your AI to
-"connect Devagotchi" and its **connect** skill walks you through it.
+`https://mcp.devagotchi.com` (your account is at `https://app.devagotchi.com`): a free account,
+signed in with Google or email. Self-hosted is your own hub's address; add a port only if it is
+not the default (443). Ask your AI to "connect Devagotchi" and its **connect** skill walks you
+through it.
+
+**Your hub's MCP address** is what every client connects to. A hub states it at
+`/.well-known/devagotchi.json` (`mcp`): `mcp.<your domain>/mcp` when it has hosts of its own,
+else `<your hub>/mcp`. Its **Connect** page (`/connect`) shows each client below with that address
+already filled in, from the client catalog (`engine/connectors/catalog/`).
+
+| Client | What to install | Section |
+|---|---|---|
+| Claude Code | the plugins (connector and skills; hooks) | [Claude Code](#claude-code) |
+| Codex | the `devagotchi` plugin (skills), then the connector | [Codex](#codex) |
+| Grok Build | the plugins from this marketplace (skills, hooks), then the connector | [Grok Build](#grok-build) |
+| ChatGPT | a custom MCP server, no plugin | [ChatGPT](#chatgpt) |
+| Claude Desktop, claude.ai | a custom connector, no plugin | [Claude Desktop and claude.ai](#claude-desktop-and-claudeai) |
+| Meta Muse | a custom connector, no plugin | [Meta Muse](#meta-muse) |
 
 ## Claude Code
 
@@ -63,10 +78,25 @@ or ask Grok to "connect Devagotchi". `grok mcp doctor devagotchi` checks it. Che
 installed, and the hosted hub answered with its sign-in (`grok mcp doctor`); signing in is the
 person's, in their browser.
 
+## ChatGPT
+
+ChatGPT takes your hub as a custom MCP server; there is no plugin of ours to install. Add a
+custom MCP server, choose a public endpoint, paste your hub's MCP address
+(`https://mcp.devagotchi.com/mcp` for hosted), keep OAuth as its authentication, and sign in when
+ChatGPT asks. Your hub's **Connect** page lists ChatGPT's own steps with the address filled in.
+Read from OpenAI's documentation (`openai/chatgpt.json`); not yet checked in a real ChatGPT
+session.
+
+## Claude Desktop and claude.ai
+
+Both take your hub as a custom connector: Customize, Connectors, **+ Add**, **Add custom
+connector**; enter a name and your hub's MCP address, then sign in. Read from Anthropic's
+documentation (`anthropic/claude-desktop.json`, `anthropic/claude-web.json`).
+
 ## Meta Muse
 
 Muse takes a remote MCP server as a custom connector: Settings, Connectors, **Add custom
-connector**, paste `<your hub>/mcp`, and sign in. It has no plugin of its own here; the hub's
+connector**, paste your hub's MCP address, and sign in. It has no plugin of its own here; the hub's
 OAuth is what Muse uses. Not yet checked in a real Muse session (Muse is US and Canada only).
 
 ## For maintainers
