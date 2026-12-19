@@ -4,6 +4,9 @@ The operator, 2026-12-19: "get your POA&M, and then your sprints for each of the
 stop moving forward until you have it fully implemented and I can start having a VM do pulls we
 develop like a true solo dev would setup to see their work evolve into something they can deliver".
 
+**The hosted service, devagotchi.com, is the priority** (the operator, 2026-12-19); the solo founder's
+release is important and follows from the same core. Sprints are ordered by it.
+
 A POA&M (NIST SP 800-37; the form FedRAMP uses) lists each known weakness with what fixes it, its
 milestones, a scheduled completion date and its status, and keeps every change to a date. Its
 weaknesses here are the open lines of [the bar](../../../docs/commercial-bar.md) (Partial or
@@ -36,11 +39,11 @@ Forgejo (on platinum) is theirs to use for the builds it pulls (item 04).
 
 | Sprint | Goal | Items | Exit, checked on the preview server | Dates |
 |---|---|---|---|---|
-| 0 | **The commercial server as it should stand: its addresses, its panel, and every push on it** | 01 to 05, 55 to 57, 65 | on devagotchi.com: the operations panel answers on the public IP and its port with Cloud Admin alone; `app.` is the customer's space; each host answers its own part; `devagotchi server status` on the server; a push there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
+| 0 | **The commercial server as it should stand: its addresses, its panel, and every push on it** | 01, 02, 04, 05, 55 to 57, 65 | on devagotchi.com: the operations panel answers on the public IP and its port with Cloud Admin alone; `app.` is the customer's space; each host answers its own part; `devagotchi server status` on the server; a push there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
 | 1 | **One shape for every screen, then set it up from its screens, then measure it** | 50 to 54, 68, 78, then 06 to 10, 76, 77, 62 to 64 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
 | 2 | **The phone as the assistant** | 11 to 15, 58, 73 | on the operator's phone: a push arrives, kinds switched off stay quiet, an approval answered "always in this project" is not asked again, full access per project ends by itself | 2027-01-01 to 01-08 |
 | 3 | **Their AI works everywhere: updates, every client, every OS** | 16 to 18, 61 | a new build shows "what changed" in the app, and the operator's AI says it in chat; Claude Code, Codex, Grok Build and ChatGPT each signed in to the preview server | 01-09 to 01-16 |
-| 4 | **A server anyone can run** | 19 to 24, 66 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
+| 4 | **A server anyone can run** | 03, 19 to 24, 66 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
 | 5 | **Every screen, every state** | 25 to 30, 69, 72 | the settings and actions ratchets at zero for what a person does; WCAG 2.2 AA in CI; writes queued offline | 01-25 to 02-01 |
 | 6 | **Who may do what** | 31 to 35 | permissions checked at every call; roles granted from a screen; privileged actions ask for a fresh passkey | 02-02 to 02-09 |
 | 7 | **See it running** | 36 to 40, 70 | traces and errors in the backend; a status page; an alert on the operator's phone from a test outage; flags | 02-10 to 02-17 |
@@ -59,7 +62,7 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 |---|---|---|---|---|---|---|---|
 | 01 | The nightly full matrix has been red since 2026-12-16: `tests/passkey_browser.py` (before this work); this week's two regressions fixed in e1c08de7 | CI | High | each failure fixed at its cause; a by-hand full run and the next nightly green | 0 | 12-23 | Active: all three fixed (e1c08de7, fff154b4); the full run 50520262821 to read |
 | 02 | No command of the product's own on the server, and its names split (`/opt/devagotchi-hub`, units `devagotchi-hub-*`): today `docker compose exec -T hub devagotchi hub claim-link --state-dir … --config …` | bar 8 | High | `devagotchi server` verbs in the one binary (`status`, `logs`, `update`, `backup`, `claim-link`, `owner`), installed on the host by `install.sh`; everything under `/opt/devagotchi` and units `devagotchi-update`, `devagotchi-backup` (ai-operated-deployment S14) | 0 | 12-23 | Active |
-| 03 | No install without a domain: `install.sh` refuses to run without `--domain` | bar 8 | High | the server answers at `https://<IP>:<port>` with Caddy's own certificate, its fingerprint printed beside the setup link (S8) | 0 | 12-23 | Active |
+| 03 | No install without a domain: `install.sh` refuses to run without `--domain` | bar 8 | High | the server answers at `https://<IP>:<port>` with Caddy's own certificate, its fingerprint printed beside the setup link (S8) | 4 | 01-24 | Open: moved from Sprint 0 on 2026-12-19, as the hosted service is the priority and devagotchi.com has its domain |
 | 04 | A push waits for the macOS builds before any server gets it | commercial-launch 8.3 | High | the Linux hub image built from each main commit on its own, on the operator's own runners (the GitHub runners on platinum, or the operator's Forgejo there: their choice, task 0.5); a push on the preview server within 30 minutes | 0 | 12-23 | Active: on 2026-12-19 the Release for fff154b4 failed only because a macOS artifact upload lost its connection (ECONNRESET), and no server got that build: the reason for this item |
 | 05 | No server where the developer sees each push | bar 5 | High | the preview server is devagotchi.com (the operator, 2026-12-19): the VM on their bare-metal server in the datacenter, which already follows main through the commercial image; claimed; its build in Cloud Admin | 0 | 12-23 | Active: it served `main-a2021eb`, the newest commit with hub code, on 2026-12-19 (its public `/healthz`); its claim page says it is claimed; left: the operator signs in to Cloud Admin, and a push arrives within 30 minutes (item 04) |
 | 06 | Nothing after the claim guides the operator to a working service | ai-operated-deployment S12 | High | onboarding: the domain (its records shown, or written by a DNS provider), email delivery, sign-in methods; each skippable and also in Settings | 1 | 12-31 | Open |

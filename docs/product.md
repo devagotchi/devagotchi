@@ -19,7 +19,10 @@ over any other document that says otherwise.
    … then we have the commercial built version". *Open core*: a **self-managed** release, the more
    limited one (one owner and the people they add, on their own server: Postgres, ClickHouse
    optional), and the **SaaS** release, devagotchi.com, the official branded product with every
-   feature. *Stands:* both run from one core; ClickHouse is always installed today (66).
+   feature. **The hosted service is the priority** (the operator, 2026-12-19: "the solo founder is
+   important but the commercially available hosted version is the priority"): its work goes first,
+   and the solo release follows from the same core. *Stands:* both run from one core; ClickHouse
+   is always installed today (66).
 2. **devagotchi.com is the server we work on, and it becomes production.** "I do not need preview
    … i am working on the same server that will eventually become the production". *One
    environment, promoted in place*: a VM runs Postgres, and that Postgres runs Devagotchi for every
