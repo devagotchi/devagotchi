@@ -17,7 +17,7 @@
     "catalog:check": "npm run tokens && node scripts/catalog/build.ts --check",
     "dev": "npm run tokens && vite dev",
     "build": "npm run tokens && vite build",
-    "check": "npm run tokens && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "check": "npm run tokens && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p ./src/service-worker/tsconfig.json",
     "lint": "npm run tokens && stylelint \"src/**/*.{css,svelte}\" && eslint .",
     "test": "npm run tokens && node scripts/vitest.ts run",
     "storybook": "npm run tokens && storybook dev -p 6006",

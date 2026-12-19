@@ -306,14 +306,16 @@ async fn the_app_installs_at_app_and_opens_offline() {
         offline.contains("<nav class=\"tabs\">"),
         "the offline page is the app's frame"
     );
-    let (_, worker) = Hosted::text(hub.get("/sw.js", None).await).await;
-    for kept in [
-        "\"/app/offline\"",
-        "\"/assets/hub.css\"",
-        "\"/assets/app.js\"",
-    ] {
-        assert!(worker.contains(kept), "the service worker keeps {kept}");
-    }
+    // The worker that keeps it is the UI build's (`ui/src/service-worker/route.ts` names the
+    // frame it keeps, and its test holds it), served here with no browser cache.
+    let worker = hub.get("/sw.js", None).await;
+    assert_eq!(worker.status(), 200);
+    assert_eq!(worker.headers()["cache-control"], "no-cache");
+    let (_, worker) = Hosted::text(worker).await;
+    assert!(
+        worker.contains(crate::web::ui_build::tests::WORKER_MARK),
+        "{worker}"
+    );
     let script = hub.get("/assets/app.js", None).await;
     assert_eq!(script.status(), 200);
     assert!(

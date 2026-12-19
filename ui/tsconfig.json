@@ -7,5 +7,6 @@
     "noEmit": true,
     "types": ["$app/types", "node"]
   },
-  "include": ["src", "scripts", ".storybook", "*"]
+  "include": ["src", "scripts", ".storybook", "*"],
+  "exclude": ["src/service-worker"]
 }

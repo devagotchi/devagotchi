@@ -39,7 +39,10 @@ export default defineConfig(
   },
   {
     files: ["src/**"],
-    ignores: ["src/api/**"],
+    // The service worker answers the browser's own requests (the build's files, the hub's
+    // frame) and renews the push subscription the hub's page script made; it never reads an
+    // account's data (src/service-worker/route.ts).
+    ignores: ["src/api/**", "src/service-worker/**"],
     rules: {
       "no-restricted-globals": [
         "error",

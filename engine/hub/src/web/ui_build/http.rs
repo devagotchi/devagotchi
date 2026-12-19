@@ -59,6 +59,35 @@ pub async fn serve(State(state): State<AppState>, method: Method, uri: Uri) -> R
     }
 }
 
+/// Where SvelteKit writes the app's service worker in its build (`ui/src/service-worker/`).
+pub(crate) const WORKER: &str = "/service-worker.js";
+
+/// `/sw.js`: the app's one service worker, this build's (mobile-experience O1). It keeps the
+/// build's files and pages for offline, the frame of the hub's own phone pages, and shows the
+/// hub's pushes. Never cached by the browser, so a new build's worker is found at once; a hub
+/// without a UI build has no worker, so no offline app and no pushes, and says so.
+pub async fn worker(State(state): State<AppState>) -> Response {
+    let Some((_, file)) = state.hub.ui.as_deref().and_then(|ui| ui.find(WORKER)) else {
+        return (
+            StatusCode::NOT_FOUND,
+            "No service worker: this hub has no UI build (`ui` in its config).",
+        )
+            .into_response();
+    };
+    let mut response = file.bytes.clone().into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/javascript; charset=utf-8"),
+    );
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    response
+}
+
 fn asset(key: &str, file: &File) -> Response {
     // SvelteKit names what it writes under _app/immutable/ by its content: it never changes.
     let cache = if key.starts_with("/_app/immutable/") {
@@ -94,6 +123,19 @@ font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action {form_acti
 frame-ancestors 'none'; base-uri 'none'",
         file.script_hashes.join(" ")
     )
+}
+
+/// How a page may be kept. A page of the build is the same for everyone (its data comes from
+/// `/api/`): the app's worker may keep it for offline, and the browser asks again each time. A
+/// page a route of the hub's own answers once it checked the request (the approval screen, its
+/// form leading on to `form_to`) is that request's alone: nothing keeps it
+/// (`ui/src/service-worker/route.ts`, `keepable`).
+pub(super) fn cache(form_to: Option<&str>) -> &'static str {
+    if form_to.is_some() {
+        "no-store"
+    } else {
+        "no-cache"
+    }
 }
 
 /// The build's page for `path`, answered by a route of the hub's own that checked the request
@@ -135,7 +177,10 @@ fn page(state: &AppState, path: &str, file: &File, form_to: Option<&str>) -> Res
         header::CONTENT_TYPE,
         HeaderValue::from_static(file.content_type),
     );
-    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static(cache(form_to)),
+    );
     headers.insert(
         header::X_CONTENT_TYPE_OPTIONS,
         HeaderValue::from_static("nosniff"),

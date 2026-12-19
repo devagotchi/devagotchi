@@ -1,5 +1,5 @@
-//! The installed app: its manifest (`/manifest.webmanifest`) and its service worker
-//! (`/sw.js`), drawn from the site. Android installs the app from the manifest's PNG icons
+//! The installed app's manifest (`/manifest.webmanifest`), drawn from the site; its service worker
+//! is the UI build's (`web::ui_build::worker`), and reads the hub's name and icon from here. Android installs the app from the manifest's PNG icons
 //! (192 and 512) and crops the separate maskable one to its own shape; each icon's `sizes`
 //! is what its file measures, never what a name says.
 
@@ -95,20 +95,6 @@ impl Site {
             icons.insert(0, icon);
         }
         serde_json::to_string_pretty(&manifest).unwrap_or_default()
-    }
-
-    /// The service worker with this site's name and icon in its notifications.
-    pub fn service_worker(&self) -> String {
-        let icon = self
-            .named(self.info.assets.icon.as_ref())
-            .map(Asset::url)
-            .unwrap_or_default();
-        include_str!("../web/assets/sw.js")
-            .replace(
-                "@TITLE@",
-                &serde_json::to_string(&self.info.product.name).unwrap_or_default(),
-            )
-            .replace("@ICON@", &serde_json::to_string(&icon).unwrap_or_default())
     }
 
     /// The installed app's icons are square PNGs, measured: a phone scales a wrong one, or

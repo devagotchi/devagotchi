@@ -71,6 +71,9 @@ export default defineConfig({
     // The hub serves this static build (ui.md U1); every route behind sign-in falls back to the shell.
     sveltekit({
       adapter: adapter({ fallback: "shell.html" }),
+      // The hub serves this build's worker at /sw.js and the app registers it there
+      // (routes/worker.svelte.ts): one worker for the hub's pages and the app's.
+      serviceWorker: { register: false },
     }),
     svelteTesting(),
   ],

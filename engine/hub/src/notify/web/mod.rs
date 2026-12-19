@@ -1,4 +1,5 @@
-//! Turning a phone into an approval notifier: the service worker, the one page script,
+//! Turning a phone into an approval notifier: the one page script (the service worker is the UI
+//! build's, `web::ui_build::worker`),
 //! the app manifest (the icon is the site's, `media.rs`), and `POST /push/subscribe`, where a signed-in person's
 //! browser leaves the address and public keys the hub pushes to (`crate::push`).
 
@@ -27,15 +28,6 @@ pub(crate) fn asset(body: String, content_type: &'static str, cache: &'static st
         HeaderValue::from_static("nosniff"),
     );
     response
-}
-
-/// The service worker, with the site's name and icon in its notifications.
-pub async fn service_worker(State(state): State<AppState>) -> Response {
-    asset(
-        state.hub.config.site().service_worker(),
-        "text/javascript; charset=utf-8",
-        "no-cache",
-    )
 }
 
 pub async fn script() -> Response {
@@ -151,7 +143,7 @@ pub(crate) fn routes() -> axum::Router<AppState> {
     use axum::routing::{get, post};
     axum::Router::new()
         .route("/push/subscribe", post(subscribe))
-        .route("/sw.js", get(service_worker))
+        .route("/sw.js", get(crate::web::ui_build::worker))
         .route("/manifest.webmanifest", get(manifest))
         .route("/assets/push.js", get(script))
 }

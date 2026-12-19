@@ -2,6 +2,9 @@ use std::sync::Arc;
 
 use super::*;
 
+/// The fixture's service worker, as the build carries one (`ui/src/service-worker/`).
+pub(crate) const WORKER_MARK: &str = "// the app's service worker, from the build";
+
 /// The inline start-up script the fixture's pages carry, as SvelteKit writes one.
 pub(crate) const START: &str =
     "\n\t\t\t\t__sveltekit_x = { base: new URL(\".\", location).pathname.slice(0, -1) };\n\t\t\t";
@@ -18,7 +21,7 @@ fn page(title: &str, description: &str) -> String {
 /// A build of `ui/` as the hub reads one: a public page (`/connect`), six private ones
 /// (`/app/boards`, `/account/move-guest`, the approval screen `/oauth/authorize`, the home
 /// dashboard `/home`, Cloud Admin `/cloud` and finishing an account `/welcome`), an immutable
-/// asset and the shell.
+/// asset, the service worker and the shell.
 pub(crate) fn lay_down() -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let write = |path: &str, text: &str| {
@@ -44,6 +47,7 @@ pub(crate) fn lay_down() -> tempfile::TempDir {
         &page("Move your guest account into yours", ""),
     );
     write("_app/immutable/entry/start.js", "export {};");
+    write("service-worker.js", WORKER_MARK);
     dir
 }
 
@@ -58,7 +62,7 @@ pub(crate) fn fixture() -> Arc<UiBuild> {
 fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
     let dir = lay_down();
     let build = UiBuild::open(dir.path()).unwrap();
-    assert_eq!(build.len(), 9);
+    assert_eq!(build.len(), 10);
     assert_eq!(build.find("/connect").unwrap().0, "/connect.html");
     assert_eq!(build.find("/connect/").unwrap().0, "/connect.html");
     assert_eq!(build.find("/app/boards").unwrap().0, "/app/boards.html");
@@ -104,6 +108,10 @@ fn each_page_s_inline_script_is_hashed_for_its_policy_and_a_linked_one_is_not() 
         leading.contains("form-action 'self' http://127.0.0.1:9;"),
         "{leading}"
     );
+    // A page for everyone may be kept by the app's worker; the approval screen, answered for
+    // one request and leading on to its client, never is.
+    assert_eq!(http::cache(None), "no-cache");
+    assert_eq!(http::cache(Some("http://127.0.0.1:9")), "no-store");
 }
 
 #[test]
@@ -232,6 +240,14 @@ async fn the_hub_serves_the_move_screen_with_noindex_and_no_discovery_head() {
     let path = crate::identity::model::MOVE_GUEST_PATH;
     let (status, kind, html) = get(&hub, path).await;
     assert_eq!((status, kind.as_str()), (200, "text/html; charset=utf-8"));
+    // The same for everyone, so the app's worker may keep it for offline.
+    let answer = hub
+        .http
+        .get(format!("{}{path}", hub.url))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(answer.headers()["cache-control"], "no-cache");
     let head = html.split("</head>").next().unwrap();
     assert!(
         head.contains("<meta name=\"robots\" content=\"noindex\">"),

@@ -11,7 +11,8 @@
   with a keyboard (those are the browser track).
 - Canonical architecture / related plan: [spec P1](../../../docs/spec-phone-app.md),
   [mobile navigation](mobile-navigation.md), [roadmap](roadmap.md). Code: `engine/hub/src/web/app/`,
-  `web/assets/app.js`, `web/hub.css`.
+  `web/assets/app.js`, `web/hub.css`; the app's service worker and offline: `ui/src/service-worker/`,
+  `ui/src/routes/worker.svelte.ts`, `engine/hub/src/web/ui_build/http.rs` (`worker`).
 
 ## Rules every milestone keeps
 
@@ -31,10 +32,36 @@
 | P2b | Live ticket: the agent's activity line updates while the page is open; a reply box sends a note to that agent's inbox | factory F11 | inbox tests; browser test | not started |
 | P2c | Notifications open the exact ticket or approval; counts per section on the Go to sheet's chips | P2a | push tests | not started |
 | P2d | Search in the Go to sheet: boards, machines, tickets by title or id | N1 | app tests | not started |
-| P2e | Offline: decisions and notes made offline are queued and sent on reconnect (ADR 0002) | P2a | service worker test | not started |
+| P2e | Offline: moved to O2 and O3 below. Notes and drafts queue; review decisions (Accept, Send back) need the hub, as ADR 0002 says of completion and review | P2a | O3 | moved |
 | P2f | Budgets in CI: page weight, script size (app.js under 20 KB), an accessibility scan (axe) on every app page | N1 | CI job | not started |
 | AI | Sessions on each machine, opened and resumed from the phone, with push and email: [ai-sessions.md](ai-sessions.md) | consent S1 | that plan | not started |
 | P2g | Real devices: iPhone Safari installed to the home screen and Android Chrome, by the operator, recorded in the PR | P2a | operator receipt | not started |
+
+## Offline, cache and sync
+
+The operator, 2026-12-18: "the mobile PWA for proper true mobile with local workers for cache
+and synch". [ADR 0002](../../../docs/adr/0002-bound-board-offline-cache-and-queued-drafts.md) is
+the contract for anything queued: the hub is the only authority, a queued write is pending until
+the hub acknowledges it, and claims, completion, review and approvals are never queued.
+
+What phones do, checked 2026-12-18 (WebKit's Web Push notes; firt.dev's iOS PWA table):
+- iPhone and iPad have no Background Sync, Periodic Background Sync or Background Fetch. An
+  installed app sends what it queued when it opens or comes back to the front, never while it is
+  closed. Android's Chrome has Background Sync, so there it also goes out with the app closed.
+- Web Push on an iPhone reaches only an app added to the Home Screen (iOS 16.4 and later), and
+  its permission may be asked only from a tap. Since iOS 26 every site added to the Home Screen
+  opens as a web app.
+- A browser may clear a site's storage under pressure. The app asks for persistent storage once
+  installed, and everything kept on the phone is a copy that the hub can replace.
+
+| Milestone | What | Where | Acceptance | State |
+|---|---|---|---|---|
+| O1 | **One worker, built by the UI.** `ui/src/service-worker/` replaces the hand-written `sw.js`, and the hub serves it at `/sw.js` (`web::ui_build::worker`, no browser cache; a hub without a UI build has none). It keeps every file of its build (all of them, or that version does not install and the one before stays), and each page of the build the hub lets it keep: pages answer `no-cache`, while the approval screen answers `no-store` for each request and is never kept. It keeps the hub's own phone pages working offline until they convert, shows pushes named from the hub's manifest (a hub with its own site shows its own name), and changes version only when the person taps Reload. It never keeps an account's data. | `ui/src/service-worker/`, `ui/src/routes/worker.svelte.ts`, `UpdateReady.svelte`, `engine/hub/src/web/ui_build/http.rs` | `route.test.ts`, `notify.test.ts`; hub tests: `/sw.js` is the build's worker with `no-cache`, pages `no-cache`, the approval screen `no-store` | done |
+| O2 | **Reads kept per account.** An endpoint says `offline: keep` in its Rust data (`http.rs`), generated into the client. `call` keeps its last answer in IndexedDB under the signed-in account; when the hub cannot be reached, the page shows it at once with its age ("as of 10:42, offline"). The copy is cleared at sign-out, on a 401 and when another account signs in. Endpoints with a `secret` field are never kept; there is a cap on entries per account and on age. | `devtool/api-codegen`, `ui/src/api/` | unit tests on an in-memory store; a browser test that goes offline | not started |
+| O3 | **Writes queued (ADR 0002).** Only endpoints that say `offline: queue`: notes, drafts, feedback, new-ticket proposals. Never an approval, a claim, a completion or anything that grants or spends; those say at once that they need a connection. Each entry gets an operation id before it is stored. The hub keeps one receipt per id: the same id with the same payload replays its first answer, and a changed payload is refused (`operation_reused`). A pending entry shows as pending. The queue is sent on reconnect, on coming back to the front, and by Background Sync where the browser has it. A refusal keeps the draft for the person. | hub: a receipts table and its middleware; `ui/src/api/outbox.ts`; the worker's `sync` | ADR 0002's delivery gates: a duplicate, a lost acknowledgment, a changed payload, a restart, a revoked permission | not started |
+| O4 | **Live and catching up.** The account's event stream ([sessions-and-events](sessions-and-events.md) E3) keeps kept reads fresh while the app is open; on reconnect it pulls after its cursor, and an expired cursor fetches afresh. | `engine/hub/src/events/`, `ui/src/api/` | an event shows on the phone within a second; a phone back after 10 minutes catches up | after E3 |
+| O5 | **Installed.** "Install on your phone": Android's install prompt; on an iPhone, the Share then Add to Home Screen steps (Safari has no prompt). The app knows when it runs installed (`display-mode: standalone`), asks for persistent storage then, and offers pushes only from a tap. | `ui/` (Home, You), with sessions-and-events E6 | a story per platform; the operator's check | not started |
+| O6 | **Real phones**, by the operator: an iPhone and an Android phone, each installed; it opens offline, a queued note goes out on reconnect, and a push opens its page. | none | the operator's receipt, here | after O3, O5 |
 
 ## Risks and approved decisions
 
@@ -49,5 +76,5 @@ Postgres 18, 13 checks (PR #179).
 
 ## Delivery
 
-Implementation: P1 and N1 done. Push: verified for those (merged). PR: per milestone.
-**DELIVERY INCOMPLETE FOR P2: NOT STARTED**
+Implementation: P1, N1 and O1 done. Push: verified for those (on main). PR: none, trunk on main.
+**DELIVERY INCOMPLETE FOR P2 AND O2 TO O6: NOT STARTED**

@@ -37,6 +37,8 @@ async fn every_page_of_a_hub_with_a_neutral_site_names_only_that_site() {
         ("/owner", StatusCode::OK),
         ("/signed-out", StatusCode::OK),
         ("/manifest.webmanifest", StatusCode::OK),
+        // The UI build's worker (`web::ui_build::worker`): it names the hub from the manifest
+        // (`ui/src/service-worker/notify.ts`), so it carries no name of its own.
         ("/sw.js", StatusCode::OK),
         ("/assets/hub.css", StatusCode::OK),
     ] {
@@ -84,9 +86,6 @@ async fn every_page_of_a_hub_with_a_neutral_site_names_only_that_site() {
     let icon = world.config.site().assets["icon.svg"].clone();
     let first_own = if release { 0 } else { 1 };
     assert_eq!(manifest["icons"][first_own]["src"], icon.url());
-    let (_, worker) = text(&world, "/sw.js", None).await;
-    assert!(worker.contains("data.title || \"Lumen Relay\""), "{worker}");
-    assert!(worker.contains(&format!("icon: \"{}\"", icon.url())));
 
     // Its assets under their hashes; nothing of the built-in site's.
     let served = world.get(&icon.url(), None).await;

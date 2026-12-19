@@ -79,7 +79,7 @@ pub(crate) fn landing_in(ui: Option<&UiBuild>) -> &'static str {
     if home { HOME_PATH } else { "/account" }
 }
 
-pub use http::serve;
+pub use http::{serve, worker};
 
 /// The environment variable that names the UI's build over the config's.
 pub const UI_ENV: &str = "DEVAGOTCHI_HUB_UI";

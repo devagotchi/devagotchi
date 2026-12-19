@@ -149,7 +149,6 @@ fn everything(site: &Site) -> Vec<(String, String)> {
         ));
     }
     out.push(("manifest".into(), site.manifest()));
-    out.push(("service worker".into(), site.service_worker()));
     out.push(("stylesheet".into(), site.stylesheet().to_string()));
     for asset in site.assets.values().filter(|a| a.extension() == "svg") {
         out.push((asset.name.clone(), asset.text()));
