@@ -221,9 +221,16 @@ impl Connections {
             request: String::new(),
         };
         let recorded = self.add(tenant, by, &added).await?;
+        // When the stored key was set, as a later "kept" answer reports it: the row's own time,
+        // never a second reading of the clock, which can fall in the next second.
+        let set_at = self
+            .accounts()
+            .connection(tenant, name)
+            .await?
+            .map_or_else(now_secs, |stored| stored.updated_at);
         Ok(Answer {
             recorded,
-            secrets: vec![SecretSet::new(KEY, label(service), rfc3339(now_secs()))],
+            secrets: vec![SecretSet::new(KEY, label(service), rfc3339(set_at))],
         })
     }
 
