@@ -33,13 +33,20 @@ The operator, 2026-12-14: a self-hosted iteration a solo founder runs alone, or 
 where devagotchi.com runs the instance with its staff and support, and the plugin telling which
 from the hub it is pointed at.
 
-| | Self-hosted (core) | devagotchi.com (cloud) |
-|---|---|---|
-| Who installs it | the founder, `install.sh` on their server | Devagotchi, `install.sh --tenancy multi` on the service's servers |
-| Who runs it | its owner: whoever claims it with the link the install prints (the code only proves they installed it), then a password and their username | its operators: named at deploy (`--operators`), or, with none named, whoever claims it in the browser. Their staff are added from Cloud Admin, Staff |
-| Their panel | Home, and the hub's settings (`/admin`) | the same, plus **Cloud Admin** in the avatar menu: Overview, Insights, Customers, Revenue, Settings |
-| Everyone else | the people the owner adds | customers: an account when they sign up or their AI connects, open or by early access |
-| Starting over | `install.sh --reset DOMAIN` (a backup first) | the same, only when it is truly needed |
+Updated 2026-12-19 (the operator: "the solo/founder and then the commercially hosted enterprise
+version … a true competitor to desktop commander and allow those solo founder enthusiast to contact an
+expert or manage their own instance"). The offers, as open-core products offer them (GitLab: CE
+self-managed, GitLab.com, professional services; Grafana: OSS, Cloud, Enterprise):
+
+| | Solo founder (self-hosted core) | devagotchi.com (hosted) | Managed, or an expert |
+|---|---|---|---|
+| What it is | the Desktop Commander competitor on the founder's own server: their machines, AI apps, documents, board, phone | the same product run by Devagotchi: a free space for anyone, paid tiers, a dedicated hub as a paid option (ADR 0003) | Devagotchi runs the founder's own instance on infrastructure they name, or an expert helps them run theirs |
+| Who installs it | the founder: one line on a fresh VM (`install.sh`) | Devagotchi, on the service's servers (`--tenancy multi`) | Devagotchi, from the operations panel or by hand |
+| Who runs it | its owner: whoever claims it with the setup link the install prints, then their own account; no built-in account | whoever claims it with its setup link runs the service; email operators named at install join once verified | the customer owns it; Devagotchi's access is granted by them, timed and audited (ADR 0003, decision 5) |
+| Their panel | the app, and its Settings, grouped by domain (ui.md U21) | the operations panel on `ops.` (Cloud Admin) apart from the customers' `app.` (docs/platform.md, "The addresses") | the operations panel, per instance |
+| Everyone else | the people the owner adds | customers: a space when they sign up or their AI connects | the people the customer adds |
+| Getting help | "Talk to an expert" in the app, which reaches Devagotchi's support with the founder's consent (POA&M 59) | support from staff (consent-based access) | the expert or the managed service |
+| Starting over | `install.sh --reset DOMAIN` (a backup first) | the same, only when it is truly needed | from the panel |
 
 **How the plugin tells them apart.** Every hub answers `/.well-known/devagotchi.json` with:
 - `edition` (`cloud` or `self-hosted`);
