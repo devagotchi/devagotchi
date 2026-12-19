@@ -24,6 +24,9 @@ running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same
 
 ## Before work
 
+- **The work order is the active sprint of [the POA&M](.ai/dev/plans/poam.md)** (operator,
+  2026-12-19). Work only its items; a failure found on the way is fixed when it blocks the
+  sprint, else it becomes a new item there. An item closes only with its evidence.
 - Read the task, relevant code and [implementation plan](docs/implementation-and-release-plan.md).
   Preserve unrelated dirty work. Resolve contradictions explicitly; never invent consent.
 - Work on main (operator, 2026-12-16; trunk-based development): run the focused checks, commit,

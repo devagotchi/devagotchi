@@ -1,0 +1,121 @@
+# POA&M: the plan of action and milestones, worked in sprints
+
+The operator, 2026-12-19: "get your POA&M, and then your sprints for each of these properly so you
+stop moving forward until you have it fully implemented and I can start having a VM do pulls we
+develop like a true solo dev would setup to see their work evolve into something they can deliver".
+
+A POA&M (NIST SP 800-37; the form FedRAMP uses) lists each known weakness with what fixes it, its
+milestones, a scheduled completion date and its status, and keeps every change to a date. Its
+weaknesses here are the open lines of [the bar](../../../docs/commercial-bar.md) (Partial or
+Missing) and what the operator named on 2026-12-18 and 19. The plan rows each item points to keep
+their detail; this file decides **the order and when an item is done**.
+
+## Rules
+
+1. **One sprint at a time.** Only the active sprint's items are worked. A failure found on the way
+   is fixed when it blocks the sprint, else it becomes a new item here; nothing else is started.
+2. **An item closes only with its evidence:** its tests in CI, the nightly full matrix green, and
+   the result seen on the preview server (below) by the operator when a person uses it. A commit
+   is not a closure; neither is a passing unit test on its own.
+3. **A sprint ends at its review:** the operator checks its exit on the preview server. Then the next
+   sprint starts. An item not closed moves to the next sprint with its date changed, and the change
+   is written in its row (never silently).
+4. **Every push reaches the preview server by itself.** From Sprint 0 on, the operator watches the
+   product change there, as a solo developer's own staging server does.
+
+## The preview server
+
+A VM the operator makes (Ubuntu 24.04 LTS or Debian 12 or 13), installed with one line on the `main`
+channel: it pulls each build of `main` and updates itself, so every push is there within half an
+hour. It is the acceptance environment for every sprint. Where it runs (a new Incus VM on platinum,
+or a cloud VM) is the operator's choice; nothing connects to it before the operator names it.
+
+## Sprints
+
+| Sprint | Goal | Items | Exit, checked on the preview server | Dates |
+|---|---|---|---|---|
+| 0 | **A preview server that follows main** | 01 to 05 | the operator's VM installed with one line and no domain, claimed, `devagotchi server status` shows it; a push to main is there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
+| 1 | **Set it up from its screens** | 06 to 10 | from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working; no setting the operator needs is off-screen | 12-24 to 12-31 |
+| 2 | **The phone as the assistant** | 11 to 15 | on the operator's phone: a push arrives, kinds switched off stay quiet, an approval answered "always in this project" is not asked again, full access per project ends by itself | 2027-01-01 to 01-08 |
+| 3 | **Updates reach people and their AI** | 16 to 18 | a new build shows "what changed" in the app, and the operator's AI says it in chat; Claude Code, Codex, Grok Build and ChatGPT each signed in to the preview server | 01-09 to 01-16 |
+| 4 | **A server anyone can run** | 19 to 24 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
+| 5 | **Every screen, every state** | 25 to 30 | the settings and actions ratchets at zero for what a person does; WCAG 2.2 AA in CI; writes queued offline | 01-25 to 02-01 |
+| 6 | **Who may do what** | 31 to 35 | permissions checked at every call; roles granted from a screen; privileged actions ask for a fresh passkey | 02-02 to 02-09 |
+| 7 | **See it running** | 36 to 40 | traces and errors in the backend; a status page; an alert on the operator's phone from a test outage; flags | 02-10 to 02-17 |
+| 8 | **Sell it** | 41 to 45 | a test-mode purchase; terms linked from sign-up; a person exports and deletes their data; a customer on their own domain | 02-18 to 02-25 |
+| 9 | **The work itself, everywhere** | 46 to 49 | AgenticFF's board and approvals in the app and on the phone; a local view in an AI desktop client | 02-26 to 03-05 |
+
+Dates are the schedule as set on 2026-12-19; each change is written in the item's row.
+
+## Items
+
+Status: **Open**, **Active** (in the active sprint), **Closed** (date and evidence), **Waits**
+(on the operator). Risk: **High** blocks deploying, claiming, configuring or a person's safety;
+**Moderate** a paying customer would hit; **Low** polish.
+
+| # | Weakness | Found in | Risk | What closes it | Sprint | Scheduled | Status |
+|---|---|---|---|---|---|---|---|
+| 01 | The nightly full matrix has been red since 2026-12-16: `tests/passkey_browser.py` (before this work); this week's two regressions fixed in e1c08de7 | CI | High | each failure fixed at its cause; a by-hand full run and the next nightly green | 0 | 12-23 | Active |
+| 02 | No command of the product's own on the server, and its names split (`/opt/devagotchi-hub`, units `devagotchi-hub-*`): today `docker compose exec -T hub devagotchi hub claim-link --state-dir … --config …` | bar 8 | High | `devagotchi server` verbs in the one binary (`status`, `logs`, `update`, `backup`, `claim-link`, `owner`), installed on the host by `install.sh`; everything under `/opt/devagotchi` and units `devagotchi-update`, `devagotchi-backup` (ai-operated-deployment S14) | 0 | 12-23 | Active |
+| 03 | No install without a domain: `install.sh` refuses to run without `--domain` | bar 8 | High | the server answers at `https://<IP>:<port>` with Caddy's own certificate, its fingerprint printed beside the setup link (S8) | 0 | 12-23 | Active |
+| 04 | A push waits for the macOS builds before any server gets it | commercial-launch 8.3 | High | the Linux hub image built from each main commit on its own; a push on the preview server within 30 minutes | 0 | 12-23 | Active |
+| 05 | No server where the developer sees each push | bar 5 | High | the preview server made by the operator, installed on the `main` channel, claimed; its build in Cloud Admin | 0 | 12-23 | Waits: the operator makes the VM and names it |
+| 06 | Nothing after the claim guides the operator to a working service | ai-operated-deployment S12 | High | onboarding: the domain (its records shown, or written by a DNS provider), email delivery, sign-in methods; each skippable and also in Settings | 1 | 12-31 | Open |
+| 07 | Providers are connected and checked, but nothing uses them | platform-foundations P5 | High | mail, sign-in and DNS read the provider in use; the old settings for them go | 1 | 12-31 | Open |
+| 08 | Most settings have no screen, and nothing stops the count growing | bar 10, commercial-launch 4.5 | High | sign-in providers, email, ClickHouse, Vaultix and signal sinks in Cloud Admin → Settings; a test that counts settings without a screen and fails if it grows | 1 | 12-31 | Open |
+| 09 | DNS records are typed by hand | ai-operated-deployment S9 | Moderate | the hub writes the records through the DNS provider in use (Cloudflare first) | 1 | 12-31 | Open |
+| 10 | Mail from the service may not arrive | bar 7, commercial-launch 9.3 | Moderate | SPF, DKIM and DMARC shown and checked for the domain; a mail-tester score | 1 | 12-31 | Open |
+| 11 | The person cannot choose what reaches them | bar 11, mobile-experience A1 | High | per kind of event and per project: push, in-app or off; quiet hours | 2 | 01-08 | Open |
+| 12 | An approval is yes or no each time | bar 11, mobile-experience A2 | High | once, this task, always in this project, never; the rules listed and taken back in one tap | 2 | 01-08 | Open |
+| 13 | Nothing stops a broad grant or makes it end | bar 11, mobile-experience A3, commercial-launch 3.3 | High | full access per project, experimental, timed; everywhere only after a fresh passkey, typed confirmation, an end time and an audit line | 2 | 01-08 | Open |
+| 14 | No push has reached a real phone | bar 11, mobile-experience P2g, O6 | High | a push on the operator's iPhone (from the Home Screen) and an Android phone, from the preview server | 2 | 01-08 | Open |
+| 15 | Offline, a page shows nothing of its data | mobile-experience O2 | Moderate | reads kept per account with their age, cleared at sign-out | 2 | 01-08 | Open |
+| 16 | A hub does not know a newer release exists, and the app shows no "what changed" | docs/product.md (240, 241), commercial-launch 9.12 | High | a release check; the update notice and the release notes in the app | 3 | 01-16 | Open |
+| 17 | The plugin never tells the person's AI about an update | docs/product.md (270), the operator 2026-12-18 | High | the hub's MCP answers carry the notice, and the plugin's skill has the AI tell the person | 3 | 01-16 | Open |
+| 18 | No AI client has a signed-in session recorded against a hub | plugins G7 | High | Claude Code, Codex, Grok Build, ChatGPT and the Claude apps each connect and sign in to the preview server, recorded | 3 | 01-16 | Open |
+| 19 | Making the VM is manual | bar 8, S13 | Moderate | `deploy/cloud-init.yaml` as the provider's user data installs and leaves the setup link | 4 | 01-24 | Open |
+| 20 | The server is not hardened at install | bar 8, S15 | High | only 22, 80 and 443 open; security updates applied by themselves; a warning when SSH takes passwords | 4 | 01-24 | Open |
+| 21 | Backups stay on the server and no restore was ever done | bar 2, bar 8, commercial-launch 9.10 | High | backups copied off the server; a restore drill done and timed | 4 | 01-24 | Open |
+| 22 | No uninstall | bar 8, S14 | Low | `devagotchi server uninstall` removes what was installed and keeps the data unless told | 4 | 01-24 | Open |
+| 23 | A stack installed before keeps Postgres 18 | bar 2, commercial-launch 2.1 | Moderate | the upgrade of an 18 volume to 19 (backup, dump, start 19, restore) | 4 | 01-24 | Open |
+| 24 | The commercial image is x86_64 only | S10 | Moderate | arm64 too | 4 | 01-24 | Open |
+| 25 | Most actions have no screen | bar 10, commercial-launch 5.8 | High | each of the 91 has a screen or is removed; a ratchet test | 5 | 02-01 | Open |
+| 26 | 64 pages are still drawn by the hub in Rust | bar 1, bar 10, components C3, C5, C7 | Moderate | converted to the app, the Rust pages deleted | 5 | 02-01 | Open |
+| 27 | Accessibility is not checked in CI | bar 10, mobile-experience P2f | Moderate | an axe scan of every page in CI at WCAG 2.2 AA | 5 | 02-01 | Open |
+| 28 | The app's screens are not checked at 390 px | bar 10 | Low | the phone-width check over the app's pages | 5 | 02-01 | Open |
+| 29 | Words on screen are not explained where they are used | bar 10, commercial-launch 8.5 | Low | the glossary on screen | 5 | 02-01 | Open |
+| 30 | A write made offline is lost | bar 11, mobile-experience O3 | Moderate | queued with an operation id and the hub's receipts (ADR 0002) | 5 | 02-01 | Open |
+| 31 | Permissions exist but most endpoints do not check them; no roles screen | bar 4, platform-foundations R3, R4, commercial-launch 3.2 | High | every call site checks its permission, in Rust and Postgres; roles granted from a screen | 6 | 02-09 | Open |
+| 32 | Privileged actions ask nothing more | bar 3, commercial-launch 3.3 | High | a fresh passkey check, audited and listed | 6 | 02-09 | Open |
+| 33 | Support has no consent-based way into a customer's space | bar 4, commercial-launch 3.4 | Moderate | consent, a time limit, the audit | 6 | 02-09 | Open |
+| 34 | No second factor other than a passkey, no recovery codes | bar 3 (AAL2) | Moderate | an authenticator app; recovery codes on each account's Security page | 6 | 02-09 | Open |
+| 35 | Staff are not held to hardware-bound passkeys | bar 3 (AAL3) | Low | staff accounts require them | 6 | 02-09 | Open |
+| 36 | No traces or metrics | bar 6, platform-foundations T1 | Moderate | OpenTelemetry from the hub to the backend the operator connects | 7 | 02-17 | Open |
+| 37 | Errors are not collected | bar 6, T1, T3 | Moderate | errors grouped with their traces, browser errors too | 7 | 02-17 | Open |
+| 38 | No status page, alerts or service level objectives | bar 6, commercial-launch 9.7, 9.8 | Moderate | the page, burn-rate alerts to the operator's phone | 7 | 02-17 | Open |
+| 39 | No feature flags; diagnostics switch on for everyone at once | .ai/patterns/measurement.md, platform-foundations F1 to F3 | Moderate | flags in Postgres, audited; diagnostics per account with an end time | 7 | 02-17 | Open |
+| 40 | No staging copy of the commercial service | bar 5, commercial-launch 9.11 | Moderate | each build reaches staging before devagotchi.com | 7 | 02-17 | Open |
+| 41 | Nobody can pay | bar 7, commercial-launch 4.3, 4.6, 9.4 | High | checkout, subscriptions, credits, in the provider's test mode first | 8 | 02-25 | Open |
+| 42 | Terms and privacy are not linked from sign-up | bar 7, commercial-launch 9.1 | High | published and linked | 8 | 02-25 | Open |
+| 43 | A person cannot export or delete their data | bar 7, commercial-launch 9.2 | High | both from the app, the deletion tested | 8 | 02-25 | Open |
+| 44 | A customer cannot use their own domain | bar 9, commercial-launch 1.1 | Moderate | per-customer domains with their certificates | 8 | 02-25 | Open |
+| 45 | A reseller cannot bring their own plans and legal pages; no edition key | bar 9 | Low | both | 8 | 02-25 | Open |
+| 46 | AgenticFF is only server-drawn pages, and not on the phone | commercial-launch 5.4, agenticff-factory-flow | High | its board, tickets, approvals and the factory flow in the app and the phone app | 9 | 03-05 | Open |
+| 47 | Nothing of Devagotchi shows on the person's own machine or inside AI desktop clients | plugins G3, G12 | Moderate | views the plugin shows (MCP Apps) from local state and the hub | 9 | 03-05 | Open |
+| 48 | An organisation cannot bring its own sign-in or directory | bar 3 | Low | SSO (OIDC, then SAML), then SCIM | 9 | 03-05 | Open |
+| 49 | Most queries are raw SQL outside migrations | bar 1, commercial-launch 2.2 | Low | converted to SeaQuery module by module | 9 | 03-05 | Open |
+
+## Sprint 0, in detail
+
+The goal: the operator watches each push arrive on their own server.
+
+| Task | Item | Done when |
+|---|---|---|
+| 0.1 The nightly green: `tests/passkey_browser.py` found at its cause and fixed; the by-hand full run on e1c08de7 read | 01 | a full matrix run and the next nightly green |
+| 0.2 `devagotchi server status`, `logs`, `update`, `backup`, `claim-link`, `owner` in the one binary; `install.sh` puts the binary on the host from the release that matches the image | 02 | on a test server, `devagotchi server claim-link` prints the setup link; `tests/deploy_scripts.sh` covers each verb |
+| 0.3 Everything under `/opt/devagotchi`; units `devagotchi-update` and `devagotchi-backup`; a stack at `/opt/devagotchi-hub` moved by the next update | 02 | the deploy test installs, updates from the old layout, and finds one layout |
+| 0.4 `install.sh` without `--domain`: the public IP (or `--ip`), a port drawn once and kept, Caddy's own certificate for the IP, its SHA-256 fingerprint and the setup link printed | 03 | the deploy test installs with no domain and claims over the IP with the printed fingerprint |
+| 0.5 The Linux hub image built from each main commit without waiting for the other platforms | 04 | a push's image exists within 30 minutes |
+| 0.6 The preview server: the operator makes the VM and names it; one line installs it on `main`; the operator claims it | 05 | Cloud Admin on the preview server shows the build of the latest push |
+
+Sprint 0's review: the operator, on the preview server, sees a push arrive.

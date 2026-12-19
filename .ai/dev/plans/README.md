@@ -1,5 +1,9 @@
 # Plan registry
 
+**The work order: [the POA&M](poam.md)** (2026-12-19): every known weakness with what closes it,
+in sprints; only the active sprint is worked, and each sprint ends at the operator's review on
+the preview server.
+
 Current source-consolidation work follows [complete preserved-source absorption](absorb-preserved-sources.md)
 and its [execution packets](absorption/implementation.md). Author all five sources locally,
 oldest first, before starting CI or CI-triggering pushes. Earlier increment schedules below
