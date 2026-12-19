@@ -25,12 +25,12 @@ their detail; this file decides **the order and when an item is done**.
 
 ## The preview server
 
-A VM the operator makes (Ubuntu 24.04 LTS or Debian 12 or 13) on their bare-metal server in the
-datacenter (the operator, 2026-12-19), installed with one line on the `main` channel: it pulls each
-build of `main` and updates itself, so every push is there within half an hour. It is the acceptance
-environment for every sprint, and grows into a server of use. Nothing connects to it before the
-operator names its address. The operator's Forgejo (on platinum) is theirs to use for the builds it
-pulls (item 04).
+devagotchi.com itself (the operator, 2026-12-19): the VM on the operator's bare-metal server in the
+datacenter, on the commercial image that follows `main` (a push to core moves the commercial
+repository's pin, which builds its image, which the server pulls within five minutes). It is the
+acceptance environment for every sprint, and grows into the service. Until staging exists (item 40)
+it is also where customers would be, so nothing is pointed at it for them before then. The
+operator's Forgejo (on platinum) is theirs to use for the builds it pulls (item 04).
 
 ## Sprints
 
@@ -60,8 +60,8 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 01 | The nightly full matrix has been red since 2026-12-16: `tests/passkey_browser.py` (before this work); this week's two regressions fixed in e1c08de7 | CI | High | each failure fixed at its cause; a by-hand full run and the next nightly green | 0 | 12-23 | Active: all three fixed (e1c08de7, fff154b4); the full run 50520262821 to read |
 | 02 | No command of the product's own on the server, and its names split (`/opt/devagotchi-hub`, units `devagotchi-hub-*`): today `docker compose exec -T hub devagotchi hub claim-link --state-dir … --config …` | bar 8 | High | `devagotchi server` verbs in the one binary (`status`, `logs`, `update`, `backup`, `claim-link`, `owner`), installed on the host by `install.sh`; everything under `/opt/devagotchi` and units `devagotchi-update`, `devagotchi-backup` (ai-operated-deployment S14) | 0 | 12-23 | Active |
 | 03 | No install without a domain: `install.sh` refuses to run without `--domain` | bar 8 | High | the server answers at `https://<IP>:<port>` with Caddy's own certificate, its fingerprint printed beside the setup link (S8) | 0 | 12-23 | Active |
-| 04 | A push waits for the macOS builds before any server gets it | commercial-launch 8.3 | High | the Linux hub image built from each main commit on its own, on the operator's own runners (the GitHub runners on platinum, or the operator's Forgejo there: their choice, task 0.5); a push on the preview server within 30 minutes | 0 | 12-23 | Active |
-| 05 | No server where the developer sees each push | bar 5 | High | the preview server: a VM the operator makes on their bare-metal server in the datacenter (2026-12-19), installed on the `main` channel, claimed; its build in Cloud Admin | 0 | 12-23 | Waits: the operator makes the VM and names its address |
+| 04 | A push waits for the macOS builds before any server gets it | commercial-launch 8.3 | High | the Linux hub image built from each main commit on its own, on the operator's own runners (the GitHub runners on platinum, or the operator's Forgejo there: their choice, task 0.5); a push on the preview server within 30 minutes | 0 | 12-23 | Active: on 2026-12-19 the Release for fff154b4 failed only because a macOS artifact upload lost its connection (ECONNRESET), and no server got that build: the reason for this item |
+| 05 | No server where the developer sees each push | bar 5 | High | the preview server is devagotchi.com (the operator, 2026-12-19): the VM on their bare-metal server in the datacenter, which already follows main through the commercial image; claimed; its build in Cloud Admin | 0 | 12-23 | Active: it served `main-a2021eb`, the newest commit with hub code, on 2026-12-19 (its public `/healthz`); its claim page says it is claimed; left: the operator signs in to Cloud Admin, and a push arrives within 30 minutes (item 04) |
 | 06 | Nothing after the claim guides the operator to a working service | ai-operated-deployment S12 | High | onboarding: the domain (its records shown, or written by a DNS provider), email delivery, sign-in methods; each skippable and also in Settings | 1 | 12-31 | Open |
 | 07 | Providers are connected and checked, but nothing uses them | platform-foundations P5 | High | mail, sign-in and DNS read the provider in use; the old settings for them go | 1 | 12-31 | Open |
 | 08 | Most settings have no screen, and nothing stops the count growing | bar 10, commercial-launch 4.5 | High | sign-in providers, email, ClickHouse, Vaultix and signal sinks in Cloud Admin → Settings; a test that counts settings without a screen and fails if it grows | 1 | 12-31 | Open |
