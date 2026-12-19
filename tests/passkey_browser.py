@@ -167,7 +167,9 @@ def main() -> int:
                 raise SystemExit("--replace did not sign in: " + page.inner_text("#passkey-status"))
             page.click("header form button")
             page.wait_for_url(f"{url}/signed-out")
-            page.goto(f"{url}/auth/login")
+            # The account page named, as step 3 does: a sign-in that names nowhere lands by
+            # role since 2026-12-16 (commercial-launch 1.4), which its own tests hold.
+            page.goto(f"{url}/auth/login?return_to=/account")
             page.locator("details.ways summary").click()
             page.click("#passkey-sign-in")
             page.wait_for_url(f"{url}/account", timeout=15_000)
@@ -191,7 +193,7 @@ def main() -> int:
             assert "Signed in as Jesse" in page.inner_text("main")
             page.click("header form button")
             page.wait_for_url(f"{url}/signed-out")
-            page.goto(f"{url}/auth/login")
+            page.goto(f"{url}/auth/login?return_to=/account")
             page.fill('input[name="email"]', "owner@example.com")
             page.fill('input[name="password"]', "a local password without email")
             page.click('form[action="/auth/password"] button[type="submit"]')
