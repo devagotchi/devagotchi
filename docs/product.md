@@ -66,6 +66,31 @@ over any other document that says otherwise.
     plugins in the AI marketplaces, messages into a running AI session, the app on Android then
     iPhone, and work kept moving from the phone while machines run (11 to 14, 18, 46, 58, 61).
 11. **A solo founder may ask an expert, or have their own instance managed** (59, 60).
+12. **A full management panel for growing the service.** "Once I claim the service I should have a
+    full management panel SEO, everything for optimizing and growing devagotchi". *A growth
+    console*: each page's search title, description and share image, the sitemap and the landing
+    page's words edited from the panel; the funnel from visit to sign-up to first machine to first AI
+    app. *Stands:* first-party visit counts and Insights exist; nothing of the site or its SEO is
+    edited from a screen (71).
+13. **The plugin keeps a local copy that syncs with the hosted space.** "the plugin have sqlite to
+    synchronize with their account space we host for them". *Local-first sync, server
+    authoritative* (ADR 0002): a SQLite copy on the person's machine, kept by change cursors, with
+    queued writes acknowledged by the hub. *Stands:* not built (72).
+14. **Always reachable, from anywhere.** "always available via wan where we can remind them to
+    enable their phone devagotchi app". Machines connect out to the hub, so they are reachable
+    with no port opened (built); the person is reminded, in the app and through their AI, to install
+    the phone app (73).
+15. **Every machine the plugin reaches widens the person's network, and becomes a place to work.**
+    "expanding the network making it effortless to then have those systems run installs to setup
+    those instances properly as devspaces". *Fleet enrolment and provisioning*: a machine joins in
+    one step (built), and from it the hub sets up devspaces (a VM or container made and joined as a
+    machine of its own). *Stands:* joining is built; making devspaces is not (74).
+16. **The person's AIs talk to each other across their machines.** "so AI can easily launch
+    throughout their internal and have conversations with other instances of itself running on
+    different machines". *Agent-to-agent messaging* (Google's A2A protocol is the emerging
+    standard): addressed messages between AI sessions on different machines, through the account.
+    *Stands:* AgenticFF notes reach an AI at its next tool call (`agenticff/src/inbox.rs`); live
+    delivery is 58; conversations across machines are 75.
 
 ## The product
 
