@@ -458,3 +458,35 @@ terms:
     means: "a SLSA build-provenance attestation, signed in CI for every main and release image"
     where: [.github/workflows/image.yml]
     also: [attestation, SLSA, "signed images", "supply chain"]
+
+  # Measuring it (.ai/patterns/measurement.md)
+
+  - term: feature flag
+    plain: "a switch that turns a piece of the product on or off, for everyone or for some accounts, without a new release"
+    means: "the OpenFeature model: a key, a type, a default and rules over an evaluation context, kept in Postgres and audited; release flags carry a remove-by date, ops flags are kill switches and diagnostic levels"
+    where: [.ai/patterns/measurement.md]
+    also: [flag, toggle, "kill switch", OpenFeature, "dark launch", rollout]
+
+  - term: percentile
+    plain: "p95 is the time 95 of every 100 calls finish within; the slow tail, which an average hides"
+    means: "p50, p95 and p99 read from a latency histogram; budgets and objectives are written in them"
+    where: [.ai/patterns/measurement.md, docs/performance-and-experience-spec.md]
+    also: [p95, p99, latency, "tail latency", histogram]
+
+  - term: cardinality
+    plain: "how many different values a measurement's label can take; too many and the monitoring bill and the dashboards break"
+    means: "labels from bounded sets only (route template, tool, status class, outcome code); ids and addresses go on spans, never on metrics"
+    where: [.ai/patterns/measurement.md]
+    also: [labels, dimensions, tags, "high cardinality"]
+
+  - term: error budget
+    plain: "how much failing an objective allows (0.1% of calls for 99.9%), and the alert when it is being spent too fast"
+    means: "1 minus the SLO over its window; alerts on the burn rate over a fast and a slow window, never on one slow call"
+    where: [.ai/patterns/measurement.md]
+    also: [burn rate, "SLO alert", "budget burn"]
+
+  - term: golden signals
+    plain: "the four things to watch on any service: how fast, how much, how often it fails, how full it is"
+    means: "latency, traffic, errors and saturation (RED for requests: rate, errors, duration; USE for resources: utilisation, saturation, errors)"
+    where: [.ai/patterns/measurement.md]
+    also: [RED, USE, "four golden signals", "what to monitor"]

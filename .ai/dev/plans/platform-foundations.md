@@ -62,8 +62,12 @@
 | T2 | The link, broker and machine engine join the trace | one trace from the AI's call to the machine |
 | T3 | The browser's web vitals and errors, first-party | seen in the backend from the local loop |
 | T4 | The commercial server's collector and dashboards; alerts to the operator's phone (9.7, 9.8) | a test outage alerts |
+| F1 | Feature flags (`.ai/patterns/measurement.md`): `flags_*` in Postgres, the OpenFeature model (key, type, default, rules over an evaluation context, the reason), `Flags::get` from memory, refreshed on change, every change audited; release flags with a remove-by date a repository rule enforces | a flag on for one account changes only that account; each flag tested on and off |
+| F2 | Diagnostic levels as ops flags: level 1 for the service, level 2 per account with an end time (replacing the process-wide debug window), level 3 global, audited | an account at level 2 logs at debug alone, and stops at its end time |
+| F3 | Cloud Admin → Settings → Flags and the levels | looked at by the operator |
+| F4 | The signals of `.ai/patterns/measurement.md` at their owners, and the service's objectives with burn-rate alerts | each signal seen in the backend from the local loop; one alert fired by a test |
 
-Order: P1, P2, P3, R1, R2, P4, T1, R3, P5, R4, T2, T3, R5, T4. Each step is committed with its
+Order: P1, P2, P3, R1, R2, P4, T1, F1, F2, R3, P5, R4, F3, F4, T2, T3, R5, T4. Each step is committed with its
 tests; nothing a person sees is pushed before the operator has looked at it in the local loop.
 
 ## Status
