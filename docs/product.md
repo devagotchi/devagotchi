@@ -65,7 +65,9 @@ over any other document that says otherwise.
    0.1 s, skeletons, undo instead of "are you sure?", a command menu and shortcuts, remembered views,
    kept drafts, bulk actions, empty states that teach (ui.md U22; 68 to 70). *Stands:* none of these
    is in the app yet, but copy buttons.
-10. **The Desktop Commander competitor, with the phone as the assistant.** Tools including PDF,
+10. **The Desktop Commander competitor, with the phone as the assistant: everything its users
+    asked for, and more.** Every tool working on every machine, and each requirement of
+    `docs/desktop-commander-user-evidence.md` proven, not proposed (80). Tools including PDF,
     plugins in the AI marketplaces, messages into a running AI session, the app on Android then
     iPhone, and work kept moving from the phone while machines run (11 to 14, 18, 46, 58, 61).
 11. **A solo founder may ask an expert, or have their own instance managed** (59, 60).
