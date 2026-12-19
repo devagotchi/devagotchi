@@ -20,6 +20,29 @@ words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works to
   commercial repository follows it; every installed hub updates itself from the channel it
   follows (B below).
 
+## How it is packaged: one binary, its services beside it, one command
+
+The operator, 2026-12-19: "what about having all of it wrapped in one clean binary to manage or is
+that not capable for a saas of this size". The answer, as the industry does it:
+
+- **The product is one binary.** `devagotchi` starts and supervises the hub, the broker, the link and
+  AgenticFF (AGENTS.md, operator rules). It is what runs in the hub's container. This stays.
+- **Its backing services run beside it, not inside it:** Postgres, ClickHouse and the edge (Caddy)
+  each in their own container, each upgraded, backed up and moved on its own. The twelve-factor app
+  calls them attached resources. Coder ships a built-in Postgres but recommends an external one for
+  production, for backups and upgrades (coder.com/docs, "Using Coder with an external database");
+  GitLab's package bundles Postgres on one server, and its reference architectures move it to servers
+  of its own or a managed service as an install grows (docs.gitlab.com, "Reference architectures";
+  "Configure GitLab using an external PostgreSQL service").
+- **One command manages all of it**, as `gitlab-ctl` does for GitLab's bundled services: `devagotchi
+  server status`, `logs`, `update`, `backup`, `restore`, `claim-link`, `owner`, `uninstall` (POA&M 02),
+  and the operations panel for everything else.
+- **It scales by running the same binary many times** (ADR 0003): shared cells (the binary and a
+  Postgres, many customers each) and dedicated cells or VMs for the customers whose tier pays for
+  one. A Postgres inside the binary could not move a customer to a machine of its own.
+- **A solo founder's small install** may later have a bundled Postgres as a convenience, as Coder's
+  built-in one is; devagotchi.com never does.
+
 ## The addresses: who goes where
 
 The operator, 2026-12-17 and 19: an operations panel of its own, apart from each customer's hosted
