@@ -10,8 +10,8 @@ Two plugins, one marketplace (this repository):
 Your boards, notes and approvals live on your hub, so every client you install them in works
 the same board.
 
-**Hosted or self-hosted.** The plugin names no hub until you choose one. Hosted is
-`https://app.devagotchi.com`: a free account, signed in with Google or email. Self-hosted is
+**Hosted or self-hosted.** The plugin names no hub until you choose one. Hosted connects to
+`https://mcp.devagotchi.com` (your account is at `https://app.devagotchi.com`): a free account, signed in with Google or email. Self-hosted is
 your own hub's address; add a port only if it is not the default (443). Ask your AI to
 "connect Devagotchi" and its **connect** skill walks you through it.
 
@@ -23,7 +23,7 @@ your own hub's address; add a port only if it is not the default (443). Ask your
 /plugin install devagotchi-agenticff@devagotchi
 ```
 
-Installing asks for the **Hub address** (without `/mcp`): `https://app.devagotchi.com` for
+Installing asks for the **Hub address** (without `/mcp`): `https://mcp.devagotchi.com` for
 hosted, or your own hub. Then `/mcp` and sign in to Devagotchi. Change it later with
 `/plugin configure devagotchi@devagotchi`. Updates: turn on
 auto-update for the `devagotchi` marketplace in `/plugin`, or run `claude plugin update`.
@@ -43,7 +43,7 @@ codex mcp login devagotchi
 ```
 
 A Codex plugin cannot ask for your hub, so it brings the skills and you add the hub yourself
-(`https://app.devagotchi.com` for hosted), or ask Codex to "connect Devagotchi" and it runs
+(`https://mcp.devagotchi.com` for hosted), or ask Codex to "connect Devagotchi" and it runs
 these with your OK. Updates: `codex plugin marketplace upgrade`. Codex works the board as your
 account for now (no seat of its own yet), so the hooks plugin is not offered there.
 
@@ -57,7 +57,7 @@ grok mcp login devagotchi
 ```
 
 Grok Build reads this repository's Claude Code marketplace and installs the skills, but not the
-connector: it cannot ask for your hub, so you add it (`https://app.devagotchi.com` for hosted),
+connector: it cannot ask for your hub, so you add it (`https://mcp.devagotchi.com` for hosted),
 or ask Grok to "connect Devagotchi". `grok mcp doctor devagotchi` checks it. Checked with grok
 1.0.100 on 2026-12-11 in a throwaway home: the marketplace added from GitHub, the plugin
 installed, and the hosted hub answered with its sign-in (`grok mcp doctor`); signing in is the

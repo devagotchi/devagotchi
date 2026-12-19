@@ -126,13 +126,20 @@ fn no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat(
     assert_eq!(codex["skills"], "./skills/");
     assert!(codex.get("mcpServers").is_none(), "{codex}");
     let connect = text("plugins/devagotchi/skills/connect/SKILL.md");
+    // Each client connects to the MCP address the hub states (`.well-known/devagotchi.json`,
+    // `mcp`): on a hub with hosts of its own it is its own host, and `<hub>/mcp` only redirects.
     for step in [
-        "codex mcp add devagotchi --url <hub>/mcp",
-        "grok mcp add devagotchi --url <hub>/mcp",
+        "codex mcp add devagotchi --url <mcp>",
+        "grok mcp add devagotchi --url <mcp>",
         "/plugin configure devagotchi@devagotchi",
+        "`mcp`: its MCP address, the one every client connects to",
     ] {
         assert!(connect.contains(step), "the connect skill shows `{step}`");
     }
+    assert!(
+        !connect.contains("--url <hub>/mcp"),
+        "no client is sent to the redirect"
+    );
     assert!(!format!("{claude}{codex}{connect}").contains("example.com"));
 }
 

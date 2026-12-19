@@ -19,7 +19,8 @@ as and on which hub, and stop here unless they asked to change hubs.
 > Do you want Devagotchi **hosted** (we run your hub; a free account, sign in with Google or
 > email) or **self-hosted** (your own hub, on your own server or domain)?
 
-- **Hosted:** the hub is `https://app.devagotchi.com`.
+- **Hosted:** the hub is `https://app.devagotchi.com`; its MCP address is
+  `https://mcp.devagotchi.com/mcp` (step 3 confirms it).
 - **Self-hosted:** ask for their hub's address. Then:
   - add `https://` when they give no scheme;
   - keep a port only when they give one (a hub behind its edge answers on 443, so most
@@ -33,35 +34,38 @@ as and on which hub, and stop here unless they asked to change hubs.
 Fetch `<hub>/.well-known/devagotchi.json` if you can (a shell or a web fetch). The answer says:
 - `edition`: `cloud` is the devagotchi.com service, where anyone signs in or creates a free
   account; `self-hosted` is one owner's hub, for the owner and the people they add;
-- `mcp`: its MCP address;
+- `mcp`: its MCP address, the one every client connects to. Call it `<mcp>` below. A hub on hosts
+  of its own serves MCP on its own host (`https://mcp.devagotchi.com/mcp` for the hosted service),
+  and `<hub>/mcp` only redirects there, which some clients do not follow and OAuth refuses;
 - `sign_in`: where to sign in;
 - `sign_up` (cloud only): `open` (an account at once) or `early_access` (the service's staff let
   people in);
 - `claim`: present only while nobody owns a self-hosted hub yet.
 
 No such answer: fetch `<hub>/.well-known/oauth-protected-resource/mcp` instead. A JSON answer
-naming `<hub>/mcp` means it is a Devagotchi hub on an older build. Anything else: tell them what
+naming `<hub>/mcp` means it is a Devagotchi hub on an older build, and `<mcp>` is `<hub>/mcp`. Anything else: tell them what
 came back (no answer, a certificate error, a page that is not a hub) and ask them to check the
 address. Do not go on with an address that does not answer.
 
 ## 4. Connect this client
 
 Use the steps for the client you are running in. Show the person the exact text to enter, with
-their hub filled in.
+their `<mcp>` filled in.
 
 - **Claude Code:** the person runs `/plugin configure devagotchi@devagotchi` and sets
-  **Hub address** to the hub (without `/mcp`). Then `/mcp`, choose `devagotchi`, and sign in.
+  **Hub address** to `<mcp>` without its `/mcp` (`https://mcp.devagotchi.com` for hosted). Then
+  `/mcp`, choose `devagotchi`, and sign in.
   You cannot change the plugin's settings yourself; ask them to.
-- **Codex:** with the person's OK, run `codex mcp add devagotchi --url <hub>/mcp`, then
+- **Codex:** with the person's OK, run `codex mcp add devagotchi --url <mcp>`, then
   `codex mcp login devagotchi`, which opens their browser to sign in. If the Devagotchi tools do
   not appear afterwards, ask them to restart Codex (the app's Restart, or a new CLI session).
-- **Grok Build:** with the person's OK, run `grok mcp add devagotchi --url <hub>/mcp`, then
+- **Grok Build:** with the person's OK, run `grok mcp add devagotchi --url <mcp>`, then
   `grok mcp login devagotchi`, which opens their browser to sign in. Grok installs this plugin's
   skills but not its connector (it cannot ask for the hub), so the hub is added this way.
   `grok mcp doctor devagotchi` says whether it is reachable and signed in.
 - **Meta Muse:** the person opens Settings, Connectors, **Add custom connector**, and pastes
-  `<hub>/mcp`; Muse asks them to sign in. You cannot open Muse's settings yourself; ask them to.
-- **Another client:** add a remote MCP server at `<hub>/mcp` in that client's connector
+  `<mcp>`; Muse asks them to sign in. You cannot open Muse's settings yourself; ask them to.
+- **Another client:** add a remote MCP server at `<mcp>` in that client's connector
   settings, and sign in when it asks.
 
 ## 5. Sign in
