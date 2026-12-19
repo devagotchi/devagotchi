@@ -25,17 +25,19 @@ their detail; this file decides **the order and when an item is done**.
 
 ## The preview server
 
-A VM the operator makes (Ubuntu 24.04 LTS or Debian 12 or 13), installed with one line on the `main`
-channel: it pulls each build of `main` and updates itself, so every push is there within half an
-hour. It is the acceptance environment for every sprint. Where it runs (a new Incus VM on platinum,
-or a cloud VM) is the operator's choice; nothing connects to it before the operator names it.
+A VM the operator makes (Ubuntu 24.04 LTS or Debian 12 or 13) on their bare-metal server in the
+datacenter (the operator, 2026-12-19), installed with one line on the `main` channel: it pulls each
+build of `main` and updates itself, so every push is there within half an hour. It is the acceptance
+environment for every sprint, and grows into a server of use. Nothing connects to it before the
+operator names its address. The operator's Forgejo (on platinum) is theirs to use for the builds it
+pulls (item 04).
 
 ## Sprints
 
 | Sprint | Goal | Items | Exit, checked on the preview server | Dates |
 |---|---|---|---|---|
 | 0 | **A preview server that follows main** | 01 to 05 | the operator's VM installed with one line and no domain, claimed, `devagotchi server status` shows it; a push to main is there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
-| 1 | **Set it up from its screens** | 06 to 10 | from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working; no setting the operator needs is off-screen | 12-24 to 12-31 |
+| 1 | **One shape for every screen, then set it up from its screens** | 50 to 54, then 06 to 10 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
 | 2 | **The phone as the assistant** | 11 to 15 | on the operator's phone: a push arrives, kinds switched off stay quiet, an approval answered "always in this project" is not asked again, full access per project ends by itself | 2027-01-01 to 01-08 |
 | 3 | **Updates reach people and their AI** | 16 to 18 | a new build shows "what changed" in the app, and the operator's AI says it in chat; Claude Code, Codex, Grok Build and ChatGPT each signed in to the preview server | 01-09 to 01-16 |
 | 4 | **A server anyone can run** | 19 to 24 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
@@ -45,7 +47,7 @@ or a cloud VM) is the operator's choice; nothing connects to it before the opera
 | 8 | **Sell it** | 41 to 45 | a test-mode purchase; terms linked from sign-up; a person exports and deletes their data; a customer on their own domain | 02-18 to 02-25 |
 | 9 | **The work itself, everywhere** | 46 to 49 | AgenticFF's board and approvals in the app and on the phone; a local view in an AI desktop client | 02-26 to 03-05 |
 
-Dates are the schedule as set on 2026-12-19; each change is written in the item's row.
+Dates are the schedule as set on 2026-12-19; each change is written in the item's row, and a sprint's change in its own row.
 
 ## Items
 
@@ -55,11 +57,11 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 
 | # | Weakness | Found in | Risk | What closes it | Sprint | Scheduled | Status |
 |---|---|---|---|---|---|---|---|
-| 01 | The nightly full matrix has been red since 2026-12-16: `tests/passkey_browser.py` (before this work); this week's two regressions fixed in e1c08de7 | CI | High | each failure fixed at its cause; a by-hand full run and the next nightly green | 0 | 12-23 | Active |
+| 01 | The nightly full matrix has been red since 2026-12-16: `tests/passkey_browser.py` (before this work); this week's two regressions fixed in e1c08de7 | CI | High | each failure fixed at its cause; a by-hand full run and the next nightly green | 0 | 12-23 | Active: all three fixed (e1c08de7, fff154b4); the full run 50520262821 to read |
 | 02 | No command of the product's own on the server, and its names split (`/opt/devagotchi-hub`, units `devagotchi-hub-*`): today `docker compose exec -T hub devagotchi hub claim-link --state-dir … --config …` | bar 8 | High | `devagotchi server` verbs in the one binary (`status`, `logs`, `update`, `backup`, `claim-link`, `owner`), installed on the host by `install.sh`; everything under `/opt/devagotchi` and units `devagotchi-update`, `devagotchi-backup` (ai-operated-deployment S14) | 0 | 12-23 | Active |
 | 03 | No install without a domain: `install.sh` refuses to run without `--domain` | bar 8 | High | the server answers at `https://<IP>:<port>` with Caddy's own certificate, its fingerprint printed beside the setup link (S8) | 0 | 12-23 | Active |
-| 04 | A push waits for the macOS builds before any server gets it | commercial-launch 8.3 | High | the Linux hub image built from each main commit on its own; a push on the preview server within 30 minutes | 0 | 12-23 | Active |
-| 05 | No server where the developer sees each push | bar 5 | High | the preview server made by the operator, installed on the `main` channel, claimed; its build in Cloud Admin | 0 | 12-23 | Waits: the operator makes the VM and names it |
+| 04 | A push waits for the macOS builds before any server gets it | commercial-launch 8.3 | High | the Linux hub image built from each main commit on its own, on the operator's own runners (the GitHub runners on platinum, or the operator's Forgejo there: their choice, task 0.5); a push on the preview server within 30 minutes | 0 | 12-23 | Active |
+| 05 | No server where the developer sees each push | bar 5 | High | the preview server: a VM the operator makes on their bare-metal server in the datacenter (2026-12-19), installed on the `main` channel, claimed; its build in Cloud Admin | 0 | 12-23 | Waits: the operator makes the VM and names its address |
 | 06 | Nothing after the claim guides the operator to a working service | ai-operated-deployment S12 | High | onboarding: the domain (its records shown, or written by a DNS provider), email delivery, sign-in methods; each skippable and also in Settings | 1 | 12-31 | Open |
 | 07 | Providers are connected and checked, but nothing uses them | platform-foundations P5 | High | mail, sign-in and DNS read the provider in use; the old settings for them go | 1 | 12-31 | Open |
 | 08 | Most settings have no screen, and nothing stops the count growing | bar 10, commercial-launch 4.5 | High | sign-in providers, email, ClickHouse, Vaultix and signal sinks in Cloud Admin → Settings; a test that counts settings without a screen and fails if it grows | 1 | 12-31 | Open |
@@ -104,6 +106,11 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 47 | Nothing of Devagotchi shows on the person's own machine or inside AI desktop clients | plugins G3, G12 | Moderate | views the plugin shows (MCP Apps) from local state and the hub | 9 | 03-05 | Open |
 | 48 | An organisation cannot bring its own sign-in or directory | bar 3 | Low | SSO (OIDC, then SAML), then SCIM | 9 | 03-05 | Open |
 | 49 | Most queries are raw SQL outside migrations | bar 1, commercial-launch 2.2 | Low | converted to SeaQuery module by module | 9 | 03-05 | Open |
+| 50 | The UI has no written taxonomy or page shape, and nothing checks one: each page came out different | the operator 2026-12-19; bar 10; ui.md U3 unchecked | High | ui.md U21 (written 2026-12-19); `ui/scripts/structure.test.ts` in CI: every engine domain has its route folder and `meta.ts`, every domain its overview, every page folder its eight files, and the count off the shape only falls | 1 | 2027-01-03 | Open |
+| 51 | No page drills down: no detail page exists, no overview number opens its rows | bar 10 | High | list and detail pages (`[id]`) for machines first, then Cloud Admin customers; every overview number a link to its rows | 1 | 2027-01-03 | Open |
+| 52 | The customer app is ten one-off pages at one level; machines has only "add"; AgenticFF and a person's settings are absent from the app | bar 10 | High | the pages moved into their domains on the U21 shape (machines: overview, list, detail, add; identity: apps, keys, security, profile; input: asks; ops: calls, tokens), each with its eight files | 1 | 2027-01-03 | Open |
+| 53 | Settings are in three places (Cloud Admin, the server-drawn `/admin`, the server-drawn account pages) and not grouped by the taxonomy | bar 10 | High | one Settings area, sections by domain, for a person and for the operator; each domain's settings page also in its domain (with item 08) | 1 | 2027-01-03 | Open |
+| 54 | Every list has one fixed view | bar 10 | Moderate | cards, table and timeline of the same rows, the view and filter in the address | 1 | 2027-01-03 | Open |
 
 ## Sprint 0, in detail
 

@@ -130,6 +130,11 @@ person sees carries the reseller's brand.
 
 | Practice | Stands | Shown by |
 |---|---|---|
+| One taxonomy, the engine's domains, grouping the navigation, the settings and the search alike | Missing | the customer app is ten one-off pages at one level; identity, providers, events, knowledge and a person's settings have no route folder (ui.md U3, U21) |
+| Every domain the same four pages (overview, list, detail, settings), every page folder the same eight files | Missing | no domain has all four; folders differ (some keep their words and fixtures, some borrow their parent's); Revenue → Plans has no story or test (ui.md U21) |
+| Every overview number opens its rows, every row opens its detail | Missing | no detail page exists: no route takes an id |
+| A list's views (cards, table, timeline) of the same rows, its view and filter in the address | Missing | ui.md U21 |
+| One Settings area grouped by the taxonomy, for a person and for the operator | Partial | the operator's Providers and Service in the app; the rest on the server-drawn `/admin` and account pages |
 | Every setting has a screen, counted, and the count of those without one only falls | Partial | 12 of 118 in the app (commercial-launch 4.5); no ratchet yet |
 | Every action has a screen | Missing | 91 of 108 actions have none: commercial-launch 5.8 |
 | Every screen has its loading, empty, refused and done states, each a story | Partial | the converted screens; 64 server-drawn pages remain |

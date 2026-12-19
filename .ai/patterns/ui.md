@@ -252,6 +252,34 @@ colors … per component per section per page … never relying on overrides …
   custom properties, `@layer`, `color-scheme`, `light-dark()`. Newer features (`@scope`, style
   queries) wait until they are.
 
+**U21. One taxonomy, the same shape in every domain, the same files in every folder** (the operator,
+2026-12-19: "hypermodular organized colocated boring predictable files and folders repeating over
+and over … that reflects in taxonomy grouped UI regardless if configuration settings, or browsing an
+overview and drilling down and different views on the dashboard").
+
+- **One taxonomy.** The engine's domains are the screen's domains, in the same words (U3): machines,
+  agenticff, identity (apps, keys, security, profile), input, connections, ops, settings for a person;
+  tenancy (customers, staff, plans), insights, providers and the service's settings for the operator.
+  The navigation, the settings and the search are all grouped by it; nothing is grouped another way.
+- **Every domain has the same four kinds of page**, each in its own folder:
+  - **Overview** (`<domain>/+page.svelte`): what needs the person first, then the domain's numbers.
+    Every number links to the rows behind it.
+  - **List** (`<domain>/<things>/+page.svelte`): filter, sort, search, and views of the same rows
+    (cards, table, timeline); the view and its filter are in the address, so a view can be shared
+    and saved.
+  - **Detail** (`<domain>/<things>/[id]/+page.svelte`): one thing, with tabs (summary, activity,
+    settings); every row of a list opens one, and every detail links back up.
+  - **Settings** (`<domain>/settings/+page.svelte`): the domain's settings, grouped as the taxonomy
+    groups them, also shown together in the one Settings area.
+- **Every page folder holds the same files, named the same way:** `+page.svelte` (loads and saves
+  through `src/api/`), `+page.ts`, `<Name>View.svelte` (draws, no IO), `<Name>View.stories.svelte`
+  (every state), `<Name>View.test.ts`, `content.ts` (its words), `fixtures.ts` (recorded answers),
+  `state.ts` (its states). Nothing is shared from a parent folder but `meta.ts` and the ColdLight
+  components; a second page never imports a first page's files.
+- **Check** (`ui/scripts/structure.test.ts`, in CI): every engine domain with an `http.rs` has its
+  route folder and `meta.ts`; every domain has its overview; every page folder has its files; the
+  count of pages off this shape only falls.
+
 ## Anti-patterns
 
 - CSS written by hand outside the token build. A page restyling another page's classes.
@@ -259,6 +287,8 @@ colors … per component per section per page … never relying on overrides …
   converted, not extended.
 - A business rule in a component.
 - A route added without its domain folder and `meta.ts`.
+- A page folder missing one of U21's files, or borrowing a parent's or another page's.
+- An overview number that does not open its rows, or a row that does not open its detail.
 - A hand-written navigation list.
 - A component without a story.
 - A pure white surface or a plain black one (U17), or a palette other than the operator's.
