@@ -75,3 +75,94 @@ References (vendor guidance, not standards):
 The early-access correction builds on increment 412. The customer view tests and the full-router Postgres test pass locally. The latter creates a custom pilot plan and verifies its ID, basis, cohort, expiry and operator note after admission. The broader Windows end-to-end probe reports an unexpected MCP tool, `ai_cli_install`, introduced in #400.
 
 **DELIVERY INCOMPLETE. The grant correction is local.**
+
+## After the claim: the commercial console, planned (2026-12-19)
+
+The operator, 2026-12-19: "at the end of claiming this i should have a real commercial cloud product
+to setup and actually get moving towards publicly available never enabling something unless I have
+the version of read write edit modify delete whatever for that option if its this or that we have UI
+to support both that is how a real product works"; "a UI that will reward me with upfront effort to
+truly manage my signups my customers their instances grainular control for staff".
+
+### What real products give their owner (read 2026-12-19 from their own documentation)
+
+| Product | What it does that we take |
+|---|---|
+| Shopify | The new admin opens ready to set up, with a checklist in order: plan, store and legal name, address, billing, email sender, shipping, taxes, payment providers, store policies, customer accounts, checkout, staff, domain, apps, products and theme, test orders, preview and launch, SEO and marketing (help.shopify.com, "General checklist") |
+| Stripe | Everything works in test mode before activation; an account checklist: two-step sign-in, public details, notifications, fraud and disputes, payouts, team access (docs.stripe.com/get-started/account/checklist). Its checklist lives in the browser's cache; ours is kept by the hub |
+| Auth0 | Each sign-in connection is its own page: created from a list of providers, its credentials, Save, and "Try Connection" to test it (auth0.com/docs, Google social connection) |
+| Supabase | Authentication → Providers: each provider opens to an Enabled switch, its client id and secret, Save; the same through its Management API (supabase.com/docs, GitHub sign-in) |
+| GitLab | The Admin area: instance overview (projects, users, groups), CI/CD, monitoring (system information, background jobs, logs, audit events); each user edited, deleted or impersonated; every instance setting also through the API, `GET` and `PUT /application/settings` (docs.gitlab.com, Admin area; Settings API) |
+
+### The rules
+
+- **C1. Complete or off.** An option is offered only when everything it makes can be listed, read,
+  created, edited, switched off and deleted from the console. Until then it is behind a flag and not
+  shown. Checked: every resource below names its six operations, each with its screen and its
+  endpoint; a test fails a resource offered without them.
+- **C2. Every alternative its own page** (Auth0, Supabase): each email provider, each sign-in method,
+  each DNS or payment provider: its Enabled switch, its settings, **Test**, switch off, delete; drawn
+  from the provider catalog, never one form for all.
+- **C3. The screen and the API are one** (GitLab): whatever the console does, the typed API does,
+  under the same permission (`.ai/patterns/api.md`).
+- **C4. A setup guide that rewards the effort** (Shopify, Stripe): after the claim the console opens
+  on the steps that make the service ready to open, each done on its own screen and checked by the
+  hub, not ticked by hand; what is left stays on Overview until done. Test mode first, as Stripe.
+- **C5. Every change audited**, undoable where it can be (ui.md U22 Q6).
+- **C6. Staff by permission:** roles are sets of permissions (`domain:action`), each person holds
+  roles, elevation is for a time and audited; each staff member sees only the screens their
+  permissions allow (platform-foundations R3, R4).
+
+### The setup guide (Overview, after the claim)
+
+1. The service's name, logo and colours (the site's brand).
+2. Its addresses: the domain, then `app.`, `auth.`, `mcp.`, `api.` and `ops.`, each with its DNS
+   record shown and checked (written for you by a connected DNS provider).
+3. Email that arrives: a provider connected and tested; SPF, DKIM and DMARC checked.
+4. Sign-in methods: email and password and passkeys on; Google, GitHub or any OIDC each on its own
+   page, tested.
+5. Staff: invite them, each with a role.
+6. Plans and prices: the free plan's limits, the paid tiers, the placement thresholds (intent 4).
+7. Payments: a provider connected, a purchase in test mode.
+8. Legal pages: terms and privacy written and published.
+9. Search and sharing: titles, descriptions, share images, the sitemap.
+10. Open sign-ups: closed, early access, or open.
+
+### The console's sections (on `ops.`)
+
+| Section | Pages |
+|---|---|
+| Overview | the setup guide until done; health; sign-ups today; active customers; what needs the operator |
+| Sign-ups | the waiting list with where each came from; admit, decline, invite; the rule (closed, early access, open); abuse limits |
+| Customers | list (search; filter by plan, state, placement, usage; views); detail: profile, plan and its history, usage against limits and thresholds, machines, AI apps, invoices, notes, audit, support access by the customer's consent; change plan, comp, suspend, resume, export, delete, move placement |
+| Instances | shared cells, dedicated cells, managed instances: each one's tenants, load, build and health; make, update, back up, restore, move a tenant, retire |
+| Installs | self-managed installs reporting in: builds, systems, activity (POA&M 62) |
+| Revenue | plans (make, edit, version, archive), prices, credits, invoices, coupons, refunds |
+| Growth | pages, titles, descriptions, share images, sitemap; the funnel (POA&M 71) |
+| Staff | people, roles and their permissions (make, edit, delete), invites, sessions, elevation, audit |
+| Settings | Service; Sign-in (a page per method); Email (a page per provider); Domains and addresses; Providers (a page per provider); Branding; Legal pages; Notifications; Security (passkeys for staff, session lengths); Backups |
+| Audit | every change: who, what, when; filter, export |
+
+### Every resource and its six operations, as the code stands (2026-12-19)
+
+Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenancy_usage_get`,
+`tenancy_admit`, `tenancy_plan_set`, `tenancy_sign_up_set`, `tenancy_role_link_make`,
+`tenancy_role_remove`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_service_get`,
+`providers_*`, `settings_list`, `settings_save`.
+
+| Resource | List | Read | Create | Edit | Switch off | Delete | POA&M |
+|---|---|---|---|---|---|---|---|
+| Sign-ups | yes | no detail | invite: no | admit: yes | decline: no | no | 77 |
+| Customers | yes | no detail page | (sign-up) | plan: yes | suspend: no | no | 51, 77 |
+| Staff | yes | no | role link: yes | permissions: no | no | role removed: yes | 76 |
+| Roles and permissions | no | no | no | no | no | no | 76 |
+| Plans | yes | yes | in the catalog | yes | archive: no | no | 41 |
+| Providers | yes | yes | connect: yes | credentials: no (connect again) | use another: yes | disconnect: yes | 07 |
+| Sign-in methods | old `/admin` only | | | | | | 08 |
+| Email | old `/admin` only | | | | | | 07, 08 |
+| Service settings | yes | yes | (fixed) | yes | (fixed) | (fixed) | done |
+| Domains and addresses | no (set at install) | | | | | | 06 |
+| Branding, legal, SEO | no (the site directory) | | | | | | 71 |
+| Instances and placements | no | | | | | | 60, 67 |
+| Installs | no | | | | | | 62 |
+| Audit | no screen | | | | | | 77 |
