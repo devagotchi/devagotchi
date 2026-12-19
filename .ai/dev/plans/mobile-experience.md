@@ -63,6 +63,21 @@ What phones do, checked 2026-12-18 (WebKit's Web Push notes; firt.dev's iOS PWA 
 | O5 | **Installed.** "Install on your phone": Android's install prompt; on an iPhone, the Share then Add to Home Screen steps (Safari has no prompt). The app knows when it runs installed (`display-mode: standalone`), asks for persistent storage then, and offers pushes only from a tap. | `ui/` (Home, You), with sessions-and-events E6 | a story per platform; the operator's check | not started |
 | O6 | **Real phones**, by the operator: an iPhone and an Android phone, each installed; it opens offline, a queued note goes out on reconnect, and a push opens its page. | none | the operator's receipt, here | after O3, O5 |
 
+## The phone as the assistant: what reaches you, and what you allow
+
+The operator, 2026-12-19: "the entire purpose of the mobile is to have the phone as a true
+assistant, and give the user the ability to naturally tune what triggers what does not as they
+create exceptions with friendly UI that gives them grant scopes that can include an experimental
+full access per project only global we make them work for it". References: iOS and Android
+permission prompts (allow once, while using, never), Claude Code's allow, ask and deny rules per
+project, GitHub's fine-grained tokens. Checklist: docs/commercial-bar.md section 11.
+
+| Milestone | What | Acceptance | State |
+|---|---|---|---|
+| A1 | **What reaches you.** Per kind of event (an approval waits, a machine went offline, an agent finished, a build failed), per project: push, in-app only, or off; quiet hours; each from the event stream's catalog of kinds (sessions-and-events E1) | a kind switched off sends no push; quiet hours hold it until they end | not started |
+| A2 | **Approvals answered with a scope.** Allow this once, for this task, always in this project, or never; "always" and "never" become rules the person sees in one list, by project, and takes back in one tap; the hub checks a rule before it asks | a rule made from the phone answers the next matching request without asking, and its removal makes the hub ask again | not started |
+| A3 | **Full access, earned.** Per project only, marked experimental, for a set time (an hour to a week), shown on every screen of that project while it lasts. Everywhere at once only after a fresh passkey check, the person typing what it allows, an end time, and an audit line; never by default, never by an AI asking | a global grant without step-up is refused; every full-access grant ends by itself | not started |
+
 ## Risks and approved decisions
 
 Research of 2026-11-11: Material allows swiping between tabs only where content has no other

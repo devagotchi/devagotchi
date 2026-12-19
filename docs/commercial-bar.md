@@ -7,7 +7,7 @@ words the industry uses (`.ai/lexicon.yaml` explains them), where it stands toda
 plan row that shows it. **Met**: built and tested. **Partial**: built in part, the rest has a row.
 **Missing**: not built; the row that builds it.
 
-Checked against the code on 2026-12-18. A line changes only with the code or the row that proves it.
+Checked against the code on 2026-12-18; sections 8 to 11 added 2026-12-19 (operator: "get serious real checklist to ensure we are aligned with modern practices"). A line changes only with the code or the row that proves it.
 
 ## 1. Code and structure
 
@@ -93,3 +93,63 @@ authenticator assurance levels (AAL).
 | Terms and privacy, linked from sign-up | Partial | commercial-launch 9.1 |
 | A person exports and deletes their own data | Missing | commercial-launch 9.2 |
 | Mail that arrives (SPF, DKIM, DMARC) | Missing | commercial-launch 9.3 |
+
+## 8. Installing and running the server
+
+The pattern current self-hosted products document (Coolify, Portainer, Docker's own install
+pages): the operator brings a fresh virtual machine with a supported long-term-support OS, one
+line installs everything, and the server is then run with one command of the product's own.
+
+| Practice | Stands | Shown by |
+|---|---|---|
+| A fresh VM with a supported LTS OS (Ubuntu 24.04 LTS, Debian 12 or 13), checked by the installer, which refuses any other | Partial | Debian and Ubuntu checked (`install.sh`); arm64 for the commercial image: ai-operated-deployment S10 |
+| The VM made in one step: a cloud-init file pasted as the provider's "user data" when the VM is created, which installs and prints the setup link | Missing | ai-operated-deployment S13 |
+| One line installs Docker, the stack, TLS, the update and backup timers | Met | `deploy/compose/install.sh` |
+| Everything on the server under one name, `devagotchi`: folder, config, Compose project, containers, volumes, systemd units | Partial | project, containers and volumes are; the folder is `/opt/devagotchi-hub` and the units `devagotchi-hub-*`: S14 |
+| One command to run the server (`devagotchi status`, `logs`, `update`, `backup`, `restore`, `claim-link`, `owner`, `uninstall`), as `gitlab-ctl` does | Missing | today `docker compose exec -T hub devagotchi hub …`: S14 |
+| Only SSH, 80 and 443 reachable; SSH by key; security updates applied by themselves | Missing | S15 |
+| A server with no domain yet answers on its IP address with a certificate | Missing | S8 |
+| Update channels, automatic updates, rollback of an unhealthy image | Met | `install.sh --channel`, `update.sh` |
+| Backups kept off the server, a restore proven | Partial | nightly on the server; commercial-launch 9.10 |
+| Uninstall removes what was installed and keeps the data unless told | Missing | S14 |
+
+## 9. White label: a product others sell as their own
+
+The operating system's names stay `devagotchi`, as a vendor appliance's internals do; everything a
+person sees carries the reseller's brand.
+
+| Practice | Stands | Shown by |
+|---|---|---|
+| Every word, name, colour and picture a person sees comes from the site, and no product name is in the hub's code | Met | `engine/hub/src/site`, the brand test |
+| The installed phone app and its notifications named by the site | Met | `site/pwa.rs`, `ui/src/service-worker/notify.ts` |
+| Each customer's own domain, with its certificate made automatically | Partial | `hosts`; per-customer domains: commercial-launch 1.1, ADR 0006 I9 |
+| A reseller's own plans, prices and legal pages | Partial | plans and site pages; billing 4.3 |
+| A licence the product enforces per edition | Partial | BSL 1.1 (`license.md`); no edition key |
+
+## 10. The screens: a solo developer's product with no shortcuts in its UI
+
+| Practice | Stands | Shown by |
+|---|---|---|
+| Every setting has a screen, counted, and the count of those without one only falls | Partial | 12 of 118 in the app (commercial-launch 4.5); no ratchet yet |
+| Every action has a screen | Missing | 91 of 108 actions have none: commercial-launch 5.8 |
+| Every screen has its loading, empty, refused and done states, each a story | Partial | the converted screens; 64 server-drawn pages remain |
+| Accessible: keyboard, screen reader, contrast (WCAG 2.2 AA), checked in CI | Partial | ColdLight's tests; no axe scan in CI: mobile-experience P2f |
+| Phone-first: every screen at 390 px with no sideways scroll | Partial | the phone pages, checked in CI; the converted app: to check |
+| Help where a word is used (the glossary on screen) | Partial | knowledge drops; commercial-launch 8.5 |
+
+## 11. The phone as the assistant
+
+What the phone is for: what needs the person reaches them, and they decide, in plain screens,
+what may happen without asking. References: iOS and Android permission prompts (allow once,
+while using, never), Claude Code's allow, ask and deny rules per project, GitHub's fine-grained
+tokens.
+
+| Practice | Stands | Shown by |
+|---|---|---|
+| Push that reaches a real phone (iPhone from the Home Screen, Android) | Partial | sent only to a fake push service so far: mobile-experience P2g, O6 |
+| Installs, opens offline, sends what it queued on reconnect | Partial | offline built (O1); queued writes: O3 |
+| The person chooses what reaches them: by kind of event, by project, quiet hours | Missing | mobile-experience A1 |
+| An approval answers with a scope: this once, for this task, always in this project, never; each exception listed and taken back in one tap | Missing | mobile-experience A2 |
+| Full access only per project, marked experimental, for a set time | Missing | mobile-experience A3 |
+| Full access everywhere only after a fresh passkey check, typed confirmation, an end time and an audit line: the person works for it | Missing | mobile-experience A3; commercial-launch 3.3 |
+| Each AI app's grants as switches the person sees and changes | Partial | the five switches per connected app (`/apps`); not yet as rules on the phone |
