@@ -191,14 +191,16 @@ out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.e
 [[ "$(env_get DEVAGOTCHI_HUB_TENANCY)" == multi ]] || fail ".env names the tenancy"
 [[ "$(env_get DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS)" == 30 ]] || fail ".env names how long raw visits are kept"
 grep -q "test-secret-not-real" <<<"$out" && fail "install.sh printed a secret"
-grep -q "/claim#" <<<"$out" && fail "a hosted hub prints no claim link"
-grep -q "run by email:ops@test.example: they sign in and find Cloud Admin" <<<"$out" \
-  || fail "install.sh says who runs a hosted hub, and where they find it"
+# An operator named by email counts only once that address is verified, which a new server
+# cannot do yet, so the claim stays open (ai-operated-deployment, "First run").
+grep -q "/claim#" <<<"$out" || fail "a hosted hub with an email operator still prints its setup link"
+grep -q "email:ops@test.example run it too, once they sign in with that address verified" <<<"$out" \
+  || fail "install.sh says who runs a hosted hub: whoever claims it, and the email operator once verified"
 curl -fsS "http://127.0.0.1:$port/" | grep -q "Get started" || fail "the hosted landing page gets people started"
-[[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/claim")" == 404 ]] || fail "/claim is a 404 on a hosted hub"
+[[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/claim")" == 200 ]] || fail "/claim stays open on a hosted hub until it is claimed"
 curl -fsS "http://127.0.0.1:$port/auth/login" | grep -q "Continue with Google" || fail "the sign-in page offers Google"
 grep -q "^Telemetry: once a day" <<<"$out" || fail "install.sh says what telemetry sends"
-echo "PASS install.sh: a hosted hub with an operator and Google, its secrets kept 0600, no claim"
+echo "PASS install.sh: a hosted hub with an operator and Google, its secrets kept 0600, its claim open"
 # A deploy that turned telemetry off by hand in .env (docs/telemetry.md) stays off when re-run.
 printf 'DEVAGOTCHI_TELEMETRY=off
 ' >> "$dir/.env"
@@ -213,7 +215,7 @@ out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.e
 env_get DEVAGOTCHI_HUB_PROVIDERS | grep -q google || fail "a re-run keeps Sign in with Google"
 [[ "$(env_get DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS)" == 30 ]] || fail "a re-run keeps how long raw visits are kept"
 [[ "$(env_get DEVAGOTCHI_TELEMETRY)" == off ]] || fail "a re-run keeps telemetry turned off"
-grep -q "/claim#" <<<"$out" && fail "the re-run of a hosted hub still prints no claim link"
+grep -q "/claim#" <<<"$out" || fail "the re-run of a hosted hub still prints its setup link while unclaimed"
 echo "PASS install.sh: a re-run keeps tenancy, operators, sign-in providers, analytics and telemetry off"
 
 # The deploy files come with the image, from the commit its label names. The local registry

@@ -563,28 +563,27 @@ fi
 
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"
 printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,\nand nothing in its first day. Read each report on %s/admin/telemetry; docs/telemetry.md says what is in it.\n' "$public_url"
-if [[ "$tenancy" == multi && -n "$operators" ]]; then
-  printf '\nA hosted service, run by %s: they sign in and find Cloud Admin in their menu. Each customer gets an account when they sign up or their AI connects to %s.\n' "$operators" "$mcp_url"
-elif [[ "$tenancy" == multi ]]; then
+if [[ "$tenancy" == multi ]]; then
   printf '\nA hosted service, run by whoever claims it (the link below): Cloud Admin is in their menu. Each customer gets an account when they sign up or their AI connects to %s.\n' "$mcp_url"
+  [[ -z "$operators" ]] || printf '%s run it too, once they sign in with that address verified.\n' "$operators"
 fi
-# Nobody named to run it: the hub asks for its founder's claim. The hub hands the link out itself
+# The hub asks for its founder's claim until someone makes it (ai-operated-deployment, "First
+# run"): operators named here do not replace it, since an email operator counts only once that
+# address is verified, which a new server cannot do yet. The hub hands the link out itself
 # (`devagotchi hub claim-link`), a new one each time, replacing the one it printed when it
 # started; nothing is read from its log. Once it is claimed, the command prints nothing.
-if [[ -z "$operators" ]]; then
-  claim_link="docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json"
-  if claim=$(cd "$dir" && $claim_link 2>"$dir/.claim-link.err"); then
-    if [[ -n "$claim" ]]; then
-      # The same link as one line a program reads (deploy/setup.json, `claim_url`): an AI that ran
-      # this hands it to the operator without parsing the words around it.
-      printf '\nclaim_url=%s\n' "$claim"
-      printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(A new link, replacing this one, while it is unclaimed: cd %s && %s)\n' "$claim" "$dir" "$claim_link"
-    else
-      say "the hub is claimed: its owner signs in at $auth_url/auth/login"
-    fi
+claim_link="docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json"
+if claim=$(cd "$dir" && $claim_link 2>"$dir/.claim-link.err"); then
+  if [[ -n "$claim" ]]; then
+    # The same link as one line a program reads (deploy/setup.json, `claim_url`): an AI that ran
+    # this hands it to the operator without parsing the words around it.
+    printf '\nclaim_url=%s\n' "$claim"
+    printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(A new link, replacing this one, while it is unclaimed: cd %s && %s)\n' "$claim" "$dir" "$claim_link"
   else
-    cat "$dir/.claim-link.err" >&2
-    say "the hub did not hand out its claim link (above). Try again with: cd $dir && $claim_link"
+    say "the hub is claimed: its owner signs in at $auth_url/auth/login"
   fi
-  rm -f "$dir/.claim-link.err"
+else
+  cat "$dir/.claim-link.err" >&2
+  say "the hub did not hand out its claim link (above). Try again with: cd $dir && $claim_link"
 fi
+rm -f "$dir/.claim-link.err"

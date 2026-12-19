@@ -102,11 +102,18 @@ def no_sideways_scroll(page, width: int) -> None:
         assert seen <= width, f"{what} is {seen} at {width} px: the page scrolls sideways"
 
 
+WORKER_SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ui", "src", "service-worker", "index.ts")
+
+
 def frame_cache(url: str) -> str:
-    """The cache the hub's service worker keeps the app's frame in, as `/sw.js` names it."""
+    """The cache the app's service worker keeps the hub's own frame in: its name in the worker's
+    source (`ui/src/service-worker/index.ts`), carried by the build's `/sw.js` the hub serves."""
+    with open(WORKER_SOURCE, encoding="utf-8") as source:
+        found = re.search(r'^const FRAME = "([^"]+)";', source.read(), re.M)
+    assert found, f"{WORKER_SOURCE} names no FRAME cache"
     status, _, worker = call(f"{url}/sw.js")
-    found = re.search(r'^var FRAME = "([^"]+)";', worker, re.M)
-    assert status == 200 and found, f"/sw.js names no FRAME cache ({status}):\n{worker[:400]}"
+    assert status == 200 and found.group(1) in worker, (
+        f"/sw.js is not the build's worker keeping {found.group(1)} ({status}):\n{worker[:400]}")
     return found.group(1)
 
 
