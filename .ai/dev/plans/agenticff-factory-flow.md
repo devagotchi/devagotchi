@@ -286,6 +286,7 @@ provenance; the person approves a Take as the Shot's chosen one.
 | F15 | The Research process and the mind map view | F13, F14 | an AI's deep research lands with its sources and links to the decision it fed | pending |
 | F16 | The Video process: Bible, Asset, Script, Sequence, Scene, Shot, Take; storyboard and shot-list views | F13, F14 | a short film's shots planned from a script, frames attached, a Take approved | pending |
 | F17 | The process editor in Settings, versioned on the chain | F13 | the operator adds a field and a state to an inherited process from the phone | pending |
+| F18 | **Three failures, then another AI** (the operator, 2026-12-19: "understand after 3 failures they have to get help from another and have it tailored for AI to share notes and be per project"): an AI that fails the same step three times hands it, with its notes, to a different AI (another vendor where one is on the project); three more failures bring the person in, on their phone; the notes are the project's, read by every AI on it | F9 | lane tests: the third failure hands off with the notes; the sixth asks the person; a handoff never goes back to the AI that failed | not started |
 
 ## Risks and approved decisions
 

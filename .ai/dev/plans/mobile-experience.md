@@ -78,6 +78,43 @@ project, GitHub's fine-grained tokens. Checklist: docs/commercial-bar.md section
 | A2 | **Approvals answered with a scope.** Allow this once, for this task, always in this project, or never; "always" and "never" become rules the person sees in one list, by project, and takes back in one tap; the hub checks a rule before it asks | a rule made from the phone answers the next matching request without asking, and its removal makes the hub ask again | not started |
 | A3 | **Full access, earned.** Per project only, marked experimental, for a set time (an hour to a week), shown on every screen of that project while it lasts. Everywhere at once only after a fresh passkey check, the person typing what it allows, an end time, and an audit line; never by default, never by an AI asking | a global grant without step-up is refused; every full-access grant ends by itself | not started |
 
+## The phone app, tailored for staff and for customers (2026-12-19)
+
+The operator, 2026-12-19: "the phone should have tailored mobile experiences for staff and users …
+bleeding edge proven working UI and true separation yet working from the same clear API … weave in
+AgenticFF … simple tap full screen views swipe left or right and that minimizes/closes and then
+brings you back to your last view, you get a unique overlay that you can easily swipe left to right
+and then tap or tap the enter button just below as a fall back and then pull up from the screen for
+one view and pull down for another".
+
+**Two experiences, one API.** The customer's phone app (their space on `app.`: what needs them,
+approvals, their AgenticFF projects, machines, AI sessions) and the staff phone app (the panel on
+`ops.`: sign-ups waiting, customers needing attention, the service's health and alerts). Each
+installs from its own address and shows only its own; both call the same typed API under the same
+permissions (operator-console C3, C6). Built in the app (ui.md U1), not the server-drawn pages,
+which convert.
+
+**The gestures**, each with the platform behaviour it follows, and each with a tap that does the same
+(WCAG 2.5.1); no swipe from the screen's edge (iOS takes it for Back); reduced motion respected:
+
+| Gesture | What it does | As the platforms do it |
+|---|---|---|
+| Tap a card | opens it full screen, the card growing into the page | a shared-element transition (the View Transitions API where the browser has it; the page works without) |
+| Swipe left or right on a full-screen view | closes it and returns to the last view, the last view showing beneath as you drag | Android's predictive back, iOS's interactive back |
+| The overlay | the views open, as cards: swipe left and right through them, tap one to open it, or the **Enter** button just below as the fallback | the app switcher (iOS, Android Recents) |
+| Pull up from the bottom | one view (what needs the person) | a bottom sheet (Material 3, iOS sheets) |
+| Pull down from the top | another view (notifications and search) | iOS's Notification Center |
+
+"Bleeding edge, proven working": a feature is used only when it ships in iPhone Safari and Android
+Chrome, or works fully without it; each gesture is proven on a real iPhone and a real Android phone
+(P2g, O6) before it is done.
+
+| Milestone | What | Acceptance | State |
+|---|---|---|---|
+| T1 | The customer's and the staff's phone apps: two shells, each its own install, one API | each installs from its own address and shows only its own; a staff screen refused to a customer by the API, not only hidden | not started |
+| T2 | The gestures above in the app's shell, each with its tap | Playwright on an emulated phone; then the operator's iPhone and Android | not started |
+| T3 | AgenticFF on the phone: each project's board, its tickets full screen, the AIs' notes as a thread, approvals, the handoffs between AIs as they happen (agenticff-factory-flow F18) | the operator follows and steers a project from the phone alone | not started |
+
 ## Risks and approved decisions
 
 Research of 2026-11-11: Material allows swiping between tabs only where content has no other

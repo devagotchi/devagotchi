@@ -90,6 +90,11 @@ over any other document that says otherwise.
     those instances properly as devspaces". *Fleet enrolment and provisioning*: a machine joins in
     one step (built), and from it the hub sets up devspaces (a VM or container made and joined as a
     machine of its own). *Stands:* joining is built; making devspaces is not (74).
+17. **The phone, tailored for staff and for customers, with AgenticFF woven in.** Two phone apps on one
+    API; tap to full screen, swipe to close back to the last view, an overlay of views to swipe
+    through with an Enter button below, pull up for one view and down for another; AgenticFF's
+    projects, the AIs' notes and their handoffs on it; an AI that fails three times gets help from
+    a different AI. (mobile-experience T1 to T3; agenticff-factory-flow F18; 81 to 83.)
 16. **The person's AIs talk to each other across their machines.** "so AI can easily launch
     throughout their internal and have conversations with other instances of itself running on
     different machines". *Agent-to-agent messaging* (Google's A2A protocol is the emerging
