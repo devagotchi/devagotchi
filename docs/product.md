@@ -55,8 +55,13 @@ over any other document that says otherwise.
    *Stands:* the landing page's step "Ask for your server" promises a server on request, which
    nothing in this core does (the commercial site's claims are not yet checked one by one); the
    app's screens do not share the landing page's look (65).
-9. **Friendly, organised screens.** One taxonomy, the same shape in every domain, drill-down, list
-   views (ui.md U21; 50 to 54).
+9. **Friendly, organised screens, held to how the best products work.** "real world practices that
+   will result in truly friendly UI that takes the time to bring quality of life efficiency and micro
+   optimizations". One taxonomy, the same shape in every domain, drill-down, list views (ui.md U21;
+   50 to 54); and quality of life on every screen: speed budgets, an answer to every press within
+   0.1 s, skeletons, undo instead of "are you sure?", a command menu and shortcuts, remembered views,
+   kept drafts, bulk actions, empty states that teach (ui.md U22; 68 to 70). *Stands:* none of these
+   is in the app yet, but copy buttons.
 10. **The Desktop Commander competitor, with the phone as the assistant.** Tools including PDF,
     plugins in the AI marketplaces, messages into a running AI session, the app on Android then
     iPhone, and work kept moving from the phone while machines run (11 to 14, 18, 46, 58, 61).

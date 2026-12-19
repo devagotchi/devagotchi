@@ -134,6 +134,12 @@ person sees carries the reseller's brand.
 | Every domain the same four pages (overview, list, detail, settings), every page folder the same eight files | Missing | no domain has all four; folders differ (some keep their words and fixtures, some borrow their parent's); Revenue → Plans has no story or test (ui.md U21) |
 | Every overview number opens its rows, every row opens its detail | Missing | no detail page exists: no route takes an id |
 | A list's views (cards, table, timeline) of the same rows, its view and filter in the address | Missing | ui.md U21 |
+| Speed budgets met (LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1), checked in CI and measured from real people | Missing | nothing measures them (ui.md U22 Q1) |
+| A command menu (Ctrl+K) and keyboard shortcuts on every screen | Missing | only components' own keys (Tabs, Popover, Tooltip) (U22 Q9, Q10) |
+| Undo instead of "are you sure?"; optimistic changes; skeletons, no layout shift | Missing | none in the app (U22 Q3, Q4, Q6) |
+| Each person's views, filters, last tab and project remembered; drafts kept | Missing | none in the app (U22 Q8, Q11) |
+| Copy beside every id and link; times relative with the exact time on hover | Partial | copy buttons on 20 screens; no detail pages to link (U22 Q13) |
+| Empty states that say what fills them | Partial | some screens (U22 Q15) |
 | One Settings area grouped by the taxonomy, for a person and for the operator | Partial | the operator's Providers and Service in the app; the rest on the server-drawn `/admin` and account pages |
 | Every setting has a screen, counted, and the count of those without one only falls | Partial | 12 of 118 in the app (commercial-launch 4.5); no ratchet yet |
 | Every action has a screen | Missing | 91 of 108 actions have none: commercial-launch 5.8 |

@@ -280,6 +280,57 @@ overview and drilling down and different views on the dashboard").
   route folder and `meta.ts`; every domain has its overview; every page folder has its files; the
   count of pages off this shape only falls.
 
+**U22. Quality of life: every screen fast, forgiving and efficient** (the operator, 2026-12-19:
+"real world practices that will result in truly friendly UI that takes the time to bring quality of
+life efficiency and micro optimizations"). Built once in the shell and ColdLight, so every page has
+it. The sources: Nielsen Norman Group's ten usability heuristics and its response-time limits (0.1 s
+feels instant, 1 s keeps the flow, 10 s keeps attention); Google's Core Web Vitals (web.dev); WCAG
+2.2; the GOV.UK Design System's error messages; Material 3's and Apple's undo over confirmation.
+
+*Fast*
+- **Q1 Budgets.** At the 75th percentile: Largest Contentful Paint ≤ 2.5 s, Interaction to Next Paint
+  ≤ 200 ms, Cumulative Layout Shift ≤ 0.1. Measured in CI on every page, and from real people
+  first-party (platform-foundations T3). A page over a budget fails CI.
+- **Q2 An answer to every press within 0.1 s:** the control shows it is working; past 1 s, progress;
+  past 10 s, the work goes on in the background and a notification says when it is done.
+- **Q3 Skeletons, not spinners:** a loading page shows its own shape, and nothing moves when the data
+  arrives.
+- **Q4 Optimistic changes** for what can be undone (a switch, a rename, archiving): shown at once,
+  put back with the hub's reason if it refuses.
+- **Q5 Fresh without reloading:** the account's event stream updates lists in place
+  (sessions-and-events E3); kept data says how old it is.
+
+*Forgiving*
+- **Q6 Undo, not "are you sure?":** what can be undone happens at once with "Undo" for ten seconds; a
+  confirmation only for what cannot, saying exactly what is lost; privileged and irreversible needs a
+  typed confirmation and a fresh passkey (mobile-experience A3).
+- **Q7 Errors at the field,** in plain words: what happened and what to do; everything typed kept
+  (U9).
+- **Q8 Nothing typed is lost:** a form keeps its draft across a reload or a page change; long forms
+  save as they go.
+
+*Efficient*
+- **Q9 A command menu** (Ctrl+K, ⌘K) on every screen: go anywhere, search anything by name, run any
+  action this person may, as Linear, GitHub and VS Code do.
+- **Q10 The keyboard reaches everything:** shortcuts for the common actions, listed with `?`; focus
+  lands on the work (the first field, the first error); Escape closes, Enter sends.
+- **Q11 Remembered:** each list's view, filter, sort and density, the last tab and project, per
+  person, and views saved by name (U21's views in the address).
+- **Q12 Bulk actions:** select, select all that match, act once, one undo.
+- **Q13 Everything has an address:** a link to every detail, filtered list and tab; copy beside every
+  id and link; times relative with the exact time on hover; numbers with their units.
+- **Q14 Fewer steps:** one main action per screen; fields filled from what the hub knows (U2);
+  technical detail one step away (U14).
+
+*Everywhere*
+- **Q15 Empty states teach:** what this is, why it is empty, and the one action that fills it.
+- **Q16 On the phone:** the main action within the thumb's reach, targets of 44 px, the right keyboard
+  for each field, no sideways scroll.
+- **Q17 The person's settings respected:** reduced motion, light or dark, larger text, more contrast.
+- **Check:** every page's stories show its empty, loading, refused and done states; Playwright checks
+  each page's budgets, that every action is reachable by keyboard, and that its empty state has its
+  action; the structure check (U21) asks for each.
+
 ## Anti-patterns
 
 - CSS written by hand outside the token build. A page restyling another page's classes.
@@ -289,6 +340,7 @@ overview and drilling down and different views on the dashboard").
 - A route added without its domain folder and `meta.ts`.
 - A page folder missing one of U21's files, or borrowing a parent's or another page's.
 - An overview number that does not open its rows, or a row that does not open its detail.
+- A spinner where the page's shape fits; an "are you sure?" for what could be undone; a form that loses what was typed.
 - A hand-written navigation list.
 - A component without a story.
 - A pure white surface or a plain black one (U17), or a palette other than the operator's.

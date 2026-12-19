@@ -37,13 +37,13 @@ Forgejo (on platinum) is theirs to use for the builds it pulls (item 04).
 | Sprint | Goal | Items | Exit, checked on the preview server | Dates |
 |---|---|---|---|---|
 | 0 | **The commercial server as it should stand: its addresses, its panel, and every push on it** | 01 to 05, 55 to 57, 65 | on devagotchi.com: the operations panel answers on the public IP and its port with Cloud Admin alone; `app.` is the customer's space; each host answers its own part; `devagotchi server status` on the server; a push there within 30 minutes; the nightly green | 2026-12-19 to 12-23 |
-| 1 | **One shape for every screen, then set it up from its screens, then measure it** | 50 to 54, then 06 to 10, 62 to 64 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
+| 1 | **One shape for every screen, then set it up from its screens, then measure it** | 50 to 54, 68, then 06 to 10, 62 to 64 | the structure check in CI with every page on the shape; machines and Cloud Admin customers drill from overview to list to detail; from screens alone, after the claim: the domain set, mail that arrives, a sign-in provider working | 12-24 to 2027-01-03 (was 12-31; 50 to 54 added 2026-12-19) |
 | 2 | **The phone as the assistant** | 11 to 15, 58 | on the operator's phone: a push arrives, kinds switched off stay quiet, an approval answered "always in this project" is not asked again, full access per project ends by itself | 2027-01-01 to 01-08 |
 | 3 | **Their AI works everywhere: updates, every client, every OS** | 16 to 18, 61 | a new build shows "what changed" in the app, and the operator's AI says it in chat; Claude Code, Codex, Grok Build and ChatGPT each signed in to the preview server | 01-09 to 01-16 |
 | 4 | **A server anyone can run** | 19 to 24, 66 | a VM made with the cloud-init file reaches the claim with nothing typed; only 22, 80, 443 open; a restore done from a real backup | 01-17 to 01-24 |
-| 5 | **Every screen, every state** | 25 to 30 | the settings and actions ratchets at zero for what a person does; WCAG 2.2 AA in CI; writes queued offline | 01-25 to 02-01 |
+| 5 | **Every screen, every state** | 25 to 30, 69 | the settings and actions ratchets at zero for what a person does; WCAG 2.2 AA in CI; writes queued offline | 01-25 to 02-01 |
 | 6 | **Who may do what** | 31 to 35 | permissions checked at every call; roles granted from a screen; privileged actions ask for a fresh passkey | 02-02 to 02-09 |
-| 7 | **See it running** | 36 to 40 | traces and errors in the backend; a status page; an alert on the operator's phone from a test outage; flags | 02-10 to 02-17 |
+| 7 | **See it running** | 36 to 40, 70 | traces and errors in the backend; a status page; an alert on the operator's phone from a test outage; flags | 02-10 to 02-17 |
 | 8 | **Sell it** | 41 to 45, 59 | a test-mode purchase; terms linked from sign-up; a person exports and deletes their data; a customer on their own domain | 02-18 to 02-25 |
 | 9 | **The work itself, everywhere** | 46 to 49, 60, 67 | AgenticFF's board and approvals in the app and on the phone; a local view in an AI desktop client | 02-26 to 03-05 |
 
@@ -124,6 +124,9 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 65 | The landing page promises what the product does not do, and the app does not look like it | docs/product.md intent 8 | High | every claim on devagotchi.com checked against the product, each one not true marked "coming" or removed; the app's screens take the landing page's look | 0 | 12-23 | Open |
 | 66 | ClickHouse is always installed on a self-managed server | docs/product.md intent 1 | Moderate | `install.sh --analytics off` installs no ClickHouse; the hub runs without it | 4 | 01-24 | Open |
 | 67 | A customer cannot be moved from the shared database to a dedicated cell or VM | docs/product.md intent 4; ADR 0003 C2c | Moderate | the operations panel exports a tenant and imports it into its new placement; its address does not change | 9 | 03-05 | Open |
+| 68 | The app has none of the quality-of-life basics: no command menu, shortcuts, undo, skeletons, remembered views or kept drafts | the operator 2026-12-19; bar 10; ui.md U22 | High | built once in the shell and ColdLight so every page has them: the command menu (Ctrl+K), shortcuts listed with `?`, undo notices, skeletons, remembered views and preferences, kept drafts | 1 | 2027-01-03 | Open |
+| 69 | No page is held to a speed budget or checked for keyboard reach | bar 10; ui.md U22 Q1, Q10 | High | Playwright in CI on every page: LCP, INP and CLS within budget, every action reachable by keyboard, every empty state with its action; optimistic changes and bulk actions where lists allow | 5 | 02-01 | Open |
+| 70 | Nobody's real experience of speed is measured | ui.md U22 Q1; platform-foundations T3 | Moderate | web vitals from real people, first-party, by page, with their 75th percentile on the measurement screens and an alert past a budget | 7 | 02-17 | Open |
 
 ## Sprint 0, in detail
 
