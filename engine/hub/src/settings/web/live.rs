@@ -145,7 +145,7 @@ pub async fn save(
     let Some(person) = owner(&state, &headers).await else {
         return hidden();
     };
-    let (Some(hub), Some(group)) = (&state.passkeys, Group::from_id(&group)) else {
+    let (Some(_), Some(group)) = (&state.passkeys, Group::from_id(&group)) else {
         return hidden();
     };
     let back = format!("/admin#{}", group.id());
@@ -158,32 +158,15 @@ pub async fn save(
             "Change this from the hub's own settings page.",
         );
     }
-    let config = &state.hub.config;
-    let values = match read_form(group, &form, config.pinned()) {
-        Ok(values) => values,
-        Err(wrong) => {
+    match crate::settings::service::save_group(&state, &person.id, group, &form).await {
+        Ok(_) => {}
+        Err(crate::settings::service::SaveRefused::Invalid(wrong)) => {
             return refused(
                 StatusCode::BAD_REQUEST,
                 &format!("Nothing was saved. {}.", wrong.join(". ")),
             );
         }
-    };
-    let now = config.live();
-    let changes: Vec<(String, String)> = values
-        .into_iter()
-        .filter(|(setting, value)| now.get(setting.key).as_ref() != Some(value))
-        .map(|(setting, value)| (setting.key.to_string(), value.text()))
-        .collect();
-    if !changes.is_empty() {
-        let accounts = hub.accounts();
-        if let Err(error) = accounts.save_hub_settings(&person.id, &changes).await {
-            eprintln!("devagotchi hub: saving settings: {error}");
-            return unavailable();
-        }
-        if let Err(error) = crate::settings::store::apply_saved(config, accounts).await {
-            eprintln!("devagotchi hub: applying settings: {error}");
-            return unavailable();
-        }
+        Err(crate::settings::service::SaveRefused::Store) => return unavailable(),
     }
     see_other(
         &format!(

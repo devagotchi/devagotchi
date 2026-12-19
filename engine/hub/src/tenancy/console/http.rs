@@ -122,7 +122,7 @@ const CONSOLE_PATH: &str = "/cloud/customers/accounts";
 
 /// Whether a request came from this hub's own pages: a browser says so in `Sec-Fetch-Site`,
 /// and a post carries the hub's own `Origin`.
-fn from_here(state: &AppState, headers: &HeaderMap) -> bool {
+pub(crate) fn from_here(state: &AppState, headers: &HeaderMap) -> bool {
     let site = headers
         .get("sec-fetch-site")
         .and_then(|value| value.to_str().ok())

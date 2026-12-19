@@ -100,6 +100,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<providers::ProviderAccountRef>()
                 .register::<providers::ProvidersChanged>())
         }
+        "settings" => {
+            use devagotchi_hub::api::models::settings;
+            Ok(Registry::default()
+                .register::<settings::SettingsAnswer>()
+                .register::<settings::SettingsSave>()
+                .register::<settings::SettingsSaved>())
+        }
         "knowledge" => {
             use devagotchi_hub::api::models::knowledge;
             Ok(Registry::default().register::<knowledge::KnowledgeAnswer>())

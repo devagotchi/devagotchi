@@ -20,11 +20,15 @@
 //!   (`/admin/vaultix`, `web::vaultix`) and Signal sinks (`/admin/sinks/{name}`,
 //!   `/admin/sinks/{name}/remove`, `web::sinks`). Only the owner sees it (`web::owner`); anyone
 //!   else gets an unknown path's answer.
+//! - The app's Cloud Admin → Settings → Service (`ui/src/routes/(cloud)/cloud/settings/service`):
+//!   `settings_list` and `settings_save` (`http`), the same live settings saved by the same path
+//!   as `/admin`'s cards (`service`). The owner and operators change them; staff read them.
 //!
 //! # Settings
 //!
-//! Every setting here is set on `/admin`. A setting the config file or its environment
-//! variable sets is shown there, not changed.
+//! Every setting here is set on `/admin`; the live settings also in the app (commercial-launch
+//! 4.5 moves the rest). A setting the config file or its environment variable sets is shown,
+//! not changed.
 //!
 //! # Depends on
 //!
@@ -32,5 +36,10 @@
 //! providers and the sealing key), `crate::notify` (mail and signal sinks), `crate::ops`
 //! (ClickHouse and the audit chain), `crate::store`, `crate::web` (the page kit).
 
+pub mod http;
+pub mod model;
+pub(crate) mod service;
 pub mod store;
+#[cfg(test)]
+mod tests;
 pub(crate) mod web;

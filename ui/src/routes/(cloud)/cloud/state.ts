@@ -4,6 +4,7 @@
 import type { ApiError } from "../../../api/call.ts";
 import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
 import type { CheckResult, ProvidersAnswer } from "../../../api/generated/providers.ts";
+import type { SettingsAnswer } from "../../../api/generated/settings.ts";
 
 export type ConsoleState =
   | { kind: "loading" }
@@ -40,3 +41,16 @@ export type ProvidersState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
   | { kind: "shown"; answer: ProvidersAnswer; busy?: boolean; recorded?: string; check?: CheckResult | null; error?: ApiError };
+
+/** Settings → Service: reading the hub's settings, refused, or shown with a group saving, the
+ * last save (its group and the keys it changed), or why a group's save was refused. */
+export type ServiceSettingsState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | {
+      kind: "shown";
+      answer: SettingsAnswer;
+      saving?: string;
+      saved?: { group: string; changed: string[] };
+      error?: { group: string; error: ApiError };
+    };
