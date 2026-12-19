@@ -1,0 +1,92 @@
+# The platform, module by module
+
+Every part of Devagotchi named in the words the industry uses, with where it lives, the screen
+that manages it, and whether it stands. Read against the code at `main` 2fc1b757 and the plans
+on 2026-12-18. **Built** means it works and a test proves it; **partial** says what is missing;
+**missing** means nothing exists yet. The last column names the plan row that finishes it. The
+words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works today in detail is
+[product.md](product.md); the commercial order is
+[commercial-launch.md](../.ai/dev/plans/commercial-launch.md).
+
+## One core, two editions
+
+- **The core** (`devagotchi/devagotchi`, public): one binary that runs the hub, the broker, the
+  link and AgenticFF. Installed by itself, it is the **self-hosted edition** (solo): one owner's
+  hub on their own server.
+- **The commercial edition** (`devagotchi/devagotchi-cloud`, private): the managed service at
+  devagotchi.com. It pins the core as a submodule and adds the commercial control plane. Its
+  server (the VM on the bare-metal machine called Texas) runs its image.
+- **The same release reaches both**: a push to the core's `main` builds the release; the
+  commercial repository follows it; every installed hub updates itself from the channel it
+  follows (B below).
+
+## A. Running the service: the control plane
+
+| Module (industry term) | In Devagotchi | Code | Its screen | Stands | Finishes it |
+|---|---|---|---|---|---|
+| **Bootstrap: first run and claim** | The installer, the one-time claim link, the **break-glass account** (built-in `admin`, signs in only at the server's own address), its recovery codes, then the founder's own account | `deploy/compose/install.sh`, `identity/accounts/{claim,builtin,recovery}` | the claim page; the **operations panel** at `https://<IP>:<port>` | **Partial.** The hub side is built and tested. The installer refuses to run without `--domain`, so no real server can show the operations panel on its IP address yet | commercial-launch 1.7 (ai-operated-deployment S8) |
+| **Operations console** (admin panel, back office) | **Cloud Admin**: the operator's and staff's screens for running the service | `ui/src/routes/(cloud)/cloud/` | `app.<domain>/cloud` | **Partial.** Overview, Customers (accounts, staff), Insights, Revenue (plans), Settings (Providers). The rest of the operator's work is still on the server-drawn `/admin` and `/operator` pages | commercial-launch 4.1 to 4.5 |
+| **Configuration management** | Runtime settings kept in Postgres and changed without a restart (`config::live`, `hub_settings`), against bootstrap settings that must exist before the hub starts (listen address, database, public address) | `engine/hub/src/config/`, `settings/` | Cloud Admin → Settings | **Partial.** Of 118 settings, 7 have a screen in the app, 27 only on the old `/admin` page, 84 none (inventory of 2026-12-16) | commercial-launch 4.5 |
+| **Identity (authentication)** | Email and password, email link, passkeys, sign-in providers (Google, GitHub, any OIDC provider, Shippin), recovery codes; one session across the hosts | `engine/hub/src/identity/` | sign-in and account pages (server-drawn); providers on `/admin` | **Built**; no provider proven on the commercial server yet (it offers email and password only today), and the pages are not in the app | 1.6, components C3 |
+| **Authorization (RBAC)** | 16 permissions by domain and action, 5 built-in roles (admin, billing, support, operations, read-only), checked in Rust and in Postgres | `engine/hub/src/authz/` | none | **Partial.** The model and grants are built; most endpoints still check the older owner/operator/staff test; no roles screen | platform-foundations R3, R4; 3.2 |
+| **Privileged access (PAM, step-up)** | A fresh passkey check for root steps, unsandboxed grants and operator actions, audited and listed | none | none | **Missing** | 3.3 |
+| **Multi-tenancy** | Each customer a tenant, their rows kept apart by Postgres row-level security | `engine/hub/src/tenancy/`, migrations | Cloud Admin → Customers | **Built** | |
+| **Billing and entitlements** | Plans with limits checked by key; credits, payments and invoices | `tenancy_plans`, `site::LIMIT_KEYS` | Cloud Admin → Revenue → Plans | **Partial.** Plans and limits only; no payments, credits or invoices | 4.3, 4.6, 9.4 |
+| **Platform integrations** (the operator's third-party services) | **Providers**: DNS, email, SMS, sign-in, payments, telemetry; 33 entries in a catalog of data | `engine/providers/`, `engine/hub/src/providers/` | Cloud Admin → Settings → Providers | **Partial.** Connecting and checking an account is built; nothing uses it yet: mail, sign-in and DNS still read their own settings | platform-foundations P5 |
+| **Observability** | The audit log (a hash chain), first-party product analytics, dev stats and each call's hops; metrics and traces | `ops/`, `platform/diagnostics/` | Ops → Calls; Cloud Admin → Insights | **Partial.** Audit and analytics built; no OpenTelemetry, no per-route latency, no error tracking | platform-foundations T1 to T4, F1 to F4 ([measurement](../.ai/patterns/measurement.md)) |
+| **Feature flags** | Switches per account, plan or edition, audited | none | none | **Missing** | platform-foundations F1 to F3 |
+| **Notifications** | Web push to the phone; email (sign-in links, early-access notices) | `notify/` | none | **Partial.** Push tested only against a fake push service; no approval email | 5.3, 9.3 |
+| **Edge and hosts** | TLS at the edge (Caddy), the site and app, auth, mcp and api each on its own host | `deploy/compose/`, `config/hosts/` | none | **Built**; on the commercial server since 2026-12-18 | |
+| **Backups and restore** | Nightly backups by a timer | `deploy/compose/backup.sh` | none | **Partial.** No restore proven; nothing in the UI | 2.3, 9.10 |
+
+## B. Shipping it: release management
+
+| Module (industry term) | In Devagotchi | Code | Its screen | Stands | Finishes it |
+|---|---|---|---|---|---|
+| **CI/CD pipeline** | `ci` and `ui` on every push; `Release` builds six targets and a multi-arch image with signed provenance | `.github/workflows/` | GitHub | **Built** | 8.3 (the image without waiting for macOS) |
+| **Release channels** | `release` (the image `:latest`, moved only by a stable tag), `main` (`:main`, every merge), a pinned tag, or any image named | `install.sh --channel/--tag/--track` | none | **Built** | |
+| **Over-the-air updates** | Every installed hub checks its channel on a timer and moves to the new image by digest; machines follow their hub's build | `deploy/compose/update.sh`; `machines/link` | none | **Built** | |
+| **Continuous deployment to the commercial server** | A release tells the commercial repository (GitHub App), which builds its image; the server pulls it within five minutes | `image.yml`, devagotchi-cloud `follow-core.yml` | none | **Built**; the GitHub App's secrets were set on 2026-12-18 | |
+| **Update notice** | A hub that knows a newer release exists says so: in the app, and through the plugin to the person's AI, which tells them | none | none | **Missing**: no release check, no notice in the app, none through the plugin | increments 240, 241, 270; 9.12 |
+| **Staging** | A copy of the commercial service that gets each build first | none | none | **Missing** | 9.11 |
+
+## C. Reaching it: clients
+
+| Module (industry term) | In Devagotchi | Code | Its screen | Stands | Finishes it |
+|---|---|---|---|---|---|
+| **MCP server and OAuth 2.1 authorization server** | The tools every AI calls at `mcp.<domain>/mcp`; sign-in, consent and tokens at `auth.<domain>` | `engine/hub/src/mcp/`, `identity/web/oauth.rs` | the approval screen (in the app) | **Built** | |
+| **AI client catalog** | Each AI client as data: how it connects, its steps with this hub's address filled in | `engine/connectors/` (18 clients) | Connect (`/connect`) | **Built** | |
+| **AI plugins** (client extensions, like Desktop Commander's) | **The Devagotchi plugin**, installed in the person's AI client: the connector, skills, and the board's hooks; from this repository's marketplace | `plugins/` | Connect shows each client's steps | **Partial.** Claude Code, Codex and Grok Build install and pass their validators; no signed-in session recorded per client; no update notice; no local UI | plugins G7, G12; 270 |
+| **Local companion UI** | Views the plugin shows on the person's own machine and inside AI desktop clients (MCP Apps, `ui://`), drawn from local state and the hub | none | none | **Missing** | plugins G3, G12 |
+| **Mobile app (PWA)** | The installed web app: offline, push, then cached reads and queued writes | `ui/src/service-worker/`, `site/pwa.rs` | the app | **Partial.** Installable; push to a fake service only; offline built 2026-12-18; cached reads, queued writes, real phones missing | mobile-experience O2 to O6 |
+| **Account integrations** (a customer's third-party services) | **Connections**: services a customer's agents call through the hub without seeing the key (GitHub, GitLab, Slack, Linear, Notion, PagerDuty, Resend, Postmark, Anthropic, Gemini) | `engine/hub/src/connections/` | Connections (`/connections`) | **Built**, tested against stand-ins; its catalog is code, not data like the other two | |
+
+## D. The work itself: the data plane
+
+| Module (industry term) | In Devagotchi | Code | Its screen | Stands | Finishes it |
+|---|---|---|---|---|---|
+| **Remote machine agent** | The broker (runs commands, files, processes, documents) and the link to the hub; Desktop Commander parity | `engine/machine-engine/`, `platform/link/`, `runtime/` | Machines | **Built** on Windows and Linux; **partial** on macOS | 6.1 |
+| **Agent work orchestration** | **AgenticFF**: the board, tickets, claims, notes, handoffs, approvals; the factory flow (plan, build, check, review) | `agenticff/`, `engine/hub/src/agenticff/` | server-drawn board pages; approvals on the phone | **Partial.** The board is built; the factory flow is mostly absent; nothing of it is in the app or the phone app's own screens yet | 5.4, agenticff-factory-flow |
+
+## The words, so they stop drifting
+
+- **Plugin** means only the Devagotchi plugin a person installs in an AI client. Its catalog of
+  clients is `engine/connectors` ("connector" is the code's name for a client's entry).
+- **Integration** is any outside service: a **provider** when the operator connects it for the
+  whole service, a **connection** when a customer connects it for their agents. A third party
+  shipping code that extends Devagotchi itself (an extension API) does not exist and is not
+  planned yet.
+- **Operations panel** is the server's own address before it has a domain; **Cloud Admin** is the
+  same operator's console once it has one.
+
+## What comes first
+
+The operator's order (commercial-launch, 2026-12-17), and where each stands:
+
+1. Deploy, claim and configure the service entirely from its own screens: the installer without
+   a domain (1.7), then **every setting in Cloud Admin** (4.5), with providers that the service
+   actually uses (P5). Partial.
+2. Roles by taxonomy and their screen (3.5, 3.2). Partial.
+3. What a customer buys (4.6). Missing.
+4. Diagnostics a person can use (8.5). Partial.
+5. AgenticFF in the app and on the phone (5.4). Partial.
