@@ -117,6 +117,17 @@ impl HubHandle {
             .map(|subject| subject.id)
     }
 
+    /// The account id behind `headers` when they are on a hosted hub's staff and their roles
+    /// include `permission` (`domain:action`, as `crate::authz` names it: `billing:manage`); `None`
+    /// for anyone else, and for a name no permission has. An edition's endpoint checks its own
+    /// permission with it, as the hub's own Cloud Admin endpoints do
+    /// (`tenancy::console::http::allowed`).
+    pub async fn permitted(&self, headers: &HeaderMap, permission: &str) -> Option<String> {
+        let permission = crate::authz::model::Permission::parse(permission)?;
+        let subject = crate::tenancy::web::roles::staff(&self.state, headers).await?;
+        crate::tenancy::console::http::can(&self.state, &subject, permission).then_some(subject.id)
+    }
+
     /// What every tenant used in the `days` that end today: `tenancy_usage_get`'s answer
     /// (`tenancy/operator/http.rs`). `days` is one of
     /// [`crate::api::models::tenancy::USAGE_DAYS`].

@@ -61,6 +61,23 @@ impl RouteMount for Edition {
                 }
             }),
         );
+        let permitted = hub.clone();
+        let router = router.route(
+            "/edition/billing",
+            get(move |headers: HeaderMap| {
+                let hub = permitted.clone();
+                async move {
+                    // A name no permission has is nobody's.
+                    assert_eq!(hub.permitted(&headers, "billing:everything").await, None);
+                    match hub.permitted(&headers, "billing:manage").await {
+                        Some(id) => {
+                            HubHandle::page(StatusCode::OK, "Billing", &HubHandle::escape(&id))
+                        }
+                        None => HubHandle::hidden(),
+                    }
+                }
+            }),
+        );
         router.route(
             "/edition/usage",
             get(move |headers: HeaderMap| {
@@ -136,6 +153,44 @@ async fn asks(hub: Hosted) {
         let (status, body) = Hosted::text(hub.get("/edition/usage", cookie).await).await;
         assert_eq!((status, body.is_empty()), (missing, true), "{cookie:?}");
     }
+
+    // An edition's endpoint checks its own permission: the operator, and staff holding a role
+    // that includes it (Billing), pass; staff whose role does not (Support), and customers, get
+    // what an unknown page gets.
+    let role = |email: &'static str, role: &'static str| {
+        let hub = &hub;
+        async move {
+            let account = hub
+                .accounts
+                .sign_up_password(email, "a long enough password")
+                .await
+                .unwrap();
+            hub.accounts
+                .authz()
+                .grant(&account.id, role, "server", None)
+                .await
+                .unwrap();
+            let session = hub.accounts.open_session(&account.id, None).await.unwrap();
+            (account.id, format!("dg_session={session}"))
+        }
+    };
+    let (billing_id, billing) = role("billing@example.com", "billing").await;
+    let (_, support) = role("support@example.com", "support").await;
+    for (cookie, allowed) in [
+        (operator.as_str(), true),
+        (billing.as_str(), true),
+        (support.as_str(), false),
+        (person.cookie.as_str(), false),
+    ] {
+        let (status, body) = Hosted::text(hub.get("/edition/billing", Some(cookie)).await).await;
+        if allowed {
+            assert_eq!(status, 200, "{body}");
+        } else {
+            assert_eq!((status, body.is_empty()), (missing, true), "{body}");
+        }
+    }
+    let (_, html) = Hosted::text(hub.get("/edition/billing", Some(&billing)).await).await;
+    assert!(html.contains(&billing_id), "{html}");
 
     // Billing's seams, for the person signed in: their tenant goes on the paid plan.
     assert_eq!(
