@@ -9,7 +9,7 @@ import { content } from "./content.ts";
 import { catalog, fresh, halfway, NOW, signedOut, working } from "./fixtures.ts";
 import HomeView from "./HomeView.svelte";
 import { meta } from "./meta.ts";
-import { stepsOf, successRate } from "./state.ts";
+import { setUp, stepsOf, successRate } from "./state.ts";
 
 // jsdom has no showModal(): open and close only set the attribute, as the browser does.
 const original = { showModal: HTMLDialogElement.prototype.showModal, close: HTMLDialogElement.prototype.close };
@@ -54,7 +54,8 @@ describe("HomeView", () => {
 
   it("ticks off what is done and lifts the next step", () => {
     render(HomeView, shown(halfway));
-    expect(screen.getByText(content.start.progress(2, 4))).toBeTruthy();
+    // Five steps on a hub that notifies: connect, machine, run, phone, and the optional service.
+    expect(screen.getByText(content.start.progress(2, 5))).toBeTruthy();
     const run = screen.getAllByRole("listitem").find((item) => item.dataset.step === "run");
     expect(run?.className).toContain("next");
     expect(within(run as HTMLElement).getByRole("button", { name: content.start.steps.run.action })).toBeTruthy();
@@ -101,9 +102,25 @@ describe("HomeView", () => {
 
 describe("the home steps", () => {
   it("count an AI connected by its app or by a call, and a command by a machine tool", () => {
-    expect(stepsOf(fresh, content.machineTools)).toEqual({ connect: false, machine: false, run: false, service: false });
-    expect(stepsOf(halfway, content.machineTools)).toEqual({ connect: true, machine: true, run: false, service: false });
-    expect(stepsOf(working, content.machineTools)).toEqual({ connect: true, machine: true, run: true, service: false });
+    expect(stepsOf(fresh, content.machineTools)).toEqual({ connect: false, machine: false, run: false, phone: undefined, service: false });
+    expect(stepsOf(halfway, content.machineTools)).toEqual({ connect: true, machine: true, run: false, phone: false, service: false });
+    expect(stepsOf(working, content.machineTools)).toEqual({ connect: true, machine: true, run: true, phone: true, service: false });
+  });
+
+  it("count being told on a phone only where the hub notifies, and set up waits for it", () => {
+    const silent = { ...working, push: { available: false, public_key: null, phones: 0 } };
+    expect(stepsOf(silent, content.machineTools).phone).toBeUndefined();
+    expect(setUp(stepsOf(silent, content.machineTools))).toBe(true);
+    const untold = { ...working, push: { available: true, public_key: "k", phones: 0 } };
+    expect(setUp(stepsOf(untold, content.machineTools))).toBe(false);
+    expect(setUp(stepsOf(working, content.machineTools))).toBe(true);
+  });
+
+  it("leads to turning on notifications from the checklist", async () => {
+    const onpage = vi.fn();
+    render(HomeView, { ...shown(halfway), onpage });
+    await userEvent.click(screen.getByRole("button", { name: content.start.steps.phone.action }));
+    expect(onpage).toHaveBeenCalledWith(content.paths.notify);
   });
 
   it("is first in the navigation and reads only the engine's own endpoints", () => {

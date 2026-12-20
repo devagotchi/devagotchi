@@ -105,20 +105,22 @@ export const fresh: Dashboard = {
   apps: { apps: [] },
 };
 
-/** Claude connected and the laptop added, nothing run yet. */
+/** Claude connected and the laptop added, nothing run yet; no phone told. */
 export const halfway: Dashboard = {
   session,
   machines: { machines: [laptop] },
   activity: { ...noActivity, calls: 1, tools: [{ tool: "machines", calls: 1, failed: 0, cost: cost(120, 40) }], recent: [call(1, 2, "machines")], kept: 1 },
   apps: claudeApp,
+  push: { available: true, public_key: "BKv2c2Vn8n0qkQ", phones: 0 },
 };
 
-/** A working day: two machines, one offline, and forty calls. */
+/** A working day: two machines, one offline, and forty calls; told on one phone. */
 export const working: Dashboard = {
   session,
   machines: { machines: [laptop, server] },
   activity: busy,
   apps: claudeApp,
+  push: { available: true, public_key: "BKv2c2Vn8n0qkQ", phones: 1 },
 };
 
 const client = (id: string, name: string, surface: Rendered["surface"], extra: Partial<Rendered>): Rendered => ({

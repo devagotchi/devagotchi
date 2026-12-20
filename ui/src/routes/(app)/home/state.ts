@@ -8,6 +8,7 @@ import type { ConnectorsAnswer } from "../../../api/generated/client-catalog.ts"
 import type { ConnectedApps, ProfileAnswer, SessionAnswer } from "../../../api/generated/identity.ts";
 import type { AsksAnswer } from "../../../api/generated/input.ts";
 import type { MachinesAnswer } from "../../../api/generated/machines.ts";
+import type { PushAnswer } from "../../../api/generated/notify.ts";
 import type { TokensAnswer } from "../../../api/generated/ops.ts";
 
 export type Dashboard = {
@@ -19,6 +20,8 @@ export type Dashboard = {
   asks?: AsksAnswer;
   /** Their profile: while it has no username, Home asks them to finish their account. */
   profile?: ProfileAnswer;
+  /** Their notifications (notify_push_get): how many of their devices the hub tells. */
+  push?: PushAnswer;
 };
 
 export type HomeState =
@@ -33,8 +36,9 @@ export type CatalogState =
   | { kind: "refused"; error: ApiError }
   | { kind: "shown"; catalog: ConnectorsAnswer };
 
-/** The four steps of getting started, each done or not, from what the hub answered. */
-export type Steps = { connect: boolean; machine: boolean; run: boolean; service: boolean };
+/** The steps of getting started, each done or not, from what the hub answered. Being told on a
+ *  phone is a step only on a hub that sends notifications (undefined elsewhere). */
+export type Steps = { connect: boolean; machine: boolean; run: boolean; phone?: boolean; service: boolean };
 
 export function stepsOf(dashboard: Dashboard, machineTools: readonly string[]): Steps {
   const used = new Set(dashboard.activity.tools.map((tool) => tool.tool));
@@ -42,9 +46,13 @@ export function stepsOf(dashboard: Dashboard, machineTools: readonly string[]): 
     connect: dashboard.apps.apps.length > 0 || dashboard.activity.calls > 0,
     machine: dashboard.machines.machines.some((machine) => machine.status !== "revoked"),
     run: machineTools.some((tool) => used.has(tool)),
+    phone: dashboard.push?.available ? dashboard.push.phones > 0 : undefined,
     service: used.has("connection_call") || used.has("connections_call"),
   };
 }
+
+/** Whether every step that counts is done: the optional service is not one. */
+export const setUp = (steps: Steps) => steps.connect && steps.machine && steps.run && steps.phone !== false;
 
 /** The share of calls that succeeded, a whole percent; 100 with no calls. */
 export const successRate = (calls: number, failed: number) => (calls === 0 ? 100 : Math.round(((calls - failed) / calls) * 100));

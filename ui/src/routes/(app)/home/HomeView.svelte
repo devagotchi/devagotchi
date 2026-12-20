@@ -20,7 +20,7 @@
   import type { ApiError } from "../../../api/call.ts";
   import ConnectGuide from "./ConnectGuide.svelte";
   import { content } from "./content.ts";
-  import { stepsOf, statusTone, successRate, type CatalogState, type HomeState } from "./state.ts";
+  import { setUp, stepsOf, statusTone, successRate, type CatalogState, type HomeState } from "./state.ts";
 
   interface Props {
     view: HomeState;
@@ -45,7 +45,7 @@
 
   const shown = $derived(view.kind === "shown" ? view.dashboard : undefined);
   const steps = $derived(shown ? stepsOf(shown, content.machineTools) : undefined);
-  const allDone = $derived(steps ? steps.connect && steps.machine && steps.run : false);
+  const allDone = $derived(steps ? setUp(steps) : false);
   const online = $derived(shown?.machines.machines.filter((machine) => machine.status === "online").length ?? 0);
   const bars = $derived(
     (shown?.activity.tools ?? []).map((tool) => ({ label: tool.tool, value: tool.calls, valueText: content.tools.calls(tool.calls) })),

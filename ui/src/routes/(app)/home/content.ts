@@ -35,7 +35,7 @@ export const content = {
   ago,
   start: {
     title: "Get started",
-    description: "Four steps, and your AI runs commands, edits files and searches on your machines.",
+    description: "A few steps, and your AI runs commands, edits files and searches on your machines, and tells you when it needs you.",
     progress: (done: number, of: number) => `${done} of ${of} done`,
     done: "Done",
     steps: {
@@ -53,6 +53,11 @@ export const content = {
         title: "Run your first command",
         body: "Ask your AI to do something on your machine. These are good first asks.",
         action: "See what to ask",
+      },
+      phone: {
+        title: "Get told on your phone",
+        body: "Turn on notifications, and your AI can ask for an approval while you are away and keep working once you answer.",
+        action: "Turn on notifications",
       },
       service: {
         title: "Connect a service (optional)",
@@ -167,7 +172,7 @@ export const content = {
     ],
     anyMachine: "my machine",
   },
-  paths: { addMachine: "/machines/add", connections: "/connections", signIn: "/auth/login?return_to=%2Fhome" },
+  paths: { addMachine: "/machines/add", connections: "/connections", notify: "/notify", signIn: "/auth/login?return_to=%2Fhome" },
   /** The tools that do work on a machine: one of them called is a first command run. */
   machineTools: [
     "operation_start",

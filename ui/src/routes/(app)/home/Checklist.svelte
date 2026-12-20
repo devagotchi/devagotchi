@@ -1,4 +1,4 @@
-<!-- Checklist: the four steps of getting started, each ticked from what the hub answered (connected an AI, added a machine, ran a command, called a service), with the one to do next lifted and its action ready. -->
+<!-- Checklist: the steps of getting started, each ticked from what the hub answered (connected an AI, added a machine, ran a command, told on a phone where the hub notifies, called a service), with the one to do next lifted and its action ready. -->
 <script lang="ts">
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
@@ -19,15 +19,18 @@
   let { steps, onconnect, onasks, onpage }: Props = $props();
 
   const t = content.start;
-  const order = ["connect", "machine", "run", "service"] as const;
+  const every = ["connect", "machine", "run", "phone", "service"] as const;
+  // The steps this hub offers: being told on a phone only where it notifies.
+  const order = $derived(every.filter((step) => steps[step] !== undefined));
   const done = $derived(order.filter((step) => steps[step]).length);
   // The step to do next: the first not done, the optional one last.
   const next = $derived(order.find((step) => !steps[step]));
 
-  function act(step: (typeof order)[number]) {
+  function act(step: (typeof every)[number]) {
     if (step === "connect") onconnect?.();
     else if (step === "machine") onpage?.(content.paths.addMachine);
     else if (step === "run") onasks?.();
+    else if (step === "phone") onpage?.(content.paths.notify);
     else onpage?.(content.paths.connections);
   }
 </script>

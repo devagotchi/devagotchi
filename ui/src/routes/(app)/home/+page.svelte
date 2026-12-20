@@ -1,4 +1,4 @@
-<!-- /home: the person's dashboard. Reads who they are, their machines, what their AI did and the AI apps they connected through the generated client, then again every few seconds while the tab is shown, so a call shows up as it happens (HomeView). The guide's catalog of AI clients is read when it first opens. -->
+<!-- /home: the person's dashboard. Reads who they are, their machines, what their AI did, the AI apps they connected and whether they are told on a phone through the generated client, then again every few seconds while the tab is shown, so a call shows up as it happens (HomeView). The guide's catalog of AI clients is read when it first opens. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../api/call.ts";
@@ -6,6 +6,7 @@
   import { identityAppsList, identityProfileGet, identitySessionGet } from "../../../api/generated/identity.ts";
   import { asksList } from "../../../api/generated/input.ts";
   import { machinesApprove, machinesList } from "../../../api/generated/machines.ts";
+  import { notifyPushGet } from "../../../api/generated/notify.ts";
   import { opsTokensGet } from "../../../api/generated/ops.ts";
   import { content } from "./content.ts";
   import HomeView from "./HomeView.svelte";
@@ -22,16 +23,17 @@
 
   async function load() {
     try {
-      const [session, machines, activity, apps, asks, profile] = await Promise.all([
+      const [session, machines, activity, apps, asks, profile, push] = await Promise.all([
         call(identitySessionGet, undefined),
         call(machinesList, undefined),
         call(opsTokensGet, { hours: 24 }),
         call(identityAppsList, undefined),
         call(asksList, undefined),
         call(identityProfileGet, undefined).catch(() => undefined),
+        call(notifyPushGet, undefined).catch(() => undefined),
       ]);
       now = Date.now();
-      view = { kind: "shown", dashboard: { session, machines, activity, apps, asks, profile }, at: now };
+      view = { kind: "shown", dashboard: { session, machines, activity, apps, asks, profile, push }, at: now };
     } catch (error) {
       // A dashboard already shown stays while one reading fails; the first reading shows why.
       if (view.kind !== "shown") view = { kind: "refused", error: asApiError(error) };
