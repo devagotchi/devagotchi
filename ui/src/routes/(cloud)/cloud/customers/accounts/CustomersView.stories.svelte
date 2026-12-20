@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import CustomersView from "./CustomersView.svelte";
-  import { asStaff, console, empty, needsOperator, notFound, waiting } from "../../fixtures.ts";
+  import { asStaff, console, empty, notPermitted, notFound, waiting } from "../../fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Operator/Customers",
@@ -30,7 +30,7 @@
 </Story>
 
 <Story name="Change refused" asChild>
-  <CustomersView view={{ kind: "shown", console: asStaff, error: needsOperator }} onretry={() => {}} />
+  <CustomersView view={{ kind: "shown", console: asStaff, error: notPermitted }} onretry={() => {}} />
 </Story>
 
 <Story name="Refused" asChild>

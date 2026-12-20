@@ -315,6 +315,6 @@ export const opsInsightsGet: Endpoint<InsightsQuery, InsightsAnswer> = {
   name: "ops_insights_get",
   method: "GET",
   path: "/api/v1/ops/insights",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the service's numbers are for the people who run it, in Cloud Admin" },
 };

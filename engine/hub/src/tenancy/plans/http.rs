@@ -13,7 +13,8 @@ use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{PlanRow, PlansAnswer, PlansSet};
 use crate::AppState;
-use crate::tenancy::console::http::{invalid, operator_of, refused_by_store, staff_of};
+use crate::authz::model::Permission;
+use crate::tenancy::console::http::{allowed, can, invalid, refused_by_store};
 
 const PLANS_ONLY: &str =
     "the service's plans and prices: its staff read them, its operators change them, signed in";
@@ -25,11 +26,11 @@ pub const TENANCY_PLANS_GET: Endpoint = Endpoint {
     path: "/api/v1/tenancy/plans",
     input: None,
     output: "PlansAnswer",
-    refusals: &["not_found", "not_from_this_hub"],
+    refusals: &["not_found", "not_from_this_hub", "not_permitted"],
     ai: Ai::PersonOnly(PLANS_ONLY),
 };
 
-/// `tenancy_plans_set`: the whole list, in order. An operator only.
+/// `tenancy_plans_set`: the whole list, in order. `plans:manage` only.
 pub const TENANCY_PLANS_SET: Endpoint = Endpoint {
     name: "tenancy_plans_set",
     method: HttpMethod::Post,
@@ -39,7 +40,7 @@ pub const TENANCY_PLANS_SET: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
-        "needs_operator",
+        "not_permitted",
         "invalid_request",
         "invalid_grant",
     ],
@@ -63,8 +64,8 @@ fn answer(state: &AppState, can_change: bool) -> Response {
 
 /// [`TENANCY_PLANS_GET`].
 pub async fn tenancy_plans_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    match staff_of(&state, &headers).await {
-        Ok(me) => answer(&state, state.hub.config.is_operator(&me.id)),
+    match allowed(&state, &headers, Permission::BillingRead).await {
+        Ok(me) => answer(&state, can(&state, &me, Permission::PlansManage)),
         Err(refusal) => refusal,
     }
 }
@@ -75,7 +76,7 @@ pub async fn tenancy_plans_set(
     headers: HeaderMap,
     input: Result<Json<PlansSet>, JsonRejection>,
 ) -> Response {
-    let me = match operator_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::PlansManage).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };

@@ -32,6 +32,7 @@ pub const OPS_INSIGHTS_GET: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
+        "not_permitted",
         "invalid_request",
         "issuer_unavailable",
     ],
@@ -119,7 +120,13 @@ pub async fn ops_insights_get(
     headers: HeaderMap,
     query: Result<Query<InsightsQuery>, QueryRejection>,
 ) -> Response {
-    if let Err(refusal) = crate::tenancy::console::http::staff_of(&state, &headers).await {
+    if let Err(refusal) = crate::tenancy::console::http::allowed(
+        &state,
+        &headers,
+        crate::authz::model::Permission::InsightsRead,
+    )
+    .await
+    {
         return refusal;
     }
     let Ok(Query(query)) = query else {

@@ -1,7 +1,7 @@
 //! The operator console's endpoints through the whole router (`tenancy/console/http.rs`): an
 //! operator (their own account, made one by a role link) reads the console, lets a waiting
 //! customer in, comps their plan and makes a staff link; staff read it and are refused a change
-//! with `needs_operator`; anyone else gets `not_found`; a post from another site is refused. On
+//! with `not_permitted`; anyone else gets `not_found`; a post from another site is refused. On
 //! the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it).
 
 use reqwest::header;
@@ -268,7 +268,7 @@ async fn console(hub: Hosted) {
     )
     .await;
     assert_eq!(status, 403);
-    assert_eq!(refused["error"]["code"], "needs_operator");
+    assert_eq!(refused["error"]["code"], "not_permitted");
     assert_eq!(refused["error"]["next"], "/cloud/customers/accounts");
 
     // The operator takes the role away: the console is not there for them any more.

@@ -58,7 +58,20 @@ pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subje
     }
     let hub = state.passkeys.as_ref()?;
     let subject = hub.who(headers).await.ok().flatten()?;
-    state.hub.config.is_staff(&subject.id).then_some(subject)
+    is_staff(state, &subject.id).then_some(subject)
+}
+
+/// Whether `id` is on this hosted hub's staff: an operator, or an account holding any role
+/// (`crate::authz`: Admin, Billing, Support, Operations, Read-only, or one of the hub's own). What
+/// each may do there is its permissions' to say (`tenancy::console::http::can`).
+pub(crate) fn is_staff(state: &AppState, id: &str) -> bool {
+    let config = &state.hub.config;
+    config.is_staff(id)
+        || (config.hosting().is_hosted()
+            && state
+                .passkeys
+                .as_ref()
+                .is_some_and(|hub| hub.accounts().authz().holds_any(id)))
 }
 
 /// The operator behind a change: an operator goes on; staff are told only an operator can

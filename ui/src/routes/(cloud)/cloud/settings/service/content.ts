@@ -20,7 +20,7 @@ export const service = {
   refusals: {
     not_found: { title: "Not available here" },
     not_from_this_hub: { title: "Change it from this service's own page" },
-    needs_owner: { title: "Only the owner or an operator changes these" },
+    not_permitted: { title: "Your role cannot change these" },
     invalid_request: { title: "Not saved" },
     unknown_group: { title: "Not saved" },
     invalid_settings: { title: "Not saved: a value is out of range" },

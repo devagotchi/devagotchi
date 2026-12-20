@@ -271,7 +271,7 @@ export const tenancyUsageGet: Endpoint<UsageQuery, UsageAnswer> = {
   name: "tenancy_usage_get",
   method: "GET",
   path: "/api/v1/tenancy/usage",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request"],
   ai: { kind: "later", why: "comped-plans-and-usage.md C18: the operator's AI may read usage; no tool does yet" },
 };
 /** `GET /api/v1/tenancy/console` */
@@ -279,7 +279,7 @@ export const tenancyConsoleGet: Endpoint<void, ConsoleAnswer> = {
   name: "tenancy_console_get",
   method: "GET",
   path: "/api/v1/tenancy/console",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };
 /** `POST /api/v1/tenancy/admit` */
@@ -287,7 +287,7 @@ export const tenancyAdmit: Endpoint<AdmitIn, ConsoleAnswer> = {
   name: "tenancy_admit",
   method: "POST",
   path: "/api/v1/tenancy/admit",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };
 /** `POST /api/v1/tenancy/plan` */
@@ -295,7 +295,7 @@ export const tenancyPlanSet: Endpoint<PlanSet, ConsoleAnswer> = {
   name: "tenancy_plan_set",
   method: "POST",
   path: "/api/v1/tenancy/plan",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };
 /** `POST /api/v1/tenancy/sign-up` */
@@ -303,7 +303,7 @@ export const tenancySignUpSet: Endpoint<SignUpSet, ConsoleAnswer> = {
   name: "tenancy_sign_up_set",
   method: "POST",
   path: "/api/v1/tenancy/sign-up",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };
 /** `GET /api/v1/tenancy/plans` */
@@ -311,7 +311,7 @@ export const tenancyPlansGet: Endpoint<void, PlansAnswer> = {
   name: "tenancy_plans_get",
   method: "GET",
   path: "/api/v1/tenancy/plans",
-  refusals: ["not_found", "not_from_this_hub"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted"],
   ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
 };
 /** `POST /api/v1/tenancy/plans` */
@@ -319,7 +319,7 @@ export const tenancyPlansSet: Endpoint<PlansSet, PlansAnswer> = {
   name: "tenancy_plans_set",
   method: "POST",
   path: "/api/v1/tenancy/plans",
-  refusals: ["not_found", "not_from_this_hub", "needs_operator", "invalid_request", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_grant"],
   ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
 };
 /** `GET /api/v1/tenancy/service` */
@@ -327,7 +327,7 @@ export const tenancyServiceGet: Endpoint<void, ServiceAnswer> = {
   name: "tenancy_service_get",
   method: "GET",
   path: "/api/v1/tenancy/service",
-  refusals: ["not_found", "not_from_this_hub"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted"],
   ai: { kind: "person_only", why: "the service's setup and health: its staff, signed in" },
 };
 /** `POST /api/v1/tenancy/role-link` */
@@ -335,7 +335,7 @@ export const tenancyRoleLinkMake: Endpoint<RoleLinkIn, RoleLinkMade> = {
   name: "tenancy_role_link_make",
   method: "POST",
   path: "/api/v1/tenancy/role-link",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };
 /** `POST /api/v1/tenancy/role-remove` */
@@ -343,6 +343,6 @@ export const tenancyRoleRemove: Endpoint<RoleRemoveIn, ConsoleAnswer> = {
   name: "tenancy_role_remove",
   method: "POST",
   path: "/api/v1/tenancy/role-remove",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "needs_operator", "unknown_plan", "unknown_tenant", "invalid_grant"],
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };

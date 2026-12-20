@@ -4,9 +4,11 @@
 //! (`super::service`).
 //!
 //! - [`SETTINGS_LIST`]: every group with the values in force, what the configuration pins, and
-//!   the keys set when the hub is deployed. The hub's owner and its operators, and staff to read.
-//! - [`SETTINGS_SAVE`]: one group, all of its values or none. The hub's owner or an operator,
-//!   from this hub's own pages; in force at once and on the audit chain.
+//!   the keys set when the hub is deployed. The hub's owner, its operators and staff whose roles
+//!   include `service:read`.
+//! - [`SETTINGS_SAVE`]: one group, all of its values or none. The hub's owner, an operator or a
+//!   role with `settings:manage` (`crate::authz`), from this hub's own pages; in force at once and
+//!   on the audit chain.
 
 use std::collections::HashMap;
 
@@ -50,7 +52,7 @@ pub const SETTINGS_SAVE: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
-        "needs_owner",
+        "not_permitted",
         "invalid_request",
         "unknown_group",
         "invalid_settings",
@@ -86,8 +88,8 @@ fn not_found() -> Response {
     refuse(StatusCode::NOT_FOUND, "not_found", "Nothing here.")
 }
 
-/// Whether this person may change the settings (the owner or an operator), may only read them
-/// (staff), or may not see them at all.
+/// Whether this person may change the settings (the owner, an operator, `settings:manage`), may
+/// only read them (staff whose roles include `service:read`), or may not see them at all.
 async fn reader(state: &AppState, headers: &HeaderMap) -> Option<bool> {
     if crate::settings::web::owner::owner(state, headers)
         .await
@@ -95,9 +97,9 @@ async fn reader(state: &AppState, headers: &HeaderMap) -> Option<bool> {
     {
         return Some(true);
     }
-    crate::tenancy::web::roles::staff(state, headers)
-        .await
-        .map(|_| false)
+    let staff = crate::tenancy::web::roles::staff(state, headers).await?;
+    crate::tenancy::console::http::can(state, &staff, crate::authz::model::Permission::ServiceRead)
+        .then_some(false)
 }
 
 async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
@@ -131,8 +133,8 @@ async fn save(
         return match reader(&state, &headers).await {
             Some(_) => refuse(
                 StatusCode::FORBIDDEN,
-                "needs_owner",
-                "Only the hub's owner or an operator changes its settings. Nothing was changed.",
+                "not_permitted",
+                "Your role does not include settings:manage. Nothing was changed.",
             ),
             None => not_found(),
         };

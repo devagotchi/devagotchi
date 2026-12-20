@@ -63,6 +63,20 @@ impl Authz {
         is_owner || self.can_at(account, permission, now_secs())
     }
 
+    /// Whether `account` holds any role now: on a hosted hub that puts them on its staff.
+    pub fn holds_any(&self, account: &str) -> bool {
+        let now = now_secs();
+        self.held
+            .read()
+            .expect("authz lock")
+            .get(account)
+            .is_some_and(|grants| {
+                grants
+                    .iter()
+                    .any(|(_, until)| until.is_none_or(|until| until > now))
+            })
+    }
+
     /// `can` as it will answer at `now`, for a test of a grant's end.
     #[cfg(test)]
     pub(crate) fn can_at_for_test(&self, account: &str, permission: Permission, now: u64) -> bool {

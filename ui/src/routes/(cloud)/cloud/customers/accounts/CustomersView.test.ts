@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { tenancyAdmit, tenancyConsoleGet, tenancyPlanSet, tenancyRoleLinkMake, tenancyRoleRemove } from "../../../../../api/generated/tenancy.ts";
 import { content } from "../../content.ts";
-import { asStaff, comped, console, empty, needsOperator, notFound, waiting } from "../../fixtures.ts";
+import { asStaff, comped, console, empty, notPermitted, notFound, waiting } from "../../fixtures.ts";
 import { sections } from "../../../sections.ts";
 import CustomersView from "./CustomersView.svelte";
 
@@ -101,12 +101,12 @@ describe("CustomersView", () => {
     expect(onnext).toHaveBeenCalledWith("/");
   });
 
-  it("says a change needs an operator and keeps the console", async () => {
+  it("says the role does not include a change and keeps the console", async () => {
     const onretry = vi.fn();
-    render(CustomersView, { view: { kind: "shown", console: asStaff, error: needsOperator }, onretry });
-    expect(screen.getByRole("alert").textContent).toContain(content.refusals.needs_operator?.title);
+    render(CustomersView, { view: { kind: "shown", console: asStaff, error: notPermitted }, onretry });
+    expect(screen.getByRole("alert").textContent).toContain(content.refusals.not_permitted?.title);
     expect(screen.getByRole("table", { name: t.caption })).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: content.refusals.needs_operator?.action }));
+    await userEvent.click(screen.getByRole("button", { name: content.refusals.not_permitted?.action }));
     expect(onretry).toHaveBeenCalled();
   });
 

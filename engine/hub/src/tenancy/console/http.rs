@@ -1,8 +1,9 @@
-//! The operator console's typed endpoints (`.ai/patterns/api.md`, increment 377): what it shows,
-//! for the hub's staff ([`TENANCY_CONSOLE_GET`]), and its changes, for an operator alone: letting
-//! customers in, their plans and staff roles. Staff who try a change are refused
-//! `needs_operator`; anyone else gets `not_found`, as the operator's pages answer. They are
-//! listed with the operator's (`tenancy::operator::http::ENDPOINTS`), one `tenancy` client.
+//! The operator console's typed endpoints (`.ai/patterns/api.md`, increment 377): what it shows
+//! ([`TENANCY_CONSOLE_GET`]) and its changes: letting customers in, their plans, who may sign up
+//! and staff roles. Each checks its permission (`crate::authz`, [`allowed`]): staff whose roles
+//! do not include it are refused `not_permitted`; anyone else gets `not_found`, as the
+//! operator's pages answer. They are listed with the operator's
+//! (`tenancy::operator::http::ENDPOINTS`), one `tenancy` client.
 
 use axum::{
     Json, Router,
@@ -19,6 +20,7 @@ use super::model::{
     RoleRemoveIn, StaffRow,
 };
 use super::service;
+use crate::authz::model::Permission;
 use crate::{AppState, identity::Subject, identity::accounts::roles::Role};
 
 /// What the console's endpoints answer with, each with its `next`.
@@ -26,7 +28,7 @@ const CONSOLE_REFUSALS: &[&str] = &[
     "not_found",
     "not_from_this_hub",
     "invalid_request",
-    "needs_operator",
+    "not_permitted",
     "unknown_plan",
     "unknown_tenant",
     "invalid_grant",
@@ -147,19 +149,35 @@ pub(crate) async fn staff_of(state: &AppState, headers: &HeaderMap) -> Result<Su
         .ok_or_else(|| refuse(StatusCode::NOT_FOUND, "not_found", "Nothing here.", "/"))
 }
 
-/// The operator behind a console change, or its refusal: staff are told only an operator can.
-pub(crate) async fn operator_of(
+/// Whether `who` may do `permission`: an operator (the owner, or an account holding Admin)
+/// always; other staff through the roles they hold (`crate::authz`).
+pub(crate) fn can(state: &AppState, who: &Subject, permission: Permission) -> bool {
+    state.hub.config.is_operator(&who.id)
+        || state
+            .passkeys
+            .as_ref()
+            .is_some_and(|hub| hub.accounts().authz().can(false, &who.id, permission))
+}
+
+/// The staff member behind a Cloud Admin request who may do `permission`, or its refusal: staff
+/// whose roles do not include it are told so and nothing changes; anyone else gets the empty
+/// `not_found` ([`staff_of`]).
+pub(crate) async fn allowed(
     state: &AppState,
     headers: &HeaderMap,
+    permission: Permission,
 ) -> Result<Subject, Response> {
     let subject = staff_of(state, headers).await?;
-    if state.hub.config.is_operator(&subject.id) {
+    if can(state, &subject, permission) {
         Ok(subject)
     } else {
         Err(refuse(
             StatusCode::FORBIDDEN,
-            "needs_operator",
-            "Only an operator can change this. Nothing was changed.",
+            "not_permitted",
+            &format!(
+                "Your role does not include {}. Nothing was changed.",
+                permission.as_str()
+            ),
             CONSOLE_PATH,
         ))
     }
@@ -206,14 +224,20 @@ pub(crate) async fn console_of(
     let admitted = accounts
         .tenant_views(crate::tenancy::access::ADMITTED, MOST)
         .await?;
-    let can_change = state.hub.config.is_operator(&me.id);
+    let can_change = can(state, me, Permission::CustomersManage);
     let customers: Vec<CustomerRow> = waiting
         .iter()
         .chain(admitted.iter())
         .map(|view| service::customer_row(view, can_change))
         .collect();
     let mut staff = Vec::new();
-    for holder in accounts.role_holders().await? {
+    // Who runs the service, for those whose roles may see it.
+    let holders = if can(state, me, Permission::StaffRead) {
+        accounts.role_holders().await?
+    } else {
+        Vec::new()
+    };
+    for holder in holders {
         let name_of = |id: &str| {
             let id = id.to_string();
             async move {
@@ -271,7 +295,7 @@ async fn console(state: &AppState, me: &Subject) -> Response {
 
 /// [`TENANCY_CONSOLE_GET`].
 pub async fn tenancy_console_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    match staff_of(&state, &headers).await {
+    match allowed(&state, &headers, Permission::CustomersRead).await {
         Ok(me) => console(&state, &me).await,
         Err(refusal) => refusal,
     }
@@ -283,7 +307,7 @@ pub async fn tenancy_admit(
     headers: HeaderMap,
     input: Result<Json<AdmitIn>, JsonRejection>,
 ) -> Response {
-    let me = match operator_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::CustomersManage).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };
@@ -311,7 +335,7 @@ pub async fn tenancy_sign_up_set(
     headers: HeaderMap,
     input: Result<Json<super::model::SignUpSet>, JsonRejection>,
 ) -> Response {
-    let me = match operator_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::ServiceManage).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };
@@ -345,7 +369,7 @@ pub async fn tenancy_plan_set(
     headers: HeaderMap,
     input: Result<Json<PlanSet>, JsonRejection>,
 ) -> Response {
-    let me = match operator_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::CustomersManage).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };
@@ -373,7 +397,7 @@ pub async fn tenancy_role_link_make(
     headers: HeaderMap,
     input: Result<Json<RoleLinkIn>, JsonRejection>,
 ) -> Response {
-    let me = match operator_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::StaffManage).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };
@@ -411,7 +435,7 @@ pub async fn tenancy_role_remove(
     headers: HeaderMap,
     input: Result<Json<RoleRemoveIn>, JsonRejection>,
 ) -> Response {
-    let me = match operator_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::StaffManage).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };

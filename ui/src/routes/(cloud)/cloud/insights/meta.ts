@@ -6,5 +6,6 @@ export const meta = {
   label: "Insights",
   order: 5,
   icon: "chart",
+  access: "insights:read",
   pages: { overview: { label: "Everything at once", order: 1 } },
 } satisfies SectionMeta;

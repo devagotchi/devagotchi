@@ -40,7 +40,7 @@ export const providers = {
     check_failed: { title: "The provider could not be asked" },
     account_not_found: { title: "That account is gone" },
     secret_unreadable: { title: "A kept secret cannot be opened" },
-    needs_operator: { title: "Only an operator can change this" },
+    not_permitted: { title: "Your role cannot change providers" },
     not_from_this_hub: { title: "Not from this service's own page" },
     not_found: { title: "No providers here" },
     issuer_unavailable: { title: "The service could not reach its store" },

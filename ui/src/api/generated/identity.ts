@@ -360,6 +360,12 @@ export type SessionAnswer = {
 	operator: boolean,
 	/**  The hub's owner or an operator: the hub's settings are theirs. */
 	settings: boolean,
+	/**
+	 *  The permissions they hold in Cloud Admin (`crate::authz`), as `domain:action`: which of its
+	 *  pages its menu shows them. Empty for anyone not on a hosted hub's staff. The engine checks
+	 *  each again on every call.
+	 */
+	permissions: string[],
 };
 
 /**  `POST /api/v1/identity/sessions/end`: end the session `id` names. */

@@ -73,6 +73,6 @@ export const settingsSave: Endpoint<SettingsSave, SettingsSaved> = {
   name: "settings_save",
   method: "POST",
   path: "/api/v1/settings/save",
-  refusals: ["not_found", "not_from_this_hub", "needs_owner", "invalid_request", "unknown_group", "invalid_settings", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_group", "invalid_settings", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R3: the settings tools come with the settings:manage permission" },
 };

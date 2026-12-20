@@ -5,5 +5,6 @@ export const meta = {
   label: "Overview",
   order: 0,
   icon: "gauge",
+  access: "service:read",
   pages: { service: { label: "The service", order: 1 } },
 } satisfies SectionMeta;

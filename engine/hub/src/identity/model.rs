@@ -459,4 +459,8 @@ pub struct SessionAnswer {
     pub operator: bool,
     /// The hub's owner or an operator: the hub's settings are theirs.
     pub settings: bool,
+    /// The permissions they hold in Cloud Admin (`crate::authz`), as `domain:action`: which of its
+    /// pages its menu shows them. Empty for anyone not on a hosted hub's staff. The engine checks
+    /// each again on every call.
+    pub permissions: Vec<String>,
 }

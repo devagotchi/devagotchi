@@ -42,8 +42,8 @@ pub(crate) struct AnalyticsForm {
     pub(crate) enabled: Option<String>,
 }
 
-/// The hub's owner behind this request, or on a hosted hub an account holding the operator
-/// role (`identity::accounts::roles`): who runs the hub's settings.
+/// The hub's owner behind this request, or on a hosted hub an operator or an account whose
+/// roles include `settings:manage` (`crate::authz`): who runs the hub's settings.
 pub(crate) async fn owner(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
     let hub = state.passkeys.as_ref()?;
     let subject = hub.who(headers).await.ok().flatten()?;
@@ -56,7 +56,15 @@ pub(crate) fn is_owner(state: &AppState, subject: &Subject) -> bool {
 }
 
 fn runs_settings(state: &AppState, subject: &str) -> bool {
-    state.hub.config.is_owner(subject) || state.hub.config.is_operator(subject)
+    state.hub.config.is_owner(subject)
+        || state.hub.config.is_operator(subject)
+        || state.passkeys.as_ref().is_some_and(|hub| {
+            hub.accounts().authz().can(
+                false,
+                subject,
+                crate::authz::model::Permission::SettingsManage,
+            )
+        })
 }
 
 /// Owner-only pages preserve a failed session lookup as 503, rather than hiding it.

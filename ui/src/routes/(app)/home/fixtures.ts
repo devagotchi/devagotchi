@@ -13,7 +13,7 @@ import type { Dashboard } from "./state.ts";
 /** A fixed now, so every story and test shows the same times. */
 export const NOW = Date.parse("2026-12-11T15:00:00Z");
 
-const session: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false };
+const session: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
 
 const cost = (text: number, ms: number): Cost => ({
   answer_bytes: text * 4,

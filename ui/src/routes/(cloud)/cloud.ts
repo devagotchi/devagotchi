@@ -17,5 +17,17 @@ export const cloud = {
     body: "Your account has no role here. If you should, ask the hub's operator to add you as staff.",
   },
   opening: "Opening Cloud Admin…",
+  checking: "Checking your access…",
+  checkFailed: { title: "Could not check your access", retry: "Try again" },
+  signInFirst: {
+    title: "Sign in to Cloud Admin",
+    body: "Use the account that runs this hub to manage its customers, plans and settings.",
+    action: "Sign in",
+  },
+  needsAccess: {
+    title: "Your role does not open this page",
+    body: "The pages in the menu are the ones your role opens. Ask the hub's operator for more access.",
+  },
+  sectionsMenu: "Sections",
   paths: { home: "/home", account: "/account", signOut: "/auth/logout", signIn: "/auth/login" },
 };

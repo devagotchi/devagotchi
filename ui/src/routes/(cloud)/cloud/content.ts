@@ -250,7 +250,7 @@ export const content = {
     not_found: { title: "Not here", action: "Go to your account" },
     not_from_this_hub: { title: "Only from this hub's own pages", action: "Open the console" },
     invalid_request: { title: "That was not understood", action: "Try again" },
-    needs_operator: { title: "Only an operator can change this", action: "Back to the console" },
+    not_permitted: { title: "Your role does not include this", action: "Back to the console" },
     unknown_plan: { title: "That plan is not offered", action: "Try again" },
     unknown_tenant: { title: "No such customer", action: "Read the console again" },
     invalid_grant: { title: "That plan cannot be held that way", action: "Try again" },

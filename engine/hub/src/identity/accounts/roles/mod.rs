@@ -209,6 +209,7 @@ impl Accounts {
             .await?;
             Ok(role)
         })?;
+        self.authz.reload().await?;
         Ok(role)
     }
 
@@ -216,7 +217,7 @@ impl Accounts {
     pub async fn remove_role(&self, account: &str, role: Role, by: &str) -> BridgeResult<bool> {
         let now = now_secs();
         let home = self.home_tenant().await?;
-        transaction!(&self.store, |connection| {
+        let removed = transaction!(&self.store, |connection| {
             let removed =
                 sqlx::query("DELETE FROM authz_grants WHERE account_id = $1 AND role_id = $2")
                     .bind(account)
@@ -238,7 +239,14 @@ impl Accounts {
                 .await?;
             }
             Ok(removed)
-        })
+        })?;
+        self.authz.reload().await?;
+        Ok(removed)
+    }
+
+    /// Who may do what (`crate::authz`), as the running hub knows it.
+    pub fn authz(&self) -> &crate::authz::service::Authz {
+        &self.authz
     }
 }
 

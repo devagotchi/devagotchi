@@ -11,8 +11,9 @@ use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{ServiceAnswer, SignInOffered};
 use crate::AppState;
+use crate::authz::model::Permission;
 use crate::identity::accounts::roles::Role;
-use crate::tenancy::console::http::staff_of;
+use crate::tenancy::console::http::{allowed, can};
 
 /// `tenancy_service_get`: what is set up and how the service runs.
 pub const TENANCY_SERVICE_GET: Endpoint = Endpoint {
@@ -21,13 +22,13 @@ pub const TENANCY_SERVICE_GET: Endpoint = Endpoint {
     path: "/api/v1/tenancy/service",
     input: None,
     output: "ServiceAnswer",
-    refusals: &["not_found", "not_from_this_hub"],
+    refusals: &["not_found", "not_from_this_hub", "not_permitted"],
     ai: Ai::PersonOnly("the service's setup and health: its staff, signed in"),
 };
 
 /// [`TENANCY_SERVICE_GET`].
 pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let me = match staff_of(&state, &headers).await {
+    let me = match allowed(&state, &headers, Permission::ServiceRead).await {
         Ok(me) => me,
         Err(refusal) => return refusal,
     };
@@ -74,7 +75,7 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
         operators: config.operators.len() as u32 + held(Role::Operator),
         staff: held(Role::Staff),
         tenant_isolation: hub.tenant_rls(),
-        can_change: config.is_operator(&me.id),
+        can_change: can(&state, &me, Permission::ServiceManage),
     };
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
 }

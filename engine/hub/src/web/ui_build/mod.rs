@@ -50,12 +50,12 @@ pub(crate) fn landing(state: &crate::AppState) -> &'static str {
 }
 
 /// Where `subject` lands, by role (launch 1.4): the hosted service's staff, its operators
-/// among them, on Cloud Admin, which staff see read-only (only an operator changes anything
-/// there, `tenancy::web::roles::acting`); everyone else on [`landing`].
+/// among them, on Cloud Admin, where each sees and changes what their permissions allow
+/// (`crate::authz`); everyone else on [`landing`].
 pub(crate) fn landing_for(state: &crate::AppState, subject: &str) -> &'static str {
     let ui = state.hub.ui.as_deref();
     let admin = ui.is_some_and(|ui| ui.find(CLOUD_PATH).is_some());
-    if admin && state.hub.config.is_staff(subject) {
+    if admin && crate::tenancy::web::roles::is_staff(state, subject) {
         CLOUD_PATH
     } else {
         landing_in(ui)

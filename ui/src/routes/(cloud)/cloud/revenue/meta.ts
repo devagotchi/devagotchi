@@ -6,5 +6,6 @@ export const meta = {
   label: "Revenue",
   order: 20,
   icon: "coins",
+  access: "billing:read",
   pages: { plans: { label: "Plans & prices", order: 1 } },
 } satisfies SectionMeta;

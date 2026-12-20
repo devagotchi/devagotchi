@@ -9,8 +9,8 @@
 //! - [`PROVIDERS_USE`]: the account a kind uses.
 //! - [`PROVIDERS_DISCONNECT`]: forget an account and its sealed secrets.
 //!
-//! Staff see; an operator changes (until platform-foundations R2's `providers:manage`). Asked
-//! from this hub's own pages only; each change is on the audit chain, never with a credential.
+//! `providers:read` sees them, `providers:manage` changes them (`crate::authz`). Asked from this
+//! hub's own pages only; each change is on the audit chain, never with a credential.
 
 use axum::{
     Json, Router,
@@ -26,8 +26,9 @@ use super::model::{
     PROVIDERS_PATH, ProviderAccountRef, ProviderConnect, ProvidersAnswer, ProvidersChanged,
 };
 use crate::AppState;
+use crate::authz::model::Permission;
 use crate::ops::audit::AuditEntry;
-use crate::tenancy::console::http::{operator_of, staff_of};
+use crate::tenancy::console::http::{allowed, can};
 
 const LATER: Ai = Ai::Later(
     "platform-foundations.md R2: the providers tools come with the providers:manage permission",
@@ -40,7 +41,12 @@ pub const PROVIDERS_LIST: Endpoint = Endpoint {
     path: "/api/v1/providers",
     input: None,
     output: "ProvidersAnswer",
-    refusals: &["not_found", "not_from_this_hub", "issuer_unavailable"],
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "not_permitted",
+        "issuer_unavailable",
+    ],
     ai: LATER,
 };
 
@@ -54,7 +60,7 @@ pub const PROVIDERS_CONNECT: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
-        "needs_operator",
+        "not_permitted",
         "invalid_request",
         "unknown_provider",
         "invalid_credentials",
@@ -77,7 +83,7 @@ pub const PROVIDERS_CHECK: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
-        "needs_operator",
+        "not_permitted",
         "invalid_request",
         "account_not_found",
         "secret_unreadable",
@@ -97,7 +103,7 @@ pub const PROVIDERS_USE: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
-        "needs_operator",
+        "not_permitted",
         "invalid_request",
         "account_not_found",
         "issuer_unavailable",
@@ -115,7 +121,7 @@ pub const PROVIDERS_DISCONNECT: Endpoint = Endpoint {
     refusals: &[
         "not_found",
         "not_from_this_hub",
-        "needs_operator",
+        "not_permitted",
         "invalid_request",
         "account_not_found",
         "issuer_unavailable",
@@ -200,7 +206,7 @@ fn invalid(rejection: &JsonRejection, shape: &str) -> Response {
 }
 
 async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    let subject = match staff_of(&state, &headers).await {
+    let subject = match allowed(&state, &headers, Permission::ProvidersRead).await {
         Ok(subject) => subject,
         Err(refusal) => return refusal,
     };
@@ -211,7 +217,7 @@ async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
         Ok(accounts) => answer(ProvidersAnswer {
             catalog: devagotchi_providers::answer(),
             accounts,
-            may_change: state.hub.config.is_operator(&subject.id),
+            may_change: can(&state, &subject, Permission::ProvidersManage),
         }),
         Err(error) => refused(&error),
     }
@@ -263,7 +269,7 @@ async fn connect(
     headers: HeaderMap,
     input: Result<Json<ProviderConnect>, JsonRejection>,
 ) -> Response {
-    let subject = match operator_of(&state, &headers).await {
+    let subject = match allowed(&state, &headers, Permission::ProvidersManage).await {
         Ok(subject) => subject,
         Err(refusal) => return refusal,
     };
@@ -300,7 +306,7 @@ async fn check(
     headers: HeaderMap,
     input: Result<Json<ProviderAccountRef>, JsonRejection>,
 ) -> Response {
-    let subject = match operator_of(&state, &headers).await {
+    let subject = match allowed(&state, &headers, Permission::ProvidersManage).await {
         Ok(subject) => subject,
         Err(refusal) => return refusal,
     };
@@ -332,7 +338,7 @@ async fn put_in_use(
     headers: HeaderMap,
     input: Result<Json<ProviderAccountRef>, JsonRejection>,
 ) -> Response {
-    let subject = match operator_of(&state, &headers).await {
+    let subject = match allowed(&state, &headers, Permission::ProvidersManage).await {
         Ok(subject) => subject,
         Err(refusal) => return refusal,
     };
@@ -357,7 +363,7 @@ async fn disconnect(
     headers: HeaderMap,
     input: Result<Json<ProviderAccountRef>, JsonRejection>,
 ) -> Response {
-    let subject = match operator_of(&state, &headers).await {
+    let subject = match allowed(&state, &headers, Permission::ProvidersManage).await {
         Ok(subject) => subject,
         Err(refusal) => return refusal,
     };

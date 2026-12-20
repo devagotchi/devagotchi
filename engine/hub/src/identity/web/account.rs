@@ -253,7 +253,8 @@ pub(crate) async fn show(State(state): State<AppState>, headers: HeaderMap) -> R
                     access,
                     plan: plan.as_ref().map(|plan| plan.name.as_str()),
                     // The hosted hub's staff (operators and staff roles): the way to the operator page.
-                    operator: state.passkeys.is_some() && state.hub.config.is_staff(&subject.id),
+                    operator: state.passkeys.is_some()
+                        && crate::tenancy::web::roles::is_staff(&state, &subject.id),
                 },
                 &machines,
             )

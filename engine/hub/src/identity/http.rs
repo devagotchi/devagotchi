@@ -102,9 +102,20 @@ pub async fn identity_session_get(State(state): State<AppState>, headers: Header
                 name != super::accounts::identities::UNNAMED
                     && name != super::accounts::claim::DEFAULT_NAME
             }),
-            staff: config.is_staff(&subject.id),
+            staff: crate::tenancy::web::roles::is_staff(&state, &subject.id),
             operator: config.is_operator(&subject.id),
             settings: crate::settings::web::owner::is_owner(&state, &subject),
+            permissions: if crate::tenancy::web::roles::is_staff(&state, &subject.id) {
+                crate::authz::model::Permission::ALL
+                    .into_iter()
+                    .filter(|&permission| {
+                        crate::tenancy::console::http::can(&state, &subject, permission)
+                    })
+                    .map(|permission| permission.as_str().to_string())
+                    .collect()
+            } else {
+                Vec::new()
+            },
         },
         Who::SignedOut | Who::NotSetUp => super::model::SessionAnswer {
             signed_in: false,
@@ -112,6 +123,7 @@ pub async fn identity_session_get(State(state): State<AppState>, headers: Header
             staff: false,
             operator: false,
             settings: false,
+            permissions: Vec::new(),
         },
         Who::Unavailable => return crate::web::routes::unavailable(),
     };

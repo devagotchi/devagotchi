@@ -8,9 +8,10 @@ export const meta = {
   label: "Settings",
   order: 90,
   icon: "gear",
+  access: "settings:manage",
   pages: {
-    providers: { label: "Providers", order: 0 },
-    service: { label: "Service", order: 1 },
+    providers: { label: "Providers", order: 0, access: "providers:read" },
+    service: { label: "Service", order: 1, access: "service:read" },
     "sign-in": { label: "Sign-in", order: 2, href: "/admin#sign-in" },
     email: { label: "Email", order: 3, href: "/admin#mail" },
     measurements: { label: "Measurements", order: 4, href: "/admin#analytics" },

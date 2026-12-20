@@ -207,6 +207,9 @@ pub struct Accounts {
     password_failures: std::sync::Mutex<std::collections::HashMap<String, Vec<u64>>>,
     /// Tenant lifecycle and in-process events a hosted edition listens to (`extensions`).
     extensions: crate::extensions::Extensions,
+    /// Who may do what (`crate::authz`): the built-in roles synced when the accounts open, every
+    /// grant kept in memory, and read again whenever a role is given or taken (`roles`).
+    authz: crate::authz::service::Authz,
 }
 
 pub(crate) fn hash(secret: &str) -> String {
@@ -309,6 +312,7 @@ impl Accounts {
             tenants::settle_in(&store, connection, &home, now).await?;
             Ok(stored_key(connection).await?)
         })?;
+        let authz = crate::authz::service::Authz::open(store.clone()).await?;
         Ok(Self {
             store,
             tokens: crate::config::TokenConfig::default(),
@@ -322,6 +326,7 @@ impl Accounts {
             challenge_key: std::sync::RwLock::new(key),
             password_failures: Default::default(),
             extensions: crate::extensions::Extensions::core(),
+            authz,
         })
     }
 

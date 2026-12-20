@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import type { SessionAnswer } from "../../api/generated/identity.ts";
 import AppNav from "./AppNav.svelte";
 import type { DomainMeta } from "./domain.ts";
+import { everyPermission } from "../(cloud)/section.ts";
 import { domainsOf, menuOf, nav } from "./shell.ts";
 
 const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
 
-const customer: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false };
-const operator: SessionAnswer = { signed_in: true, name: "Jesse", staff: true, operator: true, settings: true };
-const signedOut: SessionAnswer = { signed_in: false, name: null, staff: false, operator: false, settings: false };
+const customer: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
+const operator: SessionAnswer = { signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: everyPermission };
+const signedOut: SessionAnswer = { signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] };
 
 const links = (name: string) => within(screen.getByRole("navigation", { name })).getAllByRole("link").map((link) => link.textContent);
 

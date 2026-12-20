@@ -111,10 +111,10 @@ export const staffLink: RoleLinkMade = {
 /** Signed out or not on the staff: the engine answers as for an unknown page. */
 export const notFound = new ApiError("not_found", "Nothing here.", "/", 404);
 
-/** Staff who pressed a change. */
-export const needsOperator = new ApiError(
-  "needs_operator",
-  "Only an operator can change this. Nothing was changed.",
+/** Staff whose role does not include the change they pressed. */
+export const notPermitted = new ApiError(
+  "not_permitted",
+  "Your role does not include customers:manage. Nothing was changed.",
   "/cloud/customers/accounts",
   403,
 );

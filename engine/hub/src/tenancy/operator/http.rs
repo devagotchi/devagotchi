@@ -21,10 +21,15 @@ use crate::AppState;
 use crate::tenancy::console::http as console;
 
 /// What the endpoint answers with, each with its `next`.
-const REFUSALS: &[&str] = &["not_found", "not_from_this_hub", "invalid_request"];
+const REFUSALS: &[&str] = &[
+    "not_found",
+    "not_from_this_hub",
+    "not_permitted",
+    "invalid_request",
+];
 
 /// `tenancy_usage_get`: what every tenant used over a range of days, by plan, basis and
-/// cohort, by tenant and by tool. The hosted hub's operator only.
+/// cohort, by tenant and by tool. `insights:read` only.
 pub const TENANCY_USAGE_GET: Endpoint = Endpoint {
     name: "tenancy_usage_get",
     method: HttpMethod::Get,
@@ -142,11 +147,14 @@ pub async fn tenancy_usage_get(
             USAGE_PATH,
         );
     }
-    if crate::tenancy::web::roles::staff(&state, &headers)
-        .await
-        .is_none()
+    if let Err(refusal) = crate::tenancy::console::http::allowed(
+        &state,
+        &headers,
+        crate::authz::model::Permission::InsightsRead,
+    )
+    .await
     {
-        return refuse(StatusCode::NOT_FOUND, "not_found", "Nothing here.", "/");
+        return refusal;
     }
     let days = query
         .map_err(|rejection| {
