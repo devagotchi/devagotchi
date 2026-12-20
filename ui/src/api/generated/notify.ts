@@ -39,6 +39,12 @@ export type PushTested = {
 	phones: number,
 };
 
+/**  `POST /api/v1/notify/push/unsubscribe`: the browser's subscription to forget. */
+export type PushUnsubscribe = {
+	/**  The push service's address for this browser, as its subscription gives it. */
+	endpoint: string,
+};
+
 /** `GET /api/v1/notify/push` */
 export const notifyPushGet: Endpoint<void, PushAnswer> = {
   name: "notify_push_get",
@@ -53,6 +59,14 @@ export const notifyPushSubscribe: Endpoint<PushSubscribe, PushAnswer> = {
   method: "POST",
   path: "/api/v1/notify/push/subscribe",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_a_person", "invalid_request", "push_not_set_up", "bad_subscription", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
+};
+/** `POST /api/v1/notify/push/unsubscribe` */
+export const notifyPushUnsubscribe: Endpoint<PushUnsubscribe, PushAnswer> = {
+  name: "notify_push_unsubscribe",
+  method: "POST",
+  path: "/api/v1/notify/push/unsubscribe",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_a_person", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
 };
 /** `POST /api/v1/notify/push/test` */

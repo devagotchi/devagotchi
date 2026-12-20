@@ -5,6 +5,7 @@
   import Card from "#coldlight/primitives/Card/Card.svelte";
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
+  import Switch from "#coldlight/primitives/Switch/Switch.svelte";
   import { content } from "../../content.ts";
   import type { ServiceSettingsState } from "../../state.ts";
   import { service as t } from "./content.ts";
@@ -93,20 +94,14 @@
             {#each group.settings as setting (setting.key)}
               {@const locked = !canChange || setting.pinned !== null || saving !== undefined}
               {#if setting.kind.kind === "switch"}
-                <div class="switch">
-                  <label class="choice">
-                    <input
-                      type="checkbox"
-                      class="box"
-                      name={setting.key}
-                      checked={(edits[group.id]?.[setting.key] ?? setting.value) === "on"}
-                      disabled={locked}
-                      onchange={(event) => setSwitch(group.id, setting.key, event.currentTarget.checked)}
-                    />
-                    <span>{setting.label}</span>
-                  </label>
-                  <p class="small muted">{hint(setting)}</p>
-                </div>
+                <Switch
+                  label={setting.label}
+                  name={setting.key}
+                  checked={(edits[group.id]?.[setting.key] ?? setting.value) === "on"}
+                  disabled={locked}
+                  hint={hint(setting)}
+                  onchange={(on) => setSwitch(group.id, setting.key, on)}
+                />
               {:else if edits[group.id]}
                 <Field
                   label={setting.label}
@@ -164,11 +159,6 @@
     color: var(--cl-color-fg-muted);
   }
 
-  .small {
-    margin: 0;
-    font: var(--cl-type-small);
-  }
-
   .groups {
     display: grid;
     gap: var(--cl-space-m);
@@ -177,24 +167,6 @@
   .group {
     display: grid;
     gap: var(--cl-space-s);
-  }
-
-  .switch {
-    display: grid;
-    gap: var(--cl-space-3xs);
-  }
-
-  .choice {
-    display: inline-flex;
-    gap: var(--cl-space-xs);
-    align-items: center;
-  }
-
-  .box {
-    inline-size: var(--cl-space-m);
-    block-size: var(--cl-space-m);
-    margin: 0;
-    accent-color: var(--cl-color-accent-fill);
   }
 
   .actions {

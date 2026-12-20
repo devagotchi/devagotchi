@@ -38,6 +38,14 @@ pub struct PushKeys {
     pub auth: String,
 }
 
+/// `POST /api/v1/notify/push/unsubscribe`: the browser's subscription to forget.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct PushUnsubscribe {
+    /// The push service's address for this browser, as its subscription gives it.
+    pub endpoint: String,
+}
+
 /// `POST /api/v1/notify/push/test`: a test approval went to this many phones.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]

@@ -199,4 +199,38 @@ async fn the_app_turns_on_a_phones_notifications_and_proves_them_with_a_test() {
     let payload: Value =
         serde_json::from_slice(&crate::notify::push::decrypt(&phone, &auth, &seen[0])).unwrap();
     assert_eq!(payload["title"], "Approval needed");
+
+    // Turned off: forgotten at once, so the count falls; another person cannot forget it, and
+    // forgetting one already gone answers the same.
+    let endpoint = json!({"endpoint": format!("{base}/push/phone")});
+    let other_off = change(&w, "/api/v1/notify/push/unsubscribe", &other, &w.url)
+        .json(&endpoint)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(
+        other_off.status(),
+        StatusCode::FORBIDDEN,
+        "only people get pushes"
+    );
+    assert_eq!(devices.push_for(OWNER).await.unwrap().len(), 1);
+    assert!(
+        !devices
+            .drop_push_of("someone-else", &format!("{base}/push/phone"))
+            .await
+            .unwrap(),
+        "a subscription is only its own person's to forget"
+    );
+    assert_eq!(devices.push_for(OWNER).await.unwrap().len(), 1);
+    for _ in 0..2 {
+        let off = change(&w, "/api/v1/notify/push/unsubscribe", &owner, &w.url)
+            .json(&endpoint)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(off.status(), StatusCode::OK);
+        let answer: Value = off.json().await.unwrap();
+        assert_eq!(answer["phones"], 0, "{answer}");
+    }
+    assert!(devices.push_for(OWNER).await.unwrap().is_empty());
 }

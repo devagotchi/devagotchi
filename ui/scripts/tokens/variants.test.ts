@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawsNothing, specOf, variantBlocks, variantProblems, variantsOf, variantsTs, type Built, type VariantSpec } from "./variants.ts";
+import { drawsNothing, specGaps, specOf, variantBlocks, variantProblems, variantsOf, variantsTs, type Built, type VariantSpec } from "./variants.ts";
 
 const spec: VariantSpec = {
   component: "chip",
@@ -9,6 +9,10 @@ const spec: VariantSpec = {
   layers: ["surface", "label", "icon", "sheen"],
   cssNames: { sheen: "sheen-color" },
   shared: { on: 'data-cl-chip-state="on"' },
+  contrast: [
+    { layer: "label", on: ["surface"], needs: 4.5, as: "a label" },
+    { layer: "icon", on: ["surface"], needs: 3, as: "an icon" },
+  ],
 };
 
 const t = (name: string, value: string, dark?: string): Built => ({ name, css: `--cl-${name.replaceAll(".", "-")}`, value, dark });
@@ -34,6 +38,18 @@ describe("component variants as data", () => {
   it("reads a component file's spec, and only one that declares it", () => {
     expect(specOf({ $description: "x", chip: { $extensions: { "devagotchi.variants": { ...spec, component: undefined } } } })?.component).toBe("chip");
     expect(specOf({ chip: { calm: {} } })).toBeUndefined();
+  });
+
+  it("refuses a declaration without what is read on what, or naming a layer it does not have", () => {
+    expect(specGaps(spec)).toEqual([]);
+    expect(specGaps({ ...spec, contrast: [] })).toEqual(["chip: its declaration needs contrast."]);
+    expect(specGaps({ ...spec, contrast: [{ layer: "knob", on: ["track"], needs: 3, as: "the knob" }] })).toEqual([
+      "chip: its contrast names knob, which is not one of its layers.",
+      "chip: its contrast names track, which is not one of its layers.",
+    ]);
+    expect(specGaps({ ...spec, contrast: [{ layer: "label", on: ["surface"], needs: 2, as: "a label" }] })).toEqual([
+      "chip: a label needs at least 3:1 (WCAG 2.2 1.4.11).",
+    ]);
   });
 
   it("lists each variant once, in order, without the shared states", () => {
@@ -66,7 +82,16 @@ describe("component variants as data", () => {
     expect(problems.some((p) => /light: chip\.calm lit: its label #a3bfab on chip\.calm\.lit\.surface #e2eed6 is 1\.\d+:1; a label needs 4\.5:1/.test(p))).toBe(true);
     expect(problems.some((p) => /chip\.calm rest: its icon #d0e0c2 .* an icon needs 3:1/.test(p))).toBe(true);
     const bare = tokens.map((x) => (x.name === "chip.bare.rest.label" ? t(x.name, "#e2eed6") : x));
-    expect(variantProblems(spec, modes(bare), ["color.bg.page"]).some((p) => p.includes("behind a surface that draws nothing"))).toBe(true);
+    expect(variantProblems(spec, modes(bare), ["color.bg.page"]).some((p) => p.includes("behind a layer that draws nothing"))).toBe(true);
+  });
+
+  it("checks a layer on the grounds the component stands on, when its contrast says ground", () => {
+    const edged: VariantSpec = { ...spec, contrast: [{ layer: "label", on: ["ground"], needs: 3, as: "the edge" }] };
+    expect(variantProblems(edged, modes(tokens), ["color.bg.page", "color.bg.surface"])).toEqual([]);
+    const faint = tokens.map((x) => (x.name === "chip.calm.rest.label" ? t(x.name, "#dfe9d4") : x));
+    const problems = variantProblems(edged, modes(faint), ["color.bg.page", "color.bg.surface"]);
+    expect(problems.some((p) => /chip\.calm rest: its label #dfe9d4 on color\.bg\.page #ecf4e2 is 1\.\d+:1; the edge needs 3:1/.test(p))).toBe(true);
+    expect(problems.some((p) => p.includes("on color.bg.surface #f8fcf2"))).toBe(true);
   });
 
   it("writes the variants as a TypeScript list and type", () => {

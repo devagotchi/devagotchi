@@ -9,7 +9,11 @@
         "states": ["rest", "lit"],
         "layers": ["surface", "surface-end", "edge", "label", "icon", "wave", "sheen"],
         "cssNames": { "sheen": "sheen-color" },
-        "shared": { "toggle-on": "data-cl-button-state=\"on\"" }
+        "shared": { "toggle-on": "data-cl-button-state=\"on\"" },
+        "contrast": [
+          { "layer": "label", "on": ["surface", "surface-end"], "needs": 4.5, "as": "a label" },
+          { "layer": "icon", "on": ["surface", "surface-end"], "needs": 3, "as": "an icon" }
+        ]
       }
     },
     "neutral": {

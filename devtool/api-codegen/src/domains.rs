@@ -112,6 +112,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             Ok(Registry::default()
                 .register::<notify::PushAnswer>()
                 .register::<notify::PushSubscribe>()
+                .register::<notify::PushUnsubscribe>()
                 .register::<notify::PushTested>())
         }
         "knowledge" => {

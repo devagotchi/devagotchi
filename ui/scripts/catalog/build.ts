@@ -113,7 +113,8 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
     if (layer === "component") {
       out.push(
         "A component's variants are data (components D8): `src/coldlight/tokens/component/<component>.tokens.json` gives each",
-        "variant's layers at rest and lit; the token build checks every label and icon on its surface and writes the",
+        "variant's layers at rest and lit, and what is read on what (its contrast: a label on its surface, a switch's knob on",
+        "its track, an edge on the page); the token build checks each pair in every state and mode and writes the",
         "`[data-cl-<component>=\"<variant>\"]` block the component wears. Its variants, by name, are in",
         "`src/coldlight/tokens/build/variants.ts`. A component reads its layers (`--surface`, `--label`, …), never these.",
         "",

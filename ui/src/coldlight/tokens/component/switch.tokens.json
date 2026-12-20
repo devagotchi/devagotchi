@@ -1,0 +1,49 @@
+{
+  "switch": {
+    "$description": "Switch's two positions as data (components D8): off and on, each at rest and lit (under a pointer or keyboard focus; pressed wears lit, and the motion differs, motion/interaction.ts). Layers: track (the pill the knob slides along), edge (the track's outline, which shows where the control is), knob (the circle that slides), mark (the check on the knob, on only: the position is never shown by colour alone) and wave (the light spreading from a press, in the colour it is turning to). The token build writes each position's block, its TypeScript type and its catalog entry, and checks the edge on every ground, the knob on its track and the mark on its knob, in each state and mode.",
+    "$type": "color",
+    "$extensions": {
+      "devagotchi.variants": {
+        "attribute": "data-cl-switch",
+        "axes": ["position"],
+        "states": ["rest", "lit"],
+        "layers": ["track", "edge", "knob", "mark", "wave"],
+        "contrast": [
+          { "layer": "edge", "on": ["ground"], "needs": 3, "as": "the track's edge" },
+          { "layer": "knob", "on": ["track"], "needs": 3, "as": "the knob" },
+          { "layer": "mark", "on": ["knob"], "needs": 3, "as": "the mark" }
+        ]
+      }
+    },
+    "off": {
+      "$description": "Off: a soft track with a muted edge and knob; it darkens under a hand.",
+      "rest": {
+        "track": { "$value": "{color.bg.soft}" },
+        "edge": { "$value": "{color.fg.muted}" },
+        "knob": { "$value": "{color.fg.muted}" },
+        "wave": { "$value": "{color.action.fill}" }
+      },
+      "lit": {
+        "track": { "$value": "{color.bg.soft}" },
+        "edge": { "$value": "{color.fg.default}" },
+        "knob": { "$value": "{color.fg.default}" }
+      }
+    },
+    "on": {
+      "$description": "On: the track filled with the action colour, the knob in the colour that reads on it, a check on the knob.",
+      "rest": {
+        "track": { "$value": "{color.action.fill}" },
+        "edge": { "$value": "{color.action.fill}" },
+        "knob": { "$value": "{color.action.on-fill}" },
+        "mark": { "$value": "{color.action.fill}" },
+        "wave": { "$value": "{color.effect.wave-on-fill}" }
+      },
+      "lit": {
+        "track": { "$value": "{color.action.fill-lit}" },
+        "edge": { "$value": "{color.action.fill-lit}" },
+        "knob": { "$value": "{color.action.on-fill-lit}" },
+        "mark": { "$value": "{color.action.fill-lit}" }
+      }
+    }
+  }
+}

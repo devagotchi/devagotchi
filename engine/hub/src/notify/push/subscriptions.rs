@@ -66,6 +66,20 @@ impl Devices {
         })
     }
 
+    /// Forget `subject`'s subscription at `endpoint`, when it is theirs: what turning a phone's
+    /// notifications off does. Whether there was one.
+    pub async fn drop_push_of(&self, subject: &str, endpoint: &str) -> BridgeResult<bool> {
+        transaction!(&self.store, |connection| {
+            let dropped =
+                sqlx::query("DELETE FROM push_subscriptions WHERE endpoint = $1 AND subject = $2")
+                    .bind(endpoint)
+                    .bind(subject)
+                    .execute(&mut *connection)
+                    .await?;
+            Ok(dropped.rows_affected() > 0)
+        })
+    }
+
     pub async fn drop_push(&self, endpoint: &str) -> BridgeResult<()> {
         transaction!(&self.store, |connection| {
             sqlx::query("DELETE FROM push_subscriptions WHERE endpoint = $1")

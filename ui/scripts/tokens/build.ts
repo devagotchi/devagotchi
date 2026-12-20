@@ -8,7 +8,7 @@
 //               prefers-reduced-motion;
 //   tokens.ts   a map from each token's name to its `var(--cl-*)`, for TypeScript;
 //   variants.ts each component's variants (tokens/component/, variants.ts), whose blocks tokens.css
-//               carries: a variant is data, and every label and icon on it is checked (D8);
+//               carries: a variant is data, and each pair its contrast declares is checked (D8);
 //   fonts.ts    every type set (semantic/font.<name>.tokens.json): its name, label and what it is
 //               for, for a picker and for Storybook's Font switch;
 //   tokens.json each token's name, CSS property, layer, type, description and values, which the
@@ -25,7 +25,7 @@ import StyleDictionary from "style-dictionary";
 import { contrast } from "./contrast.ts";
 import { css, modeProblems, ts, typeSets, type Face, type TypeSet } from "./emit.ts";
 import { paletteTokens, type Seeds } from "./palette.ts";
-import { specOf, variantBlocks, variantProblems, variantsOf, variantsTs, type VariantSpec } from "./variants.ts";
+import { specGaps, specOf, variantBlocks, variantProblems, variantsOf, variantsTs, type VariantSpec } from "./variants.ts";
 
 const SOURCES = "src/coldlight/tokens";
 const OUT = `${SOURCES}/build`;
@@ -294,7 +294,9 @@ checkGrounds(byMode);
 const specs: VariantSpec[] = [];
 for (const file of (await readdir(`${SOURCES}/component`)).filter((f) => f.endsWith(".tokens.json")).sort()) {
   const spec = specOf(JSON.parse(await readFile(`${SOURCES}/component/${file}`, "utf8")) as Record<string, unknown>);
-  if (!spec) fail([`component/${file} needs $extensions["devagotchi.variants"]: its attribute, axes, states and layers.`]);
+  if (!spec) fail([`component/${file} needs $extensions["devagotchi.variants"]: its attribute, axes, states, layers and contrast.`]);
+  const gaps = specGaps(spec);
+  if (gaps.length) fail(gaps.map((gap) => `component/${file}: ${gap}`));
   specs.push(spec);
 }
 const variantFailures = specs.flatMap((spec) => variantProblems(spec, byMode, [...GROUNDS].slice(0, 2)));

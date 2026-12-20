@@ -7,13 +7,19 @@
 //   states     the states each variant gives, `rest` first;
 //   layers     the layers a state may give;
 //   cssNames   a layer's custom property when it is not the layer's own name;
-//   shared     states every variant takes on, each with the attribute condition that sets it.
+//   shared     states every variant takes on, each with the attribute condition that sets it;
+//   contrast   what is read on what: each layer a person must see (a label, an icon, a switch's
+//              knob), the layers it is drawn over (the first its base, which a state that does
+//              not give keeps from rest; the others drawn only where the state gives them, as a
+//              gradient's end) or `ground`, the grounds the component stands on, and the ratio it
+//              needs (WCAG 2.2: 4.5:1 for text, 1.4.3; 3:1 for a graphic or a control's edge,
+//              1.4.11), named as the problem calls it.
 // From the built tokens this writes each variant's block (the layers as custom properties: `--edge`
 // at rest, `--edge-lit` lit), each shared state's block, and, on every variant, each shared state's
 // rest layers under its name (`--surface-toggle-on`) so a component can name the colour a state
-// turns to; then the variants' list for TypeScript, and the problems: a label under
-// 4.5:1 or an icon under 3:1 (WCAG 2.2 1.4.3 and 1.4.11) on its surface, in a state and a mode. A
-// surface that draws nothing is checked on every ground it may stand on.
+// turns to; then the variants' list for TypeScript, and the problems: each pair its contrast
+// declares under its ratio, in a state and a mode. A layer behind that draws nothing is checked on
+// every ground it may stand on.
 
 import { block } from "./emit.ts";
 import { contrast } from "./contrast.ts";
@@ -26,7 +32,23 @@ export interface VariantSpec {
   layers: string[];
   cssNames?: Record<string, string>;
   shared?: Record<string, string>;
+  contrast: Contrast[];
 }
+
+/** One thing a person must be able to see on what it is drawn over. */
+export interface Contrast {
+  /** The layer read. */
+  layer: string;
+  /** What it is drawn over: layers of the same state, the first its base, or `ground`. */
+  on: string[];
+  /** The ratio it needs: 4.5 for text, 3 for a graphic or a control's edge. */
+  needs: number;
+  /** What the problem calls it: "a label", "an icon", "the knob". */
+  as: string;
+}
+
+/** The grounds a component stands on, as a contrast's `on` names them. */
+export const GROUND = "ground";
 
 export interface Built {
   name: string;
@@ -35,9 +57,20 @@ export interface Built {
   dark?: string;
 }
 
-/** The text a label needs on its surface, and an icon (a graphic that carries meaning). */
-export const LABEL_CONTRAST = 4.5;
-export const ICON_CONTRAST = 3;
+/** What a component file's declaration lacks: the build refuses it. */
+export function specGaps(spec: VariantSpec): string[] {
+  const gaps: string[] = [];
+  for (const key of ["attribute", "axes", "states", "layers", "contrast"] as const) {
+    if (!spec[key] || (Array.isArray(spec[key]) && spec[key].length === 0)) gaps.push(`${spec.component}: its declaration needs ${key}.`);
+  }
+  for (const pair of spec.contrast ?? []) {
+    for (const layer of [pair.layer, ...pair.on.filter((on) => on !== GROUND)]) {
+      if (!spec.layers.includes(layer)) gaps.push(`${spec.component}: its contrast names ${layer}, which is not one of its layers.`);
+    }
+    if (!(pair.needs >= 3)) gaps.push(`${spec.component}: ${pair.as} needs at least 3:1 (WCAG 2.2 1.4.11).`);
+  }
+  return gaps;
+}
 
 /** One component file's spec, from its JSON: the first key is the component. */
 export function specOf(json: Record<string, unknown>): VariantSpec | undefined {
@@ -112,7 +145,7 @@ export function drawsNothing(value: string): boolean {
   return alpha !== undefined && Number(alpha) === 0;
 }
 
-/** Why a variant cannot ship: each label and icon under its contrast on its surface. */
+/** Why a variant cannot ship: each pair its contrast declares, under its ratio, in a state and a mode. */
 export function variantProblems(
   spec: VariantSpec,
   byMode: Record<"light" | "dark", Map<string, Built>>,
@@ -124,25 +157,27 @@ export function variantProblems(
     ...variantsOf(spec, tokens).map((v) => `${spec.component}.${v.split("-").join(".")}`),
     ...Object.keys(spec.shared ?? {}).map((s) => `${spec.component}.${s}`),
   ];
+  const [rest] = spec.states;
   for (const mode of ["light", "dark"] as const) {
     const at = (name: string) => byMode[mode].get(name);
+    const onGrounds = (why: string) => grounds.map((g) => ({ name: `${g}${why}`, value: at(g)?.value ?? "" }));
     for (const prefix of prefixes) {
       for (const state of spec.states) {
-        const surfaces = ["surface", "surface-end"]
-          .map((layer) => at(`${prefix}.${state}.${layer}`) ?? (layer === "surface" ? at(`${prefix}.${spec.states[0]}.surface`) : undefined))
-          .filter((t): t is Built => t !== undefined);
-        const behind = surfaces.flatMap((s) =>
-          drawsNothing(s.value) ? grounds.map((g) => ({ name: `${g} (behind a surface that draws nothing)`, value: at(g)?.value ?? "" })) : [{ name: s.name, value: s.value }],
-        );
-        for (const [layer, needs] of [["label", LABEL_CONTRAST], ["icon", ICON_CONTRAST]] as const) {
-          const fg = at(`${prefix}.${state}.${layer}`) ?? at(`${prefix}.${spec.states[0]}.${layer}`);
+        for (const pair of spec.contrast) {
+          const fg = at(`${prefix}.${state}.${pair.layer}`) ?? at(`${prefix}.${rest}.${pair.layer}`);
           if (!fg) continue;
+          const behind = pair.on.flatMap((layer, i) => {
+            if (layer === GROUND) return onGrounds("");
+            const bg = at(`${prefix}.${state}.${layer}`) ?? (i === 0 ? at(`${prefix}.${rest}.${layer}`) : undefined);
+            if (!bg) return [];
+            return drawsNothing(bg.value) ? onGrounds(" (behind a layer that draws nothing)") : [{ name: bg.name, value: bg.value }];
+          });
           for (const bg of behind) {
             const ratio = contrast(fg.value, bg.value);
-            if (ratio < needs) {
+            if (ratio < pair.needs) {
               problems.push(
-                `${mode}: ${prefix} ${state}: its ${layer} ${fg.value} on ${bg.name} ${bg.value} is ${ratio.toFixed(2)}:1; ` +
-                  `${layer === "icon" ? "an icon" : "a label"} needs ${needs}:1. Point the ${layer} or the surface at another role in tokens/component/${spec.component}.tokens.json.`,
+                `${mode}: ${prefix} ${state}: its ${pair.layer} ${fg.value} on ${bg.name} ${bg.value} is ${ratio.toFixed(2)}:1; ` +
+                  `${pair.as} needs ${pair.needs}:1. Point the ${pair.layer} or what it is drawn over at another role in tokens/component/${spec.component}.tokens.json.`,
               );
             }
           }

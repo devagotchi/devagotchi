@@ -1013,6 +1013,64 @@
       "path": "src/coldlight/primitives/Sparkline/"
     },
     {
+      "name": "Switch",
+      "level": "primitive",
+      "summary": "Turns one thing on or off.",
+      "use": "A setting with two states that a person flips, in a settings group or on its own: notifications for this phone, a feature, a rule. The words say what is on when it is on.",
+      "avoid": "Choosing several items from a list: use checkboxes. Choosing one of several options: use Tabs or Select. An action that runs once (Send, Delete): use a Button. A toolbar toggle beside other buttons: use a Button with pressed.",
+      "variants": {
+        "position": {
+          "description": "Which way it is, from checked: it is not chosen. Each position's colours are data (tokens/component/switch.tokens.json).",
+          "default": "off",
+          "values": {
+            "off": "Off: a soft track with a muted edge, the knob at the start.",
+            "on": "On: the track filled in the action colour, the knob at the end with a check on it."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What it turns on, in a few words (Notifications on this phone); it names the switch to screen readers."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "description": "Whether it is on; bindable."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "description": "What being on means, or why it cannot change now; read with it by screen readers."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "description": "The change is being made: it cannot be flipped again until it is done, and says so."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "It cannot change now. Say why in the hint."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "In a native form, the field it sends: on or off."
+        },
+        {
+          "name": "onchange",
+          "type": "(checked: boolean) => void",
+          "description": "Called with the new position each time it is flipped."
+        }
+      ],
+      "a11y": "A native <button> with role switch and aria-checked, labelled by its words; the whole row is the target, at least 48 dp high. Enter and Space flip it, and keyboard focus lights it as a pointer does. Its hint is its description. The position is never colour alone: the knob moves to the other end and a check appears on it. Every colour it takes is data (tokens/component/switch.tokens.json), and the token build checks its edge on the page and its knob on its track (3:1), and its mark on its knob, in light and dark. Under reduced motion the knob does not slide or float; it is at its end at once.",
+      "example": "<Switch label=\"Notifications on this phone\" bind:checked={on} hint=\"Approvals reach this phone.\" />",
+      "path": "src/coldlight/primitives/Switch/"
+    },
+    {
       "name": "Table",
       "level": "primitive",
       "summary": "A semantic data table: rows of the same kind of record, compared column by column.",
@@ -1462,6 +1520,56 @@
       "path": "src/coldlight/patterns/ConnectionMap/"
     },
     {
+      "name": "PushOptIn",
+      "level": "pattern",
+      "summary": "Turning this device's notifications on or off, and proving them with a test: so approvals and what needs the person reach their phone while their AI keeps working.",
+      "use": "Wherever a person decides whether this device is told: their notifications page, and once on a page that waits on them. The screen reads the browser and the hub (src/api/push.ts, notify_push_get) and passes the state; this draws it.",
+      "avoid": "A setting that is only on or off with nothing to prove: use a Switch.",
+      "variants": {},
+      "props": [
+        {
+          "name": "state",
+          "type": "PushOptInState",
+          "required": true,
+          "description": "Where this device is: checking, cannot (and why), blocked, off or on with how many devices the hub notifies."
+        },
+        {
+          "name": "words",
+          "type": "PushOptInWords",
+          "required": true,
+          "description": "Its words, from the screen's content.ts."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "description": "Turning on or off is under way: the switch waits and says so."
+        },
+        {
+          "name": "testing",
+          "type": "boolean",
+          "description": "The test is being sent."
+        },
+        {
+          "name": "outcome",
+          "type": "PushOptInOutcome",
+          "description": "What happened last: the test reached so many devices, or why something failed, in the hub's words."
+        },
+        {
+          "name": "onchange",
+          "type": "(on: boolean) => void",
+          "description": "The person flipped the switch: turn this device on (ask the browser, then the hub) or off."
+        },
+        {
+          "name": "ontest",
+          "type": "() => void",
+          "description": "Send a test approval to every device the hub notifies."
+        }
+      ],
+      "a11y": "The switch is a native switch named by its label, its hint read with it. What cannot be done here, and why, is a notice in its place, never a switch that cannot work. The outcome of a flip or a test is announced as it appears (a live notice). Every control is at least 48 dp.",
+      "example": "<PushOptIn state={{ kind: \"off\", phones: 1 }} words={content.push} onchange={(on) => (on ? turnOn() : turnOff())} ontest={test} />",
+      "path": "src/coldlight/patterns/PushOptIn/"
+    },
+    {
       "name": "RouteMap",
       "level": "pattern",
       "summary": "Who reaches which outside service through the hub, as a map the person edits (SvelteFlow): AI apps, apps and agents on the left, services on the right, a line for each route.",
@@ -1844,6 +1952,30 @@
       "type": "dimension",
       "description": "An icon beside a label: a button's, a menu item's.",
       "value": "1.25rem"
+    },
+    {
+      "name": "size.track",
+      "css": "--cl-size-track",
+      "layer": "semantic",
+      "type": "dimension",
+      "description": "How long a switch's track is: the knob's travel and its two ends.",
+      "value": "3.25rem"
+    },
+    {
+      "name": "size.track-thick",
+      "css": "--cl-size-track-thick",
+      "layer": "semantic",
+      "type": "dimension",
+      "description": "How thick a switch's track is: the knob and a ring of track around it.",
+      "value": "2rem"
+    },
+    {
+      "name": "size.knob",
+      "css": "--cl-size-knob",
+      "layer": "semantic",
+      "type": "dimension",
+      "description": "The knob that slides along a switch's track, on it its mark.",
+      "value": "1.5rem"
     },
     {
       "name": "size.measure",
@@ -3543,6 +3675,150 @@
       "type": "color",
       "description": "",
       "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "switch.off.rest.track",
+      "css": "--cl-switch-off-rest-track",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "switch.off.rest.edge",
+      "css": "--cl-switch-off-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "switch.off.rest.knob",
+      "css": "--cl-switch-off-rest-knob",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "switch.off.rest.wave",
+      "css": "--cl-switch-off-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "switch.off.lit.track",
+      "css": "--cl-switch-off-lit-track",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "switch.off.lit.edge",
+      "css": "--cl-switch-off-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "switch.off.lit.knob",
+      "css": "--cl-switch-off-lit-knob",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "switch.on.rest.track",
+      "css": "--cl-switch-on-rest-track",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "switch.on.rest.edge",
+      "css": "--cl-switch-on-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "switch.on.rest.knob",
+      "css": "--cl-switch-on-rest-knob",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ccfc93",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "switch.on.rest.mark",
+      "css": "--cl-switch-on-rest-mark",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "switch.on.rest.wave",
+      "css": "--cl-switch-on-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.26)",
+      "dark": "rgba(14, 29, 23, 0.22)"
+    },
+    {
+      "name": "switch.on.lit.track",
+      "css": "--cl-switch-on-lit-track",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "switch.on.lit.edge",
+      "css": "--cl-switch-on-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "switch.on.lit.knob",
+      "css": "--cl-switch-on-lit-knob",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "switch.on.lit.mark",
+      "css": "--cl-switch-on-lit-mark",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
       "dark": "#ddf7be"
     }
   ]

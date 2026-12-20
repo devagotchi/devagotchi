@@ -561,6 +561,35 @@ The shape of a series over time, in a small line and its area, with words for wh
 
 **Accessibility:** The drawing is one image named by its label and value text; the same words are visible under it, so nothing depends on the line's shape or colour.
 
+#### Switch
+
+Turns one thing on or off. [src/coldlight/primitives/Switch/](src/coldlight/primitives/Switch/)
+
+**Use:** A setting with two states that a person flips, in a settings group or on its own: notifications for this phone, a feature, a rule. The words say what is on when it is on.
+
+**Instead:** Choosing several items from a list: use checkboxes. Choosing one of several options: use Tabs or Select. An action that runs once (Send, Delete): use a Button. A toolbar toggle beside other buttons: use a Button with pressed.
+
+```svelte
+<Switch label="Notifications on this phone" bind:checked={on} hint="Approvals reach this phone." />
+```
+
+**position** (default `off`): Which way it is, from checked: it is not chosen. Each position's colours are data (tokens/component/switch.tokens.json).
+
+- `off`: Off: a soft track with a muted edge, the knob at the start.
+- `on`: On: the track filled in the action colour, the knob at the end with a check on it.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What it turns on, in a few words (Notifications on this phone); it names the switch to screen readers. |
+| `checked` | `boolean` | Whether it is on; bindable. |
+| `hint` | `string` | What being on means, or why it cannot change now; read with it by screen readers. |
+| `busy` | `boolean` | The change is being made: it cannot be flipped again until it is done, and says so. |
+| `disabled` | `boolean` | It cannot change now. Say why in the hint. |
+| `name` | `string` | In a native form, the field it sends: on or off. |
+| `onchange` | `(checked: boolean) => void` | Called with the new position each time it is flipped. |
+
+**Accessibility:** A native <button> with role switch and aria-checked, labelled by its words; the whole row is the target, at least 48 dp high. Enter and Space flip it, and keyboard focus lights it as a pointer does. Its hint is its description. The position is never colour alone: the knob moves to the other end and a check appears on it. Every colour it takes is data (tokens/component/switch.tokens.json), and the token build checks its edge on the page and its knob on its track (3:1), and its mark on its knob, in light and dark. Under reduced motion the knob does not slide or float; it is at its end at once.
+
 #### Table
 
 A semantic data table: rows of the same kind of record, compared column by column. [src/coldlight/primitives/Table/](src/coldlight/primitives/Table/)
@@ -799,6 +828,30 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 
 **Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
 
+#### PushOptIn
+
+Turning this device's notifications on or off, and proving them with a test: so approvals and what needs the person reach their phone while their AI keeps working. [src/coldlight/patterns/PushOptIn/](src/coldlight/patterns/PushOptIn/)
+
+**Use:** Wherever a person decides whether this device is told: their notifications page, and once on a page that waits on them. The screen reads the browser and the hub (src/api/push.ts, notify_push_get) and passes the state; this draws it.
+
+**Instead:** A setting that is only on or off with nothing to prove: use a Switch.
+
+```svelte
+<PushOptIn state={{ kind: "off", phones: 1 }} words={content.push} onchange={(on) => (on ? turnOn() : turnOff())} ontest={test} />
+```
+
+| Prop | Type | |
+|---|---|---|
+| `state` (required) | `PushOptInState` | Where this device is: checking, cannot (and why), blocked, off or on with how many devices the hub notifies. |
+| `words` (required) | `PushOptInWords` | Its words, from the screen's content.ts. |
+| `busy` | `boolean` | Turning on or off is under way: the switch waits and says so. |
+| `testing` | `boolean` | The test is being sent. |
+| `outcome` | `PushOptInOutcome` | What happened last: the test reached so many devices, or why something failed, in the hub's words. |
+| `onchange` | `(on: boolean) => void` | The person flipped the switch: turn this device on (ask the browser, then the hub) or off. |
+| `ontest` | `() => void` | Send a test approval to every device the hub notifies. |
+
+**Accessibility:** The switch is a native switch named by its label, its hint read with it. What cannot be done here, and why, is a notice in its place, never a switch that cannot work. The outcome of a flip or a test is announced as it appears (a live notice). Every control is at least 48 dp.
+
 #### RouteMap
 
 Who reaches which outside service through the hub, as a map the person edits (SvelteFlow): AI apps, apps and agents on the left, services on the right, a line for each route. [src/coldlight/patterns/RouteMap/](src/coldlight/patterns/RouteMap/)
@@ -903,6 +956,9 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-line-thick)` | The underline of the selected tab. | `0.125rem` | same |
 | `var(--cl-size-target)` | The smallest touch target: 48 dp, for every control (U13). | `3rem` | same |
 | `var(--cl-size-icon)` | An icon beside a label: a button's, a menu item's. | `1.25rem` | same |
+| `var(--cl-size-track)` | How long a switch's track is: the knob's travel and its two ends. | `3.25rem` | same |
+| `var(--cl-size-track-thick)` | How thick a switch's track is: the knob and a ring of track around it. | `2rem` | same |
+| `var(--cl-size-knob)` | The knob that slides along a switch's track, on it its mark. | `1.5rem` | same |
 | `var(--cl-size-measure)` | The widest a column of running text gets. | `65ch` | same |
 | `var(--cl-size-dialog)` | The width of a dialog on a wide screen. | `34rem` | same |
 | `var(--cl-size-popover)` | The widest a tooltip or popover gets. | `20rem` | same |
@@ -997,7 +1053,8 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 ## Tokens: component variants
 
 A component's variants are data (components D8): `src/coldlight/tokens/component/<component>.tokens.json` gives each
-variant's layers at rest and lit; the token build checks every label and icon on its surface and writes the
+variant's layers at rest and lit, and what is read on what (its contrast: a label on its surface, a switch's knob on
+its track, an edge on the page); the token build checks each pair in every state and mode and writes the
 `[data-cl-<component>="<variant>"]` block the component wears. Its variants, by name, are in
 `src/coldlight/tokens/build/variants.ts`. A component reads its layers (`--surface`, `--label`, …), never these.
 
@@ -1113,3 +1170,19 @@ variant's layers at rest and lit; the token build checks every label and icon on
 | `var(--cl-button-toggle-on-lit-edge)` | button toggle-on lit edge | `#1f4f0c` | `#ddf7be` |
 | `var(--cl-button-toggle-on-lit-label)` | button toggle-on lit label | `#1f4f0c` | `#ddf7be` |
 | `var(--cl-button-toggle-on-lit-icon)` | button toggle-on lit icon | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-switch-off-rest-track)` | switch off rest track | `#e2eed6` | `#132620` |
+| `var(--cl-switch-off-rest-edge)` | switch off rest edge | `#4a5e50` | `#a3bfab` |
+| `var(--cl-switch-off-rest-knob)` | switch off rest knob | `#4a5e50` | `#a3bfab` |
+| `var(--cl-switch-off-rest-wave)` | switch off rest wave | `#11211a` | `#ccfc93` |
+| `var(--cl-switch-off-lit-track)` | switch off lit track | `#e2eed6` | `#132620` |
+| `var(--cl-switch-off-lit-edge)` | switch off lit edge | `#11211a` | `#ecf4e2` |
+| `var(--cl-switch-off-lit-knob)` | switch off lit knob | `#11211a` | `#ecf4e2` |
+| `var(--cl-switch-on-rest-track)` | switch on rest track | `#11211a` | `#ccfc93` |
+| `var(--cl-switch-on-rest-edge)` | switch on rest edge | `#11211a` | `#ccfc93` |
+| `var(--cl-switch-on-rest-knob)` | switch on rest knob | `#ccfc93` | `#0e1d17` |
+| `var(--cl-switch-on-rest-mark)` | switch on rest mark | `#11211a` | `#ccfc93` |
+| `var(--cl-switch-on-rest-wave)` | switch on rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-switch-on-lit-track)` | switch on lit track | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-switch-on-lit-edge)` | switch on lit edge | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-switch-on-lit-knob)` | switch on lit knob | `#68e4ad` | `#2b6a12` |
+| `var(--cl-switch-on-lit-mark)` | switch on lit mark | `#2e4c3e` | `#ddf7be` |

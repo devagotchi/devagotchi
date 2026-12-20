@@ -6,6 +6,7 @@
 //! - [`NOTIFY_PUSH_GET`]: whether this hub notifies, the key a browser subscribes with, and how
 //!   many of the person's phones it notifies.
 //! - [`NOTIFY_PUSH_SUBSCRIBE`]: keep this browser's subscription for the person.
+//! - [`NOTIFY_PUSH_UNSUBSCRIBE`]: forget it: the person turned this browser's notifications off.
 //! - [`NOTIFY_PUSH_TEST`]: send the person a test approval that runs nothing, so they see a
 //!   notification arrive and their answer come back.
 //!
@@ -22,7 +23,7 @@ use axum::{
 use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 use serde_json::json;
 
-use super::model::{PushAnswer, PushSubscribe, PushTested};
+use super::model::{PushAnswer, PushSubscribe, PushTested, PushUnsubscribe};
 use super::web::{NotKept, keep};
 use crate::AppState;
 use crate::agenticff::web::approvals::{NotTested, send_test};
@@ -71,6 +72,24 @@ pub const NOTIFY_PUSH_SUBSCRIBE: Endpoint = Endpoint {
     ai: OWN,
 };
 
+/// `notify_push_unsubscribe`: forget this browser's subscription; the person turned it off.
+pub const NOTIFY_PUSH_UNSUBSCRIBE: Endpoint = Endpoint {
+    name: "notify_push_unsubscribe",
+    method: HttpMethod::Post,
+    path: "/api/v1/notify/push/unsubscribe",
+    input: Some("PushUnsubscribe"),
+    output: "PushAnswer",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "sign_in_required",
+        "not_a_person",
+        "invalid_request",
+        "issuer_unavailable",
+    ],
+    ai: OWN,
+};
+
 /// `notify_push_test`: a test approval to the person's phones.
 pub const NOTIFY_PUSH_TEST: Endpoint = Endpoint {
     name: "notify_push_test",
@@ -93,12 +112,18 @@ pub const NOTIFY_PUSH_TEST: Endpoint = Endpoint {
 };
 
 /// Every notify endpoint, for the API's list and its generated client.
-pub const ENDPOINTS: &[Endpoint] = &[NOTIFY_PUSH_GET, NOTIFY_PUSH_SUBSCRIBE, NOTIFY_PUSH_TEST];
+pub const ENDPOINTS: &[Endpoint] = &[
+    NOTIFY_PUSH_GET,
+    NOTIFY_PUSH_SUBSCRIBE,
+    NOTIFY_PUSH_UNSUBSCRIBE,
+    NOTIFY_PUSH_TEST,
+];
 
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route(NOTIFY_PUSH_GET.path, get(push_get))
         .route(NOTIFY_PUSH_SUBSCRIBE.path, post(push_subscribe))
+        .route(NOTIFY_PUSH_UNSUBSCRIBE.path, post(push_unsubscribe))
         .route(NOTIFY_PUSH_TEST.path, post(push_test))
 }
 
@@ -232,6 +257,37 @@ pub async fn push_subscribe(
         ),
         Err(NotKept::Store) => unavailable(),
     }
+}
+
+/// [`NOTIFY_PUSH_UNSUBSCRIBE`]. Forgetting a subscription the person does not have changes
+/// nothing and answers the same: the browser that asked is off either way.
+pub async fn push_unsubscribe(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    input: Result<Json<PushUnsubscribe>, JsonRejection>,
+) -> Response {
+    let me = match person(&state, &headers, true).await {
+        Ok(me) => me,
+        Err(refused) => return refused,
+    };
+    let Ok(Json(sub)) = input else {
+        return refuse(
+            StatusCode::BAD_REQUEST,
+            "invalid_request",
+            "Send the browser's subscription endpoint.",
+            HOME,
+        );
+    };
+    if let Some(push) = state.hub.push.clone()
+        && push
+            .devices()
+            .drop_push_of(&me.id, &sub.endpoint)
+            .await
+            .is_err()
+    {
+        return unavailable();
+    }
+    answer(answer_for(&state, &me).await)
 }
 
 /// [`NOTIFY_PUSH_TEST`].

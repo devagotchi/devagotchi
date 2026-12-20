@@ -118,6 +118,18 @@
       "$value": "{scale.width.20}",
       "$description": "An icon beside a label: a button's, a menu item's."
     },
+    "track": {
+      "$value": "{scale.width.52}",
+      "$description": "How long a switch's track is: the knob's travel and its two ends."
+    },
+    "track-thick": {
+      "$value": "{scale.width.32}",
+      "$description": "How thick a switch's track is: the knob and a ring of track around it."
+    },
+    "knob": {
+      "$value": "{scale.width.24}",
+      "$description": "The knob that slides along a switch's track, on it its mark."
+    },
     "measure": {
       "$value": "{scale.width.measure}",
       "$description": "The widest a column of running text gets."

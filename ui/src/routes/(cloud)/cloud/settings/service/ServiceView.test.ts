@@ -35,7 +35,7 @@ describe("ServiceView", () => {
     render(ServiceView, { view: { kind: "shown", answer: settings }, onsave });
     const user = userEvent.setup();
     const signUp = group("sign-up");
-    await user.click(within(signUp).getByLabelText("Connect an AI with no sign-in"));
+    await user.click(within(signUp).getByRole("switch", { name: "Connect an AI with no sign-in" }));
     const who = within(signUp).getByLabelText("Who gets in");
     await user.clear(who);
     await user.type(who, "open");

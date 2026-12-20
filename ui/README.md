@@ -58,9 +58,11 @@ Style Dictionary), never the CSS:
   `color.brand.*`, `color.diff.*`, `color.chart.*` and `color.effect.*` (glow, spark, sheen, wave,
   the washes). Also `space.m`, `step.0`. This is what components use.
 - `composite/`: roles made of several values (`type.body`, `elevation.overlay`, `focus.width`).
-- `component/`: a component's variants as data (`button.tokens.json`): for each variant, what each
-  layer (surface, edge, label, icon, wave, sheen) wears at rest and lit, each a role. The build
-  checks every label and icon on its surface, writes the `[data-cl-<component>="<variant>"]` block
+- `component/`: a component's variants as data (`button.tokens.json`, `switch.tokens.json`): for
+  each variant, what each layer (a button's surface, edge, label, icon, wave and sheen; a switch's
+  track, edge, knob and mark) wears at rest and lit, each a role, and what is read on what (its
+  `contrast`: a label 4.5:1 on its surface, a knob 3:1 on its track, an edge 3:1 on the page). The
+  build checks each pair in every state and mode, writes the `[data-cl-<component>="<variant>"]` block
   the component wears and its variants' list (`build/variants.ts`). A component reads its layers
   (`var(--label)`), never these tokens. To add a variant, add its entry; to give a component
   variants, add its file with `$extensions["devagotchi.variants"]` (see button's).
