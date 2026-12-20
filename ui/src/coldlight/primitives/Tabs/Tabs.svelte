@@ -88,7 +88,7 @@
     overflow-x: auto;
     padding-block-start: calc(var(--cl-focus-width) + var(--cl-focus-offset));
     padding-inline: calc(var(--cl-focus-width) + var(--cl-focus-offset));
-    border-block-end: var(--cl-line-thin) solid var(--cl-color-border);
+    border-block-end: var(--cl-line-thin) solid var(--cl-color-border-default);
     scrollbar-width: thin;
   }
 
@@ -100,7 +100,7 @@
     border: 0;
     border-block-end: var(--cl-line-thick) solid transparent;
     background: transparent;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-label);
     white-space: nowrap;
     cursor: pointer;
@@ -113,12 +113,12 @@
   }
 
   .tab:hover:enabled {
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
   }
 
   .tab[aria-selected="true"] {
-    border-block-end-color: var(--cl-color-accent);
-    color: var(--cl-color-text);
+    border-block-end-color: var(--cl-color-accent-fg);
+    color: var(--cl-color-fg-default);
   }
 
   .panel {

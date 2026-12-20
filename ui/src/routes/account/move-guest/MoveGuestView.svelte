@@ -271,7 +271,7 @@
 
   .intro {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .label {
@@ -282,7 +282,7 @@
   .note {
     margin: 0;
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .lines {
@@ -308,9 +308,9 @@
     gap: var(--cl-space-2xs);
     margin: 0;
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
   }
 
   .clash > .label {
@@ -324,20 +324,20 @@
     gap: var(--cl-space-xs);
     min-block-size: var(--cl-size-target);
     padding: var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
     cursor: pointer;
   }
 
   .choice:has(.radio:checked) {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
     background: var(--cl-color-accent-subtle);
   }
 
   .radio {
     margin: 0;
     margin-block-start: var(--cl-space-3xs);
-    accent-color: var(--cl-color-accent);
+    accent-color: var(--cl-color-accent-fill);
   }
 
   .words {
@@ -362,7 +362,7 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--cl-size-target);
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-label);
   }
 

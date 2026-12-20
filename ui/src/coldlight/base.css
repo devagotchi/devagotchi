@@ -18,8 +18,8 @@
      scales (motion/interaction.ts), so they stay sharp while they move. */
   body {
     margin: 0;
-    background: var(--cl-color-canvas);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-page);
+    color: var(--cl-color-fg-default);
     font: var(--cl-type-body);
     font-kerning: normal;
     font-optical-sizing: auto;
@@ -31,11 +31,11 @@
 
   /* Flat vector depth for a page's heading: a warm offset under it (Card's title has the same). */
   h1 {
-    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-text-depth);
+    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-effect-text-depth);
   }
 
   :focus-visible {
-    outline: var(--cl-focus-width) solid var(--cl-color-focus);
+    outline: var(--cl-focus-width) solid var(--cl-color-border-focus);
     outline-offset: var(--cl-focus-offset);
   }
 }

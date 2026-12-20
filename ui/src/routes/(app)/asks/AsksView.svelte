@@ -79,7 +79,7 @@
   .intro,
   .count {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .empty {

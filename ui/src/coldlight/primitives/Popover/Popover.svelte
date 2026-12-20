@@ -109,10 +109,10 @@
     inline-size: max-content;
     max-inline-size: var(--cl-size-popover);
     margin-block-start: var(--cl-space-3xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-surface);
+    color: var(--cl-color-fg-default);
     box-shadow: var(--cl-elevation-overlay);
   }
 

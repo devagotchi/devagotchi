@@ -144,38 +144,38 @@
   }
 
   .button[data-tone="neutral"] {
-    --tone: var(--cl-color-text);
-    --tone-lit: var(--cl-color-action-hover);
-    --on-tone: var(--cl-color-surface);
-    --on-tone-lit: var(--cl-color-on-action-lit);
-    --tone-edge: var(--cl-color-border);
-    --tone-ink: var(--cl-color-text);
-    --tone-ink-lit: var(--cl-color-accent);
-    --tone-icon: var(--cl-color-text-muted);
-    --tone-wave: var(--cl-color-wave);
+    --tone: var(--cl-color-fg-default);
+    --tone-lit: var(--cl-color-action-fill-lit);
+    --on-tone: var(--cl-color-bg-surface);
+    --on-tone-lit: var(--cl-color-action-on-fill-lit);
+    --tone-edge: var(--cl-color-border-default);
+    --tone-ink: var(--cl-color-fg-default);
+    --tone-ink-lit: var(--cl-color-accent-fg);
+    --tone-icon: var(--cl-color-fg-muted);
+    --tone-wave: var(--cl-color-effect-wave);
   }
 
   .button[data-tone="accent"] {
-    --tone: var(--cl-color-action);
-    --tone-lit: var(--cl-color-action-hover);
-    --on-tone: var(--cl-color-on-action);
-    --on-tone-lit: var(--cl-color-on-action-lit);
-    --tone-edge: var(--cl-color-accent);
-    --tone-ink: var(--cl-color-accent);
-    --tone-ink-lit: var(--cl-color-accent-hover);
-    --tone-icon: var(--cl-color-accent);
-    --tone-wave: var(--cl-color-wave);
+    --tone: var(--cl-color-action-fill);
+    --tone-lit: var(--cl-color-action-fill-lit);
+    --on-tone: var(--cl-color-action-on-fill);
+    --on-tone-lit: var(--cl-color-action-on-fill-lit);
+    --tone-edge: var(--cl-color-accent-fg);
+    --tone-ink: var(--cl-color-accent-fg);
+    --tone-ink-lit: var(--cl-color-accent-fg-lit);
+    --tone-icon: var(--cl-color-accent-fg);
+    --tone-wave: var(--cl-color-effect-wave);
   }
 
   .button[data-tone="danger"] {
-    --tone: var(--cl-color-danger);
-    --tone-lit: var(--cl-color-danger-hover);
-    --on-tone: var(--cl-color-on-danger);
-    --on-tone-lit: var(--cl-color-on-danger-lit);
-    --tone-edge: var(--cl-color-danger);
-    --tone-ink: var(--cl-color-danger);
-    --tone-ink-lit: var(--cl-color-danger-hover);
-    --tone-icon: var(--cl-color-danger);
+    --tone: var(--cl-color-danger-fill);
+    --tone-lit: var(--cl-color-danger-fill-lit);
+    --on-tone: var(--cl-color-danger-on-fill);
+    --on-tone-lit: var(--cl-color-danger-on-fill-lit);
+    --tone-edge: var(--cl-color-danger-fg);
+    --tone-ink: var(--cl-color-danger-fg);
+    --tone-ink-lit: var(--cl-color-danger-fg-lit);
+    --tone-icon: var(--cl-color-danger-fg);
     --tone-wave: var(--cl-color-danger-subtle);
   }
 
@@ -188,13 +188,13 @@
     --label-lit: var(--on-tone-lit);
     --icon: var(--on-tone);
     --icon-lit: var(--on-tone-lit);
-    --wave: var(--cl-color-wave-on-fill);
-    --sheen-color: var(--cl-color-sheen-on-fill);
+    --wave: var(--cl-color-effect-wave-on-fill);
+    --sheen-color: var(--cl-color-effect-sheen-on-fill);
   }
 
   .button[data-emphasis="outline"] {
-    --fill: var(--cl-color-surface);
-    --fill-lit: var(--cl-color-surface-sunk);
+    --fill: var(--cl-color-bg-surface);
+    --fill-lit: var(--cl-color-bg-soft);
     --edge: var(--tone-edge);
     --edge-lit: var(--tone-ink-lit);
     --label: var(--tone-ink);
@@ -206,7 +206,7 @@
 
   .button[data-emphasis="quiet"] {
     --fill: transparent;
-    --fill-lit: var(--cl-color-surface-sunk);
+    --fill-lit: var(--cl-color-bg-soft);
     --edge: transparent;
     --edge-lit: transparent;
     --label: var(--tone-ink);
@@ -265,12 +265,12 @@
   .button[data-interaction="toggle"][aria-pressed="true"] {
     --fill: var(--cl-color-accent-subtle);
     --fill-lit: var(--cl-color-accent-subtle);
-    --edge: var(--cl-color-accent);
-    --edge-lit: var(--cl-color-accent-hover);
-    --label: var(--cl-color-text);
-    --label-lit: var(--cl-color-accent-hover);
-    --icon: var(--cl-color-accent);
-    --icon-lit: var(--cl-color-accent-hover);
+    --edge: var(--cl-color-accent-fg);
+    --edge-lit: var(--cl-color-accent-fg-lit);
+    --label: var(--cl-color-fg-default);
+    --label-lit: var(--cl-color-accent-fg-lit);
+    --icon: var(--cl-color-accent-fg);
+    --icon-lit: var(--cl-color-accent-fg-lit);
   }
 
   /* Under a hand (a pointer, or keyboard focus) every layer takes its lit colour: after every tone,

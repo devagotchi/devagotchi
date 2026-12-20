@@ -12,7 +12,7 @@ const token = (name: string, type: string, value: string, dark?: string): BuiltT
   ...(dark === undefined ? {} : { dark }),
 });
 
-const text = token("color.text", "color", "#11211a", "#ecf4e2");
+const text = token("color.fg.default", "color", "#11211a", "#ecf4e2");
 const space = token("space.s", "dimension", "1rem");
 const fast = token("duration.fast", "duration", "120ms");
 
@@ -21,8 +21,8 @@ describe("the token CSS", () => {
     expect(valueOf(text)).toBe("light-dark(#11211a, #ecf4e2)");
     expect(valueOf(space)).toBe("1rem");
     const out = css([text, space, fast]);
-    expect(out.match(/--cl-color-text:/g)).toHaveLength(1);
-    expect(out).toContain("--cl-color-text: light-dark(#11211a, #ecf4e2);");
+    expect(out.match(/--cl-color-fg-default:/g)).toHaveLength(1);
+    expect(out).toContain("--cl-color-fg-default: light-dark(#11211a, #ecf4e2);");
   });
 
   it("follows the system on :root and lets data-mode set the mode on any element inside", () => {
@@ -85,6 +85,6 @@ describe("the token CSS", () => {
   });
 
   it("maps each token's name to the CSS that reads it, for TypeScript", () => {
-    expect(ts([text])).toContain('"color.text": "var(--cl-color-text)",');
+    expect(ts([text])).toContain('"color.fg.default": "var(--cl-color-fg-default)",');
   });
 });

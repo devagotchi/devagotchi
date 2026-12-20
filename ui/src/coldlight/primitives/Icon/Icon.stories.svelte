@@ -28,10 +28,10 @@
   }
 
   .accent {
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
   }
 
   .danger {
-    color: var(--cl-color-danger);
+    color: var(--cl-color-danger-fg);
   }
 </style>

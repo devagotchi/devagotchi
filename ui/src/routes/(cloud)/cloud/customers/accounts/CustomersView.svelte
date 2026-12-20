@@ -182,7 +182,7 @@
 
   .intro {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .sign-up {
@@ -202,7 +202,7 @@
   .note {
     margin: 0;
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .who {

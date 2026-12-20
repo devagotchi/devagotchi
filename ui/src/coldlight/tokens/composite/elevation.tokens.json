@@ -4,7 +4,7 @@
     "$type": "shadow",
     "raised": {
       "$value": {
-        "color": "{palette.shade.8}",
+        "color": "{palette.translucent.shadow-8}",
         "offsetX": "0rem",
         "offsetY": "0.0625rem",
         "blur": "0.1875rem",
@@ -14,7 +14,7 @@
     },
     "rest": {
       "$value": {
-        "color": "{palette.shade.14}",
+        "color": "{palette.translucent.shadow-14}",
         "offsetX": "0rem",
         "offsetY": "0.125rem",
         "blur": "0rem",
@@ -24,7 +24,7 @@
     },
     "lift": {
       "$value": {
-        "color": "{palette.shade.14}",
+        "color": "{palette.translucent.shadow-14}",
         "offsetX": "0rem",
         "offsetY": "0.25rem",
         "blur": "0rem",
@@ -34,7 +34,7 @@
     },
     "overlay": {
       "$value": {
-        "color": "{palette.shade.22}",
+        "color": "{palette.translucent.shadow-22}",
         "offsetX": "0rem",
         "offsetY": "0.75rem",
         "blur": "2rem",

@@ -86,7 +86,7 @@
     box-sizing: border-box;
     max-inline-size: 30ch;
     padding: var(--cl-space-s) var(--cl-space-xs);
-    border-inline-end: var(--cl-line-thin) solid var(--cl-color-border);
+    border-inline-end: var(--cl-line-thin) solid var(--cl-color-border-default);
   }
 
   .brand {
@@ -94,7 +94,7 @@
     gap: var(--cl-space-xs);
     align-items: center;
     padding-inline: var(--cl-space-3xs);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     font: var(--cl-type-title);
     text-decoration: none;
   }
@@ -105,8 +105,8 @@
     inline-size: var(--cl-size-target);
     block-size: var(--cl-size-target);
     border-radius: var(--cl-radius-m);
-    background: linear-gradient(to bottom right, var(--cl-color-brand), var(--cl-color-brand-end));
-    color: var(--cl-color-on-brand);
+    background: linear-gradient(to bottom right, var(--cl-color-brand-start), var(--cl-color-brand-end));
+    color: var(--cl-color-brand-on-fill);
     box-shadow: var(--cl-elevation-rest);
   }
 
@@ -131,20 +131,20 @@
     padding-inline: var(--cl-space-xs);
     border-inline-start: var(--cl-line-thick) solid transparent;
     border-radius: var(--cl-radius-m);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-label);
     text-decoration: none;
   }
 
   .link:hover {
-    background: var(--cl-color-surface-sunk);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-soft);
+    color: var(--cl-color-fg-default);
   }
 
   .link[aria-current="page"] {
-    border-inline-start-color: var(--cl-color-accent);
-    background: var(--cl-color-surface);
-    color: var(--cl-color-text);
+    border-inline-start-color: var(--cl-color-accent-fg);
+    background: var(--cl-color-bg-surface);
+    color: var(--cl-color-fg-default);
     box-shadow: var(--cl-elevation-rest);
   }
 
@@ -165,13 +165,13 @@
     min-block-size: var(--cl-size-target);
     padding-inline: var(--cl-space-xs);
     border-radius: var(--cl-radius-s);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
     text-decoration: none;
   }
 
   .tab[aria-current="page"] {
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     text-decoration: underline;
   }
 

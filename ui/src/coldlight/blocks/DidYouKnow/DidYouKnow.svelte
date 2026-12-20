@@ -48,7 +48,7 @@
   }
 
   .source {
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-small);
   }
 </style>

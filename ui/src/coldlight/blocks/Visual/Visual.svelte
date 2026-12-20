@@ -118,32 +118,32 @@
   }
 
   .body {
-    fill: var(--cl-color-accent);
+    fill: var(--cl-color-accent-fg);
   }
 
   .deep {
-    fill: var(--cl-color-accent-hover);
+    fill: var(--cl-color-accent-fg-lit);
   }
 
   .surface {
-    fill: var(--cl-color-surface);
+    fill: var(--cl-color-bg-surface);
   }
 
   .line {
-    fill: var(--cl-color-border);
-    stroke: var(--cl-color-border);
+    fill: var(--cl-color-border-default);
+    stroke: var(--cl-color-border-default);
   }
 
   .ink {
-    fill: var(--cl-color-text);
+    fill: var(--cl-color-fg-default);
   }
 
   .spark {
-    fill: var(--cl-color-spark);
+    fill: var(--cl-color-effect-spark);
   }
 
   .glow {
-    fill: var(--cl-color-glow);
+    fill: var(--cl-color-effect-glow);
   }
 
   .spark-line,
@@ -155,15 +155,15 @@
   }
 
   .spark-line {
-    stroke: var(--cl-color-spark);
+    stroke: var(--cl-color-effect-spark);
   }
 
   .check {
-    stroke: var(--cl-color-surface);
+    stroke: var(--cl-color-bg-surface);
   }
 
   .link {
-    stroke: var(--cl-color-accent);
+    stroke: var(--cl-color-accent-fg);
     stroke-dasharray: 4 6;
     animation: flow calc(var(--cl-duration-normal) * 6) linear infinite;
   }

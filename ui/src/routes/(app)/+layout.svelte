@@ -55,11 +55,11 @@
   .app {
     display: flex;
     flex-wrap: wrap;
-    background-color: var(--cl-color-canvas);
+    background-color: var(--cl-color-bg-page);
     background-image:
-      radial-gradient(60% 46% at 0% 0%, var(--cl-color-wash-1), transparent),
-      radial-gradient(46% 40% at 100% 0%, var(--cl-color-wash-2), transparent),
-      radial-gradient(52% 44% at 78% 100%, var(--cl-color-wash-3), transparent);
+      radial-gradient(60% 46% at 0% 0%, var(--cl-color-effect-wash-spring), transparent),
+      radial-gradient(46% 40% at 100% 0%, var(--cl-color-effect-wash-mint), transparent),
+      radial-gradient(52% 44% at 78% 100%, var(--cl-color-effect-wash-lime), transparent);
     background-attachment: fixed;
   }
 

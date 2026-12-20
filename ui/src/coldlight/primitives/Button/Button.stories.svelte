@@ -91,6 +91,6 @@
     margin: 0 0 var(--cl-space-xs);
     max-inline-size: var(--cl-size-measure);
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 </style>

@@ -56,10 +56,10 @@
     display: grid;
     gap: var(--cl-space-s);
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-surface);
+    color: var(--cl-color-fg-default);
   }
 
   .header {
@@ -75,12 +75,12 @@
   .title {
     margin: 0;
     font: var(--cl-type-title);
-    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-text-depth);
+    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-effect-text-depth);
   }
 
   .description {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 

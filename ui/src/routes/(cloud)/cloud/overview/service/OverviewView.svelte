@@ -174,12 +174,12 @@
 
   .muted {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .small {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .stats {
@@ -193,14 +193,14 @@
     display: grid;
     gap: var(--cl-space-3xs);
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
   }
 
   .stat dt {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .stat dd {

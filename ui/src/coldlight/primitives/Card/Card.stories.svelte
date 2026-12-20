@@ -109,7 +109,7 @@
   .section {
     padding: var(--cl-space-m);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-canvas);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-page);
+    color: var(--cl-color-fg-default);
   }
 </style>

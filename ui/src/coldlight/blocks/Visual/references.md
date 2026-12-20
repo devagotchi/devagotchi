@@ -23,13 +23,13 @@ vector 2.0 visuals that will be colocated code"). A new visual follows it and is
 | Part | Class | Token |
 |---|---|---|
 | backdrop | `soft` | `--cl-color-accent-subtle` |
-| body | `body` | `--cl-color-accent` |
-| body's shadow | `deep` | `--cl-color-accent-hover` |
-| screens, paper | `surface` | `--cl-color-surface` |
-| lines on a screen | `line` | `--cl-color-border` |
-| live parts | `spark` | `--cl-color-spark` (mint) |
-| new or waiting parts | `glow` | `--cl-color-glow` (lime) |
-| dark parts (a phone's frame) | `ink` | `--cl-color-text` |
+| body | `body` | `--cl-color-accent-fg` |
+| body's shadow | `deep` | `--cl-color-accent-fg-lit` |
+| screens, paper | `surface` | `--cl-color-bg-surface` |
+| lines on a screen | `line` | `--cl-color-border-default` |
+| live parts | `spark` | `--cl-color-effect-spark` (mint) |
+| new or waiting parts | `glow` | `--cl-color-effect-glow` (lime) |
+| dark parts (a phone's frame) | `ink` | `--cl-color-fg-default` |
 
 ## The set
 

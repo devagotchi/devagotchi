@@ -95,8 +95,8 @@
     justify-content: space-between;
     gap: var(--cl-space-s);
     padding: var(--cl-space-xs) var(--cl-space-s);
-    border-block-end: var(--cl-line-thin) solid var(--cl-color-border);
-    background: var(--cl-color-surface);
+    border-block-end: var(--cl-line-thin) solid var(--cl-color-border-default);
+    background: var(--cl-color-bg-surface);
     box-shadow: var(--cl-elevation-raised);
   }
 
@@ -107,7 +107,7 @@
     gap: var(--cl-space-xs);
     margin: 0;
     font: var(--cl-type-title);
-    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-text-depth);
+    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-effect-text-depth);
   }
 
   .dot {
@@ -115,12 +115,12 @@
     block-size: var(--cl-space-s);
     align-self: center;
     border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-glow);
+    background: var(--cl-color-effect-glow);
     box-shadow: var(--cl-elevation-rest);
   }
 
   .intro {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
     text-shadow: none;
   }
@@ -135,8 +135,8 @@
   .side {
     flex: 1 1 24ch;
     padding: var(--cl-space-s);
-    border-inline-end: var(--cl-line-thin) solid var(--cl-color-border);
-    background: var(--cl-color-surface);
+    border-inline-end: var(--cl-line-thin) solid var(--cl-color-border-default);
+    background: var(--cl-color-bg-surface);
   }
 
   .main {

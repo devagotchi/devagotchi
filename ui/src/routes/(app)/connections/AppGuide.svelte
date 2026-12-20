@@ -62,7 +62,7 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--cl-size-target);
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-label);
   }
 </style>

@@ -135,7 +135,7 @@
 <style>
   .muted {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .address {
@@ -157,7 +157,7 @@
   .heading {
     margin: 0 0 var(--cl-space-2xs);
     font: var(--cl-type-label);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .clients {
@@ -176,10 +176,10 @@
     inline-size: 100%;
     min-block-size: var(--cl-size-target);
     padding: var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-surface);
+    color: var(--cl-color-fg-default);
     font: var(--cl-type-body);
     text-align: start;
     cursor: pointer;
@@ -189,12 +189,12 @@
   }
 
   .client:hover {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
     background: var(--cl-color-accent-subtle);
   }
 
   .client:focus-visible {
-    outline: var(--cl-focus-width) solid var(--cl-color-focus);
+    outline: var(--cl-focus-width) solid var(--cl-color-border-focus);
     outline-offset: var(--cl-focus-offset);
   }
 
@@ -206,7 +206,7 @@
     block-size: var(--cl-space-l);
     border-radius: var(--cl-radius-s);
     background: var(--cl-color-accent-subtle);
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font-weight: var(--cl-weight-bold);
   }
 

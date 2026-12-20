@@ -73,23 +73,23 @@
     block-size: var(--cl-size-target);
     border: var(--cl-line-thick) solid var(--ring);
     border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-accent);
-    color: var(--cl-color-on-accent);
+    background: var(--cl-color-accent-fill);
+    color: var(--cl-color-accent-on-fill);
     font: var(--cl-type-label);
     box-shadow: var(--cl-elevation-rest);
   }
 
   .menu[data-view="customer"] {
-    --ring: var(--cl-color-spark);
+    --ring: var(--cl-color-effect-spark);
   }
 
   .menu[data-view="admin"] {
-    --ring: var(--cl-color-glow);
+    --ring: var(--cl-color-effect-glow);
   }
 
   .role {
     margin: 0 0 var(--cl-space-xs);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
@@ -111,7 +111,7 @@
     border: var(--cl-line-thin) solid transparent;
     border-radius: var(--cl-radius-m);
     background: transparent;
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     font: var(--cl-type-label);
     text-align: start;
     text-decoration: none;
@@ -122,13 +122,13 @@
   }
 
   .item:hover {
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
     translate: var(--cl-line-thick) 0;
   }
 
   /* The move to another view stands out: the accent's surface, a band of depth. */
   .switch {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
     background: var(--cl-color-accent-subtle);
     box-shadow: var(--cl-elevation-rest);
   }
@@ -139,13 +139,13 @@
   }
 
   .detail {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
   .out {
     margin: 0;
     padding-block-start: var(--cl-space-2xs);
-    border-block-start: var(--cl-line-thin) solid var(--cl-color-border);
+    border-block-start: var(--cl-line-thin) solid var(--cl-color-border-default);
   }
 </style>

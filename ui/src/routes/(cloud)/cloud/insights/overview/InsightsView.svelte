@@ -177,7 +177,7 @@
 
   .intro {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .range {
@@ -206,14 +206,14 @@
     display: grid;
     gap: var(--cl-space-3xs);
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     box-shadow: var(--cl-elevation-rest);
   }
 
   .label {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
@@ -240,7 +240,7 @@
 
   .kind,
   .n {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 

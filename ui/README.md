@@ -22,7 +22,7 @@ Node 22.18 or newer. `npm run build-storybook` builds Storybook as CI does.
    every token with what it is for.
 2. Put the screen together from those components. Give them their words through props: no text
    is written inside a component.
-3. If you write CSS, write tokens: `var(--cl-space-s)`, `var(--cl-color-danger)`. Anything else
+3. If you write CSS, write tokens: `var(--cl-space-s)`, `var(--cl-color-danger-fg)`. Anything else
    is refused, and the message says what to write instead.
 
 ## Add a component
@@ -46,9 +46,17 @@ conflict). A level imports only from the levels below it. Then run `npm run cata
 Edit the tokens in [src/coldlight/tokens/](src/coldlight/tokens/) (DTCG JSON, built by
 Style Dictionary), never the CSS:
 
-- `primitive/`: raw values, the palette and scales. Components never see these.
-- `semantic/`: roles (`color.surface`, `color.danger`, `space.m`, `step.0`), with the dark theme in
-  `color.dark.tokens.json`. This is what components use.
+- `primitive/`: raw values. The palette's source is `palette.seeds.json`: each colour's seed (the
+  operator's spring, mint, lime and coral) and the steps the approved look keeps; the build generates
+  each scale's 12 steps, lightest (1) to darkest (12), in OKLCH as `palette.<scale>.<step>`, with
+  `palette.translucent.*` for glass, washes, sheens, waves and shadows. Components never see these.
+- `semantic/`: roles, grouped by what they paint, the same names in light and dark
+  (`color.dark.tokens.json`): `color.bg.*` grounds (page, surface, soft, glass, overlay),
+  `color.fg.*` text, `color.border.*` lines, then a family per tone (`accent`, `action`, `success`,
+  `warning`, `pending`, `danger`) whose members are `fg` (text and lines), `fill` (a background
+  something sits on), `on-fill`, `subtle`, and `-lit` under a pointer or keyboard focus;
+  `color.brand.*`, `color.diff.*`, `color.chart.*` and `color.effect.*` (glow, spark, sheen, wave,
+  the washes). Also `space.m`, `step.0`. This is what components use.
 - `composite/`: roles made of several values (`type.body`, `elevation.overlay`, `focus.width`).
 
 `npm run tokens` builds them into `src/coldlight/tokens/build/` (CSS custom properties, a

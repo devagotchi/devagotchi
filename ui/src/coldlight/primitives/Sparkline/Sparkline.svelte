@@ -66,28 +66,28 @@
     display: flex;
     justify-content: space-between;
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .value {
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     font-variant-numeric: tabular-nums;
   }
 
   .sparkline[data-tone="accent"] {
-    --tone: var(--cl-color-series-1);
+    --tone: var(--cl-color-chart-series-1);
   }
 
   .sparkline[data-tone="live"] {
-    --tone: var(--cl-color-series-2);
+    --tone: var(--cl-color-chart-series-2);
   }
 
   .sparkline[data-tone="pending"] {
-    --tone: var(--cl-color-series-3);
+    --tone: var(--cl-color-chart-series-3);
   }
 
   .sparkline[data-tone="danger"] {
-    --tone: var(--cl-color-series-4);
+    --tone: var(--cl-color-chart-series-4);
   }
 
   @keyframes draw {

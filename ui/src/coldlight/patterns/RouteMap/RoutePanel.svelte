@@ -54,11 +54,11 @@
     gap: var(--cl-space-xs);
     min-inline-size: calc(var(--cl-space-3xl) * 3.5);
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     box-shadow: var(--cl-elevation-raised);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
   }
 
   .head {
@@ -81,7 +81,7 @@
   .nothing {
     margin: 0;
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .choices {
@@ -110,11 +110,11 @@
   .choice input {
     inline-size: var(--cl-step-0);
     block-size: var(--cl-step-0);
-    accent-color: var(--cl-color-action);
+    accent-color: var(--cl-color-action-fill);
   }
 
   .details {
     padding-block-start: var(--cl-space-xs);
-    border-block-start: var(--cl-line-thin) solid var(--cl-color-border);
+    border-block-start: var(--cl-line-thin) solid var(--cl-color-border-default);
   }
 </style>

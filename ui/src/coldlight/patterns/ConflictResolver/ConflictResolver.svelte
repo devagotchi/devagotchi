@@ -130,21 +130,21 @@
     gap: var(--cl-space-xs);
     min-block-size: var(--cl-size-target);
     padding: var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     cursor: pointer;
   }
 
   .choice:has(.radio:checked) {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
     background: var(--cl-color-accent-subtle);
   }
 
   .radio {
     margin: 0;
     margin-block-start: var(--cl-space-3xs);
-    accent-color: var(--cl-color-accent);
+    accent-color: var(--cl-color-accent-fill);
   }
 
   .words {
@@ -159,7 +159,7 @@
   .hint,
   .counts {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .preview {

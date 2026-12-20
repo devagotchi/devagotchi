@@ -72,21 +72,21 @@
     gap: var(--cl-space-s);
     align-items: center;
     padding: var(--cl-space-xs) var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     transition:
       background var(--cl-duration-normal) var(--cl-easing-standard),
       border-color var(--cl-duration-normal) var(--cl-easing-standard);
   }
 
   .step.next {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
     background: var(--cl-color-accent-subtle);
   }
 
   .step.done {
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
   }
 
   .mark {
@@ -95,19 +95,19 @@
     inline-size: var(--cl-space-l);
     block-size: var(--cl-space-l);
     border-radius: var(--cl-radius-pill);
-    border: var(--cl-line-thick) solid var(--cl-color-border);
+    border: var(--cl-line-thick) solid var(--cl-color-border-default);
     font-weight: var(--cl-weight-bold);
   }
 
   .next .mark {
-    border-color: var(--cl-color-accent);
-    color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
+    color: var(--cl-color-accent-fg);
   }
 
   .done .mark {
-    border-color: var(--cl-color-success);
-    background: var(--cl-color-success);
-    color: var(--cl-color-canvas);
+    border-color: var(--cl-color-success-fg);
+    background: var(--cl-color-success-fg);
+    color: var(--cl-color-bg-page);
   }
 
   .words {
@@ -117,11 +117,11 @@
 
   .body {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .done strong {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   @media (prefers-reduced-motion: reduce) {

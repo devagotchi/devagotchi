@@ -63,9 +63,9 @@
   .table {
     max-inline-size: 100%;
     overflow-x: auto;
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
   }
 
   .table[data-density="comfortable"] {
@@ -86,7 +86,7 @@
 
   caption {
     padding: var(--cl-space-xs) var(--cl-space-s);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
     text-align: start;
   }
@@ -105,14 +105,14 @@
   th,
   td {
     padding: var(--cell-block) var(--cell-inline);
-    border-block-end: var(--cl-line-thin) solid var(--cl-color-border);
+    border-block-end: var(--cl-line-thin) solid var(--cl-color-border-default);
     text-align: start;
     vertical-align: top;
   }
 
   th {
-    background: var(--cl-color-surface-sunk);
-    color: var(--cl-color-text-muted);
+    background: var(--cl-color-bg-soft);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-label);
     white-space: nowrap;
   }
@@ -128,7 +128,7 @@
 
   .empty {
     padding: var(--cl-space-l) var(--cl-space-s);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     text-align: center;
   }
 </style>

@@ -161,7 +161,7 @@
 
   .muted {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .small {
@@ -194,7 +194,7 @@
     inline-size: var(--cl-space-m);
     block-size: var(--cl-space-m);
     margin: 0;
-    accent-color: var(--cl-color-accent);
+    accent-color: var(--cl-color-accent-fill);
   }
 
   .actions {
@@ -211,6 +211,6 @@
 
   .facts dd {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 </style>

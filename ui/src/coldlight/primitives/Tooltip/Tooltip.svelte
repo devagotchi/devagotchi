@@ -94,8 +94,8 @@
     display: block;
     padding: var(--cl-space-3xs) var(--cl-space-2xs);
     border-radius: var(--cl-radius-s);
-    background: var(--cl-color-text);
-    color: var(--cl-color-surface);
+    background: var(--cl-color-fg-default);
+    color: var(--cl-color-bg-surface);
     font: var(--cl-type-small);
     box-shadow: var(--cl-elevation-overlay);
   }

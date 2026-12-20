@@ -176,13 +176,13 @@
     gap: var(--cl-space-s);
     align-items: center;
     padding: var(--cl-space-xs) var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
   }
 
   .step.ready {
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
   }
 
   .words {
@@ -192,7 +192,7 @@
 
   .small {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .guide {
@@ -209,6 +209,6 @@
 
   .external {
     align-self: center;
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
   }
 </style>

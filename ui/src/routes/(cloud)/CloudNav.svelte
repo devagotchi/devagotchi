@@ -63,7 +63,7 @@
     min-block-size: var(--cl-size-target);
     padding-inline: var(--cl-space-xs);
     border-radius: var(--cl-radius-m);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     text-decoration: none;
     transition:
       background-color var(--cl-duration-fast) var(--cl-easing-standard),
@@ -76,13 +76,13 @@
 
   .page {
     margin-inline-start: var(--cl-space-m);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
   .head:hover,
   .page:hover {
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
     translate: var(--cl-line-thick) 0;
   }
 
@@ -91,17 +91,17 @@
     inline-size: var(--cl-space-xs);
     block-size: var(--cl-space-xs);
     border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-border);
+    background: var(--cl-color-border-default);
   }
 
   .section[data-current] .mark {
-    background: var(--cl-color-accent);
+    background: var(--cl-color-accent-fg);
     box-shadow: var(--cl-elevation-rest);
   }
 
   [aria-current="page"] {
     background: var(--cl-color-accent-subtle);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     box-shadow: var(--cl-elevation-rest);
   }
 </style>

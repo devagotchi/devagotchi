@@ -30,19 +30,19 @@
   }
 
   .pulse[data-tone="live"] {
-    --dot: var(--cl-color-spark);
+    --dot: var(--cl-color-effect-spark);
   }
 
   .pulse[data-tone="accent"] {
-    --dot: var(--cl-color-accent);
+    --dot: var(--cl-color-accent-fg);
   }
 
   .pulse[data-tone="pending"] {
-    --dot: var(--cl-color-glow);
+    --dot: var(--cl-color-effect-glow);
   }
 
   .pulse[data-tone="danger"] {
-    --dot: var(--cl-color-danger);
+    --dot: var(--cl-color-danger-fg);
   }
 
   @keyframes breathe {

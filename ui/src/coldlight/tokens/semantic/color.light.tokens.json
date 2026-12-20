@@ -2,205 +2,260 @@
   "color": {
     "$description": "Colour roles in the light theme. Each role says when to use it; the dark theme gives the same roles their dark values (color.dark.tokens.json).",
     "$type": "color",
-    "canvas": {
-      "$value": "{palette.ink.50}",
-      "$description": "The page behind everything."
+    "bg": {
+      "$description": "Grounds: what everything stands on. None is pure white or pure black (ui.md U17).",
+      "page": {
+        "$value": "{palette.neutral.2}",
+        "$description": "The page behind everything."
+      },
+      "surface": {
+        "$value": "{palette.neutral.1}",
+        "$description": "A card, panel, dialog or field: anything that sits on the canvas."
+      },
+      "soft": {
+        "$value": "{palette.neutral.3}",
+        "$description": "An inset area inside a surface: code, a table header, a quiet button on hover."
+      },
+      "overlay": {
+        "$value": "{palette.translucent.overlay-light}",
+        "$description": "The dimming behind a dialog."
+      },
+      "glass": {
+        "$value": "{palette.translucent.glass-light}",
+        "$description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section."
+      }
     },
-    "surface": {
-      "$value": "{palette.ink.25}",
-      "$description": "A card, panel, dialog or field: anything that sits on the canvas."
-    },
-    "surface-sunk": {
-      "$value": "{palette.ink.75}",
-      "$description": "An inset area inside a surface: code, a table header, a quiet button on hover."
-    },
-    "text": {
-      "$value": "{palette.ink.900}",
-      "$description": "Body text and headings."
-    },
-    "text-muted": {
-      "$value": "{palette.ink.600}",
-      "$description": "Secondary text: hints, captions, timestamps."
+    "fg": {
+      "$description": "Text and icons on the grounds.",
+      "default": {
+        "$value": "{palette.neutral.11}",
+        "$description": "Body text and headings."
+      },
+      "muted": {
+        "$value": "{palette.neutral.7}",
+        "$description": "Secondary text: hints, captions, timestamps."
+      }
     },
     "border": {
-      "$value": "{palette.ink.200}",
-      "$description": "The line around a surface, field or table cell."
+      "$description": "Lines: around a surface, field or cell; around glass; the keyboard focus ring.",
+      "default": {
+        "$value": "{palette.neutral.4}",
+        "$description": "The line around a surface, field or table cell."
+      },
+      "focus": {
+        "$value": "{palette.spring.8}",
+        "$description": "The keyboard focus ring."
+      },
+      "glass": {
+        "$value": "{palette.translucent.glass-edge-light}",
+        "$description": "The hairline around glass."
+      }
     },
     "accent": {
-      "$value": "{palette.spring.700}",
-      "$description": "Links, the selected tab, a mark or line that carries the brand: the colour of the brand you can read."
-    },
-    "on-accent": {
-      "$value": "{palette.spring.200}",
-      "$description": "Text and icons on an accent background."
-    },
-    "accent-subtle": {
-      "$value": "{palette.spring.100}",
-      "$description": "A quiet accent background: a selected row, an info notice."
-    },
-    "accent-hover": {
-      "$value": "{palette.spring.800}",
-      "$description": "A solid accent control under the pointer."
+      "$description": "The accent: links, the selected tab, a mark that carries the brand; it follows the section's hue (ui.md U20). `fg` is text and lines, `fill` a solid background with `on-fill` on it, `subtle` a quiet background; `-lit` is under a pointer or keyboard focus (components D8).",
+      "fg": {
+        "$value": "{palette.spring.8}",
+        "$description": "Links, the selected tab, a mark or line that carries the brand: the accent as text and lines."
+      },
+      "fill": {
+        "$value": "{palette.spring.8}",
+        "$description": "A solid accent background, with accent.on-fill on it."
+      },
+      "on-fill": {
+        "$value": "{palette.spring.2}",
+        "$description": "Text and icons on an accent background."
+      },
+      "subtle": {
+        "$value": "{palette.spring.1}",
+        "$description": "A quiet accent background: a selected row, an info notice."
+      },
+      "fg-lit": {
+        "$value": "{palette.spring.9}",
+        "$description": "Accent text and lines under a pointer or keyboard focus."
+      },
+      "fill-lit": {
+        "$value": "{palette.spring.9}",
+        "$description": "A solid accent control under a pointer or keyboard focus."
+      }
     },
     "action": {
-      "$value": "{palette.ink.900}",
-      "$description": "The fill of the one main action on a screen (a primary button): ink in light, spring in dark."
-    },
-    "on-action": {
-      "$value": "{palette.spring.200}",
-      "$description": "Text and icons on an action: spring on ink in light, ink on spring in dark."
-    },
-    "action-hover": {
-      "$value": "{palette.ink.700}",
-      "$description": "An action under the pointer."
+      "$description": "The one main action on a screen (the primary button): ink with spring on it in light, spring with ink on it in dark.",
+      "fill": {
+        "$value": "{palette.neutral.11}",
+        "$description": "The fill of the one main action on a screen (a primary button): ink in light, spring in dark."
+      },
+      "on-fill": {
+        "$value": "{palette.spring.2}",
+        "$description": "Text and icons on an action: spring on ink in light, ink on spring in dark."
+      },
+      "fill-lit": {
+        "$value": "{palette.neutral.8}",
+        "$description": "An action under the pointer."
+      },
+      "on-fill-lit": {
+        "$value": "{palette.mint.3}",
+        "$description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon."
+      }
     },
     "success": {
-      "$value": "{palette.mint.700}",
-      "$description": "Done, online, allowed."
-    },
-    "success-subtle": {
-      "$value": "{palette.mint.100}",
-      "$description": "The background of a success notice or badge."
+      "$description": "Done, online, allowed: `fg` for its text and lines, `subtle` for its quiet background.",
+      "fg": {
+        "$value": "{palette.mint.9}",
+        "$description": "Done, online, allowed."
+      },
+      "subtle": {
+        "$value": "{palette.mint.1}",
+        "$description": "The background of a success notice or badge."
+      }
     },
     "warning": {
-      "$value": "{palette.ochre.750}",
-      "$description": "Needs attention but nothing failed: offline, expiring."
-    },
-    "warning-subtle": {
-      "$value": "{palette.ochre.100}",
-      "$description": "The background of a warning notice or badge."
+      "$description": "Needs attention, nothing failed: offline, expiring.",
+      "fg": {
+        "$value": "{palette.amber.8}",
+        "$description": "Needs attention but nothing failed: offline, expiring."
+      },
+      "subtle": {
+        "$value": "{palette.amber.1}",
+        "$description": "The background of a warning notice or badge."
+      }
     },
     "pending": {
-      "$value": "{palette.lime.700}",
-      "$description": "Waiting on someone or something: an approval, a running job."
-    },
-    "pending-subtle": {
-      "$value": "{palette.lime.100}",
-      "$description": "The background of a pending notice or badge."
+      "$description": "Waiting on someone or something: an approval, a running job.",
+      "fg": {
+        "$value": "{palette.lime.8}",
+        "$description": "Waiting on someone or something: an approval, a running job."
+      },
+      "subtle": {
+        "$value": "{palette.lime.1}",
+        "$description": "The background of a pending notice or badge."
+      }
     },
     "danger": {
-      "$value": "{palette.coral.700}",
-      "$description": "Failed, refused, revoked, or an action that destroys something."
-    },
-    "on-danger": {
-      "$value": "{palette.ink.25}",
-      "$description": "Text and icons on a danger background."
-    },
-    "danger-subtle": {
-      "$value": "{palette.coral.100}",
-      "$description": "The background of an error notice or badge."
-    },
-    "danger-hover": {
-      "$value": "{palette.coral.800}",
-      "$description": "A solid danger control under the pointer."
-    },
-    "focus": {
-      "$value": "{palette.spring.700}",
-      "$description": "The keyboard focus ring."
-    },
-    "overlay": {
-      "$value": "{palette.veil.light}",
-      "$description": "The dimming behind a dialog."
-    },
-    "diff-added": {
-      "$value": "{palette.mint.100}",
-      "$description": "The background of a line a change adds (green)."
-    },
-    "diff-added-text": {
-      "$value": "{palette.mint.800}",
-      "$description": "The text of a line a change adds."
-    },
-    "diff-removed": {
-      "$value": "{palette.coral.100}",
-      "$description": "The background of a line a change removes (red)."
-    },
-    "diff-removed-text": {
-      "$value": "{palette.coral.800}",
-      "$description": "The text of a line a change removes."
-    },
-    "series-1": {
-      "$value": "{palette.spring.600}",
-      "$description": "A chart's first series (spring): the measure the chart is about."
-    },
-    "series-2": {
-      "$value": "{palette.mint.700}",
-      "$description": "A chart's second series (mint)."
-    },
-    "series-3": {
-      "$value": "{palette.lime.700}",
-      "$description": "A chart's third series (lime)."
-    },
-    "series-4": {
-      "$value": "{palette.coral.700}",
-      "$description": "A chart's fourth series (coral)."
-    },
-    "glow": {
-      "$value": "{palette.lime.200}",
-      "$description": "The lime glow of a visual's highlight: never text, never the only sign of anything."
-    },
-    "spark": {
-      "$value": "{palette.mint.300}",
-      "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
-    },
-    "text-depth": {
-      "$value": "{palette.spring.200}",
-      "$description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything."
+      "$description": "Failed, refused, revoked, or an action that destroys something. Never re-hued (ui.md U20).",
+      "fg": {
+        "$value": "{palette.coral.8}",
+        "$description": "Failed, refused, revoked: danger as text and lines."
+      },
+      "fill": {
+        "$value": "{palette.coral.8}",
+        "$description": "A solid danger background (a destroying action), with danger.on-fill on it."
+      },
+      "on-fill": {
+        "$value": "{palette.neutral.1}",
+        "$description": "Text and icons on a danger background."
+      },
+      "subtle": {
+        "$value": "{palette.coral.1}",
+        "$description": "The background of an error notice or badge."
+      },
+      "fg-lit": {
+        "$value": "{palette.coral.10}",
+        "$description": "Danger text and lines under a pointer or keyboard focus."
+      },
+      "fill-lit": {
+        "$value": "{palette.coral.10}",
+        "$description": "A solid danger control under a pointer or keyboard focus."
+      },
+      "on-fill-lit": {
+        "$value": "{palette.coral.1}",
+        "$description": "A label and its icon on a danger fill when the control answers a hand."
+      }
     },
     "brand": {
-      "$value": "{palette.spring.200}",
-      "$description": "The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground."
+      "$description": "The brand's gradient, spring into mint, for brand moments only (ui.md U18): the mark, the passkey, the person's own chat bubble.",
+      "start": {
+        "$value": "{palette.spring.2}",
+        "$description": "The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground."
+      },
+      "end": {
+        "$value": "{palette.mint.3}",
+        "$description": "Where the brand gradient ends (spring into mint)."
+      },
+      "on-fill": {
+        "$value": "{palette.neutral.11}",
+        "$description": "Text and icons on the brand or its gradient, in both themes."
+      }
     },
-    "brand-end": {
-      "$value": "{palette.mint.300}",
-      "$description": "Where the brand gradient ends (spring into mint)."
+    "diff": {
+      "$description": "A change shown line by line: the lines it adds and removes.",
+      "added-bg": {
+        "$value": "{palette.mint.1}",
+        "$description": "The background of a line a change adds (green)."
+      },
+      "added-fg": {
+        "$value": "{palette.mint.10}",
+        "$description": "The text of a line a change adds."
+      },
+      "removed-bg": {
+        "$value": "{palette.coral.1}",
+        "$description": "The background of a line a change removes (red)."
+      },
+      "removed-fg": {
+        "$value": "{palette.coral.10}",
+        "$description": "The text of a line a change removes."
+      }
     },
-    "on-brand": {
-      "$value": "{palette.ink.900}",
-      "$description": "Text and icons on the brand or its gradient, in both themes."
+    "chart": {
+      "$description": "A chart's series, in order: spring, mint, lime, coral.",
+      "series-1": {
+        "$value": "{palette.spring.6}",
+        "$description": "A chart's first series (spring): the measure the chart is about."
+      },
+      "series-2": {
+        "$value": "{palette.mint.9}",
+        "$description": "A chart's second series (mint)."
+      },
+      "series-3": {
+        "$value": "{palette.lime.8}",
+        "$description": "A chart's third series (lime)."
+      },
+      "series-4": {
+        "$value": "{palette.coral.8}",
+        "$description": "A chart's fourth series (coral)."
+      }
     },
-    "glass": {
-      "$value": "{palette.film.glass-light}",
-      "$description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section."
-    },
-    "glass-edge": {
-      "$value": "{palette.film.edge-light}",
-      "$description": "The hairline around glass."
-    },
-    "on-action-lit": {
-      "$value": "{palette.mint.300}",
-      "$description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon."
-    },
-    "on-danger-lit": {
-      "$value": "{palette.coral.100}",
-      "$description": "A label and its icon on a danger fill when the control answers a hand."
-    },
-    "sheen-on-fill": {
-      "$value": "{palette.film.sheen-on-fill-light}",
-      "$description": "The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast."
-    },
-    "wave": {
-      "$value": "{palette.spring.100}",
-      "$description": "The light that spreads through a control's surface from where it is pressed, on an edged or quiet control."
-    },
-    "wave-on-fill": {
-      "$value": "{palette.film.wave-light}",
-      "$description": "The light that spreads from where it is pressed, through a filled control."
-    },
-    "sheen": {
-      "$value": "{palette.film.sheen-light}",
-      "$description": "The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own."
-    },
-    "wash-1": {
-      "$value": "{palette.film.wash-spring-light}",
-      "$description": "The page's spring wash, from the top left."
-    },
-    "wash-2": {
-      "$value": "{palette.film.wash-mint-light}",
-      "$description": "The page's mint wash, from the top right."
-    },
-    "wash-3": {
-      "$value": "{palette.film.wash-lime-light}",
-      "$description": "The page's lime wash, from the foot."
+    "effect": {
+      "$description": "Light and depth that answer a hand or set a mood: never text, never the only sign of a state.",
+      "glow": {
+        "$value": "{palette.lime.2}",
+        "$description": "The lime glow of a visual's highlight: never text, never the only sign of anything."
+      },
+      "spark": {
+        "$value": "{palette.mint.3}",
+        "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
+      },
+      "text-depth": {
+        "$value": "{palette.spring.2}",
+        "$description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything."
+      },
+      "sheen-on-fill": {
+        "$value": "{palette.translucent.sheen-on-fill-light}",
+        "$description": "The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast."
+      },
+      "wave": {
+        "$value": "{palette.spring.1}",
+        "$description": "The light that spreads through a control's surface from where it is pressed, on an edged or quiet control."
+      },
+      "wave-on-fill": {
+        "$value": "{palette.translucent.wave-on-fill-light}",
+        "$description": "The light that spreads from where it is pressed, through a filled control."
+      },
+      "sheen": {
+        "$value": "{palette.translucent.sheen-light}",
+        "$description": "The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own."
+      },
+      "wash-spring": {
+        "$value": "{palette.translucent.wash-spring-light}",
+        "$description": "The page's spring wash, from the top left."
+      },
+      "wash-mint": {
+        "$value": "{palette.translucent.wash-mint-light}",
+        "$description": "The page's mint wash, from the top right."
+      },
+      "wash-lime": {
+        "$value": "{palette.translucent.wash-lime-light}",
+        "$description": "The page's lime wash, from the foot."
+      }
     }
   }
 }

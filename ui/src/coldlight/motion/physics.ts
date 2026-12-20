@@ -5,8 +5,8 @@
 //   focused element, and its springs from springs.ts);
 // - `sheen()`: a soft highlight that follows the pointer across the surface: it sets `--sheen-x`
 //   and `--sheen-y` where the pointer is, and `--sheen` while it is over the surface, to the
-//   colour the component names in `--sheen-color` (on a fill, `color.sheen-on-fill`) or else the
-//   `color.sheen` token; the component paints `radial-gradient(circle at var(--sheen-x, 50%)
+//   colour the component names in `--sheen-color` (on a fill, `color.effect.sheen-on-fill`) or else the
+//   `color.effect.sheen` token; the component paints `radial-gradient(circle at var(--sheen-x, 50%)
 //   var(--sheen-y, 50%), var(--sheen, transparent), transparent 60%)`, clear until then;
 // - `arrive(step)`: a surface that appears settles into place on the settle spring.
 // Under reduced motion none attaches: the surface only changes colour and shadow, as its CSS says.
@@ -83,7 +83,7 @@ export function sheen(): Attachment<HTMLElement> {
       if (box.width === 0 || box.height === 0) return;
       element.style.setProperty("--sheen-x", `${((event.clientX - box.left) / box.width) * 100}%`);
       element.style.setProperty("--sheen-y", `${((event.clientY - box.top) / box.height) * 100}%`);
-      element.style.setProperty("--sheen", `var(--sheen-color, ${tokens["color.sheen"]})`);
+      element.style.setProperty("--sheen", `var(--sheen-color, ${tokens["color.effect.sheen"]})`);
     };
     const leave = () => {
       element.style.removeProperty("--sheen");

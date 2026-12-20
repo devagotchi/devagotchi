@@ -32,38 +32,38 @@
   }
 
   .badge[data-tone="neutral"] {
-    --fill: var(--cl-color-surface-sunk);
-    --ink: var(--cl-color-text);
-    --edge: var(--cl-color-border);
+    --fill: var(--cl-color-bg-soft);
+    --ink: var(--cl-color-fg-default);
+    --edge: var(--cl-color-border-default);
   }
 
   .badge[data-tone="accent"] {
     --fill: var(--cl-color-accent-subtle);
-    --ink: var(--cl-color-accent);
+    --ink: var(--cl-color-accent-fg);
     --edge: var(--cl-color-accent-subtle);
   }
 
   .badge[data-tone="success"] {
     --fill: var(--cl-color-success-subtle);
-    --ink: var(--cl-color-success);
+    --ink: var(--cl-color-success-fg);
     --edge: var(--cl-color-success-subtle);
   }
 
   .badge[data-tone="warning"] {
     --fill: var(--cl-color-warning-subtle);
-    --ink: var(--cl-color-warning);
+    --ink: var(--cl-color-warning-fg);
     --edge: var(--cl-color-warning-subtle);
   }
 
   .badge[data-tone="pending"] {
     --fill: var(--cl-color-pending-subtle);
-    --ink: var(--cl-color-pending);
+    --ink: var(--cl-color-pending-fg);
     --edge: var(--cl-color-pending-subtle);
   }
 
   .badge[data-tone="danger"] {
     --fill: var(--cl-color-danger-subtle);
-    --ink: var(--cl-color-danger);
+    --ink: var(--cl-color-danger-fg);
     --edge: var(--cl-color-danger-subtle);
   }
 </style>

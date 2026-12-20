@@ -139,7 +139,7 @@
   .intro,
   .small {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .small {
@@ -160,10 +160,10 @@
     align-items: center;
     min-block-size: var(--cl-size-target);
     padding-inline: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-surface);
+    color: var(--cl-color-fg-default);
     font: var(--cl-type-label);
     text-decoration: none;
     box-shadow: var(--cl-elevation-rest);
@@ -190,7 +190,7 @@
   }
 
   .later {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-label);
   }
 </style>

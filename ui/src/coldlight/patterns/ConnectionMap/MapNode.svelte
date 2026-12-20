@@ -37,15 +37,15 @@
     gap: var(--cl-space-2xs);
     align-items: center;
     padding: var(--cl-space-2xs) var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     box-shadow: var(--cl-elevation-raised);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
   }
 
   .stop[data-live="no"] {
-    border-color: var(--cl-color-danger);
+    border-color: var(--cl-color-danger-fg);
   }
 
   .words {
@@ -59,6 +59,6 @@
 
   .detail {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 </style>

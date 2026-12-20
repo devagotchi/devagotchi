@@ -75,9 +75,9 @@
     gap: var(--cl-space-s);
     align-items: center;
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     box-shadow: var(--cl-elevation-rest);
   }
 
@@ -93,7 +93,7 @@
 
   .detail {
     overflow-wrap: anywhere;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
@@ -101,7 +101,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--cl-space-xs);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
@@ -118,10 +118,10 @@
     align-items: center;
     min-block-size: var(--cl-size-target);
     padding-inline: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-action);
+    border: var(--cl-line-thin) solid var(--cl-color-action-fill);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-action);
-    color: var(--cl-color-on-action);
+    background: var(--cl-color-action-fill);
+    color: var(--cl-color-action-on-fill);
     font: var(--cl-type-label);
     text-decoration: none;
     box-shadow: var(--cl-elevation-rest);
@@ -137,6 +137,6 @@
 
   /* A machine joining or a root step: the accent's edge, so the important ones stand out. */
   .ask:is([data-kind="join"], [data-kind="root_step"]) {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
   }
 </style>

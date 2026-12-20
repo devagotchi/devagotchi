@@ -77,16 +77,16 @@
   .code[data-display="inline"] code {
     padding-inline: var(--cl-space-3xs);
     border-radius: var(--cl-radius-s);
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
     overflow-wrap: anywhere;
   }
 
   .code[data-display="block"] {
     display: grid;
     min-inline-size: 0;
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-s);
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
   }
 
   .bar {
@@ -96,11 +96,11 @@
     justify-content: space-between;
     gap: var(--cl-space-xs);
     padding-inline: var(--cl-space-s) 0;
-    border-block-end: var(--cl-line-thin) solid var(--cl-color-border);
+    border-block-end: var(--cl-line-thin) solid var(--cl-color-border-default);
   }
 
   .language {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 
@@ -113,7 +113,7 @@
   }
 
   .status {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
   }
 

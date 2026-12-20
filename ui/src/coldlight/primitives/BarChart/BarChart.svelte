@@ -56,7 +56,7 @@
 
   .value {
     min-inline-size: 8ch;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
@@ -64,7 +64,7 @@
   .track {
     block-size: var(--cl-space-xs);
     border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
     overflow: hidden;
   }
 
@@ -79,23 +79,23 @@
   }
 
   .bars[data-colour="series"] .bar[data-series="1"] {
-    --series: var(--cl-color-series-1);
+    --series: var(--cl-color-chart-series-1);
   }
 
   .bars[data-colour="series"] .bar[data-series="2"] {
-    --series: var(--cl-color-series-2);
+    --series: var(--cl-color-chart-series-2);
   }
 
   .bars[data-colour="series"] .bar[data-series="3"] {
-    --series: var(--cl-color-series-3);
+    --series: var(--cl-color-chart-series-3);
   }
 
   .bars[data-colour="series"] .bar[data-series="4"] {
-    --series: var(--cl-color-series-4);
+    --series: var(--cl-color-chart-series-4);
   }
 
   .bars[data-colour="accent"] {
-    --series: var(--cl-color-accent);
+    --series: var(--cl-color-accent-fg);
   }
 
   @keyframes grow {

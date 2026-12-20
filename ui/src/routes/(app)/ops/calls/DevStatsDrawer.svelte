@@ -41,8 +41,8 @@
     inset-block-end: 0;
     max-block-size: 50%;
     overflow: auto;
-    background: var(--cl-color-surface);
-    border-block-start: var(--cl-line-thin) solid var(--cl-color-border);
+    background: var(--cl-color-bg-surface);
+    border-block-start: var(--cl-line-thin) solid var(--cl-color-border-default);
     padding: var(--cl-space-2xs) var(--cl-space-s);
   }
 
@@ -76,7 +76,7 @@
   .note {
     margin: 0;
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .code {
@@ -87,7 +87,7 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--cl-size-target);
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-label);
   }
 </style>

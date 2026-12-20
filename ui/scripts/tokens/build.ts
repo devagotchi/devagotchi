@@ -1,5 +1,7 @@
-// The token build (ui.md U4): Style Dictionary resolves the DTCG sources in
-// src/coldlight/tokens/ and this script writes, into tokens/build/:
+// The token build (ui.md U4): it generates the palette (palette.ts, from
+// primitive/palette.seeds.json: each colour's 12 steps, ui.md U20), Style Dictionary resolves it with
+// the DTCG sources in src/coldlight/tokens/, and this script writes, into tokens/build/:
+//   palette.tokens.json the generated palette, which only the semantic layer reads;
 //   tokens.css  every semantic and composite token as a `--cl-*` custom property on :root, a
 //               colour as `light-dark(<light>, <dark>)` so `data-mode` on any element sets the
 //               mode inside it (emit.ts, ui.md U20), and every duration 0ms under
@@ -20,6 +22,7 @@ import { relative, resolve as resolvePath } from "node:path";
 import StyleDictionary from "style-dictionary";
 import { contrast } from "./contrast.ts";
 import { css, modeProblems, ts, typeSets, type Face, type TypeSet } from "./emit.ts";
+import { paletteTokens, type Seeds } from "./palette.ts";
 
 const SOURCES = "src/coldlight/tokens";
 const OUT = `${SOURCES}/build`;
@@ -27,51 +30,53 @@ const PREFIX = "cl";
 
 /** Text colours and the backgrounds each is meant for; each pair must reach 4.5:1. */
 export const READABLE_PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ["color.text", "color.canvas"],
-  ["color.text", "color.surface"],
-  ["color.text", "color.surface-sunk"],
-  ["color.text", "color.accent-subtle"],
-  ["color.text", "color.success-subtle"],
-  ["color.text", "color.warning-subtle"],
-  ["color.text", "color.danger-subtle"],
-  ["color.text-muted", "color.canvas"],
-  ["color.text-muted", "color.surface"],
-  ["color.accent", "color.surface"],
-  ["color.accent", "color.canvas"],
-  ["color.accent", "color.accent-subtle"],
-  ["color.on-accent", "color.accent"],
-  ["color.on-accent", "color.accent-hover"],
-  ["color.on-action", "color.action"],
-  ["color.on-action", "color.action-hover"],
-  ["color.danger", "color.surface"],
-  ["color.danger", "color.danger-subtle"],
-  ["color.on-danger", "color.danger"],
-  ["color.on-danger", "color.danger-hover"],
-  ["color.surface", "color.text-muted"],
-  ["color.success", "color.surface"],
-  ["color.success", "color.success-subtle"],
-  ["color.warning", "color.surface"],
-  ["color.warning", "color.warning-subtle"],
-  ["color.pending", "color.surface"],
-  ["color.pending", "color.pending-subtle"],
-  ["color.text", "color.pending-subtle"],
-  ["color.diff-added-text", "color.diff-added"],
-  ["color.diff-removed-text", "color.diff-removed"],
+  ["color.fg.default", "color.bg.page"],
+  ["color.fg.default", "color.bg.surface"],
+  ["color.fg.default", "color.bg.soft"],
+  ["color.fg.default", "color.accent.subtle"],
+  ["color.fg.default", "color.success.subtle"],
+  ["color.fg.default", "color.warning.subtle"],
+  ["color.fg.default", "color.pending.subtle"],
+  ["color.fg.default", "color.danger.subtle"],
+  ["color.fg.muted", "color.bg.page"],
+  ["color.fg.muted", "color.bg.surface"],
+  ["color.bg.surface", "color.fg.muted"],
+  ["color.accent.fg", "color.bg.page"],
+  ["color.accent.fg", "color.bg.surface"],
+  ["color.accent.fg", "color.bg.soft"],
+  ["color.accent.fg", "color.accent.subtle"],
+  ["color.accent.on-fill", "color.accent.fill"],
+  ["color.accent.on-fill", "color.accent.fill-lit"],
+  ["color.action.on-fill", "color.action.fill"],
+  ["color.action.on-fill", "color.action.fill-lit"],
+  ["color.success.fg", "color.bg.surface"],
+  ["color.success.fg", "color.success.subtle"],
+  ["color.warning.fg", "color.bg.surface"],
+  ["color.warning.fg", "color.warning.subtle"],
+  ["color.pending.fg", "color.bg.surface"],
+  ["color.pending.fg", "color.pending.subtle"],
+  ["color.danger.fg", "color.bg.surface"],
+  ["color.danger.fg", "color.danger.subtle"],
+  ["color.danger.on-fill", "color.danger.fill"],
+  ["color.danger.on-fill", "color.danger.fill-lit"],
+  ["color.brand.on-fill", "color.brand.start"],
+  ["color.brand.on-fill", "color.brand.end"],
+  ["color.diff.added-fg", "color.diff.added-bg"],
+  ["color.diff.removed-fg", "color.diff.removed-bg"],
   // A control answering a hand: its lit label on its fill, at rest and under the pointer, and an
-  // edged or quiet control's lit label on the sunk hover fill.
-  ["color.on-action-lit", "color.action"],
-  ["color.on-action-lit", "color.action-hover"],
-  ["color.on-action-lit", "color.text"],
-  ["color.on-danger-lit", "color.danger"],
-  ["color.on-danger-lit", "color.danger-hover"],
-  ["color.accent", "color.surface-sunk"],
-  ["color.accent-hover", "color.surface-sunk"],
-  ["color.danger-hover", "color.surface-sunk"],
-  ["color.accent-hover", "color.accent-subtle"],
+  // edged or quiet control's lit label on the soft hover fill.
+  ["color.action.on-fill-lit", "color.action.fill"],
+  ["color.action.on-fill-lit", "color.action.fill-lit"],
+  ["color.action.on-fill-lit", "color.fg.default"],
+  ["color.danger.on-fill-lit", "color.danger.fill"],
+  ["color.danger.on-fill-lit", "color.danger.fill-lit"],
+  ["color.accent.fg-lit", "color.bg.soft"],
+  ["color.accent.fg-lit", "color.accent.subtle"],
+  ["color.danger.fg-lit", "color.bg.soft"],
 ];
 
 /** The grounds everything stands on; none may be pure white or pure black (ui.md U17). */
-export const GROUNDS: ReadonlyArray<string> = ["color.canvas", "color.surface", "color.surface-sunk"];
+export const GROUNDS: ReadonlyArray<string> = ["color.bg.page", "color.bg.surface", "color.bg.soft"];
 
 type Mode = "light" | "dark";
 
@@ -107,6 +112,7 @@ export const DEFAULT_FONT = "system";
 async function resolve(mode: Mode, font = DEFAULT_FONT): Promise<BuiltToken[]> {
   const sd = new StyleDictionary({
     source: [
+      `${OUT}/palette.tokens.json`,
       `${SOURCES}/primitive/**/*.tokens.json`,
       `${SOURCES}/semantic/size.tokens.json`,
       `${SOURCES}/semantic/color.${mode}.tokens.json`,
@@ -165,7 +171,7 @@ function checkContrast(byMode: Record<Mode, Map<string, BuiltToken>>): void {
       if (ratio < 4.5) {
         problems.push(
           `${mode}: ${fg} (${a.value}) on ${bg} (${b.value}) is ${ratio.toFixed(2)}:1; text needs 4.5:1 (WCAG AA). ` +
-            `Point ${fg} or ${bg} at a darker or lighter step in primitive/color.tokens.json.`,
+            `Point ${fg} or ${bg} at a darker or lighter step of its scale (primitive/palette.seeds.json).`,
         );
       }
     }
@@ -186,7 +192,7 @@ function checkGrounds(byMode: Record<Mode, Map<string, BuiltToken>>): void {
       if (["#fff", "#ffffff", "#000", "#000000", "white", "black"].includes(value)) {
         problems.push(
           `${mode}: ${name} is ${token.value}; no ground is pure white or pure black (ui.md U17). ` +
-            "Point it at a tinted step of palette.ink in primitive/color.tokens.json.",
+            "Point it at a step of palette.neutral (primitive/palette.seeds.json).",
         );
       }
     }
@@ -194,6 +200,14 @@ function checkGrounds(byMode: Record<Mode, Map<string, BuiltToken>>): void {
   if (problems.length) fail(problems);
 }
 
+// The palette first: Style Dictionary reads it as a source, beside the primitive files.
+await mkdir(OUT, { recursive: true });
+try {
+  const seeds = JSON.parse(await readFile(`${SOURCES}/primitive/palette.seeds.json`, "utf8")) as Seeds;
+  await writeFile(`${OUT}/palette.tokens.json`, `${JSON.stringify(paletteTokens(seeds), null, 2)}\n`);
+} catch (error) {
+  fail([`primitive/palette.seeds.json: ${(error as Error).message}`]);
+}
 const [light, dark] = await Promise.all([resolve("light"), resolve("dark")]);
 // Every type set beside the default one, from its semantic/font.<name>.tokens.json: each writes the
 // tokens its fonts change (the font roles, and every type shorthand that names one) whole.

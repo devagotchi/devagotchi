@@ -202,13 +202,13 @@
 
   .intro {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .note {
     margin: 0;
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .row {
@@ -264,14 +264,14 @@
     inline-size: var(--cl-space-m);
     block-size: var(--cl-space-m);
     margin: 0;
-    accent-color: var(--cl-color-accent);
+    accent-color: var(--cl-color-accent-fill);
   }
 
   .link {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--cl-size-target);
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-label);
   }
 </style>

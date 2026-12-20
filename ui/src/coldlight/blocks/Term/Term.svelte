@@ -27,7 +27,7 @@
     color: inherit;
     font: inherit;
     text-decoration: underline dotted;
-    text-decoration-color: var(--cl-color-accent);
+    text-decoration-color: var(--cl-color-accent-fg);
     text-underline-offset: var(--cl-space-3xs);
     cursor: help;
   }

@@ -2,7 +2,7 @@
 // Each refusal says what to write instead, so a person or an AI can fix it from the message.
 
 const USE_A_TOKEN =
-  "write a ColdLight token, for example var(--cl-space-s) or var(--cl-color-danger); every token, with what it is for, is in ui/catalog.json";
+  "write a ColdLight token, for example var(--cl-space-s) or var(--cl-color-danger-fg); every token, with what it is for, is in ui/catalog.json";
 
 /** Properties whose value must come from a token (or be a CSS keyword, or zero). */
 const TOKEN_ONLY = /^(font|font-family|font-size|font-weight|line-height|letter-spacing|opacity|z-index|box-shadow|border-radius|transition-duration|animation-duration|transition-timing-function|outline-width|outline-offset)$/;

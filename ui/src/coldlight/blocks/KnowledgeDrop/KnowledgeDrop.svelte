@@ -42,6 +42,6 @@
   }
 
   .ref {
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
   }
 </style>

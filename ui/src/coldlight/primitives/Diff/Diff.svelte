@@ -49,9 +49,9 @@
 <style>
   .diff {
     overflow-x: auto;
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     font: var(--cl-type-code);
   }
 
@@ -83,23 +83,23 @@
     position: relative;
     display: grid;
     grid-template-columns: 5ch 5ch 2ch 1fr;
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
   }
 
   .line[data-kind="added"] {
-    background: var(--cl-color-diff-added);
-    color: var(--cl-color-diff-added-text);
+    background: var(--cl-color-diff-added-bg);
+    color: var(--cl-color-diff-added-fg);
   }
 
   .line[data-kind="removed"] {
-    background: var(--cl-color-diff-removed);
-    color: var(--cl-color-diff-removed-text);
+    background: var(--cl-color-diff-removed-bg);
+    color: var(--cl-color-diff-removed-fg);
   }
 
   .number {
     padding-inline: var(--cl-space-3xs);
     text-align: end;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     user-select: none;
   }
 
@@ -115,7 +115,7 @@
   .unchanged {
     padding: var(--cl-space-s);
     font: var(--cl-type-body);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   /* Read by screen readers, hidden on screen: the +/− marks and colours say it for the eye. */

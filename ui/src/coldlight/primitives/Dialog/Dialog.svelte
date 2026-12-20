@@ -92,26 +92,26 @@
     container-type: inline-size;
     inline-size: min(100%, var(--cl-size-dialog));
     padding: 0;
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-block-start: var(--cl-line-thick) solid var(--edge);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
-    color: var(--cl-color-text);
+    background: var(--cl-color-bg-surface);
+    color: var(--cl-color-fg-default);
     box-shadow: var(--cl-elevation-overlay);
   }
 
   .dialog::backdrop {
-    background: var(--cl-color-overlay);
+    background: var(--cl-color-bg-overlay);
   }
 
   .dialog[data-tone="neutral"] {
-    --edge: var(--cl-color-border);
-    --title-ink: var(--cl-color-text);
+    --edge: var(--cl-color-border-default);
+    --title-ink: var(--cl-color-fg-default);
   }
 
   .dialog[data-tone="danger"] {
-    --edge: var(--cl-color-danger);
-    --title-ink: var(--cl-color-danger);
+    --edge: var(--cl-color-danger-fg);
+    --title-ink: var(--cl-color-danger-fg);
   }
 
   .head {
@@ -147,7 +147,7 @@
 
   .description {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .actions {
@@ -156,8 +156,8 @@
     justify-content: flex-end;
     gap: var(--cl-space-xs);
     padding: var(--cl-space-s) var(--cl-space-m);
-    border-block-start: var(--cl-line-thin) solid var(--cl-color-border);
-    background: var(--cl-color-surface-sunk);
+    border-block-start: var(--cl-line-thin) solid var(--cl-color-border-default);
+    background: var(--cl-color-bg-soft);
     border-end-start-radius: var(--cl-radius-l);
     border-end-end-radius: var(--cl-radius-l);
   }

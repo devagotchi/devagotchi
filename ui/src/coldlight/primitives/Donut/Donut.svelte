@@ -77,7 +77,7 @@
 
   .ring {
     fill: none;
-    stroke: var(--cl-color-surface-sunk);
+    stroke: var(--cl-color-bg-soft);
   }
 
   .arc {
@@ -87,24 +87,24 @@
   }
 
   .total {
-    fill: var(--cl-color-text);
+    fill: var(--cl-color-fg-default);
     font-weight: var(--cl-weight-bold);
   }
 
   [data-series="1"] {
-    --series: var(--cl-color-series-1);
+    --series: var(--cl-color-chart-series-1);
   }
 
   [data-series="2"] {
-    --series: var(--cl-color-series-2);
+    --series: var(--cl-color-chart-series-2);
   }
 
   [data-series="3"] {
-    --series: var(--cl-color-series-3);
+    --series: var(--cl-color-chart-series-3);
   }
 
   [data-series="4"] {
-    --series: var(--cl-color-series-4);
+    --series: var(--cl-color-chart-series-4);
   }
 
   figcaption {
@@ -139,7 +139,7 @@
   }
 
   .value {
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   @keyframes appear {

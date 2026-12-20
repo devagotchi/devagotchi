@@ -93,7 +93,7 @@ describe("sheen", () => {
     element.dispatchEvent(point(150, 60));
     expect(element.style.getPropertyValue("--sheen-x")).toBe("25%");
     expect(element.style.getPropertyValue("--sheen-y")).toBe("25%");
-    expect(element.style.getPropertyValue("--sheen")).toBe("var(--sheen-color, var(--cl-color-sheen))");
+    expect(element.style.getPropertyValue("--sheen")).toBe("var(--sheen-color, var(--cl-color-effect-sheen))");
     element.dispatchEvent(new MouseEvent("pointerleave"));
     expect(element.style.getPropertyValue("--sheen")).toBe("");
     (stop as () => void)();

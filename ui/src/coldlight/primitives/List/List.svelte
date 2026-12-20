@@ -42,7 +42,7 @@
   }
 
   .item + .item {
-    border-block-start: var(--cl-line-thin) solid var(--cl-color-border);
+    border-block-start: var(--cl-line-thin) solid var(--cl-color-border-default);
   }
 
   .list[data-density="comfortable"] {

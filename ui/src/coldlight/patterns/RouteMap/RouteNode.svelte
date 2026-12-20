@@ -62,12 +62,12 @@
     align-items: center;
     min-inline-size: calc(var(--cl-space-3xl) * 3);
     padding: var(--cl-space-2xs) var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     background-image: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), var(--sheen, transparent), transparent 60%);
     box-shadow: var(--cl-elevation-raised);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     text-align: start;
     cursor: pointer;
     transition:
@@ -80,12 +80,12 @@
   }
 
   .pick[aria-pressed="true"] {
-    border-color: var(--cl-color-accent);
+    border-color: var(--cl-color-accent-fg);
     box-shadow: var(--cl-elevation-lift);
   }
 
   .pick:focus-visible {
-    outline: var(--cl-line-thick) solid var(--cl-color-focus);
+    outline: var(--cl-line-thick) solid var(--cl-color-border-focus);
     outline-offset: var(--cl-line-thick);
   }
 
@@ -104,7 +104,7 @@
     block-size: var(--cl-size-target);
     border-radius: var(--cl-radius-m);
     background: var(--cl-color-accent-subtle);
-    color: var(--cl-color-accent);
+    color: var(--cl-color-accent-fg);
     font: var(--cl-type-title);
   }
 
@@ -119,7 +119,7 @@
 
   .detail {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   /* Said to a screen reader, not shown: the map shows it as lines. */

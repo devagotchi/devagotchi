@@ -1957,8 +1957,8 @@
       "value": "cubic-bezier(0.2, 0, 0, 1)"
     },
     {
-      "name": "color.canvas",
-      "css": "--cl-color-canvas",
+      "name": "color.bg.page",
+      "css": "--cl-color-bg-page",
       "layer": "semantic",
       "type": "color",
       "description": "The page behind everything.",
@@ -1966,8 +1966,8 @@
       "dark": "#0e1d17"
     },
     {
-      "name": "color.surface",
-      "css": "--cl-color-surface",
+      "name": "color.bg.surface",
+      "css": "--cl-color-bg-surface",
       "layer": "semantic",
       "type": "color",
       "description": "A card, panel, dialog or field: anything that sits on the canvas.",
@@ -1975,8 +1975,8 @@
       "dark": "#1a3128"
     },
     {
-      "name": "color.surface-sunk",
-      "css": "--cl-color-surface-sunk",
+      "name": "color.bg.soft",
+      "css": "--cl-color-bg-soft",
       "layer": "semantic",
       "type": "color",
       "description": "An inset area inside a surface: code, a table header, a quiet button on hover.",
@@ -1984,8 +1984,26 @@
       "dark": "#132620"
     },
     {
-      "name": "color.text",
-      "css": "--cl-color-text",
+      "name": "color.bg.overlay",
+      "css": "--cl-color-bg-overlay",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The dimming behind a dialog.",
+      "value": "rgba(14, 34, 24, 0.5)",
+      "dark": "rgba(3, 8, 6, 0.66)"
+    },
+    {
+      "name": "color.bg.glass",
+      "css": "--cl-color-bg-glass",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section.",
+      "value": "rgba(246, 251, 238, 0.62)",
+      "dark": "rgba(26, 49, 40, 0.6)"
+    },
+    {
+      "name": "color.fg.default",
+      "css": "--cl-color-fg-default",
       "layer": "semantic",
       "type": "color",
       "description": "Body text and headings.",
@@ -1993,8 +2011,8 @@
       "dark": "#ecf4e2"
     },
     {
-      "name": "color.text-muted",
-      "css": "--cl-color-text-muted",
+      "name": "color.fg.muted",
+      "css": "--cl-color-fg-muted",
       "layer": "semantic",
       "type": "color",
       "description": "Secondary text: hints, captions, timestamps.",
@@ -2002,8 +2020,8 @@
       "dark": "#a3bfab"
     },
     {
-      "name": "color.border",
-      "css": "--cl-color-border",
+      "name": "color.border.default",
+      "css": "--cl-color-border-default",
       "layer": "semantic",
       "type": "color",
       "description": "The line around a surface, field or table cell.",
@@ -2011,17 +2029,44 @@
       "dark": "#2e4c3e"
     },
     {
-      "name": "color.accent",
-      "css": "--cl-color-accent",
+      "name": "color.border.focus",
+      "css": "--cl-color-border-focus",
       "layer": "semantic",
       "type": "color",
-      "description": "Links, the selected tab, a mark or line that carries the brand: the colour of the brand you can read.",
+      "description": "The keyboard focus ring.",
       "value": "#2b6a12",
       "dark": "#ccfc93"
     },
     {
-      "name": "color.on-accent",
-      "css": "--cl-color-on-accent",
+      "name": "color.border.glass",
+      "css": "--cl-color-border-glass",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The hairline around glass.",
+      "value": "rgba(17, 33, 26, 0.1)",
+      "dark": "rgba(204, 252, 147, 0.16)"
+    },
+    {
+      "name": "color.accent.fg",
+      "css": "--cl-color-accent-fg",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Links, the selected tab, a mark or line that carries the brand: the accent as text and lines.",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "color.accent.fill",
+      "css": "--cl-color-accent-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A solid accent background, with accent.on-fill on it.",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "color.accent.on-fill",
+      "css": "--cl-color-accent-on-fill",
       "layer": "semantic",
       "type": "color",
       "description": "Text and icons on an accent background.",
@@ -2029,7 +2074,7 @@
       "dark": "#0e1d17"
     },
     {
-      "name": "color.accent-subtle",
+      "name": "color.accent.subtle",
       "css": "--cl-color-accent-subtle",
       "layer": "semantic",
       "type": "color",
@@ -2038,17 +2083,26 @@
       "dark": "#2a4420"
     },
     {
-      "name": "color.accent-hover",
-      "css": "--cl-color-accent-hover",
+      "name": "color.accent.fg-lit",
+      "css": "--cl-color-accent-fg-lit",
       "layer": "semantic",
       "type": "color",
-      "description": "A solid accent control under the pointer.",
+      "description": "Accent text and lines under a pointer or keyboard focus.",
       "value": "#1f4f0c",
       "dark": "#ddf7be"
     },
     {
-      "name": "color.action",
-      "css": "--cl-color-action",
+      "name": "color.accent.fill-lit",
+      "css": "--cl-color-accent-fill-lit",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A solid accent control under a pointer or keyboard focus.",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "color.action.fill",
+      "css": "--cl-color-action-fill",
       "layer": "semantic",
       "type": "color",
       "description": "The fill of the one main action on a screen (a primary button): ink in light, spring in dark.",
@@ -2056,8 +2110,8 @@
       "dark": "#ccfc93"
     },
     {
-      "name": "color.on-action",
-      "css": "--cl-color-on-action",
+      "name": "color.action.on-fill",
+      "css": "--cl-color-action-on-fill",
       "layer": "semantic",
       "type": "color",
       "description": "Text and icons on an action: spring on ink in light, ink on spring in dark.",
@@ -2065,8 +2119,8 @@
       "dark": "#0e1d17"
     },
     {
-      "name": "color.action-hover",
-      "css": "--cl-color-action-hover",
+      "name": "color.action.fill-lit",
+      "css": "--cl-color-action-fill-lit",
       "layer": "semantic",
       "type": "color",
       "description": "An action under the pointer.",
@@ -2074,8 +2128,17 @@
       "dark": "#ddf7be"
     },
     {
-      "name": "color.success",
-      "css": "--cl-color-success",
+      "name": "color.action.on-fill-lit",
+      "css": "--cl-color-action-on-fill-lit",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon.",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "color.success.fg",
+      "css": "--cl-color-success-fg",
       "layer": "semantic",
       "type": "color",
       "description": "Done, online, allowed.",
@@ -2083,7 +2146,7 @@
       "dark": "#68e4ad"
     },
     {
-      "name": "color.success-subtle",
+      "name": "color.success.subtle",
       "css": "--cl-color-success-subtle",
       "layer": "semantic",
       "type": "color",
@@ -2092,8 +2155,8 @@
       "dark": "#13291f"
     },
     {
-      "name": "color.warning",
-      "css": "--cl-color-warning",
+      "name": "color.warning.fg",
+      "css": "--cl-color-warning-fg",
       "layer": "semantic",
       "type": "color",
       "description": "Needs attention but nothing failed: offline, expiring.",
@@ -2101,7 +2164,7 @@
       "dark": "#e0c063"
     },
     {
-      "name": "color.warning-subtle",
+      "name": "color.warning.subtle",
       "css": "--cl-color-warning-subtle",
       "layer": "semantic",
       "type": "color",
@@ -2110,8 +2173,8 @@
       "dark": "#332a10"
     },
     {
-      "name": "color.pending",
-      "css": "--cl-color-pending",
+      "name": "color.pending.fg",
+      "css": "--cl-color-pending-fg",
       "layer": "semantic",
       "type": "color",
       "description": "Waiting on someone or something: an approval, a running job.",
@@ -2119,7 +2182,7 @@
       "dark": "#c5ef5d"
     },
     {
-      "name": "color.pending-subtle",
+      "name": "color.pending.subtle",
       "css": "--cl-color-pending-subtle",
       "layer": "semantic",
       "type": "color",
@@ -2128,17 +2191,26 @@
       "dark": "#20260f"
     },
     {
-      "name": "color.danger",
-      "css": "--cl-color-danger",
+      "name": "color.danger.fg",
+      "css": "--cl-color-danger-fg",
       "layer": "semantic",
       "type": "color",
-      "description": "Failed, refused, revoked, or an action that destroys something.",
+      "description": "Failed, refused, revoked: danger as text and lines.",
       "value": "#9c454c",
       "dark": "#eb848d"
     },
     {
-      "name": "color.on-danger",
-      "css": "--cl-color-on-danger",
+      "name": "color.danger.fill",
+      "css": "--cl-color-danger-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A solid danger background (a destroying action), with danger.on-fill on it.",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "color.danger.on-fill",
+      "css": "--cl-color-danger-on-fill",
       "layer": "semantic",
       "type": "color",
       "description": "Text and icons on a danger background.",
@@ -2146,7 +2218,7 @@
       "dark": "#0e1d17"
     },
     {
-      "name": "color.danger-subtle",
+      "name": "color.danger.subtle",
       "css": "--cl-color-danger-subtle",
       "layer": "semantic",
       "type": "color",
@@ -2155,183 +2227,26 @@
       "dark": "#2e1416"
     },
     {
-      "name": "color.danger-hover",
-      "css": "--cl-color-danger-hover",
+      "name": "color.danger.fg-lit",
+      "css": "--cl-color-danger-fg-lit",
       "layer": "semantic",
       "type": "color",
-      "description": "A solid danger control under the pointer.",
+      "description": "Danger text and lines under a pointer or keyboard focus.",
       "value": "#733238",
       "dark": "#f4babf"
     },
     {
-      "name": "color.focus",
-      "css": "--cl-color-focus",
+      "name": "color.danger.fill-lit",
+      "css": "--cl-color-danger-fill-lit",
       "layer": "semantic",
       "type": "color",
-      "description": "The keyboard focus ring.",
-      "value": "#2b6a12",
-      "dark": "#ccfc93"
-    },
-    {
-      "name": "color.overlay",
-      "css": "--cl-color-overlay",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The dimming behind a dialog.",
-      "value": "rgba(14, 34, 24, 0.5)",
-      "dark": "rgba(3, 8, 6, 0.66)"
-    },
-    {
-      "name": "color.diff-added",
-      "css": "--cl-color-diff-added",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The background of a line a change adds (green).",
-      "value": "#e8fbf3",
-      "dark": "#13291f"
-    },
-    {
-      "name": "color.diff-added-text",
-      "css": "--cl-color-diff-added-text",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The text of a line a change adds.",
-      "value": "#234e3b",
-      "dark": "#bbf3da"
-    },
-    {
-      "name": "color.diff-removed",
-      "css": "--cl-color-diff-removed",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The background of a line a change removes (red).",
-      "value": "#fce9eb",
-      "dark": "#2e1416"
-    },
-    {
-      "name": "color.diff-removed-text",
-      "css": "--cl-color-diff-removed-text",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The text of a line a change removes.",
+      "description": "A solid danger control under a pointer or keyboard focus.",
       "value": "#733238",
       "dark": "#f4babf"
     },
     {
-      "name": "color.series-1",
-      "css": "--cl-color-series-1",
-      "layer": "semantic",
-      "type": "color",
-      "description": "A chart's first series (spring): the measure the chart is about.",
-      "value": "#4c8a14",
-      "dark": "#ccfc93"
-    },
-    {
-      "name": "color.series-2",
-      "css": "--cl-color-series-2",
-      "layer": "semantic",
-      "type": "color",
-      "description": "A chart's second series (mint).",
-      "value": "#2f674e",
-      "dark": "#68e4ad"
-    },
-    {
-      "name": "color.series-3",
-      "css": "--cl-color-series-3",
-      "layer": "semantic",
-      "type": "color",
-      "description": "A chart's third series (lime).",
-      "value": "#536427",
-      "dark": "#c5ef5d"
-    },
-    {
-      "name": "color.series-4",
-      "css": "--cl-color-series-4",
-      "layer": "semantic",
-      "type": "color",
-      "description": "A chart's fourth series (coral).",
-      "value": "#9c454c",
-      "dark": "#e66570"
-    },
-    {
-      "name": "color.glow",
-      "css": "--cl-color-glow",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The lime glow of a visual's highlight: never text, never the only sign of anything.",
-      "value": "#c5ef5d"
-    },
-    {
-      "name": "color.spark",
-      "css": "--cl-color-spark",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text.",
-      "value": "#68e4ad"
-    },
-    {
-      "name": "color.text-depth",
-      "css": "--cl-color-text-depth",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything.",
-      "value": "#ccfc93",
-      "dark": "#15260f"
-    },
-    {
-      "name": "color.brand",
-      "css": "--cl-color-brand",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground.",
-      "value": "#ccfc93"
-    },
-    {
-      "name": "color.brand-end",
-      "css": "--cl-color-brand-end",
-      "layer": "semantic",
-      "type": "color",
-      "description": "Where the brand gradient ends (spring into mint).",
-      "value": "#68e4ad"
-    },
-    {
-      "name": "color.on-brand",
-      "css": "--cl-color-on-brand",
-      "layer": "semantic",
-      "type": "color",
-      "description": "Text and icons on the brand or its gradient, in both themes.",
-      "value": "#11211a"
-    },
-    {
-      "name": "color.glass",
-      "css": "--cl-color-glass",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section.",
-      "value": "rgba(246, 251, 238, 0.62)",
-      "dark": "rgba(26, 49, 40, 0.6)"
-    },
-    {
-      "name": "color.glass-edge",
-      "css": "--cl-color-glass-edge",
-      "layer": "semantic",
-      "type": "color",
-      "description": "The hairline around glass.",
-      "value": "rgba(17, 33, 26, 0.1)",
-      "dark": "rgba(204, 252, 147, 0.16)"
-    },
-    {
-      "name": "color.on-action-lit",
-      "css": "--cl-color-on-action-lit",
-      "layer": "semantic",
-      "type": "color",
-      "description": "A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon.",
-      "value": "#68e4ad",
-      "dark": "#2b6a12"
-    },
-    {
-      "name": "color.on-danger-lit",
-      "css": "--cl-color-on-danger-lit",
+      "name": "color.danger.on-fill-lit",
+      "css": "--cl-color-danger-on-fill-lit",
       "layer": "semantic",
       "type": "color",
       "description": "A label and its icon on a danger fill when the control answers a hand.",
@@ -2339,8 +2254,129 @@
       "dark": "#2e1416"
     },
     {
-      "name": "color.sheen-on-fill",
-      "css": "--cl-color-sheen-on-fill",
+      "name": "color.brand.start",
+      "css": "--cl-color-brand-start",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground.",
+      "value": "#ccfc93"
+    },
+    {
+      "name": "color.brand.end",
+      "css": "--cl-color-brand-end",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Where the brand gradient ends (spring into mint).",
+      "value": "#68e4ad"
+    },
+    {
+      "name": "color.brand.on-fill",
+      "css": "--cl-color-brand-on-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Text and icons on the brand or its gradient, in both themes.",
+      "value": "#11211a"
+    },
+    {
+      "name": "color.diff.added-bg",
+      "css": "--cl-color-diff-added-bg",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The background of a line a change adds (green).",
+      "value": "#e8fbf3",
+      "dark": "#13291f"
+    },
+    {
+      "name": "color.diff.added-fg",
+      "css": "--cl-color-diff-added-fg",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The text of a line a change adds.",
+      "value": "#234e3b",
+      "dark": "#bbf3da"
+    },
+    {
+      "name": "color.diff.removed-bg",
+      "css": "--cl-color-diff-removed-bg",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The background of a line a change removes (red).",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "color.diff.removed-fg",
+      "css": "--cl-color-diff-removed-fg",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The text of a line a change removes.",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "color.chart.series-1",
+      "css": "--cl-color-chart-series-1",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's first series (spring): the measure the chart is about.",
+      "value": "#4c8a14",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "color.chart.series-2",
+      "css": "--cl-color-chart-series-2",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's second series (mint).",
+      "value": "#2f674e",
+      "dark": "#68e4ad"
+    },
+    {
+      "name": "color.chart.series-3",
+      "css": "--cl-color-chart-series-3",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's third series (lime).",
+      "value": "#536427",
+      "dark": "#c5ef5d"
+    },
+    {
+      "name": "color.chart.series-4",
+      "css": "--cl-color-chart-series-4",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A chart's fourth series (coral).",
+      "value": "#9c454c",
+      "dark": "#e66570"
+    },
+    {
+      "name": "color.effect.glow",
+      "css": "--cl-color-effect-glow",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The lime glow of a visual's highlight: never text, never the only sign of anything.",
+      "value": "#c5ef5d"
+    },
+    {
+      "name": "color.effect.spark",
+      "css": "--cl-color-effect-spark",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text.",
+      "value": "#68e4ad"
+    },
+    {
+      "name": "color.effect.text-depth",
+      "css": "--cl-color-effect-text-depth",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The spring offset under a heading: flat vector depth for text. Never the only sign of anything.",
+      "value": "#ccfc93",
+      "dark": "#15260f"
+    },
+    {
+      "name": "color.effect.sheen-on-fill",
+      "css": "--cl-color-effect-sheen-on-fill",
       "layer": "semantic",
       "type": "color",
       "description": "The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast.",
@@ -2348,8 +2384,8 @@
       "dark": "rgba(14, 29, 23, 0.1)"
     },
     {
-      "name": "color.wave",
-      "css": "--cl-color-wave",
+      "name": "color.effect.wave",
+      "css": "--cl-color-effect-wave",
       "layer": "semantic",
       "type": "color",
       "description": "The light that spreads through a control's surface from where it is pressed, on an edged or quiet control.",
@@ -2357,8 +2393,8 @@
       "dark": "#2a4420"
     },
     {
-      "name": "color.wave-on-fill",
-      "css": "--cl-color-wave-on-fill",
+      "name": "color.effect.wave-on-fill",
+      "css": "--cl-color-effect-wave-on-fill",
       "layer": "semantic",
       "type": "color",
       "description": "The light that spreads from where it is pressed, through a filled control.",
@@ -2366,8 +2402,8 @@
       "dark": "rgba(14, 29, 23, 0.22)"
     },
     {
-      "name": "color.sheen",
-      "css": "--cl-color-sheen",
+      "name": "color.effect.sheen",
+      "css": "--cl-color-effect-sheen",
       "layer": "semantic",
       "type": "color",
       "description": "The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own.",
@@ -2375,8 +2411,8 @@
       "dark": "rgba(204, 252, 147, 0.14)"
     },
     {
-      "name": "color.wash-1",
-      "css": "--cl-color-wash-1",
+      "name": "color.effect.wash-spring",
+      "css": "--cl-color-effect-wash-spring",
       "layer": "semantic",
       "type": "color",
       "description": "The page's spring wash, from the top left.",
@@ -2384,8 +2420,8 @@
       "dark": "rgba(204, 252, 147, 0.14)"
     },
     {
-      "name": "color.wash-2",
-      "css": "--cl-color-wash-2",
+      "name": "color.effect.wash-mint",
+      "css": "--cl-color-effect-wash-mint",
       "layer": "semantic",
       "type": "color",
       "description": "The page's mint wash, from the top right.",
@@ -2393,8 +2429,8 @@
       "dark": "rgba(104, 228, 173, 0.13)"
     },
     {
-      "name": "color.wash-3",
-      "css": "--cl-color-wash-3",
+      "name": "color.effect.wash-lime",
+      "css": "--cl-color-effect-wash-lime",
       "layer": "semantic",
       "type": "color",
       "description": "The page's lime wash, from the foot.",

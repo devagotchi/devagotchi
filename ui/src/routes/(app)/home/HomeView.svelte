@@ -271,12 +271,12 @@
 
   .muted {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .small {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .hello {
@@ -304,15 +304,15 @@
     gap: var(--cl-space-3xs);
     align-content: start;
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
     box-shadow: var(--cl-elevation-raised);
   }
 
   .stat dt {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .stat dd {
@@ -351,11 +351,11 @@
     inline-size: var(--cl-space-2xs);
     block-size: var(--cl-space-2xs);
     border-radius: var(--cl-radius-pill);
-    background: var(--cl-color-success);
+    background: var(--cl-color-success-fg);
   }
 
   .dot.failed {
-    background: var(--cl-color-danger);
+    background: var(--cl-color-danger-fg);
   }
 
   .tool {

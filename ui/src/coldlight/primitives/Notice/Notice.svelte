@@ -39,7 +39,7 @@
     border-inline-start: var(--cl-line-thick) solid var(--edge);
     border-radius: var(--cl-radius-m);
     background: var(--fill);
-    color: var(--cl-color-text);
+    color: var(--cl-color-fg-default);
     font: var(--cl-type-body);
   }
 
@@ -74,21 +74,21 @@
 
   .notice[data-tone="info"] {
     --fill: var(--cl-color-accent-subtle);
-    --edge: var(--cl-color-accent);
+    --edge: var(--cl-color-accent-fg);
   }
 
   .notice[data-tone="success"] {
     --fill: var(--cl-color-success-subtle);
-    --edge: var(--cl-color-success);
+    --edge: var(--cl-color-success-fg);
   }
 
   .notice[data-tone="warning"] {
     --fill: var(--cl-color-warning-subtle);
-    --edge: var(--cl-color-warning);
+    --edge: var(--cl-color-warning-fg);
   }
 
   .notice[data-tone="danger"] {
     --fill: var(--cl-color-danger-subtle);
-    --edge: var(--cl-color-danger);
+    --edge: var(--cl-color-danger-fg);
   }
 </style>

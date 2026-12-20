@@ -251,7 +251,12 @@ colors … per component per section per page … never relying on overrides …
   reaches into a component's CSS. A section's hue is declared once, in its `meta.ts`.
 - **Generated, not hand-picked:** each colour is a 12-step ramp in OKLCH from the operator's seed
   (the seed itself is one of its steps), and each role is the step that meets its contrast target
-  in that scheme. The four seeds and the neutral are the only colours written by hand.
+  in that scheme. Built 2026-12-20: `ui/src/coldlight/tokens/primitive/palette.seeds.json` names
+  each scale's seed and pins the approved look's values to their steps; `ui/scripts/tokens/palette.ts`
+  generates the other steps as `palette.<scale>.<1-12>` (spring, mint, lime, coral, neutral, amber),
+  lightest to darkest. Roles are grouped by what they paint: `color.bg`, `color.fg`,
+  `color.border`, a family per tone (`fg`, `fill`, `on-fill`, `subtle`, `-lit`), `color.brand`,
+  `color.diff`, `color.chart`, `color.effect` (ui/README.md). The four seeds and the neutral are the only colours written by hand.
 - **Checked for every scheme, in the build** (WCAG 2.2 AA): text 4.5:1 (large text 3:1);
   component edges, focus rings, icons, chart series and map lines 3:1 against what they sit on
   (1.4.11); the accent never confused with a status colour; no white or black ground (U17).

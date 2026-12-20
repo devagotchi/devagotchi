@@ -916,56 +916,60 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-duration-follow)` | How long one layer of a control waits after the one before it answers: the label lights, then the icon (ui.md U18). 0ms under reduced motion. | `40ms` | same |
 | `var(--cl-duration-normal)` | A dialog or panel opening. | `200ms` | same |
 | `var(--cl-easing-standard)` | Every transition. | `cubic-bezier(0.2, 0, 0, 1)` | same |
-| `var(--cl-color-canvas)` | The page behind everything. | `#ecf4e2` | `#0e1d17` |
-| `var(--cl-color-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#f8fcf2` | `#1a3128` |
-| `var(--cl-color-surface-sunk)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#e2eed6` | `#132620` |
-| `var(--cl-color-text)` | Body text and headings. | `#11211a` | `#ecf4e2` |
-| `var(--cl-color-text-muted)` | Secondary text: hints, captions, timestamps. | `#4a5e50` | `#a3bfab` |
-| `var(--cl-color-border)` | The line around a surface, field or table cell. | `#d0e0c2` | `#2e4c3e` |
-| `var(--cl-color-accent)` | Links, the selected tab, a mark or line that carries the brand: the colour of the brand you can read. | `#2b6a12` | `#ccfc93` |
-| `var(--cl-color-on-accent)` | Text and icons on an accent background. | `#ccfc93` | `#0e1d17` |
+| `var(--cl-color-bg-page)` | The page behind everything. | `#ecf4e2` | `#0e1d17` |
+| `var(--cl-color-bg-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#f8fcf2` | `#1a3128` |
+| `var(--cl-color-bg-soft)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#e2eed6` | `#132620` |
+| `var(--cl-color-bg-overlay)` | The dimming behind a dialog. | `rgba(14, 34, 24, 0.5)` | `rgba(3, 8, 6, 0.66)` |
+| `var(--cl-color-bg-glass)` | The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section. | `rgba(246, 251, 238, 0.62)` | `rgba(26, 49, 40, 0.6)` |
+| `var(--cl-color-fg-default)` | Body text and headings. | `#11211a` | `#ecf4e2` |
+| `var(--cl-color-fg-muted)` | Secondary text: hints, captions, timestamps. | `#4a5e50` | `#a3bfab` |
+| `var(--cl-color-border-default)` | The line around a surface, field or table cell. | `#d0e0c2` | `#2e4c3e` |
+| `var(--cl-color-border-focus)` | The keyboard focus ring. | `#2b6a12` | `#ccfc93` |
+| `var(--cl-color-border-glass)` | The hairline around glass. | `rgba(17, 33, 26, 0.1)` | `rgba(204, 252, 147, 0.16)` |
+| `var(--cl-color-accent-fg)` | Links, the selected tab, a mark or line that carries the brand: the accent as text and lines. | `#2b6a12` | `#ccfc93` |
+| `var(--cl-color-accent-fill)` | A solid accent background, with accent.on-fill on it. | `#2b6a12` | `#ccfc93` |
+| `var(--cl-color-accent-on-fill)` | Text and icons on an accent background. | `#ccfc93` | `#0e1d17` |
 | `var(--cl-color-accent-subtle)` | A quiet accent background: a selected row, an info notice. | `#ddf7be` | `#2a4420` |
-| `var(--cl-color-accent-hover)` | A solid accent control under the pointer. | `#1f4f0c` | `#ddf7be` |
-| `var(--cl-color-action)` | The fill of the one main action on a screen (a primary button): ink in light, spring in dark. | `#11211a` | `#ccfc93` |
-| `var(--cl-color-on-action)` | Text and icons on an action: spring on ink in light, ink on spring in dark. | `#ccfc93` | `#0e1d17` |
-| `var(--cl-color-action-hover)` | An action under the pointer. | `#2e4c3e` | `#ddf7be` |
-| `var(--cl-color-success)` | Done, online, allowed. | `#2f674e` | `#68e4ad` |
+| `var(--cl-color-accent-fg-lit)` | Accent text and lines under a pointer or keyboard focus. | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-color-accent-fill-lit)` | A solid accent control under a pointer or keyboard focus. | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-color-action-fill)` | The fill of the one main action on a screen (a primary button): ink in light, spring in dark. | `#11211a` | `#ccfc93` |
+| `var(--cl-color-action-on-fill)` | Text and icons on an action: spring on ink in light, ink on spring in dark. | `#ccfc93` | `#0e1d17` |
+| `var(--cl-color-action-fill-lit)` | An action under the pointer. | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-color-action-on-fill-lit)` | A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon. | `#68e4ad` | `#2b6a12` |
+| `var(--cl-color-success-fg)` | Done, online, allowed. | `#2f674e` | `#68e4ad` |
 | `var(--cl-color-success-subtle)` | The background of a success notice or badge. | `#e8fbf3` | `#13291f` |
-| `var(--cl-color-warning)` | Needs attention but nothing failed: offline, expiring. | `#7d6219` | `#e0c063` |
+| `var(--cl-color-warning-fg)` | Needs attention but nothing failed: offline, expiring. | `#7d6219` | `#e0c063` |
 | `var(--cl-color-warning-subtle)` | The background of a warning notice or badge. | `#f6efd9` | `#332a10` |
-| `var(--cl-color-pending)` | Waiting on someone or something: an approval, a running job. | `#536427` | `#c5ef5d` |
+| `var(--cl-color-pending-fg)` | Waiting on someone or something: an approval, a running job. | `#536427` | `#c5ef5d` |
 | `var(--cl-color-pending-subtle)` | The background of a pending notice or badge. | `#f5fce2` | `#20260f` |
-| `var(--cl-color-danger)` | Failed, refused, revoked, or an action that destroys something. | `#9c454c` | `#eb848d` |
-| `var(--cl-color-on-danger)` | Text and icons on a danger background. | `#f8fcf2` | `#0e1d17` |
+| `var(--cl-color-danger-fg)` | Failed, refused, revoked: danger as text and lines. | `#9c454c` | `#eb848d` |
+| `var(--cl-color-danger-fill)` | A solid danger background (a destroying action), with danger.on-fill on it. | `#9c454c` | `#eb848d` |
+| `var(--cl-color-danger-on-fill)` | Text and icons on a danger background. | `#f8fcf2` | `#0e1d17` |
 | `var(--cl-color-danger-subtle)` | The background of an error notice or badge. | `#fce9eb` | `#2e1416` |
-| `var(--cl-color-danger-hover)` | A solid danger control under the pointer. | `#733238` | `#f4babf` |
-| `var(--cl-color-focus)` | The keyboard focus ring. | `#2b6a12` | `#ccfc93` |
-| `var(--cl-color-overlay)` | The dimming behind a dialog. | `rgba(14, 34, 24, 0.5)` | `rgba(3, 8, 6, 0.66)` |
-| `var(--cl-color-diff-added)` | The background of a line a change adds (green). | `#e8fbf3` | `#13291f` |
-| `var(--cl-color-diff-added-text)` | The text of a line a change adds. | `#234e3b` | `#bbf3da` |
-| `var(--cl-color-diff-removed)` | The background of a line a change removes (red). | `#fce9eb` | `#2e1416` |
-| `var(--cl-color-diff-removed-text)` | The text of a line a change removes. | `#733238` | `#f4babf` |
-| `var(--cl-color-series-1)` | A chart's first series (spring): the measure the chart is about. | `#4c8a14` | `#ccfc93` |
-| `var(--cl-color-series-2)` | A chart's second series (mint). | `#2f674e` | `#68e4ad` |
-| `var(--cl-color-series-3)` | A chart's third series (lime). | `#536427` | `#c5ef5d` |
-| `var(--cl-color-series-4)` | A chart's fourth series (coral). | `#9c454c` | `#e66570` |
-| `var(--cl-color-glow)` | The lime glow of a visual's highlight: never text, never the only sign of anything. | `#c5ef5d` | same |
-| `var(--cl-color-spark)` | The mint spark of a visual's live part: an online machine, a moving signal. Never text. | `#68e4ad` | same |
-| `var(--cl-color-text-depth)` | The spring offset under a heading: flat vector depth for text. Never the only sign of anything. | `#ccfc93` | `#15260f` |
-| `var(--cl-color-brand)` | The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground. | `#ccfc93` | same |
+| `var(--cl-color-danger-fg-lit)` | Danger text and lines under a pointer or keyboard focus. | `#733238` | `#f4babf` |
+| `var(--cl-color-danger-fill-lit)` | A solid danger control under a pointer or keyboard focus. | `#733238` | `#f4babf` |
+| `var(--cl-color-danger-on-fill-lit)` | A label and its icon on a danger fill when the control answers a hand. | `#fce9eb` | `#2e1416` |
+| `var(--cl-color-brand-start)` | The brand's spring, where the gradient starts: the mark, the brand button, the person's own chat bubble. Never text on a light ground. | `#ccfc93` | same |
 | `var(--cl-color-brand-end)` | Where the brand gradient ends (spring into mint). | `#68e4ad` | same |
-| `var(--cl-color-on-brand)` | Text and icons on the brand or its gradient, in both themes. | `#11211a` | same |
-| `var(--cl-color-glass)` | The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section. | `rgba(246, 251, 238, 0.62)` | `rgba(26, 49, 40, 0.6)` |
-| `var(--cl-color-glass-edge)` | The hairline around glass. | `rgba(17, 33, 26, 0.1)` | `rgba(204, 252, 147, 0.16)` |
-| `var(--cl-color-on-action-lit)` | A label and its icon on an action or neutral fill when the control answers a hand: hover or focus lights the label, then the icon. | `#68e4ad` | `#2b6a12` |
-| `var(--cl-color-on-danger-lit)` | A label and its icon on a danger fill when the control answers a hand. | `#fce9eb` | `#2e1416` |
-| `var(--cl-color-sheen-on-fill)` | The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast. | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
-| `var(--cl-color-wave)` | The light that spreads through a control's surface from where it is pressed, on an edged or quiet control. | `#ddf7be` | `#2a4420` |
-| `var(--cl-color-wave-on-fill)` | The light that spreads from where it is pressed, through a filled control. | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
-| `var(--cl-color-sheen)` | The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own. | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
-| `var(--cl-color-wash-1)` | The page's spring wash, from the top left. | `rgba(204, 252, 147, 0.9)` | `rgba(204, 252, 147, 0.14)` |
-| `var(--cl-color-wash-2)` | The page's mint wash, from the top right. | `rgba(104, 228, 173, 0.34)` | `rgba(104, 228, 173, 0.13)` |
-| `var(--cl-color-wash-3)` | The page's lime wash, from the foot. | `rgba(197, 239, 93, 0.32)` | `rgba(197, 239, 93, 0.08)` |
+| `var(--cl-color-brand-on-fill)` | Text and icons on the brand or its gradient, in both themes. | `#11211a` | same |
+| `var(--cl-color-diff-added-bg)` | The background of a line a change adds (green). | `#e8fbf3` | `#13291f` |
+| `var(--cl-color-diff-added-fg)` | The text of a line a change adds. | `#234e3b` | `#bbf3da` |
+| `var(--cl-color-diff-removed-bg)` | The background of a line a change removes (red). | `#fce9eb` | `#2e1416` |
+| `var(--cl-color-diff-removed-fg)` | The text of a line a change removes. | `#733238` | `#f4babf` |
+| `var(--cl-color-chart-series-1)` | A chart's first series (spring): the measure the chart is about. | `#4c8a14` | `#ccfc93` |
+| `var(--cl-color-chart-series-2)` | A chart's second series (mint). | `#2f674e` | `#68e4ad` |
+| `var(--cl-color-chart-series-3)` | A chart's third series (lime). | `#536427` | `#c5ef5d` |
+| `var(--cl-color-chart-series-4)` | A chart's fourth series (coral). | `#9c454c` | `#e66570` |
+| `var(--cl-color-effect-glow)` | The lime glow of a visual's highlight: never text, never the only sign of anything. | `#c5ef5d` | same |
+| `var(--cl-color-effect-spark)` | The mint spark of a visual's live part: an online machine, a moving signal. Never text. | `#68e4ad` | same |
+| `var(--cl-color-effect-text-depth)` | The spring offset under a heading: flat vector depth for text. Never the only sign of anything. | `#ccfc93` | `#15260f` |
+| `var(--cl-color-effect-sheen-on-fill)` | The light that follows the pointer across a filled control: softer than sheen, so the words on the fill keep their contrast. | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
+| `var(--cl-color-effect-wave)` | The light that spreads through a control's surface from where it is pressed, on an edged or quiet control. | `#ddf7be` | `#2a4420` |
+| `var(--cl-color-effect-wave-on-fill)` | The light that spreads from where it is pressed, through a filled control. | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-color-effect-sheen)` | The soft light that follows the pointer across a surface that answers a hand (a button, a node on a map): the motion attachment sheen() places it. Never a fill of its own. | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-color-effect-wash-spring)` | The page's spring wash, from the top left. | `rgba(204, 252, 147, 0.9)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-color-effect-wash-mint)` | The page's mint wash, from the top right. | `rgba(104, 228, 173, 0.34)` | `rgba(104, 228, 173, 0.13)` |
+| `var(--cl-color-effect-wash-lime)` | The page's lime wash, from the foot. | `rgba(197, 239, 93, 0.32)` | `rgba(197, 239, 93, 0.08)` |
 | `var(--cl-font-ui)` | Interface text: controls, labels, hints. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
 | `var(--cl-font-text)` | Running text: what a person reads. | `system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
 | `var(--cl-font-display)` | Headings and large numbers. | `'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |

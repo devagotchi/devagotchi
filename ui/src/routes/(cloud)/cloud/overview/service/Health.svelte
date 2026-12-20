@@ -95,9 +95,9 @@
     display: grid;
     gap: var(--cl-space-3xs);
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface);
+    background: var(--cl-color-bg-surface);
   }
 
   .figure dt {
@@ -108,14 +108,14 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
     font: var(--cl-type-small);
     text-decoration: underline dotted;
     cursor: help;
   }
 
   .term:focus-visible {
-    outline: var(--cl-focus-width) solid var(--cl-color-focus);
+    outline: var(--cl-focus-width) solid var(--cl-color-border-focus);
     outline-offset: var(--cl-focus-offset);
   }
 
@@ -125,6 +125,6 @@
 
   .small {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 </style>

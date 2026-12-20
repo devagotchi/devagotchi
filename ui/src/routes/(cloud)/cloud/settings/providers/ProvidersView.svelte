@@ -187,7 +187,7 @@
 
   .muted {
     margin: 0;
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 
   .small {
@@ -214,7 +214,7 @@
   }
 
   .facts dd[data-ok="false"] {
-    color: var(--cl-color-danger);
+    color: var(--cl-color-danger-fg);
   }
 
   .where ol {

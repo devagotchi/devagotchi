@@ -25,8 +25,8 @@
     z-index: var(--cl-layer-overlay);
     max-inline-size: var(--cl-size-dialog);
     margin-inline: auto;
-    background: var(--cl-color-glass);
-    border: var(--cl-line-thin) solid var(--cl-color-glass-edge);
+    background: var(--cl-color-bg-glass);
+    border: var(--cl-line-thin) solid var(--cl-color-border-glass);
     border-radius: var(--cl-radius-m);
   }
 </style>

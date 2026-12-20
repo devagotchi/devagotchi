@@ -2,162 +2,206 @@
   "color": {
     "$description": "The same colour roles in the dark theme. Descriptions live in color.light.tokens.json.",
     "$type": "color",
-    "canvas": {
-      "$value": "{palette.ink.950}"
+    "bg": {
+      "$description": "Grounds: what everything stands on. None is pure white or pure black (ui.md U17).",
+      "page": {
+        "$value": "{palette.neutral.12}"
+      },
+      "surface": {
+        "$value": "{palette.neutral.9}"
+      },
+      "soft": {
+        "$value": "{palette.neutral.10}"
+      },
+      "overlay": {
+        "$value": "{palette.translucent.overlay-dark}"
+      },
+      "glass": {
+        "$value": "{palette.translucent.glass-dark}"
+      }
     },
-    "surface": {
-      "$value": "{palette.ink.800}"
-    },
-    "surface-sunk": {
-      "$value": "{palette.ink.850}"
-    },
-    "text": {
-      "$value": "{palette.ink.50}"
-    },
-    "text-muted": {
-      "$value": "{palette.ink.400}"
+    "fg": {
+      "$description": "Text and icons on the grounds.",
+      "default": {
+        "$value": "{palette.neutral.2}"
+      },
+      "muted": {
+        "$value": "{palette.neutral.5}"
+      }
     },
     "border": {
-      "$value": "{palette.ink.700}"
+      "$description": "Lines: around a surface, field or cell; around glass; the keyboard focus ring.",
+      "default": {
+        "$value": "{palette.neutral.8}"
+      },
+      "focus": {
+        "$value": "{palette.spring.2}"
+      },
+      "glass": {
+        "$value": "{palette.translucent.glass-edge-dark}"
+      }
     },
     "accent": {
-      "$value": "{palette.spring.200}"
-    },
-    "on-accent": {
-      "$value": "{palette.ink.950}"
-    },
-    "accent-subtle": {
-      "$value": "{palette.spring.900}"
-    },
-    "accent-hover": {
-      "$value": "{palette.spring.100}"
+      "$description": "The accent: links, the selected tab, a mark that carries the brand; it follows the section's hue (ui.md U20). `fg` is text and lines, `fill` a solid background with `on-fill` on it, `subtle` a quiet background; `-lit` is under a pointer or keyboard focus (components D8).",
+      "fg": {
+        "$value": "{palette.spring.2}"
+      },
+      "fill": {
+        "$value": "{palette.spring.2}"
+      },
+      "on-fill": {
+        "$value": "{palette.neutral.12}"
+      },
+      "subtle": {
+        "$value": "{palette.spring.10}"
+      },
+      "fg-lit": {
+        "$value": "{palette.spring.1}"
+      },
+      "fill-lit": {
+        "$value": "{palette.spring.1}"
+      }
     },
     "action": {
-      "$value": "{palette.spring.200}"
-    },
-    "on-action": {
-      "$value": "{palette.ink.950}"
-    },
-    "action-hover": {
-      "$value": "{palette.spring.100}"
+      "$description": "The one main action on a screen (the primary button): ink with spring on it in light, spring with ink on it in dark.",
+      "fill": {
+        "$value": "{palette.spring.2}"
+      },
+      "on-fill": {
+        "$value": "{palette.neutral.12}"
+      },
+      "fill-lit": {
+        "$value": "{palette.spring.1}"
+      },
+      "on-fill-lit": {
+        "$value": "{palette.spring.8}"
+      }
     },
     "success": {
-      "$value": "{palette.mint.300}"
-    },
-    "success-subtle": {
-      "$value": "{palette.mint.950}"
+      "$description": "Done, online, allowed: `fg` for its text and lines, `subtle` for its quiet background.",
+      "fg": {
+        "$value": "{palette.mint.3}"
+      },
+      "subtle": {
+        "$value": "{palette.mint.12}"
+      }
     },
     "warning": {
-      "$value": "{palette.ochre.300}"
-    },
-    "warning-subtle": {
-      "$value": "{palette.ochre.950}"
+      "$description": "Needs attention, nothing failed: offline, expiring.",
+      "fg": {
+        "$value": "{palette.amber.3}"
+      },
+      "subtle": {
+        "$value": "{palette.amber.12}"
+      }
     },
     "pending": {
-      "$value": "{palette.lime.200}"
-    },
-    "pending-subtle": {
-      "$value": "{palette.lime.950}"
+      "$description": "Waiting on someone or something: an approval, a running job.",
+      "fg": {
+        "$value": "{palette.lime.2}"
+      },
+      "subtle": {
+        "$value": "{palette.lime.12}"
+      }
     },
     "danger": {
-      "$value": "{palette.coral.300}"
-    },
-    "on-danger": {
-      "$value": "{palette.ink.950}"
-    },
-    "danger-subtle": {
-      "$value": "{palette.coral.950}"
-    },
-    "danger-hover": {
-      "$value": "{palette.coral.200}"
-    },
-    "focus": {
-      "$value": "{palette.spring.200}"
-    },
-    "overlay": {
-      "$value": "{palette.veil.dark}"
-    },
-    "diff-added": {
-      "$value": "{palette.mint.950}"
-    },
-    "diff-added-text": {
-      "$value": "{palette.mint.200}"
-    },
-    "diff-removed": {
-      "$value": "{palette.coral.950}"
-    },
-    "diff-removed-text": {
-      "$value": "{palette.coral.200}"
-    },
-    "series-1": {
-      "$value": "{palette.spring.200}",
-      "$description": "A chart's first series (spring): the measure the chart is about."
-    },
-    "series-2": {
-      "$value": "{palette.mint.300}",
-      "$description": "A chart's second series (mint)."
-    },
-    "series-3": {
-      "$value": "{palette.lime.200}",
-      "$description": "A chart's third series (lime)."
-    },
-    "series-4": {
-      "$value": "{palette.coral.400}",
-      "$description": "A chart's fourth series (coral)."
-    },
-    "glow": {
-      "$value": "{palette.lime.200}",
-      "$description": "The lime glow of a visual's highlight: never text, never the only sign of anything."
-    },
-    "spark": {
-      "$value": "{palette.mint.300}",
-      "$description": "The mint spark of a visual's live part: an online machine, a moving signal. Never text."
-    },
-    "text-depth": {
-      "$value": "{palette.spring.950}",
-      "$description": "The deep offset under a heading on the dark canvas: flat vector depth for text."
+      "$description": "Failed, refused, revoked, or an action that destroys something. Never re-hued (ui.md U20).",
+      "fg": {
+        "$value": "{palette.coral.5}"
+      },
+      "fill": {
+        "$value": "{palette.coral.5}"
+      },
+      "on-fill": {
+        "$value": "{palette.neutral.12}"
+      },
+      "subtle": {
+        "$value": "{palette.coral.12}"
+      },
+      "fg-lit": {
+        "$value": "{palette.coral.3}"
+      },
+      "fill-lit": {
+        "$value": "{palette.coral.3}"
+      },
+      "on-fill-lit": {
+        "$value": "{palette.coral.12}"
+      }
     },
     "brand": {
-      "$value": "{palette.spring.200}"
+      "$description": "The brand's gradient, spring into mint, for brand moments only (ui.md U18): the mark, the passkey, the person's own chat bubble.",
+      "start": {
+        "$value": "{palette.spring.2}"
+      },
+      "end": {
+        "$value": "{palette.mint.3}"
+      },
+      "on-fill": {
+        "$value": "{palette.neutral.11}"
+      }
     },
-    "brand-end": {
-      "$value": "{palette.mint.300}"
+    "diff": {
+      "$description": "A change shown line by line: the lines it adds and removes.",
+      "added-bg": {
+        "$value": "{palette.mint.12}"
+      },
+      "added-fg": {
+        "$value": "{palette.mint.2}"
+      },
+      "removed-bg": {
+        "$value": "{palette.coral.12}"
+      },
+      "removed-fg": {
+        "$value": "{palette.coral.3}"
+      }
     },
-    "on-brand": {
-      "$value": "{palette.ink.900}"
+    "chart": {
+      "$description": "A chart's series, in order: spring, mint, lime, coral.",
+      "series-1": {
+        "$value": "{palette.spring.2}"
+      },
+      "series-2": {
+        "$value": "{palette.mint.3}"
+      },
+      "series-3": {
+        "$value": "{palette.lime.2}"
+      },
+      "series-4": {
+        "$value": "{palette.coral.6}"
+      }
     },
-    "glass": {
-      "$value": "{palette.film.glass-dark}"
-    },
-    "glass-edge": {
-      "$value": "{palette.film.edge-dark}"
-    },
-    "on-action-lit": {
-      "$value": "{palette.spring.700}"
-    },
-    "on-danger-lit": {
-      "$value": "{palette.coral.950}"
-    },
-    "sheen-on-fill": {
-      "$value": "{palette.film.sheen-on-fill-dark}"
-    },
-    "wave": {
-      "$value": "{palette.spring.900}"
-    },
-    "wave-on-fill": {
-      "$value": "{palette.film.wave-dark}"
-    },
-    "sheen": {
-      "$value": "{palette.film.sheen-dark}"
-    },
-    "wash-1": {
-      "$value": "{palette.film.wash-spring-dark}"
-    },
-    "wash-2": {
-      "$value": "{palette.film.wash-mint-dark}"
-    },
-    "wash-3": {
-      "$value": "{palette.film.wash-lime-dark}"
+    "effect": {
+      "$description": "Light and depth that answer a hand or set a mood: never text, never the only sign of a state.",
+      "glow": {
+        "$value": "{palette.lime.2}"
+      },
+      "spark": {
+        "$value": "{palette.mint.3}"
+      },
+      "text-depth": {
+        "$value": "{palette.spring.12}"
+      },
+      "sheen-on-fill": {
+        "$value": "{palette.translucent.sheen-on-fill-dark}"
+      },
+      "wave": {
+        "$value": "{palette.spring.10}"
+      },
+      "wave-on-fill": {
+        "$value": "{palette.translucent.wave-on-fill-dark}"
+      },
+      "sheen": {
+        "$value": "{palette.translucent.sheen-dark}"
+      },
+      "wash-spring": {
+        "$value": "{palette.translucent.wash-spring-dark}"
+      },
+      "wash-mint": {
+        "$value": "{palette.translucent.wash-mint-dark}"
+      },
+      "wash-lime": {
+        "$value": "{palette.translucent.wash-lime-dark}"
+      }
     }
   }
 }

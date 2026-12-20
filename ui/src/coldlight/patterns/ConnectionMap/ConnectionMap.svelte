@@ -88,18 +88,18 @@
   /* SvelteFlow reads these from any box around it: its edges, handles and nodes in the theme. */
   .flow {
     --xy-background-color: transparent;
-    --xy-edge-stroke: var(--cl-color-accent);
+    --xy-edge-stroke: var(--cl-color-accent-fg);
     --xy-edge-stroke-width: 2;
-    --xy-handle-background-color: var(--cl-color-accent);
-    --xy-handle-border-color: var(--cl-color-surface);
+    --xy-handle-background-color: var(--cl-color-accent-fg);
+    --xy-handle-border-color: var(--cl-color-bg-surface);
     --xy-node-background-color: transparent;
     --xy-node-border: none;
     --xy-node-boxshadow-default: none;
     --xy-attribution-background-color: transparent;
 
-    border: var(--cl-line-thin) solid var(--cl-color-border);
+    border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-l);
-    background: var(--cl-color-surface-sunk);
+    background: var(--cl-color-bg-soft);
     overflow: hidden;
   }
 
@@ -113,6 +113,6 @@
 
   .summary {
     font: var(--cl-type-small);
-    color: var(--cl-color-text-muted);
+    color: var(--cl-color-fg-muted);
   }
 </style>
