@@ -54,6 +54,16 @@ describe("UserMenu", () => {
     expect(out.closest("form")?.getAttribute("method")).toBe("post");
   });
 
+  it("loads a move to another view from the hub, so it opens on that view's own host", async () => {
+    render(UserMenu, { ...words, items });
+    await userEvent.click(screen.getByRole("button", { name: words.label }));
+    const menu = screen.getByRole("dialog", { name: words.name });
+    const cloud = within(menu).getByRole("link", { name: /Cloud Admin/ });
+    expect(cloud.hasAttribute("data-sveltekit-reload")).toBe(true);
+    const account = within(menu).getByRole("link", { name: "Your account" });
+    expect(account.hasAttribute("data-sveltekit-reload")).toBe(false);
+  });
+
   it("says which view the shell is", () => {
     const { container } = render(UserMenu, { ...words, items, view: "admin" });
     expect(

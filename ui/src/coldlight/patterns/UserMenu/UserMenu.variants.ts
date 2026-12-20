@@ -4,7 +4,9 @@ import type { ComponentMeta } from "../../catalog/types.ts";
 export interface UserMenuItem {
   label: string;
   href: string;
-  /** A move to another view of the product, shown apart from the plain links. */
+  /** A move to another view of the product, shown apart from the plain links. The browser loads
+   * it from the hub, which sends it to the view's own host (the operations panel on `ops.`, the
+   * app on `app.`): it never opens inside the view it leaves. */
   switch?: boolean;
   /** One line under the label (Run the service: customers, plans, settings). */
   detail?: string;

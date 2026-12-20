@@ -62,12 +62,16 @@ pub(crate) async fn session_subject(
 }
 
 /// The origins of the hub's own pages, as a browser writes an origin: the app's
-/// (`public_url`), and sign-in's when the product has hosts of its own (`hosts.auth`), whose
-/// pages (sign-in, the founder's claim, the approval screen) change things too.
+/// (`public_url`), and when the product has hosts of its own sign-in's (`hosts.auth`), whose
+/// pages (sign-in, the founder's claim, the approval screen) change things too, and the
+/// operations panel's (`hosts.ops`), whose pages change the service.
 pub(crate) fn page_origins(config: &crate::config::HubConfig) -> Vec<String> {
     let mut urls = vec![config.public_url.clone()];
-    if config.hosts.is_some() {
+    if let Some(hosts) = &config.hosts {
         urls.push(config.auth_url());
+        if hosts.ops.is_some() {
+            urls.push(config.ops_url());
+        }
     }
     urls.iter()
         .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
@@ -75,21 +79,25 @@ pub(crate) fn page_origins(config: &crate::config::HubConfig) -> Vec<String> {
 }
 
 /// Where a form on one of the product's hosts may lead, beside its own origin, when the product
-/// has hosts of its own: the site, the app and sign-in. A browser holds a form's redirects to the
+/// has hosts of its own: the site, the app, sign-in and the operations panel. A browser holds a form's redirects to the
 /// page's `form-action` too, so a sign-in posted on sign-in's host that ends on the app (or the
 /// site's `/`) needs them named. Empty with one host: `'self'` is all there is.
 pub(crate) fn form_origins(config: &crate::config::HubConfig) -> String {
-    if config.hosts.is_none() {
+    let Some(hosts) = &config.hosts else {
         return String::new();
-    }
-    let mut origins: Vec<String> = [
+    };
+    let mut urls = vec![
         config.site_url(),
         config.public_url.clone(),
         config.auth_url(),
-    ]
-    .iter()
-    .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
-    .collect();
+    ];
+    if hosts.ops.is_some() {
+        urls.push(config.ops_url());
+    }
+    let mut origins: Vec<String> = urls
+        .iter()
+        .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
+        .collect();
     origins.dedup();
     origins.join(" ")
 }

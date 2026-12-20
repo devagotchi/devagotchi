@@ -149,6 +149,14 @@ impl HubConfig {
         self.at(|hosts| &hosts.auth)
     }
 
+    /// The operations panel (Cloud Admin): its own host when `hosts.ops` names one, else the app.
+    pub fn ops_url(&self) -> String {
+        match self.hosts.as_ref().and_then(|hosts| hosts.ops.as_deref()) {
+            Some(ops) => url_of(ops, &self.public_url),
+            None => self.public_url.trim_end_matches('/').to_string(),
+        }
+    }
+
     /// Where a sign-in provider (Google, GitHub, an OpenID Connect one) sends a person back: on
     /// sign-in's host, the address its operator registers with the provider.
     pub fn provider_callback(&self, provider: &str) -> String {

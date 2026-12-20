@@ -31,7 +31,7 @@
         {#each switches as item (item.href)}
           <li>
             <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the shell's own views, given by the shell -->
-            <a class="item switch" href={item.href}>
+            <a class="item switch" href={item.href} data-sveltekit-reload>
               <span class="label">{item.label}</span>
               {#if item.detail}<span class="detail">{item.detail}</span>{/if}
             </a>
