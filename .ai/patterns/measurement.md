@@ -82,6 +82,9 @@ targeting, expiry or one evaluation path.
 | The browser | LCP, INP, CLS, TTFB (web vitals) | the route template | the UI, sent first-party | missing (T3) |
 | The browser's errors | `devagotchi.ui.errors` counter | the route template, the error's kind | the UI | partial: kept in memory only (`ui/src/api/buffer.ts`) |
 | The business | sign-ups, first connections, active accounts, usage per tool | plan | `ops/analytics` (first-party, consented) | built |
+| A control used (the operator, 2026-12-20: "track our interactions") | `devagotchi.ui.interaction` counter | `control` (the name the control declares, from its screen's `content.ts`: a fixed list, never its words or values), `interaction` (tap, commit, go, toggle, caution), `route` (the route template), `plan` | ColdLight's `interaction()`, so every control is counted once and no screen adds its own; sent first-party in batches, only where the business analytics is on and consented | missing |
+| Search visibility (SEO) | `devagotchi.site.crawl` counter; a page's first contentful paint for crawlers from the web vitals above | `crawler` (from `bots.txt`'s list), `page` (the site's page template), `http.response.status_code` | the site's visit recorder (`ops/analytics/visit.rs`), which already tells crawlers apart | partial: crawler visits told apart, not counted per page |
+| What each customer uses of the hosted service | the business row above, by plan and tool, and machines linked per plan | `plan`, `tool` | `ops/analytics` | built; read in Cloud Admin › Insights with `insights:read` |
 
 ## Service level objectives (the hosted service)
 
