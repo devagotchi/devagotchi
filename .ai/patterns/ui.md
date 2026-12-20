@@ -230,8 +230,9 @@ colors … per component per section per page … never relying on overrides …
 - **Three axes, set on any element**, and everything inside follows by the cascade:
   - `data-mode="light" | "dark"` (unset: the person's system setting), through `color-scheme`
     and `light-dark()`, so a dark card can sit on a light page;
-  - `data-hue="spring" | "mint" | "lime" | "coral"`, which rebinds the accent family only. Spring
-    is the default. Status roles (success, warning, danger, pending) never change with the hue, so
+  - `data-hue="spring" | "mint" | "lime"`, which rebinds the accent family only. Spring is the
+    default. Coral is not a hue (the operator, 2026-12-20): it means stop and failed, so it stays
+    the danger tone alone. Status roles (success, warning, danger, pending) never change with the hue, so
     their meaning holds everywhere;
   - `data-font="<type set>"`, which sets the type: each set names its families for four roles
     (interface text, running text, headings, code), and the build writes, whole, every token they
@@ -363,7 +364,9 @@ what is already decided and built, in one place:
     hue from its `meta.ts`.
   - `ops`: Cloud Admin on `ops.`: the same ground; its chrome (top bar and side menu) in the
     `inverse` recipe, deep green in light and deeper in dark (the operator, 2026-12-20, refining
-    components D3's "the same look"), so staff always know where they are.
+    components D3's "the same look"), so staff always know where they are. On `app.`, staff see one
+    "Cloud Admin" link in the person's menu and the side menu, never the panel's sections
+    (the operator, 2026-12-20).
 - **Section recipes**, the approved surfaces and elevation steps (`data-surface` on a region):
 
   | Recipe | For | Ground | Elevation |
