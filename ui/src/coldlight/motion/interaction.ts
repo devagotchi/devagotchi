@@ -6,16 +6,18 @@
 //   wave     the light that spreads through the surface from where it is pressed.
 // and three phases:
 //   hover (or keyboard focus)  the label lights, then the icon (one `duration.follow` later),
-//                              then the surface rises; colours are the component's CSS;
-//   press                      the surface sinks and gives, the label and icon go down with it,
-//                              and the wave spreads from the pointer (from the middle for a key);
-//   release                    the surface springs back on the interaction's own spring.
+//                              then the surface rises, and the words float a little higher on
+//                              their own spring, a beat later: two layers, not one;
+//   press                      the surface sinks and gives, the words go down less, at once, and
+//                              the wave spreads from the pointer (from the middle for a key);
+//   release                    the surface springs back on the interaction's own spring, and the
+//                              words settle after it on theirs.
 // Only the surface ever scales: words move by whole pixels and never shrink, so they stay crisp.
 // Under reduced motion nothing moves; the colours still change, with no delay.
 
 import { animate, hover } from "motion";
 import type { Attachment } from "svelte/attachments";
-import { reducedMotion, springs, type Spring } from "./springs.ts";
+import { FOLLOW, reducedMotion, springs, type Spring } from "./springs.ts";
 
 interface Interaction {
   /** What it is for, in a sentence: the catalog shows it. */
@@ -29,6 +31,9 @@ interface Interaction {
   readonly wave: boolean;
   /** How it comes back when let go. */
   readonly release: Spring;
+  /** The words' own physics, in whole pixels: how far they float above the rising surface, and
+   *  how much less than the surface they sink when pressed; and the spring they settle on. */
+  readonly words: { readonly float: number; readonly hold: number; readonly spring: Spring };
 }
 
 export const interactions = {
@@ -39,6 +44,7 @@ export const interactions = {
     squash: 0.98,
     wave: true,
     release: springs.release,
+    words: { float: 1, hold: 1, spring: springs.float },
   },
   commit: {
     purpose: "The one action a screen is for: its icon steps forward, it sinks deeper and a bright wave runs through its fill.",
@@ -47,6 +53,7 @@ export const interactions = {
     squash: 0.96,
     wave: true,
     release: springs.release,
+    words: { float: 1, hold: 1, spring: springs.float },
   },
   go: {
     purpose: "Going somewhere (next, open, back): the label is underlined and the arrow slides on; it barely sinks.",
@@ -55,6 +62,7 @@ export const interactions = {
     squash: 1,
     wave: false,
     release: springs.lift,
+    words: { float: 0, hold: 0, spring: springs.lift },
   },
   toggle: {
     purpose: "Turning something on or off: the wave fills the surface in the on colour, and the surface settles.",
@@ -63,6 +71,7 @@ export const interactions = {
     squash: 0.98,
     wave: true,
     release: springs.settle,
+    words: { float: 1, hold: 1, spring: springs.float },
   },
   caution: {
     purpose: "Something that destroys or refuses: it lights in danger, does not rise, and comes back without bouncing.",
@@ -71,6 +80,7 @@ export const interactions = {
     squash: 0.99,
     wave: true,
     release: springs.press,
+    words: { float: 0, hold: 0, spring: springs.press },
   },
 } as const satisfies Record<string, Interaction>;
 
@@ -111,9 +121,12 @@ export function interaction(name: InteractionName): Attachment<HTMLElement> {
     let over = false;
     let pressing = false;
     const rest = () => (over ? -kind.lift : 0);
-    const move = (y: number, scale: number, spring: Spring) => {
+    const words = kind.words;
+    /** The surface to `y`; the words to their own place over it, a beat later unless pressed. */
+    const move = (y: number, scale: number, spring: Spring, pressed = false) => {
       animate(surface, { y, scale }, spring);
-      animate(content, { y }, spring);
+      const above = pressed ? y - words.hold : y < 0 ? y - words.float : y;
+      animate(content, { y: above }, pressed ? spring : { ...words.spring, delay: FOLLOW });
     };
 
     const stopHover = hover(control, () => {
@@ -129,7 +142,7 @@ export function interaction(name: InteractionName): Attachment<HTMLElement> {
     const start = (x?: number, y?: number) => {
       if (pressing || control.matches(STILL)) return;
       pressing = true;
-      move(kind.sink, kind.squash, springs.press);
+      move(kind.sink, kind.squash, springs.press, true);
       if (kind.wave && wave) {
         const box = surface.getBoundingClientRect();
         const circle = waveCircle(box, origin(box, x, y));

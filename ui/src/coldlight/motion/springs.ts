@@ -19,9 +19,17 @@ export const springs = {
   release: { type: "spring", visualDuration: 0.12, bounce: 0.4 },
   /** A larger surface coming to rest: a panel sliding in, a node dropped on the map. */
   settle: { type: "spring", visualDuration: 0.28, bounce: 0.15 },
+  /** The words over a surface: a touch later and softer than the surface under them, so the two
+   *  read as separate layers (the operator, 2026-12-20: "the typography itself has a physics
+   *  effect"). */
+  float: { type: "spring", visualDuration: 0.2, bounce: 0.35 },
 } as const satisfies Record<string, Spring>;
 
 export type SpringRole = keyof typeof springs;
+
+/** How long the words wait after the surface moves before they follow it, in seconds: the beat
+ *  between the two layers (the CSS's `duration.follow` for colours). */
+export const FOLLOW = 0.04;
 
 /** Whether the person asked for less motion: then nothing moves, it only changes. */
 export function reducedMotion(): boolean {

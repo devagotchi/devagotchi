@@ -402,9 +402,13 @@ what is already decided and built, in one place:
     `tap` (an ordinary action), `commit` (the one action a screen is for), `go` (next, open,
     back: the underline draws and the arrow slides on), `toggle`, or `caution` (destroy or refuse:
     it does not rise and does not bounce). Each moves four layers (label, icon, surface, wave) in
-    three phases: lit (the label, then the icon, then the surface rises), pressed (the surface
-    sinks and gives, the wave spreads from the pointer or, for a key, the middle), released (it
-    springs back). Only the surface scales; words move by whole pixels and never shrink.
+    three phases: lit (the label, then the icon, then the surface rises, and the words float a pixel
+    above it on their own `float` spring, a beat later: two layers, not one), pressed (the surface
+    sinks and gives while the words go down less, at once, and the wave spreads from the pointer or,
+    for a key, the middle), released (the surface springs back and the words settle after it).
+    Each interaction says how far its words float and hold back (`go` and `caution` keep them
+    still). Only the surface scales; words move by whole pixels and never shrink (the operator,
+    2026-12-20: "the typography itself has a physics effect and color change").
   - **Springs, not durations** (`springs.ts`): `press`, `lift`, `release`, `settle`, each set by
     how long the move looks and how far it overshoots. `sheen()` is a soft light that follows the
     pointer on a surface that can be picked up. Under reduced motion nothing moves; colours still

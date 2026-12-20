@@ -12,7 +12,7 @@ vi.mock("motion", () => ({
 }));
 
 const { interaction, interactions, waveCircle } = await import("./interaction.ts");
-const { springs } = await import("./springs.ts");
+const { FOLLOW, springs } = await import("./springs.ts");
 
 function reduce(less: boolean) {
   window.matchMedia = ((query: string) => ({ matches: less && query.includes("reduce") })) as typeof window.matchMedia;
@@ -53,14 +53,14 @@ describe("the wave", () => {
 });
 
 describe("interaction", () => {
-  it("sinks the surface and gives, moves the words down with it unscaled, and spreads the wave from the pointer", () => {
+  it("sinks the surface and gives, the words down less and unscaled at once, and spreads the wave from the pointer", () => {
     const { button, surface, content, wave } = control();
     interaction("commit")(button);
     button.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 150, clientY: 60 }));
-    const { sink, squash } = interactions.commit;
+    const { sink, squash, words } = interactions.commit;
     expect(calls()).toEqual([
       { element: surface, to: { y: sink, scale: squash }, options: springs.press },
-      { element: content, to: { y: sink }, options: springs.press },
+      { element: content, to: { y: sink - words.hold }, options: springs.press },
       { element: wave, to: { scale: [0, 1], opacity: [1, 0.5] }, options: springs.settle },
     ]);
     const radius = waveCircle({ width: 200, height: 40 }, { x: 50, y: 10 }).size;
@@ -124,5 +124,31 @@ describe("interaction", () => {
     expect(interaction("commit")(button)).toBeUndefined();
     button.dispatchEvent(new PointerEvent("pointerdown", { button: 0 }));
     expect(motion.animate).not.toHaveBeenCalled();
+  });
+
+  it("floats the words above the rising surface on their own spring, a beat later, and settles them after it", () => {
+    const { button, surface, content } = control();
+    interaction("tap")(button);
+    const leave = motion.hover[0]!();
+    const { lift, words } = interactions.tap;
+    expect(calls()).toEqual([
+      { element: surface, to: { y: -lift, scale: 1 }, options: springs.lift },
+      { element: content, to: { y: -lift - words.float }, options: { ...words.spring, delay: FOLLOW } },
+    ]);
+    expect(Number.isInteger(-lift - words.float)).toBe(true);
+    motion.animate.mockClear();
+    leave?.();
+    expect(calls()).toEqual([
+      { element: surface, to: { y: 0, scale: 1 }, options: springs.release },
+      { element: content, to: { y: 0 }, options: { ...words.spring, delay: FOLLOW } },
+    ]);
+  });
+
+  it("keeps the words still where the kind does not rise: going somewhere, and caution", () => {
+    for (const name of ["go", "caution"] as const) {
+      expect(interactions[name].words.float, name).toBe(0);
+      expect(interactions[name].words.hold, name).toBe(0);
+    }
+    for (const kind of Object.values(interactions)) expect(kind.words.hold).toBeLessThanOrEqual(kind.sink);
   });
 });
