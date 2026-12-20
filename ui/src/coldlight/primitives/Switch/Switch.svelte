@@ -146,8 +146,9 @@
     pointer-events: none;
   }
 
-  /* The knob: drawn over the track at the end it is at, standing on it with a shadow. The
-     interaction floats it (transform); the slide is its own property (translate), so the two add. */
+  /* The knob: drawn over the track at the end it is at, standing on it with a shadow. It slides by
+     its start inset, which follows the writing direction (on is at the end, right to left too);
+     the interaction floats it with a transform, so the two never meet. */
   .knob {
     --inset: calc((var(--cl-size-track-thick) - var(--cl-size-knob)) / 2);
 
@@ -164,16 +165,11 @@
     transition:
       background-color var(--cl-duration-fast) var(--cl-easing-standard),
       box-shadow var(--cl-duration-fast) var(--cl-easing-standard),
-      translate var(--cl-duration-normal) var(--cl-easing-standard);
+      inset-inline-start var(--cl-duration-normal) var(--cl-easing-standard);
   }
 
   .control[data-position="on"] .knob {
-    translate: calc(var(--cl-size-track) - var(--cl-size-knob) - 2 * var(--inset)) 0;
-  }
-
-  /* Right to left, on is at the other end. */
-  .control[data-position="on"]:dir(rtl) .knob {
-    translate: calc(-1 * (var(--cl-size-track) - var(--cl-size-knob) - 2 * var(--inset))) 0;
+    inset-inline-start: calc(var(--cl-size-track) - var(--cl-size-knob) - var(--inset));
   }
 
   /* The mark: the check, so the position never rests on colour alone. Only the on position gives

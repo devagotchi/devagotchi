@@ -63,6 +63,10 @@ describe("Switch", () => {
     await userEvent.click(control);
     expect(control.dataset.clSwitch).toBe("on");
     expect(source).toContain('.control[data-position="on"] .knob');
+    // It slides by its start inset, so right to left puts on at the other end with no rule of its own
+    // (measured in Chromium, 2026-12-20: off at the start, on at the end, both directions).
+    expect(source).toContain("inset-inline-start: calc(var(--cl-size-track) - var(--cl-size-knob) - var(--inset))");
+    expect(source).not.toContain(":dir(");
     expect(source).toContain("color: var(--mark, transparent)");
     expect(switchTokens.switch.on.rest.mark).toBeTruthy();
     expect("mark" in switchTokens.switch.off.rest).toBe(false);
