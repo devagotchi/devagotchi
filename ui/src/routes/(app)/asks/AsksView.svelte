@@ -2,20 +2,24 @@
 <script lang="ts">
   import type { ApiError } from "../../../api/call.ts";
   import Visual from "#coldlight/blocks/Visual/Visual.svelte";
+  import { ArrowRight } from "@lucide/svelte";
+  import Button from "#coldlight/primitives/Button/Button.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import AsksList from "./AsksList.svelte";
   import { content as t } from "./content.ts";
-  import type { AsksState } from "./state.ts";
+  import { untold, type AsksState } from "./state.ts";
 
   interface Props {
     view: AsksState;
     busy?: boolean;
     error?: ApiError;
     oncode?: (code: string) => void;
+    /** Opens another page of the app (Notifications). */
+    onpage?: (path: string) => void;
   }
 
-  let { view, busy = false, error, oncode }: Props = $props();
+  let { view, busy = false, error, oncode, onpage }: Props = $props();
 </script>
 
 <main class="asks">
@@ -33,6 +37,14 @@
   {:else if view.kind === "refused"}
     <Notice tone="danger" title={t.refusals[view.error.code] ?? t.refusedTitle} live>{view.error.message}</Notice>
   {:else}
+    {#if untold(view.push)}
+      <Notice tone="info" title={t.untold.title}>
+        {t.untold.body}
+        {#snippet next()}
+          <Button interaction="go" icon={ArrowRight} iconAt="end" onclick={() => onpage?.(t.untold.path)}>{t.untold.action}</Button>
+        {/snippet}
+      </Notice>
+    {/if}
     {#if view.answer.unread.length > 0}
       <Notice tone="warning" title={t.refusedTitle}>{t.unread}</Notice>
     {/if}

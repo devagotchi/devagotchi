@@ -33,6 +33,19 @@ describe("AsksView", () => {
     expect(screen.getByText(content.unread)).toBeTruthy();
   });
 
+  it("offers notifications while none of the person's devices is told, and only then", async () => {
+    const onpage = vi.fn();
+    const { unmount } = render(AsksView, { view: { kind: "shown", answer: asks, push: { available: true, public_key: "k", phones: 0 } }, onpage });
+    await userEvent.click(screen.getByRole("button", { name: content.untold.action }));
+    expect(onpage).toHaveBeenCalledWith("/notify");
+    unmount();
+    for (const push of [{ available: true, public_key: "k", phones: 1 }, { available: false, public_key: null, phones: 0 }, undefined]) {
+      const { unmount: off } = render(AsksView, { view: { kind: "shown", answer: asks, push } });
+      expect(screen.queryByText(content.untold.title)).toBeNull();
+      off();
+    }
+  });
+
   it("has words for every refusal its endpoint declares, and a place in the navigation", async () => {
     for (const code of asksList.refusals) expect(content.refusals[code], code).toBeTruthy();
     const { meta } = await import("./meta.ts");

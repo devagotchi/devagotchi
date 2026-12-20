@@ -11,6 +11,13 @@ export const content = {
   refusedTitle: "What waits for you could not be read",
   empty: { title: "Nothing waits for you", body: "When your AI asks for something only you can give, it shows here, on your phone and in your email." },
   unread: "Some of what waits for you could not be read just now; this list may be missing it.",
+  /** Shown while the hub tells none of the person's devices. */
+  untold: {
+    title: "You are not told when something waits",
+    body: "Turn on notifications and these reach your phone, so your AI keeps working while you are away.",
+    action: "Turn on notifications",
+    path: "/notify",
+  },
   kinds: {
     join: "A machine joining",
     access: "Machine access",

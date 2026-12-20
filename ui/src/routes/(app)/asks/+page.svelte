@@ -4,6 +4,7 @@
   import { ApiError, call } from "../../../api/call.ts";
   import { asksList } from "../../../api/generated/input.ts";
   import { machinesApprove } from "../../../api/generated/machines.ts";
+  import { notifyPushGet } from "../../../api/generated/notify.ts";
   import AsksView from "./AsksView.svelte";
   import type { AsksState } from "./state.ts";
 
@@ -15,7 +16,8 @@
 
   async function load() {
     try {
-      view = { kind: "shown", answer: await call(asksList, undefined) };
+      const [answer, push] = await Promise.all([call(asksList, undefined), call(notifyPushGet, undefined).catch(() => undefined)]);
+      view = { kind: "shown", answer, push };
     } catch (failure) {
       if (view.kind !== "shown") view = { kind: "refused", error: asApiError(failure) };
     }
@@ -41,4 +43,4 @@
   });
 </script>
 
-<AsksView {view} {busy} {error} oncode={code} />
+<AsksView {view} {busy} {error} oncode={code} onpage={(path) => window.location.assign(path)} />
