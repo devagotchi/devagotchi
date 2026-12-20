@@ -77,7 +77,7 @@
     </Notice>
   {:else if shown}
     {#if !canChange}
-      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.body}</Notice>
+      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("settings:manage")}</Notice>
     {/if}
 
     <div class="groups">

@@ -126,7 +126,7 @@
       {@render refusal(view.error, content.changeRefused)}
     {/if}
     {#if !view.console.can_change}
-      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.body}</Notice>
+      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("customers:manage")}</Notice>
     {/if}
     <div class="sign-up" id="sign-up">
       <p class="note">{content.signUp[view.console.sign_up] ?? view.console.sign_up}</p>

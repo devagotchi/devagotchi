@@ -86,7 +86,7 @@
       {@render refusal(view.error, content.changeRefused)}
     {/if}
     {#if !view.console.can_change}
-      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.body}</Notice>
+      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("customers:manage")}</Notice>
     {/if}
     <Table caption={t.caption} {columns} rows={view.console.staff} rowKey={(row) => `${row.account}:${row.role}`} {cell}>
       {#snippet empty()}

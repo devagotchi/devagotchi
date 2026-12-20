@@ -111,7 +111,7 @@
       <Notice tone="info" title={t.fromSite}>{t.intro}</Notice>
     {/if}
     {#if !canChange}
-      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.body}</Notice>
+      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("plans:manage")}</Notice>
     {/if}
 
     <form class="list" onsubmit={save}>

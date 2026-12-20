@@ -79,7 +79,7 @@
       <Notice tone={view.check && !view.check.ok ? "warning" : "success"} title={view.recorded} live>{view.check?.message ?? ""}</Notice>
     {/if}
     {#if !canChange}
-      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.body}</Notice>
+      <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("providers:manage")}</Notice>
     {/if}
 
     <Tabs label={t.title} {tabs} bind:selected>

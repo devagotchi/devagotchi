@@ -82,6 +82,7 @@ describe("CustomersView", () => {
   it("tells staff they only see it, and offers them no change", () => {
     render(CustomersView, { view: { kind: "shown", console: asStaff } });
     expect(screen.getByText(content.staffOnly.title)).toBeTruthy();
+    expect(screen.getByText(content.staffOnly.needs("customers:manage"))).toBeTruthy();
     expect(screen.queryByRole("button", { name: t.letInLabel(waiting.tenant) })).toBeNull();
     expect(screen.queryByRole("button", { name: t.changeLabel(comped.tenant) })).toBeNull();
   });

@@ -16,7 +16,8 @@ export const content = {
   goNext: "Go there",
   staffOnly: {
     title: "You see this as staff",
-    body: "You can see everything here. Changing it needs an operator.",
+    /** What the person may not do here, by the permission that would let them (authz). */
+    needs: (permission: string) => `You can see everything here. Changing it needs a role with ${permission}: ask the hub's operator for one.`,
   },
   /** Unix seconds, as the engine keeps them. */
   time: (secs: number) => `${when.format(new Date(secs * 1000))} UTC`,
