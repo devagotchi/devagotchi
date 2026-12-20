@@ -22,7 +22,7 @@ if [ "$(uname -s)" = Darwin ]; then
   data=${RUNNER_TEMP:-/tmp}/dvg-pg
   rm -rf "$data" && mkdir -p "$data"
   "$bin/initdb" -D "$data/data" -U postgres --auth=trust -E UTF8 >/dev/null
-  "$bin/pg_ctl" -D "$data/data" -l "$data/log" -w -o "-k $data -p 55432 -c listen_addresses=127.0.0.1" start
+  "$bin/pg_ctl" -D "$data/data" -l "$data/log" -w -o "-k $data -p 55432 -c listen_addresses=127.0.0.1 -c max_connections=400" start
   for db in "$@"; do
     "$bin/createdb" -h 127.0.0.1 -p 55432 -U postgres "$db"
   done
@@ -42,7 +42,7 @@ fi
 sudo install -d -o postgres -m 700 /var/tmp/dvg-pg
 sudo -u postgres "$bin/initdb" -D /var/tmp/dvg-pg/data -U postgres --auth=trust -E UTF8 >/dev/null
 sudo -u postgres "$bin/pg_ctl" -D /var/tmp/dvg-pg/data -l /var/tmp/dvg-pg/log -w \
-  -o "-k /var/tmp/dvg-pg -p 55432 -c listen_addresses=127.0.0.1" start
+  -o "-k /var/tmp/dvg-pg -p 55432 -c listen_addresses=127.0.0.1 -c max_connections=400" start
 for db in "$@"; do
   "$bin/createdb" -h 127.0.0.1 -p 55432 -U postgres "$db"
 done
