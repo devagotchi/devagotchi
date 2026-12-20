@@ -217,7 +217,7 @@ brief, the spec, the pull request) and shows it back to them in plain words.
 colors … per component per section per page … never relying on overrides … full compliance").
 - **One global mode, the person's** (the operator, 2026-12-20). A new visitor gets their device's
   light or dark (`prefers-color-scheme`). Each person can choose System, Light or Dark in Settings ›
-  Profile › Appearance; the choice is saved to their account and in a cookie, so the hub writes
+  Profile › Appearance (the approved switch: Light, Dark, Auto); the choice is saved to their account and in a cookie, so the hub writes
   `data-mode` on `<html>` before the first paint (no flash of the other theme), and every open tab
   and device follows within a second. There is no theme switch on a page, a board or a section: a
   scope may only *invert* (U23's `inverse`), never choose the person's mode for them.
@@ -343,48 +343,68 @@ feels instant, 1 s keeps the flow, 10 s keeps attention); Google's Core Web Vita
 
 **U23. Recipes: every scope names a recipe, never a colour** (the operator, 2026-12-20: "themes
 page/section/component recipes that we start to establish so when we implement code"). A recipe is
-a named, complete set of token choices for one scope, written once and chosen by name. Three levels,
-each built only from the one below it:
+a named, complete set of token choices for one scope, written once and chosen by name. It gathers
+what is already decided and built, in one place:
 
+- **Where the look is defined** (read these before any UI work):
+  - the approved look, light and dark: [ui/design](../../ui/design/README.md) (Landing, Home, Sign
+    in, Chat cards, Components; approved "for now" on 2026-12-15) and its canvas;
+  - the decisions: [components.md](../dev/plans/components.md) D1 to D8 (Bits UI behaviour, one
+    shell, the palette, physics and surfaces, themes by scope, variants as data, the routing map);
+  - the motion, in code: `ui/src/coldlight/motion/` (`springs.ts`, `physics.ts`,
+    `interaction.ts`);
+  - the landing page's principles and scenes: [landing.md](../dev/plans/landing.md) (real views
+    by the real code, recorded examples, one idea per scene that the visitor does);
+  - the phone and the browser: [mobile-experience.md](../dev/plans/mobile-experience.md),
+    [mobile-navigation.md](../dev/plans/mobile-navigation.md),
+    [browser-experience.md](../dev/plans/browser-experience.md).
 - **Page recipes** (set by the route group's layout, never by a page):
-  - `app`: the customer's workspace on `app.`: the spring ground, the domain's hue from its `meta.ts`.
-  - `ops`: Cloud Admin on `ops.`: the same ground, with its chrome (top bar and side menu) in the
-    `inverse` section recipe, deep green in light and deeper in dark (the operator, 2026-12-20), so
-    staff always know where they are.
-- **Section recipes** (`data-surface` on a region; the surface tiers of Atlassian's elevation
-  tokens and Material 3's surface containers):
+  - `app`: the customer's workspace on `app.`: the Page ground under the spring wash, the domain's
+    hue from its `meta.ts`.
+  - `ops`: Cloud Admin on `ops.`: the same ground; its chrome (top bar and side menu) in the
+    `inverse` recipe, deep green in light and deeper in dark (the operator, 2026-12-20, refining
+    components D3's "the same look"), so staff always know where they are.
+- **Section recipes**, the approved surfaces and elevation steps (`data-surface` on a region):
 
-  | Recipe | For | Ground | Edge | Elevation |
-  |---|---|---|---|---|
-  | `sunken` | wells, code, empty states, the table header | surface-sunk | none | flat |
-  | `default` | cards, panels, forms | surface | hairline | card |
-  | `raised` | the hovered card, popovers, menus | surface | hairline | lifted |
-  | `inverse` | the staff chrome, a dark callout on a light page | the opposite mode's canvas | its border | flat |
-  | `brand` | the mark, the passkey, the person's own chat bubble, a hero | the spring-to-mint gradient | none | card |
-  | `glass` | only what floats: header, assistant dock, menus, notices | glass (blur ≤ 16 px; solid under `prefers-reduced-transparency`) | glass-edge | overlay |
+  | Recipe | For | Ground | Elevation |
+  |---|---|---|---|
+  | `page` | the page itself, under the spring wash | canvas | flat |
+  | `surface` | cards, panels, forms, a machine row | surface, hairline edge | card |
+  | `raised` | the hovered card, popovers, a lifted tile | surface | lifted |
+  | `soft` | wells, code, empty states, a table's header | surface-sunk | flat |
+  | `menu` | menus and the person's menu | surface | menu |
+  | `glass` | only what floats: header, assistant dock, toasts, phone notifications | glass (blur at most 16 px; solid under `prefers-reduced-transparency`) | glass |
+  | `inverse` | the staff chrome; a tooltip (dark on light, light on dark) | the other mode's canvas | flat |
+  | `brand` | the mark, the passkey, the person's own chat bubble, the lock screen | the spring-to-mint gradient | card |
 
-  `inverse` flips `color-scheme` on its region, so every role inside it, and every component, follows
-  by the cascade; nothing inside is restyled.
-- **Component recipes** (a component's `<Name>.variants.ts`, in the shape of Panda CSS and
-  vanilla-extract recipes: a base, variants, compound variants and defaults):
-  - **Tone:** neutral, accent, success, warning, danger. Accent follows the hue; the status tones
-    never do.
-  - **Emphasis:** solid (the one main action), subtle, outline, ghost.
-  - **Size:** small, medium (default), large; every target at least 44 px on a phone (Q16).
-  - **States, each a token:** rest, hover, pressed, focus-visible, selected, disabled, loading,
-    invalid. Their colour steps follow Radix Colors' twelve-step use: steps 1–2 grounds; 3, 4, 5 a
-    subtle fill at rest, hover and pressed; 6, 7, 8 borders (subtle, rest, focus); 9 and 10 a solid
-    fill at rest and hover; 11 and 12 text (muted, full). Each step is generated, as Adobe's
-    Leonardo does, at the lightness that meets its contrast target in that scheme (U20).
-  - **Motion tokens:** `duration.press` 120 ms (lift 1 px on hover, sink 1 px on press),
-    `duration.sweep` 280 ms (a surface fill, an underline drawn, a tab bar growing), `duration.enter`
-    340 ms (a screen rising 8 px in, items 50 ms apart), `duration.theme` 350 ms (a mode or hue
-    change cross-fading); `easing.standard` cubic-bezier(.2, .8, .2, 1). All zero under
-    `prefers-reduced-motion`.
+  `inverse` flips `color-scheme` on its region (`data-mode`, built in components C1c T1), so every
+  role and component inside follows by the cascade; nothing inside is restyled.
+- **Component recipes** (components D8: a variant is data, one entry per state):
+  - **Kinds of button, as approved:** primary (the `action` role: ink with spring text in light,
+    spring with ink text in dark), brand (the gradient), secondary, ghost, danger ("End session"),
+    and the icon button. Other components take tones: neutral, accent, success, warning, danger;
+    the meanings are fixed: spring the brand, mint live and done, lime new and more, coral stop
+    and failed.
+  - **States, each one entry with its surface, edge, label, icon and wave:** rest; lit (under a
+    pointer or keyboard focus, with a focus ring you can see); pressed; on (a toggle); disabled;
+    busy ("Saving", with its spinner); invalid (a field's coral edge and its message below it).
+  - **How it answers a hand** (components D5, in `interaction.ts`): a control picks one of
+    `tap` (an ordinary action), `commit` (the one action a screen is for), `go` (next, open,
+    back: the underline draws and the arrow slides on), `toggle`, or `caution` (destroy or refuse:
+    it does not rise and does not bounce). Each moves four layers (label, icon, surface, wave) in
+    three phases: lit (the label, then the icon, then the surface rises), pressed (the surface
+    sinks and gives, the wave spreads from the pointer or, for a key, the middle), released (it
+    springs back). Only the surface scales; words move by whole pixels and never shrink.
+  - **Springs, not durations** (`springs.ts`): `press`, `lift`, `release`, `settle`, each set by
+    how long the move looks and how far it overshoots. `sheen()` is a soft light that follows the
+    pointer on a surface that can be picked up. Under reduced motion nothing moves; colours still
+    change.
+- **The theme switch, as approved:** Light, Dark, Auto (Auto follows the device), on the person's
+  menu and in Settings › Profile › Appearance (U20).
 - **Check:** every component's story renders each recipe in each state, in light, dark, every hue
   and more contrast, and fails on a contrast miss or an axe violation (U20); stylelint refuses a
-  colour, shadow, duration or easing that is not a token (U4); a recipe name not in the catalog
-  fails the build.
+  colour, shadow or motion value that is not a token (U4); a recipe name not in the catalog fails
+  the build.
 
 ## Anti-patterns
 
@@ -400,7 +420,7 @@ each built only from the one below it:
 - A component without a story.
 - A pure white surface or a plain black one (U17), or a palette other than the operator's.
 - A theme switch on a page, board or section, instead of the person's one global mode (U20).
-- A colour, shadow, duration or easing written in a component instead of chosen by a recipe (U23).
+- A colour, shadow or motion value written in a component instead of chosen by a recipe (U23).
 - A component or screen that sets a colour role, or restyles another component, instead of
   choosing a scheme (U20). A colour written outside the seeds.
 - Glass on anything that does not float, or a gradient used as decoration (U18).
