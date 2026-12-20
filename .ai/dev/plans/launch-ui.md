@@ -121,6 +121,13 @@ The chain was checked in code: a claim teaches the hub its owner, and a hosted h
 - its claim page, only while it is claimable.
 
 Nothing about anyone on it. The connect skill reads it first and guides each person by it. The editions doc sets out how each edition is claimed and run | `engine/hub/src/site/web/discovery.rs`, `plugins/devagotchi/skills/connect/`, `.ai/docs/editions.md` | done |
+| L22 | **CI on va** (operator, 2026-12-15: "va is the CI server for now", to see results on Texas sooner). Measured before:
+- a pull request's checks took about 45 minutes, set by the Windows e2e legs (32 to 45 minutes);
+- merge to Texas took 2 to 2.5 hours: the Release took 98 minutes, most of it the macOS builds (54 to 68 minutes), then the cloud image and follow-core.
+
+va's runners live in the `forge-ci` VM, under `/opt/gh-runners`. Each one has GitHub's Ubuntu runner image, its own Docker daemon sharing its network, sccache, its crates and rustup kept, and a clean start before each job. The Ubuntu x86_64 legs run there for trusted events only; a fork's pull request runs on GitHub. Pull requests keep the whole matrix (2026-12-03). Main's runs no longer cancel each other.
+
+Next: sccache on GitHub's macOS and Windows release builds (the image must carry all six, since a hub hands its build to joining and updating machines), and the cloud's follow-core started by the core Release | `.github/workflows/ci.yml`; on va, `/opt/gh-runners` (`runners.sh`) | runners up; routing in review |
 | L19 | **app.devagotchi.com keeps up with main** (operator, 2026-12-13: "have it where tx pulls the latest changes and lets us see as we get the saas"). The path: a merge, then core's Release builds it, then the hub image (`sha-<core7>`), then the cloud's follow-core pins it and checks it, then the cloud image `:main`, then Texas pulls it within 5 minutes. What held it back, and the fix: the macOS builds now run as a job of their own (`build-local-artifacts-apple`), but the image still waits for them, because it carries them: #402 let it go ahead without them, so a3ef2d7a's image failed to stage the macOS archives, and #406 restored the wait; queued Releases piled up behind each other (now one runs and only the newest waits); merged pull requests' CI kept the macOS runners (`closed.yml` cancels it); and the cloud's 10-minute schedule fired three times in 30 hours, because GitHub throttles it, so core's image job must start follow-core itself (`hosted`, which needs `CLOUD_FOLLOW_TOKEN`: the operator's step) | `.github/workflows/release.yml`, `.github/workflows/closed.yml`, `.github/workflows/image.yml` | done but for `CLOUD_FOLLOW_TOKEN` |
 
 ## Validation

@@ -12,6 +12,12 @@ name: ci
 # took 78 to 100 minutes a run. A platform failure shows in the nightly run and is fixed on
 # main. Releases do not wait on this workflow (release.yml runs on every push to main).
 # e2e runs each test step even when an earlier one failed, so one run shows every failure.
+#
+# The Ubuntu x86_64 legs run on va, the lab's CI VM (`forge-ci`, its runners in
+# `/opt/gh-runners`), with warm caches, but only for trusted events: a push here, the nightly and
+# by-hand runs, or a pull request from a branch of this repository. A pull request from a fork
+# never reaches va; it runs on GitHub's own runners, as every other leg does (ARM, Windows,
+# macOS, and host-install, which needs a real systemd). (Increment 420, #419.)
 on:
   pull_request:
   push:
@@ -23,6 +29,8 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run; main's runs always finish, so every
+# commit on main gets its whole matrix (cancelled, main went days without one).
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
@@ -83,7 +91,7 @@ jobs:
         # with the rest. ubuntu-24.04-arm and windows-11-arm run the same tests natively on
         # 64-bit ARM (aarch64 Linux, Arm64 Windows 11).
         os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-latest"]' || '["ubuntu-24.04"]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-24.04' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -114,7 +122,7 @@ jobs:
     name: hub (postgres)
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -144,7 +152,7 @@ jobs:
     name: hub (compose)
     needs: changes
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -191,7 +199,7 @@ jobs:
     name: hub (deploy scripts)
     needs: changes
     if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -231,7 +239,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON('["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "windows-2022", "windows-11-arm", "macos-15", "macos-15-intel"]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-24.04' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "va"]') || matrix.os }}
     # The journey's two installs and its tools add minutes to every leg; Arm64 Windows and
     # Intel macOS are the slowest runners, and Intel macOS also compiles PostgreSQL (Homebrew
     # has no Intel bottles since September 2026; tests/throwaway_postgres.sh).
