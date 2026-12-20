@@ -1,4 +1,4 @@
-<!-- Button: a control that does one thing when pressed. Built in layers (motion/interaction.ts): its surface (fill, edge, shadow) with the wave inside it, and its content, the label and an optional icon. Under a pointer or keyboard focus the label lights, then the icon; pressed, the surface sinks and the wave spreads from where it was pressed; how, depends on its interaction. Its variants are in Button.variants.ts. -->
+<!-- Button: a control that does one thing when pressed. Built in layers (motion/interaction.ts): its surface (fill, edge, shadow) with the wave inside it, and its content, the label and an optional icon. Under a pointer or keyboard focus the label lights, then the icon; pressed, the surface sinks and the wave spreads from where it was pressed; how, depends on its interaction. Its colours are data (components D8): each variant's layers, at rest and lit, are in tokens/component/button.tokens.json, which the token build checks and writes as the [data-cl-button] blocks this button wears. What each variant is for is in Button.variants.ts. -->
 <script lang="ts">
   import type { LucideIcon } from "@lucide/svelte";
   import type { Snippet } from "svelte";
@@ -6,6 +6,7 @@
   import { interaction as answer, type InteractionName } from "../../motion/interaction.ts";
   import { sheen } from "../../motion/physics.ts";
   import Icon from "../Icon/Icon.svelte";
+  import type { ButtonVariant } from "../../tokens/build/variants.ts";
   import { meta, type ButtonEmphasis, type ButtonTone } from "./Button.variants.ts";
 
   interface Props extends Omit<HTMLButtonAttributes, "children"> {
@@ -34,9 +35,15 @@
     ...rest
   }: Props = $props();
 
+  /** The brand is solid only: its gradient is the brand moment (ui.md U18). */
+  const worn = $derived<ButtonEmphasis>(tone === "brand" ? "solid" : emphasis);
+
+  /** Its colours: the variant's block from the token build (tokens/component/button.tokens.json). */
+  const variant = $derived<ButtonVariant>(`${tone}-${worn}` as ButtonVariant);
+
   /** What it answers as, when the screen does not say: from what kind of button it is. */
   const kind = $derived<InteractionName>(
-    interaction ?? (pressed !== undefined ? "toggle" : tone === "danger" ? "caution" : emphasis === "solid" ? "commit" : "tap"),
+    interaction ?? (pressed !== undefined ? "toggle" : tone === "danger" ? "caution" : worn === "solid" ? "commit" : "tap"),
   );
 </script>
 
@@ -45,8 +52,10 @@
   {type}
   class="button"
   data-tone={tone}
-  data-emphasis={emphasis}
+  data-emphasis={worn}
   data-interaction={kind}
+  data-cl-button={variant}
+  data-cl-button-state={pressed ? "on" : undefined}
   disabled={disabled || busy}
   aria-busy={busy || undefined}
   aria-pressed={pressed ?? rest["aria-pressed"]}
@@ -66,10 +75,10 @@
 </button>
 
 <style>
-  /* A tone names its colours: a fill and the fill under a hand, the label and icon on it at rest and
-     lit, its edge and its wave. An emphasis decides which of them it wears. Every pair is checked by
-     the token build (READABLE_PAIRS). The accent tone fills with the action colour (ink in light,
-     spring in dark) and reads as the accent (ui.md U17). */
+  /* Its colours come from its variant's block (the token build, tokens/component/button.tokens.json):
+     --surface (and --surface-end, which makes it a gradient), --edge, --label, --icon, --wave and
+     --sheen-color at rest, and each with -lit under a hand. Every label and icon is checked there
+     against its surface, in each state and mode. This file only says where each layer is drawn. */
   .button {
     position: relative;
     display: inline-flex;
@@ -102,12 +111,29 @@
     overflow: hidden;
     border: var(--cl-line-thin) solid var(--edge);
     border-radius: var(--cl-radius-m);
-    background: var(--fill);
-    background-image: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), var(--sheen, transparent), transparent 60%);
+    background-color: var(--surface);
     transition:
       background-color var(--cl-duration-fast) var(--cl-easing-standard),
       border-color var(--cl-duration-fast) var(--cl-easing-standard),
       box-shadow var(--cl-duration-fast) var(--cl-easing-standard);
+  }
+
+  /* A gradient surface (a variant that gives --surface-end, the brand's): drawn over the fill. With
+     no end the gradient is not valid, so nothing is drawn and the fill shows. */
+  .surface::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom right, var(--surface), var(--surface-end));
+    content: "";
+  }
+
+  /* The pointer's light (physics.ts, sheen()), over the fill and the wave. */
+  .surface::after {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), var(--sheen, transparent), transparent 60%);
+    content: "";
+    pointer-events: none;
   }
 
   /* The wave: placed and spread by the interaction from where it was pressed. */
@@ -141,79 +167,6 @@
     transition:
       color var(--cl-duration-fast) var(--cl-easing-standard) var(--cl-duration-follow),
       translate var(--cl-duration-fast) var(--cl-easing-standard) var(--cl-duration-follow);
-  }
-
-  .button[data-tone="neutral"] {
-    --tone: var(--cl-color-fg-default);
-    --tone-lit: var(--cl-color-action-fill-lit);
-    --on-tone: var(--cl-color-bg-surface);
-    --on-tone-lit: var(--cl-color-action-on-fill-lit);
-    --tone-edge: var(--cl-color-border-default);
-    --tone-ink: var(--cl-color-fg-default);
-    --tone-ink-lit: var(--cl-color-accent-fg);
-    --tone-icon: var(--cl-color-fg-muted);
-    --tone-wave: var(--cl-color-effect-wave);
-  }
-
-  .button[data-tone="accent"] {
-    --tone: var(--cl-color-action-fill);
-    --tone-lit: var(--cl-color-action-fill-lit);
-    --on-tone: var(--cl-color-action-on-fill);
-    --on-tone-lit: var(--cl-color-action-on-fill-lit);
-    --tone-edge: var(--cl-color-accent-fg);
-    --tone-ink: var(--cl-color-accent-fg);
-    --tone-ink-lit: var(--cl-color-accent-fg-lit);
-    --tone-icon: var(--cl-color-accent-fg);
-    --tone-wave: var(--cl-color-effect-wave);
-  }
-
-  .button[data-tone="danger"] {
-    --tone: var(--cl-color-danger-fill);
-    --tone-lit: var(--cl-color-danger-fill-lit);
-    --on-tone: var(--cl-color-danger-on-fill);
-    --on-tone-lit: var(--cl-color-danger-on-fill-lit);
-    --tone-edge: var(--cl-color-danger-fg);
-    --tone-ink: var(--cl-color-danger-fg);
-    --tone-ink-lit: var(--cl-color-danger-fg-lit);
-    --tone-icon: var(--cl-color-danger-fg);
-    --tone-wave: var(--cl-color-danger-subtle);
-  }
-
-  .button[data-emphasis="solid"] {
-    --fill: var(--tone);
-    --fill-lit: var(--tone-lit);
-    --edge: var(--tone);
-    --edge-lit: var(--tone-lit);
-    --label: var(--on-tone);
-    --label-lit: var(--on-tone-lit);
-    --icon: var(--on-tone);
-    --icon-lit: var(--on-tone-lit);
-    --wave: var(--cl-color-effect-wave-on-fill);
-    --sheen-color: var(--cl-color-effect-sheen-on-fill);
-  }
-
-  .button[data-emphasis="outline"] {
-    --fill: var(--cl-color-bg-surface);
-    --fill-lit: var(--cl-color-bg-soft);
-    --edge: var(--tone-edge);
-    --edge-lit: var(--tone-ink-lit);
-    --label: var(--tone-ink);
-    --label-lit: var(--tone-ink-lit);
-    --icon: var(--tone-icon);
-    --icon-lit: var(--tone-ink-lit);
-    --wave: var(--tone-wave);
-  }
-
-  .button[data-emphasis="quiet"] {
-    --fill: transparent;
-    --fill-lit: var(--cl-color-bg-soft);
-    --edge: transparent;
-    --edge-lit: transparent;
-    --label: var(--tone-ink);
-    --label-lit: var(--tone-ink-lit);
-    --icon: var(--tone-icon);
-    --icon-lit: var(--tone-ink-lit);
-    --wave: var(--tone-wave);
   }
 
   /* Flat vector depth: a solid or edged button's surface stands on the page, its shadow grows
@@ -261,22 +214,16 @@
     translate: calc(var(--cl-line-thick) * 2) 0;
   }
 
-  /* toggle: on, it stands in the accent's subtle fill with an accent edge, and stays so. */
-  .button[data-interaction="toggle"][aria-pressed="true"] {
-    --fill: var(--cl-color-accent-subtle);
-    --fill-lit: var(--cl-color-accent-subtle);
-    --edge: var(--cl-color-accent-fg);
-    --edge-lit: var(--cl-color-accent-fg-lit);
-    --label: var(--cl-color-fg-default);
-    --label-lit: var(--cl-color-accent-fg-lit);
-    --icon: var(--cl-color-accent-fg);
-    --icon-lit: var(--cl-color-accent-fg-lit);
+  /* toggle: pressed, the wave fills the surface in the on colour it is turning to (interaction.ts). */
+  .button[data-interaction="toggle"] {
+    --wave: var(--surface-toggle-on);
   }
 
-  /* Under a hand (a pointer, or keyboard focus) every layer takes its lit colour: after every tone,
-     emphasis and state has said what its colours are, so this always wins. */
+  /* Under a hand (a pointer, or keyboard focus) every layer takes its lit colour from its variant
+     (or a toggle's on state): this file sets no colour of its own, so this always wins. */
   .button:is(:hover, :focus-visible):enabled {
-    --fill: var(--fill-lit);
+    --surface: var(--surface-lit);
+    --surface-end: var(--surface-end-lit);
     --edge: var(--edge-lit);
     --label: var(--label-lit);
     --icon: var(--icon-lit);

@@ -97,7 +97,8 @@
           "values": {
             "neutral": "An ordinary action.",
             "accent": "The main action of the screen.",
-            "danger": "An action that destroys or refuses something: delete, revoke, deny."
+            "danger": "An action that destroys or refuses something: delete, revoke, deny.",
+            "brand": "A brand moment (ui.md U18): the passkey, a hero's call to action. The gradient, spring into mint; solid only, whatever emphasis is given."
           }
         },
         "emphasis": {
@@ -130,7 +131,7 @@
         },
         {
           "name": "tone",
-          "type": "'neutral' | 'accent' | 'danger'",
+          "type": "'neutral' | 'accent' | 'danger' | 'brand'",
           "description": "See the tone variants."
         },
         {
@@ -179,7 +180,7 @@
           "description": "What pressing it does."
         }
       ],
-      "a11y": "A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is checked for contrast by the token build. It is at least 48 dp in both directions, and nothing moves under reduced motion.",
+      "a11y": "A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is data (tokens/component/button.tokens.json) and the token build checks each label (4.5:1) and icon (3:1) on its surface, in light and dark. It is at least 48 dp in both directions, and nothing moves under reduced motion.",
       "example": "<Button tone=\"accent\" emphasis=\"solid\" icon={Check} onclick={save}>Save</Button>",
       "path": "src/coldlight/primitives/Button/"
     },
@@ -1957,6 +1958,14 @@
       "value": "cubic-bezier(0.2, 0, 0, 1)"
     },
     {
+      "name": "color.none",
+      "css": "--cl-color-none",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Nothing drawn: the surface or edge of a quiet control, which lets the ground show through.",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
       "name": "color.bg.page",
       "css": "--cl-color-bg-page",
       "layer": "semantic",
@@ -2564,6 +2573,977 @@
       "type": "typography",
       "description": "Code, paths, commands, IDs and diffs.",
       "value": "400 clamp(0.8333rem, 0.8061rem + 0.1212vw, 0.9rem)/1.5 ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace"
+    },
+    {
+      "name": "button.neutral.solid.rest.surface",
+      "css": "--cl-button-neutral-solid-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "button.neutral.solid.rest.edge",
+      "css": "--cl-button-neutral-solid-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "button.neutral.solid.rest.label",
+      "css": "--cl-button-neutral-solid-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.neutral.solid.rest.icon",
+      "css": "--cl-button-neutral-solid-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.neutral.solid.rest.wave",
+      "css": "--cl-button-neutral-solid-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.26)",
+      "dark": "rgba(14, 29, 23, 0.22)"
+    },
+    {
+      "name": "button.neutral.solid.rest.sheen",
+      "css": "--cl-button-neutral-solid-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.16)",
+      "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.neutral.solid.lit.surface",
+      "css": "--cl-button-neutral-solid-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.neutral.solid.lit.edge",
+      "css": "--cl-button-neutral-solid-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.neutral.solid.lit.label",
+      "css": "--cl-button-neutral-solid-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "button.neutral.solid.lit.icon",
+      "css": "--cl-button-neutral-solid-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "button.neutral.outline.rest.surface",
+      "css": "--cl-button-neutral-outline-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.neutral.outline.rest.edge",
+      "css": "--cl-button-neutral-outline-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "button.neutral.outline.rest.label",
+      "css": "--cl-button-neutral-outline-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "button.neutral.outline.rest.icon",
+      "css": "--cl-button-neutral-outline-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.neutral.outline.rest.wave",
+      "css": "--cl-button-neutral-outline-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.neutral.outline.rest.sheen",
+      "css": "--cl-button-neutral-outline-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.neutral.outline.lit.surface",
+      "css": "--cl-button-neutral-outline-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.neutral.outline.lit.edge",
+      "css": "--cl-button-neutral-outline-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.neutral.outline.lit.label",
+      "css": "--cl-button-neutral-outline-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.neutral.outline.lit.icon",
+      "css": "--cl-button-neutral-outline-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.neutral.quiet.rest.surface",
+      "css": "--cl-button-neutral-quiet-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.neutral.quiet.rest.edge",
+      "css": "--cl-button-neutral-quiet-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.neutral.quiet.rest.label",
+      "css": "--cl-button-neutral-quiet-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "button.neutral.quiet.rest.icon",
+      "css": "--cl-button-neutral-quiet-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "button.neutral.quiet.rest.wave",
+      "css": "--cl-button-neutral-quiet-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.neutral.quiet.rest.sheen",
+      "css": "--cl-button-neutral-quiet-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.neutral.quiet.lit.surface",
+      "css": "--cl-button-neutral-quiet-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.neutral.quiet.lit.edge",
+      "css": "--cl-button-neutral-quiet-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.neutral.quiet.lit.label",
+      "css": "--cl-button-neutral-quiet-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.neutral.quiet.lit.icon",
+      "css": "--cl-button-neutral-quiet-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.solid.rest.surface",
+      "css": "--cl-button-accent-solid-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.solid.rest.edge",
+      "css": "--cl-button-accent-solid-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.solid.rest.label",
+      "css": "--cl-button-accent-solid-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ccfc93",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "button.accent.solid.rest.icon",
+      "css": "--cl-button-accent-solid-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ccfc93",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "button.accent.solid.rest.wave",
+      "css": "--cl-button-accent-solid-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.26)",
+      "dark": "rgba(14, 29, 23, 0.22)"
+    },
+    {
+      "name": "button.accent.solid.rest.sheen",
+      "css": "--cl-button-accent-solid-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.16)",
+      "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.accent.solid.lit.surface",
+      "css": "--cl-button-accent-solid-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.accent.solid.lit.edge",
+      "css": "--cl-button-accent-solid-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2e4c3e",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.accent.solid.lit.label",
+      "css": "--cl-button-accent-solid-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "button.accent.solid.lit.icon",
+      "css": "--cl-button-accent-solid-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "button.accent.outline.rest.surface",
+      "css": "--cl-button-accent-outline-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.accent.outline.rest.edge",
+      "css": "--cl-button-accent-outline-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.outline.rest.label",
+      "css": "--cl-button-accent-outline-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.outline.rest.icon",
+      "css": "--cl-button-accent-outline-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.outline.rest.wave",
+      "css": "--cl-button-accent-outline-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.accent.outline.rest.sheen",
+      "css": "--cl-button-accent-outline-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.accent.outline.lit.surface",
+      "css": "--cl-button-accent-outline-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.accent.outline.lit.edge",
+      "css": "--cl-button-accent-outline-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.accent.outline.lit.label",
+      "css": "--cl-button-accent-outline-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.accent.outline.lit.icon",
+      "css": "--cl-button-accent-outline-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.accent.quiet.rest.surface",
+      "css": "--cl-button-accent-quiet-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.accent.quiet.rest.edge",
+      "css": "--cl-button-accent-quiet-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.accent.quiet.rest.label",
+      "css": "--cl-button-accent-quiet-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.quiet.rest.icon",
+      "css": "--cl-button-accent-quiet-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.accent.quiet.rest.wave",
+      "css": "--cl-button-accent-quiet-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.accent.quiet.rest.sheen",
+      "css": "--cl-button-accent-quiet-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.accent.quiet.lit.surface",
+      "css": "--cl-button-accent-quiet-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.accent.quiet.lit.edge",
+      "css": "--cl-button-accent-quiet-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.accent.quiet.lit.label",
+      "css": "--cl-button-accent-quiet-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.accent.quiet.lit.icon",
+      "css": "--cl-button-accent-quiet-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.danger.solid.rest.surface",
+      "css": "--cl-button-danger-solid-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.solid.rest.edge",
+      "css": "--cl-button-danger-solid-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.solid.rest.label",
+      "css": "--cl-button-danger-solid-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "button.danger.solid.rest.icon",
+      "css": "--cl-button-danger-solid-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "button.danger.solid.rest.wave",
+      "css": "--cl-button-danger-solid-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.26)",
+      "dark": "rgba(14, 29, 23, 0.22)"
+    },
+    {
+      "name": "button.danger.solid.rest.sheen",
+      "css": "--cl-button-danger-solid-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.16)",
+      "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.danger.solid.lit.surface",
+      "css": "--cl-button-danger-solid-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.solid.lit.edge",
+      "css": "--cl-button-danger-solid-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.solid.lit.label",
+      "css": "--cl-button-danger-solid-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.solid.lit.icon",
+      "css": "--cl-button-danger-solid-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.outline.rest.surface",
+      "css": "--cl-button-danger-outline-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "button.danger.outline.rest.edge",
+      "css": "--cl-button-danger-outline-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.outline.rest.label",
+      "css": "--cl-button-danger-outline-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.outline.rest.icon",
+      "css": "--cl-button-danger-outline-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.outline.rest.wave",
+      "css": "--cl-button-danger-outline-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.outline.rest.sheen",
+      "css": "--cl-button-danger-outline-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.danger.outline.lit.surface",
+      "css": "--cl-button-danger-outline-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.danger.outline.lit.edge",
+      "css": "--cl-button-danger-outline-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.outline.lit.label",
+      "css": "--cl-button-danger-outline-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.outline.lit.icon",
+      "css": "--cl-button-danger-outline-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.quiet.rest.surface",
+      "css": "--cl-button-danger-quiet-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.danger.quiet.rest.edge",
+      "css": "--cl-button-danger-quiet-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.danger.quiet.rest.label",
+      "css": "--cl-button-danger-quiet-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.quiet.rest.icon",
+      "css": "--cl-button-danger-quiet-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#9c454c",
+      "dark": "#eb848d"
+    },
+    {
+      "name": "button.danger.quiet.rest.wave",
+      "css": "--cl-button-danger-quiet-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#fce9eb",
+      "dark": "#2e1416"
+    },
+    {
+      "name": "button.danger.quiet.rest.sheen",
+      "css": "--cl-button-danger-quiet-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(246, 255, 232, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.danger.quiet.lit.surface",
+      "css": "--cl-button-danger-quiet-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "button.danger.quiet.lit.edge",
+      "css": "--cl-button-danger-quiet-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "button.danger.quiet.lit.label",
+      "css": "--cl-button-danger-quiet-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.danger.quiet.lit.icon",
+      "css": "--cl-button-danger-quiet-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#733238",
+      "dark": "#f4babf"
+    },
+    {
+      "name": "button.brand.solid.rest.surface",
+      "css": "--cl-button-brand-solid-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ccfc93"
+    },
+    {
+      "name": "button.brand.solid.rest.surface-end",
+      "css": "--cl-button-brand-solid-rest-surface-end",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad"
+    },
+    {
+      "name": "button.brand.solid.rest.edge",
+      "css": "--cl-button-brand-solid-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ccfc93"
+    },
+    {
+      "name": "button.brand.solid.rest.label",
+      "css": "--cl-button-brand-solid-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a"
+    },
+    {
+      "name": "button.brand.solid.rest.icon",
+      "css": "--cl-button-brand-solid-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a"
+    },
+    {
+      "name": "button.brand.solid.rest.wave",
+      "css": "--cl-button-brand-solid-rest-wave",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.26)",
+      "dark": "rgba(14, 29, 23, 0.22)"
+    },
+    {
+      "name": "button.brand.solid.rest.sheen",
+      "css": "--cl-button-brand-solid-rest-sheen",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(204, 252, 147, 0.16)",
+      "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.brand.solid.lit.surface",
+      "css": "--cl-button-brand-solid-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad"
+    },
+    {
+      "name": "button.brand.solid.lit.surface-end",
+      "css": "--cl-button-brand-solid-lit-surface-end",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ccfc93"
+    },
+    {
+      "name": "button.brand.solid.lit.edge",
+      "css": "--cl-button-brand-solid-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#68e4ad"
+    },
+    {
+      "name": "button.brand.solid.lit.label",
+      "css": "--cl-button-brand-solid-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a"
+    },
+    {
+      "name": "button.brand.solid.lit.icon",
+      "css": "--cl-button-brand-solid-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a"
+    },
+    {
+      "name": "button.toggle-on.rest.surface",
+      "css": "--cl-button-toggle-on-rest-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.toggle-on.rest.edge",
+      "css": "--cl-button-toggle-on-rest-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.toggle-on.rest.label",
+      "css": "--cl-button-toggle-on-rest-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "button.toggle-on.rest.icon",
+      "css": "--cl-button-toggle-on-rest-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "button.toggle-on.lit.surface",
+      "css": "--cl-button-toggle-on-lit-surface",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#ddf7be",
+      "dark": "#2a4420"
+    },
+    {
+      "name": "button.toggle-on.lit.edge",
+      "css": "--cl-button-toggle-on-lit-edge",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.toggle-on.lit.label",
+      "css": "--cl-button-toggle-on-lit-label",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
+    },
+    {
+      "name": "button.toggle-on.lit.icon",
+      "css": "--cl-button-toggle-on-lit-icon",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "#1f4f0c",
+      "dark": "#ddf7be"
     }
   ]
 }

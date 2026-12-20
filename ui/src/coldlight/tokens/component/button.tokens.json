@@ -1,0 +1,205 @@
+{
+  "button": {
+    "$description": "Button's variants as data (components D8): for each tone and emphasis, what each layer wears at rest and lit (under a pointer or keyboard focus; pressed wears lit, and the motion differs, motion/interaction.ts). Layers: surface (the fill; surface-end makes it a gradient), edge, label, icon, wave (the light spreading from a press) and sheen (the pointer's light). The token build writes each variant's block, its TypeScript type and its catalog entry, and checks every label and icon against its surface, in each state and mode.",
+    "$type": "color",
+    "$extensions": {
+      "devagotchi.variants": {
+        "attribute": "data-cl-button",
+        "axes": ["tone", "emphasis"],
+        "states": ["rest", "lit"],
+        "layers": ["surface", "surface-end", "edge", "label", "icon", "wave", "sheen"],
+        "cssNames": { "sheen": "sheen-color" },
+        "shared": { "toggle-on": "data-cl-button-state=\"on\"" }
+      }
+    },
+    "neutral": {
+      "$description": "An ordinary action.",
+      "solid": {
+        "rest": {
+          "surface": { "$value": "{color.fg.default}" },
+          "edge": { "$value": "{color.fg.default}" },
+          "label": { "$value": "{color.bg.surface}" },
+          "icon": { "$value": "{color.bg.surface}" },
+          "wave": { "$value": "{color.effect.wave-on-fill}" },
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.action.fill-lit}" },
+          "edge": { "$value": "{color.action.fill-lit}" },
+          "label": { "$value": "{color.action.on-fill-lit}" },
+          "icon": { "$value": "{color.action.on-fill-lit}" }
+        }
+      },
+      "outline": {
+        "rest": {
+          "surface": { "$value": "{color.bg.surface}" },
+          "edge": { "$value": "{color.border.default}" },
+          "label": { "$value": "{color.fg.default}" },
+          "icon": { "$value": "{color.fg.muted}" },
+          "wave": { "$value": "{color.effect.wave}" },
+          "sheen": { "$value": "{color.effect.sheen}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.accent.fg}" },
+          "label": { "$value": "{color.accent.fg}" },
+          "icon": { "$value": "{color.accent.fg}" }
+        }
+      },
+      "quiet": {
+        "rest": {
+          "surface": { "$value": "{color.none}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.fg.default}" },
+          "icon": { "$value": "{color.fg.muted}" },
+          "wave": { "$value": "{color.effect.wave}" },
+          "sheen": { "$value": "{color.effect.sheen}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.accent.fg}" },
+          "icon": { "$value": "{color.accent.fg}" }
+        }
+      }
+    },
+    "accent": {
+      "$description": "The main action of the screen: solid, it is the action colour (ink in light, spring in dark, ui.md U23).",
+      "solid": {
+        "rest": {
+          "surface": { "$value": "{color.action.fill}" },
+          "edge": { "$value": "{color.action.fill}" },
+          "label": { "$value": "{color.action.on-fill}" },
+          "icon": { "$value": "{color.action.on-fill}" },
+          "wave": { "$value": "{color.effect.wave-on-fill}" },
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.action.fill-lit}" },
+          "edge": { "$value": "{color.action.fill-lit}" },
+          "label": { "$value": "{color.action.on-fill-lit}" },
+          "icon": { "$value": "{color.action.on-fill-lit}" }
+        }
+      },
+      "outline": {
+        "rest": {
+          "surface": { "$value": "{color.bg.surface}" },
+          "edge": { "$value": "{color.accent.fg}" },
+          "label": { "$value": "{color.accent.fg}" },
+          "icon": { "$value": "{color.accent.fg}" },
+          "wave": { "$value": "{color.effect.wave}" },
+          "sheen": { "$value": "{color.effect.sheen}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.accent.fg-lit}" },
+          "label": { "$value": "{color.accent.fg-lit}" },
+          "icon": { "$value": "{color.accent.fg-lit}" }
+        }
+      },
+      "quiet": {
+        "rest": {
+          "surface": { "$value": "{color.none}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.accent.fg}" },
+          "icon": { "$value": "{color.accent.fg}" },
+          "wave": { "$value": "{color.effect.wave}" },
+          "sheen": { "$value": "{color.effect.sheen}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.accent.fg-lit}" },
+          "icon": { "$value": "{color.accent.fg-lit}" }
+        }
+      }
+    },
+    "danger": {
+      "$description": "An action that destroys or refuses something: delete, revoke, deny, End session.",
+      "solid": {
+        "rest": {
+          "surface": { "$value": "{color.danger.fill}" },
+          "edge": { "$value": "{color.danger.fill}" },
+          "label": { "$value": "{color.danger.on-fill}" },
+          "icon": { "$value": "{color.danger.on-fill}" },
+          "wave": { "$value": "{color.effect.wave-on-fill}" },
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.danger.fill-lit}" },
+          "edge": { "$value": "{color.danger.fill-lit}" },
+          "label": { "$value": "{color.danger.on-fill-lit}" },
+          "icon": { "$value": "{color.danger.on-fill-lit}" }
+        }
+      },
+      "outline": {
+        "rest": {
+          "surface": { "$value": "{color.bg.surface}" },
+          "edge": { "$value": "{color.danger.fg}" },
+          "label": { "$value": "{color.danger.fg}" },
+          "icon": { "$value": "{color.danger.fg}" },
+          "wave": { "$value": "{color.danger.subtle}" },
+          "sheen": { "$value": "{color.effect.sheen}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.danger.fg-lit}" },
+          "label": { "$value": "{color.danger.fg-lit}" },
+          "icon": { "$value": "{color.danger.fg-lit}" }
+        }
+      },
+      "quiet": {
+        "rest": {
+          "surface": { "$value": "{color.none}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.danger.fg}" },
+          "icon": { "$value": "{color.danger.fg}" },
+          "wave": { "$value": "{color.danger.subtle}" },
+          "sheen": { "$value": "{color.effect.sheen}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.bg.soft}" },
+          "edge": { "$value": "{color.none}" },
+          "label": { "$value": "{color.danger.fg-lit}" },
+          "icon": { "$value": "{color.danger.fg-lit}" }
+        }
+      }
+    },
+    "brand": {
+      "$description": "A brand moment (ui.md U18): the passkey, a hero's call to action. The gradient, spring into mint; solid only.",
+      "solid": {
+        "rest": {
+          "surface": { "$value": "{color.brand.start}" },
+          "surface-end": { "$value": "{color.brand.end}" },
+          "edge": { "$value": "{color.brand.start}" },
+          "label": { "$value": "{color.brand.on-fill}" },
+          "icon": { "$value": "{color.brand.on-fill}" },
+          "wave": { "$value": "{color.effect.wave-on-fill}" },
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+        },
+        "lit": {
+          "surface": { "$value": "{color.brand.end}" },
+          "surface-end": { "$value": "{color.brand.start}" },
+          "edge": { "$value": "{color.brand.end}" },
+          "label": { "$value": "{color.brand.on-fill}" },
+          "icon": { "$value": "{color.brand.on-fill}" }
+        }
+      }
+    },
+    "toggle-on": {
+      "$description": "A toggle that is on, whatever its tone and emphasis: it stands in the accent's subtle fill with an accent edge, and stays so.",
+      "rest": {
+        "surface": { "$value": "{color.accent.subtle}" },
+        "edge": { "$value": "{color.accent.fg}" },
+        "label": { "$value": "{color.fg.default}" },
+        "icon": { "$value": "{color.accent.fg}" }
+      },
+      "lit": {
+        "surface": { "$value": "{color.accent.subtle}" },
+        "edge": { "$value": "{color.accent.fg-lit}" },
+        "label": { "$value": "{color.accent.fg-lit}" },
+        "icon": { "$value": "{color.accent.fg-lit}" }
+      }
+    }
+  }
+}

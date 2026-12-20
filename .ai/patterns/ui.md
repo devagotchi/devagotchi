@@ -387,7 +387,9 @@ what is already decided and built, in one place:
 
   `inverse` flips `color-scheme` on its region (`data-mode`, built in components C1c T1), so every
   role and component inside follows by the cascade; nothing inside is restyled.
-- **Component recipes** (components D8: a variant is data, one entry per state):
+- **Component recipes** (components D8: a variant is data, one entry per state; built for Button,
+  `ui/src/coldlight/tokens/component/button.tokens.json`, the pattern every component with tones
+  follows):
   - **Kinds of button, as approved:** primary (the `action` role: ink with spring text in light,
     spring with ink text in dark), brand (the gradient), secondary, ghost, danger ("End session"),
     and the icon button. Other components take tones: neutral, accent, success, warning, danger;

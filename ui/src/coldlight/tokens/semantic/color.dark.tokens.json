@@ -2,6 +2,9 @@
   "color": {
     "$description": "The same colour roles in the dark theme. Descriptions live in color.light.tokens.json.",
     "$type": "color",
+    "none": {
+      "$value": "{palette.translucent.clear}"
+    },
     "bg": {
       "$description": "Grounds: what everything stands on. None is pure white or pure black (ui.md U17).",
       "page": {

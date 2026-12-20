@@ -76,6 +76,7 @@
     }
   },
   "translucent": {
+    "clear": { "value": "rgba(0, 0, 0, 0)", "about": "Nothing drawn: the surface or edge of a quiet control." },
     "overlay-light": { "value": "rgba(14, 34, 24, 0.5)", "about": "The dimming behind a dialog, in light." },
     "overlay-dark": { "value": "rgba(3, 8, 6, 0.66)", "about": "The dimming behind a dialog, in dark." },
     "shadow-8": { "value": "rgba(17, 40, 25, 0.08)", "about": "The faintest shadow: a card at rest." },

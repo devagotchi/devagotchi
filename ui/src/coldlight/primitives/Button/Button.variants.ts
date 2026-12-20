@@ -15,6 +15,7 @@ export const meta = {
         neutral: "An ordinary action.",
         accent: "The main action of the screen.",
         danger: "An action that destroys or refuses something: delete, revoke, deny.",
+        brand: "A brand moment (ui.md U18): the passkey, a hero's call to action. The gradient, spring into mint; solid only, whatever emphasis is given.",
       },
     },
     emphasis: {
@@ -41,7 +42,7 @@ export const meta = {
   },
   props: [
     { name: "children", type: "Snippet", required: true, description: "The label: a verb for what it does (Save, Approve)." },
-    { name: "tone", type: "'neutral' | 'accent' | 'danger'", description: "See the tone variants." },
+    { name: "tone", type: "'neutral' | 'accent' | 'danger' | 'brand'", description: "See the tone variants." },
     { name: "emphasis", type: "'solid' | 'outline' | 'quiet'", description: "See the emphasis variants." },
     { name: "busy", type: "boolean", description: "The action is running: the button is disabled and says so to screen readers." },
     { name: "icon", type: "LucideIcon", description: "An icon beside the label (from @lucide/svelte): it lights a beat after the label." },
@@ -52,7 +53,7 @@ export const meta = {
     { name: "type", type: "'button' | 'submit' | 'reset'", description: "Defaults to button; a form's own button is submit." },
     { name: "onclick", type: "(event: MouseEvent) => void", description: "What pressing it does." },
   ],
-  a11y: "A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is checked for contrast by the token build. It is at least 48 dp in both directions, and nothing moves under reduced motion.",
+  a11y: "A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is data (tokens/component/button.tokens.json) and the token build checks each label (4.5:1) and icon (3:1) on its surface, in light and dark. It is at least 48 dp in both directions, and nothing moves under reduced motion.",
   example: '<Button tone="accent" emphasis="solid" icon={Check} onclick={save}>Save</Button>',
 } as const satisfies ComponentMeta;
 

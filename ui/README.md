@@ -58,6 +58,12 @@ Style Dictionary), never the CSS:
   `color.brand.*`, `color.diff.*`, `color.chart.*` and `color.effect.*` (glow, spark, sheen, wave,
   the washes). Also `space.m`, `step.0`. This is what components use.
 - `composite/`: roles made of several values (`type.body`, `elevation.overlay`, `focus.width`).
+- `component/`: a component's variants as data (`button.tokens.json`): for each variant, what each
+  layer (surface, edge, label, icon, wave, sheen) wears at rest and lit, each a role. The build
+  checks every label and icon on its surface, writes the `[data-cl-<component>="<variant>"]` block
+  the component wears and its variants' list (`build/variants.ts`). A component reads its layers
+  (`var(--label)`), never these tokens. To add a variant, add its entry; to give a component
+  variants, add its file with `$extensions["devagotchi.variants"]` (see button's).
 
 `npm run tokens` builds them into `src/coldlight/tokens/build/` (CSS custom properties, a
 TypeScript map and the catalog's data). The build refuses two tokens whose CSS names collide, and

@@ -31,6 +31,8 @@ export interface Scopes {
   fonts: Record<string, BuiltToken[]>;
   faces: Face[];
   imports?: string[];
+  /** Each component variant's block (variants.ts), after the modes and type sets. */
+  variants?: string[];
 }
 
 /** A type set as a person chooses it. */
@@ -84,6 +86,7 @@ export function css(tokens: BuiltToken[], scopes: Scopes = { fonts: {}, faces: [
     ...Object.entries(scopes.fonts).map(([name, set]) =>
       block(`[${FONT_ATTRIBUTE}="${name}"]`, set.map((t) => `${t.css}: ${valueOf(t)};`), "  "),
     ),
+    ...(scopes.variants ?? []),
     block("@media (prefers-reduced-motion: reduce)", [], "  ").replace("{\n\n  }", `{\n${block(":root", still, "    ")}\n  }`),
     "}",
     "",

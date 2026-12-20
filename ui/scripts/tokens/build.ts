@@ -7,6 +7,8 @@
 //               mode inside it (emit.ts, ui.md U20), and every duration 0ms under
 //               prefers-reduced-motion;
 //   tokens.ts   a map from each token's name to its `var(--cl-*)`, for TypeScript;
+//   variants.ts each component's variants (tokens/component/, variants.ts), whose blocks tokens.css
+//               carries: a variant is data, and every label and icon on it is checked (D8);
 //   fonts.ts    every type set (semantic/font.<name>.tokens.json): its name, label and what it is
 //               for, for a picker and for Storybook's Font switch;
 //   tokens.json each token's name, CSS property, layer, type, description and values, which the
@@ -23,6 +25,7 @@ import StyleDictionary from "style-dictionary";
 import { contrast } from "./contrast.ts";
 import { css, modeProblems, ts, typeSets, type Face, type TypeSet } from "./emit.ts";
 import { paletteTokens, type Seeds } from "./palette.ts";
+import { specOf, variantBlocks, variantProblems, variantsOf, variantsTs, type VariantSpec } from "./variants.ts";
 
 const SOURCES = "src/coldlight/tokens";
 const OUT = `${SOURCES}/build`;
@@ -83,7 +86,7 @@ type Mode = "light" | "dark";
 export interface BuiltToken {
   name: string;
   css: string;
-  layer: "semantic" | "composite";
+  layer: "semantic" | "composite" | "component";
   type: string;
   description: string;
   value: string;
@@ -118,6 +121,7 @@ async function resolve(mode: Mode, font = DEFAULT_FONT): Promise<BuiltToken[]> {
       `${SOURCES}/semantic/color.${mode}.tokens.json`,
       `${SOURCES}/semantic/font.${font}.tokens.json`,
       `${SOURCES}/composite/**/*.tokens.json`,
+      `${SOURCES}/component/**/*.tokens.json`,
     ],
     usesDtcg: true,
     log: { verbosity: "silent", warnings: "error", errors: { brokenReferences: "throw" } },
@@ -126,7 +130,7 @@ async function resolve(mode: Mode, font = DEFAULT_FONT): Promise<BuiltToken[]> {
   const { allTokens } = await sd.getPlatformTokens("css");
   return allTokens
     .map((token) => ({ token, layer: token.filePath.replaceAll("\\", "/").split("/").at(-2) }))
-    .filter(({ layer }) => layer === "semantic" || layer === "composite")
+    .filter(({ layer }) => layer === "semantic" || layer === "composite" || layer === "component")
     .map(({ token, layer }) => ({
       name: token.path.join("."),
       css: `--${token.name}`,
@@ -286,10 +290,22 @@ const modes = modeProblems(tokens);
 if (modes.length) fail(modes);
 checkContrast(byMode);
 checkGrounds(byMode);
+// Component variants (tokens/component/): each file's spec, its variants, their blocks and checks.
+const specs: VariantSpec[] = [];
+for (const file of (await readdir(`${SOURCES}/component`)).filter((f) => f.endsWith(".tokens.json")).sort()) {
+  const spec = specOf(JSON.parse(await readFile(`${SOURCES}/component/${file}`, "utf8")) as Record<string, unknown>);
+  if (!spec) fail([`component/${file} needs $extensions["devagotchi.variants"]: its attribute, axes, states and layers.`]);
+  specs.push(spec);
+}
+const variantFailures = specs.flatMap((spec) => variantProblems(spec, byMode, [...GROUNDS].slice(0, 2)));
+if (variantFailures.length) fail(variantFailures);
+const variantLists = Object.fromEntries(specs.map((spec) => [spec.component, variantsOf(spec, tokens)]));
+const blocks = specs.flatMap((spec) => variantBlocks(spec, tokens));
 
 await mkdir(OUT, { recursive: true });
 await Promise.all([
-  writeFile(`${OUT}/tokens.css`, css(tokens, { fonts, faces, imports: [...imports] })),
+  writeFile(`${OUT}/tokens.css`, css(tokens, { fonts, faces, imports: [...imports], variants: blocks })),
+  writeFile(`${OUT}/variants.ts`, variantsTs(variantLists)),
   writeFile(`${OUT}/fonts.ts`, typeSets(sets)),
   writeFile(`${OUT}/tokens.ts`, ts(tokens)),
   writeFile(`${OUT}/tokens.json`, `${JSON.stringify(tokens, null, 2)}\n`),

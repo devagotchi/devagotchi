@@ -85,6 +85,7 @@ A control that does one thing when pressed. [src/coldlight/primitives/Button/](s
 - `neutral`: An ordinary action.
 - `accent`: The main action of the screen.
 - `danger`: An action that destroys or refuses something: delete, revoke, deny.
+- `brand`: A brand moment (ui.md U18): the passkey, a hero's call to action. The gradient, spring into mint; solid only, whatever emphasis is given.
 
 **emphasis** (default `outline`): How loudly it asks to be pressed.
 
@@ -103,7 +104,7 @@ A control that does one thing when pressed. [src/coldlight/primitives/Button/](s
 | Prop | Type | |
 |---|---|---|
 | `children` (required) | `Snippet` | The label: a verb for what it does (Save, Approve). |
-| `tone` | `'neutral' \| 'accent' \| 'danger'` | See the tone variants. |
+| `tone` | `'neutral' \| 'accent' \| 'danger' \| 'brand'` | See the tone variants. |
 | `emphasis` | `'solid' \| 'outline' \| 'quiet'` | See the emphasis variants. |
 | `busy` | `boolean` | The action is running: the button is disabled and says so to screen readers. |
 | `icon` | `LucideIcon` | An icon beside the label (from @lucide/svelte): it lights a beat after the label. |
@@ -114,7 +115,7 @@ A control that does one thing when pressed. [src/coldlight/primitives/Button/](s
 | `type` | `'button' \| 'submit' \| 'reset'` | Defaults to button; a form's own button is submit. |
 | `onclick` | `(event: MouseEvent) => void` | What pressing it does. |
 
-**Accessibility:** A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is checked for contrast by the token build. It is at least 48 dp in both directions, and nothing moves under reduced motion.
+**Accessibility:** A native <button>: Enter and Space press it, and it is labelled by its text; its icon is hidden from screen readers. When busy it carries aria-busy, a toggle aria-pressed. Keyboard focus lights it as a pointer does. Every colour it takes, at rest and lit, is data (tokens/component/button.tokens.json) and the token build checks each label (4.5:1) and icon (3:1) on its surface, in light and dark. It is at least 48 dp in both directions, and nothing moves under reduced motion.
 
 #### Card
 
@@ -916,6 +917,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-duration-follow)` | How long one layer of a control waits after the one before it answers: the label lights, then the icon (ui.md U18). 0ms under reduced motion. | `40ms` | same |
 | `var(--cl-duration-normal)` | A dialog or panel opening. | `200ms` | same |
 | `var(--cl-easing-standard)` | Every transition. | `cubic-bezier(0.2, 0, 0, 1)` | same |
+| `var(--cl-color-none)` | Nothing drawn: the surface or edge of a quiet control, which lets the ground show through. | `rgba(0, 0, 0, 0)` | same |
 | `var(--cl-color-bg-page)` | The page behind everything. | `#ecf4e2` | `#0e1d17` |
 | `var(--cl-color-bg-surface)` | A card, panel, dialog or field: anything that sits on the canvas. | `#f8fcf2` | `#1a3128` |
 | `var(--cl-color-bg-soft)` | An inset area inside a surface: code, a table header, a quiet button on hover. | `#e2eed6` | `#132620` |
@@ -991,3 +993,123 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-type-title)` | The title of a card or dialog. | `650 clamp(1.2rem, 1.116rem + 0.375vw, 1.406rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
 | `var(--cl-type-heading)` | A page heading. | `650 clamp(1.728rem, 1.536rem + 0.8532vw, 2.197rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
 | `var(--cl-type-code)` | Code, paths, commands, IDs and diffs. | `400 clamp(0.8333rem, 0.8061rem + 0.1212vw, 0.9rem)/1.5 ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace` | same |
+
+## Tokens: component variants
+
+A component's variants are data (components D8): `src/coldlight/tokens/component/<component>.tokens.json` gives each
+variant's layers at rest and lit; the token build checks every label and icon on its surface and writes the
+`[data-cl-<component>="<variant>"]` block the component wears. Its variants, by name, are in
+`src/coldlight/tokens/build/variants.ts`. A component reads its layers (`--surface`, `--label`, …), never these.
+
+| Token | Use it for | Light | Dark |
+|---|---|---|---|
+| `var(--cl-button-neutral-solid-rest-surface)` | button neutral solid rest surface | `#11211a` | `#ecf4e2` |
+| `var(--cl-button-neutral-solid-rest-edge)` | button neutral solid rest edge | `#11211a` | `#ecf4e2` |
+| `var(--cl-button-neutral-solid-rest-label)` | button neutral solid rest label | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-neutral-solid-rest-icon)` | button neutral solid rest icon | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-neutral-solid-rest-wave)` | button neutral solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-button-neutral-solid-rest-sheen)` | button neutral solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
+| `var(--cl-button-neutral-solid-lit-surface)` | button neutral solid lit surface | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-button-neutral-solid-lit-edge)` | button neutral solid lit edge | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-button-neutral-solid-lit-label)` | button neutral solid lit label | `#68e4ad` | `#2b6a12` |
+| `var(--cl-button-neutral-solid-lit-icon)` | button neutral solid lit icon | `#68e4ad` | `#2b6a12` |
+| `var(--cl-button-neutral-outline-rest-surface)` | button neutral outline rest surface | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-neutral-outline-rest-edge)` | button neutral outline rest edge | `#d0e0c2` | `#2e4c3e` |
+| `var(--cl-button-neutral-outline-rest-label)` | button neutral outline rest label | `#11211a` | `#ecf4e2` |
+| `var(--cl-button-neutral-outline-rest-icon)` | button neutral outline rest icon | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-neutral-outline-rest-wave)` | button neutral outline rest wave | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-neutral-outline-rest-sheen)` | button neutral outline rest sheen | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-button-neutral-outline-lit-surface)` | button neutral outline lit surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-neutral-outline-lit-edge)` | button neutral outline lit edge | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-neutral-outline-lit-label)` | button neutral outline lit label | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-neutral-outline-lit-icon)` | button neutral outline lit icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-neutral-quiet-rest-surface)` | button neutral quiet rest surface | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-neutral-quiet-rest-edge)` | button neutral quiet rest edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-neutral-quiet-rest-label)` | button neutral quiet rest label | `#11211a` | `#ecf4e2` |
+| `var(--cl-button-neutral-quiet-rest-icon)` | button neutral quiet rest icon | `#4a5e50` | `#a3bfab` |
+| `var(--cl-button-neutral-quiet-rest-wave)` | button neutral quiet rest wave | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-neutral-quiet-rest-sheen)` | button neutral quiet rest sheen | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-button-neutral-quiet-lit-surface)` | button neutral quiet lit surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-neutral-quiet-lit-edge)` | button neutral quiet lit edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-neutral-quiet-lit-label)` | button neutral quiet lit label | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-neutral-quiet-lit-icon)` | button neutral quiet lit icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-accent-solid-rest-surface)` | button accent solid rest surface | `#11211a` | `#ccfc93` |
+| `var(--cl-button-accent-solid-rest-edge)` | button accent solid rest edge | `#11211a` | `#ccfc93` |
+| `var(--cl-button-accent-solid-rest-label)` | button accent solid rest label | `#ccfc93` | `#0e1d17` |
+| `var(--cl-button-accent-solid-rest-icon)` | button accent solid rest icon | `#ccfc93` | `#0e1d17` |
+| `var(--cl-button-accent-solid-rest-wave)` | button accent solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-button-accent-solid-rest-sheen)` | button accent solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
+| `var(--cl-button-accent-solid-lit-surface)` | button accent solid lit surface | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-button-accent-solid-lit-edge)` | button accent solid lit edge | `#2e4c3e` | `#ddf7be` |
+| `var(--cl-button-accent-solid-lit-label)` | button accent solid lit label | `#68e4ad` | `#2b6a12` |
+| `var(--cl-button-accent-solid-lit-icon)` | button accent solid lit icon | `#68e4ad` | `#2b6a12` |
+| `var(--cl-button-accent-outline-rest-surface)` | button accent outline rest surface | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-accent-outline-rest-edge)` | button accent outline rest edge | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-accent-outline-rest-label)` | button accent outline rest label | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-accent-outline-rest-icon)` | button accent outline rest icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-accent-outline-rest-wave)` | button accent outline rest wave | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-accent-outline-rest-sheen)` | button accent outline rest sheen | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-button-accent-outline-lit-surface)` | button accent outline lit surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-accent-outline-lit-edge)` | button accent outline lit edge | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-accent-outline-lit-label)` | button accent outline lit label | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-accent-outline-lit-icon)` | button accent outline lit icon | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-accent-quiet-rest-surface)` | button accent quiet rest surface | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-accent-quiet-rest-edge)` | button accent quiet rest edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-accent-quiet-rest-label)` | button accent quiet rest label | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-accent-quiet-rest-icon)` | button accent quiet rest icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-accent-quiet-rest-wave)` | button accent quiet rest wave | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-accent-quiet-rest-sheen)` | button accent quiet rest sheen | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-button-accent-quiet-lit-surface)` | button accent quiet lit surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-accent-quiet-lit-edge)` | button accent quiet lit edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-accent-quiet-lit-label)` | button accent quiet lit label | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-accent-quiet-lit-icon)` | button accent quiet lit icon | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-danger-solid-rest-surface)` | button danger solid rest surface | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-solid-rest-edge)` | button danger solid rest edge | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-solid-rest-label)` | button danger solid rest label | `#f8fcf2` | `#0e1d17` |
+| `var(--cl-button-danger-solid-rest-icon)` | button danger solid rest icon | `#f8fcf2` | `#0e1d17` |
+| `var(--cl-button-danger-solid-rest-wave)` | button danger solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-button-danger-solid-rest-sheen)` | button danger solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
+| `var(--cl-button-danger-solid-lit-surface)` | button danger solid lit surface | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-solid-lit-edge)` | button danger solid lit edge | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-solid-lit-label)` | button danger solid lit label | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-solid-lit-icon)` | button danger solid lit icon | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-outline-rest-surface)` | button danger outline rest surface | `#f8fcf2` | `#1a3128` |
+| `var(--cl-button-danger-outline-rest-edge)` | button danger outline rest edge | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-outline-rest-label)` | button danger outline rest label | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-outline-rest-icon)` | button danger outline rest icon | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-outline-rest-wave)` | button danger outline rest wave | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-outline-rest-sheen)` | button danger outline rest sheen | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-button-danger-outline-lit-surface)` | button danger outline lit surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-danger-outline-lit-edge)` | button danger outline lit edge | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-outline-lit-label)` | button danger outline lit label | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-outline-lit-icon)` | button danger outline lit icon | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-quiet-rest-surface)` | button danger quiet rest surface | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-danger-quiet-rest-edge)` | button danger quiet rest edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-danger-quiet-rest-label)` | button danger quiet rest label | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-quiet-rest-icon)` | button danger quiet rest icon | `#9c454c` | `#eb848d` |
+| `var(--cl-button-danger-quiet-rest-wave)` | button danger quiet rest wave | `#fce9eb` | `#2e1416` |
+| `var(--cl-button-danger-quiet-rest-sheen)` | button danger quiet rest sheen | `rgba(246, 255, 232, 0.55)` | `rgba(204, 252, 147, 0.14)` |
+| `var(--cl-button-danger-quiet-lit-surface)` | button danger quiet lit surface | `#e2eed6` | `#132620` |
+| `var(--cl-button-danger-quiet-lit-edge)` | button danger quiet lit edge | `rgba(0, 0, 0, 0)` | same |
+| `var(--cl-button-danger-quiet-lit-label)` | button danger quiet lit label | `#733238` | `#f4babf` |
+| `var(--cl-button-danger-quiet-lit-icon)` | button danger quiet lit icon | `#733238` | `#f4babf` |
+| `var(--cl-button-brand-solid-rest-surface)` | button brand solid rest surface | `#ccfc93` | same |
+| `var(--cl-button-brand-solid-rest-surface-end)` | button brand solid rest surface-end | `#68e4ad` | same |
+| `var(--cl-button-brand-solid-rest-edge)` | button brand solid rest edge | `#ccfc93` | same |
+| `var(--cl-button-brand-solid-rest-label)` | button brand solid rest label | `#11211a` | same |
+| `var(--cl-button-brand-solid-rest-icon)` | button brand solid rest icon | `#11211a` | same |
+| `var(--cl-button-brand-solid-rest-wave)` | button brand solid rest wave | `rgba(204, 252, 147, 0.26)` | `rgba(14, 29, 23, 0.22)` |
+| `var(--cl-button-brand-solid-rest-sheen)` | button brand solid rest sheen | `rgba(204, 252, 147, 0.16)` | `rgba(14, 29, 23, 0.1)` |
+| `var(--cl-button-brand-solid-lit-surface)` | button brand solid lit surface | `#68e4ad` | same |
+| `var(--cl-button-brand-solid-lit-surface-end)` | button brand solid lit surface-end | `#ccfc93` | same |
+| `var(--cl-button-brand-solid-lit-edge)` | button brand solid lit edge | `#68e4ad` | same |
+| `var(--cl-button-brand-solid-lit-label)` | button brand solid lit label | `#11211a` | same |
+| `var(--cl-button-brand-solid-lit-icon)` | button brand solid lit icon | `#11211a` | same |
+| `var(--cl-button-toggle-on-rest-surface)` | button toggle-on rest surface | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-toggle-on-rest-edge)` | button toggle-on rest edge | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-toggle-on-rest-label)` | button toggle-on rest label | `#11211a` | `#ecf4e2` |
+| `var(--cl-button-toggle-on-rest-icon)` | button toggle-on rest icon | `#2b6a12` | `#ccfc93` |
+| `var(--cl-button-toggle-on-lit-surface)` | button toggle-on lit surface | `#ddf7be` | `#2a4420` |
+| `var(--cl-button-toggle-on-lit-edge)` | button toggle-on lit edge | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-toggle-on-lit-label)` | button toggle-on lit label | `#1f4f0c` | `#ddf7be` |
+| `var(--cl-button-toggle-on-lit-icon)` | button toggle-on lit icon | `#1f4f0c` | `#ddf7be` |

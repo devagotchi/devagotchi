@@ -2,7 +2,8 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { ArrowRight, Bell, Check, Pencil, Rocket, Trash2, X } from "@lucide/svelte";
   import Button from "./Button.svelte";
-  import { meta } from "./Button.variants.ts";
+  import { variants } from "../../tokens/build/variants.ts";
+  import { meta, type ButtonEmphasis, type ButtonTone } from "./Button.variants.ts";
 
   const { Story } = defineMeta({
     title: "Primitives/Button",
@@ -10,8 +11,11 @@
     parameters: { docs: { description: { component: `${meta.summary} ${meta.use}` } } },
   });
 
-  const tones = Object.keys(meta.variants.tone.values) as Array<keyof typeof meta.variants.tone.values>;
-  const emphases = Object.keys(meta.variants.emphasis.values) as Array<keyof typeof meta.variants.emphasis.values>;
+  // Every variant its token data gives (tokens/component/button.tokens.json), each as tone and emphasis.
+  const every = variants.button.map((v) => {
+    const [tone, emphasis] = v.split("-") as [ButtonTone, ButtonEmphasis];
+    return { v, tone, emphasis };
+  });
   const said = meta.variants.interaction.values;
 </script>
 
@@ -21,13 +25,18 @@
 </script>
 
 <Story name="Every variant" asChild>
-  {#each emphases as emphasis (emphasis)}
-    <p class="row">
-      {#each tones as tone (tone)}
-        <Button {tone} {emphasis} icon={Check}>{tone} {emphasis}</Button>
-      {/each}
-    </p>
-  {/each}
+  <p class="row">
+    {#each every as { v, tone, emphasis } (v)}
+      <Button {tone} {emphasis} icon={Check}>{tone} {emphasis}</Button>
+    {/each}
+  </p>
+</Story>
+
+<Story name="Brand: a brand moment" asChild>
+  <p class="row">
+    <Button tone="brand" icon={Rocket}>Get started free</Button>
+    <Button tone="brand" icon={ArrowRight} iconAt="end">Sign in with a passkey</Button>
+  </p>
 </Story>
 
 <Story name="Tap: an ordinary action" asChild>

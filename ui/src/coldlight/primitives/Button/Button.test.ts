@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
+import { variants } from "../../tokens/build/variants.ts";
 import { expectVariantsStyled } from "../../testing/variants.ts";
 import source from "./Button.svelte?raw";
 import Button from "./Button.svelte";
@@ -70,7 +71,28 @@ describe("Button", () => {
     expect(button.querySelector('[data-layer="content"] .label')?.textContent).toBe("Save");
   });
 
+  it("wears its variant's colours from the token data, and a toggle's on state when on", async () => {
+    render(Button, { props: { children: label("Save"), tone: "accent", emphasis: "solid" } });
+    expect(screen.getByRole("button", { name: "Save" }).dataset.clButton).toBe("accent-solid");
+    render(Button, { props: { children: label("Pin"), pressed: true } });
+    expect(screen.getByRole("button", { name: "Pin" }).dataset.clButtonState).toBe("on");
+  });
+
+  it("is solid whenever it is the brand: its gradient is the brand moment", () => {
+    render(Button, { props: { children: label("Get started"), tone: "brand", emphasis: "quiet" } });
+    const button = screen.getByRole("button", { name: "Get started" });
+    expect(button.dataset.clButton).toBe("brand-solid");
+    expect(button.dataset.interaction).toBe("commit");
+  });
+
+  it("has colours as data for every tone and emphasis it offers, and none beside", () => {
+    const offered = Object.keys(meta.variants.tone.values).flatMap((tone) =>
+      tone === "brand" ? ["brand-solid"] : Object.keys(meta.variants.emphasis.values).map((emphasis) => `${tone}-${emphasis}`),
+    );
+    expect([...variants.button].sort()).toEqual(offered.sort());
+  });
+
   it("styles every variant it declares, and no other", () => {
-    expectVariantsStyled(meta, source);
+    expectVariantsStyled(meta, source, { axes: ["tone", "emphasis"], variants: variants.button });
   });
 });

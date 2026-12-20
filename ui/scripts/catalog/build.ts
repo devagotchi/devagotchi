@@ -107,10 +107,23 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
     ...typeSets.map((set) => `| \`${set.name}\` | ${cell(set.label)} | ${cell(set.about)} |`),
     "",
   );
-  for (const layer of ["semantic", "composite"] as const) {
-    out.push(`## ${layer === "semantic" ? "Tokens: roles" : "Tokens: composites"}`, "", "| Token | Use it for | Light | Dark |", "|---|---|---|---|");
+  const headings = { semantic: "Tokens: roles", composite: "Tokens: composites", component: "Tokens: component variants" } as const;
+  for (const layer of ["semantic", "composite", "component"] as const) {
+    out.push(`## ${headings[layer]}`, "");
+    if (layer === "component") {
+      out.push(
+        "A component's variants are data (components D8): `src/coldlight/tokens/component/<component>.tokens.json` gives each",
+        "variant's layers at rest and lit; the token build checks every label and icon on its surface and writes the",
+        "`[data-cl-<component>=\"<variant>\"]` block the component wears. Its variants, by name, are in",
+        "`src/coldlight/tokens/build/variants.ts`. A component reads its layers (`--surface`, `--label`, …), never these.",
+        "",
+      );
+    }
+    out.push("| Token | Use it for | Light | Dark |", "|---|---|---|---|");
     for (const token of list.filter((t) => t.layer === layer)) {
-      out.push(`| \`var(${token.css})\` | ${cell(token.description)} | \`${cell(token.value)}\` | ${token.dark ? `\`${cell(token.dark)}\`` : "same"} |`);
+      // A component token says what it is by its name: component, variant, state and layer.
+      const about = token.description || token.name.split(".").join(" ");
+      out.push(`| \`var(${token.css})\` | ${cell(about)} | \`${cell(token.value)}\` | ${token.dark ? `\`${cell(token.dark)}\`` : "same"} |`);
     }
     out.push("");
   }
