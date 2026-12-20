@@ -1,5 +1,10 @@
 use super::*;
-use std::time::Duration;
+use crate::agenticff::http::stream::{READ_TIMEOUT, RECHECK};
+
+/// How long a frame may take: the server's own worst case, a missed notification found by the
+/// next recheck and a history read up to its timeout, twice over for a loaded runner. A fixed
+/// 8 s, under that worst case, failed on CI's self-hosted runners (2026-12-20).
+const WITHIN: std::time::Duration = RECHECK.saturating_add(READ_TIMEOUT).saturating_mul(2);
 
 struct Stream {
     response: reqwest::Response,
@@ -22,7 +27,7 @@ impl Stream {
     }
 
     async fn frame(&mut self) -> Option<String> {
-        tokio::time::timeout(Duration::from_secs(8), async {
+        tokio::time::timeout(WITHIN, async {
             loop {
                 if let Some(end) = self.buffered.windows(2).position(|w| w == b"\n\n") {
                     let frame: Vec<_> = self.buffered.drain(..end + 2).collect();

@@ -34,9 +34,15 @@ async fn a_person_adds_a_machine_of_their_own_and_revokes_it() {
         .send()
         .await
         .unwrap();
-    assert_eq!(page.status(), StatusCode::OK);
-    assert_eq!(page.headers()[header::CACHE_CONTROL], "no-store");
+    let status = page.status();
+    let cache = page.headers().get(header::CACHE_CONTROL).cloned();
     let body = page.text().await.unwrap();
+    // It failed once in a full local run (2026-12-19) without saying why: say why next time.
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        cache.as_ref().and_then(|v| v.to_str().ok()),
+        Some("no-store")
+    );
     let code = body
         .split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
         .find(|word| word.starts_with("dvg-") && word.len() == 36)
