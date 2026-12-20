@@ -107,6 +107,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<settings::SettingsSave>()
                 .register::<settings::SettingsSaved>())
         }
+        "notify" => {
+            use devagotchi_hub::api::models::notify;
+            Ok(Registry::default()
+                .register::<notify::PushAnswer>()
+                .register::<notify::PushSubscribe>()
+                .register::<notify::PushTested>())
+        }
         "knowledge" => {
             use devagotchi_hub::api::models::knowledge;
             Ok(Registry::default().register::<knowledge::KnowledgeAnswer>())

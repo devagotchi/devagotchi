@@ -25,3 +25,5 @@ async fn push_subscriptions_are_kept_per_person_and_replaced_by_endpoint() {
     assert!(devices.push_for("acct-a").await.unwrap().is_empty());
     assert_eq!(devices.push_for("acct-b").await.unwrap().len(), 1);
 }
+
+mod http;

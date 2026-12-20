@@ -95,36 +95,52 @@ pub async fn subscribe(
     }
 }
 
-/// Check a phone's subscription and keep it for `account`: what `/push/subscribe` does for a
-/// signed-in person, and a workflow's link (`workflow.rs`) for the account its AI started it
-/// for. A workflow's phone step waiting on it wakes.
-pub(crate) async fn save(
+/// Why a phone's subscription was not kept.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NotKept {
+    /// The hub sends no notifications (no VAPID key, no push service).
+    NotSetUp,
+    /// The subscription is not one a browser makes: its keys or its address are wrong.
+    Bad,
+    /// The store did not answer.
+    Store,
+}
+
+impl NotKept {
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            NotKept::NotSetUp => "push_not_set_up",
+            NotKept::Bad => "bad_subscription",
+            NotKept::Store => "store",
+        }
+    }
+}
+
+/// Check a phone's subscription (its address, `p256dh` and `auth` keys) and keep it for
+/// `account`: what `/push/subscribe` and the typed `notify_push_subscribe` do for a signed-in
+/// person, and a workflow's link (`workflow.rs`) for the account its AI started it for. A
+/// workflow's phone step waiting on it wakes.
+pub(crate) async fn keep(
     state: &AppState,
     account: &str,
-    sub: &Subscription,
-) -> Result<(), Response> {
+    endpoint: &str,
+    p256dh: &str,
+    auth: &str,
+) -> Result<(), NotKept> {
     let Some(push) = state.hub.push.clone() else {
-        return Err(plain(StatusCode::NOT_FOUND, "push_not_set_up"));
+        return Err(NotKept::NotSetUp);
     };
-    let key_ok = URL_SAFE_NO_PAD
-        .decode(sub.keys.p256dh.trim_end_matches('='))
-        .is_ok_and(|k| k.len() == 65);
-    let auth_ok = URL_SAFE_NO_PAD
-        .decode(sub.keys.auth.trim_end_matches('='))
-        .is_ok_and(|a| a.len() == 16);
-    let endpoint_ok = sub.endpoint.len() <= 2048
-        && reqwest::Url::parse(&sub.endpoint).is_ok_and(|u| u.scheme() == "https" || cfg!(test));
+    let (p256dh, auth) = (p256dh.trim_end_matches('='), auth.trim_end_matches('='));
+    let key_ok = URL_SAFE_NO_PAD.decode(p256dh).is_ok_and(|k| k.len() == 65);
+    let auth_ok = URL_SAFE_NO_PAD.decode(auth).is_ok_and(|a| a.len() == 16);
+    let endpoint_ok = endpoint.len() <= 2048
+        && reqwest::Url::parse(endpoint).is_ok_and(|u| u.scheme() == "https" || cfg!(test));
     if !key_ok || !auth_ok || !endpoint_ok {
-        return Err(plain(StatusCode::BAD_REQUEST, "bad_subscription"));
+        return Err(NotKept::Bad);
     }
     match push
         .devices()
-        .add_push(
-            account,
-            &sub.endpoint,
-            sub.keys.p256dh.trim_end_matches('='),
-            sub.keys.auth.trim_end_matches('='),
-        )
+        .add_push(account, endpoint, p256dh, auth)
         .await
     {
         Ok(()) => {
@@ -133,8 +149,32 @@ pub(crate) async fn save(
             }
             Ok(())
         }
-        Err(_) => Err(plain(StatusCode::INTERNAL_SERVER_ERROR, "store")),
+        Err(_) => Err(NotKept::Store),
     }
+}
+
+/// [`keep`], refused as `/push/subscribe` refuses: `{"error": <code>}`.
+pub(crate) async fn save(
+    state: &AppState,
+    account: &str,
+    sub: &Subscription,
+) -> Result<(), Response> {
+    keep(
+        state,
+        account,
+        &sub.endpoint,
+        &sub.keys.p256dh,
+        &sub.keys.auth,
+    )
+    .await
+    .map_err(|why| {
+        let status = match why {
+            NotKept::NotSetUp => StatusCode::NOT_FOUND,
+            NotKept::Bad => StatusCode::BAD_REQUEST,
+            NotKept::Store => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        plain(status, why.code())
+    })
 }
 
 /// The phone notifier: the service worker, the manifest, the page script and

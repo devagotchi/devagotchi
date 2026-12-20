@@ -16,6 +16,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(crate::connections::http::routes())
         .merge(crate::providers::http::routes())
         .merge(crate::settings::http::routes())
+        .merge(crate::notify::http::routes())
         .merge(crate::input::http::routes())
         .merge(crate::feedback::http::routes())
         .merge(crate::events::http::routes())

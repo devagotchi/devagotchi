@@ -178,6 +178,68 @@ pub(crate) async fn pending(
 
 /// "Send me a test approval": a harmless approval on the person's first board, pushed to
 /// their own phones only.
+/// Why a test approval was not sent.
+#[derive(Debug, Clone)]
+pub(crate) enum NotTested {
+    /// The person's tenant waits to be let in (`tenancy/gate.rs`): it writes no board.
+    Waiting(devagotchi_contracts::BridgeError),
+    /// The hub sends no notifications.
+    NoPush,
+    /// The account decides approvals on no board.
+    NoBoard,
+    /// The account has no phone or browser the hub notifies.
+    NoPhone,
+    /// The account's boards could not be read.
+    Unavailable,
+    /// The board did not answer.
+    Unanswered,
+}
+
+/// Send `subject` a test approval: an approval on their first board that runs nothing, announced
+/// to their phones, so they see a notification arrive and their answer come back. How many phones
+/// it went to. What "Send me a test approval" does here and `notify_push_test` does for the app.
+pub(crate) async fn send_test(state: &AppState, subject: &Subject) -> Result<usize, NotTested> {
+    if let Some(refused) = state.hub.waiting_refusal(subject) {
+        return Err(NotTested::Waiting(refused));
+    }
+    let Some(push) = state.hub.push.clone() else {
+        return Err(NotTested::NoPush);
+    };
+    let (project, board) = state
+        .hub
+        .approval_boards(subject)
+        .map_err(|error| {
+            eprintln!("devagotchi hub: approval boards: {error}");
+            NotTested::Unavailable
+        })?
+        .into_iter()
+        .next()
+        .ok_or(NotTested::NoBoard)?;
+    let phones = push.phones_for(std::slice::from_ref(&subject.id)).await;
+    if phones == 0 {
+        return Err(NotTested::NoPhone);
+    }
+    let made = tokio::task::spawn_blocking(move || {
+        board.request_approval(
+            &Actor::agent(TEST_ASKER),
+            TEST_TITLE,
+            "Nothing runs. This checks that your phone gets the notification and that your answer comes back.",
+            "You tapped Send me a test approval.",
+            "Nothing to undo.",
+        )
+    })
+    .await
+    .unwrap_or_else(|_| Err(not_answered()));
+    let target = made.as_ref().map(|a| a.id.clone()).unwrap_or_default();
+    audited(state, subject, "approval_request", &project, &target, &made).await;
+    let approval = made.map_err(|_| NotTested::Unanswered)?;
+    state
+        .hub
+        .announce_approval_to(vec![subject.id.clone()], &project, &approval)
+        .await;
+    Ok(phones)
+}
+
 pub async fn test(State(state): State<AppState>, headers: HeaderMap) -> Response {
     if !same_origin(&headers, &state.hub.config) {
         return pages::message(
@@ -193,62 +255,19 @@ pub async fn test(State(state): State<AppState>, headers: HeaderMap) -> Response
         Who::Unavailable => return unavailable(),
         Who::NotSetUp => return not_set_up(),
     };
-    // A tenant waiting to be let in writes no board (`tenancy/gate.rs`).
-    if let Some(refused) = state.hub.waiting_refusal(&subject) {
-        return waiting_page(&refused);
-    }
-    let Some(push) = state.hub.push.clone() else {
-        return see_other("/approvals", &[]);
-    };
-    let boards = match state.hub.approval_boards(&subject) {
-        Ok(boards) => boards,
-        Err(error) => {
-            eprintln!("devagotchi hub: approval boards: {error}");
-            return unavailable();
-        }
-    };
-    let Some((project, board)) = boards.into_iter().next() else {
-        return pages::message(
+    match send_test(&state, &subject).await {
+        Ok(_) => see_other("/approvals?test=sent", &[]),
+        Err(NotTested::Waiting(refused)) => waiting_page(&refused),
+        Err(NotTested::NoPush) => see_other("/approvals", &[]),
+        Err(NotTested::NoPhone) => see_other("/approvals?test=no-phone", &[]),
+        Err(NotTested::NoBoard) => pages::message(
             StatusCode::FORBIDDEN,
             "Not yours to test",
             "This account has no board it decides approvals on.",
             Some(("/account", "Your account")),
-        );
-    };
-    let phones = push.phones_for(std::slice::from_ref(&subject.id)).await;
-    if phones == 0 {
-        return see_other("/approvals?test=no-phone", &[]);
-    }
-    let made = tokio::task::spawn_blocking(move || {
-        board.request_approval(
-            &Actor::agent(TEST_ASKER),
-            TEST_TITLE,
-            "Nothing runs. This checks that your phone gets the notification and that your answer comes back.",
-            "You tapped Send me a test approval.",
-            "Nothing to undo.",
-        )
-    })
-    .await
-    .unwrap_or_else(|_| Err(not_answered()));
-    let target = made.as_ref().map(|a| a.id.clone()).unwrap_or_default();
-    audited(
-        &state,
-        &subject,
-        "approval_request",
-        &project,
-        &target,
-        &made,
-    )
-    .await;
-    match made {
-        Ok(approval) => {
-            state
-                .hub
-                .announce_approval_to(vec![subject.id.clone()], &project, &approval)
-                .await;
-            see_other("/approvals?test=sent", &[])
-        }
-        _ => pages::message(
+        ),
+        Err(NotTested::Unavailable) => unavailable(),
+        Err(NotTested::Unanswered) => pages::message(
             StatusCode::INTERNAL_SERVER_ERROR,
             "Test not sent",
             "The board did not answer; nothing was sent.",
