@@ -260,20 +260,23 @@ hosts="${hosts,,}"
 if [[ -n "$hosts" ]]; then
   [[ "$hosts" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || die "--hosts $hosts is a domain name like example.com"
   [[ "$domain" == *".$hosts" ]] || die "--hosts $hosts: the app's name $domain is under it (app.$hosts)"
-  for part in auth mcp api; do
+  for part in auth mcp api ops; do
     [[ "$domain" != "$part.$hosts" ]] || die "--hosts $hosts: $part.$hosts is $part's, not the app's"
   done
   [[ -z "$rp_id" || "$rp_id" == "$hosts" ]] || die "--rp-id $rp_id: with --hosts, passkeys belong to $hosts"
   rp_id="$hosts"
-  hub_hosts="{\"site\":\"$hosts\",\"auth\":\"auth.$hosts\",\"mcp\":\"mcp.$hosts\",\"api\":\"api.$hosts\"}"
-  caddy_sites="$hosts, www.$hosts, $domain, auth.$hosts, mcp.$hosts, api.$hosts"
+  # The operations panel on ops. (docs/platform.md, "The addresses"): Cloud Admin there alone.
+  hub_hosts="{\"site\":\"$hosts\",\"auth\":\"auth.$hosts\",\"mcp\":\"mcp.$hosts\",\"api\":\"api.$hosts\",\"ops\":\"ops.$hosts\"}"
+  caddy_sites="$hosts, www.$hosts, $domain, auth.$hosts, mcp.$hosts, api.$hosts, ops.$hosts"
   mcp_url="https://mcp.$hosts/mcp"
   auth_url="https://auth.$hosts"
+  ops_url="https://ops.$hosts"
 else
   hub_hosts=null
   caddy_sites="$domain"
   mcp_url="$public_url/mcp"
   auth_url="$public_url"
+  ops_url="$public_url"
 fi
 rp_id="${rp_id:-$domain}"
 [[ -z "$tenancy" || "$tenancy" == single || "$tenancy" == multi ]] || die "--tenancy is single or multi"
@@ -564,7 +567,7 @@ fi
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"
 printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,\nand nothing in its first day. Read each report on %s/admin/telemetry; docs/telemetry.md says what is in it.\n' "$public_url"
 if [[ "$tenancy" == multi ]]; then
-  printf '\nA hosted service, run by whoever claims it (the link below): Cloud Admin is in their menu. Each customer gets an account when they sign up or their AI connects to %s.\n' "$mcp_url"
+  printf '\nA hosted service, run by whoever claims it (the link below). Its operations panel (Cloud Admin): %s/cloud. Each customer gets an account when they sign up or their AI connects to %s.\n' "$ops_url" "$mcp_url"
   [[ -z "$operators" ]] || printf '%s run it too, once they sign in with that address verified.\n' "$operators"
 fi
 # The hub asks for its founder's claim until someone makes it (ai-operated-deployment, "First

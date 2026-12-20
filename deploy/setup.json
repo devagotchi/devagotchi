@@ -34,7 +34,7 @@
       "id": "dns_records",
       "class": "derived",
       "from": ["domain", "server"],
-      "records": ["{domain}", "app.{domain}", "auth.{domain}", "mcp.{domain}", "api.{domain}"],
+      "records": ["{domain}", "app.{domain}", "auth.{domain}", "mcp.{domain}", "api.{domain}", "ops.{domain}"],
       "type": "A",
       "proxied": false
     },

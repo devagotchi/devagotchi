@@ -9,6 +9,8 @@ use serde_json::{Value, json};
 use crate::identity::accounts::oauth::s256;
 use crate::tenancy::tests::hosted::{Hosted, hosted_with, query_param, set_cookie};
 
+mod ops;
+
 /// A hosted hub whose app is `app.example.localhost`, with the site, sign-in, MCP and the API
 /// on their own hosts; requests reach it on loopback and name their host.
 async fn hub() -> Option<(Hosted, String)> {

@@ -34,6 +34,10 @@ pub struct HostsConfig {
     pub mcp: String,
     /// The public API (the app answers `/api` too, for its own pages).
     pub api: String,
+    /// The operations panel: Cloud Admin, the hub's settings and the operator page, apart from
+    /// the customers' app (docs/platform.md, "The addresses"). Without it they stay on the app.
+    #[serde(default)]
+    pub ops: Option<String>,
 }
 
 impl HostsConfig {
@@ -42,13 +46,16 @@ impl HostsConfig {
     pub(super) fn check(&self, public_url: &str) -> Result<(), String> {
         let app = url_host(public_url)
             .ok_or_else(|| format!("hosts: public_url {public_url:?} names no host"))?;
-        let named = [
+        let mut named = vec![
             ("site", self.site.as_str()),
             ("auth", self.auth.as_str()),
             ("mcp", self.mcp.as_str()),
             ("api", self.api.as_str()),
         ];
-        for (role, host) in named {
+        if let Some(ops) = &self.ops {
+            named.push(("ops", ops.as_str()));
+        }
+        for &(role, host) in &named {
             let plain = normalize(host).is_some_and(|normal| normal == host)
                 && host.contains('.')
                 && !host.contains(':')

@@ -31,7 +31,7 @@ program can follow; this file and that one say the same thing.
 | `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 80 and 443 open. |
 | `ssh_user` | ask | "Which user do I sign in to it as over SSH?" |
 | `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
-| `dns_records` | derived | From `domain` and `server`: A records for `domain`, `app.`, `auth.`, `mcp.` and `api.` under it, pointing at `server`, DNS only (not proxied). Show them; the operator adds them where the domain's DNS is answered, or connects that provider later in Cloud Admin → Settings → Providers. |
+| `dns_records` | derived | From `domain` and `server`: A records for `domain`, `app.`, `auth.`, `mcp.`, `api.` and `ops.` (the operations panel) under it, pointing at `server`, DNS only (not proxied). Show them; the operator adds them where the domain's DNS is answered, or connects that provider later in Cloud Admin → Settings → Providers. |
 | `claim_url` | exposed | Printed by the installer. Hand it to the operator. |
 | `owner_account` | page | The operator's own passkey, or email and password, made on the claim page. Never ask for either. |
 

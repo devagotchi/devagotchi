@@ -32,6 +32,9 @@ pub enum Part {
     Auth,
     Mcp,
     Api,
+    /// The operations panel (`hosts.ops`): Cloud Admin and the operator's pages, apart from the
+    /// customers' app. A hub without that host answers them on the app.
+    Ops,
 }
 
 /// The site's pages: what people and search engines read before they sign in.
@@ -60,6 +63,8 @@ const AUTH: [&str; 9] = [
     "/.well-known/openid-configuration",
 ];
 
+/// The operations panel's pages: Cloud Admin, the hub's settings, the operator page.
+const OPS: [&str; 3] = ["/cloud", "/admin", "/operator"];
 /// The MCP endpoint and the metadata that names who issues its tokens.
 const MCP: [&str; 2] = ["/mcp", "/.well-known/oauth-protected-resource"];
 
@@ -99,6 +104,9 @@ pub fn home(path: &str) -> Option<Part> {
     if under(path, "/api") {
         return Some(Part::Api);
     }
+    if OPS.iter().any(|root| under(path, root)) {
+        return Some(Part::Ops);
+    }
     // A file at the top (`/favicon.svg`, `/icon-192.png`): the UI build's, on every host.
     // `/add.ps1` is the machine installer, the app's.
     if path != "/add.ps1" && path.rfind('/') == Some(0) && path.contains('.') {
@@ -114,15 +122,16 @@ pub fn answers(at: Part, path: &str) -> Option<Part> {
         // The site's landing and the app's start answer on their own hosts (who lands where
         // is commercial-launch 1.4); sign-in, MCP and the API have no page of their own there.
         return match at {
-            Part::Site | Part::App => None,
+            Part::Site | Part::App | Part::Ops => None,
             Part::Auth | Part::Mcp | Part::Api => Some(Part::Site),
         };
     }
     match home(path) {
         None => None,
         Some(part) if part == at => None,
-        // The app's pages and the approval screen on auth call the API on their own origin.
-        Some(Part::Api) if matches!(at, Part::App | Part::Auth) => None,
+        // The app's pages, the approval screen on auth and the panel's pages call the API on
+        // their own origin.
+        Some(Part::Api) if matches!(at, Part::App | Part::Auth | Part::Ops) => None,
         Some(part) => Some(part),
     }
 }
@@ -142,6 +151,8 @@ fn part_of(hosts: &HostsConfig, app: &str, host: &str) -> Option<(Part, bool)> {
         Some((Part::Mcp, false))
     } else if host == hosts.api {
         Some((Part::Api, false))
+    } else if hosts.ops.as_deref() == Some(host) {
+        Some((Part::Ops, false))
     } else {
         None
     }
@@ -154,6 +165,7 @@ fn host_of(hosts: &HostsConfig, app: &str, part: Part) -> String {
         Part::Auth => hosts.auth.clone(),
         Part::Mcp => hosts.mcp.clone(),
         Part::Api => hosts.api.clone(),
+        Part::Ops => hosts.ops.clone().unwrap_or_else(|| app.to_string()),
     }
 }
 
@@ -193,11 +205,21 @@ pub async fn split(State(state): State<AppState>, mut request: Request, next: Ne
         return next.run(request).await;
     };
     let path = request.uri().path();
+    // The operations panel opens on Cloud Admin.
+    if at == Part::Ops && path == "/" {
+        let cloud = HeaderValue::from_static(crate::web::ui_build::CLOUD_PATH);
+        return (StatusCode::SEE_OTHER, [(header::LOCATION, cloud)]).into_response();
+    }
     let to = if www {
         Some(answers(Part::Site, path).unwrap_or(Part::Site))
     } else {
         answers(at, path)
     };
+    // Without a panel host of its own, the panel's pages are the app's.
+    let to = to.and_then(|part| match (part, &hosts.ops) {
+        (Part::Ops, None) => (at != Part::App).then_some(Part::App),
+        _ => Some(part),
+    });
     let Some(to) = to else {
         request.extensions_mut().insert(at);
         return next.run(request).await;
@@ -250,7 +272,9 @@ mod tests {
             ("/.well-known/oauth-protected-resource/mcp", Some(Part::Mcp)),
             ("/api/v1/identity/session", Some(Part::Api)),
             ("/home", Some(Part::App)),
-            ("/cloud/customers/accounts", Some(Part::App)),
+            ("/cloud/customers/accounts", Some(Part::Ops)),
+            ("/admin", Some(Part::Ops)),
+            ("/operator", Some(Part::Ops)),
             ("/machines/add", Some(Part::App)),
             ("/join/abc", Some(Part::App)),
             ("/add.ps1", Some(Part::App)),
@@ -298,8 +322,23 @@ mod tests {
         assert_eq!(answers(Part::Auth, "/"), Some(Part::Site));
         assert_eq!(answers(Part::Mcp, "/"), Some(Part::Site));
         assert_eq!(answers(Part::Api, "/"), Some(Part::Site));
+        // The panel: Cloud Admin and the operator's pages there alone, its pages calling the API
+        // on its own origin, the customers' paths sent back to the app.
+        assert_eq!(answers(Part::App, "/cloud"), Some(Part::Ops));
+        assert_eq!(answers(Part::Ops, "/cloud/customers/accounts"), None);
+        assert_eq!(answers(Part::Ops, "/admin"), None);
+        assert_eq!(answers(Part::Ops, "/api/v1/tenancy/console"), None);
+        assert_eq!(answers(Part::Ops, "/home"), Some(Part::App));
+        assert_eq!(answers(Part::Ops, "/"), None);
         // Shared files everywhere.
-        for at in [Part::Site, Part::App, Part::Auth, Part::Mcp, Part::Api] {
+        for at in [
+            Part::Site,
+            Part::App,
+            Part::Auth,
+            Part::Mcp,
+            Part::Api,
+            Part::Ops,
+        ] {
             assert_eq!(answers(at, "/_app/immutable/entry/start.js"), None);
             assert_eq!(answers(at, "/healthz"), None);
         }
