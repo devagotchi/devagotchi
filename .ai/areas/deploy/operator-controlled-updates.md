@@ -69,7 +69,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 
 | Id | Milestone | Depends on | Evidence that closes it | State |
 |---|---|---|---|---|
-| U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | built; its evidence waits on CI's `hub (deploy scripts)` |
+| U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | built; proven on the real stack 2026-12-21 (CI `hub (deploy scripts)` on 4ea311f7, every check) |
 | U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | built 2026-12-21 (`engine/hub/src/updates/`: `service.rs`, `store.rs`, routes in `http.rs`, alerts in `/healthz` and pushed; its tests in `updates/tests/`); the end-to-end proof waits on U1 and U6 |
 | U3 | Cloud Admin › Settings › Updates: the channel (Select), pause (Switch), Update now, Roll back (a confirm that names the version it returns to), Back up now, the running version and what changed, the history as a timeline, the backups; "managed elsewhere" and "the updater has not run since" states | U2 | the page's stories and tests for each state; seen at 390 px and on a computer | built 2026-12-21; seen at 390 px and on a computer: pending |
 | U4 | The commercial edition's release channel: a tag `vX.Y.Z` on `devagotchi/devagotchi-cloud` builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | built 2026-12-21 in devagotchi-cloud cb01d8a (its main path ran green); a real tag: pending |
@@ -135,6 +135,14 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   again). Run here: `bash -n`, `shellcheck -S warning` (clean), the harness (32 checks, all
   pass). Not run: `tests/deploy_scripts.sh` (CI); the certificate check against a real Caddy and
   ACME (the test stack's edge is external).
+
+- 2026-12-21: U1 proven. CI's real-stack test (`tests/deploy_scripts.sh`, as root, on 4ea311f7)
+  passed every check: install, control/ and status.json, the upgrade from a stack installed before
+  it, each wish (pause, channel, update now, roll back, back up now, the tag channel, one that does
+  not read), backup and restore, and ops. added to a stack installed before it. On the way it found
+  and fixed three: an install re-run left the hub and Caddy on their old config (cdbad5f6); the
+  test shared a project name with other jobs' leftover volumes (bf1e35a9); a backup from a folder
+  with no stack backed up whichever stack compose found by name (4ea311f7).
 
 ## Decision log
 
