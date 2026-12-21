@@ -526,7 +526,16 @@ say "starting ${services[*]} in $dir"
 # ClickHouse is the statistics: started, never waited for. The boards work without it.
 (cd "$dir" && docker compose up -d --pull missing clickhouse) \
   || say "ClickHouse did not start; the hub's events wait in Postgres: cd $dir && docker compose logs clickhouse"
+rerun=false
+[[ -n "$(cd "$dir" && docker compose ps -q hub 2>/dev/null)" ]] && rerun=true
 (cd "$dir" && docker compose up -d --pull missing --wait --wait-timeout 180 "${services[@]}")
+# A re-run's .env reaches the hub and Caddy only when they are made again: their configs come
+# from it through compose's `configs`, which a running container keeps (update.sh's
+# up_recreated does the same when it mends the hosts). Postgres is left running.
+if $rerun; then
+  say "making ${services[*]:1} again from this run's .env"
+  (cd "$dir" && docker compose up -d --wait --wait-timeout 180 --force-recreate --no-deps "${services[@]:1}")
+fi
 # The channel the operator picked in Cloud Admin is in the wish, and update.sh follows it.
 if $image_flag && [[ -f "$dir/control/wish.json" ]] && grep -q '"channel"' "$dir/control/wish.json"; then
   say "the channel picked in Cloud Admin › Settings › Updates (control/wish.json) wins over --channel, --tag and --track: change it there"
