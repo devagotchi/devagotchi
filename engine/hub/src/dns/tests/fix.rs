@@ -52,10 +52,9 @@ async fn a_fix_creates_what_is_missing_updates_what_points_elsewhere_and_leaves_
         .collect();
     assert_eq!(left, ["app.example.localhost", "mcp.example.localhost"]);
     assert!(
-        answer["left"][0]["why"]
-            .as_str()
-            .unwrap()
-            .contains("replace app.example.localhost"),
+        answer["left"][0]["why"].as_str().unwrap().contains(
+            "replacing it moves app.example.localhost to this server, and was not chosen"
+        ),
         "{answer}"
     );
 

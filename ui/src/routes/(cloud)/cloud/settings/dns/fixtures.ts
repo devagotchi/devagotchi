@@ -279,11 +279,11 @@ export const fixedLeft: DnsFixed = {
   left: [
     {
       host: "app.example.com",
-      why: "It is a CNAME to preview.example.net, proxied. Replacing that is asked for by naming the host: replace app.example.com.",
+      why: "It is a CNAME to preview.example.net, proxied. It was left as it is: replacing it moves app.example.com to this server, and was not chosen.",
     },
     {
       host: "mcp.example.com",
-      why: `Its A record ${IPV4} is proxied, so the provider's edge answers in place of this server. Replacing that is asked for by naming the host: replace mcp.example.com.`,
+      why: `Its A record ${IPV4} is proxied, so the provider's edge answers in place of this server. It was left as it is: replacing it moves mcp.example.com to this server, and was not chosen.`,
     },
   ],
   answer: read(

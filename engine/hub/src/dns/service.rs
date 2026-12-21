@@ -404,7 +404,7 @@ pub(crate) async fn fix(
             left.push(DnsLeft {
                 host: host.host.clone(),
                 why: format!(
-                    "{} Replacing that is asked for by naming the host: replace {}.",
+                    "{} It was left as it is: replacing it moves {} to this server, and was not chosen.",
                     judged.why.as_deref().unwrap_or_default(),
                     host.host
                 ),

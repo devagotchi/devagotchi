@@ -31,7 +31,11 @@ no_stack_here() {
 locate_state() {
   pg=$(docker compose ps -q postgres)
   project=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$pg")
-  volume=$(docker volume ls -q --filter "label=com.docker.compose.project=$project" --filter "label=com.docker.compose.volume=hub-state")
+  # By the project's label alone, then its hub-state among them: two label filters are either
+  # one or the other to Docker, which would name every stack's hub-state on a host with two.
+  volume=$(docker volume ls --filter "label=com.docker.compose.project=$project" \
+    --format '{{.Name}} {{.Label "com.docker.compose.volume"}}' | awk '$2 == "hub-state" { print $1 }')
+  [[ "$volume" != *$'\n'* ]] || { echo "devagotchi-hub-backup: more than one hub-state volume for project $project" >&2; exit 1; }
   [[ -n "$volume" ]] || { echo "devagotchi-hub-backup: no hub-state volume for project $project" >&2; exit 1; }
   image=$(docker inspect --format '{{.Image}}' "$pg")
 }
