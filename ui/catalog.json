@@ -456,6 +456,55 @@
       "path": "src/coldlight/primitives/Diff/"
     },
     {
+      "name": "Disclosure",
+      "level": "primitive",
+      "summary": "A line that opens to show more beneath it, and closes again: detail kept one step away.",
+      "use": "Technical or long detail a person may want but does not need to finish the task (ui.md U14): a ticket's full history, the raw answer behind a summary, advanced settings. The line says what is inside and how much.",
+      "avoid": "Content every person must read: put it on the page. Switching between views of the same thing: use Tabs. A few lines beside a control: use Popover or Tooltip.",
+      "variants": {
+        "surface": {
+          "description": "What it sits on.",
+          "default": "plain",
+          "values": {
+            "plain": "No edge of its own: inside a card or a panel.",
+            "edged": "Its own hairline edge and surface: straight on the page."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What opening it shows (What happened), as the line's words."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "description": "How much is inside, after the label (24 events)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Whether it is open. Bindable; closed unless given."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": true,
+          "description": "What it shows when open."
+        },
+        {
+          "name": "surface",
+          "type": "'plain' | 'edged'",
+          "description": "See the surface variants."
+        }
+      ],
+      "a11y": "A native <details> and <summary>: the line is a button that a keyboard reaches with Tab and opens with Enter or Space, and a screen reader says whether it is open. The line is at least 48 dp tall. The chevron is hidden from screen readers and turns from right to down as it opens; nothing moves under reduced motion.",
+      "example": "<Disclosure label=\"What happened\" detail=\"24 events\">…</Disclosure>",
+      "path": "src/coldlight/primitives/Disclosure/"
+    },
+    {
       "name": "Donut",
       "level": "primitive",
       "summary": "The parts of one whole as a ring, its total in the middle and every part named in the legend.",
@@ -577,6 +626,50 @@
       "a11y": "A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.",
       "example": "<Field label=\"Email\" type=\"email\" autocomplete=\"email\" hint=\"We send the sign-in link here.\" bind:value={email} />",
       "path": "src/coldlight/primitives/Field/"
+    },
+    {
+      "name": "Heartbeat",
+      "level": "primitive",
+      "summary": "Who holds a piece of work and whether they are still heard from: a mark that beats while they answer, their name, and how long ago they last did.",
+      "use": "Beside a ticket, a job or a session that an agent or a person holds, as the hub reports it: whether its lease still holds and when the holder was last heard from. The words say it; the mark shows it at a glance.",
+      "avoid": "A machine or a service being online (use Pulse). A state with nobody holding it (use Badge). Anything the person must act on (use Notice).",
+      "variants": {
+        "state": {
+          "description": "How the hub last heard from the holder. The words say it too; the mark is never the only sign.",
+          "default": "live",
+          "values": {
+            "live": "Answering: its lease holds. A filled mint mark with a ring that beats out from it.",
+            "silent": "Holding it, not heard from yet: a still, hollow mark.",
+            "lapsed": "Stopped answering: its lease lapsed and the work goes back to be picked up. A still coral mark, and the words in coral."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "who",
+          "type": "string",
+          "required": true,
+          "description": "Who holds it, as the hub names them (claude, codex, a person)."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "description": "When it was last heard from, in words (last heartbeat 12 s ago, stopped answering 3 min ago)."
+        },
+        {
+          "name": "datetime",
+          "type": "string",
+          "description": "That moment as an ISO 8601 time: the detail becomes a <time> carrying it."
+        },
+        {
+          "name": "state",
+          "type": "'live' | 'silent' | 'lapsed'",
+          "description": "See the state variants."
+        }
+      ],
+      "a11y": "Plain inline text, read in its place: the name, then the detail. The mark is hidden from screen readers, so the words carry the state; a lapsed holder's words also change colour, never colour alone. It takes no focus. Under reduced motion every duration is 0, so the ring does not beat.",
+      "example": "<Heartbeat who=\"claude\" detail=\"last heartbeat 12 s ago\" />",
+      "path": "src/coldlight/primitives/Heartbeat/"
     },
     {
       "name": "Icon",

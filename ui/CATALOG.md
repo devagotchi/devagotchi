@@ -258,6 +258,33 @@ Two versions of a text, line by line: what a change keeps, removes (red) and add
 
 **Accessibility:** A list of lines labelled by `label`. Each added or removed line starts with its word, read aloud and hidden on screen; the + and − markers and the colours repeat it for sighted readers, so colour is never the only signal. A scrolling diff can be reached and scrolled with the keyboard.
 
+#### Disclosure
+
+A line that opens to show more beneath it, and closes again: detail kept one step away. [src/coldlight/primitives/Disclosure/](src/coldlight/primitives/Disclosure/)
+
+**Use:** Technical or long detail a person may want but does not need to finish the task (ui.md U14): a ticket's full history, the raw answer behind a summary, advanced settings. The line says what is inside and how much.
+
+**Instead:** Content every person must read: put it on the page. Switching between views of the same thing: use Tabs. A few lines beside a control: use Popover or Tooltip.
+
+```svelte
+<Disclosure label="What happened" detail="24 events">…</Disclosure>
+```
+
+**surface** (default `plain`): What it sits on.
+
+- `plain`: No edge of its own: inside a card or a panel.
+- `edged`: Its own hairline edge and surface: straight on the page.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What opening it shows (What happened), as the line's words. |
+| `detail` | `string` | How much is inside, after the label (24 events). |
+| `open` | `boolean` | Whether it is open. Bindable; closed unless given. |
+| `children` (required) | `Snippet` | What it shows when open. |
+| `surface` | `'plain' \| 'edged'` | See the surface variants. |
+
+**Accessibility:** A native <details> and <summary>: the line is a button that a keyboard reaches with Tab and opens with Enter or Space, and a screen reader says whether it is open. The line is at least 48 dp tall. The chevron is hidden from screen readers and turns from right to down as it opens; nothing moves under reduced motion.
+
 #### Donut
 
 The parts of one whole as a ring, its total in the middle and every part named in the legend. [src/coldlight/primitives/Donut/](src/coldlight/primitives/Donut/)
@@ -316,6 +343,33 @@ A labelled text input, or a labelled text area when it takes more than one line.
 | `autocomplete` | `string` | What the browser may fill in: email, username, current-password, off. |
 
 **Accessibility:** A native <input> or <textarea> with a <label> bound to it, so the label is its accessible name and clicking the label focuses it. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.
+
+#### Heartbeat
+
+Who holds a piece of work and whether they are still heard from: a mark that beats while they answer, their name, and how long ago they last did. [src/coldlight/primitives/Heartbeat/](src/coldlight/primitives/Heartbeat/)
+
+**Use:** Beside a ticket, a job or a session that an agent or a person holds, as the hub reports it: whether its lease still holds and when the holder was last heard from. The words say it; the mark shows it at a glance.
+
+**Instead:** A machine or a service being online (use Pulse). A state with nobody holding it (use Badge). Anything the person must act on (use Notice).
+
+```svelte
+<Heartbeat who="claude" detail="last heartbeat 12 s ago" />
+```
+
+**state** (default `live`): How the hub last heard from the holder. The words say it too; the mark is never the only sign.
+
+- `live`: Answering: its lease holds. A filled mint mark with a ring that beats out from it.
+- `silent`: Holding it, not heard from yet: a still, hollow mark.
+- `lapsed`: Stopped answering: its lease lapsed and the work goes back to be picked up. A still coral mark, and the words in coral.
+
+| Prop | Type | |
+|---|---|---|
+| `who` (required) | `string` | Who holds it, as the hub names them (claude, codex, a person). |
+| `detail` | `string` | When it was last heard from, in words (last heartbeat 12 s ago, stopped answering 3 min ago). |
+| `datetime` | `string` | That moment as an ISO 8601 time: the detail becomes a <time> carrying it. |
+| `state` | `'live' \| 'silent' \| 'lapsed'` | See the state variants. |
+
+**Accessibility:** Plain inline text, read in its place: the name, then the detail. The mark is hidden from screen readers, so the words carry the state; a lapsed holder's words also change colour, never colour alone. It takes no focus. Under reduced motion every duration is 0, so the ring does not beat.
 
 #### Icon
 
