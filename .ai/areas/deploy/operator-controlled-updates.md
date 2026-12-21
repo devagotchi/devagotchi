@@ -96,6 +96,13 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   Every minute it reads the report: a rollback, failed update or failed backup that is the newest
   stands in `/healthz`'s `operator_alerts` (reported, not counted) and is pushed once to the owner
   and `service:manage` holders, remembered in `<state>/updates-alerted.json` across restarts.
+- 2026-12-21: an update brings the handshake to servers installed before it (devagotchi.com)
+  with no `install.sh` re-run: `update.sh` mends `control/`, installs `jq` and writes the path
+  unit itself (one definition, which `install.sh` now calls). `tests/deploy_scripts.sh` runs
+  that upgrade on the real stack behind stand-ins (a root-owned `control/`, no jq on PATH, a
+  systemd directory of its own) and refuses a linked `control/`; the harness adds a missing
+  folder, a file for one, and a failed `apt-get`. Run here: `bash -n`, `shellcheck -S warning`
+  (clean), the harness (all pass). Not run: `tests/deploy_scripts.sh` (CI); a real systemd.
 
 ## Decision log
 
@@ -106,9 +113,13 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   following a link, writes `status.json` as a new file it gives the hub's user and renames into
   place, and keeps its own records (the answered nonces, the history, the backups) where only
   root writes. A wish written while a run goes on starts one more run when it ends.
-- 2026-12-21: `update.sh` needs `jq` for the handshake (`install.sh` installs it). Without it the
-  updates go on as before and the screen says the updater has not run; it does not install
-  packages itself.
+- 2026-12-21: `update.sh` needs `jq` for the handshake. Existing servers (devagotchi.com) get
+  everything from the update itself, with no `install.sh` re-run: each run, before any
+  container starts, makes or mends `control/` (65532, 0700; a link or a file is refused),
+  installs `jq` with `apt-get` when it is missing (a failure retried after an hour), and writes
+  and enables `devagotchi-hub-update.path` when the timer's service for this stack is there
+  and it is not. `update.sh` holds the one definition of the folder and the unit;
+  `install.sh` calls it. Without the folder or `jq` the updates go on as before.
 
 ## Outcome
 

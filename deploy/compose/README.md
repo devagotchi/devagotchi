@@ -238,9 +238,12 @@ updater share one folder and nothing else: `control/` beside `.env`, owned by th
 - A pause holds the image that runs, and an Update now waits for it to end; Roll back and Back
   up now still run. Rolling back to an image from before this screen brings back its deploy
   files, so the screen waits for the next newer image.
-- `update.sh` reads and writes these with `jq`, which `install.sh` installs. On a host installed
-  before this, run `install.sh` once more (it keeps everything, and adds `jq`, the folder and the
-  path unit); until then updates go on as before and the screen says the updater has not run.
+- `update.sh` reads and writes these with `jq`, which `install.sh` installs. A host installed
+  before this needs nothing run by hand: the first `update.sh` an update brings makes or mends
+  `control/` (refusing one that is a link), installs `jq` with `apt-get` when it is missing (a
+  failure is tried again an hour later), and writes and enables the path unit beside the
+  timer's service. Without the folder or `jq`, updates go on as before and the screen says the
+  updater has not run.
 
 The handshake, field by field: `.ai/areas/deploy/operator-controlled-updates.md`.
 

@@ -22,8 +22,9 @@
 # reads it at the start of a run and writes status.json at the end of every run: what runs,
 # what a roll back would return to, the channel's newest image and the commits between them
 # (GitHub's compare), each update and rollback with its reason, and each backup (backup.sh
-# records them). Both need jq, which
-# install.sh installs; without it the updates go on as before and the screen hears nothing.
+# records them). Both need jq, which install.sh installs. A host install.sh set up before any
+# of this gets the folder, jq and the path unit from the first run an update brings (below);
+# without the folder or jq the updates go on as before, and the screen hears nothing.
 set -euo pipefail
 log() { printf 'devagotchi-hub-update: %s\n' "$*"; }
 warn() { log "$@" >&2; }
@@ -334,6 +335,70 @@ write_status() {
   publish "$out" status.json
 }
 
+# ---- What the handshake needs on the host, made by install.sh and, on a host install.sh set
+# up before it, by the first run of this script an update brings (with the compose.yaml that
+# mounts the folder). install.sh calls these too: one definition of each.
+
+# The control folder ($control), the hub's user's alone: made when missing, given back to uid
+# 65532 with mode 0700 when it is not (Docker makes a missing one root's). Never through a
+# link: a `control` that is a link, or not a directory, is refused.
+ensure_control() {
+  local was
+  if [[ -L "$control" ]]; then log "$control is a link, refused: the hub's folder is a directory here"; return 1; fi
+  if [[ -e "$control" && ! -d "$control" ]]; then log "$control is not a directory, refused"; return 1; fi
+  if [[ ! -e "$control" ]]; then
+    if ! install -d -o 65532 -g 65532 -m 0700 "$control"; then log "could not make $control"; return 1; fi
+    log "made $control, the hub's user's (uid 65532, 0700)"
+    return 0
+  fi
+  was=$(stat -c '%u:%g %a' "$control")
+  if [[ "$was" != "65532:65532 700" ]]; then
+    if ! { chown -h 65532:65532 "$control" && chmod 0700 "$control"; }; then log "could not give $control to the hub's user"; return 1; fi
+    log "gave $control to the hub's user, 0700 (it was $was)"
+  fi
+}
+
+# jq, which the handshake reads and writes with: installed when it is missing and apt-get is
+# here. One that fails is not tried again for an hour; the updates go on meanwhile, as before.
+ensure_jq() {
+  local failed="$state/jq-install-failed"
+  if command -v jq >/dev/null 2>&1; then return 0; fi
+  if ! command -v apt-get >/dev/null 2>&1; then return 1; fi
+  if [[ -n "$(find "$failed" -mmin -60 2>/dev/null)" ]]; then return 1; fi
+  log "jq is missing: installing it (apt-get install jq)"
+  if DEBIAN_FRONTEND=noninteractive apt-get install -y jq >&2 \
+      || { DEBIAN_FRONTEND=noninteractive apt-get update -q >&2 && DEBIAN_FRONTEND=noninteractive apt-get install -y jq >&2; }; then
+    if command -v jq >/dev/null 2>&1; then rm -f "$failed"; log "installed jq"; return 0; fi
+  fi
+  touch "$failed"
+  log "could not install jq; the updates go on without Cloud Admin's Updates screen, and it is tried again in an hour"
+  return 1
+}
+
+# The path unit that starts the updater as soon as the operator asks: it watches the stack in
+# directory $1's control/wish.json and starts the timer's service.
+systemd_dir="${DEVAGOTCHI_SYSTEMD_DIR:-/etc/systemd/system}"
+path_unit() {
+  printf '%s\n' "[Unit]" \
+    "Description=Run the Devagotchi hub's updater when the operator asks (Cloud Admin, Settings, Updates)" \
+    "[Path]" "PathChanged=$1/control/wish.json" "Unit=devagotchi-hub-update.service" \
+    "[Install]" "WantedBy=paths.target"
+}
+install_path_unit() {
+  path_unit "$1" > "$systemd_dir/devagotchi-hub-update.path" \
+    && systemctl daemon-reload && systemctl enable --now devagotchi-hub-update.path
+}
+# Written and enabled when it is missing on a host whose timer runs this stack ($dir): never on
+# a stack that runs without the timer (install.sh --no-timer).
+ensure_path_unit() {
+  if [[ -e "$systemd_dir/devagotchi-hub-update.path" ]]; then return 0; fi
+  if ! grep -qxF "Environment=DEVAGOTCHI_DIR=$dir" "$systemd_dir/devagotchi-hub-update.service" 2>/dev/null; then return 0; fi
+  if ! command -v systemctl >/dev/null 2>&1; then return 0; fi
+  log "devagotchi-hub-update.path is missing: installing it, so the operator's asks act within seconds"
+  if install_path_unit "$dir" >&2; then log "installed and enabled devagotchi-hub-update.path"
+  else log "could not install devagotchi-hub-update.path; the timer still runs every 5 minutes"; fi
+}
+
 # Sourced to test the functions above: nothing below runs.
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
 
@@ -488,17 +553,16 @@ finish() {
   exit "$status"
 }
 
-# The control folder, the hub's user's. An update can bring the compose.yaml that mounts it
-# before install.sh runs again, and Docker then makes it root's.
-if ! { mkdir -p "$control" && chown 65532:65532 "$control" && chmod 0700 "$control"; }; then
-  log "could not give $control to the hub's user (uid 65532)"
+# Before anything starts a container: the folder, jq and the path unit, made or mended when an
+# update brought this script to a host set up before them. Without the folder or jq the
+# updates go on as before, and the hub hears nothing.
+handshake=true
+ensure_control || handshake=false
+if ! ensure_jq; then
+  handshake=false
+  log "jq is not installed, so control/wish.json is not read and Cloud Admin's Updates screen hears nothing from this updater"
 fi
-handshake=false
-if command -v jq >/dev/null 2>&1; then
-  handshake=true
-else
-  log "jq is not installed, so control/wish.json is not read and Cloud Admin's Updates screen hears nothing from this updater: run install.sh again, which installs it"
-fi
+ensure_path_unit
 trap 'finish $?' EXIT
 
 if $handshake; then read_wish; fi

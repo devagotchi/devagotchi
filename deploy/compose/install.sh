@@ -335,10 +335,16 @@ done
 chmod 0755 "$dir/update.sh" "$dir/backup.sh"
 # The folder the hub and its updater share (Cloud Admin › Settings › Updates; update.sh says
 # what is in it), the hub's /var/lib/devagotchi-updates. The hub's user (nonroot, uid 65532)
-# owns it, and nobody else reads it. A re-run keeps it, and the operator's wish in it.
-mkdir -p "$dir/control"
-chown 65532:65532 "$dir/control"
-chmod 0700 "$dir/control"
+# owns it, and nobody else reads it. A re-run keeps it, and the operator's wish in it. Made
+# by update.sh's own definition (the one its runs mend it with), before compose mounts it.
+# The update.sh of a release from before it has none (its compose.yaml mounts no folder):
+# the first newer one an update brings makes the folder and the path unit itself.
+handshake_files() { grep -q '^ensure_control()' "$dir/update.sh"; }
+if handshake_files; then
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  bash -c '. "$1" && control="$2" && ensure_control' _ "$dir/update.sh" "$dir/control" \
+    || die "$dir/control is not a folder the hub's user can own (above)"
+fi
 
 # Postgres sized for this box: a quarter of RAM for shared buffers, three quarters as the
 # planner's cache estimate.
@@ -557,17 +563,6 @@ RandomizedDelaySec=30s
 [Install]
 WantedBy=timers.target
 EOF
-  # The operator's choice acts within seconds: the hub renames a new wish.json into place,
-  # and this starts the updater (a run already going reads it again when it ends).
-  cat > /etc/systemd/system/devagotchi-hub-update.path <<EOF
-[Unit]
-Description=Run the Devagotchi hub's updater when the operator asks (Cloud Admin, Settings, Updates)
-[Path]
-PathChanged=$dir/control/wish.json
-Unit=devagotchi-hub-update.service
-[Install]
-WantedBy=paths.target
-EOF
   cat > /etc/systemd/system/devagotchi-hub-backup.service <<EOF
 [Unit]
 Description=Back up the Devagotchi hub's database and state
@@ -589,7 +584,15 @@ Persistent=true
 WantedBy=timers.target
 EOF
   systemctl daemon-reload
-  systemctl enable --now devagotchi-hub-update.timer devagotchi-hub-update.path devagotchi-hub-backup.timer
+  systemctl enable --now devagotchi-hub-update.timer devagotchi-hub-backup.timer
+  # The operator's choice acts within seconds: the hub renames a new wish.json into place, and
+  # this path unit starts the updater (a run already going reads it again when it ends).
+  # update.sh holds its one definition, and writes it itself on a host set up before it.
+  if handshake_files; then
+    # shellcheck disable=SC2016 # expanded by the inner shell
+    bash -c '. "$1" && install_path_unit "$2"' _ "$dir/update.sh" "$dir" \
+      || die "could not install devagotchi-hub-update.path"
+  fi
 fi
 
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"

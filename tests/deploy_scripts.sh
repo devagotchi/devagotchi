@@ -122,6 +122,66 @@ check_status "after install.sh"
 [[ "$(status_of '.history[0].outcome')" == deployed ]] || fail "the first deploy is in the history"
 echo "PASS install.sh: control/ the hub's user's, mounted at /var/lib/devagotchi-updates; status.json written"
 
+# An update reaching a stack installed before any of this (devagotchi.com): a control/ Docker
+# made root's, no jq, no path unit beside the timer's service. The first run of the update.sh
+# it brings mends the folder, installs jq and writes the path unit, before anything starts a
+# container. Stand-ins keep this host as it is: a PATH of everything but jq, an apt-get that
+# "installs" jq by linking the real one, a systemd directory of the test's own, and a
+# systemctl that records what it is asked.
+mkdir -p "$work/stub" "$work/installed" "$work/systemd" "$work/nojq"
+for d in /usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin; do
+  [[ -d "$d" ]] || continue
+  for f in "$d"/*; do
+    name=${f##*/}
+    [[ "$name" == jq || -e "$work/nojq/$name" || -L "$work/nojq/$name" ]] && continue
+    ln -s "$f" "$work/nojq/$name" 2>/dev/null || true
+  done
+done
+cat > "$work/stub/apt-get" <<'EOF'
+#!/usr/bin/env bash
+# A stand-in for apt-get: records what it is asked, and "installs" jq.
+printf 'apt-get %s\n' "$*" >> "$STUB_LOG"
+if [[ "$*" == *"install -y jq"* ]]; then ln -sf "$REAL_JQ" "$STUB_INSTALLED/jq"; fi
+EOF
+cat > "$work/stub/systemctl" <<'EOF'
+#!/usr/bin/env bash
+# A stand-in for systemctl: records what it is asked.
+printf 'systemctl %s\n' "$*" >> "$STUB_LOG"
+EOF
+chmod 0755 "$work/stub/apt-get" "$work/stub/systemctl"
+printf '[Service]\nType=oneshot\nEnvironment=DEVAGOTCHI_DIR=%s\nExecStart=%s/update.sh\n' "$dir" "$dir" \
+  > "$work/systemd/devagotchi-hub-update.service"
+chown 0:0 "$dir/control"
+chmod 0755 "$dir/control"
+rm -f "$status_json"
+out=$(PATH="$work/stub:$work/installed:$work/nojq" STUB_LOG="$work/stub.log" STUB_INSTALLED="$work/installed" \
+  REAL_JQ="$(command -v jq)" DEVAGOTCHI_SYSTEMD_DIR="$work/systemd" "$dir/update.sh" 2>&1) \
+  || { printf '%s\n' "$out" >&2; fail "the first run on a stack installed before this"; }
+[[ "$(stat -c '%u:%g %a' "$dir/control")" == "65532:65532 700" ]] || fail "it gives control/ back to the hub's user, 0700"
+grep -q "gave $dir/control to the hub's user, 0700 (it was 0:0 755)" <<<"$out" || fail "it says so ($out)"
+if ! { grep -qx 'apt-get install -y jq' "$work/stub.log" && grep -q "installed jq" <<<"$out"; }; then
+  fail "it installs jq with apt-get ($out)"
+fi
+expected=$(bash -c '. "$1" && path_unit "$2"' _ "$dir/update.sh" "$dir")
+[[ "$(cat "$work/systemd/devagotchi-hub-update.path")" == "$expected" ]] || fail "it writes the path unit, from the one definition"
+grep -qx "PathChanged=$dir/control/wish.json" "$work/systemd/devagotchi-hub-update.path" || fail "the path unit watches this stack's wish.json"
+if ! { grep -qx 'systemctl daemon-reload' "$work/stub.log" && grep -qx 'systemctl enable --now devagotchi-hub-update.path' "$work/stub.log"; }; then
+  fail "it enables the path unit ($(cat "$work/stub.log"))"
+fi
+if grep -q 'PathChanged=' "$root/deploy/compose/install.sh"; then fail "install.sh holds no copy of the path unit"; fi
+check_status "the first run on a stack installed before this"
+# A control/ that is a link is refused, and nothing is done through it; the run goes on.
+mv "$dir/control" "$work/control.real"
+mkdir -p "$work/elsewhere"
+chmod 0755 "$work/elsewhere"
+ln -s "$work/elsewhere" "$dir/control"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "a linked control/ does not fail the run"; }
+grep -q "is a link, refused" <<<"$out" || fail "a linked control/ is refused ($out)"
+[[ "$(stat -c '%u %a' "$work/elsewhere")" == "0 755" && ! -e "$work/elsewhere/status.json" ]] || fail "nothing is done through the link"
+rm "$dir/control"
+mv "$work/control.real" "$dir/control"
+echo "PASS update.sh: on a stack installed before this, it mends control/, installs jq and the path unit; a linked control/ is refused"
+
 "$dir/update.sh" || fail "an update with nothing new is a no-op"
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == "$good" ]] || fail "nothing new changes nothing"
 [[ "$(status_of .last.outcome)|$(status_of '.history | length')" == "unchanged|1" ]] || fail "nothing new is not in the history"
