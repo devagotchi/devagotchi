@@ -8,6 +8,10 @@ import { everyPermission } from "../(cloud)/section.ts";
 import { BAR, domainsOf, menuOf, nav, PHONE, shownTo } from "./shell.ts";
 
 const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
+// The Ops domain and its Calls tab, by folder: their names are each edition's own (meta.ts), so a
+// test names them from there, never as words.
+const ops = domains.find((domain) => domain.folder === "ops")!;
+const calls = ops.tabs.find((tab) => tab.folder === "calls")!;
 
 // jsdom has no showModal(): open and close only set the attribute, as the browser does. Tests run
 // under reduced motion (coldlight/testing/browser.ts), so the Go-to sheet opens and closes at once.
@@ -119,7 +123,7 @@ describe("AppNav on a phone", () => {
     for (const domain of shownTo(domains, operator)) {
       expect(within(sheet).getAllByRole("link", { name: domain.label }).length).toBeGreaterThan(0);
     }
-    expect(within(sheet).getByRole("link", { name: "Calls" }).getAttribute("aria-current")).toBe("page");
+    expect(within(sheet).getByRole("link", { name: calls.label }).getAttribute("aria-current")).toBe("page");
     expect(within(sheet).getByRole("link", { name: "Add a machine" }).getAttribute("href")).toBe("/machines/add");
     expect(within(sheet).getByRole("link", { name: /Cloud Admin/ }).getAttribute("href")).toBe("/cloud");
     expect(within(sheet).getByRole("link", { name: nav.settings }).getAttribute("href")).toBe("/admin");
@@ -151,9 +155,12 @@ describe("AppNav on a phone", () => {
     const results = within(sheet).getByRole("list", { name: nav.results("conn") });
     expect(within(results).getAllByRole("link").map((link) => link.textContent?.trim())).toEqual(["Connections"]);
     await userEvent.clear(within(sheet).getByRole("searchbox", { name: nav.find }));
-    await userEvent.type(within(sheet).getByRole("searchbox", { name: nav.find }), "ops");
-    const ops = within(sheet).getByRole("list", { name: nav.results("ops") });
-    expect(within(ops).getAllByRole("link").map((link) => link.querySelector(".row-label")?.textContent)).toEqual(["Ops", "Tokens", "Calls"]);
+    await userEvent.type(within(sheet).getByRole("searchbox", { name: nav.find }), ops.label);
+    const found = within(sheet).getByRole("list", { name: nav.results(ops.label) });
+    expect(within(found).getAllByRole("link").map((link) => link.querySelector(".row-label")?.textContent)).toEqual([
+      ops.label,
+      ...ops.tabs.map((tab) => tab.label),
+    ]);
   });
 
   it("says so when nothing is called what the person typed", async () => {
