@@ -5,7 +5,7 @@ import type { DomainMeta } from "../domain.ts";
 
 export const meta = {
   label: "Notifications",
-  order: 2,
+  order: 30,
   icon: "phone",
   tabs: {},
 } satisfies DomainMeta;
