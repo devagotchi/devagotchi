@@ -121,6 +121,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<agenticff::ApprovalDecide>()
                 .register::<agenticff::StandingRevoke>())
         }
+        "updates" => {
+            use devagotchi_hub::api::models::updates;
+            Ok(Registry::default()
+                .register::<updates::UpdatesAnswer>()
+                .register::<updates::UpdatesSet>()
+                .register::<updates::UpdatesAct>())
+        }
         "notify" => {
             use devagotchi_hub::api::models::notify;
             Ok(Registry::default()

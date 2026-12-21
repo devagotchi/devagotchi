@@ -27,6 +27,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("settings", crate::settings::http::ENDPOINTS),
         ("notify", crate::notify::http::ENDPOINTS),
         ("agenticff", crate::agenticff::app::http::ENDPOINTS),
+        ("updates", crate::updates::http::ENDPOINTS),
         ("knowledge", crate::knowledge::http::ENDPOINTS),
         ("input", crate::input::http::ENDPOINTS),
         ("feedback", crate::feedback::http::ENDPOINTS),
@@ -51,6 +52,7 @@ pub mod models {
     pub use crate::providers::model as providers;
     pub use crate::settings::model as settings;
     pub use crate::tenancy::operator::model as tenancy;
+    pub use crate::updates::model as updates;
 }
 
 /// Every endpoint, across the domains.

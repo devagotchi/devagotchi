@@ -37,6 +37,7 @@ mod store;
 mod tenancy;
 #[cfg(test)]
 mod test_keys;
+mod updates;
 mod web;
 mod workflows;
 
