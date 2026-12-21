@@ -25,6 +25,13 @@ docker image inspect "$image" >/dev/null 2>&1 || { echo "no image $image on this
 work=$(mktemp -d)
 dir="$work/hub" port=18790
 export DEVAGOTCHI_UPDATE_STATE="$work/update-state" DEVAGOTCHI_DIR="$dir"
+# The stack's own project name, never a real stack's (`devagotchi`, compose.yaml's `name`):
+# a CI runner keeps Docker's volumes between jobs, and one another job left (Postgres 18 data
+# under a fresh install's Postgres 19, 2026-12-21) stopped the first install here. What an
+# earlier run of this test left under this name goes first; no real stack carries it.
+export COMPOSE_PROJECT_NAME=dvg-deploy-test
+docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" | xargs -r docker rm -f >/dev/null
+docker volume ls -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" | xargs -r docker volume rm >/dev/null
 registry=dvg-test-registry-$$ files_pid="" api_pid=""
 cleanup() {
   (cd "$dir" 2>/dev/null && docker compose down -v >/dev/null 2>&1) || true
