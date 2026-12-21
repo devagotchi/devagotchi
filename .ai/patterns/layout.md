@@ -1,6 +1,10 @@
 # Pattern: one boundary, one home
 
-Where Rust code lives in this workspace. Follow it for every new file and every move.
+Where Rust code lives in this workspace. Follow it for every new file and every move. The aim (the operator,
+2026-12-20): boring, predictable folders that say what they hold, generic folders and then named
+files, so it is clear where each major crate is and what is nested in it; nothing re-imported and
+re-exported, nothing kept as "legacy": code that is not yet in its place is moved and rewritten
+into it.
 The [structure cleanup plan](../dev/plans/structure-cleanup.md) brings the existing code to
 it one step at a time; until a step lands, the code it covers stays where it is.
 
