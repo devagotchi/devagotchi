@@ -1,0 +1,26 @@
+# The product: editions, launch, roadmap
+
+The area card for `product`: what it governs and where its plans and decisions are. Read it before changing the code it governs; keep it short.
+
+Governs: `docs/product.md`, `engine/hub/site/`.
+
+<!-- bebop:generated begin: the lists below come from each document's front matter; do not edit them by hand -->
+
+## Live
+
+- [The cloud edition: a private repository with this one as a submodule](cloud-edition.md): plan, active, updated 2026-12-13
+- [Devagotchi as a commercial product: the whole list](commercial-launch.md): work-order, active, updated 2026-12-19
+- [Editions: what is core and what is cloud](editions.md): decision, active, updated 2026-12-19
+- [The program: one structure, the operator's code absorbed into it, then the UI](program.md): work-order, active, updated 2026-12-04
+- [Roadmap: the platform by domain, across its three builds](roadmap.md): work-order, active, updated 2026-12-12
+
+## Decisions
+
+- [ADR 0007: Devagotchi core and enterprise, two repositories in the devagotchi organisation, Shippin as the host](../../decisions/0007-core-and-enterprise-boundary.md): accepted
+- [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../../decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted
+
+## Archive
+
+Done, superseded and stale documents: [archive/product](../../archive/product/). Read one only when a live document points there.
+
+<!-- bebop:generated end -->

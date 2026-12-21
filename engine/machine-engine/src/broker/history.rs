@@ -1,7 +1,7 @@
 //! The broker's history: it holds at most `max_operations` operations, and makes room by
 //! retiring the one that finished longest ago. A retired operation's ID is no longer found;
 //! its idempotency key stays in the journal for good and is refused, never run again
-//! ([DG-RETRY-1](../../../../.ai/docs/retry-lifecycle.md)).
+//! ([DG-RETRY-1](../../../../.ai/process/retry-lifecycle.md)).
 
 use super::*;
 

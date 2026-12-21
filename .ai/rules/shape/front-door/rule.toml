@@ -10,7 +10,7 @@ why = """
 One file then tells a person or an agent what a domain is, what it holds and what it touches, \
 before any of its code is read, and every domain answers the same four questions in the same \
 place: layout rule 7 (`.ai/patterns/layout.md`, free-edition R0). On main at 31c20e21 only 11 of \
-the hub's 26 folders had all four. The authoring framework (`.ai/dev/plans/authoring-framework.md`, \
+the hub's 26 folders had all four. The authoring framework (`.ai/areas/devtool/authoring-framework.md`, \
 operator 2026-12-09) makes the written shape a checked one; the template a new domain starts \
 from is `.ai/patterns/domain-template/mod.rs`."""
 sources = ["https://doc.rust-lang.org/rustdoc/how-to-write-documentation.html"]

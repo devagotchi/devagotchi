@@ -14,7 +14,7 @@ stays `0.1.0`. The earlier tag was not a baseline. `v0.1.0-alpha.1` was never ta
 prerelease tag would not move the `:latest` image. The project stage stays alpha
 ([.ai/project.json](.ai/project.json)); this tag is a public pre-release a solo user can
 install, not a production promotion. The gap that is still open is in
-[.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md).
+[.ai/areas/machine-engine/desktop-commander-gaps.md](.ai/areas/machine-engine/desktop-commander-gaps.md).
 
 ### The console's overview (increment 381)
 
@@ -434,7 +434,7 @@ install, not a production promotion. The gap that is still open is in
 ### read_file reads PDF, Excel and Word documents (increment 332)
 
 - `read_file` on a `.pdf`, `.xlsx` or `.docx` now reads the document itself (DOC7 of
-  [the documents plan](.ai/dev/plans/documents.md)) in the render child, as the document
+  [the documents plan](.ai/archive/machine-engine/documents.md)) in the render child, as the document
   tools do, on `devagotchi mcp`, through a hub, and through a hub with its own accounts (as the
   read of that one path). It used to answer a document's bytes as base64.
 - New input `as`: `auto` (the default) shows each PDF page as its text when the text layer is
@@ -464,7 +464,7 @@ install, not a production promotion. The gap that is still open is in
 
 ### Word documents: read_docx, write_docx, edit_docx (increment 331)
 
-- Three new tools (DOC4 of [the documents plan](.ai/dev/plans/documents.md)), on
+- Three new tools (DOC4 of [the documents plan](.ai/archive/machine-engine/documents.md)), on
   `devagotchi mcp`, through a hub, and through a hub with its own accounts (each path checked
   against the caller's grant, the markdown a write reads and the images it shows included;
   writes guarded and keyed with `idempotency_key`, as the PDF and Excel tools are). Every job
@@ -497,7 +497,7 @@ install, not a production promotion. The gap that is still open is in
 
 ### Excel workbooks: read_xlsx, write_xlsx, edit_xlsx (increment 330)
 
-- Three new tools (DOC3 of [the documents plan](.ai/dev/plans/documents.md)), on
+- Three new tools (DOC3 of [the documents plan](.ai/archive/machine-engine/documents.md)), on
   `devagotchi mcp`, through a hub, and through a hub with its own accounts (each path checked
   against the caller's grant, writes guarded and keyed with `idempotency_key`, as the PDF
   tools are). Every job runs in the render child under the machine's `documents` deadline
@@ -528,7 +528,7 @@ install, not a production promotion. The gap that is still open is in
 ### Documents and search sessions on a hub with its own accounts (increment 328)
 
 - A hub with its own accounts now admits `read_pdf`, `write_pdf` and `edit_pdf` (DOC6 of
-  [the documents plan](.ai/dev/plans/documents.md)) and `search_start`, `search_read`,
+  [the documents plan](.ai/archive/machine-engine/documents.md)) and `search_start`, `search_read`,
   `search_stop` and `search_list` (the parity plan's P13) through account access, as it admits
   `read_file` and `write_file`, instead of refusing `not_granted`. Every path a call names is
   checked against the caller's grant first: the PDF, `output_path`, every `source_path`, every
@@ -554,7 +554,7 @@ install, not a production promotion. The gap that is still open is in
 
 - The hub serves `read_pdf`, `write_pdf` and `edit_pdf` on a named `machine`, with the same
   inputs, words and hints as `devagotchi mcp` (DOC5 of
-  [the documents plan](.ai/dev/plans/documents.md)); the parity test now holds every local
+  [the documents plan](.ai/archive/machine-engine/documents.md)); the parity test now holds every local
   tool to its hub twin, with no exception left. A refusal carries `next`, as locally.
 - A hub with its own accounts refuses the three `not_granted`, before anything reaches the
   machine, with a `next` naming where they work instead: account access does not admit
@@ -585,7 +585,7 @@ install, not a production promotion. The gap that is still open is in
 
 - `devagotchi mcp` serves `read_pdf`, `write_pdf` and `edit_pdf`
   ([.ai/patterns/documents.md](.ai/patterns/documents.md), DOC2 of
-  [the plan](.ai/dev/plans/documents.md)). `read_pdf` reads text by page (`offset`, negative
+  [the plan](.ai/archive/machine-engine/documents.md)). `read_pdf` reads text by page (`offset`, negative
   from the end, and `length`), title, author, encryption and the file's `sha256`, and can draw
   a page into a new PNG for `read_image`. `write_pdf` makes a PDF from markdown, inline or a
   file, with images from the machine's files; Greek and Cyrillic come out as written (the Go
@@ -626,7 +626,7 @@ install, not a production promotion. The gap that is still open is in
 
 No document tool yet: this is what PDF, Excel and Word stand on
 ([.ai/patterns/documents.md](.ai/patterns/documents.md), DOC1 of
-[the plan](.ai/dev/plans/documents.md)).
+[the plan](.ai/archive/machine-engine/documents.md)).
 
 - A new crate, `engine/documents` (`devagotchi-documents`): bytes in, bytes out, nothing about
   the machine. It opens a zip package (`.xlsx`, `.docx`) under bounds (size, entry count read
@@ -729,7 +729,7 @@ No document tool yet: this is what PDF, Excel and Word stand on
   `git submodule sync && git submodule update --init` once.
 - `AGENTS.md` describes the runtime as one wrapper binary that starts and supervises the
   sub-processes. Layout rule 0 names the layers.
-- `.ai/dev/plans/program.md` is now the one living plan: every operator instruction, the
+- `.ai/areas/product/program.md` is now the one living plan: every operator instruction, the
   target structure and the order of the work.
 
 ### Account-backed file access
@@ -802,7 +802,7 @@ No document tool yet: this is what PDF, Excel and Word stand on
   "Bounded history" (increment 24a) below describes: past 4096 retirements the oldest key was
   forgotten, and a late retry with it ran its work again. A retired key is a compact
   tombstone in the journal that nothing deletes, changes or replaces (DG-RETRY-1,
-  [.ai/docs/retry-lifecycle.md](.ai/docs/retry-lifecycle.md)). A key is bound to the
+  [.ai/process/retry-lifecycle.md](.ai/process/retry-lifecycle.md)). A key is bound to the
   workspace and exec policy and to the executable, arguments, cwd, deadline and `interactive`
   it ran with; changing a limit or an unrelated grant keeps every retry, and a revoked grant
   still refuses one. A start refused with `concurrency_limit_reached` or
@@ -1059,7 +1059,7 @@ No document tool yet: this is what PDF, Excel and Word stand on
 
 ### Plans: three builds, the plugins on your machine, and the Go hub's last work (increment 206)
 - Plans and docs only; no behaviour changes. The operator's decisions of 2026-11-18 are in
-  [.ai/docs/editions.md](.ai/docs/editions.md): three builds under FSL-1.1-ALv2 (the Shippin
+  [.ai/areas/product/editions.md](.ai/areas/product/editions.md): three builds under FSL-1.1-ALv2 (the Shippin
   build, commercial and multi-tenant; the standalone GitHub release, free and for one user, with
   no managing of other users or customers; managed deployments, which offer multi-tenancy);
   organisations and roles move from the core row to the multi-tenant side; AgentHub comes from
@@ -1167,7 +1167,7 @@ No document tool yet: this is what PDF, Excel and Word stand on
   Grok, Cursor, Gemini) or type any agent's name. The ticket is assigned to it and the agent
   gets a note, so it hears on its next call, or at once when it has a webhook; it claims its
   assigned tickets first.
-- Plans: the [connections gateway](.ai/dev/plans/connections-gateway.md) (Resend, Vaultix,
+- Plans: the [connections gateway](.ai/areas/hub-connections/connections-gateway.md) (Resend, Vaultix,
   Nomen and the well-known services, called through the hub with the secret never leaving
   it) and the factory plan's second research pass (F12 to F17).
 

@@ -10,7 +10,7 @@
 //! - Either credential path signs the owner in and ends the claim code.
 //! - Every hub is claimed this way, hosted or not: the setup code from the install, then the
 //!   claimant's own owner account, as current self-hosted products do it (Portainer's
-//!   `setup_token`, Jenkins' initial admin password; `.ai/dev/plans/ai-operated-deployment.md`,
+//!   `setup_token`, Jenkins' initial admin password; `.ai/areas/deploy/ai-operated-deployment.md`,
 //!   "First run, as others do it"). There is no built-in or default account. On a server's IP
 //!   address the page offers the password path alone: a browser makes no passkey for an IP.
 

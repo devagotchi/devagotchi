@@ -46,7 +46,7 @@ fn input(tool: &rmcp::model::Tool) -> Value {
 }
 
 /// Local tools the hub does not serve yet: none. The PDF tools reached the hub with the
-/// documents plan's DOC5 (`.ai/dev/plans/documents.md`). This list only shrinks (G12).
+/// documents plan's DOC5 (`.ai/archive/machine-engine/documents.md`). This list only shrinks (G12).
 const HUB_LATER: [&str; 0] = [];
 
 #[test]

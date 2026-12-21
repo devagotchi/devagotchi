@@ -1,5 +1,5 @@
 //! The map: every domain of the hub, read from the tree, as one page a person or an AI reads
-//! first (`docs/map.md`, the authoring framework's F2, `.ai/dev/plans/authoring-framework.md`).
+//! first (`docs/map.md`, the authoring framework's F2, `.ai/areas/devtool/authoring-framework.md`).
 //!
 //! # Owns
 //!

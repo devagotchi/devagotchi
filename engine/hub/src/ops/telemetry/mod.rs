@@ -1,5 +1,5 @@
 //! Telemetry: the one report a day a hub sends the project, and the project's hub that takes
-//! them (`.ai/dev/plans/telemetry-and-feedback.md`; Desktop Commander parity A11).
+//! them (`.ai/archive/hub-feedback/telemetry-and-feedback.md`; Desktop Commander parity A11).
 //!
 //! What a report is, and what it may never hold, is `model`: counts, the build, operating
 //! systems and processors, outcome codes, and an id random for that report alone. Never a

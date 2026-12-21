@@ -4,7 +4,7 @@ How the product measures itself, how far a person can turn diagnostics up, and h
 switched without a deploy. The operator, 2026-12-18: "proper feature flags that allow us to have
 diagnostic measurements and see how the performance latency and measurements a true senior dev
 would want to capture, and define those properly with a checklist". The build steps are
-[platform-foundations.md](../dev/plans/platform-foundations.md) T1 to T4 and F1 to F4; the
+[platform-foundations.md](../areas/hub-providers/platform-foundations.md) T1 to T4 and F1 to F4; the
 machine side's budgets and workloads stay in
 [docs/performance-and-experience-spec.md](../../docs/performance-and-experience-spec.md) (B01 to
 B05, W01 to W15). Checked against the code on 2026-12-18.

@@ -4,7 +4,7 @@ A domain of the hub as a new one starts: `engine/hub/src/__domain__/`. Every dom
 same files, and only the roles it has exist ([layout](../layout.md) rules 2, 3, 7 and 8, N5;
 [the typed API](../api.md)). `__domain__` is the domain's name (snake_case, one word where one
 will do) and `__prefix__` its table prefix (layout rule 8). The authoring framework
-([plan](../../dev/plans/authoring-framework.md)) checks the shape (bebop `shape.*` rules), and
+([plan](../../areas/devtool/authoring-framework.md)) checks the shape (bebop `shape.*` rules), and
 `bebop new domain` writes these files (F3).
 
 | File | Holds | Never holds |

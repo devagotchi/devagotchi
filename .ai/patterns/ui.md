@@ -2,7 +2,7 @@
 
 This page is how every screen of Devagotchi is built. The authority is the operator's:
 - [operator rules](../operator-rules.md), "The UI";
-- [the program](../dev/plans/program.md) §1;
+- [the program](../areas/product/program.md) §1;
 - the operator's decision of 2026-11-25: **all existing UI converts to Svelte**.
 
 The shared rules G1 to G14 in [README.md](README.md) hold here too. The foundation (program
@@ -355,15 +355,15 @@ what is already decided and built, in one place:
 - **Where the look is defined** (read these before any UI work):
   - the approved look, light and dark: [ui/design](../../ui/design/README.md) (Landing, Home, Sign
     in, Chat cards, Components; approved "for now" on 2026-12-15) and its canvas;
-  - the decisions: [components.md](../dev/plans/components.md) D1 to D8 (Bits UI behaviour, one
+  - the decisions: [components.md](../areas/ui/components.md) D1 to D8 (Bits UI behaviour, one
     shell, the palette, physics and surfaces, themes by scope, variants as data, the routing map);
   - the motion, in code: `ui/src/coldlight/motion/` (`springs.ts`, `physics.ts`,
     `interaction.ts`);
-  - the landing page's principles and scenes: [landing.md](../dev/plans/landing.md) (real views
+  - the landing page's principles and scenes: [landing.md](../archive/hub-site/landing.md) (real views
     by the real code, recorded examples, one idea per scene that the visitor does);
-  - the phone and the browser: [mobile-experience.md](../dev/plans/mobile-experience.md),
-    [mobile-navigation.md](../dev/plans/mobile-navigation.md),
-    [browser-experience.md](../dev/plans/browser-experience.md).
+  - the phone and the browser: [mobile-experience.md](../areas/ui/mobile-experience.md),
+    [mobile-navigation.md](../archive/ui/mobile-navigation.md),
+    [browser-experience.md](../archive/ui/browser-experience.md).
 - **Page recipes** (set by the route group's layout, never by a page):
   - `app`: the customer's workspace on `app.`: the Page ground under the spring wash, the domain's
     hue from its `meta.ts`.

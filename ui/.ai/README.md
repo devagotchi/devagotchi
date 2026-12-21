@@ -1,6 +1,6 @@
 # ui/: the UI boundary
 
-The program's §8 card for this boundary ([program.md](../../.ai/dev/plans/program.md)).
+The program's §8 card for this boundary ([program.md](../../.ai/areas/product/program.md)).
 
 - **Owns:** every screen of Devagotchi (the hub's pages, the website and the desktop inspector as
   each converts) and ColdLight, its design system: the tokens, primitives, blocks, templates and

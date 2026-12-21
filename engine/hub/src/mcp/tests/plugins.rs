@@ -2,7 +2,7 @@
 //! the code they front: the hooks are the handler's own, every tool a skill names is one the
 //! hub serves, the connector points at the hosted hub, and Codex's version is this release's.
 //! The clients themselves are checked by hand with `claude plugin validate` and a throwaway
-//! `CODEX_HOME` (`.ai/dev/plans/plugins.md`, receipts).
+//! `CODEX_HOME` (`.ai/areas/hub-client-catalog/plugins.md`, receipts).
 
 use std::path::{Path, PathBuf};
 

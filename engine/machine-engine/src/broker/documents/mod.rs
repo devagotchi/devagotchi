@@ -51,7 +51,7 @@ pub(super) struct Documents {
 /// and arena reserve address space, so on a many-core machine the pool could not start inside
 /// a 1 GiB cap (seen in a Linux container: `ThreadPoolBuildError`, `EAGAIN`). Two workers and
 /// two arenas keep a job inside its cap whatever the machine; a 21-page document takes well
-/// under a second with them (`.ai/dev/plans/documents.md`, DOC2).
+/// under a second with them (`.ai/archive/machine-engine/documents.md`, DOC2).
 const CHILD_ENV: [(&str, &str); 2] = [("RAYON_NUM_THREADS", "2"), ("MALLOC_ARENA_MAX", "2")];
 
 /// Most bytes the child's answer may hold: a frame of the largest header and every file a

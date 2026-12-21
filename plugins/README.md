@@ -106,4 +106,4 @@ OAuth is what Muse uses. Not yet checked in a real Muse session (Muse is US and 
 names a hub until the person gives one (Claude asks at install; Codex ships no connector), and
 Codex's version is the release's. Check a change with
 `claude plugin validate plugins/devagotchi` and an install into a throwaway `CODEX_HOME`. The
-plan and receipts: `.ai/dev/plans/plugins.md`.
+plan and receipts: `.ai/areas/hub-client-catalog/plugins.md`.

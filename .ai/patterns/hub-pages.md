@@ -208,7 +208,7 @@ area needs next.
 - **Assets:** scripts are `web/assets/<name>.js`, compiled in and served from this origin. CSS
   is `web/hub.css` and `web/landing.css` (`engine/hub/src/site/style.rs`). Copy is
   `messages.json` plus its struct in `site/model.rs`.
-- **After the S8 ruling** ([structure-cleanup S8](../dev/plans/structure-cleanup.md)): a
+- **After the S8 ruling** ([structure-cleanup S8](../archive/devtool/structure-cleanup.md)): a
   domain's pages and their tests move to `<domain>/web/` unchanged, and the `routes()` they
   already own is what makes that a pure move. `web/` keeps the shell: `mod.rs`, `pages`,
   `routes.rs`, the app frame and the test harness. Until a step lands, code stays where it is.
@@ -336,7 +336,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
   module `pub(super) fn routes() -> Router<AppState>`. `routes.rs` keeps the shell's routes
   (`/`, `/account`, `/signed-out`, `/auth/login`, `/auth/callback`, `/auth/logout`,
   `/auth/password/set`, `/api/v1/me`, `/assets/hub.css`) and merges the rest. This is the
-  precondition S8 names (`.ai/dev/plans/structure-cleanup.md:117`).
+  precondition S8 names (`.ai/archive/devtool/structure-cleanup.md:117`).
 - `web/routes.rs:29-34, 110-112` (`router`'s `hub_authorization`): always `true`; its one
   caller is `serve/mod.rs:447`. The early return is dead, and the doc names a
   `crate::oauth` that does not exist. -> Remove the parameter and the branch, merge
@@ -346,7 +346,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
   area, including `hub_settings::page`, `save_sign_in`, `save_analytics`,
   `hub_settings_mail::save` and `hub_settings_sinks::save` and `remove`. -> Move `routes()`
   into `hub_settings.rs` and merge `hub_settings::routes()`. The folder move waits for S8,
-  which targets `settings/` (`.ai/dev/plans/structure-cleanup-map.md:221`).
+  which targets `settings/` (`.ai/archive/devtool/structure-cleanup-map.md:221`).
 
 ### Rule 2 (one strict origin check, in one layer)
 
@@ -411,7 +411,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 
 - `web/sessions.rs` (`SessionStore`): the Nomen web-session store (`auth_web_sessions`) runs
   sqlx queries from `web/`. -> It moves with S8 to `identity/web/sessions.rs`
-  (`.ai/dev/plans/structure-cleanup-map.md:246`), with its SQL in that domain's stored rows.
+  (`.ai/archive/devtool/structure-cleanup-map.md:246`), with its SQL in that domain's stored rows.
   `nomen_login.rs` calls it through the domain's API.
 
 ### Rule 5 (one render path, `same-origin` by default)
@@ -488,7 +488,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 - `web/pages.rs` with `web/pages/`, and `web/landing.rs` with `web/landing/`: each area has two
   homes. -> `pages` is shell and stays: `git mv pages.rs pages/mod.rs` now and move its
   `layout.file-size-cap` baseline entry (`.ai/rules/layout/file-size-cap/baseline.txt`). `landing` moves in S8 to `site/web/landing/mod.rs`
-  (`.ai/dev/plans/structure-cleanup-map.md:223`).
+  (`.ai/archive/devtool/structure-cleanup-map.md:223`).
 - `web/{analytics,claim,discovery,hub_settings,hub_settings_live,hub_settings_mail,hub_settings_sinks,landing,media,naming,operator,passkey,shippin,site,walkthrough}_tests.rs`,
   `web/app/approval_tests.rs`, `web/app/agenticff/ticket_tests.rs`: 17 `*_tests.rs` files beside
   code (G10). -> Each moves once, with its domain in S8, as a rename with the nextest count

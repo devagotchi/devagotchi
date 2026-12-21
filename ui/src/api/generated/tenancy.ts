@@ -272,7 +272,7 @@ export const tenancyUsageGet: Endpoint<UsageQuery, UsageAnswer> = {
   method: "GET",
   path: "/api/v1/tenancy/usage",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request"],
-  ai: { kind: "later", why: "comped-plans-and-usage.md C18: the operator's AI may read usage; no tool does yet" },
+  ai: { kind: "later", why: "poam.md 91: the operator's AI may read usage; no tool does yet" },
 };
 /** `GET /api/v1/tenancy/console` */
 export const tenancyConsoleGet: Endpoint<void, ConsoleAnswer> = {

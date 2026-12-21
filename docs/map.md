@@ -17,12 +17,12 @@ come last.
 | [`catalog`](../engine/hub/src/catalog/mod.rs) | Editable environment catalog data. | 0 | 0 | 11 | 13 |
 | [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
-| [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
+| [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/areas/hub-connections/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded". | 1 | 0 | 1 | 0 |
-| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
+| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/areas/hub-agenticff/agenticff-factory-flow.md`; plan `.ai/archive/hub-feedback/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
 | [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 14 | 0 | 53 | 51 |
-| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
-| [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
+| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
+| [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/archive/hub-kernel/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
 | [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 0 | 0 |
 | [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 0 | 7 |
 | [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`). | 5 | 48 | 15 | 97 |
@@ -94,7 +94,7 @@ Hub configuration: who may reach which broker, and how callers are authenticated
 
 ## connections
 
-Connections: a tenant's outside services, called through the hub (plan `.ai/dev/plans/connections-gateway.md`).
+Connections: a tenant's outside services, called through the hub (plan `.ai/areas/hub-connections/connections-gateway.md`).
 
 - Files: `apps/`, `ask/`, `catalog/`, `email/`, `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`, `vaultix/`
 - Endpoints: `connections_add`, `connections_call`, `connections_list`, `connections_remove`
@@ -114,7 +114,7 @@ Events: one stream of what happened, per account (ADR 0008), worded once so ever
 
 ## feedback
 
-Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/dev/plans/agenticff-factory-flow.md`; plan `.ai/dev/plans/telemetry-and-feedback.md` T7).
+Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/areas/hub-agenticff/agenticff-factory-flow.md`; plan `.ai/archive/hub-feedback/telemetry-and-feedback.md` T7).
 
 - Files: `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `tests.rs`
 - Endpoints: `feedback_get`
@@ -134,7 +134,7 @@ Identity: who someone is on this hub and how they prove it: accounts, sign-in (e
 
 ## input
 
-Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4).
+Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.2 and §3.3, F4).
 
 - Files: `asks/`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
 - Endpoints: `asks_list`, `input_get`, `input_submit`
@@ -144,7 +144,7 @@ Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-fac
 
 ## kernel
 
-The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools.
+The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/archive/hub-kernel/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools.
 
 - Files: `authority.rs`, `handoff.rs`, `mcp.rs`, `mod.rs`, `schema.rs`, `stored.rs`, `tests/`
 - Endpoints: none

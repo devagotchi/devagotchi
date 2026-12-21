@@ -24,12 +24,12 @@ terminals through the device grant. The owner configures the hub in one of two p
 - on `/admin`, stored in Postgres and live.
 
 The objective is the hub-settings plan's: a person running a hub never edits a file or an
-environment variable to configure it (`.ai/dev/plans/hub-settings.md`, Objective).
+environment variable to configure it (`.ai/archive/hub-settings/hub-settings.md`, Objective).
 
 ## The three postures (ADR 0006)
 
 One identity module, set per installation
-([ADR 0006](../../docs/adr/0006-one-shippin-id-every-app-its-own-sign-in.md)):
+([ADR 0006](../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md)):
 
 | Posture | Sign-in | Accounts |
 |---|---|---|
@@ -40,7 +40,7 @@ One identity module, set per installation
 Rules: Nomen is the only identity provider and the hub never becomes one for another app; the
 hub stays the authorization server for its own API, so its tokens are its own; an AI acts for a
 person, is recorded with them, and stops when they are disabled; every identity row is in
-Postgres under row-level security. The tasks are in [the identity plan](../dev/plans/identity.md).
+Postgres under row-level security. The tasks are in [the identity plan](../areas/hub-identity/identity.md).
 
 ## Exemplar
 
@@ -116,7 +116,7 @@ live server before saving.
 | `devagotchi login` (client) | `login/` | same |
 | Tests | config: inline `mod tests`, `config/tests/`, `config/live/tests.rs`; identity: `identity/tests/`, `<domain>/tests.rs` | as G10; `web/*_tests.rs` move once, with S8 |
 
-S8 waits on the operator's ruling (`.ai/dev/plans/structure-cleanup.md`, S8). Nothing moves to
+S8 waits on the operator's ruling (`.ai/archive/devtool/structure-cleanup.md`, S8). Nothing moves to
 an interim place before it.
 
 ## Part A: configuration
@@ -497,7 +497,7 @@ Re-verified at main 2b3feec. Line numbers are given where they help find the spo
 - `engine/hub/src/identity/web/provider_apply.rs` (`overlay`) with `engine/hub/src/identity/web/sign_in_cards.rs`
   (`sign_in_card`): for the four guided names a saved row replaces the file's provider and its
   secret. The exception is not written down anywhere the plan or `/admin` shows -> record it in
-  `.ai/dev/plans/hub-settings.md` and in `DEPLOY_TIME`'s `auth` line
+  `.ai/archive/hub-settings/hub-settings.md` and in `DEPLOY_TIME`'s `auth` line
   (`config/live/catalog.rs`), limited to the four guided names (the 409 above holds for every
   other name).
 

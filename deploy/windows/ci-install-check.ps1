@@ -103,7 +103,7 @@ if (Get-CimInstance Win32_Process -Filter "Name = 'devagotchi.exe'" -ErrorAction
 Write-Host 'ok   uninstall stopped the broker and removed the autostart entry'
 
 # Everything from here starts a hub on this runner, and a hub keeps its accounts and boards
-# in Postgres (docs/adr/0001): without a database to point it at, the check ends here.
+# in Postgres (.ai/decisions/0001): without a database to point it at, the check ends here.
 if (-not $env:DEVAGOTCHI_HUB_STORAGE_URL) {
     Write-Host 'skip the hub, link and join checks: no Postgres on this runner (DEVAGOTCHI_HUB_STORAGE_URL is empty)'
     exit 0

@@ -275,7 +275,7 @@ fn retry_evidence_is_permanent_and_immutable() {
     assert_eq!(digest, "digest-0");
 }
 
-/// What `.ai/docs/retry-lifecycle.md` says of a build that prunes to the newest 4096 (main
+/// What `.ai/process/retry-lifecycle.md` says of a build that prunes to the newest 4096 (main
 /// before DG-RETRY-1) on a journal this build opened: its retirement commits while the
 /// journal holds fewer than 4096 tombstones, and fails once its prune would delete one.
 #[test]

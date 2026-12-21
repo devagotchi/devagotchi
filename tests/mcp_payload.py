@@ -1,6 +1,6 @@
 """What a Devagotchi tool answers, read as an AI client reads it.
 
-Since the token economy's TOK2 (.ai/dev/plans/token-economy.md), every tool answer on both
+Since the token economy's TOK2 (.ai/archive/hub-mcp/token-economy.md), every tool answer on both
 surfaces (`devagotchi mcp` and a hub's /mcp) is one compact JSON text block and nothing else:
 no `structuredContent`, and no tool declares an `outputSchema`. A refusal is `isError: true`
 with its `{code, message}` in that same text block.

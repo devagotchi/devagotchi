@@ -1,11 +1,11 @@
 # Plan: AgenticFF as an AI factory board — boundary, hooks, importers, UI
 
 Status: PLAN for Jesse's review (2026-11-09). Progress and the research of 2026-11-11 are tracked in
-[.ai/dev/plans/agenticff-factory.md](../.ai/dev/plans/agenticff-factory.md). Built on the research brief
+[.ai/archive/agenticff/agenticff-factory.md](../.ai/archive/agenticff/agenticff-factory.md). Built on the research brief
 `agenticff-research.md` (not yet in this repo; every claim there has a source) and on `main`
 at 660efb6. Each phase gets a code-anchored spec for approval before any agent builds it.
-Storage and offline rules come from [ADR 0001](adr/0001-hosted-board-postgres-and-clickhouse.md)
-and [ADR 0002](adr/0002-bound-board-offline-cache-and-queued-drafts.md); nothing here changes
+Storage and offline rules come from [ADR 0001](../.ai/decisions/0001-hosted-board-postgres-and-clickhouse.md)
+and [ADR 0002](../.ai/decisions/0002-bound-board-offline-cache-and-queued-drafts.md); nothing here changes
 them.
 
 Ruled 2026-11-09 (Jesse):
@@ -94,7 +94,7 @@ Ruled 2026-11-09 (Jesse):
   CSV, Notion (export). One-shot import by default; two-way sync opt-in per source with a
   stated field-ownership policy.
 - **Import once, by origin** and the scanner's evidence, manifest and review steps: the
-  [factory plan](../.ai/dev/plans/agenticff-factory.md) F5a (built), F5b and F5c, and its
+  [factory plan](../.ai/archive/agenticff/agenticff-factory.md) F5a (built), F5b and F5c, and its
   import constraints under Risks.
 
 ### F6 — Hierarchy, configurable

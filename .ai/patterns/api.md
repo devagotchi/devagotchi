@@ -37,13 +37,13 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
 
 ## How an AI may call it
 
-Every `Endpoint` says, in its `ai` ([agenticff-factory-flow.md](../dev/plans/agenticff-factory-flow.md) §3):
+Every `Endpoint` says, in its `ai` ([agenticff-factory-flow.md](../areas/hub-agenticff/agenticff-factory-flow.md) §3):
 
 | `ai` | Means | Example |
 |---|---|---|
 | `Ai::Tool(AiFacet { tool, scope, effect, anchor })` | It is also the MCP tool `tool`: the person's button and the AI's tool are one call. `scope` is the API-key scope the hub's scope map gives that tool, `Some("machines.manage")`, or `None` when no API key may call it, so only a person's own signed-in AI client does; `effect` is `Read`, `Write` or `Irreversible` (the person is to be asked first, §3.4); `anchor` is where it lives on screen, `<domain>.<screen>.<control>`. | `machines_add`, the tool `machine_add`; `connections_add`, the tool `connection_add` (`scope: None`) |
 | `Ai::PersonOnly("<why>")` | Only a person may call it: sign-in, passkeys, consent, account security, a secret field. | `identity_consent_get` |
-| `Ai::Later("<plan>.md <row>: <why>")` | An AI may call it, but no tool does yet. The text starts with the plan row that adds the tool, a file in `.ai/dev/plans/`. | `machines_ready_get` |
+| `Ai::Later("<plan>.md <row>: <why>")` | An AI may call it, but no tool does yet. The text starts with the plan row that adds the tool, a live plan in `.ai/areas/<area>/`. | `machines_ready_get` |
 
 A tool's input classes every field, as a JSON Schema annotation on the field:
 `#[schemars(extend("x-field-class" = "ai"))]`, with `known` (the hub fills it from the token

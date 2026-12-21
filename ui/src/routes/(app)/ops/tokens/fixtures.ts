@@ -1,7 +1,7 @@
 // The answers the /ops/tokens screen's stories and tests show, typed against the generated ops
 // types: a change to the Rust shape stops these from compiling. They are shaped as
 // `engine/hub/src/ops/service.rs` writes them, with the tool lists' sizes the token-economy plan
-// recorded after TOK5 (`.ai/dev/plans/token-economy.md`) and made-up calls and sessions.
+// recorded after TOK5 (`.ai/archive/hub-mcp/token-economy.md`) and made-up calls and sessions.
 
 import { ApiError } from "../../../../api/call.ts";
 import type { CallDetail, Cost, HopTime, ToolListsAnswer, TokensAnswer } from "../../../../api/generated/ops.ts";

@@ -85,7 +85,7 @@ Also update:
 - both servers' instructions: the adapter's `#[tool_handler(instructions = ...)]` in
   `interfaces/mcp/src/adapter.rs`, and `mcp.instructions` in `engine/hub/site/default/site.json`;
 - the *Serves* section of `engine/hub/src/machines/mod.rs`;
-- `.ai/docs/desktop-commander-parity.md`. A changed tool schema is noted there and in the
+- `.ai/areas/machine-engine/desktop-commander-gaps.md`. A changed tool schema is noted there and in the
   changelog. Tool schemas change freely in alpha (C17); the link wire does not.
 
 ## Canonical shape
@@ -315,7 +315,7 @@ composites move to it in B4).
 14. **The same name on both surfaces.** The local tool takes `Parameters<XInput>` and passes it
     through, with no validation and no defaults of its own. The one exception:
     `broker_capabilities` is `machine_inspect` on the hub
-    (`.ai/dev/plans/desktop-commander-parity.md`, P11).
+    (`.ai/archive/machine-engine/desktop-commander-parity-plan.md`, P11).
 15. **The hub input is the contract input plus `machine`.** It is a flat, closed struct (G2).
     It has the same property names, types, docs and defaults. A default is
     `#[serde(default = "devagotchi_contracts::default_x")]` on the contract's type (C4); never
@@ -358,7 +358,7 @@ G10 and layout.md decide. For a capability:
 Several capability files predate layout.md: `platform/contracts/src/system.rs` beside `system/`,
 `platform/contracts/src/interactive.rs` beside `interactive/`, `engine/machine-engine/src/files.rs`
 beside `files/`, and `engine/machine-engine/src/broker/system.rs` beside `broker/system/`. They stay until structure-cleanup S10
-(`.ai/dev/plans/structure-cleanup.md`) moves them. New files follow layout.md.
+(`.ai/archive/devtool/structure-cleanup.md`) moves them. New files follow layout.md.
 
 ## The canonical test
 
@@ -526,7 +526,7 @@ Held by review until plan B1 lands these, each green with the fix it guards (G12
   backing for rule 6.
 - Desktop Commander, the product being matched: https://github.com/wonderwhy-er/DesktopCommanderMCP.
   Tool names follow it. Stateless paging (`search_files` cursor, `operation_id`) is a deliberate,
-  documented difference (`.ai/docs/desktop-commander-parity.md`).
+  documented difference (`.ai/areas/machine-engine/desktop-commander-gaps.md`).
 
 ## Known violations
 
@@ -609,7 +609,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
 - `platform/contracts/src/bin/export-contracts.rs` (`BrokerContracts`): lacks `SendInput`,
   `ResizeInput` and `InputSent`, so the published schema has no `operation_input` or
   `operation_resize` types. `node scripts/generate-contracts.cjs --check` runs by hand only
-  (`.ai/dev/workflow.md`); `.github/workflows/ci.yml` never runs it. -> Add the three fields,
+  (`.ai/process/workflow.md`); `.github/workflows/ci.yml` never runs it. -> Add the three fields,
   regenerate, and run `--check` in the new CI `static` job.
 
 ### Rule 10: blocking work on the blocking pool (G6)
@@ -628,7 +628,7 @@ Checked at main `2b3feec`. Plan B1 fixes all of them unless noted.
   2025-11-25 wants a tool execution error. Low severity; it is upstream's default. -> Map
   `INVALID_PARAMS` for a tool the router has to `CallToolResult::error` with
   `BridgeError::new("invalid_arguments", message)`; leave an unknown tool at -32602. Record the
-  deviation in `.ai/docs/desktop-commander-parity.md` until then.
+  deviation in `.ai/areas/machine-engine/desktop-commander-gaps.md` until then.
 
 ### Rule 13: inside the transport's deadline
 

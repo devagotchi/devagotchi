@@ -1,6 +1,6 @@
 //! Scaffolding: a new domain of the hub written from the domain template
 //! (`.ai/patterns/domain-template/`), the authoring framework's F3
-//! (`.ai/dev/plans/authoring-framework.md`). What a new domain is and where its files go is
+//! (`.ai/areas/devtool/authoring-framework.md`). What a new domain is and where its files go is
 //! decided here, the same way every time, so extending the hub starts in its canonical shape.
 //!
 //! # Owns
@@ -205,6 +205,24 @@ fn apply(root: &Path, writes: Writes) -> Result<Vec<String>, Broken> {
         said.push(format!("wrote {path}"));
     }
     Ok(said)
+}
+
+/// Where live plans are: `.ai/areas/<area>/<plan>.md` (ADR 0009). Done or superseded plans are in
+/// `.ai/archive/`, and nothing new may lean on them.
+const PLANS: &str = ".ai/areas";
+
+/// The live plan named `file`: the work order (`poam.md`), or the plan in whichever area holds it.
+/// Its path from `root`.
+fn live_plan(root: &Path, file: &str) -> Result<String, String> {
+    if file == "poam.md" {
+        return Ok(".ai/poam.md".to_string());
+    }
+    let areas = std::fs::read_dir(root.join(PLANS)).map_err(|error| format!("{PLANS}: {error}"))?;
+    areas
+        .flatten()
+        .map(|area| format!("{PLANS}/{}/{file}", area.file_name().to_string_lossy()))
+        .find(|path| root.join(path).is_file())
+        .ok_or_else(|| format!("no live plan {file:?} in {PLANS}/<area>/"))
 }
 
 fn read(root: &Path, path: &str) -> Result<String, Broken> {

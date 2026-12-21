@@ -6,7 +6,7 @@ on 2026-12-18. **Built** means it works and a test proves it; **partial** says w
 **missing** means nothing exists yet. The last column names the plan row that finishes it. The
 words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works today in detail is
 [product.md](product.md); the commercial order is
-[commercial-launch.md](../.ai/dev/plans/commercial-launch.md).
+[commercial-launch.md](../.ai/areas/product/commercial-launch.md).
 
 ## One core, two editions
 

@@ -43,7 +43,7 @@
       "class": "exposed",
       "from": "install",
       "line": "claim_url=",
-      "why": "The owner's: handed to them in the chat, and they click it to create their own owner account. Single-use, 24 hours; a restart or redeploy prints the same link until it is used (POA&M 86); claim-link prints it again and --new replaces it. Only its hash is stored (.ai/dev/plans/ai-operated-deployment.md, First run)."
+      "why": "The owner's: handed to them in the chat, and they click it to create their own owner account. Single-use, 24 hours; a restart or redeploy prints the same link until it is used (POA&M 86); claim-link prints it again and --new replaces it. Only its hash is stored (.ai/areas/deploy/ai-operated-deployment.md, First run)."
     },
     {
       "id": "owner_account",

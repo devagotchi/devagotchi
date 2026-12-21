@@ -7,7 +7,7 @@ through the broker, under the machine's grants, with the same atomic write and t
 The format's own code is a library that turns bytes into answers and answers into bytes. It
 decides nothing about paths, people or permissions.
 
-Plan: [documents.md](../dev/plans/documents.md). Evidence: [documents-research.md](../dev/plans/documents-research.md).
+Plan: [documents.md](../archive/machine-engine/documents.md). Evidence: [documents-research.md](../archive/machine-engine/documents-research.md).
 Status: **partly built.** DOC1 exists: the crate with its front doors, `package/`, `fonts/`
 and `render/`, the bounds in `platform/contracts/src/documents/`, the bounded child
 (`engine/machine-engine/src/execution/platform/bounded/`, a folder of its own because the

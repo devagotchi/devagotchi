@@ -5,11 +5,11 @@ Where Rust code lives in this workspace. Follow it for every new file and every 
 files, so it is clear where each major crate is and what is nested in it; nothing re-imported and
 re-exported, nothing kept as "legacy": code that is not yet in its place is moved and rewritten
 into it.
-The [structure cleanup plan](../dev/plans/structure-cleanup.md) brings the existing code to
+The [structure cleanup plan](../archive/devtool/structure-cleanup.md) brings the existing code to
 it one step at a time; until a step lands, the code it covers stays where it is.
 
 0. **A layer per kind of code, the same domain names in every layer.** The workspace's top
-   level is its layers, nothing else (operator, 2026-11-25; [the program](../dev/plans/program.md)):
+   level is its layers, nothing else (operator, 2026-11-25; [the program](../areas/product/program.md)):
 
    | Layer | Holds | Crates today |
    |---|---|---|

@@ -1,7 +1,7 @@
 ## Objective and plan
 
 - Linked issue/request:
-- Canonical `.ai/dev/plans/` plan:
+- The plan, in its area (`.ai/areas/<area>/`, ADR 0009):
 - Stage: **alpha** (DG-LIFECYCLE-1); no implicit production promotion.
 - Non-goals:
 

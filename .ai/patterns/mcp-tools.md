@@ -132,7 +132,7 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
   `search_`, `email_` (`email_send`, connections gateway X4).
   Named exceptions:
   - `run` and the file and system tools, which keep their parity names
-    (`.ai/docs/desktop-commander-parity.md`);
+    (`.ai/areas/machine-engine/desktop-commander-gaps.md`);
   - the document tools, verb first like the file tools (`read_file`), from Desktop
     Commander's `write_pdf`: `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`, `write_xlsx`,
     `edit_xlsx`, `read_docx`, `write_docx`, `edit_docx` (`.ai/patterns/documents.md`, D1);
@@ -147,7 +147,7 @@ hints. Its input is the contracts type itself, since the adapter has no `machine
 - **N3.** One argument name per concept, on every tool: `machine` (by its name from
   `machines`), `project` (a board), `operation_id` (a job). A duration names its unit: `_ms` or
   `_seconds`. In alpha a tool's inputs may be renamed to meet this (C17); each rename is noted in
-  `.ai/docs/desktop-commander-parity.md` and the changelog.
+  `.ai/areas/machine-engine/desktop-commander-gaps.md` and the changelog.
 
 ### Titles and annotations
 
@@ -640,7 +640,7 @@ it is in brackets.
   description (`engine/hub/src/mcp/tools/machines.rs`), `Machine.name`'s doc
   (`engine/hub/src/mcp/schema.rs`), `run`'s `next` (`engine/hub/src/machines/run.rs`) and the
   `operation_*` descriptions; update `tests/hub_probe.py` and note it in
-  `.ai/docs/desktop-commander-parity.md`. [B1]
+  `.ai/areas/machine-engine/desktop-commander-gaps.md`. [B1]
 
 ### O2 doc accuracy
 

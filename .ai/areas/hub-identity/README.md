@@ -1,0 +1,23 @@
+# Identity: accounts, sign-in, sessions
+
+The area card for `hub-identity`: what it governs and where its plans and decisions are. Read it before changing the code it governs; keep it short.
+
+Governs: `engine/hub/src/identity/`, `engine/hub/src/login/`.
+
+<!-- bebop:generated begin: the lists below come from each document's front matter; do not edit them by hand -->
+
+## Live
+
+- [Claude works on the first try: an AI identity at connect](ai-identity-at-connect.md): plan, active, updated 2026-12-13
+- [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md): plan, active, updated 2026-12-12
+- [Sign-in and sessions to current practice](sign-in-and-sessions.md): plan, active, updated 2026-12-15
+
+## Decisions
+
+- [ADR 0006: One Shippin ID for every app, and every app its own sign-in](../../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): proposed
+
+## Archive
+
+Done, superseded and stale documents: [archive/hub-identity](../../archive/hub-identity/). Read one only when a live document points there.
+
+<!-- bebop:generated end -->

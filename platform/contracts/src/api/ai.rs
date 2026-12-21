@@ -1,4 +1,4 @@
-//! How an AI may call an endpoint (`.ai/dev/plans/agenticff-factory-flow.md` §3.1). Every
+//! How an AI may call an endpoint (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.1). Every
 //! endpoint says it, so "an AI can do what the person can do on screen" is checked endpoint by
 //! endpoint instead of promised.
 

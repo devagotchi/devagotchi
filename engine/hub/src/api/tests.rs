@@ -66,9 +66,20 @@ fn every_domain_is_named_once_in_snake_case() {
     }
 }
 
-/// The plans a `Later` reason names, from this crate's folder.
-fn plans() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.ai/dev/plans")
+/// The live plan a `Later` reason names: the work order (`poam.md`, `.ai/poam.md`) or `<file>` in
+/// one of `.ai/areas/<area>/` (ADR 0009). A plan that is done or superseded is in `.ai/archive/`,
+/// and no reason may lean on it.
+fn plan(file: &str) -> Option<PathBuf> {
+    let ai = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.ai");
+    if file == "poam.md" {
+        return Some(ai.join(file));
+    }
+    let areas = ai.join("areas");
+    std::fs::read_dir(areas)
+        .ok()?
+        .flatten()
+        .map(|area| area.path().join(file))
+        .find(|path| path.is_file())
 }
 
 /// The names of the MCP tools the hub serves.
@@ -76,8 +87,8 @@ fn served() -> BTreeSet<String> {
     crate::mcp::tool_names().into_iter().collect()
 }
 
-/// A `Later` reason starts with `<plan>.md <row>: ` and then says why; the plan is a file in
-/// `.ai/dev/plans/` with a table row of that id.
+/// A `Later` reason starts with `<plan>.md <row>: ` and then says why; the plan is a live plan in
+/// `.ai/areas/<area>/`, or the POA&M, with a table row of that id.
 fn names_a_plan_row(why: &str) -> Result<(), String> {
     let refuse = |what: &str| {
         Err(format!(
@@ -96,8 +107,8 @@ fn names_a_plan_row(why: &str) -> Result<(), String> {
     if !file.ends_with(".md") || file.contains(['/', '\\']) {
         return refuse("no plan file");
     }
-    let Ok(plan) = std::fs::read_to_string(plans().join(file)) else {
-        return refuse(&format!("no plan `{file}` in .ai/dev/plans"));
+    let Some(plan) = plan(file).and_then(|path| std::fs::read_to_string(path).ok()) else {
+        return refuse(&format!("no live plan `{file}` in .ai/areas"));
     };
     let starts = format!("| {row} |");
     if !plan.lines().any(|line| line.starts_with(&starts)) {

@@ -31,7 +31,7 @@ fn repo() -> tempfile::TempDir {
     put("devtool/api-codegen/src/domains.rs", CODEGEN);
     put("engine/hub/src/web/http.rs", ROUTES);
     put(
-        ".ai/dev/plans/shop.md",
+        ".ai/areas/hub-shop/shop.md",
         "| Row | Task |\n|---|---|\n| S1 | the shop |\n",
     );
     dir

@@ -1,5 +1,5 @@
 //! What an action answers when an AI called it without what only the person can give
-//! (`.ai/dev/plans/agenticff-factory-flow.md` §3.2 and §3.3): the `needs_input` answer, which
+//! (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.2 and §3.3): the `needs_input` answer, which
 //! every client gets whatever else it supports, and the one view of a secret an AI ever sees
 //! once the person set it.
 //!

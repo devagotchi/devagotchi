@@ -1,5 +1,5 @@
 //! The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5,
-//! `.ai/dev/plans/kernel.md`): the words a person and their projects use, kept in the hub's
+//! `.ai/archive/hub-kernel/kernel.md`): the words a person and their projects use, kept in the hub's
 //! Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. The rules
 //! (states, what a change may do, how a phrase resolves) are `devagotchi-kernel`'s; this
 //! domain keeps what it decides and says who is asking.

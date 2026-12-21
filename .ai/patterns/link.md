@@ -416,5 +416,5 @@ names and outcomes), rule 10 (idempotent steps).
 ## Known violations
 
 None open. Every violation this pattern listed at main 2b3feec was fixed in B2 (increment 271,
-[plan](../dev/plans/link-and-join-b2.md)); the plan says what each became. A new one goes
+[plan](../archive/link/link-and-join-b2.md)); the plan says what each became. A new one goes
 here, with its file, function and fix.

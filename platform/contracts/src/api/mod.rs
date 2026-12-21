@@ -8,7 +8,7 @@
 //! is also an MCP tool classes each field of its input ([`FieldClass`], in `fields.rs`).
 //! An action an AI calls without what only the person can give answers [`NeedsInput`], and
 //! the AI sees a secret the person set only as [`SecretSet`] (`needs.rs`):
-//! `.ai/dev/plans/agenticff-factory-flow.md` §3.
+//! `.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.
 
 mod ai;
 mod fields;

@@ -256,7 +256,7 @@ terms:
   - term: connection
     plain: "an outside service, like Resend or Stripe, you connect once so your agents and apps can call it through the hub without ever seeing its key"
     means: "a tenant's row in connector_keys, its key sealed or a Vaultix reference; every call goes to that service's own origin only, the hub adds the key and takes it out of the answer, one audit line"
-    where: [engine/hub/src/connections/mod.rs, .ai/dev/plans/connections-gateway.md]
+    where: [engine/hub/src/connections/mod.rs, .ai/areas/hub-connections/connections-gateway.md]
     also: [connector, integration, gateway, "connect a service"]
 
   - term: app key
@@ -286,7 +286,7 @@ terms:
   - term: ROTI
     plain: "return on token investment: what the user gets for every token a tool call costs"
     means: "measure tokens per call and per tool list (a shrink-only budget per surface), send each answer once as one JSON text block, keep the list lean, answer concisely by default and size images to their tokens"
-    where: [.ai/dev/plans/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
+    where: [.ai/archive/hub-mcp/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
     also: [token cost, token budget, "filter fluff", "concise answers", context cost, token devtools, token page]
 
   - term: test proves one claim
@@ -300,7 +300,7 @@ terms:
   - term: Desktop Commander parity
     plain: "everything Desktop Commander lets an AI do, Devagotchi does too, self-hosted"
     means: "the tool-by-tool gap list against Desktop Commander's source, closed one capability at a time"
-    where: [.ai/docs/desktop-commander-parity.md, docs/desktop-commander-teardown.md]
+    where: [.ai/areas/machine-engine/desktop-commander-gaps.md, docs/desktop-commander-teardown.md]
     also: [DC parity, "cover Desktop Commander", solo release]
 
   - term: AgenticFF
@@ -356,7 +356,7 @@ terms:
   - term: claim
     plain: "the first visit to a new server, where the person who installed it makes it theirs"
     means: "a one-time setup code from the install (only its hash kept) that lets the person with the server make their own owner account; no built-in or default account, as Portainer's setup token and Jenkins' initial password; exposed to the installing AI by design"
-    where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/dev/plans/ai-operated-deployment.md]
+    where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/areas/deploy/ai-operated-deployment.md]
     also: [bootstrap, "first run", "initial setup", "setup code", "setup token", onboarding, "initial admin", "built-in account", "default password"]
 
   - term: SSO
@@ -400,7 +400,7 @@ terms:
   - term: control plane
     plain: "the part that runs the service itself (accounts, plans, settings, Cloud Admin), as opposed to the part doing the customers' work"
     means: "control plane: management and configuration; data plane: the machines, brokers and calls the customers' AIs make"
-    where: [.ai/dev/plans/control-plane-overview.md]
+    where: [.ai/archive/hub-tenancy/control-plane-overview.md]
     also: [data plane, "management plane", "admin side"]
 
   # Running it as a service (docs/commercial-bar.md, sections 5 to 7)
@@ -414,7 +414,7 @@ terms:
   - term: elicitation
     plain: "the AI asking you for something it cannot know: a plain answer in the chat, or a secret on a page of its own so the AI never sees it"
     means: "MCP elicitation: form mode for ordinary fields, URL mode (MCP 2025-11-25) for secrets, which never pass through the client"
-    where: [.ai/dev/plans/ai-operated-deployment.md, engine/hub/src/input/mod.rs]
+    where: [.ai/areas/deploy/ai-operated-deployment.md, engine/hub/src/input/mod.rs]
     also: [operator input, needs input, "ask the user", "secure input"]
 
   - term: provider
@@ -426,19 +426,19 @@ terms:
   - term: OpenTelemetry
     plain: "the standard way a service reports what it is doing, so any monitoring tool can show it"
     means: "OTel: traces (a call's spans), metrics and logs over OTLP to a collector or a vendor; the request id is the trace id"
-    where: [.ai/dev/plans/platform-foundations.md]
+    where: [.ai/areas/hub-providers/platform-foundations.md]
     also: [OTel, OTLP, telemetry, observability, tracing, monitoring]
 
   - term: SLO
     plain: "a promise the service keeps itself to, like answering in under a second 99.9% of the time, and the alert when it does not"
     means: "service level objective over a service level indicator (SLI); breaches page the operator; the status page shows them"
-    where: [.ai/dev/plans/commercial-launch.md]
+    where: [.ai/areas/product/commercial-launch.md]
     also: [SLA, SLI, uptime, "status page", alerting]
 
   - term: staging
     plain: "a copy of the service where a change runs before real customers see it"
     means: "an environment that takes each build before production, with its own data, hosts and keys"
-    where: [.ai/dev/plans/commercial-launch.md]
+    where: [.ai/areas/product/commercial-launch.md]
     also: [preview, "test environment", "pre-production"]
 
   - term: build provenance

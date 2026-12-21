@@ -108,7 +108,7 @@ wait_for 20 "broker listening again" broker_up
 ok "restarted by systemd (pid $pid -> $(prop devagotchi-broker.service MainPID))"
 
 echo "--- the link joins a hub"
-# Each hub keeps its accounts and boards in Postgres (docs/adr/0001) and a database holds
+# Each hub keeps its accounts and boards in Postgres (.ai/decisions/0001) and a database holds
 # one hub (migration 0007): the five hubs this check starts (the one the link joins, the
 # one that hands out a build, the update probe's, the installed hub role's and the hub role
 # with an identity provider) need an empty database each.

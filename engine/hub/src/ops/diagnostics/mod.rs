@@ -1,4 +1,4 @@
-//! Dev stats and diagnostics on the hub (`.ai/dev/plans/dev-build-and-diagnostics.md`, D3 to
+//! Dev stats and diagnostics on the hub (`.ai/archive/hub-ops/dev-build-and-diagnostics.md`, D3 to
 //! D6): who has dev stats on, until when, and the diagnostics bundles people made.
 //!
 //! - **Owns:** nothing in Postgres. Who has dev stats on and the bundles made live in this

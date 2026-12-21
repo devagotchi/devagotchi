@@ -1,4 +1,4 @@
-//! What a tenant used (increment 362, `.ai/dev/plans/comped-plans-and-usage.md`): its MCP
+//! What a tenant used (increment 362, `.ai/archive/hub-tenancy/comped-plans-and-usage.md`): its MCP
 //! calls a UTC day and a tool at a time, counted from the cost every call already has
 //! (`devagotchi_contracts::CallCost`). A call refused before its tool runs (a scope, an API
 //! key's limits, early access) is not one. Counts, bytes and time only, never what a call said.

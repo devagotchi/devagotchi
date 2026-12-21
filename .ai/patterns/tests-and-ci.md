@@ -207,7 +207,7 @@ rewrite plan cite them.
 15. **Every script and every stated gate is run by CI, or is listed as manual.**
     - A file under `tests/` is run by a workflow, by a script a workflow runs, imported by one
       as a helper module, or listed in `tests/MANUAL.md` with why and how.
-    - The same holds for every pre-push gate in `.ai/dev/workflow.md`.
+    - The same holds for every pre-push gate in `.ai/process/workflow.md`.
 
 ### Workflows (.github/workflows)
 
@@ -451,11 +451,11 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 ### Rule 8 (no retries; a cause before a test-group)
 
-- `.config/nextest.toml` (no `[test-groups]`): `.ai/dev/plans/path.md:134` records 2 of 14 local `cargo test -p devagotchi-machine-engine` runs on Windows failing in the console test (Ctrl-C into `ping -t`). The cause is open. -> find the cause first. Only then, if needed: `[test-groups] os-console = { max-threads = 1 }` with `cfg(windows)` overrides in both profiles for the interactive and console tests. Keep `retries = 0`.
+- `.config/nextest.toml` (no `[test-groups]`): `.ai/archive/product/path.md:134` records 2 of 14 local `cargo test -p devagotchi-machine-engine` runs on Windows failing in the console test (Ctrl-C into `ping -t`). The cause is open. -> find the cause first. Only then, if needed: `[test-groups] os-console = { max-threads = 1 }` with `cfg(windows)` overrides in both profiles for the interactive and console tests. Keep `retries = 0`.
 
 ### Rule 10 and rule 15 (gates run by CI)
 
-- `.ai/dev/workflow.md` (:44-45, `node scripts/generate-contracts.cjs --check`, `devagotchi ai check`): pre-push gates no workflow runs, so the desktop types and the AI contract can drift. -> run both in a new ci.yml `static` job: `npm ci --prefix apps/desktop --ignore-scripts`, then the generate check, then `cargo run --locked -- ai check`.
+- `.ai/process/workflow.md` (:44-45, `node scripts/generate-contracts.cjs --check`, `devagotchi ai check`): pre-push gates no workflow runs, so the desktop types and the AI contract can drift. -> run both in a new ci.yml `static` job: `npm ci --prefix apps/desktop --ignore-scripts`, then the generate check, then `cargo run --locked -- ai check`.
 
 ### Rule 12 (a missing capability fails rather than passes)
 
@@ -473,7 +473,7 @@ Fixed in f13b8e1 (B0): `testing::server_url()` with `DEVAGOTCHI_TEST_REQUIRE_POS
 
 ### Rule 15 (every script run by CI or listed as manual)
 
-- `tests/mcp_protocol.py`, `tests/mcp_smoke.py`, `tests/security_boundary.py`: gates in `.ai/dev/workflow.md:41-43` that no workflow runs. `.ai/dev/plans/path.md:134` records that `mcp_protocol.py`'s catalog lacks the P7 to P9 tools, so it has drifted unseen. -> run `mcp_protocol.py` from `tests/e2e.py`, so it runs on Linux and Windows (C16); run `security_boundary.py` under `sudo` in the ci.yml `e2e` job on ubuntu-24.04, with `mcp_smoke.py` (B6).
+- `tests/mcp_protocol.py`, `tests/mcp_smoke.py`, `tests/security_boundary.py`: gates in `.ai/process/workflow.md:41-43` that no workflow runs. `.ai/archive/product/path.md:134` records that `mcp_protocol.py`'s catalog lacks the P7 to P9 tools, so it has drifted unseen. -> run `mcp_protocol.py` from `tests/e2e.py`, so it runs on Linux and Windows (C16); run `security_boundary.py` under `sudo` in the ci.yml `e2e` job on ubuntu-24.04, with `mcp_smoke.py` (B6).
 - `tests/native_ui_smoke.py`, `tests/retry_lifecycle.py`: no workflow runs either. native_ui_smoke drives the compiled Tauri app and needs Tauri WebDriver, WebKitWebDriver, Xvfb and D-Bus (`apps/desktop/README.md:114`); retry_lifecycle runs 4097 real retirements by default (its docstring). -> list both in `tests/MANUAL.md` (it does not exist yet) with the command and when to run them.
 - `apps/desktop/src-tauri/src/lib.rs` (tests at :244, :259, :291), `apps/website/package.json` (`test`, :15), `apps/desktop/package.json` (`qa:test`, :11): the 3 desktop Rust tests are only compiled (`ci.yml` :63-64, `cargo check --all-targets`); the website and desktop JS tests are run by nothing. -> on windows-2025 `core`, `cargo nextest run --locked --profile ci -p devagotchi-desktop`; list the JS tests in `tests/MANUAL.md` or add a node step.
 

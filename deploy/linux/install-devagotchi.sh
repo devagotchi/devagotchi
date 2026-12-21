@@ -41,12 +41,12 @@
 # that runs a command as root only when the hub this machine joined signed it, after its person
 # approved that exact command with a passkey; for this machine, once. It pins the hub's key, read
 # here over TLS from the hub's own URL, and prints its fingerprint. --remove-root-helper takes
-# it away. Plan: .ai/dev/plans/root-steps.md.
+# it away. Plan: .ai/archive/runtime/root-steps.md.
 #
 # --connect joins with no code: the machine shows a code and the hub's /device page, its
 # person approves it there in the browser where they are signed in, and the link enrolls with
 # the join code the hub then issues their account (`devagotchi link connect`).
-# A hub keeps its accounts and boards in Postgres (docs/adr/0001): the first --role hub run
+# A hub keeps its accounts and boards in Postgres (.ai/decisions/0001): the first --role hub run
 # takes the database's URL from DEVAGOTCHI_HUB_STORAGE_URL in its environment (never the
 # command line, which other users can read) and writes it into hub.json (0600) as
 # "storage.url"; a re-run keeps what hub.json holds. Postgres itself is yours to run.
@@ -982,7 +982,7 @@ else
 fi
 
 # ------------------------------------------------------------------ root helper
-# Root steps (C6, .ai/dev/plans/root-steps.md): a root service that believes only the hub's
+# Root steps (C6, .ai/archive/runtime/root-steps.md): a root service that believes only the hub's
 # signature on a step its person approved with a passkey. It pins the key the hub's own URL
 # answers over TLS, and this machine's name; the broker finds it at root's socket.
 if [ "$ROOT_HELPER" = 1 ]; then
@@ -1012,7 +1012,7 @@ if [ "$ROOT_HELPER" = 1 ]; then
 # Written by install-devagotchi.sh --root-helper; --remove-root-helper takes it away.
 [Unit]
 Description=Devagotchi root helper: a root step the hub signed after its person approved it
-Documentation=https://github.com/$REPO/blob/main/.ai/dev/plans/root-steps.md
+Documentation=https://github.com/$REPO/blob/main/.ai/archive/runtime/root-steps.md
 After=network.target
 
 [Service]

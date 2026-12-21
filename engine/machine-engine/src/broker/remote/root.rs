@@ -1,4 +1,4 @@
-//! Root steps (C6, plan `.ai/dev/plans/root-steps.md`): the broker only carries them. It
+//! Root steps (C6, plan `.ai/archive/runtime/root-steps.md`): the broker only carries them. It
 //! hands the machine's root helper a step the hub signed and brings back the helper's answer.
 //! It checks nothing a forger could get past, because it is not what stops one: the helper
 //! believes only the hub's signature, for its own machine, once per step.

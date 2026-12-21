@@ -1,8 +1,8 @@
 # Desktop Commander parity, proven live
 
-Plan: [launch-ui.md](../../.ai/dev/plans/launch-ui.md), L17. Desktop Commander's tools and its
+Plan: [launch-ui.md](../../.ai/areas/ui/launch-ui.md), L17. Desktop Commander's tools and its
 users' top complaints, with sources, are in
-[launch-ui-research.md](../../.ai/dev/plans/launch-ui-research.md).
+[launch-ui-research.md](../../.ai/areas/ui/launch-ui-research.md).
 
 ## The run
 

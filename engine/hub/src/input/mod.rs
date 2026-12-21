@@ -1,4 +1,4 @@
-//! Input: what an AI cannot know, asked of its person (`.ai/dev/plans/agenticff-factory-flow.md`
+//! Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/agenticff-factory-flow.md`
 //! §3.2 and §3.3, F4). An action an AI calls without a field only the person can give answers
 //! `needs_input` (`devagotchi_contracts::NeedsInput`) with a link to this hub's own page; the
 //! person opens it signed in as the account the AI acts for, answers there, and a secret goes

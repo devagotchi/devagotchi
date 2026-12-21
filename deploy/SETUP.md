@@ -22,7 +22,7 @@ program can follow; this file and that one say the same thing.
    2026-12-20). It works once, for 24 hours. A restart or a redeploy prints the same link again
    until it is used (POA&M 86), so the link you handed over keeps working; on the server,
    `devagotchi hub claim-link` prints it again and `--new` replaces it. The store keeps only its
-   hash (`.ai/dev/plans/ai-operated-deployment.md`, "First run").
+   hash (`.ai/areas/deploy/ai-operated-deployment.md`, "First run").
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
 
 ## The inputs

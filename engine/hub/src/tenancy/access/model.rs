@@ -1,4 +1,4 @@
-//! How a tenant holds its plan (increment 362, `.ai/dev/plans/comped-plans-and-usage.md`).
+//! How a tenant holds its plan (increment 362, `.ai/archive/hub-tenancy/comped-plans-and-usage.md`).
 //! The plan is what a tenant gets, a plan id from the site (`site.json` `plans`); its basis is
 //! how it holds it. A comped plan is a plan given free, for a cohort such as friends and
 //! family, until a day or for good: the same plan and limits a paying tenant has, counted

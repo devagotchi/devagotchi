@@ -16,7 +16,7 @@ works today, with the evidence for each.** Where another document disagrees, it 
 
 The [current delivery roadmap](docs/implementation-and-release-plan.md#current-integration-status-2026-11-22)
 tracks implemented code, missing work, publication and merge separately. The
-[oldest-first source plan](.ai/dev/plans/absorb-preserved-sources.md) names every remaining
+[oldest-first source plan](.ai/archive/agenticff/absorb-preserved-sources.md) names every remaining
 source branch and its acceptance requirements. The prerelease is not yet complete.
 
 ## Install: one line, for you or your AI
@@ -106,7 +106,7 @@ is not quarantined, so Gatekeeper does not stop it, but a copy downloaded with a
 
 ## Project status and source preview
 
-The canonical lifecycle is **alpha** ([DG-LIFECYCLE-1](.ai/docs/lifecycle.md)).
+The canonical lifecycle is **alpha** ([DG-LIFECYCLE-1](.ai/process/lifecycle.md)).
 Contributors and AI clients start at [AGENTS.md](AGENTS.md).
 The [.ai contracts](.ai/README.md) define PR plans, configurable operator autonomy,
 private opt-in session capture and explicit production promotion.
@@ -136,7 +136,7 @@ This directory is the desktop foundation and planning source preview, not a sign
 - The desktop inspector reads the same operations, displays exact command details and live retained output, and can request cancellation.
 - The native host validates broker responses against Rust types. Desktop types are generated from the same canonical Rust contracts.
 
-The desktop broker provides the file, search, edit and process tools in the table below, including interactive jobs on a pseudo-terminal (Linux) or a pseudo-console (Windows, ConPTY). It does not yet provide macOS process supervision, signed updates, task-graph execution, a trusted mesh, or runtime HTTP. Those follow the scoped sequence in the [master plan](docs/product-and-platform-plan.md). `write_pdf`, and reading PDF, Excel and DOCX inside the file tools, are not in this tree; the gap list is [.ai/docs/desktop-commander-parity.md](.ai/docs/desktop-commander-parity.md). The website/reference publication is a separate workstream and does not wait for a full native release.
+The desktop broker provides the file, search, edit and process tools in the table below, including interactive jobs on a pseudo-terminal (Linux) or a pseudo-console (Windows, ConPTY). It does not yet provide macOS process supervision, signed updates, task-graph execution, a trusted mesh, or runtime HTTP. Those follow the scoped sequence in the [master plan](docs/product-and-platform-plan.md). `write_pdf`, and reading PDF, Excel and DOCX inside the file tools, are not in this tree; the gap list is [.ai/areas/machine-engine/desktop-commander-gaps.md](.ai/areas/machine-engine/desktop-commander-gaps.md). The website/reference publication is a separate workstream and does not wait for a full native release.
 
 ## Components
 

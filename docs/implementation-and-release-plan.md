@@ -2,20 +2,20 @@
 
 Updated: **2026-11-23 UTC**. Status: **alpha execution plan; incomplete work is not a product guarantee**.
 
-Lifecycle authority: [DG-LIFECYCLE-1](../.ai/docs/lifecycle.md), with machine state in
+Lifecycle authority: [DG-LIFECYCLE-1](../.ai/process/lifecycle.md), with machine state in
 [`.ai/project.json`](../.ai/project.json). Production promotion is explicit, never inferred.
 AI development/capture execution is tracked in the
-[linked task plan](../.ai/dev/plans/ai-development-capture.md); it does not replace this
+[linked task plan](../.ai/archive/hub-kernel/ai-development-capture.md); it does not replace this
 product plan or turn local session capture into hosted project transcript synchronization.
 
 Delivery decision (clarified 2026-11-20): first integrate branch work into `main` and finish
 the GitHub self-hosted / indie release: one environment with its owner and local users,
 without multiple customer tenants. Test that edition in Docker during development. Then
 build the separate optimized commercial public offering with a free tier. The current
-repository boundary is [editions](../.ai/docs/editions.md), which records the private
+repository boundary is [editions](../.ai/areas/product/editions.md), which records the private
 `devagotchi/devagotchi-cloud` repository; the older claim here that it did not exist is stale.
 The current acceptance and integration receipt is
-[release readiness](../.ai/dev/plans/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
+[release readiness](../.ai/archive/deploy/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 
 ## Current integration status (2026-11-23)
 
@@ -57,13 +57,13 @@ live updates and verified audit chains, local users, desktop/phone layout and al
 download checksums. The previous image and integration branch were removed.
 
 Current work: `increment-293/absorb-file-access`, the complete ordinary, batch, image and
-guarded-delete authorization/retry unit in [A04](../.ai/dev/plans/absorption/a04-access.md#file-operations-increment-293).
+guarded-delete authorization/retry unit in [A04](../.ai/archive/agenticff/absorption/a04-access.md#file-operations-increment-293).
 Implementation and verification are pending. Principal display names, the board refresh
 link's wording and the remaining source inventory gaps remain open.
 
-The [branch execution plan](../.ai/dev/plans/absorption/branch-execution.md) owns source
+The [branch execution plan](../.ai/archive/agenticff/absorption/branch-execution.md) owns source
 paths, implementation steps, tests and dependency order. The
-[active plan](../.ai/dev/plans/absorb-preserved-sources.md) records delivery evidence.
+[active plan](../.ai/archive/agenticff/absorb-preserved-sources.md) records delivery evidence.
 
 | Sequence | Deliverable | Current evidence/status | Next acceptance |
 |---|---|---|---|
@@ -105,7 +105,7 @@ and native `devagotchi ai` operator policy/private capture/import/export control
 Managed defaults permit validated branch pushes and require merge approval; advanced
 capabilities require explicit operator acknowledgment. Capture defaults off, raw content
 requires separate informed consent, and native hook metadata is never called a full chat.
-See the [packet receipt](../.ai/dev/plans/ai-development-capture.md) for validation,
+See the [packet receipt](../.ai/archive/hub-kernel/ai-development-capture.md) for validation,
 actual-client acceptance and delivery state. This is not completion of hosted project
 transcript sharing or the product's release gates.
 
@@ -335,8 +335,8 @@ surfaces for supported chat apps with capability limits stated; responsive UI us
 `clamp()` sizing, accessible wrapping and tested narrow/wide resolutions.
 
 **Rulings recorded; delivery still pending.** The user authorized direct recording of
-[ADR 0001](adr/0001-hosted-board-postgres-and-clickhouse.md) and
-[ADR 0002](adr/0002-bound-board-offline-cache-and-queued-drafts.md) while Jesse's ADR
+[ADR 0001](../.ai/decisions/0001-hosted-board-postgres-and-clickhouse.md) and
+[ADR 0002](../.ai/decisions/0002-bound-board-offline-cache-and-queued-drafts.md) while Jesse's ADR
 component was unavailable. The master and board contract now amend B01/B02/B11, D23 and
 packets 15a/15c accordingly. This removes the decision-recording blocker, not the requirement
 for implementation, migration, authorization and recovery receipts. The runtime resolver

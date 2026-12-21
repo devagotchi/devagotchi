@@ -92,7 +92,7 @@ sudo ./install-devagotchi.sh --role hub --version 0.1.1            # upgrade; co
 |---|---|
 | Service | `devagotchi-hub` as the account's `systemd --user` unit; `Restart=always`, lingering |
 | Config | `~/.config/devagotchi/hub.json` (0600): `listen`, `public_url`, dev-token sign-in, `storage.url`, `brokers`, `boards`, `grants`. Written once; afterwards yours — a re-run prints the lines to add, and the hub restarts only when something it runs changed |
-| Storage | The hub keeps its accounts and boards in Postgres (`docs/adr/0001`), which you run: the first `--role hub` run takes `DEVAGOTCHI_HUB_STORAGE_URL` from its environment (`sudo env …`, never the command line) and writes it as `storage.url`; a database holds one hub |
+| Storage | The hub keeps its accounts and boards in Postgres (`.ai/decisions/0001`), which you run: the first `--role hub` run takes `DEVAGOTCHI_HUB_STORAGE_URL` from its environment (`sudo env …`, never the command line) and writes it as `storage.url`; a database holds one hub |
 | Tokens | `~/.config/devagotchi/hub-tokens.json` (0600): `--person NAME` and `--agent NAME` mint a bearer token each, shown once and never logged; the hub reads the file on every request, so a new token needs no restart. A person may force-release and move tickets by hand; an agent never |
 | Boards | `--board NAME` lists a board in the config, kept in the hub's Postgres and made on its first use, and grants it to every `--person` / `--agent` of the same run. No directory: a repository's agents reach it through the hub (`devagotchi board bind --hub`) |
 | Edge | `--caddy` installs Caddy from the distribution when missing, writes `/etc/caddy/devagotchi-hub.caddy` (`<host> { reverse_proxy 127.0.0.1:8787 }`), imports it from the Caddyfile, validates and reloads. An `http://host:port` public URL serves plain HTTP (tests, loopback) |
@@ -112,7 +112,7 @@ a passkey. It pins the hub's key, fetched over TLS from the hub's own URL (its f
 printed), and this machine's name; it runs a step only when the hub signed it for this machine,
 within ten minutes of the approval, once. Each step is in `journalctl -u devagotchi-root-helper`.
 `--remove-root-helper` takes it away (so does `--uninstall`). The hub's key changing means
-running `--root-helper` again. Design: [.ai/dev/plans/root-steps.md](../../.ai/dev/plans/root-steps.md).
+running `--root-helper` again. Design: [.ai/archive/runtime/root-steps.md](../../.ai/archive/runtime/root-steps.md).
 
 ## What it does not do
 

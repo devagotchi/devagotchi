@@ -1,7 +1,7 @@
 # ALPHA = PRE-RELEASE. NOTHING IS IN PRODUCTION.
 
 **The toggle is `"stage"` in [project.json](project.json). `alpha` means pre-release.** Read it
-before anything else. It stays `alpha` until the operator promotes it ([how](docs/lifecycle.md)).
+before anything else. It stays `alpha` until the operator promotes it ([how](process/lifecycle.md)).
 
 While it says `alpha`, every agent on every task works like this:
 
@@ -25,33 +25,50 @@ its versioned contracts, not another agent or task engine.
 
 | Canonical identifier | Owner |
 |---|---|
-| DG-LIFECYCLE-1 | [Lifecycle and explicit production promotion](docs/lifecycle.md); [machine state](project.json) |
-| DG-DELIVERY-1 | [Planning, validation, autonomy and delivery](dev/workflow.md) |
-| DG-CAPTURE-1 | [Consent, local journal, evidence and dataset eligibility](docs/capture.md) |
-| DG-ADAPTER-1 | [Harness-specific adapters and capability limits](docs/adapters.md) |
-| DG-RETRY-1 | [The broker's retry lifecycle: permanent retired keys, retry identity, refusal and history size](docs/retry-lifecycle.md) |
+| DG-LIFECYCLE-1 | [Lifecycle and explicit production promotion](process/lifecycle.md); [machine state](project.json) |
+| DG-DELIVERY-1 | [Planning, validation, autonomy and delivery](process/workflow.md) |
+| DG-CAPTURE-1 | [Consent, local journal, evidence and dataset eligibility](process/capture.md) |
+| DG-ADAPTER-1 | [Harness-specific adapters and capability limits](process/adapters.md) |
+| DG-RETRY-1 | [The broker's retry lifecycle: permanent retired keys, retry identity, refusal and history size](process/retry-lifecycle.md) |
 
-- **[Operator rules](operator-rules.md): the operator's own instructions. They hold over
-  every other file here, this index and `AGENTS.md` included. Read them first.**
-- [What is being built](../docs/product.md): the one product description; every other
-  document agrees with it. [Documentation map](../docs/documentation-map.md): every
-  document, and whether it is kept, fixed, folded or retired.
-- [Lexicon](lexicon.yaml): the words used here, what each means in plain terms, the practice
-  behind it and where it lives. Read it when a word in a request or a pattern is unclear.
-- [Plans](dev/plans/README.md): maintained task/PR plans, with [template](dev/plans/TEMPLATE.md).
-- [Editions](docs/editions.md): what is core, what is cloud, and the license.
-- [Patterns](patterns/README.md): reusable guidance, not duplicated architecture decisions.
-- [Connector pattern](patterns/connectors.md): how an AI client is defined, proven and added.
-- [Layout pattern](patterns/layout.md): where Rust code lives, and the file-size ratchet.
-- [Rules](rules/): the workspace's rules as data, one folder per rule, checked by
-  [bebop](../devtool/bebop/README.md) (`cargo run -p devagotchi-bebop -- check --all`).
-- [Capture schema](docs/capture-event.schema.json): generated from canonical Rust types.
-- [Cross-project training-data standard](docs/cross-project-training-standard.md):
-  researched recommendations, data inventory, curation/evaluation gates and explicit
-  implementation gaps; raw capture is not a training-ready dataset.
-- [Evaluation definitions](docs/evaluations.json): measurable checks, not assertions that they passed.
+- **[Operator rules](operator-rules.md): the operator's own instructions. They hold over every
+  other file here, this index and `AGENTS.md` included. Read them first.**
+- [What is being built](../docs/product.md): the one product description; every other document
+  agrees with it. [Lexicon](lexicon.yaml): the words used here.
 
-Raw chats/journals/evidence live outside the checkout in the operator's private state
+## Where everything lives ([ADR 0009](decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md))
+
+| What | Where | Rule |
+|---|---|---|
+| The work order | [poam.md](poam.md) | Only its active sprint is worked; an item closes with its evidence. |
+| Decisions | [decisions/](decisions/) | `NNNN-<what-was-decided>.md`; never edited once accepted, only superseded. |
+| Plans and research | `areas/<area>/<slug>.md` | One area per code boundary; front matter says its status. |
+| What is done or replaced | `archive/<area>/` | Kept with its history; read only when a live document points there. |
+| How work flows | [process/](process/) | Lifecycle, delivery, capture, adapters, the plan template. |
+| How code is written | [patterns/](patterns/README.md) | Reusable guidance, not decisions. |
+| What is enforced | [rules/](rules/) | One folder per rule, checked by [bebop](../devtool/bebop/README.md). |
+
+**Working on code?** Find its area below and read the card first: it lists every live plan and
+decision for that code. Change a plan in the same commit as the code it describes; a new plan goes
+in its area with front matter (copy [the template](process/plan-template.md)), never beside it.
+
+<!-- bebop:generated begin: the areas, from .ai/areas; do not edit by hand -->
+
+- [`deploy`](areas/deploy/README.md): Deploying a hub
+- [`devtool`](areas/devtool/README.md): Devtools: bebop and the authoring framework
+- [`hub-agenticff`](areas/hub-agenticff/README.md): AgenticFF in the hub: boards, tickets, approvals
+- [`hub-client-catalog`](areas/hub-client-catalog/README.md): AI clients and the plugins
+- [`hub-connections`](areas/hub-connections/README.md): Connections to outside services
+- [`hub-events`](areas/hub-events/README.md): Sessions and the event stream
+- [`hub-identity`](areas/hub-identity/README.md): Identity: accounts, sign-in, sessions
+- [`hub-knowledge`](areas/hub-knowledge/README.md): Knowledge: terms and factoids
+- [`hub-providers`](areas/hub-providers/README.md): Providers, roles and platform foundations
+- [`hub-tenancy`](areas/hub-tenancy/README.md): Tenancy: the hosted service, plans, billing
+- [`machine-engine`](areas/machine-engine/README.md): The machine engine (Desktop Commander parity)
+- [`product`](areas/product/README.md): The product: editions, launch, roadmap
+- [`ui`](areas/ui/README.md): The UI: ColdLight, the shell, the console
+
+<!-- bebop:generated end -->
+
+Raw chats, journals and evidence live outside the checkout in the operator's private state
 directory. Repository hook configs capture nothing until the operator opts in.
-`devagotchi ai --help` exposes policy, hook capture, incremental transcript import,
-paged export and actual Git delivery status. No command transmits chats to a third party.

@@ -37,9 +37,7 @@ pub const TENANCY_USAGE_GET: Endpoint = Endpoint {
     input: Some("UsageQuery"),
     output: "UsageAnswer",
     refusals: REFUSALS,
-    ai: Ai::Later(
-        "comped-plans-and-usage.md C18: the operator's AI may read usage; no tool does yet",
-    ),
+    ai: Ai::Later("poam.md 91: the operator's AI may read usage; no tool does yet"),
 };
 
 /// Every endpoint this domain serves, for the UI's generated client (`devtool/api-codegen`).

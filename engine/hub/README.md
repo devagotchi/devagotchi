@@ -54,8 +54,8 @@ endpoints owned by anyone else) or linked (`"link": true`: a machine that dials 
 
 `devagotchi ai` uses this library for provider-neutral local policy and private session
 evidence; it does not start the hub or require an initialized board/account.
-See [DG-CAPTURE-1](../../.ai/docs/capture.md) for consent, source authorization, replay,
-import/export and privacy boundaries, and [the harness matrix](../../.ai/docs/adapters.md)
+See [DG-CAPTURE-1](../../.ai/process/capture.md) for consent, source authorization, replay,
+import/export and privacy boundaries, and [the harness matrix](../../.ai/process/adapters.md)
 for actual Claude Code/Codex/Copilot coverage. Its local SQLite journal is not hosted
 board storage, cloud sync, or automatic training permission.
 

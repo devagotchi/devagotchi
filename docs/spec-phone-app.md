@@ -43,7 +43,7 @@ person's mark in the bar, a count on the Approvals tab, and `/app/me` with their
   the UI build's (`ui/src/service-worker/`, served at `/sw.js` by `web::ui_build::worker`; it
   replaced the hand-written one on 2026-12-18) keeps this frame and its CSS so the app opens
   offline with "You're offline" instead of a browser error, and keeps the converted pages too
-  ([mobile-experience](../.ai/dev/plans/mobile-experience.md) O1).
+  ([mobile-experience](../.ai/areas/ui/mobile-experience.md) O1).
 - `routes.rs`: `/app`, `/app/machines`, `/app/boards`; signed-out → the sign-in page with
   `return_to`.
 - Words in `site/default/content/messages.json` under a new `app` key; nothing hardcoded.

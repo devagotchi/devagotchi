@@ -217,7 +217,7 @@ jobs:
       # signature invalid, and Apple silicon runs only signed code. Every Mach-O file in the
       # macOS archives is signed again ad hoc and checked with `codesign --verify --strict`;
       # their .sha256 and dist's manifest follow. No Developer ID, no notarization: a curl
-      # download is not quarantined (.ai/dev/plans/macos.md, MAC7).
+      # download is not quarantined (.ai/archive/machine-engine/macos.md, MAC7).
       - name: Sign the macOS binaries ad hoc and verify them
         if: ${{ runner.os == 'macOS' }}
         run: sh scripts/macos-sign-archives.sh target/distrib dist-manifest.json

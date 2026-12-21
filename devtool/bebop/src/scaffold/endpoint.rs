@@ -10,8 +10,6 @@ use std::path::Path;
 use super::{DOMAINS, Writes, read, valid_name};
 use crate::checks::Broken;
 
-/// The plans an `Ai::Later` reason names.
-const PLANS: &str = ".ai/dev/plans";
 /// The hub's list of domains with a typed API, and their models.
 const API: &str = "engine/hub/src/api/mod.rs";
 /// api-codegen's registry of each domain's wire types.
@@ -30,7 +28,7 @@ pub struct Wanted<'a> {
     pub post: bool,
     /// Under `/api/v1/`; `/api/v1/<domain>/<verb>` (kebab-case) when not given.
     pub path: Option<&'a str>,
-    /// The plan file in `.ai/dev/plans/` and its row that say when an AI may call it.
+    /// The live plan in `.ai/areas/<area>/` and its row that say when an AI may call it.
     pub plan: &'a str,
     pub row: &'a str,
 }
@@ -410,19 +408,18 @@ pub fn new_endpoint(root: &Path, wanted: &Wanted) -> Result<Vec<String>, Broken>
     };
     if !wanted.plan.ends_with(".md") || wanted.plan.contains(['/', '\\']) {
         return Err(refuse(format!(
-            "{:?} is not a plan file of {PLANS}",
-            wanted.plan
+            "{:?} is not a plan file of {}",
+            wanted.plan,
+            super::PLANS
         )));
     }
-    let plan = read(root, &format!("{PLANS}/{}", wanted.plan))?;
+    let found = super::live_plan(root, wanted.plan).map_err(refuse)?;
+    let plan = read(root, &found)?;
     if !plan
         .lines()
         .any(|line| line.starts_with(&format!("| {} |", wanted.row)))
     {
-        return Err(refuse(format!(
-            "{PLANS}/{} has no row `{}`",
-            wanted.plan, wanted.row
-        )));
+        return Err(refuse(format!("{found} has no row `{}`", wanted.row)));
     }
     let base = pascal(name);
     let answer = format!("{base}Answer");

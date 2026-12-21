@@ -1,5 +1,5 @@
 //! Each endpoint that is also an MCP tool, held to the tool the hub serves
-//! (`.ai/dev/plans/agenticff-factory-flow.md` §3.1): the tool takes the endpoint's input minus
+//! (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.1): the tool takes the endpoint's input minus
 //! its `known` fields (the hub fills them) and its `secret` ones (only the person, on the hub's
 //! own page), each field the same and required alike; and no tool's input holds a `secret`
 //! field at all. Both are read from the schemas as `tools/list` sends them
