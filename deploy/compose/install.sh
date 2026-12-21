@@ -41,7 +41,10 @@ install.sh --domain NAME [options]
   --hub-port PORT      that port (default 8787)
   --ip ADDRESS|none    the server's public IPv4 address: every host's DNS record points there,
                        and the hub keeps them at the DNS provider it is given (devagotchi hub
-                       dns, deploy/SETUP.md). A re-run that omits it keeps what .env has
+                       dns, deploy/SETUP.md). A re-run that omits it keeps what .env has. Not
+                       given and not in .env, it is found when certain (the site's name, else
+                       NAME, resolves to exactly one public address of this server's own), else
+                       left unset with the reason, and update.sh finds it later the same way
   --ipv6 ADDRESS|none  its public IPv6 address, for an AAAA record beside each A record
   --channel release|main
                        release (default): follow ghcr.io/devagotchi/devagotchi:latest, which
@@ -260,6 +263,10 @@ fi
 [[ $EUID -eq 0 ]] || die "run it as root (it installs Docker and systemd units)"
 domain="${domain,,}"; rp_id="${rp_id,,}"
 public_url="${public_url:-https://$domain}"
+# update.sh beside this script holds the one definition of the product's hosts and of how the
+# server's public address is found, which update.sh's runs use too.
+defs="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update.sh"
+[[ -f "$defs" ]] || die "update.sh is not beside install.sh (it holds the hosts' and the address's definitions)"
 # The product's hosts: a re-run keeps them unless --hosts names others (or none).
 if ! $hosts_set && [[ -f "$dir/.env" ]]; then
   hosts=$(sed -n "s/^DEVAGOTCHI_HOSTS_SITE=//p" "$dir/.env" | tail -1 | tr -d "'\"")
@@ -276,8 +283,6 @@ if [[ -n "$hosts" ]]; then
   # The operations panel on ops. (docs/platform.md, "The addresses"): Cloud Admin there alone.
   # The hub's hosts and Caddy's names come from update.sh beside this script, which holds their
   # one definition and brings the .env of a stack installed before a host joined it up to it.
-  defs="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update.sh"
-  [[ -f "$defs" ]] || die "update.sh is not beside install.sh (it holds the hosts' definition)"
   # shellcheck disable=SC2016 # expanded by the inner shell
   hub_hosts=$(bash -c '. "$1" && site_hub_hosts "$2"' _ "$defs" "$hosts")
   # shellcheck disable=SC2016 # expanded by the inner shell
@@ -436,6 +441,21 @@ analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_da
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
 # The server's public address (--ip, --ipv6): where the hub keeps its hosts' DNS records pointing.
 # The hub checks each again when it starts (engine/hub/src/dns), and refuses to start on one that is not.
+# In .env, no DEVAGOTCHI_HUB_PUBLIC_IPV4 line means never set (update.sh's runs then find it once
+# it is certain), an empty one cleared (--ip none). Without --ip a re-run keeps what .env has; a
+# first install, or a stack from before the setting, gets the address update.sh's definition
+# finds when it is certain, or no line and the reason.
+ipv4_line=true
+if ! $ipv4_set && ! { [[ -f "$dir/.env" ]] && grep -q '^DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env"; }; then
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  if found=$(bash -c '. "$1" && derive_public_ipv4 "$2"' _ "$defs" "${hosts:-$domain}"); then
+    ipv4="$found" ipv4_set=true
+    say "this server's public address is $ipv4 (${hosts:-$domain} resolves to it, and it is this server's own); --ip names another"
+  else
+    ipv4_line=false
+    say "no public address is set, and it is left so: $found"
+  fi
+fi
 ipv4=$(keep_env DEVAGOTCHI_HUB_PUBLIC_IPV4 "$ipv4" "$ipv4_set" "$dir/.env")
 [[ -z "$ipv4" || "$ipv4" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || die "--ip is the server's public IPv4 address, like 203.0.113.7"
 ipv6=$(keep_env DEVAGOTCHI_HUB_PUBLIC_IPV6 "$ipv6" "$ipv6_set" "$dir/.env")
@@ -477,7 +497,7 @@ DEVAGOTCHI_HOSTS_SITE=$hosts
 DEVAGOTCHI_HUB_HOSTS='$hub_hosts'
 DEVAGOTCHI_CADDY_SITES=$caddy_sites
 # The server's public address (--ip, --ipv6): every host's DNS record points there (devagotchi hub dns).
-DEVAGOTCHI_HUB_PUBLIC_IPV4=$ipv4
+# DEVAGOTCHI_HUB_PUBLIC_IPV4 is below when given, found or cleared; no line, never set yet.
 DEVAGOTCHI_HUB_PUBLIC_IPV6=$ipv6
 DEVAGOTCHI_HUB_BIND=$hub_bind
 DEVAGOTCHI_HUB_PORT=$hub_port
@@ -503,6 +523,7 @@ DEVAGOTCHI_HUB_EMAIL='$email'
 # The hub's site directory (install.sh --site); empty: its built-in site.
 DEVAGOTCHI_SITE_DIR=$site_dir
 EOF
+if $ipv4_line; then printf 'DEVAGOTCHI_HUB_PUBLIC_IPV4=%s\n' "$ipv4" >> "$dir/.env.new"; fi
 if $proxies_set; then
   if [[ ${#proxy_list[@]} -gt 0 ]]; then
     printf "DEVAGOTCHI_HUB_TRUSTED_PROXIES='%s'\n" "$(json_list "${proxy_list[@]}")" >> "$dir/.env.new"

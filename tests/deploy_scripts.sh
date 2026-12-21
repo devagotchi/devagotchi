@@ -112,6 +112,12 @@ out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.e
 curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub answers healthy on its port"
 grep -q "https://hub.test.example/claim#" <<<"$out" || fail "install.sh prints the claim link"
 echo "PASS install.sh: stack up, image pinned by digest, claim link printed"
+# The server's public address is found only when certain; hub.test.example resolves nowhere, so
+# none is written, and install.sh says why (update.sh finds it later, the same way).
+grep -q "no public address is set, and it is left so: ." <<<"$out" || fail "install.sh says why it set no public address ($out)"
+if grep -q '^DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env"; then fail "and writes no DEVAGOTCHI_HUB_PUBLIC_IPV4 line"; fi
+[[ -s "$DEVAGOTCHI_UPDATE_STATE/address-why" ]] || fail "update.sh, run by install.sh, says why too"
+echo "PASS install.sh: no public address it can be sure of, none written, and why said"
 
 # The folder the hub shares with its updater: the hub's user's alone, mounted into the hub
 # where it looks, and status.json in it, from the update install.sh ran.
@@ -587,4 +593,40 @@ out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "the run after"
 cmp -s "$dir/.env" "$work/env.now" || fail "an .env with every host is left alone"
 grep -q "the hosts of" <<<"$out" && fail "and nothing is said of the hosts ($out)"
 echo "PASS update.sh: a stack installed before ops. gets it in .env, the hub made again and healthy, with no install.sh run"
+
+# A stack with no DEVAGOTCHI_HUB_PUBLIC_IPV4 (installed before it, or never certain) gets it
+# from update.sh once the site resolves to this server's own public address. This host's names
+# resolve nowhere and its addresses are private, so stand-ins say test.example resolves to
+# 203.0.113.7 and that it is this server's own; the rest is the real stack: .env written, the
+# hub made again with it, healthy. (The other cases, an address elsewhere, private, or one of
+# two, and the rollback when the hub is not healthy, are the harness's: not on this stack.)
+cat > "$work/stub/getent" <<'EOF'
+#!/usr/bin/env bash
+# A stand-in for getent: test.example resolves to 203.0.113.7.
+[[ "$1" == ahostsv4 && "$2" == test.example ]] || exit 2
+printf '203.0.113.7     STREAM test.example\n203.0.113.7     DGRAM\n203.0.113.7     RAW\n'
+EOF
+cat > "$work/stub/ip" <<'EOF'
+#!/usr/bin/env bash
+# A stand-in for ip: 203.0.113.7 is this server's own global address.
+printf '2: eth0    inet 203.0.113.7/24 brd 203.0.113.255 scope global eth0\n'
+EOF
+chmod 0755 "$work/stub/getent" "$work/stub/ip"
+sed -i '/^DEVAGOTCHI_HUB_PUBLIC_IPV4=/d' "$dir/.env"
+out=$(PATH="$work/stub:$PATH" "$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "update.sh finding the public address"; }
+grep -q "the hub has its public address, 203.0.113.7, healthy" <<<"$out" || fail "update.sh finds the address and says so ($out)"
+[[ "$(env_get DEVAGOTCHI_HUB_PUBLIC_IPV4)" == 203.0.113.7 && "$(stat -c %a "$dir/.env")" == 600 ]] || fail ".env has it, 0600"
+hub_env=$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$(cd "$dir" && docker compose ps -q hub)")
+grep -qx 'DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7' <<<"$hub_env" || fail "the hub was made again with it"
+curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy with it"
+[[ "$(status_of 'any(.history[]; .reason // "" | startswith("the server'"'"'s public address is 203.0.113.7"))')" == true ]] \
+  || fail "status.json's history says so"
+check_status "the public address found"
+# One the operator cleared (install.sh --ip none: an empty line) is left alone.
+out=$(install_site --hosts test.example --ip none 2>&1) || { printf '%s\n' "$out" >&2; fail "install.sh --ip none"; }
+grep -qx 'DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env" || fail "--ip none writes it cleared"
+out=$(PATH="$work/stub:$PATH" "$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "the run after --ip none"; }
+grep -qx 'DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env" || fail "a cleared address is left cleared"
+grep -q "public address" <<<"$out" && fail "and nothing is said of it ($out)"
+echo "PASS update.sh: the public address found once certain, the hub made again with it; a cleared one left alone"
 echo "DEPLOY SCRIPTS PASSED"

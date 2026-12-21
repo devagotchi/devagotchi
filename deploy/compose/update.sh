@@ -437,6 +437,55 @@ merge_hosts() {
   printf '%s\t%s\t%s' "$names" "$hub" "$added"
 }
 
+# ---- The server's public IPv4 address (DEVAGOTCHI_HUB_PUBLIC_IPV4, POA&M 96: every host's A
+# record points there, and the hub keeps them at its DNS provider), found only when it is
+# certain. The one definition: install.sh finds it with this on a first install without --ip,
+# and this script on a stack installed before the setting. IPv6 is never found, only given.
+
+# Whether $1 is a public IPv4 address: not private (RFC 1918), loopback, link-local, shared
+# (CGNAT, 100.64/10), "this network", multicast or reserved.
+public_ipv4() {
+  local a b c d
+  [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+  IFS=. read -r a b c d <<<"$1"
+  a=$((10#$a)) b=$((10#$b)) c=$((10#$c)) d=$((10#$d))
+  (( a <= 255 && b <= 255 && c <= 255 && d <= 255 )) || return 1
+  if (( a == 0 || a == 10 || a == 127 || a >= 224 )); then return 1; fi
+  if (( (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || (a == 169 && b == 254) \
+      || (a == 100 && b >= 64 && b <= 127) )); then return 1; fi
+}
+# This server's public IPv4 address, when it is certain: of the addresses name $1 resolves to
+# here (getent ahostsv4), the one that is also an address of this host's own interfaces (ip,
+# global scope), when exactly one is and it is public. Prints it; or prints why not, and fails.
+derive_public_ipv4() {
+  local resolved own ip list
+  local -a mine=()
+  if ! command -v getent >/dev/null 2>&1 || ! command -v ip >/dev/null 2>&1; then
+    printf 'getent or ip is not on this server to find it'
+    return 1
+  fi
+  resolved=$(getent ahostsv4 "$1" 2>/dev/null | awk '{ print $1 }' | sort -u | grep . || true)
+  if [[ -z "$resolved" ]]; then printf '%s resolves to no IPv4 address here' "$1"; return 1; fi
+  own=$(ip -4 -o addr show scope global 2>/dev/null | awk '{ sub(/\/.*/, "", $4); print $4 }' | sort -u)
+  for ip in $resolved; do
+    if grep -qxF "$ip" <<<"$own"; then mine+=("$ip"); fi
+  done
+  list="${resolved//$'\n'/, }"
+  if (( ${#mine[@]} == 0 )); then
+    printf '%s resolves to %s, not an address of this server (behind NAT or a proxy, set it: install.sh --ip)' "$1" "$list"
+    return 1
+  fi
+  if (( ${#mine[@]} > 1 )); then
+    printf '%s resolves to more than one address of this server (%s): set the one it is reached at with install.sh --ip' "$1" "${mine[*]}"
+    return 1
+  fi
+  if ! public_ipv4 "${mine[0]}"; then
+    printf '%s resolves to %s, an address of this server that is not public (behind NAT or a proxy, set it: install.sh --ip)' "$1" "${mine[0]}"
+    return 1
+  fi
+  printf '%s' "${mine[0]}"
+}
+
 # Sourced to test the functions above: nothing below runs.
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
 
@@ -567,12 +616,14 @@ roll_back_now() {
   exit 1
 }
 
-# The hub, and Caddy unless an edge elsewhere terminates TLS, made again from .env: their
-# configs come from it through compose's `configs`, which a running container keeps.
+# The services named (by default the hub, and Caddy unless an edge elsewhere terminates TLS)
+# made again from .env: their configs and environment come from it, which a running container
+# keeps.
 up_recreated() {
   local out
-  # shellcheck disable=SC2046
-  out=$(docker compose up -d --wait --wait-timeout 120 --force-recreate --no-deps $(services | grep -vx postgres) 2>&1) \
+  local -a which=("$@")
+  if (( ${#which[@]} == 0 )); then mapfile -t which < <(services | grep -vx postgres); fi
+  out=$(docker compose up -d --wait --wait-timeout 120 --force-recreate --no-deps "${which[@]}" 2>&1) \
     || { printf '%s\n' "$out" >&2; return 1; }
   healthy
 }
@@ -647,6 +698,51 @@ fix_hosts() {
   exit 1
 }
 
+# A stack installed before DEVAGOTCHI_HUB_PUBLIC_IPV4 existed (POA&M 96, 2026-12-21) gets it here,
+# when it is certain (derive_public_ipv4), with no install.sh run by hand: written to .env, the
+# hub made again from it and kept once it answers healthy; else .env goes back as it was, and the
+# same address waits 6 hours. In .env no line means never set; an empty one was cleared
+# (install.sh --ip none) and, like an address, is left alone. When it is not certain, why is
+# said once (until the reason changes).
+fix_address() {
+  local name found why="$state/address-why" saved="$state/env.before-address" failed="$state/address-failed"
+  if grep -q '^DEVAGOTCHI_HUB_PUBLIC_IPV4=' .env; then rm -f "$why"; return 0; fi
+  name=$(env_get DEVAGOTCHI_HOSTS_SITE | tr -d "'\"")
+  [[ -n "$name" ]] || name=$(env_get DEVAGOTCHI_DOMAIN | tr -d "'\"")
+  if [[ -z "$name" ]]; then return 0; fi
+  if ! found=$(derive_public_ipv4 "$name"); then
+    if [[ "$(cat "$why" 2>/dev/null)" != "$found" ]]; then
+      log "DEVAGOTCHI_HUB_PUBLIC_IPV4 is not set, and is left so: $found"
+      printf '%s' "$found" > "$why"
+    fi
+    return 0
+  fi
+  rm -f "$why"
+  if [[ -f "$failed" && "$(cat "$failed")" == "$found" && -n "$(find "$failed" -mmin -360 2>/dev/null)" ]]; then
+    log "this server's public address is $found, but the hub was not healthy with it; tried again 6 hours after"
+    return 0
+  fi
+  cp -p .env "$saved"
+  log "this server's public address is $found ($name resolves to it, and it is this server's own): writing DEVAGOTCHI_HUB_PUBLIC_IPV4"
+  env_set DEVAGOTCHI_HUB_PUBLIC_IPV4 "$found"
+  if up_recreated hub; then
+    rm -f "$failed" "$saved"
+    log "the hub has its public address, $found, healthy"
+    history_append "$(event_json "$(date +%s)" unchanged "$current" "$current_rev" \
+      "the server's public address is $found ($name resolves to it, and it is this server's own)")"
+    return 0
+  fi
+  log "with DEVAGOTCHI_HUB_PUBLIC_IPV4=$found the hub is not healthy; .env goes back as it was"
+  printf '%s' "$found" > "$failed"
+  cp -p "$saved" .env.new && mv .env.new .env
+  if up_recreated hub; then
+    outcome failed "$current" "$current_rev" "with its public address $found the hub was not healthy; .env is back as it was"
+  else
+    outcome failed "$current" "$current_rev" "with its public address $found the hub was not healthy, nor without it: cd $dir && docker compose logs hub"
+  fi
+  exit 1
+}
+
 # At the end of every run, however it ends: the history, status.json for the hub, and one
 # more run when the operator asked for something else meanwhile.
 # shellcheck disable=SC2317 # the EXIT trap below calls it
@@ -690,8 +786,9 @@ if [[ -z "$track" ]]; then
   exit 2
 fi
 IFS='|' read -r _ current_rev <<<"$(deployed_line "$current")"
-# The product's hosts, before anything below starts a container.
+# The product's hosts and the server's public address, before anything below starts a container.
 fix_hosts
+fix_address
 
 # The channel the operator chose: the tag it picks, of the image repository the track names,
 # written to .env as the track (a re-run of install.sh that names no channel keeps it).

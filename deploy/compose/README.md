@@ -471,14 +471,8 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 | `DEVAGOTCHI_PUBLIC_URL` | `https://<DEVAGOTCHI_DOMAIN>` | The URL clients use, when it differs (another port, another proxy in front). Passkeys and AI clients are bound to it. |
 | `DEVAGOTCHI_HUB_HOSTS` | `null` | The product on hosts of its own (`engine/hub/src/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…,"ops":…}`, each under the site's domain, the app at `DEVAGOTCHI_DOMAIN`. `install.sh --hosts SITE` writes it (`DEVAGOTCHI_HOSTS_SITE`), with `DEVAGOTCHI_RP_ID` the site's domain. |
 | `DEVAGOTCHI_CADDY_SITES` | `<DEVAGOTCHI_DOMAIN>` | Every name this stack's Caddy serves and gets a certificate for, comma separated (`install.sh --hosts` writes the site, its `www.`, the app, `auth.`, `mcp.`, `api.` and `ops.`). |
-
-`update.sh` holds the one definition of those two (`site_caddy_sites`, `site_hub_hosts`; `install.sh`
-calls it). On a stack installed with `--hosts` before a host joined it (`ops.`, Cloud Admin's own
-host, 2026-12-19), the next run adds what is missing to both, keeps any name added by hand,
-makes the hub (and this stack's Caddy) again from `.env`, and keeps the change only once the hub
-answers healthy and each new name answers through Caddy with its certificate; otherwise `.env`
-goes back as it was and the run fails, with why, in `status.json` (tried again 6 hours later).
-No `install.sh` run by hand. A stack without `DEVAGOTCHI_HOSTS_SITE` is left alone.
+| `DEVAGOTCHI_HUB_PUBLIC_IPV4` | (no line) | The server's public IPv4 address: every host's A record points there, and the hub keeps them at its DNS provider (`engine/hub/src/dns`). `install.sh --ip ADDRESS` sets it; `--ip none` clears it (an empty line). No line means never set: `install.sh` (a first install without `--ip`) and each `update.sh` run find it only when certain (the site's name, else `DEVAGOTCHI_DOMAIN`, resolves to exactly one public address of this server's own interfaces), write it and make the hub again, kept once it answers healthy; otherwise it stays unset and the reason is logged (behind NAT or a proxy, give it with `--ip`). An address or an empty line is never changed. |
+| `DEVAGOTCHI_HUB_PUBLIC_IPV6` | (empty) | Its public IPv6 address, for an AAAA record beside each A record: `install.sh --ipv6` only, never found. |
 | `DEVAGOTCHI_IMAGE` | `ghcr.io/devagotchi/devagotchi:latest` | The hub image. `install.sh` writes a digest pin. `docker compose up --build` builds it from this checkout instead. |
 | `DEVAGOTCHI_HTTP_PORT`, `DEVAGOTCHI_HTTPS_PORT` | `80`, `443` | Where Caddy listens on the host. |
 | `DEVAGOTCHI_PG_SHARED_BUFFERS` | `256MB` | About a quarter of the box's RAM. |
@@ -497,6 +491,17 @@ No `install.sh` run by hand. A stack without `DEVAGOTCHI_HOSTS_SITE` is left alo
 | `DEVAGOTCHI_CLICKHOUSE_PASSWORD` | made by `install.sh` | The stack's ClickHouse password, made once and kept in `.env`. |
 | `DEVAGOTCHI_CLICKHOUSE_URL` | `http://clickhouse:8123` | Another ClickHouse instead of the stack's, with its own password above. |
 | `DEVAGOTCHI_CLICKHOUSE_IMAGE` | `clickhouse/clickhouse-server:25.8@sha256:…` | The ClickHouse image, pinned by digest. |
+
+`update.sh` holds the one definition of the product's hosts (`site_caddy_sites`,
+`site_hub_hosts`) and of finding the public address (`derive_public_ipv4`); `install.sh` calls
+them. On a stack installed before either joined `.env` (`ops.`, Cloud Admin's own host,
+2026-12-19; the public address, 2026-12-21), each run, before any container starts, adds what is
+missing (the hosts: any name added by hand kept; the address: only when certain), makes the hub
+(and for the hosts this stack's Caddy) again from `.env`, and keeps the change only once the hub
+answers healthy (and each new name answers through Caddy with its certificate). Otherwise `.env`
+goes back as it was and the run fails, with why, in `status.json`; the same change is tried again
+6 hours later. No `install.sh` run by hand. A stack without `DEVAGOTCHI_HOSTS_SITE` keeps its
+hosts as they are.
 
 The defaults suit a 2 GB box. The hub's own settings (token lifetimes, the claim code's, limits) go in its config,
 `configs.hub` in `compose.yaml` (`engine/hub/README.md`).

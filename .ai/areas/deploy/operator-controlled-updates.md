@@ -144,6 +144,22 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   test shared a project name with other jobs' leftover volumes (bf1e35a9); a backup from a folder
   with no stack backed up whichever stack compose found by name (4ea311f7).
 
+- 2026-12-21: devagotchi.com's `.env` predates `DEVAGOTCHI_HUB_PUBLIC_IPV4` (POA&M 96, c6cab96b),
+  so the DNS screen would have no address. `update.sh` holds the one definition of finding it
+  (`derive_public_ipv4`: the site's name, else the app's, resolves with `getent ahostsv4` to exactly
+  one address of this server's own interfaces, `ip -4 addr` global scope, and it is public: not RFC
+  1918, loopback, link-local, CGNAT, multicast or reserved), which `install.sh` uses on a first
+  install without `--ip` (saying what it found, or why not). Each run, beside the hosts mend, a
+  `.env` with no line gets it when certain: written, the hub alone made again, kept once healthy,
+  in `status.json`'s history; else `.env` goes back and the same address waits 6 hours. In `.env`,
+  no line is never set, an empty one cleared (`--ip none`): both that and an address are left
+  alone, so `install.sh` now writes no line when nothing was given or found. IPv6 is never found.
+  `tests/deploy_scripts.sh`: on the CI stack (names that resolve nowhere) none is written and why
+  is said; behind stand-ins for `getent` and `ip`, the real hub made again with it and healthy;
+  a cleared one left alone. The harness adds an address elsewhere, a private one, one of two, and
+  the rollback (38 checks, all pass). Run here: `bash -n`, `shellcheck -S warning` (clean). Not
+  run: `tests/deploy_scripts.sh` (CI); a server whose name truly resolves to its own interface.
+
 ## Decision log
 
 - 2026-12-21: a shared folder, not an HTTP call from the updater to the hub: it works while the hub
