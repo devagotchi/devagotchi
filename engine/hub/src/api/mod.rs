@@ -26,6 +26,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("providers", crate::providers::http::ENDPOINTS),
         ("settings", crate::settings::http::ENDPOINTS),
         ("notify", crate::notify::http::ENDPOINTS),
+        ("agenticff", crate::agenticff::http::app::ENDPOINTS),
         ("knowledge", crate::knowledge::http::ENDPOINTS),
         ("input", crate::input::http::ENDPOINTS),
         ("feedback", crate::feedback::http::ENDPOINTS),
@@ -37,6 +38,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
 /// The wire types of each domain whose model is in this crate, by the domain's name, for
 /// `devtool/api-codegen` (its `src/domains.rs`).
 pub mod models {
+    pub use crate::agenticff::model as agenticff;
     pub use crate::connections::model as connections;
     pub use crate::events::model as events;
     pub use crate::feedback::model as feedback;

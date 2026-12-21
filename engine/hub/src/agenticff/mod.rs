@@ -35,6 +35,7 @@ pub use devagotchi_agenticff::*;
 pub(crate) mod http;
 pub mod issue_lifecycle;
 pub mod mcp;
+pub mod model;
 pub(crate) mod registry;
 pub(crate) mod web;
 

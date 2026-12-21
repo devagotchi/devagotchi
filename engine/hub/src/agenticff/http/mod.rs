@@ -15,6 +15,7 @@ mod access_admin;
 mod access_decisions;
 mod access_reads;
 mod access_requests;
+pub mod app;
 mod catalog;
 mod configuration;
 mod events;

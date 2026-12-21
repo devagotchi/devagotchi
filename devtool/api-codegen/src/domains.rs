@@ -107,6 +107,20 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<settings::SettingsSave>()
                 .register::<settings::SettingsSaved>())
         }
+        "agenticff" => {
+            use devagotchi_hub::api::models::agenticff;
+            Ok(Registry::default()
+                .register::<agenticff::BoardsAnswer>()
+                .register::<agenticff::BoardRef>()
+                .register::<agenticff::BoardAnswer>()
+                .register::<agenticff::TicketRef>()
+                .register::<agenticff::TicketAnswer>()
+                .register::<agenticff::NoteAdd>()
+                .register::<agenticff::TicketChange>()
+                .register::<agenticff::ApprovalsAnswer>()
+                .register::<agenticff::ApprovalDecide>()
+                .register::<agenticff::StandingRevoke>())
+        }
         "notify" => {
             use devagotchi_hub::api::models::notify;
             Ok(Registry::default()
