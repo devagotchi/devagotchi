@@ -115,6 +115,14 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   names core's image, so a hosted hub follows `--track <cloud image>:latest`; a release image
   still reports channel `main` in `/healthz` (`DEVAGOTCHI_BUILD=main-…`).
 
+- 2026-12-21: on devagotchi.com. The commercial edition (devagotchi-cloud 549d581, core e985f43c)
+  lists Updates in its own Settings menu, which replaces core's; its image deployed and
+  `/healthz` reports `main-e985f43`, `ok`, `operator_alerts: []`; signed out, `/api/v1/updates`
+  answers `sign_in_required` (back to Settings › Updates) and the page answers 200. The updater
+  that deployed it (425ae38's) swapped in the new compose.yaml, so the hub has the control mount;
+  the new update.sh mends the folder and writes `status.json` on its next run. Not seen yet: the
+  screen with the live report, which needs the owner signed in (after the claim).
+
 ## Decision log
 
 - 2026-12-21: a shared folder, not an HTTP call from the updater to the hub: it works while the hub
