@@ -182,6 +182,7 @@ async fn hosted_as(
                 )
                 .unwrap(),
             ),
+            updates: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
         },

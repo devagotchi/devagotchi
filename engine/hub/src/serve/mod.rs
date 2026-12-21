@@ -300,6 +300,9 @@ pub(crate) async fn run(
             offers,
             connections,
             providers,
+            updates: Arc::new(crate::updates::service::Updates::from_env(|name| {
+                env::var(name).ok()
+            })),
             routed: Default::default(),
             sessions: Default::default(),
         },
@@ -350,6 +353,12 @@ pub(crate) async fn run(
     }
     // Everything worth reading at start comes before the ready line callers wait for.
     ops::telemetry::service::start(config.clone(), state.hub.audit.clone());
+    // The host's updater's report, read every minute for the alerts it raises (`crate::updates`).
+    crate::updates::alerts::service::watch(
+        state.hub.clone(),
+        state.passkeys.as_ref().map(|hub| hub.accounts().clone()),
+        state_dir.clone(),
+    );
     crate::mcp::service::follow_site(state.hub.sessions.clone(), config.site_cell());
     eprintln!("{}", ops::telemetry::start_line(&config));
     if let Some(owner) = config.owner_id() {

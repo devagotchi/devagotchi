@@ -108,6 +108,7 @@ async fn world_configured(
             offers: None,
             connections: None,
             providers: None,
+            updates: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: Some(push),

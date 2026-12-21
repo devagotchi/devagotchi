@@ -42,7 +42,9 @@ pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
         "channel": crate::ops::diagnostics::channel(),
         "brokers": brokers,
         "audit": audit.ok(),
-        "operator_alerts": alert.into_iter().collect::<Vec<_>>(),
+        // The audit's, and the hub's own updates' (a rollback, a failed update or backup, while
+        // it is the newest): reported, not counted, so a hub that was rolled back stays healthy.
+        "operator_alerts": alert.into_iter().chain(state.hub.updates.standing()).collect::<Vec<_>>(),
         "issuer": state.verifier.issuer_health(),
         "downloads": match (&state.hub.downloads, &state.hub.config.downloads) {
             (Some(downloads), _) => serde_json::json!({ "version": downloads.version, "files": downloads.files().count() }),

@@ -55,7 +55,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 | Id | Milestone | Depends on | Evidence that closes it | State |
 |---|---|---|---|---|
 | U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | pending |
-| U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | pending |
+| U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | built 2026-12-21 (`engine/hub/src/updates/`: `service.rs`, `store.rs`, routes in `http.rs`, alerts in `/healthz` and pushed; its tests in `updates/tests/`); the end-to-end proof waits on U1 and U6 |
 | U3 | Cloud Admin › Settings › Updates: the channel (Select), pause (Switch), Update now, Roll back (a confirm that names the version it returns to), Back up now, the running version and what changed, the history as a timeline, the backups; "managed elsewhere" and "the updater has not run since" states | U2 | the page's stories and tests for each state; seen at 390 px and on a computer | pending |
 | U4 | The commercial edition's release channel: a tag `vX.Y.Z` on `devagotchi/devagotchi-cloud` builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | pending |
 | U5 | Backups proven: the nightly backup and Back up now recorded; a restore performed on a scratch stack from a real backup | U1 | the restore's log and a hub answering with the restored data | pending |
@@ -64,6 +64,16 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 ## Progress
 
 - 2026-12-21: ADR 0010 written from the operator's words; this plan and its handshake; POA&M 93.
+- 2026-12-21: U2 built. The hub finds the control folder (`DEVAGOTCHI_UPDATES_DIR`, else
+  `/var/lib/devagotchi-updates`, used while it is a folder), reads `status.json` leniently (a field
+  or entry of the wrong shape is left out, a file that does not read is as if absent), merges each
+  change into `wish.json` (a new nonce per act, staged in the folder, put on the home tenant's audit
+  chain as `updates.changed` / `updates.<act>`, then renamed into place), and answers
+  `roll_back_to` from the report's new `previous` (`{"digest", "revision"}|null`, the version before
+  what runs, bad ones skipped); a `rolled_back` event's digest is the version it returned to.
+  Every minute it reads the report: a rollback, failed update or failed backup that is the newest
+  stands in `/healthz`'s `operator_alerts` (reported, not counted) and is pushed once to the owner
+  and `service:manage` holders, remembered in `<state>/updates-alerted.json` across restarts.
 
 ## Decision log
 

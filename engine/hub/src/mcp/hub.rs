@@ -43,6 +43,9 @@ pub struct Hub {
     /// The hub's own accounts at the catalog's providers (`crate::providers`), on a hub with its
     /// own accounts.
     pub providers: Option<Arc<crate::providers::service::Providers>>,
+    /// The hub's own updates, as the host's updater reports them (`crate::updates`): the folder
+    /// it shares with the updater, and the alerts its report raises.
+    pub updates: Arc<crate::updates::service::Updates>,
     /// The machines this MCP session's calls were routed to (the service makes one `Hub`
     /// per session, `for_session`): what fills a new ticket's `machine` (P2c).
     pub routed: Arc<Mutex<Routed>>,

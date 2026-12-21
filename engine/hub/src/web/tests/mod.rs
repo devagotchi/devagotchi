@@ -186,7 +186,6 @@ pub(crate) async fn world_with(
         .unwrap(),
     );
     let devices = crate::machines::devices::test_registry().await?;
-    let registry = devices.clone();
     for name in ["gus", "old"] {
         let code = devices
             .issue_code(name, crate::machines::random::<16>())
@@ -224,6 +223,7 @@ pub(crate) async fn world_with(
             offers: None,
             connections: None,
             providers: None,
+            updates: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: Some(push),
@@ -248,7 +248,7 @@ pub(crate) async fn world_with(
         .unwrap();
     Some(World {
         sessions,
-        devices: registry,
+        devices,
         fake,
         url,
         http,

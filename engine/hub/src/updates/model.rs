@@ -31,6 +31,9 @@ pub struct UpdatesAnswer {
     pub running: Option<Deployed>,
     /// The newest image on the channel, when it is not the one running.
     pub newest: Option<Deployed>,
+    /// The version a roll back would deploy now: the one that ran before what runs, skipping
+    /// any marked bad. None when there is nothing to roll back to.
+    pub roll_back_to: Option<Deployed>,
     /// What the operator asked that the updater has not done yet: `update_now`, `roll_back`,
     /// `backup_now`.
     pub pending: Vec<String>,
@@ -59,7 +62,8 @@ pub struct Deployed {
     pub since: Option<i64>,
 }
 
-/// One run of the updater that did something.
+/// One run of the updater that did something. A `rolled_back` event's `digest` and `revision` are
+/// the version it returned to, and its `reason` names the version it undid.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct UpdateEvent {
@@ -102,6 +106,7 @@ pub struct ChangeNote {
 /// `updates_set`: the channel and whether updates are held.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
 pub struct UpdatesSet {
     /// `release`, `main` or `tag`.
     pub channel: String,
@@ -113,6 +118,7 @@ pub struct UpdatesSet {
 /// `updates_act`: one thing to do once.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
 pub struct UpdatesAct {
     /// `update_now`, `roll_back` or `backup_now`.
     pub act: String,

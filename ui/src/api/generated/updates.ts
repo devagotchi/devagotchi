@@ -32,7 +32,10 @@ export type Deployed = {
 	since: number | null,
 };
 
-/**  One run of the updater that did something. */
+/**
+ *  One run of the updater that did something. A `rolled_back` event's `digest` and `revision` are
+ *  the version it returned to, and its `reason` names the version it undid.
+ */
 export type UpdateEvent = {
 	at: number,
 	/**  `deployed`, `unchanged`, `rolled_back`, `failed` or `paused`. */
@@ -75,6 +78,11 @@ export type UpdatesAnswer = {
 	running: Deployed | null,
 	/**  The newest image on the channel, when it is not the one running. */
 	newest: Deployed | null,
+	/**
+	 *  The version a roll back would deploy now: the one that ran before what runs, skipping
+	 *  any marked bad. None when there is nothing to roll back to.
+	 */
+	roll_back_to: Deployed | null,
 	/**
 	 *  What the operator asked that the updater has not done yet: `update_now`, `roll_back`,
 	 *  `backup_now`.
