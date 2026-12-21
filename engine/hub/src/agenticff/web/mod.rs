@@ -23,9 +23,12 @@ pub(crate) mod ticket_actions;
 #[cfg(test)]
 mod tests;
 
-/// AgenticFF's pages: the boards, tickets, their configuration and audit, and `/approvals`.
+/// AgenticFF's pages: the boards, tickets, their configuration and audit, and `/approvals`;
+/// and the person's app's typed API (`agenticff::app::http`), which answers the same browser
+/// session.
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
+        .merge(crate::agenticff::app::http::routes())
         .merge(create::routes())
         .merge(projects::routes())
         .merge(audit::routes())

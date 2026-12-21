@@ -24,6 +24,8 @@ export type ApprovalDecide = {
 	approve: boolean,
 	/**  With `approve`: this exact step, on this board, from now on (a standing approval). */
 	always: boolean,
+	/**  The version the person saw (`ApprovalView::version`): an approval changed since is refused. */
+	version: number,
 };
 
 /**  An approval's three parts. */
@@ -52,6 +54,11 @@ export type ApprovalView = {
 	target: string | null,
 	/**  Whether "always in this project" may be given for it. */
 	can_always: boolean,
+	/**
+	 *  Its version, which an answer names (`ApprovalDecide::version`), so one that changed since
+	 *  the person saw it is shown to them again before it is answered.
+	 */
+	version: number,
 };
 
 /**
@@ -76,6 +83,11 @@ export type BoardAnswer = {
 	/**  The board's last event, for reading on from it (`/api/v1/stream`). */
 	head_seq: number,
 	server_now: number,
+	/**
+	 *  The signed-in person as the board names them: the principal a `holder`, an `assignee`,
+	 *  a note's `author` or a `granted_by` is when it is them ("Held by me", their own notes).
+	 */
+	you: string,
 };
 
 /**  Which board: the path's `{project}`. */
@@ -195,6 +207,11 @@ export type TicketAnswer = {
 	/**  Until when a close just made may be undone (`to: undo_close`), on the hub's clock. */
 	undo_until: number | null,
 	server_now: number,
+	/**
+	 *  The signed-in person as the board names them: the principal a `holder`, an `assignee`,
+	 *  a note's `author` or a `granted_by` is when it is them ("Held by me", their own notes).
+	 */
+	you: string,
 };
 
 /**  One ticket as a card in a list. */
@@ -300,7 +317,7 @@ export const agenticffTicketChange: Endpoint<TicketChange, TicketAnswer> = {
   name: "agenticff_ticket_change",
   method: "POST",
   path: "/api/v1/agenticff/boards/{project}/tickets/{id}/change",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "version_conflict", "held", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "version_conflict", "held", "undo_too_late", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the person's own view of their boards; agents read and change boards through the board_* tools" },
 };
 /** `GET /api/v1/agenticff/approvals` */
@@ -316,7 +333,7 @@ export const agenticffApprovalDecide: Endpoint<ApprovalDecide, ApprovalsAnswer> 
   name: "agenticff_approval_decide",
   method: "POST",
   path: "/api/v1/agenticff/approvals/decide",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "already_decided", "cannot_always", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "already_decided", "version_conflict", "cannot_always", "issuer_unavailable"],
   ai: { kind: "person_only", why: "only the person answers an approval or ends one given ahead of time" },
 };
 /** `POST /api/v1/agenticff/approvals/standing/revoke` */

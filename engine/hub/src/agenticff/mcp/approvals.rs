@@ -23,7 +23,8 @@ impl Hub {
     }
 
     /// Push "approval needed" to these people's phones only (a test goes to the person
-    /// who asked for it). Returns how many phones the push goes to.
+    /// who asked for it). Returns how many phones the push goes to. A tap opens the app's
+    /// approvals screen at it: a hub that pushes has the app, whose worker shows the push.
     pub async fn announce_approval_to(
         &self,
         people: Vec<String>,
@@ -37,7 +38,7 @@ impl Hub {
         let payload = serde_json::json!({
             "title": "Approval needed",
             "body": approval.title,
-            "url": format!("/approvals#{project}-{}", approval.id),
+            "url": crate::agenticff::model::approval_page(project, &approval.id),
             "tag": approval.id,
         });
         push.announce(people, payload);

@@ -15,7 +15,7 @@
 //! turned offers off or set that kind to always ask them. Every one of these is a person's
 //! act from this hub's own page, as deciding is.
 
-mod ahead;
+pub(crate) mod ahead;
 mod layout;
 mod render;
 pub(crate) use render::phone_controls;
@@ -39,7 +39,8 @@ use crate::{
     AppState,
     agenticff::{
         Actor,
-        approval::{self, ApprovalStatus, MAX_STANDING_DAYS, Standing, Suggestion, Verdict},
+        approval::{self, ApprovalStatus, Standing, Suggestion, Verdict},
+        service::{self, Answer, Refused, audited, not_answered},
     },
     identity::{Subject, preferences::Preferences},
 };
@@ -70,9 +71,9 @@ pub struct Decide {
 
 /// One board's approvals given ahead of time, and the kinds worth giving.
 pub(crate) struct Ahead {
-    project: String,
-    standing: Vec<Standing>,
-    suggestions: Vec<Suggestion>,
+    pub(crate) project: String,
+    pub(crate) standing: Vec<Standing>,
+    pub(crate) suggestions: Vec<Suggestion>,
 }
 
 /// A form must come from this hub's own page, not another site's: the browser says so
@@ -295,106 +296,49 @@ pub async fn decide(
         Who::Unavailable => return unavailable(),
         Who::NotSetUp => return not_set_up(),
     };
-    // A tenant waiting to be let in writes no board (`tenancy/gate.rs`).
-    if let Some(refused) = state.hub.waiting_refusal(&subject) {
-        return waiting_page(&refused);
-    }
-    // Its account's own board, or a configured one it is a person on (`Hub::approval_board`).
-    let Ok(board) = state.hub.approval_board(&subject, &form.project) else {
-        return pages::message(
-            StatusCode::FORBIDDEN,
-            "Not yours to decide",
-            "This account cannot decide approvals on that board.",
-            Some(("/approvals", "Approvals")),
-        );
+    // "Approve and allow": this one, and this exact step ahead of time from now on, in one
+    // transaction, unless the person set its kind to always ask them (`service::decide`).
+    let answer = Answer {
+        verdict: form.verdict,
+        version: form.version,
+        note: form.note,
+        allow_days: form.allow_days,
     };
-    let preferences = crate::identity::web::me::of(&state, &subject).await;
-    let id = subject.id.clone();
-    let (project, ticket) = (form.project.clone(), form.id.clone());
-    let result = tokio::task::spawn_blocking(move || {
-        let actor = Actor::human(&id);
-        // "Approve and allow": this one, and this exact step ahead of time from now on, in
-        // one transaction, unless the person set its kind to always ask them. Whether it has
-        // a kind is the store's to read; the preference is the person's.
-        match form.allow_days {
-            Some(days) if form.verdict == Verdict::Approved => {
-                let asked = board.approval_status(&form.id)?;
-                if asked
-                    .kind
-                    .as_deref()
-                    .is_some_and(|kind| preferences.always_asks(kind))
-                {
-                    board.decide_approval(&actor, &form.id, form.version, form.verdict, &form.note)
-                } else {
-                    board
-                        .decide_and_allow(
-                            &actor,
-                            &form.id,
-                            form.version,
-                            &form.note,
-                            days.min(MAX_STANDING_DAYS),
-                        )
-                        .map(|(decided, _)| decided)
-                }
-            }
-            _ => board.decide_approval(&actor, &form.id, form.version, form.verdict, &form.note),
-        }
-    })
-    .await
-    .unwrap_or_else(|_| Err(not_answered()));
-    let target = match &result {
-        Ok(decided) => format!("{ticket} {}", decided.status),
-        Err(_) => ticket,
-    };
-    audited(
-        &state,
-        &subject,
-        "approval_decide",
-        &project,
-        &target,
-        &result,
-    )
-    .await;
-    match result {
+    match service::decide(&state, &subject, &form.project, &form.id, answer).await {
         Ok(decided) => see_other(&format!("/approvals?done={}", decided.id), &[]),
-        Err(error) if error.code == "board_store" => pages::message(
+        Err(Refused::Board(error)) if error.code == "board_store" => pages::message(
             StatusCode::INTERNAL_SERVER_ERROR,
             "Not decided",
             "The board did not answer; nothing changed.",
             Some(("/approvals", "Back to approvals")),
         ),
-        Err(error) => pages::message(
+        Err(Refused::Board(error)) => pages::message(
             StatusCode::CONFLICT,
             "Not decided",
             &error.message,
             Some(("/approvals", "Back to approvals")),
         ),
+        Err(refused) => refused_page(refused),
     }
 }
 
-/// A board call that never came back (its blocking task ended).
-fn not_answered() -> devagotchi_contracts::BridgeError {
-    devagotchi_contracts::BridgeError::new("board_store", "the board did not answer")
-}
-
-/// One audit line for a write made from these pages, after it (rule 12, G7): `tool` is the
-/// MCP tool for the same intent, the project the place, `target` what it touched.
-async fn audited<T>(
-    state: &AppState,
-    subject: &Subject,
-    tool: &str,
-    project: &str,
-    target: &str,
-    result: &devagotchi_contracts::BridgeResult<T>,
-) {
-    let outcome = match result {
-        Ok(_) => "ok",
-        Err(error) => error.code.as_str(),
-    };
-    state
-        .hub
-        .record_completion(subject, tool, project, target, outcome)
-        .await;
+/// What these pages show when the person may not change approvals on a board: their tenant
+/// waits to be let in, the board is not one they decide on, or it did not open. A refusal of
+/// the board's own is the page's to word.
+fn refused_page(refused: Refused) -> Response {
+    match refused {
+        Refused::Waiting(refused) => waiting_page(&refused),
+        Refused::UnknownBoard | Refused::NotPermitted(_) => pages::message(
+            StatusCode::FORBIDDEN,
+            "Not yours to decide",
+            "This account cannot decide approvals on that board.",
+            Some(("/approvals", "Approvals")),
+        ),
+        Refused::Unavailable(error) | Refused::Board(error) => {
+            eprintln!("devagotchi hub: approvals board: {error}");
+            unavailable()
+        }
+    }
 }
 
 /// What a tenant waiting to be let in sees instead of a board change.

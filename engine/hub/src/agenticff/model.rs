@@ -1,4 +1,4 @@
-//! AgenticFF for a person, as the app's typed API gives it (`agenticff/http/app.rs`): their
+//! AgenticFF for a person, as the app's typed API gives it (`agenticff/app/http.rs`): their
 //! boards and the agents at work on them, one board's tickets, one ticket's whole story, and
 //! the approvals that wait for them with the steps they approved ahead of time. The app's
 //! screens (`ui/src/routes/(app)/agenticff/`) are drawn from these, phone first.
@@ -9,6 +9,14 @@
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+
+/// The app's approvals screen: where a person is sent to answer one (the asks list, a push).
+pub const APPROVALS_PATH: &str = "/agenticff/approvals";
+
+/// The approvals screen at one approval: `/agenticff/approvals#<project>-<id>`.
+pub fn approval_page(project: &str, id: &str) -> String {
+    format!("{APPROVALS_PATH}#{project}-{id}")
+}
 
 /// `agenticff_boards_list`: every board the person works on.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -82,6 +90,9 @@ pub struct BoardAnswer {
     pub head_seq: i64,
     #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub server_now: i64,
+    /// The signed-in person as the board names them: the principal a `holder`, an `assignee`,
+    /// a note's `author` or a `granted_by` is when it is them ("Held by me", their own notes).
+    pub you: String,
 }
 
 /// One ticket as a card in a list.
@@ -143,6 +154,9 @@ pub struct TicketAnswer {
     pub undo_until: Option<i64>,
     #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub server_now: i64,
+    /// The signed-in person as the board names them: the principal a `holder`, an `assignee`,
+    /// a note's `author` or a `granted_by` is when it is them ("Held by me", their own notes).
+    pub you: String,
 }
 
 /// A ticket in full: its card, what it says, and who made it.
@@ -268,6 +282,10 @@ pub struct ApprovalView {
     pub target: Option<String>,
     /// Whether "always in this project" may be given for it.
     pub can_always: bool,
+    /// Its version, which an answer names (`ApprovalDecide::version`), so one that changed since
+    /// the person saw it is shown to them again before it is answered.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub version: i64,
 }
 
 /// An approval's three parts.
@@ -289,6 +307,9 @@ pub struct ApprovalDecide {
     pub approve: bool,
     /// With `approve`: this exact step, on this board, from now on (a standing approval).
     pub always: bool,
+    /// The version the person saw (`ApprovalView::version`): an approval changed since is refused.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub version: i64,
 }
 
 /// One exact step approved ahead of time on one board.

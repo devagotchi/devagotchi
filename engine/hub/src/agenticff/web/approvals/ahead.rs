@@ -1,7 +1,8 @@
 //! Approving ahead of time from `/approvals`: what each board the person decides on approves
-//! ahead of time now and what they keep approving (`ahead`), taking one of those offers
-//! (`grant`), and ending one at once (`revoke`). Each is a person's act from this hub's own
-//! page, one store call, one audit line.
+//! ahead of time now and what they keep approving (`ahead`, also the app's list), taking one of
+//! those offers (`grant`), and ending one at once (`revoke`, the app's too:
+//! `agenticff::service::revoke`). Each is a person's act from this hub's own page, one store
+//! call, one audit line.
 
 use axum::{
     Form,
@@ -11,12 +12,13 @@ use axum::{
 };
 use serde::Deserialize;
 
-use super::{Ahead, audited, not_answered, same_origin, waiting_page};
+use super::{Ahead, refused_page, same_origin};
 use crate::{
     AppState,
     agenticff::{
         Actor,
         approval::{Standing, Suggestion},
+        service::{self, Refused, audited, not_answered},
     },
     identity::{Subject, preferences::Preferences},
     web::{
@@ -42,7 +44,7 @@ pub struct Revoke {
 
 /// On every board `subject` decides on: what is approved ahead of time there now, and what
 /// the person keeps approving.
-pub(super) async fn ahead(
+pub(crate) async fn ahead(
     state: &AppState,
     subject: &Subject,
     preferences: &Preferences,
@@ -76,13 +78,9 @@ pub(super) async fn ahead(
     .map_err(|error| devagotchi_contracts::BridgeError::new("board_store", error.to_string()))?
 }
 
-/// The person on a board they decide on, for a change to what is approved ahead of time:
-/// from this hub's page, signed in, let in. The page that answers instead otherwise.
-async fn decider(
-    state: &AppState,
-    headers: &HeaderMap,
-    project: &str,
-) -> Result<(Subject, std::sync::Arc<crate::agenticff::Board>), Response> {
+/// The person signed in to this browser, for a change to what is approved ahead of time from
+/// this hub's own page. The page that answers instead otherwise.
+async fn here(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
     if !same_origin(headers, &state.hub.config) {
         return Err(pages::message(
             StatusCode::FORBIDDEN,
@@ -91,23 +89,11 @@ async fn decider(
             Some(("/approvals", "Approvals")),
         ));
     }
-    let subject = match who(state, headers).await {
-        Who::Person(subject) => subject,
-        Who::SignedOut => return Err(see_other("/auth/login?return_to=/approvals", &[])),
-        Who::Unavailable => return Err(unavailable()),
-        Who::NotSetUp => return Err(not_set_up()),
-    };
-    if let Some(refused) = state.hub.waiting_refusal(&subject) {
-        return Err(waiting_page(&refused));
-    }
-    match state.hub.approval_board(&subject, project) {
-        Ok(board) => Ok((subject, board)),
-        Err(_) => Err(pages::message(
-            StatusCode::FORBIDDEN,
-            "Not yours to decide",
-            "This account cannot decide approvals on that board.",
-            Some(("/approvals", "Approvals")),
-        )),
+    match who(state, headers).await {
+        Who::Person(subject) => Ok(subject),
+        Who::SignedOut => Err(see_other("/auth/login?return_to=/approvals", &[])),
+        Who::Unavailable => Err(unavailable()),
+        Who::NotSetUp => Err(not_set_up()),
     }
 }
 
@@ -117,9 +103,13 @@ pub async fn grant(
     headers: HeaderMap,
     Form(form): Form<Grant>,
 ) -> Response {
-    let (subject, board) = match decider(&state, &headers, &form.project).await {
-        Ok(found) => found,
+    let subject = match here(&state, &headers).await {
+        Ok(subject) => subject,
         Err(response) => return response,
+    };
+    let board = match service::decider(&state, &subject, &form.project) {
+        Ok(board) => board,
+        Err(refused) => return refused_page(refused),
     };
     let preferences = crate::identity::web::me::of(&state, &subject).await;
     if preferences.always_asks(&form.kind) {
@@ -137,12 +127,7 @@ pub async fn grant(
     let project = form.project.clone();
     let result = tokio::task::spawn_blocking(move || {
         board.grant_standing(
-            &Actor {
-                id: &id,
-                human: true,
-                policy: None,
-                wip_limit: None,
-            },
+            &Actor::human(&id),
             &form.kind,
             form.target.as_deref().filter(|t| !t.is_empty()),
             &what,
@@ -179,42 +164,19 @@ pub async fn revoke(
     headers: HeaderMap,
     Form(form): Form<Revoke>,
 ) -> Response {
-    let (subject, board) = match decider(&state, &headers, &form.project).await {
-        Ok(found) => found,
+    let subject = match here(&state, &headers).await {
+        Ok(subject) => subject,
         Err(response) => return response,
     };
-    let id = subject.id.clone();
-    let (project, standing) = (form.project.clone(), form.id.clone());
-    let result = tokio::task::spawn_blocking(move || {
-        board.revoke_standing(
-            &Actor {
-                id: &id,
-                human: true,
-                policy: None,
-                wip_limit: None,
-            },
-            &form.id,
-        )
-    })
-    .await
-    .unwrap_or_else(|_| Err(not_answered()));
-    audited(
-        &state,
-        &subject,
-        "approval_revoke",
-        &project,
-        &standing,
-        &result,
-    )
-    .await;
-    match result {
+    match service::revoke(&state, &subject, &form.project, &form.id).await {
         Ok(_) => see_other("/approvals?ahead=revoked", &[]),
-        Err(error) if error.code == "board_store" => unavailable(),
-        Err(error) => pages::message(
+        Err(Refused::Board(error)) if error.code == "board_store" => unavailable(),
+        Err(Refused::Board(error)) => pages::message(
             StatusCode::CONFLICT,
             "Not changed",
             &error.message,
             Some(("/approvals", "Back to approvals")),
         ),
+        Err(refused) => refused_page(refused),
     }
 }

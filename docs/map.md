@@ -12,7 +12,7 @@ come last.
 
 | Domain | What it is | Endpoints | MCP tools | Tables named | Open entries |
 |---|---|---|---|---|---|
-| [`agenticff`](../engine/hub/src/agenticff/mod.rs) | AgenticFF in the hub. | 0 | 26 | 10 | 42 |
+| [`agenticff`](../engine/hub/src/agenticff/mod.rs) | AgenticFF in the hub. | 8 | 26 | 10 | 42 |
 | [`authz`](../engine/hub/src/authz/mod.rs) | Authorization (platform-foundations D4, D5; R1, R2): every permission the hub checks as `domain:action`, roles as named sets of them, and grants of a role to an account, until a time or for good. | 0 | 0 | 3 | 0 |
 | [`catalog`](../engine/hub/src/catalog/mod.rs) | Editable environment catalog data. | 0 | 0 | 11 | 13 |
 | [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
@@ -46,8 +46,8 @@ come last.
 
 AgenticFF in the hub.
 
-- Files: `http/`, `issue_lifecycle/`, `mcp/`, `mod.rs`, `registry.rs`, `tests/`, `web/`
-- Endpoints: none
+- Files: `app/`, `http/`, `issue_lifecycle/`, `mcp/`, `mod.rs`, `model.rs`, `registry.rs`, `service.rs`, `tests/`, `web/`
+- Endpoints: `agenticff_approval_decide`, `agenticff_approvals_list`, `agenticff_board_get`, `agenticff_boards_list`, `agenticff_standing_revoke`, `agenticff_ticket_change`, `agenticff_ticket_get`, `agenticff_ticket_note`
 - MCP tools: `approval_request`, `approval_wait`, `board_attach`, `board_bind`, `board_claim`, `board_complete`, `board_create`, `board_dep`, `board_events`, `board_force_release`, `board_get`, `board_handoff`, `board_heartbeat`, `board_inbox`, `board_issue_checkpoint`, `board_issue_context`, `board_list`, `board_note`, `board_prime`, `board_ready`, `board_release`, `board_settings`, `board_update`, `board_verify`, `board_wait`, `board_wake`
 - Tables named: `auth_sessions`, `board_events`, `board_outbox`, `board_projects`, `board_settings`, `board_tickets`, `board_workflows`, `machine_admissions`, `machine_grants`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 40, `naming.forbidden-folder-names` 1

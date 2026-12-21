@@ -1,4 +1,5 @@
 mod ahead;
+mod app;
 mod audited;
 pub(super) mod cli_retries;
 mod heartbeat_progress;

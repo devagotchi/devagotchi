@@ -5,7 +5,9 @@
 //! account client, `account::client::AccountHub`). What stays in the hub is how the hub
 //! serves it: its MCP tools (`mcp`), the tenant registry that opens hosted boards
 //! (`registry`), the GitHub webhook and issue routes (`issue_lifecycle`). Its pages are in
-//! `agenticff/web/`. Contract: `docs/agent-board.md`.
+//! `agenticff/web/`, the person's app's typed API in `app`, and what a person does on a board
+//! from either (a note, a close, an answer to an approval) in `service`. Contract:
+//! `docs/agent-board.md`.
 //!
 //! # Owns
 //!
@@ -17,6 +19,8 @@
 //! - The board's MCP tools (`mcp`): `board_*` and `approval_request`, `approval_wait`.
 //! - AgenticFF's HTTP API (`http`): projects and their boards, principals, access requests,
 //!   grants, policies and events.
+//! - The person's app's typed API (`app::http::ENDPOINTS`, `/api/v1/agenticff/`): their
+//!   boards, tickets and approvals, mounted with its pages.
 //! - The GitHub webhook and issue routes (`issue_lifecycle`), and its pages (`web`).
 //!
 //! # Settings
@@ -32,11 +36,13 @@
 
 pub use devagotchi_agenticff::*;
 
+pub(crate) mod app;
 pub(crate) mod http;
 pub mod issue_lifecycle;
 pub mod mcp;
 pub mod model;
 pub(crate) mod registry;
+pub(crate) mod service;
 pub(crate) mod web;
 
 #[cfg(test)]

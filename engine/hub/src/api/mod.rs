@@ -26,7 +26,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("providers", crate::providers::http::ENDPOINTS),
         ("settings", crate::settings::http::ENDPOINTS),
         ("notify", crate::notify::http::ENDPOINTS),
-        ("agenticff", crate::agenticff::http::app::ENDPOINTS),
+        ("agenticff", crate::agenticff::app::http::ENDPOINTS),
         ("knowledge", crate::knowledge::http::ENDPOINTS),
         ("input", crate::input::http::ENDPOINTS),
         ("feedback", crate::feedback::http::ENDPOINTS),

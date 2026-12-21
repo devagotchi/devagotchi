@@ -557,7 +557,7 @@ async fn configured_boards_decide_for_the_owner_and_human_grants_only() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn notify_this_phone_then_an_approval_buzzes_it_encrypted() {
-    use crate::agenticff::Actor;
+    use crate::agenticff::{Actor, model::approval_page};
     use aws_lc_rs::{
         agreement::{ECDH_P256, PrivateKey},
         rand::{SecureRandom, SystemRandom},
@@ -693,7 +693,7 @@ async fn notify_this_phone_then_an_approval_buzzes_it_encrypted() {
         serde_json::from_slice(&crate::notify::push::decrypt(&phone, &auth, body)).unwrap();
     assert_eq!(payload["title"], "Approval needed");
     assert_eq!(payload["body"], "Restart the hub on web-1");
-    assert_eq!(payload["url"], format!("/approvals#estate-{}", asked.id));
+    assert_eq!(payload["url"], approval_page("estate", &asked.id));
     assert!(
         !payload.to_string().contains("systemctl"),
         "the command never travels in a push"

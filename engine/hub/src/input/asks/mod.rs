@@ -120,7 +120,7 @@ pub(crate) async fn of(state: &AppState, subject: &Subject) -> AsksAnswer {
                 machine: approval.target.clone(),
                 asked_at: seconds(approval.requested_at),
                 expires_at: None,
-                page: format!("/approvals#{project}-{}", approval.id),
+                page: crate::agenticff::model::approval_page(&project, &approval.id),
                 answer: AskAnswer::Page,
             })),
             Err(_) => unread.push(AskKind::Approval),

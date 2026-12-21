@@ -218,6 +218,8 @@ fn the_app_s_pages_and_the_account_s_own_screens_are_private_and_the_public_ones
         crate::connections::model::ADD_PATH,
         crate::input::model::PAGE_PATH,
         "/oauth/authorize",
+        "/agenticff",
+        crate::agenticff::model::APPROVALS_PATH,
     ] {
         assert!(http::private(path), "{path}");
     }
