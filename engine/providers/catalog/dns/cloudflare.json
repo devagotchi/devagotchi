@@ -14,14 +14,14 @@
       "id": "api_token",
       "label": "API token",
       "secret": true,
-      "hint": "Made from the \"Edit zone DNS\" template, limited to this zone: Zone, DNS, Edit."
+      "hint": "Made from the \"Edit zone DNS\" template with Zone, Zone, Read added, limited to this zone: Zone, DNS, Edit and Zone, Zone, Read."
     }
   ],
   "get_credentials": {
     "url": "https://dash.cloudflare.com/profile/api-tokens",
     "steps": [
       "Open My Profile, then API Tokens, and choose Create Token.",
-      "Use the \"Edit zone DNS\" template.",
+      "Use the \"Edit zone DNS\" template, and add a permission: Zone, Zone, Read (the hub finds the zone by its name with it).",
       "Under Zone Resources, include only the domain this service runs on.",
       "Create the token and copy it: Cloudflare shows it once."
     ]

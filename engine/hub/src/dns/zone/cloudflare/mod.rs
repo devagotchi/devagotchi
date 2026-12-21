@@ -125,7 +125,7 @@ impl Cloudflare {
         let said = errors_of(&answer);
         if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
             return Err(ZoneError::Refused(format!(
-                "Cloudflare refused the token ({status}{said}). Make one from the \"Edit zone DNS\" template, limited to the domain, at dash.cloudflare.com/profile/api-tokens, and connect it again."
+                "Cloudflare refused the token ({status}{said}). Make one from the \"Edit zone DNS\" template with Zone › Zone › Read added, limited to the domain, at dash.cloudflare.com/profile/api-tokens, and connect it again."
             )));
         }
         if !status.is_success() || answer["success"] != Value::Bool(true) {

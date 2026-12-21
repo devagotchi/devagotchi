@@ -49,7 +49,7 @@
       "id": "dns_token",
       "class": "page",
       "when": "the domain's DNS is at Cloudflare",
-      "prompt": "Connect Cloudflare on the server yourself: run the command shown and type your API token at its prompt, which does not show it, not here. Make the token from Cloudflare's \"Edit zone DNS\" template, limited to the domain."
+      "prompt": "Connect Cloudflare on the server yourself: run the command shown and type your API token at its prompt, which does not show it, not here. Make the token from Cloudflare's \"Edit zone DNS\" template with Zone › Zone › Read added, limited to the domain."
     },
     {
       "id": "claim_url",
