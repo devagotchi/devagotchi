@@ -54,5 +54,5 @@ status says `superseded`."""
 example = ".ai/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md"
 
 [approval]
-by = "ADR 0009 (accepted 2026-12-21), point 8"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
 date = "2026-12-21"

@@ -37,5 +37,5 @@ so in words and leave the way in to the card."""
 example = ".ai/areas/ui/components.md"
 
 [approval]
-by = "ADR 0009 (accepted 2026-12-21), point 8"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
 date = "2026-12-21"

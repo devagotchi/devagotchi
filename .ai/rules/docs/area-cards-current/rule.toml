@@ -35,5 +35,5 @@ same commit as the documents that changed; never edit the block by hand."""
 example = ".ai/areas/ui/README.md"
 
 [approval]
-by = "ADR 0009 (accepted 2026-12-21), point 8"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
 date = "2026-12-21"
