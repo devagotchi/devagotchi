@@ -3,6 +3,7 @@
 
 import type { ApiError } from "../../../api/call.ts";
 import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
+import type { DnsAnswer } from "../../../api/generated/dns.ts";
 import type { CheckResult, ProvidersAnswer } from "../../../api/generated/providers.ts";
 import type { SettingsAnswer } from "../../../api/generated/settings.ts";
 
@@ -23,11 +24,20 @@ export type ConsoleState =
 /** A `next` that is one of the hub's pages, rather than words to read. */
 export const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
 
-/** The overview: the console and what everyone used over a range of days, read together. */
+/** The overview: the console and what everyone used over a range of days, read together, with the
+ * service's DNS for the setup guide's domain step (none when it could not be read). */
 export type OverviewState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
-  | { kind: "shown"; console: ConsoleAnswer; usage: UsageAnswer; /** What is set up and how it runs. */ service?: ServiceAnswer };
+  | {
+      kind: "shown";
+      console: ConsoleAnswer;
+      usage: UsageAnswer;
+      /** What is set up and how it runs. */
+      service?: ServiceAnswer;
+      /** Where each of the service's hosts points at its DNS provider (`dns_get`). */
+      dns?: DnsAnswer;
+    };
 
 /** The Plans tab: reading the plans, refused, or shown with a save running, done or refused. */
 export type PlansState =

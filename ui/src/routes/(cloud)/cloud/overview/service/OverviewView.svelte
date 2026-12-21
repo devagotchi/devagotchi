@@ -91,7 +91,7 @@
       </Notice>
     {/if}
     {#if shown.service}
-      <Reveal step={0}><Setup service={shown.service} {billing} {onnext} /></Reveal>
+      <Reveal step={0}><Setup service={shown.service} dns={shown.dns} {billing} {onnext} /></Reveal>
       <Reveal step={1}><Health service={shown.service} /></Reveal>
     {/if}
     {#if !shown.usage.metered}

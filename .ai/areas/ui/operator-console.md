@@ -2,7 +2,7 @@
 status: active
 area: ui
 kind: plan
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # The operator console, and the app's navigation
@@ -168,7 +168,7 @@ Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenan
 | Sign-in methods | old `/admin` only | | | | | | 08 |
 | Email | old `/admin` only | | | | | | 07, 08 |
 | Service settings | yes | yes | (fixed) | yes | (fixed) | (fixed) | done |
-| Domains and addresses | no (set at install) | | | | | | 06 |
+| Domains and addresses | the service's hosts (set at install): Settings › DNS | yes | a missing record: Fix | a record elsewhere: Fix | (fixed) | a replaced record only, ticked in Fix | 06, 96 |
 | Branding, legal, SEO | no (the site directory) | | | | | | 71 |
 | Instances and placements | no | | | | | | 60, 67 |
 | Installs | no | | | | | | 62 |

@@ -1,0 +1,70 @@
+<!-- /cloud/settings/dns: reads the service's DNS through the generated client (DnsView), again when the page is seen again (a record may have been changed at the provider meanwhile) and when the person asks, and sends a fix; it answers with what changed, what was left and the records as the provider holds them after. A fix refused part-way is read again, since the changes before it were made. -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { ApiError, call } from "../../../../../api/call.ts";
+  import { dnsFix, dnsGet, type DnsFix } from "../../../../../api/generated/dns.ts";
+  import { content } from "../../content.ts";
+  import { dns as t } from "./content.ts";
+  import DnsView from "./DnsView.svelte";
+  import { MAY_HAVE_CHANGED, whenSeenAgain, type DnsScreenState } from "./state.ts";
+
+  let view = $state<DnsScreenState>({ kind: "loading" });
+  /** Counts what has been sent, so a re-read that set out before a fix never covers its answer. */
+  let sent = 0;
+
+  const now = () => Math.floor(Date.now() / 1000);
+  const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
+
+  async function load() {
+    sent += 1;
+    view = { kind: "loading" };
+    try {
+      view = { kind: "shown", answer: await call(dnsGet, undefined), at: now() };
+    } catch (error) {
+      view = { kind: "refused", error: asApiError(error) };
+    }
+  }
+
+  /** Reads again in place: what is shown stays until the answer comes, and a failure says how old
+   * it is. Asked for by the person, it says it is checking, and a fix's result gives way to it. */
+  async function reread(asked = false) {
+    if (view.kind !== "shown" || view.busy) return;
+    const at = sent;
+    if (asked) view = { ...view, busy: "check", fixed: undefined, error: undefined };
+    try {
+      const answer = await call(dnsGet, undefined);
+      if (at === sent && view.kind === "shown") view = { ...view, answer, at: now(), busy: undefined, stale: undefined };
+    } catch (error) {
+      if (at === sent && view.kind === "shown") view = { ...view, busy: undefined, stale: asApiError(error) };
+    }
+  }
+
+  /** Sends the fix the person confirmed, then shows what it changed over the answer it came with. */
+  async function fix(input: DnsFix) {
+    if (view.kind !== "shown" || view.busy) return;
+    sent += 1;
+    const { answer, at } = view;
+    view = { kind: "shown", answer, at, busy: "fix" };
+    try {
+      const fixed = await call(dnsFix, input);
+      view = { kind: "shown", answer: fixed.answer, at: now(), fixed };
+    } catch (error) {
+      const refused = asApiError(error);
+      view = { kind: "shown", answer, at, error: refused };
+      if (MAY_HAVE_CHANGED.includes(refused.code)) void reread();
+    }
+  }
+
+  const retry = () => (view.kind === "shown" ? reread(true) : load());
+
+  onMount(() => {
+    void load();
+    return whenSeenAgain(() => void reread());
+  });
+</script>
+
+<svelte:head>
+  <title>{t.title} · {content.title}</title>
+</svelte:head>
+
+<DnsView {view} onfix={(input) => void fix(input)} oncheck={() => void reread(true)} onretry={() => void retry()} />

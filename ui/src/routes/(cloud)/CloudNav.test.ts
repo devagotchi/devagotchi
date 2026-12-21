@@ -13,15 +13,18 @@ describe("CloudNav", () => {
       "/cloud/customers/accounts",
       "/cloud/customers/staff",
     ]);
-    // Settings starts with its own pages (Providers, Service, Updates); a page the engine serves
-    // names its own address.
-    const [providers, service, updates, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
+    // Settings starts with its own pages (Providers, Service, Updates, DNS); a page the engine
+    // serves names its own address.
+    const [providers, service, updates, dns, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
     expect(providers?.href).toBe("/cloud/settings/providers");
     expect(providers?.external).toBe(false);
     expect(service?.href).toBe("/cloud/settings/service");
     expect(service?.external).toBe(false);
     expect(updates?.href).toBe("/cloud/settings/updates");
     expect(updates?.external).toBe(false);
+    expect(dns?.href).toBe("/cloud/settings/dns");
+    expect(dns?.external).toBe(false);
+    expect(dns?.access).toBe("service:read");
     expect(signIn?.href).toBe("/admin#sign-in");
     expect(signIn?.external).toBe(true);
   });
@@ -44,13 +47,13 @@ describe("CloudNav", () => {
     const staff = (permissions: Permission[]) => ({ staff: true, permissions });
     const operator = sectionsFor(sections, staff(everyPermission));
     expect(operator.map((section) => section.folder)).toEqual(sections.map((section) => section.folder));
-    // The Billing role: the service and its updates (read), customers to read, revenue and
-    // measurements; no staff list, no providers, no hub settings.
+    // The Billing role: the service, its updates and its DNS (read), customers to read, revenue
+    // and measurements; no staff list, no providers, no hub settings.
     const billing = sectionsFor(sections, staff(["service:read", "customers:read", "plans:manage", "billing:read", "billing:manage", "insights:read"]));
     expect(billing.map((section) => section.folder)).toEqual(["overview", "insights", "customers", "revenue", "settings"]);
     expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts"]);
     const settings = billing.find((section) => section.folder === "settings");
-    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "updates"]);
+    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "updates", "dns"]);
     expect(settings?.href).toBe("/cloud/settings/service");
     // Someone not on staff sees none, whatever the session lists.
     expect(sectionsFor(sections, { staff: false, permissions: everyPermission })).toEqual([]);

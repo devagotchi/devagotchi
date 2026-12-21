@@ -1,5 +1,6 @@
-<!-- Setup: the service from its claim to customers starting for free, in order, as a checklist read from the engine (tenancy_service_get): claimed, the domain, email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready; its button opens a guide (the exact steps, and the address or command to copy) or the tab where it is done. -->
+<!-- Setup: the service from its claim to customers starting for free, in order, as a checklist read from the engine (tenancy_service_get, and dns_get for the domain): claimed, the domain (ready when the service has its own hosts and every one of them is right at its DNS provider), email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready; its button opens a guide (the exact steps, and the address or command to copy) or the tab where it is done. -->
 <script lang="ts">
+  import type { DnsAnswer } from "../../../../../api/generated/dns.ts";
   import type { ServiceAnswer } from "../../../../../api/generated/tenancy.ts";
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -13,11 +14,13 @@
     service: ServiceAnswer;
     /** Whether this edition has Billing (its own domain folder). */
     billing: boolean;
+    /** The service's DNS as the DNS screen reads it (`dns_get`); none when it could not be read. */
+    dns?: DnsAnswer;
     /** Goes to one of the hub's pages. */
     onnext?: (path: string) => void;
   }
 
-  let { service, billing, onnext }: Props = $props();
+  let { service, billing, dns, onnext }: Props = $props();
 
   const t = content.setup;
   type Step = { id: string; ready: boolean | null; optional?: boolean; open: () => void };
@@ -28,6 +31,8 @@
   let domainOpen = $state(false);
   let searchOpen = $state(false);
 
+  /** Every one of the service's hosts right at its DNS provider, as the DNS screen reads them. */
+  const dnsRight = $derived(dns?.reading === "read" && dns.hosts.length > 0 && dns.hosts.every((host) => host.state === "right"));
   const offered = (name: string) => service.sign_in.some((provider) => provider.name === name);
   /** The installer's command for this server: its app's name, and the domain it is a name of. */
   const command = $derived.by(() => {
@@ -38,7 +43,8 @@
 
   const steps = $derived<Step[]>([
     { id: "ownership", ready: true, open: () => onnext?.(content.paths.staff) },
-    { id: "domain", ready: service.hosts, open: () => (domainOpen = true) },
+    // Its own hosts come from the installer (the guide); once it has them, the DNS screen keeps their records.
+    { id: "domain", ready: service.hosts && dnsRight, open: () => (service.hosts ? onnext?.(content.paths.dns) : (domainOpen = true)) },
     { id: "mail", ready: service.mail, open: () => (mailOpen = true) },
     { id: "google", ready: offered("google"), open: () => (googleOpen = true) },
     { id: "github", ready: offered("github"), open: () => (githubOpen = true) },
@@ -120,8 +126,8 @@
       <li>{line}</li>
     {/each}
   </ol>
-  <p class="label">{service.hosts ? t.domain.ready : t.domain.command}</p>
-  <Code code={service.hosts ? service.site_url : command} {...copy} />
+  <p class="label">{t.domain.command}</p>
+  <Code code={command} {...copy} />
   {#snippet actions()}
     <Button emphasis="quiet" onclick={() => (domainOpen = false)}>{t.close}</Button>
   {/snippet}

@@ -145,6 +145,30 @@ A surface that groups one thing: its title, a line about it, its actions and its
 
 **Accessibility:** A plain group: the title is a real heading at the level given, so screen reader users can jump between cards by heading. Actions come after the title in reading and Tab order.
 
+#### Checkbox
+
+Chooses one thing, among others or on its own, before a form or a confirmation is sent. [src/coldlight/primitives/Checkbox/](src/coldlight/primitives/Checkbox/)
+
+**Use:** A choice that takes effect only when the person sends what it belongs to: which of several items to include, or agreeing to one consequence a confirmation names (Replace what app.example.com points at now). Its words say what ticking it chooses.
+
+**Instead:** A setting that takes effect the moment it is flipped: use Switch. Choosing one of several options: use Tabs or Select. An action that runs once: use a Button.
+
+```svelte
+<Checkbox label="Replace what app.example.com points at now" bind:checked={replace} hint="It moves app.example.com to this server." />
+```
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What ticking it chooses, in a few words; it names the checkbox to screen readers, and pressing the words ticks it too. |
+| `checked` | `boolean` | Whether it is ticked; bindable. Unticked unless given. |
+| `hint` | `string` | What ticking it means or causes, under the label; read with it by screen readers. |
+| `disabled` | `boolean` | It cannot change now. Say why in the hint. |
+| `name` | `string` | In a native form, the field it sends when ticked. |
+| `value` | `string` | In a native form, what it sends when ticked (on unless given). |
+| `onchange` | `(checked: boolean) => void` | Called with the new state each time it is ticked or unticked. |
+
+**Accessibility:** A native <input type=checkbox> inside its <label>: Space ticks it, Tab reaches it, and a screen reader says its words (aria-labelledby, so the hint is not part of its name) and whether it is ticked. The whole row, box and words, is the target, at least 48 dp high. Its hint is its description (aria-describedby). The tick is drawn by the browser in the action colour, so it follows light, dark, more contrast and forced colours; keyboard focus shows the page's focus ring.
+
 #### Code
 
 Code, a path, a command or an ID, set in the code face and kept exactly as written. [src/coldlight/primitives/Code/](src/coldlight/primitives/Code/)

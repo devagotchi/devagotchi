@@ -1,7 +1,8 @@
-<!-- /cloud/overview/service: the service at a glance. Reads the console and what everyone used over a range of days through the generated client, together (OverviewView); a new range reads usage again. -->
+<!-- /cloud/overview/service: the service at a glance. Reads the console, what everyone used over a range of days, the service and its DNS through the generated client, together (OverviewView); the DNS only feeds the setup guide's domain step, so a DNS that cannot be read leaves that step to do rather than the page refused. A new range reads usage again. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
+  import { dnsGet, type DnsAnswer } from "../../../../../api/generated/dns.ts";
   import { tenancyConsoleGet, tenancyServiceGet, tenancyUsageGet } from "../../../../../api/generated/tenancy.ts";
   import type { DomainMeta } from "../../../../(app)/domain.ts";
   import { content } from "../../content.ts";
@@ -16,14 +17,19 @@
 
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
 
+  /** The DNS as first read: a new range of days does not ask the DNS provider again. */
+  const readDns = (days?: number): Promise<DnsAnswer | undefined> =>
+    days === undefined || view.kind !== "shown" ? call(dnsGet, undefined).catch(() => undefined) : Promise.resolve(view.dns);
+
   async function load(days?: number) {
     try {
-      const [console, usage, service] = await Promise.all([
+      const [console, usage, service, dns] = await Promise.all([
         call(tenancyConsoleGet, undefined),
         call(tenancyUsageGet, { days: days ?? null }),
         call(tenancyServiceGet, undefined),
+        readDns(days),
       ]);
-      view = { kind: "shown", console, usage, service };
+      view = { kind: "shown", console, usage, service, dns };
     } catch (error) {
       view = { kind: "refused", error: asApiError(error) };
     }

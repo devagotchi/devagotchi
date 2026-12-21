@@ -96,6 +96,21 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   server (deploy/SETUP.md steps 5 and 6). Tested on Postgres against a stand-in Cloudflare; not
   yet run against Cloudflare itself, and devagotchi.com's records are not yet set through it. Next:
   the Cloud Admin screen (`/cloud/settings/dns`), then the commercial server's records.
+- 2026-12-21: the hub's DNS domain is on main (c6cab96b, acd923b4). The Cloud Admin screen built,
+  on branch `dns-screen`, not yet on main: Settings › DNS (`ui/src/routes/(cloud)/cloud/settings/dns/`,
+  `service:read`, after Updates) says in one line whether every address is right, how many need a
+  change, or why the provider was not read with its next step (Providers, or Check again); shows the
+  provider, the domain (a pending zone explained: its nameservers do not point there yet) and the
+  server's address; lists each host with what it is for in plain words, its state, what it points at
+  now and should, and for one pointing elsewhere why and that fixing it moves the address to this
+  server. Fix (all, or one host) opens a confirmation that lists every create, update and delete
+  exactly, with a box per replacement unticked until chosen; after it, what changed and what the hub
+  left with why, over the new answer. Staff with `service:read` alone see it and change nothing. The
+  Overview's domain step now reads `dns_get`: ready when the service has its own hosts and every one
+  is right, leading to Settings › DNS otherwise. ColdLight gained a Checkbox primitive for the
+  replacements. Tested in the UI's unit tests and Storybook (every state, 390 px and 1280 px); not
+  yet seen against a hub and Cloudflare. Next: run it on the commercial server and set
+  devagotchi.com's records through it.
 
 ## Non-goals here
 

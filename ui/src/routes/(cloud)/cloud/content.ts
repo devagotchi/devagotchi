@@ -84,7 +84,6 @@ export const content = {
         "Sign-in moves to auth: give Google and GitHub their new callback addresses (their guides here show them). AI apps reconnect once, at the mcp name.",
       ],
       command: "On the server",
-      ready: "Your site",
     },
     search: {
       title: "Set up search engines",
@@ -256,5 +255,5 @@ export const content = {
     unknown_tenant: { title: "No such customer", action: "Read the console again" },
     invalid_grant: { title: "That plan cannot be held that way", action: "Try again" },
   } as Record<string, { title: string; action: string }>,
-  paths: { customers: "/cloud/customers/accounts", staff: "/cloud/customers/staff" },
+  paths: { customers: "/cloud/customers/accounts", staff: "/cloud/customers/staff", dns: "/cloud/settings/dns" },
 };

@@ -3,6 +3,7 @@
 // `engine/hub/src/tenancy/console/http.rs` writes them, with made-up customers and staff.
 
 import { ApiError } from "../../../api/call.ts";
+import type { DnsAnswer, DnsRecord } from "../../../api/generated/dns.ts";
 import type {
   ConsoleAnswer,
   CustomerRow,
@@ -189,4 +190,54 @@ export const readyService: ServiceAnswer = {
   hosts: true,
   plans_saved: true,
   staff: 1,
+};
+
+/** The ready service's DNS as `dns_get` answers it (the DNS screen's own fixtures hold every
+ * reading): each of its hosts right at Cloudflare, DNS only. */
+const dnsHosts = ["example.com", "www.example.com", "app.example.com", "auth.example.com", "mcp.example.com", "api.example.com", "ops.example.com"];
+const dnsRoles = ["site", "www", "app", "auth", "mcp", "api", "ops"];
+const pointedHere: DnsRecord[] = [{ type: "A", content: "203.0.113.7", proxied: false }];
+
+export const dnsRight: DnsAnswer = {
+  reading: "read",
+  message: "Every host points at this server, DNS only, in Cloudflare's zone example.com.",
+  provider: { account: "prv-01JG7Q3M2C8V4K9X5T6B0N1R2D", provider: "cloudflare", provider_name: "Cloudflare", label: "Cloudflare", sets_records: true },
+  address: { ipv4: "203.0.113.7", ipv6: null },
+  zone: { name: "example.com", status: "active" },
+  hosts: dnsHosts.map((host, index) => ({
+    host,
+    role: dnsRoles[index] ?? "app",
+    state: "right",
+    now: pointedHere,
+    want: pointedHere,
+    plan: [],
+    needs_replace: false,
+    why: null,
+  })),
+  can_change: true,
+};
+
+/** The same, but the app is another server's, through Cloudflare's proxy. */
+export const dnsAppElsewhere: DnsAnswer = {
+  ...dnsRight,
+  message: "1 of 7 hosts need a change in Cloudflare's zone example.com.",
+  hosts: dnsRight.hosts.map((host) =>
+    host.role === "app"
+      ? {
+          ...host,
+          state: "elsewhere",
+          now: [{ type: "A", content: "198.51.100.20", proxied: true }],
+          plan: [
+            {
+              action: "update",
+              record: pointedHere[0]!,
+              was: { type: "A", content: "198.51.100.20", proxied: true },
+              replaces: true,
+            },
+          ],
+          needs_replace: true,
+          why: "Its A record 198.51.100.20 is proxied, so the provider's edge answers in place of this server.",
+        }
+      : host,
+  ),
 };

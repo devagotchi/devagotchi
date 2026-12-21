@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { content } from "../../content.ts";
-import { freshService, readyService } from "../../fixtures.ts";
+import { dnsAppElsewhere, dnsRight, freshService, readyService } from "../../fixtures.ts";
 import Setup from "./Setup.svelte";
 
 const t = content.setup;
@@ -65,13 +65,39 @@ describe("Setup", () => {
     expect(within(guide).getByRole("link", { name: t.github.consoleLink }).getAttribute("href")).toBe("https://github.com/settings/developers");
   });
 
-  it("gives the installer's command for this server's domain until it is set, then the site", async () => {
-    const { unmount } = render(Setup, { service: freshService, billing: false });
+  it("gives the installer's command for this server's domain until the service has its own hosts", async () => {
+    const onnext = vi.fn();
+    render(Setup, { service: freshService, billing: false, dns: dnsRight, onnext });
+    expect(steps().find((step) => step.id === "domain")?.badge).toBe(t.todo);
     await userEvent.click(screen.getByRole("button", { name: t.items.domain.action }));
-    expect(screen.getByText("sudo ./install.sh --domain app.example.com --hosts example.com")).toBeTruthy();
+    const guide = screen.getByRole("dialog", { name: t.domain.title });
+    expect(within(guide).getByText("sudo ./install.sh --domain app.example.com --hosts example.com")).toBeTruthy();
+    expect(onnext).not.toHaveBeenCalled();
+  });
+
+  it("counts the domain ready once every one of its addresses is right at the DNS provider, as the DNS screen reads them", () => {
+    const domain = () => steps().find((step) => step.id === "domain")?.badge;
+    const { unmount } = render(Setup, { service: readyService, billing: false, dns: dnsRight });
+    expect(domain()).toBe(t.ready);
     unmount();
-    render(Setup, { service: readyService, billing: false });
-    expect(steps().find((step) => step.id === "domain")?.badge).toBe(t.ready);
+    const elsewhere = render(Setup, { service: readyService, billing: false, dns: dnsAppElsewhere });
+    expect(domain()).toBe(t.todo);
+    elsewhere.unmount();
+    // Not read (the page could not ask), or the provider not read: not known to be right.
+    const unread = render(Setup, { service: readyService, billing: false });
+    expect(domain()).toBe(t.todo);
+    unread.unmount();
+    render(Setup, { service: readyService, billing: false, dns: { ...dnsRight, reading: "failed", hosts: dnsRight.hosts.map((host) => ({ ...host, state: null })) } });
+    expect(domain()).toBe(t.todo);
+  });
+
+  it("sends the domain's step to the DNS screen once the service has its own hosts", async () => {
+    const onnext = vi.fn();
+    render(Setup, { service: readyService, billing: false, dns: dnsAppElsewhere, onnext });
+    await userEvent.click(screen.getByRole("button", { name: t.items.domain.action }));
+    expect(onnext).toHaveBeenCalledWith(content.paths.dns);
+    expect(content.paths.dns).toBe("/cloud/settings/dns");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("guides search engines with the sitemap to submit and what the site already does", async () => {
