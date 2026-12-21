@@ -46,6 +46,14 @@
     padding: var(--cl-space-2xs) var(--cl-space-s);
   }
 
+  /* On a phone the shell's tab bar holds the bottom of the screen (AppNav): the drawer sits on it,
+     the same height the layout keeps clear for it. */
+  @media (width <= 80ch) {
+    .drawer {
+      inset-block-end: calc(var(--cl-size-target) + var(--cl-space-m) + env(safe-area-inset-bottom));
+    }
+  }
+
   .summary {
     min-block-size: var(--cl-size-target);
     display: flex;
