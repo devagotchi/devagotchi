@@ -286,7 +286,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 
 `devagotchi hub …`: the hub's command line.
 
-- Files: `mod.rs`, `tests.rs`
+- Files: `mod.rs`, `tests/`
 - Endpoints: none
 - MCP tools: none
 - Tables named: none

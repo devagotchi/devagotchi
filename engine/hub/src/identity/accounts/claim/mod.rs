@@ -14,8 +14,11 @@
 //!
 //! - The code is 120 random bits in Crockford base32 (`XXXX-XXXX-XXXX-XXXX-XXXX-XXXX`),
 //!   read leniently: any case, dashes and spaces optional, `O` as `0`, `I` and `L` as `1`.
-//! - Only its SHA-256 is stored, with when it stops working (`auth.tokens.claim_secs`). Each
-//!   start of an unclaimed hub replaces it, so only the newest code printed works.
+//! - Only its SHA-256 is stored, with when it stops working (`auth.tokens.claim_secs`). The hub
+//!   keeps the code itself beside its private files (`service.rs`, POA&M 86), so each start of an
+//!   unclaimed hub prints the same link again until it is used or expires, and a redeploy never
+//!   kills the link the installing AI handed the owner; only a new code (`claim-link --new`, or
+//!   one past its time) replaces it, and then only the newest works.
 //! - Claiming spends nothing: it makes the owner (once) and a one-time owner link, the same
 //!   link `devagotchi hub owner` prints. The owner can make a passkey or establish a local
 //!   email/password credential with it. Claiming again supersedes the earlier link, so a
@@ -278,6 +281,9 @@ impl Accounts {
         Ok(claimed)
     }
 }
+
+mod service;
+pub use service::KEPT_FILE;
 
 #[cfg(test)]
 mod tests;

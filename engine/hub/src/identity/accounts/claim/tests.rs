@@ -312,3 +312,93 @@ async fn a_passkey_through_the_owner_command_also_ends_the_code() {
         );
     }
 }
+
+/// The link the installer handed over still works after a restart or a redeploy: each start
+/// prints the kept code while it is the live one, a new one only when it is missing, past its
+/// time or replaced, `--new` replaces it, and a claimed hub keeps none (POA&M 86).
+#[tokio::test]
+async fn a_restart_prints_the_same_live_link_until_it_is_used_or_expires() {
+    for (_store, accounts) in stores().await {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = dir.path().join(KEPT_FILE);
+
+        let first = accounts
+            .live_claim_code_at(&kept, [1; CODE_BYTES], NOW)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(first.new, "the first start makes a code");
+        assert!(kept.exists());
+        let again = accounts
+            .live_claim_code_at(&kept, [2; CODE_BYTES], NOW + 60)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(!again.new, "a restart prints the same code");
+        assert_eq!(again.claim.code, first.claim.code);
+        assert_eq!(again.claim.expires_at, first.claim.expires_at);
+
+        // Past its time, a new one; a file someone replaced the live code behind, a new one.
+        let later = first.claim.expires_at + 1;
+        let expired = accounts
+            .live_claim_code_at(&kept, [3; CODE_BYTES], later)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(expired.new);
+        assert_ne!(expired.claim.code, first.claim.code);
+        let replaced = issue(&accounts, 4, later).await;
+        let after = accounts
+            .live_claim_code_at(&kept, [5; CODE_BYTES], later + 1)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(after.new, "the kept code is no longer the live one");
+        assert_ne!(after.claim.code, replaced.code);
+        assert!(
+            claim(&accounts, &replaced.code, later + 1).await.is_err(),
+            "only the newest code works"
+        );
+
+        // --new replaces the live one.
+        let renewed = accounts
+            .new_claim_code_at(&kept, [6; CODE_BYTES], later + 2)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(renewed.new);
+        assert!(
+            claim(&accounts, &after.claim.code, later + 2)
+                .await
+                .is_err()
+        );
+
+        // A file that does not read as a code is replaced.
+        std::fs::remove_file(&kept).unwrap();
+        crate::store::write_private(&kept, b"not a code\nsoon\n").unwrap();
+        let fixed = accounts
+            .live_claim_code_at(&kept, [7; CODE_BYTES], later + 3)
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(fixed.new);
+
+        // Claimed: the hub keeps no code.
+        let (owner, link) = claim(&accounts, &fixed.claim.code, later + 3)
+            .await
+            .unwrap();
+        let key = credential(&accounts, &owner.id, 9);
+        accounts
+            .register_with_link(&owner.id, &key, "phone", LinkPurpose::Owner, &link)
+            .await
+            .unwrap();
+        assert!(
+            accounts
+                .live_claim_code_at(&kept, [8; CODE_BYTES], later + 4)
+                .await
+                .unwrap()
+                .is_none()
+        );
+        assert!(!kept.exists(), "a claimed hub keeps no code");
+    }
+}

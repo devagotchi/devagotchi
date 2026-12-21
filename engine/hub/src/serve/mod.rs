@@ -320,14 +320,20 @@ pub(crate) async fn run(
             state.hub.boards.clone(),
         )
     });
-    // Unclaimed, the hub prints a new claim code each time it starts, replacing the last
-    // one: only once it listens, so a start that fails never replaces the code a running
-    // hub printed.
-    let claim_code = match &claimable {
-        Some(accounts) => accounts.issue_claim_code().await?,
+    // Unclaimed, the hub prints its live claim code each time it starts: the one it keeps
+    // beside its private files while that still works, so a restart or a redeploy prints the
+    // link the installer handed over again (POA&M 86); a new one only when it is missing or past
+    // its time. Only once it listens, so a start that fails never replaces a code.
+    let live = match &claimable {
+        Some(accounts) => {
+            accounts
+                .live_claim_code(&state_dir.join(identity::accounts::claim::KEPT_FILE))
+                .await?
+        }
         None => None,
     };
-    if claim_code.is_some() {
+    let claim_code = live.as_ref().map(|live| &live.claim);
+    if live.as_ref().is_some_and(|live| live.new) {
         // That a code was issued, and when; never the code.
         state
             .hub
@@ -369,9 +375,9 @@ pub(crate) async fn run(
     }
     // The claim link is the one secret the hub writes to its log, on purpose: reading the
     // log takes the host or its container platform, which is what owning the hub takes.
-    if let Some(claim) = &claim_code {
+    if let Some(claim) = claim_code {
         eprintln!(
-            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints a new code. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
+            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints this same link until it is used or expires; devagotchi hub claim-link --new replaces it. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
             web::utc(claim.expires_at),
             // The claim is sign-in's: on its own host when the product has one.
             config.auth_url(),

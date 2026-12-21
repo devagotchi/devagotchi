@@ -52,6 +52,8 @@ pub(crate) enum Command {
     ClaimLink {
         state: PathBuf,
         config: PathBuf,
+        /// Replace the live link with a new one (`--new`).
+        new: bool,
     },
     ConnectNomen(identity::connect::Connect),
     SetPassword(identity::cli::SetPassword),
@@ -294,15 +296,20 @@ pub(crate) fn manage(command: Command) -> BridgeResult<()> {
                 identity::accounts::LINK_TTL_SECS / 60,
             );
         }
-        Command::ClaimLink { state, config } => {
+        Command::ClaimLink { state, config, new } => {
             let config = config::read(&config)?;
-            match identity::cli::claim_link(&state, &config)? {
-                // The link is the one secret this prints; it goes to stdout only, once.
+            match identity::cli::claim_link(&state, &config, new)? {
+                // The one secret this prints, to stdout only: the owner's, to hand to them.
                 Some((link, expires_at)) => {
                     println!("{link}");
                     eprintln!(
-                        "One link to claim this hub, valid until {}; any earlier claim link no longer works.\nOpen it, choose your password (or a passkey), then your username, name and email.",
+                        "The link to claim this hub, valid until {}{}.\nOpen it, choose your password (or a passkey), then your username, name and email.",
                         crate::web::utc(expires_at),
+                        if new {
+                            "; any earlier claim link no longer works"
+                        } else {
+                            "; the hub prints this same link at each start until it is used (--new replaces it)"
+                        },
                     );
                 }
                 None => eprintln!(

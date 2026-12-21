@@ -17,9 +17,12 @@ program can follow; this file and that one say the same thing.
    is no longer secret.
 3. **Show before you act.** A `derived` value (the DNS records, the installer's command line) is
    shown to the operator, with what it will do, before you use it.
-4. **The claim link is yours to pass on.** It is `exposed` by design: you hand it to the operator,
-   who spends it within minutes by creating their own owner account. It works once, for 24 hours,
-   and the server keeps only its hash (`.ai/dev/plans/ai-operated-deployment.md`, "First run").
+4. **The claim link is yours to pass on.** It is `exposed` by design: it is the owner's, so you
+   hand it to them in the chat and they click it, creating their own owner account (the operator,
+   2026-12-20). It works once, for 24 hours. A restart or a redeploy prints the same link again
+   until it is used (POA&M 86), so the link you handed over keeps working; on the server,
+   `devagotchi hub claim-link` prints it again and `--new` replaces it. The store keeps only its
+   hash (`.ai/dev/plans/ai-operated-deployment.md`, "First run").
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
 
 ## The inputs

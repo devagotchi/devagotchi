@@ -108,9 +108,13 @@ pub(crate) fn parse_claim_link(args: Vec<OsString>) -> BridgeResult<Command> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         return Ok(Command::Help);
     }
-    let (mut state, mut config) = (None, None);
+    let (mut state, mut config, mut new) = (None, None, false);
     let mut iter = args.into_iter();
     while let Some(flag) = iter.next() {
+        if flag == "--new" && !new {
+            new = true;
+            continue;
+        }
         let value = iter
             .next()
             .ok_or_else(|| BridgeError::new("invalid_cli", "flag without a value"))?;
@@ -122,22 +126,25 @@ pub(crate) fn parse_claim_link(args: Vec<OsString>) -> BridgeResult<Command> {
     }
     match (state, config) {
         (Some(state), Some(config)) if state.is_absolute() && config.is_absolute() => {
-            Ok(Command::ClaimLink { state, config })
+            Ok(Command::ClaimLink { state, config, new })
         }
         _ => Err(BridgeError::new(
             "invalid_cli",
-            "claim-link needs --state-dir ABS_PATH --config ABS_JSON",
+            "claim-link needs --state-dir ABS_PATH --config ABS_JSON [--new]",
         )),
     }
 }
 
-/// `hub claim-link`: a new claim link, `{auth}/claim#CODE`, with when it stops working, while the
-/// hub is unclaimed; `None` once it is claimed. Issuing one replaces the code the hub printed
-/// at start and any earlier link, and is on the audit chain (that one was issued, never the
-/// code). Refused on a hub without its own accounts, and on one whose config names its owner.
+/// `hub claim-link`: the live claim link, `{auth}/claim#CODE`, with when it stops working, while
+/// the hub is unclaimed; `None` once it is claimed. It is the same link the hub printed at start
+/// (`identity::accounts::claim` keeps it), made only when there is none or it is past its time;
+/// `new` replaces it and every earlier link. A code made is on the audit chain (that one was
+/// issued, never the code). Refused on a hub without its own accounts, and on one whose config
+/// names its owner.
 pub(crate) fn claim_link(
     state: &std::path::Path,
     config: &crate::config::HubConfig,
+    new: bool,
 ) -> BridgeResult<Option<(String, u64)>> {
     if !config.has_accounts() {
         return Err(BridgeError::new(
@@ -157,12 +164,17 @@ pub(crate) fn claim_link(
         .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
     let claim = runtime.block_on(async {
         let accounts = accounts_at(state, config).await?;
-        let claim = accounts.issue_claim_code().await?;
-        if claim.is_some() {
+        let kept = state.join(crate::identity::accounts::claim::KEPT_FILE);
+        let live = if new {
+            accounts.new_claim_code(&kept).await?
+        } else {
+            accounts.live_claim_code(&kept).await?
+        };
+        if live.as_ref().is_some_and(|live| live.new) {
             let audit = Audit::new(accounts.store().clone());
             operator_event(&audit, "account.claim_code", "", "", "ok").await?;
         }
-        Ok::<_, BridgeError>(claim)
+        Ok::<_, BridgeError>(live.map(|live| live.claim))
     })?;
     Ok(claim.map(|claim| {
         (

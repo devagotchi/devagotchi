@@ -37,7 +37,7 @@ named like `{pattern}`."""
 fix = """
 Move `{file}` into its domain's `tests/` folder as `tests/<subject>.rs` (or into `tests.rs`), \
 declared from the domain's `mod.rs` with `#[cfg(test)] mod tests;`."""
-example = "engine/hub/src/cli/tests.rs"
+example = "engine/hub/src/cli/tests/claim.rs"
 
 [approval]
 by = "operator"
