@@ -587,6 +587,29 @@ A labelled choice of one value from a known list, on the platform's own picker. 
 
 **Accessibility:** A native <select> with a <label> bound to it, so the label is its accessible name and the platform's picker, keyboard and screen reader handling all apply. The hint and the error are linked with aria-describedby; an error also sets aria-invalid. The control is at least 48 dp tall.
 
+#### Sheet
+
+A modal panel that rises from the foot of the screen, with a handle to drag it away. [src/coldlight/primitives/Sheet/](src/coldlight/primitives/Sheet/)
+
+**Use:** On a phone, a short list to choose from or a small task that belongs to the screen it opens over: going somewhere (the Go-to sheet), the assistant, the actions for one row. It stays within the thumb's reach.
+
+**Instead:** A question that must be answered before going on, on any screen: use Dialog. A few links beside the button that opens them: use Popover. Long or multi-step work: give it its own page.
+
+```svelte
+<Sheet bind:open title="Go to" closeLabel="Close"><PlaceList /></Sheet>
+```
+
+| Prop | Type | |
+|---|---|---|
+| `open` | `boolean` | Whether it is showing. Bindable: closing it by Escape, the close button, a tap outside it or a drag down sets it to false. |
+| `title` (required) | `string` | The heading, and the sheet's accessible name. |
+| `description` | `string` | One sentence under the title that says what the sheet is for; it becomes the accessible description. |
+| `children` (required) | `Snippet` | What it holds: a list, a search and its results, a short form. |
+| `closeLabel` (required) | `string` | The accessible name of the close button (Close). |
+| `onclose` | `() => void` | Called when the person closes it: Escape, the close button, a tap outside it, or a drag down. |
+
+**Accessibility:** A native <dialog> opened with showModal(): it sits in the top layer, keeps focus inside, and Escape closes it; focus goes to the sheet itself, so a phone's keyboard does not rise for a field in it, and returns to what opened it when it closes. It is named by its title (aria-labelledby) and described by its description. Dragging is never the only way: the close button (48 dp), Escape and a tap outside close it too (WCAG 2.5.1). It rises on the settle spring and goes down the same way; under reduced motion it appears and goes without moving.
+
 #### Sparkline
 
 The shape of a series over time, in a small line and its area, with words for what it is and where it ended. [src/coldlight/primitives/Sparkline/](src/coldlight/primitives/Sparkline/)

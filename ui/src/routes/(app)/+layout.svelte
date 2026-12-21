@@ -1,4 +1,4 @@
-<!-- The app's pages: the side menu built from the domains' meta.ts (ui.md U3) with who is signed in, each page, the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
+<!-- The app's pages: the navigation built from the domains' meta.ts (ui.md U3) with who is signed in (a side menu on a computer; on a phone a tab bar at the foot, the Go-to sheet and swipes between the tabs, which move this page), each page, the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
@@ -15,6 +15,8 @@
   let { children } = $props();
   let drawer = $state<{ stats: DevStats; calls: CallSummary[] } | undefined>();
   let session = $state<SessionAnswer | undefined>();
+  /** The page, which a swipe on a phone moves to the next or previous tab. */
+  let area = $state<HTMLElement | undefined>();
 
   const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
 
@@ -42,8 +44,8 @@
 </script>
 
 <div class="app">
-  <AppNav {domains} {session} path={page.url.pathname} />
-  <div class="page">
+  <AppNav {domains} {session} path={page.url.pathname} page={area} />
+  <div class="page" bind:this={area}>
     {@render children()}
   </div>
 </div>
@@ -66,5 +68,13 @@
   .page {
     flex: 999 1 60ch;
     min-inline-size: 0;
+  }
+
+  /* On a phone (shell.ts PHONE) the tab bar is fixed at the screen's foot: the page's foot stays
+     clear of it (a 48 dp tab and its spacing) and of the phone's home bar. */
+  @media (width <= 80ch) {
+    .page {
+      padding-block-end: calc(var(--cl-size-target) + var(--cl-space-m) + env(safe-area-inset-bottom));
+    }
   }
 </style>

@@ -1,13 +1,33 @@
 // The app shell's navigation (ui.md U3): built from each domain folder's meta.ts, never wired by
 // hand, and the words around it (U8). A domain for the hub's staff is shown only to them, as the
 // engine says (`identity_session_get`); the engine refuses everyone else either way.
+// On a computer the domains are a side menu; on a phone (`PHONE`) the first four are a tab bar at
+// the foot of the screen, and the rest, with every tab and the person's own places, are in the
+// Go-to sheet that More opens (mobile-navigation.md).
 
 import type { SessionAnswer } from "../../api/generated/identity.ts";
 import type { UserMenuItem } from "#coldlight/patterns/UserMenu/UserMenu.variants.ts";
+import type { Way } from "#coldlight/motion/gestures.ts";
 import type { DomainMeta } from "./domain.ts";
 
+/** When the shell is a phone's: the same width AppNav's and the layout's CSS switch at. */
+export const PHONE = "(width <= 80ch)";
+
+/** How many domains the phone's tab bar holds before More. */
+export const BAR = 4;
+
 export const nav = {
+  brand: "Devagotchi",
   label: "Hub",
+  bar: "Main places",
+  more: "More",
+  goTo: "Go to",
+  find: "Find a place",
+  places: "Places",
+  results: (query: string) => `Places called “${query}”`,
+  none: (query: string) => `Nothing here is called “${query}”. Try another word, or clear the search to see every place.`,
+  /** A count on a tab, as its badge shows it and as it is read out. */
+  count: { shown: (count: number) => (count > 99 ? "99+" : String(count)), read: (label: string, count: number) => `${label}, ${count} new` },
   you: "You",
   yourMenu: "Your menu",
   close: "Close",
@@ -58,3 +78,77 @@ export function domainsOf(metas: Record<string, { meta: DomainMeta }>): NavDomai
 /** What `session` may see: every domain for everyone, the staff's only to the staff. */
 export const shownTo = (domains: NavDomain[], session: SessionAnswer | undefined) =>
   domains.filter((domain) => domain.audience === "everyone" || session?.staff === true);
+
+/** The domain `path` is in. */
+export const currentOf = (domains: NavDomain[], path: string) =>
+  domains.find((domain) => path === `/${domain.folder}` || path.startsWith(`/${domain.folder}/`));
+
+/** The phone's tab bar: the first `BAR` domains the person may see, in order; the rest are under More. */
+export function barOf(shown: NavDomain[]): { tabs: NavDomain[]; more: NavDomain[] } {
+  return { tabs: shown.slice(0, BAR), more: shown.slice(BAR) };
+}
+
+/** Where a swipe `way` goes from `path`: the next or previous tab of the bar, when `path` is that
+ *  tab's own page (a swipe on a page deeper in a domain stays there). */
+export function neighbourOf(tabs: NavDomain[], path: string, way: Way): NavDomain | undefined {
+  const here = tabs.findIndex((domain) => path === domain.href || path === `/${domain.folder}`);
+  if (here < 0) return undefined;
+  return tabs[here + (way === "next" ? 1 : -1)];
+}
+
+/** One entry of the Go-to sheet: a domain, one of its tabs, or one of the person's own places. */
+export interface Place {
+  /** Unique among the places. */
+  key: string;
+  label: string;
+  /** Where it goes; for signing out, where its form posts. */
+  href: string;
+  kind: "domain" | "tab" | "account" | "sign-out";
+  /** The domain it belongs to, for a domain and its tabs. */
+  folder?: string;
+  /** Its domain's generic icon name. */
+  icon?: string;
+  /** What it is under: its domain's name, for a tab. */
+  group?: string;
+  /** One line under its name (Cloud Admin's). */
+  detail?: string;
+  /** A move to another view: the browser loads it from the hub (UserMenuItem's `switch`). */
+  switch?: boolean;
+}
+
+/** Every place of the Go-to sheet, in order: each domain `shown`, each followed by its tabs, then
+ *  the person's own: their menu's items and signing out, or signing in. */
+export function placesOf(shown: NavDomain[], session: SessionAnswer | undefined): Place[] {
+  const domains = shown.flatMap((domain): Place[] => [
+    { key: domain.folder, label: domain.label, href: domain.href, kind: "domain", folder: domain.folder, icon: domain.icon },
+    ...domain.tabs.map((tab): Place => ({
+      key: `${domain.folder}/${tab.folder}`,
+      label: tab.label,
+      href: tab.href,
+      kind: "tab",
+      folder: domain.folder,
+      icon: domain.icon,
+      group: domain.label,
+    })),
+  ]);
+  if (!session) return domains;
+  if (!session.signed_in) return [...domains, { key: "account:sign-in", label: nav.signIn, href: nav.paths.signIn, kind: "account" }];
+  return [
+    ...domains,
+    ...menuOf(session).map((item): Place => ({ key: `account:${item.href}`, label: item.label, href: item.href, kind: "account", detail: item.detail, switch: item.switch })),
+    { key: "account:sign-out", label: nav.signOut, href: nav.paths.signOut, kind: "sign-out" },
+  ];
+}
+
+/** Letters as a search compares them: lower case, without accents. */
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/** The places whose name has every word of `query` in it; a tab is found by its domain's name too. */
+export function find(places: Place[], query: string): Place[] {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return places;
+  return places.filter((place) => {
+    const name = fold(place.group ? `${place.label} ${place.group}` : place.label);
+    return words.every((word) => name.includes(word));
+  });
+}
