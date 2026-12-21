@@ -267,8 +267,14 @@ if [[ -n "$hosts" ]]; then
   [[ -z "$rp_id" || "$rp_id" == "$hosts" ]] || die "--rp-id $rp_id: with --hosts, passkeys belong to $hosts"
   rp_id="$hosts"
   # The operations panel on ops. (docs/platform.md, "The addresses"): Cloud Admin there alone.
-  hub_hosts="{\"site\":\"$hosts\",\"auth\":\"auth.$hosts\",\"mcp\":\"mcp.$hosts\",\"api\":\"api.$hosts\",\"ops\":\"ops.$hosts\"}"
-  caddy_sites="$hosts, www.$hosts, $domain, auth.$hosts, mcp.$hosts, api.$hosts, ops.$hosts"
+  # The hub's hosts and Caddy's names come from update.sh beside this script, which holds their
+  # one definition and brings the .env of a stack installed before a host joined it up to it.
+  defs="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update.sh"
+  [[ -f "$defs" ]] || die "update.sh is not beside install.sh (it holds the hosts' definition)"
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  hub_hosts=$(bash -c '. "$1" && site_hub_hosts "$2"' _ "$defs" "$hosts")
+  # shellcheck disable=SC2016 # expanded by the inner shell
+  caddy_sites=$(bash -c '. "$1" && site_caddy_sites "$2" "$3"' _ "$defs" "$hosts" "$domain")
   mcp_url="https://mcp.$hosts/mcp"
   auth_url="https://auth.$hosts"
   ops_url="https://ops.$hosts"

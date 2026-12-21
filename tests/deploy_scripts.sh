@@ -543,4 +543,41 @@ grep -q "wins over --channel, --tag and --track" <<<"$out" || fail "install.sh s
 [[ "$(status_of .paused)|$(status_of .last.outcome)|$(env_get DEVAGOTCHI_IMAGE)" == "true|paused|$sick" ]] \
   || fail "the re-run's update holds, paused"
 echo "PASS install.sh: a re-run keeps control/ and the operator's wish"
+
+# A stack installed with --hosts before ops. joined the product's hosts (devagotchi.com, from
+# 2026-12-19): its .env names the site's other hosts and not ops., so Caddy has no
+# certificate for it and the hub does not route it. The update.sh an update brings adds it to
+# .env, makes the hub again from it and keeps it once healthy, with no install.sh run: the
+# app then sends /cloud to ops. (Last: with the product's hosts, the pages above answer
+# elsewhere.)
+out=$(install_site --hosts test.example 2>&1) || { printf '%s\n' "$out" >&2; fail "install.sh --hosts"; }
+# shellcheck disable=SC2016 # expanded by the inner shell
+expected_caddy=$(bash -c '. "$1" && site_caddy_sites "$2" "$3"' _ "$dir/update.sh" test.example hub.test.example)
+# shellcheck disable=SC2016 # expanded by the inner shell
+expected_hub=$(bash -c '. "$1" && site_hub_hosts "$2"' _ "$dir/update.sh" test.example)
+[[ "$(env_get DEVAGOTCHI_HOSTS_SITE)" == test.example ]] || fail ".env names the site"
+[[ "$(env_get DEVAGOTCHI_CADDY_SITES)|$(env_get DEVAGOTCHI_HUB_HOSTS)" == "$expected_caddy|'$expected_hub'" ]] \
+  || fail "install.sh writes the hosts' one definition"
+to_cloud() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: hub.test.example' "http://127.0.0.1:$port/cloud"; }
+[[ "$(to_cloud)" == "308 https://ops.test.example/cloud" ]] || fail "with ops., the app sends /cloud there ($(to_cloud))"
+# The .env of before ops.: neither value names it, and the hub runs on it.
+sed -i -e 's/, ops\.test\.example//' -e 's/,"ops":"ops\.test\.example"//' "$dir/.env"
+(cd "$dir" && docker compose up -d --wait --wait-timeout 120 --force-recreate --no-deps hub >/dev/null 2>&1) \
+  || fail "the hub on the .env of before ops."
+[[ "$(to_cloud)" != *ops.test.example* ]] || fail "without ops., the app keeps /cloud ($(to_cloud))"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "update.sh on the .env of before ops."; }
+grep -q "the hosts of test.example now include ops.test.example hosts.ops, healthy" <<<"$out" || fail "update.sh adds ops. and says so ($out)"
+[[ "$(env_get DEVAGOTCHI_CADDY_SITES)|$(env_get DEVAGOTCHI_HUB_HOSTS)" == "$expected_caddy|'$expected_hub'" ]] \
+  || fail ".env is the definition again"
+[[ "$(stat -c %a "$dir/.env")" == 600 ]] || fail ".env stays 0600"
+[[ "$(to_cloud)" == "308 https://ops.test.example/cloud" ]] || fail "the hub was made again with ops.: /cloud goes there ($(to_cloud))"
+curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy with ops."
+[[ "$(status_of 'any(.history[]; .reason == "the hosts of test.example now include ops.test.example hosts.ops")')" == true ]] \
+  || fail "status.json's history says so"
+check_status "the hosts brought up to the definition"
+cp "$dir/.env" "$work/env.now"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "the run after"; }
+cmp -s "$dir/.env" "$work/env.now" || fail "an .env with every host is left alone"
+grep -q "the hosts of" <<<"$out" && fail "and nothing is said of the hosts ($out)"
+echo "PASS update.sh: a stack installed before ops. gets it in .env, the hub made again and healthy, with no install.sh run"
 echo "DEPLOY SCRIPTS PASSED"

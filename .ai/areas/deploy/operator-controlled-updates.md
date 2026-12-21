@@ -123,6 +123,19 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   the new update.sh mends the folder and writes `status.json` on its next run. Not seen yet: the
   screen with the live report, which needs the owner signed in (after the claim).
 
+- 2026-12-21: devagotchi.com's `.env` predates `ops.` (b95c934d, POA&M 55a): no certificate for
+  `ops.devagotchi.com`, and the hub does not route it. `update.sh` now holds the hosts' one
+  definition (`site_caddy_sites`, `site_hub_hosts`; `install.sh` calls it) and, at the start of
+  each run, adds what an older `.env` lacks (names added by hand kept; a stack without
+  `DEVAGOTCHI_HOSTS_SITE` untouched), makes the hub and Caddy again with `--force-recreate`
+  (their configs come from `.env`), and keeps it only once the hub is healthy and each new name
+  answers through Caddy with a certificate; else `.env` goes back, the run fails with why, and the
+  same change waits 6 hours. `tests/deploy_scripts.sh` runs that upgrade on the real stack (its
+  `.env` stripped of `ops.`, then `/cloud` on the app sent to `ops.` once the run made the hub
+  again). Run here: `bash -n`, `shellcheck -S warning` (clean), the harness (32 checks, all
+  pass). Not run: `tests/deploy_scripts.sh` (CI); the certificate check against a real Caddy and
+  ACME (the test stack's edge is external).
+
 ## Decision log
 
 - 2026-12-21: a shared folder, not an HTTP call from the updater to the hub: it works while the hub

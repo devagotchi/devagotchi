@@ -399,6 +399,44 @@ ensure_path_unit() {
   else log "could not install devagotchi-hub-update.path; the timer still runs every 5 minutes"; fi
 }
 
+# ---- The product's hosts (install.sh --hosts SITE; docs/platform.md, "The addresses";
+# engine/hub/src/config/hosts): the one definition, which install.sh writes to .env and this
+# script brings an older .env up to (ops. came on 2026-12-19, for Cloud Admin alone).
+
+# The names Caddy serves for site $1 with the app at $2, comma separated.
+site_caddy_sites() { printf '%s' "$1, www.$1, $2, auth.$1, mcp.$1, api.$1, ops.$1"; }
+# The hub's hosts for site $1, as JSON.
+site_hub_hosts() {
+  printf '{"site":"%s","auth":"auth.%s","mcp":"mcp.%s","api":"api.%s","ops":"ops.%s"}' "$1" "$1" "$1" "$1" "$1"
+}
+# .env's hosts for site $1 (the app at $2) brought up to the definition: Caddy's names $3 gain
+# the ones they lack (any others kept, in their order) and the hub's hosts $4 (JSON) the keys
+# they lack (the values there kept). Prints the names, a tab, the hub's hosts, a tab, and what
+# was added (nothing when nothing was); fails when $4 is not a JSON object.
+merge_hosts() {
+  local name names="" added="" want hub keys
+  local -a have defined
+  IFS=',' read -ra have <<<"$3"
+  for name in "${have[@]}"; do
+    name="${name//[[:space:]]/}"
+    if [[ -n "$name" ]]; then names+="${names:+, }$name"; fi
+  done
+  IFS=',' read -ra defined <<<"$(site_caddy_sites "$1" "$2")"
+  for name in "${defined[@]}"; do
+    name="${name//[[:space:]]/}"
+    if [[ ", ${names,,}, " != *", $name, "* ]]; then names+="${names:+, }$name"; added+="${added:+ }$name"; fi
+  done
+  want=$(site_hub_hosts "$1")
+  hub=$(jq -ce --argjson want "$want" 'if . == null then $want elif type == "object" then $want + . else error("no") end' \
+    <<<"${4:-null}" 2>/dev/null) || return 1
+  keys=$(jq -r --argjson want "$want" '($want | keys_unsorted) - (. // {} | keys_unsorted) | map("hosts." + .) | join(" ")' \
+    <<<"${4:-null}")
+  # What did not change stays as .env has it, to the character.
+  if [[ -z "$added" ]]; then names="$3"; fi
+  if [[ -n "$keys" ]]; then added+="${added:+ }$keys"; else hub="$4"; fi
+  printf '%s\t%s\t%s' "$names" "$hub" "$added"
+}
+
 # Sourced to test the functions above: nothing below runs.
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
 
@@ -529,6 +567,86 @@ roll_back_now() {
   exit 1
 }
 
+# The hub, and Caddy unless an edge elsewhere terminates TLS, made again from .env: their
+# configs come from it through compose's `configs`, which a running container keeps.
+up_recreated() {
+  local out
+  # shellcheck disable=SC2046
+  out=$(docker compose up -d --wait --wait-timeout 120 --force-recreate --no-deps $(services | grep -vx postgres) 2>&1) \
+    || { printf '%s\n' "$out" >&2; return 1; }
+  healthy
+}
+# Each name in $@ answers through this stack's Caddy with a certificate (Caddy gets one as it
+# loads the name; a name whose DNS does not reach this server gets none), within 2 minutes.
+# Behind an edge elsewhere, that edge's to check.
+names_served() {
+  local name port
+  if [[ "$(env_get DEVAGOTCHI_EDGE)" == external ]]; then return 0; fi
+  port=$(env_get DEVAGOTCHI_HTTPS_PORT | grep . || echo 443)
+  for name in "$@"; do
+    for _ in $(seq 1 24); do
+      curl -sS -o /dev/null -m 10 --resolve "$name:$port:127.0.0.1" "https://$name:$port/healthz" 2>/dev/null && continue 2
+      sleep 5
+    done
+    log "$name does not answer through Caddy with a certificate (does its DNS reach this server?)"
+    return 1
+  done
+}
+# A stack installed with --hosts before a host joined the definition (ops., for Cloud Admin,
+# 2026-12-19) gets it here, with no install.sh run by hand: .env's two values brought up to
+# the definition, the hub and Caddy made again from it, and kept only when the hub answers
+# healthy and each new name has its certificate. Otherwise .env goes back as it was, and the
+# same change is not tried again for 6 hours. A stack without DEVAGOTCHI_HOSTS_SITE is left
+# alone.
+fix_hosts() {
+  local site domain caddy_now hub_now merged caddy_new hub_new added target names=() name
+  local saved="$state/env.before-hosts" failed="$state/hosts-failed"
+  site=$(env_get DEVAGOTCHI_HOSTS_SITE | tr -d "'\"")
+  site="${site,,}"
+  if [[ -z "$site" ]]; then return 0; fi
+  domain=$(env_get DEVAGOTCHI_DOMAIN | tr -d "'\"")
+  domain="${domain,,}"
+  if [[ ! "$site" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ || "$domain" != *".$site" ]]; then
+    log "DEVAGOTCHI_HOSTS_SITE $site with the app at $domain is not what install.sh writes; the hosts are left as they are"
+    return 0
+  fi
+  if ! command -v jq >/dev/null 2>&1; then log "jq is not installed; the hosts of $site are not checked"; return 0; fi
+  caddy_now=$(env_get DEVAGOTCHI_CADDY_SITES)
+  hub_now=$(env_get DEVAGOTCHI_HUB_HOSTS)
+  hub_now="${hub_now#\'}"; hub_now="${hub_now%\'}"
+  if ! merged=$(merge_hosts "$site" "$domain" "$caddy_now" "$hub_now"); then
+    log "DEVAGOTCHI_HUB_HOSTS in .env is not a JSON object; the hosts of $site are left as they are"
+    return 0
+  fi
+  IFS=$'\t' read -r caddy_new hub_new added <<<"$merged"
+  if [[ -z "$added" ]]; then return 0; fi
+  target="$caddy_new|$hub_new"
+  if [[ -f "$failed" && "$(cat "$failed")" == "$target" && -n "$(find "$failed" -mmin -360 2>/dev/null)" ]]; then
+    log "the hosts of $site still lack $added; adding them failed before, tried again 6 hours after"
+    return 0
+  fi
+  for name in $added; do [[ "$name" == hosts.* ]] || names+=("$name"); done
+  cp -p .env "$saved"
+  log "the hosts of $site lack $added: adding them (Caddy: $caddy_new; the hub: $hub_new)"
+  env_set DEVAGOTCHI_CADDY_SITES "$caddy_new"
+  env_set DEVAGOTCHI_HUB_HOSTS "'$hub_new'"
+  if up_recreated && names_served "${names[@]}"; then
+    rm -f "$failed" "$saved"
+    log "the hosts of $site now include $added, healthy"
+    history_append "$(event_json "$(date +%s)" unchanged "$current" "$current_rev" "the hosts of $site now include $added")"
+    return 0
+  fi
+  log "with $added the hub is not healthy or not served; .env goes back as it was"
+  printf '%s' "$target" > "$failed"
+  cp -p "$saved" .env.new && mv .env.new .env
+  if up_recreated; then
+    outcome failed "$current" "$current_rev" "adding $added to the hosts of $site failed (the hub was not healthy, or a name had no certificate); .env is back as it was"
+  else
+    outcome failed "$current" "$current_rev" "adding $added to the hosts of $site failed, and the hub is not healthy on the hosts it had either: cd $dir && docker compose logs hub"
+  fi
+  exit 1
+}
+
 # At the end of every run, however it ends: the history, status.json for the hub, and one
 # more run when the operator asked for something else meanwhile.
 # shellcheck disable=SC2317 # the EXIT trap below calls it
@@ -572,6 +690,8 @@ if [[ -z "$track" ]]; then
   exit 2
 fi
 IFS='|' read -r _ current_rev <<<"$(deployed_line "$current")"
+# The product's hosts, before anything below starts a container.
+fix_hosts
 
 # The channel the operator chose: the tag it picks, of the image repository the track names,
 # written to .env as the track (a re-run of install.sh that names no channel keeps it).

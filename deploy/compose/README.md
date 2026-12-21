@@ -469,8 +469,16 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 |---|---|---|
 | `DEVAGOTCHI_DOMAIN` | (required) | The name the hub is reached at; Caddy gets its certificate for it. `localhost` works for a try-out, with Caddy's own certificate. |
 | `DEVAGOTCHI_PUBLIC_URL` | `https://<DEVAGOTCHI_DOMAIN>` | The URL clients use, when it differs (another port, another proxy in front). Passkeys and AI clients are bound to it. |
-| `DEVAGOTCHI_HUB_HOSTS` | `null` | The product on hosts of its own (`engine/hub/src/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…}`, each under the site's domain, the app at `DEVAGOTCHI_DOMAIN`. `install.sh --hosts SITE` writes it, with `DEVAGOTCHI_RP_ID` the site's domain. |
-| `DEVAGOTCHI_CADDY_SITES` | `<DEVAGOTCHI_DOMAIN>` | Every name this stack's Caddy serves and gets a certificate for, comma separated (`install.sh --hosts` writes the site, its `www.`, the app, `auth.`, `mcp.` and `api.`). |
+| `DEVAGOTCHI_HUB_HOSTS` | `null` | The product on hosts of its own (`engine/hub/src/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…,"ops":…}`, each under the site's domain, the app at `DEVAGOTCHI_DOMAIN`. `install.sh --hosts SITE` writes it (`DEVAGOTCHI_HOSTS_SITE`), with `DEVAGOTCHI_RP_ID` the site's domain. |
+| `DEVAGOTCHI_CADDY_SITES` | `<DEVAGOTCHI_DOMAIN>` | Every name this stack's Caddy serves and gets a certificate for, comma separated (`install.sh --hosts` writes the site, its `www.`, the app, `auth.`, `mcp.`, `api.` and `ops.`). |
+
+`update.sh` holds the one definition of those two (`site_caddy_sites`, `site_hub_hosts`; `install.sh`
+calls it). On a stack installed with `--hosts` before a host joined it (`ops.`, Cloud Admin's own
+host, 2026-12-19), the next run adds what is missing to both, keeps any name added by hand,
+makes the hub (and this stack's Caddy) again from `.env`, and keeps the change only once the hub
+answers healthy and each new name answers through Caddy with its certificate; otherwise `.env`
+goes back as it was and the run fails, with why, in `status.json` (tried again 6 hours later).
+No `install.sh` run by hand. A stack without `DEVAGOTCHI_HOSTS_SITE` is left alone.
 | `DEVAGOTCHI_IMAGE` | `ghcr.io/devagotchi/devagotchi:latest` | The hub image. `install.sh` writes a digest pin. `docker compose up --build` builds it from this checkout instead. |
 | `DEVAGOTCHI_HTTP_PORT`, `DEVAGOTCHI_HTTPS_PORT` | `80`, `443` | Where Caddy listens on the host. |
 | `DEVAGOTCHI_PG_SHARED_BUFFERS` | `256MB` | About a quarter of the box's RAM. |
