@@ -120,6 +120,7 @@ export const content = {
     unknown_board: "That board is not one of yours",
     unknown_ticket: "That request is not on this board",
     already_decided: "Someone answered this already",
+    version_conflict: "It changed since you read it: read it again",
     cannot_always: "This one cannot be approved ahead of time",
     unknown_standing: "That step was already stopped",
     early_access: "Your account waits to be let in",

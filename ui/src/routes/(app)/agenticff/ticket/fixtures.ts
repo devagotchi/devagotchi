@@ -59,6 +59,7 @@ export const working: TicketAnswer = {
   can_change: true,
   undo_until: null,
   server_now: NOW,
+  you: "300000000000000001",
 };
 
 /** The same ticket a moment after the person closed it: the undo still open for eight seconds. */
@@ -124,6 +125,7 @@ export const approval: TicketAnswer = {
   can_change: true,
   undo_until: null,
   server_now: NOW,
+  you: "300000000000000001",
 };
 
 /** A holder that stopped answering. */

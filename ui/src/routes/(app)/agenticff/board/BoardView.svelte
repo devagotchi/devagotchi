@@ -9,6 +9,7 @@
   import Icon from "#coldlight/primitives/Icon/Icon.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Pulse from "#coldlight/primitives/Pulse/Pulse.svelte";
+  import Switch from "#coldlight/primitives/Switch/Switch.svelte";
   import Tabs from "#coldlight/primitives/Tabs/Tabs.svelte";
   import type { TicketCard } from "../../../../api/generated/agenticff.ts";
   import { content as t } from "./content.ts";
@@ -32,7 +33,10 @@
   let { view, now, project, filter = $bindable("all"), search = $bindable(""), onretry, onpage }: Props = $props();
 
   const answer = $derived(view.kind === "shown" ? view.answer : undefined);
-  const counts = $derived(countsOf(answer?.tickets ?? [], search));
+  /** Only the tickets the person holds. */
+  let mine = $state(false);
+  const you = $derived(mine ? answer?.you : undefined);
+  const counts = $derived(countsOf(answer?.tickets ?? [], search, you));
   const tabs = $derived(BUCKETS.map((bucket) => ({ id: bucket, label: t.buckets.tab(t.buckets.names[bucket], counts[bucket]) })));
 
   /** The tab chosen, as the board's state: Tabs speak in strings. */
@@ -101,11 +105,12 @@
     {/if}
 
     <Field label={t.search.label} hint={t.search.hint} type="search" autocomplete="off" bind:value={search} />
+    <Switch label={t.mine.label} hint={t.mine.hint} bind:checked={mine} />
 
     <Tabs label={t.buckets.label} {tabs} bind:selected={() => filter, choose}>
       {#snippet panel(id)}
         {@const bucket = isBucket(id) ? id : "all"}
-        {@const cards = ticketsIn(answer.tickets, bucket, search)}
+        {@const cards = ticketsIn(answer.tickets, bucket, search, you)}
         {#if cards.length > 0}
           <ul class="cards" aria-label={t.buckets.list(t.buckets.names[bucket])}>
             {#each cards as card (card.id)}

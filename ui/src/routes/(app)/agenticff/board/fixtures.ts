@@ -44,6 +44,7 @@ export const busy: BoardAnswer = {
   board: summary,
   head_seq: 4182,
   server_now: NOW,
+  you: "300000000000000001",
   tickets: [
     card({
       id: "shop-12",
@@ -99,5 +100,6 @@ export const empty: BoardAnswer = {
   board: { ...summary, project: "lab", name: "Home lab", open: 0, working: 0, blocked: 0, ready: 0, waiting_on_you: 0, done_today: 0 },
   head_seq: 0,
   server_now: NOW,
+  you: "300000000000000001",
   tickets: [],
 };

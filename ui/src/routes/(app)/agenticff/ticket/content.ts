@@ -170,6 +170,7 @@ export const content = {
     unknown_board: "There is no such board",
     unknown_ticket: "There is no such ticket on this board",
     version_conflict: "It changed while you were looking",
+    undo_too_late: "Too late to undo: open it again instead",
     held: "An agent is working on it right now",
     issuer_unavailable: "The hub could not answer just now",
     hub_unreachable: "The hub could not be reached",

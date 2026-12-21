@@ -60,6 +60,7 @@
         id: approval.id,
         approve: choice !== "deny",
         always: choice === "always",
+        version: approval.version,
       });
       show(answer);
       outcome = { kind: "decided", key, index, project: approval.project, title: approval.title, choice };

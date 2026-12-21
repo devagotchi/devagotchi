@@ -34,15 +34,19 @@ export function matches(card: TicketCard, search: string): boolean {
   return [card.id, card.title, ...card.labels].some((field) => field.toLowerCase().includes(text));
 }
 
-/** The tickets in a state that match the search, in the hub's order. */
-export const ticketsIn = (cards: TicketCard[], bucket: Bucket, search: string) =>
-  cards.filter((card) => (bucket === "all" || bucketOf(card) === bucket) && matches(card, search));
+/** Whether a ticket is one the person holds, when they asked for only theirs (`you` is who the
+ *  board names them, from the hub's answer). */
+export const heldBy = (card: TicketCard, you: string | undefined) => you === undefined || card.holder === you;
 
-/** How many tickets that match the search each state holds. */
-export function countsOf(cards: TicketCard[], search: string): Record<Bucket, number> {
+/** The tickets in a state that match the search (and are the person's, when `you` is given), in the hub's order. */
+export const ticketsIn = (cards: TicketCard[], bucket: Bucket, search: string, you?: string) =>
+  cards.filter((card) => (bucket === "all" || bucketOf(card) === bucket) && matches(card, search) && heldBy(card, you));
+
+/** How many tickets that match the search (and are the person's, when `you` is given) each state holds. */
+export function countsOf(cards: TicketCard[], search: string, you?: string): Record<Bucket, number> {
   const counts = Object.fromEntries(BUCKETS.map((bucket) => [bucket, 0])) as Record<Bucket, number>;
   for (const card of cards) {
-    if (!matches(card, search)) continue;
+    if (!matches(card, search) || !heldBy(card, you)) continue;
     counts.all += 1;
     counts[bucketOf(card)] += 1;
   }

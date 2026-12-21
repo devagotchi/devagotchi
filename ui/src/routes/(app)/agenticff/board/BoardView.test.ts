@@ -101,6 +101,19 @@ describe("BoardView", () => {
     expect(cardsShown()).toHaveLength(8);
   });
 
+  it("shows only the tickets the person holds when they ask, counts included", async () => {
+    const mine = { ...busy, you: "claude" };
+    expect(countsOf(mine.tickets, "", "claude").all).toBe(mine.tickets.filter((card) => card.holder === "claude").length);
+    expect(ticketsIn(mine.tickets, "all", "", "claude").every((card) => card.holder === "claude")).toBe(true);
+    expect(ticketsIn(mine.tickets, "all", "").length).toBe(mine.tickets.length);
+    render(BoardView, { view: { kind: "shown", answer: mine }, now: NOW, project: "shop" });
+    const all = () => screen.getAllByRole("listitem").filter((item) => item.closest("ul.cards")).length;
+    const before = all();
+    await userEvent.click(screen.getByRole("switch", { name: content.mine.label }));
+    expect(all()).toBe(countsOf(mine.tickets, "", "claude").all);
+    expect(all()).toBeLessThan(before);
+  });
+
   it("teaches what fills an empty board", () => {
     render(BoardView, { view: { kind: "shown", answer: empty }, now: NOW, project: "lab" });
     expect(screen.getByText(content.buckets.empty.all)).toBeTruthy();

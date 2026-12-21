@@ -54,6 +54,10 @@ export const content = {
     body: "An agent stopped before a step only you can allow.",
     action: "Review approvals",
   },
+  mine: {
+    label: "Held by me",
+    hint: "Only the tickets you are working on yourself.",
+  },
   search: {
     label: "Find a ticket",
     hint: "By its number, its title or a label.",
