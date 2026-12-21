@@ -1,0 +1,76 @@
+---
+status: active
+area: deploy
+kind: plan
+updated: 2026-12-21
+---
+
+# Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts
+
+- Work order: POA&M item 93 (with 04 and 05), Sprint 0.
+- Governs: `deploy/compose/` (the host's updater, backups, installer, compose file),
+  `engine/hub/src/updates/` (new domain), `ui/src/routes/(cloud)/cloud/settings/updates/`, and the
+  commercial edition's release workflow (`devagotchi/devagotchi-cloud`).
+- Decisions: [ADR 0010](../../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md)
+  (devagotchi.com stays on `main` until the operator moves it; the channels are built and the
+  operator owns them).
+- Objective: from Cloud Admin › Settings › Updates, the operator sees which channel the hub
+  follows, what it runs, what changed, every update and rollback with its reason, and the
+  backups; and changes the channel, pauses updates, updates now, rolls back, and takes a backup.
+  A rollback or a failed backup reaches the operator's phone.
+- Non-goals: a staging server (the operator adds one when leaving ADR 0010's exception);
+  machines' own updates (they have theirs, `machines.auto_update`); the Linux host installer's
+  link-driven update (`deploy/linux/`), which keeps its own path.
+
+## The handshake (the contract every milestone builds on)
+
+The updater runs on the host as root (`deploy/compose/update.sh`, a systemd timer every 5
+minutes); the hub runs in its container as `nonroot` (uid 65532). They share one folder and
+nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounted into the hub at
+`/var/lib/devagotchi-updates`. A file is written whole and renamed into place, never edited.
+
+- **`wish.json`, written by the hub** (the operator's choices; absent means "as installed"):
+  `{"channel": "release"|"main"|"tag", "tag": "v0.2.0"|null, "paused": false,
+  "update_now": "<nonce>"|null, "roll_back": "<nonce>"|null, "backup_now": "<nonce>"|null,
+  "by": "<account id>", "at": <unix seconds>}`. A nonce asks once; the updater answers it in
+  `status.json`'s `done`.
+- **`status.json`, written by the updater at the end of every run:**
+  `{"checked_at": <unix>, "track": "<image:tag>", "channel": "...", "tag": ...,
+  "paused": bool, "running": {"digest", "revision", "since"},
+  "newest": {"digest", "revision"}|null, "last": {"at", "outcome", "digest", "revision",
+  "reason"}, "done": {"update_now", "roll_back", "backup_now"},
+  "history": [{"at", "outcome", "digest", "revision", "reason"}] (newest first, 50),
+  "backups": [{"at", "ok", "db_bytes", "state_bytes", "reason"}] (newest first, 20),
+  "notes": [{"revision", "title"}] (what `newest` changes over `running`, 50 at most)}`.
+  `outcome` is `deployed`, `unchanged`, `rolled_back`, `failed` or `paused`.
+- The channel picks the tag of the image repository `.env`'s `DEVAGOTCHI_TRACK` already names:
+  `release` is `:latest` (moves only on a stable release), `main` is `:main`, `tag` is `:X.Y.Z`.
+  A rollback deploys the digest that ran before (`deployed` log) and marks the current one bad.
+- The hub knows the updater is alive from `checked_at`: older than 15 minutes, Cloud Admin says
+  the updater has not run since then. No `control/` folder: updates are managed elsewhere, and the
+  screen says so instead of offering controls.
+
+## Milestones
+
+| Id | Milestone | Depends on | Evidence that closes it | State |
+|---|---|---|---|---|
+| U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | pending |
+| U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | pending |
+| U3 | Cloud Admin › Settings › Updates: the channel (Select), pause (Switch), Update now, Roll back (a confirm that names the version it returns to), Back up now, the running version and what changed, the history as a timeline, the backups; "managed elsewhere" and "the updater has not run since" states | U2 | the page's stories and tests for each state; seen at 390 px and on a computer | pending |
+| U4 | The commercial edition's release channel: a tag `vX.Y.Z` on `devagotchi/devagotchi-cloud` builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | pending |
+| U5 | Backups proven: the nightly backup and Back up now recorded; a restore performed on a scratch stack from a real backup | U1 | the restore's log and a hub answering with the restored data | pending |
+| U6 | On devagotchi.com: the screen shows `main` with its history; a pause holds an update; Back up now runs; a forced bad image rolls back and the alert reaches the operator's phone | U1 to U3 | the operator sees each on the server | pending |
+
+## Progress
+
+- 2026-12-21: ADR 0010 written from the operator's words; this plan and its handshake; POA&M 93.
+
+## Decision log
+
+- 2026-12-21: a shared folder, not an HTTP call from the updater to the hub: it works while the hub
+  is unhealthy (the moment a rollback matters most), adds no route reachable through the edge
+  proxy, and needs no token.
+
+## Outcome
+
+Filled when it is done.

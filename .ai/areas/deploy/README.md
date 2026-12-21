@@ -9,10 +9,11 @@ Governs: `deploy/`.
 ## Live
 
 - [AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator](ai-operated-deployment.md): plan, active, updated 2026-12-19
+- [Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts](operator-controlled-updates.md): plan, active, updated 2026-12-21
 
 ## Decisions
 
-- None recorded for this area yet.
+- [ADR 0010: devagotchi.com follows `main` while the release channels are built, and the operator chooses its channel from Cloud Admin](../../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md): accepted
 
 ## Archive
 
