@@ -21,6 +21,12 @@ days="${DEVAGOTCHI_BACKUP_DAYS:-14}"
 state="${DEVAGOTCHI_UPDATE_STATE:-/var/lib/devagotchi-hub-update}"
 cd "$dir"
 
+# The stack is the one in this folder, never one compose finds by name from anywhere
+# (COMPOSE_PROJECT_NAME set): a folder with no compose.yaml has no database to back up.
+no_stack_here() {
+  [[ -f compose.yaml ]] || { echo "devagotchi-hub-backup: no stack in $dir (no compose.yaml)" >&2; exit 1; }
+}
+
 # The hub-state volume, and an image with tar in it (the hub's own has no shell).
 locate_state() {
   pg=$(docker compose ps -q postgres)
@@ -33,6 +39,7 @@ locate_state() {
 if [[ "${1:-}" == --restore ]]; then
   db="${2:-}" archive="${3:-}"
   [[ -f "$db" && -f "$archive" ]] || { echo "usage: $0 --restore DB.dump STATE.tgz" >&2; exit 2; }
+  no_stack_here
   # Nothing deploys while it runs. If a step fails the timer stays stopped, so no update lands
   # on a half-restored hub.
   systemctl stop devagotchi-hub-update.timer 2>/dev/null || true
@@ -75,6 +82,7 @@ trap 'record $?' EXIT
 install -d -m 0700 "$out"
 ts=$(date -u +%Y%m%dT%H%M%SZ)
 step="dumping the database"
+no_stack_here
 docker compose exec -T postgres pg_dump -h /var/run/postgresql -U devagotchi --format=custom devagotchi \
   > "$out/db-$ts.dump.part"
 mv "$out/db-$ts.dump.part" "$out/db-$ts.dump"
