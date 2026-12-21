@@ -45,6 +45,9 @@ const notes: ChangeNote[] = [
 ];
 
 /** On the development channel, up to date, with two good backups. */
+/** What a rollback would deploy: the version that ran before the one running. */
+const rollBackTo: Deployed = { ...images.before, since: 1_797_735_600 };
+
 export const upToDate: UpdatesAnswer = {
   available: true,
   channel: "main",
@@ -55,6 +58,7 @@ export const upToDate: UpdatesAnswer = {
   updater_stale: false,
   running,
   newest: null,
+  roll_back_to: rollBackTo,
   pending: [],
   history,
   backups,
@@ -107,6 +111,7 @@ export const neverRun: UpdatesAnswer = {
   checked_at: null,
   updater_stale: true,
   running: null,
+  roll_back_to: null,
   history: [],
   backups: [],
 };
@@ -125,6 +130,7 @@ export const elsewhere: UpdatesAnswer = {
   updater_stale: false,
   running: null,
   newest: null,
+  roll_back_to: null,
   pending: [],
   history: [],
   backups: [],

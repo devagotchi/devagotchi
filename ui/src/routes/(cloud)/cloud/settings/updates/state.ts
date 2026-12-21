@@ -54,19 +54,6 @@ export function statusOf(answer: UpdatesAnswer): UpdatesStatus {
   return { kind: "current" };
 }
 
-/** The version a rollback returns to, as far as the history shows it: the newest deploy of an
- * image other than the one running and other than one a rollback undid (the updater never tries
- * those again). Undefined when the history does not reach it; the hub knows from its own log, and
- * refuses (`nothing_to_roll_back`) when there is none. */
-export function previousVersion(answer: UpdatesAnswer): UpdateEvent | undefined {
-  const { history } = answer;
-  const undone = new Set(
-    history.flatMap((event, at) => (event.outcome === "deployed" && event.digest !== null && history[at - 1]?.outcome === "rolled_back" ? [event.digest] : [])),
-  );
-  const running = answer.running?.digest;
-  return history.find((event) => event.outcome === "deployed" && event.digest !== null && event.digest !== running && !undone.has(event.digest));
-}
-
 /** Runs `read` every `every` milliseconds while the page is visible, and at once when it becomes
  * visible again; the function it returns stops it. */
 export function whileVisible(read: () => void, every: number, doc: Document = document): () => void {

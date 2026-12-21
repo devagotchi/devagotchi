@@ -118,8 +118,8 @@ export const updates = {
     title: (to: string) => `Roll back to ${to}?`,
     titleUnknown: "Roll back to the version before?",
     description: "The version that ran here before this one runs again.",
-    body: (from: string, to: string, when: string) =>
-      `${to} ran here until ${when}. ${from}, which runs now, stops and will not be tried again; a newer version on the channel still can be.`,
+    body: (from: string, to: string) =>
+      `${to}, the version that ran here before, runs again. ${from}, which runs now, stops and will not be tried again; a newer version on the channel still can be.`,
     bodyUnknown: (from: string) =>
       `${from}, which runs now, stops and will not be tried again; a newer version on the channel still can be.`,
     confirm: "Roll back",

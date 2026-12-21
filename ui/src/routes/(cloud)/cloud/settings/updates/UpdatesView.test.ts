@@ -7,7 +7,7 @@ import { content } from "../../content.ts";
 import { updates as t } from "./content.ts";
 import words from "./content.ts?raw";
 import { asked, elsewhere, held, neverRun, newerReady, NOW, pinned, rolledBack, stale, staffSees, upToDate } from "./fixtures.ts";
-import { previousVersion, REREAD_EVERY_MS, statusOf, whileVisible, type UpdatesState } from "./state.ts";
+import { REREAD_EVERY_MS, statusOf, whileVisible, type UpdatesState } from "./state.ts";
 import UpdatesView from "./UpdatesView.svelte";
 
 // jsdom has no showModal(): open and close only set the attribute, as the browser does.
@@ -156,12 +156,12 @@ describe("UpdatesView", () => {
     const onact = vi.fn();
     render(UpdatesView, { ...shown(upToDate), onact });
     const user = userEvent.setup();
-    expect(previousVersion(upToDate)?.revision).toBe("f2b68d381c8db39b4bb0762b945813d76298404d");
+    expect(upToDate.roll_back_to?.revision).toBe("f2b68d381c8db39b4bb0762b945813d76298404d");
 
     await user.click(button(t.acts.roll_back.label));
     let dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText(t.rollBack.title("f2b68d3"))).toBeTruthy();
-    expect(dialog.textContent).toContain(t.rollBack.body("6028503", "f2b68d3", content.time(1_797_735_600)));
+    expect(dialog.textContent).toContain(t.rollBack.body("6028503", "f2b68d3"));
     expect(dialog.textContent).toContain("will not be tried again");
     await user.click(within(dialog).getByRole("button", { name: t.rollBack.cancel }));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -287,10 +287,10 @@ describe("the state in one line", () => {
     expect(statusOf(upToDate).kind).toBe("current");
   });
 
-  it("finds the version a rollback returns to in the history, never one a rollback undid", () => {
-    expect(previousVersion(upToDate)?.revision).toBe("f2b68d381c8db39b4bb0762b945813d76298404d");
-    expect(previousVersion(rolledBack)?.revision).toBe("f2b68d381c8db39b4bb0762b945813d76298404d");
-    expect(previousVersion(neverRun)).toBeUndefined();
+  it("rolls back only to the version the updater names, and offers nothing when there is none", () => {
+    render(UpdatesView, shown(neverRun));
+    expect(neverRun.roll_back_to).toBeNull();
+    expect(button(t.acts.roll_back.label).hasAttribute("disabled")).toBe(true);
   });
 });
 

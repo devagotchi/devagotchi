@@ -18,7 +18,7 @@
   import { content } from "../../content.ts";
   import { isPage } from "../../state.ts";
   import { updates as t } from "./content.ts";
-  import { previousVersion, statusOf, type UpdatesActName, type UpdatesChange, type UpdatesState } from "./state.ts";
+  import { statusOf, type UpdatesActName, type UpdatesChange, type UpdatesState } from "./state.ts";
 
   interface Props {
     view: UpdatesState;
@@ -41,7 +41,8 @@
   const done = $derived(view.kind === "shown" ? view.done : undefined);
   const locked = $derived(busy !== undefined);
   const status = $derived(shown ? statusOf(shown) : undefined);
-  const previous = $derived(shown ? previousVersion(shown) : undefined);
+  /** The version a rollback deploys, as the updater reports it; none when there is nothing to return to. */
+  const previous = $derived(shown?.roll_back_to ?? undefined);
 
   const refusalOf = (change: UpdatesChange): ApiError | undefined =>
     view.kind === "shown" && view.error?.change === change ? view.error.error : undefined;
@@ -163,7 +164,7 @@
   >
     {busy === "update_now" ? t.acts.update_now.busy : t.acts.update_now.label}
   </Button>
-  <Button tone="danger" busy={busy === "roll_back"} disabled={locked || asked("roll_back")} onclick={() => (confirming = true)}>
+  <Button tone="danger" busy={busy === "roll_back"} disabled={locked || asked("roll_back") || !previous} onclick={() => (confirming = true)}>
     {busy === "roll_back" ? t.acts.roll_back.busy : t.acts.roll_back.label}
   </Button>
 {/snippet}
@@ -391,7 +392,7 @@
     closeLabel={t.rollBack.close}
   >
     <p class="confirm">
-      {previous && previousName ? t.rollBack.body(runningName, previousName, content.time(previous.at)) : t.rollBack.bodyUnknown(runningName)}
+      {previousName ? t.rollBack.body(runningName, previousName) : t.rollBack.bodyUnknown(runningName)}
     </p>
     {#snippet actions()}
       <Button onclick={() => (confirming = false)}>{t.rollBack.cancel}</Button>
