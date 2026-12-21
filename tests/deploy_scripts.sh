@@ -37,6 +37,43 @@ trap cleanup EXIT
 fail() { printf 'FAIL %s\n' "$1" >&2; (cd "$dir" && docker compose logs --tail 40) >&2 || true; exit 1; }
 env_get() { sed -n "s/^$1=//p" "$dir/.env" | tail -1; }
 
+# The updater's status.json as the hub reads it, held to the handshake's contract
+# (.ai/areas/deploy/operator-controlled-updates.md, "The handshake"), and the operator's wish
+# as the hub writes it (whole, renamed into place). jq is the one install.sh installs.
+status_json="$dir/control/status.json"
+status_of() { jq -r "$1" "$status_json"; }
+# shellcheck disable=SC2016 # $k is jq's
+contract='
+  def opt_str: . == null or type == "string";
+  def has_all($k): ($k - keys) == [];
+  def image: has_all(["digest", "revision"]) and (.digest | type == "string") and (.revision | opt_str);
+  def event: type == "object" and has_all(["at", "outcome", "digest", "revision", "reason"])
+    and (.at | type == "number")
+    and (.outcome | . == "deployed" or . == "unchanged" or . == "rolled_back" or . == "failed" or . == "paused")
+    and (.digest | opt_str) and (.revision | opt_str) and (.reason | opt_str);
+  has_all(["checked_at", "track", "channel", "tag", "paused", "running", "newest", "previous", "last",
+           "done", "history", "backups", "notes"])
+  and (.checked_at | type == "number") and (now - .checked_at < 600)
+  and (.track | type == "string") and (.channel | type == "string")
+  and (.tag | opt_str) and (.paused | type == "boolean")
+  and (.running == null or (.running | image and has_all(["since"])
+       and (.since == null or (.since | type == "number"))))
+  and (.newest == null or (.newest | image)) and (.previous == null or (.previous | image))
+  and (.last | event)
+  and (.done | type == "object" and has_all(["update_now", "roll_back", "backup_now"])
+       and (.update_now | opt_str) and (.roll_back | opt_str) and (.backup_now | opt_str))
+  and (.history | type == "array" and length <= 50 and all(.[]; event))
+  and (.backups | type == "array" and length <= 20 and all(.[]; type == "object"
+       and has_all(["at", "ok", "db_bytes", "state_bytes", "reason"]) and (.at | type == "number")
+       and (.ok | type == "boolean") and (.db_bytes == null or (.db_bytes | type == "number"))
+       and (.state_bytes == null or (.state_bytes | type == "number")) and (.reason | opt_str)))
+  and (.notes | type == "array" and length <= 50
+       and all(.[]; (.revision | type == "string") and (.title | type == "string")))'
+check_status() {
+  jq -e "$contract" "$status_json" >/dev/null || { cat "$status_json" >&2 || true; fail "status.json keeps the handshake's contract ($1)"; }
+}
+wish() { printf '%s\n' "$1" > "$dir/control/.wish.new" && mv "$dir/control/.wish.new" "$dir/control/wish.json"; }
+
 # The deploy files a new install fetches come from the release its image comes from, so
 # compose.yaml always matches the image. A stand-in for GitHub's releases API names v9.8.7.
 mkdir -p "$work/api/repos/devagotchi/devagotchi/releases"
@@ -69,9 +106,25 @@ curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hu
 grep -q "https://hub.test.example/claim#" <<<"$out" || fail "install.sh prints the claim link"
 echo "PASS install.sh: stack up, image pinned by digest, claim link printed"
 
+# The folder the hub shares with its updater: the hub's user's alone, mounted into the hub
+# where it looks, and status.json in it, from the update install.sh ran.
 good=$(env_get DEVAGOTCHI_IMAGE)
+[[ "$(stat -c '%u:%g %a' "$dir/control")" == "65532:65532 700" ]] || fail "install.sh makes control/ the hub's user's, 0700"
+hub_id=$(cd "$dir" && docker compose ps -q hub)
+mount=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/devagotchi-updates"}}{{.Source}}{{end}}{{end}}' "$hub_id")
+[[ "$mount" == "$dir/control" ]] || fail "the hub has control/ at /var/lib/devagotchi-updates (got $mount)"
+hub_env=$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$hub_id")
+grep -qx 'DEVAGOTCHI_UPDATES_DIR=/var/lib/devagotchi-updates' <<<"$hub_env" || fail "the hub is told where the folder is"
+check_status "after install.sh"
+[[ "$(stat -c %u "$status_json")" == 65532 ]] || fail "status.json is the hub's user's to read"
+[[ "$(status_of .last.outcome)|$(status_of .running.digest)|$(status_of .channel)|$(status_of .previous)" == "deployed|${good#*@}|main|null" ]] \
+  || fail "status.json: deployed, running the pinned digest, on main, nothing before it"
+[[ "$(status_of '.history[0].outcome')" == deployed ]] || fail "the first deploy is in the history"
+echo "PASS install.sh: control/ the hub's user's, mounted at /var/lib/devagotchi-updates; status.json written"
+
 "$dir/update.sh" || fail "an update with nothing new is a no-op"
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == "$good" ]] || fail "nothing new changes nothing"
+[[ "$(status_of .last.outcome)|$(status_of '.history | length')" == "unchanged|1" ]] || fail "nothing new is not in the history"
 echo "PASS update.sh: nothing new, nothing changed"
 
 # An image that is not a hub at all: deployed, found unhealthy, rolled back, remembered.
@@ -81,15 +134,31 @@ if "$dir/update.sh"; then fail "an unhealthy image is reported as a failure"; fi
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == "$good" ]] || fail "it rolls back to the digest that ran"
 curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy again"
 ls "$DEVAGOTCHI_UPDATE_STATE"/pre-deploy/db-*.dump >/dev/null || fail "the database is backed up before a deploy"
+check_status "an automatic rollback"
+[[ "$(status_of '.history[0].outcome')|$(status_of '.history[0].digest')" == "rolled_back|${good#*@}" ]] \
+  || fail "the history has the rollback, naming the image it returned to"
+[[ "$(status_of '.history[0].reason')" == "undid ${bad#*@}"*": the hub did not answer healthy" ]] \
+  || fail "the rollback says what it undid and why ($(status_of '.history[0].reason'))"
 "$dir/update.sh" | grep -q "skipping $bad" || fail "a digest that failed is not tried again"
-echo "PASS update.sh: an unhealthy image is rolled back and not retried"
+[[ "$(status_of .last.outcome)|$(status_of '.history[0].outcome')" == "unchanged|rolled_back" ]] \
+  || fail "a skipped digest is not in the history"
+echo "PASS update.sh: an unhealthy image is rolled back and not retried; status.json says so"
 
 DEVAGOTCHI_BACKUP_DIR="$work/backups" "$dir/backup.sh" >/dev/null || fail "backup.sh runs"
 ls "$work"/backups/db-*.dump "$work"/backups/state-*.tgz >/dev/null || fail "backup.sh writes both files"
 # (Listed whole, not piped to grep -q: an early exit would break tar's pipe under pipefail.)
 listed=$(tar -tzf "$work"/backups/state-*.tgz) || fail "the state archive reads back"
 [[ -n "$listed" ]] || fail "the state archive has the hub's files"
-echo "PASS backup.sh: database dump and state archive"
+tail -n 1 "$DEVAGOTCHI_UPDATE_STATE/backups" | jq -e '.ok and .db_bytes > 0 and .state_bytes > 0 and .reason == null' >/dev/null \
+  || fail "backup.sh records the backup, with its sizes"
+# One that fails is recorded with why: no stack in that directory, so no database to dump.
+mkdir -p "$work/no-stack"
+if DEVAGOTCHI_DIR="$work/no-stack" DEVAGOTCHI_BACKUP_DIR="$work/backups-none" "$root/deploy/compose/backup.sh" >/dev/null 2>&1; then
+  fail "a backup with no stack fails"
+fi
+tail -n 1 "$DEVAGOTCHI_UPDATE_STATE/backups" | jq -e '(.ok | not) and (.reason | startswith("dumping the database failed"))' >/dev/null \
+  || fail "a failed backup is recorded with why"
+echo "PASS backup.sh: database dump and state archive, each run recorded"
 
 # Restoring it: what happened after the backup is gone, and the hub is healthy on what it held.
 psql_hub() { (cd "$dir" && docker compose exec -T postgres psql -h /var/run/postgresql -U devagotchi -d devagotchi -Atc "$1"); }
@@ -258,12 +327,24 @@ grep -q '"listen": "0.0.0.0:8787"' "$dir/compose.yaml" || fail "the broken compo
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == "$next" ]] || fail "the image that ran before is back"
 [[ "$(env_get DEVAGOTCHI_REVISION)" == "$next_rev" ]] || fail "the commit that ran before is back"
 curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy again"
+undid=$(tail -n 1 "$DEVAGOTCHI_UPDATE_STATE/bad")
+check_status "a rollback with its deploy files"
+[[ "$(status_of .last.outcome)|$(status_of .last.digest)|$(status_of .last.revision)" == "rolled_back|${next#*@}|$next_rev" ]] \
+  || fail "status.json: rolled back to the image and commit that ran"
+[[ "$(status_of .last.reason)" == "undid ${undid#*@} (rev ${bad_rev:0:7}): the hub did not answer healthy" ]] \
+  || fail "status.json: the rollback names what it undid ($(status_of .last.reason))"
+[[ "$(status_of .previous.digest)|$(status_of .running.revision)" == "${good#*@}|$next_rev" ]] \
+  || fail "status.json: what runs, and what a roll back would return to"
 echo "PASS update.sh: an image whose files leave the hub unhealthy is rolled back with them"
 
 track_to "$lost_rev"
 if "$dir/update.sh"; then fail "an image whose commit's files cannot be had is not deployed"; fi
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == "$next" ]] || fail "nothing changed for files that could not be fetched"
 grep -q "deploy files of $next_rev" "$dir/compose.yaml" || fail "compose.yaml unchanged"
+[[ "$(status_of .last.outcome)" == failed && "$(status_of .last.reason)" == "could not fetch compose.yaml of $lost_rev"* ]] \
+  || fail "status.json: a failed run, and why"
+if "$dir/update.sh" >/dev/null; then fail "still not deployed"; fi
+[[ "$(status_of '[.history[] | select(.outcome == "failed")] | length')" == 1 ]] || fail "a failure that persists is one history entry"
 echo "PASS update.sh: no files from the image's commit, no deploy"
 # ClickHouse is the statistics, not the hub: with one that never turns healthy, a healthy hub
 # image still deploys and stays, instead of being rolled back and refused from then on. A
@@ -280,4 +361,126 @@ track_to "$sick_rev"
 [[ "$(env_get DEVAGOTCHI_REVISION)" == "$sick_rev" ]] || fail "the new image is kept with a sick ClickHouse"
 curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy with a sick ClickHouse"
 echo "PASS update.sh: a ClickHouse that never turns healthy does not cost a healthy hub its deploy"
+
+# The operator's wishes, as the hub writes them from Cloud Admin › Settings › Updates, each
+# driven on this stack and read back from status.json. A newer image on :main (the main
+# channel of this registry's repository), labelled with its commit and the repository it
+# was built from, its deploy files served, and what it changes over the running commit as
+# GitHub's compare answers (the stand-in API from the start).
+sed -i '/^DEVAGOTCHI_CLICKHOUSE_IMAGE=/d' "$dir/.env"
+sick=$(env_get DEVAGOTCHI_IMAGE)
+main_rev=5555555555555555555555555555555555555555
+printf 'FROM %s\nLABEL org.opencontainers.image.revision=%s\nLABEL org.opencontainers.image.source=https://github.com/devagotchi/devagotchi\n' \
+  "$sick" "$main_rev" | docker build -q -t localhost:5055/devagotchi:main - >/dev/null
+docker push -q localhost:5055/devagotchi:main >/dev/null
+main_digests=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' localhost:5055/devagotchi:main)
+main_image=$(grep -m1 '^localhost:5055/devagotchi@' <<<"$main_digests")
+mkdir -p "$work/files/$main_rev/deploy/compose" "$work/api/repos/devagotchi/devagotchi/compare"
+cp "$root"/deploy/compose/{compose.yaml,update.sh,backup.sh} "$work/files/$main_rev/deploy/compose/"
+printf '%s\n' '{"total_commits": 2, "commits": [
+  {"sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "commit": {"message": "Make the first change\n\nWhy it was made."}},
+  {"sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "commit": {"message": "Make the second change"}}]}' \
+  > "$work/api/repos/devagotchi/devagotchi/compare/$sick_rev...$main_rev"
+export DEVAGOTCHI_GITHUB_API=http://127.0.0.1:5056
+
+# Paused, on the main channel: the channel is written to .env as the track, nothing deploys,
+# and status.json shows what waits and what it changes.
+wish '{"channel": "main", "tag": null, "paused": true, "update_now": null, "roll_back": null, "backup_now": null, "by": "acct_test", "at": 1766300000}'
+"$dir/update.sh" || fail "a paused run is not a failure"
+[[ "$(env_get DEVAGOTCHI_TRACK)|$(env_get DEVAGOTCHI_CHANNEL)" == "localhost:5055/devagotchi:main|main" ]] \
+  || fail "the channel the operator chose is .env's track"
+[[ "$(env_get DEVAGOTCHI_IMAGE)" == "$sick" ]] || fail "a pause holds the image that runs"
+check_status "paused"
+[[ "$(status_of .paused)|$(status_of .last.outcome)|$(status_of .channel)" == "true|paused|main" ]] || fail "status.json: paused, on main"
+[[ "$(status_of .newest.digest)|$(status_of .newest.revision)" == "${main_image#*@}|$main_rev" ]] || fail "status.json: the newest, which waits"
+[[ "$(status_of '[.notes[] | .title] | join("|")')" == "Make the second change|Make the first change" ]] \
+  || fail "status.json: what the newest changes, newest first ($(status_of .notes))"
+"$dir/update.sh" >/dev/null || fail "a second paused run"
+[[ "$(env_get DEVAGOTCHI_IMAGE)" == "$sick" ]] || fail "the pause still holds"
+[[ "$(status_of '[.history[] | select(.outcome == "paused")] | length')" == 1 ]] || fail "a pause that holds is one history entry"
+echo "PASS wish: a pause holds; the channel is the track; status.json shows the newest and what it changes"
+
+# Update now: the newest deploys, and the ask is answered; asked again with nothing newer,
+# it is answered and in the history.
+wish '{"channel": "main", "tag": null, "paused": false, "update_now": "now-1", "roll_back": null, "backup_now": null, "by": "acct_test", "at": 1766300001}'
+"$dir/update.sh" || fail "update now deploys"
+[[ "$(env_get DEVAGOTCHI_IMAGE)" == "$main_image" ]] || fail "update now deploys the channel's newest"
+check_status "update now"
+[[ "$(status_of .done.update_now)|$(status_of .last.outcome)|$(status_of .running.revision)" == "now-1|deployed|$main_rev" ]] \
+  || fail "status.json: update now answered, deployed"
+[[ "$(status_of .newest)|$(status_of '.notes | length')|$(status_of '.running.since | type')" == "null|0|number" ]] \
+  || fail "status.json: nothing newer, no notes, since when it runs"
+[[ "$(status_of .previous.digest)|$(status_of .previous.revision)" == "${sick#*@}|$sick_rev" ]] \
+  || fail "status.json: previous is what a roll back would deploy"
+wish '{"channel": "main", "tag": null, "paused": false, "update_now": "now-2", "roll_back": null, "backup_now": null, "by": "acct_test", "at": 1766300002}'
+"$dir/update.sh" || fail "update now with nothing newer"
+[[ "$(status_of .done.update_now)|$(status_of .last.outcome)|$(status_of '.history[0].outcome')" == "now-2|unchanged|unchanged" ]] \
+  || fail "update now with nothing newer is answered and in the history"
+[[ "$(env_get DEVAGOTCHI_IMAGE)" == "$main_image" ]] || fail "nothing newer, nothing deployed"
+echo "PASS wish: update now deploys and is answered; with nothing newer, answered and recorded"
+
+# Roll back: the image that ran before, with its commit's deploy files; the one undone is
+# marked bad, is not deployed again, and the ask is not acted on twice.
+wish '{"channel": "main", "tag": null, "paused": false, "update_now": "now-2", "roll_back": "back-1", "backup_now": null, "by": "acct_test", "at": 1766300003}'
+"$dir/update.sh" || fail "a roll back the operator asked for"
+[[ "$(env_get DEVAGOTCHI_IMAGE)|$(env_get DEVAGOTCHI_REVISION)" == "$sick|$sick_rev" ]] || fail "roll back returns to the one before"
+grep -qxF "$main_image" "$DEVAGOTCHI_UPDATE_STATE/bad" || fail "the image undone is marked bad"
+curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy after the roll back"
+check_status "roll back"
+[[ "$(status_of .last.outcome)|$(status_of .last.digest)|$(status_of .last.revision)|$(status_of .done.roll_back)" \
+   == "rolled_back|${sick#*@}|$sick_rev|back-1" ]] || fail "status.json: rolled back to the one before, answered"
+[[ "$(status_of .last.reason)" == "undid ${main_image#*@} (rev ${main_rev:0:7}): asked by the operator" ]] \
+  || fail "status.json: the roll back names what it undid ($(status_of .last.reason))"
+[[ "$(status_of .running.digest)|$(status_of .newest.digest)" == "${sick#*@}|${main_image#*@}" ]] \
+  || fail "status.json: the one returned to runs; the one undone is still the channel's newest"
+[[ "$(status_of .previous.digest)" == "${next#*@}" ]] || fail "status.json: previous is now the one before that"
+"$dir/update.sh" >/dev/null || fail "a run after the roll back"
+[[ "$(env_get DEVAGOTCHI_IMAGE)" == "$sick" ]] || fail "the image undone is not deployed again, nor the roll back repeated"
+echo "PASS wish: roll back returns to the one before, says what it undid, and holds"
+
+# Back up now: a backup in the nightly's place, answered and listed with its sizes.
+before=$(date +%s)
+wish '{"channel": "main", "tag": null, "paused": false, "update_now": "now-2", "roll_back": "back-1", "backup_now": "save-1", "by": "acct_test", "at": 1766300004}'
+DEVAGOTCHI_BACKUP_DIR="$work/backups-now" "$dir/update.sh" || fail "back up now"
+ls "$work"/backups-now/db-*.dump "$work"/backups-now/state-*.tgz >/dev/null || fail "back up now writes a backup"
+check_status "back up now"
+[[ "$(status_of .done.backup_now)" == save-1 ]] || fail "status.json: back up now answered"
+[[ "$(status_of "(.backups[0] | .ok and .db_bytes > 0 and .state_bytes > 0 and .at >= $before)")" == true ]] \
+  || fail "status.json: the backup, with its sizes ($(status_of '.backups[0]'))"
+echo "PASS wish: back up now, answered and listed"
+
+# A pinned version: the tag channel follows :1.2.3 of the same repository.
+docker tag "$sick" localhost:5055/devagotchi:1.2.3
+docker push -q localhost:5055/devagotchi:1.2.3 >/dev/null
+wish '{"channel": "tag", "tag": "v1.2.3", "paused": false, "update_now": "now-2", "roll_back": "back-1", "backup_now": "save-1", "by": "acct_test", "at": 1766300005}'
+"$dir/update.sh" || fail "the tag channel"
+[[ "$(env_get DEVAGOTCHI_TRACK)|$(env_get DEVAGOTCHI_CHANNEL)" == "localhost:5055/devagotchi:1.2.3|tag" ]] || fail "the tag channel is .env's track"
+check_status "tag channel"
+running_now=$(env_get DEVAGOTCHI_IMAGE)
+[[ "$(status_of .channel)|$(status_of .tag)|$(status_of .running.digest)" == "tag|v1.2.3|${running_now#*@}" ]] \
+  || fail "status.json: the tag channel, its version, what runs"
+echo "PASS wish: the tag channel follows :1.2.3"
+
+# A wish that does not read is ignored, with why; the run goes on and status.json is written.
+printf '{ not json' > "$dir/control/wish.json"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "a wish that does not read does not fail the run"; }
+grep -q "control/wish.json does not read as the operator's wish" <<<"$out" || fail "the updater says why it ignored the wish"
+wish '{"channel": "nightly", "paused": false}'
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "a wish with an unknown channel does not fail the run"; }
+grep -q "channel is release, main or tag" <<<"$out" || fail "the updater names what does not read"
+[[ "$(env_get DEVAGOTCHI_TRACK)" == localhost:5055/devagotchi:1.2.3 ]] || fail "an ignored wish changes nothing"
+check_status "an ignored wish"
+echo "PASS wish: one that does not read is ignored, with why"
+
+# A re-run of install.sh keeps the folder and the wish in it, and the wish's channel wins
+# over its --track (it says so).
+wish '{"channel": "main", "tag": null, "paused": true, "update_now": "now-2", "roll_back": "back-1", "backup_now": "save-1", "by": "acct_test", "at": 1766300006}'
+cp "$dir/control/wish.json" "$work/wish.json"
+out=$(install_site 2>&1) || { printf '%s\n' "$out" >&2; fail "install.sh re-runs with a wish in place"; }
+cmp -s "$dir/control/wish.json" "$work/wish.json" || fail "a re-run keeps the operator's wish"
+[[ "$(stat -c '%u:%g %a' "$dir/control")" == "65532:65532 700" ]] || fail "a re-run keeps control/ the hub's user's"
+grep -q "wins over --channel, --tag and --track" <<<"$out" || fail "install.sh says the operator's channel wins over its flags"
+[[ "$(status_of .paused)|$(status_of .last.outcome)|$(env_get DEVAGOTCHI_IMAGE)" == "true|paused|$sick" ]] \
+  || fail "the re-run's update holds, paused"
+echo "PASS install.sh: a re-run keeps control/ and the operator's wish"
 echo "DEPLOY SCRIPTS PASSED"

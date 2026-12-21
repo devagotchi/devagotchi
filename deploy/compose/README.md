@@ -214,6 +214,36 @@ sudo ./install.sh --domain app.example.com --tenancy multi --hosts example.com
 
 In a Proxmox VE container, `deploy/proxmox/hub-up.sh` runs it for you (`deploy/proxmox/README.md`).
 
+### Updates from Cloud Admin
+
+The operator steers the updater from Cloud Admin › Settings › Updates: the channel the hub
+follows (`release`, `main`, or one pinned version), a pause, Update now, Roll back (to the image
+that ran before; the one undone is not deployed again) and Back up now. The hub and the
+updater share one folder and nothing else: `control/` beside `.env`, owned by the hub's user
+(uid 65532, mode 0700), mounted into the hub at `/var/lib/devagotchi-updates`.
+
+- `control/wish.json` is the hub's: the operator's choices, written whole and renamed into
+  place. A systemd path unit, `devagotchi-hub-update.path`, runs `update.sh` as soon as it
+  changes, so a choice acts within seconds (the timer still runs every 5 minutes). A wish that
+  does not read is ignored; `journalctl -u devagotchi-hub-update` says why.
+- `control/status.json` is the updater's, written at the end of every run: what runs and since
+  when, what a roll back would return to, the channel's newest image and the commits between
+  them (GitHub's compare), each update and rollback with its reason (the newest 50), and each
+  backup with its sizes (the newest 20: `backup.sh` records every run, nightly or asked for).
+  Its `checked_at` tells the hub the updater is alive.
+- The channel picked is written to `.env` as `DEVAGOTCHI_TRACK` and `DEVAGOTCHI_CHANNEL`: the
+  same image repository, with the tag the channel picks (`release` is `:latest`, `main` is
+  `:main`, `tag` `vX.Y.Z` is `:X.Y.Z`). It wins over `install.sh --channel`, `--tag` and
+  `--track` on a re-run, which says so: change it on the screen, or delete `control/wish.json`.
+- A pause holds the image that runs, and an Update now waits for it to end; Roll back and Back
+  up now still run. Rolling back to an image from before this screen brings back its deploy
+  files, so the screen waits for the next newer image.
+- `update.sh` reads and writes these with `jq`, which `install.sh` installs. On a host installed
+  before this, run `install.sh` once more (it keeps everything, and adds `jq`, the folder and the
+  path unit); until then updates go on as before and the screen says the updater has not run.
+
+The handshake, field by field: `.ai/areas/deploy/operator-controlled-updates.md`.
+
 ### Claiming a hosted service, and starting over
 
 A hosted service (`--tenancy multi`) whose config names no operators is claimed in the browser

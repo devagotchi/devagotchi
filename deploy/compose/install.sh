@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Put the self-hosted hub on this Linux host and keep it on the newest image: Docker if it
 # is missing, the stack from compose.yaml, the image pinned by digest, a timer that deploys
-# each new image (and rolls back one that is not healthy), and a nightly backup.
+# each new image (and rolls back one that is not healthy), a nightly backup, and the folder
+# through which the operator steers both from Cloud Admin › Settings › Updates (control/).
 #
 #   sudo ./install.sh --domain hub.example.com                    # with this stack's Caddy
 #   sudo ./install.sh --domain hub.example.com --edge external \
@@ -99,7 +100,7 @@ domain="" public_url="" rp_id="" edge=caddy hub_bind=127.0.0.1 hub_port=8787
 track="" channel="" tag="" dir=/opt/devagotchi-hub source=""
 repo=devagotchi/devagotchi ref="" print_ref=false timer=true site="" site_only=false no_site=false
 tenancy="" operators="" proxies="" google=false github=false nomen="" email_from="" env_file=""
-reset=""
+reset="" image_flag=false
 analytics="" analytics_days=""
 tenancy_set=false operators_set=false analytics_set=false analytics_days_set=false
 hosts="" hosts_set=false
@@ -113,9 +114,9 @@ while [[ $# -gt 0 ]]; do
     --edge) edge="$2"; shift 2 ;;
     --hub-bind) hub_bind="$2"; shift 2 ;;
     --hub-port) hub_port="$2"; shift 2 ;;
-    --track) track="$2"; shift 2 ;;
-    --channel) channel="$2"; shift 2 ;;
-    --tag) tag="$2"; shift 2 ;;
+    --track) track="$2"; image_flag=true; shift 2 ;;
+    --channel) channel="$2"; image_flag=true; shift 2 ;;
+    --tag) tag="$2"; image_flag=true; shift 2 ;;
     --dir) dir="$2"; shift 2 ;;
     --source) source="$2"; shift 2 ;;
     --repo) repo="$2"; shift 2 ;;
@@ -307,6 +308,11 @@ if ! docker compose version >/dev/null 2>&1; then
 fi
 docker info >/dev/null 2>&1 || die "Docker is installed but not running: $(docker info 2>&1 | tail -1)"
 command -v curl >/dev/null || { apt-get update -q && apt-get install -yq curl; }
+# jq: update.sh reads the operator's wishes and writes its status for Cloud Admin with it.
+if ! command -v jq >/dev/null; then
+  if command -v apt-get >/dev/null; then apt-get update -q && apt-get install -yq jq
+  else say "no jq here and no apt-get to install it: install jq, or Cloud Admin › Settings › Updates hears nothing from this hub's updater"; fi
+fi
 
 # The stack's files: from beside this script (a checkout, or what an orchestrator copied
 # in), or fetched from the repository at one ref.
@@ -327,6 +333,12 @@ for file in compose.yaml update.sh backup.sh; do
   mv "$dir/$file.new" "$dir/$file"
 done
 chmod 0755 "$dir/update.sh" "$dir/backup.sh"
+# The folder the hub and its updater share (Cloud Admin › Settings › Updates; update.sh says
+# what is in it), the hub's /var/lib/devagotchi-updates. The hub's user (nonroot, uid 65532)
+# owns it, and nobody else reads it. A re-run keeps it, and the operator's wish in it.
+mkdir -p "$dir/control"
+chown 65532:65532 "$dir/control"
+chmod 0700 "$dir/control"
 
 # Postgres sized for this box: a quarter of RAM for shared buffers, three quarters as the
 # planner's cache estimate.
@@ -430,7 +442,8 @@ IFS=, read -ra given <<<"$proxies"
 for proxy in "${given[@]}"; do [[ -n "$proxy" ]] && proxy_list+=("\"$proxy\""); done
 umask 077
 cat > "$dir/.env.new" <<EOF
-# Written by install.sh; re-run it to change these. update.sh moves DEVAGOTCHI_IMAGE.
+# Written by install.sh; re-run it to change these. update.sh moves DEVAGOTCHI_IMAGE, and
+# DEVAGOTCHI_TRACK and DEVAGOTCHI_CHANNEL to the channel the operator picks in Cloud Admin.
 DEVAGOTCHI_DOMAIN=$domain
 DEVAGOTCHI_PUBLIC_URL=$public_url
 DEVAGOTCHI_RP_ID=$rp_id
@@ -502,6 +515,10 @@ say "starting ${services[*]} in $dir"
 (cd "$dir" && docker compose up -d --pull missing clickhouse) \
   || say "ClickHouse did not start; the hub's events wait in Postgres: cd $dir && docker compose logs clickhouse"
 (cd "$dir" && docker compose up -d --pull missing --wait --wait-timeout 180 "${services[@]}")
+# The channel the operator picked in Cloud Admin is in the wish, and update.sh follows it.
+if $image_flag && [[ -f "$dir/control/wish.json" ]] && grep -q '"channel"' "$dir/control/wish.json"; then
+  say "the channel picked in Cloud Admin › Settings › Updates (control/wish.json) wins over --channel, --tag and --track: change it there"
+fi
 DEVAGOTCHI_DIR="$dir" "$dir/update.sh" --now || die "the hub did not come up healthy; see: cd $dir && docker compose logs hub"
 
 # Mail (--email-from): connect to the mail server and sign in as the hub does, sending
@@ -519,7 +536,7 @@ if [[ -n "$email_from" ]]; then
 fi
 
 if $timer; then
-  say "installing the update timer (every 5 minutes) and the nightly backup"
+  say "installing the update timer (every 5 minutes), its path unit for the operator's asks, and the nightly backup"
   cat > /etc/systemd/system/devagotchi-hub-update.service <<EOF
 [Unit]
 Description=Deploy the newest Devagotchi hub image when it is healthy
@@ -539,6 +556,17 @@ OnUnitActiveSec=5min
 RandomizedDelaySec=30s
 [Install]
 WantedBy=timers.target
+EOF
+  # The operator's choice acts within seconds: the hub renames a new wish.json into place,
+  # and this starts the updater (a run already going reads it again when it ends).
+  cat > /etc/systemd/system/devagotchi-hub-update.path <<EOF
+[Unit]
+Description=Run the Devagotchi hub's updater when the operator asks (Cloud Admin, Settings, Updates)
+[Path]
+PathChanged=$dir/control/wish.json
+Unit=devagotchi-hub-update.service
+[Install]
+WantedBy=paths.target
 EOF
   cat > /etc/systemd/system/devagotchi-hub-backup.service <<EOF
 [Unit]
@@ -561,7 +589,7 @@ Persistent=true
 WantedBy=timers.target
 EOF
   systemctl daemon-reload
-  systemctl enable --now devagotchi-hub-update.timer devagotchi-hub-backup.timer
+  systemctl enable --now devagotchi-hub-update.timer devagotchi-hub-update.path devagotchi-hub-backup.timer
 fi
 
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"

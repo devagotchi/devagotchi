@@ -94,6 +94,11 @@ services:
       # read-only. The hub follows it: a change is served once it checks out, no rebuild.
       # Unset, the empty ./site beside this file stands in and the hub serves its built-in site.
       - ${DEVAGOTCHI_SITE_DIR:-./site}:/etc/devagotchi/site:ro
+      # The folder the hub shares with the host's updater (update.sh) and nothing else, owned
+      # by the hub's user: the operator's wish.json, which the hub writes from Cloud Admin ›
+      # Settings › Updates, and the updater's status.json. install.sh makes it; without it
+      # Docker makes one the hub cannot write, and the screen waits for an updater.
+      - ./control:/var/lib/devagotchi-updates
     # Plain HTTP for whatever terminates TLS: this stack's Caddy over the compose network,
     # or an edge proxy elsewhere (DEVAGOTCHI_HUB_BIND set to an address it can reach).
     # Loopback only by default.
@@ -110,6 +115,8 @@ services:
     environment:
       # Set only when the host names a site directory.
       DEVAGOTCHI_SITE_DIR: ${DEVAGOTCHI_SITE_DIR:+/etc/devagotchi/site}
+      # That folder, inside the container (engine/hub/src/updates).
+      DEVAGOTCHI_UPDATES_DIR: /var/lib/devagotchi-updates
       DEVAGOTCHI_HUB_TENANCY: ${DEVAGOTCHI_HUB_TENANCY:-}
       DEVAGOTCHI_HUB_OPERATORS: ${DEVAGOTCHI_HUB_OPERATORS:-}
       # A hosted hub's own visit and milestone counts for its operator (on unless off), and

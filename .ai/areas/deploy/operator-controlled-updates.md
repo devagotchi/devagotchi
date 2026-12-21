@@ -37,12 +37,27 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 - **`status.json`, written by the updater at the end of every run:**
   `{"checked_at": <unix>, "track": "<image:tag>", "channel": "...", "tag": ...,
   "paused": bool, "running": {"digest", "revision", "since"},
-  "newest": {"digest", "revision"}|null, "last": {"at", "outcome", "digest", "revision",
+  "newest": {"digest", "revision"}|null, "previous": {"digest", "revision"}|null,
+  "last": {"at", "outcome", "digest", "revision",
   "reason"}, "done": {"update_now", "roll_back", "backup_now"},
   "history": [{"at", "outcome", "digest", "revision", "reason"}] (newest first, 50),
   "backups": [{"at", "ok", "db_bytes", "state_bytes", "reason"}] (newest first, 20),
   "notes": [{"revision", "title"}] (what `newest` changes over `running`, 50 at most)}`.
   `outcome` is `deployed`, `unchanged`, `rolled_back`, `failed` or `paused`.
+  - A `digest` is `sha256:…`; a `revision` the 40-hex commit, or null when the image's label
+    names none. `newest` is null when it is what runs; `previous` is what a roll back would
+    deploy now: going back in the `deployed` log from the running image, the first other image
+    not marked bad (null when there is none).
+  - `channel` is `release`, `main` or `tag` (with `tag` its `vX.Y.Z`), read from the track;
+    `track` when the track names an image outright (another tag, or a digest).
+  - An event's `digest`/`revision` is the image it is about: what deployed; for
+    `rolled_back`, the image it **returned to**, its `reason` naming the image undone and why
+    (`undid sha256:… (rev 1a2b3c4): asked by the operator`, or `…: the hub did not answer
+    healthy`); for `failed`, what was tried; for `unchanged` and `paused`, what runs.
+    `history` keeps the runs that did something: not a quiet `unchanged`, and not an entry that
+    repeats the newest one but for its time (a failure that persists, a pause that holds).
+  - `done` holds the newest nonce of each ask the updater answered. A pause holds updates:
+    an `update_now` waits until it ends; `roll_back` and `backup_now` still run.
 - The channel picks the tag of the image repository `.env`'s `DEVAGOTCHI_TRACK` already names:
   `release` is `:latest` (moves only on a stable release), `main` is `:main`, `tag` is `:X.Y.Z`.
   A rollback deploys the digest that ran before (`deployed` log) and marks the current one bad.
@@ -54,7 +69,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 
 | Id | Milestone | Depends on | Evidence that closes it | State |
 |---|---|---|---|---|
-| U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | pending |
+| U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | built; its evidence waits on CI's `hub (deploy scripts)` |
 | U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | built 2026-12-21 (`engine/hub/src/updates/`: `service.rs`, `store.rs`, routes in `http.rs`, alerts in `/healthz` and pushed; its tests in `updates/tests/`); the end-to-end proof waits on U1 and U6 |
 | U3 | Cloud Admin › Settings › Updates: the channel (Select), pause (Switch), Update now, Roll back (a confirm that names the version it returns to), Back up now, the running version and what changed, the history as a timeline, the backups; "managed elsewhere" and "the updater has not run since" states | U2 | the page's stories and tests for each state; seen at 390 px and on a computer | pending |
 | U4 | The commercial edition's release channel: a tag `vX.Y.Z` on `devagotchi/devagotchi-cloud` builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | pending |
@@ -64,6 +79,13 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 ## Progress
 
 - 2026-12-21: ADR 0010 written from the operator's words; this plan and its handshake; POA&M 93.
+- 2026-12-21: U1 built in `deploy/compose/` (`install.sh`: `control/`, jq, the `.path` unit;
+  `compose.yaml`: the mount and `DEVAGOTCHI_UPDATES_DIR`; `update.sh`: every wish, `status.json`
+  with `previous`; `backup.sh`: its record), and `tests/deploy_scripts.sh` drives each wish on
+  the real stack and holds `status.json` to the contract. Run here: `bash -n`, `shellcheck -S
+  warning` (clean), and a harness of `update.sh`'s functions and whole runs against stand-ins
+  for docker and curl (Debian, jq 1.7): all pass. Not run yet: `tests/deploy_scripts.sh` itself
+  (CI's `hub (deploy scripts)`, nightly or by hand), and the `.path` unit (no test runs systemd).
 - 2026-12-21: U2 built. The hub finds the control folder (`DEVAGOTCHI_UPDATES_DIR`, else
   `/var/lib/devagotchi-updates`, used while it is a folder), reads `status.json` leniently (a field
   or entry of the wrong shape is left out, a file that does not read is as if absent), merges each
@@ -80,6 +102,13 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 - 2026-12-21: a shared folder, not an HTTP call from the updater to the hub: it works while the hub
   is unhealthy (the moment a rollback matters most), adds no route reachable through the edge
   proxy, and needs no token.
+- 2026-12-21: the updater is root and the folder the hub's: it copies `wish.json` out without
+  following a link, writes `status.json` as a new file it gives the hub's user and renames into
+  place, and keeps its own records (the answered nonces, the history, the backups) where only
+  root writes. A wish written while a run goes on starts one more run when it ends.
+- 2026-12-21: `update.sh` needs `jq` for the handshake (`install.sh` installs it). Without it the
+  updates go on as before and the screen says the updater has not run; it does not install
+  packages itself.
 
 ## Outcome
 
