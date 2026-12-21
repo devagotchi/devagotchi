@@ -718,6 +718,37 @@ A row of tabs that shows one of several panels of the same thing at a time. [src
 
 **Accessibility:** The WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Each tab is at least 48 dp tall. The row scrolls sideways inside itself on a narrow screen.
 
+#### Timeline
+
+Events in the order they happened, on a rail, each with a mark whose tone says how it went; the ones that went wrong stand out. [src/coldlight/primitives/Timeline/](src/coldlight/primitives/Timeline/)
+
+**Use:** A history a person reads down: each update and rollback of a server, each run of a job, each change to one thing. The API gives the events in order (usually newest first) and each one's tone; give it an empty snippet that says what would be here (U7).
+
+**Instead:** Rows compared column by column: use Table. Things with no order in time: use List. One event that needs an answer: use Notice.
+
+```svelte
+<Timeline items={history} key={(e) => String(e.at)} label="Update history" tone={(e) => (e.failed ? "danger" : "success")}>{#snippet item(e)}{e.what}{/snippet}</Timeline>
+```
+
+**tone** (default `neutral`): How one event went, set per event by the tone function. Its words say it too; colour is never the only sign.
+
+- `neutral`: A plain event: nothing changed, or a fact. A hollow mark.
+- `success`: It worked: deployed, done.
+- `pending`: Waiting or held. A hollow mark in the pending colour.
+- `warning`: Needs attention though it recovered, such as a rollback: the event's line is tinted.
+- `danger`: Failed: the event's line is tinted so it stands out.
+
+| Prop | Type | |
+|---|---|---|
+| `items` (required) | `T[]` | The events, in the order the API gave them. |
+| `item` (required) | `Snippet<[T]>` | How one event is drawn: what happened, when, and why. |
+| `key` (required) | `(item: T) => string` | Each event's stable identity, so lines keep their place when the list changes. |
+| `label` (required) | `string` | What the timeline is (Update history), read out as the list's name. |
+| `tone` | `(item: T) => 'neutral' \| 'success' \| 'pending' \| 'warning' \| 'danger'` | How each event went; neutral unless given. See the tone variants. |
+| `empty` | `Snippet` | Shown in place of the timeline when there are no events: what would be here. |
+
+**Accessibility:** A native <ol> named by aria-label, so a screen reader says what the timeline is and how many events it holds, in order. The rail and the marks are drawn by CSS and hidden from screen readers; each event's own words say what happened, so nothing depends on the mark's colour or shape. When empty, the empty snippet is shown instead and no empty list is announced.
+
 #### Tooltip
 
 A short hint about a control, shown while the pointer is over it or it has keyboard focus. [src/coldlight/primitives/Tooltip/](src/coldlight/primitives/Tooltip/)
