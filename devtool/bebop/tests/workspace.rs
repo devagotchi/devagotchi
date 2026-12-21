@@ -29,18 +29,39 @@ fn the_workspace_keeps_every_enforced_rule() {
     assert!(report.is_clean(), "{}", report.text());
 }
 
-/// The map (`docs/map.md`) is what `bebop map` makes of the tree now: a change to a domain's
-/// files, front door, endpoints, tools or tables, or to a baseline, regenerates it.
+/// Every page `bebop map` writes is what it makes of the tree now: the map (`docs/map.md`),
+/// which a change to a domain's files, front door, endpoints, tools or tables, or to a
+/// baseline, regenerates; and each area card's generated block and the areas block of
+/// `.ai/README.md`, which a document's front matter, a decision's areas or a new area
+/// regenerates (ADR 0009).
 #[test]
 fn the_map_is_current() {
-    let page = devagotchi_bebop::map::build(&workspace())
+    let pages = devagotchi_bebop::map::pages(&workspace())
         .unwrap_or_else(|broken| panic!("bebop stopped:\n  {}", broken.0.join("\n  ")));
-    let kept = std::fs::read_to_string(repository().join(devagotchi_bebop::map::PAGE))
-        .unwrap_or_default()
-        .replace("\r\n", "\n");
     assert!(
-        kept == page,
-        "docs/map.md is stale: run `cargo run -p devagotchi-bebop -- map` and commit it"
+        pages
+            .iter()
+            .any(|page| page.path == devagotchi_bebop::map::PAGE)
+            && pages.iter().any(|page| page.path == ".ai/README.md")
+            && pages
+                .iter()
+                .any(|page| page.path == ".ai/areas/ui/README.md"),
+        "the map, the index and the cards are all generated"
+    );
+    let stale: Vec<&str> = pages
+        .iter()
+        .filter(|page| {
+            let kept = std::fs::read_to_string(repository().join(&page.path))
+                .unwrap_or_default()
+                .replace("\r\n", "\n");
+            kept != page.text
+        })
+        .map(|page| page.path.as_str())
+        .collect();
+    assert!(
+        stale.is_empty(),
+        "{} stale: run `cargo run -p devagotchi-bebop -- map` and commit what it writes",
+        stale.join(", ")
     );
 }
 

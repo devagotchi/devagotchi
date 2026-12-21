@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, de::DeserializeOwned};
 
-use super::model::{Case, Check, Listing};
+use super::model::{Case, Check, Decisions, DocRoot, Listing};
 use crate::tree;
 
 #[derive(Deserialize)]
@@ -77,6 +77,19 @@ struct Roles {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct FrontMatter {
+    roots: Vec<DocRoot>,
+    kinds: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Folder {
+    folder: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct BuildContext {
     manifest: String,
     ignore_file: String,
@@ -85,7 +98,8 @@ struct BuildContext {
 const ENGINES: &str = "max_lines, module_home, forbidden_file_name, forbidden_folder_name, \
                        folder_case, crate_name_matches_folder, layer_folders, domain_role_files, \
                        members_in_build_context, forbidden_text, required_text, listed_in, \
-                       table_prefix";
+                       table_prefix, front_matter, decision_records, links_resolve, \
+                       area_cards_current, no_links_into";
 
 pub(super) fn parse_check(mut table: toml::Table) -> Result<Check, String> {
     let engine = match table.remove("engine") {
@@ -151,6 +165,26 @@ pub(super) fn parse_check(mut table: toml::Table) -> Result<Check, String> {
         "table_prefix" => {
             let Prefixes { prefixes } = params(table, &engine)?;
             Check::TablePrefix { prefixes }
+        }
+        "front_matter" => {
+            let FrontMatter { roots, kinds } = params(table, &engine)?;
+            Check::FrontMatter { roots, kinds }
+        }
+        "decision_records" => {
+            let decisions: Decisions = params(table, &engine)?;
+            Check::DecisionRecords(Box::new(decisions))
+        }
+        "links_resolve" => {
+            let NoParams {} = params(table, &engine)?;
+            Check::LinksResolve
+        }
+        "area_cards_current" => {
+            let NoParams {} = params(table, &engine)?;
+            Check::AreaCardsCurrent
+        }
+        "no_links_into" => {
+            let Folder { folder } = params(table, &engine)?;
+            Check::NoLinksInto { folder }
         }
         "domain_role_files" => {
             let Roles {
@@ -225,6 +259,47 @@ pub(super) fn check_params(check: &Check) -> Vec<String> {
             problems.push("check.prefix: empty".to_owned());
         }
         Check::LayerFolders { allowed } => nonempty("allowed", allowed),
+        Check::FrontMatter { roots, kinds } => {
+            nonempty("kinds", kinds);
+            if roots.is_empty() {
+                problems.push("check.roots: empty".to_owned());
+            }
+            for root in roots {
+                if root.folder.trim().is_empty()
+                    || root.statuses.is_empty()
+                    || root.statuses.iter().any(|s| s.trim().is_empty())
+                {
+                    problems.push(format!(
+                        "check.roots: {root:?} needs a folder and its statuses"
+                    ));
+                }
+            }
+        }
+        Check::DecisionRecords(decisions) => {
+            let Decisions {
+                folder,
+                statuses,
+                areas,
+                domains,
+                domain_prefix,
+                area_folders,
+            } = decisions.as_ref();
+            nonempty("statuses", statuses);
+            nonempty("areas", areas);
+            nonempty("area_folders", area_folders);
+            for (field, value) in [
+                ("folder", folder),
+                ("domains", domains),
+                ("domain_prefix", domain_prefix),
+            ] {
+                if value.trim().is_empty() {
+                    problems.push(format!("check.{field}: empty"));
+                }
+            }
+        }
+        Check::NoLinksInto { folder } if folder.trim().is_empty() => {
+            problems.push("check.folder: empty".to_owned());
+        }
         Check::DomainRoleFiles {
             roots,
             allowed_files,

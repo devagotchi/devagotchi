@@ -123,8 +123,8 @@ fn an_enforced_rule_records_its_approval() {
 fn values_out_of_range_are_named() {
     let found = errors(&GOOD.replace("status = \"enforced\"", "status = \"live\""));
     assert!(found[0].contains("live"), "{found:?}");
-    let found = errors(&GOOD.replace("severity = \"error\"", "severity = \"warning\""));
-    assert!(found[0].contains("warning"), "{found:?}");
+    let found = errors(&GOOD.replace("severity = \"error\"", "severity = \"notice\""));
+    assert!(found[0].contains("notice"), "{found:?}");
     let found = errors(&GOOD.replace("max = 500", "max = 0"));
     assert!(found.iter().any(|e| e.contains("check.max")), "{found:?}");
     let found = errors(&GOOD.replace("engine = \"max_lines\"", "engine = \"lines\""));

@@ -60,17 +60,19 @@ impl Rule {
     }
 }
 
-/// B0 has one severity: a violation is an error and fails the check.
+/// How a violation counts: an error fails the check; a warning is reported and does not.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Severity {
     Error,
+    Warning,
 }
 
 impl Severity {
     pub fn as_str(self) -> &'static str {
         match self {
             Severity::Error => "error",
+            Severity::Warning => "warning",
         }
     }
 }
@@ -151,6 +153,49 @@ pub enum Check {
     TablePrefix {
         prefixes: BTreeMap<String, Vec<String>>,
     },
+    /// Every document in scope starts with front matter that holds `status` (one of its root's
+    /// statuses), `area` (the folder below its root it sits in), `kind` (one of `kinds`) and
+    /// `updated` (a date), and a `superseded-by` that names a path in the tree.
+    FrontMatter {
+        roots: Vec<DocRoot>,
+        kinds: Vec<String>,
+    },
+    /// Every file in `folder` is a numbered decision record with a status and its areas; every
+    /// folder in `area_folders` is an area's name.
+    DecisionRecords(Box<Decisions>),
+    /// Every relative Markdown link in scope leads to a file or folder in the tree.
+    LinksResolve,
+    /// Every area folder in scope has its card, and the cards' and the index's generated
+    /// blocks are what `bebop map` writes (`crate::map::cards`).
+    AreaCardsCurrent,
+    /// No document in scope links into `folder`, except in its generated blocks.
+    NoLinksInto { folder: String },
+}
+
+/// A folder of documents for `front_matter`: each folder in it is an area, and a document in
+/// it has one of these statuses.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DocRoot {
+    pub folder: String,
+    pub statuses: Vec<String>,
+}
+
+/// `decision_records`' parameters.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Decisions {
+    /// Where the decision records are.
+    pub folder: String,
+    /// The statuses a decision may have.
+    pub statuses: Vec<String>,
+    /// The area names that are not a domain's.
+    pub areas: Vec<String>,
+    /// Each folder here is the area `domain_prefix` + its name (`_` as `-`).
+    pub domains: String,
+    pub domain_prefix: String,
+    /// The folders whose folders are areas, each named as one.
+    pub area_folders: Vec<String>,
 }
 
 /// Where a file in scope must be listed: in `file`, as `text` with `{folder}` filled.
@@ -177,6 +222,11 @@ impl Check {
             Check::RequiredText { .. } => "required_text",
             Check::ListedIn { .. } => "listed_in",
             Check::TablePrefix { .. } => "table_prefix",
+            Check::FrontMatter { .. } => "front_matter",
+            Check::DecisionRecords(_) => "decision_records",
+            Check::LinksResolve => "links_resolve",
+            Check::AreaCardsCurrent => "area_cards_current",
+            Check::NoLinksInto { .. } => "no_links_into",
         }
     }
 }

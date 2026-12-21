@@ -1,8 +1,12 @@
 //! The engines' tests, a file per engine, over small trees written to a temporary folder.
 
 mod build_context;
+mod cards;
 mod crate_names;
+mod decisions;
 mod domain_roles;
+mod front_matter;
+mod links;
 mod listings;
 mod max_lines;
 mod module_home;

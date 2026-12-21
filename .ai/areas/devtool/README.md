@@ -8,7 +8,7 @@ Governs: `devtool/`.
 
 ## Live
 
-- [The authoring framework: one canonical shape, checked, scaffolded and mapped](authoring-framework.md): plan, active, updated 2026-12-13
+- [The authoring framework: one canonical shape, checked, scaffolded and mapped](authoring-framework.md): plan, active, updated 2026-12-21
 
 ## Decisions
 

@@ -21,7 +21,7 @@ fn a_violation_exits_1_and_a_clean_tree_exits_0() {
     let (code, out, _) = bebop(&["check", "--format", "xml"], dir.path());
     assert_eq!(code, FAILED);
     assert!(
-        out.starts_with("<bebop-report rules=\"2\" violations=\"2\">"),
+        out.starts_with("<bebop-report rules=\"2\" violations=\"2\" warnings=\"0\">"),
         "{out}"
     );
     write(dir.path(), "src/long.rs", "1\n");

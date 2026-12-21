@@ -1,5 +1,6 @@
 //! The engines: what each kind of check finds in a tree. B0's engines are native and look at
-//! structure only: files, folders, their names, their line counts and crate names.
+//! structure: files, folders, their names, their line counts and crate names, and the
+//! documents of `.ai/` (their front matter, their links and the area cards).
 //!
 //! # Owns
 //!
@@ -18,17 +19,23 @@
 //! # Depends on
 //!
 //! `crate::rules` (the check), `crate::tree` (the tree and the scope), and `toml` to read a
-//! crate's `Cargo.toml`. `table_prefix` lends its reading of migrations to `crate::map`.
+//! crate's `Cargo.toml`. `table_prefix` lends its reading of migrations to `crate::map`, and
+//! `markdown` its reading of documents; `area_cards` asks `crate::map` for the cards' blocks.
 
+mod area_cards;
 mod build_context;
 mod crate_names;
+mod decision_records;
 mod domain_roles;
 mod file_names;
 mod folder_case;
 mod folder_names;
 mod forbidden_text;
+mod front_matter;
 mod layer_folders;
+mod links;
 mod listed_in;
+pub(crate) mod markdown;
 mod max_lines;
 mod module_home;
 mod required_text;
@@ -39,6 +46,7 @@ mod tests;
 use std::collections::BTreeMap;
 
 pub use folder_case::is_kebab;
+pub use markdown::is_date;
 pub use max_lines::line_count;
 
 use crate::{
@@ -121,6 +129,11 @@ pub fn run(check: &Check, tree: &Tree, scope: &Scope) -> Result<Outcome, String>
         Check::RequiredText { texts } => required_text::run(tree, scope, texts)?,
         Check::ListedIn { listings } => listed_in::run(tree, scope, listings)?,
         Check::TablePrefix { prefixes } => table_prefix::run(tree, scope, prefixes)?,
+        Check::FrontMatter { roots, kinds } => front_matter::run(tree, scope, roots, kinds)?,
+        Check::DecisionRecords(decisions) => decision_records::run(tree, scope, decisions)?,
+        Check::LinksResolve => links::resolve(tree, scope)?,
+        Check::AreaCardsCurrent => area_cards::run(tree, scope)?,
+        Check::NoLinksInto { folder } => links::into(tree, scope, folder)?,
     };
     found.sort_by(|a, b| a.file.cmp(&b.file));
     found.dedup_by(|a, b| a.file == b.file);
@@ -143,5 +156,10 @@ pub fn vars(check: &Check) -> &'static [&'static str] {
         Check::RequiredText { .. } => &["file", "text", "problem"],
         Check::ListedIn { .. } => &["file", "folder", "listing", "text"],
         Check::TablePrefix { .. } => &["file", "table", "prefixes"],
+        Check::FrontMatter { .. } => &["file", "problem", "area", "statuses", "kinds"],
+        Check::DecisionRecords(_) => &["file", "problem", "areas"],
+        Check::LinksResolve => &["file", "links", "line"],
+        Check::AreaCardsCurrent => &["file", "problem"],
+        Check::NoLinksInto { .. } => &["file", "links", "line", "folder"],
     }
 }

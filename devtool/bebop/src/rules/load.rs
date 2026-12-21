@@ -170,7 +170,7 @@ pub fn parse(text: &str, folder: &str, tree: &Tree) -> Result<Rule, Vec<RuleErro
             if approval.by.trim().is_empty() {
                 problems.push("approval.by: empty; name who approved the rule".to_owned());
             }
-            if !is_date(&approval.date) {
+            if !engines::is_date(&approval.date) {
                 problems.push(format!(
                     "approval.date: {:?} is not a date as YYYY-MM-DD",
                     approval.date
@@ -263,21 +263,4 @@ pub fn placeholders(text: &str) -> Vec<&str> {
         }
     }
     found
-}
-
-fn is_date(text: &str) -> bool {
-    let parts: Vec<&str> = text.split('-').collect();
-    let number = |part: &str, len: usize| {
-        (part.len() == len && part.chars().all(|c| c.is_ascii_digit()))
-            .then(|| part.parse::<u32>().ok())
-            .flatten()
-    };
-    match parts.as_slice() {
-        [year, month, day] => {
-            number(year, 4).is_some()
-                && number(month, 2).is_some_and(|m| (1..=12).contains(&m))
-                && number(day, 2).is_some_and(|d| (1..=31).contains(&d))
-        }
-        _ => false,
-    }
 }

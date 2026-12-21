@@ -3,12 +3,15 @@
 //!
 //! # Owns
 //!
-//! Nothing stored: the page is generated, and CI checks it is current (`bebop map --check`,
-//! and `the_map_is_current` in `tests/workspace.rs`), as it checks the UI's API client.
+//! Nothing stored: the pages are generated, and CI checks they are current (`bebop map --check`,
+//! and `the_map_is_current` in `tests/workspace.rs`), as it checks the UI's API client. Beside
+//! the map, `cards` writes the generated blocks of the area cards and of `.ai/README.md` (ADR
+//! 0009), and lends them to the engine that checks them (`docs.area-cards-current`).
 //!
 //! # Serves
 //!
-//! [`build`] to the command line (`bebop map`). For each folder of `engine/hub/src/`: what its
+//! [`pages`] (every generated page) and [`build`] (the map alone) to the command line
+//! (`bebop map`). For each folder of `engine/hub/src/`: what its
 //! front door says it is (the first line of its module docs), its files, the endpoints it
 //! declares (`pub const …: Endpoint = Endpoint { name: "…"`), the MCP tools it serves
 //! (`#[tool(name = "…"`), the tables its sources name (the tables the hub's database holds,
@@ -21,8 +24,11 @@
 //!
 //! # Depends on
 //!
-//! `crate::checks` (the workspace and its rules), `crate::tree`, and
-//! `crate::engines::table_prefix`, which reads the migrations' tables for both.
+//! `crate::checks` (the workspace and its rules), `crate::tree`,
+//! `crate::engines::table_prefix`, which reads the migrations' tables for both, and
+//! `crate::engines::markdown`, which reads the documents for the cards.
+
+pub(crate) mod cards;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -145,6 +151,27 @@ fn open_entries(workspace: &Workspace) -> BTreeMap<String, BTreeMap<String, usiz
         }
     }
     open
+}
+
+/// One page `bebop map` writes: its path from the repository root and its text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Generated {
+    pub path: String,
+    pub text: String,
+}
+
+/// Every page `bebop map` writes: the map, then each area card and `.ai/README.md`.
+pub fn pages(workspace: &Workspace) -> Result<Vec<Generated>, Broken> {
+    let mut pages = vec![Generated {
+        path: PAGE.to_owned(),
+        text: build(workspace)?,
+    }];
+    let cards = cards::pages(&workspace.tree).map_err(Broken)?;
+    pages.extend(cards.into_iter().map(|page| Generated {
+        path: page.path,
+        text: page.fresh,
+    }));
+    Ok(pages)
 }
 
 /// The map of the hub, as Markdown: the page `bebop map` writes.

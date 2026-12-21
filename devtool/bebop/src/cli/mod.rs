@@ -50,7 +50,8 @@ with the rule, why, what good looks like and the fix; --changed keeps the violat
 given paths. rule test runs each rule's examples/bad and examples/good trees. baseline tighten
 lowers numbers and drops resolved entries, and never adds one. baseline seed writes a rule's
 first baseline from today's tree and refuses when it already has one. map writes docs/map.md,
-every domain of the hub read from the tree; --check writes nothing and fails when it is stale.
+every domain of the hub read from the tree, and the generated blocks of the area cards and
+.ai/README.md; --check writes nothing and fails when one is stale.
 new domain writes engine/hub/src/<name>/ from .ai/patterns/domain-template, registers it (its
 mod line, its table prefix in layout rule 8 and its test) and rewrites the map. new endpoint
 writes an endpoint where .ai/patterns/api.md puts each part (a GET, or a POST with --post),
@@ -171,10 +172,8 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
         ["new", "domain", name, "--prefix", prefix] => {
             let root = find_root(root, cwd)?;
             let mut said = scaffold::new_domain(&root, name, prefix)?;
-            let page = map::build(&Workspace::load(&root)?)?;
-            std::fs::write(root.join(map::PAGE), &page)
-                .map_err(|e| Broken::one(format!("writing {}: {e}", map::PAGE)))?;
-            said.insert(said.len() - 1, format!("wrote {}", map::PAGE));
+            let wrote = write_pages(&root)?;
+            said.insert(said.len() - 1, format!("wrote {}", wrote.join(", ")));
             write(out, &(said.join("\n") + "\n"))?;
             Ok(CLEAN)
         }
@@ -198,12 +197,10 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
                 said.push("cargo fmt failed: run `cargo fmt --all` before building".to_owned());
                 return Err(Broken(said));
             }
-            let page = map::build(&Workspace::load(&root)?)?;
-            std::fs::write(root.join(map::PAGE), &page)
-                .map_err(|e| Broken::one(format!("writing {}: {e}", map::PAGE)))?;
+            let wrote = write_pages(&root)?;
             said.insert(
                 said.len() - 1,
-                format!("formatted the code; wrote {}", map::PAGE),
+                format!("formatted the code; wrote {}", wrote.join(", ")),
             );
             write(out, &(said.join("\n") + "\n"))?;
             Ok(CLEAN)
@@ -213,22 +210,28 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
         )),
         ["map", flags @ ..] if flags.iter().all(|f| *f == "--check") => {
             let root = find_root(root, cwd)?;
-            let page = map::build(&Workspace::load(&root)?)?;
-            let path = root.join(map::PAGE);
             if flags.is_empty() {
-                std::fs::write(&path, &page)
-                    .map_err(|e| Broken::one(format!("writing {}: {e}", map::PAGE)))?;
-                write(out, &format!("bebop map: wrote {}\n", map::PAGE))?;
+                let wrote = write_pages(&root)?;
+                let said = if wrote.is_empty() {
+                    format!("bebop map: {} and the area cards are current\n", map::PAGE)
+                } else {
+                    format!("bebop map: wrote {}\n", wrote.join(", "))
+                };
+                write(out, &said)?;
                 return Ok(CLEAN);
             }
-            let kept = std::fs::read_to_string(&path).unwrap_or_default();
-            if kept.replace("\r\n", "\n") == page {
-                write(out, &format!("bebop map: {} is current\n", map::PAGE))?;
-                Ok(CLEAN)
-            } else {
+            let stale = stale_pages(&root)?;
+            if stale.is_empty() {
                 write(
                     out,
-                    &format!("bebop map: {} is stale: run `bebop map`\n", map::PAGE),
+                    &format!("bebop map: {} and the area cards are current\n", map::PAGE),
+                )?;
+                Ok(CLEAN)
+            } else {
+                let stale: Vec<&str> = stale.iter().map(|page| page.path.as_str()).collect();
+                write(
+                    out,
+                    &format!("bebop map: {} stale: run `bebop map`\n", stale.join(", ")),
                 )?;
                 Ok(FAILED)
             }
@@ -238,6 +241,29 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             other.join(" ")
         ))),
     }
+}
+
+/// The pages `bebop map` writes whose file does not hold them now (line endings aside).
+fn stale_pages(root: &Path) -> Result<Vec<map::Generated>, Broken> {
+    let pages = map::pages(&Workspace::load(root)?)?;
+    Ok(pages
+        .into_iter()
+        .filter(|page| {
+            let kept = std::fs::read_to_string(root.join(&page.path)).unwrap_or_default();
+            kept.replace("\r\n", "\n") != page.text
+        })
+        .collect())
+}
+
+/// Writes every stale page `bebop map` makes; the paths it wrote.
+fn write_pages(root: &Path) -> Result<Vec<String>, Broken> {
+    let mut wrote = Vec::new();
+    for page in stale_pages(root)? {
+        std::fs::write(root.join(&page.path), &page.text)
+            .map_err(|e| Broken::one(format!("writing {}: {e}", page.path)))?;
+        wrote.push(page.path);
+    }
+    Ok(wrote)
 }
 
 fn endpoint_flags<'a>(

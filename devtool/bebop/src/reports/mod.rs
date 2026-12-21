@@ -6,6 +6,8 @@
 //!
 //! The report's shape (program §6, "Output") and its escaping. The XML is written by hand:
 //! `&`, `<`, `>`, `"` and `'` are escaped, and characters XML 1.0 cannot hold become U+FFFD.
+//! A violation of a rule whose severity is `warning` is reported as a `<warning>` and counted
+//! apart: only errors make a report unclean.
 //!
 //! # Serves
 //!
@@ -47,20 +49,41 @@ pub struct Report {
     pub violations: Vec<Violation>,
 }
 
+impl Violation {
+    pub fn is_warning(&self) -> bool {
+        self.severity == "warning"
+    }
+}
+
 impl Report {
+    /// No errors: warnings do not fail a check.
     pub fn is_clean(&self) -> bool {
-        self.violations.is_empty()
+        self.errors() == 0
+    }
+
+    pub fn errors(&self) -> usize {
+        self.violations.len() - self.warnings()
+    }
+
+    pub fn warnings(&self) -> usize {
+        self.violations.iter().filter(|v| v.is_warning()).count()
     }
 
     pub fn xml(&self) -> String {
         let mut out = format!(
-            "<bebop-report rules=\"{}\" violations=\"{}\">\n",
+            "<bebop-report rules=\"{}\" violations=\"{}\" warnings=\"{}\">\n",
             self.rules,
-            self.violations.len()
+            self.errors(),
+            self.warnings()
         );
         for v in &self.violations {
+            let tag = if v.is_warning() {
+                "warning"
+            } else {
+                "violation"
+            };
             out.push_str(&format!(
-                "  <violation rule=\"{}\" category=\"{}\" severity=\"{}\" file=\"{}\"",
+                "  <{tag} rule=\"{}\" category=\"{}\" severity=\"{}\" file=\"{}\"",
                 escape(&v.rule),
                 escape(&v.category),
                 escape(&v.severity),
@@ -79,22 +102,22 @@ impl Report {
                 out.push_str(&format!("    <{tag}>{}</{tag}>\n", escape(text)));
             }
             out.push_str(&format!("    <example path=\"{}\"/>\n", escape(&v.example)));
-            out.push_str("  </violation>\n");
+            out.push_str(&format!("  </{tag}>\n"));
         }
         out.push_str("</bebop-report>\n");
         out
     }
 
     pub fn text(&self) -> String {
-        if self.is_clean() {
-            return format!("bebop: {} rules checked, no violations.\n", self.rules);
-        }
-        let mut out = format!(
-            "bebop: {} rules checked, {} {}.\n",
-            self.rules,
-            self.violations.len(),
-            plural(self.violations.len(), "violation", "violations")
-        );
+        let errors = match self.errors() {
+            0 => "no violations".to_owned(),
+            n => format!("{n} {}", plural(n, "violation", "violations")),
+        };
+        let warnings = match self.warnings() {
+            0 => String::new(),
+            n => format!(", {n} {}", plural(n, "warning", "warnings")),
+        };
+        let mut out = format!("bebop: {} rules checked, {errors}{warnings}.\n", self.rules);
         let mut at = 0;
         while at < self.violations.len() {
             let first = &self.violations[at];
@@ -103,13 +126,18 @@ impl Report {
                 .take_while(|v| v.rule == first.rule)
                 .collect();
             at += group.len();
+            let (one, many) = if first.is_warning() {
+                ("warning", "warnings")
+            } else {
+                ("violation", "violations")
+            };
             out.push_str(&format!(
                 "\n{} ({}, {}): {} {}\n",
                 first.rule,
                 first.category,
                 first.severity,
                 group.len(),
-                plural(group.len(), "violation", "violations")
+                plural(group.len(), one, many)
             ));
             out.push_str(&format!("  Rule: {}\n", one_line(&first.statement)));
             out.push_str(&format!("  Why: {}\n", one_line(&first.why)));

@@ -4,7 +4,9 @@ bebop holds the workspace to its rules. A rule is data in the repository, every 
 what good looks like and how to get there, and today's violations sit on a baseline that only
 shrinks. It is a devtool: `publish = false` and `dist = false`, never in the official build
 ([the program](../../.ai/areas/product/program.md), §6). This is phase B0: the rule format, the
-structure engines, the two output forms, examples as tests, and the layout and naming rules.
+structure engines, the two output forms, examples as tests, the layout and naming rules, and
+the docs rules that keep `.ai/` from rotting ([ADR 0009](../../.ai/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md),
+point 8).
 
 ## The commands
 
@@ -13,6 +15,7 @@ bebop check [--all | --changed <path>...] [--format text|xml] [--root <dir>]
 bebop rule test [<rule-id>]
 bebop baseline tighten [<rule-id>]
 bebop baseline seed <rule-id>
+bebop map [--check]
 ```
 
 From the repository: `cargo run -p devagotchi-bebop -- check --all`. bebop finds the
@@ -28,15 +31,22 @@ repository as the nearest folder up from the working directory with `.ai/rules/`
   It never adds an entry and never raises a number.
 - `baseline seed` writes a new rule's first baseline from today's tree, and refuses when the
   rule already has one.
+- `map` writes every generated page: `docs/map.md` (every domain of the hub), the generated
+  block of each area card (`.ai/areas/<area>/README.md`: its live documents, its decisions, the
+  way into its archive, from the documents' front matter) and the areas block of
+  `.ai/README.md`. It rewrites only between a block's first line and
+  `<!-- bebop:generated end -->`. `--check` writes nothing and fails when a page is stale.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or baseline, or a
-usage error. CI runs the same checks through `cargo test`: `tests/workspace.rs` has
-`the_workspace_keeps_every_enforced_rule` and `every_rule_passes_its_examples`.
+usage error. A rule whose severity is `warning` is reported and never fails: a tree with only
+warnings exits 0. CI runs the same checks through `cargo test`: `tests/workspace.rs` has
+`the_workspace_keeps_every_enforced_rule`, `every_rule_passes_its_examples` and
+`the_map_is_current` (every page `bebop map` writes).
 
 ## The report
 
 ```xml
-<bebop-report rules="8" violations="1">
+<bebop-report rules="8" violations="1" warnings="0">
   <violation rule="layout.file-size-cap" category="layout" severity="error" file="engine/hub/src/x.rs" line="501">
     <statement>A new file holds at most 500 lines. …</statement>
     <why>…</why>
@@ -47,7 +57,8 @@ usage error. CI runs the same checks through `cargo test`: `tests/workspace.rs` 
 </bebop-report>
 ```
 
-The text form carries the same content, grouped by rule.
+`violations` counts the errors; a warning is a `<warning>` element with the same content, counted
+in `warnings`. The text form carries the same content, grouped by rule.
 
 ## A rule
 
@@ -71,7 +82,7 @@ error, and a malformed rule names its file and field.
 | `statement` | the operator's words |
 | `why` | the reason, with the upstream practice it follows |
 | `sources` | upstream references; empty only when `why` says there is no upstream source |
-| `severity` | `"error"` (the one severity in B0) |
+| `severity` | `"error"` (fails the check) or `"warning"` (reported, never fails) |
 | `status` | `proposed`, `approved`, `enforced` or `retired`; only `enforced` fails `check` |
 | `version` | an integer from 1 |
 | `[scope] include`, `exclude` | globs from the repository root; `*` stays in a folder, `**` crosses folders, an excluded folder takes its contents |
@@ -80,7 +91,9 @@ error, and a malformed rule names its file and field.
 | `[guidance] example` | a real path that shows the rule kept (checked to exist) |
 | `[approval] by`, `date` | required when the status is `approved` or `enforced` |
 
-The engines, all native and structural in B0:
+The engines, all native and structural in B0 (`members_in_build_context`, `forbidden_text`,
+`required_text`, `listed_in` and `table_prefix` say what they find in their own files under
+`src/engines/`):
 
 | Engine | Parameters | Finds |
 |---|---|---|
@@ -92,6 +105,11 @@ The engines, all native and structural in B0:
 | `crate_name_matches_folder` | `prefix` | a `Cargo.toml` whose package is not prefix + folder |
 | `layer_folders` | `allowed` | a top-level folder not in the list |
 | `domain_role_files` | `roots`, `allowed_files`, `allowed_dirs` | a domain file that is not a role file, a sub-domain without `mod.rs` |
+| `front_matter` | `kinds`, `[[roots]]` (`folder`, `statuses`) | a document without front matter, or whose `status`, `area` (its folder), `kind`, `updated` or `superseded-by` is wrong |
+| `decision_records` | `folder`, `statuses`, `areas`, `domains`, `domain_prefix`, `area_folders` | a decision not named `NNNN-<kebab>.md`, a number used twice, a bad `status` or `areas`; an area folder that is not an area |
+| `links_resolve` | | a relative Markdown link, outside code, that leads to nothing in the tree |
+| `area_cards_current` | | an area without its card, or a card or `.ai/README.md` whose generated block is not what `bebop map` writes |
+| `no_links_into` | `folder` | a link into `folder`, outside the generated blocks |
 
 The walk honours `.gitignore`, never walks `.git`, and leaves the rules' own example trees out
 of a repository check.

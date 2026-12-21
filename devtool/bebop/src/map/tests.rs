@@ -74,3 +74,105 @@ fn the_map_reads_each_domain_from_its_files() {
         "a file beside the domains is not one"
     );
 }
+
+/// The cards' generated blocks, as the reference generator wrote them on 2026-12-21: live
+/// documents by file name with their kind, status and date, the decisions that name the area,
+/// the archive's way in when it has one; the first line of a block and every word outside it
+/// stay; the index lists each area with its card's first heading.
+#[test]
+fn the_map_regenerates_the_area_cards_and_the_index() {
+    let begin = "<!-- bebop:generated begin: from the front matter; do not edit -->";
+    let end = "<!-- bebop:generated end -->";
+    let dir = tree(&[
+        (".ai/rules/.keep", ""),
+        (
+            ".ai/areas/ui/README.md",
+            &format!("# The UI\n\nGoverns `ui/`.\n\n{begin}\n- stale\n{end}\n\nAfter the block.\n"),
+        ),
+        (
+            ".ai/areas/ui/mobile.md",
+            "---\nstatus: proposed\narea: ui\nkind: research\nupdated: 2026-12-19\n---\n\n# The phone\n",
+        ),
+        (
+            ".ai/areas/ui/a-untitled.md",
+            "no front matter, no heading\n",
+        ),
+        (
+            ".ai/areas/deploy/README.md",
+            &format!("# Deploying\n\n{begin}\n{end}\n"),
+        ),
+        (
+            ".ai/decisions/0002-later.md",
+            "---\nstatus: proposed\nareas: [ui, deploy]\n---\n\n# ADR 0002: later\n",
+        ),
+        (
+            ".ai/decisions/0001-first.md",
+            "---\nstatus: accepted\nareas: [ui]\n---\n\n# ADR 0001: first\n",
+        ),
+        (".ai/archive/ui/old.md", "# Old\n"),
+        (
+            ".ai/README.md",
+            &format!("# Index\r\n\r\n{begin}\r\n- stale\r\n{end}\r\n"),
+        ),
+    ]);
+    let workspace = Workspace::load(dir.path()).unwrap();
+    let pages = pages(&workspace).unwrap();
+    let paths: Vec<&str> = pages.iter().map(|page| page.path.as_str()).collect();
+    assert_eq!(
+        paths,
+        [
+            PAGE,
+            ".ai/areas/deploy/README.md",
+            ".ai/areas/ui/README.md",
+            ".ai/README.md"
+        ]
+    );
+    let text = |path: &str| {
+        pages
+            .iter()
+            .find(|page| page.path == path)
+            .map(|page| page.text.as_str())
+            .unwrap()
+    };
+    assert_eq!(
+        text(".ai/areas/ui/README.md"),
+        format!(
+            "# The UI\n\nGoverns `ui/`.\n\n{begin}\n\n## Live\n\n\
+             - [a-untitled.md](a-untitled.md): , , updated \n\
+             - [The phone](mobile.md): research, proposed, updated 2026-12-19\n\n\
+             ## Decisions\n\n\
+             - [ADR 0001: first](../../decisions/0001-first.md): accepted\n\
+             - [ADR 0002: later](../../decisions/0002-later.md): proposed\n\n\
+             ## Archive\n\n\
+             Done, superseded and stale documents: [archive/ui](../../archive/ui/). Read one only \
+             when a live document points there.\n\n{end}\n\nAfter the block.\n"
+        )
+    );
+    assert_eq!(
+        text(".ai/areas/deploy/README.md"),
+        format!(
+            "# Deploying\n\n{begin}\n\n## Live\n\n\n## Decisions\n\n\
+             - [ADR 0002: later](../../decisions/0002-later.md): proposed\n\n{end}\n"
+        )
+    );
+    assert_eq!(
+        text(".ai/README.md"),
+        format!(
+            "# Index\n\n{begin}\n\n- [`deploy`](areas/deploy/README.md): Deploying\n\
+             - [`ui`](areas/ui/README.md): The UI\n\n{end}\n"
+        )
+    );
+}
+
+#[test]
+fn a_card_without_its_block_stops_the_map() {
+    let dir = tree(&[
+        (".ai/rules/.keep", ""),
+        (".ai/areas/ui/README.md", "# The UI, its lists by hand\n"),
+    ]);
+    let broken = pages(&Workspace::load(dir.path()).unwrap()).unwrap_err();
+    assert!(
+        broken.0[0].starts_with(".ai/areas/ui/README.md has no generated block"),
+        "{broken:?}"
+    );
+}

@@ -1,0 +1,39 @@
+id = "docs.area-cards-current"
+category = "docs"
+statement = """
+Every area in `.ai/areas/` has its card, `README.md`, and the lists on it are generated: its live \
+documents, its decisions and the way into its archive, as `bebop map` writes them from the \
+documents' front matter. The areas list of `.ai/README.md` is generated the same way."""
+why = """
+ADR 0009 (accepted 2026-12-21), points 3 and 8: an agent working on code reads its area's card \
+first, so the card must name every live plan and decision for that code and nothing that is gone. \
+A hand-kept index went stale within weeks (`docs/documentation-map.md`, 2026-11-19); a generated \
+one checked in CI cannot, as the hub's map (`docs/map.md`) and the UI's API client are kept. \
+Only the generated block is rewritten; what the card says the area governs stays in the \
+author's words."""
+sources = [
+  "https://abseil.io/resources/swe-book/html/ch10.html",
+  "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+]
+severity = "error"
+status = "enforced"
+version = 1
+
+[scope]
+include = [".ai/areas/*", ".ai/README.md"]
+
+[check]
+engine = "area_cards_current"
+
+[guidance]
+expected = """
+`{file}` exists and holds a generated block (`<!-- bebop:generated begin` … \
+`<!-- bebop:generated end -->`) that reads as `bebop map` writes it."""
+fix = """
+`{file}`: {problem}. Run `cargo run -p devagotchi-bebop -- map` and commit what it writes, in the \
+same commit as the documents that changed; never edit the block by hand."""
+example = ".ai/areas/ui/README.md"
+
+[approval]
+by = "ADR 0009 (accepted 2026-12-21), point 8"
+date = "2026-12-21"

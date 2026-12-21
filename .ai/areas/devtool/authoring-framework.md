@@ -2,7 +2,7 @@
 status: active
 area: devtool
 kind: plan
-updated: 2026-12-13
+updated: 2026-12-21
 ---
 
 # The authoring framework: one canonical shape, checked, scaffolded and mapped
@@ -92,6 +92,7 @@ written. So the shape drifts and is fixed after the fact.
 | F3b | `bebop new endpoint <domain> <verb_noun>`: the `Endpoint` constant, its handler and route, its wire type, `api::domains()` and api-codegen's registry | F3 | a scaffolded endpoint builds, its generated client is current, its `Ai::Later` names a plan row | done (increment 374, absorbed 2026-12-13): a probe domain's GET and POST built, passed the API's tests, generated its client and `--check`, passed bebop and the map; pageless domains are now mounted from `web/http.rs`, so `web/routes.rs` drops to 619 lines |
 | F4 | `shape.tests-per-subject`, `shape.typed-api`, `shape.typed-api-listed`, `naming.table-prefix`, all proposed; the engines `listed_in` and `table_prefix` | F1 | each rule's examples; baselines of today's violations | done, all four proposed (increment 374, absorbed 2026-12-13): the 15 rules' examples pass; baselines: `shape.tests-per-subject` 11 (the hub's top-level `tests.rs`), the other three none. The migrations' reader gives the 96 tables a migrated schema holds, no more and no fewer (migration 0007's renaming loop read too); `[check.prefixes]` is now the one list of prefixes, which the Postgres test and `bebop new domain` read and write; the map reads the same three migration folders. Enforcing each waits on the operator |
 | F5 | `shape.top-level-wiring`, `shape.front-door-exports` | F4 | the same | pending |
+| F6 | The docs rules ([ADR 0009](../../decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md), point 8): `docs.front-matter`, `docs.decision-records`, `docs.links-resolve`, `docs.area-cards-current` (errors) and `docs.live-not-on-archive` (a warning); the engines `front_matter`, `decision_records`, `links_resolve`, `area_cards_current` and `no_links_into`; the `warning` severity; `bebop map` writes the area cards' blocks and `.ai/README.md`'s | F2 | each rule's examples; the tree keeps the four errors with no baseline; the generated cards are byte for byte the ones committed with ADR 0009 | done, enforced on ADR 0009's point 8 (not yet on the operator's own word, unlike the rules above; 2026-12-21): 12 live plans still link into the archive (the warning) |
 
 ## Risks and approved decisions
 

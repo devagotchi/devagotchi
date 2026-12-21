@@ -24,7 +24,7 @@ fn the_xml_has_the_agreed_shape_and_is_escaped() {
     };
     assert_eq!(
         report.xml(),
-        "<bebop-report rules=\"2\" violations=\"1\">\n\
+        "<bebop-report rules=\"2\" violations=\"1\" warnings=\"0\">\n\
          \x20 <violation rule=\"layout.file-size-cap\" category=\"layout\" severity=\"error\" file=\"a&amp;b.rs\" line=\"501\">\n\
          \x20   <statement>A new file holds at most 500 lines.</statement>\n\
          \x20   <why>Small files are read whole &amp; reviewed.</why>\n\
@@ -54,7 +54,7 @@ fn a_clean_report_says_so_in_both_forms() {
     };
     assert_eq!(
         report.xml(),
-        "<bebop-report rules=\"8\" violations=\"0\">\n</bebop-report>\n"
+        "<bebop-report rules=\"8\" violations=\"0\" warnings=\"0\">\n</bebop-report>\n"
     );
     assert_eq!(report.text(), "bebop: 8 rules checked, no violations.\n");
 }
@@ -80,6 +80,45 @@ fn the_text_groups_by_rule_and_carries_the_same_content() {
     assert!(text.contains("      Fix: Split <x.rs> by \"subject\"\n"));
     assert!(text.contains("  Why: Small files are read whole & reviewed.\n"));
     assert!(text.contains("  Example: engine/hub/src/settings\n"));
+}
+
+#[test]
+fn a_warning_is_reported_apart_and_leaves_the_report_clean() {
+    let mut warning = violation("docs.live-not-on-archive", ".ai/areas/ui/a.md", Some(9));
+    warning.severity = "warning".to_owned();
+    let report = Report {
+        rules: 2,
+        violations: vec![warning.clone()],
+    };
+    assert!(report.is_clean());
+    let xml = report.xml();
+    assert!(
+        xml.starts_with("<bebop-report rules=\"2\" violations=\"0\" warnings=\"1\">\n"),
+        "{xml}"
+    );
+    assert!(
+        xml.contains("  <warning rule=\"docs.live-not-on-archive\""),
+        "{xml}"
+    );
+    assert!(xml.contains("  </warning>\n"), "{xml}");
+    let text = report.text();
+    assert!(
+        text.starts_with("bebop: 2 rules checked, no violations, 1 warning.\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("\ndocs.live-not-on-archive (layout, warning): 1 warning\n"),
+        "{text}"
+    );
+    let both = Report {
+        rules: 2,
+        violations: vec![violation("layout.file-size-cap", "a.rs", None), warning],
+    };
+    assert!(!both.is_clean());
+    assert!(
+        both.text()
+            .starts_with("bebop: 2 rules checked, 1 violation, 1 warning.\n")
+    );
 }
 
 #[test]
