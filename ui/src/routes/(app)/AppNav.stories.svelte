@@ -51,7 +51,7 @@
   <AppNav {domains} path="/connections" session={{ signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] }} />
 </Story>
 
-<Story name="On a phone (390 × 844)" asChild globals={phone} parameters={{ layout: "fullscreen" }}>
+<Story name="On a phone, 390 by 844" asChild globals={phone} parameters={{ layout: "fullscreen" }}>
   <div class="frame">
     <AppNav {domains} path="/home" session={customer} page={phonePage} counts={{ asks: 1 }} />
     <main class="page" bind:this={phonePage}>{@render page()}</main>
