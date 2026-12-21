@@ -46,6 +46,8 @@ pub struct Hub {
     /// The hub's own updates, as the host's updater reports them (`crate::updates`): the folder
     /// it shares with the updater, and the alerts its report raises.
     pub updates: Arc<crate::updates::service::Updates>,
+    /// The service's own names at the DNS provider in use (`crate::dns`): where they point.
+    pub dns: Arc<crate::dns::service::Dns>,
     /// The machines this MCP session's calls were routed to (the service makes one `Hub`
     /// per session, `for_session`): what fills a new ticket's `machine` (P2c).
     pub routed: Arc<Mutex<Routed>>,

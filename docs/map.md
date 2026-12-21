@@ -18,6 +18,7 @@ come last.
 | [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
 | [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/areas/hub-connections/connections-gateway.md`). | 4 | 4 | 4 | 0 |
+| [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 2 | 0 | 0 | 0 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/areas/hub-agenticff/agenticff-factory-flow.md`; plan `.ai/archive/hub-feedback/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
 | [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 14 | 0 | 53 | 51 |
@@ -101,6 +102,16 @@ Connections: a tenant's outside services, called through the hub (plan `.ai/area
 - Endpoints: `connections_add`, `connections_call`, `connections_list`, `connections_remove`
 - MCP tools: `connection_add`, `connection_call`, `connections`, `email_send`
 - Tables named: `auth_api_keys`, `connector_keys`, `hub_settings`, `input_requests`
+- Open entries: none
+
+## dns
+
+DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS).
+
+- Files: `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `plan/`, `service.rs`, `tests/`, `zone/`
+- Endpoints: `dns_fix`, `dns_get`
+- MCP tools: none
+- Tables named: none
 - Open entries: none
 
 ## events
@@ -227,7 +238,7 @@ Ops: what the hub records about itself and reports to its operator: the audit ch
 
 Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3).
 
-- Files: `check/`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Files: `check/`, `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
 - Endpoints: `providers_check`, `providers_connect`, `providers_disconnect`, `providers_list`, `providers_use`
 - MCP tools: none
 - Tables named: `providers_accounts`

@@ -2,7 +2,7 @@
 status: active
 area: hub-providers
 kind: plan
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # Platform foundations: one provider registry, full RBAC on Postgres, true telemetry
@@ -84,6 +84,18 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   Read-only; `Authz::can` and `devagotchi.authz_can` agree for every role and permission in the
   tests; 0056's staff roles moved in). Committed, waiting for the operator's look before main.
   Next: T1, then R3 (the call sites and row-level security by permission).
+- 2026-12-21: P5's DNS built (POA&M 96), on branch `dns-records`, not yet on main. The hub's
+  `dns` domain reads each of the service's hosts (site, www., app, auth, mcp, api, ops) at the DNS
+  provider in use and answers `right`, `missing` or `elsewhere`; `dns_fix` sets them on the
+  operator's say (DNS only; a CNAME or proxied record replaced only at a named host; nothing else
+  touched; each change on the home tenant's chain). The D2 seam is `dns::zone`, keyed by catalog
+  entry and credentials alone, so a customer's own domain (POA&M 97) reuses it; Cloudflare is its
+  first adapter, every other DNS entry answers `not_supported` with the records to set by hand.
+  The server's address is deploy-time (`DEVAGOTCHI_HUB_PUBLIC_IPV4`, `_IPV6`; `install.sh --ip`);
+  `devagotchi hub providers connect` and `devagotchi hub dns status|fix` do the same on the
+  server (deploy/SETUP.md steps 5 and 6). Tested on Postgres against a stand-in Cloudflare; not
+  yet run against Cloudflare itself, and devagotchi.com's records are not yet set through it. Next:
+  the Cloud Admin screen (`/cloud/settings/dns`), then the commercial server's records.
 
 ## Non-goals here
 

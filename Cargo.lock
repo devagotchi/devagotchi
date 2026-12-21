@@ -1519,6 +1519,7 @@ dependencies = [
  "reqwest",
  "rmcp",
  "rust-embed",
+ "rustix",
  "rustls",
  "rustls-platform-verifier",
  "schemars 1.2.3",

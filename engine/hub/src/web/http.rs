@@ -21,4 +21,5 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(crate::feedback::http::routes())
         .merge(crate::events::http::routes())
         .merge(crate::updates::http::routes())
+        .merge(crate::dns::http::routes())
 }

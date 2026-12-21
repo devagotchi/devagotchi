@@ -1,0 +1,250 @@
+//! The DNS domain's typed endpoints (`.ai/patterns/api.md`), for Cloud Admin › Settings › DNS:
+//! read with `service:read`, set with `service:manage`, from this hub's own pages.
+//!
+//! - [`DNS_GET`]: each of the service's hosts, the records it should have, what the DNS provider
+//!   in use holds and the plan that sets it right.
+//! - [`DNS_FIX`]: set them, for one host, some or all; a replacement only at a host it names.
+//!
+//! Who asks comes from the browser's session (G8): the hub's owner, or a staff member whose roles
+//! include the permission (`crate::authz`, the Cloud Admin helpers in `tenancy::console::http`).
+//! Anyone else gets the empty `not_found`. A change also carries this hub's origin, and each
+//! record it changes is on the home tenant's audit chain (`super::service`).
+
+use axum::{
+    Json, Router,
+    extract::{State, rejection::JsonRejection},
+    http::{HeaderMap, StatusCode, header},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+};
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
+use serde_json::json;
+
+use super::model::{DNS_PATH, DnsFix};
+use super::service::{self, Refused};
+use crate::AppState;
+use crate::authz::model::Permission;
+use crate::identity::Subject;
+use crate::providers::model::PROVIDERS_PATH;
+use crate::tenancy::console::http::{can, from_here};
+use crate::web::routes::{Who, who};
+
+/// The operator sets the service's records; no AI does.
+const OPERATOR: Ai =
+    Ai::PersonOnly("the operator sets the service's DNS records from Cloud Admin or on the server");
+
+/// `dns_get`: what the DNS screen shows.
+pub const DNS_GET: Endpoint = Endpoint {
+    name: "dns_get",
+    method: HttpMethod::Get,
+    path: "/api/v1/dns",
+    input: None,
+    output: "DnsAnswer",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "sign_in_required",
+        "not_permitted",
+        "issuer_unavailable",
+    ],
+    ai: OPERATOR,
+};
+
+/// `dns_fix`: set the service's records at the DNS provider in use.
+pub const DNS_FIX: Endpoint = Endpoint {
+    name: "dns_fix",
+    method: HttpMethod::Post,
+    path: "/api/v1/dns/fix",
+    input: Some("DnsFix"),
+    output: "DnsFixed",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "sign_in_required",
+        "not_permitted",
+        "invalid_request",
+        "unknown_host",
+        "dns_no_names",
+        "dns_no_address",
+        "dns_no_provider",
+        "dns_not_supported",
+        "dns_no_zone",
+        "dns_refused",
+        "dns_failed",
+        "issuer_unavailable",
+    ],
+    ai: OPERATOR,
+};
+
+/// Every DNS endpoint, for the API's list and its generated client.
+pub const ENDPOINTS: &[Endpoint] = &[DNS_GET, DNS_FIX];
+
+pub(crate) fn routes() -> Router<AppState> {
+    Router::new()
+        .route(DNS_GET.path, get(dns_get))
+        .route(DNS_FIX.path, post(dns_fix))
+}
+
+/// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
+fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
+    (
+        status,
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(json!({ "error": { "code": code, "message": message, "next": next } })),
+    )
+        .into_response()
+}
+
+/// A refusal that leads back to the DNS screen.
+fn refused(status: StatusCode, code: &str, message: &str) -> Response {
+    refuse(status, code, message, DNS_PATH)
+}
+
+fn answer_with(body: impl serde::Serialize) -> Response {
+    ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
+}
+
+/// The empty answer anyone who does not run the hub gets, as for Cloud Admin's other pages.
+fn not_found() -> Response {
+    refuse(StatusCode::NOT_FOUND, "not_found", "Nothing here.", "/")
+}
+
+/// The person behind a request to the DNS screen, and whether they may set the records: the
+/// hub's owner, or staff whose roles include `service:read`, and for a change `service:manage`.
+/// A change must carry this hub's origin; a read must come from its pages.
+async fn person(
+    state: &AppState,
+    headers: &HeaderMap,
+    change: bool,
+) -> Result<(Subject, bool), Response> {
+    let here = if change {
+        crate::web::from_this_hub(headers, &state.hub.config)
+    } else {
+        from_here(state, headers)
+    };
+    if !here {
+        return Err(refused(
+            StatusCode::FORBIDDEN,
+            "not_from_this_hub",
+            "Open Cloud Admin › Settings › DNS on this hub itself; nothing was changed.",
+        ));
+    }
+    if state.passkeys.is_none() || state.hub.providers.is_none() {
+        return Err(not_found());
+    }
+    let subject = match who(state, headers).await {
+        Who::Person(subject) => subject,
+        Who::SignedOut => {
+            return Err(refuse(
+                StatusCode::UNAUTHORIZED,
+                "sign_in_required",
+                "Sign in as someone who runs this hub to see its DNS.",
+                &format!("/auth/login?return_to={}", crate::web::encode(DNS_PATH)),
+            ));
+        }
+        Who::Unavailable => {
+            return Err(refused(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "issuer_unavailable",
+                "The hub could not check your sign-in just now. Nothing was changed; try again in a minute.",
+            ));
+        }
+        Who::NotSetUp => return Err(not_found()),
+    };
+    let owner = state.hub.config.is_owner(&subject.id);
+    if !owner && !crate::tenancy::web::roles::is_staff(state, &subject.id) {
+        return Err(not_found());
+    }
+    let may = |permission| owner || can(state, &subject, permission);
+    let needs = if change {
+        Permission::ServiceManage
+    } else {
+        Permission::ServiceRead
+    };
+    if !may(needs) {
+        return Err(refused(
+            StatusCode::FORBIDDEN,
+            "not_permitted",
+            &format!(
+                "Your role does not include {}, so nothing was changed. Ask the hub's operator for a role that does.",
+                needs.as_str()
+            ),
+        ));
+    }
+    let can_change = may(Permission::ServiceManage);
+    Ok((subject, can_change))
+}
+
+/// What a refusal answers: its status, and where it leads (the Providers screen when the
+/// provider is what to change).
+fn refusal(why: Refused) -> Response {
+    if let Refused::Store(error) = &why {
+        eprintln!("devagotchi hub: dns: {}", error.message);
+    }
+    let code = why.code();
+    let (status, next) = match code {
+        "unknown_host" => (StatusCode::BAD_REQUEST, DNS_PATH),
+        "dns_no_provider" | "dns_no_zone" => (StatusCode::CONFLICT, PROVIDERS_PATH),
+        "dns_no_names" | "dns_no_address" | "dns_not_supported" => (StatusCode::CONFLICT, DNS_PATH),
+        "dns_refused" => (StatusCode::BAD_GATEWAY, PROVIDERS_PATH),
+        "dns_failed" => (StatusCode::BAD_GATEWAY, DNS_PATH),
+        _ => (StatusCode::SERVICE_UNAVAILABLE, DNS_PATH),
+    };
+    refuse(status, code, &why.message(), next)
+}
+
+/// [`DNS_GET`].
+async fn dns_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let (_, can_change) = match person(&state, &headers, false).await {
+        Ok(person) => person,
+        Err(refusal) => return refusal,
+    };
+    let Some(providers) = state.hub.providers.clone() else {
+        return not_found();
+    };
+    match service::answer(&state.hub.dns, &state.hub.config, &providers, can_change).await {
+        Ok(answer) => answer_with(answer),
+        Err(why) => refusal(why),
+    }
+}
+
+/// [`DNS_FIX`].
+async fn dns_fix(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Result<Json<DnsFix>, JsonRejection>,
+) -> Response {
+    let (me, _) = match person(&state, &headers, true).await {
+        Ok(person) => person,
+        Err(refusal) => return refusal,
+    };
+    let input = match body {
+        Ok(Json(input)) => input,
+        Err(rejection) => {
+            return refused(
+                StatusCode::BAD_REQUEST,
+                "invalid_request",
+                &format!(
+                    r#"Send the hosts to set and those whose records may be replaced, as JSON ({{"hosts": [], "replace": []}}); nothing was changed. ({})"#,
+                    rejection.body_text()
+                ),
+            );
+        }
+    };
+    let (Some(providers), Some(hub)) = (state.hub.providers.clone(), state.passkeys.clone()) else {
+        return not_found();
+    };
+    match service::fix(
+        &state.hub.dns,
+        &state.hub.config,
+        &providers,
+        hub.accounts(),
+        &me.id,
+        &input,
+    )
+    .await
+    {
+        Ok(fixed) => answer_with(fixed),
+        Err(why) => refusal(why),
+    }
+}

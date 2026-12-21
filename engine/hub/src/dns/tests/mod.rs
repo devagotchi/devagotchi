@@ -1,0 +1,223 @@
+//! The DNS domain's tests, a file per subject: the screen's answer, a fix (each create, update
+//! and replacement, nothing else touched, each change on the chain), who may read and set, the
+//! token never answered, and the command line. Over HTTP as the router serves them, on a hosted
+//! hub whose product has hosts of its own under `example.localhost`, against a stand-in for
+//! Cloudflare's API (`stand_in`), on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets
+//! it).
+
+mod address;
+mod answer;
+mod cli;
+mod fix;
+mod permissions;
+mod stand_in;
+mod token;
+
+use std::collections::BTreeMap;
+use std::net::Ipv4Addr;
+
+use devagotchi_providers::Kind;
+use reqwest::header;
+use serde_json::{Value, json};
+
+use crate::dns::model::Address;
+use crate::providers::model::ProviderConnect;
+use crate::tenancy::tests::tenants::{Hosted, hosted_with};
+use stand_in::StandIn;
+
+/// The token the stand-in takes.
+pub(super) const TOKEN: &str = "cf-token-for-the-dns-tests-7a1c";
+/// The server's public address in these tests.
+pub(super) const IPV4: Ipv4Addr = Ipv4Addr::new(203, 0, 113, 7);
+
+/// The service's hosts here, in the order the answer lists them.
+pub(super) const HOSTS: [&str; 7] = [
+    "example.localhost",
+    "www.example.localhost",
+    "app.example.localhost",
+    "auth.example.localhost",
+    "mcp.example.localhost",
+    "api.example.localhost",
+    "ops.example.localhost",
+];
+
+/// A hosted hub run by `github:42`, whose app is `app.example.localhost` with the site, sign-in,
+/// MCP, the API and the panel on their own hosts, and the stand-in Cloudflare it calls.
+pub(super) struct World {
+    pub(super) hub: Hosted,
+    pub(super) port: String,
+    pub(super) cloudflare: StandIn,
+}
+
+/// The world with the server at [`IPV4`] and Cloudflare connected with [`TOKEN`].
+pub(super) async fn world() -> Option<World> {
+    let world = bare(Some(Address {
+        ipv4: Some(IPV4),
+        ipv6: None,
+    }))
+    .await?;
+    world.connect_cloudflare().await;
+    Some(world)
+}
+
+/// The world with the server at `address` (none: not set) and no DNS provider connected.
+pub(super) async fn bare(address: Option<Address>) -> Option<World> {
+    let mut port = String::new();
+    let hub = hosted_with(None, |_, url| {
+        port = url.rsplit_once(':').unwrap().1.to_string();
+        json!({
+            "operators": ["github:42"],
+            "public_url": format!("http://app.example.localhost:{port}"),
+            "hosts": { "site": "example.localhost", "auth": "auth.example.localhost",
+                "mcp": "mcp.example.localhost", "api": "api.example.localhost",
+                "ops": "ops.example.localhost" }
+        })
+    })
+    .await?;
+    let cloudflare = StandIn::start(TOKEN, "example.localhost").await;
+    hub.hub.dns.send_to(&cloudflare.url);
+    if let Some(address) = address {
+        hub.hub.dns.point_at(address);
+    }
+    hub.hub
+        .providers
+        .as_ref()
+        .unwrap()
+        .send_checks_to(&cloudflare.url);
+    Some(World {
+        hub,
+        port,
+        cloudflare,
+    })
+}
+
+impl World {
+    pub(super) fn providers(&self) -> &crate::providers::service::Providers {
+        self.hub.hub.providers.as_ref().unwrap()
+    }
+
+    /// Cloudflare connected with [`TOKEN`], as the Providers screen connects it.
+    pub(super) async fn connect_cloudflare(&self) {
+        self.providers()
+            .connect(
+                "github:42",
+                &ProviderConnect {
+                    kind: Kind::Dns,
+                    provider: "cloudflare".into(),
+                    label: None,
+                    credentials: BTreeMap::from([("api_token".to_string(), TOKEN.to_string())]),
+                },
+            )
+            .await
+            .unwrap();
+    }
+
+    /// The panel's own origin, where Cloud Admin's pages are.
+    pub(super) fn ops_origin(&self) -> String {
+        format!("http://ops.example.localhost:{}", self.port)
+    }
+}
+
+/// The operator signed in, as their browser's cookie, and their account.
+pub(super) async fn operator(world: &World) -> (String, String) {
+    let cookie = crate::tenancy::web::tests::operator::operator_cookie(&world.hub).await;
+    let id = world.hub.config.owner_id().unwrap().to_string();
+    (id, cookie)
+}
+
+/// `email`'s account holding the built-in role `role`, signed in: its id and its cookie.
+pub(super) async fn holding(world: &World, email: &str, role: &str) -> (String, String) {
+    let accounts = &world.hub.accounts;
+    let account = accounts
+        .sign_up_password(email, "a long enough password")
+        .await
+        .unwrap();
+    accounts
+        .authz()
+        .grant(&account.id, role, "server", None)
+        .await
+        .unwrap();
+    let cookie = format!(
+        "dg_session={}",
+        accounts.open_session(&account.id, None).await.unwrap()
+    );
+    (account.id, cookie)
+}
+
+/// What the DNS screen reads, as this hub's own page asks (`cookie` None: signed out).
+pub(super) async fn get(world: &World, cookie: Option<&str>) -> (u16, Value) {
+    let mut request = world
+        .hub
+        .http
+        .get(format!("{}/api/v1/dns", world.hub.url))
+        .header("sec-fetch-site", "same-origin");
+    if let Some(cookie) = cookie {
+        request = request.header(header::COOKIE, cookie);
+    }
+    let response = request.send().await.unwrap();
+    let status = response.status().as_u16();
+    (status, response.json().await.unwrap_or(Value::Null))
+}
+
+/// A fix posted from `origin`.
+pub(super) async fn fix_from(
+    world: &World,
+    cookie: &str,
+    origin: &str,
+    body: Value,
+) -> (u16, Value) {
+    let response = world
+        .hub
+        .http
+        .post(format!("{}/api/v1/dns/fix", world.hub.url))
+        .header(header::ORIGIN, origin)
+        .header(header::COOKIE, cookie)
+        .json(&body)
+        .send()
+        .await
+        .unwrap();
+    let status = response.status().as_u16();
+    (status, response.json().await.unwrap_or(Value::Null))
+}
+
+/// A fix from the panel's own page.
+pub(super) async fn fix(world: &World, cookie: &str, body: Value) -> (u16, Value) {
+    fix_from(world, cookie, &world.ops_origin(), body).await
+}
+
+/// Refused with `code` and `status`, in words, leading on to `next`.
+pub(super) fn refused(answer: &(u16, Value), status: u16, code: &str, next: &str) {
+    let (got, body) = answer;
+    assert_eq!(*got, status, "{body}");
+    assert_eq!(body["error"]["code"], code, "{body}");
+    assert!(
+        !body["error"]["message"].as_str().unwrap().is_empty(),
+        "{body}"
+    );
+    assert_eq!(body["error"]["next"], next, "{body}");
+}
+
+/// The latest events of the hub's home tenant, oldest first: where the changes are audited.
+pub(super) async fn chain(world: &World) -> Vec<(String, String, String)> {
+    let accounts = &world.hub.accounts;
+    let home = accounts.home_tenant().await.unwrap();
+    let mut events: Vec<(String, String, String)> = accounts
+        .events(&home, 50)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|event| (event.actor, event.event, event.detail))
+        .collect();
+    events.reverse();
+    events
+}
+
+/// One host's entry in an answer.
+pub(super) fn host<'a>(answer: &'a Value, name: &str) -> &'a Value {
+    answer["hosts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|host| host["host"] == name)
+        .unwrap_or_else(|| panic!("{name} in {answer}"))
+}

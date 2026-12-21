@@ -285,6 +285,12 @@ pub(crate) async fn run(
     }
     let issue_store =
         Arc::new(agenticff::issue_lifecycle::IssueLifecycleStore::from_config(&config.github)?);
+    // Where the service's names point (`dns`): the server's public address, deploy-time. One
+    // that is not an address stops the start, as a bad config does.
+    let dns = Arc::new(
+        crate::dns::service::Dns::from_env(|name| env::var(name).ok())
+            .map_err(|why| BridgeError::new("invalid_config", why))?,
+    );
     let state = AppState {
         verifier,
         hub: Hub {
@@ -303,6 +309,7 @@ pub(crate) async fn run(
             updates: Arc::new(crate::updates::service::Updates::from_env(|name| {
                 env::var(name).ok()
             })),
+            dns,
             routed: Default::default(),
             sessions: Default::default(),
         },

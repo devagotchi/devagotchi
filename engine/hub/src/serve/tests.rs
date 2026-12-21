@@ -69,6 +69,7 @@ fn router_state(
             connections: None,
             providers: None,
             updates: Default::default(),
+            dns: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
         },

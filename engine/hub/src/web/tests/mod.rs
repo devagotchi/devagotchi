@@ -196,8 +196,7 @@ pub(crate) async fn world_with(
     devices.revoke("old").await.unwrap();
     let audit = crate::ops::audit::test_audit().await?;
     let links = Arc::new(Links::new(config.clone(), devices.clone(), audit.clone()));
-    // The token check itself (Nomen introspection) has its own tests; here tokens map to
-    // subjects directly so the flow around them is what is tested.
+    // Tokens map to subjects directly: the token check (Nomen introspection) is tested apart.
     let verifier = Verifier::Dev(HashMap::from([
         ("tok-owner".to_string(), OWNER.to_string()),
         ("tok-other".to_string(), OTHER.to_string()),
@@ -224,6 +223,7 @@ pub(crate) async fn world_with(
             connections: None,
             providers: None,
             updates: Default::default(),
+            dns: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: Some(push),

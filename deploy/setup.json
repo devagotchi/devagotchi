@@ -25,6 +25,12 @@
       "prompt": "Which user do I sign in to it as over SSH?"
     },
     {
+      "id": "public_ip",
+      "class": "derived",
+      "from": ["server"],
+      "how": "server, when it is an IPv4 address; otherwise ask the operator for the server's public IPv4 address (what DNS answers today is no proof: it may point elsewhere). Every host's A record points there."
+    },
+    {
       "id": "registry_token",
       "class": "page",
       "when": "edition == commercial",
@@ -33,10 +39,17 @@
     {
       "id": "dns_records",
       "class": "derived",
-      "from": ["domain", "server"],
-      "records": ["{domain}", "app.{domain}", "auth.{domain}", "mcp.{domain}", "api.{domain}", "ops.{domain}"],
+      "from": ["domain", "public_ip"],
+      "records": ["{domain}", "www.{domain}", "app.{domain}", "auth.{domain}", "mcp.{domain}", "api.{domain}", "ops.{domain}"],
       "type": "A",
-      "proxied": false
+      "proxied": false,
+      "kept_by": "the hub, once the DNS provider is connected (steps dns_provider and dns); else the operator, by hand"
+    },
+    {
+      "id": "dns_token",
+      "class": "page",
+      "when": "the domain's DNS is at Cloudflare",
+      "prompt": "Connect Cloudflare on the server yourself: run the command shown and type your API token at its prompt, which does not show it, not here. Make the token from Cloudflare's \"Edit zone DNS\" template, limited to the domain."
     },
     {
       "id": "claim_url",
@@ -54,14 +67,8 @@
   "steps": [
     {
       "id": "ask",
-      "needs": ["edition", "domain", "server", "ssh_user"],
-      "do": "Ask each input, repeat them back, and wait for the operator's yes."
-    },
-    {
-      "id": "dns",
-      "needs": ["dns_records"],
-      "do": "Show the records; wait for the operator; then check each resolves to the server.",
-      "check": "dig +short app.{domain}"
+      "needs": ["edition", "domain", "server", "ssh_user", "public_ip"],
+      "do": "Ask each input, work out public_ip, repeat them back, and wait for the operator's yes."
     },
     {
       "id": "connect",
@@ -77,13 +84,34 @@
     },
     {
       "id": "install",
-      "needs": ["domain", "server", "ssh_user", "edition"],
+      "needs": ["domain", "server", "ssh_user", "edition", "public_ip"],
       "show_first": true,
       "run": {
-        "commercial": "install.sh --domain app.{domain} --hosts {domain} --tenancy multi --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
-        "self-hosted": "install.sh --domain {domain}"
+        "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
+        "self-hosted": "install.sh --domain {domain} --ip {public_ip}"
       },
       "produces": ["claim_url"]
+    },
+    {
+      "id": "dns_provider",
+      "when": "the domain's DNS is at Cloudflare",
+      "needs": ["dns_token"],
+      "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec hub devagotchi hub providers connect cloudflare --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
+      "do": "Ask the operator to run it in their own terminal and type the token at its prompt. It checks the token with Cloudflare, keeps it sealed and prints only its last characters. Another provider: the same with its catalog id (Cloud Admin › Settings › Providers lists them)."
+    },
+    {
+      "id": "dns",
+      "needs": ["dns_records"],
+      "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns status --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
+      "do": "Show the operator each host's state (right, missing, elsewhere) and what a fix would do. A provider the hub cannot set yet, or none: it lists the records to set by hand; wait until the operator says they are set. Otherwise run step dns_fix."
+    },
+    {
+      "id": "dns_fix",
+      "needs": ["dns_records"],
+      "show_first": true,
+      "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns fix --yes --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
+      "do": "Only on the operator's yes to the plan step dns showed. A host pointing elsewhere through a CNAME or a proxied record is left as it is unless the operator names it: add --replace HOST for each one they name. Each change is on the hub's audit chain.",
+      "check": "dig +short app.{domain}"
     },
     {
       "id": "claim",
@@ -92,7 +120,7 @@
     },
     {
       "id": "providers",
-      "do": "Send the operator to Cloud Admin, Settings, Providers to connect DNS, email, text messages, sign-in, payments and telemetry; each key is typed there by the operator."
+      "do": "Send the operator to Cloud Admin, Settings, Providers to connect email, text messages, sign-in, payments and telemetry (DNS is connected already, or there too); each key is typed there by the operator. From then on the records are read and set again from Cloud Admin (/api/v1/dns) or with dns status and dns fix."
     }
   ]
 }

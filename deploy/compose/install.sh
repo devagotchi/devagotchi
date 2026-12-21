@@ -39,6 +39,10 @@ install.sh --domain NAME [options]
                        external: a proxy elsewhere terminates TLS and reaches the hub's port
   --hub-bind ADDR      where the hub's HTTP port is published (default 127.0.0.1)
   --hub-port PORT      that port (default 8787)
+  --ip ADDRESS|none    the server's public IPv4 address: every host's DNS record points there,
+                       and the hub keeps them at the DNS provider it is given (devagotchi hub
+                       dns, deploy/SETUP.md). A re-run that omits it keeps what .env has
+  --ipv6 ADDRESS|none  its public IPv6 address, for an AAAA record beside each A record
   --channel release|main
                        release (default): follow ghcr.io/devagotchi/devagotchi:latest, which
                        moves only when a stable release is published (a tag with no prerelease
@@ -104,6 +108,7 @@ reset="" image_flag=false
 analytics="" analytics_days=""
 tenancy_set=false operators_set=false analytics_set=false analytics_days_set=false
 hosts="" hosts_set=false
+ipv4="" ipv4_set=false ipv6="" ipv6_set=false
 proxies_set=false sign_in_set=false email_set=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -114,6 +119,8 @@ while [[ $# -gt 0 ]]; do
     --edge) edge="$2"; shift 2 ;;
     --hub-bind) hub_bind="$2"; shift 2 ;;
     --hub-port) hub_port="$2"; shift 2 ;;
+    --ip) ipv4="$2"; [[ "$ipv4" == none ]] && ipv4=""; ipv4_set=true; shift 2 ;;
+    --ipv6) ipv6="$2"; [[ "$ipv6" == none ]] && ipv6=""; ipv6_set=true; shift 2 ;;
     --track) track="$2"; image_flag=true; shift 2 ;;
     --channel) channel="$2"; image_flag=true; shift 2 ;;
     --tag) tag="$2"; image_flag=true; shift 2 ;;
@@ -427,6 +434,12 @@ analytics=$(keep_env DEVAGOTCHI_HUB_ANALYTICS "$analytics" "$analytics_set" "$di
 [[ -z "$analytics" || "$analytics" == on || "$analytics" == off ]] || die "--analytics is on or off"
 analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_days" "$analytics_days_set" "$dir/.env")
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
+# The server's public address (--ip, --ipv6): where the hub keeps its hosts' DNS records pointing.
+# The hub checks each again when it starts (engine/hub/src/dns), and refuses to start on one that is not.
+ipv4=$(keep_env DEVAGOTCHI_HUB_PUBLIC_IPV4 "$ipv4" "$ipv4_set" "$dir/.env")
+[[ -z "$ipv4" || "$ipv4" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || die "--ip is the server's public IPv4 address, like 203.0.113.7"
+ipv6=$(keep_env DEVAGOTCHI_HUB_PUBLIC_IPV6 "$ipv6" "$ipv6_set" "$dir/.env")
+[[ -z "$ipv6" || ( "$ipv6" == *:* && "$ipv6" =~ ^[0-9A-Fa-f:.]+$ ) ]] || die "--ipv6 is the server's public IPv6 address, like 2001:db8::7"
 # Telemetry has no flag: a deploy that set these in .env by hand keeps them (docs/telemetry.md).
 # Postgres's image: 19 for a new stack, the one it was installed with otherwise (env.sh).
 postgres_image=$(postgres_image "$dir/.env" "$reset")
@@ -463,6 +476,9 @@ DEVAGOTCHI_RP_ID=$rp_id
 DEVAGOTCHI_HOSTS_SITE=$hosts
 DEVAGOTCHI_HUB_HOSTS='$hub_hosts'
 DEVAGOTCHI_CADDY_SITES=$caddy_sites
+# The server's public address (--ip, --ipv6): every host's DNS record points there (devagotchi hub dns).
+DEVAGOTCHI_HUB_PUBLIC_IPV4=$ipv4
+DEVAGOTCHI_HUB_PUBLIC_IPV6=$ipv6
 DEVAGOTCHI_HUB_BIND=$hub_bind
 DEVAGOTCHI_HUB_PORT=$hub_port
 DEVAGOTCHI_CHANNEL=$channel

@@ -67,6 +67,7 @@ pub(crate) async fn hub_audited(
             connections: None,
             providers: None,
             updates: Default::default(),
+            dns: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: None,

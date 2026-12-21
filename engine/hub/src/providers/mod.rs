@@ -13,7 +13,11 @@
 //! - Its typed API (`http::ENDPOINTS`): `providers_list`, `providers_connect`,
 //!   `providers_check`, `providers_use`, `providers_disconnect`, for Cloud Admin's Providers
 //!   screen. Staff see; an operator changes.
-//! - The account a kind uses, opened, for the domain that sends through it (`Providers::in_use`).
+//! - The account a kind uses, opened, for the domain that sends through it (`Providers::in_use`):
+//!   DNS's (`crate::dns`) today.
+//! - `devagotchi hub providers connect ENTRY` (`cli`): the same connect from the server's command
+//!   line, each secret typed at a prompt that does not echo it or read from stdin, never from an
+//!   argument or the environment (what an installer runs before the owner claims the hub).
 //!
 //! # Settings
 //!
@@ -26,6 +30,7 @@
 //! `tenancy::console::http` for who may see and change; the audit chain for every change.
 
 pub mod check;
+pub mod cli;
 pub mod http;
 pub mod model;
 pub mod service;

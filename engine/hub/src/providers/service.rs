@@ -33,6 +33,14 @@ pub struct Providers {
     base_override: RwLock<Option<String>>,
 }
 
+/// The account a kind uses, opened: as the operator sees it, its provider, and its credentials
+/// by id. Holds secrets: never printed (no `Debug`).
+pub struct InUse {
+    pub account: ProviderAccountView,
+    pub provider: &'static Provider,
+    pub credentials: BTreeMap<String, String>,
+}
+
 /// A secret as kept in `providers_accounts.secrets`.
 #[derive(serde::Serialize, serde::Deserialize)]
 struct Sealed {
@@ -234,10 +242,7 @@ impl Providers {
 
     /// The account a kind uses, with its credentials opened, for the domain that sends through
     /// it (mail, text messages, DNS, telemetry).
-    pub async fn in_use(
-        &self,
-        kind: Kind,
-    ) -> BridgeResult<Option<(&'static Provider, BTreeMap<String, String>)>> {
+    pub async fn in_use(&self, kind: Kind) -> BridgeResult<Option<InUse>> {
         let rows = transaction!(&self.store, |connection| {
             Ok(store::list(connection).await?)
         })?;
@@ -247,7 +252,13 @@ impl Providers {
         else {
             return Ok(None);
         };
-        Ok(Some((provider_of(&row)?, self.open(&row)?)))
+        let account =
+            view(&row).ok_or_else(|| refuse("account_store", "the account could not be read"))?;
+        Ok(Some(InUse {
+            account,
+            provider: provider_of(&row)?,
+            credentials: self.open(&row)?,
+        }))
     }
 
     async fn row(&self, id: &str) -> BridgeResult<Row> {

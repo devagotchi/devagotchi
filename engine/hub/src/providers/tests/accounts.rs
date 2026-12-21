@@ -104,8 +104,12 @@ async fn a_provider_s_account_is_kept_only_when_it_accepts_the_credentials() {
         // Kept sealed, it still proves itself when asked again.
         let again = providers.check(&account.id).await.unwrap();
         assert!(again.ok, "{}", again.message);
-        let (_, opened) = providers.in_use(Kind::Dns).await.unwrap().unwrap();
-        assert_eq!(opened.get("api_token").map(String::as_str), Some(GOOD));
+        let opened = providers.in_use(Kind::Dns).await.unwrap().unwrap();
+        assert_eq!(opened.account.id, account.id);
+        assert_eq!(
+            opened.credentials.get("api_token").map(String::as_str),
+            Some(GOOD)
+        );
     }
 }
 

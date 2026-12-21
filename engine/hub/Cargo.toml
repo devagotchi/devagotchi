@@ -84,6 +84,11 @@ specta = { workspace = true, optional = true }
 # `#[specta(type = specta_typescript::Number)]` on a count that crosses as a JSON number.
 specta-typescript = { workspace = true, optional = true }
 
+# The command line's prompt for a secret, without echo (`providers::cli`): rustix's termios, a
+# safe API, already in the tree through cap-std.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "termios"] }
+
 [features]
 # With the contracts' own (`NeedsInput`, `SecretSet`), which the input page's types carry.
 typescript = [

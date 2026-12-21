@@ -117,6 +117,10 @@ services:
       DEVAGOTCHI_SITE_DIR: ${DEVAGOTCHI_SITE_DIR:+/etc/devagotchi/site}
       # That folder, inside the container (engine/hub/src/updates).
       DEVAGOTCHI_UPDATES_DIR: /var/lib/devagotchi-updates
+      # The server's public address (install.sh --ip, --ipv6): every host's DNS record points
+      # there, and the hub keeps them at its DNS provider (engine/hub/src/dns).
+      DEVAGOTCHI_HUB_PUBLIC_IPV4: ${DEVAGOTCHI_HUB_PUBLIC_IPV4:-}
+      DEVAGOTCHI_HUB_PUBLIC_IPV6: ${DEVAGOTCHI_HUB_PUBLIC_IPV6:-}
       DEVAGOTCHI_HUB_TENANCY: ${DEVAGOTCHI_HUB_TENANCY:-}
       DEVAGOTCHI_HUB_OPERATORS: ${DEVAGOTCHI_HUB_OPERATORS:-}
       # A hosted hub's own visit and milestone counts for its operator (on unless off), and
