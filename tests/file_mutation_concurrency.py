@@ -4,7 +4,10 @@
 Uses only disposable owned fixtures below --work-root. No running service, installation,
 account, or user file is touched. Each pair of calls is released by a barrier; the run passes
 when every check holds and every scenario overlapped at least once across the rounds. How
-many pairs overlapped is a measurement, not the criterion. --expect-race is a diagnostic for a
+many pairs overlapped is a measurement, not the criterion. A call refused `mutation_busy` (the
+other change still held the gate after the broker's wait: nothing was changed, try again) is
+tried again once, as a client would, and held to the same checks; each scenario must still be
+settled by the gate alone at least once. --expect-race is a diagnostic for a
 binary without the broker's mutation gate: it must observe two same-SHA writes both succeed,
 and is never a passing product gate. No OS-wide CAS, external-writer exclusion, durability, or
 retry-idempotency claim is made (engine/machine-engine/src/broker/files.rs).
@@ -139,8 +142,9 @@ class Harness:
     def race(self, label, calls):
         barrier = threading.Barrier(2)
 
-        def call(index):
-            barrier.wait(timeout=5)
+        def call(index, released=True):
+            if released:
+                barrier.wait(timeout=5)
             start = time.perf_counter_ns()
             result = self.clients[index].call(*calls[index])
             tool, arguments = calls[index]
@@ -156,7 +160,17 @@ class Harness:
         # Keep every attempt; prove overlap per scenario across the declared run rather
         # than moving timestamps before the barrier or silently discarding samples.
         overlaps = max(r['start_ns'] for r in results) < min(r['end_ns'] for r in results)
-        self.receipt['cases'].append({'case': label, 'overlapped': overlaps, 'results': results})
+        # `mutation_busy` is the broker's answer when the other change still held the gate after
+        # its wait (`MUTATION_WAIT`, broker/files.rs): nothing was changed, try again. A client
+        # does try again, once, after the other change finished; every check below then holds
+        # the retried answer to the same rule as one the gate ordered, and the final bytes show
+        # that the refused attempt changed nothing. Each retry stays in the receipt.
+        busy = [index for index, result in enumerate(results) if code(result) == 'mutation_busy']
+        refused = {index: results[index] for index in busy}
+        for index in busy:
+            results[index] = dict(call(index, released=False), busy_first=refused[index])
+        self.receipt['cases'].append({'case': label, 'overlapped': overlaps, 'busy_retried': busy,
+                                      'results': results})
         return results
 
     def stop(self):
@@ -201,12 +215,18 @@ class Harness:
         require(not changed, 'Candidate binary changed during the run')
 
 
-def one_winner(results, code):
+def code(result):
+    """The refusal's code, or None for an answer that succeeded."""
+    if result['ok']:
+        return None
+    return result['body'].get('code', result['body'].get('error', {}).get('code'))
+
+
+def one_winner(results, expected):
     winners = [r['client'] for r in results if r['ok']]
     require(len(winners) == 1, f'Expected exactly one winner: {results}')
     loser = results[1 - winners[0]]
-    actual = loser['body'].get('code', loser['body'].get('error', {}).get('code'))
-    require(actual == code, f'Expected {code}, got {loser}')
+    require(code(loser) == expected, f'Expected {expected}, got {loser}')
     return winners[0]
 
 
@@ -330,12 +350,24 @@ def main():
                 guarded_pair(h, i, absent=True)
                 other_cases(h, i)
             overlap_by_scenario = {}
+            settled_by_scenario = {}
             for case in h.receipt['cases']:
                 scenario = case['case'].rsplit('-', 1)[0]
                 overlap_by_scenario[scenario] = overlap_by_scenario.get(scenario, 0) + int(case['overlapped'])
+                settled_by_scenario[scenario] = settled_by_scenario.get(scenario, 0) + int(not case['busy_retried'])
             h.receipt['overlap_by_scenario'] = overlap_by_scenario
+            h.receipt['settled_by_scenario'] = settled_by_scenario
             require(all(count > 0 for count in overlap_by_scenario.values()),
                     f'Inconclusive scheduling: a scenario never overlapped: {overlap_by_scenario}')
+            # A retry after `mutation_busy` is a client following the refusal; the gate must
+            # still have decided each scenario's race itself at least once.
+            require(all(count > 0 for count in settled_by_scenario.values()),
+                    f'Inconclusive: a scenario was only ever settled by a retry after mutation_busy: '
+                    f'{settled_by_scenario}')
+            retried = [case for case in h.receipt['cases'] if case['busy_retried']]
+            if retried:
+                print(f'NOTE {len(retried)} pairs met mutation_busy (the other change held the gate past '
+                      f'its wait) and tried again once: {[case["case"] for case in retried][:10]}', flush=True)
             h.receipt['status'] = 'passed'
             overlapping = sum(overlap_by_scenario.values())
             print(f'PASS {len(h.receipt["cases"])} barrier-released pairs; {overlapping} overlapped, '
