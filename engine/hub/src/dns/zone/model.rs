@@ -24,7 +24,8 @@ pub struct Record {
 /// adapter's time to live (the vendor's automatic one, or its documented default).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NewRecord<'a> {
-    /// `A` or `AAAA`.
+    /// `A`, `AAAA` or `CNAME` for the service's own hosts; `TXT` too for a space's own domain's
+    /// ownership check (tenancy/address). The conformance suite holds the address kinds.
     pub kind: &'a str,
     pub name: &'a str,
     pub content: &'a str,

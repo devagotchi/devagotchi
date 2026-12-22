@@ -196,7 +196,7 @@ pub async fn set(
             name: &txt,
             content: &claim.token,
         };
-        zone.create(&found, &record)
+        zone.create(&found, record)
             .await
             .map_err(|error| zone_refused(error, &made))?;
         made.push(format!("create TXT {txt}"));
@@ -208,8 +208,8 @@ pub async fn set(
             content: &step.change.record.content,
         };
         let done = match (step.change.action, step.id.as_deref()) {
-            (DnsAction::Create, _) => zone.create(&found, &record).await.map(|_| ()),
-            (DnsAction::Update, Some(id)) => zone.overwrite(&found, id, &record).await.map(|_| ()),
+            (DnsAction::Create, _) => zone.create(&found, record).await.map(|_| ()),
+            (DnsAction::Update, Some(id)) => zone.overwrite(&found, id, record).await.map(|_| ()),
             (DnsAction::Delete, Some(id)) => zone.delete(&found, id).await,
             _ => continue,
         };
