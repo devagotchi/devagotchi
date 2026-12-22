@@ -91,6 +91,44 @@ describe("Tabs", () => {
     expect(gui.getAttribute("aria-selected")).toBe("false");
   });
 
+  describe("links", () => {
+    const pages: Tab[] = [
+      { id: "service", label: "Service", href: "/settings/service" },
+      { id: "dns", label: "Domain", href: "/settings/dns", current: true },
+      { id: "email", label: "Email", href: "/admin#mail", external: true },
+    ];
+    const links = { kind: "links" as const, label: "Settings pages", tabs: pages };
+
+    it("is a labelled navigation of links, never a tablist, each at its own address", () => {
+      render(Tabs, links);
+      const nav = screen.getByRole("navigation", { name: "Settings pages" });
+      expect(nav.querySelector('[role="tablist"], [role="tab"], [role="tabpanel"]')).toBeNull();
+      expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/settings/service", "/settings/dns", "/admin#mail"]);
+    });
+
+    it("marks only the page shown as the current page", () => {
+      render(Tabs, links);
+      expect(screen.getByRole("link", { name: "Domain" }).getAttribute("aria-current")).toBe("page");
+      expect(screen.getByRole("link", { name: "Service" }).hasAttribute("aria-current")).toBe(false);
+    });
+
+    it("puts every link in the Tab order, in order", async () => {
+      render(Tabs, links);
+      await userEvent.tab();
+      expect(document.activeElement).toBe(screen.getByRole("link", { name: "Service" }));
+      await userEvent.tab();
+      expect(document.activeElement).toBe(screen.getByRole("link", { name: "Domain" }));
+      await userEvent.tab();
+      expect(document.activeElement).toBe(screen.getByRole("link", { name: "Email" }));
+    });
+
+    it("loads a page the app does not serve in full", () => {
+      render(Tabs, links);
+      expect(screen.getByRole("link", { name: "Email" }).getAttribute("rel")).toBe("external");
+      expect(screen.getByRole("link", { name: "Domain" }).hasAttribute("rel")).toBe(false);
+    });
+  });
+
   it("styles every variant it declares, and no other", () => {
     expectVariantsStyled(meta, source);
   });

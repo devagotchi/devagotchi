@@ -59,3 +59,11 @@
     </Notice>
   </div>
 </Story>
+
+<Story name="A title and its next step alone" asChild>
+  <Notice tone="info" title="Setup: 4 of 7 ready">
+    {#snippet next()}
+      <Button tone="accent" emphasis="solid">Continue setup</Button>
+    {/snippet}
+  </Notice>
+</Story>

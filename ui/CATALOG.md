@@ -615,7 +615,7 @@ An inline message that says what happened, why, and what to do next (U9). [src/c
 | Prop | Type | |
 |---|---|---|
 | `title` (required) | `string` | What happened, in one short line (Deploy refused). |
-| `children` (required) | `Snippet` | Why it happened: the API's message, as plain text in full sentences. |
+| `children` | `Snippet` | Why it happened: the API's message, as plain text in full sentences. Left out when the title says it all and `next` is the way on. |
 | `next` | `Snippet` | What to do next: the API's next, usually as a Button that does it. |
 | `tone` | `'info' \| 'success' \| 'warning' \| 'danger'` | See the tone variants. |
 | `live` | `boolean` | It appeared because of something the person just did, so a screen reader announces it: as an alert for warning and danger, politely for info and success. Leave it off for a notice that is part of the page from the start. |
@@ -919,24 +919,31 @@ A semantic data table: rows of the same kind of record, compared column by colum
 
 #### Tabs
 
-A row of tabs that shows one of several panels of the same thing at a time. [src/coldlight/primitives/Tabs/](src/coldlight/primitives/Tabs/)
+A row of tabs: one of several panels of the same thing at a time, or the pages of one section, each at its own address. [src/coldlight/primitives/Tabs/](src/coldlight/primitives/Tabs/)
 
-**Use:** Views of one object that a person moves between freely: a machine's overview, sessions and logs; the tabs of a settings domain.
+**Use:** Panels: views of one object that a person moves between freely on one page (a machine's overview, sessions and logs). Links: the pages of one section, each its own address, so a tab can be linked to, kept in the history and opened in a new tab (a settings section's Service, Providers and Domain).
 
-**Instead:** Steps that must happen in order: use a form with sections. Going to another page: use links. Choosing a value for a form: use Select.
+**Instead:** Steps that must happen in order: use a form with sections. A section's own list of places beside the page: use the app's side menu. Choosing a value for a form: use Select.
 
 ```svelte
 <Tabs label={t.machineViews} {tabs} bind:selected>{#snippet panel(id)}<MachineView {id} />{/snippet}</Tabs>
+<Tabs kind="links" label={t.settingsPages} tabs={[{ id: "dns", label: "Domain", href: "/cloud/settings/dns", current: true }]} />
 ```
+
+**kind** (default `panels`): What a tab does when chosen.
+
+- `panels`: Shows its panel on this page (the WAI-ARIA tabs pattern): give `panel`.
+- `links`: Goes to its page (a navigation of links): give each tab its `href`, and mark the page shown with `current`.
 
 | Prop | Type | |
 |---|---|---|
-| `label` (required) | `string` | The accessible name of the row of tabs (Machine views). |
-| `tabs` (required) | `Array<{ id: string; label: string; disabled?: boolean }>` | The tabs, in order. A disabled tab is shown but cannot be chosen. |
-| `selected` | `string` | The id of the chosen tab. Bindable. Without one, the first tab that is not disabled is chosen. |
-| `panel` (required) | `Snippet<[string]>` | Renders the panel of the chosen tab, given its id. |
+| `label` (required) | `string` | The accessible name of the row of tabs (Machine views; Settings pages). |
+| `tabs` (required) | `Array<{ id: string; label: string; disabled?: boolean; href?: string; current?: boolean; external?: boolean }>` | The tabs, in order. A disabled panel tab is shown but cannot be chosen. A link tab has its `href`; `current` marks the page shown; `external` is a page the app's router does not serve, loaded in full. |
+| `kind` | `'panels' \| 'links'` | See the kind variants. Panels unless given. |
+| `selected` | `string` | Panels: the id of the chosen tab. Bindable. Without one, the first tab that is not disabled is chosen. |
+| `panel` | `Snippet<[string]>` | Panels: renders the panel of the chosen tab, given its id. Required for panels. |
 
-**Accessibility:** The WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Each tab is at least 48 dp tall. The row scrolls sideways inside itself on a narrow screen.
+**Accessibility:** Panels: the WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Links: a labelled navigation landmark of ordinary links, each in the Tab order and followed with Enter, the page shown marked aria-current="page" (never role=tab, which promises a panel on this page); the browser's back and forward move between them. Each tab is at least 48 dp tall with a visible focus ring. The row scrolls sideways inside itself on a narrow screen, and the current link is scrolled into view.
 
 #### TimeChart
 
@@ -1197,6 +1204,37 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 | `height` | `'compact' \| 'tall'` | See the height variants. |
 
 **Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
+
+#### PageShell
+
+Every page the same shape: its name, one plain line of what it is for, its status or key figure and its one main action at the top; its section's pages as tabs under them; how it works folded away; then the page. [src/coldlight/patterns/PageShell/](src/coldlight/patterns/PageShell/)
+
+**Use:** Every page of an app, so a person always finds the same things in the same places: what this is, how it stands, what to do, where else in this section to go. The page's explanation goes in `help`, closed, so the page shows only what a person needs to act.
+
+**Instead:** A dialog or a panel inside a page: use Card. The app's own menu of sections: that is the app's side menu, beside every page.
+
+```svelte
+<PageShell title={t.title} summary={t.summary} nav={nav} helpLabel={t.how}>{#snippet status()}<Badge tone="success">{t.allRight}</Badge>{/snippet}{#snippet action()}<Button onclick={check}>{t.check}</Button>{/snippet}{#snippet help()}<p>{t.explained}</p>{/snippet}…</PageShell>
+```
+
+**width** (default `full`): How wide the page runs.
+
+- `full`: The whole width beside the menu: lists, tables and charts.
+- `reading`: A comfortable line length: forms and settings.
+
+| Prop | Type | |
+|---|---|---|
+| `title` (required) | `string` | The page's name, its one heading of level 1 (Domain). |
+| `summary` | `string` | One plain line of what the page is for (Where each of your addresses points). |
+| `nav` | `{ section?: string; label: string; tabs: Tab[] }` | The section it is in and that section's pages as link tabs, the page shown marked current. The row shows when there are two pages or more. |
+| `status` | `Snippet` | How it stands, beside the name: a Badge or a key figure (All 7 right). |
+| `action` | `Snippet` | The page's one main action, beside the name (Check again). |
+| `helpLabel` | `string` | The words of the closed line that opens `help` (How this works). |
+| `help` | `Snippet` | How the page works and why, folded away under `helpLabel` (ui.md U14). |
+| `width` | `'full' \| 'reading'` | See the width variants. |
+| `children` (required) | `Snippet` | The page itself. |
+
+**Accessibility:** The title is the page's only h1, grouped with the section's name and the summary in an hgroup, so a screen reader announces the page by its name. The tabs are a labelled navigation of links (Tabs, links), the page shown marked aria-current="page"; the help is a native details element. Nothing is hidden from a keyboard; the header wraps instead of scrolling sideways on a phone.
 
 #### PushOptIn
 

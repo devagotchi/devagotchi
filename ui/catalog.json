@@ -1203,8 +1203,7 @@
         {
           "name": "children",
           "type": "Snippet",
-          "required": true,
-          "description": "Why it happened: the API's message, as plain text in full sentences."
+          "description": "Why it happened: the API's message, as plain text in full sentences. Left out when the title says it all and `next` is the way on."
         },
         {
           "name": "next",
@@ -1812,37 +1811,50 @@
     {
       "name": "Tabs",
       "level": "primitive",
-      "summary": "A row of tabs that shows one of several panels of the same thing at a time.",
-      "use": "Views of one object that a person moves between freely: a machine's overview, sessions and logs; the tabs of a settings domain.",
-      "avoid": "Steps that must happen in order: use a form with sections. Going to another page: use links. Choosing a value for a form: use Select.",
-      "variants": {},
+      "summary": "A row of tabs: one of several panels of the same thing at a time, or the pages of one section, each at its own address.",
+      "use": "Panels: views of one object that a person moves between freely on one page (a machine's overview, sessions and logs). Links: the pages of one section, each its own address, so a tab can be linked to, kept in the history and opened in a new tab (a settings section's Service, Providers and Domain).",
+      "avoid": "Steps that must happen in order: use a form with sections. A section's own list of places beside the page: use the app's side menu. Choosing a value for a form: use Select.",
+      "variants": {
+        "kind": {
+          "description": "What a tab does when chosen.",
+          "default": "panels",
+          "values": {
+            "panels": "Shows its panel on this page (the WAI-ARIA tabs pattern): give `panel`.",
+            "links": "Goes to its page (a navigation of links): give each tab its `href`, and mark the page shown with `current`."
+          }
+        }
+      },
       "props": [
         {
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The accessible name of the row of tabs (Machine views)."
+          "description": "The accessible name of the row of tabs (Machine views; Settings pages)."
         },
         {
           "name": "tabs",
-          "type": "Array<{ id: string; label: string; disabled?: boolean }>",
+          "type": "Array<{ id: string; label: string; disabled?: boolean; href?: string; current?: boolean; external?: boolean }>",
           "required": true,
-          "description": "The tabs, in order. A disabled tab is shown but cannot be chosen."
+          "description": "The tabs, in order. A disabled panel tab is shown but cannot be chosen. A link tab has its `href`; `current` marks the page shown; `external` is a page the app's router does not serve, loaded in full."
+        },
+        {
+          "name": "kind",
+          "type": "'panels' | 'links'",
+          "description": "See the kind variants. Panels unless given."
         },
         {
           "name": "selected",
           "type": "string",
-          "description": "The id of the chosen tab. Bindable. Without one, the first tab that is not disabled is chosen."
+          "description": "Panels: the id of the chosen tab. Bindable. Without one, the first tab that is not disabled is chosen."
         },
         {
           "name": "panel",
           "type": "Snippet<[string]>",
-          "required": true,
-          "description": "Renders the panel of the chosen tab, given its id."
+          "description": "Panels: renders the panel of the chosen tab, given its id. Required for panels."
         }
       ],
-      "a11y": "The WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Each tab is at least 48 dp tall. The row scrolls sideways inside itself on a narrow screen.",
-      "example": "<Tabs label={t.machineViews} {tabs} bind:selected>{#snippet panel(id)}<MachineView {id} />{/snippet}</Tabs>",
+      "a11y": "Panels: the WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Links: a labelled navigation landmark of ordinary links, each in the Tab order and followed with Enter, the page shown marked aria-current=\"page\" (never role=tab, which promises a panel on this page); the browser's back and forward move between them. Each tab is at least 48 dp tall with a visible focus ring. The row scrolls sideways inside itself on a narrow screen, and the current link is scrolled into view.",
+      "example": "<Tabs label={t.machineViews} {tabs} bind:selected>{#snippet panel(id)}<MachineView {id} />{/snippet}</Tabs>\n<Tabs kind=\"links\" label={t.settingsPages} tabs={[{ id: \"dns\", label: \"Domain\", href: \"/cloud/settings/dns\", current: true }]} />",
       "path": "src/coldlight/primitives/Tabs/"
     },
     {
@@ -2351,6 +2363,75 @@
       "a11y": "A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.",
       "example": "<ConnectionMap label=\"Your setup\" summary=\"You, Claude, the hub and dabo, online\" person={…} apps={…} hub={…} machines={…} />",
       "path": "src/coldlight/patterns/ConnectionMap/"
+    },
+    {
+      "name": "PageShell",
+      "level": "pattern",
+      "summary": "Every page the same shape: its name, one plain line of what it is for, its status or key figure and its one main action at the top; its section's pages as tabs under them; how it works folded away; then the page.",
+      "use": "Every page of an app, so a person always finds the same things in the same places: what this is, how it stands, what to do, where else in this section to go. The page's explanation goes in `help`, closed, so the page shows only what a person needs to act.",
+      "avoid": "A dialog or a panel inside a page: use Card. The app's own menu of sections: that is the app's side menu, beside every page.",
+      "variants": {
+        "width": {
+          "description": "How wide the page runs.",
+          "default": "full",
+          "values": {
+            "full": "The whole width beside the menu: lists, tables and charts.",
+            "reading": "A comfortable line length: forms and settings."
+          }
+        }
+      },
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The page's name, its one heading of level 1 (Domain)."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "description": "One plain line of what the page is for (Where each of your addresses points)."
+        },
+        {
+          "name": "nav",
+          "type": "{ section?: string; label: string; tabs: Tab[] }",
+          "description": "The section it is in and that section's pages as link tabs, the page shown marked current. The row shows when there are two pages or more."
+        },
+        {
+          "name": "status",
+          "type": "Snippet",
+          "description": "How it stands, beside the name: a Badge or a key figure (All 7 right)."
+        },
+        {
+          "name": "action",
+          "type": "Snippet",
+          "description": "The page's one main action, beside the name (Check again)."
+        },
+        {
+          "name": "helpLabel",
+          "type": "string",
+          "description": "The words of the closed line that opens `help` (How this works)."
+        },
+        {
+          "name": "help",
+          "type": "Snippet",
+          "description": "How the page works and why, folded away under `helpLabel` (ui.md U14)."
+        },
+        {
+          "name": "width",
+          "type": "'full' | 'reading'",
+          "description": "See the width variants."
+        },
+        {
+          "name": "children",
+          "type": "Snippet",
+          "required": true,
+          "description": "The page itself."
+        }
+      ],
+      "a11y": "The title is the page's only h1, grouped with the section's name and the summary in an hgroup, so a screen reader announces the page by its name. The tabs are a labelled navigation of links (Tabs, links), the page shown marked aria-current=\"page\"; the help is a native details element. Nothing is hidden from a keyboard; the header wraps instead of scrolling sideways on a phone.",
+      "example": "<PageShell title={t.title} summary={t.summary} nav={nav} helpLabel={t.how}>{#snippet status()}<Badge tone=\"success\">{t.allRight}</Badge>{/snippet}{#snippet action()}<Button onclick={check}>{t.check}</Button>{/snippet}{#snippet help()}<p>{t.explained}</p>{/snippet}…</PageShell>",
+      "path": "src/coldlight/patterns/PageShell/"
     },
     {
       "name": "PushOptIn",

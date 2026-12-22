@@ -6,7 +6,7 @@
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title" | "role"> {
     title: string;
-    children: Snippet;
+    children?: Snippet;
     next?: Snippet;
     tone?: NoticeTone;
     live?: boolean;
@@ -22,7 +22,7 @@
   <div class="layout">
     <div class="body">
       <p class="title">{title}</p>
-      <div class="message">{@render children()}</div>
+      {#if children}<div class="message">{@render children()}</div>{/if}
     </div>
     {#if next}
       <div class="next">{@render next()}</div>

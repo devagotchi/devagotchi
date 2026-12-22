@@ -20,7 +20,7 @@ export const meta = {
   },
   props: [
     { name: "title", type: "string", required: true, description: "What happened, in one short line (Deploy refused)." },
-    { name: "children", type: "Snippet", required: true, description: "Why it happened: the API's message, as plain text in full sentences." },
+    { name: "children", type: "Snippet", description: "Why it happened: the API's message, as plain text in full sentences. Left out when the title says it all and `next` is the way on." },
     { name: "next", type: "Snippet", description: "What to do next: the API's next, usually as a Button that does it." },
     { name: "tone", type: "'info' | 'success' | 'warning' | 'danger'", description: "See the tone variants." },
     { name: "live", type: "boolean", description: "It appeared because of something the person just did, so a screen reader announces it: as an alert for warning and danger, politely for info and success. Leave it off for a notice that is part of the page from the start." },

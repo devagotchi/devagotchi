@@ -52,6 +52,13 @@ describe("Notice", () => {
     expect(onclick).toHaveBeenCalledOnce();
   });
 
+  it("may be a title and its next step alone, with no message under the title", () => {
+    const { container } = render(Notice, { title: "Setup: 4 of 7 ready", next: fix("Continue setup", () => {}) });
+    expect(screen.getByText("Setup: 4 of 7 ready")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue setup" })).toBeTruthy();
+    expect(container.querySelector(".message")).toBeNull();
+  });
+
   it("styles every variant it declares, and no other", () => {
     expectVariantsStyled(meta, source);
   });

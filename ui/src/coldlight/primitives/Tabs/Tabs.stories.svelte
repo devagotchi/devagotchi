@@ -32,6 +32,20 @@
     "Audit",
     "Settings",
   ].map((label) => ({ id: label.toLowerCase().replace(/ /g, "-"), label }));
+
+  // Links: each tab its own address; the story's frame never follows them.
+  const pages: Tab[] = [
+    { id: "service", label: "Service", href: "#service" },
+    { id: "providers", label: "Providers", href: "#providers", current: true },
+    { id: "dns", label: "Domain", href: "#dns" },
+  ];
+
+  const manyPages: Tab[] = ["Service", "Providers", "Domain", "Updates", "Sign-in", "Email", "Measurements"].map((label) => ({
+    id: label.toLowerCase(),
+    label,
+    href: `#${label.toLowerCase()}`,
+    current: label === "Email",
+  }));
 </script>
 
 {#snippet viewPanel(id: string)}
@@ -53,5 +67,15 @@
 <Story name="More tabs than fit, scrolling inside" asChild>
   <div style:max-inline-size="40ch">
     <Tabs label="Machine views" tabs={many} selected="audit" panel={viewPanel} />
+  </div>
+</Story>
+
+<Story name="Links to a section's pages" asChild>
+  <Tabs kind="links" label="Settings pages" tabs={pages} />
+</Story>
+
+<Story name="Links on a phone, the current one scrolled into view" asChild>
+  <div style:max-inline-size="36ch">
+    <Tabs kind="links" label="Settings pages" tabs={manyPages} />
   </div>
 </Story>
