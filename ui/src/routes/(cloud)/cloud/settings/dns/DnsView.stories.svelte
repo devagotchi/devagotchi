@@ -35,7 +35,7 @@
     tabs: [
       { id: "service", label: "Service", href: "#service" },
       { id: "providers", label: "Providers", href: "#providers" },
-      { id: "dns", label: "Domain", href: "#dns", current: true },
+      { id: "dns", label: "DNS records", href: "#dns", current: true },
       { id: "updates", label: "Updates", href: "#updates" },
       { id: "sign-in", label: "Sign-in", href: "#sign-in" },
       { id: "email", label: "Email", href: "#email" },

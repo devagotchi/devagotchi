@@ -12,7 +12,7 @@ export const meta = {
   pages: {
     service: { label: "Service", order: 0, access: "service:read" },
     providers: { label: "Providers", order: 1, access: "providers:read" },
-    dns: { label: "Domain", order: 2, access: "service:read" },
+    dns: { label: "DNS records", order: 2, access: "service:read" },
     updates: { label: "Updates", order: 3, access: "service:read" },
     "sign-in": { label: "Sign-in", order: 4, href: "/admin#sign-in" },
     email: { label: "Email", order: 5, href: "/admin#mail" },

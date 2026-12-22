@@ -18,7 +18,7 @@ describe("CloudNav", () => {
       "/cloud/customers/accounts",
       "/cloud/customers/staff",
     ]);
-    // Settings starts with its own pages (Service, Providers, Domain, Updates); a page the engine
+    // Settings starts with its own pages (Service, Providers, DNS records, Updates); a page the engine
     // serves names its own address.
     const [service, providers, dns, updates, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
     expect(service?.href).toBe("/cloud/settings/service");
@@ -93,7 +93,7 @@ describe("a page's tabs (navAt)", () => {
       "/admin#analytics",
       "/admin",
     ]);
-    expect(nav?.tabs.filter((tab) => tab.current).map((tab) => tab.label)).toEqual(["Domain"]);
+    expect(nav?.tabs.filter((tab) => tab.current).map((tab) => tab.label)).toEqual(["DNS records"]);
     expect(nav?.tabs.find((tab) => tab.id === "email")?.external).toBe(true);
     expect(nav?.tabs.find((tab) => tab.id === "dns")?.external).toBe(false);
   });
