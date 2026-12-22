@@ -188,6 +188,10 @@ configs:
     # short-lived certificate for an IP address (the `shortlived` profile), else Caddy's own CA,
     # which browsers warn about (the Domains page says which). A browser on the IP sends no name,
     # so the IP is the name it is served (default_sni). Unset, loopback stands in, on Caddy's CA.
+    #
+    # The install's own name (DEVAGOTCHI_DOMAIN) is a site of its own too, served from the first
+    # start without asking the hub: a public name gets its certificate from Let's Encrypt as
+    # before, and `localhost` (which the hub never approves on demand) gets Caddy's own.
     # The request's Host goes through to the hub unchanged.
     content: |
       {
@@ -195,6 +199,9 @@ configs:
       		ask http://hub:8787/tls/ask
       	}
       	default_sni ${DEVAGOTCHI_HUB_PUBLIC_IPV4:-127.0.0.1}
+      }
+      https://${DEVAGOTCHI_DOMAIN:?set DEVAGOTCHI_DOMAIN in .env} {
+      	reverse_proxy hub:8787
       }
       https://${DEVAGOTCHI_HUB_PUBLIC_IPV4:-127.0.0.1} {
       	tls {

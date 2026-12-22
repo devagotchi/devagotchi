@@ -260,6 +260,9 @@ fi
 [[ -z "$domain" && -f "$dir/.env" ]] && domain=$(sed -n "s/^DEVAGOTCHI_DOMAIN=//p" "$dir/.env" | tail -1 | tr -d "'\"")
 [[ -n "$domain" ]] || { usage >&2; exit 2; }
 [[ "$domain" =~ ^[A-Za-z0-9.-]+$ ]] || die "--domain $domain is not a host name"
+# The server's IP is always served on a site of its own (ADR 0011, compose.yaml's Caddyfile), so
+# the app's name is a name: an IP here would be the same site twice and Caddy would not start.
+[[ ! "$domain" =~ ^[0-9.]+$ ]] || die "--domain $domain is an IP address: the server's IP is served on its own; give the app's domain name (localhost for a stack on this machine)"
 [[ "$edge" == caddy || "$edge" == external ]] || die "--edge is caddy or external"
 [[ "$hub_port" =~ ^[0-9]+$ ]] || die "--hub-port is a number"
 [[ $EUID -eq 0 ]] || die "run it as root (it installs Docker and systemd units)"
