@@ -26,9 +26,22 @@ pub(crate) struct StandIn {
 
 impl StandIn {
     pub(crate) async fn start() -> Self {
-        let udp = UdpSocket::bind("127.0.0.1:0").await.unwrap();
-        let addr = udp.local_addr().unwrap();
-        let tcp = TcpListener::bind(addr).await.unwrap();
+        // A resolver answers on one port over UDP and TCP. A port free for UDP may be held over
+        // TCP (the two are separate), so take a free UDP port and try TCP on it until both hold.
+        let (udp, tcp, addr) = {
+            let mut tries = 0;
+            loop {
+                let udp = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+                let addr = udp.local_addr().unwrap();
+                match TcpListener::bind(addr).await {
+                    Ok(tcp) => break (udp, tcp, addr),
+                    Err(error) if error.kind() == std::io::ErrorKind::AddrInUse && tries < 50 => {
+                        tries += 1
+                    }
+                    Err(error) => panic!("no port free over both UDP and TCP: {error}"),
+                }
+            }
+        };
         let table: Table = Arc::default();
         let truncate = Arc::new(AtomicBool::new(false));
         let (answers, cut) = (table.clone(), truncate.clone());
