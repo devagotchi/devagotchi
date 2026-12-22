@@ -43,17 +43,23 @@ Accepted on those words.
 3. **A name given a part serves that part at its root**, so today's subdomains keep working:
    `auth.` opens sign-in, `ops.` opens Cloud Admin, `app.` the app's start, the site's name the
    landing page.
-4. **A request is sent to a part's own name only when that name is assigned and proven**: its
-   certificate is one a browser trusts and, when the server's address is known, its DNS points
-   here. The hub checks its names on a timer (half a minute after it starts, then every ten
-   minutes), when a name is added, and when Cloud Admin asks. Until a name is proven, the path on
-   the name the request came on serves it. A name that loses its proof stops receiving requests at
-   the next check.
+4. **A browser's page is sent to its part's own name only when that name is assigned and
+   proven**: its certificate is one a browser trusts and, when the server's address is known, its
+   DNS points here. The hub checks its names on a timer (half a minute after it starts, then every
+   ten minutes), when a name is added, and when Cloud Admin asks. Until a name is proven, the path
+   on the name the request came on serves it. A name that loses its proof stops receiving
+   requests at the next check. Only a browser's page moves (a `GET` or `HEAD` of the site's, the
+   app's, the authorization server's or the panel's pages): never `/mcp`, `/api`, any
+   `/.well-known` document, sign-in, or a client's post (a token, a registration). An MCP client
+   refuses a protected resource at another address than the one it was given and follows no
+   redirect to check it (proven with Claude Code and Codex, 7afd5648).
 5. **Every absolute URL the hub writes names the request's own name** (or the part's proven own
-   name): the OAuth issuer, the protected-resource metadata, the MCP discovery document
-   (`/.well-known/devagotchi.json`), the 401's metadata address, the hand-off, the passkeys'
-   origins. Never a configured default inside a request; outside one (the command line, the
-   hub's log) the install's configured address.
+   name): the OAuth issuer, the MCP discovery document (`/.well-known/devagotchi.json`), the
+   hand-off, the passkeys' origins. The AI address's own documents name the address the request
+   came on, always: the protected-resource metadata's `resource` and the 401's metadata address;
+   the authorization server takes a resource at any of the service's names and mints a token good
+   on that name alone. Never a configured default inside a request; outside one (the command
+   line, the hub's log) the install's configured address.
 6. **Sessions are host-only per name.** The session cookie is `__Host-` (no `Domain`), and each
    session is bound to the name it was opened on: a session on one name is not sent to, and not
    accepted on, another. Signing in stays on the name it is asked on, so the session lands where

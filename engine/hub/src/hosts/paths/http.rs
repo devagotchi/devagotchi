@@ -1,6 +1,8 @@
 //! The layer every request passes (ADR 0011): the path on the name a request came on serves it,
-//! unless its part has an own name that is proven, which it is then sent to with a 308 (a link, a
-//! bookmark or a form keeps working, and search engines index each page once). A name given a
+//! unless it is a browser's page whose part has an own name that is proven, which it is then sent
+//! to with a 308 (a link, a bookmark or a form keeps working, and search engines index each page
+//! once). The AI address, the API and every `/.well-known` document answer where they are asked,
+//! always (`model::sent_on`). A name given a
 //! part serves that part at its root. The name a request came on is marked for everything the
 //! hub writes while serving it ([`crate::hosts::service::Here`]).
 //!
@@ -10,7 +12,7 @@
 
 use axum::{
     extract::{Request, State},
-    http::{HeaderValue, StatusCode, header},
+    http::{HeaderValue, Method, StatusCode, header},
     middleware::Next,
     response::{IntoResponse, Response},
 };
@@ -127,7 +129,11 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
             Root::Here => {}
         }
     }
-    if let Some(part) = sent(assigned, &path)
+    // A browser's page alone is sent on: a client's post (a token, a registration) is answered where
+    // it is made.
+    let page = matches!(*request.method(), Method::GET | Method::HEAD);
+    if page
+        && let Some(part) = sent(assigned, &path)
         && let Some(name) = here.snapshot.proven(part)
         && name != here.name
     {

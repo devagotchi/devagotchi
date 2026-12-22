@@ -64,8 +64,9 @@ pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subje
 
 /// Who runs this hub, behind a request to one of the panel's endpoints: on a hosted hub a staff
 /// member by the panel's own session (its own cookie, ADR 0011), else (a hub with one owner) the
-/// person by their session. `Who::SignedOut` when there is none: a staff member signed in as a
-/// customer alone signs in again for the panel.
+/// person by their session. A customer's session is theirs, so the panel answers them as it
+/// answers anyone not on the staff (with nothing); `Who::SignedOut` when there is no session, or a
+/// staff member's session as a customer alone: they sign in again for the panel.
 pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web::routes::Who {
     use crate::web::routes::Who;
     if !state.hub.config.hosting().keeps_staff_sessions() {
@@ -76,7 +77,11 @@ pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web:
     };
     match hub.staff_who(headers).await {
         Ok(Some(subject)) => Who::Person(subject),
-        Ok(None) => Who::SignedOut,
+        Ok(None) => match hub.who(headers).await {
+            Ok(Some(subject)) if !is_staff(state, &subject.id) => Who::Person(subject),
+            Ok(_) => Who::SignedOut,
+            Err(()) => Who::Unavailable,
+        },
         Err(()) => Who::Unavailable,
     }
 }

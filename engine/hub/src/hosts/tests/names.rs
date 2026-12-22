@@ -242,7 +242,11 @@ async fn only_staff_whose_role_allows_it_read_or_change_the_list() {
         hub.accounts.open_session(&customer.id, None).await.unwrap()
     );
     let (status, answer) = read(&hub, &app, &cookie, "/api/v1/hosts").await;
-    assert_eq!(status, 401, "{answer}");
+    assert_eq!(
+        (status, answer["error"]["code"].as_str()),
+        (404, Some("not_found")),
+        "{answer}"
+    );
     // Signed out: told to sign in.
     let (status, answer) = read(&hub, &app, "", "/api/v1/hosts").await;
     assert_eq!(

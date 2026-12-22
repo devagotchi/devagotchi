@@ -169,7 +169,8 @@ pub(super) async fn get(world: &World, cookie: Option<&str>) -> (u16, Value) {
     (status, response.json().await.unwrap_or(Value::Null))
 }
 
-/// A fix posted from `origin`.
+/// A fix posted from `origin` to the panel's own name, as Cloud Admin's page there posts it (a page
+/// changes things on its own name alone, ADR 0011).
 pub(super) async fn fix_from(
     world: &World,
     cookie: &str,
@@ -180,6 +181,10 @@ pub(super) async fn fix_from(
         .hub
         .http
         .post(format!("{}/api/v1/dns/fix", world.hub.url))
+        .header(
+            header::HOST,
+            format!("ops.example.localhost:{}", world.port),
+        )
         .header(header::ORIGIN, origin)
         .header(header::COOKIE, cookie)
         .json(&body)

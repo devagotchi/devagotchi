@@ -148,15 +148,17 @@ pub fn signs_in(path: &str) -> bool {
     SIGN_IN.iter().any(|root| under(path, root))
 }
 
-/// Whether a request for `path` may be sent to its part's own name: not the API (every page
-/// calls it on its own origin), not sign-in (its session is the name's own), not what every
-/// name answers.
+/// Whether a request for `path` may be sent to its part's own name: a browser's page alone (the
+/// site's, the app's, the authorization server's and the panel's). Never the API (every page calls
+/// it on its own origin), the AI address or any `/.well-known` document (an MCP client refuses a
+/// protected resource at another address than the one it was given, and follows no redirect to
+/// check it), sign-in (its session is the name's own), or what every name answers.
 pub fn sent_on(path: &str) -> Option<Part> {
-    if signs_in(path) {
+    if signs_in(path) || under(path, "/.well-known") {
         return None;
     }
     match home(path) {
-        Some(Part::Api) | None => None,
+        Some(Part::Api | Part::Mcp) | None => None,
         part => part,
     }
 }

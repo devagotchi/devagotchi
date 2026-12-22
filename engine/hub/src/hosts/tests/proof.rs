@@ -102,16 +102,14 @@ async fn each_part_s_proven_name_receives_its_paths() {
     let site = at("example.localhost", &port);
     let app = at("app.example.localhost", &port);
     let auth = at("auth.example.localhost", &port);
-    let mcp = at("mcp.example.localhost", &port);
     for (on, path, to) in [
         ("app.example.localhost", "/docs", format!("{site}/docs")),
         ("auth.example.localhost", "/home", format!("{app}/home")),
         (
             "example.localhost",
-            "/.well-known/oauth-authorization-server",
-            format!("{auth}/.well-known/oauth-authorization-server"),
+            "/oauth/authorize?client_id=c",
+            format!("{auth}/oauth/authorize?client_id=c"),
         ),
-        ("app.example.localhost", "/mcp", format!("{mcp}/mcp")),
         ("www.example.localhost", "/", format!("{site}/")),
         ("mcp.example.localhost", "/", format!("{site}/")),
         (
@@ -129,13 +127,23 @@ async fn each_part_s_proven_name_receives_its_paths() {
         );
         assert_eq!(location(&answer), to, "{on}{path}");
     }
-    // Answered where asked: sign-in on the app's name and on sign-in's, the API everywhere,
-    // each name's own root, and what every name answers.
+    // Answered where asked: sign-in on the app's name and on sign-in's, the API, the AI address
+    // and every `.well-known` document on every name, each name's own root, and what every name
+    // answers.
     for (on, path) in [
         ("app.example.localhost", "/auth/login"),
         ("auth.example.localhost", "/auth/login"),
         ("app.example.localhost", "/api/v1/identity/session"),
         ("example.localhost", "/api/v1/identity/session"),
+        ("app.example.localhost", "/mcp"),
+        (
+            "example.localhost",
+            "/.well-known/oauth-authorization-server",
+        ),
+        (
+            "app.example.localhost",
+            "/.well-known/oauth-protected-resource/mcp",
+        ),
         ("example.localhost", "/"),
         ("mcp.example.localhost", "/healthz"),
         ("example.localhost", "/.well-known/devagotchi.json"),

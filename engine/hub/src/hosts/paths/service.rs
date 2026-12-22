@@ -76,6 +76,17 @@ pub fn url(config: &HubConfig, part: Part) -> String {
     }
 }
 
+/// The address the request being served came on, when it is one of the service's own names, even
+/// once `part` has a proven name of its own; else the install's address for `part`. What the AI
+/// address and its protected-resource metadata name: an MCP client refuses a resource at another
+/// address than the one it was given.
+pub fn url_here(config: &HubConfig, part: Part) -> String {
+    match here() {
+        Some(here) if here.own => here.origin,
+        _ => config.configured_url(part),
+    }
+}
+
 /// Whether `name` is one of the hub's own, as a request names it: on the list, an IP address,
 /// loopback, the public URL's host or the listen address.
 pub fn own(snapshot: &Snapshot, config: &HubConfig, name: &str) -> bool {

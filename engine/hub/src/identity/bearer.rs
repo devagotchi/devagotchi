@@ -93,9 +93,11 @@ pub(crate) async fn require_bearer(
     mut request: Request,
     next: Next,
 ) -> Response {
-    // The MCP endpoint's own address (`hosts.mcp`, else the hub's): what its tokens are for
-    // and where its metadata is; a tenant's host keeps the scheme.
-    let public_url = state.hub.config.mcp_url();
+    // The address the request came on (ADR 0011: the AI address answers on every name and is
+    // never sent to another): what its tokens are for and where its metadata is; a tenant's host
+    // keeps the scheme.
+    let public_url =
+        crate::hosts::paths::service::url_here(&state.hub.config, crate::hosts::Part::Mcp);
     // The host the request came to: a tenant's, when the hub routes by host (C12).
     let host = request
         .extensions()
@@ -241,12 +243,11 @@ fn challenge(status: StatusCode, metadata: &str, error: Option<&str>) -> Respons
     response
 }
 
-/// The address a request reached: a tenant's host (C12), else the MCP endpoint's own
-/// (`hosts.mcp`, or the hub's address).
+/// The address a request reached: a tenant's host (C12), else the name it came on (ADR 0011).
 fn reached(state: &AppState, host: Option<&crate::tenancy::hosts::TenantHost>) -> String {
     match host {
         Some(host) => host.base(&state.hub.config.public_url),
-        None => state.hub.config.mcp_url(),
+        None => crate::hosts::paths::service::url_here(&state.hub.config, crate::hosts::Part::Mcp),
     }
 }
 

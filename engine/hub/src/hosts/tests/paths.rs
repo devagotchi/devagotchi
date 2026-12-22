@@ -57,7 +57,7 @@ fn every_part_has_its_path_on_every_name() {
 }
 
 #[test]
-fn sign_in_and_the_api_are_never_sent_to_another_name() {
+fn sign_in_the_api_the_ai_address_and_its_metadata_are_never_sent_to_another_name() {
     for path in [
         "/auth/login",
         "/passkey/sign-in",
@@ -68,12 +68,21 @@ fn sign_in_and_the_api_are_never_sent_to_another_name() {
         assert!(signs_in(path), "{path}");
         assert_eq!(sent_on(path), None, "{path}");
     }
-    assert_eq!(sent_on("/api/v1/hosts"), None);
-    assert_eq!(sent_on("/healthz"), None);
-    // The authorization server, the panel, the AI address, the site and the app are.
-    assert_eq!(sent_on("/oauth/token"), Some(Part::Auth));
+    for path in [
+        "/api/v1/hosts",
+        "/healthz",
+        "/mcp",
+        "/.well-known/oauth-protected-resource",
+        "/.well-known/oauth-protected-resource/mcp",
+        "/.well-known/oauth-authorization-server",
+        "/.well-known/openid-configuration",
+        "/.well-known/devagotchi.json",
+    ] {
+        assert_eq!(sent_on(path), None, "{path}");
+    }
+    // A browser's pages are: the authorization server's, the panel's, the site's, the app's.
+    assert_eq!(sent_on("/oauth/authorize"), Some(Part::Auth));
     assert_eq!(sent_on("/cloud"), Some(Part::Ops));
-    assert_eq!(sent_on("/mcp"), Some(Part::Mcp));
     assert_eq!(sent_on("/docs"), Some(Part::Site));
     assert_eq!(sent_on("/home"), Some(Part::App));
 }

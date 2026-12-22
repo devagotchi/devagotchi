@@ -20,6 +20,10 @@ async fn watch(
         .hub
         .http
         .post(format!("{}/api/v1/dns/fix", world.hub.url))
+        .header(
+            header::HOST,
+            format!("ops.example.localhost:{}", world.port),
+        )
         .header(header::ORIGIN, origin)
         .header(header::COOKIE, cookie)
         .header(header::ACCEPT, "text/event-stream")

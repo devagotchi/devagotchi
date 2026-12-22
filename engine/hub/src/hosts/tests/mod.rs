@@ -1,12 +1,14 @@
 //! The service's names and the paths of its parts (ADR 0011), a file per subject: the rules a
 //! path and a name are read by (`paths`), the server's IP address loading every part
 //! (`address`), a name added from Cloud Admin (`names`), a part's own name only once proven
-//! (`proof`), a session per name and the panel's own (`sessions`), the addresses each name's
+//! (`proof`), the AI address on the name it was given (`mcp`), a session per name and the
+//! panel's own (`sessions`), the addresses each name's
 //! documents give (`discovery`), the edge's certificate question (`tls_ask`). Over HTTP on the
 //! test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets it), as a browser and an AI app call it.
 
 mod address;
 mod discovery;
+mod mcp;
 mod names;
 mod paths;
 mod proof;
