@@ -38,10 +38,10 @@ export const meta = {
     { name: "captionHidden", type: "boolean", description: "Hide the caption visually when a heading beside the table already says the same; screen readers still hear it." },
     {
       name: "columns",
-      type: "Array<{ key: string; label: string; align?: 'start' | 'end'; rowHeader?: boolean; sort?: 'ascending' | 'descending' | 'none'; card?: 'field' | 'bare' | 'hidden' }>",
+      type: "Array<{ key: string; label: string; align?: 'start' | 'end'; labelHidden?: boolean; rowHeader?: boolean; sort?: 'ascending' | 'descending' | 'none'; card?: 'field' | 'bare' | 'hidden' }>",
       required: true,
       description:
-        "The columns, in order. Numbers align to the end. rowHeader makes its cells the row's header (the card's title on a narrow screen); sort, on a column that can be sorted, says how it is sorted now; card says how a cell shows on a card: with its label (field), alone (bare: a box, the actions) or not at all (hidden).",
+        "The columns, in order. Numbers align to the end. labelHidden hides a column's name from sight and keeps it for screen readers, so no header is empty (a column of each row's buttons); rowHeader makes its cells the row's header (the card's title on a narrow screen); sort, on a column that can be sorted, says how it is sorted now; card says how a cell shows on a card: with its label (field), alone (bare: a box, the actions) or not at all (hidden).",
     },
     { name: "rows", type: "T[]", required: true, description: "The records, one per row." },
     { name: "rowKey", type: "(row: T) => string", required: true, description: "A stable, unique key for a record, such as its id." },
@@ -65,6 +65,8 @@ export interface Column {
   key: string;
   label: string;
   align?: "start" | "end";
+  /** Its name heard by screen readers, not shown: a column of each row's buttons. */
+  labelHidden?: boolean;
   /** Its cells are the row's header (th scope=row): what names the record. */
   rowHeader?: boolean;
   /** How it is sorted now, on a column that can be sorted (aria-sort). */

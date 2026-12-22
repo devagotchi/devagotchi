@@ -10,7 +10,15 @@ const TOKEN_ONLY = /^(font|font-family|font-size|font-weight|line-height|letter-
 export default {
   extends: ["stylelint-config-standard"],
   plugins: ["./scripts/stylelint/known-tokens.js"],
-  overrides: [{ files: ["**/*.svelte"], customSyntax: "postcss-html" }],
+  overrides: [
+    { files: ["**/*.svelte"], customSyntax: "postcss-html" },
+    // A pattern that wraps a library (SvelteFlow) may reach the library's own markup, inside its
+    // own box, with :global, to give it the tokens; nothing else may reach outside its component.
+    {
+      files: ["src/coldlight/patterns/**/*.svelte"],
+      rules: { "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["global"] }] },
+    },
+  ],
   ignoreFiles: ["src/coldlight/tokens/build/**"],
   rules: {
     "coldlight/known-tokens": true,

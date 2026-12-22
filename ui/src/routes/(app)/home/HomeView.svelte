@@ -136,7 +136,7 @@
         <div class="stat">
           <dt>{content.stats.calls}</dt>
           <dd><CountUp value={shown.activity.calls} /></dd>
-          <Sparkline values={pace} label={content.pace.label} valueText={content.pace.valueText(pace[11] ?? 0)} tone="live" />
+          <dd class="pace"><Sparkline values={pace} label={content.pace.label} valueText={content.pace.valueText(pace[11] ?? 0)} tone="live" /></dd>
         </div>
         <div class="stat">
           <dt>{content.stats.success}</dt>
@@ -296,6 +296,10 @@
     margin: 0;
     font: var(--cl-type-title);
     font-weight: var(--cl-weight-bold);
+  }
+
+  .stat dd.pace {
+    font: var(--cl-type-small);
   }
 
   .columns {

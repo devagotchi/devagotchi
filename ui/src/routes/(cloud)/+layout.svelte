@@ -87,9 +87,12 @@
 </div>
 
 <style>
+  /* One column that never grows past the screen: the rail's row and the page's tabs scroll inside
+     themselves instead. */
   .cloud {
     display: grid;
     grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bar {
@@ -148,7 +151,7 @@
 
   @media (width <= 88ch) {
     .body {
-      flex-direction: column;
+      flex-flow: column nowrap;
     }
 
     .side {

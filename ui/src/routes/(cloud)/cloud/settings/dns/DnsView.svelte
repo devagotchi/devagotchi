@@ -242,7 +242,7 @@
       </div>
     </Card>
 
-    <Card title={t.hosts.title} description={t.hosts.description}>
+    <Card title={t.hosts.title}>
       <List items={shown.hosts} key={(host) => host.host} label={t.hosts.label}>
         {#snippet item(host)}
           <div class="host" data-host={host.host} data-state={host.state ?? "unread"}>

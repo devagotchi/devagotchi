@@ -16,12 +16,24 @@
 
   const current = $derived(sectionAt(sections, path));
 
+  // On a phone the rail is one row: the section a person is in is scrolled into its view, without
+  // moving the page.
+  let row: HTMLElement | undefined = $state();
+  $effect(() => {
+    void current;
+    const link = row?.querySelector<HTMLElement>("[aria-current]");
+    if (!row || !link) return;
+    const box = row.getBoundingClientRect();
+    const at = link.getBoundingClientRect();
+    if (at.left < box.left || at.right > box.right) row.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
+  });
+
   /** Each section's generic icon, by the name its meta.ts gives. */
   const icons: Record<string, LucideIcon> = { gauge: Gauge, door: UserPlus, people: Users, coins: Coins, chart: ChartColumn, gear: Settings };
 </script>
 
 <nav class="rail" aria-label={cloud.menu}>
-  <ul class="sections">
+  <ul class="sections" bind:this={row}>
     {#each sections as section (section.folder)}
       {@const here = current?.folder === section.folder}
       <li>

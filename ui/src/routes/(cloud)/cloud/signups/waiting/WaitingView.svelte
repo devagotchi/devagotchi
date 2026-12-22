@@ -34,7 +34,7 @@
     { key: "who", label: t.columns.who },
     { key: "joined", label: t.columns.joined },
     { key: "plan", label: t.columns.plan },
-    { key: "actions", label: t.columns.actions },
+    { key: "actions", label: t.columns.actions, labelHidden: true },
   ];
   const planName = (id: string | null) =>
     shown?.plans.find((plan) => plan.id === id)?.name ?? shown?.plans.find((plan) => plan.default)?.name ?? content.customers.defaultPlan;

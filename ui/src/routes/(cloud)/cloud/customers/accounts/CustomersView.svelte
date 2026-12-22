@@ -39,7 +39,7 @@
     { key: "plan", label: t.columns.plan },
     { key: "signIns", label: t.columns.signIns },
     { key: "active", label: t.columns.active },
-    { key: "actions", label: t.columns.actions },
+    { key: "actions", label: t.columns.actions, labelHidden: true },
   ];
 
   const planName = (id: string | null) =>

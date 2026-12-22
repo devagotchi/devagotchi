@@ -50,7 +50,7 @@
       <thead role={cards ? "rowgroup" : undefined}>
         <tr role={cards ? "row" : undefined}>
           {#each columns as column (column.key)}
-            <th scope="col" role={cards ? "columnheader" : undefined} data-align={column.align ?? "start"} aria-sort={column.sort}>{#if header}{@render header(column)}{:else}{column.label}{/if}</th>
+            <th scope="col" role={cards ? "columnheader" : undefined} data-align={column.align ?? "start"} aria-sort={column.sort}>{#if header}{@render header(column)}{:else if column.labelHidden}<span class="hidden">{column.label}</span>{:else}{column.label}{/if}</th>
           {/each}
         </tr>
       </thead>
@@ -79,7 +79,9 @@
 </div>
 
 <style>
+  /* The region holds whatever is hidden from sight in it, so nothing reaches past its scroll. */
   .table {
+    position: relative;
     max-inline-size: 100%;
     border: var(--cl-line-thin) solid var(--cl-color-border-default);
     border-radius: var(--cl-radius-m);
@@ -109,8 +111,9 @@
     text-align: start;
   }
 
-  /* Hidden from sight, not from screen readers. */
-  caption.hidden {
+  /* Hidden from sight, not from screen readers: a caption, or a column's name. */
+  caption.hidden,
+  th .hidden {
     position: absolute;
     inline-size: 1ch;
     block-size: 1ch;

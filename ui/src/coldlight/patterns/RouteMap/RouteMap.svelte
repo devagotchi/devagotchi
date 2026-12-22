@@ -230,6 +230,11 @@
     overflow: hidden;
   }
 
+  /* SvelteFlow's credit stays, in a colour that can be read (its own grey is under 3:1 here). */
+  .flow :global(.svelte-flow__attribution a) {
+    color: var(--cl-color-fg-muted);
+  }
+
   .map[data-height="compact"] .flow {
     block-size: calc(var(--cl-space-3xl) * 3);
   }

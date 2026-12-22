@@ -48,6 +48,16 @@ describe("Table", () => {
     ]);
   });
 
+  it("names every column for screen readers, hiding from sight a name the cells make plain", () => {
+    const withActions: Column[] = [...columns, { key: "actions", label: "Actions", labelHidden: true }];
+    render(MachineTable, { ...base, columns: withActions });
+    const headers = screen.getAllByRole("columnheader");
+    const actions = headers.at(-1);
+    expect(actions?.textContent).toBe("Actions");
+    expect(actions?.querySelector(".hidden")?.textContent).toBe("Actions");
+    expect(headers.every((header) => (header.textContent ?? "").trim() !== "")).toBe(true);
+  });
+
   it("sits in a focusable region named by the caption, so a keyboard can scroll it", async () => {
     render(MachineTable, base);
     const region = screen.getByRole("region", { name: "Machines" });

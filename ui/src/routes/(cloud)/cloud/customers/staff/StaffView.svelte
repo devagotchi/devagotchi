@@ -35,7 +35,7 @@
     { key: "role", label: t.columns.role },
     { key: "by", label: t.columns.by },
     { key: "since", label: t.columns.since },
-    { key: "actions", label: t.columns.actions },
+    { key: "actions", label: t.columns.actions, labelHidden: true },
   ];
   const canChange = $derived(view.kind === "shown" && view.console.can_change);
   const busy = $derived(view.kind === "shown" ? view.busy : undefined);

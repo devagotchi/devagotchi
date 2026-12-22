@@ -94,7 +94,6 @@ export const dns = {
 
   hosts: {
     title: "Addresses",
-    description: "Each of the service's addresses, the record it should have and what it has now.",
     label: "The service's addresses",
     empty: "There are no addresses to keep: the service is reached at an IP address, not a name.",
     now: "Points at now",
