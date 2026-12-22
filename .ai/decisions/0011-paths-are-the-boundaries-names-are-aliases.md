@@ -101,6 +101,11 @@ Accepted on those words.
 - **One cookie per name means one sign-in per name.** Going from sign-in's own name (where an AI
   app's consent is) to the app's own name signs the person in again. A hand-off between the
   service's own names (C15's, generalised) is the follow-up, not part of this decision.
+- **This machine's loopback names are one name for a token** (2026-12-22, from CI's e2e):
+  `localhost`, `127.0.0.1` and `::1`, in the same scheme and port. The command line signs in at
+  one and relays at another (`tests/device_login_browser.py`), and nothing off the machine reaches
+  either. Every other name, one under `.localhost` included, is its own
+  (`tenancy::hosts::model::resource_at`).
 - **An IP certificate lasts six days** (Let's Encrypt's short-lived profile); Caddy renews it on
   its own. Where Let's Encrypt cannot issue one (IPv6 behind some networks, a rate limit), Caddy's
   own CA serves the IP and browsers warn; the Domains page shows the certificate as untrusted.

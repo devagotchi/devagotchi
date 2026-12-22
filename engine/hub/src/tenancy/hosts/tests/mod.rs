@@ -40,3 +40,43 @@ fn a_resource_names_its_host_and_a_host_has_two_resources() {
         ]
     );
 }
+
+#[test]
+fn a_credential_is_good_at_its_own_address_and_loopback_names_are_one() {
+    use super::model::resource_at;
+    assert!(resource_at(
+        "https://a.hub.example",
+        "https://a.hub.example/mcp"
+    ));
+    assert!(resource_at(
+        "https://a.hub.example",
+        "https://a.hub.example/"
+    ));
+    assert!(!resource_at(
+        "https://a.hub.example",
+        "https://b.hub.example/mcp"
+    ));
+    // This machine's loopback names, the same scheme and port.
+    assert!(resource_at(
+        "http://127.0.0.1:8787",
+        "http://localhost:8787/mcp"
+    ));
+    assert!(resource_at("http://localhost:8787", "http://[::1]:8787"));
+    assert!(!resource_at(
+        "http://127.0.0.1:8787",
+        "http://localhost:9999/mcp"
+    ));
+    assert!(!resource_at(
+        "http://127.0.0.1:8787",
+        "https://localhost:8787/mcp"
+    ));
+    assert!(!resource_at(
+        "http://127.0.0.1:8787",
+        "http://localhost:8787/other"
+    ));
+    // A name under `.localhost` is a name of its own, as every other.
+    assert!(!resource_at(
+        "http://127.0.0.1:8787",
+        "http://app.hub.localhost:8787/mcp"
+    ));
+}

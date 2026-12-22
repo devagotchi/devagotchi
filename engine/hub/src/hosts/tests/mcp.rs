@@ -190,3 +190,53 @@ async fn the_ai_address_answers_where_it_was_given_even_once_its_own_name_is_pro
         StatusCode::UNAUTHORIZED
     );
 }
+
+/// The site's own name is a name like every other (the plugins' e2e gives Claude Code the site's
+/// address): a client there is given that name's resource, with or without `/mcp`, and it is
+/// taken and good there.
+#[tokio::test]
+async fn the_site_s_name_is_a_resource_like_every_other() {
+    let Some((hub, port)) = hub().await else {
+        return;
+    };
+    let site = at("example.localhost", &port);
+    for resource in [format!("{site}/mcp"), site.clone()] {
+        let token = token_on(&hub, "example.localhost", &port, &resource).await;
+        assert_eq!(
+            initialize(&hub, &format!("example.localhost:{port}"), &token).await,
+            StatusCode::OK,
+            "{resource}"
+        );
+    }
+}
+
+/// This machine's loopback names are one place (the command line signs in at `localhost` and
+/// relays at `127.0.0.1`, tests/device_login_browser.py): a token for one is good on the others,
+/// in the same port, and still on no other name.
+#[tokio::test]
+async fn a_token_for_loopback_is_good_on_every_loopback_name_alone() {
+    let Some((hub, port)) = hub().await else {
+        return;
+    };
+    let token = token_on(
+        &hub,
+        "localhost",
+        &port,
+        &format!("http://localhost:{port}/mcp"),
+    )
+    .await;
+    for loopback in ["localhost", "127.0.0.1", "[::1]"] {
+        assert_eq!(
+            initialize(&hub, &format!("{loopback}:{port}"), &token).await,
+            StatusCode::OK,
+            "{loopback}"
+        );
+    }
+    for other in ["app.example.localhost", IP] {
+        assert_eq!(
+            initialize(&hub, &format!("{other}:{port}"), &token).await,
+            StatusCode::UNAUTHORIZED,
+            "{other}"
+        );
+    }
+}

@@ -25,7 +25,7 @@ ESCAPES = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)
 
 
 class Terminal:
-    def __init__(self, argv: list, env: dict, cwd: str | None = None, columns: int = 400, rows: int = 60):
+    def __init__(self, argv: list, env: dict, cwd: str | None = None, columns: int = 2000, rows: int = 60):
         self.raw = bytearray()
         self.lock = threading.Lock()
         if sys.platform == "win32":
@@ -45,12 +45,16 @@ class Terminal:
         return plain.replace("\r", "")
 
     def wait_for(self, pattern: re.Pattern, seconds: float = 60):
-        """The first match of `pattern` in what it printed, joined across wrapped lines."""
+        """The first match of `pattern` in what it printed, once more output follows it (so it is
+        whole, not still arriving). Lines are never joined: a program ends the line after a URL,
+        and joining it to the next takes that line's first word on (`...%2FWaiting`, which a POSIX
+        terminal shows and a Windows pseudo console does not). The terminal is wide enough that
+        nothing it is asked for wraps."""
         deadline = time.time() + seconds
         while time.time() < deadline:
-            joined = re.sub(r"\s*\n\s*", "", self.text())
-            found = pattern.search(joined) or pattern.search(self.text())
-            if found:
+            text = self.text()
+            found = pattern.search(text)
+            if found and found.end() < len(text):
                 return found
             if self.impl.poll() is not None:
                 break

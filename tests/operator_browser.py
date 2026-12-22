@@ -282,19 +282,20 @@ def main() -> int:
             assert call(f"{url}/operator")[0] == 404
             print("PASS the person waits, and the operator page is a 404 to them")
 
-            # 2b. Cloud Admin's customers, with JavaScript: the operator sees the person waiting
-            # and Cloud Admin in their menu; the person sees neither.
+            # 2b. Cloud Admin's Sign-ups › Waiting list (the section rail, add37485), with
+            # JavaScript: the operator sees the person waiting and a Let in for them; the person
+            # sees neither.
             page = signing.new_page()
-            page.goto(f"{url}/cloud/customers/accounts")
+            page.goto(f"{url}/cloud/signups/waiting")
             page.wait_for_selector(f"text={tenant}", timeout=15_000)
             text = page.inner_text("body")
-            assert "Every customer, those waiting first" in text and "Waiting" in text, text
-            assert page.get_by_role("button", name=f"Let {tenant} in").count() == 1, text
+            assert "Waiting list" in text and "People who asked to come in." in text, text
+            assert page.get_by_role("button", name=f"Let in {tenant}").count() == 1, text
             theirs = browser.new_context()
             theirs.add_cookies([{"name": c.split("=", 1)[0], "value": c.split("=", 1)[1], "url": url}
                                 for c in person.cookie.split("; ") if "=" in c])
             mine = theirs.new_page()
-            mine.goto(f"{url}/cloud/customers/accounts")
+            mine.goto(f"{url}/cloud/signups/waiting")
             # Cloud Admin's shell tells someone with no role it is not theirs (cloud.ts staffOnly).
             mine.wait_for_selector("text=Cloud Admin is for the people who run this hub", timeout=15_000)
             assert tenant not in mine.inner_text("body")

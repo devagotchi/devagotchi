@@ -784,14 +784,15 @@ def main() -> int:
 
 
 def signed_in_apps(hub: Hub, person: Person, proxy: int):
-    """The connected apps as the person's own account page lists them, signed in afresh."""
+    """The connected apps as the person's own account page lists them, signed in afresh on the
+    app's own name: a session is that name's alone (ADR 0011, 6), so the sign-in is where the
+    page is read."""
     browser = Browser(proxy)
-    base = hub.url if hub.name == "self-hosted" else f"http://auth.{DOMAIN}:{hub.front.port}"
-    status, headers, page = browser.go(base + "/auth/password", {"email": person.email, "password": person.password,
-                                                                 "return_to": "/account"})
+    status, headers, page = browser.go(hub.url + "/auth/password", {"email": person.email,
+                                                                    "password": person.password,
+                                                                    "return_to": "/account"})
     check(status == 303, f"the person signs in on the {hub.name} hub's own page", page[:600])
-    app = hub.url
-    return browser.go(app + "/api/v1/identity/apps")
+    return browser.go(hub.url + "/api/v1/identity/apps")
 
 
 if __name__ == "__main__":

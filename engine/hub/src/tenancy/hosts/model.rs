@@ -75,6 +75,41 @@ pub fn resources_at(base: &str) -> [String; 2] {
     [base.to_string(), format!("{base}/mcp")]
 }
 
+/// Whether a credential for `resource` may be used at `base` (`https://<host>`): it is the host
+/// or its `/mcp` ([`resources_at`]), this machine's loopback names counted as one (`localhost`,
+/// `127.0.0.1`, `::1`, in the same scheme and port). A command line signed in at one reaches the
+/// hub at another, and no other machine can use either; every other name is its own (ADR 0011).
+pub fn resource_at(base: &str, resource: &str) -> bool {
+    let resource = resource.trim_end_matches('/');
+    if resources_at(base).iter().any(|at| at == resource) {
+        return true;
+    }
+    let place = |url: &str| -> Option<(String, Option<u16>, String, bool)> {
+        let uri = url.parse::<http::Uri>().ok()?;
+        let host = uri.host()?.trim_start_matches('[').trim_end_matches(']');
+        let loopback = host.eq_ignore_ascii_case("localhost")
+            || host
+                .parse::<std::net::IpAddr>()
+                .is_ok_and(|ip| ip.is_loopback());
+        let path = uri.path().trim_end_matches('/').to_string();
+        Some((
+            uri.scheme_str()?.to_string(),
+            uri.port_u16(),
+            path,
+            loopback,
+        ))
+    };
+    match (place(base), place(resource)) {
+        (Some((scheme, port, base_path, true)), Some((at_scheme, at_port, path, true))) => {
+            scheme == at_scheme
+                && port == at_port
+                && base_path.is_empty()
+                && (path.is_empty() || path == "/mcp")
+        }
+        _ => false,
+    }
+}
+
 /// The words of a person's address page (`tenancy/web/address.rs`, `content/messages.json`
 /// `address`). Inline markup where it says so; `{plans}` is where the plans are.
 #[derive(Debug, Clone, Deserialize)]

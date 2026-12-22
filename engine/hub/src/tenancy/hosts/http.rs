@@ -7,7 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
-use super::model::{normalize, resources_at};
+use super::model::{normalize, resource_at};
 use super::store;
 use crate::{
     AppState,
@@ -206,7 +206,7 @@ pub fn admits(
             None => public_url.trim_end_matches('/').to_string(),
         };
         let resource = resource.trim_end_matches('/');
-        if !resources_at(&base).iter().any(|at| at == resource) {
+        if !resource_at(&base, resource) {
             return Err("a token issued for another address");
         }
     }
