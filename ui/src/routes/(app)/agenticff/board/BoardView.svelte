@@ -54,7 +54,7 @@
   const signInPath = $derived(t.paths.signIn(project ? t.paths.board(project) : t.paths.projects));
 </script>
 
-<main class="board">
+<div class="board">
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own projects page -->
   <a class="back" href={t.paths.projects}><Icon of={ArrowLeft} />{t.back}</a>
 
@@ -171,7 +171,7 @@
       {/snippet}
     </Tabs>
   {/if}
-</main>
+</div>
 
 <style>
   .board {

@@ -3,11 +3,13 @@
 // engine says (`identity_session_get`); the engine refuses everyone else either way.
 // On a computer the domains are a side menu; on a phone (`PHONE`) the first four are a tab bar at
 // the foot of the screen, and the rest, with every tab and the person's own places, are in the
-// Go-to sheet that More opens (mobile-navigation.md).
+// Go-to sheet that More opens (mobile-navigation.md). A domain's tabs are its pages' own (navOf,
+// shown by each page's header), not the menu's.
 
 import type { SessionAnswer } from "../../api/generated/identity.ts";
 import type { UserMenuItem } from "#coldlight/patterns/UserMenu/UserMenu.variants.ts";
 import type { Way } from "#coldlight/motion/gestures.ts";
+import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 import type { DomainMeta } from "./domain.ts";
 
 /** When the shell is a phone's: the same width AppNav's and the layout's CSS switch at. */
@@ -37,7 +39,7 @@ export const nav = {
   signIn: "Sign in",
   signOut: "Sign out",
   role: (session: SessionAnswer) => (session.operator ? "Operator" : session.staff ? "Staff" : "Customer"),
-  tabs: (domain: string) => `${domain} views`,
+  tabs: (domain: string) => `${domain} pages`,
   paths: { account: "/account", settings: "/admin", signIn: "/auth/login", signOut: "/auth/logout", cloud: "/cloud" },
 };
 
@@ -82,6 +84,18 @@ export const shownTo = (domains: NavDomain[], session: SessionAnswer | undefined
 /** The domain `path` is in. */
 export const currentOf = (domains: NavDomain[], path: string) =>
   domains.find((domain) => path === `/${domain.folder}` || path.startsWith(`/${domain.folder}/`));
+
+/** The domain `path` is in and its tabs, for the page's own header (PageShell): each tab its own
+ *  address, the page shown current. Only the domains `shown` to the person give any. */
+export function navOf(shown: NavDomain[], path: string): PageNav | undefined {
+  const domain = currentOf(shown, path);
+  if (!domain) return undefined;
+  return {
+    section: domain.label,
+    label: nav.tabs(domain.label),
+    tabs: domain.tabs.map((tab) => ({ id: tab.folder, label: tab.label, href: tab.href, current: path === tab.href })),
+  };
+}
 
 /** The phone's tab bar: the first `BAR` domains the person may see, in order; the rest are under More. */
 export function barOf(shown: NavDomain[]): { tabs: NavDomain[]; more: NavDomain[] } {

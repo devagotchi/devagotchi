@@ -12,6 +12,8 @@
   import Term from "#coldlight/blocks/Term/Term.svelte";
   import { NO_KNOWLEDGE, type Knowledge } from "../../../../api/knowledge.ts";
   import { content, type System } from "./content.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   /** The machine's line and code, and the system it is for. */
   export interface Adding {
@@ -29,6 +31,8 @@
     | { kind: "refused"; error: ApiError };
 
   interface Props {
+    /** The domain's pages, as tabs. */
+    nav?: PageNav;
     view: AddState;
     /** Adds the machine named `name`, for `system`. */
     onadd?: (name: string, system: System) => void;
@@ -40,7 +44,7 @@
     knowledge?: Knowledge;
   }
 
-  let { view, onadd, onrestart, onnext, knowledge = NO_KNOWLEDGE }: Props = $props();
+  let { view, nav, onadd, onrestart, onnext, knowledge = NO_KNOWLEDGE }: Props = $props();
 
   const terms = $derived(content.knowledge.terms.map((id) => knowledge.term(id)).filter((term) => term !== undefined));
   const why = $derived(knowledge.drop(content.knowledge.why));
@@ -100,15 +104,17 @@
   </Card>
 {/snippet}
 
-<section class="add">
-  <h1 class="title">{content.title}</h1>
-  <p class="intro">{content.intro}</p>
+{#snippet help()}
+  <p class="body">{content.help}</p>
   {#if terms.length > 0}
     <p class="note">
       {content.knowledge.words}
       {#each terms as term, i (term.word)}{#if i > 0},{/if} <Term word={term.word} text={term.text} placement="below" />{/each}
     </p>
   {/if}
+{/snippet}
+
+<PageShell title={content.title} summary={content.summary} {nav} helpLabel={content.how} {help} width="reading">
 
   {#if view.kind === "choose"}
     {#if view.error}{@render refusal(view.error)}{/if}
@@ -159,29 +165,11 @@
       {/snippet}
     </Notice>
   {/if}
-</section>
+</PageShell>
 
 <style>
-  .add {
-    display: grid;
-    gap: var(--cl-space-s);
-    max-inline-size: var(--cl-size-measure);
-    margin-inline: auto;
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
-  .intro,
   .body {
     margin: 0;
-  }
-
-  .intro {
-    color: var(--cl-color-fg-muted);
   }
 
   .label {

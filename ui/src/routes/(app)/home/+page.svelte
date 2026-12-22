@@ -11,11 +11,13 @@
   import { content } from "./content.ts";
   import HomeView from "./HomeView.svelte";
   import type { CatalogState, HomeState } from "./state.ts";
+  import { pageNav } from "../../page-nav.ts";
 
   /** How often the dashboard is read again while it is shown. */
   const EVERY_MS = 5_000;
 
   let view = $state<HomeState>({ kind: "loading" });
+  const nav = pageNav();
   let catalog = $state<CatalogState>({ kind: "closed" });
   let now = $state(Date.now());
 
@@ -88,4 +90,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<HomeView {view} {catalog} {now} {approving} {approveError} onapprove={approve} onguide={guide} onretry={retry} onpage={page} />
+<HomeView {view} nav={nav()} {catalog} {now} {approving} {approveError} onapprove={approve} onguide={guide} onretry={retry} onpage={page} />

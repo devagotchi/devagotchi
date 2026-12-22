@@ -21,9 +21,13 @@
   import ConnectGuide from "./ConnectGuide.svelte";
   import { content } from "./content.ts";
   import { setUp, stepsOf, statusTone, successRate, type CatalogState, type HomeState } from "./state.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   interface Props {
     view: HomeState;
+    /** The domain's pages, as tabs. */
+    nav?: PageNav;
     catalog: CatalogState;
     /** Now, in ms: the clock times are shown against. */
     now: number;
@@ -41,7 +45,7 @@
     approveError?: ApiError;
   }
 
-  let { view, catalog, now, onguide, onretry, onpage, onapprove, approving = false, approveError }: Props = $props();
+  let { view, nav, catalog, now, onguide, onretry, onpage, onapprove, approving = false, approveError }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.dashboard : undefined);
   const steps = $derived(shown ? stepsOf(shown, content.machineTools) : undefined);
@@ -71,19 +75,17 @@
   }
 </script>
 
-<div class="home">
-  <header class="top">
-    <div class="hello">
-      <Visual kind="hub" size="medium" />
-      <div>
-        <h1 class="title">{content.welcome(shown?.session.name ?? null)}</h1>
-        <p class="muted">{content.intro}</p>
-      </div>
-    </div>
-    {#if view.kind === "shown"}
-      <span title={content.updated(content.ago(new Date(view.at).toISOString(), now))}><Pulse label={content.live} /></span>
-    {/if}
-  </header>
+{#snippet status()}
+  {#if view.kind === "shown"}
+    <span title={content.updated(content.ago(new Date(view.at).toISOString(), now))}><Pulse label={content.live} /></span>
+  {/if}
+{/snippet}
+
+{#snippet help()}
+  <p class="muted">{content.help}</p>
+{/snippet}
+
+<PageShell title={content.welcome(shown?.session.name ?? null)} summary={content.summary} {nav} {status} helpLabel={content.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{content.loading}</p>
@@ -234,7 +236,7 @@
     </Card>
     </Reveal>
   {/if}
-</div>
+</PageShell>
 
 <ConnectGuide bind:open={guideOpen} {catalog} onretry={onguide} />
 
@@ -250,25 +252,6 @@
 </Dialog>
 
 <style>
-  .home {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cl-space-s);
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
   .muted {
     margin: 0;
     color: var(--cl-color-fg-muted);
@@ -277,12 +260,6 @@
   .small {
     font: var(--cl-type-small);
     color: var(--cl-color-fg-muted);
-  }
-
-  .hello {
-    display: flex;
-    gap: var(--cl-space-s);
-    align-items: center;
   }
 
   .done {

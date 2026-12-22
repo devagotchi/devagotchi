@@ -100,7 +100,8 @@ describe("MoveGuestView", () => {
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toContain(content.refusals.name_taken?.title);
     expect(alert.textContent).toContain(nameTaken.message);
-    expect(screen.getAllByRole("group")).toHaveLength(clashing.clashes.length);
+    // One group per clash (the page's folded help is a group of its own).
+    expect(screen.getAllByRole("group").filter((group) => group.tagName === "FIELDSET")).toHaveLength(clashing.clashes.length);
     await userEvent.click(within(alert).getByRole("button", { name: content.reload }));
     expect(onretry).toHaveBeenCalledOnce();
   });

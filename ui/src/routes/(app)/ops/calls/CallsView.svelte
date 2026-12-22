@@ -9,6 +9,8 @@
   import Table from "#coldlight/primitives/Table/Table.svelte";
   import { content } from "./content.ts";
   import { hopsText, ms, took } from "../hops.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   export type ExportState =
     | { kind: "making" }
@@ -21,6 +23,8 @@
     | { kind: "shown"; stats: DevStats; tokens: TokensAnswer; switching?: boolean; exported?: ExportState };
 
   interface Props {
+    /** The domain's pages, as tabs. */
+    nav?: PageNav;
     view: CallsState;
     /** Switches dev stats on or off. */
     ontoggle?: (on: boolean) => void;
@@ -36,7 +40,7 @@
     onnext?: (path: string) => void;
   }
 
-  let { view, ontoggle, onexport, onsave, onshare, onretry, onnext }: Props = $props();
+  let { view, nav, ontoggle, onexport, onsave, onshare, onretry, onnext }: Props = $props();
 
   const tokensOf = (cost: Cost) => cost.text_tokens + cost.visual_tokens;
   const isPage = (next: string | undefined): next is string => next !== undefined && next.startsWith("/");
@@ -57,9 +61,11 @@
   </Notice>
 {/snippet}
 
-<section class="calls">
-  <h1 class="title">{content.title}</h1>
-  <p class="intro">{content.intro}</p>
+{#snippet help()}
+  <p class="intro">{content.help}</p>
+{/snippet}
+
+<PageShell title={content.title} summary={content.summary} {nav} helpLabel={content.how} {help} width="reading">
 
   {#if view.kind === "loading"}
     <p class="note" role="status">{content.loading}</p>
@@ -148,22 +154,9 @@
       {/if}
     </Card>
   {/if}
-</section>
+</PageShell>
 
 <style>
-  .calls {
-    display: grid;
-    gap: var(--cl-space-m);
-    max-inline-size: var(--cl-size-measure);
-    margin-inline: auto;
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
   .subtitle {
     margin: 0;
     font: var(--cl-type-title);

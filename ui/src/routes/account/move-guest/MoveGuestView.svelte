@@ -18,6 +18,7 @@
   import Popover from "#coldlight/primitives/Popover/Popover.svelte";
   import Table from "#coldlight/primitives/Table/Table.svelte";
   import { content } from "./content.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
 
   export type MoveGuestState =
     | { kind: "loading" }
@@ -106,17 +107,24 @@
   <a class="link" href={content.paths.account}>{content.done.account}</a>
 {/snippet}
 
-<section class="move">
+{#snippet help()}
+  <p class="intro">{content.help}</p>
+  {#if view.kind === "preview"}<p class="intro">{view.preview.message}</p>{/if}
+{/snippet}
+
+<PageShell
+  title={view.kind === "preview" ? content.heading(view.preview.guest, view.preview.into) : content.title}
+  summary={content.summary}
+  helpLabel={content.how}
+  {help}
+  width="reading"
+>
   {#if view.kind === "loading"}
-    <h1 class="title">{content.title}</h1>
     <p class="note" role="status">{content.loading}</p>
   {:else if view.kind === "refused"}
-    <h1 class="title">{content.title}</h1>
     {@render refusal(view.error, content.refusedTitle)}
   {:else if view.kind === "preview"}
     {@const preview = view.preview}
-    <h1 class="title">{content.heading(preview.guest, preview.into)}</h1>
-    <p class="intro">{preview.message}</p>
 
     <Card title={content.moves}>
       {#snippet actions()}
@@ -210,7 +218,6 @@
   {:else}
     {@const receipt = view.receipt}
     {@const left = countLines(receipt.left).filter((line) => line.n > 0)}
-    <h1 class="title">{content.title}</h1>
     <Notice tone="success" title={content.done.title(receipt.into)} live>
       {content.done.body}
       {#snippet next()}{@render accountLink()}{/snippet}
@@ -248,22 +255,9 @@
       {/snippet}
     </Table>
   {/if}
-</section>
+</PageShell>
 
 <style>
-  .move {
-    display: grid;
-    gap: var(--cl-space-s);
-    max-inline-size: var(--cl-size-measure);
-    margin-inline: auto;
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
   .subtitle {
     margin: 0;
     font: var(--cl-type-title);

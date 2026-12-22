@@ -1,4 +1,4 @@
-<!-- AppNav: the app's navigation, built from the domains' meta.ts (ui.md U3). On a computer, the side menu: the brand, each domain the person may see with its icon, the current one raised with the brand's bar and its tabs under it, and who is signed in as their avatar menu (UserMenu): Cloud Admin for the hub's staff, their account, the hub's settings for its owner or an operator, and signing out. On a phone (shell.ts PHONE), a slim bar over the page (the brand, the current domain's tabs, the avatar) and a tab bar at the foot of the screen: the first four domains, each with its count when one is given, and More, which opens the Go-to sheet: every domain and its tabs, the person's own places, and a search that finds any of them by name. There, a swipe sideways on a tab's page goes to the next or previous tab, and a swipe up on the tab bar opens the sheet (motion/gestures.ts); each is also a tap. -->
+<!-- AppNav: the app's navigation, built from the domains' meta.ts (ui.md U3). On a computer, the side menu: the brand, each domain the person may see with its icon, the current one raised with the brand's bar (its tabs are the page's own, in its header: PageShell), and who is signed in as their avatar menu (UserMenu): Cloud Admin for the hub's staff, their account, the hub's settings for its owner or an operator, and signing out. On a phone (shell.ts PHONE), a slim bar over the page (the brand and the avatar) and a tab bar at the foot of the screen: the first four domains, each with its count when one is given, and More, which opens the Go-to sheet: every domain and its tabs, the person's own places, and a search that finds any of them by name. There, a swipe sideways on a tab's page goes to the next or previous tab, and a swipe up on the tab bar opens the sheet (motion/gestures.ts); each is also a tap. -->
 <script lang="ts">
   import type { SessionAnswer } from "../../api/generated/identity.ts";
   import { slideIn, swipeBetween, swipeUp, type Way } from "#coldlight/motion/gestures.ts";
@@ -156,14 +156,6 @@
       >
     {/each}
   </nav>
-  {#if current && current.tabs.length > 1}
-    <nav class="tabs" aria-label={nav.tabs(current.label)}>
-      {#each current.tabs as tab (tab.folder)}
-        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own route, from a domain's meta.ts (import.meta.glob) -->
-        <a class="tab" href={tab.href} aria-current={path === tab.href ? "page" : undefined}>{tab.label}</a>
-      {/each}
-    </nav>
-  {/if}
   <div class="who">
     {#if session?.signed_in}
       <UserMenu
@@ -325,8 +317,7 @@
     block-size: 60%;
   }
 
-  .domains,
-  .tabs {
+  .domains {
     display: flex;
     flex-wrap: wrap;
     gap: var(--cl-space-3xs);
@@ -362,27 +353,6 @@
     flex: none;
     inline-size: var(--cl-space-s);
     block-size: var(--cl-space-s);
-  }
-
-  .tabs {
-    padding-inline-start: var(--cl-space-m);
-  }
-
-  .tab {
-    display: flex;
-    flex: 1 1 18ch;
-    align-items: center;
-    min-block-size: var(--cl-size-target);
-    padding-inline: var(--cl-space-xs);
-    border-radius: var(--cl-radius-s);
-    color: var(--cl-color-fg-muted);
-    font: var(--cl-type-small);
-    text-decoration: none;
-  }
-
-  .tab[aria-current="page"] {
-    color: var(--cl-color-accent-fg);
-    text-decoration: underline;
   }
 
   .who {
@@ -620,9 +590,9 @@
     color: var(--cl-color-fg-muted);
   }
 
-  /* On a phone: a slim bar over the page (the brand, the avatar, and the current domain's tabs in a
-     row that scrolls sideways), and the tab bar at the foot; the domains are there, not here. The
-     layout keeps the page's foot clear of the tab bar at the same width. */
+  /* On a phone: a slim bar over the page (the brand and the avatar), and the tab bar at the foot; the
+     domains are there, not here, and a domain's tabs are in the page's own header. The layout keeps
+     the page's foot clear of the tab bar at the same width. */
   @media (width <= 80ch) {
     .shell {
       position: static;
@@ -642,20 +612,6 @@
     .who {
       margin-block-start: 0;
       margin-inline-start: auto;
-    }
-
-    .tabs {
-      flex: 1 1 100%;
-      flex-wrap: nowrap;
-      order: 1;
-      overflow-x: auto;
-      padding-inline-start: 0;
-      scrollbar-width: none;
-    }
-
-    .tab {
-      flex: none;
-      padding-inline: var(--cl-space-s);
     }
 
     .bar {

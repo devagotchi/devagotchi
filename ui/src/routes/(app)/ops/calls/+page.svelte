@@ -7,8 +7,10 @@
   import { opsDevStatsGet, opsDevStatsSet, opsDiagnosticsExport, opsTokensGet } from "../../../../api/generated/ops.ts";
   import CallsView, { type CallsState } from "./CallsView.svelte";
   import { content } from "./content.ts";
+  import { pageNav } from "../../../page-nav.ts";
 
   let view = $state<CallsState>({ kind: "loading" });
+  const nav = pageNav();
 
   const asApiError = (error: unknown) =>
     error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0);
@@ -81,4 +83,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<CallsView {view} ontoggle={toggle} onexport={exportBundle} onsave={save} onshare={share} onretry={load} onnext={next} />
+<CallsView {view} nav={nav()} ontoggle={toggle} onexport={exportBundle} onsave={save} onshare={share} onretry={load} onnext={next} />

@@ -12,8 +12,9 @@ const plural = (value: number, one: string, many: string) => (value === 1 ? `1 $
 
 export const content = {
   title: "What your AI calls cost",
-  intro:
-    "Every call an AI app made as you through this hub, measured as it was sent: bytes, time and tokens. Text tokens are estimated at about four characters a token; image tokens are exact.",
+  lead: "Every call your AI apps made, and what it cost.",
+  how: "How this works",
+  help: "Every call an AI app made as you through this hub, measured as it was sent: bytes, time and tokens. Text tokens are estimated at about four characters a token; image tokens are exact.",
   loading: "Measuring your calls…",
   reloading: "Measuring again…",
   window: {

@@ -9,6 +9,13 @@ import type { AddressKind, OfferState, RecordPurpose, RecordState } from "../../
 
 export const content = {
   title: "Your address",
+  summary: "The addresses that reach your space.",
+  how: "How this works",
+  help: [
+    "Each address reaches your space: give one to your AI app, and it connects there.",
+    "A username is one name across every address here: once it is yours, nobody else can have it.",
+    "Your own domain, like example.com or hub.example.com, takes people straight to your space and its sign-in. It needs two records at your domain's DNS provider; some providers want only the part of the name before your domain.",
+  ],
   loading: "Reading your addresses…",
   retry: "Try again",
   goNext: "Go there",
@@ -18,7 +25,7 @@ export const content = {
   copyFailed: "Copy it by hand; the text is selected",
   connect: {
     title: "Where your AI apps connect",
-    intro: "Give your AI app one of these addresses. Each one reaches your space.",
+    intro: "Give your AI app one of these addresses.",
   },
   kinds: {
     hub: "This hub's address",
@@ -28,8 +35,7 @@ export const content = {
   } satisfies Record<AddressKind, string>,
   username: {
     title: "A username",
-    intro:
-      "Choose a username and your space has an address of your own. A username is one name across every address here: once it is yours, nobody else can have it.",
+    intro: "An address of your own, that nobody else can have.",
     label: "Username",
     hint: "Lowercase letters, digits and hyphens, 3 to 63 of them.",
     suffix: "At",
@@ -39,8 +45,7 @@ export const content = {
   },
   domains: {
     title: "Your own domain",
-    intro:
-      "Use a domain you own, like example.com or hub.example.com. Opening it takes people straight to your space and its sign-in.",
+    intro: "Use a domain you own, like example.com.",
     paid: "Your own domain comes with a paid plan.",
     full: (limit: number) =>
       limit === 1 ? "Your plan holds one domain, and it is in use." : `Your plan holds ${limit} domains, and they are in use.`,
@@ -55,10 +60,9 @@ export const content = {
     waiting: "Waiting for its records",
     liveNote: (domain: string) => `${domain} opens your space. Its certificate is made on its first visit.`,
     step1: "1. Add these records at your domain's DNS provider",
-    step1Intro:
-      "Where you bought the domain, or where its DNS is kept, add each record exactly as shown. Some providers want only the part of the name before your domain.",
+    step1Intro: "Where your domain's DNS is kept, add each record exactly as shown.",
     step2: "2. Check them",
-    step2Intro: "When both are right, your domain goes live. A new record can take a few minutes to show.",
+    step2Intro: "When both are right, your domain goes live, in a few minutes.",
     check: "Check now",
     checkedAt: (when: string) => `Last checked ${when}.`,
     setTitle: "Or let your DNS connection set them",

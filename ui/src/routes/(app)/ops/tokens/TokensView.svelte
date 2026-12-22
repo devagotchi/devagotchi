@@ -12,6 +12,8 @@
   import Table from "#coldlight/primitives/Table/Table.svelte";
   import { content } from "./content.ts";
   import { hopWords, ms, took } from "../hops.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   export type CallState =
     | { kind: "loading"; seq: number }
@@ -24,6 +26,8 @@
     | { kind: "shown"; tokens: TokensAnswer; lists: ToolListsAnswer; reloading?: boolean; call?: CallState };
 
   interface Props {
+    /** The domain's pages, as tabs. */
+    nav?: PageNav;
     view: TokensState;
     /** Sums the calls again over another of the windows the hub offers. */
     onwindow?: (hours: number) => void;
@@ -37,7 +41,7 @@
     onnext?: (path: string) => void;
   }
 
-  let { view, onwindow, onopen, onclose, onretry, onnext }: Props = $props();
+  let { view, nav, onwindow, onopen, onclose, onretry, onnext }: Props = $props();
 
   const tokensOf = (cost: Cost) => cost.text_tokens + cost.visual_tokens;
 
@@ -67,9 +71,11 @@
   </div>
 {/snippet}
 
-<section class="tokens">
-  <h1 class="title">{content.title}</h1>
-  <p class="intro">{content.intro}</p>
+{#snippet help()}
+  <p class="intro">{content.help}</p>
+{/snippet}
+
+<PageShell title={content.title} summary={content.lead} {nav} helpLabel={content.how} {help} width="reading">
 
   {#if view.kind === "loading"}
     <p class="note" role="status">{content.loading}</p>
@@ -287,22 +293,9 @@
       </Card>
     {/if}
   {/if}
-</section>
+</PageShell>
 
 <style>
-  .tokens {
-    display: grid;
-    gap: var(--cl-space-m);
-    max-inline-size: var(--cl-size-measure);
-    margin-inline: auto;
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
   .subtitle {
     margin: 0;
     font: var(--cl-type-title);

@@ -6,6 +6,7 @@
   import { content } from "./content.ts";
   import ProjectsView from "./ProjectsView.svelte";
   import type { ProjectsState } from "./state.ts";
+  import { pageNav } from "../../page-nav.ts";
 
   /** How often the boards are read again while the page is shown. */
   const EVERY_MS = 5_000;
@@ -13,6 +14,7 @@
   const TICK_MS = 1_000;
 
   let view = $state<ProjectsState>({ kind: "loading" });
+  const nav = pageNav();
   /** The hub's clock minus this browser's, from the last answer. */
   let skew = 0;
   let now = $state(Date.now());
@@ -59,4 +61,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<ProjectsView {view} {now} onretry={retry} onpage={page} />
+<ProjectsView {view} nav={nav()} {now} onretry={retry} onpage={page} />

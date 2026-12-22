@@ -24,8 +24,10 @@ function ago(rfc3339: string, now: number): string {
 
 export const content = {
   title: "Home",
-  welcome: (name: string | null) => (name ? `Welcome back, ${name}` : "Welcome to Devagotchi"),
-  intro: "Your AI works on your own machines through this hub. Here is what it is doing.",
+  welcome: (name: string | null) => (name ? `Welcome back, ${name}` : "Welcome"),
+  summary: "Here is what your AI is doing.",
+  how: "How this works",
+  help: "Your AI works on your own machines through this hub. Each call it makes shows here as it happens, with how long it took and whether it worked; this page reads the hub again every few seconds while it is open.",
   loading: "Reading your hub…",
   refusedTitle: "Your hub could not be read",
   retry: "Try again",
@@ -35,37 +37,37 @@ export const content = {
   ago,
   start: {
     title: "Get started",
-    description: "A few steps, and your AI runs commands, edits files and searches on your machines, and tells you when it needs you.",
+    description: "A few steps, and your AI works on your machines.",
     progress: (done: number, of: number) => `${done} of ${of} done`,
     done: "Done",
     steps: {
       connect: {
         title: "Connect your AI",
-        body: "Claude, ChatGPT, Codex, Cursor or VS Code: pick yours and follow two or three steps.",
+        body: "Claude, ChatGPT, Codex, Cursor or VS Code.",
         action: "Connect your AI",
       },
       machine: {
         title: "Add a machine",
-        body: "Your PC, a server or a VPS: one line on it, and your AI can work there.",
+        body: "Your PC, a server or a VPS.",
         action: "Add a machine",
       },
       run: {
         title: "Run your first command",
-        body: "Ask your AI to do something on your machine. These are good first asks.",
+        body: "Ask your AI to do something on your machine.",
         action: "See what to ask",
       },
       phone: {
         title: "Get told on your phone",
-        body: "Turn on notifications, and your AI can ask for an approval while you are away and keep working once you answer.",
+        body: "Approve what your AI asks while you are away.",
         action: "Turn on notifications",
       },
       service: {
         title: "Connect a service (optional)",
-        body: "Email, payments, GitHub: your AI calls them through the hub and never sees the keys.",
+        body: "Email, payments, GitHub, without your AI seeing the keys.",
         action: "Connect a service",
       },
     },
-    allDone: "You are set up. Everything your AI does shows up below, as it happens.",
+    allDone: "You are set up.",
   },
   stats: {
     machines: "Machines online",
@@ -90,7 +92,7 @@ export const content = {
     you: "You",
     signedIn: "Signed in",
     connected: "Connected",
-    hub: "Devagotchi",
+    hub: "Your hub",
     summary: (apps: number, machines: number, online: number) =>
       apps === 0 && machines === 0
         ? "You and your hub: connect an AI app and add a machine to fill this in."

@@ -3,15 +3,17 @@
   import { ArrowRight } from "@lucide/svelte";
   import type { PushOptInOutcome } from "#coldlight/patterns/PushOptIn/PushOptIn.variants.ts";
   import PushOptIn from "#coldlight/patterns/PushOptIn/PushOptIn.svelte";
-  import Visual from "#coldlight/blocks/Visual/Visual.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
-  import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import { content as t } from "./content.ts";
   import type { NotifyState } from "./state.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   interface Props {
+    /** The domain's pages, as tabs. */
+    nav?: PageNav;
     view: NotifyState;
     busy?: boolean;
     testing?: boolean;
@@ -23,19 +25,14 @@
     onpage?: (path: string) => void;
   }
 
-  let { view, busy = false, testing = false, outcome, onchange, ontest, onretry, onpage }: Props = $props();
+  let { view, nav, busy = false, testing = false, outcome, onchange, ontest, onretry, onpage }: Props = $props();
 </script>
 
-<main class="notify">
-  <Reveal>
-    <header class="head">
-      <Visual kind="phone" size="medium" />
-      <div class="words">
-        <h1>{t.title}</h1>
-        <p class="intro">{t.intro}</p>
-      </div>
-    </header>
-  </Reveal>
+{#snippet help()}
+  <p class="intro">{t.help}</p>
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} helpLabel={t.how} {help} width="reading">
   {#if view.kind === "loading"}
     <p class="intro" role="status">{t.loading}</p>
   {:else if view.kind === "refused"}
@@ -54,34 +51,9 @@
       <Button emphasis="quiet" interaction="go" icon={ArrowRight} iconAt="end" onclick={() => onpage?.("/approvals")}>{t.phone.approvals}</Button>
     {/snippet}
   </Card>
-</main>
+</PageShell>
 
 <style>
-  .notify {
-    display: grid;
-    gap: var(--cl-space-m);
-    max-inline-size: var(--cl-size-measure);
-    margin-inline: auto;
-    padding: var(--cl-space-l) var(--cl-space-s);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--cl-space-s);
-  }
-
-  .words {
-    display: grid;
-    gap: var(--cl-space-2xs);
-  }
-
-  h1 {
-    margin: 0;
-    font: var(--cl-type-title);
-  }
-
   .intro {
     margin: 0;
     color: var(--cl-color-fg-muted);

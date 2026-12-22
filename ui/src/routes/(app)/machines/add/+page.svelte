@@ -7,8 +7,10 @@
   import AddMachineView, { type AddState, type Adding } from "./AddMachineView.svelte";
   import { content, type System } from "./content.ts";
   import { pacing, slower } from "./pacing.ts";
+  import { pageNav } from "../../../page-nav.ts";
 
   let view = $state<AddState>({ kind: "choose" });
+  const nav = pageNav();
   let knowledge = $state(NO_KNOWLEDGE);
 
   onMount(() => {
@@ -107,4 +109,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<AddMachineView {view} {knowledge} onadd={add} onrestart={restart} onnext={next} />
+<AddMachineView {view} nav={nav()} {knowledge} onadd={add} onrestart={restart} onnext={next} />

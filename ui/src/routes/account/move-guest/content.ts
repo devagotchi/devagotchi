@@ -15,6 +15,9 @@ const kinds = {
 
 export const content = {
   title: "Move your guest account into yours",
+  summary: "Bring what the guest account holds into your account.",
+  how: "How this works",
+  help: "A guest account is the one an AI app made when it connected without signing in. Moving it brings its machines, connected AI apps and boards into your account, and closes it.",
   loading: "Reading what your guest account holds…",
   heading: (guest: string, into: string) => `Move ${guest} into ${into}`,
   moves: "What moves",

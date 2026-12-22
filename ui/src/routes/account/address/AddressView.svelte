@@ -10,6 +10,7 @@
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content } from "./content.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
 
   export type AddressState =
     | { kind: "loading" }
@@ -144,8 +145,11 @@
   </Card>
 {/snippet}
 
-<section class="address">
-  <h1 class="title">{content.title}</h1>
+{#snippet help()}
+  {#each content.help as line, index (index)}<p class="note">{line}</p>{/each}
+{/snippet}
+
+<PageShell title={content.title} summary={content.summary} helpLabel={content.how} {help} width="reading">
   {#if view.kind === "loading"}
     <p class="note" role="status">{content.loading}</p>
   {:else if view.kind === "refused"}
@@ -227,22 +231,9 @@
       {/each}
     {/if}
   {/if}
-</section>
+</PageShell>
 
 <style>
-  .address {
-    display: grid;
-    gap: var(--cl-space-s);
-    max-inline-size: var(--cl-size-measure);
-    margin-inline: auto;
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
   .addresses,
   .records {
     display: grid;

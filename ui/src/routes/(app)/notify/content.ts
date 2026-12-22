@@ -10,10 +10,10 @@ export const push: PushOptInWords = {
   label: "Notify this device",
   checking: "Checking this device…",
   hintOn: (phones) =>
-    `On: what waits for you, approvals and machines going offline arrive here, even with the app closed. ${devices(phones)} of yours ${phones === 1 ? "gets" : "get"} them.`,
+    `On. ${devices(phones)} of yours ${phones === 1 ? "gets" : "get"} them.`,
   hintOff: (phones) =>
     phones === 0
-      ? "Off: turn it on to hear when your AI waits on you, wherever you are."
+      ? "Off: turn it on to hear when your AI waits on you."
       : `Off here. ${devices(phones)} of yours ${phones === 1 ? "gets" : "get"} them.`,
   cannot: {
     hub: { title: "This hub sends no notifications", body: "Ask the hub's operator to set up push; until then, what waits for you is on Asks." },
@@ -36,7 +36,9 @@ export const push: PushOptInWords = {
 
 export const content = {
   title: "Notifications",
-  intro: "Be told when your AI needs you, so it keeps working while you are away.",
+  summary: "Be told when your AI needs you.",
+  how: "How this works",
+  help: "With notifications on, your AI keeps working while you are away: what waits for you, approvals and machines going offline reach this device, even with the app closed. A test approval runs nothing; answer it to see the way back.",
   loading: "Reading your notifications…",
   retry: "Try again",
   refusedTitle: "Your notifications could not be read",
@@ -62,7 +64,7 @@ export const content = {
   } as Record<string, string>,
   phone: {
     title: "On your phone",
-    body: "Add this hub to your Home Screen and it opens like an app: what waits for you, your machines and boards, swipes between them and a sheet to go anywhere.",
+    body: "Add it to your Home Screen to open it like an app.",
     app: "Open the phone app",
     approvals: "Approvals and standing rules",
   },

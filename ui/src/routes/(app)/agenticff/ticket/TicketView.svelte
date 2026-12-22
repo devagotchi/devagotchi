@@ -99,7 +99,7 @@
   const linkKind = (link: TicketLink, plain: string) => (link.kind === plain ? undefined : (t.links.kinds[link.kind] ?? t.spoken(link.kind)));
 </script>
 
-<main class="ticket">
+<div class="ticket">
   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own board page, its project in the query -->
   <a class="back" href={back}><Icon of={ArrowLeft} />{t.back}</a>
 
@@ -340,7 +340,7 @@
       </List>
     </Disclosure>
   {/if}
-</main>
+</div>
 
 <style>
   .ticket {

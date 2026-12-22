@@ -5,8 +5,10 @@
   import { opsCallGet, opsTokensGet, opsToolListsGet } from "../../../../api/generated/ops.ts";
   import TokensView, { type TokensState } from "./TokensView.svelte";
   import { content } from "./content.ts";
+  import { pageNav } from "../../../page-nav.ts";
 
   let view = $state<TokensState>({ kind: "loading" });
+  const nav = pageNav();
 
   const asApiError = (error: unknown) =>
     error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0);
@@ -52,6 +54,7 @@
 
 <TokensView
   {view}
+  nav={nav()}
   onwindow={(hours) => load(hours)}
   onopen={open}
   onclose={close}

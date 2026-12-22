@@ -53,7 +53,7 @@
   }
 </script>
 
-<main class="welcome">
+<div class="welcome">
   <Reveal>
     <header class="head">
       <Visual kind="person" size="large" />
@@ -108,7 +108,7 @@
       </Card>
     </Reveal>
   {/if}
-</main>
+</div>
 
 <style>
   .welcome {

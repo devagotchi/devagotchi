@@ -9,8 +9,9 @@ const n = (value: number) => number.format(value);
 
 export const content = {
   title: "Your calls, hop by hop",
-  intro:
-    "Which build this hub runs, and where the time of each AI call went: the hub, the machine's link, the broker. Switch dev stats on to log your calls in detail everywhere they pass, then export one file an AI can read.",
+  summary: "Where the time of each AI call went.",
+  how: "How this works",
+  help: "Which build this hub runs, and where the time of each AI call went: the hub, the machine's link, the broker. Switch dev stats on to log your calls in detail everywhere they pass, then export one file an AI can read.",
   loading: "Reading your calls…",
   number: n,
   about: {

@@ -22,7 +22,7 @@
   let { view, busy = false, error, oncode, onpage }: Props = $props();
 </script>
 
-<main class="asks">
+<div class="asks">
   <Reveal>
     <header class="head">
       <Visual kind="phone" size="medium" />
@@ -59,7 +59,7 @@
       <AsksList asks={view.answer.asks} {busy} {error} {oncode} />
     {/if}
   {/if}
-</main>
+</div>
 
 <style>
   .asks {

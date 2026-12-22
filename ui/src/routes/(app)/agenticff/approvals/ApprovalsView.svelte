@@ -61,7 +61,7 @@
   });
 </script>
 
-<main class="approvals">
+<div class="approvals">
   <Reveal>
     <header class="head">
       <Visual kind="ai" size="medium" />
@@ -160,7 +160,7 @@
 
     <AheadOfTime {boards} now={view.answer.server_now} {stopping} {outcome} {onstop} />
   {/if}
-</main>
+</div>
 
 <style>
   .approvals {

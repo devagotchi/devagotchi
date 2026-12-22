@@ -13,9 +13,13 @@
   import type { AgentAtWork, BoardSummary } from "../../../api/generated/agenticff.ts";
   import { content as t } from "./content.ts";
   import { agentsOf, freshnessOf, waitingOf, type ProjectsState } from "./state.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   interface Props {
     view: ProjectsState;
+    /** The domain's pages, as tabs. */
+    nav?: PageNav;
     /** Now on the hub's clock, in ms: every "ago" is counted from it. */
     now: number;
     /** Reads the hub again after a refusal. */
@@ -24,7 +28,7 @@
     onpage?: (path: string) => void;
   }
 
-  let { view, now, onretry, onpage }: Props = $props();
+  let { view, nav, now, onretry, onpage }: Props = $props();
 
   const answer = $derived(view.kind === "shown" ? view.answer : undefined);
   const waiting = $derived(answer ? waitingOf(answer) : 0);
@@ -46,18 +50,23 @@
   ];
 </script>
 
-<main class="projects">
-  <Reveal>
-    <header class="head">
-      <div class="words">
-        <h1>{t.title}</h1>
-        <p class="muted">{t.intro}</p>
-      </div>
-      {#if answer}
-        <span title={t.updated(t.ago(answer.server_now, now))}><Pulse label={t.live} /></span>
-      {/if}
-    </header>
-  </Reveal>
+{#snippet status()}
+  {#if answer}
+    <span title={t.updated(t.ago(answer.server_now, now))}><Pulse label={t.live} /></span>
+  {/if}
+{/snippet}
+
+{#snippet action()}
+  {#if answer && answer.boards.length > 0}
+    <Button emphasis="outline" icon={Plus} onclick={() => onpage?.(t.paths.newProject)}>{t.empty.action}</Button>
+  {/if}
+{/snippet}
+
+{#snippet help()}
+  <p class="muted">{t.help}</p>
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} {status} {action} helpLabel={t.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
@@ -170,35 +179,9 @@
       </section>
     </Reveal>
   {/if}
-</main>
+</PageShell>
 
 <style>
-  .projects {
-    display: grid;
-    gap: var(--cl-space-m);
-    max-inline-size: calc(var(--cl-size-measure) * 2);
-    margin-inline: auto;
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cl-space-s);
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-
-  .words {
-    display: grid;
-    gap: var(--cl-space-2xs);
-  }
-
-  h1 {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
   h2 {
     margin: 0;
     font: var(--cl-type-title);

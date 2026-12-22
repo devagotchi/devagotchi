@@ -8,8 +8,10 @@
   import { content } from "./content.ts";
   import NotifyView from "./NotifyView.svelte";
   import { deviceOf, type NotifyState } from "./state.ts";
+  import { pageNav } from "../../page-nav.ts";
 
   let view = $state<NotifyState>({ kind: "loading" });
+  const nav = pageNav();
   let busy = $state(false);
   let testing = $state(false);
   let outcome = $state<PushOptInOutcome | undefined>();
@@ -93,4 +95,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<NotifyView {view} {busy} {testing} {outcome} onchange={change} ontest={test} onretry={retry} onpage={page} />
+<NotifyView {view} nav={nav()} {busy} {testing} {outcome} onchange={change} ontest={test} onretry={retry} onpage={page} />

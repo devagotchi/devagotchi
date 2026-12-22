@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SessionAnswer } from "../../api/generated/identity.ts";
-import { barOf, BAR, currentOf, find, nav, neighbourOf, placesOf, type NavDomain } from "./shell.ts";
+import { barOf, BAR, currentOf, find, nav, navOf, neighbourOf, placesOf, shownTo, type NavDomain } from "./shell.ts";
 
 const domain = (folder: string, label: string, tabs: string[] = []): NavDomain => ({
   folder,
@@ -84,5 +84,26 @@ describe("the Go-to sheet's places", () => {
     expect(find(places, "ops calls").map((place) => place.label)).toEqual(["Calls"]);
     expect(find(places, "prójects").map((place) => place.label)).toEqual(["Projects"]);
     expect(find(places, "zebra")).toEqual([]);
+  });
+});
+
+describe("a page's tabs (navOf)", () => {
+  it("are its domain's tabs, each its own address, the page shown current", () => {
+    const tabs = navOf(shown, "/ops/calls");
+    expect(tabs?.section).toBe("Ops");
+    expect(tabs?.label).toBe(nav.tabs("Ops"));
+    expect(tabs?.tabs.map((tab) => tab.href)).toEqual(["/ops/tokens", "/ops/calls"]);
+    expect(tabs?.tabs.filter((tab) => tab.current).map((tab) => tab.id)).toEqual(["calls"]);
+  });
+
+  it("name the domain of a page with no tabs, and are none outside a domain", () => {
+    expect(navOf(shown, "/home")).toEqual({ section: "Home", label: nav.tabs("Home"), tabs: [] });
+    expect(navOf(shown, "/account")).toBeUndefined();
+  });
+
+  it("are none for a domain the person may not see", () => {
+    const staffOnly = { ...domain("tenancy", "Customers", ["customers", "staff"]), audience: "staff" as const };
+    expect(navOf(shownTo([...shown, staffOnly], customer), "/tenancy/staff")).toBeUndefined();
+    expect(navOf(shownTo([...shown, staffOnly], { ...customer, staff: true }), "/tenancy/staff")?.tabs).toHaveLength(2);
   });
 });

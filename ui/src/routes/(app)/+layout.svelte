@@ -1,4 +1,4 @@
-<!-- The app's pages: the navigation built from the domains' meta.ts (ui.md U3) with who is signed in (a side menu on a computer; on a phone a tab bar at the foot, the Go-to sheet and swipes between the tabs, which move this page), each page, the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
+<!-- The app's pages: the navigation built from the domains' meta.ts (ui.md U3) with who is signed in (a side menu on a computer; on a phone a tab bar at the foot, the Go-to sheet and swipes between the tabs, which move this page), each page with its domain's tabs in its own header (page-nav.ts), the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
@@ -7,7 +7,8 @@
   import { identitySessionGet, type SessionAnswer } from "../../api/generated/identity.ts";
   import AppNav from "./AppNav.svelte";
   import type { DomainMeta } from "./domain.ts";
-  import { domainsOf } from "./shell.ts";
+  import { domainsOf, navOf, shownTo } from "./shell.ts";
+  import { givePageNav } from "../page-nav.ts";
   import type { CallSummary, DevStats } from "../../api/generated/ops.ts";
   import { opsDevStatsGet, opsTokensGet } from "../../api/generated/ops.ts";
   import DevStatsDrawer from "./ops/calls/DevStatsDrawer.svelte";
@@ -19,6 +20,8 @@
   let area = $state<HTMLElement | undefined>();
 
   const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
+  // Each page's header shows its domain's tabs: only the domains this person may see give any.
+  givePageNav(() => navOf(shownTo(domains, session), page.url.pathname.replace(/\/$/, "")));
 
   onMount(() => {
     const failed = (event: ErrorEvent) => remember({ kind: "error", message: event.message });
@@ -45,9 +48,9 @@
 
 <div class="app">
   <AppNav {domains} {session} path={page.url.pathname} page={area} />
-  <div class="page" bind:this={area}>
+  <main class="page" bind:this={area}>
     {@render children()}
-  </div>
+  </main>
 </div>
 {#if drawer}<DevStatsDrawer stats={drawer.stats} calls={drawer.calls} />{/if}
 

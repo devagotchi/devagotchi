@@ -26,7 +26,9 @@ const query = (fields: Record<string, string | undefined>) =>
 
 export const content = {
   title: "Projects",
-  intro: "Your boards, the agents working on them, and what waits for you.",
+  summary: "Your boards, the agents on them, and what waits for you.",
+  how: "How this works",
+  help: "A board holds a project's tickets: what to build or fix, who is working on each, and what waits for you. Agents take their work from its board and send a heartbeat while they work; one that stops answering gives its ticket back.",
   loading: "Reading your boards…",
   refusedTitle: "Your boards could not be read",
   retry: "Try again",
@@ -39,9 +41,9 @@ export const content = {
   ticketId: (id: string) => `#${id}`,
   waiting: {
     title: (n: number) => (n === 1 ? "1 approval waits for you" : `${n} approvals wait for you`),
-    body: "Your agents stopped before a step only you can allow. They carry on once you answer.",
+    body: "Your agents carry on once you answer.",
     action: "Review approvals",
-    none: "Nothing waits for you. When an agent needs your yes, it shows here first.",
+    none: "Nothing waits for you.",
   },
   agents: {
     title: "Agents at work",
@@ -51,7 +53,7 @@ export const content = {
     silent: "no heartbeat yet",
     lapsed: (when: string | undefined) =>
       when ? `stopped answering ${when}; its ticket goes back to ready` : "stopped answering; its ticket goes back to ready",
-    empty: "No agent is working right now. When one picks up a ticket, it shows here with how recently it was heard from.",
+    empty: "No agent is working right now.",
   },
   boards: {
     title: "Boards",
@@ -67,7 +69,7 @@ export const content = {
   },
   empty: {
     title: "No boards yet",
-    body: "A board holds a project's tickets: what to build or fix, who is working on each, and what waits for you. Start a project, and your agents take their work from its board.",
+    body: "Start a project, and your agents take their work from its board.",
     action: "Start a project",
   },
   /** Titles over the hub's own message, by refusal code (agenticff_boards_list, and `call`'s own). */

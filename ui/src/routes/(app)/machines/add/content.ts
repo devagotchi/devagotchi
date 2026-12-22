@@ -11,7 +11,9 @@ export type System = "linux" | "windows" | "macos";
 
 export const content = {
   title: "Add a machine",
-  intro: "Connect one of your computers or servers to this hub, so your AI can work on it. It takes one line and a minute.",
+  summary: "One line on your computer, and your AI can work there.",
+  how: "How this works",
+  help: "Choose the machine's system and a name, and run the line it gives on that machine. The machine shows a code; you approve it here, and it joins your account. It takes about a minute.",
   choose: {
     systems: "Which system does it run?",
     name: "Its name",
@@ -37,7 +39,7 @@ export const content = {
   },
   code: {
     title: "Approve the code it shows",
-    body: "When the line runs, the machine prints a code of eight letters, like BCDF-GHJK. Open the approve page, check the code matches, and approve it. Only you, signed in here, can let it in.",
+    body: "The machine prints a code like BCDF-GHJK. Open the approve page, check it matches, and approve it.",
     open: "Open the approve page",
     none: "This line carries its own one-time code: the machine joins by itself.",
     expires: (at: string) => `The line works until ${at}.`,
