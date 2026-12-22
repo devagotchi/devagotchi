@@ -62,7 +62,7 @@
     {planName(row.plan)}
   {:else if key === "actions" && shown?.can_change}
     {@const busy = view.kind === "shown" && view.busy === row.tenant}
-    <Button tone="accent" emphasis="solid" aria-label={content.customers.letInLabel(row.tenant)} {busy} onclick={() => onadmit?.(row.tenant)}>
+    <Button tone="accent" emphasis="solid" aria-label={busy ? content.customers.lettingLabel(row.tenant) : content.customers.letInLabel(row.tenant)} {busy} onclick={() => onadmit?.(row.tenant)}>
       {busy ? content.customers.letting : content.customers.letIn}
     </Button>
   {/if}

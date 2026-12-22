@@ -28,6 +28,12 @@ describe("WaitingView", () => {
     expect(onadmit).toHaveBeenCalledWith(waiting.tenant);
   });
 
+  it("names a button by the words it shows, while it works too (WCAG 2.5.3)", () => {
+    render(WaitingView, { view: { kind: "shown", console, busy: waiting.tenant } });
+    const button = screen.getByRole("button", { name: content.customers.lettingLabel(waiting.tenant) });
+    expect(button.getAttribute("aria-label")?.startsWith(button.textContent?.trim() ?? "-")).toBe(true);
+  });
+
   it("sets who gets in, the rule in force pressed", async () => {
     const onsignup = vi.fn();
     render(WaitingView, { view: { kind: "shown", console }, onsignup });

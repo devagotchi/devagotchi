@@ -228,6 +228,7 @@ export const content = {
     /** A button's name starts with its visible words (WCAG 2.5.3), then says whom it is for. */
     letInLabel: (tenant: string) => `Let in ${tenant}`,
     letting: "Letting in…",
+    lettingLabel: (tenant: string) => `Letting in… ${tenant}`,
     change: "Change plan",
     changeLabel: (tenant: string) => `Change plan of ${tenant}`,
     empty: {

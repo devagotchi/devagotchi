@@ -150,6 +150,31 @@ truly manage my signups my customers their instances grainular control for staff
 | Settings | Service; Sign-in (a page per method); Email (a page per provider); Domains and addresses; Providers (a page per provider); Branding; Legal pages; Notifications; Security (passkeys for staff, session lengths); Backups |
 | Audit | every change: who, what, when; filter, export |
 
+### Built so far: the sections, their pages as tabs, every page one shape (2026-12-21)
+
+The operator, 2026-12-21: "no properly organized grouped UI and tab routing just a fucking
+spaghetti text project". Branch `ui-structure`, not pushed.
+
+- **Every page the same shape** (ColdLight `PageShell`): the page's name, one plain line of what
+  it is for, its status or key figure and its one main action; the section's pages as link tabs
+  under them (`Tabs` kind `links`: each tab its own address, the current one marked
+  `aria-current="page"`); how it works folded under "How this works"; then the page.
+- **Cloud Admin's rail lists the sections; their pages are the tabs**, from each `meta.ts`, only
+  those the person's permissions open (`section.ts` `navAt`). Overview: Summary, Setup. Sign-ups:
+  Waiting list (new: the waiting people and who gets in, moved off Customers). Customers: Accounts,
+  Staff. Revenue: Plans & prices. Activity (the `insights` folder): Visitors and sign-ups.
+  Settings: Service, Providers, Domain, Updates, then Sign-in, Email, Measurements and All hub
+  settings on `/admin` until they move. Instances, Installs, Growth and Audit from the table above
+  have no page yet, so no section (C1).
+- **The app's pages** (Home, Projects, Machines › Add, Notifications, Ops › Tokens and Calls, Your
+  address, Move a guest account) in the same shell; a domain's tabs moved from the side menu into
+  the page's header; the phone's bottom tab bar unchanged.
+- Visible words above the fold at 1280 px, menus included: Overview 149 → 66, Service settings
+  205 → 63, Plans 108 → 60, Providers 139 → 91, Domain 127 → 80; the rest in the delivery report.
+  Checked: axe-core on every changed story (257), light and dark, at 390 and 1280 px: 1,028 runs,
+  no violation; no sideways scroll at 390 px on any page shown. Not yet: Instances, Installs,
+  Growth, Audit; Staff as its own section; the rail's surface still ends with the page's content.
+
 ### Every resource and its six operations, as the code stands (2026-12-19)
 
 Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenancy_usage_get`,

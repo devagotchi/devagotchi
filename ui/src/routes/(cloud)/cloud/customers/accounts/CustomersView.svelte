@@ -107,7 +107,7 @@
   {:else if key === "actions" && shown?.can_change}
     <span class="actions">
       {#if row.waiting}
-        <Button tone="accent" emphasis="solid" aria-label={t.letInLabel(row.tenant)} busy={view.kind === "shown" && view.busy === row.tenant} onclick={() => onadmit?.(row.tenant)}>
+        <Button tone="accent" emphasis="solid" aria-label={view.kind === "shown" && view.busy === row.tenant ? t.lettingLabel(row.tenant) : t.letInLabel(row.tenant)} busy={view.kind === "shown" && view.busy === row.tenant} onclick={() => onadmit?.(row.tenant)}>
           {view.kind === "shown" && view.busy === row.tenant ? t.letting : t.letIn}
         </Button>
       {/if}
