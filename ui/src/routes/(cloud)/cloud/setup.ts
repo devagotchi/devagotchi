@@ -7,7 +7,7 @@ import type { ServiceAnswer } from "../../../api/generated/tenancy.ts";
 import { content } from "./content.ts";
 
 /** A guide the Setup page opens in a dialog: the exact steps, and the address or command to copy. */
-export type SetupGuide = "domain" | "mail" | "google" | "github" | "search";
+export type SetupGuide = "mail" | "google" | "github" | "search";
 
 export interface SetupStep {
   id: keyof typeof content.setup.items;
@@ -27,7 +27,7 @@ export function setupSteps(service: ServiceAnswer, dns: DnsAnswer | undefined, b
   return [
     { id: "ownership", ready: true, go: { page: content.paths.staff } },
     // Its own hosts come from the installer (the guide); once it has them, the DNS screen keeps their records.
-    { id: "domain", ready: service.hosts && dnsRight(dns), go: service.hosts ? { page: content.paths.dns } : { guide: "domain" } },
+    { id: "domain", ready: service.hosts && dnsRight(dns), go: { page: content.paths.domains } },
     { id: "mail", ready: service.mail, go: { guide: "mail" } },
     { id: "google", ready: offered("google"), go: { guide: "google" } },
     { id: "github", ready: offered("github"), go: { guide: "github" } },

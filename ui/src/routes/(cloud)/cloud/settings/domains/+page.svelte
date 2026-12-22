@@ -7,8 +7,10 @@
   import { domains as t } from "./content.ts";
   import DomainsView from "./DomainsView.svelte";
   import type { DomainsScreenState } from "./state.ts";
+  import { pageNav } from "../../../../page-nav.ts";
 
   let view = $state<DomainsScreenState>({ kind: "loading" });
+  const nav = pageNav();
 
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
 
@@ -49,6 +51,7 @@
 
 <DomainsView
   {view}
+  nav={nav()}
   onadd={(input) => void add(input)}
   oncheck={(name) => void check(name)}
   onremove={(name) => void remove(name)}

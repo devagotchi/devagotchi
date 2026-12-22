@@ -9,8 +9,17 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const domains = {
   title: "Domains",
-  intro:
-    "Every name this service answers to, and the server's own address. Each part answers under its path on every one of them: the site at /, the app at /app, sign-in at /auth, the AI address at /mcp, the API at /api and this panel at /ops. A name given a part opens that part at its root, and gets that part's visitors once its certificate checks out.",
+  summary: "Every name this service answers to, and the server's own address.",
+  /** The status: how many of the parts have a proven name of their own. */
+  status: (owned: number, of: number) =>
+    owned === 0 ? "Every part on every name" : `${owned} of ${of} ${plural(of, "part", "parts")} on a name of ${plural(owned, "its", "their")} own`,
+  /** How this works, folded away. */
+  help: [
+    "Each part answers under its path on every name here: the site at /, the app at /app, sign-in at /auth, the AI address at /mcp, the API at /api and this panel at /ops. A name given a part opens that part at its root.",
+    "A part's pages go to its own name only once that name is proven: its certificate is one browsers trust, and its DNS points here. Until then, and if it stops being so, the path on the name a person used serves it. The AI address and the API always answer where they are asked.",
+    "Each name keeps its own sessions: signing in on one does not sign you in on another. Passkeys work only on the service's own domain and the names under it; on the IP address and on other names, people sign in with a password.",
+    "The server's IP address answers over HTTPS with a short-lived certificate from Let's Encrypt when one could be had, else with the server's own, which browsers warn about.",
+  ],
   loading: "Reading the service's names…",
   paths: { here: "/cloud/settings/domains" },
 
@@ -76,16 +85,11 @@ export const domains = {
     nameHint: "Any name, any ending (example.sh, hub.example.com), or an IP address.",
     part: "What it opens at its root",
     partHint: "A part another name holds moves to this one.",
+    /** The page's main action, which opens the form. */
+    open: "Add a name",
     submit: "Add",
     adding: "Adding…",
-  },
-
-  notes: {
-    title: "Signing in on each name",
-    passkeys:
-      "Each name keeps its own sessions: signing in on one does not sign you in on another. Passkeys work only on the service's own domain and the names under it; on the IP address and on other names, people sign in with a password.",
-    address:
-      "The server's IP address answers over HTTPS with a short-lived certificate from Let's Encrypt when one could be had, else with the server's own, which browsers warn about.",
+    cancel: "Cancel",
   },
 
   removeConfirm: {

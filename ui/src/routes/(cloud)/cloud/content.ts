@@ -87,16 +87,6 @@ export const content = {
       consoleLink: "Open GitHub OAuth apps",
       settings: "Open sign-in settings",
     },
-    domain: {
-      title: "Set up your domain",
-      description: "Each part of the service on a name of your domain: the site search engines read, the app, sign-in and the address AIs connect to.",
-      steps: [
-        "At your DNS provider, point your domain and its www, app, auth, mcp and api names at this server (the same address the app's name points to).",
-        "On the server, run the installer again with your domain, as below. It gets every name its certificate and moves each part to its name.",
-        "Sign-in moves to auth: give Google and GitHub their new callback addresses (their guides here show them). AI apps reconnect once, at the mcp name.",
-      ],
-      command: "On the server",
-    },
     search: {
       title: "Set up search engines",
       description: "The site already gives search engines what they read; these steps tell them it is yours.",
@@ -312,6 +302,7 @@ export const content = {
     customers: "/cloud/customers/accounts",
     staff: "/cloud/customers/staff",
     dns: "/cloud/settings/dns",
+    domains: "/cloud/settings/domains",
     signups: "/cloud/signups/waiting",
     setup: "/cloud/overview/setup",
     plans: "/cloud/revenue/plans",

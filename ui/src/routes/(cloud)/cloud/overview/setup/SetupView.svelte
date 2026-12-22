@@ -1,4 +1,4 @@
-<!-- SetupView: Overview's Setup page, the service from its claim to customers starting for free, in order, as a checklist read from the engine (tenancy_service_get, and dns_get for the domain; the steps are setup.ts's): claimed, the domain (ready when the service has its own hosts and every one of them is right at its DNS provider), email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready, and a step still to do says what it is for; its button opens a guide (the exact steps, and the address or command to copy) or the page where it is done. -->
+<!-- SetupView: Overview's Setup page, the service from its claim to customers starting for free, in order, as a checklist read from the engine (tenancy_service_get, and dns_get for the domain; the steps are setup.ts's): claimed, the domain (ready when the service has its own hosts and every one of them is right at its DNS provider; its names are added on the Domains page, ADR 0011), email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready, and a step still to do says what it is for; its button opens a guide (the exact steps, and the address or command to copy) or the page where it is done. -->
 <script lang="ts">
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -32,21 +32,11 @@
   let googleOpen = $state(false);
   let githubOpen = $state(false);
   let mailOpen = $state(false);
-  let domainOpen = $state(false);
   let searchOpen = $state(false);
-
-  /** The installer's command for this server: its app's name, and the domain it is a name of. */
-  const command = $derived.by(() => {
-    if (!service) return "";
-    const app = new URL(service.public_url).hostname;
-    const domain = app.startsWith("app.") ? app.slice("app.".length) : app;
-    return `sudo ./install.sh --domain ${app} --hosts ${domain}`;
-  });
 
   const steps = $derived(view.kind === "shown" ? setupSteps(view.service, view.dns, billing) : []);
   const progress = $derived(setupProgress(steps));
   const guides: Record<SetupGuide, () => void> = {
-    domain: () => (domainOpen = true),
     mail: () => (mailOpen = true),
     google: () => (googleOpen = true),
     github: () => (githubOpen = true),
@@ -137,19 +127,6 @@
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
     <a class="external" href="https://github.com/settings/developers" target="_blank" rel="noopener noreferrer">{t.github.consoleLink}</a>
     <Button tone="accent" onclick={() => onnext?.("/admin#sign-in")}>{t.github.settings}</Button>
-  {/snippet}
-</Dialog>
-
-<Dialog bind:open={domainOpen} title={t.domain.title} description={t.domain.description} closeLabel={t.close}>
-  <ol class="guide">
-    {#each t.domain.steps as line, index (index)}
-      <li>{line}</li>
-    {/each}
-  </ol>
-  <p class="label">{t.domain.command}</p>
-  <Code code={command} {...copy} />
-  {#snippet actions()}
-    <Button emphasis="quiet" onclick={() => (domainOpen = false)}>{t.close}</Button>
   {/snippet}
 </Dialog>
 

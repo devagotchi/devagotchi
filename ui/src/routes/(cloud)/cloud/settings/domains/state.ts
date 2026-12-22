@@ -31,3 +31,6 @@ export const removable = (name: HostView) => name.source === "admin" && !name.he
 
 /** Whether a name holds a part and is proven, so that part's visitors are sent to it. */
 export const receives = (name: HostView) => name.part !== null && name.proven;
+
+/** How many parts have a proven name of their own. */
+export const provenParts = (answer: HostsAnswer) => answer.parts.filter((part) => part.name !== null && part.proven).length;

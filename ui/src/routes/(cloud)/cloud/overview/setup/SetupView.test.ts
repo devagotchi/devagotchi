@@ -80,16 +80,15 @@ describe("SetupView", () => {
     expect(within(guide).getByRole("link", { name: t.github.consoleLink }).getAttribute("href")).toBe("https://github.com/settings/developers");
   });
 
-  it("gives the installer's command for this server's domain until the service has its own hosts", async () => {
+  it("sends the domain's step to the Domains page, where a name of any ending is added, with no installer run", async () => {
     const onnext = vi.fn();
     render(SetupView, { view: { kind: "shown", service: freshService, dns: dnsRight }, onnext });
     expect(steps().find((step) => step.id === "domain")?.badge).toBe(t.todo);
     await userEvent.click(screen.getByRole("button", { name: t.items.domain.action }));
-    const guide = screen.getByRole("dialog", { name: t.domain.title });
-    expect(within(guide).getByText("sudo ./install.sh --domain app.example.com --hosts example.com")).toBeTruthy();
-    expect(onnext).not.toHaveBeenCalled();
+    expect(onnext).toHaveBeenCalledWith(content.paths.domains);
+    expect(content.paths.domains).toBe("/cloud/settings/domains");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
-
   it("counts the domain ready once every one of its addresses is right at the DNS provider, as the DNS screen reads them", () => {
     const domain = () => steps().find((step) => step.id === "domain")?.badge;
     const { unmount } = render(SetupView, { view: { kind: "shown", service: readyService, dns: dnsRight } });
@@ -106,12 +105,11 @@ describe("SetupView", () => {
     expect(domain()).toBe(t.todo);
   });
 
-  it("sends the domain's step to the DNS screen once the service has its own hosts", async () => {
+  it("sends the domain's step to the Domains page once the service has its own hosts too", async () => {
     const onnext = vi.fn();
     render(SetupView, { view: { kind: "shown", service: readyService, dns: dnsAppElsewhere }, onnext });
     await userEvent.click(screen.getByRole("button", { name: t.items.domain.action }));
-    expect(onnext).toHaveBeenCalledWith(content.paths.dns);
-    expect(content.paths.dns).toBe("/cloud/settings/dns");
+    expect(onnext).toHaveBeenCalledWith(content.paths.domains);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

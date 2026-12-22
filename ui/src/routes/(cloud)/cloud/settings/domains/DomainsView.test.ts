@@ -7,7 +7,7 @@ import { domains as t } from "./content.ts";
 import words from "./content.ts?raw";
 import DomainsView from "./DomainsView.svelte";
 import { IPV4, added, addressOnly, listed, staffSees } from "./fixtures.ts";
-import { addOf, removable } from "./state.ts";
+import { addOf, provenParts, removable } from "./state.ts";
 
 // jsdom has no showModal(): open and close only set the attribute, as the browser does.
 const native = { show: HTMLDialogElement.prototype.showModal, close: HTMLDialogElement.prototype.close };
@@ -66,15 +66,26 @@ describe("DomainsView", () => {
     expect(listed.names.filter(removable).map((each) => each.name)).toEqual(["whatever-it-becomes.sh"]);
   });
 
-  it("adds a name with any ending and the part it opens", async () => {
+  it("adds a name with any ending and the part it opens, from the page's main action", async () => {
     const onadd = vi.fn();
     render(DomainsView, { view: { kind: "shown", answer: listed }, onadd });
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(t.add.name), "  Panel.Example.SH ");
-    await user.selectOptions(screen.getByLabelText(t.add.part), "ops");
-    await user.click(screen.getByRole("button", { name: t.add.submit }));
+    await user.click(screen.getByRole("button", { name: t.add.open }));
+    const dialog = screen.getByRole("dialog", { name: t.add.title });
+    await user.type(within(dialog).getByLabelText(t.add.name), "  Panel.Example.SH ");
+    await user.selectOptions(within(dialog).getByLabelText(t.add.part), "ops");
+    await user.click(within(dialog).getByRole("button", { name: t.add.submit }));
     expect(onadd).toHaveBeenCalledWith({ name: "Panel.Example.SH", part: "ops" });
     expect(addOf("example.sh", "")).toEqual({ name: "example.sh", part: null });
+  });
+
+  it("says in its status how many parts have a proven name of their own", () => {
+    const { unmount } = render(DomainsView, { view: { kind: "shown", answer: listed } });
+    expect(screen.getByText(t.status(provenParts(listed), 6))).toBeTruthy();
+    expect(provenParts(listed)).toBe(5);
+    unmount();
+    render(DomainsView, { view: { kind: "shown", answer: addressOnly } });
+    expect(screen.getByText(t.status(0, 6))).toBeTruthy();
   });
 
   it("checks a name now, and removes one only once confirmed", async () => {
@@ -86,7 +97,7 @@ describe("DomainsView", () => {
     expect(oncheck).toHaveBeenCalledWith("ops.example.com");
     await user.click(within(row("whatever-it-becomes.sh")).getByRole("button", { name: t.list.remove }));
     expect(onremove).not.toHaveBeenCalled();
-    const dialog = screen.getByRole("dialog");
+    const dialog = screen.getByRole("dialog", { name: t.removeConfirm.title("whatever-it-becomes.sh") });
     expect(dialog.textContent).toContain(t.removeConfirm.title("whatever-it-becomes.sh"));
     await user.click(within(dialog).getByRole("button", { name: t.removeConfirm.confirm }));
     expect(onremove).toHaveBeenCalledWith("whatever-it-becomes.sh");
@@ -106,7 +117,7 @@ describe("DomainsView", () => {
   it("shows staff everything and lets them change nothing", () => {
     render(DomainsView, { view: { kind: "shown", answer: staffSees } });
     expect(screen.queryByRole("button", { name: t.list.check })).toBeNull();
-    expect(screen.queryByLabelText(t.add.name)).toBeNull();
+    expect(screen.queryByRole("button", { name: t.add.open })).toBeNull();
     expect(row("ops.example.com")).toBeTruthy();
   });
 
