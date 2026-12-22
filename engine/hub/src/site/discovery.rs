@@ -162,9 +162,15 @@ pub fn robots_txt(site: &Site, own: &str) -> String {
 }
 
 /// `/sitemap.xml`: the public pages at the site's own addresses (`site_base`), with the date
-/// each was last changed where it says. `landing`: whether this hub serves a landing page
-/// at `/` (one with no web sign-in sends `/` to its docs).
-pub fn sitemap_xml(site: &Site, public_url: &str, landing: bool) -> String {
+/// each was last changed where it says, then `more` (the content's sections and items, each with
+/// the day it last changed: `crate::content::web::feed::sitemap`). `landing`: whether this hub
+/// serves a landing page at `/` (one with no web sign-in sends `/` to its docs).
+pub fn sitemap_xml(
+    site: &Site,
+    public_url: &str,
+    landing: bool,
+    more: &[(String, String)],
+) -> String {
     let base = site_base(site, public_url);
     let hub = base.as_str();
     let mut out = String::from(
@@ -187,6 +193,13 @@ pub fn sitemap_xml(site: &Site, public_url: &str, landing: bool) -> String {
         ));
     }
     out.push_str(&format!("  <url><loc>{}/connect</loc></url>\n", xml(hub)));
+    for (loc, lastmod) in more {
+        out.push_str(&format!(
+            "  <url><loc>{}</loc><lastmod>{}</lastmod></url>\n",
+            xml(loc),
+            xml(lastmod)
+        ));
+    }
     out.push_str("</urlset>\n");
     out
 }

@@ -128,7 +128,7 @@ fn everything(site: &Site) -> Vec<(String, String)> {
     out.push(("robots.txt".into(), super::discovery::robots_txt(site, url)));
     out.push((
         "sitemap.xml".into(),
-        super::discovery::sitemap_xml(site, url, true),
+        super::discovery::sitemap_xml(site, url, true, &[]),
     ));
     for front in [
         Front::Unclaimed,

@@ -140,6 +140,20 @@ pub fn public(status: StatusCode, title: &str, body: &str, head: &str) -> Respon
     render(status, title, body, Kind::Plain, head)
 }
 
+/// A page of the site's content (`crate::content`): a plain public page that may show the site's
+/// pictures, and, when it plays a video, loads the hub's player script and the video, its own
+/// file (`file`) or YouTube's privacy-enhanced player on a press (`youtube`).
+pub fn content(
+    status: StatusCode,
+    title: &str,
+    body: &str,
+    head: &str,
+    youtube: bool,
+    file: bool,
+) -> Response {
+    render(status, title, body, Kind::Content { youtube, file }, head)
+}
+
 /// A page that is also the installable app and can turn on this phone's notifications: the
 /// manifest, the icon and the hub's scripts may load, from this origin only. It is drawn in
 /// the app's frame (`app_page`) on `tab`.

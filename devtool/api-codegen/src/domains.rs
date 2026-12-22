@@ -200,6 +200,18 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::DomainNamed>()
                 .register::<tenancy::DomainSet>())
         }
+        "content" => {
+            use devagotchi_hub::api::models::{content, content_editor};
+            Ok(Registry::default()
+                .register::<content::ContentAnswer>()
+                .register::<content::ContentSave>()
+                .register::<content::ContentPublish>()
+                .register::<content::ContentRef>()
+                .register::<content::ContentChanged>()
+                .register::<content_editor::ContentDraft>()
+                .register::<content_editor::ContentPreview>()
+                .register::<content_editor::VideoProps>())
+        }
         "events" => {
             use devagotchi_hub::api::models::events;
             Ok(Registry::default()

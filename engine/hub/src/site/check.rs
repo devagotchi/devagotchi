@@ -16,6 +16,7 @@ impl Site {
         self.messages.app.access.check()?;
         self.landing.check()?;
         self.check_assets()?;
+        crate::content::seed::service::check_site(self)?;
         self.info.landing.check(&self.landing)?;
         let mut errors = Vec::new();
         for front in [

@@ -53,7 +53,8 @@ it one step at a time; until a step lands, the code it covers stays where it is.
    with its domain's prefix: identity `auth_` `oauth_`; tenancy `tenancy_` `org_` `project_`;
    AgenticFF `board_`; environment catalogs `catalog_`; shared PostgreSQL request receipts `store_`; hub settings and secrets `hub_`; machines `machine_`; notify `push_`
    `mail_` `signal_`; ops `audit_` `analytics_`; connectors `connector_`; kernel (Devagotchi's
-   own AI: the lexicon) `kernel_`; input (what an AI asks its person for) `input_`; events `events_`; providers `providers_`; authz `authz_`; hosts `hosts_`. Postgres only: no SQLite twin (ADR 0001). A new domain adds
+   own AI: the lexicon) `kernel_`; input (what an AI asks its person for) `input_`; events `events_`; providers `providers_`; authz `authz_`; hosts `hosts_`; content (the site's posts, guides and help)
+   `content_`. Postgres only: no SQLite twin (ADR 0001). A new domain adds
    its prefix here and in the test.
 
 ## The table prefixes

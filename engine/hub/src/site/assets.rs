@@ -12,7 +12,7 @@ pub const MAX_TOTAL_BYTES: u64 = 64 * 1024 * 1024;
 /// The hub's own files under `/assets/`, which no site file may take the name of.
 const RESERVED: [&str; 3] = ["hub.css", "passkey.js", "push.js"];
 
-const TYPES: [(&str, &str); 9] = [
+const TYPES: [(&str, &str); 11] = [
     ("svg", "image/svg+xml"),
     ("png", "image/png"),
     ("jpg", "image/jpeg"),
@@ -22,6 +22,9 @@ const TYPES: [(&str, &str); 9] = [
     ("ico", "image/x-icon"),
     ("woff2", "font/woff2"),
     ("woff", "font/woff"),
+    // A video a post, a guide or a how-to plays (a Remotion render, `apps/turnkey-video`).
+    ("mp4", "video/mp4"),
+    ("webm", "video/webm"),
 ];
 
 /// Which of `assets/` the pages use (`site.json` `assets`). Each is optional.
@@ -55,6 +58,10 @@ pub struct AssetNames {
     /// The picture link previews and search results show (PNG, JPEG or WebP).
     #[serde(default)]
     pub preview: Option<String>,
+    /// More pictures and videos the site's posts, guides and help may show, besides those its
+    /// own content files name (`crate::content`): what Cloud Admin's picker offers.
+    #[serde(default)]
+    pub media: Vec<String>,
 }
 
 impl AssetNames {
@@ -72,6 +79,7 @@ impl AssetNames {
         .into_iter()
         .flatten()
         .chain(&self.app_icons)
+        .chain(&self.media)
     }
 }
 

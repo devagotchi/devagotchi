@@ -13,6 +13,13 @@ use crate::site::Site;
 #[derive(Clone, Copy)]
 pub(super) enum Kind {
     Plain,
+    /// A page of the site's content (`crate::content::web`): the site's pictures, and when it
+    /// plays a video the hub's player script with the video's file or YouTube's
+    /// privacy-enhanced player.
+    Content {
+        youtube: bool,
+        file: bool,
+    },
     /// The landing page: laid out wide as full-viewport pages under the fixed bar
     /// (`body.landing`, `landing.css`), with one script of the hub's own that moves its setup
     /// walkthrough along (`/assets/landing.js`).
@@ -60,6 +67,13 @@ pub(super) fn render(
     let site = site();
     let head = match kind {
         Kind::Plain => String::new(),
+        Kind::Content { youtube, file } => {
+            if youtube || file {
+                "<script src=\"/assets/content.js\" defer></script>".to_string()
+            } else {
+                String::new()
+            }
+        }
         Kind::Landing => format!(
             "{}{}",
             installable(&site),
@@ -153,7 +167,28 @@ pub(super) fn render(
 
 /// The page's Content-Security-Policy: what it needs, from this hub only.
 fn policy(kind: Kind, site: &Site) -> HeaderValue {
+    let content;
     let policy = match kind {
+        // The site's pictures; with a video, the player's script and the video: a file from this
+        // hub, or YouTube's privacy-enhanced player, framed only once pressed.
+        Kind::Content { youtube, file } => {
+            content = format!(
+                "default-src 'none'; style-src 'self'; img-src 'self';{}{}{} form-action 'self'; \
+frame-ancestors 'none'; base-uri 'none'",
+                if youtube || file {
+                    " script-src 'self';"
+                } else {
+                    ""
+                },
+                if file { " media-src 'self';" } else { "" },
+                if youtube {
+                    " frame-src https://www.youtube-nocookie.com;"
+                } else {
+                    ""
+                },
+            );
+            content.as_str()
+        }
         Kind::App { .. } | Kind::Workflow { .. } => {
             "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; \
 manifest-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"

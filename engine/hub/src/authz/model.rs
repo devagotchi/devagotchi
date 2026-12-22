@@ -32,6 +32,10 @@ pub enum Permission {
     /// built-in role, and not offered to a custom role until R5 builds what it opens.
     SupportActAs,
     SettingsManage,
+    /// See the site's posts, guides, videos, changelog and help, drafts included.
+    ContentRead,
+    /// Write, publish, schedule, unpublish and delete them (`crate::content`).
+    ContentManage,
 }
 
 /// Where a permission belongs, for a roles screen that groups them.
@@ -44,11 +48,13 @@ pub enum Area {
     Staff,
     Insights,
     Support,
+    /// The site's posts, guides, videos, changelog and help (`crate::content`).
+    Content,
 }
 
 impl Area {
     /// Every area, in the order a roles screen shows them.
-    pub const ALL: [Area; 7] = [
+    pub const ALL: [Area; 8] = [
         Area::Service,
         Area::Customers,
         Area::Billing,
@@ -56,6 +62,7 @@ impl Area {
         Area::Staff,
         Area::Insights,
         Area::Support,
+        Area::Content,
     ];
 
     pub fn id(self) -> &'static str {
@@ -67,6 +74,7 @@ impl Area {
             Area::Staff => "staff",
             Area::Insights => "insights",
             Area::Support => "support",
+            Area::Content => "content",
         }
     }
 
@@ -80,13 +88,14 @@ impl Area {
             Area::Staff => "Staff and roles",
             Area::Insights => "Measurements and audit",
             Area::Support => "Support",
+            Area::Content => "The site's content",
         }
     }
 }
 
 impl Permission {
     /// Every permission, in the order a roles screen lists them.
-    pub const ALL: [Permission; 17] = [
+    pub const ALL: [Permission; 19] = [
         Permission::ServiceRead,
         Permission::ServiceManage,
         Permission::SettingsManage,
@@ -104,6 +113,8 @@ impl Permission {
         Permission::AuditRead,
         Permission::SupportAccess,
         Permission::SupportActAs,
+        Permission::ContentRead,
+        Permission::ContentManage,
     ];
 
     /// Its name, `domain:action`, as Postgres and the API keep it (`[a-z-]` on each side, as
@@ -127,6 +138,8 @@ impl Permission {
             Permission::AuditRead => "audit:read",
             Permission::SupportAccess => "support:access",
             Permission::SupportActAs => "support:act-as",
+            Permission::ContentRead => "content:read",
+            Permission::ContentManage => "content:manage",
         }
     }
 
@@ -166,6 +179,12 @@ impl Permission {
             Permission::SupportActAs => {
                 "Act as a customer for a ticket and a reason, for a time, as they see."
             }
+            Permission::ContentRead => {
+                "See the site's posts, guides, help and videos, drafts included."
+            }
+            Permission::ContentManage => {
+                "Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos."
+            }
         }
     }
 
@@ -184,6 +203,7 @@ impl Permission {
             }
             Permission::InsightsRead | Permission::AuditRead => Area::Insights,
             Permission::SupportAccess | Permission::SupportActAs => Area::Support,
+            Permission::ContentRead | Permission::ContentManage => Area::Content,
         }
     }
 

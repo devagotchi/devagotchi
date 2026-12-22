@@ -30,7 +30,8 @@ use super::{Asset, SiteFile};
 /// The hub's base rules, after the tokens: `@layer base`.
 const BASE: &str = concat!(
     include_str!("../web/hub.css"),
-    include_str!("web/landing/landing.css")
+    include_str!("web/landing/landing.css"),
+    include_str!("../content/web/content.css")
 );
 
 #[derive(Debug, Clone, Deserialize)]

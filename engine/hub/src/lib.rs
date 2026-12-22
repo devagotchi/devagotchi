@@ -16,6 +16,7 @@ mod cli;
 mod client_catalog;
 mod config;
 mod connections;
+mod content;
 mod dns;
 mod events;
 pub mod extensions;

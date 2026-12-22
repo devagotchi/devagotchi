@@ -17,6 +17,9 @@
 //!   content/names.json     names nobody may take, words no name may hold (`identity::names`)
 //!   content/docs.md, privacy.md, terms.md, support.md   the public pages
 //!   content/llms.md        what an AI reads at /llms.txt (`discovery.rs`)
+//!   content/sections.json  the words of the blog, guides, videos, changelog and help pages
+//!   content/<section>/<slug>.md   the posts, guides, how-tos, videos, changelog entries and
+//!                          help articles the site ships (`crate::content::seed`)
 //!   assets/                logo, icon, diagram, preview, fonts (served from 'self')
 //! ```
 //!
@@ -104,7 +107,7 @@ pub const SITE_ENV: &str = "DEVAGOTCHI_SITE_DIR";
 pub const PAGES: [&str; 4] = ["docs", "privacy", "terms", "support"];
 
 /// The text files a site directory may hold, besides `assets/`.
-const TEXT_FILES: [&str; 12] = [
+const TEXT_FILES: [&str; 13] = [
     "site.json",
     "tokens.json",
     "content/landing.json",
@@ -117,6 +120,7 @@ const TEXT_FILES: [&str; 12] = [
     "content/terms.md",
     "content/support.md",
     "content/llms.md",
+    "content/sections.json",
 ];
 const MAX_TEXT_BYTES: u64 = 1024 * 1024;
 
@@ -137,6 +141,10 @@ pub struct Site {
     pub pages: BTreeMap<String, Page>,
     /// What an AI reads at `/llms.txt` (`content/llms.md`, `discovery.rs`).
     pub llms: Page,
+    /// The items the site ships (`content/<section>/<slug>.md`, `crate::content::seed`).
+    pub content: Vec<crate::content::seed::model::Seeded>,
+    /// What the content pages say around the items (`content/sections.json`).
+    pub sections: crate::content::seed::model::Words,
     pub assets: BTreeMap<String, Asset>,
     style: style::Style,
 }

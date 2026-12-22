@@ -2,7 +2,8 @@
 //! pages the AI directories link to (`/docs`, `/privacy`, `/terms`, `/support`, `public`),
 //! what search engines and AI agents read (`/llms.txt`, `/llms-full.txt`, `/robots.txt`,
 //! `/sitemap.xml`, `discovery`) and the site's files under `/assets/` (`media`). Their words
-//! and files are the site's (`crate::site`).
+//! and files are the site's (`crate::site`). The site's content (`/blog`, `/guides`, `/help`, …)
+//! is mounted here too, from `crate::content`.
 
 use axum::{Router, routing::get};
 
@@ -33,4 +34,8 @@ pub(crate) fn routes() -> Router<AppState> {
         .route("/assets/{file}", get(media::asset))
         // The site's knowledge, as JSON for the UI's help (`knowledge/`).
         .merge(crate::knowledge::http::routes())
+        // The site's posts, guides, videos, changelog and help: their pages, the feed, and the
+        // typed API Cloud Admin writes them with (`content/`).
+        .merge(crate::content::web::routes())
+        .merge(crate::content::http::routes())
 }

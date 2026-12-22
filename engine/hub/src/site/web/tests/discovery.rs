@@ -189,9 +189,9 @@ async fn the_sitemap_lists_the_public_pages_at_the_sites_own_address() {
         .skip(1)
         .map(|rest| rest.split("</loc>").next().unwrap())
         .collect();
-    // The site's marketing domain (`site.json` product.domain), never the hub's own.
+    // The site's marketing domain (`site.json` product.domain), never the hub's own; then the content.
     let expected: Vec<String> = PUBLIC.iter().map(|path| format!("{SITE}{path}")).collect();
-    assert_eq!(locs, expected);
+    assert_eq!(locs[..expected.len()], expected[..]);
     assert!(!sitemap.contains(&hub.url));
     for loc in &locs {
         let path = loc.strip_prefix(SITE).unwrap();

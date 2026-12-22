@@ -73,12 +73,18 @@ pub async fn robots(State(state): State<AppState>, headers: HeaderMap) -> Respon
 }
 
 /// `/sitemap.xml`: the public pages; `/` only where it is a landing page (a hub with no
-/// web sign-in sends it to `/docs`).
+/// web sign-in sends it to `/docs`); then what the site's content serves now (`crate::content`).
 pub async fn sitemap(State(state): State<AppState>) -> Response {
+    let served = match crate::content::web::served(&state).await {
+        Ok(served) => served,
+        Err(page) => return page,
+    };
     let site = state.hub.config.site();
     let landing = state.passkeys.is_some() || state.web.is_some();
+    let public_url = &state.hub.config.public_url;
+    let content = crate::content::web::feed::sitemap(&site, public_url, &served);
     text(
-        discovery::sitemap_xml(&site, &state.hub.config.public_url, landing),
+        discovery::sitemap_xml(&site, public_url, landing, &content),
         "application/xml; charset=utf-8",
     )
 }

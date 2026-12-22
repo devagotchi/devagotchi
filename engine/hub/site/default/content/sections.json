@@ -1,0 +1,55 @@
+{
+  "nav": "The site's sections",
+  "sections": {
+    "blog": {
+      "title": "Blog",
+      "description": "News, notes and what is new in {product}.",
+      "empty": "Nothing is posted yet. The first post will be here."
+    },
+    "guides": {
+      "title": "Guides",
+      "description": "Step-by-step guides and how-tos for {product}.",
+      "empty": "No guides yet. They will be here, grouped by what they help with."
+    },
+    "videos": {
+      "title": "Videos",
+      "description": "{product}, shown step by step.",
+      "empty": "No videos yet."
+    },
+    "changelog": {
+      "title": "Changelog",
+      "description": "What each release of {product} changed.",
+      "empty": "No release notes yet."
+    },
+    "help": {
+      "title": "Help",
+      "description": "Answers to what people ask about {product}.",
+      "empty": "No help articles yet: they will be here, grouped by what they help with."
+    }
+  },
+  "kinds": {
+    "post": "Post",
+    "guide": "Guide",
+    "how_to": "How-to",
+    "video": "Video",
+    "changelog": "Release notes",
+    "support": "Help"
+  },
+  "by": "By {author}",
+  "published": "Published {date}",
+  "updated": "Updated {date}",
+  "tags": "Tags",
+  "tag_title": "Tagged {tag}",
+  "tag_description": "Everything on {product} tagged {tag}.",
+  "steps": "Steps",
+  "step": "Step {n}.",
+  "minutes": "About {minutes} minutes.",
+  "play": "Play the video",
+  "play_note": "The video loads from YouTube when you press play, in its privacy-enhanced mode.",
+  "watch_step": "Watch this step",
+  "in_video": "In the video from {start} to {end}.",
+  "release": "Version {release}",
+  "contents": "On this page",
+  "feed": "{product}: what is new",
+  "other": "More"
+}

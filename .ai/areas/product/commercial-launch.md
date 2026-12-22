@@ -2,7 +2,7 @@
 status: active
 area: product
 kind: work-order
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # Devagotchi as a commercial product: the whole list
@@ -112,6 +112,7 @@ AgenticFF's board is only the hub's server-drawn pages.
 |---|---|---|
 | 7.1 | **The landing page, pricing, docs and comparison**, as the approved Landing board. | Looked at; live on devagotchi.com. |
 | 7.2 | **SEO:** meta and Open Graph tags, structured data, sitemap, robots and llms.txt (these exist), a page-load budget, Search Console. | An audit passes on devagotchi.com. |
+| 7.3 | **The blog, guides, help, videos and changelog** (1.1's blog; 9.6's help centre; 9.12's release notes on the site), written and published from Cloud Admin, white-label (POA&M 99). **2026-12-22, branch `site-blog`, not pushed:** the hub's `content` domain (six kinds as one typed model, seeded from the site's files, the hub's copies in Postgres, drafts, scheduling, the audit chain), its public pages with feed, sitemap and structured data, Cloud Admin › Content, and a how-to's video rendered from its steps (`apps/turnkey-video/render-how-to.sh`). | Looked at on the preview server: a post written, scheduled and published from Cloud Admin, its page, feed and sitemap read, a how-to's video rendered and attached. |
 
 ## 8. Deploy and development
 

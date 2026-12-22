@@ -42,6 +42,11 @@ pub(super) fn builtin_files() -> Files {
         "content/terms.md",
         "content/support.md",
         "content/llms.md",
+        "content/sections.json",
+        "content/blog/welcome.md",
+        "content/guides/connect-claude.md",
+        "content/help/add-a-machine.md",
+        "content/changelog/v0-1-0.md",
     );
     let assets = builtin_assets!(
         "logo.svg",
@@ -93,22 +98,32 @@ impl Site {
             let merged = match path {
                 // Tokens, messages and knowledge may give only what they change: knowledge
                 // merges entry by entry, by id.
-                "tokens.json" | "content/messages.json" | "content/knowledge.json" => {
+                "tokens.json"
+                | "content/messages.json"
+                | "content/knowledge.json"
+                | "content/sections.json" => {
                     merge_json(&files.text[path], &text).map_err(|why| format!("{path}: {why}"))?
                 }
                 _ => text,
             };
             files.text.insert(path.to_string(), merged);
         }
+        // The items a site ships are its own: none of the built-in site's carry over.
+        files.text.retain(|path, _| !is_item(path));
         let content = dir.join("content");
         if content.is_dir() {
             for entry in read_dir(&content)? {
                 let name = entry.file_name().to_string_lossy().to_string();
-                if !name.starts_with('.')
-                    && !TEXT_FILES.contains(&format!("content/{name}").as_str())
+                if name.starts_with('.') {
+                    continue;
+                }
+                if crate::content::schema::model::Section::parse(&name).is_some()
+                    && entry.path().is_dir()
                 {
+                    read_items(&entry.path(), &name, &mut files)?;
+                } else if !TEXT_FILES.contains(&format!("content/{name}").as_str()) {
                     return Err(format!(
-                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, names.json, docs.md, privacy.md, terms.md, support.md, llms.md)"
+                        "content/{name} is not a file a site reads (landing.json, messages.json, workflows.json, knowledge.json, names.json, sections.json, docs.md, privacy.md, terms.md, support.md, llms.md, or a folder blog, guides, videos, changelog or help of its items)"
                     ));
                 }
             }
@@ -175,6 +190,14 @@ impl Site {
         }
         let llms = Page::parse(text("content/llms.md"))
             .map_err(|why| format!("content/llms.md: {why}"))?;
+        let sections: crate::content::seed::model::Words =
+            parse_json("content/sections.json", text("content/sections.json"))?;
+        let content = files
+            .text
+            .iter()
+            .filter(|(path, _)| is_item(path))
+            .map(|(path, body)| crate::content::seed::model::parse(path, body))
+            .collect::<Result<Vec<_>, String>>()?;
         let mut loaded = BTreeMap::new();
         for (name, bytes) in files.assets {
             let asset = Asset::new(&name, bytes).map_err(|why| format!("assets/{name}: {why}"))?;
@@ -183,8 +206,10 @@ impl Site {
         let style = style::Style::build(&tokens, &info, &loaded)?;
         // Only what the site uses is served: a file left in assets/ (or a built-in one this
         // site does not name) stays off the web.
+        let named = crate::content::seed::service::files_named(&content);
         let used: Vec<&String> = (info.assets.all())
             .chain(tokens.font_files.iter().map(|font| &font.file))
+            .chain(named.iter())
             .collect();
         loaded.retain(|name, _| used.contains(&name));
         let site = Self {
@@ -197,12 +222,41 @@ impl Site {
             names,
             pages,
             llms,
+            content,
+            sections,
             assets: loaded,
             style,
         };
         site.check()?;
         Ok(site)
     }
+}
+
+/// Whether `path` is one of the site's items (`content/<section>/<slug>.md`).
+fn is_item(path: &str) -> bool {
+    path.strip_prefix("content/")
+        .and_then(|rest| rest.split_once('/'))
+        .is_some_and(|(section, _)| {
+            crate::content::schema::model::Section::parse(section).is_some()
+        })
+}
+
+/// The items in the site's `content/<section>/`: each a `<slug>.md` file.
+fn read_items(dir: &Path, section: &str, files: &mut Files) -> Result<(), String> {
+    for entry in read_dir(dir)? {
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        let path = format!("content/{section}/{name}");
+        if !name.ends_with(".md") || !entry.path().is_file() {
+            return Err(format!(
+                "{path}: content/{section}/ holds only its items, each a <slug>.md file"
+            ));
+        }
+        files.text.insert(path, read_text(&entry.path())?);
+    }
+    Ok(())
 }
 
 fn read_dir(dir: &Path) -> Result<Vec<std::fs::DirEntry>, String> {

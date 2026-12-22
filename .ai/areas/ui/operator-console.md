@@ -199,6 +199,7 @@ Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenan
 | Service settings | yes | yes | (fixed) | yes | (fixed) | (fixed) | done |
 | Domains and addresses | the service's hosts (set at install): Settings › DNS | yes | a missing record: Fix | a record elsewhere: Fix | (fixed) | a replaced record only, ticked in Fix | 06, 96 |
 | Branding, legal, SEO | no (the site directory) | | | | | | 71 |
+| Posts, guides, help, videos (Content) | yes | yes (the form) | yes, a draft | yes | unpublish: yes | yes (a site's own item hidden, restored) | 99 (branch `site-blog`, 2026-12-22) |
 | Instances and placements | no | | | | | | 60, 67 |
 | Installs | no | | | | | | 62 |
 | Audit | no screen | | | | | | 77 |
