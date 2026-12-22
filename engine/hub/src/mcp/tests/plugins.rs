@@ -1,8 +1,8 @@
 //! The plugins in `plugins/` (Claude Code, Codex, and Grok through Claude's format), held to
 //! the code they front: the hooks are the handler's own, every tool a skill names is one the
-//! hub serves, the connector points at the hosted hub, and Codex's version is this release's.
-//! The clients themselves are checked by hand with `claude plugin validate` and a throwaway
-//! `CODEX_HOME` (`.ai/areas/hub-client-catalog/plugins.md`, receipts).
+//! hub serves, no manifest names a hub, the connect skill's steps are there, and Codex's version
+//! is this release's. The real clients install, sign in and call the tools in
+//! `tests/plugins_connect.py` (`.ai/areas/hub-client-catalog/plugins.md`, receipts).
 
 use std::path::{Path, PathBuf};
 
@@ -141,6 +141,26 @@ fn no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat(
         "no client is sent to the redirect"
     );
     assert!(!format!("{claude}{codex}{connect}").contains("example.com"));
+    // One address is enough (POA&M 100): the skill sets Claude Code's address to the one the hub
+    // states, tells the person which edition they reached in plain words, and gives Codex the
+    // plugin's version header (tests/plugins_connect.py runs each of these with the real clients).
+    for step in [
+        "claude plugin configure devagotchi@devagotchi --values-stdin",
+        "You reached the hosted Devagotchi service",
+        "You reached a self-hosted hub",
+        "claude mcp login plugin:devagotchi:devagotchi",
+        "codex mcp login devagotchi",
+    ] {
+        assert!(connect.contains(step), "the connect skill shows `{step}`");
+    }
+    let header = format!(
+        "http_headers = {{ \"X-Devagotchi-Plugin\" = \"{}\" }}",
+        env!("CARGO_PKG_VERSION")
+    );
+    assert!(
+        connect.contains(&header),
+        "Codex is given the plugin's version: {header}"
+    );
 }
 
 #[test]

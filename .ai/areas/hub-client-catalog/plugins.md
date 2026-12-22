@@ -2,7 +2,7 @@
 status: active
 area: hub-client-catalog
 kind: plan
-updated: 2026-12-11
+updated: 2026-12-21
 ---
 
 # Devagotchi as a plugin for Claude, Codex and Grok
@@ -20,11 +20,15 @@ updated: 2026-12-11
   plugin update; shared state stays on the hub, the one place every client reads and writes.
 - Non-goals: a second transport (the connector, MCP over HTTP with OAuth, is the only way in);
   state kept in the plugin; anything that bypasses a client's own trust prompts for hooks.
-- Canonical architecture / related plan: [roadmap](../product/roadmap.md), [factory](../../archive/agenticff/agenticff-factory.md)
-  (F11 live activity), [AI sessions](../../archive/hub-machines/ai-sessions.md) (S6 told when it matters),
-  [adapters](../../process/adapters.md), [agent board §6](../../../docs/agent-board.md).
+- Canonical architecture / related plan: [roadmap](../product/roadmap.md),
+  [adapters](../../process/adapters.md), [agent board §6](../../../docs/agent-board.md). What G4
+  carries from the done factory and AI-sessions plans: a running session is told of a board change,
+  a note or an approval's answer when it happens (the factory's F11, live activity; AI sessions' S6,
+  told when it matters), and nothing polls.
   Code: `plugins/`, `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`,
-  `engine/hub/src/agenticff/cli.rs` (`plugin_hooks`, `plugin_host`), `engine/hub/src/plugin_tests.rs`.
+  `engine/hub/src/agenticff/cli.rs` (`plugin_hooks`, `plugin_host`),
+  `engine/hub/src/mcp/tests/plugins.rs`, and the real clients end to end in
+  `tests/plugins_connect.py` (with `tests/fake_anthropic.py` and `tests/pty_run.py`).
 
 ## The boundary
 
@@ -35,18 +39,65 @@ updated: 2026-12-11
 | Plugin | What the client installs: the connector's address, skills, hooks, and later views and monitors. No state of its own | `plugins/` in this repository |
 | Local UI | What the client shows when the hub's API says so: hook context at session start, a held Stop, MCP Apps views, monitor lines | the client, driven by the hub |
 
-## What each client can take (verified 2026-11-12 on each client's own docs)
+## What each client can take (verified 2026-11-12 on each client's own docs; Claude Code and Codex read again 2026-12-21)
 
 | Client | Manifest it reads | Connector | Skills | Hooks | Views (MCP Apps) | Live notices |
 |---|---|---|---|---|---|---|
-| Claude Code | `.claude-plugin/plugin.json`, marketplace `.claude-plugin/marketplace.json` | `mcpServers` inline: `${user_config.hub_url}/mcp`, seat header `claude` | yes | yes | not rendered by Claude Code | monitors (experimental), channels |
+| Claude Code | `.claude-plugin/plugin.json`, marketplace `.claude-plugin/marketplace.json` | `mcpServers` inline: `${user_config.hub_url}/mcp`, seat header `claude`, plugin header `X-Devagotchi-Plugin`. The value is asked at install and changed by `/plugin configure` or `claude plugin configure <id> --values-stdin`, applied at the next start; no step runs before the connection, so the connect skill finds the address (below) | yes | yes | not rendered by Claude Code | monitors (experimental), channels |
 | claude.ai, Desktop, Cowork | the same plugin, synced | yes | yes | no | yes | no |
-| Codex | `.codex-plugin/plugin.json` (`"skills": "./skills/"`), marketplace `.agents/plugins/marketplace.json`; no connector shipped: a plugin cannot ask for a value or have its server's URL changed, so the person adds their hub with `codex mcp add` (F1) | the person's own hub, added by `codex mcp add`; no seat header (not documented) | yes | yes, after the person trusts them; plugins with hooks are kept out of the public directory | not documented | not documented |
+| Codex | `.codex-plugin/plugin.json` (`"skills": "./skills/"`), marketplace `.agents/plugins/marketplace.json` (Codex also reads `.claude-plugin/marketplace.json`, per its docs of 2026-12-21); no connector shipped: a plugin has no user config, and the person's config sets only a bundled server's on/off and tool policy, never its URL, so the person adds their hub with `codex mcp add` (F1) | the person's own hub, added by `codex mcp add`, with `http_headers` in `config.toml` saying the plugin's version; no seat header (G5) | yes | yes, after the person trusts them; plugins with hooks are kept out of the public directory | not documented | not documented |
 | Grok Build | reads Claude Code marketplaces and plugins (its docs; paths not documented) | from `.mcp.json` | yes | yes (`GROK_PLUGIN_ROOT`) | not documented | not documented |
 
-Doc sources: code.claude.com/docs/en/plugins-reference, /plugin-marketplaces, /mcp;
-developers.openai.com/codex/plugins/build; docs.x.ai/build/features/skills-plugins-marketplaces,
-/mcp-servers; modelcontextprotocol ext-apps spec 2026-01-26.
+Doc sources: code.claude.com/docs/en/plugins-reference, /plugin-marketplaces, /mcp,
+/plugins/cli-reference (read 2026-12-21: `userConfig` types and storage, `${user_config.KEY}` in
+an HTTP server's `url` and `headers`, `claude plugin configure --values-stdin` "Restart Claude Code
+to apply it", `claude mcp login --no-browser`, plugin server tools named
+`mcp__plugin_<plugin>_<server>__<tool>`); developers.openai.com/codex/plugins/build and
+learn.chatgpt.com/docs/extend/mcp?surface=cli, where developers.openai.com/codex/mcp now redirects
+(read 2026-12-21: marketplace places, `codex plugin marketplace add owner/repo`, `[mcp_servers.<name>]`
+`url` and `http_headers`, `codex mcp login`, `plugins.<plugin>.mcp_servers.<server>` for policy
+only); docs.x.ai/build/features/skills-plugins-marketplaces, /mcp-servers; modelcontextprotocol
+ext-apps spec 2026-01-26.
+
+## One address is enough (POA&M 100, 2026-12-21)
+
+Found 2026-12-21: a Claude Code session on the operator's machine had the plugin with **Hub address**
+`https://app.devagotchi.com`. Its connector, `https://app.devagotchi.com/mcp`, got the protected-
+resource metadata of another host and Claude Code refused it ("Protected resource ... does not
+match expected https://app.devagotchi.com (or origin)"). Read the same day from the hosted service:
+`devagotchi.com/.well-known/devagotchi.json` names `mcp` `https://mcp.devagotchi.com/mcp` (edition
+`cloud`, build `main-8d0c909`), and `devagotchi.com/mcp` answers 308 to it; but
+`app.devagotchi.com` answers as the hub whose address is `preview.devagotchi.com` (its card, its
+`mcp` and its metadata all name `preview.devagotchi.com`), the DNS record POA&M 96 sets right. A
+client given `mcp.devagotchi.com` passes Claude Code's resource check and asks to sign in
+(`claude mcp get`: "Needs authentication"); given `devagotchi.com` or `app.devagotchi.com`, it
+fails to connect.
+
+What the plugin does now:
+
+- **The connect skill finds the address.** Whatever the person gives (the site, `app.`, `mcp.`,
+  their own domain or `https://<ip>:<port>`), it reads that host's `/.well-known/devagotchi.json`,
+  tells the person in plain words which edition they reached (`cloud`: "the hosted Devagotchi
+  service"; `self-hosted`: "a self-hosted hub"), and sets the client to its `mcp`: in Claude Code
+  `claude plugin configure devagotchi@devagotchi --values-stdin` with the address's base (or
+  `/plugin configure`), then a restart and sign-in; in Codex `codex mcp add devagotchi --url <mcp>`
+  with `http_headers = { "X-Devagotchi-Plugin" = "<version>" }`. Claude Code's install prompt says
+  any address will do and the skill sets the right one.
+- **Which client and plugin connected** reach the hub on every call: Claude Code's MCP clientInfo
+  `claude-code <version>` with `X-Devagotchi-Seat: claude` and `X-Devagotchi-Plugin`; Codex's
+  `codex-mcp-client <version>` with `X-Devagotchi-Plugin` from its config. The hub counts the plugin
+  header in its telemetry and lists each connection under the client's registered name.
+
+What the hub still needs (not changed here; the hosts and routing work of ADR 0011 is another
+agent's, in progress on 2026-12-21): for a client given any of the hub's names to connect with no
+discovery at all, `/mcp` and `/.well-known/oauth-protected-resource[/mcp]` must answer on every
+name the hub serves, never sent on to `mcp.` (not even once that name is proven: a client follows
+the redirect into a sign-in naming another host and refuses it), with `resource` naming the name
+the request came on, and the authorization server must take that `resource` and mint tokens that
+work on that name (today `resource_for` in `identity/web/authorize.rs` takes only the configured
+MCP host's, or a tenant's). Until then the discovery above is what connects every form, and
+`tests/plugins_connect.py` checks each name and says which ones answer for themselves; when one
+does, it also connects Claude Code to that address as given, with no discovery.
 
 ## Milestones and tasks
 
@@ -58,7 +109,7 @@ developers.openai.com/codex/plugins/build; docs.x.ai/build/features/skills-plugi
 | G4 | Live in Claude Code: a plugin monitor (`devagotchi board watch --as auto`, a new verb on `board_wait` and the inbox) prints one line per note, approval answer or ticket change for this seat, so a phone approval or another agent's note reaches the running session without polling. Then a channel through `devagotchi mcp --hub`, so the hub can push into the session | G1 | CLI tests; real session receipt | not started |
 | G5 | Seats for Codex and Grok: the hub names the seat after the OAuth client (Codex, Grok) when no `X-Devagotchi-Seat` comes, behind an account setting in the UI, so hooks and connector agree; then the hooks plugin for Codex (`.codex-plugin` with `hooks/hooks.json`) and Grok | G1 | hub tests on seat resolution; Codex install receipt | not started |
 | G6 | Updates and listings: Claude Code follows each commit to `main` (no `version` in its manifest); Codex follows the release version (held equal by a test), so each release reaches it. Submit `devagotchi` to Anthropic's directory and OpenAI's (no hooks there) | G1, roadmap D3 (first tag) | listing receipts (operator accounts) | not started |
-| G7 | Real sessions on the operator's machine: Claude Code (`/mcp` sign-in, `board_prime`, hooks at start, beat and Stop), Codex (`codex mcp login devagotchi`, a board call), Grok Build (install from this marketplace) | G1 | operator receipts in this plan | not started |
+| G7 | Real sessions on the operator's machine: Claude Code (`/mcp` sign-in, `board_prime`, hooks at start, beat and Stop), Codex (`codex mcp login devagotchi`, a board call), Grok Build (install from this marketplace) | G1 | `tests/plugins_connect.py` with the real clients; operator receipts in this plan | in progress: scripted for Claude Code and Codex on 2026-12-21 (below: install from the marketplace, the address from discovery, the client's own OAuth, `whoami`, `machines`, `board_bind`, `board_prime`), on every address form of a commercial and a self-hosted hub; hooks, Grok and the operator's own sessions not yet |
 | G8 | **Private beta, before any public listing** (operator, 2026-11-15: "test before publicly offering it on the marketplace"): a `beta` channel of both marketplaces that installs the plugins against a hub the operator names (app.devagotchi.com today), in the operator's own Claude Code, Codex, claude.ai and Grok; a page on the hub listing what the beta covers and how to report | G2, G7, free-edition D1 and D2 | the operator installs from `beta` in each client and runs the gate below by hand; each run recorded here | not started |
 | G9 | **The marketplace gate**: every row of the gate below passes, in a script where it can be (`tests/marketplace_gate.py` against a real hub, a real machine on Linux and Windows) and by the operator where it cannot; the public listing is the operator's act after it | G8, free-edition D3 to D5, connections-gateway X3 to X5 | the script green in CI on both OSes; the operator's run recorded | not started |
 | G10 | **What this hub can do, machine-readable** (agent-hub `3ca781f` `bridge/agentguide`: the `connection_contract` tool, the `devagotchi://agent-guide` resource and the `devagotchi_connectivity` prompt; absorbed 2026-11-18): `whoami` (`mcp/tools/machines.rs:17-60`, which already returns access, plan, brokers, boards, orgs, `waiting_since` and `access_note`) gains `capabilities`: multi-tenant on or off, the sign-in ways configured, machines online, the connections the seat may use, and the features this build lacks, so an AI never infers a capability from an installed CLI or a guide. The operating rules (discover first; ask for the smallest access with a reason; a pending or timed-out approval is not approval; stop on revoke; never another person's token; provider credentials stay in their client) go where guidance already ships, the MCP server instructions from the site (`mcp/handler.rs:111-128`; the hub's MCP enables tools only), and in the `machines` skill and `/llms.txt`. No hostname in any of them: Go's hardcoded central origin is not carried over | G1 | `mcp/tests/schema.rs`: `whoami` has `capabilities`; a hub with tenancy off says so; `mcp/tests/plugins.rs`: the skill names only real tools | not started |
@@ -99,9 +150,9 @@ Decided by the operator on 2026-11-29:
 
 | Milestone | Task | Maps to | Acceptance evidence | State |
 |---|---|---|---|---|
-| F1 | The question at install. Claude Code asks for the hub address (required, no default); Codex brings the skills and no connector, since a Codex plugin can neither ask for a value nor have its server's URL changed (OpenAI's plugin and MCP docs, 2026-11-29); the **connect** skill asks hosted or self-hosted, checks `<hub>/.well-known/oauth-protected-resource/mcp`, connects the client (`/plugin configure`, or `codex mcp add` and `codex mcp login`), signs in and confirms with `whoami` | G15, G2 | `plugins` tests (no manifest names a hub; the steps shown; every tool named is served), `claude plugin validate` | in progress |
+| F1 | The question at install. Claude Code asks for the hub address (required, no default); Codex brings the skills and no connector, since a Codex plugin can neither ask for a value nor have its server's URL changed (OpenAI's plugin and MCP docs, 2026-11-29); the **connect** skill asks hosted or self-hosted, reads `<address>/.well-known/devagotchi.json` (its `edition` said in plain words, its `mcp` the address every client is set to; the protected-resource metadata only for an older hub), connects the client (`claude plugin configure --values-stdin` or `/plugin configure`, or `codex mcp add` with the plugin's version header), signs in and confirms with `whoami` | G15, G2 | `plugins` tests (no manifest names a hub; the steps shown; every tool named is served), `claude plugin validate`, `tests/plugins_connect.py` | in progress: on 2026-12-21 every step run by `tests/plugins_connect.py` with Claude Code 2.1.354 and Codex 0.177.4 on Windows, against a stand-in hub binary (receipts) |
 | F2 | Self-hosted setup UI: the hub's connect page shows each client's exact lines with this hub's address filled in; later the same view in the chat (MCP Apps, on ColdLight) | G2, G3 | workflow and browser tests | in progress: `increment-308/ui-served-connect`, the first page on the typed-API golden pattern ([api.md](../../patterns/api.md)): the hub serves the UI's build (U1), `/connect` is Svelte on ColdLight through the generated client, the Rust page is gone |
-| F3 | Hosted in one click: the unsecured free account (exists), the email the AI fills in, confirmed by the person signing in with Google through shippin.ai or an email link | free-edition D1, D1a, D1b; [checkable permissions and the guest merge](../../archive/hub-identity/connect-scopes-and-guest-merge.md) (operator, 2026-11-29) | sign-in tests with a test identity provider | not started |
+| F3 | Hosted in one click: the unsecured free account (exists), the email the AI fills in, confirmed by the person signing in with Google through shippin.ai or an email link | free-edition D1, D1a, D1b; the checkable permissions and the guest merge (operator, 2026-11-29; built and archived with hub-identity: a connection's switches the person sets, and a guest's account moved into the one they sign in to) | sign-in tests with a test identity provider | not started |
 | F4 | The AI's time-boxed session: the AI pastes a link, the person signs in and picks 1, 8 or 24 hours, and the session the AI rides ends then, with no refresh past it | new; the hub's device flow | OAuth tests on the bound; e2e | not started |
 | F5 | Desktop Commander on the person's machine: `machine_add` without sudo, approved on the phone; the missing tools | free-edition D2, D3; [parity](../machine-engine/desktop-commander-gaps.md) | e2e on Linux and Windows | not started |
 | F6 | Growing the account: TOTP beside passkeys; machine identities beyond the link key | free-edition D7 | identity tests | not started |
@@ -123,11 +174,21 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
 
 ## Risks and approved decisions
 
-- **One `.mcp.json`, three clients.** Codex 0.167.1 reads the Claude-format `.mcp.json` and
-  ignores a portable `mcp.json`; it also refuses the plugin when a portable root `plugin.json`
-  is present (checked, see receipts). So the shared `.mcp.json` points at the hosted hub with no
-  seat, and Claude Code's manifest replaces that server by name with the person's hub and the
-  `claude` seat (a later declaration of the same name wins, per Claude's docs).
+- **No `.mcp.json`.** The plugin once shipped a shared `.mcp.json` naming the hosted hub; since F1
+  no manifest names a hub (`plugins.rs` holds it to that): Claude Code's connector is its own
+  manifest's, from the person's address, and Codex and Grok add the hub themselves. Codex 0.167.1
+  refused the plugin when a portable root `plugin.json` was present (checked, see receipts), so
+  there is none.
+- **The address comes from the hub, not from the plugin.** Claude Code has no step that runs
+  before a plugin's server connects (its `headersHelper` gets no option values and cannot change
+  the URL), so the connect skill reads the hub's discovery and sets the address; a person who
+  types the site at install connects once the skill has run. When every name answers its own
+  `/mcp` (the hub work above), the address as typed connects too.
+- **The tests' model is a stand-in.** `tests/plugins_connect.py` gives Claude Code a scripted
+  Messages API at `ANTHROPIC_BASE_URL` (Anthropic's gateway setting), so the real binary makes the
+  calls a model would ask for, with no key and nothing leaving the machine; it proves the plugin,
+  the connector and the sign-in, not a model's reading of the skills. Codex's app server calls the
+  tools itself.
 - **Seats.** Codex and Grok connect as the account until G5: right for the connector, but their
   hooks would name a seat the connector does not use, so the hooks plugin is listed for Claude
   Code only (Codex's marketplace omits it; Grok is unverified).
@@ -178,8 +239,49 @@ truly working, offered in the marketplaces of Muse, Grok, Claude and Codex):
   muse.ai/platform, the operator's.
 - Not run: signing in from any client (the operator's, in a browser), a Muse session.
 
+2026-12-21, Windows 11, branch `plugins-proven` from `main` at `c94cb1ce` (POA&M 100; the operator:
+the plugins ready to install and truly tested):
+- `tests/plugins_connect.py` passed (297 steps, 39.7 s) with the hub built from this tree
+  (`target/debug/devagotchi`, no UI embedded: the test signs in fresh, so no approval screen is
+  needed), Claude Code 2.1.354 and Codex 0.177.4, Python 3.11, on Postgres 19 (Docker). For each
+  client and each address (a commercial hub, `tenancy.mode multi` with hosts of its own: given
+  its site `hub.localhost`, `app.`, `mcp.` and its IP:port; a self-hosted hub given its
+  IP:port), in a throwaway home: the marketplace added from the checkout and `devagotchi@devagotchi`
+  installed (Claude Code given the address as typed); discovery read the edition (`cloud` or
+  `self-hosted`, said in the skill's words) and the MCP address, and the client was set to it
+  (`claude plugin configure --values-stdin`; Codex's `[mcp_servers.devagotchi]` with the skill's
+  `http_headers` line); `claude mcp login plugin:devagotchi:devagotchi --no-browser` and
+  `codex mcp login devagotchi --no-browser` in a pseudo console printed the authorization URL
+  (dynamic registration, PKCE S256, `resource`), the person signed up or in with an email and a
+  password and came straight back, and each client took the pasted callback and kept its token;
+  Claude Code's session started with the server connected and offered 98 hub tools to its model,
+  and called `whoami`, `machines`, `board_bind` and `board_prime`; Codex's app server listed 98
+  and called the same four. Every call said `X-Devagotchi-Plugin: 0.1.0`; MCP clientInfo
+  `claude-code 2.1.354` (with `X-Devagotchi-Seat: claude`) and `codex-mcp-client 0.177.4`; all
+  ten connections on the commercial hub were one account, and each hub's own account page
+  (`/api/v1/identity/apps`) listed both clients by their registered names.
+- Which names answer for themselves: the commercial hub's site and `app.` send `/mcp` on to
+  `mcp.` (308), and its IP:port answers `/mcp` with metadata naming `mcp.`; only `mcp.` and the
+  self-hosted hub's own address answer naming themselves. So today the discovery is what connects
+  four of the five forms.
+- From GitHub (`devagotchi/devagotchi` at `main`), in throwaway homes: `claude plugin marketplace
+  add devagotchi/devagotchi` and `claude plugin install devagotchi@devagotchi --config
+  hub_url=https://mcp.devagotchi.com`: `claude mcp get` shows `https://mcp.devagotchi.com/mcp`,
+  both headers, "Needs authentication" (the hosted service passes Claude Code's resource check);
+  set to `https://app.devagotchi.com` or `https://devagotchi.com`, "Failed to connect". `codex
+  plugin marketplace add devagotchi/devagotchi` and `codex plugin add devagotchi@devagotchi`
+  installed 0.1.0.
+- `claude plugin validate` on `plugins/devagotchi` and the marketplace: passed, only the
+  deliberate missing `version`. `cargo test -p devagotchi-hub --lib -- mcp::tests::plugins` 5
+  passed on Postgres; `site::brand` 2 passed.
+- Not run: CI (the step is new, on the e2e job's `ubuntu-24.04` leg, nightly or by hand; the POSIX
+  pseudo-terminal path of `tests/pty_run.py` runs there first); signing in to the hosted service
+  itself (it would make an account there; the person's, in their browser); the operator's own
+  sessions; Grok Build; the `devagotchi-agenticff` hooks in a session; claude.ai, Desktop and
+  Cowork.
+
 ## Delivery
 
-Implementation: G1 done. Validation: above. Push: not_verified. PR: not_created.
-Main: not_verified.
+Implementation: G1 done; F1 and G7 in progress (2026-12-21, branch `plugins-proven`, committed,
+not pushed). Validation: above. Push: not_verified. PR: not_created. Main: not_verified.
 **DELIVERY INCOMPLETE: NOT PUSHED / NOT MERGED TO MAIN**

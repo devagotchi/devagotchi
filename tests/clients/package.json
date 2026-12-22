@@ -1,12 +1,13 @@
 {
   "name": "devagotchi-client-probes",
   "private": true,
-  "description": "Real MCP clients for tests/clients_oauth.py: the official MCP TypeScript SDK and the Codex CLI, locked",
+  "description": "Real MCP clients, locked: the official MCP TypeScript SDK and the Codex CLI for tests/clients_oauth.py; Claude Code and Codex for tests/plugins_connect.py",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.354",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@openai/codex": "0.177.4"
   }

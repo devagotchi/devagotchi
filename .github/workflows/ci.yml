@@ -281,7 +281,7 @@ jobs:
           echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
       - name: Start a throwaway Postgres
         if: runner.os == 'Linux'
-        run: tests/throwaway_postgres.sh file_access e2e claim passkey device_login operator analytics workflow first_connect app android clients orgs journey
+        run: tests/throwaway_postgres.sh file_access e2e claim passkey device_login operator analytics workflow first_connect app android clients plugins_cloud plugins_self orgs journey
       - name: Start a throwaway Postgres (macOS)
         if: runner.os == 'macOS'
         run: tests/throwaway_postgres.sh file_access e2e journey
@@ -399,6 +399,21 @@ jobs:
         run: |
           npm ci --prefix tests/clients --ignore-scripts --no-audit --no-fund
           DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/clients python tests/clients_oauth.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi"
+      # The plugins as a person installs them (tests/plugins_connect.py, POA&M 100): Claude Code and
+      # Codex (locked in tests/clients; Claude Code's native binary from its platform package, as
+      # no install script runs) add this checkout's marketplaces and install the devagotchi plugin
+      # into throwaway homes; from each address a person may give (a commercial hub's site, app.,
+      # mcp. and IP:port, a self-hosted hub's IP:port) the hub's discovery names the MCP address;
+      # each client signs in with its own OAuth in a terminal of its own and calls whoami,
+      # machines, board_bind and board_prime. Claude Code's model is a scripted stand-in: no key.
+      - name: The plugins install and connect (Claude Code, Codex)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && (matrix.os == 'ubuntu-24.04') }}
+        run: |
+          [ -d tests/clients/node_modules ] || npm ci --prefix tests/clients --ignore-scripts --no-audit --no-fund
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/plugins_cloud DEVAGOTCHI_HUB_SELF_STORAGE_URL=$DEVAGOTCHI_PG/plugins_self \
+            python tests/plugins_connect.py --devagotchi "$PWD/target/debug/devagotchi" \
+            --claude "$PWD/tests/clients/node_modules/@anthropic-ai/claude-code-linux-x64/claude" \
+            --codex "$PWD/tests/clients/node_modules/.bin/codex"
       # The Windows installer, as a user would run it: install from the build, start the
       # broker, register with a Claude Desktop config that already has Desktop Commander,
       # then use exactly the registered command. PowerShell 7 on 2025 and on Arm64

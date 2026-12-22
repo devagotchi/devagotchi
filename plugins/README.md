@@ -10,15 +10,19 @@ Two plugins, one marketplace (this repository):
 Your boards, notes and approvals live on your hub, so every client you install them in works
 the same board.
 
-**Hosted or self-hosted.** The plugin names no hub until you choose one. Hosted connects to
-`https://mcp.devagotchi.com` (your account is at `https://app.devagotchi.com`): a free account,
-signed in with Google or email. Self-hosted is your own hub's address; add a port only if it is
-not the default (443). Ask your AI to "connect Devagotchi" and its **connect** skill walks you
-through it.
+**Hosted or self-hosted.** The plugin names no hub until you choose one. Hosted starts from
+`https://devagotchi.com`: a free account, signed in with Google or email. Self-hosted is any
+address of your own hub (its site, its app, its AI address, your own domain, or
+`https://<ip>:<port>`); add a port only if it is not the default (443). Ask your AI to "connect
+Devagotchi" and its **connect** skill walks you through it, and tells you whether you reached the
+hosted service or a self-hosted hub.
 
-**Your hub's MCP address** is what every client connects to. A hub states it at
-`/.well-known/devagotchi.json` (`mcp`): `mcp.<your domain>/mcp` when it has hosts of its own,
-else `<your hub>/mcp`. Its **Connect** page (`/connect`) shows each client below with that address
+**One address is enough.** Every client connects to your hub's MCP address, and the hub states it
+at `/.well-known/devagotchi.json` (`mcp`) on every one of its addresses: `mcp.<your domain>/mcp`
+when it has hosts of its own (`https://mcp.devagotchi.com/mcp` for hosted), else its own address's `/mcp`.
+The connect skill reads it from whichever address you gave and sets your client to it; never put
+`/mcp` after another address yourself, since that one may only redirect, which clients refuse
+for sign-in. Your hub's **Connect** page (`/connect`) shows each client below with that address
 already filled in, from the client catalog (`engine/connectors/catalog/`).
 
 | Client | What to install | Section |
@@ -38,10 +42,13 @@ already filled in, from the client catalog (`engine/connectors/catalog/`).
 /plugin install devagotchi-agenticff@devagotchi
 ```
 
-Installing asks for the **Hub address** (without `/mcp`): `https://mcp.devagotchi.com` for
-hosted, or your own hub. Then `/mcp` and sign in to Devagotchi. Change it later with
-`/plugin configure devagotchi@devagotchi`. Updates: turn on
-auto-update for the `devagotchi` marketplace in `/plugin`, or run `claude plugin update`.
+Installing asks for the **Hub address**: any address of your hub, with `https://`
+(`https://devagotchi.com` for hosted). Then ask Claude to "connect Devagotchi": the connect skill
+reads your hub's MCP address and sets it (`claude plugin configure devagotchi@devagotchi
+--values-stdin`, or you set it in `/plugin configure devagotchi@devagotchi`), you restart Claude
+Code, and you sign in with `/mcp` (or `claude mcp login plugin:devagotchi:devagotchi` in a
+terminal, `--no-browser` over SSH). Updates: turn on auto-update for the `devagotchi` marketplace
+in `/plugin`, or run `claude plugin update`.
 The same plugin installs in claude.ai, Claude Desktop and Cowork (Customize, Plugins); the
 hooks plugin is Claude Code's only.
 
@@ -53,26 +60,29 @@ listed twice.
 ```
 codex plugin marketplace add devagotchi/devagotchi
 codex plugin add devagotchi@devagotchi
-codex mcp add devagotchi --url <your hub>/mcp
-codex mcp login devagotchi
+codex mcp add devagotchi --url <your hub's MCP address>
 ```
 
 A Codex plugin cannot ask for your hub, so it brings the skills and you add the hub yourself
-(`https://mcp.devagotchi.com` for hosted), or ask Codex to "connect Devagotchi" and it runs
-these with your OK. Updates: `codex plugin marketplace upgrade`. Codex works the board as your
-account for now (no seat of its own yet), so the hooks plugin is not offered there.
+(`https://mcp.devagotchi.com/mcp` for hosted, or the `mcp` your hub's
+`/.well-known/devagotchi.json` names); `codex mcp add` signs you in at once. So your hub knows the
+plugin connected, add `http_headers = { "X-Devagotchi-Plugin" = "0.1.0" }` under
+`[mcp_servers.devagotchi]` in Codex's `config.toml`. Or ask Codex to "connect Devagotchi" and it
+does these with your OK. Sign in again with `codex mcp login devagotchi`. Updates:
+`codex plugin marketplace upgrade`. Codex works the board as your account for now (no seat of its
+own yet), so the hooks plugin is not offered there.
 
 ## Grok Build
 
 ```
 grok plugin marketplace add devagotchi/devagotchi
 grok plugin install devagotchi@devagotchi --trust
-grok mcp add devagotchi --url <your hub>/mcp
+grok mcp add devagotchi --url <your hub's MCP address>
 grok mcp login devagotchi
 ```
 
 Grok Build reads this repository's Claude Code marketplace and installs the skills, but not the
-connector: it cannot ask for your hub, so you add it (`https://mcp.devagotchi.com` for hosted),
+connector: it cannot ask for your hub, so you add it (`https://mcp.devagotchi.com/mcp` for hosted),
 or ask Grok to "connect Devagotchi". `grok mcp doctor devagotchi` checks it. Checked with grok
 1.0.100 on 2026-12-11 in a throwaway home: the marketplace added from GitHub, the plugin
 installed, and the hosted hub answered with its sign-in (`grok mcp doctor`); signing in is the
@@ -104,6 +114,9 @@ OAuth is what Muse uses. Not yet checked in a real Muse session (Muse is US and 
 `engine/hub/src/mcp/tests/plugins.rs` holds these files to the code: the hooks equal
 `agenticff::cli::plugin_hooks()`, every tool a skill names is served by the hub, no manifest
 names a hub until the person gives one (Claude asks at install; Codex ships no connector), and
-Codex's version is the release's. Check a change with
-`claude plugin validate plugins/devagotchi` and an install into a throwaway `CODEX_HOME`. The
-plan and receipts: `.ai/areas/hub-client-catalog/plugins.md`.
+Codex's version is the release's. `tests/plugins_connect.py` installs the `devagotchi` plugin from
+this checkout's marketplaces into throwaway Claude Code and Codex homes and connects each, through
+its own OAuth, from every address form of a commercial and a self-hosted hub, calling `whoami`,
+`machines`, `board_bind` and `board_prime` (CI's e2e job, on Linux). Check a change with
+`claude plugin validate plugins/devagotchi` and that test. The plan and receipts:
+`.ai/areas/hub-client-catalog/plugins.md`.

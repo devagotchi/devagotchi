@@ -26,7 +26,7 @@
     "hub_url": {
       "type": "string",
       "title": "Hub address",
-      "description": "The MCP address your hub gives (its /.well-known/devagotchi.json, mcp), without /mcp: mcp.<your domain> when your hub has hosts of its own, else your hub's own address. Hosted: https://mcp.devagotchi.com. Add a port only if it is not the default (443). The connect skill finds it if you are not sure.",
+      "description": "Any address of your hub, with https://: its site, its app, its AI address, your own domain, or https://<ip>:<port> (a port only if it is not 443). Hosted: https://devagotchi.com. Then ask Claude to \"connect Devagotchi\": the connect skill reads the hub's /.well-known/devagotchi.json and sets the AI address it states (its mcp, without /mcp).",
       "required": true
     }
   },
