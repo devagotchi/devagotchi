@@ -423,9 +423,8 @@ fn the_product_on_hosts_of_its_own_has_one_passkey_domain_and_an_address_for_eac
 }
 
 #[test]
-fn hosts_are_plain_names_under_the_site_named_once_with_the_hubs_own_accounts() {
+fn hosts_are_plain_names_of_any_ending_named_once_with_the_hubs_own_accounts() {
     for (field, value, why) in [
-        ("auth", "auth.example.com", "not under the site"),
         ("mcp", "app.devagotchi.com", "named twice"),
         ("api", "auth.devagotchi.com", "named twice"),
         ("auth", "https://auth.devagotchi.com", "lowercase host name"),
@@ -438,10 +437,16 @@ fn hosts_are_plain_names_under_the_site_named_once_with_the_hubs_own_accounts() 
         let message = refused(&config);
         assert!(message.contains(why), "{field}={value}: {message}");
     }
-    // The app (public_url) is under the site too.
+    // Any name, any ending (ADR 0011): a part on another domain, and the app outside the site's.
+    let mut elsewhere = with_hosts();
+    elsewhere["hosts"]["auth"] = serde_json::json!("auth.whatever-it-becomes.sh");
+    assert_eq!(
+        parse(&elsewhere).unwrap().hosts.unwrap().auth,
+        "auth.whatever-it-becomes.sh"
+    );
     let mut outside = with_hosts();
     outside["public_url"] = serde_json::json!("https://hub.example.com");
-    assert!(refused(&outside).contains("not under the site"));
+    parse(&outside).unwrap();
     // A passkey domain other than the site's would bind passkeys to one host.
     let mut rp = with_hosts();
     rp["auth"]["rp_id"] = serde_json::json!("app.devagotchi.com");

@@ -187,7 +187,8 @@ async fn app_builds_in_every_auth_mode() {
         let token_endpoint = metadata["token_endpoint"].as_str().unwrap_or_default();
         if hub_mode {
             assert_eq!(status, StatusCode::OK, "{mode}: {metadata}");
-            assert_eq!(token_endpoint, "http://127.0.0.1:9/oauth/token", "{mode}");
+            // On the address it was asked on (ADR 0011), not the configured public URL.
+            assert_eq!(token_endpoint, format!("{base}/oauth/token"), "{mode}");
         } else {
             assert_eq!(status, StatusCode::NOT_FOUND, "{mode}: {metadata}");
         }
