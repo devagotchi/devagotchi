@@ -1,5 +1,5 @@
-// Every word Cloud Admin's console pages (/cloud/overview/service, /cloud/customers/accounts,
-// /cloud/customers/staff, /cloud/revenue/plans) show
+// Every word Cloud Admin's console pages (/cloud/overview/service, /cloud/overview/setup,
+// /cloud/signups/waiting, /cloud/customers/accounts, /cloud/customers/staff, /cloud/revenue/plans) show
 // (ui.md U8). The customers, their plans, the staff and the links are the engine's (`tenancy_console_get`,
 // `tenancy_admit`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove`); these
 // are the words around them. `refusals` is checked against the codes those endpoints declare.
@@ -7,23 +7,31 @@
 const when = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
 export const content = {
-  title: "Operator",
-  intro: "Run this hub as a service: who is in, on which plan, and who helps you run it.",
+  /** After each page's name in the browser's tab. */
+  title: "Cloud Admin",
+  /** The closed line over each page's explanation (PageShell's help). */
+  how: "How this works",
   loading: "Reading the console…",
   refusedTitle: "The console could not be read",
   changeRefused: "That was not changed",
   retry: "Try again",
   goNext: "Go there",
   staffOnly: {
-    title: "You see this as staff",
+    title: "View only",
     /** What the person may not do here, by the permission that would let them (authz). */
-    needs: (permission: string) => `You can see everything here. Changing it needs a role with ${permission}: ask the hub's operator for one.`,
+    needs: (permission: string) => `Changes need a role with ${permission}. Ask the operator.`,
   },
   /** Unix seconds, as the engine keeps them. */
   time: (secs: number) => `${when.format(new Date(secs * 1000))} UTC`,
+  /** The sign-up rule, as a status. */
   signUp: {
-    open: "Sign-up is open: a new customer is in at once.",
-    early_access: "Sign-up is early access: a new customer waits until you let them in.",
+    open: "Open to everyone",
+    early_access: "Early access",
+  } as Record<string, string>,
+  /** What each rule means. */
+  signUpMeans: {
+    open: "A new customer is in at once.",
+    early_access: "A new customer waits until you let them in.",
   } as Record<string, string>,
   signUpChoice: {
     label: "Who gets in",
@@ -31,23 +39,27 @@ export const content = {
     early_access: "Only those I let in",
   },
   setup: {
-    title: "Get the service ready",
-    description: "From owning it to customers starting for free: each step in order, and each opens where it is done.",
+    title: "Setup",
+    summary: "What to do before customers arrive.",
+    help: [
+      "The steps run from owning the service to customers starting for free, in order. Each button opens the page where the step is done, or a guide with the exact steps.",
+      "The hub checks each step itself: a step is ready when the hub sees it working, never ticked by hand. Search engines are not something the hub can check, so that step has no badge.",
+    ],
     progress: (done: number, of: number) => `${done} of ${of} ready`,
     ready: "Ready",
     todo: "To do",
     optional: "Optional",
     items: {
-      ownership: { title: "Claimed", body: "The service has its owner, who runs it from here with the staff they add.", action: "Who runs it" },
-      domain: { title: "Your domain", body: "The site, the app, sign-in and the AI address each on a name of your domain.", action: "Set up the domain" },
-      google: { title: "Google sign-in", body: "Let customers continue with Google instead of a password.", action: "Set up Google" },
-      github: { title: "GitHub sign-in", body: "Let customers continue with GitHub, as developers expect.", action: "Set up GitHub" },
-      mail: { title: "Email", body: "Password resets and \"you're in\" messages need an email service.", action: "Set up email" },
-      search: { title: "Search engines", body: "Tell Google and Bing the site is yours, so it is found.", action: "Set up search" },
-      signUp: { title: "Who gets in", body: "Everyone can start for free at once, or only those you let in.", action: "Choose" },
-      plans: { title: "Plans and prices", body: "What customers choose from, what it costs and what it allows.", action: "Edit plans" },
-      payments: { title: "Payments", body: "Connect Stripe or PayPal so customers can pay.", action: "Connect" },
-      staff: { title: "Staff", body: "Invite people who help you run the service.", action: "Invite staff" },
+      ownership: { title: "Claimed", body: "You own the service.", action: "Who runs it" },
+      domain: { title: "Your domain", body: "Every part of the service on your own domain.", action: "Set up the domain" },
+      google: { title: "Google sign-in", body: "Customers sign in with Google.", action: "Set up Google" },
+      github: { title: "GitHub sign-in", body: "Customers sign in with GitHub.", action: "Set up GitHub" },
+      mail: { title: "Email", body: "Password resets and welcome emails.", action: "Set up email" },
+      search: { title: "Search engines", body: "Google and Bing find the site.", action: "Set up search" },
+      signUp: { title: "Who gets in", body: "Open to all, or only those you let in.", action: "Choose" },
+      plans: { title: "Plans and prices", body: "What customers choose from.", action: "Edit plans" },
+      payments: { title: "Payments", body: "Customers can pay.", action: "Connect" },
+      staff: { title: "Staff", body: "People who help you.", action: "Invite staff" },
     },
     google: {
       title: "Set up Google sign-in",
@@ -135,7 +147,12 @@ export const content = {
     teamCount: (operators: number, staff: number) => `${operators} operator${operators === 1 ? "" : "s"}, ${staff} staff`,
   },
   overview: {
-    title: "Overview",
+    title: "Summary",
+    summary: "How the service is doing.",
+    help: [
+      "The figures count every customer, and the calls their AI apps made over the range you pick. A customer on no plan of their own is on the default plan.",
+      "Customer isolation, sign-in, email and the team are read from the running service each time this page opens.",
+    ],
     loading: "Reading the service…",
     range: "Usage over",
     rangeOption: (days: number) => `${days} days`,
@@ -151,14 +168,22 @@ export const content = {
     plans: { title: "Plan mix", description: "Customers on each plan.", count: (n: number) => (n === 1 ? "1 customer" : `${n} customers`) },
     tools: { title: "Busiest tools", description: "Calls by tool across every customer.", calls: (n: number) => (n === 1 ? "1 call" : `${n.toLocaleString("en")} calls`) },
     top: { title: "Most active customers", label: "Most active customers", calls: (n: number) => `${n.toLocaleString("en")} calls`, empty: "No calls in this range." },
-    notMetered: "This hub does not count calls (analytics are off), so usage is empty.",
-    waitingAction: (n: number) => (n === 1 ? "1 person is waiting: let them in" : `${n} people are waiting: let them in`),
+    notMetered: "Calls are not counted here (measurements are off).",
+    waitingAction: (n: number) => (n === 1 ? "1 person is waiting" : `${n} people are waiting`),
+    openWaiting: "Open the waiting list",
+    setupLeft: (done: number, of: number) => `Setup: ${done} of ${of} ready`,
+    continueSetup: "Continue setup",
   },
   plans: {
     title: "Plans & prices",
-    intro: "The plans customers choose from, what each costs and what it allows. Saved here, they replace the site file's plans at once.",
+    summary: "What customers choose from, and what each allows.",
+    help: [
+      "Each plan has a price as it reads, the limits the hub counts (empty means the hub's default), and what it gives, a line each, as the landing page lists them.",
+      "Saved here, the plans replace the site file's plans at once, for every customer.",
+    ],
     loading: "Reading the plans…",
-    fromSite: "These are the site file's plans. Saving here keeps them in the hub's database from now on.",
+    fromSite: "Not saved yet",
+    count: (n: number) => (n === 1 ? "1 plan" : `${n} plans`),
     saved: "Saved. These are the plans every customer sees now.",
     columns: { name: "Name", price: "Price", id: "Plan id", default: "New customers start here" },
     limit: (key: string) => ({ projects: "Projects", machines: "Machines", clients: "AI apps at once", usernames: "Usernames", domains: "Own domains" })[key] ?? key,
@@ -172,8 +197,14 @@ export const content = {
     newPlan: { id: "new-plan", name: "New plan", price: "$0 a month" },
   },
   customers: {
-    title: "Customers",
+    title: "Accounts",
+    summary: "Everyone who uses the service.",
+    help: [
+      "Waiting customers come first. Secured means the account has a password, a passkey or a sign-in provider; an account nobody secured was made by an AI app connecting without signing in.",
+      "Change plan puts a customer on any plan: standard, paid, or comped for a cohort until a day you choose.",
+    ],
     caption: "Every customer, those waiting first",
+    count: (n: number) => (n === 1 ? "1 customer" : `${n} customers`),
     columns: {
       who: "Customer",
       status: "Status",
@@ -220,7 +251,13 @@ export const content = {
   },
   staff: {
     title: "Staff",
+    summary: "Who helps you run the service.",
+    help: [
+      "Operators run the service and change it; staff see everything and change nothing.",
+      "To add someone, make a link and send it to them. It works once, for a few minutes: they open it signed in to their own account, and the role is theirs. They keep their own space.",
+    ],
     caption: "Everyone who helps run this hub",
+    count: (n: number) => (n === 1 ? "1 person" : `${n} people`),
     columns: { who: "Account", role: "Role", by: "Given by", since: "Since", actions: "" },
     roles: { operator: "Operator", staff: "Staff" } as Record<string, string>,
     you: "you",
@@ -234,9 +271,8 @@ export const content = {
     },
   },
   invite: {
-    title: "Add someone to the staff",
-    description:
-      "A one-time link: they open it signed in to their own account, and the role is theirs. They keep their own space.",
+    title: "Add someone",
+    description: "Make a one-time link and send it to them.",
     staff: "Make a staff link",
     operator: "Make an operator link",
     making: "Making…",
@@ -255,5 +291,28 @@ export const content = {
     unknown_tenant: { title: "No such customer", action: "Read the console again" },
     invalid_grant: { title: "That plan cannot be held that way", action: "Try again" },
   } as Record<string, { title: string; action: string }>,
-  paths: { customers: "/cloud/customers/accounts", staff: "/cloud/customers/staff", dns: "/cloud/settings/dns" },
+  signups: {
+    title: "Waiting list",
+    summary: "People who asked to come in.",
+    help: [
+      "Who gets in is the rule for new sign-ups. Open: a new customer is in at once. Early access: they wait here until you let them in.",
+      "Letting someone in keeps the plan they were given while they waited. Everyone already in is under Customers.",
+    ],
+    rule: "Who gets in",
+    caption: "Waiting to be let in, the earliest first",
+    waiting: (n: number) => (n === 1 ? "1 waiting" : `${n} waiting`),
+    none: "Nobody waiting",
+    empty: { title: "Nobody is waiting", body: "New sign-ups wait here while the rule is early access." },
+    columns: { who: "Who", joined: "Came through", plan: "Plan", actions: "" },
+    direct: "Signed up",
+  },
+  paths: {
+    customers: "/cloud/customers/accounts",
+    staff: "/cloud/customers/staff",
+    dns: "/cloud/settings/dns",
+    signups: "/cloud/signups/waiting",
+    setup: "/cloud/overview/setup",
+    plans: "/cloud/revenue/plans",
+    payments: "/billing/providers",
+  },
 };

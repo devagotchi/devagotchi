@@ -8,6 +8,7 @@ import type {
   ConsoleAnswer,
   CustomerRow,
   PlanChoice,
+  PlansAnswer,
   RoleLinkMade,
   ServiceAnswer,
   StaffRow,
@@ -241,3 +242,20 @@ export const dnsAppElsewhere: DnsAnswer = {
       : host,
   ),
 };
+
+/** The plans as the operator saved them: Free for everyone new, Pro with more of each. */
+export const plansSaved: PlansAnswer = {
+  plans: [
+    { id: "free", name: "Free", price: "Free", default: true, limits: { projects: 1, machines: 2, clients: 1 }, features: ["One project", "Two machines"] },
+    { id: "pro", name: "Pro", price: "$12 a month", default: false, limits: { projects: 10, machines: null, clients: 5 }, features: ["Ten projects", "Any number of machines", "Five AI apps at once"] },
+  ],
+  limit_keys: ["projects", "machines", "clients", "usernames", "domains"],
+  saved: true,
+  can_change: true,
+};
+
+/** A service whose plans are still the site file's, never saved here. */
+export const plansFromSite: PlansAnswer = { ...plansSaved, saved: false };
+
+/** The saved plans as a staff member sees them: nothing to change. */
+export const plansAsStaff: PlansAnswer = { ...plansSaved, can_change: false };

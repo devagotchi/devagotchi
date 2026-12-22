@@ -1,4 +1,4 @@
-// Every word Cloud Admin › Settings › DNS shows (ui.md U8). The hosts, their records, the reasons,
+// Every word Cloud Admin › Settings › Domain (its DNS) shows (ui.md U8). The hosts, their records, the reasons,
 // the provider's name and the one-line summary are the hub's (`dns_get`, `dns_fix`, from the DNS
 // provider connected in Settings › Providers); these are the words around them. `refusals` is
 // checked against the codes the two DNS endpoints declare.
@@ -22,9 +22,9 @@ function change(each: DnsChange): string {
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export const dns = {
-  title: "DNS",
-  intro:
-    "Where each of this service's addresses points. Each one shows the record it should have and what your DNS provider holds now, and one action sets them right.",
+  title: "Domain",
+  summary: "Where each of your addresses points.",
+  help: "Each address shows the record it should have and what your DNS provider holds now, and one action sets them right. Nothing else in your domain is touched.",
   loading: "Reading the DNS…",
   /** This page and the one where a DNS provider is connected. */
   paths: { here: "/cloud/settings/dns", providers: "/cloud/settings/providers" },

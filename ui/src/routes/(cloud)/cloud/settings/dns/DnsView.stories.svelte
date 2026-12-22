@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import DnsView from "./DnsView.svelte";
   import {
     NOW,
@@ -28,55 +29,68 @@
     component: DnsView,
   });
 
+  const nav: PageNav = {
+    section: "Settings",
+    label: "Settings pages",
+    tabs: [
+      { id: "service", label: "Service", href: "#service" },
+      { id: "providers", label: "Providers", href: "#providers" },
+      { id: "dns", label: "Domain", href: "#dns", current: true },
+      { id: "updates", label: "Updates", href: "#updates" },
+      { id: "sign-in", label: "Sign-in", href: "#sign-in" },
+      { id: "email", label: "Email", href: "#email" },
+    ],
+  };
+
   const here = "/cloud/settings/dns";
 </script>
 
 <Story name="Loading" asChild>
-  <DnsView view={{ kind: "loading" }} />
+  <DnsView view={{ kind: "loading" }} {nav} />
 </Story>
 
 <Story name="Every address right" asChild>
-  <DnsView view={{ kind: "shown", answer: allRight, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: allRight, at: NOW }} {nav} />
 </Story>
 
 <Story name="Addresses need a change" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW }} {nav} />
 </Story>
 
 <Story name="The app points at another server" asChild>
-  <DnsView view={{ kind: "shown", answer: appElsewhere, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: appElsewhere, at: NOW }} {nav} />
 </Story>
 
 <Story name="A new zone with IPv6" asChild>
-  <DnsView view={{ kind: "shown", answer: freshZone, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: freshZone, at: NOW }} {nav} />
 </Story>
 
 <Story name="Waiting for the nameservers" asChild>
-  <DnsView view={{ kind: "shown", answer: pending, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: pending, at: NOW }} {nav} />
 </Story>
 
 <Story name="Fix all confirmation" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW }} confirming="all" />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW }} confirming="all" {nav} />
 </Story>
 
 <Story name="Fix one address confirmation" asChild>
-  <DnsView view={{ kind: "shown", answer: appElsewhere, at: NOW }} confirming="app.example.com" />
+  <DnsView view={{ kind: "shown", answer: appElsewhere, at: NOW }} confirming="app.example.com" {nav} />
 </Story>
 
 <Story name="Fixing" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix", steps: [] }} />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix", steps: [] }} {nav} />
 </Story>
 
 <Story name="Fixing step by step" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix", steps: fixingSoFar }} />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix", steps: fixingSoFar }} {nav} />
 </Story>
 
 <Story name="Fixed every address" asChild>
-  <DnsView view={{ kind: "shown", answer: fixedAll.answer, at: NOW, fixed: fixedAll, steps: fixedAll.steps }} />
+  <DnsView view={{ kind: "shown", answer: fixedAll.answer, at: NOW, fixed: fixedAll, steps: fixedAll.steps }} {nav} />
 </Story>
 
 <Story name="Fixed with addresses left" asChild>
-  <DnsView view={{ kind: "shown", answer: fixedLeft.answer, at: NOW, fixed: fixedLeft, steps: fixedLeft.steps }} />
+  <DnsView view={{ kind: "shown", answer: fixedLeft.answer, at: NOW, fixed: fixedLeft, steps: fixedLeft.steps }} {nav} />
 </Story>
 
 <Story name="Fix refused part way" asChild>
@@ -97,43 +111,43 @@
 </Story>
 
 <Story name="Checking again" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "check" }} />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "check" }} {nav} />
 </Story>
 
 <Story name="Could not read again" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, stale: new ApiError("hub_unreachable", "The service did not answer.", undefined, 0) }} />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, stale: new ApiError("hub_unreachable", "The service did not answer.", undefined, 0) }} {nav} />
 </Story>
 
 <Story name="As staff" asChild>
-  <DnsView view={{ kind: "shown", answer: staffSees, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: staffSees, at: NOW }} {nav} />
 </Story>
 
 <Story name="No DNS provider" asChild>
-  <DnsView view={{ kind: "shown", answer: noProvider, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: noProvider, at: NOW }} {nav} />
 </Story>
 
 <Story name="No zone for the domain" asChild>
-  <DnsView view={{ kind: "shown", answer: noZone, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: noZone, at: NOW }} {nav} />
 </Story>
 
 <Story name="Token refused" asChild>
-  <DnsView view={{ kind: "shown", answer: tokenRefused, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: tokenRefused, at: NOW }} {nav} />
 </Story>
 
 <Story name="Provider unreachable" asChild>
-  <DnsView view={{ kind: "shown", answer: unreachable, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: unreachable, at: NOW }} {nav} />
 </Story>
 
 <Story name="Set by hand" asChild>
-  <DnsView view={{ kind: "shown", answer: byHandOnly, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: byHandOnly, at: NOW }} {nav} />
 </Story>
 
 <Story name="Server address not set" asChild>
-  <DnsView view={{ kind: "shown", answer: noAddress, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: noAddress, at: NOW }} {nav} />
 </Story>
 
 <Story name="No domain" asChild>
-  <DnsView view={{ kind: "shown", answer: noNames, at: NOW }} />
+  <DnsView view={{ kind: "shown", answer: noNames, at: NOW }} {nav} />
 </Story>
 
 <Story name="Could not be read" asChild>

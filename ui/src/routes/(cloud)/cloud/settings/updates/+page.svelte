@@ -7,8 +7,10 @@
   import { updates as t } from "./content.ts";
   import { REREAD_EVERY_MS, whileVisible, type UpdatesActName, type UpdatesChange, type UpdatesState } from "./state.ts";
   import UpdatesView from "./UpdatesView.svelte";
+  import { pageNav } from "../../../../page-nav.ts";
 
   let view = $state<UpdatesState>({ kind: "loading" });
+  const nav = pageNav();
   /** Counts what has been sent, so a re-read that set out before a change never covers its answer. */
   let sent = 0;
 
@@ -63,4 +65,4 @@
   <title>{t.title} · {content.title}</title>
 </svelte:head>
 
-<UpdatesView {view} onset={set} onact={act} onretry={retry} />
+<UpdatesView {view} nav={nav()} onset={set} onact={act} onretry={retry} />

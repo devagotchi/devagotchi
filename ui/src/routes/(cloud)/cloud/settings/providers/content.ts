@@ -4,8 +4,14 @@
 
 export const providers = {
   title: "Providers",
-  intro:
-    "The services this one runs on: DNS for your domains, email, text messages, sign-in, payments and telemetry. What you give a provider is checked by it before it is kept, sealed, and never shown again.",
+  summary: "The outside services this one runs on.",
+  help: [
+    "A provider answers one kind of need: DNS for your domains, email, text messages, sign-in, payments or telemetry. Connect one per kind, and pick which one is in use.",
+    "What you give a provider is checked by it before it is kept, sealed, and never shown again.",
+  ],
+  connectedCount: (n: number) => (n === 0 ? "None connected" : `${n} connected`),
+  details: "Before it works, and cost",
+  kinds: "Kinds of provider",
   loading: "Reading the providers…",
   connected: "Connected",
   none: "None connected yet.",

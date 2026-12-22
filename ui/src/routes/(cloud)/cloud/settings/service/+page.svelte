@@ -7,8 +7,10 @@
   import type { ServiceSettingsState } from "../../state.ts";
   import { service as t } from "./content.ts";
   import ServiceView from "./ServiceView.svelte";
+  import { pageNav } from "../../../../page-nav.ts";
 
   let view = $state<ServiceSettingsState>({ kind: "loading" });
+  const nav = pageNav();
 
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
 
@@ -40,4 +42,4 @@
   <title>{t.title} · {content.title}</title>
 </svelte:head>
 
-<ServiceView {view} onsave={save} onretry={load} />
+<ServiceView {view} nav={nav()} onsave={save} onretry={load} />

@@ -1,15 +1,17 @@
-<!-- /cloud/overview/service: the service at a glance. Reads the console, what everyone used over a range of days, the service and its DNS through the generated client, together (OverviewView); the DNS only feeds the setup guide's domain step, so a DNS that cannot be read leaves that step to do rather than the page refused. A new range reads usage again. -->
+<!-- /cloud/overview/service: Overview's Summary, the service at a glance. Reads the console, what everyone used over a range of days, the service and its DNS through the generated client, together (OverviewView); the DNS only feeds how far setup is (the domain's step), so a DNS that cannot be read leaves that step to do rather than the page refused. A new range reads usage again. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
   import { dnsGet, type DnsAnswer } from "../../../../../api/generated/dns.ts";
   import { tenancyConsoleGet, tenancyServiceGet, tenancyUsageGet } from "../../../../../api/generated/tenancy.ts";
   import type { DomainMeta } from "../../../../(app)/domain.ts";
+  import { pageNav } from "../../../../page-nav.ts";
   import { content } from "../../content.ts";
   import type { OverviewState } from "../../state.ts";
   import OverviewView from "./OverviewView.svelte";
 
   let view = $state<OverviewState>({ kind: "loading" });
+  const nav = pageNav();
   // Whether this edition has Billing: a domain folder of the app like any other (ui.md U3).
   const billing = Object.keys(import.meta.glob<{ meta: DomainMeta }>("../../*/meta.ts", { eager: true })).some((path) =>
     path.startsWith("../../billing/"),
@@ -51,4 +53,4 @@
   <title>{content.overview.title} · {content.title}</title>
 </svelte:head>
 
-<OverviewView {view} {billing} onrange={(days) => void load(days)} onretry={retry} onnext={next} />
+<OverviewView {view} {billing} nav={nav()} onrange={(days) => void load(days)} onretry={retry} onnext={next} />

@@ -34,8 +34,8 @@ describe("InsightsView", () => {
     expect(screen.getByRole("link", { name: content.settings.label }).getAttribute("href")).toBe("/admin#visits");
   });
 
-  it("is Cloud Admin's second section, with words for every refusal its endpoint declares", () => {
-    expect(sections.map((section) => section.folder).slice(0, 2)).toEqual(["overview", "insights"]);
+  it("is Cloud Admin's Activity section, with words for every refusal its endpoint declares", () => {
+    expect(sections.find((section) => section.folder === "insights")?.label).toBe("Activity");
     for (const code of opsInsightsGet.refusals) expect(content.refusals[code], code).toBeTruthy();
   });
 });

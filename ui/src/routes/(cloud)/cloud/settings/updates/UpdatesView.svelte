@@ -19,8 +19,12 @@
   import { isPage } from "../../state.ts";
   import { updates as t } from "./content.ts";
   import { statusOf, type UpdatesActName, type UpdatesChange, type UpdatesState } from "./state.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   interface Props {
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     view: UpdatesState;
     /** Sends the channel, its pinned version and whether updates are held, as one wish; `change`
      * names the control that sent it. */
@@ -32,7 +36,7 @@
     confirming?: boolean;
   }
 
-  let { view, onset, onact, onretry, confirming = $bindable(false) }: Props = $props();
+  let { view, nav, onset, onact, onretry, confirming = $bindable(false) }: Props = $props();
 
   type Tone = "info" | "success" | "warning" | "danger";
 
@@ -175,11 +179,11 @@
   </Button>
 {/snippet}
 
-<div class="updates">
-  <header>
-    <h1 class="title">{t.title}</h1>
-    <p class="muted">{t.intro}</p>
-  </header>
+{#snippet help()}
+  <p class="help">{t.help}</p>
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} helpLabel={content.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
@@ -381,7 +385,7 @@
       </div>
     {/if}
   {/if}
-</div>
+</PageShell>
 
 {#if shown?.can_change && shown.available}
   <Dialog
@@ -402,13 +406,7 @@
 {/if}
 
 <style>
-  .updates {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
+  .help {
     margin: 0;
   }
 

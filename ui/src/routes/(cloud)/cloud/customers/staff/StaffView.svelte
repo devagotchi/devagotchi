@@ -1,4 +1,4 @@
-<!-- StaffView: everyone who helps run the hosted hub, with their role and who gave it; an operator makes a one-time staff or operator link (shown once, to copy) and takes a role away, staff only see. -->
+<!-- StaffView: Customers' Staff, everyone who helps run the hosted hub, with their role and who gave it; an operator makes a one-time staff or operator link (shown once, to copy) and takes a role away, staff only see. -->
 <script lang="ts">
   import type { ApiError } from "../../../../../api/call.ts";
   import type { StaffRow } from "../../../../../api/generated/tenancy.ts";
@@ -8,11 +8,15 @@
   import Code from "#coldlight/primitives/Code/Code.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Table from "#coldlight/primitives/Table/Table.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
   import { isPage, type ConsoleState } from "../../state.ts";
 
   interface Props {
     view: ConsoleState;
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     /** Makes a one-time link that gives `role` (`staff` or `operator`). */
     oninvite?: (role: string) => void;
     /** Takes `role` from `account`. */
@@ -23,7 +27,7 @@
     onnext?: (path: string) => void;
   }
 
-  let { view, oninvite, onremove, onretry, onnext }: Props = $props();
+  let { view, nav, oninvite, onremove, onretry, onnext }: Props = $props();
 
   const t = content.staff;
   const columns = [
@@ -73,9 +77,15 @@
   {/if}
 {/snippet}
 
-<section class="console">
-  <h1 class="title">{content.title}</h1>
-  <p class="intro">{content.intro}</p>
+{#snippet status()}
+  {#if view.kind === "shown"}<Badge>{t.count(view.console.staff.length)}</Badge>{/if}
+{/snippet}
+
+{#snippet help()}
+  {#each t.help as line, index (index)}<p class="help">{line}</p>{/each}
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} {status} helpLabel={content.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="note" role="status">{content.loading}</p>
@@ -107,23 +117,11 @@
       </Card>
     {/if}
   {/if}
-</section>
+</PageShell>
 
 <style>
-  .console {
-    display: grid;
-    gap: var(--cl-space-s);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
-  .intro {
-    margin: 0;
-    color: var(--cl-color-fg-muted);
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
   }
 
   .note {

@@ -2,8 +2,8 @@
 // own words are in cloud/content.ts.
 export const cloud = {
   title: "Cloud Admin",
-  intro: "Run Devagotchi as a service",
   menu: "Cloud Admin sections",
+  /** The name of a section's row of pages (its tabs). */
   pagesOf: (section: string) => `${section} pages`,
   you: "You",
   yourMenu: "Your menu",
@@ -28,6 +28,5 @@ export const cloud = {
     title: "Your role does not open this page",
     body: "The pages in the menu are the ones your role opens. Ask the hub's operator for more access.",
   },
-  sectionsMenu: "Sections",
   paths: { home: "/home", account: "/account", signOut: "/auth/logout", signIn: "/auth/login" },
 };

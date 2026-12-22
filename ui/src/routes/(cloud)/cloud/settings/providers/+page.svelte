@@ -11,12 +11,14 @@
     type ProviderConnect,
     type ProvidersChanged,
   } from "../../../../../api/generated/providers.ts";
+  import { pageNav } from "../../../../page-nav.ts";
   import { content } from "../../content.ts";
   import type { ProvidersState } from "../../state.ts";
   import { providers as t } from "./content.ts";
   import ProvidersView from "./ProvidersView.svelte";
 
   let view = $state<ProvidersState>({ kind: "loading" });
+  const nav = pageNav();
 
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
 
@@ -54,4 +56,4 @@
   <title>{t.title} · {content.title}</title>
 </svelte:head>
 
-<ProvidersView {view} onconnect={connect} oncheck={check} onuse={use} ondisconnect={disconnect} onretry={load} />
+<ProvidersView {view} nav={nav()} onconnect={connect} oncheck={check} onuse={use} ondisconnect={disconnect} onretry={load} />

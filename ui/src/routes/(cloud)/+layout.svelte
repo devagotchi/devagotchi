@@ -1,27 +1,28 @@
-<!-- Cloud Admin's shell: running the service, apart from the person's own dashboard. A top bar with its name and the person's menu (back to their dashboard), the left menu built from the section folders' meta.ts showing only the pages the person's permissions open, and the page. Someone signed out is asked to sign in; someone not on staff, or whose role does not open this page, is told so; the engine refuses their calls either way. -->
+<!-- Cloud Admin's shell: running the service, apart from the person's own dashboard. A top bar with its name and the person's menu (back to their dashboard); the section rail built from the section folders' meta.ts, showing only the sections the person's permissions open; and the page, whose header shows its section's pages as tabs (page-nav.ts gives them, only those the person may open). Someone signed out is asked to sign in; someone not on staff, or whose role does not open this page, is told so; the engine refuses their calls either way. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
-  import { afterNavigate } from "$app/navigation";
   import { call } from "../../api/call.ts";
   import { identitySessionGet, type SessionAnswer } from "../../api/generated/identity.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import UserMenu from "#coldlight/patterns/UserMenu/UserMenu.svelte";
+  import { givePageNav } from "../page-nav.ts";
   import CloudNav from "./CloudNav.svelte";
   import { cloud } from "./cloud.ts";
-  import { opens, sectionsFor } from "./section.ts";
+  import { navAt, opens, sectionsFor } from "./section.ts";
   import { sections } from "./sections.ts";
 
   let { children } = $props();
   let session = $state<SessionAnswer | undefined>();
   let failed = $state(false);
-  let menuOpen = $state(false);
 
   const path = $derived(page.url.pathname.replace(/\/$/, ""));
   const visible = $derived(sectionsFor(sections, session));
   const allowed = $derived(opens(sections, path, session));
   const signIn = $derived(`${cloud.paths.signIn}?return_to=${encodeURIComponent(page.url.pathname + page.url.search)}`);
+
+  givePageNav(() => navAt(visible, path));
 
   async function load() {
     failed = false;
@@ -31,13 +32,12 @@
       failed = true;
     }
   }
-  afterNavigate(() => (menuOpen = false));
   onMount(() => void load());
 </script>
 
 <div class="cloud">
   <header class="bar">
-    <p class="brand"><span class="dot" aria-hidden="true"></span>{cloud.title}<span class="intro">{cloud.intro}</span></p>
+    <p class="brand"><span class="dot" aria-hidden="true"></span>{cloud.title}</p>
     {#if session?.signed_in}
       <UserMenu
         name={session.name ?? cloud.you}
@@ -56,29 +56,32 @@
   <div class="body">
     {#if session?.staff}
       <aside class="side">
-        <div class="toggle"><Button aria-controls="cloud-sections" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}>{cloud.sectionsMenu}</Button></div>
-        <div class="sections" class:open={menuOpen} id="cloud-sections"><CloudNav sections={visible} path={page.url.pathname} /></div>
+        <CloudNav sections={visible} {path} />
       </aside>
     {/if}
     <main class="main">
-    {#if failed}
-      <Notice tone="warning" title={cloud.checkFailed.title}>
-        <Button onclick={load}>{cloud.checkFailed.retry}</Button>
-      </Notice>
-    {:else if !session}
-      <p role="status">{cloud.checking}</p>
-    {:else if !session.signed_in}
-      <Notice title={cloud.signInFirst.title}>
-        {cloud.signInFirst.body}
-        {#snippet next()}<a href={signIn} rel="external">{cloud.signInFirst.action}</a>{/snippet}
-      </Notice>
-    {:else if !session.staff}
-      <Notice tone="warning" title={cloud.staffOnly.title}>{cloud.staffOnly.body}</Notice>
-    {:else if !allowed}
-      <Notice title={cloud.needsAccess.title}>{cloud.needsAccess.body}</Notice>
-    {:else}
-      {@render children()}
-    {/if}
+      {#if failed}
+        <div class="gate">
+          <Notice tone="warning" title={cloud.checkFailed.title}>
+            <Button onclick={load}>{cloud.checkFailed.retry}</Button>
+          </Notice>
+        </div>
+      {:else if !session}
+        <p class="gate" role="status">{cloud.checking}</p>
+      {:else if !session.signed_in}
+        <div class="gate">
+          <Notice title={cloud.signInFirst.title}>
+            {cloud.signInFirst.body}
+            {#snippet next()}<a href={signIn} rel="external">{cloud.signInFirst.action}</a>{/snippet}
+          </Notice>
+        </div>
+      {:else if !session.staff}
+        <div class="gate"><Notice tone="warning" title={cloud.staffOnly.title}>{cloud.staffOnly.body}</Notice></div>
+      {:else if !allowed}
+        <div class="gate"><Notice title={cloud.needsAccess.title}>{cloud.needsAccess.body}</Notice></div>
+      {:else}
+        {@render children()}
+      {/if}
     </main>
   </div>
 </div>
@@ -102,8 +105,7 @@
 
   .brand {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: var(--cl-space-xs);
     margin: 0;
     font: var(--cl-type-title);
@@ -113,49 +115,47 @@
   .dot {
     inline-size: var(--cl-space-s);
     block-size: var(--cl-space-s);
-    align-self: center;
     border-radius: var(--cl-radius-pill);
     background: var(--cl-color-effect-glow);
     box-shadow: var(--cl-elevation-rest);
   }
 
-  .intro {
-    color: var(--cl-color-fg-muted);
-    font: var(--cl-type-small);
-    text-shadow: none;
-  }
-
-  /* The menu beside the page, or above it when the screen is too narrow for both (no breakpoint:
-     the page needs at least 60% of the width, so on a phone the menu wraps above it). */
+  /* The rail beside the page, or a row above it when the screen is too narrow for both (the rail's
+     own CSS turns it into a row at the same width). */
   .body {
     display: flex;
     flex-wrap: wrap;
+    align-items: stretch;
   }
 
   .side {
-    flex: 1 1 24ch;
-    padding: var(--cl-space-s);
+    flex: 0 0 auto;
+    min-inline-size: 22ch;
+    padding: var(--cl-space-s) var(--cl-space-xs);
     border-inline-end: var(--cl-line-thin) solid var(--cl-color-border-default);
     background: var(--cl-color-bg-surface);
   }
 
   .main {
-    flex: 999 1 0;
-    min-inline-size: 60%;
+    flex: 1 1 0;
+    min-inline-size: 0;
   }
 
-  .toggle {
-    display: none;
+  .gate {
+    margin: 0;
+    padding: var(--cl-space-m) var(--cl-space-s);
   }
 
-  /* On a phone the sections sit above the page, closed until their button opens them. */
   @media (width <= 88ch) {
-    .toggle {
-      display: block;
+    .body {
+      flex-direction: column;
     }
 
-    .sections:not(.open) {
-      display: none;
+    .side {
+      min-inline-size: 0;
+      padding: var(--cl-space-3xs) var(--cl-space-xs) 0;
+      border-inline-end: none;
+      border-block-end: var(--cl-line-thin) solid var(--cl-color-border-default);
     }
   }
 </style>

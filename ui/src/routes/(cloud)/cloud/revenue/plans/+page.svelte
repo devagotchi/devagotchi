@@ -3,11 +3,13 @@
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
   import { tenancyPlansGet, tenancyPlansSet, type PlanRow } from "../../../../../api/generated/tenancy.ts";
+  import { pageNav } from "../../../../page-nav.ts";
   import { content } from "../../content.ts";
   import type { PlansState } from "../../state.ts";
   import PlansView from "./PlansView.svelte";
 
   let view = $state<PlansState>({ kind: "loading" });
+  const nav = pageNav();
 
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
 
@@ -38,4 +40,4 @@
   <title>{content.plans.title} · {content.title}</title>
 </svelte:head>
 
-<PlansView {view} onsave={save} onretry={load} />
+<PlansView {view} nav={nav()} onsave={save} onretry={load} />

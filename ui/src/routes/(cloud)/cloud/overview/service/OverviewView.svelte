@@ -1,4 +1,4 @@
-<!-- OverviewView: the service at a glance, for its staff. Customers (in, waiting, on a paid plan, comped), AI calls and failures over 7, 30 or 90 days, the plan mix, the busiest tools across every customer, and the most active customers; waiting customers lead to the Customers tab. -->
+<!-- OverviewView: Overview's Summary, the service at a glance, for its staff. How far setup is (to the Setup page) and who waits (to the waiting list) first, then customers (in, waiting, on a paid plan, comped), AI calls and failures over 7, 30 or 90 days, how the service runs, the plan mix, the busiest tools across every customer, and the most active customers. -->
 <script lang="ts">
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
@@ -9,15 +9,19 @@
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
+  import { setupProgress, setupSteps } from "../../setup.ts";
   import { isPage, type OverviewState } from "../../state.ts";
   import Health from "./Health.svelte";
-  import Setup from "./Setup.svelte";
 
   interface Props {
     view: OverviewState;
     /** Whether this edition has Billing, for the setup's payments step. */
     billing?: boolean;
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     /** Reads usage over another range of days. */
     onrange?: (days: number) => void;
     /** Reads the overview again. */
@@ -26,7 +30,7 @@
     onnext?: (path: string) => void;
   }
 
-  let { view, billing = false, onrange, onretry, onnext }: Props = $props();
+  let { view, billing = false, nav, onrange, onretry, onnext }: Props = $props();
 
   const t = content.overview;
   const shown = $derived(view.kind === "shown" ? view : undefined);
@@ -43,6 +47,8 @@
       count: customers.filter((row) => (row.plan ?? defaultPlan) === plan.id).length,
     })),
   );
+  // How far setup is: the Setup page lists the steps.
+  const setup = $derived(shown?.service ? setupProgress(setupSteps(shown.service, shown.dns, billing)) : undefined);
   const top = $derived([...(shown?.usage.tenants ?? [])].sort((a, b) => b.totals.calls - a.totals.calls).slice(0, 5));
 
   // The range shown, and the one picked: a new pick reads usage over it.
@@ -55,19 +61,22 @@
   });
 </script>
 
-<div class="overview">
-  <header class="top">
-    <h1 class="title">{t.title}</h1>
-    {#if shown}
-      <Select
-        label={t.range}
-        width="fit"
-        options={shown.usage.ranges.map((range) => ({ value: String(range), label: t.rangeOption(range) }))}
-        bind:value={days}
-      />
-    {/if}
-  </header>
+{#snippet help()}
+  {#each t.help as line, index (index)}<p class="help">{line}</p>{/each}
+{/snippet}
 
+{#snippet range()}
+  {#if shown}
+    <Select
+      label={t.range}
+      width="fit"
+      options={shown.usage.ranges.map((each) => ({ value: String(each), label: t.rangeOption(each) }))}
+      bind:value={days}
+    />
+  {/if}
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} action={range} helpLabel={content.how} {help}>
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
   {:else if view.kind === "refused"}
@@ -82,20 +91,22 @@
       {/snippet}
     </Notice>
   {:else if shown}
-    {#if waiting > 0}
-      <Notice tone="warning" title={t.waitingAction(waiting)}>
-        {content.signUp[shown.console.sign_up] ?? ""}
+    {#if setup && setup.done < setup.of}
+      <Notice tone="info" title={t.setupLeft(setup.done, setup.of)}>
         {#snippet next()}
-          <Button tone="accent" onclick={() => onnext?.(content.paths.customers)}>{content.customers.title}</Button>
+          <Button tone="accent" emphasis="solid" onclick={() => onnext?.(content.paths.setup)}>{t.continueSetup}</Button>
         {/snippet}
       </Notice>
     {/if}
-    {#if shown.service}
-      <Reveal step={0}><Setup service={shown.service} dns={shown.dns} {billing} {onnext} /></Reveal>
-      <Reveal step={1}><Health service={shown.service} /></Reveal>
+    {#if waiting > 0}
+      <Notice tone="warning" title={t.waitingAction(waiting)}>
+        {#snippet next()}
+          <Button tone="accent" onclick={() => onnext?.(content.paths.signups)}>{t.openWaiting}</Button>
+        {/snippet}
+      </Notice>
     {/if}
     {#if !shown.usage.metered}
-      <Notice tone="info" title={t.notMetered}>{t.notMetered}</Notice>
+      <Notice tone="info" title={t.notMetered} />
     {/if}
 
     <Reveal step={2}>
@@ -110,7 +121,11 @@
       </dl>
     </Reveal>
 
-    <Reveal step={3}>
+    {#if shown.service}
+      <Reveal step={3}><Health service={shown.service} /></Reveal>
+    {/if}
+
+    <Reveal step={4}>
       <div class="columns">
         <Card title={t.plans.title} description={t.plans.description}>
           <Donut
@@ -133,7 +148,7 @@
       </div>
     </Reveal>
 
-    <Reveal step={4}>
+    <Reveal step={5}>
     <Card title={t.top.title}>
       <List items={top} key={(tenant) => tenant.tenant} label={t.top.label} density="compact">
         {#snippet item(tenant)}
@@ -150,26 +165,11 @@
     </Card>
     </Reveal>
   {/if}
-</div>
+</PageShell>
 
 <style>
-  .overview {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cl-space-s);
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
   }
 
   .muted {

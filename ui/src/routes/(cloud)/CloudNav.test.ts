@@ -2,58 +2,65 @@ import { render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import CloudNav from "./CloudNav.svelte";
 import { cloud } from "./cloud.ts";
-import { everyPermission, opens, sectionsFor, type Permission } from "./section.ts";
+import { everyPermission, navAt, opens, sectionsFor, type Permission } from "./section.ts";
 import { sections } from "./sections.ts";
 
+const staff = (permissions: Permission[]) => ({ staff: true, permissions });
+
 describe("CloudNav", () => {
-  it("builds the sections from every section folder's meta.ts, in order, pages nested", () => {
-    expect(sections.map((section) => section.folder)).toEqual(["overview", "insights", "customers", "revenue", "settings"]);
+  it("builds the sections from every section folder's meta.ts, in order, each with its pages", () => {
+    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "settings"]);
+    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Customers", "Revenue", "Activity", "Settings"]);
     expect(sections[0]?.href).toBe("/cloud/overview/service");
+    expect(sections[0]?.pages.map((page) => page.href)).toEqual(["/cloud/overview/service", "/cloud/overview/setup"]);
+    expect(sections.find((section) => section.folder === "signups")?.pages.map((page) => page.href)).toEqual(["/cloud/signups/waiting"]);
     expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.href)).toEqual([
       "/cloud/customers/accounts",
       "/cloud/customers/staff",
     ]);
-    // Settings starts with its own pages (Providers, Service, Updates, DNS); a page the engine
+    // Settings starts with its own pages (Service, Providers, Domain, Updates); a page the engine
     // serves names its own address.
-    const [providers, service, updates, dns, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
-    expect(providers?.href).toBe("/cloud/settings/providers");
-    expect(providers?.external).toBe(false);
+    const [service, providers, dns, updates, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
     expect(service?.href).toBe("/cloud/settings/service");
     expect(service?.external).toBe(false);
-    expect(updates?.href).toBe("/cloud/settings/updates");
-    expect(updates?.external).toBe(false);
+    expect(providers?.href).toBe("/cloud/settings/providers");
+    expect(providers?.external).toBe(false);
     expect(dns?.href).toBe("/cloud/settings/dns");
     expect(dns?.external).toBe(false);
     expect(dns?.access).toBe("service:read");
+    expect(updates?.href).toBe("/cloud/settings/updates");
+    expect(updates?.external).toBe(false);
     expect(signIn?.href).toBe("/admin#sign-in");
     expect(signIn?.external).toBe(true);
   });
 
-  it("marks the section and the page a person is on", () => {
+  it("lists the sections alone, each going to its first page, and marks the one a person is in", () => {
     render(CloudNav, { sections, path: "/cloud/customers/staff" });
-    const menu = screen.getByRole("navigation", { name: cloud.menu });
-    const pages = within(menu).getByRole("list", { name: cloud.pagesOf("Customers") });
-    expect(within(pages).getByRole("link", { name: "Staff" }).getAttribute("aria-current")).toBe("page");
-    expect(within(pages).getByRole("link", { name: "Accounts" }).getAttribute("aria-current")).toBeNull();
-    expect(menu.querySelector("[data-current]")?.textContent).toContain("Customers");
+    const rail = screen.getByRole("navigation", { name: cloud.menu });
+    const links = within(rail).getAllByRole("link");
+    expect(links.map((link) => link.textContent?.trim())).toEqual(sections.map((section) => section.label));
+    expect(within(rail).queryByRole("link", { name: "Staff" })).toBeNull();
+    const customers = within(rail).getByRole("link", { name: "Customers" });
+    expect(customers.getAttribute("href")).toBe("/cloud/customers/accounts");
+    expect(customers.getAttribute("aria-current")).toBe("location");
+    expect(within(rail).getByRole("link", { name: "Overview" }).hasAttribute("aria-current")).toBe(false);
   });
 
-  it("marks a section of one page as the page itself", () => {
+  it("marks a section as the page itself on its first page", () => {
     render(CloudNav, { sections, path: "/cloud/overview/service" });
     expect(screen.getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
   });
 
   it("shows a person only the pages their permissions open, each section going to its first", () => {
-    const staff = (permissions: Permission[]) => ({ staff: true, permissions });
     const operator = sectionsFor(sections, staff(everyPermission));
     expect(operator.map((section) => section.folder)).toEqual(sections.map((section) => section.folder));
     // The Billing role: the service, its updates and its DNS (read), customers to read, revenue
     // and measurements; no staff list, no providers, no hub settings.
     const billing = sectionsFor(sections, staff(["service:read", "customers:read", "plans:manage", "billing:read", "billing:manage", "insights:read"]));
-    expect(billing.map((section) => section.folder)).toEqual(["overview", "insights", "customers", "revenue", "settings"]);
+    expect(billing.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "settings"]);
     expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts"]);
     const settings = billing.find((section) => section.folder === "settings");
-    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "updates", "dns"]);
+    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "updates"]);
     expect(settings?.href).toBe("/cloud/settings/service");
     // Someone not on staff sees none, whatever the session lists.
     expect(sectionsFor(sections, { staff: false, permissions: everyPermission })).toEqual([]);
@@ -63,9 +70,44 @@ describe("CloudNav", () => {
   it("says whether a page opens for a session; a path that is no page is the engine's to answer", () => {
     const support = { staff: true, permissions: ["service:read", "customers:read", "staff:read"] as Permission[] };
     expect(opens(sections, "/cloud/customers/staff", support)).toBe(true);
+    expect(opens(sections, "/cloud/signups/waiting", support)).toBe(true);
     expect(opens(sections, "/cloud/revenue/plans", support)).toBe(false);
     expect(opens(sections, "/cloud/settings/providers", support)).toBe(false);
     expect(opens(sections, "/cloud/nowhere", support)).toBe(true);
     expect(opens(sections, "/cloud/overview/service", undefined)).toBe(false);
+  });
+});
+
+describe("a page's tabs (navAt)", () => {
+  it("are its section's pages, each its own address, the page shown current", () => {
+    const nav = navAt(sectionsFor(sections, staff(everyPermission)), "/cloud/settings/dns");
+    expect(nav?.section).toBe("Settings");
+    expect(nav?.label).toBe(cloud.pagesOf("Settings"));
+    expect(nav?.tabs.map((tab) => tab.href)).toEqual([
+      "/cloud/settings/service",
+      "/cloud/settings/providers",
+      "/cloud/settings/dns",
+      "/cloud/settings/updates",
+      "/admin#sign-in",
+      "/admin#mail",
+      "/admin#analytics",
+      "/admin",
+    ]);
+    expect(nav?.tabs.filter((tab) => tab.current).map((tab) => tab.label)).toEqual(["Domain"]);
+    expect(nav?.tabs.find((tab) => tab.id === "email")?.external).toBe(true);
+    expect(nav?.tabs.find((tab) => tab.id === "dns")?.external).toBe(false);
+  });
+
+  it("leave out a page the person may not open", () => {
+    const support = sectionsFor(sections, staff(["service:read", "customers:read"]));
+    expect(navAt(support, "/cloud/customers/accounts")?.tabs.map((tab) => tab.id)).toEqual(["accounts"]);
+    expect(navAt(support, "/cloud/settings/service")?.tabs.map((tab) => tab.id)).toEqual(["service", "dns", "updates"]);
+    // A section they may not open at all gives no tabs.
+    expect(navAt(support, "/cloud/revenue/plans")).toBeUndefined();
+  });
+
+  it("are none outside a section", () => {
+    expect(navAt(sections, "/cloud")).toBeUndefined();
+    expect(navAt(sections, "/home")).toBeUndefined();
   });
 });

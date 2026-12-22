@@ -4,8 +4,11 @@
 
 export const service = {
   title: "Service",
-  intro:
-    "How this service behaves while it runs: new accounts and their limits, passwords, machine updates, workflow links, visits and feedback. A save is in force at once, everywhere, and on the audit chain.",
+  summary: "How the service behaves while it runs.",
+  help: "New accounts and their limits, passwords, machine updates, workflow links, visits and feedback. Each card saves on its own, and a save is in force at once, everywhere, and on the audit chain.",
+  about: "What these do",
+  pinned: "Set in the hub's configuration.",
+  deployCount: (n: number) => (n === 1 ? "1 setting" : `${n} settings`),
   loading: "Reading the settings…",
   save: "Save",
   saving: "Saving…",

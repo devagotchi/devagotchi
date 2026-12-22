@@ -17,8 +17,12 @@
   import { dns as t } from "./content.ts";
   import DnsSteps from "./DnsSteps.svelte";
   import { READING_NEXT, canFix, changesMade, fixOf, needingFix, statusOf, takes, type DnsScreenState, type DnsStatus } from "./state.ts";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
   interface Props {
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     view: DnsScreenState;
     /** Sends a fix: the hosts the confirmation listed and the replacements ticked among them. */
     onfix?: (input: DnsFix) => void;
@@ -29,7 +33,7 @@
     confirming?: "all" | string | null;
   }
 
-  let { view, onfix, oncheck, onretry, confirming = $bindable(null) }: Props = $props();
+  let { view, nav, onfix, oncheck, onretry, confirming = $bindable(null) }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.answer : undefined);
   const busy = $derived(view.kind === "shown" ? view.busy : undefined);
@@ -134,11 +138,11 @@
   <a class="link" href={t.paths.providers}>{t.provider.change}</a>
 {/snippet}
 
-<div class="dns">
-  <header>
-    <h1 class="title">{t.title}</h1>
-    <p class="muted">{t.intro}</p>
-  </header>
+{#snippet help()}
+  <p class="muted">{t.help}</p>
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} helpLabel={content.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
@@ -277,7 +281,7 @@
       </List>
     </Card>
   {/if}
-</div>
+</PageShell>
 
 {#if shown && fixable && scope.length > 0}
   <Dialog
@@ -321,16 +325,6 @@
 {/if}
 
 <style>
-  .dns {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-  }
-
   .muted {
     margin: 0;
     color: var(--cl-color-fg-muted);

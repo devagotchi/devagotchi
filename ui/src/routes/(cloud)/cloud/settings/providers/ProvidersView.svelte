@@ -1,18 +1,23 @@
-<!-- ProvidersView: the services this one runs on, a tab per kind (DNS, email, text messages, sign-in, payments, telemetry): the accounts connected (which one is in use, the hints of their secrets, what the provider said when last asked), then the catalog, its recommended provider first. Connecting draws its form from the provider's credentials, says where to get them and what the provider requires, and is checked by the provider before anything is kept. Staff see it without changing it. -->
+<!-- ProvidersView: Settings' Providers, the services this one runs on, a tab per kind (DNS, email, text messages, sign-in, payments, telemetry): the accounts connected (which one is in use, the hints of their secrets, what the provider said when last asked), then the catalog, its recommended provider first. Connecting draws its form from the provider's credentials, says where to get them and what the provider requires, and is checked by the provider before anything is kept. Staff see it without changing it. -->
 <script lang="ts">
   import type { Kind, ProviderConnect, ProviderEntry } from "../../../../../api/generated/providers.ts";
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
+  import Disclosure from "#coldlight/primitives/Disclosure/Disclosure.svelte";
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Tabs from "#coldlight/primitives/Tabs/Tabs.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
   import type { ProvidersState } from "../../state.ts";
   import { providers as t } from "./content.ts";
 
   interface Props {
     view: ProvidersState;
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     onconnect?: (input: ProviderConnect) => void;
     oncheck?: (id: string) => void;
     onuse?: (id: string) => void;
@@ -20,7 +25,7 @@
     onretry?: () => void;
   }
 
-  let { view, onconnect, oncheck, onuse, ondisconnect, onretry }: Props = $props();
+  let { view, nav, onconnect, oncheck, onuse, ondisconnect, onretry }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.answer : undefined);
   const busy = $derived(view.kind === "shown" && view.busy === true);
@@ -57,11 +62,15 @@
   });
 </script>
 
-<div class="providers">
-  <header>
-    <h1 class="title">{t.title}</h1>
-    <p class="muted">{t.intro}</p>
-  </header>
+{#snippet status()}
+  {#if shown}<Badge tone={shown.accounts.length > 0 ? "success" : "neutral"}>{t.connectedCount(shown.accounts.length)}</Badge>{/if}
+{/snippet}
+
+{#snippet help()}
+  {#each t.help as line, index (index)}<p class="help">{line}</p>{/each}
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} {status} helpLabel={content.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
@@ -82,7 +91,7 @@
       <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("providers:manage")}</Notice>
     {/if}
 
-    <Tabs label={t.title} {tabs} bind:selected>
+    <Tabs label={t.kinds} {tabs} bind:selected>
       {#snippet panel(kind)}
         {@const catalog = shown.catalog.kinds.find((each) => each.kind === kind)}
         {@const accounts = shown.accounts.filter((account) => account.kind === kind)}
@@ -129,8 +138,12 @@
                     <Button disabled={busy} onclick={() => start(provider)}>{t.connect}</Button>
                   {/if}
                 {/snippet}
-                {#if provider.requirements}<p class="small"><strong>{t.requirements}:</strong> {provider.requirements}</p>{/if}
-                {#if provider.pricing}<p class="small"><strong>{t.pricing}:</strong> {provider.pricing}</p>{/if}
+                {#if provider.requirements || provider.pricing}
+                  <Disclosure label={t.details}>
+                    {#if provider.requirements}<p class="small"><strong>{t.requirements}:</strong> {provider.requirements}</p>{/if}
+                    {#if provider.pricing}<p class="small"><strong>{t.pricing}:</strong> {provider.pricing}</p>{/if}
+                  </Disclosure>
+                {/if}
                 {#if open?.kind === provider.kind && open.id === provider.id}
                   <form class="connect" onsubmit={(event) => submit(event, provider)} data-provider={provider.id}>
                     <div class="where">
@@ -166,18 +179,11 @@
       {/snippet}
     </Tabs>
   {/if}
-</div>
+</PageShell>
 
 <style>
-  .providers {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
   }
 
   .label {

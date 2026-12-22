@@ -1,23 +1,28 @@
-<!-- PlansView: the service's plans and prices as an operator edits them: each plan's name, price, id and limits (a number, unlimited, or the hub's default), what it gives, and which one new customers start on; add and remove plans, then save the whole list, which is in force at once. Staff see it without changing it. -->
+<!-- PlansView: Revenue's Plans & prices, the service's plans and prices as an operator edits them: each plan's name, price, id and limits (a number, unlimited, or the hub's default), what it gives, and which one new customers start on; add and remove plans, then save the whole list, which is in force at once. Staff see it without changing it. -->
 <script lang="ts">
   import type { PlanRow } from "../../../../../api/generated/tenancy.ts";
+  import Badge from "#coldlight/primitives/Badge/Badge.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
   import type { PlansState } from "../../state.ts";
 
   interface Props {
     view: PlansState;
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     /** Saves the whole list, in order. */
     onsave?: (plans: PlanRow[]) => void;
     /** Reads the plans again. */
     onretry?: () => void;
   }
 
-  let { view, onsave, onretry }: Props = $props();
+  let { view, nav, onsave, onretry }: Props = $props();
 
   const t = content.plans;
   const shown = $derived(view.kind === "shown" ? view.plans : undefined);
@@ -87,11 +92,26 @@
   ];
 </script>
 
-<div class="plans">
-  <header>
-    <h1 class="title">{t.title}</h1>
-    <p class="muted">{t.intro}</p>
-  </header>
+{#snippet status()}
+  {#if shown}
+    <Badge>{t.count(shown.plans.length)}</Badge>
+    {#if !shown.saved}<Badge tone="warning">{t.fromSite}</Badge>{/if}
+  {/if}
+{/snippet}
+
+{#snippet action()}
+  {#if shown && canChange}
+    <Button tone="accent" emphasis="solid" type="submit" form="plans-form" busy={view.kind === "shown" && view.busy}>
+      {view.kind === "shown" && view.busy ? t.saving : t.save}
+    </Button>
+  {/if}
+{/snippet}
+
+{#snippet help()}
+  {#each t.help as line, index (index)}<p class="help">{line}</p>{/each}
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} {status} {action} helpLabel={content.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
@@ -106,15 +126,13 @@
     {#if view.error}
       <Notice tone="danger" title={content.refusals[view.error.code]?.title ?? content.changeRefused} live>{view.error.message}</Notice>
     {:else if view.done}
-      <Notice tone="success" title={t.saved} live>{t.intro}</Notice>
-    {:else if !shown.saved}
-      <Notice tone="info" title={t.fromSite}>{t.intro}</Notice>
+      <Notice tone="success" title={t.saved} live />
     {/if}
     {#if !canChange}
       <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("plans:manage")}</Notice>
     {/if}
 
-    <form class="list" onsubmit={save}>
+    <form class="list" id="plans-form" onsubmit={save}>
       {#each drafts as draft, index (index)}
         <Card title={draft.name || draft.id} emphasis={draft.isDefault ? "raised" : "flat"}>
           {#snippet actions()}
@@ -159,18 +177,11 @@
       {/if}
     </form>
   {/if}
-</div>
+</PageShell>
 
 <style>
-  .plans {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
   }
 
   .muted {

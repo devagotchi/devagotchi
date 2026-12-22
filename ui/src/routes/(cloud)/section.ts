@@ -1,11 +1,14 @@
 // What each section folder under (cloud)/cloud/ says about itself in its meta.ts: Cloud Admin's left
-// menu is built from these files, never wired by hand, so the folders are the taxonomy (a section,
-// then its pages, each a route folder under it). A page the engine serves (the hub settings) names
-// its address instead of a folder. Each page names the permission it needs (`access`); the menu
-// shows a person only the pages their session's permissions open, and the engine checks each
-// permission again on every call (engine/hub/src/authz).
+// menu (its sections) and each page's tabs (its section's pages) are built from these files, never
+// wired by hand, so the folders are the taxonomy (a section, then its pages, each a route folder
+// under it). A page the engine serves (the hub settings) names its address instead of a folder.
+// Each page names the permission it needs (`access`); the menu and the tabs show a person only the
+// pages their session's permissions open, and the engine checks each permission again on every
+// call (engine/hub/src/authz).
 
 import type { SessionAnswer } from "../../api/generated/identity.ts";
+import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
+import { cloud } from "./cloud.ts";
 
 /** A permission the engine checks, as `domain:action` (engine/hub/src/authz/model.rs). */
 export type Permission =
@@ -101,6 +104,18 @@ export function sectionsFor(sections: CloudSection[], session?: Holds): CloudSec
     const first = pages[0];
     return first ? [{ ...section, href: first.href, pages }] : [];
   });
+}
+
+/** The section `path` is in and its pages as the page's tabs (PageShell), from `sections` as the
+ * person may see them (`sectionsFor`): a page they may not open is not a tab. */
+export function navAt(sections: CloudSection[], path: string): PageNav | undefined {
+  const section = sectionAt(sections, path);
+  if (!section) return undefined;
+  return {
+    section: section.label,
+    label: cloud.pagesOf(section.label),
+    tabs: section.pages.map((page) => ({ id: page.folder, label: page.label, href: page.href, current: page.href === path, external: page.external })),
+  };
 }
 
 /** Whether `session` may open the page at `path`: a path that is no section's page is the engine's

@@ -3,11 +3,14 @@
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
   import { opsInsightsGet } from "../../../../../api/generated/ops.ts";
+  import { pageNav } from "../../../../page-nav.ts";
+  import { content } from "./content.ts";
   import InsightsView from "./InsightsView.svelte";
   import type { InsightsState } from "./state.ts";
 
   let view = $state<InsightsState>({ kind: "loading" });
   let days = $state(30);
+  const nav = pageNav();
 
   const asApiError = (failure: unknown) => (failure instanceof ApiError ? failure : new ApiError("ui_error", String(failure), undefined, 0));
 
@@ -23,4 +26,8 @@
   onMount(() => void load(days));
 </script>
 
-<InsightsView {view} {days} onrange={(range) => void load(range)} />
+<svelte:head>
+  <title>{content.title}</title>
+</svelte:head>
+
+<InsightsView {view} {days} nav={nav()} onrange={(range) => void load(range)} />

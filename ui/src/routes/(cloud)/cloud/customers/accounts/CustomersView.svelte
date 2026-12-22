@@ -1,4 +1,4 @@
-<!-- CustomersView: every customer of the hosted hub, those waiting first, with their plan and how it is held; an operator lets them in and changes a plan (comped for a cohort until a day), staff only see. -->
+<!-- CustomersView: Customers' Accounts, every customer of the hosted hub, those waiting first, with their plan and how it is held; an operator lets them in and changes a plan (comped for a cohort until a day), staff only see. Who gets in is set on Sign-ups. -->
 <script lang="ts">
   import type { ApiError } from "../../../../../api/call.ts";
   import type { CustomerRow, PlanSet } from "../../../../../api/generated/tenancy.ts";
@@ -9,27 +9,30 @@
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import Table from "#coldlight/primitives/Table/Table.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
   import { isPage, type ConsoleState } from "../../state.ts";
 
   interface Props {
     view: ConsoleState;
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     /** Lets a waiting customer in, on their assigned plan. */
     onadmit?: (tenant: string) => void;
     /** Puts a customer on a plan, held as the form says. */
     onplan?: (change: PlanSet) => void;
-    /** Sets who gets in: `open` or `early_access`. */
-    onsignup?: (mode: string) => void;
     /** Reads the console again. */
     onretry?: () => void;
     /** Goes to a page a refusal named as its `next`. */
     onnext?: (path: string) => void;
   }
 
-  let { view, onadmit, onplan, onsignup, onretry, onnext }: Props = $props();
+  let { view, nav, onadmit, onplan, onretry, onnext }: Props = $props();
 
   const t = content.customers;
   const shown = $derived(view.kind === "shown" ? view.console : undefined);
+  const waiting = $derived(shown?.customers.filter((row) => row.waiting).length ?? 0);
   const columns = [
     { key: "who", label: t.columns.who },
     { key: "status", label: t.columns.status },
@@ -113,10 +116,18 @@
   {/if}
 {/snippet}
 
-<section class="console">
-  <h1 class="title">{content.title}</h1>
-  <p class="intro">{content.intro}</p>
+{#snippet status()}
+  {#if shown}
+    <Badge>{t.count(shown.customers.length)}</Badge>
+    {#if waiting > 0}<Badge tone="pending">{content.signups.waiting(waiting)}</Badge>{/if}
+  {/if}
+{/snippet}
 
+{#snippet help()}
+  {#each t.help as line, index (index)}<p class="help">{line}</p>{/each}
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} {status} helpLabel={content.how} {help}>
   {#if view.kind === "loading"}
     <p class="note" role="status">{content.loading}</p>
   {:else if view.kind === "refused"}
@@ -128,29 +139,13 @@
     {#if !view.console.can_change}
       <Notice tone="info" title={content.staffOnly.title}>{content.staffOnly.needs("customers:manage")}</Notice>
     {/if}
-    <div class="sign-up" id="sign-up">
-      <p class="note">{content.signUp[view.console.sign_up] ?? view.console.sign_up}</p>
-      {#if view.console.can_change}
-        <div class="choice" role="group" aria-label={content.signUpChoice.label}>
-          {#each ["open", "early_access"] as const as mode (mode)}
-            <Button
-              tone={view.console.sign_up === mode ? "accent" : "neutral"}
-              emphasis={view.console.sign_up === mode ? "solid" : "outline"}
-              busy={view.busy === "sign-up"}
-              disabled={view.console.sign_up === mode}
-              onclick={() => onsignup?.(mode)}>{content.signUpChoice[mode]}</Button
-            >
-          {/each}
-        </div>
-      {/if}
-    </div>
     <Table caption={t.caption} {columns} rows={view.console.customers} rowKey={(row) => row.tenant} {cell}>
       {#snippet empty()}
         <Notice tone="info" title={t.empty.title}>{t.empty.body}</Notice>
       {/snippet}
     </Table>
   {/if}
-</section>
+</PageShell>
 
 <Dialog bind:open title={editing ? content.plan.title(editing.tenant) : ""} description={content.plan.description} closeLabel={content.plan.close} onclose={() => (editing = undefined)}>
   <form class="form" id="plan-form" onsubmit={save}>
@@ -169,34 +164,8 @@
 </Dialog>
 
 <style>
-  .console {
-    display: grid;
-    gap: var(--cl-space-s);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
-    font: var(--cl-type-heading);
-  }
-
-  .intro {
-    margin: 0;
-    color: var(--cl-color-fg-muted);
-  }
-
-  .sign-up {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cl-space-s);
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .choice {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--cl-space-2xs);
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
   }
 
   .note {

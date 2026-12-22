@@ -1,22 +1,27 @@
-<!-- ServiceView: the settings the service reads while it runs, a card per group (new accounts and their limits, passwords, machine updates, workflow links, visits, feedback), each saved on its own, all of it or nothing, and in force at once. A setting the hub's configuration pins is shown with where to change it, not offered. Then what is set when the service is deployed, and why. Staff see it without changing it. -->
+<!-- ServiceView: Settings' Service, the settings the service reads while it runs, a card per group (new accounts and their limits, passwords, machine updates, workflow links, visits, feedback), each saved on its own, all of it or nothing, and in force at once. Each control shows its name and range; what each setting does, and where a pinned one is changed, is folded under its card. A setting the hub's configuration pins is marked and not offered. Then, folded away, what is set when the service is deployed, and why. Staff see it without changing it. -->
 <script lang="ts">
   import type { SettingsGroup, SettingView } from "../../../../../api/generated/settings.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Card from "#coldlight/primitives/Card/Card.svelte";
+  import Disclosure from "#coldlight/primitives/Disclosure/Disclosure.svelte";
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Switch from "#coldlight/primitives/Switch/Switch.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
   import type { ServiceSettingsState } from "../../state.ts";
   import { service as t } from "./content.ts";
 
   interface Props {
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     view: ServiceSettingsState;
     onsave?: (group: string, values: Record<string, string>) => void;
     onretry?: () => void;
   }
 
-  let { view, onsave, onretry }: Props = $props();
+  let { view, nav, onsave, onretry }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.answer : undefined);
   const canChange = $derived(shown?.can_change ?? false);
@@ -45,14 +50,17 @@
     onsave?.(group.id, values);
   }
 
-  function hint(setting: SettingView): string {
+  /** Under a control: its range, and whether the configuration pins it; what it does is under the card. */
+  function hint(setting: SettingView): string | undefined {
     const parts: string[] = [];
     if (setting.kind.kind === "number") parts.push(t.range(setting.kind.unit, setting.kind.min, setting.kind.max));
-    parts.push(setting.help);
-    if (setting.kind.kind === "text") parts.push(setting.kind.empty);
-    if (setting.pinned) parts.push(setting.pinned);
-    return parts.join(" ");
+    if (setting.pinned) parts.push(t.pinned);
+    return parts.length > 0 ? parts.join(" ") : undefined;
   }
+
+  /** What a setting does, in the hub's words, with where a pinned one is changed. */
+  const about = (setting: SettingView) =>
+    [setting.help, setting.kind.kind === "text" ? setting.kind.empty : null, setting.pinned].filter(Boolean).join(" ");
 
   function setSwitch(group: string, key: string, on: boolean) {
     const values = edits[group];
@@ -60,11 +68,11 @@
   }
 </script>
 
-<div class="service">
-  <header>
-    <h1 class="title">{t.title}</h1>
-    <p class="muted">{t.intro}</p>
-  </header>
+{#snippet help()}
+  <p class="help">{t.help}</p>
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} helpLabel={content.how} {help} width="reading">
 
   {#if view.kind === "loading"}
     <p class="muted" role="status">{t.loading}</p>
@@ -82,7 +90,7 @@
 
     <div class="groups">
       {#each shown.groups as group (group.id)}
-        <Card title={group.title} description={group.help}>
+        <Card title={group.title}>
           <form class="group" onsubmit={(event) => submit(event, group)} data-group={group.id} aria-busy={saving === group.id || undefined}>
             {#if view.kind === "shown" && view.error?.group === group.id}
               <Notice tone="danger" title={t.refusals[view.error.error.code]?.title ?? content.changeRefused} live>{view.error.error.message}</Notice>
@@ -120,6 +128,15 @@
                 />
               {/if}
             {/each}
+            <Disclosure label={t.about}>
+              <p class="help">{group.help}</p>
+              <dl class="facts">
+                {#each group.settings as setting (setting.key)}
+                  <dt>{setting.label}</dt>
+                  <dd>{about(setting)}</dd>
+                {/each}
+              </dl>
+            </Disclosure>
             {#if editable(group)}
               <div class="actions">
                 <Button type="submit" tone="accent" emphasis="solid" busy={saving === group.id} disabled={saving !== undefined}>
@@ -132,26 +149,22 @@
       {/each}
     </div>
 
-    <Card title={t.deployTime} description={t.deployTimeIntro}>
+    <Disclosure label={t.deployTime} detail={t.deployCount(shown.deploy_time.length)} surface="edged">
+      <p class="help">{t.deployTimeIntro}</p>
       <dl class="facts">
         {#each shown.deploy_time as key (key.key)}
           <dt><code>{key.key}</code></dt>
           <dd>{key.why}</dd>
         {/each}
       </dl>
-    </Card>
+    </Disclosure>
   {/if}
-</div>
+</PageShell>
 
 <style>
-  .service {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-m) var(--cl-space-s);
-  }
-
-  .title {
-    margin: 0;
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
+    color: var(--cl-color-fg-muted);
   }
 
   .muted {

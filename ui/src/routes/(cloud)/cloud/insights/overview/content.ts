@@ -1,15 +1,17 @@
-// Every word Insights shows (ui.md U8). The numbers are the engine's (`ops_insights_get`); these
+// Every word Activity's Visitors and sign-ups page shows (ui.md U8). The numbers are the engine's (`ops_insights_get`); these
 // are the words around them. `refusals` is checked against the codes the endpoint declares.
 
 export const content = {
-  title: "Insights",
-  intro: "What the service did: who came, who joined and how far they got, with which AI app, and from where.",
+  title: "Visitors and sign-ups",
+  summary: "Who came, who joined, and how far they got.",
+  how: "How this works",
+  help: "Visits and first steps are counted from the moment the service starts with measurements on: totals only, never one visitor, and no outside tracker.",
   loading: "Reading the numbers…",
   refusedTitle: "The numbers could not be read",
   range: { label: "Range", days: (n: number) => `${n} days` },
   off: {
     title: "This hub keeps no measurements",
-    body: "A hosted hub counts visits and its customers' first steps from the moment it starts with analytics on. Totals only, never one visitor, and no outside tracker.",
+    body: "Turn measurements on to count visits and first steps.",
   },
   kept: (days: number) => `Visits are kept ${days} days, then only the daily totals remain.`,
   settings: { label: "Measurement settings", href: "/admin#visits" },

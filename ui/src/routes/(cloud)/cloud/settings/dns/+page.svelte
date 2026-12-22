@@ -8,8 +8,10 @@
   import { dns as t } from "./content.ts";
   import DnsView from "./DnsView.svelte";
   import { MAY_HAVE_CHANGED, whenSeenAgain, type DnsScreenState } from "./state.ts";
+  import { pageNav } from "../../../../page-nav.ts";
 
   let view = $state<DnsScreenState>({ kind: "loading" });
+  const nav = pageNav();
   /** Counts what has been sent, so a re-read that set out before a fix never covers its answer. */
   let sent = 0;
 
@@ -74,4 +76,4 @@
   <title>{t.title} · {content.title}</title>
 </svelte:head>
 
-<DnsView {view} onfix={(input) => void fix(input)} oncheck={() => void reread(true)} onretry={() => void retry()} />
+<DnsView {view} nav={nav()} onfix={(input) => void fix(input)} oncheck={() => void reread(true)} onretry={() => void retry()} />

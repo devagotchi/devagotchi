@@ -1,5 +1,5 @@
-// The operator console's state, shared by its two tabs (customers, staff): reading it, refused,
-// or shown with what a change is doing, what it recorded, or why it was refused.
+// The states of Cloud Admin's console pages: reading, refused, or shown with what a change is doing,
+// what it recorded, or why it was refused.
 
 import type { ApiError } from "../../../api/call.ts";
 import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
@@ -38,6 +38,13 @@ export type OverviewState =
       /** Where each of the service's hosts points at its DNS provider (`dns_get`). */
       dns?: DnsAnswer;
     };
+
+/** Overview's Setup page: the service and its DNS, read together (the DNS only feeds the domain's
+ * step, so none when it could not be read). */
+export type SetupState =
+  | { kind: "loading" }
+  | { kind: "refused"; error: ApiError }
+  | { kind: "shown"; service: ServiceAnswer; dns?: DnsAnswer };
 
 /** The Plans tab: reading the plans, refused, or shown with a save running, done or refused. */
 export type PlansState =

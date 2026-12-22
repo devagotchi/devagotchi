@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { tenancyUsageGet } from "../../../../../api/generated/tenancy.ts";
 import { content } from "../../content.ts";
-import { comped, console, notFound, unmetered, usage, waiting } from "../../fixtures.ts";
+import { comped, console, dnsRight, freshService, notFound, readyService, unmetered, usage, waiting } from "../../fixtures.ts";
 import { sections } from "../../../sections.ts";
 import OverviewView from "./OverviewView.svelte";
 
@@ -26,8 +26,25 @@ describe("OverviewView", () => {
     expect(figures[t.tiles.comped]).toBe("1");
     expect(figures[t.tiles.calls(30)]).toBe("1,240");
     expect(figures[t.tiles.active(30)]).toBe("2");
-    await userEvent.click(screen.getByRole("button", { name: content.customers.title }));
-    expect(onnext).toHaveBeenCalledWith(content.paths.customers);
+    expect(screen.getByText(t.waitingAction(1))).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: t.openWaiting }));
+    expect(onnext).toHaveBeenCalledWith(content.paths.signups);
+  });
+
+  it("is the Summary page, with how far setup is and the way to finish it", async () => {
+    const onnext = vi.fn();
+    render(OverviewView, { view: { kind: "shown", console, usage, service: freshService }, onnext });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t.title);
+    expect(screen.getByText(t.setupLeft(4, 7))).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: t.continueSetup }));
+    expect(onnext).toHaveBeenCalledWith(content.paths.setup);
+    // The steps themselves are the Setup page's.
+    expect(document.querySelector("[data-step]")).toBeNull();
+  });
+
+  it("says nothing of setup once every step is ready", () => {
+    render(OverviewView, { view: { kind: "shown", console, usage, service: readyService, dns: dnsRight } });
+    expect(screen.queryByRole("button", { name: t.continueSetup })).toBeNull();
   });
 
   it("draws the plan mix, the busiest tools and the most active customer first", () => {

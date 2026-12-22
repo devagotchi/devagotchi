@@ -28,7 +28,7 @@ describe("CustomersView", () => {
   it("says it is reading the console", () => {
     render(CustomersView, { view: { kind: "loading" } });
     expect(screen.getByRole("status").textContent).toBe(content.loading);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(content.title);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(t.title);
   });
 
   it("lists every customer: who waits, who is in, their plan and how it is held", () => {
@@ -44,7 +44,11 @@ describe("CustomersView", () => {
     expect(second).toContain(t.basis.comped);
     expect(second).toContain(t.cohort("friends"));
     expect(second).toContain(t.until(content.time(comped.ends_at as number)));
-    expect(screen.getByText(content.signUp.early_access as string)).toBeTruthy();
+    const header = screen.getByRole("banner");
+    expect(within(header).getByText(t.count(2))).toBeTruthy();
+    expect(within(header).getByText(content.signups.waiting(1))).toBeTruthy();
+    // Who gets in is Sign-ups' to set.
+    expect(screen.queryByRole("group", { name: content.signUpChoice.label })).toBeNull();
   });
 
   it("admits a waiting customer without overriding their assigned plan", async () => {
@@ -90,7 +94,7 @@ describe("CustomersView", () => {
   it("says nobody has joined yet", () => {
     render(CustomersView, { view: { kind: "shown", console: empty } });
     expect(screen.getByText(t.empty.title)).toBeTruthy();
-    expect(screen.getByText(content.signUp.open as string)).toBeTruthy();
+    expect(screen.getByText(t.count(0))).toBeTruthy();
   });
 
   it("shows a refusal with what to do next", async () => {

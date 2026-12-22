@@ -39,8 +39,8 @@ function version(revision: string | null | undefined, digest: string | null | un
 
 export const updates = {
   title: "Updates",
-  intro:
-    "Which versions this service takes, what it runs now, each update and rollback with its reason, and the backups taken before them.",
+  summary: "The version that runs, and taking new ones.",
+  help: "Which versions this service takes, what it runs now, each update and rollback with its reason, and the backups taken before them. The updater on the server does what you ask here within a minute.",
   loading: "Reading the updates…",
   /** This page: a refusal whose `next` is here offers no link to it. */
   paths: { here: "/cloud/settings/updates" },

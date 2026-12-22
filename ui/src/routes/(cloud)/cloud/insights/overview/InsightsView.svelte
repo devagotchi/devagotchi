@@ -1,4 +1,4 @@
-<!-- InsightsView: Cloud Admin's Insights, every chart at once (ops_insights_get): the four figures that matter, visitors day by day, the way in from a visit to a first command, which AI apps and sign-ins people joined with, devices, the pages most visited and where visitors came from, over 7, 30 or 90 days. -->
+<!-- InsightsView: Cloud Admin's Activity, every chart at once (ops_insights_get): the four figures that matter, visitors day by day, the way in from a visit to a first command, which AI apps and sign-ins people joined with, devices, the pages most visited and where visitors came from, over 7, 30 or 90 days. -->
 <script lang="ts">
   import type { InsightsAnswer } from "../../../../../api/generated/ops.ts";
   import Visual from "#coldlight/blocks/Visual/Visual.svelte";
@@ -10,16 +10,20 @@
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Sparkline from "#coldlight/primitives/Sparkline/Sparkline.svelte";
+  import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
+  import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content as t } from "./content.ts";
   import type { InsightsState } from "./state.ts";
 
   interface Props {
     view: InsightsState;
     days: number;
+    /** The section's pages, as tabs. */
+    nav?: PageNav;
     onrange?: (days: number) => void;
   }
 
-  let { view, days, onrange }: Props = $props();
+  let { view, days, nav, onrange }: Props = $props();
 
   const parts = (rows: Array<{ item: string; count: number }>) => rows.map((row) => ({ label: row.item, value: row.count, valueText: String(row.count) }));
   const sum = (rows: Array<{ count: number }>) => rows.reduce((total, row) => total + row.count, 0);
@@ -34,18 +38,26 @@
   }
 </script>
 
-<main class="insights">
-  <header class="head">
-    <div class="words">
-      <h1>{t.title}</h1>
-      <p class="intro">{t.intro}</p>
-    </div>
-    <div class="range" role="group" aria-label={t.range.label}>
-      {#each t.ranges as each (each)}
-        <Button emphasis={each === days ? "solid" : "outline"} tone={each === days ? "accent" : "neutral"} aria-pressed={each === days} onclick={() => onrange?.(each)}>{t.range.days(each)}</Button>
-      {/each}
-    </div>
-  </header>
+{#snippet range()}
+  <div class="range" role="group" aria-label={t.range.label}>
+    {#each t.ranges as each (each)}
+      <Button emphasis={each === days ? "solid" : "outline"} tone={each === days ? "accent" : "neutral"} aria-pressed={each === days} onclick={() => onrange?.(each)}>{t.range.days(each)}</Button>
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet help()}
+  <p class="help">{t.help}</p>
+  {#if view.kind === "shown" && view.answer.on}
+    <p class="help">
+      {t.kept(view.answer.retention_days)}
+      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's settings page, served by the engine -->
+      <a href={t.settings.href} rel="external">{t.settings.label}</a>
+    </p>
+  {/if}
+{/snippet}
+
+<PageShell title={t.title} summary={t.summary} {nav} action={range} helpLabel={t.how} {help}>
 
   {#if view.kind === "loading"}
     <p class="intro">{t.loading}</p>
@@ -142,37 +154,12 @@
         {/if}
       </Card>
     </Reveal>
-    <p class="intro">
-      {t.kept(answer.retention_days)}
-      <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's settings page, served by the engine -->
-      <a href={t.settings.href} rel="external">{t.settings.label}</a>
-    </p>
   {/if}
-</main>
+</PageShell>
 
 <style>
-  .insights {
-    display: grid;
-    gap: var(--cl-space-m);
-    padding: var(--cl-space-l) var(--cl-space-s);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--cl-space-s);
-  }
-
-  .words {
-    display: grid;
-    gap: var(--cl-space-2xs);
-  }
-
-  h1 {
-    margin: 0;
-    font: var(--cl-type-title);
+  .help {
+    margin: 0 0 var(--cl-space-2xs);
   }
 
   .intro {
