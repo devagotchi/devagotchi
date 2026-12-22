@@ -1,6 +1,7 @@
 // Cloud Admin, Settings: the service's own settings, the providers it runs on, its domain's DNS
-// records and its updates (pages of the app), then what is still only on the hub's settings page,
-// which the engine serves (`/admin`), at the part each link names: sign-in providers, email,
+// records, the names it answers to (Domains, ADR 0011) and its updates (pages of the app), then
+// what is still only on the hub's settings page, which the engine serves (`/admin`), at the part
+// each link names: sign-in providers, email,
 // measurements, and the rest (commercial-launch 4.5 moves each into the app).
 import type { SectionMeta } from "../../section.ts";
 
@@ -13,10 +14,11 @@ export const meta = {
     service: { label: "Service", order: 0, access: "service:read" },
     providers: { label: "Providers", order: 1, access: "providers:read" },
     dns: { label: "DNS records", order: 2, access: "service:read" },
-    updates: { label: "Updates", order: 3, access: "service:read" },
-    "sign-in": { label: "Sign-in", order: 4, href: "/admin#sign-in" },
-    email: { label: "Email", order: 5, href: "/admin#mail" },
-    measurements: { label: "Measurements", order: 6, href: "/admin#analytics" },
+    domains: { label: "Domains", order: 3, access: "service:read" },
+    updates: { label: "Updates", order: 4, access: "service:read" },
+    "sign-in": { label: "Sign-in", order: 5, href: "/admin#sign-in" },
+    email: { label: "Email", order: 6, href: "/admin#mail" },
+    measurements: { label: "Measurements", order: 7, href: "/admin#analytics" },
     hub: { label: "All hub settings", order: 9, href: "/admin" },
   },
 } satisfies SectionMeta;
