@@ -114,6 +114,20 @@ AgenticFF's board is only the hub's server-drawn pages.
 | 7.2 | **SEO:** meta and Open Graph tags, structured data, sitemap, robots and llms.txt (these exist), a page-load budget, Search Console. | An audit passes on devagotchi.com. |
 | 7.3 | **The blog, guides, help, videos and changelog** (1.1's blog; 9.6's help centre; 9.12's release notes on the site), written and published from Cloud Admin, white-label (POA&M 99). **2026-12-22, branch `site-blog`, not pushed:** the hub's `content` domain (six kinds as one typed model, seeded from the site's files, the hub's copies in Postgres, drafts, scheduling, the audit chain), its public pages with feed, sitemap and structured data, Cloud Admin › Content, and a how-to's video rendered from its steps (`apps/turnkey-video/render-how-to.sh`). | Looked at on the preview server: a post written, scheduled and published from Cloud Admin, its page, feed and sitemap read, a how-to's video rendered and attached. |
 
+7.3's model and pages follow, as read on 2026-12-22: Ghost's content API (posts, pages, tags,
+authors as resources: https://docs.ghost.org/content-api/), Docusaurus's sidebars (related documents
+grouped into ordered categories: https://docusaurus.io/docs/sidebar), Hugo's front matter (TOML
+between `+++` lines: https://gohugo.io/content-management/front-matter/), schema.org's
+`BlogPosting`, `HowTo` and `VideoObject` (https://schema.org/BlogPosting, https://schema.org/HowTo,
+https://schema.org/VideoObject) with Google's required video fields (name, thumbnail, upload date:
+https://developers.google.com/search/docs/appearance/structured-data/video), YouTube's
+privacy-enhanced embed (www.youtube-nocookie.com: https://support.google.com/youtube/answer/171780),
+Atom (RFC 4287: https://www.rfc-editor.org/rfc/rfc4287), sitemaps.org's `lastmod`
+(https://www.sitemaps.org/protocol.html), and Remotion's `--props` file and `calculateMetadata`
+(https://www.remotion.dev/docs/cli/render, https://www.remotion.dev/docs/calculate-metadata). The
+field groups as data are Advanced Custom Fields' idea; its field-groups page answered 404 that day,
+so nothing is quoted from it.
+
 ## 8. Deploy and development
 
 | # | Item | Done when |
