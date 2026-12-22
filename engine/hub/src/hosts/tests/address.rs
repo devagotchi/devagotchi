@@ -17,6 +17,19 @@ async fn the_address_loads_the_site_the_app_sign_in_and_cloud_admin() {
     assert_eq!(site.status(), StatusCode::OK);
     let docs = get(&hub, &on, "/docs").await;
     assert_eq!(docs.status(), StatusCode::OK);
+    // Its content too: a section, an item, the feed and the player's script.
+    for path in [
+        "/blog",
+        "/guides/connect-claude",
+        "/feed.xml",
+        "/assets/content.js",
+    ] {
+        assert_eq!(
+            get(&hub, &on, path).await.status(),
+            StatusCode::OK,
+            "{path}"
+        );
+    }
     // Sign-in at `/auth`, its form posting to the address itself.
     let sign_in = get(&hub, &on, "/auth/login").await;
     assert_eq!(sign_in.status(), StatusCode::OK);

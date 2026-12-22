@@ -3,7 +3,7 @@
 //!
 //! | Part | Its paths |
 //! |---|---|
-//! | the site | `/` on a name of no part, `/docs`, `/terms`, `/privacy`, `/support`, `/pricing`, the sitemap, `/llms.txt` |
+//! | the site | `/` on a name of no part, `/docs`, `/terms`, `/privacy`, `/support`, `/pricing`, the sitemap, `/llms.txt`; its content (`crate::content`): `/blog`, `/guides`, `/videos`, `/changelog`, `/help`, `/tags`, `/feed.xml` |
 //! | the app | `/app` and every path no other part names (`/home`, `/machines`, `/account`, ...) |
 //! | sign-in | `/auth`, `/passkey`, `/claim`, `/owner`, `/signed-out`; and the OAuth authorization server, `/oauth`, `/device` and its metadata |
 //! | the AI address | `/mcp` and its protected-resource metadata |
@@ -62,8 +62,11 @@ impl Part {
     }
 }
 
-/// The site's pages: what people and search engines read before they sign in.
-const SITE: [&str; 8] = [
+/// The site's pages: what people and search engines read before they sign in, its content's
+/// sections, tag pages and feed among them (`crate::content::web`). The content's player script,
+/// `/assets/content.js`, is one of the hub's files under `/assets`, answered on every name like the
+/// landing page's: a page loads it from its own name.
+const SITE: [&str; 15] = [
     "/docs",
     "/terms",
     "/privacy",
@@ -72,6 +75,13 @@ const SITE: [&str; 8] = [
     "/sitemap.xml",
     "/llms.txt",
     "/llms-full.txt",
+    "/blog",
+    "/guides",
+    "/videos",
+    "/changelog",
+    "/help",
+    "/tags",
+    "/feed.xml",
 ];
 
 /// Signing in: answered on the name it is asked on and never sent to another, so the session it

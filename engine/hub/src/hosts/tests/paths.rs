@@ -12,6 +12,15 @@ fn each_path_belongs_to_its_part() {
         ("/docs", Some(Part::Site)),
         ("/docs/connect", Some(Part::Site)),
         ("/sitemap.xml", Some(Part::Site)),
+        ("/blog", Some(Part::Site)),
+        ("/blog/welcome", Some(Part::Site)),
+        ("/guides/connect-claude", Some(Part::Site)),
+        ("/videos", Some(Part::Site)),
+        ("/changelog/v0-1-0", Some(Part::Site)),
+        ("/help/add-a-machine", Some(Part::Site)),
+        ("/tags/news", Some(Part::Site)),
+        ("/feed.xml", Some(Part::Site)),
+        ("/assets/content.js", None),
         ("/auth/login", Some(Part::Auth)),
         ("/passkey/sign-in/options", Some(Part::Auth)),
         ("/claim", Some(Part::Auth)),
@@ -40,6 +49,7 @@ fn each_path_belongs_to_its_part() {
     }
     // A root's name inside another word is not under it.
     assert_eq!(home("/docsearch"), Some(Part::App));
+    assert_eq!(home("/blogger"), Some(Part::App));
     assert_eq!(home("/authors"), Some(Part::App));
     assert_eq!(home("/mcpanel"), Some(Part::App));
 }
@@ -84,6 +94,8 @@ fn sign_in_the_api_the_ai_address_and_its_metadata_are_never_sent_to_another_nam
     assert_eq!(sent_on("/oauth/authorize"), Some(Part::Auth));
     assert_eq!(sent_on("/cloud"), Some(Part::Ops));
     assert_eq!(sent_on("/docs"), Some(Part::Site));
+    assert_eq!(sent_on("/blog/welcome"), Some(Part::Site));
+    assert_eq!(sent_on("/assets/content.js"), None);
     assert_eq!(sent_on("/home"), Some(Part::App));
 }
 

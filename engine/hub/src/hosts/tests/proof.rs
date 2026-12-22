@@ -104,6 +104,16 @@ async fn each_part_s_proven_name_receives_its_paths() {
     let auth = at("auth.example.localhost", &port);
     for (on, path, to) in [
         ("app.example.localhost", "/docs", format!("{site}/docs")),
+        (
+            "app.example.localhost",
+            "/blog/welcome",
+            format!("{site}/blog/welcome"),
+        ),
+        (
+            "ops.example.localhost",
+            "/feed.xml",
+            format!("{site}/feed.xml"),
+        ),
         ("auth.example.localhost", "/home", format!("{app}/home")),
         (
             "example.localhost",
@@ -146,6 +156,8 @@ async fn each_part_s_proven_name_receives_its_paths() {
         ),
         ("example.localhost", "/"),
         ("mcp.example.localhost", "/healthz"),
+        ("example.localhost", "/blog/welcome"),
+        ("app.example.localhost", "/assets/content.js"),
         ("example.localhost", "/.well-known/devagotchi.json"),
     ] {
         let answer = get(&hub, &host(on), path).await;
