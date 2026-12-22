@@ -1,5 +1,7 @@
 //! Observation is current read authority, never permission to renew or change execution.
-use super::remote::{actor, execute, launch, prepare, until_output};
+use super::remote::{
+    actor, detail, execute, later_than, launch, live_deadline, next_issue, prepare,
+};
 use super::*;
 
 fn proof(auth: &GrantAuthority) -> GrantObservation {
@@ -44,21 +46,19 @@ fn wait(id: &str, timeout_ms: u64, output_after: Option<u64>) -> RequestBody {
 #[tokio::test]
 async fn remote_observation_and_execute_reads_do_not_extend_native_execution() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let (exe, args) = Gates::new(&dir, 1).child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("observe-expiry", &exe, args);
-    let mut auth = prepare(&broker, &input).await;
-    auth.expires_at = auth.issued_at + 1800;
+    let mut input = input("observe-expiry", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
+    let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
-    let before = *broker.shared.lock().operations[id]
-        .authority
-        .as_ref()
-        .unwrap()
-        .deadline
-        .borrow();
-    sleep(Duration::from_millis(10)).await;
+    until_printed(&broker, id, "first").await;
+    // The process waits at its gate until the broker stops it: only the clock can end it.
+    let short = next_issue(&auth, 1800).await;
+    broker.refresh_authority(short.clone()).unwrap();
+    let before = live_deadline(&broker, id);
+    later_than(short.issued_at).await;
     let observation = proof(&auth);
     assert!(matches!(
         observe(
@@ -77,19 +77,13 @@ async fn remote_observation_and_execute_reads_do_not_extend_native_execution() {
     execute(&broker, &later, RequestBody::OperationGet(get(id)))
         .await
         .unwrap();
-    assert_eq!(
-        before,
-        *broker.shared.lock().operations[id]
-            .authority
-            .as_ref()
-            .unwrap()
-            .deadline
-            .borrow()
+    assert_eq!(before, live_deadline(&broker, id));
+    let ended = settle(&broker, id).await;
+    assert!(
+        matches!(ended.state, OperationState::Cancelled)
+            && detail(&ended).contains("Granted execution authority expired"),
+        "{ended:?}"
     );
-    assert!(matches!(
-        settle(&broker, id).await.state,
-        OperationState::Cancelled
-    ));
     assert!(!output_text(&broker, id).contains("second"));
     // Completed output is still readable after execution expired and its version was revoked.
     broker
@@ -125,13 +119,14 @@ async fn remote_observation_and_execute_reads_do_not_extend_native_execution() {
 #[tokio::test]
 async fn remote_observation_is_exactly_bound_and_cannot_start_or_cancel() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let (exe, args) = Gates::new(&dir, 1).child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("observe-no-effects", &exe, args);
+    let mut input = input("observe-no-effects", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     for request in [
         RequestBody::OperationCancel(get(id)),
         RequestBody::OperationStart(input),
@@ -180,13 +175,14 @@ async fn remote_observation_is_exactly_bound_and_cannot_start_or_cancel() {
 #[tokio::test]
 async fn remote_observation_wait_reports_partial_wait_and_validates_original_timeout() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let (exe, args) = Gates::new(&dir, 1).child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("observe-wait", &exe, args);
+    let mut input = input("observe-wait", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     // Every hop waits as long for an observed wait as the wait may hold (the link's IPC read
     // among them): one answered at its limit must not lose a race against the bare deadline.
     let observed = RemoteRequest::Observe {

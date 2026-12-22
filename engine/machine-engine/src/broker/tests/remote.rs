@@ -96,15 +96,42 @@ pub(super) async fn launch(
         _ => panic!("expected start"),
     }
 }
-pub(super) async fn until_output(broker: &Broker, id: &str) {
+/// A wall-clock millisecond after `issued_at` (ms since the epoch): an issue made then is newer.
+pub(super) async fn later_than(issued_at: i64) -> i64 {
     let until = Instant::now() + Duration::from_secs(5);
-    while !output_text(broker, id).contains("first") {
+    loop {
+        let now = now_ms() as i64;
+        if now > issued_at {
+            return now;
+        }
         assert!(
             Instant::now() < until,
-            "native process did not produce initial output"
+            "the wall clock did not pass {issued_at}"
         );
-        sleep(Duration::from_millis(10)).await;
+        sleep(Duration::from_millis(1)).await;
     }
+}
+/// The hub's next issue of `authority`'s admission: issued after it, living `lifetime_ms`.
+/// A running process's clock is made short this way, once it runs: an admission's own clock
+/// starts before its process exists, and on a loaded disk it can run out before the spawn.
+pub(super) async fn next_issue(authority: &GrantAuthority, lifetime_ms: i64) -> GrantAuthority {
+    let mut next = authority.clone();
+    next.issued_at = later_than(authority.issued_at).await;
+    next.expires_at = next.issued_at + lifetime_ms;
+    next
+}
+/// When the operation's live authority clock runs out.
+pub(super) fn live_deadline(broker: &Broker, id: &str) -> Instant {
+    *broker.shared.lock().operations[id]
+        .authority
+        .as_ref()
+        .unwrap()
+        .deadline
+        .borrow()
+}
+/// What the broker says about how the operation ended.
+pub(super) fn detail(view: &OperationView) -> &str {
+    view.detail.as_deref().unwrap_or_default()
 }
 
 #[tokio::test]
@@ -185,14 +212,15 @@ async fn remote_retry_cannot_change_principal_enrollment_or_effective_scope() {
 #[tokio::test]
 async fn remote_expiry_stops_native_process_and_cannot_be_refreshed_or_retried() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let gates = Gates::new(&dir, 1);
+    let (exe, args) = gates.child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("remote-expiry", &exe, args);
-    let mut auth = prepare(&broker, &input).await;
-    auth.expires_at = auth.issued_at + 1800;
+    let mut input = input("remote-expiry", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
+    let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     let status = broker
         .handle_remote(RemoteWireRequest {
             api_version: API_VERSION,
@@ -205,8 +233,15 @@ async fn remote_expiry_stops_native_process_and_cannot_be_refreshed_or_retried()
     assert!(
         matches!(status, RemoteReply::Status { operation_id, state: OperationState::Running, .. } if operation_id == *id)
     );
+    // The process waits at its gate until the broker stops it: only the clock can end it.
+    let expiring = next_issue(&auth, 1800).await;
+    broker.refresh_authority(expiring.clone()).unwrap();
     let ended = settle(&broker, id).await;
-    assert!(matches!(ended.state, OperationState::Cancelled));
+    assert!(
+        matches!(ended.state, OperationState::Cancelled)
+            && detail(&ended).contains("Granted execution authority expired"),
+        "{ended:?}"
+    );
     assert!(!output_text(&broker, id).contains("second"));
     let status = broker
         .handle_remote(RemoteWireRequest {
@@ -240,11 +275,11 @@ async fn remote_expiry_stops_native_process_and_cannot_be_refreshed_or_retried()
         "authority_mismatch"
     );
     assert_eq!(
-        broker.refresh_authority(auth.clone()).unwrap_err().code,
+        broker.refresh_authority(expiring.clone()).unwrap_err().code,
         "authority_expired"
     );
     assert_eq!(
-        execute(&broker, &auth, RequestBody::OperationStart(input))
+        execute(&broker, &expiring, RequestBody::OperationStart(input))
             .await
             .unwrap_err()
             .code,
@@ -256,13 +291,15 @@ async fn remote_expiry_stops_native_process_and_cannot_be_refreshed_or_retried()
 #[tokio::test]
 async fn remote_interruption_stops_native_process_and_floor_survives_restart() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let gates = Gates::new(&dir, 1);
+    let (exe, args) = gates.child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("remote-revoke", &exe, args);
+    let mut input = input("remote-revoke", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     let notice = GrantInterruption {
         origin: origin(),
         grant_id: auth.binding.grant_id.clone(),
@@ -272,10 +309,13 @@ async fn remote_interruption_stops_native_process_and_floor_survives_restart() {
         broker.interrupt_authority(notice.clone()).unwrap(),
         RemoteReply::Interrupted { count: 1 }
     ));
-    assert!(matches!(
-        settle(&broker, id).await.state,
-        OperationState::Cancelled
-    ));
+    // The process waits at its gate until the broker stops it.
+    let ended = settle(&broker, id).await;
+    assert!(
+        matches!(ended.state, OperationState::Cancelled)
+            && detail(&ended).contains("Granted execution authority was interrupted"),
+        "{ended:?}"
+    );
     assert!(!output_text(&broker, id).contains("second"));
     let config = broker.shared.config.clone();
     broker.shutdown().await;
@@ -301,13 +341,16 @@ async fn remote_interruption_stops_native_process_and_floor_survives_restart() {
 #[tokio::test]
 async fn remote_delayed_interruption_does_not_stop_new_grant_version() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let gates = Gates::new(&dir, 1);
+    let (exe, args) = gates.child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("remote-resumed-version", &exe, args);
+    let mut input = input("remote-resumed-version", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     let mut auth = prepare(&broker, &input).await;
     auth.binding.grant_version = 2;
     let started = launch(&broker, &auth, &input).await;
-    until_output(&broker, &started.operation.operation_id).await;
+    let id = &started.operation.operation_id;
+    until_printed(&broker, id, "first").await;
     assert!(matches!(
         broker
             .interrupt_authority(GrantInterruption {
@@ -318,10 +361,14 @@ async fn remote_delayed_interruption_does_not_stop_new_grant_version() {
             .unwrap(),
         RemoteReply::Interrupted { count: 0 }
     ));
-    assert!(matches!(
-        settle(&broker, &started.operation.operation_id).await.state,
-        OperationState::Succeeded
-    ));
+    // Let past its gate after the interruption, the process runs to its own end.
+    gates.open(0);
+    let ended = settle(&broker, id).await;
+    assert!(
+        matches!(ended.state, OperationState::Succeeded),
+        "{ended:?}"
+    );
+    assert!(output_text(&broker, id).contains("second"));
     broker.shutdown().await;
 }
 
@@ -375,42 +422,45 @@ async fn remote_read_and_cancel_cannot_borrow_another_admission() {
 #[tokio::test]
 async fn remote_refresh_extends_live_clock_but_same_issue_cannot_extend_or_change_it() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let gates = Gates::new(&dir, 1);
+    let (exe, args) = gates.child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("remote-refresh", &exe, args);
-    let mut auth = prepare(&broker, &input).await;
-    auth.expires_at = auth.issued_at + 1800;
+    let mut input = input("remote-refresh", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
+    let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
-    until_output(&broker, &started.operation.operation_id).await;
-    let before = *broker.shared.lock().operations[&started.operation.operation_id]
-        .authority
-        .as_ref()
-        .unwrap()
-        .deadline
-        .borrow();
+    let id = &started.operation.operation_id;
+    until_printed(&broker, id, "first").await;
+    let admitted = live_deadline(&broker, id);
     broker.refresh_authority(auth.clone()).unwrap();
-    assert_eq!(
-        before,
-        *broker.shared.lock().operations[&started.operation.operation_id]
-            .authority
-            .as_ref()
-            .unwrap()
-            .deadline
-            .borrow()
-    );
-    let mut invalid = auth.clone();
+    assert_eq!(admitted, live_deadline(&broker, id), "the same issue");
+    // A short clock for the running process, so the test can outlive it.
+    let short = next_issue(&auth, 1800).await;
+    broker.refresh_authority(short.clone()).unwrap();
+    let before = live_deadline(&broker, id);
+    let mut invalid = short.clone();
     invalid.expires_at += 1;
     assert_eq!(
         broker.refresh_authority(invalid).unwrap_err().code,
         "authority_stale"
     );
-    sleep(Duration::from_millis(10)).await;
-    auth.issued_at = now_ms() as i64;
-    auth.expires_at = auth.issued_at + 10_000;
-    broker.refresh_authority(auth).unwrap();
-    assert!(matches!(
-        settle(&broker, &started.operation.operation_id).await.state,
-        OperationState::Succeeded
-    ));
+    assert_eq!(before, live_deadline(&broker, id), "the same issue, longer");
+    // A newer issue extends it.
+    let longer = next_issue(&short, 10_000).await;
+    broker.refresh_authority(longer).unwrap();
+    assert!(live_deadline(&broker, id) > before);
+    // Proving the short clock no longer governs: past its end the process still runs.
+    tokio::time::sleep_until(before).await;
+    let view = broker.get(id, None).unwrap();
+    assert!(
+        matches!(view.state, OperationState::Running) && !view.cancellation_requested,
+        "{view:?}"
+    );
+    gates.open(0);
+    let ended = settle(&broker, id).await;
+    assert!(
+        matches!(ended.state, OperationState::Succeeded),
+        "{ended:?}"
+    );
     broker.shutdown().await;
 }

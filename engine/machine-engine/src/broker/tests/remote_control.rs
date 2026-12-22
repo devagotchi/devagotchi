@@ -1,5 +1,5 @@
 //! Real native process control and permission retained through the input queue.
-use super::remote::{actor, execute, launch, prepare, until_output};
+use super::remote::{actor, execute, launch, prepare};
 use super::*;
 
 fn proof(auth: &GrantAuthority, action: ProcessControl) -> GrantControl {
@@ -46,14 +46,15 @@ fn typed(id: &str, text: &str, keys: Vec<Key>) -> RequestBody {
 #[tokio::test]
 async fn remote_control_resizes_the_actual_native_terminal_under_its_original_grant() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let (exe, args) = Gates::new(&dir, 1).child();
     let broker = open_broker(&dir, &[&exe]);
     let mut input = input("controlled-terminal", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     input.interactive = Some(InteractiveInput::default());
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     let request = RequestBody::OperationResize(ResizeInput {
         operation_id: id.clone(),
         cols: 100,
@@ -136,13 +137,14 @@ async fn remote_control_real_pipe_input_obeys_original_grant_without_renewing_ex
 #[tokio::test]
 async fn remote_control_action_identity_expiry_and_legacy_bypass_are_checked_before_cancel() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let (exe, args) = Gates::new(&dir, 1).child();
     let broker = open_broker(&dir, &[&exe]);
-    let input = input("controlled-cancel", &exe, args);
+    let mut input = input("controlled-cancel", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     assert_eq!(
         control(&broker, proof(&auth, ProcessControl::Input), cancel(id))
             .await
@@ -193,9 +195,10 @@ async fn remote_control_action_identity_expiry_and_legacy_bypass_are_checked_bef
 #[tokio::test]
 async fn remote_control_queued_input_retains_its_deadline_and_current_revocation_check() {
     let dir = tempfile::tempdir().unwrap();
-    let (exe, args) = pause_between_lines();
+    let (exe, args) = Gates::new(&dir, 1).child();
     let broker = open_broker(&dir, &[&exe]);
     let mut input = input("controlled-queue", &exe, args);
+    input.deadline_ms = OUTLASTS_THE_TEST_MS;
     input.interactive = Some(InteractiveInput {
         mode: InputMode::Pipe,
         ..Default::default()
@@ -203,7 +206,7 @@ async fn remote_control_queued_input_retains_its_deadline_and_current_revocation
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     let (sender, mut queued) = mpsc::channel(1);
     broker.shared.lock().operations.get_mut(id).unwrap().input = Some(sender);
     let mut short = proof(&auth, ProcessControl::Input);
@@ -311,7 +314,7 @@ if ($text.Contains('expired-marker-must-never-arrive')) {{ [Console]::WriteLine(
     let auth = prepare(&broker, &input).await;
     let started = launch(&broker, &auth, &input).await;
     let id = &started.operation.operation_id;
-    until_output(&broker, id).await;
+    until_printed(&broker, id, "first").await;
     let (capture, mut requests) = mpsc::channel(2);
     let native = {
         let mut state = broker.shared.lock();
