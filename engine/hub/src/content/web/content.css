@@ -9,14 +9,15 @@
 .content-head .lede { font-size: 1.1rem; color: var(--muted); margin: 4px 0 8px; overflow-wrap: anywhere; }
 .kicker { margin: 0 0 4px; color: var(--muted); font-size: .9rem; }
 .kicker a { color: inherit; }
-.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.item.card { margin: 0; }
+.entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.entries > li.card { margin: 0; min-width: 0; }
 .item h2, .item h3 { margin: 0 0 4px; font-size: 1.15rem; }
 .item h2 a, .item h3 a { color: var(--text); text-decoration-color: var(--line); }
 .item h2 a:hover, .item h3 a:hover { color: var(--accent); }
 .item p { margin: 4px 0; overflow-wrap: anywhere; }
 .group h2 { margin-top: 32px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 16px 0 0; padding: 0; }
+.tags li { margin: 0; padding: 0; border: 0; }
 .tags a { display: inline-block; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line);
   border-radius: var(--radius-pill); color: var(--text); text-decoration: none; font-size: .9rem; }
 .tags a:hover { border-color: var(--accent); color: var(--accent); }
@@ -39,10 +40,10 @@
 .toc h2 { margin: 0 0 8px; font-size: 1rem; }
 .toc ol { margin: 0; padding-left: 20px; }
 .toc a { display: inline-block; min-height: 32px; padding: 4px 0; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: none; }
-.steps > li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m);
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: none; }
+.how-steps > li { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m);
   padding: 16px; }
-.steps h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.how-steps h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .step-n { color: var(--accent); font-weight: 700; margin-right: 4px; }
 .segment { color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .segment .seek { min-height: 44px; }

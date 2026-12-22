@@ -141,7 +141,7 @@ pub fn index(site: &Site, section: Section, served: &[Entry]) -> String {
     }
     if section.by_date() {
         items.sort_by_key(|entry| std::cmp::Reverse(entry.publish_at.unwrap_or(entry.updated_at)));
-        out.push_str("<ol class=\"items\">");
+        out.push_str("<ol class=\"entries\">");
         for entry in items {
             out.push_str(&card(site, entry, false, 2));
         }
@@ -171,7 +171,7 @@ pub fn index(site: &Site, section: Section, served: &[Entry]) -> String {
             }
             let name = category.map_or_else(|| ctx.inline(&site.sections.other), |c| ctx.inline(c));
             out.push_str(&format!(
-                "<section class=\"group\"><h2>{name}</h2><ul class=\"items\">"
+                "<section class=\"group\"><h2>{name}</h2><ul class=\"entries\">"
             ));
             group = Some(category);
         }
@@ -191,7 +191,7 @@ pub fn tag(site: &Site, tag: &str, served: &[Entry]) -> String {
     let words = &site.sections;
     let mut out = sections_nav(site, served, None);
     out.push_str(&format!(
-        "<header class=\"content-head\"><h1>{}</h1></header><ol class=\"items\">",
+        "<header class=\"content-head\"><h1>{}</h1></header><ol class=\"entries\">",
         Ctx::new(site).with("tag", tag).inline(&words.tag_title)
     ));
     let mut items: Vec<&Entry> = served
@@ -311,7 +311,7 @@ fn steps(ctx: &Ctx, item: &Item) -> String {
         ));
     }
     out.push_str(&format!(
-        "<h2 id=\"steps\">{}</h2><ol class=\"steps\">",
+        "<h2 id=\"steps\">{}</h2><ol class=\"how-steps\">",
         ctx.inline(&words.steps)
     ));
     for (n, step) in item.steps.iter().enumerate() {
