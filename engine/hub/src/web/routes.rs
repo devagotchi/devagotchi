@@ -365,11 +365,7 @@ async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
     }
     if let Some(hub) = state.passkeys.clone() {
         hub.end_session(&headers).await;
-        let cleared = [
-            hub.cookie(hub.session_cookie(), "", 0),
-            hub.cookie(hub.staff_cookie(), "", 0),
-        ];
-        return see_other("/signed-out", &cleared);
+        return see_other("/signed-out", &hub.signed_out_cookies());
     }
     let Some(web) = state.web.clone() else {
         return not_set_up();

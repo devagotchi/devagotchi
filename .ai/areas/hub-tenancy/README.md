@@ -14,6 +14,7 @@ Governs: `engine/hub/src/tenancy/`, `ui/src/routes/(cloud)/`.
 ## Decisions
 
 - [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](../../decisions/0003-hosting-pooled-free-per-instance-paid.md): accepted
+- [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
 
 ## Archive
 

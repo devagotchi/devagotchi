@@ -60,6 +60,7 @@ in its area with front matter (copy [the template](process/plan-template.md)), n
 - [`hub-client-catalog`](areas/hub-client-catalog/README.md): AI clients and the plugins
 - [`hub-connections`](areas/hub-connections/README.md): Connections to outside services
 - [`hub-events`](areas/hub-events/README.md): Sessions and the event stream
+- [`hub-hosts`](areas/hub-hosts/README.md): Hosts: the service's names and the paths of its parts
 - [`hub-identity`](areas/hub-identity/README.md): Identity: accounts, sign-in, sessions
 - [`hub-knowledge`](areas/hub-knowledge/README.md): Knowledge: terms and factoids
 - [`hub-providers`](areas/hub-providers/README.md): Providers, roles and platform foundations

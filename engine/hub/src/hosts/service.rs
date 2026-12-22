@@ -221,6 +221,38 @@ fn rank(entry: &Entry) -> (usize, u64) {
 }
 
 impl Hub {
+    /// At start: the install's names written to the list where they are missing (so an install
+    /// keeps the names it had), then every name checked half a minute after the start (the edge
+    /// is up by then) and every ten minutes after.
+    pub(crate) async fn start_names(&self, store: Store) -> BridgeResult<()> {
+        let address = self.dns.address();
+        let addresses: Vec<IpAddr> = (address.ipv4.map(IpAddr::V4))
+            .into_iter()
+            .chain(address.ipv6.map(IpAddr::V6))
+            .collect();
+        let now = crate::machines::now_secs();
+        let made = seed(&self.names, &store, &self.config, &addresses, now).await?;
+        if made > 0 {
+            eprintln!("devagotchi-hub: {made} of the install's names added to the service's list");
+        }
+        let hub = self.clone();
+        tokio::spawn(async move {
+            let start = tokio::time::Instant::now() + std::time::Duration::from_secs(30);
+            let every = std::time::Duration::from_secs(600);
+            let mut ticks = tokio::time::interval_at(start, every);
+            loop {
+                ticks.tick().await;
+                if let Err(error) = hub.check_names(&store).await {
+                    eprintln!(
+                        "devagotchi-hub: checking the service's names: {}",
+                        error.message
+                    );
+                }
+            }
+        });
+        Ok(())
+    }
+
     /// The list as Cloud Admin › Settings › Domains shows it, from the name the page is open on.
     pub(crate) fn hosts_answer(&self, can_change: bool) -> HostsAnswer {
         let snapshot = self.names.snapshot();

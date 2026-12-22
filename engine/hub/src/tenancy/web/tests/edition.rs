@@ -171,7 +171,11 @@ async fn asks(hub: Hosted) {
                 .await
                 .unwrap();
             let session = hub.accounts.open_session(&account.id, None).await.unwrap();
-            (account.id, format!("dg_session={session}"))
+            let staff = hub.accounts.open_staff_session(&account.id).await.unwrap();
+            (
+                account.id,
+                format!("dg_session={session}; dg_staff={staff}"),
+            )
         }
     };
     let (billing_id, billing) = role("billing@example.com", "billing").await;

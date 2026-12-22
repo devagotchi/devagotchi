@@ -93,7 +93,9 @@ async fn operator_cookie(hub: &Hosted) -> String {
         .unwrap();
     hub.config.learn_owner(&operator.id).unwrap();
     let token = hub.accounts.open_session(&operator.id, None).await.unwrap();
-    format!("dg_session={token}")
+    // The panel's own session beside it, as a staff member's sign-in opens it (ADR 0011).
+    let staff = hub.accounts.open_staff_session(&operator.id).await.unwrap();
+    format!("dg_session={token}; dg_staff={staff}")
 }
 
 #[tokio::test]

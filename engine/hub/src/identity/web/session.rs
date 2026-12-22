@@ -70,7 +70,7 @@ impl HubSignIn {
     /// value: opened beside the session a sign-in just opened, so the panel has its own. None for
     /// anyone else, and on a hub with one owner (who has no panel apart from their pages).
     pub(crate) async fn staff_cookie_for(&self, account: &str) -> Option<String> {
-        if !self.config().multi_tenant() || !self.is_staff(account) {
+        if !self.config().hosting().keeps_staff_sessions() || !self.is_staff(account) {
             return None;
         }
         match self.accounts().open_staff_session(account).await {
@@ -86,12 +86,20 @@ impl HubSignIn {
         }
     }
 
+    /// The cookies a sign-out clears: the session's and the panel's.
+    pub(crate) fn signed_out_cookies(&self) -> [String; 2] {
+        [
+            self.cookie(self.session_cookie(), "", 0),
+            self.cookie(self.staff_cookie(), "", 0),
+        ]
+    }
+
     /// Whether this request is signed in as far as it needs: a session, and for a hosted hub's
     /// staff the panel's session too. A staff member without one signs in again.
     pub(crate) async fn signed_in_fully(&self, headers: &HeaderMap) -> bool {
         match self.who(headers).await {
             Ok(Some(subject)) => {
-                !(self.config().multi_tenant() && self.is_staff(&subject.id))
+                !(self.config().hosting().keeps_staff_sessions() && self.is_staff(&subject.id))
                     || matches!(self.staff_who(headers).await, Ok(Some(_)))
             }
             _ => false,

@@ -15,6 +15,7 @@ Governs: `engine/hub/src/identity/`, `engine/hub/src/login/`.
 ## Decisions
 
 - [ADR 0006: One Shippin ID for every app, and every app its own sign-in](../../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): proposed
+- [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
 
 ## Archive
 

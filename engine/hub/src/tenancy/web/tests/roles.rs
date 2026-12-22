@@ -16,7 +16,9 @@ async fn signed_up(hub: &Hosted, email: &str) -> (String, String) {
         .await
         .unwrap();
     let token = hub.accounts.open_session(&account.id, None).await.unwrap();
-    (account.id, format!("dg_session={token}"))
+    // The panel's own session beside it, as a staff member's sign-in opens it (ADR 0011).
+    let staff = hub.accounts.open_staff_session(&account.id).await.unwrap();
+    (account.id, format!("dg_session={token}; dg_staff={staff}"))
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

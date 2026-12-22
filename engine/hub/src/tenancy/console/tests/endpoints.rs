@@ -19,9 +19,11 @@ async fn person(hub: &Hosted, email: &str, role: Option<Role>) -> String {
         .sign_up_password(email, "a long enough password")
         .await
         .unwrap();
+    // The session a sign-in opens, and for staff the panel's own beside it (ADR 0011).
     let cookie = format!(
-        "dg_session={}",
-        hub.accounts.open_session(&account.id, None).await.unwrap()
+        "dg_session={}; dg_staff={}",
+        hub.accounts.open_session(&account.id, None).await.unwrap(),
+        hub.accounts.open_staff_session(&account.id).await.unwrap()
     );
     if let Some(role) = role {
         let token = hub.accounts.issue_role_link(role, "server").await.unwrap();

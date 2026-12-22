@@ -16,7 +16,7 @@ Governs: `ui/src/coldlight/`, `ui/src/routes/(app)/AppNav.svelte`, `ui/src/route
 
 ## Decisions
 
-- None recorded for this area yet.
+- [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
 
 ## Archive
 

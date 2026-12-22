@@ -20,6 +20,7 @@ Governs: `docs/product.md`, `engine/hub/site/`.
 - [ADR 0007: Devagotchi core and enterprise, two repositories in the devagotchi organisation, Shippin as the host](../../decisions/0007-core-and-enterprise-boundary.md): accepted
 - [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../../decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted
 - [ADR 0010: devagotchi.com follows `main` while the release channels are built, and the operator chooses its channel from Cloud Admin](../../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md): accepted
+- [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
 
 ## Archive
 

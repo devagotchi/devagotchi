@@ -37,7 +37,11 @@ stay first in priority. His words, translated:
    moved to a cell of its own, or an instance of its own, for performance or compliance. The
    move is the panel's, and the customer's address does not change: the edge routes the
    address to wherever the tenant lives. This amends ADR 0003, decisions 2 and 4.
-3. **Addresses.** Every hub has an address of its own:
+3. **Addresses.** (Where a part of the service lives, superseded 2026-12-21 by
+   [ADR 0011](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): every part
+   answers under its path on every name the server answers to, its IP address included, and a
+   name of its own is an alias the hub sends that part to once the name is proven. The tenants'
+   addresses below stand.) Every hub has an address of its own:
    - **Free:** a friendly random name, on `hub.devagotchi.com` or `hub.shippin.app`, picked at
      random (`quiet-falcon-17.hub.shippin.app`).
    - **Paid:** a username, on the suffix the customer picks. Names are one namespace across

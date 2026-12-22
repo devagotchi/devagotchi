@@ -43,10 +43,15 @@ pub(crate) struct AnalyticsForm {
 }
 
 /// The hub's owner behind this request, or on a hosted hub an operator or an account whose
-/// roles include `settings:manage` (`crate::authz`): who runs the hub's settings.
+/// roles include `settings:manage` (`crate::authz`): who runs the hub's settings, by the panel's
+/// own session on a hosted hub (ADR 0011, `crate::tenancy::web::roles::runner`).
 pub(crate) async fn owner(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
-    let hub = state.passkeys.as_ref()?;
-    let subject = hub.who(headers).await.ok().flatten()?;
+    state.passkeys.as_ref()?;
+    let crate::web::routes::Who::Person(subject) =
+        crate::tenancy::web::roles::runner(state, headers).await
+    else {
+        return None;
+    };
     runs_settings(state, &subject.id).then_some(subject)
 }
 
@@ -72,8 +77,8 @@ pub(crate) async fn required(
     state: &AppState,
     headers: &HeaderMap,
 ) -> Result<Subject, axum::response::Response> {
-    use crate::web::routes::{Who, unavailable, who};
-    match who(state, headers).await {
+    use crate::web::routes::{Who, unavailable};
+    match crate::tenancy::web::roles::runner(state, headers).await {
         Who::Person(subject) => {
             if is_owner(state, &subject) {
                 Ok(subject)

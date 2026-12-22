@@ -68,7 +68,7 @@ pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subje
 /// customer alone signs in again for the panel.
 pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web::routes::Who {
     use crate::web::routes::Who;
-    if !state.hub.config.multi_tenant() {
+    if !state.hub.config.hosting().keeps_staff_sessions() {
         return crate::web::routes::who(state, headers).await;
     }
     let Some(hub) = state.passkeys.as_ref() else {

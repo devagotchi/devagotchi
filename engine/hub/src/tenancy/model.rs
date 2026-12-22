@@ -41,6 +41,12 @@ impl Hosting {
         self.hosted
     }
 
+    /// Its staff run it from a panel with a session of its own, apart from their sessions as
+    /// customers (ADR 0011): a staff member's sign-in opens both, and the panel reads its own.
+    pub fn keeps_staff_sessions(self) -> bool {
+        self.hosted
+    }
+
     /// The hub counts visits and its tenants' milestones for its operator.
     pub fn counts_for_operator(self) -> bool {
         self.counting

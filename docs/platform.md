@@ -62,10 +62,20 @@ port, because (corrected 2026-12-19, with the operator's leave to correct):
 
 Read on devagotchi.com on 2026-12-19.
 
+**Superseded where it says the panel lives on a host, 2026-12-21, by
+[ADR 0011](../.ai/decisions/0011-paths-are-the-boundaries-names-are-aliases.md)** (the operator: "this
+should work via IP and /boundaries"): every part answers under its path on every name the server
+answers to, its IP address included (the site `/`, the app `/app`, sign-in `/auth`, the AI address
+`/mcp`, the API `/api`, Cloud Admin `/ops`). The names below are aliases on one list (Cloud Admin ›
+Settings › Domains), any ending; each serves its part at its root, and the hub sends a part's
+requests to its name only once that name is proven (its certificate trusted). The points above are
+kept as mitigations: sessions are each name's own (`__Host-`), staff have the panel's own session in
+a cookie of its own, and passkeys work on the relying party's names, the password elsewhere.
+
 | Address | What it is | Who uses it | Today |
 |---|---|---|---|
-| `ops.devagotchi.com` | **The operations panel**: Cloud Admin (customers, staff, plans, insights, providers, the service's settings), and nothing else; never served on a customer's address. Its own sign-in and session (a host-only `__Host-` cookie, never the customers' domain-wide one), staff on passkeys, and the edge may admit only the operator's networks | the operator and staff | **missing**: Cloud Admin is served on `app.` (POA&M 55) |
-| `https://<public IP>:<port>` | the first run only, before a domain exists: the claim and the domain step (as Portainer and Proxmox open on their address), then it hands over to `ops.` | the person installing | **missing** (POA&M 03) |
+| `ops.devagotchi.com` | **The operations panel**: Cloud Admin (customers, staff, plans, insights, providers, the service's settings) at its root; `/ops` on every name opens the same, and requests for it are sent here once this name is proven. Staff have the panel's own session (`__Host-dg_staff`, `SameSite=Strict`, 12 hours), never the customer one | the operator and staff | **built** (ADR 0011, branch `paths-and-names`, not pushed) |
+| `https://<public IP>` | every part under its path: the claim, sign-in by password, Cloud Admin at `/ops`; Let's Encrypt's short-lived IP certificate, else Caddy's own | the person installing, and anyone without a name yet | **built** (ADR 0011, not pushed); the install without `--domain` is POA&M 03 |
 | `devagotchi.com` | the public site: landing, pricing, docs, legal | everyone | built |
 | `app.devagotchi.com` | **a customer's hosted space**: their Home, machines, AI apps, approvals, board, their own settings; only their own data (row-level security) | each signed-in customer | **partial**: the space exists, but `/` shows the marketing page and Cloud Admin is here too (POA&M 55, 56) |
 | `auth.devagotchi.com` | sign in, sign up, the AI-app approval screen, account security | anyone signing in | **partial**: `/` shows the marketing page instead of sending to sign-in (POA&M 56) |

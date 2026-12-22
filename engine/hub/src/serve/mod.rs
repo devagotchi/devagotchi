@@ -332,41 +332,11 @@ pub(crate) async fn run(
         passkeys,
     };
 
-    // The service's own names (ADR 0011): the install's written to the list where they are
-    // missing, so an install keeps the names it had, then every name checked half a minute after
-    // the start (the edge is up by then) and every ten minutes after.
+    // The service's own names (ADR 0011): the install's on the list, then checked on a timer.
     if let Some(sign_in) = state.passkeys.as_ref() {
-        let store = sign_in.accounts().store().clone();
-        let address = state.hub.dns.address();
-        let addresses: Vec<std::net::IpAddr> = (address.ipv4.map(std::net::IpAddr::V4))
-            .into_iter()
-            .chain(address.ipv6.map(std::net::IpAddr::V6))
-            .collect();
-        let made = crate::hosts::service::seed(
-            &state.hub.names,
-            &store,
-            &config,
-            &addresses,
-            crate::machines::now_secs(),
-        )
-        .await?;
-        if made > 0 {
-            eprintln!("devagotchi-hub: {made} of the install's names added to the service's list");
-        }
-        let hub = state.hub.clone();
-        tokio::spawn(async move {
-            let start = tokio::time::Instant::now() + Duration::from_secs(30);
-            let mut every = tokio::time::interval_at(start, Duration::from_secs(600));
-            loop {
-                every.tick().await;
-                if let Err(error) = hub.check_names(&store).await {
-                    eprintln!(
-                        "devagotchi-hub: checking the service's names: {}",
-                        error.message
-                    );
-                }
-            }
-        });
+        (state.hub)
+            .start_names(sign_in.accounts().store().clone())
+            .await?;
     }
     let app = http::router(state.clone());
 
