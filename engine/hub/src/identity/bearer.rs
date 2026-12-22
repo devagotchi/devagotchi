@@ -270,8 +270,16 @@ pub(crate) async fn protected_resource_mcp(
 }
 
 fn resource_metadata(state: &AppState, resource: String) -> Response {
-    let Some(issuer) = state.verifier.issuer() else {
-        return (StatusCode::NOT_FOUND, "no authorization server in dev mode").into_response();
+    // The hub as its own authorization server: its issuer is sign-in's own name once proven, else
+    // the name this request came on (ADR 0011), never a configured default.
+    let issuer = match state.verifier.issuer() {
+        Some(_) if state.hub.config.has_accounts() => {
+            crate::identity::web::authorize::issuer(state)
+        }
+        Some(issuer) => issuer.to_string(),
+        None => {
+            return (StatusCode::NOT_FOUND, "no authorization server in dev mode").into_response();
+        }
     };
     let mut body = serde_json::json!({
         "resource": resource,

@@ -29,6 +29,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("agenticff", crate::agenticff::app::http::ENDPOINTS),
         ("updates", crate::updates::http::ENDPOINTS),
         ("dns", crate::dns::http::ENDPOINTS),
+        ("hosts", crate::hosts::http::ENDPOINTS),
         ("knowledge", crate::knowledge::http::ENDPOINTS),
         ("input", crate::input::http::ENDPOINTS),
         ("feedback", crate::feedback::http::ENDPOINTS),
@@ -45,6 +46,7 @@ pub mod models {
     pub use crate::dns::model as dns;
     pub use crate::events::model as events;
     pub use crate::feedback::model as feedback;
+    pub use crate::hosts::model as hosts;
     pub use crate::identity::model as identity;
     pub use crate::input::model as input;
     pub use crate::knowledge::model as knowledge;

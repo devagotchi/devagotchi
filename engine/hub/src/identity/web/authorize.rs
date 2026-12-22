@@ -77,10 +77,26 @@ pub(crate) async fn resource_for(state: &AppState, asked: Option<&str>) -> Optio
     match asked.map(|r| r.trim_end_matches('/')) {
         None | Some("") => Some(mcp),
         Some(r) if r == mcp || r == base => Some(r.to_string()),
+        Some(r) if own_resource(state, &base, r) => Some(r.to_string()),
         Some(r) => tenant_resource(state, &base, r)
             .await
             .then(|| r.to_string()),
     }
+}
+
+/// Whether `resource` is at one of the hub's own names (ADR 0011: the AI address answers at
+/// `/mcp` on every name, its IP address included), in the scheme of the hub's own address. A
+/// token for one is good on that name alone (`crate::tenancy::hosts::http::admits`).
+fn own_resource(state: &AppState, base: &str, resource: &str) -> bool {
+    let scheme = if base.starts_with("http://") {
+        "http://"
+    } else {
+        "https://"
+    };
+    resource.starts_with(scheme)
+        && crate::tenancy::hosts::model::resource_host(resource).is_some_and(|host| {
+            crate::hosts::paths::service::own(&state.hub.names.snapshot(), &state.hub.config, &host)
+        })
 }
 
 /// Whether `resource` names a host a tenant holds, in the scheme of the hub's own address.

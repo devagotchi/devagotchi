@@ -557,42 +557,60 @@ grep -q "wins over --channel, --tag and --track" <<<"$out" || fail "install.sh s
   || fail "the re-run's update holds, paused"
 echo "PASS install.sh: a re-run keeps control/ and the operator's wish"
 
-# A stack installed with --hosts before ops. joined the product's hosts (devagotchi.com, from
-# 2026-12-19): its .env names the site's other hosts and not ops., so Caddy has no
-# certificate for it and the hub does not route it. The update.sh an update brings adds it to
-# .env, makes the hub again from it and keeps it once healthy, with no install.sh run: the
-# app then sends /cloud to ops. (Last: with the product's hosts, the pages above answer
-# elsewhere.)
+# Paths are the boundaries, names are aliases (ADR 0011): the product's hosts go to .env once,
+# as the names the hub's list starts with, and no name to Caddy. Each part answers under its path
+# on every name, the server's address included; a part's own name gets its requests only once
+# the hub has proven it, which an edge elsewhere never lets it here, so nothing is sent on.
 out=$(install_site --hosts test.example 2>&1) || { printf '%s\n' "$out" >&2; fail "install.sh --hosts"; }
-# shellcheck disable=SC2016 # expanded by the inner shell
-expected_caddy=$(bash -c '. "$1" && site_caddy_sites "$2" "$3"' _ "$dir/update.sh" test.example hub.test.example)
 # shellcheck disable=SC2016 # expanded by the inner shell
 expected_hub=$(bash -c '. "$1" && site_hub_hosts "$2"' _ "$dir/update.sh" test.example)
 [[ "$(env_get DEVAGOTCHI_HOSTS_SITE)" == test.example ]] || fail ".env names the site"
-[[ "$(env_get DEVAGOTCHI_CADDY_SITES)|$(env_get DEVAGOTCHI_HUB_HOSTS)" == "$expected_caddy|'$expected_hub'" ]] \
-  || fail "install.sh writes the hosts' one definition"
-to_cloud() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: hub.test.example' "http://127.0.0.1:$port/cloud"; }
-[[ "$(to_cloud)" == "308 https://ops.test.example/cloud" ]] || fail "with ops., the app sends /cloud there ($(to_cloud))"
-# The .env of before ops.: neither value names it, and the hub runs on it.
-sed -i -e 's/, ops\.test\.example//' -e 's/,"ops":"ops\.test\.example"//' "$dir/.env"
-(cd "$dir" && docker compose up -d --wait --wait-timeout 120 --force-recreate --no-deps hub >/dev/null 2>&1) \
-  || fail "the hub on the .env of before ops."
-[[ "$(to_cloud)" != *ops.test.example* ]] || fail "without ops., the app keeps /cloud ($(to_cloud))"
-out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "update.sh on the .env of before ops."; }
-grep -q "the hosts of test.example now include ops.test.example hosts.ops, healthy" <<<"$out" || fail "update.sh adds ops. and says so ($out)"
-[[ "$(env_get DEVAGOTCHI_CADDY_SITES)|$(env_get DEVAGOTCHI_HUB_HOSTS)" == "$expected_caddy|'$expected_hub'" ]] \
-  || fail ".env is the definition again"
+[[ "$(env_get DEVAGOTCHI_HUB_HOSTS)" == "'$expected_hub'" ]] || fail "install.sh writes the hub's hosts"
+grep -q '^DEVAGOTCHI_CADDY_SITES=' "$dir/.env" && fail "install.sh writes no names for Caddy"
+# The status a request for $2 on name $1 answers, and where it leads (`Location` as sent).
+on() {
+  curl -s -o /dev/null -D - -H "Host: $1" "http://127.0.0.1:$port$2" \
+    | awk 'NR == 1 { code = $2 } tolower($1) == "location:" { to = $2 } END { sub(/\r$/, "", to); print code, to }'
+}
+[[ "$(on hub.test.example /cloud)" != 308* ]] || fail "ops. not proven: the app keeps /cloud ($(on hub.test.example /cloud))"
+[[ "$(on "127.0.0.1:$port" /ops)" == "303 /cloud" ]] \
+  || fail "the server's address opens Cloud Admin at /ops ($(on "127.0.0.1:$port" /ops))"
+# Each part on the address itself: its page, or a step on the same name (a sign-in first).
+for path in / /app /auth/login /cloud; do
+  answer=$(on "127.0.0.1:$port" "$path")
+  [[ "$answer" == "200 " || "$answer" == "303 /"* ]] || fail "the server's address loads $path ($answer)"
+done
+[[ "$(on ops.test.example /)" == "303 /cloud" ]] \
+  || fail "a name given ops opens Cloud Admin at its root ($(on ops.test.example /))"
+# Caddy's file, as compose renders it from .env: every name on demand behind the hub's check,
+# and the server's address with a certificate of its own, short-lived from Let's Encrypt else
+# Caddy's own CA. The pinned Caddy reads it.
+sed -i 's/^DEVAGOTCHI_HUB_PUBLIC_IPV4=.*/DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7/' "$dir/.env"
+grep -q '^DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env" || echo 'DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7' >> "$dir/.env"
+(cd "$dir" && docker compose config --format json) | jq -r '.configs.caddy.content' > "$work/Caddyfile" \
+  || fail "compose renders Caddy's file"
+caddy_image=$(cd "$dir" && docker compose config --format json | jq -r '.services.caddy.image')
+adapted=$(docker run --rm -v "$work/Caddyfile:/etc/caddy/Caddyfile:ro" "$caddy_image" \
+  caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile 2>/dev/null) || fail "the pinned Caddy reads its file"
+jq -e '.apps.tls.automation.on_demand.permission.endpoint == "http://hub:8787/tls/ask"' <<<"$adapted" >/dev/null \
+  || fail "every name asks the hub first ($adapted)"
+jq -e '[.apps.tls.automation.policies[] | select(.on_demand == true)] | length == 1' <<<"$adapted" >/dev/null \
+  || fail "every other name is served on demand ($adapted)"
+jq -e '.apps.tls.automation.policies[] | select(.subjects == ["203.0.113.7"]) | .issuers == [{"module":"acme","profile":"shortlived"},{"module":"internal"}]' <<<"$adapted" >/dev/null \
+  || fail "the server's address: Let's Encrypt's short-lived certificate, else Caddy's own CA ($adapted)"
+jq -e '[.apps.http.servers[].tls_connection_policies[].default_sni] | all(. == "203.0.113.7")' <<<"$adapted" >/dev/null \
+  || fail "a browser on the address, which sends no name, is served its certificate ($adapted)"
+sed -i 's/^DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7$/DEVAGOTCHI_HUB_PUBLIC_IPV4=/' "$dir/.env"
+# A stack written before then: update.sh takes the names it gave Caddy out of .env, once.
+printf 'DEVAGOTCHI_CADDY_SITES=test.example, hub.test.example\nDEVAGOTCHI_CUSTOM_DOMAINS=off\n' >> "$dir/.env"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "update.sh on an .env with Caddy's names"; }
+grep -q "DEVAGOTCHI_CADDY_SITES and DEVAGOTCHI_CUSTOM_DOMAINS left .env" <<<"$out" || fail "update.sh says it retired them ($out)"
+grep -qE '^(DEVAGOTCHI_CADDY_SITES|DEVAGOTCHI_CUSTOM_DOMAINS)=' "$dir/.env" && fail "they are out of .env"
 [[ "$(stat -c %a "$dir/.env")" == 600 ]] || fail ".env stays 0600"
-[[ "$(to_cloud)" == "308 https://ops.test.example/cloud" ]] || fail "the hub was made again with ops.: /cloud goes there ($(to_cloud))"
-curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub is healthy with ops."
-[[ "$(status_of 'any(.history[]; .reason == "the hosts of test.example now include ops.test.example hosts.ops")')" == true ]] \
-  || fail "status.json's history says so"
-check_status "the hosts brought up to the definition"
 cp "$dir/.env" "$work/env.now"
 out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "the run after"; }
-cmp -s "$dir/.env" "$work/env.now" || fail "an .env with every host is left alone"
-grep -q "the hosts of" <<<"$out" && fail "and nothing is said of the hosts ($out)"
-echo "PASS update.sh: a stack installed before ops. gets it in .env, the hub made again and healthy, with no install.sh run"
+cmp -s "$dir/.env" "$work/env.now" || fail "an .env without them is left alone"
+echo "PASS hosts: every part under its path on every name and the address, no name for Caddy, the old names retired"
 
 # A stack with no DEVAGOTCHI_HUB_PUBLIC_IPV4 (installed before it, or never certain) gets it
 # from update.sh once the site resolves to this server's own public address. This host's names

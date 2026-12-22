@@ -29,10 +29,12 @@ install.sh --domain NAME [options]
   --public-url URL     when clients use another URL than https://NAME
   --rp-id NAME         the passkeys' relying party: NAME or a parent domain (default NAME;
                        SITE with --hosts)
-  --hosts SITE|none    the product on hosts of its own (engine/hub/src/config/hosts.rs):
+  --hosts SITE|none    the product's names for its parts (engine/hub/src/config/hosts, ADR 0011):
                        SITE the public site (and www.SITE), NAME the app, auth.SITE sign-in,
-                       mcp.SITE where AI apps connect, api.SITE the public API. NAME is under
-                       SITE. This stack's Caddy takes all of them. `none`: everything at NAME.
+                       mcp.SITE where AI apps connect, api.SITE the public API, ops.SITE Cloud
+                       Admin. NAME is under SITE. Every part also answers under its path on
+                       every name and the server's IP; more names are added in Cloud Admin ›
+                       Settings › Domains, and Caddy serves each on demand. `none`: NAME alone.
                        A re-run that omits it keeps what .env has
   --edge caddy|external
                        caddy (default): this stack's Caddy takes ports 80 and 443 for NAME;
@@ -280,19 +282,15 @@ if [[ -n "$hosts" ]]; then
   done
   [[ -z "$rp_id" || "$rp_id" == "$hosts" ]] || die "--rp-id $rp_id: with --hosts, passkeys belong to $hosts"
   rp_id="$hosts"
-  # The operations panel on ops. (docs/platform.md, "The addresses"): Cloud Admin there alone.
-  # The hub's hosts and Caddy's names come from update.sh beside this script, which holds their
-  # one definition and brings the .env of a stack installed before a host joined it up to it.
+  # The hub's names for its parts (ADR 0011): every part answers under its path on every name
+  # and the server's address too; ops. opens Cloud Admin. Their one definition is update.sh's.
   # shellcheck disable=SC2016 # expanded by the inner shell
   hub_hosts=$(bash -c '. "$1" && site_hub_hosts "$2"' _ "$defs" "$hosts")
-  # shellcheck disable=SC2016 # expanded by the inner shell
-  caddy_sites=$(bash -c '. "$1" && site_caddy_sites "$2" "$3"' _ "$defs" "$hosts" "$domain")
   mcp_url="https://mcp.$hosts/mcp"
   auth_url="https://auth.$hosts"
   ops_url="https://ops.$hosts"
 else
   hub_hosts=null
-  caddy_sites="$domain"
   mcp_url="$public_url/mcp"
   auth_url="$public_url"
   ops_url="$public_url"
@@ -492,10 +490,10 @@ cat > "$dir/.env.new" <<EOF
 DEVAGOTCHI_DOMAIN=$domain
 DEVAGOTCHI_PUBLIC_URL=$public_url
 DEVAGOTCHI_RP_ID=$rp_id
-# The product's hosts (--hosts): the site's domain, the hub's hosts, the names Caddy serves.
+# The product's hosts (--hosts): the site's domain, and the hub's names for its parts, where
+# its list of names starts (Cloud Admin › Settings › Domains; Caddy serves every name on demand).
 DEVAGOTCHI_HOSTS_SITE=$hosts
 DEVAGOTCHI_HUB_HOSTS='$hub_hosts'
-DEVAGOTCHI_CADDY_SITES=$caddy_sites
 # The server's public address (--ip, --ipv6): every host's DNS record points there (devagotchi hub dns).
 # DEVAGOTCHI_HUB_PUBLIC_IPV4 is below when given, found or cleared; no line, never set yet.
 DEVAGOTCHI_HUB_PUBLIC_IPV6=$ipv6
@@ -650,7 +648,7 @@ fi
 say "the hub is up at $public_url (here: http://$hub_bind:$hub_port)"
 printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and codes, never what anyone typed, read or ran,\nand nothing in its first day. Read each report on %s/admin/telemetry; docs/telemetry.md says what is in it.\n' "$public_url"
 if [[ "$tenancy" == multi ]]; then
-  printf '\nA hosted service, run by whoever claims it (the link below). Its operations panel (Cloud Admin): %s/cloud. Each customer gets an account when they sign up or their AI connects to %s.\n' "$ops_url" "$mcp_url"
+  printf '\nA hosted service, run by whoever claims it (the link below). Its operations panel (Cloud Admin): %s/ops, and /ops on every name it answers, its IP address too (ADR 0011); %s once that name has its certificate. Each customer gets an account when they sign up or their AI connects to %s.\n' "$public_url" "$ops_url" "$mcp_url"
   [[ -z "$operators" ]] || printf '%s run it too, once they sign in with that address verified.\n' "$operators"
 fi
 # The hub asks for its founder's claim until someone makes it (ai-operated-deployment, "First

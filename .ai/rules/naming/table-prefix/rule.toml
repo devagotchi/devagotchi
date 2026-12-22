@@ -43,6 +43,7 @@ tenancy = ["tenancy_", "org_", "project_"]
 events = ["events_"]
 providers = ["providers_"]
 authz = ["authz_"]
+hosts = ["hosts_"]
 
 [guidance]
 expected = """

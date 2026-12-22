@@ -32,7 +32,6 @@
 //! - Redirects are not followed when talking to Nomen.
 
 pub(crate) mod app;
-pub(crate) mod hosts;
 pub(crate) mod http;
 pub(crate) mod pages;
 pub(crate) mod routes;
@@ -61,43 +60,47 @@ pub(crate) async fn session_subject(
     }
 }
 
-/// The origins of the hub's own pages, as a browser writes an origin: the app's
-/// (`public_url`), and when the product has hosts of its own sign-in's (`hosts.auth`), whose
-/// pages (sign-in, the founder's claim, the approval screen) change things too, and the
-/// operations panel's (`hosts.ops`), whose pages change the service.
+/// The origins of the hub's own pages for the request being served, as a browser writes an
+/// origin (ADR 0011): the name the request came on, when it is one of the service's own or a
+/// tenant's, and the public URL's (a request that names no host, as the tests send them). A page
+/// changes things on its own name only: a page on another name is another origin.
 pub(crate) fn page_origins(config: &crate::config::HubConfig) -> Vec<String> {
-    let mut urls = vec![config.public_url.clone()];
-    if let Some(hosts) = &config.hosts {
-        urls.push(config.auth_url());
-        if hosts.ops.is_some() {
-            urls.push(config.ops_url());
-        }
+    let mut origins: Vec<String> = crate::identity::web::passkeys::origin_of(&config.public_url)
+        .into_iter()
+        .collect();
+    if let Some(here) = crate::hosts::paths::service::here()
+        && (here.own || crate::tenancy::hosts::http::here().is_some())
+        && let Some(origin) = crate::identity::web::passkeys::origin_of(&here.origin)
+        && !origins.contains(&origin)
+    {
+        origins.push(origin);
     }
-    urls.iter()
-        .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
-        .collect()
+    // On a tenant's host, the page the request came from is the hub's own at that address.
+    if let Some(tenant) = crate::tenancy::hosts::http::here() {
+        origins.push(tenant.base(&config.public_url));
+    }
+    origins
 }
 
-/// Where a form on one of the product's hosts may lead, beside its own origin, when the product
-/// has hosts of its own: the site, the app, sign-in and the operations panel. A browser holds a form's redirects to the
-/// page's `form-action` too, so a sign-in posted on sign-in's host that ends on the app (or the
-/// site's `/`) needs them named. Empty with one host: `'self'` is all there is.
+/// Where a form may lead, beside its own origin: the parts' own names that are proven, which a
+/// sign-in's redirects reach (a browser holds a form's redirects to the page's `form-action`
+/// too). Empty while no part has a proven name of its own: `'self'` is all there is.
 pub(crate) fn form_origins(config: &crate::config::HubConfig) -> String {
-    let Some(hosts) = &config.hosts else {
+    let Some(here) = crate::hosts::paths::service::here() else {
         return String::new();
     };
-    let mut urls = vec![
-        config.site_url(),
-        config.public_url.clone(),
-        config.auth_url(),
-    ];
-    if hosts.ops.is_some() {
-        urls.push(config.ops_url());
-    }
-    let mut origins: Vec<String> = urls
-        .iter()
-        .filter_map(|url| crate::identity::web::passkeys::origin_of(url))
+    let mut origins: Vec<String> = crate::hosts::Part::ALL
+        .into_iter()
+        .filter_map(|part| here.snapshot.proven(part))
+        .filter(|name| *name != here.name)
+        .filter_map(|name| {
+            crate::identity::web::passkeys::origin_of(&crate::config::hosts::url_of(
+                name,
+                &config.public_url,
+            ))
+        })
         .collect();
+    origins.sort();
     origins.dedup();
     origins.join(" ")
 }
@@ -108,11 +111,7 @@ pub(crate) fn from_this_hub(
     headers: &axum::http::HeaderMap,
     config: &crate::config::HubConfig,
 ) -> bool {
-    let mut origins = page_origins(config);
-    // On a tenant's host, the page the request came from is the hub's own at that address.
-    if let Some(here) = crate::tenancy::hosts::http::here() {
-        origins.push(here.base(&config.public_url));
-    }
+    let origins = page_origins(config);
     headers
         .get(header::ORIGIN)
         .and_then(|v| v.to_str().ok())

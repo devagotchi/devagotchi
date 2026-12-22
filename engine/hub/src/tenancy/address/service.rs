@@ -90,6 +90,11 @@ impl Domains {
         Ok(count)
     }
 
+    /// How many tenants' domains are live.
+    pub(crate) fn live_count(&self) -> usize {
+        self.live.read().expect("live lock").len()
+    }
+
     pub(crate) fn mark(&self, host: &str, live: bool) {
         let mut hosts = self.live.write().expect("live lock");
         if live {
@@ -165,13 +170,21 @@ impl Hub {
         }
     }
 
-    /// The names that are the service's own: its address, its site's domain and its product's.
+    /// The names that are the service's own: its address, its site's domain, its product's, and
+    /// every name on its list (ADR 0011).
     fn ours(&self) -> Vec<String> {
         let config = &self.config;
         let mut ours: Vec<String> = crate::config::urls::url_host(&config.public_url)
             .into_iter()
             .collect();
         ours.extend(config.hosts.as_ref().map(|hosts| hosts.site.clone()));
+        let listed = self.names.snapshot();
+        ours.extend(
+            listed
+                .entries()
+                .filter(|entry| entry.kind == crate::hosts::model::NameKind::Name)
+                .map(|entry| entry.name.clone()),
+        );
         let product = config
             .site()
             .info

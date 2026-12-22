@@ -151,6 +151,30 @@ pub fn page(
         .1
 }
 
+/// The passkey's way in on the owner's sign-in page, where a browser makes passkeys: on the
+/// relying party's domain and the names under it (ADR 0011). On an IP address or another name it
+/// says so plainly, and the password (or the claim) is the way in there.
+pub(crate) fn passkey_way(hub: &HubSignIn, return_to: &str) -> String {
+    let here = crate::hosts::paths::service::here();
+    let name = here.as_ref().map_or("", |here| here.name.as_str());
+    if here.is_some() && !crate::hosts::paths::service::passkeys_on(Some(hub.rp_id()), name) {
+        return format!(
+            "<p class=\"meta\">Passkeys work on {rp_id} and the names under it. On this address \
+({name}) sign in with your password; open the hub on {rp_id} to use a passkey.</p>",
+            rp_id = pages::escape(hub.rp_id()),
+            name = pages::escape(name),
+        );
+    }
+    format!(
+        "<details class=\"ways\"><summary>Use a passkey instead</summary>\
+<p>Use the passkey you made for this hub: your phone's or computer's fingerprint, face or PIN.</p>\
+<p><button class=\"button primary\" id=\"passkey-sign-in\" data-return-to=\"{}\" disabled>Sign in with a passkey</button></p>\
+<p class=\"meta\" id=\"passkey-status\" role=\"status\"></p>\
+<noscript><p>Signing in with a passkey needs JavaScript for this page.</p></noscript></details>",
+        pages::escape(return_to)
+    )
+}
+
 /// Email/password sign-in form for an existing account, usable on a self-hosted hub too.
 pub(crate) fn password_form(hub: &HubSignIn, return_to: &str) -> String {
     let words = &hub.site().messages.sign_in;

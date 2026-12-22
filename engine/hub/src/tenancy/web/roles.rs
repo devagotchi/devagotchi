@@ -57,8 +57,28 @@ pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subje
         return None;
     }
     let hub = state.passkeys.as_ref()?;
-    let subject = hub.who(headers).await.ok().flatten()?;
+    // The panel's own session (ADR 0011), never the same person's session as a customer.
+    let subject = hub.staff_who(headers).await.ok().flatten()?;
     is_staff(state, &subject.id).then_some(subject)
+}
+
+/// Who runs this hub, behind a request to one of the panel's endpoints: on a hosted hub a staff
+/// member by the panel's own session (its own cookie, ADR 0011), else (a hub with one owner) the
+/// person by their session. `Who::SignedOut` when there is none: a staff member signed in as a
+/// customer alone signs in again for the panel.
+pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web::routes::Who {
+    use crate::web::routes::Who;
+    if !state.hub.config.multi_tenant() {
+        return crate::web::routes::who(state, headers).await;
+    }
+    let Some(hub) = state.passkeys.as_ref() else {
+        return Who::NotSetUp;
+    };
+    match hub.staff_who(headers).await {
+        Ok(Some(subject)) => Who::Person(subject),
+        Ok(None) => Who::SignedOut,
+        Err(()) => Who::Unavailable,
+    }
 }
 
 /// Whether `id` is on this hosted hub's staff: an operator, or an account holding any role

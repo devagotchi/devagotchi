@@ -9,7 +9,6 @@ use super::*;
 pub(crate) fn router(state: AppState) -> Router {
     let config = &state.hub.config;
     let mcp_config = tenancy::hosts::http::mcp_hosts(
-        &state,
         StreamableHttpServerConfig::default().with_json_response(true),
     )
     .with_sse_keep_alive(Some(Duration::from_secs(15)));
@@ -107,9 +106,10 @@ pub(crate) fn router(state: AppState) -> Router {
     // Every path no route above answers: the UI's build (`web/ui_build`), else a 404.
     let router = router.fallback(web::ui_build::serve);
     let routes = state.hub.config.extensions.routes.clone();
-    // Inside the tenant layer, so a tenant's host is marked before it: a product host that does
-    // not answer a path sends it on to the one that does (commercial-launch 1.1).
-    let split = middleware::from_fn_with_state(state.clone(), web::hosts::split);
+    // Inside the tenant layer, so a tenant's host is marked before it: the path on the name a
+    // request came on serves it, or its part's own name once proven (ADR 0011); the name is
+    // marked for every URL the hub writes while serving it, the hand-off's included.
+    let paths = middleware::from_fn_with_state(state.clone(), crate::hosts::paths::http::route);
     // On a tenant's own domain, signing in is handed off to the hub's sign-in address (C15).
     let custom =
         middleware::from_fn_with_state(state.clone(), tenancy::address::web::on_custom_host);
@@ -120,8 +120,8 @@ pub(crate) fn router(state: AppState) -> Router {
     let hub = crate::extensions::HubHandle::new(state.clone());
     routes
         .mount_with(router.with_state(state), hub)
-        .layer(split)
         .layer(custom)
+        .layer(paths)
         .layer(layer)
         .layer(origin)
 }

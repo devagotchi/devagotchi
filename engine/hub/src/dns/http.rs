@@ -41,7 +41,7 @@ use crate::authz::model::Permission;
 use crate::identity::Subject;
 use crate::providers::model::PROVIDERS_PATH;
 use crate::tenancy::console::http::{can, from_here};
-use crate::web::routes::{Who, who};
+use crate::web::routes::Who;
 
 /// The operator sets the service's records; no AI does.
 const OPERATOR: Ai =
@@ -146,7 +146,7 @@ async fn person(
     if state.passkeys.is_none() || state.hub.providers.is_none() {
         return Err(not_found());
     }
-    let subject = match who(state, headers).await {
+    let subject = match crate::tenancy::web::roles::runner(state, headers).await {
         Who::Person(subject) => subject,
         Who::SignedOut => {
             return Err(refuse(

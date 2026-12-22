@@ -256,7 +256,7 @@ async fn options(
     let challenge = accounts.confirm_challenge(&person.id, &what(&step));
     Json(serde_json::json!({
         "challenge": URL_SAFE_NO_PAD.encode(&challenge),
-        "rpId": sign_in.relying().rp_id,
+        "rpId": sign_in.rp_id(),
         "timeout": CHALLENGE_TTL_SECS * 1000,
         "userVerification": "required",
         "allowCredentials": passkeys
@@ -327,8 +327,9 @@ async fn approve(
     if passkey.account != person.id {
         return refused();
     }
+    let origins = sign_in.origins();
     let Ok(asserted) = check_confirm(
-        sign_in.relying(),
+        sign_in.relying(&origins),
         &challenge,
         &passkey,
         Assertion {

@@ -31,8 +31,10 @@ tokio::task_local! {
 
 /// Whether `session` may be used where the request being served came to ([`session_fits`]).
 pub fn session_here(session: &crate::identity::accounts::sessions::Session) -> bool {
+    let name = crate::identity::accounts::sessions::origin().name;
     session_fits(
         here().as_ref(),
+        name.as_deref(),
         &session.account.tenant,
         session.host.as_deref(),
     )
@@ -44,14 +46,23 @@ pub fn here() -> Option<TenantHost> {
     HERE.try_with(Clone::clone).ok()
 }
 
-/// Whether a browser session of `tenant` may be used where its request came to (`at`, the
-/// hub's own addresses when `None`). A session opened for a tenant's own domain (`bound`, by a
-/// hand-off) is good on that domain only; any other only on the hub's own addresses and on its
-/// tenant's addresses under the hub's suffixes. On a tenant's host, only that tenant's.
-pub fn session_fits(at: Option<&TenantHost>, tenant: &str, bound: Option<&str>) -> bool {
+/// Whether a browser session of `tenant`, opened on `bound` (`None`: outside a request), may be
+/// used where its request came to: `at`, a tenant's host, or else the hub's own name `name`
+/// (ADR 0011). A session is good on the name it was opened on alone; one opened outside a request
+/// on any of the hub's own names. A session handed off to a tenant's own domain is good there
+/// alone; on a tenant's address under the hub's suffixes, only that tenant's.
+pub fn session_fits(
+    at: Option<&TenantHost>,
+    name: Option<&str>,
+    tenant: &str,
+    bound: Option<&str>,
+) -> bool {
     match at {
-        None => bound.is_none(),
-        Some(host) => host.tenant == tenant && bound == host.custom.then_some(host.host.as_str()),
+        None => bound.is_none() || bound == name,
+        Some(host) => {
+            host.tenant == tenant
+                && (bound == Some(host.host.as_str()) || (!host.custom && bound.is_none()))
+        }
     }
 }
 
@@ -79,58 +90,22 @@ pub fn routes_hosts(state: &AppState) -> bool {
     tenancy.multi() && !tenancy.domains.is_empty() && state.passkeys.is_some()
 }
 
-/// The MCP transport's own host check (its guard against DNS rebinding): the hub's address,
-/// its listen address and loopback. A hub that routes by host checks every host in [`route`]
-/// instead, its tenants' included, so the transport's list steps aside.
+/// The MCP transport's own host check (its guard against DNS rebinding) steps aside: the hub
+/// checks every `/mcp` request's host itself, against its list of names
+/// (`crate::hosts::paths::http::route`) and its tenants' hosts ([`route`]), which change while it
+/// runs (ADR 0011).
 pub fn mcp_hosts(
-    state: &AppState,
     config: rmcp::transport::streamable_http_server::StreamableHttpServerConfig,
 ) -> rmcp::transport::streamable_http_server::StreamableHttpServerConfig {
-    if routes_hosts(state) {
-        return config.disable_allowed_hosts();
-    }
-    let hub = &state.hub.config;
-    let public_host = hub
-        .public_url
-        .split("://")
-        .nth(1)
-        .and_then(|rest| rest.split('/').next())
-        .unwrap_or_default()
-        .to_string();
-    let mut allowed = vec![
-        public_host,
-        hub.listen.clone(),
-        "localhost".into(),
-        "127.0.0.1".into(),
-    ];
-    // The MCP endpoint's own host, when the product has hosts of its own (with the port of
-    // the hub's address, as the transport compares them).
-    if hub.hosts.is_some() {
-        allowed.push(
-            hub.mcp_url()
-                .split("://")
-                .nth(1)
-                .unwrap_or_default()
-                .to_string(),
-        );
-    }
-    config.with_allowed_hosts(allowed)
+    config.disable_allowed_hosts()
 }
 
-/// The hosts that are the hub's own: its address, the product's other hosts (`hosts`) and the
-/// site's `www.`, the site's product domain (and its `www.`), its listen address, and loopback.
+/// The hosts that are the hub's own (ADR 0011): every name on its list, any IP address it is
+/// reached at, loopback, its public URL's host and its listen address
+/// (`crate::hosts::paths::service::own`), and the site's product domain (and its `www.`).
 pub fn own(state: &AppState, host: &str) -> bool {
     let config = &state.hub.config;
-    if matches!(host, "localhost" | "127.0.0.1" | "::1") {
-        return true;
-    }
-    if crate::config::urls::url_host(&config.public_url).as_deref() == Some(host) {
-        return true;
-    }
-    if let Some(hosts) = &config.hosts
-        && (host.strip_prefix("www.").unwrap_or(host) == hosts.site
-            || [&hosts.auth, &hosts.mcp, &hosts.api].contains(&&host.to_string()))
-    {
+    if crate::hosts::paths::service::own(&state.hub.names.snapshot(), config, host) {
         return true;
     }
     let domain = config
@@ -140,11 +115,7 @@ pub fn own(state: &AppState, host: &str) -> bool {
         .domain
         .trim()
         .to_ascii_lowercase();
-    if !domain.is_empty() && (host == domain || host.strip_prefix("www.") == Some(domain.as_str()))
-    {
-        return true;
-    }
-    normalize(&config.listen).is_some_and(|listen| listen == host)
+    !domain.is_empty() && (host == domain || host.strip_prefix("www.") == Some(domain.as_str()))
 }
 
 /// The host a request names: its URI's authority (HTTP/2), else its `Host` header.

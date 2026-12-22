@@ -135,9 +135,25 @@ pub(crate) async fn origin(
         request.extensions(),
         request.headers(),
     );
+    // The name it came on (ADR 0011): its URI's authority (HTTP/2), else its `Host`, else the
+    // public URL's host (a request that names none, as the tests send them).
+    let name = request
+        .uri()
+        .authority()
+        .map(|authority| authority.as_str().to_string())
+        .or_else(|| {
+            request
+                .headers()
+                .get(header::HOST)
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_string)
+        })
+        .and_then(|raw| crate::tenancy::hosts::model::normalize(&raw))
+        .or_else(|| crate::config::url_host(&state.hub.config.public_url));
     let origin = Origin {
         user_agent,
         address: Some(address.to_string()),
+        name,
     };
     from_origin(origin, next.run(request)).await
 }

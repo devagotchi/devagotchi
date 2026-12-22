@@ -26,7 +26,7 @@ use crate::AppState;
 use crate::authz::model::Permission;
 use crate::identity::Subject;
 use crate::tenancy::console::http::{can, from_here};
-use crate::web::routes::{Who, who};
+use crate::web::routes::Who;
 
 /// The operator steers the hub's updates; no AI does.
 const OPERATOR: Ai = Ai::PersonOnly("the operator steers the hub's updates from Cloud Admin");
@@ -147,7 +147,7 @@ async fn person(
     if state.passkeys.is_none() {
         return Err(not_found());
     }
-    let subject = match who(state, headers).await {
+    let subject = match crate::tenancy::web::roles::runner(state, headers).await {
         Who::Person(subject) => subject,
         Who::SignedOut => {
             return Err(refuse(

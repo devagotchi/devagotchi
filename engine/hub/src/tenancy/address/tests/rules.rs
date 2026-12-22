@@ -120,33 +120,51 @@ fn a_session_is_good_only_at_the_address_it_was_opened_for() {
         tenant: "t-a".into(),
         custom: false,
     };
-    // The hub's own addresses: sessions opened there only.
-    assert!(session_fits(None, "t-a", None));
-    assert!(!session_fits(None, "t-a", Some("spare-domain.com")));
+    // The hub's own names: a session opened on one is good there alone (ADR 0011); one opened
+    // outside a request, on any of them.
+    let on = Some("app.example.com");
+    assert!(session_fits(None, on, "t-a", None));
+    assert!(session_fits(None, on, "t-a", Some("app.example.com")));
+    assert!(!session_fits(None, on, "t-a", Some("203.0.113.7")));
+    assert!(!session_fits(None, on, "t-a", Some("spare-domain.com")));
     // A space's own domain: only a session handed off to that domain, of that space.
+    let at = Some("spare-domain.com");
     assert!(session_fits(
         Some(&custom("t-a")),
+        at,
         "t-a",
         Some("spare-domain.com")
     ));
-    assert!(!session_fits(Some(&custom("t-a")), "t-a", None));
+    assert!(!session_fits(Some(&custom("t-a")), at, "t-a", None));
     assert!(!session_fits(
         Some(&custom("t-a")),
+        at,
         "t-a",
         Some("other-domain.com")
     ));
     assert!(!session_fits(
         Some(&custom("t-b")),
+        at,
         "t-a",
         Some("spare-domain.com")
     ));
-    // An address under the hub's suffix: the space's own sessions from the hub's addresses.
-    assert!(session_fits(Some(&random), "t-a", None));
-    assert!(!session_fits(Some(&random), "t-b", None));
+    // An address under the hub's suffix: the space's own sessions, opened outside a request or
+    // on that address.
+    let at = Some("quiet-falcon-17.hub.example");
+    assert!(session_fits(Some(&random), at, "t-a", None));
+    assert!(session_fits(Some(&random), at, "t-a", at));
+    assert!(!session_fits(Some(&random), at, "t-b", None));
     assert!(!session_fits(
         Some(&random),
+        at,
         "t-a",
         Some("spare-domain.com")
+    ));
+    assert!(!session_fits(
+        Some(&random),
+        at,
+        "t-a",
+        Some("app.example.com")
     ));
 }
 

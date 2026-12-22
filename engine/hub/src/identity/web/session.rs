@@ -1,13 +1,103 @@
 //! Into an account once a sign-in proved it (`providers::finish`, `sign_in.rs`): the
 //! browser's session goes on if it is already that account's, else a new session opens,
 //! and the browser goes back where it was going, with any other cookies the sign-in sets.
+//! A hosted hub's staff get the panel's own session beside it, in a cookie of its own
+//! (ADR 0011), which the panel alone reads (`HubSignIn::staff_who`).
 
 use std::sync::Arc;
 
-use axum::response::Response;
+use axum::{http::HeaderMap, response::Response};
 
+use crate::web::cookie_value;
 use crate::{identity::Subject, identity::accounts::Account};
 use crate::{identity::web::passkeys::HubSignIn, web::routes::see_other};
+
+impl HubSignIn {
+    /// The panel's own session cookie (ADR 0011): a staff member's session as staff, apart from
+    /// their session as a customer, short-lived and sent only by this hub's own pages.
+    pub fn staff_cookie(&self) -> &'static str {
+        if self.secure() {
+            "__Host-dg_staff"
+        } else {
+            "dg_staff"
+        }
+    }
+
+    /// The session behind cookie `name` of this request, when it is good where the request came
+    /// (`tenancy::hosts::http::session_here`) and is a staff session exactly when `staff`.
+    pub(crate) async fn session_in(
+        &self,
+        headers: &HeaderMap,
+        name: &str,
+        staff: bool,
+    ) -> Result<Option<Subject>, ()> {
+        let Some(token) = cookie_value(headers, name) else {
+            return Ok(None);
+        };
+        let accounts = self.accounts().clone();
+        match tokio::spawn(async move { accounts.session(&token).await }).await {
+            Ok(Ok(Some(session)))
+                if session.staff == staff
+                    && crate::tenancy::hosts::http::session_here(&session) =>
+            {
+                Ok(Some(self.accounts().subject(&session.account, "passkey")))
+            }
+            Ok(Ok(_)) => Ok(None),
+            Ok(Err(error)) => {
+                eprintln!("devagotchi-hub: account store: {}", error.message);
+                Err(())
+            }
+            Err(_) => Err(()),
+        }
+    }
+
+    /// The staff member behind this request's panel session (its own cookie), when they are on
+    /// the staff still. `Err` when the store failed.
+    pub async fn staff_who(&self, headers: &HeaderMap) -> Result<Option<Subject>, ()> {
+        Ok(self
+            .session_in(headers, self.staff_cookie(), true)
+            .await?
+            .filter(|subject| self.is_staff(&subject.id)))
+    }
+
+    /// Whether `id` runs this hosted hub: an operator, or an account holding a role.
+    pub(crate) fn is_staff(&self, id: &str) -> bool {
+        self.config().is_staff(id)
+            || (self.config().hosting().is_hosted() && self.accounts().authz().holds_any(id))
+    }
+
+    /// The panel's session for `account` when it is on a hosted hub's staff, as a `Set-Cookie`
+    /// value: opened beside the session a sign-in just opened, so the panel has its own. None for
+    /// anyone else, and on a hub with one owner (who has no panel apart from their pages).
+    pub(crate) async fn staff_cookie_for(&self, account: &str) -> Option<String> {
+        if !self.config().multi_tenant() || !self.is_staff(account) {
+            return None;
+        }
+        match self.accounts().open_staff_session(account).await {
+            Ok(token) => Some(self.cookie(
+                self.staff_cookie(),
+                &token,
+                crate::identity::accounts::sessions::STAFF_MAX_SECS,
+            )),
+            Err(error) => {
+                eprintln!("devagotchi-hub: account store: {}", error.message);
+                None
+            }
+        }
+    }
+
+    /// Whether this request is signed in as far as it needs: a session, and for a hosted hub's
+    /// staff the panel's session too. A staff member without one signs in again.
+    pub(crate) async fn signed_in_fully(&self, headers: &HeaderMap) -> bool {
+        match self.who(headers).await {
+            Ok(Some(subject)) => {
+                !(self.config().multi_tenant() && self.is_staff(&subject.id))
+                    || matches!(self.staff_who(headers).await, Ok(Some(_)))
+            }
+            _ => false,
+        }
+    }
+}
 
 pub(crate) async fn open_and_return(
     hub: &Arc<HubSignIn>,
@@ -19,9 +109,16 @@ pub(crate) async fn open_and_return(
     if account.owner {
         hub.learn_owner_of(&account.id);
     }
-    // Still the same account: the session goes on.
+    // Still the same account: the session goes on, and a staff member signing in again gets the
+    // panel's session anew.
     if current.is_some_and(|c| c.id == account.id) {
-        return see_other(return_to, extra_cookies);
+        let mut cookies: Vec<String> = hub
+            .staff_cookie_for(&account.id)
+            .await
+            .into_iter()
+            .collect();
+        cookies.extend_from_slice(extra_cookies);
+        return see_other(return_to, &cookies);
     }
     match hub.accounts().open_session(&account.id, None).await {
         Ok(token) => {
@@ -30,6 +127,7 @@ pub(crate) async fn open_and_return(
                 &token,
                 crate::identity::accounts::sessions::SESSION_MAX_SECS,
             )];
+            cookies.extend(hub.staff_cookie_for(&account.id).await);
             cookies.extend_from_slice(extra_cookies);
             see_other(return_to, &cookies)
         }

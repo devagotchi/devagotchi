@@ -93,7 +93,8 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
 /// public API. Nothing about anyone on it.
 pub async fn hub_card(State(state): State<AppState>) -> Response {
     let config = &state.hub.config;
-    let base = config.public_url.trim_end_matches('/');
+    // Each address as reached from the name this request came on (ADR 0011).
+    let base = config.app_url();
     let auth = config.auth_url();
     let hosted = config.hosting().is_hosted();
     let claimable = match &state.passkeys {

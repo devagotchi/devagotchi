@@ -51,6 +51,8 @@ pub struct Hub {
     /// The tenants' own domains (`crate::tenancy::address`): the resolver a check asks, and
     /// every live one, for the edge's certificate check.
     pub domains: Arc<crate::tenancy::address::service::Domains>,
+    /// The service's own names (`crate::hosts`, ADR 0011): the list every request is routed by.
+    pub names: Arc<crate::hosts::service::Names>,
     /// The machines this MCP session's calls were routed to (the service makes one `Hub`
     /// per session, `for_session`): what fills a new ticket's `machine` (P2c).
     pub routed: Arc<Mutex<Routed>>,

@@ -15,6 +15,9 @@ use super::*;
 pub const SESSION_IDLE_SECS: u64 = 30 * 24 * 3600;
 /// No session lasts longer than this, however often it is used.
 pub const SESSION_MAX_SECS: u64 = 90 * 24 * 3600;
+/// No session as staff (the panel's own, ADR 0011) lasts longer than this: a staff member signs
+/// in again for the panel at least twice a day.
+pub const STAFF_MAX_SECS: u64 = 12 * 3600;
 /// Sessions one account keeps at once; past it the least recently used one ends.
 pub const MAX_SESSIONS_PER_ACCOUNT: usize = 50;
 /// A session opened this recently counts as a fresh sign-in: changing the password from it
@@ -28,6 +31,9 @@ pub struct Origin {
     pub user_agent: Option<String>,
     /// The client's address, through `tenancy.trusted_proxies`.
     pub address: Option<String>,
+    /// The name the request came on (ADR 0011): a session opened while serving it is good there
+    /// alone.
+    pub name: Option<String>,
 }
 
 tokio::task_local! {
@@ -42,6 +48,12 @@ pub async fn from_origin<F: std::future::Future>(origin: Origin, request: F) -> 
 /// Where the request being served came from; nothing outside one.
 pub fn origin() -> Origin {
     ORIGIN.try_with(Clone::clone).unwrap_or_default()
+}
+
+/// `future`, run in a task of its own, still knowing where the request came from: a session it
+/// opens is bound to the name the request came on.
+pub fn carried<F: std::future::Future>(future: F) -> impl std::future::Future<Output = F::Output> {
+    from_origin(origin(), future)
 }
 
 /// One of an account's live sessions, as its Security page lists it.
@@ -74,9 +86,12 @@ pub struct Session {
     #[allow(dead_code)] // shown on the account page (32a-3)
     pub created_at: u64,
     pub last_seen: u64,
-    /// The tenant's own domain it was opened for by a hand-off (migration 0067); `None`: the
-    /// hub's own addresses. A session is good only at the address it was opened for.
+    /// The name it was opened on (ADR 0011, migration 0068), or the tenant's own domain it was
+    /// handed off to (migration 0067); `None`: opened outside a request, good on the hub's own
+    /// names. A session is good only at the address it was opened for.
     pub host: Option<String>,
+    /// A session as staff: the panel's own, in its own cookie, never a customer's session.
+    pub staff: bool,
 }
 
 impl Accounts {
@@ -138,7 +153,7 @@ impl Accounts {
             let found = sqlx::query(concat!(
                 "SELECT ",
                 account_columns_a!(),
-                ", s.created_at, s.last_seen, s.expires_at, s.host
+                ", s.created_at, s.last_seen, s.expires_at, s.host, s.staff
                  FROM auth_sessions s JOIN auth_accounts a ON a.id = s.account
                  WHERE s.hash = $1"
             ))
@@ -152,6 +167,7 @@ impl Accounts {
                         created_at: unsecs(row.try_get(7)?),
                         last_seen: unsecs(row.try_get(8)?),
                         host: row.try_get(10)?,
+                        staff: row.try_get(11)?,
                     },
                     unsecs(row.try_get(9)?),
                 ))
@@ -341,6 +357,20 @@ pub(crate) async fn insert_session(
     random: [u8; 32],
     now: u64,
 ) -> Result<String, Failed> {
+    insert_in(connection, tenant, account, passkey, random, now, false).await
+}
+
+/// [`insert_session`] for a session as staff (`staff`, the panel's own, [`STAFF_MAX_SECS`]) or
+/// as a customer. Either is bound to the name the request came on ([`Origin::name`]).
+async fn insert_in(
+    connection: &mut AnyConnection,
+    tenant: &str,
+    account: &str,
+    passkey: Option<&[u8]>,
+    random: [u8; 32],
+    now: u64,
+    staff: bool,
+) -> Result<String, Failed> {
     let token = format!("dgs_{}", URL_SAFE_NO_PAD.encode(random));
     sqlx::query("DELETE FROM auth_sessions WHERE expires_at <= $1 OR last_seen + $2 <= $1")
         .bind(secs(now))
@@ -357,22 +387,58 @@ pub(crate) async fn insert_session(
     .execute(&mut *connection)
     .await?;
     let origin = origin();
+    let lasts = if staff {
+        STAFF_MAX_SECS
+    } else {
+        SESSION_MAX_SECS
+    };
     sqlx::query(
         "INSERT INTO auth_sessions
-           (hash, account, passkey, created_at, last_seen, expires_at, tenant_id, user_agent, address)
-         VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8)",
+           (hash, account, passkey, created_at, last_seen, expires_at, tenant_id, user_agent,
+            address, host, staff)
+         VALUES ($1, $2, $3, $4, $4, $5, $6, $7, $8, $9, $10)",
     )
     .bind(hash(&token))
     .bind(account)
     .bind(passkey)
     .bind(secs(now))
-    .bind(secs(now + SESSION_MAX_SECS))
+    .bind(secs(now + lasts))
     .bind(tenant)
-    .bind(origin.user_agent.map(|agent| agent.chars().take(400).collect::<String>()))
-    .bind(origin.address.map(|address| address.chars().take(64).collect::<String>()))
+    .bind(
+        origin
+            .user_agent
+            .map(|agent| agent.chars().take(400).collect::<String>()),
+    )
+    .bind(
+        origin
+            .address
+            .map(|address| address.chars().take(64).collect::<String>()),
+    )
+    .bind(origin.name)
+    .bind(staff)
     .execute(&mut *connection)
     .await?;
     Ok(token)
+}
+
+impl Accounts {
+    /// Open the panel's own session for `account` (ADR 0011): a staff session, apart from its
+    /// session as a customer, for [`STAFF_MAX_SECS`] at most. Whether it is on the staff is the
+    /// caller's to say. Returns its token.
+    pub async fn open_staff_session(&self, account: &str) -> BridgeResult<String> {
+        let (random, now) = (crate::machines::random::<32>(), now_secs());
+        transaction!(&self.store, |connection| {
+            self.enter(connection, crate::store::Lookup::Account(account))
+                .await?;
+            let holder = account_in(connection, account)
+                .await?
+                .ok_or_else(|| BridgeError::new("no_account", format!("no account {account}")))?;
+            if holder.disabled_at.is_some() {
+                return Err(account_disabled(account).into());
+            }
+            insert_in(connection, &holder.tenant, account, None, random, now, true).await
+        })
+    }
 }
 
 /// The session `token` names (opened in this transaction) is good only on `host`, a tenant's

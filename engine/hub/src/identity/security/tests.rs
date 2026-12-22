@@ -115,6 +115,7 @@ async fn the_person_sees_where_they_are_signed_in_and_ends_any_of_it() {
     let from = |agent: &str, address: &str| Origin {
         user_agent: Some(agent.to_string()),
         address: Some(address.to_string()),
+        name: None,
     };
     let desk = from_origin(
         from(CHROME_WINDOWS, "203.0.113.7"),

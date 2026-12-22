@@ -3,13 +3,12 @@
 //! shell's own: `/`, sign in and out, the account page, `/api/v1/me` (a bearer token works too,
 //! for scripts and AI clients), the stylesheet and a workflow's link (`/go/<token>`).
 use super::{
-    ROOT,
-    hosts::Part,
-    pages, safe_return_to,
+    ROOT, pages, safe_return_to,
     ui_build::{landing, landing_for},
 };
 use crate::{
     AppState,
+    hosts::Part,
     identity::auth::{AuthError, Subject},
 };
 use crate::{
@@ -180,9 +179,9 @@ async fn nomen_who(state: &AppState, web: &WebLogin, headers: &HeaderMap) -> Who
 /// `/`: the landing page. A hub that can be claimed offers only the claim; otherwise it says
 /// what the site's product is and where AIs connect, and offers one Sign in instead of
 /// sending a stranger straight to an identity provider. Signed in, each person goes to their
-/// own place ([`landing_for`], launch 1.4). With hosts of its own (`hosts`), the landing page
-/// is the site's: a visitor on the app's host is sent there, and a person signed in on the
-/// site to the app.
+/// own place ([`landing_for`], launch 1.4). On a name given the app (ADR 0011), the landing
+/// page is the site's own name's, once the site has one that is proven; a person signed in on a
+/// name given another part goes on to the app's own name, once proven.
 async fn root(
     State(state): State<AppState>,
     on: Option<Extension<Part>>,
@@ -190,15 +189,14 @@ async fn root(
 ) -> Response {
     let config = &state.hub.config;
     let on = on.map(|Extension(part)| part);
-    let front = |page: pages::Front| match on {
-        Some(Part::App) => see_other(&format!("{}{ROOT}", config.site_url()), &[]),
+    let here = crate::hosts::paths::service::here();
+    let elsewhere = |part: Part| here.as_ref().and_then(|here| here.elsewhere(config, part));
+    let front = |page: pages::Front| match (on, elsewhere(Part::Site)) {
+        (Some(Part::App), Some(site)) => see_other(&format!("{site}{ROOT}"), &[]),
         _ => pages::home(page, &config.public_url, &config.mcp_endpoint()),
     };
-    let arrive = |path: &str| match on {
-        Some(part) if part != Part::App => {
-            let app = config.public_url.trim_end_matches('/');
-            see_other(&format!("{app}{path}"), &[])
-        }
+    let arrive = |path: &str| match (on, elsewhere(Part::App)) {
+        (Some(part), Some(app)) if part != Part::App => see_other(&format!("{app}{path}"), &[]),
         _ => see_other(path, &[]),
     };
     if let Some(hub) = &state.passkeys {
@@ -240,7 +238,7 @@ async fn login(
         .filter(|_| state.hub.config.hosting().takes_strangers())
     {
         let return_to = safe_return_to(query.return_to.as_deref().unwrap_or(ROOT));
-        if hub.signed_in(&headers).await {
+        if hub.signed_in_fully(&headers).await {
             return see_other(return_to, &[]);
         }
         let tab = if query.tab.as_deref() == Some("up") {
@@ -367,7 +365,11 @@ async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Response {
     }
     if let Some(hub) = state.passkeys.clone() {
         hub.end_session(&headers).await;
-        return see_other("/signed-out", &[hub.cookie(hub.session_cookie(), "", 0)]);
+        let cleared = [
+            hub.cookie(hub.session_cookie(), "", 0),
+            hub.cookie(hub.staff_cookie(), "", 0),
+        ];
+        return see_other("/signed-out", &cleared);
     }
     let Some(web) = state.web.clone() else {
         return not_set_up();

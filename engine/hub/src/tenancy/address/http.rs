@@ -455,15 +455,23 @@ pub struct AskQuery {
     domain: String,
 }
 
-/// `GET /tls/ask?domain=<name>`: 200 when `name` is a space's live domain, 404 when not, 429
-/// past the second's limit. No database: the live domains are in memory.
+/// `GET /tls/ask?domain=<name>`: 200 when `name` is a space's live domain or one of the service's
+/// own names on its list whose DNS does not point elsewhere (ADR 0011,
+/// `crate::hosts::service::certificate_allowed`), 404 when not, 429 past the second's limit. No
+/// database: both lists are in memory.
 pub async fn tls_ask(State(state): State<AppState>, Query(query): Query<AskQuery>) -> Response {
+    let listed = || {
+        crate::tenancy::hosts::model::normalize(&query.domain).is_some_and(|name| {
+            crate::hosts::service::certificate_allowed(&state.hub.names.snapshot(), &name)
+        })
+    };
     match state
         .hub
         .domains
         .ask(&query.domain, crate::machines::now_secs())
     {
         TlsAsk::Yes => (StatusCode::OK, "yes").into_response(),
+        TlsAsk::No if listed() => (StatusCode::OK, "yes").into_response(),
         TlsAsk::No => (StatusCode::NOT_FOUND, "no").into_response(),
         TlsAsk::Busy => (
             StatusCode::TOO_MANY_REQUESTS,

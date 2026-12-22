@@ -185,6 +185,7 @@ async fn hosted_as(
             updates: Default::default(),
             dns: Default::default(),
             domains: Default::default(),
+            names: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
         },
@@ -195,6 +196,16 @@ async fn hosted_as(
             .map(Arc::new),
     };
     let hub = state.hub.clone();
+    // As `run` does: the install's names on the list (ADR 0011).
+    crate::hosts::service::seed(
+        &hub.names,
+        accounts.store(),
+        &config,
+        &[],
+        crate::machines::now_secs(),
+    )
+    .await
+    .unwrap();
     let app = serve::http::router(state);
     tokio::spawn(async move {
         axum::serve(

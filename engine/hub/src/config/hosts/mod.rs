@@ -1,23 +1,27 @@
-//! The product's hosts (commercial-launch 1.1): the public site, sign-in, the MCP endpoint and
-//! the public API, each on a host of its own beside the app, which stays at `public_url`.
+//! The install's own names for the product's parts (commercial-launch 1.1, ADR 0011): the public
+//! site, sign-in, the MCP endpoint, the public API and the operations panel, each a name of its
+//! own beside the app, which stays at `public_url`.
 //!
 //! ```json
 //! "hosts": {
-//!   "site": "devagotchi.com",       // the public site: landing, docs, legal
-//!   "auth": "auth.devagotchi.com",  // sign-in for everyone, and the OAuth issuer
-//!   "mcp": "mcp.devagotchi.com",    // where AI apps connect
-//!   "api": "api.devagotchi.com"     // the public API for integrations
+//!   "site": "example.com",       // the public site: landing, docs, legal
+//!   "auth": "auth.example.com",  // sign-in, and the OAuth issuer
+//!   "mcp": "mcp.example.com",    // where AI apps connect
+//!   "api": "api.example.com",    // the public API for integrations
+//!   "ops": "ops.example.com"     // Cloud Admin
 //! }
 //! ```
 //!
-//! Every host is the site's domain or a name under it, the app's (`public_url`) too, so one
-//! passkey relying party (the site's domain) and one session cookie cover them all. Absent:
-//! everything answers at `public_url`, as a self-hosted hub does. Which path answers on which
-//! host is `web/hosts/mod.rs`.
+//! These are where the service's list of names (`crate::hosts`) starts: written to it at every
+//! start where missing, each name with its part. Any name, any ending; none needs to be under
+//! another (passkeys work on the relying party's domain and the names under it alone, the
+//! site's by default). Every part answers under its path on every name either way; absent,
+//! everything answers at `public_url` and on the server's address, as a self-hosted hub does.
 
 use serde::Deserialize;
 
 use super::{AuthConfig, HubConfig, urls::url_host};
+use crate::hosts::Part;
 use crate::tenancy::hosts::model::normalize;
 
 /// The hosts as JSON over the file's `hosts` (`null` clears them): how a deploy sets them.
@@ -26,23 +30,23 @@ pub const HOSTS_ENV: &str = "DEVAGOTCHI_HUB_HOSTS";
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct HostsConfig {
-    /// The public site, and the parent domain of every other host.
+    /// The public site, and the passkeys' relying party unless `auth.rp_id` names another.
     pub site: String,
     /// Sign-in and the OAuth authorization server.
     pub auth: String,
     /// The MCP endpoint and its protected-resource metadata.
     pub mcp: String,
-    /// The public API (the app answers `/api` too, for its own pages).
+    /// The public API (every name answers `/api` too, for its own pages).
     pub api: String,
     /// The operations panel: Cloud Admin, the hub's settings and the operator page, apart from
-    /// the customers' app (docs/platform.md, "The addresses"). Without it they stay on the app.
+    /// the customers' app (docs/platform.md, "The addresses"). Without it, at `/ops` on every name.
     #[serde(default)]
     pub ops: Option<String>,
 }
 
 impl HostsConfig {
-    /// Each host a lowercase name with a dot, none twice, the app's (`public_url`'s) among
-    /// them, and every one the site's domain or under it.
+    /// Each host a lowercase name with a dot, any ending, none twice, the app's (`public_url`'s)
+    /// among them.
     pub(super) fn check(&self, public_url: &str) -> Result<(), String> {
         let app = url_host(public_url)
             .ok_or_else(|| format!("hosts: public_url {public_url:?} names no host"))?;
@@ -72,12 +76,6 @@ impl HostsConfig {
             if all[..index].contains(host) {
                 return Err(format!(
                     "hosts: {host} is named twice (the app is public_url's host, {app})"
-                ));
-            }
-            if *host != self.site && !host.ends_with(&format!(".{}", self.site)) {
-                return Err(format!(
-                    "hosts: {host} is not under the site's domain {}; every host, public_url's too, is the site or a name under it",
-                    self.site
                 ));
             }
         }
@@ -129,43 +127,61 @@ pub(super) fn validate(config: &HubConfig) -> Result<(), String> {
     Ok(())
 }
 
-/// Where each part of the product is reached: on its own host when `hosts` names one, else at
-/// `public_url`, the app's address. No trailing slash.
+/// Where each part of the product is reached (ADR 0011): inside a request, the part's own name
+/// once it is proven, else the name the request came on (`crate::hosts::paths::service::url`);
+/// outside one (the command line, the hub's log), the install's configured address for it. No
+/// trailing slash.
 impl HubConfig {
-    fn at(&self, host: impl Fn(&HostsConfig) -> &str) -> String {
-        match &self.hosts {
-            Some(hosts) => url_of(host(hosts), &self.public_url),
+    /// The install's configured address for `part`: its host in `hosts` when that names one,
+    /// else `public_url`, the app's address. What a URL written outside a request names.
+    pub(crate) fn configured_url(&self, part: Part) -> String {
+        let named = self.hosts.as_ref().and_then(|hosts| match part {
+            Part::Site => Some(hosts.site.as_str()),
+            Part::Auth => Some(hosts.auth.as_str()),
+            Part::Mcp => Some(hosts.mcp.as_str()),
+            Part::Api => Some(hosts.api.as_str()),
+            Part::Ops => hosts.ops.as_deref(),
+            Part::App => None,
+        });
+        match named {
+            Some(host) => url_of(host, &self.public_url),
             None => self.public_url.trim_end_matches('/').to_string(),
         }
+    }
+
+    fn reached(&self, part: Part) -> String {
+        crate::hosts::paths::service::url(self, part)
     }
 
     /// The public site.
     pub fn site_url(&self) -> String {
-        self.at(|hosts| &hosts.site)
+        self.reached(Part::Site)
+    }
+
+    /// The app.
+    pub fn app_url(&self) -> String {
+        self.reached(Part::App)
     }
 
     /// Sign-in and the OAuth authorization server.
     pub fn auth_url(&self) -> String {
-        self.at(|hosts| &hosts.auth)
+        self.reached(Part::Auth)
     }
 
-    /// The operations panel (Cloud Admin): its own host when `hosts.ops` names one, else the app.
-    pub fn ops_url(&self) -> String {
-        match self.hosts.as_ref().and_then(|hosts| hosts.ops.as_deref()) {
-            Some(ops) => url_of(ops, &self.public_url),
-            None => self.public_url.trim_end_matches('/').to_string(),
-        }
-    }
-
-    /// Where a sign-in provider (Google, GitHub, an OpenID Connect one) sends a person back: on
-    /// sign-in's host, the address its operator registers with the provider.
+    /// Where a sign-in provider (Google, GitHub, an OpenID Connect one) sends a person back: the
+    /// name the sign-in started on, whose session it opens (ADR 0011). Its operator registers this
+    /// address with the provider for each name people sign in on.
     pub fn provider_callback(&self, provider: &str) -> String {
-        format!("{}/auth/provider/{provider}/callback", self.auth_url())
+        let base = match crate::hosts::paths::service::here() {
+            Some(here) if here.own => here.origin,
+            _ => self.auth_url(),
+        };
+        format!("{base}/auth/provider/{provider}/callback")
     }
 
-    /// The MCP endpoint's host (the endpoint is its `/mcp`).
+    /// The MCP endpoint's address (the endpoint is its `/mcp`).
     pub fn mcp_url(&self) -> String {
-        self.at(|hosts| &hosts.mcp)
+        self.reached(Part::Mcp)
     }
 
     /// The MCP endpoint AI apps are given: `mcp_url`'s `/mcp`.
@@ -175,12 +191,13 @@ impl HubConfig {
 
     /// The public API.
     pub fn api_url(&self) -> String {
-        self.at(|hosts| &hosts.api)
+        self.reached(Part::Api)
     }
 
     /// The passkeys' relying party, in hub mode: `auth.rp_id`, else the site's domain when
     /// the product has hosts of its own (`hosts`), so a passkey made on one works on all of
-    /// them, else the hub's own host.
+    /// them, else the hub's own host. A browser makes a passkey only on this domain or a name
+    /// under it: on an IP address and on other names, sign-in is by password.
     pub fn rp_id(&self) -> Option<String> {
         match &self.auth {
             AuthConfig::Hub {

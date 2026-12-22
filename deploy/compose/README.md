@@ -443,7 +443,7 @@ out: `/join` is off until the hub's config names a directory of them).
 | `postgres` | Postgres 18, the hub's store: accounts, passkeys, sessions, AI connections | Nothing over the network: it has no network (`network_mode: none`) and listens on a Unix socket in a volume only the hub mounts. With no TCP port there is no password to keep. Data checksums are on. |
 | `clickhouse` | ClickHouse 25.8, the board events for statistics (ADR 0001): the hub exports each event from its Postgres outbox, at least once, and ClickHouse keeps one row per event | The hub alone, on the compose network, as user `devagotchi` with the password `install.sh` made in `.env`; no published port |
 | `hub` | The one `devagotchi` binary (D20), built by GitHub from a known commit; no shell, runs as `nonroot` with no capabilities and no privilege escalation, writing only to its state volume | Caddy, on the compose network |
-| `caddy` | TLS for `DEVAGOTCHI_DOMAIN` (or every name in `DEVAGOTCHI_CADDY_SITES`), certificates from Let's Encrypt | Ports 80 and 443 (and 443/udp for HTTP/3) |
+| `caddy` | TLS for every name the hub lists, on its first visit (on-demand, behind the hub's `/tls/ask`), and for the server's IP address; certificates from Let's Encrypt (the IP's short-lived), else Caddy's own CA | Ports 80 and 443 (and 443/udp for HTTP/3) |
 
 State lives in named volumes: `postgres-data` (the database), `clickhouse-data` (the
 statistics), `hub-state` (the hub's keys and machine enrolments), `caddy-data`
@@ -469,11 +469,10 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 |---|---|---|
 | `DEVAGOTCHI_DOMAIN` | (required) | The name the hub is reached at; Caddy gets its certificate for it. `localhost` works for a try-out, with Caddy's own certificate. |
 | `DEVAGOTCHI_PUBLIC_URL` | `https://<DEVAGOTCHI_DOMAIN>` | The URL clients use, when it differs (another port, another proxy in front). Passkeys and AI clients are bound to it. |
-| `DEVAGOTCHI_HUB_HOSTS` | `null` | The product on hosts of its own (`engine/hub/src/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…,"ops":…}`, each under the site's domain, the app at `DEVAGOTCHI_DOMAIN`. `install.sh --hosts SITE` writes it (`DEVAGOTCHI_HOSTS_SITE`), with `DEVAGOTCHI_RP_ID` the site's domain. |
-| `DEVAGOTCHI_CADDY_SITES` | `<DEVAGOTCHI_DOMAIN>` | Every name this stack's Caddy serves and gets a certificate for, comma separated (`install.sh --hosts` writes the site, its `www.`, the app, `auth.`, `mcp.`, `api.` and `ops.`). |
+| `DEVAGOTCHI_HUB_HOSTS` | `null` | The hub's names for its parts (`engine/hub/src/config/hosts/mod.rs`): `{"site":…,"auth":…,"mcp":…,"api":…,"ops":…}`, any names, the app at `DEVAGOTCHI_DOMAIN`; where the hub's list of names starts (ADR 0011). `install.sh --hosts SITE` writes it (`DEVAGOTCHI_HOSTS_SITE`), with `DEVAGOTCHI_RP_ID` the site's domain. |
 | `DEVAGOTCHI_HUB_PUBLIC_IPV4` | (no line) | The server's public IPv4 address: every host's A record points there, and the hub keeps them at its DNS provider (`engine/hub/src/dns`). `install.sh --ip ADDRESS` sets it; `--ip none` clears it (an empty line). No line means never set: `install.sh` (a first install without `--ip`) and each `update.sh` run find it only when certain (the site's name, else `DEVAGOTCHI_DOMAIN`, resolves to exactly one public address of this server's own interfaces), write it and make the hub again, kept once it answers healthy; otherwise it stays unset and the reason is logged (behind NAT or a proxy, give it with `--ip`). An address or an empty line is never changed. |
 | `DEVAGOTCHI_HUB_PUBLIC_IPV6` | (empty) | Its public IPv6 address, for an AAAA record beside each A record: `install.sh --ipv6` only, never found. |
-| `DEVAGOTCHI_CUSTOM_DOMAINS` | `off` | `on` on a hosted hub whose spaces bring their own domains: Caddy gets a certificate for any other name on its first visit, once the hub's `/tls/ask` says it is a space's live domain (below). |
+| `DEVAGOTCHI_HUB_EDGE` | `caddy:443` | The edge the hub checks its own names through (`engine/hub/src/hosts/proof`): this stack's Caddy. |
 | `DEVAGOTCHI_HUB_RESOLVERS` | (the container's) | The DNS resolvers a space's domain is checked with, comma separated (`1.1.1.1,9.9.9.9:53`). |
 | `DEVAGOTCHI_IMAGE` | `ghcr.io/devagotchi/devagotchi:latest` | The hub image. `install.sh` writes a digest pin. `docker compose up --build` builds it from this checkout instead. |
 | `DEVAGOTCHI_HTTP_PORT`, `DEVAGOTCHI_HTTPS_PORT` | `80`, `443` | Where Caddy listens on the host. |
@@ -494,6 +493,35 @@ Everything is in `.env`; each has a default (`.env.example` lists them).
 | `DEVAGOTCHI_CLICKHOUSE_URL` | `http://clickhouse:8123` | Another ClickHouse instead of the stack's, with its own password above. |
 | `DEVAGOTCHI_CLICKHOUSE_IMAGE` | `clickhouse/clickhouse-server:25.8@sha256:…` | The ClickHouse image, pinned by digest. |
 
+### Names, paths and certificates (ADR 0011)
+
+Every part answers under its path on every name the hub answers to, the server's IP address
+included: the site at `/`, the app at `/app` (and `/home`, `/machines`, ...), sign-in at `/auth`,
+the AI address at `/mcp`, the API at `/api`, Cloud Admin at `/ops`. The names are one list the
+hub keeps (Cloud Admin › Settings › Domains, `engine/hub/src/hosts`): `DEVAGOTCHI_DOMAIN`,
+`DEVAGOTCHI_HUB_HOSTS` and the public address start it at every start (a name missing from it is
+written again, so an install keeps its names), and the operator adds any other name there, any
+ending, with the part it serves at its root. A part's requests are sent to its own name only once
+the hub has proven that name (its certificate one a browser trusts, its DNS here when the address
+is known). It checks every name half a minute after it starts and every ten minutes, through this
+stack's Caddy (`DEVAGOTCHI_HUB_EDGE`, `caddy:443`), so a router that does not loop the public
+address back does not matter. Sessions are each name's own (`__Host-` cookies).
+
+Caddy holds no list of names. Every name gets its certificate on its first visit (on-demand TLS):
+a TLS handshake for it makes Caddy ask `http://hub:8787/tls/ask?domain=<name>` first, and it asks
+the certificate authority only when the hub answers 200, which it does for a name on its list
+whose DNS does not point elsewhere and for a space's live domain (below). The hub answers from
+memory, at most 50 questions a second (429 past that), so a name nobody listed costs nothing. The
+server's IP address (`DEVAGOTCHI_HUB_PUBLIC_IPV4`) has a site of its own: Let's Encrypt's
+short-lived IP certificate (its `shortlived` profile, six days, renewed by Caddy), else Caddy's own
+CA, which browsers warn about; the Domains page shows which. A browser on the IP sends no name, so
+Caddy serves it the IP's certificate (`default_sni`). Unset, loopback stands in, on Caddy's CA.
+Passkeys work only on the relying party's domain and the names under it: on the IP, sign in with
+a password (or the claim).
+
+A stack installed before this had `DEVAGOTCHI_CADDY_SITES` and `DEVAGOTCHI_CUSTOM_DOMAINS` in
+`.env`; nothing reads them now, and the next `update.sh` run takes them out, once.
+
 ### A space's own domain (hosted hubs)
 
 A space on a hosted hub can bring its own domain (`/account/address`;
@@ -503,25 +531,16 @@ A space on a hosted hub can bring its own domain (`/account/address`;
 the domain the space's only when both check out. Without `DEVAGOTCHI_HUB_PUBLIC_IPV4` no space can
 add one.
 
-Its certificate comes from Caddy's on-demand TLS: with `DEVAGOTCHI_CUSTOM_DOMAINS=on`, a TLS
-handshake for a name that is none of `DEVAGOTCHI_CADDY_SITES` makes Caddy ask
-`http://hub:8787/tls/ask?domain=<name>` first, and it asks the certificate authority only when the
-hub answers 200. The hub answers from the live domains it keeps in memory (read again every
-minute), so a name nobody holds costs its database nothing, and it answers at most 50 questions a
-second (429 past that). A domain that is removed gets no new certificate; the one Caddy has stays
-in `caddy-data` until it expires. Off (the default), the global `on_demand_tls` block is used by no
-site and the stack gets certificates for its own names only, as before.
+Its certificate comes on demand as above, once the hub's `/tls/ask` says it is a space's live
+domain (the live domains are read again every minute). A domain that is removed gets no new
+certificate; the one Caddy has stays in `caddy-data` until it expires.
 
-`update.sh` holds the one definition of the product's hosts (`site_caddy_sites`,
-`site_hub_hosts`) and of finding the public address (`derive_public_ipv4`); `install.sh` calls
-them. On a stack installed before either joined `.env` (`ops.`, Cloud Admin's own host,
-2026-12-19; the public address, 2026-12-21), each run, before any container starts, adds what is
-missing (the hosts: any name added by hand kept; the address: only when certain), makes the hub
-(and for the hosts this stack's Caddy) again from `.env`, and keeps the change only once the hub
-answers healthy (and each new name answers through Caddy with its certificate). Otherwise `.env`
-goes back as it was and the run fails, with why, in `status.json`; the same change is tried again
-6 hours later. No `install.sh` run by hand. A stack without `DEVAGOTCHI_HOSTS_SITE` keeps its
-hosts as they are.
+`update.sh` holds the one definition of the product's hosts for `--hosts` (`site_hub_hosts`) and
+of finding the public address (`derive_public_ipv4`); `install.sh` calls them. On a stack
+installed before the public address joined `.env` (2026-12-21), each run, before any container
+starts, writes it only when certain, makes the hub again from `.env`, and keeps it only once the
+hub answers healthy. Otherwise `.env` goes back as it was and the run fails, with why, in
+`status.json`; the same change is tried again 6 hours later. No `install.sh` run by hand.
 
 The defaults suit a 2 GB box. The hub's own settings (token lifetimes, the claim code's, limits) go in its config,
 `configs.hub` in `compose.yaml` (`engine/hub/README.md`).

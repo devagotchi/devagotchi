@@ -128,6 +128,14 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<dns::DnsFix>()
                 .register::<dns::DnsFixed>())
         }
+        "hosts" => {
+            use devagotchi_hub::api::models::hosts;
+            Ok(Registry::default()
+                .register::<hosts::HostsAnswer>()
+                .register::<hosts::HostAdd>()
+                .register::<hosts::HostNamed>()
+                .register::<hosts::HostsChanged>())
+        }
         "updates" => {
             use devagotchi_hub::api::models::updates;
             Ok(Registry::default()

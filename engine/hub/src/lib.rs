@@ -20,6 +20,7 @@ mod dns;
 mod events;
 pub mod extensions;
 mod feedback;
+mod hosts;
 mod identity;
 mod input;
 mod kernel;

@@ -21,6 +21,7 @@ come last.
 | [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 2 | 0 | 0 | 0 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded". | 1 | 0 | 1 | 0 |
 | [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/areas/hub-agenticff/agenticff-factory-flow.md`; plan `.ai/archive/hub-feedback/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
+| [`hosts`](../engine/hub/src/hosts/mod.rs) | Hosts: what this domain is for, in one sentence a person reads first. | 0 | 0 | 0 | 0 |
 | [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 14 | 0 | 53 | 51 |
 | [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
 | [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/archive/hub-kernel/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
@@ -133,6 +134,16 @@ Feedback: a person tells the hub's owner, and through the default address the pr
 - MCP tools: `give_feedback`
 - Tables named: `audit_entries`, `hub_settings`
 - Open entries: `shape.tests-per-subject` 1
+
+## hosts
+
+Hosts: what this domain is for, in one sentence a person reads first.
+
+- Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Endpoints: none
+- MCP tools: none
+- Tables named: none
+- Open entries: none
 
 ## identity
 

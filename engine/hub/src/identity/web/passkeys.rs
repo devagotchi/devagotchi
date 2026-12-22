@@ -46,14 +46,7 @@ pub struct HubSignIn {
     accounts: Arc<Accounts>,
     config: Arc<HubConfig>,
     rp_id: String,
-    /// The origins of the pages that run ceremonies and post to the JSON endpoints: the app's,
-    /// and sign-in's own host's when the product has one (`crate::web::page_origins`).
-    origins: Vec<String>,
     secure: bool,
-    /// The domain the session cookie is for when the product has hosts of its own: the site's,
-    /// so a session opened on sign-in's host is the app's too (`config/hosts/mod.rs`). `None`: the
-    /// cookie is the hub's host's alone (`__Host-`).
-    cookie_domain: Option<String>,
     /// Seen claimed: the owner has a durable sign-in (`claimed`).
     claimed: AtomicBool,
     /// Sign in with Google, GitHub, OpenID Connect providers and the email link.
@@ -89,17 +82,12 @@ impl HubSignIn {
     /// Passkey sign-in for a hub in `auth.mode hub`; `None` in any other mode.
     pub fn new(config: Arc<HubConfig>, accounts: Arc<Accounts>) -> Option<Self> {
         let rp_id = config.rp_id()?;
-        let origins = crate::web::page_origins(&config);
-        if origins.is_empty() {
-            return None;
-        }
+        origin_of(&config.public_url)?;
         Some(Self {
             secure: config.public_url.starts_with("https://"),
-            cookie_domain: config.hosts.as_ref().map(|hosts| hosts.site.clone()),
             accounts,
             config,
             rp_id,
-            origins,
             claimed: AtomicBool::new(false),
             providers: super::providers::Providers::none(),
         })
@@ -228,20 +216,35 @@ impl HubSignIn {
         }
     }
 
-    pub(crate) fn relying(&self) -> Relying<'_> {
+    /// The origins of the hub's own pages for the request being served
+    /// (`crate::web::page_origins`): the name it came on, among them. Read before a ceremony's
+    /// task, which no longer knows the request.
+    pub(crate) fn origins(&self) -> Vec<String> {
+        crate::web::page_origins(&self.config)
+    }
+
+    /// Who the passkeys belong to, and the origins a ceremony may run on ([`Self::origins`]).
+    /// A browser makes a passkey only on the relying party's domain or a name under it, so on an
+    /// IP address or another name sign-in is by password.
+    pub(crate) fn relying<'a>(&'a self, origins: &'a [String]) -> Relying<'a> {
         Relying {
             rp_id: &self.rp_id,
-            origins: &self.origins,
+            origins,
         }
     }
 
-    /// The session cookie's name: `__Host-` when it is the hub's host's alone, `__Secure-` when
-    /// it is for the site's domain (`cookie_domain`), plain over loopback http.
+    /// The passkeys' relying party: the domain they work on and under.
+    pub(crate) fn rp_id(&self) -> &str {
+        &self.rp_id
+    }
+
+    /// The session cookie's name: `__Host-`, the name's own (ADR 0011: a session is never sent to
+    /// another name), plain over loopback http.
     pub fn session_cookie(&self) -> &'static str {
-        match (self.secure, self.cookie_domain.is_some()) {
-            (true, false) => "__Host-dg_session",
-            (true, true) => "__Secure-dg_session",
-            (false, _) => "dg_session",
+        if self.secure {
+            "__Host-dg_session"
+        } else {
+            "dg_session"
         }
     }
 
@@ -253,36 +256,21 @@ impl HubSignIn {
         }
     }
 
-    /// A `Set-Cookie` value; `max_age` 0 deletes the cookie. The session cookie is for the
-    /// site's domain when the product has hosts of its own (`cookie_domain`); every other
-    /// cookie (a ceremony's challenge, a provider's state) stays with the host that set it.
+    /// A `Set-Cookie` value; `max_age` 0 deletes the cookie. Every cookie is the name's own (no
+    /// `Domain`); the panel's is `SameSite=Strict`, so no other site's page or link carries it.
     pub fn cookie(&self, name: &str, value: &str, max_age: u64) -> String {
         let secure = if self.secure { "; Secure" } else { "" };
-        let domain = match &self.cookie_domain {
-            Some(domain) if name == self.session_cookie() => format!("; Domain={domain}"),
-            _ => String::new(),
+        let same_site = if name == self.staff_cookie() {
+            "Strict"
+        } else {
+            "Lax"
         };
-        format!("{name}={value}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{domain}{secure}")
+        format!("{name}={value}; Path=/; HttpOnly; SameSite={same_site}; Max-Age={max_age}{secure}")
     }
 
     /// The account behind this request's session cookie. `Err` when the store failed.
     pub async fn who(&self, headers: &HeaderMap) -> Result<Option<Subject>, ()> {
-        let Some(token) = cookie_value(headers, self.session_cookie()) else {
-            return Ok(None);
-        };
-        let accounts = self.accounts.clone();
-        match tokio::spawn(async move { accounts.session(&token).await }).await {
-            // Good only at the address it was opened for (`tenancy::hosts::http::session_fits`).
-            Ok(Ok(Some(session))) if crate::tenancy::hosts::http::session_here(&session) => {
-                Ok(Some(self.accounts.subject(&session.account, "passkey")))
-            }
-            Ok(Ok(_)) => Ok(None),
-            Ok(Err(error)) => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
-                Err(())
-            }
-            Err(_) => Err(()),
-        }
+        self.session_in(headers, self.session_cookie(), false).await
     }
 
     /// Whether this request's cookie names a live session (for the top bar).
@@ -290,16 +278,20 @@ impl HubSignIn {
         matches!(self.who(headers).await, Ok(Some(_)))
     }
 
-    /// Sign out: the session ends on the hub, whatever the browser does with its cookie.
+    /// Sign out: the session ends on the hub, and the panel's with it, whatever the browser does
+    /// with its cookies.
     pub async fn end_session(&self, headers: &HeaderMap) {
-        let Some(token) = cookie_value(headers, self.session_cookie()) else {
-            return;
-        };
-        let accounts = self.accounts.clone();
-        if let Ok(Err(error)) =
-            tokio::spawn(async move { accounts.end_session(&token).await }).await
-        {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+        let tokens: Vec<String> = [self.session_cookie(), self.staff_cookie()]
+            .into_iter()
+            .filter_map(|name| cookie_value(headers, name))
+            .collect();
+        for token in tokens {
+            let accounts = self.accounts.clone();
+            if let Ok(Err(error)) =
+                tokio::spawn(async move { accounts.end_session(&token).await }).await
+            {
+                eprintln!("devagotchi-hub: account store: {}", error.message);
+            }
         }
     }
 
@@ -319,13 +311,14 @@ impl HubSignIn {
         })
     }
 
-    /// The JSON endpoints answer only the hub's own pages.
+    /// The JSON endpoints answer only the hub's own pages: on the name the request came on.
     pub(crate) fn from_own_page(&self, headers: &HeaderMap) -> bool {
         let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
         if header("sec-fetch-site").is_some_and(|site| site != "same-origin") {
             return false;
         }
-        header("origin").is_some_and(|origin| self.origins.iter().any(|own| own == origin))
+        let origins = self.origins();
+        header("origin").is_some_and(|origin| origins.iter().any(|own| own == origin))
     }
 
     fn challenge_from(&self, headers: &HeaderMap) -> Option<Vec<u8>> {
@@ -349,14 +342,16 @@ impl HubSignIn {
         response
     }
 
-    /// Signed in: the session cookie set, the challenge cookie cleared, and where to go.
-    fn signed_in_to(&self, token: &str, next: &str) -> Response {
+    /// Signed in: the session cookie set (and the panel's, `staff`, for a hosted hub's staff), the
+    /// challenge cookie cleared, and where to go.
+    fn signed_in_to(&self, token: &str, next: &str, staff: Option<String>) -> Response {
         let mut response = Json(json!({ "next": next })).into_response();
         let headers = response.headers_mut();
-        for cookie in [
+        let cookies = [
             self.cookie(self.session_cookie(), token, SESSION_MAX_SECS),
             self.cookie(self.challenge_cookie(), "", 0),
-        ] {
+        ];
+        for cookie in cookies.into_iter().chain(staff) {
             if let Ok(value) = HeaderValue::from_str(&cookie) {
                 headers.append(header::SET_COOKIE, value);
             }
@@ -469,20 +464,10 @@ pub fn login_page(hub: &HubSignIn, return_to: &str) -> Response {
         String::new()
     };
     let password = super::sign_in::password_form(hub, return_to);
+    let passkey = super::sign_in::passkey_way(hub, return_to);
     let mut response = pages::passkey_sign_in(
         "Sign in",
-        &format!(
-            "<h1>Sign in</h1>{others}{password}{email}\
-<details class=\"ways\"><summary>Use a passkey instead</summary>\
-<p>Use the passkey you made for this hub: your phone's or computer's fingerprint, face or PIN.</p>\
-<p><button class=\"button primary\" id=\"passkey-sign-in\" data-return-to=\"{}\" disabled>Sign in with a passkey</button></p>\
-<p class=\"meta\" id=\"passkey-status\" role=\"status\"></p>\
-<noscript><p>Signing in with a passkey needs JavaScript for this page.</p></noscript></details>",
-            pages::escape(return_to),
-            others = others,
-            password = password,
-            email = email,
-        ),
+        &format!("<h1>Sign in</h1>{others}{password}{email}{passkey}"),
     );
     // Its email form posts here: the browser sends that POST's true Origin only under
     // `same-origin`.
@@ -720,7 +705,8 @@ pub async fn register(
         return secure_with(hub, &headers, &challenge, &input).await;
     };
     let worker = hub.clone();
-    let done = tokio::spawn(async move {
+    let origins = hub.origins();
+    let done = tokio::spawn(crate::identity::accounts::sessions::carried(async move {
         let accounts = &worker.accounts;
         let account = accounts.check_link(LinkPurpose::Owner, &link).await?;
         if worker
@@ -734,7 +720,7 @@ pub async fn register(
             ));
         }
         let credential = passkey::verify_registration(
-            worker.relying(),
+            worker.relying(&origins),
             &challenge,
             Registration {
                 credential_id: &id,
@@ -754,13 +740,14 @@ pub async fn register(
             .register_with_link(&account, &credential, &label, LinkPurpose::Owner, &link)
             .await?;
         Ok::<_, devagotchi_contracts::BridgeError>((account, token))
-    })
+    }))
     .await;
     match done {
         Ok(Ok((account, token))) => {
             // An owner link only ever names the owner.
             hub.learn_owner(&account);
-            hub.signed_in_to(&token, to(&state))
+            let staff = hub.staff_cookie_for(&account).await;
+            hub.signed_in_to(&token, to(&state), staff)
         }
         Ok(Err(error)) => match error.code.as_str() {
             "invalid_link" | "invalid_ceremony" => expired(),
@@ -814,7 +801,7 @@ async fn secure_with(
         );
     };
     let credential = match passkey::verify_registration(
-        hub.relying(),
+        hub.relying(&hub.origins()),
         challenge,
         Registration {
             credential_id: &id,
@@ -848,6 +835,7 @@ async fn secure_with(
         Ok(Ok(())) => hub.signed_in_to(
             &session,
             safe_return_to(input.return_to.as_deref().unwrap_or("/account")),
+            None,
         ),
         Ok(Err(error)) => match error.code.as_str() {
             "invalid_link" | "invalid_ceremony" => expired(),
@@ -946,7 +934,8 @@ pub async fn sign_in(
         );
     };
     let worker = hub.clone();
-    let done = tokio::spawn(async move {
+    let origins = hub.origins();
+    let done = tokio::spawn(crate::identity::accounts::sessions::carried(async move {
         let accounts = &worker.accounts;
         let Some(stored) = accounts.passkey(&id).await? else {
             return Err(devagotchi_contracts::BridgeError::new(
@@ -955,7 +944,7 @@ pub async fn sign_in(
             ));
         };
         let asserted = passkey::check_sign_in(
-            worker.relying(),
+            worker.relying(&origins),
             &challenge,
             &stored,
             Assertion {
@@ -975,7 +964,7 @@ pub async fn sign_in(
             .open_session(&account.id, Some(asserted.id()))
             .await?;
         Ok((account, token))
-    })
+    }))
     .await;
     match done {
         Ok(Ok((account, token))) => {
@@ -983,7 +972,8 @@ pub async fn sign_in(
                 hub.learn_owner(&account.id);
             }
             let next = safe_return_to(input.return_to.as_deref().unwrap_or(crate::web::ROOT));
-            hub.signed_in_to(&token, next)
+            let staff = hub.staff_cookie_for(&account.id).await;
+            hub.signed_in_to(&token, next, staff)
         }
         Ok(Err(error)) => match error.code.as_str() {
             "invalid_ceremony" => expired(),
@@ -1026,7 +1016,7 @@ pub async fn login(
 ) -> Response {
     let return_to = query.return_to.as_deref().unwrap_or(crate::web::ROOT);
     match &state.passkeys {
-        Some(hub) if hub.signed_in(&headers).await => {
+        Some(hub) if hub.signed_in_fully(&headers).await => {
             crate::web::routes::see_other(safe_return_to(return_to), &[])
         }
         Some(hub) => login_page(hub, return_to),

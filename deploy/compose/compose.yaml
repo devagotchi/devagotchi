@@ -121,6 +121,9 @@ services:
       # there, and the hub keeps them at its DNS provider (engine/hub/src/dns).
       DEVAGOTCHI_HUB_PUBLIC_IPV4: ${DEVAGOTCHI_HUB_PUBLIC_IPV4:-}
       DEVAGOTCHI_HUB_PUBLIC_IPV6: ${DEVAGOTCHI_HUB_PUBLIC_IPV6:-}
+      # The edge the hub checks its own names through (engine/hub/src/hosts/proof): this stack's
+      # Caddy, so a name is proven even where the router does not loop the public address back.
+      DEVAGOTCHI_HUB_EDGE: ${DEVAGOTCHI_HUB_EDGE:-caddy:443}
       # The DNS resolvers that check a space's own domain's records (engine/hub/src/tenancy/
       # address); unset, the container's own.
       DEVAGOTCHI_HUB_RESOLVERS: ${DEVAGOTCHI_HUB_RESOLVERS:-}
@@ -159,8 +162,8 @@ services:
     container_name: ${COMPOSE_PROJECT_NAME}-caddy
     image: ${DEVAGOTCHI_CADDY_IMAGE:-caddy:2@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e}
     depends_on: [hub]
-    # Every name this stack answers to, each with its own certificate, all to the hub, which
-    # sends each path on to the host that answers it (engine/hub/src/web/hosts.rs).
+    # Every name this stack answers to and the server's IP, each with its own certificate, all
+    # to the hub, which serves each path on every name (engine/hub/src/hosts, ADR 0011).
     configs:
       - source: caddy
         target: /etc/caddy/Caddyfile
@@ -176,35 +179,38 @@ services:
 
 configs:
   caddy:
-    # DEVAGOTCHI_CADDY_SITES: the names, comma separated (install.sh --hosts writes the site,
-    # its www., the app, auth., mcp. and api.); unset, the hub's own domain alone. The request's
-    # Host goes through to the hub unchanged.
+    # Every name, any ending, gets its certificate on its first visit (Caddy's on-demand TLS),
+    # once the hub's /tls/ask says yes: a name on the hub's list (Cloud Admin › Settings ›
+    # Domains, ADR 0011) whose DNS does not point elsewhere, or a space's live domain. Any other
+    # name is refused before a certificate is asked for. No name is written here.
     #
-    # DEVAGOTCHI_CUSTOM_DOMAINS=on (a hosted hub whose spaces bring their own domains, README
-    # "A space's own domain"): every other name gets its certificate on its first visit, once
-    # the hub's /tls/ask says it is a space's live domain (Caddy's on-demand TLS); any name the
-    # hub does not hold is refused before a certificate is asked for. Unset or off, only the
-    # names above have one, as before: the global block's check is then used by no site.
+    # The server's IP address (DEVAGOTCHI_HUB_PUBLIC_IPV4) has a site of its own: Let's Encrypt's
+    # short-lived certificate for an IP address (the `shortlived` profile), else Caddy's own CA,
+    # which browsers warn about (the Domains page says which). A browser on the IP sends no name,
+    # so the IP is the name it is served (default_sni). Unset, loopback stands in, on Caddy's CA.
+    # The request's Host goes through to the hub unchanged.
     content: |
       {
       	on_demand_tls {
       		ask http://hub:8787/tls/ask
       	}
+      	default_sni ${DEVAGOTCHI_HUB_PUBLIC_IPV4:-127.0.0.1}
       }
-      (custom-domains-off) {
-      }
-      (custom-domains-on) {
-      	https:// {
-      		tls {
-      			on_demand
+      https://${DEVAGOTCHI_HUB_PUBLIC_IPV4:-127.0.0.1} {
+      	tls {
+      		issuer acme {
+      			profile shortlived
       		}
-      		reverse_proxy hub:8787
+      		issuer internal
       	}
-      }
-      ${DEVAGOTCHI_CADDY_SITES:-${DEVAGOTCHI_DOMAIN:?set DEVAGOTCHI_DOMAIN in .env}} {
       	reverse_proxy hub:8787
       }
-      import custom-domains-${DEVAGOTCHI_CUSTOM_DOMAINS:-off}
+      https:// {
+      	tls {
+      		on_demand
+      	}
+      	reverse_proxy hub:8787
+      }
   hub:
     # The hub's config (engine/hub/README.md). Its own accounts and passkeys; its store is
     # the Postgres above, over the shared socket. The sign-in providers and the email link
