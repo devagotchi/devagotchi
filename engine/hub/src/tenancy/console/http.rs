@@ -1,8 +1,9 @@
 //! The operator console's typed endpoints (`.ai/patterns/api.md`, increment 377): what it shows
 //! ([`TENANCY_CONSOLE_GET`]) and its changes: letting customers in, their plans, who may sign up
-//! and staff roles. Each checks its permission (`crate::authz`, [`allowed`]): staff whose roles
-//! do not include it are refused `not_permitted`; anyone else gets `not_found`, as the
-//! operator's pages answer. They are listed with the operator's
+//! and one-time staff links. Each checks its permission through the authz gate
+//! (`crate::authz::http::allowed`): staff whose roles do not include it are refused
+//! `not_permitted`; anyone else gets `not_found`, as the operator's pages answer. Who holds which
+//! role, and taking one away, are the staff screen's (`crate::authz::staff`). They are listed with the operator's
 //! (`tenancy::operator::http::ENDPOINTS`), one `tenancy` client.
 
 use axum::{
@@ -17,9 +18,9 @@ use serde_json::json;
 
 use super::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade,
-    RoleRemoveIn, StaffRow,
 };
 use super::service;
+use crate::authz::http::{allowed, can};
 use crate::authz::model::Permission;
 use crate::{AppState, identity::Subject, identity::accounts::roles::Role};
 
@@ -94,17 +95,6 @@ pub const TENANCY_ROLE_LINK_MAKE: Endpoint = Endpoint {
     ai: Ai::PersonOnly(STAFF_ONLY),
 };
 
-/// `tenancy_role_remove`: take a staff role from an account. An operator only.
-pub const TENANCY_ROLE_REMOVE: Endpoint = Endpoint {
-    name: "tenancy_role_remove",
-    method: HttpMethod::Post,
-    path: "/api/v1/tenancy/role-remove",
-    input: Some("RoleRemoveIn"),
-    output: "ConsoleAnswer",
-    refusals: CONSOLE_REFUSALS,
-    ai: Ai::PersonOnly(STAFF_ONLY),
-};
-
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
 fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response {
     (
@@ -121,67 +111,6 @@ fn answer(body: impl serde::Serialize) -> Response {
 
 /// The console's address in the UI.
 const CONSOLE_PATH: &str = "/cloud/customers/accounts";
-
-/// Whether a request came from this hub's own pages: a browser says so in `Sec-Fetch-Site`,
-/// and a post carries the hub's own `Origin`.
-pub(crate) fn from_here(state: &AppState, headers: &HeaderMap) -> bool {
-    let site = headers
-        .get("sec-fetch-site")
-        .and_then(|value| value.to_str().ok())
-        .is_none_or(|site| site == "same-origin");
-    let origin = headers.get(header::ORIGIN).is_none()
-        || crate::agenticff::web::approvals::same_origin(headers, &state.hub.config);
-    site && origin
-}
-
-/// The staff member behind a console request, or its refusal.
-pub(crate) async fn staff_of(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
-    if !from_here(state, headers) {
-        return Err(refuse(
-            StatusCode::FORBIDDEN,
-            "not_from_this_hub",
-            "Only this hub's own pages change it.",
-            CONSOLE_PATH,
-        ));
-    }
-    crate::tenancy::web::roles::staff(state, headers)
-        .await
-        .ok_or_else(|| refuse(StatusCode::NOT_FOUND, "not_found", "Nothing here.", "/"))
-}
-
-/// Whether `who` may do `permission`: an operator (the owner, or an account holding Admin)
-/// always; other staff through the roles they hold (`crate::authz`).
-pub(crate) fn can(state: &AppState, who: &Subject, permission: Permission) -> bool {
-    state.hub.config.is_operator(&who.id)
-        || state
-            .passkeys
-            .as_ref()
-            .is_some_and(|hub| hub.accounts().authz().can(false, &who.id, permission))
-}
-
-/// The staff member behind a Cloud Admin request who may do `permission`, or its refusal: staff
-/// whose roles do not include it are told so and nothing changes; anyone else gets the empty
-/// `not_found` ([`staff_of`]).
-pub(crate) async fn allowed(
-    state: &AppState,
-    headers: &HeaderMap,
-    permission: Permission,
-) -> Result<Subject, Response> {
-    let subject = staff_of(state, headers).await?;
-    if can(state, &subject, permission) {
-        Ok(subject)
-    } else {
-        Err(refuse(
-            StatusCode::FORBIDDEN,
-            "not_permitted",
-            &format!(
-                "Your role does not include {}. Nothing was changed.",
-                permission.as_str()
-            ),
-            CONSOLE_PATH,
-        ))
-    }
-}
 
 /// A step the store refused, or the store failing.
 pub(crate) fn refused_by_store(error: &devagotchi_contracts::BridgeError) -> Response {
@@ -224,44 +153,12 @@ pub(crate) async fn console_of(
     let admitted = accounts
         .tenant_views(crate::tenancy::access::ADMITTED, MOST)
         .await?;
-    let can_change = can(state, me, Permission::CustomersManage);
+    let can_change = can(state, &me.id, Permission::CustomersManage);
     let customers: Vec<CustomerRow> = waiting
         .iter()
         .chain(admitted.iter())
         .map(|view| service::customer_row(view, can_change))
         .collect();
-    let mut staff = Vec::new();
-    // Who runs the service, for those whose roles may see it.
-    let holders = if can(state, me, Permission::StaffRead) {
-        accounts.role_holders().await?
-    } else {
-        Vec::new()
-    };
-    for holder in holders {
-        let name_of = |id: &str| {
-            let id = id.to_string();
-            async move {
-                match accounts.get(&id).await {
-                    Ok(Some(account)) if !account.name.is_empty() => account.name,
-                    _ => id,
-                }
-            }
-        };
-        let name = name_of(&holder.account).await;
-        let granted_by = if holder.granted_by == "server" {
-            holder.granted_by.clone()
-        } else {
-            name_of(&holder.granted_by).await
-        };
-        staff.push(StaffRow {
-            you: holder.account == me.id,
-            account: holder.account,
-            name,
-            role: holder.role.as_str().to_string(),
-            granted_by,
-            granted_at: holder.granted_at,
-        });
-    }
     let site = crate::web::pages::site();
     let plans = site
         .info
@@ -280,7 +177,6 @@ pub(crate) async fn console_of(
             crate::site::SignUp::EarlyAccess => "early_access".into(),
         },
         customers,
-        staff,
         plans,
     })
 }
@@ -429,44 +325,6 @@ pub async fn tenancy_role_link_make(
     }
 }
 
-/// [`TENANCY_ROLE_REMOVE`].
-pub async fn tenancy_role_remove(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    input: Result<Json<RoleRemoveIn>, JsonRejection>,
-) -> Response {
-    let me = match allowed(&state, &headers, Permission::StaffManage).await {
-        Ok(me) => me,
-        Err(refusal) => return refusal,
-    };
-    let Json(input) = match input {
-        Ok(input) => input,
-        Err(rejection) => return invalid(rejection),
-    };
-    let Some(role) = Role::parse(&input.role) else {
-        return refuse(
-            StatusCode::BAD_REQUEST,
-            "invalid_request",
-            "A role is operator or staff.",
-            CONSOLE_PATH,
-        );
-    };
-    let Some(hub) = &state.passkeys else {
-        return crate::web::routes::unavailable();
-    };
-    match hub
-        .accounts()
-        .remove_role(&input.account, role, &me.id)
-        .await
-    {
-        Ok(_) => {
-            state.hub.config.know_role(&input.account, role, false);
-            console(&state, &me).await
-        }
-        Err(error) => refused_by_store(&error),
-    }
-}
-
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route(TENANCY_CONSOLE_GET.path, get(tenancy_console_get))
@@ -474,5 +332,4 @@ pub(crate) fn routes() -> Router<AppState> {
         .route(TENANCY_PLAN_SET.path, post(tenancy_plan_set))
         .route(TENANCY_SIGN_UP_SET.path, post(tenancy_sign_up_set))
         .route(TENANCY_ROLE_LINK_MAKE.path, post(tenancy_role_link_make))
-        .route(TENANCY_ROLE_REMOVE.path, post(tenancy_role_remove))
 }

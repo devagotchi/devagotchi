@@ -67,9 +67,6 @@ pub(crate) async fn run(
                 .learn_owner(&owner.id)
                 .map_err(|why| BridgeError::new("invalid_config", why))?;
         }
-        // Who holds a staff role (`identity::accounts::roles`), known before the first request;
-        // the built-in roles were synced as the accounts opened (`crate::authz`).
-        config.know_roles(&accounts.role_holders().await?);
         Some(accounts)
     } else {
         None

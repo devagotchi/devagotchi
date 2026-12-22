@@ -27,7 +27,7 @@ use crate::{AppState, ops::audit::AuditEntry};
 
 /// `GET /claim`: the claim form on a hub that can be claimed, hosted or not: a hosted hub nobody
 /// is set to run is claimed by its founder here, who then runs it (`HubConfig::claim_allowed`,
-/// `HubConfig::is_operator`). Once its owner is decided, a pointer to sign-in; on a hosted hub
+/// the owner holding every permission, `crate::authz`). Once its owner is decided, a pointer to sign-in; on a hosted hub
 /// (its operators set at deploy, or its founder's claim made) customers have nothing to claim.
 pub async fn page(State(state): State<AppState>) -> Response {
     let Some(hub) = state.passkeys.clone() else {

@@ -98,12 +98,16 @@ async fn reader(state: &AppState, headers: &HeaderMap) -> Option<bool> {
         return Some(true);
     }
     let staff = crate::tenancy::web::roles::staff(state, headers).await?;
-    crate::tenancy::console::http::can(state, &staff, crate::authz::model::Permission::ServiceRead)
-        .then_some(false)
+    crate::authz::http::can(
+        state,
+        &staff.id,
+        crate::authz::model::Permission::ServiceRead,
+    )
+    .then_some(false)
 }
 
 async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
-    if !crate::tenancy::console::http::from_here(&state, &headers) {
+    if !crate::authz::http::from_here(&state, &headers) {
         return refuse(
             StatusCode::FORBIDDEN,
             "not_from_this_hub",

@@ -52,11 +52,6 @@ impl Hosting {
         self.counting
     }
 
-    /// Whether the person who is the hub's `owner` is its operator: the owner of a hosted hub.
-    pub fn is_operator(self, owner: bool) -> bool {
-        self.hosted && owner
-    }
-
     /// A machine's name carries its tenant's tag, so two tenants' machines never share a name.
     pub fn tags_machines(self) -> bool {
         self.hosted

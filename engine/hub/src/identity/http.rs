@@ -92,7 +92,6 @@ pub const IDENTITY_SESSION_GET: Endpoint = Endpoint {
 /// [`IDENTITY_SESSION_GET`]. Signed out is an answer, not a refusal: the shell shows sign-in.
 pub async fn identity_session_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
     use crate::web::routes::{Who, who};
-    let config = &state.hub.config;
     let session = match who(&state, &headers).await {
         Who::Person(subject) => super::model::SessionAnswer {
             signed_in: true,
@@ -102,15 +101,18 @@ pub async fn identity_session_get(State(state): State<AppState>, headers: Header
                 name != super::accounts::identities::UNNAMED
                     && name != super::accounts::claim::DEFAULT_NAME
             }),
-            staff: crate::tenancy::web::roles::is_staff(&state, &subject.id),
-            operator: config.is_operator(&subject.id),
+            staff: crate::authz::http::on_staff(&state, &subject.id),
+            // Who runs the staff (`staff:manage`), as the shell names them.
+            operator: crate::authz::http::on_staff(&state, &subject.id)
+                && crate::authz::http::can(
+                    &state,
+                    &subject.id,
+                    crate::authz::model::Permission::StaffManage,
+                ),
             settings: crate::settings::web::owner::is_owner(&state, &subject),
-            permissions: if crate::tenancy::web::roles::is_staff(&state, &subject.id) {
-                crate::authz::model::Permission::ALL
+            permissions: if crate::authz::http::on_staff(&state, &subject.id) {
+                crate::authz::http::holds(&state, &subject.id)
                     .into_iter()
-                    .filter(|&permission| {
-                        crate::tenancy::console::http::can(&state, &subject, permission)
-                    })
                     .map(|permission| permission.as_str().to_string())
                     .collect()
             } else {

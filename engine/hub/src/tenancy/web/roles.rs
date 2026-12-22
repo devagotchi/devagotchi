@@ -6,9 +6,10 @@
 //!   survives signing in or up first, and puts it in the form. Taking the role needs an
 //!   account that is secured (a password, a passkey or a linked sign-in). Then the account
 //!   page leads to the operator page, and the account keeps its own space.
-//! - The Staff section of `/operator`: who holds which role, and for an operator a one-time
-//!   staff or operator link (shown once) and a way to take a role away. Staff see the page;
-//!   a change they try is answered "only an operator can change this".
+//! - The Staff section of `/operator`: who holds which role, and for staff whose roles include
+//!   `staff:manage` a one-time staff or operator link (shown once) and a way to take a role
+//!   away. Other staff see the page; a change they try is answered "only an operator can change
+//!   this". Every check is a permission (`crate::authz::http::can`).
 //! - Posts are taken only from this hub's own pages (`same_origin`); every word is the site's
 //!   (`messages.roles`, `site/roles_copy.rs`).
 
@@ -24,6 +25,7 @@ use serde::Deserialize;
 use crate::{
     AppState,
     agenticff::web::approvals::same_origin,
+    authz::{http::can, model::Permission},
     identity::{
         Subject,
         accounts::{LINK_TTL_SECS, roles::Role},
@@ -51,7 +53,9 @@ fn role_name(site: &Site, role: Role) -> &str {
     }
 }
 
-/// A signed-in person on this hosted hub's staff: what may see the operator page.
+/// A signed-in person on this hosted hub's staff, holding a permission
+/// (`crate::authz::http::on_staff`): what may see the operator page. What each may do there is
+/// its permissions' to say.
 pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
     if !state.hub.config.multi_tenant() {
         return None;
@@ -59,14 +63,15 @@ pub(crate) async fn staff(state: &AppState, headers: &HeaderMap) -> Option<Subje
     let hub = state.passkeys.as_ref()?;
     // The panel's own session (ADR 0011), never the same person's session as a customer.
     let subject = hub.staff_who(headers).await.ok().flatten()?;
-    is_staff(state, &subject.id).then_some(subject)
+    crate::authz::http::on_staff(state, &subject.id).then_some(subject)
 }
 
 /// Who runs this hub, behind a request to one of the panel's endpoints: on a hosted hub a staff
 /// member by the panel's own session (its own cookie, ADR 0011), else (a hub with one owner) the
 /// person by their session. A customer's session is theirs, so the panel answers them as it
 /// answers anyone not on the staff (with nothing); `Who::SignedOut` when there is no session, or a
-/// staff member's session as a customer alone: they sign in again for the panel.
+/// staff member's session as a customer alone: they sign in again for the panel. Who is on the
+/// staff is a permission question (`crate::authz::http::on_staff`).
 pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web::routes::Who {
     use crate::web::routes::Who;
     if !state.hub.config.hosting().keeps_staff_sessions() {
@@ -78,7 +83,9 @@ pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web:
     match hub.staff_who(headers).await {
         Ok(Some(subject)) => Who::Person(subject),
         Ok(None) => match hub.who(headers).await {
-            Ok(Some(subject)) if !is_staff(state, &subject.id) => Who::Person(subject),
+            Ok(Some(subject)) if !crate::authz::http::on_staff(state, &subject.id) => {
+                Who::Person(subject)
+            }
             Ok(_) => Who::SignedOut,
             Err(()) => Who::Unavailable,
         },
@@ -86,26 +93,17 @@ pub(crate) async fn runner(state: &AppState, headers: &HeaderMap) -> crate::web:
     }
 }
 
-/// Whether `id` is on this hosted hub's staff: an operator, or an account holding any role
-/// (`crate::authz`: Admin, Billing, Support, Operations, Read-only, or one of the hub's own). What
-/// each may do there is its permissions' to say (`tenancy::console::http::can`).
-pub(crate) fn is_staff(state: &AppState, id: &str) -> bool {
-    let config = &state.hub.config;
-    config.is_staff(id)
-        || (config.hosting().is_hosted()
-            && state
-                .passkeys
-                .as_ref()
-                .is_some_and(|hub| hub.accounts().authz().holds_any(id)))
-}
-
-/// The operator behind a change: an operator goes on; staff are told only an operator can
-/// change it; anyone else gets the empty 404 an unknown path gets.
-pub(crate) async fn acting(state: &AppState, headers: &HeaderMap) -> Result<Subject, Response> {
+/// The staff member behind a change that needs `permission`: they go on; other staff are told
+/// only an operator can change it; anyone else gets the empty 404 an unknown path gets.
+pub(crate) async fn acting(
+    state: &AppState,
+    headers: &HeaderMap,
+    permission: Permission,
+) -> Result<Subject, Response> {
     let Some(subject) = staff(state, headers).await else {
         return Err(super::operator::hidden());
     };
-    if state.hub.config.is_operator(&subject.id) {
+    if can(state, &subject.id, permission) {
         Ok(subject)
     } else {
         let site = pages::site();
@@ -118,8 +116,8 @@ pub(crate) async fn acting(state: &AppState, headers: &HeaderMap) -> Result<Subj
     }
 }
 
-/// The operator page's Staff section: who holds which role, and, for an operator, the links
-/// and the way to take a role away.
+/// The operator page's Staff section: who holds which role, and, for staff who may manage the
+/// staff, the links and the way to take a role away.
 pub(crate) async fn section(state: &AppState, site: &Site, me: &Subject) -> Result<String, ()> {
     let copy = &site.messages.roles;
     let hub = state.passkeys.as_ref().ok_or(())?;
@@ -127,7 +125,7 @@ pub(crate) async fn section(state: &AppState, site: &Site, me: &Subject) -> Resu
     let holders = accounts.role_holders().await.map_err(|error| {
         eprintln!("devagotchi-hub: account store: {}", error.message);
     })?;
-    let operator = state.hub.config.is_operator(&me.id);
+    let operator = can(state, &me.id, Permission::StaffManage);
     let mut rows = String::new();
     for holder in &holders {
         let shown = match accounts.get(&holder.account).await {
@@ -206,7 +204,7 @@ pub async fn make_link(
     headers: HeaderMap,
     Form(field): Form<RoleField>,
 ) -> Response {
-    let operator = match acting(&state, &headers).await {
+    let operator = match acting(&state, &headers, Permission::StaffManage).await {
         Ok(subject) => subject,
         Err(response) => return response,
     };
@@ -260,7 +258,7 @@ pub async fn remove(
     headers: HeaderMap,
     Form(fields): Form<RemoveFields>,
 ) -> Response {
-    let operator = match acting(&state, &headers).await {
+    let operator = match acting(&state, &headers, Permission::StaffManage).await {
         Ok(subject) => subject,
         Err(response) => return response,
     };
@@ -275,13 +273,11 @@ pub async fn remove(
     };
     match hub
         .accounts()
-        .remove_role(&fields.account, role, &operator.id)
+        .authz()
+        .revoke(&fields.account, role.authz_id(), &operator.id)
         .await
     {
-        Ok(_) => {
-            state.hub.config.know_role(&fields.account, role, false);
-            see_other("/operator?done=role", &[])
-        }
+        Ok(_) => see_other("/operator?done=role", &[]),
         Err(error) => {
             eprintln!("devagotchi-hub: account store: {}", error.message);
             unavailable()
@@ -371,11 +367,8 @@ pub async fn take(
         .spend_role_link(&field.token, &subject.id)
         .await
     {
-        Ok(role) => {
-            state.hub.config.know_role(&subject.id, role, true);
-            // The operator console (`ui/src/routes/(cloud)/cloud/`).
-            see_other("/cloud/customers/accounts", &[])
-        }
+        // The operator console (`ui/src/routes/(cloud)/cloud/`).
+        Ok(_) => see_other("/cloud/customers/accounts", &[]),
         Err(error) if error.code == "invalid_link" => pages::message(
             StatusCode::CONFLICT,
             &copy.take_title,

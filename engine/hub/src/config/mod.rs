@@ -32,10 +32,9 @@
 
 use std::{
     path::Path,
-    sync::{Arc, OnceLock, RwLock},
+    sync::{Arc, OnceLock},
 };
 
-use crate::identity::accounts::roles::{Role, RoleHolder};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use serde::Deserialize;
 
@@ -197,11 +196,6 @@ pub struct HubConfig {
     /// one the accounts store names, learned once at start or when it is made.
     #[serde(skip)]
     owner_cell: Arc<OnceLock<String>>,
-    /// The accounts that hold a staff role, as every holder of this config sees them: loaded
-    /// from the accounts store at start and changed with each grant or removal
-    /// (`identity::accounts::roles`).
-    #[serde(skip)]
-    roles_cell: Arc<RwLock<KnownRoles>>,
     /// The site `site` names, read and checked when the config is parsed, and again by
     /// the running hub whenever its directory changes (`site::watch`).
     #[serde(skip, default = "site::default_site")]
@@ -407,53 +401,6 @@ impl HubConfig {
         self.hosting().takes_strangers() && self.live().anonymous_connect
     }
 
-    /// Whether `subject` is this hub's operator, on a hub that hosts others: its owner, or an
-    /// account holding the operator role (`identity::accounts::roles`).
-    pub fn is_operator(&self, subject: &str) -> bool {
-        self.hosting()
-            .is_operator(self.is_owner(subject) || self.holds_role(subject, Role::Operator))
-    }
-
-    /// Whether `subject` is on this hosted hub's staff: an operator, or an account holding the
-    /// staff role. Staff see the operator page; only an operator changes anything there.
-    pub fn is_staff(&self, subject: &str) -> bool {
-        self.is_operator(subject)
-            || (self.hosting().is_hosted() && self.holds_role(subject, Role::Staff))
-    }
-
-    /// Whether `subject` holds `role`, as the running hub knows it.
-    pub fn holds_role(&self, subject: &str, role: Role) -> bool {
-        let known = self
-            .roles_cell
-            .read()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        match role {
-            Role::Operator => known.operators.contains(subject),
-            Role::Staff => known.staff.contains(subject),
-        }
-    }
-
-    /// Take every role holder the accounts store names, for every holder of this config at
-    /// once: what the hub knows at start.
-    pub fn know_roles(&self, holders: &[RoleHolder]) {
-        let mut known = self
-            .roles_cell
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        *known = KnownRoles::default();
-        for holder in holders {
-            known.set(&holder.account, holder.role, true);
-        }
-    }
-
-    /// One grant (`held`) or removal, as the store just recorded it.
-    pub fn know_role(&self, account: &str, role: Role, held: bool) {
-        self.roles_cell
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .set(account, role, held);
-    }
-
     /// What this hub does differently for hosting many customers, by question: the one place
     /// core outside `tenancy/` asks it (`tenancy::model::Hosting`, free-edition R4a).
     pub fn hosting(&self) -> crate::tenancy::model::Hosting {
@@ -463,34 +410,13 @@ impl HubConfig {
     /// Whether a new hub may be claimed from the browser with the setup code the install printed
     /// (16c): a hub whose config names no owner, hosted or not (operator, 2026-12-12: "the
     /// commercial version needs to be properly built so that it can be claimed via the UI
-    /// itself"); whoever claims it owns and runs it (`Hosting::is_operator`). Operators named at
+    /// itself"); whoever claims it owns it and holds every permission (`crate::authz`). Operators named at
     /// deploy do not close the claim (operator, 2026-12-19): an `email:` operator counts only
     /// once that address is verified, which needs the email delivery a fresh server does not
     /// have yet, so closing the claim on it left a new server with nobody able to run it. The
     /// setup code still keeps strangers out (`ai-operated-deployment.md`, "First run").
     pub fn claim_allowed(&self) -> bool {
         self.owner.is_none()
-    }
-}
-
-/// The accounts that hold each staff role, as the running hub knows them.
-#[derive(Debug, Default)]
-pub struct KnownRoles {
-    operators: std::collections::BTreeSet<String>,
-    staff: std::collections::BTreeSet<String>,
-}
-
-impl KnownRoles {
-    fn set(&mut self, account: &str, role: Role, held: bool) {
-        let set = match role {
-            Role::Operator => &mut self.operators,
-            Role::Staff => &mut self.staff,
-        };
-        if held {
-            set.insert(account.to_string());
-        } else {
-            set.remove(account);
-        }
     }
 }
 

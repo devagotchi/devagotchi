@@ -168,6 +168,17 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::feedback;
             Ok(Registry::default().register::<feedback::FeedbackDraft>())
         }
+        "authz" => {
+            use devagotchi_hub::api::models::authz;
+            Ok(Registry::default()
+                .register::<authz::RolesAnswer>()
+                .register::<authz::RoleMake>()
+                .register::<authz::RoleEdit>()
+                .register::<authz::RoleDelete>()
+                .register::<authz::StaffAnswer>()
+                .register::<authz::GrantIn>()
+                .register::<authz::RevokeIn>())
+        }
         "tenancy" => {
             use devagotchi_hub::api::models::tenancy;
             Ok(Registry::default()
@@ -182,7 +193,6 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::ServiceAnswer>()
                 .register::<tenancy::RoleLinkIn>()
                 .register::<tenancy::RoleLinkMade>()
-                .register::<tenancy::RoleRemoveIn>()
                 .register::<tenancy::AddressAnswer>()
                 .register::<tenancy::AddressChanged>()
                 .register::<tenancy::UsernameTake>()

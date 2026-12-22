@@ -84,7 +84,7 @@ async fn a_grant_ends_when_it_says_and_a_revoked_one_at_once() {
         assert!(!authz.can_at_for_test(STAFF, Permission::SupportAccess, until + 1));
         assert!(!authz.can(false, STAFF, Permission::BillingManage));
 
-        assert!(authz.revoke(STAFF, "support").await.unwrap());
+        assert!(authz.revoke(STAFF, "support", OWNER).await.unwrap());
         assert!(!authz.can(false, STAFF, Permission::SupportAccess));
         assert!(
             !authz
@@ -93,7 +93,7 @@ async fn a_grant_ends_when_it_says_and_a_revoked_one_at_once() {
                 .unwrap()
         );
         assert!(
-            !authz.revoke(STAFF, "support").await.unwrap(),
+            !authz.revoke(STAFF, "support", OWNER).await.unwrap(),
             "held no more"
         );
     }
@@ -130,7 +130,8 @@ async fn a_staff_role_link_gives_its_built_in_role() {
         );
         assert!(
             accounts
-                .remove_role(STAFF, Role::Staff, OWNER)
+                .authz()
+                .revoke(STAFF, Role::Staff.authz_id(), OWNER)
                 .await
                 .unwrap()
         );

@@ -118,10 +118,9 @@ async fn runners(config: &HubConfig, accounts: Option<&Accounts>) -> Vec<String>
         match accounts.authz().grants().await {
             Ok(grants) => people.extend(grants.into_iter().map(|grant| grant.account).filter(
                 |account| {
-                    config.is_operator(account)
-                        || accounts
-                            .authz()
-                            .can(false, account, Permission::ServiceManage)
+                    accounts
+                        .authz()
+                        .can(false, account, Permission::ServiceManage)
                 },
             )),
             Err(error) => eprintln!(

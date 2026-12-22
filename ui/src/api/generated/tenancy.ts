@@ -54,8 +54,6 @@ export type ConsoleAnswer = {
 	sign_up: string,
 	/**  Every customer: those waiting first, then those let in. */
 	customers: CustomerRow[],
-	/**  Every account that holds a staff role. */
-	staff: StaffRow[],
 	/**  The site's plans, to put a customer on. */
 	plans: PlanChoice[],
 };
@@ -263,12 +261,6 @@ export type RoleLinkMade = {
 	minutes: number,
 };
 
-/**  `POST /api/v1/tenancy/role-remove`: take `role` from `account`. */
-export type RoleRemoveIn = {
-	account: string,
-	role: string,
-};
-
 /**  `GET /api/v1/tenancy/service`: the service's setup and health, as its staff see it. */
 export type ServiceAnswer = {
 	/**  The build that is live (`main-<sha>` or a release) and its channel. */
@@ -317,20 +309,6 @@ export type SignInOffered = {
  */
 export type SignUpSet = {
 	mode: string,
-};
-
-/**  One account holding a staff role. */
-export type StaffRow = {
-	account: string,
-	/**  Its name, or its id when it gave none. */
-	name: string,
-	/**  `operator` or `staff`. */
-	role: string,
-	/**  Who gave it: an account's name, or `server` for the server's link. */
-	granted_by: string,
-	granted_at: number,
-	/**  Whether this row is the person reading. */
-	you: boolean,
 };
 
 /**  One tenant, its plan and how it holds it, and what it used. */
@@ -495,14 +473,6 @@ export const tenancyRoleLinkMake: Endpoint<RoleLinkIn, RoleLinkMade> = {
   name: "tenancy_role_link_make",
   method: "POST",
   path: "/api/v1/tenancy/role-link",
-  refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
-  ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
-};
-/** `POST /api/v1/tenancy/role-remove` */
-export const tenancyRoleRemove: Endpoint<RoleRemoveIn, ConsoleAnswer> = {
-  name: "tenancy_role_remove",
-  method: "POST",
-  path: "/api/v1/tenancy/role-remove",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
 };

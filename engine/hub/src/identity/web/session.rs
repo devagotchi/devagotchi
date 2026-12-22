@@ -57,20 +57,23 @@ impl HubSignIn {
         Ok(self
             .session_in(headers, self.staff_cookie(), true)
             .await?
-            .filter(|subject| self.is_staff(&subject.id)))
+            .filter(|subject| self.on_staff(&subject.id)))
     }
 
-    /// Whether `id` runs this hosted hub: an operator, or an account holding a role.
-    pub(crate) fn is_staff(&self, id: &str) -> bool {
-        self.config().is_staff(id)
-            || (self.config().hosting().is_hosted() && self.accounts().authz().holds_any(id))
+    /// Whether `id` runs this hosted hub: it holds a permission (the owner holds them all;
+    /// `Authz::on_staff`, as `crate::authz::http::on_staff` answers a request).
+    pub(crate) fn on_staff(&self, id: &str) -> bool {
+        let config = self.config();
+        self.accounts()
+            .authz()
+            .on_staff(config.hosting().is_hosted(), config.is_owner(id), id)
     }
 
     /// The panel's session for `account` when it is on a hosted hub's staff, as a `Set-Cookie`
     /// value: opened beside the session a sign-in just opened, so the panel has its own. None for
     /// anyone else, and on a hub with one owner (who has no panel apart from their pages).
     pub(crate) async fn staff_cookie_for(&self, account: &str) -> Option<String> {
-        if !self.config().hosting().keeps_staff_sessions() || !self.is_staff(account) {
+        if !self.config().hosting().keeps_staff_sessions() || !self.on_staff(account) {
             return None;
         }
         match self.accounts().open_staff_session(account).await {
@@ -99,7 +102,7 @@ impl HubSignIn {
     pub(crate) async fn signed_in_fully(&self, headers: &HeaderMap) -> bool {
         match self.who(headers).await {
             Ok(Some(subject)) => {
-                !(self.config().hosting().keeps_staff_sessions() && self.is_staff(&subject.id))
+                !(self.config().hosting().keeps_staff_sessions() && self.on_staff(&subject.id))
                     || matches!(self.staff_who(headers).await, Ok(Some(_)))
             }
             _ => false,

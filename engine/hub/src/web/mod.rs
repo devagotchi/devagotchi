@@ -143,7 +143,7 @@ pub async fn bar(
         // An account nobody secured gets a line under the bar on every page.
         Some(hub) if !unclaimed => match hub.who(request.headers()).await {
             Ok(Some(subject)) => {
-                if crate::tenancy::web::roles::is_staff(&state, &subject.id) {
+                if crate::authz::http::on_staff(&state, &subject.id) {
                     request
                         .extensions_mut()
                         .insert(crate::ops::analytics::OperatorVisit);

@@ -103,7 +103,6 @@ async fn operator(hub: &Hosted, host: &str, origin: &str) -> (String, String) {
         .spend_role_link(&link, &account.id)
         .await
         .unwrap();
-    hub.config.know_role(&account.id, Role::Operator, true);
     let signed = hub
         .http
         .post(format!("{}/auth/password", hub.url))

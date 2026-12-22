@@ -15,8 +15,6 @@ pub struct ConsoleAnswer {
     pub sign_up: String,
     /// Every customer: those waiting first, then those let in.
     pub customers: Vec<CustomerRow>,
-    /// Every account that holds a staff role.
-    pub staff: Vec<StaffRow>,
     /// The site's plans, to put a customer on.
     pub plans: Vec<PlanChoice>,
 }
@@ -53,23 +51,6 @@ pub struct CustomerRow {
     pub clients: u32,
     /// Its addresses on this hub, oldest first.
     pub hosts: Vec<String>,
-}
-
-/// One account holding a staff role.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-pub struct StaffRow {
-    pub account: String,
-    /// Its name, or its id when it gave none.
-    pub name: String,
-    /// `operator` or `staff`.
-    pub role: String,
-    /// Who gave it: an account's name, or `server` for the server's link.
-    pub granted_by: String,
-    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
-    pub granted_at: u64,
-    /// Whether this row is the person reading.
-    pub you: bool,
 }
 
 /// A plan a customer can be put on.
@@ -136,13 +117,4 @@ pub struct RoleLinkMade {
     pub role: String,
     #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub minutes: u64,
-}
-
-/// `POST /api/v1/tenancy/role-remove`: take `role` from `account`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-#[serde(deny_unknown_fields)]
-pub struct RoleRemoveIn {
-    pub account: String,
-    pub role: String,
 }

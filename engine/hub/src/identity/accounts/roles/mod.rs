@@ -6,10 +6,11 @@
 //!
 //! A role is taken by spending a one-time role link while signed in: 256 random bits, kept as
 //! their SHA-256 only, valid for [`super::LINK_TTL_SECS`]. The hub's first operator's link
-//! comes from the server (`devagotchi hub role-link`), later ones from the operator page; an
-//! operator can take a role away there. Every grant and removal is an event on the hub's home
-//! tenant's chain. The running hub keeps the holders in memory too (`HubConfig::know_roles`),
-//! loaded at start and changed with each grant, so a check never waits on the store.
+//! comes from the server (`devagotchi hub role-link`), later ones from Cloud Admin › Customers ›
+//! Staff, where a role is also given for a time and taken away (`crate::authz::staff`). Every
+//! grant and removal is an event on the hub's home tenant's chain. Who holds what is
+//! `crate::authz`'s, in memory, so a check never waits on the store; every check is a
+//! permission (`crate::authz::http::can`).
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::Row;
@@ -211,37 +212,6 @@ impl Accounts {
         })?;
         self.authz.reload().await?;
         Ok(role)
-    }
-
-    /// Take `role` from `account`, by `by` (an operator). Whether they held it.
-    pub async fn remove_role(&self, account: &str, role: Role, by: &str) -> BridgeResult<bool> {
-        let now = now_secs();
-        let home = self.home_tenant().await?;
-        let removed = transaction!(&self.store, |connection| {
-            let removed =
-                sqlx::query("DELETE FROM authz_grants WHERE account_id = $1 AND role_id = $2")
-                    .bind(account)
-                    .bind(role.authz_id())
-                    .execute(&mut *connection)
-                    .await?
-                    .rows_affected()
-                    > 0;
-            if removed {
-                self.store.scope(connection, &home).await?;
-                tenants::record_in(
-                    connection,
-                    &home,
-                    by,
-                    "role.removed",
-                    &format!("{}: {account}", role.as_str()),
-                    now,
-                )
-                .await?;
-            }
-            Ok(removed)
-        })?;
-        self.authz.reload().await?;
-        Ok(removed)
     }
 
     /// Who may do what (`crate::authz`), as the running hub knows it.

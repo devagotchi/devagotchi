@@ -240,3 +240,162 @@ pub async fn can_in_postgres(
         .await?;
     row.try_get("can")
 }
+
+/// One role as kept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoleRow {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub builtin: bool,
+}
+
+/// Every hub role, built-in first, then by name.
+pub async fn roles(connection: &mut AnyConnection) -> Result<Vec<RoleRow>, sqlx::Error> {
+    let (sql, values) = Query::select()
+        .columns([
+            AuthzRoles::Id,
+            AuthzRoles::Name,
+            AuthzRoles::Description,
+            AuthzRoles::Builtin,
+        ])
+        .from(AuthzRoles::Table)
+        .and_where(Expr::col(AuthzRoles::Scope).eq("hub"))
+        .order_by(AuthzRoles::Builtin, sea_query::Order::Desc)
+        .order_by(AuthzRoles::Name, sea_query::Order::Asc)
+        .build_sqlx(PostgresQueryBuilder);
+    let rows = sqlx::query_with(built(sql), values)
+        .fetch_all(connection)
+        .await?;
+    rows.iter()
+        .map(|row| {
+            Ok(RoleRow {
+                id: row.try_get("id")?,
+                name: row.try_get("name")?,
+                description: row.try_get("description")?,
+                builtin: row.try_get("builtin")?,
+            })
+        })
+        .collect()
+}
+
+/// Make a hub role of the hub's own, with exactly `permissions`.
+pub async fn make_role(
+    connection: &mut AnyConnection,
+    role: &RoleRow,
+    permissions: &[&str],
+    by: &str,
+    now: i64,
+) -> Result<(), sqlx::Error> {
+    let (sql, values) = Query::insert()
+        .into_table(AuthzRoles::Table)
+        .columns([
+            AuthzRoles::Id,
+            AuthzRoles::Scope,
+            AuthzRoles::Name,
+            AuthzRoles::Description,
+            AuthzRoles::Builtin,
+            AuthzRoles::CreatedBy,
+            AuthzRoles::CreatedAt,
+        ])
+        .values_panic([
+            role.id.as_str().into(),
+            "hub".into(),
+            role.name.as_str().into(),
+            role.description.as_str().into(),
+            false.into(),
+            by.into(),
+            now.into(),
+        ])
+        .build_sqlx(PostgresQueryBuilder);
+    sqlx::query_with(built(sql), values)
+        .execute(&mut *connection)
+        .await?;
+    set_permissions(connection, &role.id, permissions).await
+}
+
+/// Rename a role of the hub's own and give it exactly `permissions`. Whether it was one.
+pub async fn edit_role(
+    connection: &mut AnyConnection,
+    role: &RoleRow,
+    permissions: &[&str],
+) -> Result<bool, sqlx::Error> {
+    let (sql, values) = Query::update()
+        .table(AuthzRoles::Table)
+        .values([
+            (AuthzRoles::Name, role.name.as_str().into()),
+            (AuthzRoles::Description, role.description.as_str().into()),
+        ])
+        .and_where(Expr::col(AuthzRoles::Id).eq(role.id.as_str()))
+        .and_where(Expr::col(AuthzRoles::Builtin).eq(false))
+        .build_sqlx(PostgresQueryBuilder);
+    let changed = sqlx::query_with(built(sql), values)
+        .execute(&mut *connection)
+        .await?
+        .rows_affected()
+        == 1;
+    if changed {
+        set_permissions(connection, &role.id, permissions).await?;
+    }
+    Ok(changed)
+}
+
+async fn set_permissions(
+    connection: &mut AnyConnection,
+    role: &str,
+    permissions: &[&str],
+) -> Result<(), sqlx::Error> {
+    let (sql, values) = Query::delete()
+        .from_table(AuthzRolePermissions::Table)
+        .and_where(Expr::col(AuthzRolePermissions::RoleId).eq(role))
+        .build_sqlx(PostgresQueryBuilder);
+    sqlx::query_with(built(sql), values)
+        .execute(&mut *connection)
+        .await?;
+    for permission in permissions {
+        let (sql, values) = Query::insert()
+            .into_table(AuthzRolePermissions::Table)
+            .columns([
+                AuthzRolePermissions::RoleId,
+                AuthzRolePermissions::Permission,
+            ])
+            .values_panic([role.into(), (*permission).into()])
+            .build_sqlx(PostgresQueryBuilder);
+        sqlx::query_with(built(sql), values)
+            .execute(&mut *connection)
+            .await?;
+    }
+    Ok(())
+}
+
+/// Delete a role of the hub's own; its grants that ran out go with it. Whether it was one.
+pub async fn delete_role(connection: &mut AnyConnection, role: &str) -> Result<bool, sqlx::Error> {
+    let (sql, values) = Query::delete()
+        .from_table(AuthzRoles::Table)
+        .and_where(Expr::col(AuthzRoles::Id).eq(role))
+        .and_where(Expr::col(AuthzRoles::Builtin).eq(false))
+        .build_sqlx(PostgresQueryBuilder);
+    Ok(sqlx::query_with(built(sql), values)
+        .execute(connection)
+        .await?
+        .rows_affected()
+        == 1)
+}
+
+/// Whether `account` is an account of this hub, past every tenant's row security
+/// (`devagotchi.tenant_of`, migration 0007).
+pub async fn account_exists(
+    connection: &mut AnyConnection,
+    account: &str,
+) -> Result<bool, sqlx::Error> {
+    let (sql, values) = Query::select()
+        .expr_as(
+            Func::cust("tenant_of").arg("account").arg(account),
+            "tenant",
+        )
+        .build_sqlx(PostgresQueryBuilder);
+    let row = sqlx::query_with(built(sql), values)
+        .fetch_one(connection)
+        .await?;
+    Ok(row.try_get::<Option<String>, _>("tenant")?.is_some())
+}

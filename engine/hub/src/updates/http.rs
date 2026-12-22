@@ -23,9 +23,9 @@ use serde_json::json;
 use super::model::{UpdatesAct, UpdatesSet};
 use super::service::{self, Refused, UPDATES_PATH};
 use crate::AppState;
+use crate::authz::http::{can, from_here, on_staff};
 use crate::authz::model::Permission;
 use crate::identity::Subject;
-use crate::tenancy::console::http::{can, from_here};
 use crate::web::routes::Who;
 
 /// The operator steers the hub's updates; no AI does.
@@ -166,11 +166,12 @@ async fn person(
         }
         Who::NotSetUp => return Err(not_found()),
     };
-    let owner = state.hub.config.is_owner(&subject.id);
-    if !owner && !crate::tenancy::web::roles::is_staff(state, &subject.id) {
+    // Anyone who holds no permission finds nothing here (a one-owner hub has no staff: its owner
+    // holds them all).
+    if !state.hub.config.is_owner(&subject.id) && !on_staff(state, &subject.id) {
         return Err(not_found());
     }
-    let may = |permission| owner || can(state, &subject, permission);
+    let may = |permission| can(state, &subject.id, permission);
     let needs = if change {
         Permission::ServiceManage
     } else {

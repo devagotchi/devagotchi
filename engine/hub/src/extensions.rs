@@ -109,8 +109,10 @@ impl HubHandle {
         Self { state }
     }
 
-    /// The signed-in operator's account id behind `headers`, on a hosted hub; `None` for
-    /// anyone else, as `/operator` decides (`tenancy/web/operator.rs`).
+    /// The signed-in operator's account id behind `headers`, on a hosted hub: staff holding every
+    /// permission a role can hold (the owner, an Admin); `None` for anyone else
+    /// (`tenancy/web/operator.rs`). An edition's endpoint asks its own permission with
+    /// [`Self::permitted`] instead.
     pub async fn operator(&self, headers: &HeaderMap) -> Option<String> {
         crate::tenancy::web::operator::operator(&self.state, headers)
             .await
@@ -121,11 +123,11 @@ impl HubHandle {
     /// include `permission` (`domain:action`, as `crate::authz` names it: `billing:manage`); `None`
     /// for anyone else, and for a name no permission has. An edition's endpoint checks its own
     /// permission with it, as the hub's own Cloud Admin endpoints do
-    /// (`tenancy::console::http::allowed`).
+    /// (`authz::http::allowed`).
     pub async fn permitted(&self, headers: &HeaderMap, permission: &str) -> Option<String> {
         let permission = crate::authz::model::Permission::parse(permission)?;
         let subject = crate::tenancy::web::roles::staff(&self.state, headers).await?;
-        crate::tenancy::console::http::can(&self.state, &subject, permission).then_some(subject.id)
+        crate::authz::http::can(&self.state, &subject.id, permission).then_some(subject.id)
     }
 
     /// What every tenant used in the `days` that end today: `tenancy_usage_get`'s answer

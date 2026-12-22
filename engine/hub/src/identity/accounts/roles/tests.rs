@@ -102,13 +102,15 @@ async fn an_expired_link_is_refused_and_a_removed_role_is_gone() {
         accounts.spend_role_link(&token, &me.id).await.unwrap();
         assert!(
             accounts
-                .remove_role(&me.id, Role::Operator, &me.id)
+                .authz()
+                .revoke(&me.id, Role::Operator.authz_id(), &me.id)
                 .await
                 .unwrap()
         );
         assert!(
             !accounts
-                .remove_role(&me.id, Role::Operator, &me.id)
+                .authz()
+                .revoke(&me.id, Role::Operator.authz_id(), &me.id)
                 .await
                 .unwrap(),
             "removed once"

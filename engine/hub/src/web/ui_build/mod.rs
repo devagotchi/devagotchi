@@ -55,7 +55,7 @@ pub(crate) fn landing(state: &crate::AppState) -> &'static str {
 pub(crate) fn landing_for(state: &crate::AppState, subject: &str) -> &'static str {
     let ui = state.hub.ui.as_deref();
     let admin = ui.is_some_and(|ui| ui.find(CLOUD_PATH).is_some());
-    if admin && crate::tenancy::web::roles::is_staff(state, subject) {
+    if admin && crate::authz::http::on_staff(state, subject) {
         CLOUD_PATH
     } else {
         landing_in(ui)

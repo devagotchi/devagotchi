@@ -52,7 +52,7 @@ async fn staff_see_the_updates_by_their_roles_and_only_service_manage_changes_th
             .hub
             .accounts
             .authz()
-            .revoke(&billing_id, "billing")
+            .revoke(&billing_id, "billing", "server")
             .await
             .unwrap()
     );

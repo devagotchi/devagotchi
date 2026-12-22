@@ -71,6 +71,20 @@ async fn session(hub: &Hosted, cookie: Option<&str>) -> Value {
     response.json().await.unwrap()
 }
 
+/// The staff screen's answer (`authz_staff_get`) as `cookie` reads it.
+async fn staff_of(hub: &Hosted, cookie: &str) -> Value {
+    let response = hub
+        .http
+        .get(format!("{}/api/v1/authz/staff", hub.url))
+        .header("sec-fetch-site", "same-origin")
+        .header(header::COOKIE, cookie)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status().as_u16(), 200);
+    response.json().await.unwrap()
+}
+
 fn customer<'a>(console: &'a Value, tenant: &str) -> &'a Value {
     console["customers"]
         .as_array()
@@ -129,20 +143,21 @@ async fn console(hub: Hosted) {
         (Some(true), Some(true), Some(true))
     );
 
-    // The operator reads the console: may change, sees the waiting customer, themself on the
-    // staff, and the site's plans.
+    // The operator reads the console: may change, sees the waiting customer and the site's
+    // plans; the staff screen has them on the staff as an Admin.
     let (status, view) = read(&hub, Some(&me)).await;
     assert_eq!(status, 200, "{view}");
     assert_eq!(view["can_change"], true);
     assert_eq!(view["sign_up"], "early_access");
     assert_eq!(customer(&view, &tenant)["waiting"], true);
+    let staff_list = staff_of(&hub, &me).await;
     assert!(
-        view["staff"]
+        staff_list["people"]
             .as_array()
             .unwrap()
             .iter()
-            .any(|row| row["you"] == true && row["role"] == "operator"),
-        "{view}"
+            .any(|row| row["you"] == true && row["grants"][0]["role"] == "admin"),
+        "{staff_list}"
     );
     let plans: Vec<&str> = view["plans"]
         .as_array()
@@ -271,10 +286,11 @@ async fn console(hub: Hosted) {
     .await;
     assert_eq!(status, 403);
     assert_eq!(refused["error"]["code"], "not_permitted");
-    assert_eq!(refused["error"]["next"], "/cloud/customers/accounts");
+    assert_eq!(refused["error"]["next"], "/cloud");
 
-    // The operator takes the role away: the console is not there for them any more.
-    let account = view["staff"]
+    // The operator takes the role away (the staff screen's `authz_revoke`): the console is not
+    // there for them any more.
+    let account = staff_of(&hub, &staff).await["people"]
         .as_array()
         .unwrap()
         .iter()
@@ -283,9 +299,9 @@ async fn console(hub: Hosted) {
         .unwrap();
     let (status, view) = change(
         &hub,
-        "/api/v1/tenancy/role-remove",
+        "/api/v1/authz/revoke",
         &me,
-        json!({ "account": account, "role": "staff" }),
+        json!({ "account": account, "role": "read-only" }),
         &here,
     )
     .await;

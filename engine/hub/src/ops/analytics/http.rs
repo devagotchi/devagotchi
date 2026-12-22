@@ -120,7 +120,7 @@ pub async fn ops_insights_get(
     headers: HeaderMap,
     query: Result<Query<InsightsQuery>, QueryRejection>,
 ) -> Response {
-    if let Err(refusal) = crate::tenancy::console::http::allowed(
+    if let Err(refusal) = crate::authz::http::allowed(
         &state,
         &headers,
         crate::authz::model::Permission::InsightsRead,

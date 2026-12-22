@@ -98,7 +98,10 @@ async fn billing_sees_and_changes_what_its_permissions_allow_and_nothing_else() 
     let (status, console) = get(&hub, "/api/v1/tenancy/console", &billing).await;
     assert_eq!(status, 200, "{console}");
     assert_eq!(console["can_change"], false);
-    assert_eq!(console["staff"], json!([]));
+    refused_for(
+        &get(&hub, "/api/v1/authz/staff", &billing).await,
+        "staff:read",
+    );
     // Plans and prices: theirs to read and to change.
     let (status, plans) = get(&hub, "/api/v1/tenancy/plans", &billing).await;
     assert_eq!(status, 200, "{plans}");
@@ -144,7 +147,7 @@ async fn billing_sees_and_changes_what_its_permissions_allow_and_nothing_else() 
     assert!(
         hub.accounts
             .authz()
-            .revoke(&account, "billing")
+            .revoke(&account, "billing", "server")
             .await
             .unwrap()
     );

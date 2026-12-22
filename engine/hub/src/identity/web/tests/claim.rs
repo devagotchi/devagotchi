@@ -290,7 +290,7 @@ async fn a_hosted_hub_is_claimed_like_any_other_and_its_claimant_runs_it() {
 
     let code = world.printed().await;
     let (session, account) = world.claim(&code, Some("Jesse")).await;
-    assert!(world.config.is_operator(&account), "the claimant runs it");
+    assert!(world.config.is_owner(&account), "the claimant runs it");
     assert_eq!(
         world.accounts.owner().await.unwrap().unwrap().id,
         account,

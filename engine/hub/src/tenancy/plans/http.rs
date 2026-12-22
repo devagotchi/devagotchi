@@ -13,8 +13,9 @@ use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
 use super::model::{PlanRow, PlansAnswer, PlansSet};
 use crate::AppState;
+use crate::authz::http::{allowed, can};
 use crate::authz::model::Permission;
-use crate::tenancy::console::http::{allowed, can, invalid, refused_by_store};
+use crate::tenancy::console::http::{invalid, refused_by_store};
 
 const PLANS_ONLY: &str =
     "the service's plans and prices: its staff read them, its operators change them, signed in";
@@ -65,7 +66,7 @@ fn answer(state: &AppState, can_change: bool) -> Response {
 /// [`TENANCY_PLANS_GET`].
 pub async fn tenancy_plans_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
     match allowed(&state, &headers, Permission::BillingRead).await {
-        Ok(me) => answer(&state, can(&state, &me, Permission::PlansManage)),
+        Ok(me) => answer(&state, can(&state, &me.id, Permission::PlansManage)),
         Err(refusal) => refusal,
     }
 }

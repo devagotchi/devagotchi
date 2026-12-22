@@ -26,9 +26,9 @@ use super::model::{
     PROVIDERS_PATH, ProviderAccountRef, ProviderConnect, ProvidersAnswer, ProvidersChanged,
 };
 use crate::AppState;
+use crate::authz::http::{allowed, can};
 use crate::authz::model::Permission;
 use crate::ops::audit::AuditEntry;
-use crate::tenancy::console::http::{allowed, can};
 
 const LATER: Ai = Ai::Later(
     "platform-foundations.md R2: the providers tools come with the providers:manage permission",
@@ -217,7 +217,7 @@ async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
         Ok(accounts) => answer(ProvidersAnswer {
             catalog: devagotchi_providers::answer(),
             accounts,
-            may_change: can(&state, &subject, Permission::ProvidersManage),
+            may_change: can(&state, &subject.id, Permission::ProvidersManage),
         }),
         Err(error) => refused(&error),
     }

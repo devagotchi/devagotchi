@@ -55,7 +55,6 @@ pub const ENDPOINTS: &[Endpoint] = &[
     crate::tenancy::plans::http::TENANCY_PLANS_SET,
     crate::tenancy::service::http::TENANCY_SERVICE_GET,
     console::TENANCY_ROLE_LINK_MAKE,
-    console::TENANCY_ROLE_REMOVE,
     address::TENANCY_ADDRESS_GET,
     address::TENANCY_USERNAME_TAKE,
     address::TENANCY_DOMAIN_ADD,
@@ -153,7 +152,7 @@ pub async fn tenancy_usage_get(
             USAGE_PATH,
         );
     }
-    if let Err(refusal) = crate::tenancy::console::http::allowed(
+    if let Err(refusal) = crate::authz::http::allowed(
         &state,
         &headers,
         crate::authz::model::Permission::InsightsRead,

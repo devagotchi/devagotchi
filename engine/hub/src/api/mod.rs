@@ -35,6 +35,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("feedback", crate::feedback::http::ENDPOINTS),
         ("tenancy", crate::tenancy::operator::http::ENDPOINTS),
         ("events", crate::events::http::ENDPOINTS),
+        ("authz", crate::authz::http::ENDPOINTS),
     ]
 }
 
@@ -42,6 +43,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
 /// `devtool/api-codegen` (its `src/domains.rs`).
 pub mod models {
     pub use crate::agenticff::model as agenticff;
+    pub use crate::authz::model as authz;
     pub use crate::connections::model as connections;
     pub use crate::dns::model as dns;
     pub use crate::events::model as events;

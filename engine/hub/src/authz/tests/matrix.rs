@@ -1,0 +1,270 @@
+//! The access matrix (platform-foundations R3, R4): who may call each of the hub's typed
+//! endpoints, declared here as data for a person to review. It is the decision; `proof.rs` holds
+//! the running hub to it, over HTTP for every built-in role, the owner, a customer and a
+//! signed-out caller, and in Postgres (`devagotchi.authz_can`), and writes it out as
+//! `docs/roles-and-permissions.md`. An endpoint missing here fails the proof, so none ships
+//! without a decision; a row whose endpoint is gone fails it too.
+//!
+//! - `Anyone`: answered signed out too (the public catalog and knowledge, "who is this browser",
+//!   the connect screen on a hub that takes strangers).
+//! - `Account`: any signed-in account, on its own things: a customer, and staff and the owner as
+//!   the customers they also are. Signed out, it is refused.
+//! - `Staff(p)`: the owner, and staff whose roles hold `p`. A customer finds nothing there (the
+//!   same `not_found` as an unknown path); staff without `p` are told which permission it needs.
+//! - `Key`: an app's server code with an API key that names the connection; a browser's session
+//!   is never a credential there, whoever it belongs to.
+
+use crate::authz::model::{Area, BUILTIN, BuiltinRole, Permission};
+
+/// Who may call an endpoint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Who {
+    Anyone,
+    Account,
+    Staff(Permission),
+    Key,
+}
+
+use Permission::*;
+use Who::{Account, Anyone, Key, Staff};
+
+/// One endpoint's decision.
+pub(super) struct Row {
+    pub endpoint: &'static str,
+    pub who: Who,
+}
+
+const fn row(endpoint: &'static str, who: Who) -> Row {
+    Row { endpoint, who }
+}
+
+/// Every typed endpoint (`crate::api::endpoints()`), by domain, and who may call it.
+pub(super) const TABLE: &[Row] = &[
+    // The AI clients' catalog: public.
+    row("connectors_list", Anyone),
+    // Identity: who the browser is, and each person's own account.
+    // The connect screen: on a hub that takes strangers it shows the app to someone signed out,
+    // and Connect makes their account.
+    row("identity_consent_get", Anyone),
+    row("identity_session_get", Anyone),
+    row("identity_move_guest_preview", Account),
+    row("identity_move_guest_confirm", Account),
+    row("identity_profile_get", Account),
+    row("identity_username_check", Account),
+    row("identity_profile_set", Account),
+    row("identity_security_get", Account),
+    row("identity_session_end", Account),
+    row("identity_sessions_end_others", Account),
+    row("identity_password_change", Account),
+    row("identity_apps_list", Account),
+    row("identity_app_scopes_set", Account),
+    row("identity_app_end", Account),
+    // Ops: a person's own tokens and calls; the service's measurements are staff's.
+    row("ops_tokens_get", Account),
+    row("ops_tool_lists_get", Account),
+    row("ops_call_get", Account),
+    row("ops_insights_get", Staff(InsightsRead)),
+    row("ops_dev_stats_get", Account),
+    row("ops_dev_stats_set", Account),
+    row("ops_diagnostics_export", Account),
+    // A customer's own machines, connections, notifications, boards, questions and words.
+    row("machines_add", Account),
+    row("machines_ready_get", Account),
+    row("machines_list", Account),
+    row("machines_waiting_get", Account),
+    row("machines_approve", Account),
+    row("connections_list", Account),
+    row("connections_add", Account),
+    row("connections_remove", Account),
+    row("connections_call", Key),
+    row("notify_push_get", Account),
+    row("notify_push_subscribe", Account),
+    row("notify_push_unsubscribe", Account),
+    row("notify_push_test", Account),
+    row("agenticff_boards_list", Account),
+    row("agenticff_board_get", Account),
+    row("agenticff_ticket_get", Account),
+    row("agenticff_ticket_note", Account),
+    row("agenticff_ticket_change", Account),
+    row("agenticff_approvals_list", Account),
+    row("agenticff_approval_decide", Account),
+    row("agenticff_standing_revoke", Account),
+    // The site's own knowledge: public, as the site is.
+    row("knowledge_list", Anyone),
+    row("input_get", Account),
+    row("input_submit", Account),
+    row("asks_list", Account),
+    row("feedback_get", Account),
+    row("events_list", Account),
+    // A customer's own address and domains.
+    row("tenancy_address_get", Account),
+    row("tenancy_username_take", Account),
+    row("tenancy_domain_add", Account),
+    row("tenancy_domain_check", Account),
+    row("tenancy_domain_set", Account),
+    row("tenancy_domain_remove", Account),
+    // Cloud Admin: the service, by permission.
+    row("providers_list", Staff(ProvidersRead)),
+    row("providers_connect", Staff(ProvidersManage)),
+    row("providers_check", Staff(ProvidersManage)),
+    row("providers_use", Staff(ProvidersManage)),
+    row("providers_disconnect", Staff(ProvidersManage)),
+    row("settings_list", Staff(ServiceRead)),
+    row("settings_save", Staff(SettingsManage)),
+    row("updates_get", Staff(ServiceRead)),
+    row("updates_set", Staff(ServiceManage)),
+    row("updates_act", Staff(ServiceManage)),
+    row("dns_get", Staff(ServiceRead)),
+    row("dns_fix", Staff(ServiceManage)),
+    // The service's own names (ADR 0011): Settings › Domains.
+    row("hosts_list", Staff(ServiceRead)),
+    row("hosts_add", Staff(ServiceManage)),
+    row("hosts_check", Staff(ServiceManage)),
+    row("hosts_remove", Staff(ServiceManage)),
+    row("tenancy_usage_get", Staff(InsightsRead)),
+    row("tenancy_console_get", Staff(CustomersRead)),
+    row("tenancy_admit", Staff(CustomersManage)),
+    row("tenancy_plan_set", Staff(CustomersManage)),
+    row("tenancy_sign_up_set", Staff(ServiceManage)),
+    row("tenancy_plans_get", Staff(BillingRead)),
+    row("tenancy_plans_set", Staff(PlansManage)),
+    row("tenancy_service_get", Staff(ServiceRead)),
+    row("tenancy_role_link_make", Staff(StaffManage)),
+    // Cloud Admin › Customers › Staff and Roles.
+    row("authz_roles_get", Staff(StaffRead)),
+    row("authz_role_make", Staff(RolesManage)),
+    row("authz_role_edit", Staff(RolesManage)),
+    row("authz_role_delete", Staff(RolesManage)),
+    row("authz_staff_get", Staff(StaffRead)),
+    row("authz_grant", Staff(StaffManage)),
+    row("authz_revoke", Staff(StaffManage)),
+];
+
+/// One caller the proof calls every endpoint as.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Caller {
+    SignedOut,
+    Customer,
+    Role(&'static BuiltinRole),
+    Owner,
+}
+
+impl Caller {
+    /// Signed out, a customer, each built-in role, the owner: the matrix's columns.
+    pub fn all() -> Vec<Caller> {
+        let mut callers = vec![Caller::SignedOut, Caller::Customer];
+        callers.extend(BUILTIN.iter().map(Caller::Role));
+        callers.push(Caller::Owner);
+        callers
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Caller::SignedOut => "Signed out",
+            Caller::Customer => "Customer",
+            Caller::Role(role) => role.name,
+            Caller::Owner => "Owner",
+        }
+    }
+
+    /// Whether it holds `permission`: the owner every one, a role its own, nobody else any.
+    pub fn holds(self, permission: Permission) -> bool {
+        match self {
+            Caller::SignedOut | Caller::Customer => false,
+            Caller::Role(role) => role.holds(permission),
+            Caller::Owner => true,
+        }
+    }
+
+    /// Whether the matrix lets it call an endpoint `who` may call.
+    pub fn may(self, who: Who) -> bool {
+        match who {
+            Anyone => true,
+            Account => !matches!(self, Caller::SignedOut),
+            Staff(permission) => self.holds(permission),
+            Key => false,
+        }
+    }
+}
+
+fn mark(yes: bool) -> &'static str {
+    if yes { "yes" } else { "no" }
+}
+
+/// The matrix as Markdown: roles by permission, then every endpoint by caller.
+pub(super) fn markdown() -> String {
+    let callers = Caller::all();
+    let mut out = String::from(
+        "# Roles and permissions\n\n\
+Generated from the access matrix (`engine/hub/src/authz/tests/matrix.rs`), which a person \
+reviews; `authz::tests::proof` holds the running hub to it over HTTP for every caller below and \
+in Postgres (`devagotchi.authz_can`), and fails when this page is not what the code makes. \
+Rewrite it with `DEVAGOTCHI_WRITE_ACCESS_MATRIX=1 cargo test -p devagotchi-hub --lib \
+authz::tests::proof::the_published`. Do not edit it by hand.\n\n\
+The owner holds every permission without a role. A staff member holds roles beside their own \
+account, so they are a customer too. `support:act-as` is defined for support acting as a \
+customer (platform-foundations R5) and held by no role: R5 adds a ticket and a reason, read-only \
+by default, a time limit, the customer told, and every step audited.\n\n\
+## What each built-in role holds\n\n",
+    );
+    out.push_str("| Area | Permission | What it allows |");
+    for role in BUILTIN {
+        out.push_str(&format!(" {} |", role.name));
+    }
+    out.push_str("\n|---|---|---|");
+    out.push_str(&"---|".repeat(BUILTIN.len()));
+    out.push('\n');
+    for area in Area::ALL {
+        for permission in Permission::ALL
+            .into_iter()
+            .filter(|permission| permission.area() == area)
+        {
+            out.push_str(&format!(
+                "| {} | `{}` | {} |",
+                area.label(),
+                permission.as_str(),
+                permission.label()
+            ));
+            for role in BUILTIN {
+                out.push_str(&format!(" {} |", mark(role.holds(permission))));
+            }
+            out.push('\n');
+        }
+    }
+    let count = |wanted: fn(Who) -> bool| TABLE.iter().filter(|row| wanted(row.who)).count();
+    out.push_str(&format!(
+        "\n## Who may call each endpoint\n\n{} endpoints: {} answer anyone, {} any signed-in \
+account on its own things, {} staff by permission, {} an app's API key alone (no browser session, \
+so every caller below is refused).\n\n",
+        TABLE.len(),
+        count(|who| who == Anyone),
+        count(|who| who == Account),
+        count(|who| matches!(who, Staff(_))),
+        count(|who| who == Key),
+    ));
+    out.push_str("| Endpoint | Method and path | Needs |");
+    for caller in &callers {
+        out.push_str(&format!(" {} |", caller.label()));
+    }
+    out.push_str("\n|---|---|---|");
+    out.push_str(&"---|".repeat(callers.len()));
+    out.push('\n');
+    for row in TABLE {
+        let endpoint = crate::api::endpoints()
+            .find(|endpoint| endpoint.name == row.endpoint)
+            .map(|endpoint| format!("`{} {}`", endpoint.method.as_str(), endpoint.path))
+            .unwrap_or_default();
+        let needs = match row.who {
+            Anyone => "anyone".to_string(),
+            Account => "an account".to_string(),
+            Staff(permission) => format!("`{}`", permission.as_str()),
+            Key => "an API key".to_string(),
+        };
+        out.push_str(&format!("| `{}` | {endpoint} | {needs} |", row.endpoint));
+        for caller in &callers {
+            out.push_str(&format!(" {} |", mark(caller.may(row.who))));
+        }
+        out.push('\n');
+    }
+    out
+}

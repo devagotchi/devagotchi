@@ -112,8 +112,7 @@ pub use crate::tenancy::address::model::{
     AddressAnswer, AddressChanged, DomainAdd, DomainNamed, DomainSet, UsernameTake,
 };
 pub use crate::tenancy::console::model::{
-    AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade,
-    RoleRemoveIn, SignUpSet, StaffRow,
+    AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade, SignUpSet,
 };
 pub use crate::tenancy::plans::model::{PlanRow, PlansAnswer, PlansSet};
 pub use crate::tenancy::service::model::{ServiceAnswer, SignInOffered};

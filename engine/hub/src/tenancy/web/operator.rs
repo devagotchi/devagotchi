@@ -33,6 +33,7 @@ use serde::Deserialize;
 
 use crate::{
     AppState,
+    authz::{http::can, model::Permission},
     identity::Subject,
     site::{Cap, Ctx, Plan, SignUp, Site, model::LIMIT_KEYS},
     tenancy::{
@@ -51,11 +52,16 @@ use crate::{
 /// The most tenants each list shows.
 const MOST: u32 = 200;
 
-/// The signed-in operator behind this request, if it is one: the hub's owner, or an account
-/// holding the operator role (`roles.rs`).
+/// The signed-in operator behind this request, if it is one: staff holding every permission a
+/// role can hold (the owner, an Admin). For an edition's `HubHandle::operator`; the hub's own
+/// pages ask the one permission each change needs.
 pub(crate) async fn operator(state: &AppState, headers: &HeaderMap) -> Option<Subject> {
     let subject = super::roles::staff(state, headers).await?;
-    state.hub.config.is_operator(&subject.id).then_some(subject)
+    Permission::ALL
+        .into_iter()
+        .filter(|permission| permission.offered())
+        .all(|permission| can(state, &subject.id, permission))
+        .then_some(subject)
 }
 
 /// What anyone but the operator gets: an unknown path's answer.
@@ -137,7 +143,7 @@ pub async fn page(
     let Ok(staff) = super::roles::section(&state, &site, &me).await else {
         return unavailable();
     };
-    let staff_note = if state.hub.config.is_operator(&me.id) {
+    let staff_note = if can(&state, &me.id, Permission::CustomersManage) {
         String::new()
     } else {
         format!(
@@ -367,7 +373,7 @@ pub async fn admit(
     headers: HeaderMap,
     Form(fields): Form<Vec<(String, String)>>,
 ) -> Response {
-    let operator = match super::roles::acting(&state, &headers).await {
+    let operator = match super::roles::acting(&state, &headers, Permission::CustomersManage).await {
         Ok(subject) => subject,
         Err(response) => return response,
     };
@@ -409,7 +415,7 @@ pub async fn plan(
     headers: HeaderMap,
     Form(change): Form<super::grant::PlanChange>,
 ) -> Response {
-    let operator = match super::roles::acting(&state, &headers).await {
+    let operator = match super::roles::acting(&state, &headers, Permission::CustomersManage).await {
         Ok(subject) => subject,
         Err(response) => return response,
     };

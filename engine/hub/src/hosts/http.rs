@@ -25,10 +25,10 @@ use serde_json::json;
 
 use super::model::{DOMAINS_PATH, HostAdd, HostNamed, HostsChanged};
 use crate::AppState;
+use crate::authz::http::{can, from_here};
 use crate::authz::model::Permission;
 use crate::identity::Subject;
 use crate::store::Store;
-use crate::tenancy::console::http::{can, from_here};
 use crate::web::routes::Who;
 
 /// The operator names the service; no AI does.
@@ -188,11 +188,13 @@ async fn person(
         Who::Unavailable => return Err(unavailable()),
         Who::NotSetUp => return Err(not_found()),
     };
-    let owner = state.hub.config.is_owner(&subject.id);
-    if !owner && !crate::tenancy::web::roles::is_staff(state, &subject.id) {
+    // Anyone who holds no permission finds nothing here (a one-owner hub has no staff: its owner
+    // holds them all).
+    if !state.hub.config.is_owner(&subject.id) && !crate::authz::http::on_staff(state, &subject.id)
+    {
         return Err(not_found());
     }
-    let may = |permission| owner || can(state, &subject, permission);
+    let may = |permission| can(state, &subject.id, permission);
     let needs = if change {
         Permission::ServiceManage
     } else {

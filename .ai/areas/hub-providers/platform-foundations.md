@@ -2,7 +2,7 @@
 status: active
 area: hub-providers
 kind: plan
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Platform foundations: one provider registry, full RBAC on Postgres, true telemetry
@@ -49,6 +49,7 @@ updated: 2026-12-21
 | D5 | **Built-in roles, custom roles later the same way.** Hub: Owner (implicit, everything), Admin, Billing, Support, Operations, Read-only. Tenant: Owner, Admin, Member, Billing, Viewer, mapped onto the organisation roles that exist. References: Stripe's dashboard roles, GitHub's organisation and custom roles, AWS IAM's action names. An authorization engine (Cedar, OpenFGA, SpiceDB) is not taken now: role sets fit; relationship-based sharing is reconsidered if sharing between tenants grows. | Industry-standard shape with no new service to run |
 | D6 | **OpenTelemetry is the one telemetry standard.** Traces, metrics and logs over OTLP (`opentelemetry`, `opentelemetry-otlp`, `tracing-opentelemetry`), off unless an endpoint is set (`OTEL_EXPORTER_OTLP_ENDPOINT`, or a connected `telemetry` provider); the request id becomes the trace id and each hop a span. RED metrics per route and tool, pool and queue gauges, business counters. The browser reports web vitals and errors first-party, honouring DNT, GPC and the analytics switch. The backend is the operator's choice in the catalog (Grafana Cloud, Honeycomb, Datadog, SigNoz, Sentry, any OTLP collector); the commercial server's own is an OpenTelemetry Collector into Grafana's stack. | One instrumentation, any backend; the daily anonymous report and product analytics stay as they are |
 | D7 | **New queries go through SeaQuery** (commercial-launch 2.2) in the new domains from their first line; migrations and policies stay SQL. | The new code adds nothing to the conversion |
+| D9 | **Nobody gives what they do not hold** (2026-12-22, R4): a role is made, changed, deleted, given or taken only by someone who holds every permission it holds; the owner holds them all. `support:act-as` is defined for R5 and held by no built-in role, and a custom role may not hold it until R5 builds what it opens. Which endpoint needs which permission is a reviewed table (`authz/tests/matrix.rs`), proven over HTTP and in Postgres and written to `docs/roles-and-permissions.md`; a new endpoint fails the proof until it has a row | A staff member who may manage staff cannot raise themself; a permission with nothing behind it cannot wake in an old role later; no endpoint ships without a decision |
 | D8 | **The tools a commercial service runs on, chosen:** email Postmark (transactional) with Amazon SES for volume and any SMTP; SMS Twilio (US numbers need 10DLC or toll-free registration first) with Vonage, Telnyx and Amazon SNS; sign-in Google, GitHub, Microsoft, Apple, GitLab and any OpenID Connect; DNS Cloudflare, with Porkbun, Namecheap, GoDaddy, IONOS, Route 53, DigitalOcean and Hetzner; payments Stripe and PayPal (billing.md); telemetry as D6. Each is a catalog entry, recommended first. | Decided once, written where the product reads it |
 
 ## Milestones
@@ -132,6 +133,41 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   run against its vendor, and no catalog entry is `ci`-proven. Next: each against a real account
   (sandbox accounts where the vendor has them: Namecheap's, Porkbun's), then POA&M 97 on the same
   adapters.
+
+- 2026-12-22: R3 (but row-level security) and R4 built, on branch `rbac-proven` over ADR 0011's
+  routing (b860300e), not pushed. **The matrix:** every typed endpoint (87) has a decision in
+  `authz/tests/matrix.rs` (anyone 4, an account 49, a permission 33, an app's API key 1);
+  `authz::tests::proof` calls each one over HTTP as a signed-out caller, a customer, each built-in
+  role and the owner, with the panel's own session beside theirs (696 calls) and holds the
+  answers to it, checks `devagotchi.authz_can` against it for every caller and permission, and
+  keeps `docs/roles-and-permissions.md` current. Its first run found three decisions to correct
+  (the consent screen and the site's knowledge answer signed out; `connections_call` takes an API
+  key alone). **R3:** the one gate is `authz::http` (`allowed`, `can`, `holds`, `on_staff`; moved
+  from `tenancy::console::http`); `HubConfig::is_operator`, `is_staff`, `holds_role` and the role
+  cache (`know_role`, `know_roles`), `Hosting::is_operator`, `tenancy::web::roles::is_staff` and
+  `Accounts::remove_role` are gone; every caller asks a permission (Cloud Admin's endpoints, DNS,
+  updates, settings, the session's `staff`/`operator`/`permissions`, the account page's link, the
+  landing, the page bar's staff visit, update alerts, the old `/operator` page's changes, and
+  ADR 0011's routing: Settings › Domains (`hosts/http.rs`), the panel's session at sign-in and on
+  each request (`HubSignIn::on_staff`, `tenancy::web::roles::runner`)). Who is on the staff is
+  one answer, `Authz::on_staff`: on a hosted hub, holding a permission. The edition's
+  `HubHandle::operator` now means "holds every permission a role can hold"; editions move to
+  `HubHandle::permitted`. Row-level security by permission on the measurement tables and plans
+  (the rest of R3) is not built. **R4:** the authz domain's typed endpoints (`authz_roles_get`,
+  `authz_role_make`, `authz_role_edit`, `authz_role_delete`, `authz_staff_get`, `authz_grant`,
+  `authz_revoke`; `tenancy_role_remove` and the console's staff list are gone into them); Cloud
+  Admin › Customers › Staff (each role with who gave it, since and until when, given for good or
+  until a day, taken away, one-time links) and › Roles (every role with its permissions in plain
+  words by area; a role of the service's own made, changed, deleted once nobody holds it); every
+  change on the home tenant's chain (`authz.granted`, `authz.revoked`, `authz.role_made`,
+  `authz.role_changed`, `authz.role_deleted`). Tested on Postgres (`authz::tests::screens`: a
+  custom role made, used, kept while held, changed, deleted; a grant until a time stopping in the
+  hub and in Postgres; no escalation; the staff member's own space kept) and in the UI's tests and
+  stories. Not yet looked at by the operator in the local loop.
+- R5 adds, on the `support:act-as` seam: a ticket id and a reason required to start; read-only
+  unless the customer allows more; a time box that ends by itself; the customer told and shown it
+  while it lasts; every step on both chains (the customer's and the home tenant's); and the
+  permission offered to a custom role only then.
 
 ## Non-goals here
 

@@ -2,7 +2,7 @@
 status: active
 area: ui
 kind: plan
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # The operator console, and the app's navigation
@@ -119,6 +119,9 @@ truly manage my signups my customers their instances grainular control for staff
 - **C6. Staff by permission:** roles are sets of permissions (`domain:action`), each person holds
   roles, elevation is for a time and audited; each staff member sees only the screens their
   permissions allow (platform-foundations R3, R4).
+  Built 2026-12-22 (branch `rbac-proven`, not pushed): Customers › Staff and › Roles; who may call
+  each endpoint is the reviewed matrix in `docs/roles-and-permissions.md`, proven over HTTP and in
+  Postgres; nobody gives a role past their own permissions (platform-foundations D9).
 
 ### The setup guide (Overview, after the claim)
 
@@ -187,8 +190,8 @@ Endpoints read from the console's `http.rs` files: `tenancy_console_get`, `tenan
 |---|---|---|---|---|---|---|---|
 | Sign-ups | yes | no detail | invite: no | admit: yes | decline: no | no | 77 |
 | Customers | yes | no detail page | (sign-up) | plan: yes | suspend: no | no | 51, 77 |
-| Staff | yes | no | role link: yes | permissions: no | no | role removed: yes | 76 |
-| Roles and permissions | no | no | no | no | no | no | 76 |
+| Staff | yes (`authz_staff_get`) | each role, who gave it, since, until | role link (Read-only, Admin); a role given for good or until a day (`authz_grant`) | the end of a grant (give it again) | a grant runs out by itself | role taken away (`authz_revoke`) | 76 |
+| Roles and permissions | yes (`authz_roles_get`) | each role's permissions in plain words, by area | a role of the service's own (`authz_role_make`) | name, words, permissions (`authz_role_edit`) | (a role nobody holds allows nothing) | once nobody holds it (`authz_role_delete`) | 76 |
 | Plans | yes | yes | in the catalog | yes | archive: no | no | 41 |
 | Providers | yes | yes | connect: yes | credentials: no (connect again) | use another: yes | disconnect: yes | 07 |
 | Sign-in methods | old `/admin` only | | | | | | 08 |
