@@ -38,6 +38,19 @@
   </div>
 </Story>
 
+<Story name="Words hidden in a table row" asChild>
+  <div class="stack">
+    <Checkbox label="Choose acme" words="hidden" />
+    <Checkbox label="Choose globex" words="hidden" checked />
+  </div>
+</Story>
+
+<Story name="Some of several chosen" asChild>
+  <div class="stack">
+    <Checkbox label="Choose every customer on this page" indeterminate hint="2 of 25 are chosen." />
+  </div>
+</Story>
+
 <style>
   .stack {
     display: grid;

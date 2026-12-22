@@ -141,6 +141,22 @@
     "popover": {
       "$value": "{scale.width.popover}",
       "$description": "The widest a tooltip or popover gets."
+    },
+    "chart-compact": {
+      "$value": "{scale.width.160}",
+      "$description": "How tall a compact chart's plot is: one of several charts side by side, or beside a figure."
+    },
+    "chart": {
+      "$value": "{scale.width.240}",
+      "$description": "How tall a chart's plot is: the usual chart in a card."
+    },
+    "chart-tall": {
+      "$value": "{scale.width.360}",
+      "$description": "How tall a tall chart's plot is: the one chart a screen is about."
+    },
+    "region": {
+      "$value": "{scale.width.region}",
+      "$description": "The tallest a region that scrolls inside the page gets (a long table whose header stays): most of the screen, never all of it."
     }
   },
   "weight": {
@@ -174,10 +190,22 @@
     "disabled": {
       "$value": "{scale.opacity.45}",
       "$description": "A control that cannot be used right now."
+    },
+    "area": {
+      "$value": "{scale.opacity.25}",
+      "$description": "How much a chart's filled area shows where areas overlap: the lines and grid behind it still show."
+    },
+    "area-stacked": {
+      "$value": "{scale.opacity.60}",
+      "$description": "How much a chart's filled area shows where areas are stacked and never overlap."
     }
   },
   "layer": {
     "$type": "number",
+    "sticky": {
+      "$value": "{scale.layer.1}",
+      "$description": "The stacking of what stays while the content under it scrolls: a table's header (z-index)."
+    },
     "overlay": {
       "$value": "{scale.layer.10}",
       "$description": "The stacking of a tooltip or popover over the content around it (z-index)."

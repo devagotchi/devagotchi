@@ -1,16 +1,17 @@
 <!-- Sparkline: the shape of a series over time in a small line and its area, drawn in as it appears; its words say what it is and where it ended. Its variants are in Sparkline.variants.ts. -->
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
-  import { meta, type SparklineTone } from "./Sparkline.variants.ts";
+  import { meta, type SparklineCaption, type SparklineTone } from "./Sparkline.variants.ts";
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
     values: number[];
     label: string;
     valueText: string;
     tone?: SparklineTone;
+    caption?: SparklineCaption;
   }
 
-  let { values, label, valueText, tone = meta.variants.tone.default, ...rest }: Props = $props();
+  let { values, label, valueText, tone = meta.variants.tone.default, caption = meta.variants.caption.default, ...rest }: Props = $props();
 
   // A 100 by 32 box; the line keeps a margin so its stroke is never cut at the edges.
   const points = $derived.by(() => {
@@ -23,7 +24,7 @@
   const area = $derived(points.length > 1 ? `${line} L100,32 L0,32 Z` : "");
 </script>
 
-<figure {...rest} class="sparkline" data-tone={tone}>
+<figure {...rest} class="sparkline" data-tone={tone} data-caption={caption}>
   <svg viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="{label}: {valueText}">
     {#if area}
       <path class="area" d={area} />
@@ -72,6 +73,16 @@
   .value {
     color: var(--cl-color-fg-default);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Its words stay its image's name; only the visible line under it goes, where the figure beside
+     it already says the same (a stat tile). */
+  .sparkline[data-caption="shown"] figcaption {
+    display: flex;
+  }
+
+  .sparkline[data-caption="hidden"] figcaption {
+    display: none;
   }
 
   .sparkline[data-tone="accent"] {

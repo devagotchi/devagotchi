@@ -39,6 +39,21 @@
     { key: "link", label: "Link state" },
   ];
 
+  const named: Column[] = [
+    { key: "name", label: "Machine", rowHeader: true, sort: "ascending" },
+    { key: "os", label: "System", sort: "none" },
+    { key: "sessions", label: "Sessions", align: "end", sort: "none" },
+    { key: "seen", label: "Last seen", card: "hidden" },
+  ];
+
+  const many: Machine[] = Array.from({ length: 40 }, (_, i) => ({
+    id: `m${i}`,
+    name: `build-box-${String(i + 1).padStart(2, "0")}`,
+    os: i % 3 === 0 ? "Windows 11 Pro" : i % 3 === 1 ? "Debian 12 arm64" : "macOS 16",
+    sessions: (i * 7) % 5,
+    seen: `2026-11-${String(28 - (i % 20)).padStart(2, "0")} 10:02`,
+  }));
+
   const value = (machine: Machine, key: string): string => {
     if (key === "broker") return "0.14.2";
     if (key === "link") return "Connected";
@@ -71,5 +86,19 @@
 <Story name="Wider than its container, scrolling inside" asChild>
   <div style:max-inline-size="40ch">
     <Table caption="Machines" columns={wide} rows={machines} rowKey={(m) => m.id} cell={machineCell} />
+  </div>
+</Story>
+
+<Story name="Row header sorted and chosen rows" asChild>
+  <Table caption="Machines" columns={named} rows={machines} rowKey={(m) => m.id} cell={machineCell} selected={(m) => m.id === "m2"} />
+</Story>
+
+<Story name="Header that stays over a long list" asChild>
+  <Table caption="Build machines" columns={named} rows={many} rowKey={(m) => m.id} cell={machineCell} sticky="sticky" density="compact" />
+</Story>
+
+<Story name="Rows as cards in a narrow container" asChild>
+  <div style:max-inline-size="40ch">
+    <Table caption="Machines" columns={named} rows={machines} rowKey={(m) => m.id} cell={machineCell} narrow="cards" selected={(m) => m.id === "m2"} />
   </div>
 </Story>

@@ -47,6 +47,15 @@
       },
       "$description": "A page heading."
     },
+    "figure": {
+      "$value": {
+        "fontFamily": "{font.display}",
+        "fontSize": "{step.4}",
+        "fontWeight": "{weight.bold}",
+        "lineHeight": "{leading.tight}"
+      },
+      "$description": "A large number on a dashboard: the figure of the one tile a screen is about."
+    },
     "code": {
       "$value": {
         "fontFamily": "{font.mono}",

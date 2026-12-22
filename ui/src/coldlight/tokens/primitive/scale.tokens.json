@@ -101,9 +101,21 @@
       "52": {
         "$value": "3.25rem"
       },
+      "160": {
+        "$value": "10rem"
+      },
+      "240": {
+        "$value": "15rem"
+      },
+      "360": {
+        "$value": "22.5rem"
+      },
       "$type": "dimension",
       "measure": {
         "$value": "65ch"
+      },
+      "region": {
+        "$value": "min(70dvh, 48rem)"
       },
       "dialog": {
         "$value": "34rem"
@@ -146,12 +158,21 @@
       }
     },
     "opacity": {
+      "25": {
+        "$value": 0.25
+      },
       "45": {
         "$value": 0.45
+      },
+      "60": {
+        "$value": 0.6
       },
       "$type": "number"
     },
     "layer": {
+      "1": {
+        "$value": 1
+      },
       "10": {
         "$value": 10
       },

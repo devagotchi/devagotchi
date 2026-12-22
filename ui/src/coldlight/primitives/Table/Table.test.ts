@@ -85,6 +85,39 @@ describe("Table", () => {
     expect(screen.getByRole("region").dataset.density).toBe("compact");
   });
 
+  it("makes a row header of a column, says how a column is sorted and draws its header's content", () => {
+    const header = createRawSnippet((column: () => Column) => ({ render: () => `<button>${column().label}</button>` }));
+    const sorted: Column[] = [
+      { key: "name", label: "Machine", rowHeader: true, sort: "ascending" },
+      { key: "sessions", label: "Sessions", align: "end", sort: "none" },
+    ];
+    render(MachineTable, { ...base, columns: sorted, header });
+    const table = screen.getByRole("table", { name: "Machines" });
+    expect(within(table).getByRole("columnheader", { name: "Machine" }).getAttribute("aria-sort")).toBe("ascending");
+    expect(within(table).getByRole("columnheader", { name: "Sessions" }).getAttribute("aria-sort")).toBe("none");
+    expect(within(table).getAllByRole("button").map((b) => b.textContent)).toEqual(["Machine", "Sessions"]);
+    const rowHeader = within(table).getByRole("rowheader", { name: "office-pc" });
+    expect(rowHeader.getAttribute("scope")).toBe("row");
+  });
+
+  it("draws chosen rows as chosen", () => {
+    render(MachineTable, { ...base, selected: (row: Machine) => row.id === "m2" });
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((tr) => tr.dataset.selected ?? "")).toEqual(["", "true"]);
+  });
+
+  it("keeps its header over a long list, and as cards keeps its table roles and gives each cell its label", () => {
+    render(MachineTable, { ...base, sticky: "sticky", narrow: "cards" });
+    expect(screen.getByRole("region").dataset.header).toBe("sticky");
+    const table = screen.getByRole("table", { name: "Machines" });
+    expect(table.getAttribute("role")).toBe("table");
+    expect(table.closest(".frame")?.getAttribute("data-narrow")).toBe("cards");
+    const first = within(table).getAllByRole("row")[1] as HTMLElement;
+    const labels = [...first.querySelectorAll(".cell-label")].map((label) => label.textContent);
+    expect(labels).toEqual(["Machine", "Sessions"]);
+    expect(first.querySelector(".cell-label")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("styles every variant it declares, and no other", () => {
     expectVariantsStyled(meta, source);
   });

@@ -17,15 +17,25 @@ export const meta = {
         danger: "Failures or refusals (coral).",
       },
     },
+    caption: {
+      description: "Whether its words show under the line. They always name the drawing to screen readers.",
+      default: "shown",
+      values: {
+        shown: "The label and where it ended, under the line: a sparkline on its own.",
+        hidden: "The line alone, where the figure and label beside it already say it (a StatTile).",
+      },
+    },
   },
   props: [
     { name: "values", type: "number[]", required: true, description: "The series, oldest first, from the API." },
     { name: "label", type: "string", required: true, description: "What the series is (Calls per hour)." },
     { name: "valueText", type: "string", required: true, description: "Where it ended, in words (42 in the last hour)." },
     { name: "tone", type: "'accent' | 'live' | 'pending' | 'danger'", description: "See the tone variants." },
+    { name: "caption", type: "'shown' | 'hidden'", description: "See the caption variants." },
   ],
-  a11y: "The drawing is one image named by its label and value text; the same words are visible under it, so nothing depends on the line's shape or colour.",
+  a11y: "The drawing is one image named by its label and value text; the same words are visible under it (or, with caption hidden, in the figure beside it), so nothing depends on the line's shape or colour.",
   example: '<Sparkline values={[3, 5, 4, 9, 12]} label="Calls per hour" valueText="12 in the last hour" />',
 } as const satisfies ComponentMeta;
 
 export type SparklineTone = keyof typeof meta.variants.tone.values;
+export type SparklineCaption = keyof typeof meta.variants.caption.values;

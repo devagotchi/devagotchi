@@ -8,7 +8,7 @@ Governs: `ui/src/coldlight/`, `ui/src/routes/(app)/AppNav.svelte`, `ui/src/route
 
 ## Live
 
-- [Components first: one shell, one component set, every screen built from them](components.md): plan, active, updated 2026-12-20
+- [Components first: one shell, one component set, every screen built from them](components.md): plan, active, updated 2026-12-21
 - [Launch, second wave: the research behind L14, L15 and L17](launch-ui-research.md): research, active, updated 2026-12-12
 - [Launch: the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay](launch-ui.md): plan, active, updated 2026-12-19
 - [The phone: the tailored mobile experience](mobile-experience.md): plan, active, updated 2026-12-19

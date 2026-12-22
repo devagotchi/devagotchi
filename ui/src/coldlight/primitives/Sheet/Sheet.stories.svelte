@@ -41,7 +41,47 @@
   </Sheet>
 </Story>
 
+<Story name="From the end edge" asChild>
+  <Sheet open side="end" title="acme" description="On Pro since 2026-11-02, paid monthly." closeLabel="Close">
+    <dl class="facts">
+      <div><dt>Plan</dt><dd>Pro</dd></div>
+      <div><dt>Signed up</dt><dd>2026-10-14, from a search</dd></div>
+      <div><dt>Machines</dt><dd>3, all online</dd></div>
+      <div><dt>Calls this month</dt><dd>12,480</dd></div>
+    </dl>
+    <Button tone="accent" emphasis="solid">Change plan</Button>
+  </Sheet>
+</Story>
+
+<Story name="From the end edge right to left" asChild>
+  <div dir="rtl" lang="ar">
+    <Sheet open side="end" title="أكمي" description="على الخطة الاحترافية منذ 2026-11-02." closeLabel="إغلاق">
+      <p>تظهر التفاصيل من الحافة اليسرى.</p>
+    </Sheet>
+  </div>
+</Story>
+
 <style>
+  .facts {
+    display: grid;
+    gap: var(--cl-space-xs);
+    margin: 0;
+  }
+
+  .facts div {
+    display: grid;
+    gap: var(--cl-space-3xs);
+  }
+
+  .facts dt {
+    color: var(--cl-color-fg-muted);
+    font: var(--cl-type-small);
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
   .rows {
     display: grid;
     gap: var(--cl-space-3xs);

@@ -126,8 +126,26 @@ describe("Sheet", () => {
     expect(onclose).not.toHaveBeenCalled();
   });
 
-  it("declares no variants, and its CSS selects none", () => {
-    expect(meta.variants).toEqual({});
+  it("comes from the foot unless told otherwise", () => {
+    render(Sheet, { ...base, open: true });
+    expect(screen.getByRole("dialog").dataset.side).toBe("bottom");
+  });
+
+  it("from the end edge is not dragged away, and still closes by its button and Escape", async () => {
+    const onclose = vi.fn();
+    render(Sheet, { ...base, open: true, side: "end", onclose });
+    const dialog = screen.getByRole("dialog", { name: base.title });
+    expect(dialog.dataset.side).toBe("end");
+    await drag(dialog, gesture.drag.distance + 40);
+    expect(dialog.hasAttribute("open")).toBe(true);
+    expect(onclose).not.toHaveBeenCalled();
+    await fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(dialog.hasAttribute("open")).toBe(false);
+    expect(onclose).toHaveBeenCalledTimes(1);
+  });
+
+  it("styles every variant it declares, and no other", () => {
+    expect(Object.keys(meta.variants)).toEqual(["side"]);
     expectVariantsStyled(meta, source);
   });
 });

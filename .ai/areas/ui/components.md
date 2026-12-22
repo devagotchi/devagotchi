@@ -2,7 +2,7 @@
 status: active
 area: ui
 kind: plan
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 # Components first: one shell, one component set, every screen built from them
@@ -86,9 +86,9 @@ for its behaviour, and Storybook's accessibility check.
 | Shell | UserMenu | AppShell, SideNav, BottomNav, TopBar, PageHeader, Breadcrumbs |
 | Inputs | Field, Select | TextField, PasswordField (length meter), Combobox, Checkbox, Switch, Radio, OTP field, form errors from Valibot |
 | Feedback | Notice, Pulse | Toast, Skeleton, EmptyState, Progress, Spinner |
-| Overlays | Dialog, Popover, Tooltip | AlertDialog, Sheet, DropdownMenu, CommandPalette |
-| Data | Table, List, Card, Badge, Meter, CountUp | DataTable (sort, filter, pages), StatTile, Avatar, KeyValue, ActivityFeed |
-| Charts | BarChart, Donut, Sparkline | Line and Area, all on LayerChart |
+| Overlays | Dialog, Popover, Tooltip, Sheet (from the foot, or from the end edge for one record's detail beside its list) | AlertDialog, DropdownMenu, CommandPalette |
+| Data | Table (row headers, sortable headers with `aria-sort`, a header that stays, rows as cards on a phone), List, Card, Badge, Meter, CountUp, DataTable (search, chips with counts, sort, pages, chosen rows and their actions, a row's detail, saved views as data), StatTile (figure, change read as good or bad, sparkline, link to its rows; loading, empty, failed) | Avatar, KeyValue, ActivityFeed |
+| Charts | BarChart, Donut, Sparkline; on LayerChart: TimeChart (the frame: legend, axes, tooltip, keyboard, the numbers as a table, loading and empty), LineChart, AreaChart (overlapping or stacked) | further charts over time as TimeChart marks, when a screen needs one |
 | Content | Code, Diff, Term, Visual | Markdown, CodeBlock (Shiki), Terminal (xterm.js), FilePreview, FolderTree |
 | Sign-in | (none) | SignInCard, PasskeyButton, ProviderButton, SessionList |
 | Assistant | (none) | AssistantDock (the always-present chat overlay, U16), its message list, composer and inline cards |
@@ -105,7 +105,7 @@ for its behaviour, and Storybook's accessibility check.
 | Apps, Asks, Activity | List, Switch, AlertDialog, ActivityFeed |
 | Security | SessionList, PasswordField, AlertDialog (sign-in-and-sessions S1 to S6) |
 | Hub settings (self-hosted owner) | forms on superforms, Switch, Toast |
-| Cloud Admin: overview, insights, customers, staff, plans, payments | StatTile, charts, DataTable, Sheet for a customer's detail |
+| Cloud Admin: overview, insights, customers, staff, plans, payments | StatTile, charts, DataTable, Sheet for a customer's detail (the parts built 2026-12-21; the screens next) |
 | Chat cards: file, folder, terminal, machines, usage, ask | FilePreview, FolderTree, Terminal, StatTile |
 | Every signed-in screen (commercial) | AssistantDock, docked at the right or as a phone's bottom sheet |
 | Build a web app (U19) | the assistant beside a LivePreview, the StageTracker, Checkpoints |
@@ -115,7 +115,7 @@ for its behaviour, and Storybook's accessibility check.
 | Id | Milestone | Acceptance | Status |
 |---|---|---|---|
 | C0 | **The look applied**: the shell with the assistant dock, sign-in, the chat cards and the components, in the operator's palette, light and dark, never white (U17) | the operator approves it | done: approved "for now" on 2026-12-15 after spring replaced ember ([ui/design](../../../ui/design/README.md), the [canvas](https://claude.ai/artifact/2U8CsyXCMiNHUnfLqcMNVG)) |
-| C1 | **Foundations**: the chosen tokens (the spring palette into ColdLight's ramps, with `action` for the main action beside `accent`; the hub's `tokens.json`; the MCP cards' `card.css`), Bits UI and the libraries in D2, and the components above with their stories | every component's stories render in both themes at both widths; the accessibility check passes | in progress: the tokens are done (2026-12-15; the build now refuses a white or black ground), the components next |
+| C1 | **Foundations**: the chosen tokens (the spring palette into ColdLight's ramps, with `action` for the main action beside `accent`; the hub's `tokens.json`; the MCP cards' `card.css`), Bits UI and the libraries in D2, and the components above with their stories | every component's stories render in both themes at both widths; the accessibility check passes | in progress: the tokens are done (2026-12-15; the build now refuses a white or black ground), the components next. 2026-12-21, the dashboard parts Cloud Admin's screens are built from: StatTile; TimeChart, LineChart and AreaChart on LayerChart 2.17 (MIT, its d3 parts ISC and BSD); DataTable on Table, which gained row headers, `aria-sort`, a header that stays and rows as cards; Sheet's end edge; Checkbox's hidden words and mixed state; Sparkline's hidden caption; tokens for chart heights, a scroll region, area fills, the sticky layer and a figure's type. Accessibility from the start: a chart's plot is one keyboard stop whose arrow keys step through its points, read out, with a sentence of summary and the numbers as a table; DataTable's sortable headers carry `aria-sort` and up and down move between rows; StatTile says its change in words. Each with stories for every state and right to left, tests and its catalog entry, every story seen at 390 and 1280 px, light and dark, and checked by axe as Storybook's a11y addon runs it |
 | C2 | **One shell**: AppShell everywhere; Cloud Admin and Hub settings as its sections; signed-out pages go to sign-in; the phone app (`/app`), approvals and notifications reachable from it with every feature they have | the three headers are one; every feature of `/app` and approvals works from the shell, and only then is its Rust page replaced | after C1; begun 2026-12-20: Notifications (`/notify`): turning a device on and off, a test approval, and the way to the phone app and approvals |
 | C3 | **Sign-in**: sign in, sign up, claim, welcome and Security in Svelte, passkeys on webauthn-rs and SimpleWebAuthn, Google on openidconnect; the Rust pages deleted | sign-in-and-sessions S1 to S5, shown working on Texas | after C2 |
 | C4 | **The app's screens**: Home, Machines, Apps, Asks, Activity | each shown at both widths and themes | after C2 |

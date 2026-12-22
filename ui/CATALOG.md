@@ -15,6 +15,46 @@ The same data, for tools and AIs, is in [catalog.json](catalog.json).
 
 ### Primitives
 
+#### AreaChart
+
+One or several series over time as filled areas, overlapping or stacked so their top is the total, on LayerChart: a time axis, a value axis from 0, a legend, a tooltip a pointer or the keyboard moves, and the same numbers as a table. [src/coldlight/primitives/AreaChart/](src/coldlight/primitives/AreaChart/)
+
+**Use:** How much over time, when the amount under the line matters: sign-ups per day stacked by where they came from (the top is every sign-up), revenue by plan by month, calls by AI app. Overlapping, two or three measures on one scale.
+
+**Instead:** The exact path of several measures that cross: use LineChart. Parts of one whole at one time: use Donut. A small trend beside a figure: use Sparkline or StatTile.
+
+```svelte
+<AreaChart label={t.sources.title} labelHidden layout="stack" series={t.sources.series} points={signUpsBySource} words={t.chart} />
+```
+
+**layout** (default `overlap`): How several areas share the plot.
+
+- `overlap`: Each from 0, lightly filled so the ones behind show through: measures compared on one scale.
+- `stack`: Each on top of the ones before it, more fully filled, so the top is their total: parts of a whole over time (sign-ups by where they came from).
+
+**size** (default `standard`): How tall its plot is (TimeChart's sizes).
+
+- `compact`: Short: several charts side by side, or one beside a figure.
+- `standard`: The usual chart in a card.
+- `tall`: The one chart a screen is about.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the chart shows (Sign-ups per day, by where they came from); it names the chart, its plot and its table. |
+| `labelHidden` | `boolean` | Hide the label from sight when a heading beside it already says it; screen readers still hear it. |
+| `series` (required) | `Array<{ key: string; label: string }>` | The areas, in order (the first at the foot when stacked): each takes the next chart colour, its line dashed from the fifth. |
+| `points` (required) | `Array<{ at: Date; values: Record<string, number \| null> }>` | One point per time, oldest first: each series' value there (its own value, not the total so far, when stacked). |
+| `words` (required) | `{ table: string; time: string; legend?: string; empty?: string; loading?: string }` | Its words, from the screen's content.ts (TimeChart's words). |
+| `summary` | `string` | What the chart says in one sentence, shown under its label and read with the plot by screen readers: its text alternative beside its table. Give every chart one. |
+| `formatTime` | `(at: Date) => string` | A time in words; the day and month in the person's language unless given. |
+| `formatTick` | `(at: Date) => string` | A time on the axis; formatTime unless given. |
+| `formatValue` | `(value: number) => string` | A value in words; the number in the person's language unless given. |
+| `state` | `'ready' \| 'loading' \| 'empty'` | TimeChart's states: loading keeps the plot's shape, empty says what fills it. |
+| `layout` | `'overlap' \| 'stack'` | See the layout variants. |
+| `size` | `'compact' \| 'standard' \| 'tall'` | See the size variants. |
+
+**Accessibility:** TimeChart's: a figure named by its label, a plot that is one keyboard stop where the arrow keys, Home and End step through the points (each shown in the tooltip and read out, each series by its own value, stacked or not), a legend of toggle buttons, and the numbers always one step away as a table. Areas differ by colour and order, their lines from the fifth by dash; nothing rests on colour alone.
+
 #### Badge
 
 A short label for the state of something: online, approved, waiting, failed. [src/coldlight/primitives/Badge/](src/coldlight/primitives/Badge/)
@@ -157,17 +197,24 @@ Chooses one thing, among others or on its own, before a form or a confirmation i
 <Checkbox label="Replace what app.example.com points at now" bind:checked={replace} hint="It moves app.example.com to this server." />
 ```
 
+**words** (default `shown`): Whether its words are seen beside the box. They always name it to screen readers.
+
+- `shown`: The box with its words beside it: a choice in a form or a confirmation.
+- `hidden`: The box alone, its words read only by screen readers: a row's box in a table, whose row says what it chooses (Choose acme). It keeps its 48 dp target.
+
 | Prop | Type | |
 |---|---|---|
 | `label` (required) | `string` | What ticking it chooses, in a few words; it names the checkbox to screen readers, and pressing the words ticks it too. |
 | `checked` | `boolean` | Whether it is ticked; bindable. Unticked unless given. |
+| `indeterminate` | `boolean` | Some of what it stands for are ticked and some are not, as a box that chooses every row when only some are chosen: it shows a dash and says mixed. Bindable; ticking it clears it. |
+| `words` | `'shown' \| 'hidden'` | See the words variants. |
 | `hint` | `string` | What ticking it means or causes, under the label; read with it by screen readers. |
 | `disabled` | `boolean` | It cannot change now. Say why in the hint. |
 | `name` | `string` | In a native form, the field it sends when ticked. |
 | `value` | `string` | In a native form, what it sends when ticked (on unless given). |
 | `onchange` | `(checked: boolean) => void` | Called with the new state each time it is ticked or unticked. |
 
-**Accessibility:** A native <input type=checkbox> inside its <label>: Space ticks it, Tab reaches it, and a screen reader says its words (aria-labelledby, so the hint is not part of its name) and whether it is ticked. The whole row, box and words, is the target, at least 48 dp high. Its hint is its description (aria-describedby). The tick is drawn by the browser in the action colour, so it follows light, dark, more contrast and forced colours; keyboard focus shows the page's focus ring.
+**Accessibility:** A native <input type=checkbox> inside its <label>: Space ticks it, Tab reaches it, and a screen reader says its words (seen or, with words hidden, unseen) (aria-labelledby, so the hint is not part of its name) and whether it is ticked, or mixed when indeterminate. The whole row, box and words, is the target, at least 48 dp high. Its hint is its description (aria-describedby). The tick is drawn by the browser in the action colour, so it follows light, dark, more contrast and forced colours; keyboard focus shows the page's focus ring.
 
 #### Code
 
@@ -222,6 +269,48 @@ A number that counts up to its value when it appears, and to each new value afte
 | `size` | `'inline' \| 'figure' \| 'hero'` | See the size variants. |
 
 **Accessibility:** Plain text: a screen reader reads the number when it reaches it, after the count (0.7s). Under reduced motion it shows the value at once.
+
+#### DataTable
+
+A list of records a person works through: search it, narrow it with chips, sort it by any column, page through it, choose rows to act on together, open one in its detail, and keep the view as data. [src/coldlight/primitives/DataTable/](src/coldlight/primitives/DataTable/)
+
+**Use:** Any list staff or a customer manages and comes back to: customers, sign-ups, invoices, machines, staff, audit lines. Columns are data: what each holds, how it reads, how it sorts and how it is drawn. On a phone its rows become cards. Open a row's detail in a Sheet beside the list (onopen).
+
+**Instead:** A short table read once, with nothing to sort or search: use Table. A handful of records each read on its own: use List or Card. A series over time: use LineChart.
+
+```svelte
+<DataTable caption={t.caption} {columns} rows={customers} rowKey={(c) => c.tenant} words={t.table} {chips} bind:view selectable selectLabel={(c) => t.choose(c.tenant)} onopen={(c) => (open = c)} />
+```
+
+**state** (default `ready`): Whether its rows are here yet.
+
+- `ready`: The rows, as its view shows them; with none at all, its empty state teaches what fills it (ui.md U22 Q15).
+- `loading`: Still being read: its header and the shape of its rows, quietly shimmering, and busy to screen readers (ui.md U22 Q3).
+
+| Prop | Type | |
+|---|---|---|
+| `caption` (required) | `string` | What the list holds (Customers); it names the table and its region. |
+| `columns` (required) | `DataColumn<T>[]` | Each column as data: key, label, value (what it holds, which sorts and is searched), text (how the value reads, when it is not the value in words), sort (false, or how two rows compare), render (a snippet that draws the cell), align, primary (the column that names the row: its row header, the card's title and the button that opens it), card (field, bare or hidden on a card) and search (false to leave it out of the search). |
+| `rows` (required) | `T[]` | Every record, from the API. |
+| `rowKey` (required) | `(row: T) => string` | A stable, unique key for a record, such as its id; chosen rows are kept by it. |
+| `words` (required) | `DataTableWords` | Every word it says, from the screen's content.ts: the search's label and hint, the chips' group, clearing, no match, the results and page lines, previous and next, choosing all, how many are chosen, the views' label and saving one. |
+| `chips` | `Array<{ key: string; label: string; group?: string; test: (row: T) => boolean }>` | Filters a person turns on and off, each with the count it would keep. Chips of one group widen each other (Free or Pro); groups narrow each other (Pro and waiting). |
+| `view` | `{ query: string; chips: string[]; sort: { key: string; direction: 'ascending' \| 'descending' } \| null }` | What it shows: the search, the chips on and the sort. Bindable: the caller keeps it (in the address, in the person's preferences) and gives it back. |
+| `views` | `Array<{ id: string; label: string; view: DataTableView }>` | Views saved by name, kept by the caller as plain data; choosing one shows it. |
+| `onsave` | `(view: DataTableView) => void` | Offers to save the view shown when it is none of the saved ones; the caller names it and keeps it. |
+| `pageSize` | `number` | Rows on a page; 25 unless given, 0 for every row on one page. |
+| `page` | `number` | The page shown, from 1. Bindable; it goes back to 1 when the view changes. |
+| `selectable` | `boolean` | Each row has a box to choose it, and the header a box that chooses every row on the page. |
+| `selected` | `string[]` | The keys of the chosen rows. Bindable; they stay chosen across pages and searches. |
+| `selectLabel` | `(row: T) => string` | A row's box's name, saying what it chooses (Choose acme). Needed with selectable. |
+| `bulk` | `Snippet<[string[]]>` | What can be done with the chosen rows, given their keys: Buttons shown over the list while any are chosen (ui.md U22 Q12). |
+| `onopen` | `(row: T) => void` | Opens a row's detail: the primary column's words become the button that does it. Open a Sheet with it. |
+| `empty` | `Snippet` | Shown when there are no rows at all: what the list is, why it is empty and the one action that fills it. |
+| `state` | `'ready' \| 'loading'` | See the state variants. |
+| `density` | `'comfortable' \| 'compact'` | How much room each row has, as Table's density. |
+| `sticky` | `'static' \| 'sticky'` | Whether the header stays while a long page of rows scrolls under it, as Table's header; sticky unless given. |
+
+**Accessibility:** A native table (Table) whose sortable column headers are buttons and carry aria-sort; the primary column is the row header, its words the button that opens the row. The search is a labelled search field, each chip a toggle button (aria-pressed) that says how many rows it keeps, and a polite status says how many rows are shown after each change. Up and down move the keyboard from a control in one row to the same control in the next or previous row (Tab still goes through every control), and the row the keyboard is in is lit as well as its control's focus ring. A row's box is named by selectLabel; the header's box chooses the page's rows and says mixed when only some are chosen. The page controls are a navigation landmark with Previous and Next buttons and the page in words. Every control is reachable by Tab and at least 48 dp. While loading the region is aria-busy. On a phone the rows are cards that keep their table roles.
 
 #### Dialog
 
@@ -413,6 +502,40 @@ A small line drawing beside words: one of Lucide's icons, drawn in the colour of
 | `label` | `string` | What it means, when nothing beside it says so: it is then announced as an image. Without it, it is hidden from screen readers. |
 
 **Accessibility:** Hidden from screen readers (aria-hidden) when it sits beside words that say the same; with a label it is an image with that name. Its strokes are the text colour, so they keep the text's contrast.
+
+#### LineChart
+
+One or several series over time as lines, on LayerChart: a time axis, a value axis from 0, a legend, a tooltip a pointer or the keyboard moves, and the same numbers as a table. [src/coldlight/primitives/LineChart/](src/coldlight/primitives/LineChart/)
+
+**Use:** How measures moved over days, weeks or months, when the exact path matters: sign-ups and visits per day, calls and failures per hour, revenue by month. Several lines compare measures on one scale. The API gives the points, oldest first.
+
+**Instead:** Parts that add up to a total over time (sign-ups by where they came from): use AreaChart with stack. A small trend beside a figure: use Sparkline or StatTile. A few amounts side by side: use BarChart.
+
+```svelte
+<LineChart label={t.daily.title} labelHidden series={[{ key: "visitors", label: t.visitors }, { key: "made", label: t.made }]} points={daily} words={t.chart} />
+```
+
+**size** (default `standard`): How tall its plot is (TimeChart's sizes).
+
+- `compact`: Short: several charts side by side, or one beside a figure.
+- `standard`: The usual chart in a card.
+- `tall`: The one chart a screen is about.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the chart shows (Sign-ups and visits per day); it names the chart, its plot and its table. |
+| `labelHidden` | `boolean` | Hide the label from sight when a heading beside it already says it; screen readers still hear it. |
+| `series` (required) | `Array<{ key: string; label: string }>` | The lines, in order: each takes the next chart colour (spring, mint, lime, coral), dashed from the fifth. |
+| `points` (required) | `Array<{ at: Date; values: Record<string, number \| null> }>` | One point per time, oldest first: each line's value there, or null where it was not measured (a gap). |
+| `words` (required) | `{ table: string; time: string; legend?: string; empty?: string; loading?: string }` | Its words, from the screen's content.ts (TimeChart's words). |
+| `summary` | `string` | What the chart says in one sentence, shown under its label and read with the plot by screen readers: its text alternative beside its table. Give every chart one. |
+| `formatTime` | `(at: Date) => string` | A time in words; the day and month in the person's language unless given. |
+| `formatTick` | `(at: Date) => string` | A time on the axis; formatTime unless given. |
+| `formatValue` | `(value: number) => string` | A value in words; the number in the person's language unless given. |
+| `state` | `'ready' \| 'loading' \| 'empty'` | TimeChart's states: loading keeps the plot's shape, empty says what fills it. |
+| `size` | `'compact' \| 'standard' \| 'tall'` | See the size variants. |
+
+**Accessibility:** TimeChart's: a figure named by its label, a plot that is one keyboard stop where the arrow keys, Home and End step through the points (each shown in the tooltip and read out), a legend of toggle buttons, and the numbers always one step away as a table. Lines differ by colour and, from the fifth, by dash; nothing rests on colour alone.
 
 #### List
 
@@ -613,15 +736,20 @@ A labelled choice of one value from a known list, on the platform's own picker. 
 
 #### Sheet
 
-A modal panel that rises from the foot of the screen, with a handle to drag it away. [src/coldlight/primitives/Sheet/](src/coldlight/primitives/Sheet/)
+A modal panel that rises from the foot of the screen, with a handle to drag it away, or slides in from its end edge beside what it is about. [src/coldlight/primitives/Sheet/](src/coldlight/primitives/Sheet/)
 
-**Use:** On a phone, a short list to choose from or a small task that belongs to the screen it opens over: going somewhere (the Go-to sheet), the assistant, the actions for one row. It stays within the thumb's reach.
+**Use:** On a phone, a short list to choose from or a small task that belongs to the screen it opens over: going somewhere (the Go-to sheet), the assistant, the actions for one row. It stays within the thumb's reach. From the end edge (side end): one record's detail beside the list it was opened from, such as a customer's beside the list of customers.
 
 **Instead:** A question that must be answered before going on, on any screen: use Dialog. A few links beside the button that opens them: use Popover. Long or multi-step work: give it its own page.
 
 ```svelte
 <Sheet bind:open title="Go to" closeLabel="Close"><PlaceList /></Sheet>
 ```
+
+**side** (default `bottom`): Which edge of the screen it comes from.
+
+- `bottom`: Rises from the foot, with a handle to drag it down: a phone's choices and small tasks, within the thumb's reach.
+- `end`: Slides in from the end edge (the right, or the left right to left), the screen's full height and a column wide, the whole width of a phone: one record's detail beside its list. Nothing is dragged; its button, Escape and a tap outside close it.
 
 | Prop | Type | |
 |---|---|---|
@@ -630,9 +758,10 @@ A modal panel that rises from the foot of the screen, with a handle to drag it a
 | `description` | `string` | One sentence under the title that says what the sheet is for; it becomes the accessible description. |
 | `children` (required) | `Snippet` | What it holds: a list, a search and its results, a short form. |
 | `closeLabel` (required) | `string` | The accessible name of the close button (Close). |
+| `side` | `'bottom' \| 'end'` | See the side variants. |
 | `onclose` | `() => void` | Called when the person closes it: Escape, the close button, a tap outside it, or a drag down. |
 
-**Accessibility:** A native <dialog> opened with showModal(): it sits in the top layer, keeps focus inside, and Escape closes it; focus goes to the sheet itself, so a phone's keyboard does not rise for a field in it, and returns to what opened it when it closes. It is named by its title (aria-labelledby) and described by its description. Dragging is never the only way: the close button (48 dp), Escape and a tap outside close it too (WCAG 2.5.1). It rises on the settle spring and goes down the same way; under reduced motion it appears and goes without moving.
+**Accessibility:** A native <dialog> opened with showModal(): it sits in the top layer, keeps focus inside, and Escape closes it; focus goes to the sheet itself, so a phone's keyboard does not rise for a field in it, and returns to what opened it when it closes. It is named by its title (aria-labelledby) and described by its description. Dragging is never the only way: the close button (48 dp), Escape and a tap outside close it too (WCAG 2.5.1); at the end edge it is not dragged at all. It comes and goes on the settle spring, from the edge it belongs to (the left one right to left); under reduced motion it appears and goes without moving.
 
 #### Sparkline
 
@@ -653,14 +782,67 @@ The shape of a series over time, in a small line and its area, with words for wh
 - `pending`: Something waiting or new (lime).
 - `danger`: Failures or refusals (coral).
 
+**caption** (default `shown`): Whether its words show under the line. They always name the drawing to screen readers.
+
+- `shown`: The label and where it ended, under the line: a sparkline on its own.
+- `hidden`: The line alone, where the figure and label beside it already say it (a StatTile).
+
 | Prop | Type | |
 |---|---|---|
 | `values` (required) | `number[]` | The series, oldest first, from the API. |
 | `label` (required) | `string` | What the series is (Calls per hour). |
 | `valueText` (required) | `string` | Where it ended, in words (42 in the last hour). |
 | `tone` | `'accent' \| 'live' \| 'pending' \| 'danger'` | See the tone variants. |
+| `caption` | `'shown' \| 'hidden'` | See the caption variants. |
 
-**Accessibility:** The drawing is one image named by its label and value text; the same words are visible under it, so nothing depends on the line's shape or colour.
+**Accessibility:** The drawing is one image named by its label and value text; the same words are visible under it (or, with caption hidden, in the figure beside it), so nothing depends on the line's shape or colour.
+
+#### StatTile
+
+One figure a dashboard is watched for: its label, the figure, how it changed against the period before, its shape over time, and the way to the rows behind it. [src/coldlight/primitives/StatTile/](src/coldlight/primitives/StatTile/)
+
+**Use:** A dashboard's headline numbers, from the API: sign-ups this week, customers on a paid plan, revenue this month, calls today, failures. Every figure links to the rows behind it (ui.md U21), so give it href and linkLabel. Several stand side by side in a grid of their own.
+
+**Instead:** A figure inside a sentence: use CountUp inline. A share of a whole: use Meter. A series whose exact values matter: use LineChart or a Table. A state in a word (online, waiting): use Badge.
+
+```svelte
+<StatTile label="Sign-ups this week" value={42} change={{ direction: "up", text: "Up 12% on the week before" }} spark={{ values: daily, label: "Sign-ups per day", valueText: "9 today" }} href="/customers" linkLabel="See every sign-up" />
+```
+
+**size** (default `standard`): How large the figure stands.
+
+- `compact`: A row of many small figures: a customer's usage in their detail, a strip under a chart.
+- `standard`: The usual dashboard figure, four or so to a row.
+- `hero`: The one figure a screen is about: larger, with its sparkline beside it on a wide tile.
+
+**state** (default `ready`): Whether there is a figure to show.
+
+- `ready`: The figure, its change and its sparkline.
+- `loading`: Still being read: the tile's own shape, quietly shimmering, so nothing moves when the figure arrives (ui.md U22 Q3).
+- `empty`: Nothing to count yet: the message says what fills it (No sign-ups yet).
+- `error`: It could not be read: the message says what happened, and the action offers to try again.
+
+**reading** (default `neutral`): How its change reads, from the change's direction and upIs: it is not chosen. Its words say it too; colour is never the only sign.
+
+- `good`: Moved the way that is wanted (sign-ups up, failures down): in the success colour.
+- `bad`: Moved the way that is not wanted (failures up, revenue down): in the danger colour.
+- `neutral`: Flat, or a measure that is neither good nor bad when it moves: in the plain text colour.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the figure is, as a noun (Sign-ups this week); it names the tile to screen readers. |
+| `value` | `string \| number` | The figure. A number counts up to it as it appears (a count); a string is shown as written (money, a share, a time), formatted by the caller. |
+| `change` | `{ direction: 'up' \| 'down' \| 'flat'; text: string }` | How it moved against the period before, from the API: the direction draws the arrow and its colour, the text says it in full words (Up 12% on the 7 days before). |
+| `upIs` | `'good' \| 'bad' \| 'neutral'` | Whether up is the way that is wanted (sign-ups) or not (failures, costs), or neither. Good unless given. |
+| `spark` | `{ values: number[]; label: string; valueText: string; tone?: SparklineTone }` | Its shape over time, oldest first: drawn as a Sparkline whose words name it to screen readers. |
+| `href` | `string` | Where the rows behind the figure are; the whole tile then opens it. |
+| `linkLabel` | `string` | The link's words, saying where it goes (See every sign-up); needed with href. |
+| `state` | `'ready' \| 'loading' \| 'empty' \| 'error'` | See the state variants. |
+| `message` | `string` | What the tile says in place of its figure while loading (read to screen readers), when empty or when it failed. |
+| `action` | `Snippet` | A control under the figure or message, such as a Button to try again after an error. |
+| `size` | `'compact' \| 'standard' \| 'hero'` | See the size variants. |
+
+**Accessibility:** A group named by its label (role=group, aria-labelledby), read in order: the label, the figure, the change in words, the link. The change's arrow and the sparkline's drawing are pictures; the words carry the meaning, so nothing rests on colour or shape. With href, the link covers the whole tile, so the tile is one target, at least 48 dp, with the page's focus ring around the tile; an action stays its own target above it. While loading the group is aria-busy and its message is read in place of the figure; the shimmer is still under reduced motion. The arrows turn with the writing direction.
 
 #### Switch
 
@@ -695,9 +877,9 @@ Turns one thing on or off. [src/coldlight/primitives/Switch/](src/coldlight/prim
 
 A semantic data table: rows of the same kind of record, compared column by column. [src/coldlight/primitives/Table/](src/coldlight/primitives/Table/)
 
-**Use:** Records a person scans and compares: machines, tokens, grants, audit lines. On a narrow screen it scrolls sideways inside itself.
+**Use:** Records a person scans and compares: machines, tokens, grants, audit lines. On a narrow screen it scrolls sideways inside itself, or its rows become cards.
 
-**Instead:** A handful of records each read on its own: use List or Card. Laying out a page: use grid, never a table.
+**Instead:** Records a person sorts, filters, pages through, chooses or opens: use DataTable, which is built on it. A handful of records each read on its own: use List or Card. Laying out a page: use grid, never a table.
 
 ```svelte
 <Table caption={t.machines} {columns} rows={machines} rowKey={(m) => m.id}>{#snippet cell(m, key)}{m[key]}{/snippet}</Table>
@@ -708,18 +890,32 @@ A semantic data table: rows of the same kind of record, compared column by colum
 - `comfortable`: Room to read: the default for most tables.
 - `compact`: More rows on the screen: long logs and audit trails that are scanned rather than read.
 
+**header** (default `static`): Whether the column headers stay while the rows scroll (the sticky prop).
+
+- `static`: The headers scroll away with the rows: a short table on the page.
+- `sticky`: The rows scroll inside the table, never taller than most of the screen, under headers that stay: a long list.
+
+**narrow** (default `scroll`): What it does in a container too narrow for its columns.
+
+- `scroll`: It scrolls sideways inside itself: a few rows compared column by column.
+- `cards`: Under 60 characters wide each row becomes a card: its row header as the title, then each cell with its column's label (a phone); what can be pressed in the header (sorting, choosing) stays as a bar above them.
+
 | Prop | Type | |
 |---|---|---|
 | `caption` (required) | `string` | What the table holds. It names the table and its scrolling region. |
 | `captionHidden` | `boolean` | Hide the caption visually when a heading beside the table already says the same; screen readers still hear it. |
-| `columns` (required) | `Array<{ key: string; label: string; align?: 'start' \| 'end' }>` | The columns, in order. Numbers align to the end. |
+| `columns` (required) | `Array<{ key: string; label: string; align?: 'start' \| 'end'; rowHeader?: boolean; sort?: 'ascending' \| 'descending' \| 'none'; card?: 'field' \| 'bare' \| 'hidden' }>` | The columns, in order. Numbers align to the end. rowHeader makes its cells the row's header (the card's title on a narrow screen); sort, on a column that can be sorted, says how it is sorted now; card says how a cell shows on a card: with its label (field), alone (bare: a box, the actions) or not at all (hidden). |
 | `rows` (required) | `T[]` | The records, one per row. |
 | `rowKey` (required) | `(row: T) => string` | A stable, unique key for a record, such as its id. |
 | `cell` (required) | `Snippet<[T, string]>` | Renders one cell, given the record and the column key. |
+| `header` | `Snippet<[Column]>` | Renders one column header's content (a button that sorts by it); the column's label unless given. |
+| `selected` | `(row: T) => boolean` | Which records are chosen: their rows are drawn in the accent's quiet ground. Say it in words too (a ticked box). |
 | `empty` | `Snippet` | The empty state, shown in one full-width row when there are no records: what is missing and what to do. |
 | `density` | `'comfortable' \| 'compact'` | See the density variants. |
+| `sticky` | `'static' \| 'sticky'` | See the header variants. |
+| `narrow` | `'scroll' \| 'cards'` | See the narrow variants. |
 
-**Accessibility:** A native <table> with a <caption> and column headers (th scope=col). It sits in a region named by the caption that can be focused (tabindex=0), so a keyboard can scroll a table wider than the screen.
+**Accessibility:** A native <table> with a <caption> and column headers (th scope=col). It sits in a region named by the caption that can be focused (tabindex=0), so a keyboard can scroll a table wider than the screen. A row header is th scope=row; a sorted column's header carries aria-sort. As cards the rows keep their table roles (role=table, row, cell, set again because some browsers drop them when a table is not laid out as one), the header row becomes a bar of what can be pressed in it (sort by a column, choose every row) and the rest of it stays for screen readers unseen, and each card's labels are hidden from them, since the headers already name each cell.
 
 #### Tabs
 
@@ -741,6 +937,48 @@ A row of tabs that shows one of several panels of the same thing at a time. [src
 | `panel` (required) | `Snippet<[string]>` | Renders the panel of the chosen tab, given its id. |
 
 **Accessibility:** The WAI-ARIA tabs pattern with automatic activation: one tab is in the Tab order (roving tabindex); ArrowLeft and ArrowRight move to the previous and next tab and choose it, Home and End the first and last; disabled tabs are skipped. The chosen tab has aria-selected and aria-controls its panel; the panel is labelled by its tab. Each tab is at least 48 dp tall. The row scrolls sideways inside itself on a narrow screen.
+
+#### TimeChart
+
+The frame every chart over time stands in, on LayerChart: its name, a legend that hides and shows each series, the time axis and the value axis, a plot a pointer or a keyboard steps through with a tooltip, the same numbers as a table, and its loading and empty states. What is drawn in it is given as marks. [src/coldlight/primitives/TimeChart/](src/coldlight/primitives/TimeChart/)
+
+**Use:** Through LineChart and AreaChart, which draw lines and areas in it. Reach for it itself only to make another chart over time (bars per day, a band around a line): give it marks, a snippet of LayerChart's marks, and everything else comes with it.
+
+**Instead:** Any chart that LineChart or AreaChart already is. A few amounts side by side: use BarChart. Parts of one whole: use Donut. A small trend beside a figure: use Sparkline or StatTile.
+
+```svelte
+<TimeChart label="Visitors per day" series={[{ key: "visitors", label: "Visitors" }]} {points} words={t.chart}>{#snippet marks({ series })}{#each series as s (s.key)}<Spline seriesKey={s.key} />{/each}{/snippet}</TimeChart>
+```
+
+**size** (default `standard`): How tall its plot is.
+
+- `compact`: Short: several charts side by side, or one beside a figure.
+- `standard`: The usual chart in a card.
+- `tall`: The one chart a screen is about.
+
+**state** (default `ready`): Whether there is a series to draw.
+
+- `ready`: The plot, its legend and its table.
+- `loading`: Still being read: the plot's shape, quietly shimmering, and busy to screen readers.
+- `empty`: No points yet (or none given): its message says what fills it, where the plot would be.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the chart shows (Sign-ups per day); it names the chart, its plot and its table. |
+| `labelHidden` | `boolean` | Hide the label from sight when a heading beside the chart already says it (a Card's title); screen readers still hear it. |
+| `series` (required) | `Array<{ key: string; label: string }>` | What is measured, in order: each takes the next chart colour (spring, mint, lime, coral), and from the fifth a dashed line. |
+| `points` (required) | `Array<{ at: Date; values: Record<string, number \| null> }>` | One point per time, oldest first, from the API: each series' value at it, or null where it was not measured. |
+| `marks` (required) | `Snippet<[{ series: Array<{ key: string; label: string; index: number }> }]>` | What is drawn for the series shown: LayerChart's marks (Spline, Area, Points, …), each with its seriesKey and the frame's class for its look (cl-line, cl-area, cl-point; data-dash on a line from the fifth series). LineChart and AreaChart give their own. |
+| `words` (required) | `{ table: string; time: string; legend?: string; empty?: string; loading?: string }` | Its words: the line that opens its table (Show the numbers), the table's time column (Day), the legend's name, and what it says when empty or loading. |
+| `summary` | `string` | What the chart says in one sentence (Sign-ups rose from 3 to 16 a day), shown under its label and read with the plot by screen readers. Give every chart one: it is the chart's text alternative beside its table (WCAG 1.1.1). |
+| `formatTime` | `(at: Date) => string` | A time in words, in the tooltip, the table and what is read out; the day and month in the person's language unless given. |
+| `formatTick` | `(at: Date) => string` | A time on the axis, shorter if need be; formatTime unless given. |
+| `formatValue` | `(value: number) => string` | A value in words (1,240; $4,210; 3.2 s); the number in the person's language unless given. |
+| `stack` | `boolean` | Each series is drawn on top of the ones before it, so the top is their total (AreaChart's stack). |
+| `state` | `'ready' \| 'loading' \| 'empty'` | See the state variants; empty when there are no points. |
+| `size` | `'compact' \| 'standard' \| 'tall'` | See the size variants. |
+
+**Accessibility:** A figure named by its label, its summary a sentence under it. Its drawing is hidden from screen readers; the plot is one stop for the keyboard (a group named by the label and described by the summary), with the page's focus ring: the arrow keys step from point to point (the way time runs on the screen, so right to left too), Home and End go to the first and the last, Escape leaves, and each point is shown in the tooltip and read out politely (its time, then each series and its value). A pointer does the same. With several series the legend is a list of toggle buttons (aria-pressed) that hide and show each, never the last one shown. The same numbers are always one step away in a table (a Disclosure), so nothing rests on the lines' colours or shapes; the series also differ by dash from the fifth. Colours are chart roles only; nothing moves under reduced motion.
 
 #### Timeline
 
@@ -1094,12 +1332,19 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-size-measure)` | The widest a column of running text gets. | `65ch` | same |
 | `var(--cl-size-dialog)` | The width of a dialog on a wide screen. | `34rem` | same |
 | `var(--cl-size-popover)` | The widest a tooltip or popover gets. | `20rem` | same |
+| `var(--cl-size-chart-compact)` | How tall a compact chart's plot is: one of several charts side by side, or beside a figure. | `10rem` | same |
+| `var(--cl-size-chart)` | How tall a chart's plot is: the usual chart in a card. | `15rem` | same |
+| `var(--cl-size-chart-tall)` | How tall a tall chart's plot is: the one chart a screen is about. | `22.5rem` | same |
+| `var(--cl-size-region)` | The tallest a region that scrolls inside the page gets (a long table whose header stays): most of the screen, never all of it. | `min(70dvh, 48rem)` | same |
 | `var(--cl-weight-regular)` | Body text. | `400` | same |
 | `var(--cl-weight-medium)` | Labels, buttons and table headers. | `550` | same |
 | `var(--cl-weight-bold)` | Headings. | `650` | same |
 | `var(--cl-leading-tight)` | Headings and controls. | `1.2` | same |
 | `var(--cl-leading-normal)` | Running text. | `1.5` | same |
 | `var(--cl-opacity-disabled)` | A control that cannot be used right now. | `0.45` | same |
+| `var(--cl-opacity-area)` | How much a chart's filled area shows where areas overlap: the lines and grid behind it still show. | `0.25` | same |
+| `var(--cl-opacity-area-stacked)` | How much a chart's filled area shows where areas are stacked and never overlap. | `0.6` | same |
+| `var(--cl-layer-sticky)` | The stacking of what stays while the content under it scrolls: a table's header (z-index). | `1` | same |
 | `var(--cl-layer-overlay)` | The stacking of a tooltip or popover over the content around it (z-index). | `10` | same |
 | `var(--cl-duration-fast)` | A hover or press. Reduced motion sets every duration to 0ms. | `120ms` | same |
 | `var(--cl-duration-follow)` | How long one layer of a control waits after the one before it answers: the label lights, then the icon (ui.md U18). 0ms under reduced motion. | `40ms` | same |
@@ -1180,6 +1425,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 | `var(--cl-type-small)` | Hints, captions, badges. | `400 clamp(0.8333rem, 0.8061rem + 0.1212vw, 0.9rem)/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif` | same |
 | `var(--cl-type-title)` | The title of a card or dialog. | `650 clamp(1.2rem, 1.116rem + 0.375vw, 1.406rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
 | `var(--cl-type-heading)` | A page heading. | `650 clamp(1.728rem, 1.536rem + 0.8532vw, 2.197rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
+| `var(--cl-type-figure)` | A large number on a dashboard: the figure of the one tile a screen is about. | `650 clamp(2.074rem, 1.798rem + 1.224vw, 2.747rem)/1.2 'DIN Alternate', Bahnschrift, DIN, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` | same |
 | `var(--cl-type-code)` | Code, paths, commands, IDs and diffs. | `400 clamp(0.8333rem, 0.8061rem + 0.1212vw, 0.9rem)/1.5 ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace` | same |
 
 ## Tokens: component variants

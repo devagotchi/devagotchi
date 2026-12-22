@@ -17,3 +17,7 @@
     <Sparkline values={[2, 4, 3, 6, 5, 9, 7, 11 + index]} label={tone} valueText="{11 + index} in the last hour" {tone} />
   {/each}
 </Story>
+
+<Story name="Caption hidden beside a figure" asChild>
+  <Sparkline values={[2, 4, 3, 6, 5, 9, 7, 12]} label="Sign-ups per day" valueText="12 today" caption="hidden" />
+</Story>

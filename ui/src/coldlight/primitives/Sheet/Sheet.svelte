@@ -1,4 +1,4 @@
-<!-- Sheet: a modal panel that rises from the foot of the screen, the native <dialog> opened with showModal() (the browser keeps focus inside it, as for Dialog). Its top (the handle and the title) can be dragged down: past the threshold in motion/gestures.ts it closes, short of it it springs back. Escape, the close button and a tap outside it close it too. It rises and goes down on the settle spring (motion/springs.ts); under reduced motion it appears and goes without moving. What it is for is in Sheet.variants.ts. -->
+<!-- Sheet: a modal panel that rises from the foot of the screen, or slides in from its end edge (side), the native <dialog> opened with showModal() (the browser keeps focus inside it, as for Dialog). At the foot, its top (the handle and the title) can be dragged down: past the threshold in motion/gestures.ts it closes, short of it it springs back. Escape, the close button and a tap outside it close it too. It comes and goes on the settle spring (motion/springs.ts); under reduced motion it appears and goes without moving. What it is for is in Sheet.variants.ts. -->
 <script lang="ts">
   import { animate } from "motion";
   import type { Snippet } from "svelte";
@@ -7,6 +7,7 @@
   import { dismisses } from "../../motion/gestures.ts";
   import { reducedMotion, springs } from "../../motion/springs.ts";
   import Button from "../Button/Button.svelte";
+  import { meta, type SheetSide } from "./Sheet.variants.ts";
 
   interface Props extends Omit<HTMLDialogAttributes, "children" | "title" | "open" | "onclose"> {
     open?: boolean;
@@ -15,9 +16,10 @@
     children: Snippet;
     closeLabel: string;
     onclose?: () => void;
+    side?: SheetSide;
   }
 
-  let { open = $bindable(false), title, description, children, closeLabel, onclose, ...rest }: Props = $props();
+  let { open = $bindable(false), title, description, children, closeLabel, onclose, side = meta.variants.side.default, ...rest }: Props = $props();
 
   const id = $props.id();
   const titleId = `${id}-title`;
@@ -37,6 +39,13 @@
     else if (!open && sheet.open) sink(sheet);
   });
 
+  /** Where it comes from and goes to: below the foot, or past the end edge (the left, right to left). */
+  function away(element: HTMLDialogElement): { x: number } | { y: number } {
+    const box = element.getBoundingClientRect();
+    if (side === "bottom") return { y: box.height };
+    return { x: getComputedStyle(element).direction === "rtl" ? -box.width : box.width };
+  }
+
   function rise(element: HTMLDialogElement) {
     moves += 1;
     moving?.stop();
@@ -46,7 +55,8 @@
     // The sheet itself takes focus, not its first field: on a phone that would raise the keyboard.
     element.focus();
     if (reducedMotion()) return;
-    moving = animate(element, { y: [element.getBoundingClientRect().height, 0] }, springs.settle);
+    const from = away(element);
+    moving = animate(element, "x" in from ? { x: [from.x, 0] } : { y: [from.y, 0] }, springs.settle);
   }
 
   function sink(element: HTMLDialogElement) {
@@ -56,7 +66,8 @@
       element.close();
       return;
     }
-    const going = animate(element, { y: [pulled, element.getBoundingClientRect().height] }, springs.settle);
+    const to = away(element);
+    const going = animate(element, "x" in to ? { x: [0, to.x] } : { y: [pulled, to.y] }, springs.settle);
     moving = going;
     void going.then(() => {
       if (mine === moves) element.close();
@@ -108,7 +119,8 @@
   const drag: Attachment<HTMLElement> = (handle) => {
     let start: { y: number; at: number; pointer: number } | undefined;
     const down = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0 || !sheet) return;
+      // Only a sheet at the foot is dragged away; one at the end edge closes by its button, Escape or a tap outside.
+      if (side !== "bottom" || !event.isPrimary || event.button !== 0 || !sheet) return;
       // A press on the close button is the button's.
       if (event.target instanceof Element && event.target.closest("button")) return;
       start = { y: event.clientY, at: event.timeStamp, pointer: event.pointerId };
@@ -148,6 +160,7 @@
   {...rest}
   bind:this={sheet}
   class="sheet"
+  data-side={side}
   tabindex="-1"
   aria-labelledby={titleId}
   aria-describedby={description ? descriptionId : undefined}
@@ -177,24 +190,42 @@
 </dialog>
 
 <style>
-  /* At the foot of the screen: the whole width of a phone, a column on a wider screen, at most most
-     of the screen's height. A modal <dialog> is fixed in the top layer, so its sizes are shares of
-     the screen. */
+  /* A modal <dialog> is fixed in the top layer, so its sizes are shares of the screen. */
   .sheet {
-    inset-block: auto 0;
-    inline-size: min(100%, var(--cl-size-dialog));
     max-inline-size: 100%;
-    max-block-size: 90%;
-    margin: auto auto 0;
     padding: 0;
     overflow: visible;
     border: var(--cl-line-thin) solid var(--cl-color-border-default);
-    border-block-end: none;
-    border-start-start-radius: var(--cl-radius-xl);
-    border-start-end-radius: var(--cl-radius-xl);
     background: var(--cl-color-bg-surface);
     color: var(--cl-color-fg-default);
     box-shadow: var(--cl-elevation-overlay);
+  }
+
+  /* At the foot of the screen: the whole width of a phone, a column on a wider screen, at most most
+     of the screen's height. */
+  .sheet[data-side="bottom"] {
+    inset-block: auto 0;
+    inline-size: min(100%, var(--cl-size-dialog));
+    max-block-size: 90%;
+    margin: auto auto 0;
+    border-block-end: none;
+    border-start-start-radius: var(--cl-radius-xl);
+    border-start-end-radius: var(--cl-radius-xl);
+  }
+
+  /* At the end edge: the whole height of the screen, a column wide (the whole width of a phone),
+     beside what it is about. */
+  .sheet[data-side="end"] {
+    inset-block: 0;
+    inset-inline: auto 0;
+    inline-size: min(100%, var(--cl-size-dialog));
+    block-size: 100%;
+    max-block-size: 100%;
+    margin: 0;
+    margin-inline-start: auto;
+    border-inline-end: none;
+    border-start-start-radius: var(--cl-radius-xl);
+    border-end-start-radius: var(--cl-radius-xl);
   }
 
   /* Only an open sheet is laid out: a closed <dialog> keeps the browser's display: none. */
@@ -207,15 +238,24 @@
     background: var(--cl-color-bg-overlay);
   }
 
-  /* Its surface goes on below the screen's foot, so the settle spring's last little bounce never
-     shows a gap under it. */
+  /* Its surface goes on past the screen's edge, so the settle spring's last little bounce never
+     shows a gap beside it. */
   .sheet::after {
     position: absolute;
+    background: var(--cl-color-bg-surface);
+    content: "";
+  }
+
+  .sheet[data-side="bottom"]::after {
     inset-inline: 0;
     inset-block-start: 100%;
     block-size: var(--cl-space-xl);
-    background: var(--cl-color-bg-surface);
-    content: "";
+  }
+
+  .sheet[data-side="end"]::after {
+    inset-block: 0;
+    inset-inline-start: 100%;
+    inline-size: var(--cl-space-xl);
   }
 
   .panel {
@@ -244,6 +284,17 @@
     margin-block-start: var(--cl-space-2xs);
     border-radius: var(--cl-radius-pill);
     background: var(--cl-color-fg-muted);
+  }
+
+  /* At the end edge nothing is dragged, so there is no handle to see. */
+  .sheet[data-side="end"] .grip {
+    display: none;
+  }
+
+  .sheet[data-side="end"] .top {
+    padding-block-start: var(--cl-space-xs);
+    touch-action: auto;
+    cursor: auto;
   }
 
   .head {

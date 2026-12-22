@@ -1,0 +1,63 @@
+/* LayerChart's own parts (components D2), drawn from ColdLight's tokens inside a TimeChart. LayerChart
+   sets each part's colours with custom properties on its elements and keeps its styles in cascade
+   layers, so these plain rules, under the frame's own class, win without overriding anything else.
+   They are global CSS because the elements are LayerChart's, not a Svelte component's; nothing here
+   reaches outside a .cl-time-chart.
+
+   The marks a chart draws in the frame take their look from a class:
+     .cl-line       a series' line (LineChart, the line on top of an area, a custom mark);
+     .cl-area       a series' filled area, as full as --area-opacity (AreaChart's layout sets it);
+     .cl-point      a dot at each point;
+   and data-dash on a line draws it dashed (from the fifth series). */
+
+/* The axes: their words small and muted, with the surface behind them as a halo; the grid and the
+   rule in the edge colour. */
+.cl-time-chart .lc-axis-tick-label {
+  --fill-color: var(--cl-color-fg-muted);
+
+  font: var(--cl-type-small);
+  font-variant-numeric: tabular-nums;
+  stroke: var(--cl-color-bg-surface);
+}
+
+.cl-time-chart .lc-axis-rule,
+.cl-time-chart .lc-axis-tick {
+  --stroke-color: var(--cl-color-fg-muted);
+}
+
+.cl-time-chart .lc-axis-grid {
+  --stroke-color: var(--cl-color-border-default);
+}
+
+/* The highlight that follows the pointer or the keyboard: a line at the time, and each series' point
+   ringed in the surface. */
+.cl-time-chart .lc-highlight-line {
+  --stroke-color: var(--cl-color-fg-muted);
+}
+
+.cl-time-chart .lc-highlight-point {
+  --stroke-color: var(--cl-color-bg-surface);
+
+  filter: none;
+}
+
+.cl-time-chart .cl-line {
+  fill: none;
+  stroke-width: var(--cl-line-thick);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cl-time-chart .cl-line[data-dash] {
+  stroke-dasharray: var(--cl-space-2xs) var(--cl-space-3xs);
+}
+
+.cl-time-chart .cl-area {
+  fill-opacity: var(--area-opacity, var(--cl-opacity-area));
+  stroke: none;
+}
+
+.cl-time-chart .cl-point {
+  stroke: var(--cl-color-bg-surface);
+  stroke-width: var(--cl-line-thick);
+}

@@ -53,8 +53,23 @@ describe("Checkbox", () => {
     expect(box.value).toBe("app.example.com");
   });
 
-  it("declares no variants, and its CSS selects none", () => {
-    expect(meta.variants).toEqual({});
+  it("can keep its words for screen readers alone, still its name", () => {
+    render(Checkbox, { label: "Choose acme", words: "hidden" });
+    const box = screen.getByRole("checkbox", { name: "Choose acme" });
+    expect(box.closest("label")?.dataset.words).toBe("hidden");
+  });
+
+  it("says mixed when only some of what it stands for are ticked, and ticking clears it", async () => {
+    render(Checkbox, { label: "Choose every row", indeterminate: true });
+    const box = screen.getByRole("checkbox", { name: "Choose every row" }) as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    await userEvent.setup().click(box);
+    expect(box.indeterminate).toBe(false);
+    expect(box.checked).toBe(true);
+  });
+
+  it("styles every variant it declares, and no other", () => {
+    expect(Object.keys(meta.variants)).toEqual(["words"]);
     expectVariantsStyled(meta, source);
   });
 });
