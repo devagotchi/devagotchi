@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { tenancyAdmit, tenancyConsoleGet, tenancyPlanSet, tenancyRoleLinkMake, tenancyRoleRemove } from "../../../../../api/generated/tenancy.ts";
+import { tenancyAdmit, tenancyConsoleGet, tenancyPlanSet } from "../../../../../api/generated/tenancy.ts";
 import { content } from "../../content.ts";
 import { asStaff, comped, console, empty, notPermitted, notFound, waiting } from "../../fixtures.ts";
 import { sections } from "../../../sections.ts";
@@ -116,9 +116,9 @@ describe("CustomersView", () => {
   });
 
   it("has words for every refusal the console's endpoints declare, and a place in the navigation", () => {
-    for (const endpoint of [tenancyConsoleGet, tenancyAdmit, tenancyPlanSet, tenancyRoleLinkMake, tenancyRoleRemove]) {
+    for (const endpoint of [tenancyConsoleGet, tenancyAdmit, tenancyPlanSet]) {
       for (const code of endpoint.refusals) expect(content.refusals[code], code).toBeTruthy();
     }
-    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "staff"]);
+    expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts", "staff", "roles"]);
   });
 });

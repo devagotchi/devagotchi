@@ -27,9 +27,11 @@ export type Permission =
   | "insights:read"
   | "audit:read"
   | "support:access"
+  | "support:act-as"
   | "settings:manage";
 
-/** Every permission, as an operator holds them (the owner, or an account holding Admin). */
+/** Every permission, as the owner holds them (Admin holds all but `support:act-as`, which waits for
+ * support acting as a customer). */
 export const everyPermission: Permission[] = [
   "service:read",
   "service:manage",
@@ -46,6 +48,7 @@ export const everyPermission: Permission[] = [
   "insights:read",
   "audit:read",
   "support:access",
+  "support:act-as",
   "settings:manage",
 ];
 

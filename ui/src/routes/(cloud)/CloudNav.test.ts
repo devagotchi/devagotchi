@@ -17,6 +17,7 @@ describe("CloudNav", () => {
     expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.href)).toEqual([
       "/cloud/customers/accounts",
       "/cloud/customers/staff",
+      "/cloud/customers/roles",
     ]);
     // Settings starts with its own pages (Service, Providers, DNS records, Domains, Updates); a page the engine
     // serves names its own address.
@@ -73,6 +74,8 @@ describe("CloudNav", () => {
   it("says whether a page opens for a session; a path that is no page is the engine's to answer", () => {
     const support = { staff: true, permissions: ["service:read", "customers:read", "staff:read"] as Permission[] };
     expect(opens(sections, "/cloud/customers/staff", support)).toBe(true);
+    expect(opens(sections, "/cloud/customers/roles", support)).toBe(true);
+    expect(opens(sections, "/cloud/customers/roles", staff(["service:read", "customers:read"]))).toBe(false);
     expect(opens(sections, "/cloud/signups/waiting", support)).toBe(true);
     expect(opens(sections, "/cloud/revenue/plans", support)).toBe(false);
     expect(opens(sections, "/cloud/settings/providers", support)).toBe(false);

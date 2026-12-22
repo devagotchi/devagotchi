@@ -1,6 +1,6 @@
 // The answers the operator console's stories and tests show, typed against the generated
 // tenancy types: a change to the Rust shape stops these from compiling. They are shaped as
-// `engine/hub/src/tenancy/console/http.rs` writes them, with made-up customers and staff.
+// `engine/hub/src/tenancy/console/http.rs` writes them, with made-up customers.
 
 import { ApiError } from "../../../api/call.ts";
 import type { DnsAnswer, DnsRecord } from "../../../api/generated/dns.ts";
@@ -9,9 +9,7 @@ import type {
   CustomerRow,
   PlanChoice,
   PlansAnswer,
-  RoleLinkMade,
   ServiceAnswer,
-  StaffRow,
   UsageAnswer,
   UsageTotals,
 } from "../../../api/generated/tenancy.ts";
@@ -56,30 +54,11 @@ export const comped: CustomerRow = {
   hosts: ["sam.hub.example.org"],
 };
 
-const me: StaffRow = {
-  account: "dg_jesse",
-  name: "Jesse",
-  role: "operator",
-  granted_by: "server",
-  granted_at: 1796900000,
-  you: true,
-};
-
-const helper: StaffRow = {
-  account: "dg_avery",
-  name: "Avery",
-  role: "staff",
-  granted_by: "Jesse",
-  granted_at: 1796950000,
-  you: false,
-};
-
-/** The operator's console: one customer waiting, one comped, two staff. */
+/** The operator's console: one customer waiting, one comped. */
 export const console: ConsoleAnswer = {
   can_change: true,
   sign_up: "early_access",
   customers: [waiting, comped],
-  staff: [me, helper],
   plans,
 };
 
@@ -88,10 +67,6 @@ export const asStaff: ConsoleAnswer = {
   ...console,
   can_change: false,
   customers: [waiting, { ...comped, note: undefined }],
-  staff: [
-    { ...me, you: false },
-    { ...helper, you: true },
-  ],
 };
 
 /** A hub nobody has joined yet, run by its operator alone. */
@@ -99,15 +74,7 @@ export const empty: ConsoleAnswer = {
   can_change: true,
   sign_up: "open",
   customers: [],
-  staff: [],
   plans,
-};
-
-/** A staff link, as the engine answers it, shown once. */
-export const staffLink: RoleLinkMade = {
-  link: "https://hub.example.org/account/role#dgl_0123456789abcdefghijklmnopqrstuvwxyzABCDE",
-  role: "staff",
-  minutes: 15,
 };
 
 /** Signed out or not on the staff: the engine answers as for an unknown page. */

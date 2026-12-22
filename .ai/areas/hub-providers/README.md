@@ -12,7 +12,7 @@ conformance suite, the steps shown as they happen, the checklist for the next on
 
 ## Live
 
-- [Platform foundations: one provider registry, full RBAC on Postgres, true telemetry](platform-foundations.md): plan, active, updated 2026-12-21
+- [Platform foundations: one provider registry, full RBAC on Postgres, true telemetry](platform-foundations.md): plan, active, updated 2026-12-22
 
 ## Decisions
 

@@ -1,8 +1,8 @@
 // Every word Cloud Admin's console pages (/cloud/overview/service, /cloud/overview/setup,
-// /cloud/signups/waiting, /cloud/customers/accounts, /cloud/customers/staff, /cloud/revenue/plans) show
-// (ui.md U8). The customers, their plans, the staff and the links are the engine's (`tenancy_console_get`,
-// `tenancy_admit`, `tenancy_plan_set`, `tenancy_role_link_make`, `tenancy_role_remove`); these
-// are the words around them. `refusals` is checked against the codes those endpoints declare.
+// /cloud/signups/waiting, /cloud/customers/accounts, /cloud/revenue/plans) show (ui.md U8). The
+// customers and their plans are the engine's (`tenancy_console_get`, `tenancy_admit`,
+// `tenancy_plan_set`); these are the words around them. `refusals` is checked against the codes
+// those endpoints declare. Customers › Staff and Roles keep their own words, beside them.
 
 const when = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
@@ -133,7 +133,7 @@ export const content = {
     ready: "Ready",
     notSet: "Not set up",
     team: "Team",
-    teamTip: "Operators run the service and change it; staff see everything and change nothing.",
+    teamTip: "Each person's roles say what they see and change: Customers › Staff and Roles.",
     teamCount: (operators: number, staff: number) => `${operators} operator${operators === 1 ? "" : "s"}, ${staff} staff`,
   },
   overview: {
@@ -240,38 +240,6 @@ export const content = {
     saving: "Saving…",
     cancel: "Cancel",
     close: "Close",
-  },
-  staff: {
-    title: "Staff",
-    summary: "Who helps you run the service.",
-    help: [
-      "Operators run the service and change it; staff see everything and change nothing.",
-      "To add someone, make a link and send it to them. It works once, for a few minutes: they open it signed in to their own account, and the role is theirs. They keep their own space.",
-    ],
-    caption: "Everyone who helps run this hub",
-    count: (n: number) => (n === 1 ? "1 person" : `${n} people`),
-    columns: { who: "Account", role: "Role", by: "Given by", since: "Since", actions: "Actions" },
-    roles: { operator: "Operator", staff: "Staff" } as Record<string, string>,
-    you: "you",
-    server: "the server",
-    remove: "Take away",
-    removeLabel: (name: string, role: string) => `Take away the ${role} role from ${name}`,
-    removing: "Taking away…",
-    empty: {
-      title: "Nobody holds a role yet",
-      body: "Make a link below and send it to the person who should help you.",
-    },
-  },
-  invite: {
-    title: "Add someone",
-    description: "Make a one-time link and send it to them.",
-    staff: "Make a staff link",
-    operator: "Make an operator link",
-    making: "Making…",
-    made: (role: string, minutes: number) => `A ${role} link. It works once, for ${minutes} minutes.`,
-    copy: "Copy",
-    copied: "Copied",
-    copyFailed: "Copy it by hand; the text is selected",
   },
   /** What each refusal the console's endpoints declare says, and its button. */
   refusals: {
