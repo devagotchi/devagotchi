@@ -28,7 +28,9 @@ export type Permission =
   | "audit:read"
   | "support:access"
   | "support:act-as"
-  | "settings:manage";
+  | "settings:manage"
+  | "content:read"
+  | "content:manage";
 
 /** Every permission, as the owner holds them (Admin holds all but `support:act-as`, which waits for
  * support acting as a customer). */
@@ -50,6 +52,8 @@ export const everyPermission: Permission[] = [
   "support:access",
   "support:act-as",
   "settings:manage",
+  "content:read",
+  "content:manage",
 ];
 
 export interface SectionMeta {

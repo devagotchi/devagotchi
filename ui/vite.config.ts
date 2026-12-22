@@ -14,7 +14,7 @@ const HUB_PATHS =
   "^/(api|app|admin|orgs|assets|auth|oauth|machines|operator|go|approvals|push|account|passkey|join|v2|user|oidc|" +
   "login|healthz|add|\\.well-known|token|terms|sw\\.js|support|sitemap\\.xml|signed-out|signals|robots\\.txt|" +
   "privacy|owner|offers|mcp|manifest\\.webmanifest|llms\\.txt|llms-full\\.txt|link|invite|ingest|docs|dist|device|" +
-  "claim|billing|authorize|add\\.ps1)(/|\\?|$)|^/$";
+  "claim|billing|authorize|add\\.ps1|blog|guides|videos|changelog|help|tags|feed\\.xml)(/|\\?|$)|^/$";
 // Pages under those segments that are this app's own when opened (the hub posts their forms).
 const APP_PAGES = /^\/(machines\/add|account\/move-guest|oauth\/authorize)(\?|$)/;
 // The product's hosts in development (scripts/dev.sh): the site's domain, the app on `app.` under it.

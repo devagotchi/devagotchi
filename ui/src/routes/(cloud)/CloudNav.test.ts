@@ -9,8 +9,15 @@ const staff = (permissions: Permission[]) => ({ staff: true, permissions });
 
 describe("CloudNav", () => {
   it("builds the sections from every section folder's meta.ts, in order, each with its pages", () => {
-    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "settings"]);
-    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Customers", "Revenue", "Activity", "Settings"]);
+    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "content", "settings"]);
+    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Customers", "Revenue", "Activity", "Content", "Settings"]);
+    // Content: the site's posts, guides, help and videos, each kind's tab its own address.
+    expect(sections.find((section) => section.folder === "content")?.pages.map((page) => page.href)).toEqual([
+      "/cloud/content/posts",
+      "/cloud/content/guides",
+      "/cloud/content/help",
+      "/cloud/content/videos",
+    ]);
     expect(sections[0]?.href).toBe("/cloud/overview/service");
     expect(sections[0]?.pages.map((page) => page.href)).toEqual(["/cloud/overview/service", "/cloud/overview/setup"]);
     expect(sections.find((section) => section.folder === "signups")?.pages.map((page) => page.href)).toEqual(["/cloud/signups/waiting"]);

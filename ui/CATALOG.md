@@ -448,7 +448,7 @@ A labelled text input, or a labelled text area when it takes more than one line.
 | `hint` | `string` | How to fill it in: the format, a limit, an example. Read out after the label. |
 | `error` | `string` | Why the value is refused and how to fix it, from the API's refusal. When set, the field is marked invalid and the message is read out. |
 | `multiline` | `boolean` | A text area for more than one line, instead of a single-line input. |
-| `type` | `'text' \| 'email' \| 'password' \| 'url' \| 'search' \| 'number'` | The kind of text, which picks the phone keyboard. Ignored when multiline. |
+| `type` | `'text' \| 'email' \| 'password' \| 'url' \| 'search' \| 'number' \| 'datetime-local'` | The kind of text, which picks the phone keyboard (or, for a date and time, the browser's own picker). Ignored when multiline. |
 | `width` | `'fill' \| 'fit'` | See the width variants. |
 | `required` | `boolean` | The form cannot be sent without it. |
 | `disabled` | `boolean` | It cannot be changed now. Say why in the hint. |
@@ -1204,6 +1204,37 @@ A person's whole setup as a live map: them, their AI apps, the hub and their mac
 | `height` | `'compact' \| 'tall'` | See the height variants. |
 
 **Accessibility:** A figure named by its label, with its summary as visible words; the map itself is a picture of those words. Nothing on it takes focus or moves, so the keyboard passes by.
+
+#### MarkdownEditor
+
+A Markdown text and how it will look: Write and Preview as two tabs, the preview drawn by whoever owns the Markdown (the engine), never by the browser. [src/coldlight/patterns/MarkdownEditor/](src/coldlight/patterns/MarkdownEditor/)
+
+**Use:** A long text a person writes in Markdown and publishes: a post's body, a guide, a help article, release notes. Give it the HTML the engine draws for the text (ask for it with onpreview when Preview is chosen).
+
+**Instead:** A short plain field (a title, a description): use Field. A text the browser must draw itself from Markdown: draw nothing, ask the engine (ui.md U2).
+
+```svelte
+<MarkdownEditor label={t.body} bind:value={item.body} html={preview?.html} words={t.editor} busy={previewing} onpreview={preview} />
+```
+
+**height** (default `regular`): How much of the text shows before it scrolls.
+
+- `regular`: About fifteen lines: a help article, a post.
+- `tall`: About thirty lines: a long guide.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the text is (Text); the text area's name. |
+| `value` | `string` | The Markdown. Bindable. |
+| `hint` | `string` | What may be written, under the label (headings, lists, code, the site's pictures). |
+| `error` | `string` | What is wrong with it, under the text area, in the engine's words. |
+| `html` | `string` | The preview: HTML the engine drew and escaped for this text. Shown as given; nothing in it may run. |
+| `words` (required) | `MarkdownEditorWords` | Its tabs' names (Write, Preview), the tabs' row name, what the preview says while it is drawn and when there is nothing to show. |
+| `busy` | `boolean` | The preview is being drawn: the panel says so and is busy to screen readers. |
+| `onpreview` | `(value: string) => void` | Called when Preview is chosen, with the text: ask the engine to draw it, then give the HTML back. |
+| `height` | `'regular' \| 'tall'` | See the height variants. |
+
+**Accessibility:** Its tabs are the WAI-ARIA tabs pattern (Tabs): Arrow keys move between Write and Preview. The text area is labelled, its hint and error described by it (Field). The preview is a labelled region, aria-busy while it is drawn, and a polite status says when it is ready. The text is kept while previewing.
 
 #### PageShell
 

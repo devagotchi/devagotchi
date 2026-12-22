@@ -22,7 +22,7 @@ export const meta = {
     { name: "hint", type: "string", description: "How to fill it in: the format, a limit, an example. Read out after the label." },
     { name: "error", type: "string", description: "Why the value is refused and how to fix it, from the API's refusal. When set, the field is marked invalid and the message is read out." },
     { name: "multiline", type: "boolean", description: "A text area for more than one line, instead of a single-line input." },
-    { name: "type", type: "'text' | 'email' | 'password' | 'url' | 'search' | 'number'", description: "The kind of text, which picks the phone keyboard. Ignored when multiline." },
+    { name: "type", type: "'text' | 'email' | 'password' | 'url' | 'search' | 'number' | 'datetime-local'", description: "The kind of text, which picks the phone keyboard (or, for a date and time, the browser's own picker). Ignored when multiline." },
     { name: "width", type: "'fill' | 'fit'", description: "See the width variants." },
     { name: "required", type: "boolean", description: "The form cannot be sent without it." },
     { name: "disabled", type: "boolean", description: "It cannot be changed now. Say why in the hint." },
@@ -34,4 +34,4 @@ export const meta = {
 } as const satisfies ComponentMeta;
 
 export type FieldWidth = keyof typeof meta.variants.width.values;
-export type FieldType = "text" | "email" | "password" | "url" | "search" | "number";
+export type FieldType = "text" | "email" | "password" | "url" | "search" | "number" | "datetime-local";
