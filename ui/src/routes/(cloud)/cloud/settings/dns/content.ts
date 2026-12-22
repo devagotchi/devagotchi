@@ -3,7 +3,7 @@
 // provider connected in Settings › Providers); these are the words around them. `refusals` is
 // checked against the codes the two DNS endpoints declare.
 
-import type { DnsAction, DnsChange, DnsRecord, DnsState } from "../../../../../api/generated/dns.ts";
+import type { DnsAction, DnsChange, DnsRecord, DnsState, DnsStepKind } from "../../../../../api/generated/dns.ts";
 
 /** A record as a person checks it against the provider's own dashboard: its type, its content, and
  * whether the provider's proxy answers in its place. */
@@ -83,7 +83,7 @@ export const dns = {
     none: "None connected",
     domain: "Domain",
     /** The provider's word for its zone's state; another word is shown as it is. */
-    zoneStates: { active: "Active", pending: "Waiting for its nameservers" } as Record<string, string>,
+    zoneStates: { active: "Active", pending: "Waiting for its nameservers", listed: "In the account" } as Record<string, string>,
     pending: (provider: string) =>
       `The domain's nameservers do not point at ${provider} yet, so ${provider} keeps these records but does not answer for them. Set the nameservers ${provider} gives you where the domain was bought; the change can take up to a day to be seen.`,
     address: "This server's address",
@@ -127,6 +127,22 @@ export const dns = {
     changedLabel: "Changes made",
     left: (n: number) => plural(n, "1 address was left as it was", `${n} addresses were left as they were`),
     leftLabel: "Addresses left as they were",
+  },
+
+  /** The fix's steps, as the hub says each one while it works; these are the words around them. */
+  steps: {
+    running: "Fixing, step by step",
+    done: "What the fix did, step by step",
+    label: "Each step of the fix",
+    working: "Working on the next step…",
+    kinds: {
+      zone: "Finding the domain",
+      read: "Reading an address",
+      change: "Change",
+      audit: "Recorded",
+      left: "Left as it was",
+      check: "Reading again",
+    } satisfies Record<DnsStepKind, string>,
   },
 
   stale: {

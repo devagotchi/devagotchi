@@ -1,10 +1,11 @@
 // Cloud Admin › Settings › DNS: its states (reading, refused, or shown with a fix or a check
-// running, a fix's result, a fix refused, and a re-read that failed), what the answer says in one
+// running, the fix's steps as they come, a fix's result, a fix refused, and a re-read that
+// failed), what the answer says in one
 // line, which hosts a fix touches and what a confirmation sends, and reading again whenever the
 // page is seen again (the person may have changed a record at the provider meanwhile).
 
 import type { ApiError } from "../../../../../api/call.ts";
-import type { DnsAnswer, DnsFix, DnsFixed, DnsHost, DnsReading } from "../../../../../api/generated/dns.ts";
+import type { DnsAnswer, DnsFix, DnsFixed, DnsHost, DnsReading, DnsStep } from "../../../../../api/generated/dns.ts";
 
 export type DnsScreenState =
   | { kind: "loading" }
@@ -22,6 +23,8 @@ export type DnsScreenState =
       error?: ApiError;
       /** Reading again failed: what is shown is the last answer, as of `at`. */
       stale?: ApiError;
+      /** Each step of the fix running, as the hub takes it, or of the last fix. */
+      steps?: DnsStep[];
     };
 
 /** What the answer says, in the one line at the top. */

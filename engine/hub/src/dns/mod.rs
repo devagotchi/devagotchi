@@ -11,7 +11,8 @@
 //!
 //! These are the operator's names, set with the operator's provider. A customer's own domain on
 //! their own provider (POA&M 97) is theirs, through the connections gateway, tenant-scoped; it is
-//! to reuse `zone`'s adapters with the customer's credentials, never this domain's provider.
+//! to reuse `zone`'s adapters and `act` with the customer's credentials and chain, never this
+//! domain's provider.
 //!
 //! # Owns
 //!
@@ -22,11 +23,15 @@
 //! # Serves
 //!
 //! - `/api/v1/dns` and `/api/v1/dns/fix` (`http::ENDPOINTS`), for Cloud Admin › Settings › DNS:
-//!   read with `service:read`, set with `service:manage`.
+//!   read with `service:read`, set with `service:manage`; a fix asked for `text/event-stream`
+//!   streams each of its steps as it is taken.
 //! - `devagotchi hub dns status` and `devagotchi hub dns fix` (`cli`): the same on the server,
 //!   what an installer runs before the owner claims the hub.
-//! - `zone`: the seam to a DNS provider's API (platform-foundations D2), one adapter per provider
-//!   (Cloudflare today), given the provider's catalog entry and its credentials alone.
+//! - `zone`: the seam to a DNS provider's API (platform-foundations D2), the kind's one trait
+//!   with an adapter for every DNS entry in the catalog, given the provider's catalog entry and
+//!   its credentials alone (`.ai/patterns/integration.md`).
+//! - `act`: an act on a zone whoever's names they are (find, judge, apply), each step said as
+//!   it happens and each change in the caller's ledger.
 //!
 //! # Settings
 //!
@@ -40,8 +45,9 @@
 //! `crate::providers` (the DNS account in use, opened); `crate::config` (the hosts);
 //! `crate::authz` and the Cloud Admin helpers (`tenancy::console::http`, `tenancy::web::roles`) for
 //! who may read and set; `crate::identity::accounts` for the audit chain; `devagotchi-providers`
-//! (the catalog entry an adapter reads).
+//! (the catalog entry an adapter reads); `crate::providers::vendor` (every call to a provider).
 
+pub mod act;
 pub mod cli;
 pub mod http;
 pub mod model;

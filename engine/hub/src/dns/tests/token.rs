@@ -35,7 +35,7 @@ async fn the_token_is_in_no_answer_refusal_audit_line_event_or_printout() {
     seen.push(String::from_utf8(printed).unwrap());
 
     // Cloudflare stops taking it: the refusal sends the operator to Providers, without it.
-    world.cloudflare.take_only("a-token-made-later");
+    world.vendor.take_only("a-token-made-later");
     let (_, answer) = get(&world, Some(&cookie)).await;
     assert_eq!(answer["reading"], "refused", "{answer}");
     seen.push(answer.to_string());

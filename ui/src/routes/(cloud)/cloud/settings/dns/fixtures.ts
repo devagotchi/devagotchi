@@ -5,7 +5,7 @@
 // `dns::plan::judge` and `dns::service::summary` word them; the fixes are those its fix tests make
 // (`tests/fix.rs`). The other readings carry the hub's messages for each (`dns::service::read`).
 
-import type { DnsAnswer, DnsChange, DnsFixed, DnsHost, DnsProviderInUse, DnsRecord } from "../../../../../api/generated/dns.ts";
+import type { DnsAnswer, DnsChange, DnsFixed, DnsHost, DnsProviderInUse, DnsRecord, DnsStep } from "../../../../../api/generated/dns.ts";
 
 /** The browser's clock when each fixture was read: 2026-12-21 15:00 UTC. */
 export const NOW = 1_797_865_200;
@@ -255,6 +255,40 @@ export const noNames: DnsAnswer = notRead(
   { hosts: [] },
 );
 
+// The steps a fix takes, in the hub's words (`dns::act`): the zone found, each host read, each
+// change and its entry in the audit log, each host left, and the read again.
+const described = (record: DnsRecord) => `${record.type} ${record.content}${record.proxied ? " (proxied)" : ""}`;
+const step = (kind: DnsStep["kind"], words: string, host: string | null = null, outcome: DnsStep["outcome"] = "done"): DnsStep => ({
+  kind,
+  host,
+  outcome,
+  words,
+});
+
+/** Finding the zone and reading each of `answer`'s hosts, as a fix starts. */
+export function readSteps(answer: DnsAnswer): DnsStep[] {
+  return [
+    step("zone", "Found the zone example.com at Cloudflare, answering for the domain."),
+    ...answer.hosts.map((host) => {
+      const now = host.now.length === 0 ? "no address records" : host.now.map(described).join(", ");
+      const verdict = host.why === null ? "it is right" : `it needs a change. ${host.why}`;
+      return step("read", `Read ${host.host}: ${now}; ${verdict}`, host.host);
+    }),
+  ];
+}
+
+/** One change made at Cloudflare and its entry in the audit log. */
+function made(host: string, change: DnsChange): DnsStep[] {
+  const words = {
+    create: `Added ${described(change.record)}`,
+    update: `Changed ${change.was ? described(change.was) : ""} to ${described(change.record)}`,
+    delete: `Removed ${described(change.record)}`,
+  }[change.action];
+  return [step("change", `${words} at ${host}, at Cloudflare.`, host), step("audit", `Recorded in the audit log as dns.${change.action}.`, host)];
+}
+
+const leftAlone = (host: string) => step("left", `Left ${host} as it is: replacing what it points at was not chosen.`, host, "skipped");
+
 /** `byHand` fixed with the app and MCP chosen for replacing: every host right after. */
 export const fixedAll: DnsFixed = {
   changed: [
@@ -266,8 +300,28 @@ export const fixedAll: DnsFixed = {
     { host: "ops.example.com", change: create(a(IPV4)) },
   ],
   left: [],
+  steps: [],
   answer: allRight,
 };
+fixedAll.steps = [
+  ...readSteps(byHand),
+  ...fixedAll.changed.flatMap((done) => made(done.host, done.change)),
+  step("check", "Read the records again: Every host points at this server, DNS only, in Cloudflare's zone example.com."),
+];
+
+/** A fix of `byHand` part-way: the zone found, every host read, and the first change made. */
+export const fixingSoFar: DnsStep[] = [...readSteps(byHand), ...made("www.example.com", create(a(IPV4)))];
+
+/** A fix of `byHand` refused part-way: Cloudflare refused the second change. */
+export const refusedSteps: DnsStep[] = [
+  ...fixingSoFar,
+  step(
+    "change",
+    "Could not update A 198.51.100.4 to A 203.0.113.7 at auth.example.com: Cloudflare answered 400 Bad Request: 1004 DNS Validation Error.",
+    "auth.example.com",
+    "failed",
+  ),
+];
 
 /** `byHand` fixed with nothing chosen for replacing: the app and MCP left as they were (the hub's fix test). */
 export const fixedLeft: DnsFixed = {
@@ -285,6 +339,15 @@ export const fixedLeft: DnsFixed = {
       host: "mcp.example.com",
       why: `Its A record ${IPV4} is proxied, so the provider's edge answers in place of this server. It was left as it is: replacing it moves mcp.example.com to this server, and was not chosen.`,
     },
+  ],
+  steps: [
+    ...readSteps(byHand),
+    ...made("www.example.com", create(a(IPV4))),
+    leftAlone("app.example.com"),
+    ...made("auth.example.com", update(a("198.51.100.4"), a(IPV4))),
+    leftAlone("mcp.example.com"),
+    ...made("ops.example.com", create(a(IPV4))),
+    step("check", "Read the records again: 2 of 7 hosts need a change in Cloudflare's zone example.com."),
   ],
   answer: read(
     [

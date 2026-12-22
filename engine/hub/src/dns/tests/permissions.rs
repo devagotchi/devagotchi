@@ -24,7 +24,7 @@ async fn staff_see_the_records_by_their_roles_and_only_service_manage_sets_them(
     refused(&answer, 403, "not_permitted", DNS_PATH);
     let message = answer.1["error"]["message"].as_str().unwrap();
     assert!(message.contains("service:manage"), "{message}");
-    assert!(world.cloudflare.writes().is_empty());
+    assert!(world.vendor.writes().is_empty());
 
     // Operations holds service:manage: it sets them.
     let (_, operations) = holding(&world, "ops@example.com", "operations").await;
@@ -32,7 +32,7 @@ async fn staff_see_the_records_by_their_roles_and_only_service_manage_sets_them(
     assert_eq!(answer["can_change"], true, "{answer}");
     let (status, answer) = fix(&world, &operations, all).await;
     assert_eq!(status, 200, "{answer}");
-    assert!(!world.cloudflare.writes().is_empty());
+    assert!(!world.vendor.writes().is_empty());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -97,7 +97,7 @@ async fn a_customer_finds_nothing_a_stranger_is_asked_to_sign_in_and_another_sit
         .await
         .unwrap();
     assert_eq!(cross.status(), 403);
-    assert!(world.cloudflare.writes().is_empty(), "nothing was changed");
+    assert!(world.vendor.writes().is_empty(), "nothing was changed");
 
     // From the panel's own page, the operator sets them.
     let (status, answer) = fix(&world, &operator, all).await;

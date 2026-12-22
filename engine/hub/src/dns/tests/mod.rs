@@ -1,19 +1,23 @@
-//! The DNS domain's tests, a file per subject: the screen's answer, a fix (each create, update
-//! and replacement, nothing else touched, each change on the chain), who may read and set, the
-//! token never answered, and the command line. Over HTTP as the router serves them, on a hosted
-//! hub whose product has hosts of its own under `example.localhost`, against a stand-in for
-//! Cloudflare's API (`stand_in`), on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI sets
-//! it).
+//! The DNS domain's tests, a file per subject. The conformance suite (`conformance`, and each
+//! vendor's own catch in `limits`) runs every adapter against its vendor's stand-in
+//! (`stand_in`), without Postgres. The rest go over HTTP as the router serves them, on a hosted
+//! hub whose product has hosts of its own under `example.localhost`, against a stand-in
+//! Cloudflare (or another vendor's), on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI
+//! sets it): the screen's answer, a fix (each create, update and replacement, nothing else
+//! touched, each change on the chain), its steps streamed as it runs, who may read and set, the
+//! token never answered, and the command line.
 
 mod address;
 mod answer;
 mod cli;
+mod conformance;
 mod fix;
+mod limits;
 mod permissions;
 mod stand_in;
+mod stream;
 mod token;
 
-use std::collections::BTreeMap;
 use std::net::Ipv4Addr;
 
 use devagotchi_providers::Kind;
@@ -23,7 +27,7 @@ use serde_json::{Value, json};
 use crate::dns::model::Address;
 use crate::providers::model::ProviderConnect;
 use crate::tenancy::tests::tenants::{Hosted, hosted_with};
-use stand_in::StandIn;
+use stand_in::{Kit, StandIn};
 
 /// The token the stand-in takes.
 pub(super) const TOKEN: &str = "cf-token-for-the-dns-tests-7a1c";
@@ -42,11 +46,11 @@ pub(super) const HOSTS: [&str; 7] = [
 ];
 
 /// A hosted hub run by `github:42`, whose app is `app.example.localhost` with the site, sign-in,
-/// MCP, the API and the panel on their own hosts, and the stand-in Cloudflare it calls.
+/// MCP, the API and the panel on their own hosts, and the stand-in vendor it calls.
 pub(super) struct World {
     pub(super) hub: Hosted,
     pub(super) port: String,
-    pub(super) cloudflare: StandIn,
+    pub(super) vendor: StandIn,
 }
 
 /// The world with the server at [`IPV4`] and Cloudflare connected with [`TOKEN`].
@@ -56,12 +60,18 @@ pub(super) async fn world() -> Option<World> {
         ipv6: None,
     }))
     .await?;
-    world.connect_cloudflare().await;
+    world.connect().await;
     Some(world)
 }
 
-/// The world with the server at `address` (none: not set) and no DNS provider connected.
+/// The world with the server at `address` (none: not set) and no DNS provider connected, its
+/// stand-in Cloudflare's.
 pub(super) async fn bare(address: Option<Address>) -> Option<World> {
+    bare_with(&stand_in::cloudflare::KIT, address).await
+}
+
+/// The world with the server at `address` and no DNS provider connected, its stand-in `kit`'s.
+pub(super) async fn bare_with(kit: &'static Kit, address: Option<Address>) -> Option<World> {
     let mut port = String::new();
     let hub = hosted_with(None, |_, url| {
         port = url.rsplit_once(':').unwrap().1.to_string();
@@ -74,8 +84,8 @@ pub(super) async fn bare(address: Option<Address>) -> Option<World> {
         })
     })
     .await?;
-    let cloudflare = StandIn::start(TOKEN, "example.localhost").await;
-    hub.hub.dns.send_to(&cloudflare.url);
+    let vendor = StandIn::start(kit, "example.localhost").await;
+    hub.hub.dns.send_to(&vendor.url);
     if let Some(address) = address {
         hub.hub.dns.point_at(address);
     }
@@ -83,12 +93,8 @@ pub(super) async fn bare(address: Option<Address>) -> Option<World> {
         .providers
         .as_ref()
         .unwrap()
-        .send_checks_to(&cloudflare.url);
-    Some(World {
-        hub,
-        port,
-        cloudflare,
-    })
+        .send_checks_to(&vendor.url);
+    Some(World { hub, port, vendor })
 }
 
 impl World {
@@ -96,16 +102,18 @@ impl World {
         self.hub.hub.providers.as_ref().unwrap()
     }
 
-    /// Cloudflare connected with [`TOKEN`], as the Providers screen connects it.
-    pub(super) async fn connect_cloudflare(&self) {
+    /// The stand-in's vendor connected with its credentials ([`TOKEN`] for Cloudflare), as the
+    /// Providers screen connects it.
+    pub(super) async fn connect(&self) {
+        let kit = self.vendor.kit;
         self.providers()
             .connect(
                 "github:42",
                 &ProviderConnect {
                     kind: Kind::Dns,
-                    provider: "cloudflare".into(),
+                    provider: kit.id.into(),
                     label: None,
-                    credentials: BTreeMap::from([("api_token".to_string(), TOKEN.to_string())]),
+                    credentials: kit.credentials(),
                 },
             )
             .await

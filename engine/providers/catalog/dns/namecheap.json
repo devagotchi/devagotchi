@@ -8,7 +8,7 @@
   "recommended": false,
   "website": "https://www.namecheap.com",
   "pricing": null,
-  "requirements": "API access must be turned on, which Namecheap allows only when the account has at least 20 domains, at least $50 on its balance, at least $50 spent in the last 2 years, or any SSL purchase. Calls work only from an IPv4 address on the API whitelist (the hub's public address). The domain uses Namecheap's DNS.",
+  "requirements": "API access must be turned on, which Namecheap allows only when the account has at least 20 domains, at least $50 on its balance, at least $50 spent in the last 2 years, or any SSL purchase. Calls work only from an IPv4 address on the API whitelist (the hub's public address). The domain uses Namecheap's BasicDNS (Namecheap: a domain on its PremiumDNS or FreeDNS cannot be managed through the API). Namecheap's API changes a domain's records only by replacing all of them at once, so each change rewrites the whole domain from what was just read: a change made in Namecheap's dashboard at that moment is lost, and a domain holding a record type the hub cannot carry over (CAA, SRV) is not rewritten at all.",
   "credentials": [
     {
       "id": "api_user",
@@ -73,8 +73,12 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
+      "https://www.namecheap.com/support/api/methods/domains-dns/set-hosts/",
+      "https://www.namecheap.com/support/api/methods/domains-dns/get-hosts/",
+      "https://www.namecheap.com/support/api/error-codes/",
+      "https://github.com/namecheap/go-namecheap-sdk",
       "https://www.namecheap.com/support/api/intro/",
       "https://www.namecheap.com/support/api/global-parameters/",
       "https://www.namecheap.com/support/api/methods/domains/get-list/",
@@ -82,6 +86,6 @@
       "https://www.namecheap.com/support/knowledgebase/article.aspx/10837/93/how-to-find-your-domains-dns-provider/",
       "https://www.namecheap.com/support/knowledgebase/article.aspx/923/10/what-is-your-basicdns/"
     ],
-    "gaps": "Namecheap's API pages answer automated reads with HTTP 403, so the endpoint, the global parameters and getList were read from search excerpts of those pages; the knowledge-base pages were read directly. The intro says success is read from the ApiResponse Status, but the literal Status=\"OK\" (and that a refusal still comes back as HTTP 200) was not seen verbatim. The API-access page URL was not opened. The API key reaches the whole account: nothing limits it to one domain. Which of BasicDNS (dns1/dns2), PremiumDNS (pdns1/pdns2) and FreeDNS (freedns1-5) .registrar-servers.com the DNS methods manage was not confirmed; the pattern covers all three. Whether BasicDNS costs anything is not stated."
+    "gaps": "Namecheap's API pages answer automated reads with HTTP 403, so the endpoint, the global parameters, getList, getHosts and setHosts were read from search excerpts of those pages and from Namecheap's own SDK (its transcription of the reference and its captured answers); the knowledge-base pages were read directly. That setHosts keeps MX records only while EmailType is MX, that leaving EmailType out keeps the domain's mode, and that throttling answers HTTP 405 come from the SDK's observations, not the reference; the hub sends the EmailType getHosts answered. Calls are limited to 50 a minute, 700 an hour and 8,000 a day per key. The intro says success is read from the ApiResponse Status, but the literal Status=\"OK\" (and that a refusal still comes back as HTTP 200) was not seen verbatim. The API-access page URL was not opened. The API key reaches the whole account: nothing limits it to one domain. Which of BasicDNS (dns1/dns2), PremiumDNS (pdns1/pdns2) and FreeDNS (freedns1-5) .registrar-servers.com the DNS methods manage was not confirmed; the pattern covers all three. Whether BasicDNS costs anything is not stated."
   }
 }

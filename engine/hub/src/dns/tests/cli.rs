@@ -138,10 +138,7 @@ async fn dns_fix_prints_its_plan_and_changes_nothing_until_yes_is_typed() {
     ] {
         assert!(said.contains(line), "{line:?} in:\n{said}");
     }
-    assert!(
-        world.cloudflare.writes().is_empty(),
-        "a plan changes nothing"
-    );
+    assert!(world.vendor.writes().is_empty(), "a plan changes nothing");
 
     let mut out = Vec::new();
     crate::dns::cli::fix(&mut &b"yes\n"[..], &mut out, &deps(&world), asked, false)
@@ -153,10 +150,7 @@ async fn dns_fix_prints_its_plan_and_changes_nothing_until_yes_is_typed() {
         "{said}"
     );
     assert!(said.contains("left mcp.example.localhost"), "{said}");
-    assert_eq!(
-        world.cloudflare.at("app.example.localhost"),
-        ["A 203.0.113.7"]
-    );
+    assert_eq!(world.vendor.at("app.example.localhost"), ["A 203.0.113.7"]);
     let events = chain(&world).await;
     let by: Vec<&String> = events
         .iter()

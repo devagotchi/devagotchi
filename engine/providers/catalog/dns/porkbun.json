@@ -8,7 +8,7 @@
   "recommended": false,
   "website": "https://porkbun.com",
   "pricing": "Porkbun says its DNS management is free.",
-  "requirements": "The domain is in your Porkbun account, uses Porkbun's nameservers, and is opted in to API access (Domain Management, the domain's Details, or Opt In All Domains on the API settings page).",
+  "requirements": "The domain is in your Porkbun account, uses Porkbun's nameservers, and is opted in to API access (Domain Management, the domain's Details, or Opt In All Domains on the API settings page); the key has the DNS permission and, when it is limited to some domains, this one among them. Porkbun saves a change even when the domain's nameservers point elsewhere, and its records are then not answered.",
   "credentials": [
     {
       "id": "api_key",
@@ -59,8 +59,9 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
+      "https://porkbun.com/api/json/v3/spec",
       "https://porkbun.com/api/json/v3/documentation",
       "https://porkbun.com/llms-full.txt",
       "https://porkbun.com/llms/guides/getting-started",
@@ -68,6 +69,6 @@
       "https://kb.porkbun.com/article/63-how-to-switch-to-porkbuns-nameservers",
       "https://porkbun.com/products/dns_management"
     ],
-    "gaps": "/ping answers SUCCESS without credentials too, and the documentation does not say which HTTP status an invalid key gets (errors are listed as 400), so the check also requires credentialsValid, which ping adds only for valid credentials. The default nameservers (curitiba, fortaleza, maceio, salvador .ns.porkbun.com) come from the knowledge base, not the API reference. Porkbun also accepts the pair as X-API-Key and X-Secret-API-Key headers; the JSON body is its primary method. Whether DNS stays free for a domain not registered at Porkbun was not confirmed."
+    "gaps": "/ping answers SUCCESS without credentials too, so the check also requires credentialsValid, which ping adds only for valid credentials; an invalid key is refused with HTTP 400 and a code (INVALID_API_KEYS_001, _002), not 401, so the hub reads Porkbun's codes to tell a refused key from a failure. The words of the refusal for a domain not opted in to API access (API_ACCESS_DISABLED) and its HTTP status are not documented; the hub reads apiAccess from /domain/listAll before anything else and says so itself. The default nameservers (curitiba, fortaleza, maceio, salvador .ns.porkbun.com) come from the knowledge base, not the API reference. Porkbun also accepts the pair as X-API-Key and X-Secret-API-Key headers; the JSON body is its primary method. Whether DNS stays free for a domain not registered at Porkbun was not confirmed."
   }
 }

@@ -1,4 +1,4 @@
-<!-- DnsView: Cloud Admin › Settings › DNS. At the top, the state in one line (every address right, how many need a change, or why the provider could not be read, with its next step), and the one main action, Fix; then where the records are kept (the provider, the domain and whether its nameservers point there yet, this server's address); then each of the service's addresses: what it is for, its state, what it points at now and what it should, and for one that points elsewhere why, and that fixing it replaces that record. Fix, for all or one, opens a confirmation listing every change exactly, with a box to tick for each replacement (none ticked until chosen); after it, what changed and what was left with why, over the new answer. Staff see all of it and change none. Draws only: the page reads and writes. -->
+<!-- DnsView: Cloud Admin › Settings › DNS. At the top, the state in one line (every address right, how many need a change, or why the provider could not be read, with its next step), and the one main action, Fix; then where the records are kept (the provider, the domain and whether its nameservers point there yet, this server's address); then each of the service's addresses: what it is for, its state, what it points at now and what it should, and for one that points elsewhere why, and that fixing it replaces that record. Fix, for all or one, opens a confirmation listing every change exactly, with a box to tick for each replacement (none ticked until chosen); while it runs, its steps fill in as the hub takes them (DnsSteps); after it, what changed and what was left with why, and every step, over the new answer. Staff see all of it and change none. Draws only: the page reads and writes. -->
 <script lang="ts">
   import type { ApiError } from "../../../../../api/call.ts";
   import type { DnsFix, DnsHost, DnsRecord, DnsState } from "../../../../../api/generated/dns.ts";
@@ -15,6 +15,7 @@
   import { content } from "../../content.ts";
   import { isPage } from "../../state.ts";
   import { dns as t } from "./content.ts";
+  import DnsSteps from "./DnsSteps.svelte";
   import { READING_NEXT, canFix, changesMade, fixOf, needingFix, statusOf, takes, type DnsScreenState, type DnsStatus } from "./state.ts";
 
   interface Props {
@@ -192,6 +193,10 @@
           </ul>
         </Notice>
       {/if}
+    {/if}
+
+    {#if view.steps && (view.steps.length > 0 || busy === "fix")}
+      <DnsSteps steps={view.steps} running={busy === "fix"} />
     {/if}
 
     {#if !shown.can_change}

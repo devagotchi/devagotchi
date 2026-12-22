@@ -1,7 +1,8 @@
 //! The service's DNS decisions, the one owner the endpoints and the command line call: which
 //! hosts the service has and what each should hold, what the DNS provider in use holds
-//! ([`answer`]), and setting them on the operator's say, each change on the home tenant's audit
-//! chain before it is reported ([`fix`]).
+//! ([`answer`]), and setting them on the operator's say ([`fix`]): the act itself is
+//! `super::act`'s, with the home tenant's audit chain as its ledger and every step said as it
+//! happens.
 
 use std::net::IpAddr;
 use std::sync::{OnceLock, RwLock};
@@ -9,13 +10,14 @@ use std::sync::{OnceLock, RwLock};
 use devagotchi_contracts::BridgeError;
 use devagotchi_providers::Kind;
 
+use super::act::{self, Ledger, Steps, Stopped};
 use super::model::{
-    Address, DnsAction, DnsAddress, DnsAnswer, DnsDone, DnsFix, DnsFixed, DnsHost, DnsLeft,
-    DnsProviderInUse, DnsReading, DnsState, DnsZone, IPV4_ENV,
+    Address, DnsAddress, DnsAnswer, DnsFix, DnsFixed, DnsHost, DnsOutcome, DnsProviderInUse,
+    DnsReading, DnsState, DnsStepKind, DnsZone, IPV4_ENV,
 };
-use super::plan::{self, Judged, Step};
-use super::zone::model::{Found, NewRecord, ZoneError, plain};
-use super::zone::{self, Zone};
+use super::plan::{self, Judged};
+use super::zone::model::{Found, ZoneError, plain};
+use super::zone::{self, Pending, Zone};
 use crate::config::HubConfig;
 use crate::identity::accounts::Accounts;
 use crate::providers::service::Providers;
@@ -204,7 +206,9 @@ pub(crate) async fn answer(
     providers: &Providers,
     can_change: bool,
 ) -> Result<DnsAnswer, Refused> {
-    Ok(read(dns, config, providers, can_change).await?.answer)
+    Ok(read(dns, config, providers, can_change, &Steps::kept())
+        .await?
+        .answer)
 }
 
 async fn read(
@@ -212,6 +216,7 @@ async fn read(
     config: &HubConfig,
     providers: &Providers,
     can_change: bool,
+    steps: &Steps,
 ) -> Result<Reading, Refused> {
     let hosts = hosts_of(config);
     let address = dns.address();
@@ -295,11 +300,11 @@ async fn read(
         Some(split) => split.site.clone(),
         None => hosts[0].1.clone(),
     };
-    let found = match zone.find(&apex).await {
+    let found = match act::find(&zone, &apex, steps).await {
         Ok(Some(found)) => found,
         Ok(None) => {
             let message = format!(
-                "{} holds no zone for {apex} that the {} account reaches. Add the domain to {} (its nameservers then point there), or connect a token limited to it.",
+                "{} holds no zone for {apex} that the {} account reaches. Add the domain to {} (its nameservers then point there), or connect credentials that reach it.",
                 zone.provider_name(),
                 in_use.account.label,
                 zone.provider_name()
@@ -315,23 +320,20 @@ async fn read(
         name: found.name.clone(),
         status: found.status.clone(),
     });
-    let mut judged = Vec::new();
-    for index in 0..answer.hosts.len() {
-        let records = match zone.records(&found, &answer.hosts[index].host).await {
-            Ok(records) => records,
-            Err(error) => {
-                let message = error.message().to_string();
-                return stop(answer, reading_of(&error), message);
-            }
-        };
-        let host = &mut answer.hosts[index];
-        let one = plan::judge(&records, ipv4, address.ipv6);
+    let names: Vec<String> = answer.hosts.iter().map(|host| host.host.clone()).collect();
+    let judged = match act::judge(&zone, &found, &names, ipv4, address.ipv6, steps).await {
+        Ok(judged) => judged,
+        Err(error) => {
+            let message = error.message().to_string();
+            return stop(answer, reading_of(&error), message);
+        }
+    };
+    for (host, one) in answer.hosts.iter_mut().zip(&judged) {
         host.state = Some(one.state);
         host.now = one.now.clone();
         host.plan = one.steps.iter().map(|step| step.change.clone()).collect();
         host.needs_replace = one.needs_replace();
         host.why = one.why.clone();
-        judged.push(one);
     }
     answer.message = summary(&answer, &found, zone.provider_name());
     Ok(Reading {
@@ -364,7 +366,7 @@ fn summary(answer: &DnsAnswer, found: &Found, provider: &str) -> String {
             found.name
         )
     };
-    if !found.active() {
+    if found.answering() == Some(false) {
         message.push_str(&format!(
             " {provider} says the zone is {}: its records are not answered until the domain's nameservers point at {provider}.",
             found.status
@@ -373,10 +375,32 @@ fn summary(answer: &DnsAnswer, found: &Found, provider: &str) -> String {
     message
 }
 
+/// The home tenant's audit chain, as a fix's ledger: each change by `by`.
+struct Chain<'a> {
+    accounts: &'a Accounts,
+    home: String,
+    by: &'a str,
+}
+
+impl Ledger for Chain<'_> {
+    fn record<'a>(&'a self, event: &'a str, detail: &'a str) -> Pending<'a, ()> {
+        Box::pin(async move {
+            self.accounts
+                .record(&self.home, self.by, event, detail)
+                .await
+                .map_err(|error| {
+                    eprintln!("devagotchi hub: dns: the audit chain refused {event}: {error}");
+                    ZoneError::Failed(error.to_string())
+                })
+        })
+    }
+}
+
 /// Set the service's records as `input` asks, as `by` (an account, or `server` for the host's
 /// command line): only the service's hosts, only their address records, a replacement only at a
 /// host `input.replace` names. Each change is on the home tenant's audit chain before it is
-/// reported; the answer ends with the hosts as the provider holds them after.
+/// reported, and each step is said to `steps` as it happens; the answer ends with the hosts as
+/// the provider holds them after.
 pub(crate) async fn fix(
     dns: &Dns,
     config: &HubConfig,
@@ -384,114 +408,56 @@ pub(crate) async fn fix(
     accounts: &Accounts,
     by: &str,
     input: &DnsFix,
+    steps: &Steps,
 ) -> Result<DnsFixed, Refused> {
     let (hosts, replace) = selection(config, input)?;
     let _one = dns.fixing.lock().await;
     let home = accounts.home_tenant().await.map_err(Refused::Store)?;
-    let reading = read(dns, config, providers, true).await?;
+    let reading = read(dns, config, providers, true, steps).await?;
     let Some(ready) = reading.ready else {
         return Err(Refused::Unread(
             reading.answer.reading,
             reading.answer.message,
         ));
     };
-    let (mut changed, mut left) = (Vec::new(), Vec::new());
-    for (host, judged) in reading.answer.hosts.iter().zip(&ready.judged) {
-        if judged.steps.is_empty() || !selected(&hosts, &host.host) {
-            continue;
-        }
-        if judged.needs_replace() && !replace.contains(&host.host) {
-            left.push(DnsLeft {
-                host: host.host.clone(),
-                why: format!(
-                    "{} It was left as it is: replacing it moves {} to this server, and was not chosen.",
-                    judged.why.as_deref().unwrap_or_default(),
-                    host.host
-                ),
-            });
-            continue;
-        }
-        for step in &judged.steps {
-            if let Err(error) = apply(&ready, &host.host, step).await {
-                return Err(Refused::Change(
-                    reading_of(&error),
-                    format!(
-                        "{}At {}, {} was not done: {} Nothing after it was changed.",
-                        done_so_far(&changed),
-                        host.host,
-                        step.change.describe(),
-                        error.message()
-                    ),
-                ));
-            }
-            let event = match step.change.action {
-                DnsAction::Create => "dns.create",
-                DnsAction::Update => "dns.update",
-                DnsAction::Delete => "dns.delete",
-            };
-            let detail = format!(
-                "{}: {} at {}",
-                host.host,
-                step.change.describe(),
-                ready.label
-            );
-            if let Err(error) = accounts.record(&home, by, event, &detail).await {
-                eprintln!("devagotchi hub: dns: the audit chain refused {event}: {error}");
-                return Err(Refused::Audit(format!(
-                    "{}At {}, {} was made at the provider but the audit chain did not take it. Nothing after it was changed; try again in a minute.",
-                    done_so_far(&changed),
-                    host.host,
-                    step.change.describe()
-                )));
-            }
-            changed.push(DnsDone {
-                host: host.host.clone(),
-                change: step.change.clone(),
-            });
-        }
-    }
-    let answer = read(dns, config, providers, true).await?.answer;
+    let planned: Vec<(String, Judged)> = reading
+        .answer
+        .hosts
+        .iter()
+        .map(|host| host.host.clone())
+        .zip(ready.judged)
+        .collect();
+    let ledger = Chain { accounts, home, by };
+    let fix = act::Fix {
+        planned: &planned,
+        hosts: &hosts,
+        replace: &replace,
+        account: &ready.label,
+        ledger: &ledger,
+    };
+    let (changed, left) = act::apply(&ready.zone, &ready.found, fix, steps)
+        .await
+        .map_err(|stopped| match stopped {
+            Stopped::Change(error, words) => Refused::Change(reading_of(&error), words),
+            Stopped::Audit(words) => Refused::Audit(words),
+        })?;
+    let answer = read(dns, config, providers, true, &Steps::kept())
+        .await?
+        .answer;
+    steps.say(
+        DnsStepKind::Check,
+        None,
+        if answer.reading == DnsReading::Read {
+            DnsOutcome::Done
+        } else {
+            DnsOutcome::Failed
+        },
+        format!("Read the records again: {}", answer.message),
+    );
     Ok(DnsFixed {
         changed,
         left,
+        steps: steps.taken(),
         answer,
     })
-}
-
-/// `Made 2 changes (app.example.com: create A …; …). `, or nothing.
-fn done_so_far(changed: &[DnsDone]) -> String {
-    if changed.is_empty() {
-        return String::new();
-    }
-    let each: Vec<String> = changed
-        .iter()
-        .map(|done| format!("{}: {}", done.host, done.change.describe()))
-        .collect();
-    format!(
-        "Made {} change{} ({}). ",
-        changed.len(),
-        if changed.len() == 1 { "" } else { "s" },
-        each.join("; ")
-    )
-}
-
-/// One step at the provider.
-async fn apply(ready: &Ready, host: &str, step: &Step) -> Result<(), ZoneError> {
-    let record = NewRecord {
-        kind: &step.change.record.kind,
-        name: host,
-        content: &step.change.record.content,
-    };
-    match (step.change.action, step.id.as_deref()) {
-        (DnsAction::Create, _) => ready.zone.create(&ready.found, &record).await.map(drop),
-        (DnsAction::Update, Some(id)) => ready
-            .zone
-            .overwrite(&ready.found, id, &record)
-            .await
-            .map(drop),
-        (DnsAction::Delete, Some(id)) => ready.zone.delete(&ready.found, id).await,
-        (_, None) => Err(ZoneError::Failed(
-            "the plan named no record to change.".into(),
-        )),
-    }
 }

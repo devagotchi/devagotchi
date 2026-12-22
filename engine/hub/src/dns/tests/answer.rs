@@ -1,34 +1,30 @@
 //! `dns_get`: each of the service's hosts right, missing or elsewhere as the provider holds it,
-//! with what it is now and the plan that sets it; and, when the provider cannot be read, why, with
-//! the records to set by hand.
+//! with what it is now and the plan that sets it; when the provider cannot be read, why, with
+//! the records to set by hand; and a provider other than Cloudflare, read through its adapter.
 
-use std::collections::BTreeMap;
-
-use devagotchi_providers::Kind;
 use serde_json::json;
 
-use super::{HOSTS, IPV4, World, bare, get, host, operator, world};
+use super::{HOSTS, IPV4, World, bare, bare_with, get, host, operator, world};
 use crate::dns::model::Address;
-use crate::providers::model::ProviderConnect;
 
 /// The zone as an operator left it by hand: the site right, the app a proxied CNAME to a
 /// preview, sign-in at another server, MCP proxied, the API right, www and the panel missing,
 /// and records the hub never touches beside them.
 pub(super) fn by_hand(world: &World) {
-    let cloudflare = &world.cloudflare;
-    cloudflare.add("A", "example.localhost", "203.0.113.7", false);
-    cloudflare.add("TXT", "example.localhost", "v=spf1 -all", false);
-    cloudflare.add("MX", "example.localhost", "mail.example.net", false);
-    cloudflare.add(
+    let vendor = &world.vendor;
+    vendor.add("A", "example.localhost", "203.0.113.7", false);
+    vendor.add("TXT", "example.localhost", "v=spf1 -all", false);
+    vendor.add("MX", "example.localhost", "mail.example.net", false);
+    vendor.add(
         "CNAME",
         "app.example.localhost",
         "preview.example.net",
         true,
     );
-    cloudflare.add("A", "auth.example.localhost", "198.51.100.4", false);
-    cloudflare.add("A", "mcp.example.localhost", "203.0.113.7", true);
-    cloudflare.add("A", "api.example.localhost", "203.0.113.7", false);
-    cloudflare.add("A", "blog.example.localhost", "192.0.2.80", false);
+    vendor.add("A", "auth.example.localhost", "198.51.100.4", false);
+    vendor.add("A", "mcp.example.localhost", "203.0.113.7", true);
+    vendor.add("A", "api.example.localhost", "203.0.113.7", false);
+    vendor.add("A", "blog.example.localhost", "192.0.2.80", false);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -122,9 +118,9 @@ async fn each_host_is_right_missing_or_elsewhere_as_the_provider_holds_it() {
     let message = answer["message"].as_str().unwrap();
     assert!(message.contains("5 of 7 hosts"), "{message}");
     assert!(
-        world.cloudflare.writes().is_empty(),
+        world.vendor.writes().is_empty(),
         "reading changes nothing: {:?}",
-        world.cloudflare.writes()
+        world.vendor.writes()
     );
 }
 
@@ -164,36 +160,41 @@ async fn without_an_address_or_a_provider_the_answer_says_what_is_missing() {
             { "type": "AAAA", "content": "2001:db8::7", "proxied": false }
         ])
     );
+}
 
-    // A provider the hub cannot set yet: said honestly, with the records to set there by hand.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_provider_other_than_cloudflare_is_read_through_its_own_adapter() {
+    // Porkbun connected, as the Providers screen connects it, through its own check.
+    let world = or_skip!(bare_with(
+        &super::stand_in::porkbun::KIT,
+        Some(Address {
+            ipv4: Some(IPV4),
+            ipv6: None,
+        })
+    ));
+    world.connect().await;
     world
-        .providers()
-        .connect(
-            "github:42",
-            &ProviderConnect {
-                kind: Kind::Dns,
-                provider: "porkbun".into(),
-                label: None,
-                credentials: BTreeMap::from([
-                    ("api_key".to_string(), "pk1_abcdef".to_string()),
-                    ("secret_api_key".to_string(), "sk1_abcdef".to_string()),
-                ]),
-            },
-        )
-        .await
-        .unwrap();
-    let (_, answer) = get(&world, Some(&cookie)).await;
-    assert_eq!(answer["reading"], "not_supported", "{answer}");
+        .vendor
+        .add("A", "app.example.localhost", "198.51.100.4", false);
+    let (_, cookie) = operator(&world).await;
+    let (status, answer) = get(&world, Some(&cookie)).await;
+    assert_eq!(status, 200, "{answer}");
+    assert_eq!(answer["reading"], "read", "{answer}");
     assert_eq!(answer["provider"]["provider"], "porkbun");
-    assert_eq!(answer["provider"]["sets_records"], false);
+    assert_eq!(answer["provider"]["sets_records"], true);
+    assert_eq!(
+        answer["zone"],
+        json!({ "name": "example.localhost", "status": "listed" })
+    );
     assert!(
-        answer["message"].as_str().unwrap().contains("Porkbun"),
+        answer["message"]
+            .as_str()
+            .unwrap()
+            .contains("Porkbun's zone"),
         "{answer}"
     );
-    assert_eq!(
-        host(&answer, "www.example.localhost")["want"][0]["type"],
-        "A"
-    );
+    assert_eq!(host(&answer, "app.example.localhost")["state"], "elsewhere");
+    assert_eq!(host(&answer, "www.example.localhost")["state"], "missing");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -201,15 +202,15 @@ async fn a_refused_token_and_a_missing_zone_are_said_with_what_to_do() {
     let world = or_skip!(world());
     let (_, cookie) = operator(&world).await;
 
-    world.cloudflare.take_only("another-token");
+    world.vendor.take_only("another-token");
     let (status, answer) = get(&world, Some(&cookie)).await;
     assert_eq!(status, 200, "{answer}");
     assert_eq!(answer["reading"], "refused", "{answer}");
     let message = answer["message"].as_str().unwrap();
     assert!(message.contains("Edit zone DNS"), "{message}");
 
-    world.cloudflare.take_only(super::TOKEN);
-    world.cloudflare.drop_zone();
+    world.vendor.take_only(super::TOKEN);
+    world.vendor.drop_zone();
     let (_, answer) = get(&world, Some(&cookie)).await;
     assert_eq!(answer["reading"], "no_zone", "{answer}");
     assert!(

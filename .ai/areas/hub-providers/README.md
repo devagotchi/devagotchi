@@ -4,6 +4,10 @@ The area card for `hub-providers`: what it governs and where its plans and decis
 
 Governs: `engine/hub/src/providers/`, `engine/hub/src/authz/`, `engine/hub/src/dns/` (the service's own names at its DNS provider, P5).
 
+How an integration with a vendor is built here (the entry, the one call, one trait per kind, the
+conformance suite, the steps shown as they happen, the checklist for the next one):
+[integration.md](../../patterns/integration.md).
+
 <!-- bebop:generated begin: the lists below come from each document's front matter; do not edit them by hand -->
 
 ## Live

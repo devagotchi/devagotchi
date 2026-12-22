@@ -240,13 +240,60 @@ pub struct DnsFix {
 }
 
 /// `dns_fix`'s answer: each change made, in order (each on the audit chain), each host left as
-/// it was and why, and the hosts as the provider holds them now.
+/// it was and why, every step the fix took, and the hosts as the provider holds them now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct DnsFixed {
     pub changed: Vec<DnsDone>,
     pub left: Vec<DnsLeft>,
+    /// Each step the fix took, in order, as the DNS screen showed them while it ran.
+    pub steps: Vec<DnsStep>,
     pub answer: DnsAnswer,
+}
+
+/// One step a fix took, said in plain words as it happened: finding the zone at the provider,
+/// reading each host, each change made, each entry in the audit log, each host left as it was,
+/// and reading the records again. Sent one by one while the fix runs (`dns_fix` asked for
+/// `text/event-stream`), and kept in its answer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct DnsStep {
+    pub kind: DnsStepKind,
+    /// The host it was about; none for the zone and the read again.
+    pub host: Option<String>,
+    pub outcome: DnsOutcome,
+    /// What happened, for a person watching.
+    pub words: String,
+}
+
+/// What a step of a fix was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum DnsStepKind {
+    /// Finding the zone that holds the domain at the provider.
+    Zone,
+    /// Reading one host's records.
+    Read,
+    /// One change at the provider.
+    Change,
+    /// The change's entry in the audit log.
+    Audit,
+    /// A host left as it was.
+    Left,
+    /// Reading every host again after the changes.
+    Check,
+}
+
+/// How a step went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum DnsOutcome {
+    Done,
+    Failed,
+    /// Not done, on purpose: a host left as it was.
+    Skipped,
 }
 
 /// A change made at the provider.

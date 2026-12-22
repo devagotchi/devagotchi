@@ -1518,6 +1518,7 @@ dependencies = [
  "qrcode",
  "reqwest",
  "rmcp",
+ "roxmltree 0.21.2",
  "rust-embed",
  "rustix",
  "rustls",

@@ -9,12 +9,14 @@
     byHandOnly,
     fixedAll,
     fixedLeft,
+    fixingSoFar,
     freshZone,
     noAddress,
     noNames,
     noProvider,
     noZone,
     pending,
+    refusedSteps,
     staffSees,
     tokenRefused,
     unreachable,
@@ -62,15 +64,19 @@
 </Story>
 
 <Story name="Fixing" asChild>
-  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix" }} />
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix", steps: [] }} />
+</Story>
+
+<Story name="Fixing step by step" asChild>
+  <DnsView view={{ kind: "shown", answer: byHand, at: NOW, busy: "fix", steps: fixingSoFar }} />
 </Story>
 
 <Story name="Fixed every address" asChild>
-  <DnsView view={{ kind: "shown", answer: fixedAll.answer, at: NOW, fixed: fixedAll }} />
+  <DnsView view={{ kind: "shown", answer: fixedAll.answer, at: NOW, fixed: fixedAll, steps: fixedAll.steps }} />
 </Story>
 
 <Story name="Fixed with addresses left" asChild>
-  <DnsView view={{ kind: "shown", answer: fixedLeft.answer, at: NOW, fixed: fixedLeft }} />
+  <DnsView view={{ kind: "shown", answer: fixedLeft.answer, at: NOW, fixed: fixedLeft, steps: fixedLeft.steps }} />
 </Story>
 
 <Story name="Fix refused part way" asChild>
@@ -79,9 +85,10 @@
       kind: "shown",
       answer: byHand,
       at: NOW,
+      steps: refusedSteps,
       error: new ApiError(
         "dns_failed",
-        "Made 1 change (www.example.com: create A 203.0.113.7). At app.example.com, delete CNAME preview.example.net (proxied) was not done: Cloudflare answered 503 Service Unavailable. Nothing after it was changed.",
+        "Made 1 change (www.example.com: create A 203.0.113.7). At auth.example.com, update A 198.51.100.4 to A 203.0.113.7 was not done: Cloudflare answered 400 Bad Request: 1004 DNS Validation Error. Nothing after it was changed.",
         here,
         502,
       ),

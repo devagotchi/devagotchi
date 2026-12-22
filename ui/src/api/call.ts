@@ -70,7 +70,8 @@ function query(path: string, input: unknown): string {
   return text === "" ? "" : `?${text}`;
 }
 
-function fill(path: string, input: unknown): string {
+/** `path` with each `{field}` segment filled from the input's field of that name. */
+export function fill(path: string, input: unknown): string {
   return path.replace(/\{(\w+)\}/g, (_, field: string) => {
     const value = (input as Record<string, unknown> | undefined)?.[field];
     if (value === undefined || value === null) {

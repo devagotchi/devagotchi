@@ -11,6 +11,7 @@ use std::path::PathBuf;
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
+use super::act::Steps;
 use super::model::{DnsAnswer, DnsFix, DnsReading, DnsRecord, DnsState};
 use super::service::{self, Dns, Refused, selected};
 use crate::cli::Command;
@@ -240,6 +241,7 @@ pub(crate) async fn fix(
         deps.accounts,
         BY,
         &asked,
+        &Steps::kept(),
     )
     .await
     .map_err(refused)?;

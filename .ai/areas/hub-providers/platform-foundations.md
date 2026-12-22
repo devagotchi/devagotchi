@@ -111,6 +111,27 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   replacements. Tested in the UI's unit tests and Storybook (every state, 390 px and 1280 px); not
   yet seen against a hub and Cloudflare. Next: run it on the commercial server and set
   devagotchi.com's records through it.
+- 2026-12-21: POA&M 101 built, on branch `integrations`, not pushed. How an integration is built
+  is written down ([integration.md](../../patterns/integration.md)): the entry is data with the
+  vendor's catches in `requirements` and `verification.gaps`; every call goes through one
+  `providers::vendor::Vendor` (the entry's origin only, the credentials as the entry carries
+  them, SigV4 with AWS's test vectors, throttled calls tried again within bounds, every secret
+  scrubbed), which the providers' check now uses too (it had refused every check path with a
+  query, so Namecheap's, GoDaddy's and Route 53's checks could not pass); `dns::zone::Adapter` is
+  the kind's one trait, opened with the entry and its credentials alone; the act
+  (`dns::act`) is apart from whose names they are, so POA&M 97 reuses it with a customer's
+  credentials and chain. Every DNS entry has an adapter: Cloudflare, DigitalOcean, GoDaddy
+  (Domains v3), Hetzner (Cloud API record sets and actions), IONOS, Namecheap (a whole-domain
+  rewrite, refused for a record it cannot carry over), Porkbun and Route 53, each from its
+  vendor's own documentation read 2026-12-21 (URLs in each adapter and stand-in). One
+  conformance suite runs every adapter against a stand-in of its vendor's documented answers
+  (`dns/tests/conformance.rs`, `stand_in/`), and each vendor's catch has its test (`limits.rs`).
+  The fix's steps are said in plain words as they happen and streamed to Cloud Admin › Settings
+  › DNS over server-sent events on `dns_fix` itself (`Accept: text/event-stream`), where they fill
+  a step list while it runs, and are kept in the answer. None of the seven new adapters has been
+  run against its vendor, and no catalog entry is `ci`-proven. Next: each against a real account
+  (sandbox accounts where the vendor has them: Namecheap's, Porkbun's), then POA&M 97 on the same
+  adapters.
 
 ## Non-goals here
 

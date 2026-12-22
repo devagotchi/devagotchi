@@ -30,8 +30,8 @@ fn changed(answer: &Value) -> Vec<String> {
 async fn a_fix_creates_what_is_missing_updates_what_points_elsewhere_and_leaves_replacements() {
     let world = or_skip!(world());
     by_hand(&world);
-    let untouched = ["example.localhost", "blog.example.localhost"]
-        .map(|name| (name, world.cloudflare.at(name)));
+    let untouched =
+        ["example.localhost", "blog.example.localhost"].map(|name| (name, world.vendor.at(name)));
     let (me, cookie) = operator(&world).await;
 
     let (status, answer) = fix(&world, &cookie, json!({ "hosts": [], "replace": [] })).await;
@@ -60,7 +60,7 @@ async fn a_fix_creates_what_is_missing_updates_what_points_elsewhere_and_leaves_
 
     // At the provider: the new records DNS only with the automatic time to live; the CNAME and
     // the proxied record still there; every other record as it was.
-    let records = world.cloudflare.records();
+    let records = world.vendor.records();
     for name in ["www.example.localhost", "ops.example.localhost"] {
         let made = records.iter().find(|record| record.name == name).unwrap();
         assert_eq!(
@@ -69,29 +69,26 @@ async fn a_fix_creates_what_is_missing_updates_what_points_elsewhere_and_leaves_
         );
         assert!(!made.proxied && made.ttl == 1, "{made:?}");
     }
+    assert_eq!(world.vendor.at("auth.example.localhost"), ["A 203.0.113.7"]);
     assert_eq!(
-        world.cloudflare.at("auth.example.localhost"),
-        ["A 203.0.113.7"]
-    );
-    assert_eq!(
-        world.cloudflare.at("app.example.localhost"),
+        world.vendor.at("app.example.localhost"),
         ["CNAME preview.example.net, proxied"]
     );
     assert_eq!(
-        world.cloudflare.at("mcp.example.localhost"),
+        world.vendor.at("mcp.example.localhost"),
         ["A 203.0.113.7, proxied"]
     );
     for (name, before) in &untouched {
-        assert_eq!(&world.cloudflare.at(name), before, "{name} is not touched");
+        assert_eq!(&world.vendor.at(name), before, "{name} is not touched");
     }
     assert!(
         world
-            .cloudflare
+            .vendor
             .writes()
             .iter()
             .all(|call| !call.starts_with("DELETE")),
         "nothing was deleted: {:?}",
-        world.cloudflare.writes()
+        world.vendor.writes()
     );
 
     // The answer after, as the provider holds it now.
@@ -146,16 +143,13 @@ async fn a_cname_or_a_proxied_record_is_replaced_only_at_the_host_named() {
         ]
     );
     assert_eq!(answer["left"], json!([]));
+    assert_eq!(world.vendor.at("app.example.localhost"), ["A 203.0.113.7"]);
     assert_eq!(
-        world.cloudflare.at("app.example.localhost"),
-        ["A 203.0.113.7"]
-    );
-    assert_eq!(
-        world.cloudflare.at("mcp.example.localhost"),
+        world.vendor.at("mcp.example.localhost"),
         ["A 203.0.113.7, proxied"]
     );
     assert!(
-        world.cloudflare.at("www.example.localhost").is_empty(),
+        world.vendor.at("www.example.localhost").is_empty(),
         "a host the fix does not name is not set"
     );
     let events = chain(&world).await;
@@ -178,10 +172,7 @@ async fn a_cname_or_a_proxied_record_is_replaced_only_at_the_host_named() {
         changed(&answer).contains(&"mcp.example.localhost: update A 203.0.113.7".to_string()),
         "{answer}"
     );
-    assert_eq!(
-        world.cloudflare.at("mcp.example.localhost"),
-        ["A 203.0.113.7"]
-    );
+    assert_eq!(world.vendor.at("mcp.example.localhost"), ["A 203.0.113.7"]);
     let after = &answer["answer"];
     assert!(
         after["hosts"]
@@ -203,7 +194,7 @@ async fn a_second_fix_changes_nothing() {
     ] });
     let (status, first) = fix(&world, &cookie, all.clone()).await;
     assert_eq!(status, 200, "{first}");
-    let writes = world.cloudflare.writes().len();
+    let writes = world.vendor.writes().len();
     let events = chain(&world).await.len();
 
     let (status, again) = fix(&world, &cookie, all).await;
@@ -211,7 +202,7 @@ async fn a_second_fix_changes_nothing() {
     assert_eq!(again["changed"], json!([]));
     assert_eq!(again["left"], json!([]));
     assert_eq!(
-        world.cloudflare.writes().len(),
+        world.vendor.writes().len(),
         writes,
         "no call changed anything"
     );
@@ -258,10 +249,10 @@ async fn a_fix_sets_only_the_service_s_hosts_and_says_what_a_failure_left() {
         "invalid_request",
         DNS_PATH,
     );
-    assert!(world.cloudflare.writes().is_empty(), "nothing was changed");
+    assert!(world.vendor.writes().is_empty(), "nothing was changed");
 
     // Cloudflare refuses a write part-way: what was made is said and on the chain, nothing after.
-    world.cloudflare.fail_writes_to("auth.example.localhost");
+    world.vendor.fail_writes_to("auth.example.localhost");
     let (status, answer) = fix(&world, &cookie, json!({ "hosts": [], "replace": [] })).await;
     assert_eq!(status, 502, "{answer}");
     assert_eq!(answer["error"]["code"], "dns_failed");
@@ -272,7 +263,7 @@ async fn a_fix_sets_only_the_service_s_hosts_and_says_what_a_failure_left() {
     );
     assert!(message.contains("1004 DNS Validation Error"), "{message}");
     assert!(
-        world.cloudflare.at("ops.example.localhost").is_empty(),
+        world.vendor.at("ops.example.localhost").is_empty(),
         "nothing after the failure"
     );
     let events = chain(&world).await;

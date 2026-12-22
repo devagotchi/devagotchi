@@ -22,6 +22,7 @@ exemplar is the client catalog: `engine/connectors/src/model.rs` (`ConnectorsAns
 | Platform | `platform/contracts/src/api/` | `Endpoint` and `HttpMethod`: what an endpoint is, as plain data. `Ai`, `AiFacet`, `Effect` (`ai.rs`): how an AI may call it. `FieldClass` and `field_classes` (`fields.rs`): who fills each field of a tool's input. |
 | Devtool | `devtool/api-codegen/` | Writes `ui/src/api/generated/<domain>.ts`; `src/domains.rs` registers each domain's types, for their TypeScript and their JSON Schema. |
 | UI | `ui/src/api/call.ts` | The one fetch: `call(endpoint, input)` returns the typed answer or throws `ApiError {code, message, next}`. The `Endpoint`, `Ai` and `FieldClass` types. |
+| | `ui/src/api/stream.ts` | The same call, watched as it runs: `stream(endpoint, input, onstep)` asks for `text/event-stream`, hands each `step` event on as it comes, and returns the answer or throws the refusal as `call` does ([integration.md](integration.md) rule 8; the DNS fix). |
 | | `ui/src/api/generated/<domain>.ts` | Generated, never edited: the types, one `Endpoint<Input, Output>` per endpoint with its `ai`, and `<endpoint>Fields` for each endpoint that is also a tool. |
 | | `ui/src/routes/<path>/` | `+page.svelte` (loads through `call`, holds the state), `<Name>View.svelte` (renders each state, no fetch), `content.ts` (every word), `fixtures.ts` (states typed against the generated types), `<Name>View.stories.svelte`, `<Name>View.test.ts`, `+page.ts`. |
 

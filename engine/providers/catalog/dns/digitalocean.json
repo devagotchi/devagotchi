@@ -35,7 +35,7 @@
     },
     "check": {
       "method": "GET",
-      "path": "/v2/domains"
+      "path": "/v2/domains?per_page=1"
     }
   },
   "nameservers": [
@@ -45,14 +45,17 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
+      "https://github.com/digitalocean/openapi",
+      "https://docs.digitalocean.com/reference/api/reference/domain-records/",
+      "https://docs.digitalocean.com/products/networking/dns/details/limits/",
       "https://docs.digitalocean.com/reference/api/create-personal-access-token/",
       "https://docs.digitalocean.com/reference/api/scopes/",
       "https://docs.digitalocean.com/products/networking/dns/reference/api/domains/",
       "https://docs.digitalocean.com/products/networking/dns/getting-started/dns-registrars/",
       "https://docs.digitalocean.com/products/networking/dns/details/pricing/"
     ],
-    "gaps": "Scopes limit a token to domains and their records, not to one domain: it reaches every domain the team holds. The documentation gives no direct address for the Tokens page, so the steps start at the Control Panel."
+    "gaps": "Scopes limit a token to domains and their records, not to one domain: it reaches every domain the team holds. The documentation gives no direct address for the Tokens page, so the steps start at the Control Panel. The check (GET /v2/domains) proves domain:read only; no read-only call proves the write scopes. That a record beside a CNAME is refused with 422 comes from DigitalOcean's users, not its reference. Calls are limited to 250 a minute and 5,000 an hour per token (429 with retry-after past the minute's burst)."
   }
 }

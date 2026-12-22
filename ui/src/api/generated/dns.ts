@@ -67,11 +67,13 @@ export type DnsFix = {
 
 /**
  *  `dns_fix`'s answer: each change made, in order (each on the audit chain), each host left as
- *  it was and why, and the hosts as the provider holds them now.
+ *  it was and why, every step the fix took, and the hosts as the provider holds them now.
  */
 export type DnsFixed = {
 	changed: DnsDone[],
 	left: DnsLeft[],
+	/**  Each step the fix took, in order, as the DNS screen showed them while it ran. */
+	steps: DnsStep[],
 	answer: DnsAnswer,
 };
 
@@ -107,6 +109,11 @@ export type DnsLeft = {
 	/**  Why, and how to have it set. */
 	why: string,
 };
+
+/**  How a step went. */
+export type DnsOutcome = "done" | "failed" | 
+/**  Not done, on purpose: a host left as it was. */
+"skipped";
 
 /**  The DNS provider account in use. */
 export type DnsProviderInUse = {
@@ -159,6 +166,36 @@ export type DnsState =
 "missing" | 
 /**  It points somewhere else: another address, a CNAME, or a proxied record. */
 "elsewhere";
+
+/**
+ *  One step a fix took, said in plain words as it happened: finding the zone at the provider,
+ *  reading each host, each change made, each entry in the audit log, each host left as it was,
+ *  and reading the records again. Sent one by one while the fix runs (`dns_fix` asked for
+ *  `text/event-stream`), and kept in its answer.
+ */
+export type DnsStep = {
+	kind: DnsStepKind,
+	/**  The host it was about; none for the zone and the read again. */
+	host: string | null,
+	outcome: DnsOutcome,
+	/**  What happened, for a person watching. */
+	words: string,
+};
+
+/**  What a step of a fix was. */
+export type DnsStepKind = 
+/**  Finding the zone that holds the domain at the provider. */
+"zone" | 
+/**  Reading one host's records. */
+"read" | 
+/**  One change at the provider. */
+"change" | 
+/**  The change's entry in the audit log. */
+"audit" | 
+/**  A host left as it was. */
+"left" | 
+/**  Reading every host again after the changes. */
+"check";
 
 /**  The zone that holds the hosts, at the provider. */
 export type DnsZone = {

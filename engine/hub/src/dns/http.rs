@@ -4,23 +4,37 @@
 //! - [`DNS_GET`]: each of the service's hosts, the records it should have, what the DNS provider
 //!   in use holds and the plan that sets it right.
 //! - [`DNS_FIX`]: set them, for one host, some or all; a replacement only at a host it names.
+//!   Asked with `Accept: text/event-stream`, it answers as server-sent events while the fix runs
+//!   (the steps a person watches; SSE as the board's stream already serves it,
+//!   `agenticff::http::stream`): a `step` event
+//!   with each `DnsStep` as it is taken, then one `done` with the `DnsFixed` answer or one
+//!   `refused` with the refusal (`{error: {code, message, next}, status}`). The fix is the same
+//!   call either way: one input, one permission, one origin check, one audit line per change.
 //!
 //! Who asks comes from the browser's session (G8): the hub's owner, or a staff member whose roles
 //! include the permission (`crate::authz`, the Cloud Admin helpers in `tenancy::console::http`).
 //! Anyone else gets the empty `not_found`. A change also carries this hub's origin, and each
 //! record it changes is on the home tenant's audit chain (`super::service`).
 
+use std::convert::Infallible;
+use std::time::Duration;
+
 use axum::{
     Json, Router,
     extract::{State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode, header},
-    response::{IntoResponse, Response},
+    response::{
+        IntoResponse, Response, Sse,
+        sse::{Event, KeepAlive},
+    },
     routing::{get, post},
 };
 use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 use serde_json::json;
+use tokio::sync::{mpsc, oneshot};
 
-use super::model::{DNS_PATH, DnsFix};
+use super::act::Steps;
+use super::model::{DNS_PATH, DnsFix, DnsFixed, DnsStep};
 use super::service::{self, Refused};
 use crate::AppState;
 use crate::authz::model::Permission;
@@ -175,10 +189,10 @@ async fn person(
     Ok((subject, can_change))
 }
 
-/// What a refusal answers: its status, and where it leads (the Providers screen when the
-/// provider is what to change).
-fn refusal(why: Refused) -> Response {
-    if let Refused::Store(error) = &why {
+/// What a refusal answers: its status, its code, its words, and where it leads (the Providers
+/// screen when the provider is what to change).
+fn refusal_of(why: &Refused) -> (StatusCode, &'static str, String, &'static str) {
+    if let Refused::Store(error) = why {
         eprintln!("devagotchi hub: dns: {}", error.message);
     }
     let code = why.code();
@@ -190,7 +204,108 @@ fn refusal(why: Refused) -> Response {
         "dns_failed" => (StatusCode::BAD_GATEWAY, DNS_PATH),
         _ => (StatusCode::SERVICE_UNAVAILABLE, DNS_PATH),
     };
-    refuse(status, code, &why.message(), next)
+    (status, code, why.message(), next)
+}
+
+fn refusal(why: Refused) -> Response {
+    let (status, code, message, next) = refusal_of(&why);
+    refuse(status, code, &message, next)
+}
+
+/// Whether the page asked to watch the fix as it runs.
+fn watching(headers: &HeaderMap) -> bool {
+    headers
+        .get(header::ACCEPT)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|accept| accept.contains("text/event-stream"))
+}
+
+/// One server-sent event: `name`, with `data` as JSON.
+fn event(name: &str, data: &impl serde::Serialize) -> Event {
+    Event::default()
+        .event(name)
+        .json_data(data)
+        .unwrap_or_else(|_| Event::default().event(name).data("{}"))
+}
+
+/// The fix's last event: its answer, or its refusal with the status it would have answered.
+fn last(result: Option<Result<DnsFixed, Refused>>) -> Event {
+    match result {
+        Some(Ok(fixed)) => event("done", &fixed),
+        Some(Err(why)) => {
+            let (status, code, message, next) = refusal_of(&why);
+            event(
+                "refused",
+                &json!({ "error": { "code": code, "message": message, "next": next },
+                    "status": status.as_u16() }),
+            )
+        }
+        None => event(
+            "refused",
+            &json!({ "error": { "code": "issuer_unavailable",
+                "message": "The fix stopped before it could answer. Read the records again to see what changed.",
+                "next": DNS_PATH }, "status": 503 }),
+        ),
+    }
+}
+
+/// What the stream still has to say: the steps while the fix runs, then its last event.
+struct Watch {
+    steps: Option<mpsc::UnboundedReceiver<DnsStep>>,
+    done: Option<oneshot::Receiver<Result<DnsFixed, Refused>>>,
+}
+
+impl Watch {
+    async fn next(mut self) -> Option<(Result<Event, Infallible>, Self)> {
+        if let Some(steps) = self.steps.as_mut() {
+            if let Some(step) = steps.recv().await {
+                return Some((Ok(event("step", &step)), self));
+            }
+            // Every sender is gone: the fix has finished.
+            self.steps = None;
+        }
+        let done = self.done.take()?;
+        Some((Ok(last(done.await.ok())), self))
+    }
+}
+
+/// [`DNS_FIX`] watched: the fix runs on its own task (a page that leaves does not stop it half
+/// way), and its steps stream to the page as they are taken.
+fn watched(state: AppState, by: String, input: DnsFix) -> Response {
+    let (steps_to, steps) = mpsc::unbounded_channel();
+    let (done_to, done) = oneshot::channel();
+    tokio::spawn(async move {
+        let result = match (state.hub.providers.clone(), state.passkeys.clone()) {
+            (Some(providers), Some(hub)) => {
+                let steps = Steps::watched(steps_to);
+                service::fix(
+                    &state.hub.dns,
+                    &state.hub.config,
+                    &providers,
+                    hub.accounts(),
+                    &by,
+                    &input,
+                    &steps,
+                )
+                .await
+            }
+            _ => Err(Refused::Unread(
+                super::model::DnsReading::NoProvider,
+                "DNS is not managed on this hub.".into(),
+            )),
+        };
+        let _ = done_to.send(result);
+    });
+    let watch = Watch {
+        steps: Some(steps),
+        done: Some(done),
+    };
+    (
+        [(header::CACHE_CONTROL, "no-store")],
+        Sse::new(futures_util::stream::unfold(watch, Watch::next))
+            .keep_alive(KeepAlive::new().interval(Duration::from_secs(15))),
+    )
+        .into_response()
 }
 
 /// [`DNS_GET`].
@@ -234,6 +349,9 @@ async fn dns_fix(
     let (Some(providers), Some(hub)) = (state.hub.providers.clone(), state.passkeys.clone()) else {
         return not_found();
     };
+    if watching(&headers) {
+        return watched(state, me.id, input);
+    }
     match service::fix(
         &state.hub.dns,
         &state.hub.config,
@@ -241,6 +359,7 @@ async fn dns_fix(
         hub.accounts(),
         &me.id,
         &input,
+        &Steps::kept(),
     )
     .await
     {

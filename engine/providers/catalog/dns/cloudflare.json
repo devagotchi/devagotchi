@@ -44,10 +44,13 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
       "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/",
-      "https://developers.cloudflare.com/api/resources/user/subresources/tokens/methods/verify/"
+      "https://developers.cloudflare.com/api/resources/user/subresources/tokens/methods/verify/",
+      "https://developers.cloudflare.com/api/resources/zones/methods/list/",
+      "https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/list/",
+      "https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/create/"
     ],
     "gaps": "An account-owned token is verified at /accounts/{account_id}/tokens/verify instead; this entry checks a user token."
   }

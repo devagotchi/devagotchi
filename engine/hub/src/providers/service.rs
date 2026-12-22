@@ -5,7 +5,6 @@
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, RwLock};
-use std::time::Duration;
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use devagotchi_providers::{Kind, Provider};
@@ -50,12 +49,7 @@ struct Sealed {
 
 impl Providers {
     pub fn new(store: Store, sealer: Sealer) -> Result<Arc<Self>, String> {
-        let http = reqwest::Client::builder()
-            .timeout(Duration::from_secs(20))
-            // A redirect could carry a credential to another host.
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .map_err(|error| error.to_string())?;
+        let http = super::vendor::client()?;
         Ok(Arc::new(Self {
             store,
             sealer,
@@ -113,7 +107,6 @@ impl Providers {
             provider,
             &values,
             self.base_override().as_deref(),
-            now,
         )
         .await;
         let result = match verdict {
@@ -201,7 +194,6 @@ impl Providers {
             provider,
             &values,
             self.base_override().as_deref(),
-            now,
         )
         .await;
         let (ok, message) = match verdict {

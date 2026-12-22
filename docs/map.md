@@ -108,7 +108,7 @@ Connections: a tenant's outside services, called through the hub (plan `.ai/area
 
 DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS).
 
-- Files: `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `plan/`, `service.rs`, `tests/`, `zone/`
+- Files: `act/`, `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `plan/`, `service.rs`, `tests/`, `zone/`
 - Endpoints: `dns_fix`, `dns_get`
 - MCP tools: none
 - Tables named: none
@@ -238,7 +238,7 @@ Ops: what the hub records about itself and reports to its operator: the audit ch
 
 Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3).
 
-- Files: `check/`, `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Files: `check/`, `cli.rs`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`, `vendor/`
 - Endpoints: `providers_check`, `providers_connect`, `providers_disconnect`, `providers_list`, `providers_use`
 - MCP tools: none
 - Tables named: `providers_accounts`

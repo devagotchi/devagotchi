@@ -15,6 +15,8 @@
 //!   screen. Staff see; an operator changes.
 //! - The account a kind uses, opened, for the domain that sends through it (`Providers::in_use`):
 //!   DNS's (`crate::dns`) today.
+//! - A provider's API as its entry names it (`vendor::Vendor`): the one way the hub calls a
+//!   vendor, for the check here and every adapter (`.ai/patterns/integration.md`).
 //! - `devagotchi hub providers connect ENTRY` (`cli`): the same connect from the server's command
 //!   line, each secret typed at a prompt that does not echo it or read from stdin, never from an
 //!   argument or the environment (what an installer runs before the owner claims the hub).
@@ -35,6 +37,7 @@ pub mod http;
 pub mod model;
 pub mod service;
 pub mod store;
+pub mod vendor;
 
 #[cfg(test)]
 mod tests;

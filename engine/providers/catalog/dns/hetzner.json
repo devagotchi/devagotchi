@@ -8,7 +8,7 @@
   "recommended": false,
   "website": "https://www.hetzner.com",
   "pricing": "Hetzner does not charge for DNS zones.",
-  "requirements": "The zone is in a project in Hetzner Console (tokens from the old DNS Console do not work with the Cloud API), and the domain's registrar points to the zone's assigned Hetzner name servers.",
+  "requirements": "The zone is a primary zone in a project in Hetzner Console (tokens from the old DNS Console do not work with the Cloud API, and a secondary zone's records are changed where it is copied from), the token is that project's with Read & Write, and the domain's registrar points to the zone's assigned Hetzner name servers (Hetzner deletes a zone left wrongly delegated for more than 28 days).",
   "credentials": [
     {
       "id": "api_token",
@@ -35,7 +35,7 @@
     },
     "check": {
       "method": "GET",
-      "path": "/zones"
+      "path": "/zones?per_page=1"
     }
   },
   "nameservers": [
@@ -44,15 +44,17 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
       "https://docs.hetzner.cloud/reference/cloud",
+      "https://docs.hetzner.cloud/changelog",
+      "https://docs.hetzner.com/networking/dns/faq/general/",
       "https://docs.hetzner.cloud/cloud.spec.json",
       "https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/",
       "https://docs.hetzner.com/networking/dns/overview/",
       "https://docs.hetzner.com/networking/dns/migration-to-hetzner-console/features-and-differences/",
       "https://docs.hetzner.com/networking/dns/faq/nameservers/"
     ],
-    "gaps": "Hetzner's DNS pages show the name servers only as placeholders; hydrogen.ns.hetzner.com, oxygen.ns.hetzner.com and helium.ns.hetzner.de come from the Cloud API's zone-file example, so the patterns assume assigned servers sit under ns.hetzner.com and ns.hetzner.de. A Read & Write token reaches every resource in its project, not only DNS. The old DNS Console API (dns.hetzner.com) is not used. Hetzner's other DNS services (dedicated servers, webhosting) were not checked."
+    "gaps": "Hetzner's DNS pages show the name servers only as placeholders; hydrogen.ns.hetzner.com, oxygen.ns.hetzner.com and helium.ns.hetzner.de come from the Cloud API's zone-file example, so the patterns assume assigned servers sit under ns.hetzner.com and ns.hetzner.de. A Read & Write token reaches every resource in its project, not only DNS. The old DNS Console API (dns.hetzner.com) is not used. Hetzner's other DNS services (dedicated servers, webhosting) were not checked. Records are record sets changed by actions (add_records, set_records, remove_records) that run on their own; the hub waits for each to succeed, up to ten seconds, and whether a set read while its action runs already shows the change is not documented. The API's status and words for a record beside a CNAME are not documented (Hetzner's DNS pages say a CNAME cannot share its name). Calls are limited to 3,600 an hour per project."
   }
 }

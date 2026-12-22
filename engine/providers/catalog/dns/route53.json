@@ -8,7 +8,7 @@
   "recommended": false,
   "website": "https://aws.amazon.com/route53/",
   "pricing": "$0.50 per hosted zone per month for the first 25 hosted zones, $0.10 for each after; standard queries $0.40 per million (first billion a month).",
-  "requirements": "A public hosted zone for the domain in the AWS account, with its four name servers set at the registrar, and an IAM user whose policy allows route53:ListHostedZones on all resources and route53:ListResourceRecordSets and route53:ChangeResourceRecordSets on that hosted zone.",
+  "requirements": "A public hosted zone for the domain in the AWS account, with its four name servers set at the registrar, and an IAM user whose policy allows route53:ListHostedZonesByName on all resources and route53:ListResourceRecordSets and route53:ChangeResourceRecordSets on that hosted zone. An alias record or a record set with a routing policy at one of the service's hosts is left alone, and Route 53 refuses a plain record beside it.",
   "credentials": [
     {
       "id": "access_key_id",
@@ -27,7 +27,7 @@
     "url": "https://console.aws.amazon.com/iam/",
     "steps": [
       "In the IAM console, choose Users and create a user for this service.",
-      "Attach a policy that allows route53:ListHostedZones on \"*\", route53:ListResourceRecordSets and route53:ChangeResourceRecordSets on arn:aws:route53:::hostedzone/<your zone's ID>, and route53:GetChange on arn:aws:route53:::change/*.",
+      "Attach a policy that allows route53:ListHostedZonesByName on \"*\", and route53:ListResourceRecordSets and route53:ChangeResourceRecordSets on arn:aws:route53:::hostedzone/<your zone's ID>.",
       "On the user's Security credentials tab, in Access keys, choose Create access key, then Other.",
       "Copy the access key ID and the secret access key: this is the only time the secret can be seen."
     ]
@@ -44,7 +44,7 @@
     },
     "check": {
       "method": "GET",
-      "path": "/2013-04-01/hostedzone?maxitems=1"
+      "path": "/2013-04-01/hostedzonesbyname?maxitems=1"
     }
   },
   "nameservers": [
@@ -55,16 +55,20 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
       "https://docs.aws.amazon.com/general/latest/gr/r53.html",
-      "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ListHostedZones.html",
+      "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ListHostedZonesByName.html",
+      "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ListResourceRecordSets.html",
+      "https://docs.aws.amazon.com/Route53/latest/APIReference/API_ChangeResourceRecordSets.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/throttling-api-requests.html",
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/create-signed-request.html",
       "https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonroute53.html",
       "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-keys-admin-managed.html",
       "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/white-label-name-servers.html",
       "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/route-53-concepts.html",
       "https://aws.amazon.com/route53/pricing/"
     ],
-    "gaps": "AWS shows its name servers only by example (ns-2048.awsdns-64.com, and the same form under .net, .org and .co.uk) and does not publish the range of either number; the patterns match any ns-<n>.awsdns-<n> under those four domains."
+    "gaps": "AWS shows its name servers only by example (ns-2048.awsdns-64.com, and the same form under .net, .org and .co.uk) and does not publish the range of either number; the patterns match any ns-<n>.awsdns-<n> under those four domains. AWS's pages name the signing service only by its IAM prefix and host (route53). A change is accepted as PENDING and reaches every Route 53 name server within about a minute; the hub does not wait for INSYNC. Throttling is a 400 Throttling ('Rate exceeded') or PriorRequestNotComplete, from 50 calls at once and 10 a second per account; the hub tries it again like a 429. AWS's pages do not show the words of InvalidChangeBatch."
   }
 }

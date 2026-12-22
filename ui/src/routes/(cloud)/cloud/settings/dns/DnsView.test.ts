@@ -17,12 +17,14 @@ import {
   byHandOnly,
   fixedAll,
   fixedLeft,
+  fixingSoFar,
   freshZone,
   noAddress,
   noNames,
   noProvider,
   noZone,
   pending,
+  refusedSteps,
   staffSees,
   tokenRefused,
   unreachable,
@@ -242,6 +244,34 @@ describe("DnsView", () => {
     expect(button(t.fixing).getAttribute("aria-busy")).toBe("true");
     expect((button(t.hosts.fixLabel("app.example.com")) as HTMLButtonElement).disabled).toBe(true);
     expect((button(t.check) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("fills in the fix's steps while it runs, in the hub's words, with the next one being worked on", () => {
+    render(DnsView, shown(byHand, { busy: "fix", steps: fixingSoFar }));
+    expect(screen.getByRole("log").getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByText(t.steps.running)).toBeTruthy();
+    const items = within(screen.getByRole("list", { name: t.steps.label })).getAllByRole("listitem");
+    expect(items).toHaveLength(fixingSoFar.length + 1);
+    expect(items[0]!.textContent).toContain("Found the zone example.com at Cloudflare");
+    expect(items[2]!.textContent).toContain("Read www.example.com: no address records; it needs a change.");
+    expect(items.at(-2)!.textContent).toContain("Recorded in the audit log as dns.create.");
+    expect(items.at(-1)!.textContent).toContain(t.steps.working);
+  });
+
+  it("keeps every step of a finished fix, each host left marked, and a refused step marked failed", () => {
+    const { unmount } = render(DnsView, shown(fixedLeft.answer, { fixed: fixedLeft, steps: fixedLeft.steps }));
+    expect(screen.getByText(t.steps.done)).toBeTruthy();
+    const list = screen.getByRole("list", { name: t.steps.label });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(fixedLeft.steps.length);
+    expect(list.textContent).not.toContain(t.steps.working);
+    expect(list.querySelectorAll(".step[data-tone='warning']")).toHaveLength(2);
+    expect(list.textContent).toContain("Changed A 198.51.100.4 to A 203.0.113.7 at auth.example.com, at Cloudflare.");
+    unmount();
+
+    render(DnsView, shown(byHand, { steps: refusedSteps }));
+    const failed = screen.getByRole("list", { name: t.steps.label }).querySelectorAll(".step[data-tone='danger']");
+    expect(failed).toHaveLength(1);
+    expect(failed[0]!.textContent).toContain("1004 DNS Validation Error");
   });
 
   it("shows a refused fix in the hub's words, and offers its next page unless it is this one", () => {

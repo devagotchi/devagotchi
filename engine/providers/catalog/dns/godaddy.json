@@ -8,7 +8,7 @@
   "recommended": false,
   "website": "https://www.godaddy.com",
   "pricing": null,
-  "requirements": "The account holds at least one domain, or is on a plan that grants domain management; the domain uses GoDaddy's nameservers.",
+  "requirements": "GoDaddy opens domain management through its API only to an account that holds at least one domain or is on a plan that grants it: any other account is refused with 403 and a code like ACCOUNT_NOT_ELIGIBLE, whatever the token's scopes. The domain uses GoDaddy's nameservers (*.domaincontrol.com); its records are not answered otherwise.",
   "credentials": [
     {
       "id": "api_token",
@@ -43,15 +43,19 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
       "https://developer.godaddy.com/getstarted",
+      "https://developer.godaddy.com/docs/api-users/errors",
+      "https://developer.godaddy.com/docs/api-users/rate-limits",
+      "https://developer.godaddy.com/docs/api-users/troubleshoot/authentication",
+      "https://developer.godaddy.com/docs/references/rest/domains/v3",
       "https://developer.godaddy.com/docs/api-users/auth",
       "https://developer.godaddy.com/docs/api-users/auth/how-to",
       "https://developer.godaddy.com/docs/api-users/domains/manage/dns",
       "https://developer.godaddy.com/openapi/domains-v3.json",
       "https://www.godaddy.com/resources/skills/how-to-check-dns-and-diagnose-common-issues"
     ],
-    "gaps": "Scopes limit what a token does, not which domains: it reaches every domain in the account. The current pages give no domain-count rule for Domains v3 (only at least one domain); an ineligible account gets 403 with a code the pages do not name. The v3 launch scope says TLDs with eligibility requirements (.us, .ca, .eu) answer UNSUPPORTED_TLD; whether that applies to DNS records was not confirmed. GoDaddy says only that its nameservers usually include domaincontrol.com (its API examples show ns01/ns02.domaincontrol.com). The Classic sso-key developer key, deprecated for Domains through 2026, is not used."
+    "gaps": "Scopes limit what a token does, not which domains: it reaches every domain in the account. The older rule (ten or more domains, or a Discount Domain Club or Pro plan) is no longer stated anywhere in GoDaddy's pages; they say at least one domain or a plan that grants management, and name the 403 code only as 'a code like ACCOUNT_NOT_ELIGIBLE'. The check (GET /domain-names) proves the token and domains.domain:read, not domains.dns:update: the first write does. GoDaddy's pages disagree on the rate limit (600 calls in about 23 minutes per credential, or 60 a minute); a 429 may come with no body. Whether a CNAME may share a name with another record is not documented. The v3 launch scope says TLDs with eligibility requirements (.us, .ca, .eu) answer UNSUPPORTED_TLD; whether that applies to DNS records was not confirmed. GoDaddy says only that its nameservers usually include domaincontrol.com (its API examples show ns01/ns02.domaincontrol.com). The Classic sso-key developer key, deprecated for Domains through 2026 and refused by v3, is not used."
   }
 }

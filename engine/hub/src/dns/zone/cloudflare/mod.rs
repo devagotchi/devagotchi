@@ -1,13 +1,17 @@
 //! Cloudflare's DNS through its API v4, with the API token the operator made from Cloudflare's
-//! "Edit zone DNS" template, sent as a bearer token to the base the catalog entry names. Read
+//! "Edit zone DNS" template, sent as the catalog entry says (a bearer token) to its base. Read
 //! from Cloudflare's API reference on 2026-12-21:
 //!
-//! - `GET /zones?name=` lists the zones the token reaches by name (`name` matches exactly);
+//! - `GET /zones?name=` lists the zones the token reaches by name (`name` matches exactly)
+//!   (https://developers.cloudflare.com/api/resources/zones/methods/list/);
 //! - `GET /zones/{zone}/dns_records?name=` lists a name's records (`name` is the alias of
-//!   `name.exact`, case-insensitive; the full name, in Punycode);
+//!   `name.exact`, case-insensitive; the full name, in Punycode)
+//!   (https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/list/);
 //! - `POST /zones/{zone}/dns_records`, `PUT /zones/{zone}/dns_records/{id}` (overwrite) and
 //!   `DELETE /zones/{zone}/dns_records/{id}`, with `type`, `name`, `content`, `ttl` (1 is
-//!   automatic) and `proxied`;
+//!   automatic) and `proxied`
+//!   (https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/create/,
+//!   `.../methods/update/`, `.../methods/delete/`);
 //! - every answer is `{success, errors: [{code, message}], messages, result}`.
 //!
 //! A/AAAA records cannot share a name with a CNAME there, so a CNAME is deleted before an address
@@ -22,7 +26,7 @@
 //!
 //! # Serves
 //!
-//! [`Cloudflare`], for `super::Zone`.
+//! [`open`], for `super::ADAPTERS`.
 //!
 //! # Settings
 //!
@@ -30,27 +34,28 @@
 //!
 //! # Depends on
 //!
-//! `devagotchi-providers` (the entry's base and bearer template), `reqwest`.
+//! `crate::providers::vendor` (the call), `super::model`.
 
-use std::collections::BTreeMap;
-use std::time::Duration;
-
-use devagotchi_providers::{Auth, Connect, Provider, fill};
-use reqwest::{Method, StatusCode};
+use reqwest::Method;
 use serde_json::{Value, json};
 
-use super::model::{Found, NewRecord, Record, ZoneError, plain, zone_candidates};
+use super::model::{Found, NewRecord, Record, ZoneError, plain, segment, zone_candidates};
+use super::{Adapter, Pending, not_done};
+use crate::providers::vendor::{Body, Vendor};
 
 /// Its id in the DNS catalog.
 pub const ID: &str = "cloudflare";
-/// Its name, for the words around an answer.
-pub const NAME: &str = "Cloudflare";
 
-/// Cloudflare's API, as one token reaches it. Holds the token: never printed (no `Debug`).
+/// What to do when Cloudflare refuses the token.
+const NEXT: &str = "Make one from the \"Edit zone DNS\" template with Zone › Zone › Read added, limited to the domain, at dash.cloudflare.com/profile/api-tokens, and connect it again.";
+
+/// Cloudflare's API, as one token reaches it.
 pub struct Cloudflare {
-    http: reqwest::Client,
-    base: String,
-    token: String,
+    api: Vendor,
+}
+
+pub fn open(api: Vendor) -> Box<dyn Adapter> {
+    Box::new(Cloudflare { api })
 }
 
 fn failed(message: impl Into<String>) -> ZoneError {
@@ -58,41 +63,6 @@ fn failed(message: impl Into<String>) -> ZoneError {
 }
 
 impl Cloudflare {
-    /// The API at the entry's base (or `base`, the tests' stand-in) with the entry's bearer
-    /// credential filled in from `credentials`.
-    pub fn open(
-        provider: &Provider,
-        credentials: &BTreeMap<String, String>,
-        base: Option<&str>,
-    ) -> Result<Self, ZoneError> {
-        let Connect::Api {
-            base: entry_base,
-            auth: Auth::Bearer { credential },
-            ..
-        } = &provider.connect
-        else {
-            return Err(failed(
-                "The Cloudflare entry in the catalog does not name an API with a bearer token.",
-            ));
-        };
-        let token = fill(credential, credentials).map_err(|which| {
-            failed(format!(
-                "The Cloudflare account has no {which}: connect it again."
-            ))
-        })?;
-        let http = reqwest::Client::builder()
-            .timeout(Duration::from_secs(20))
-            // A redirect could carry the token to another host.
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .map_err(|error| failed(format!("No HTTP client for Cloudflare: {error}")))?;
-        Ok(Self {
-            http,
-            base: base.unwrap_or(entry_base).trim_end_matches('/').to_string(),
-            token,
-        })
-    }
-
     /// One call: its `result`, or Cloudflare's refusal in its own words.
     async fn call(
         &self,
@@ -101,41 +71,19 @@ impl Cloudflare {
         query: &[(&str, &str)],
         body: Option<Value>,
     ) -> Result<Value, ZoneError> {
-        let mut url = format!("{}{path}", self.base);
-        if !query.is_empty() {
-            url.push('?');
-            url.push_str(
-                &form_urlencoded::Serializer::new(String::new())
-                    .extend_pairs(query)
-                    .finish(),
-            );
+        let answer = self
+            .api
+            .send(method, path, query, body.map_or(Body::Empty, Body::Json))
+            .await
+            .map_err(ZoneError::Failed)?;
+        let json = answer.json();
+        if !answer.status.is_success() || json["success"] != Value::Bool(true) {
+            return Err(not_done(&self.api, &answer, &errors_of(&json), false, NEXT));
         }
-        let mut request = self.http.request(method, url).bearer_auth(&self.token);
-        if let Some(body) = body {
-            request = request.json(&body);
-        }
-        let response = request.send().await.map_err(|error| {
-            failed(format!(
-                "Cloudflare could not be reached: {}",
-                error.without_url()
-            ))
-        })?;
-        let status = response.status();
-        let answer: Value = response.json().await.unwrap_or(Value::Null);
-        let said = errors_of(&answer);
-        if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
-            return Err(ZoneError::Refused(format!(
-                "Cloudflare refused the token ({status}{said}). Make one from the \"Edit zone DNS\" template with Zone › Zone › Read added, limited to the domain, at dash.cloudflare.com/profile/api-tokens, and connect it again."
-            )));
-        }
-        if !status.is_success() || answer["success"] != Value::Bool(true) {
-            return Err(failed(format!("Cloudflare answered {status}{said}.")));
-        }
-        Ok(answer["result"].clone())
+        Ok(json["result"].clone())
     }
 
-    /// The zone that holds `name`: `name` itself or its nearest parent this token reaches.
-    pub async fn find(&self, name: &str) -> Result<Option<Found>, ZoneError> {
+    async fn find_zone(&self, name: &str) -> Result<Option<Found>, ZoneError> {
         for candidate in zone_candidates(&plain(name)) {
             let result = self
                 .call(
@@ -160,6 +108,8 @@ impl Cloudflare {
                 return Ok(Some(Found {
                     id: id_of(zone)?,
                     name: candidate,
+                    // Cloudflare's own words: `active`, `pending` (its nameservers not yet set),
+                    // `initializing`, `moved`.
                     status: zone["status"].as_str().unwrap_or("unknown").to_string(),
                 }));
             }
@@ -167,12 +117,12 @@ impl Cloudflare {
         Ok(None)
     }
 
-    pub async fn records(&self, zone: &Found, name: &str) -> Result<Vec<Record>, ZoneError> {
+    async fn list(&self, zone: &Found, name: &str) -> Result<Vec<Record>, ZoneError> {
         let name = plain(name);
         let result = self
             .call(
                 Method::GET,
-                &format!("/zones/{}/dns_records", segment(&zone.id)?),
+                &format!("/zones/{}/dns_records", segment("Cloudflare", &zone.id)?),
                 &[("name", name.as_str()), ("per_page", "100")],
                 None,
             )
@@ -191,44 +141,52 @@ impl Cloudflare {
             .collect()
     }
 
-    pub async fn create(&self, zone: &Found, record: &NewRecord<'_>) -> Result<Record, ZoneError> {
-        let result = self
-            .call(
-                Method::POST,
-                &format!("/zones/{}/dns_records", segment(&zone.id)?),
-                &[],
-                Some(body_of(record)),
-            )
-            .await?;
-        record_of(&result)
-    }
-
-    pub async fn overwrite(
+    async fn write(
         &self,
+        method: Method,
         zone: &Found,
-        id: &str,
-        record: &NewRecord<'_>,
-    ) -> Result<Record, ZoneError> {
+        id: Option<&str>,
+        record: Option<NewRecord<'_>>,
+    ) -> Result<(), ZoneError> {
+        let mut path = format!("/zones/{}/dns_records", segment("Cloudflare", &zone.id)?);
+        if let Some(id) = id {
+            path.push('/');
+            path.push_str(&segment("Cloudflare", id)?);
+        }
         let result = self
-            .call(
-                Method::PUT,
-                &format!("/zones/{}/dns_records/{}", segment(&zone.id)?, segment(id)?),
-                &[],
-                Some(body_of(record)),
-            )
+            .call(method, &path, &[], record.map(|record| body_of(&record)))
             .await?;
-        record_of(&result)
+        if record.is_some() {
+            record_of(&result)?;
+        }
+        Ok(())
+    }
+}
+
+impl Adapter for Cloudflare {
+    fn find<'a>(&'a self, name: &'a str) -> Pending<'a, Option<Found>> {
+        Box::pin(self.find_zone(name))
     }
 
-    pub async fn delete(&self, zone: &Found, id: &str) -> Result<(), ZoneError> {
-        self.call(
-            Method::DELETE,
-            &format!("/zones/{}/dns_records/{}", segment(&zone.id)?, segment(id)?),
-            &[],
-            None,
-        )
-        .await?;
-        Ok(())
+    fn records<'a>(&'a self, zone: &'a Found, name: &'a str) -> Pending<'a, Vec<Record>> {
+        Box::pin(self.list(zone, name))
+    }
+
+    fn create<'a>(&'a self, zone: &'a Found, record: NewRecord<'a>) -> Pending<'a, ()> {
+        Box::pin(self.write(Method::POST, zone, None, Some(record)))
+    }
+
+    fn overwrite<'a>(
+        &'a self,
+        zone: &'a Found,
+        id: &'a str,
+        record: NewRecord<'a>,
+    ) -> Pending<'a, ()> {
+        Box::pin(self.write(Method::PUT, zone, Some(id), Some(record)))
+    }
+
+    fn delete<'a>(&'a self, zone: &'a Found, id: &'a str) -> Pending<'a, ()> {
+        Box::pin(self.write(Method::DELETE, zone, Some(id), None))
     }
 }
 
@@ -243,9 +201,9 @@ fn body_of(record: &NewRecord<'_>) -> Value {
     })
 }
 
-/// Cloudflare's errors, as `: code message; code message`, or nothing.
+/// Cloudflare's errors, as `code message; code message`, or nothing.
 fn errors_of(answer: &Value) -> String {
-    let said: Vec<String> = answer["errors"]
+    answer["errors"]
         .as_array()
         .into_iter()
         .flatten()
@@ -256,30 +214,15 @@ fn errors_of(answer: &Value) -> String {
                 None => message.to_string(),
             }
         })
-        .collect();
-    if said.is_empty() {
-        String::new()
-    } else {
-        format!(": {}", said.join("; "))
-    }
-}
-
-/// An id Cloudflare gave, checked before it goes into a path.
-fn segment(id: &str) -> Result<&str, ZoneError> {
-    if !id.is_empty() && id.len() <= 64 && id.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
-        Ok(id)
-    } else {
-        Err(failed(format!(
-            "Cloudflare gave an id that is not one: {id:?}."
-        )))
-    }
+        .collect::<Vec<_>>()
+        .join("; ")
 }
 
 fn id_of(value: &Value) -> Result<String, ZoneError> {
     let id = value["id"]
         .as_str()
         .ok_or_else(|| failed("Cloudflare answered something without an id."))?;
-    Ok(segment(id)?.to_string())
+    segment("Cloudflare", id)
 }
 
 fn record_of(value: &Value) -> Result<Record, ZoneError> {

@@ -57,7 +57,7 @@
   ],
   "verification": {
     "level": "docs",
-    "on": "2026-12-17",
+    "on": "2026-12-21",
     "docs": [
       "https://developer.hosting.ionos.com/docs/getstarted",
       "https://developer.hosting.ionos.com/docs/dns",
@@ -65,6 +65,6 @@
       "https://www.ionos.com/help/domains/general-information-about-dns-settings/default-dns-settings-for-11-ionos-domains/",
       "https://www.ionos.com/help/domains/glossary-important-terms-and-topics-explained/name-server/"
     ],
-    "gaps": "The developer portal draws its pages in the browser: the getting-started steps and the X-API-Key format were read from the portal's own application bundle, the endpoints from its DNS OpenAPI file. Nothing says a key can be limited to one zone; keys reach the whole account. Whether the API product costs anything is not stated. The help pages give the name servers as ns1ZZZ.ui-dns.{de,biz,org,com}; whether IONOS Cloud DNS, a separate product with its own API, answers from ui-dns hosts too was not checked, and the patterns could not tell the two apart. Each key is limited to 1200 requests an hour."
+    "gaps": "The developer portal draws its pages in the browser: the getting-started steps and the X-API-Key format were read from the portal's own application bundle, the endpoints from its DNS OpenAPI file. Nothing says a key can be limited to one zone; keys reach the whole account. Whether the API product costs anything is not stated. The help pages give the name servers as ns1ZZZ.ui-dns.{de,biz,org,com}; whether IONOS Cloud DNS, a separate product with its own API, answers from ui-dns hosts too was not checked, and the patterns could not tell the two apart (IONOS Cloud DNS is another API, at dns.de-fra.ionos.com with a bearer token, and has no adapter). Each key is limited to 1200 requests an hour (429, with no wait named). The specification documents no code for a zone it does not hold, nor which code refuses a record beside a CNAME (its pages say a CNAME cannot share its name). IONOS may disable a record that conflicts with one of its services; the hub reads a disabled record like any other."
   }
 }
