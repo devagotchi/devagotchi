@@ -1,7 +1,7 @@
 //! Tenant addresses (the cloud plan's C12, decision 3): on a hosted hub, every tenant has host
 //! names of its own (`quiet-falcon-17.hub.shippin.app`), a request is that host's tenant's, and
-//! a host nobody holds is refused. Sign-in stays on the hub's own address (decision 4; the
-//! hand-off is C14), so a tenant's host serves its MCP address and its discovery.
+//! a host nobody holds is refused. Sign-in stays on the hub's own address; a tenant's own domain
+//! hands its sign-in off there and back (`crate::tenancy::address::web`).
 //!
 //! # Owns
 //!
@@ -20,7 +20,10 @@
 //!   (`store::resource_is_tenants_in`).
 //! - A username (C13): one a tenant, a label of the one namespace, held to the site's word list
 //!   (`crate::identity::names`), where the tenant's plan gives one (`Hub::take_username`; the
-//!   plan limit `usernames`). Its page is `/account/address` (`crate::tenancy::web::address`).
+//!   plan limit `usernames`). Its page is `/account/address` (`crate::tenancy::address`).
+//! - A tenant's own domain (C15) is a host of kind `custom`, made by `crate::tenancy::address`
+//!   once its records check out. On one, a browser session is good only if it was handed off to
+//!   that domain (`http::session_fits`), and the page's own origin is the hub's (`http::here`).
 //!
 //! # Settings
 //!

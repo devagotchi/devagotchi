@@ -45,6 +45,7 @@ pub(crate) async fn local_accounts_hub()
             providers: None,
             updates: Default::default(),
             dns: Default::default(),
+            domains: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: None,

@@ -110,6 +110,7 @@ async fn world_configured(
             providers: None,
             updates: Default::default(),
             dns: Default::default(),
+            domains: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: Some(push),

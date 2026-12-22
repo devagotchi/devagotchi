@@ -161,7 +161,7 @@ export const content = {
     fromSite: "These are the site file's plans. Saving here keeps them in the hub's database from now on.",
     saved: "Saved. These are the plans every customer sees now.",
     columns: { name: "Name", price: "Price", id: "Plan id", default: "New customers start here" },
-    limit: (key: string) => ({ projects: "Projects", machines: "Machines", clients: "AI apps at once", usernames: "Usernames" })[key] ?? key,
+    limit: (key: string) => ({ projects: "Projects", machines: "Machines", clients: "AI apps at once", usernames: "Usernames", domains: "Own domains" })[key] ?? key,
     unlimited: "Unlimited",
     hubDefault: "Hub default",
     features: "What it gives (one per line)",

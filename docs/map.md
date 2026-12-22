@@ -34,7 +34,7 @@ come last.
 | [`providers`](../engine/hub/src/providers/mod.rs) | Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3). | 5 | 0 | 1 | 0 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 2 | 0 | 3 | 1 |
 | [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 28 |
-| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 10 | 0 | 16 | 14 |
+| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 16 | 0 | 18 | 14 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../../../../.ai/areas/deploy/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 0 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
 | [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 0 | 1 |
@@ -268,10 +268,10 @@ The hub's site: every word, name, link, colour and picture its pages, its sign-i
 
 Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`).
 
-- Files: `access/`, `console/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `plans/`, `service/`, `store.rs`, `tests/`, `web/`
-- Endpoints: `tenancy_admit`, `tenancy_console_get`, `tenancy_plan_set`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_role_link_make`, `tenancy_role_remove`, `tenancy_service_get`, `tenancy_sign_up_set`, `tenancy_usage_get`
+- Files: `access/`, `address/`, `console/`, `gate.rs`, `hosts/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `plans/`, `service/`, `store.rs`, `tests/`, `web/`
+- Endpoints: `tenancy_address_get`, `tenancy_admit`, `tenancy_console_get`, `tenancy_domain_add`, `tenancy_domain_check`, `tenancy_domain_remove`, `tenancy_domain_set`, `tenancy_plan_set`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_role_link_make`, `tenancy_role_remove`, `tenancy_service_get`, `tenancy_sign_up_set`, `tenancy_usage_get`, `tenancy_username_take`
 - MCP tools: none
-- Tables named: `auth_accounts`, `auth_identities`, `auth_sessions`, `hub_settings`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `project_access`, `project_members`, `tenancy_access`, `tenancy_events`, `tenancy_hosts`, `tenancy_plans`, `tenancy_tenants`
+- Tables named: `auth_accounts`, `auth_identities`, `auth_sessions`, `hub_settings`, `oauth_tokens`, `org_invites`, `org_members`, `org_team_members`, `org_teams`, `project_access`, `project_members`, `tenancy_access`, `tenancy_domains`, `tenancy_events`, `tenancy_handoffs`, `tenancy_hosts`, `tenancy_plans`, `tenancy_tenants`
 - Open entries: `layout.file-size-cap` 1, `naming.domain-role-files` 13
 
 ## updates

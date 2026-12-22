@@ -3,6 +3,40 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**  `tenancy_address_get`: where the space's AI apps connect, its username, and its own domains. */
+export type AddressAnswer = {
+	/**  Each address the space holds, oldest first; the hub's own when it holds none. */
+	addresses: AddressRow[],
+	username: UsernameOffer,
+	domains: DomainsOffer,
+};
+
+/**  A change on the address page: what it did, and the page as it is now. */
+export type AddressChanged = {
+	/**  What the change recorded, in words. */
+	recorded: string,
+	address: AddressAnswer,
+};
+
+/**  What made an address the space's. */
+export type AddressKind = 
+/**  The hub's own address: this hub gives spaces no address of their own. */
+"hub" | 
+/**  The friendly random name every new space gets. */
+"random" | 
+/**  The username the space took. */
+"username" | 
+/**  The space's own domain, once it checked out. */
+"custom";
+
+/**  One address the space's AI apps connect to. */
+export type AddressRow = {
+	host: string,
+	kind: AddressKind,
+	/**  Its MCP address: `https://<host>/mcp`. */
+	mcp: string,
+};
+
 /**
  *  `POST /api/v1/tenancy/admit`: let these waiting customers in, on this plan if supplied.
  *  Omitting the plan preserves the tenant's current assignment.
@@ -53,6 +87,94 @@ export type CustomerRow = {
 	/**  Its addresses on this hub, oldest first. */
 	hosts: string[],
 };
+
+/**  A connection of the space's that can set a domain's records. */
+export type DnsConnection = {
+	/**  Its name, as the connections screen shows it. */
+	name: string,
+	/**  Its provider's name. */
+	provider: string,
+};
+
+/**  `tenancy_domain_add`: a domain of the space's own. */
+export type DomainAdd = {
+	/**  `example.com` or `hub.example.com`. */
+	domain: string,
+	/**  The live domain it takes the place of once it checks out. */
+	replaces?: string | null,
+};
+
+/**  `tenancy_domain_check` and `tenancy_domain_remove`: one of the space's domains. */
+export type DomainNamed = {
+	domain: string,
+};
+
+/**  One record to set at the domain's DNS provider. */
+export type DomainRecord = {
+	purpose: RecordPurpose,
+	/**  `TXT`, `A` or `AAAA`. */
+	type: string,
+	/**  Its full name (`_hub-verify.example.com`, `example.com`). */
+	name: string,
+	/**  What it holds. */
+	value: string,
+	state: RecordState,
+	/**  What DNS answered at the last check. */
+	found: string[],
+};
+
+/**  `tenancy_domain_set`: set a domain's records through one of the space's connections. */
+export type DomainSet = {
+	domain: string,
+	/**  The connection's name (`DnsConnection::name`). */
+	connection: string,
+	/**
+	 *  Replace the address records the domain has now. Without it, a domain that points
+	 *  somewhere already is left as it is, and the answer says what is there.
+	 */
+	replace?: boolean,
+};
+
+/**  One of the space's own domains. */
+export type DomainView = {
+	domain: string,
+	/**  Both records checked out: the domain opens the space. */
+	live: boolean,
+	/**  The live domain this one takes the place of once it checks out. */
+	replaces: string | null,
+	/**
+	 *  The records to set at the domain's DNS provider, in order: the TXT that proves it, then
+	 *  where it points.
+	 */
+	records: DomainRecord[],
+	/**  When it was last checked (RFC 3339); none before the first check. */
+	checked_at: string | null,
+	/**  What the last check said, in plain words. */
+	message: string | null,
+};
+
+/**  The space's own domains: each one added, its records and whether it is live. */
+export type DomainsOffer = {
+	state: OfferState,
+	/**  Where the plans are, when the plan gives none or no more. */
+	plans: string | null,
+	/**  How many domains the plan gives; none: no limit. */
+	limit: number | null,
+	domains: DomainView[],
+	/**  The space's own connections that can set the records for it (its DNS provider). */
+	connections: DnsConnection[],
+};
+
+/**  Whether the space may take something on this page, and if not, why. */
+export type OfferState = 
+/**  This hub does not give it. */
+"not_offered" | 
+/**  The space's plan does not include it: `plans` says where the plans are. */
+"paid" | 
+/**  The space may take it. */
+"open" | 
+/**  The space holds all its plan gives. */
+"full";
 
 /**  A plan a customer can be put on. */
 export type PlanChoice = {
@@ -108,6 +230,26 @@ export type PlansAnswer = {
 export type PlansSet = {
 	plans: PlanRow[],
 };
+
+/**  What a record is for. */
+export type RecordPurpose = 
+/**  Proves the domain is the space's. */
+"ownership" | 
+/**  Points the domain at the service. */
+"address";
+
+/**  A record at the last check. */
+export type RecordState = 
+/**  Not checked yet. */
+"unchecked" | 
+/**  DNS answers it as it should be. */
+"right" | 
+/**  DNS has no such record yet. */
+"missing" | 
+/**  DNS answers something else there. */
+"wrong" | 
+/**  DNS could not be asked. */
+"unknown";
 
 /**  `POST /api/v1/tenancy/role-link`: a one-time link that gives `role` (`operator` or `staff`). */
 export type RoleLinkIn = {
@@ -266,6 +408,24 @@ export type UsageTotals = {
 	duration_ms: number,
 };
 
+/**  A username for the space's address. */
+export type UsernameOffer = {
+	state: OfferState,
+	/**  The username the space holds (its address), when it holds one. */
+	held: string | null,
+	/**  The suffixes a username may be taken on. */
+	suffixes: string[],
+	/**  Where the plans are, when the plan gives none. */
+	plans: string | null,
+};
+
+/**  `tenancy_username_take`: a username for the space's address. */
+export type UsernameTake = {
+	label: string,
+	/**  One of the offer's suffixes. */
+	suffix: string,
+};
+
 /** `GET /api/v1/tenancy/usage` */
 export const tenancyUsageGet: Endpoint<UsageQuery, UsageAnswer> = {
   name: "tenancy_usage_get",
@@ -345,4 +505,52 @@ export const tenancyRoleRemove: Endpoint<RoleRemoveIn, ConsoleAnswer> = {
   path: "/api/v1/tenancy/role-remove",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+};
+/** `GET /api/v1/tenancy/address` */
+export const tenancyAddressGet: Endpoint<void, AddressAnswer> = {
+  name: "tenancy_address_get",
+  method: "GET",
+  path: "/api/v1/tenancy/address",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "issuer_unavailable"],
+  ai: { kind: "later", why: "poam.md 97: an AI may read and check its person's own address and domain; no tool does yet" },
+};
+/** `POST /api/v1/tenancy/address/username` */
+export const tenancyUsernameTake: Endpoint<UsernameTake, AddressChanged> = {
+  name: "tenancy_username_take",
+  method: "POST",
+  path: "/api/v1/tenancy/address/username",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_name", "name_reserved", "name_blocked", "name_is_email", "name_taken", "username_held", "plan_limit", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+};
+/** `POST /api/v1/tenancy/address/domains` */
+export const tenancyDomainAdd: Endpoint<DomainAdd, AddressChanged> = {
+  name: "tenancy_domain_add",
+  method: "POST",
+  path: "/api/v1/tenancy/address/domains",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_is_the_service", "domain_is_an_address", "domain_added", "domain_waiting", "plan_limit", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+};
+/** `POST /api/v1/tenancy/address/domains/check` */
+export const tenancyDomainCheck: Endpoint<DomainNamed, AddressChanged> = {
+  name: "tenancy_domain_check",
+  method: "POST",
+  path: "/api/v1/tenancy/address/domains/check",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
+  ai: { kind: "later", why: "poam.md 97: an AI may read and check its person's own address and domain; no tool does yet" },
+};
+/** `POST /api/v1/tenancy/address/domains/set` */
+export const tenancyDomainSet: Endpoint<DomainSet, AddressChanged> = {
+  name: "tenancy_domain_set",
+  method: "POST",
+  path: "/api/v1/tenancy/address/domains/set",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "connection_not_found", "connection_key", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "records_in_the_way", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+};
+/** `POST /api/v1/tenancy/address/domains/remove` */
+export const tenancyDomainRemove: Endpoint<DomainNamed, AddressChanged> = {
+  name: "tenancy_domain_remove",
+  method: "POST",
+  path: "/api/v1/tenancy/address/domains/remove",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
 };

@@ -272,8 +272,11 @@ impl HubSignIn {
         };
         let accounts = self.accounts.clone();
         match tokio::spawn(async move { accounts.session(&token).await }).await {
-            Ok(Ok(Some(session))) => Ok(Some(self.accounts.subject(&session.account, "passkey"))),
-            Ok(Ok(None)) => Ok(None),
+            // Good only at the address it was opened for (`tenancy::hosts::http::session_fits`).
+            Ok(Ok(Some(session))) if crate::tenancy::hosts::http::session_here(&session) => {
+                Ok(Some(self.accounts.subject(&session.account, "passkey")))
+            }
+            Ok(Ok(_)) => Ok(None),
             Ok(Err(error)) => {
                 eprintln!("devagotchi-hub: account store: {}", error.message);
                 Err(())
@@ -284,14 +287,7 @@ impl HubSignIn {
 
     /// Whether this request's cookie names a live session (for the top bar).
     pub async fn signed_in(&self, headers: &HeaderMap) -> bool {
-        let Some(token) = cookie_value(headers, self.session_cookie()) else {
-            return false;
-        };
-        let accounts = self.accounts.clone();
-        matches!(
-            tokio::spawn(async move { accounts.session(&token).await }).await,
-            Ok(Ok(Some(_)))
-        )
+        matches!(self.who(headers).await, Ok(Some(_)))
     }
 
     /// Sign out: the session ends on the hub, whatever the browser does with its cookie.

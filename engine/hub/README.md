@@ -284,8 +284,9 @@ does not (blocks nest; `{retention_days}` is its `analytics.retention_days`).
 **Plans** are what a hosted hub holds each tenant to, and what the Plans section shows. A
 plan's `limits` name only what the hub counts and refuses past, per tenant: `projects`
 (boards it binds), `machines` (machines it adds, enrolled or with a live code), `clients`
-(AI apps and terminals connected at once) and `usernames` (whether it may take a username for
-its address, `/account/address`: `0` none; a tenant holds at most one); a limit is a number or
+(AI apps and terminals connected at once), `usernames` (whether it may take a username for
+its address, `/account/address`: `0` none; a tenant holds at most one) and `domains` (domains of
+its own, waiting or live, on the same page: `0` none); a limit is a number or
 `"unlimited"`, and one a plan leaves out stays the config's (`account_boards.free_limit`, the
 machine quota; for `usernames`, one). A card does not list a limit of `0`.
 `check-site` refuses any other limit, so a plan never claims one the hub does not enforce.
@@ -641,6 +642,11 @@ gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
   is that tenant's; a host nobody holds is refused. A label is one namespace across every
   suffix. Where its plan gives one (`usernames`), a person takes a username for their hub on
   `/account/address`, held to the site's `content/names.json`, and both addresses reach it.
+  Where its plan gives one (`domains`), it adds a domain of its own there (`tenancy/address/`,
+  C15): the hub gives a TXT record that proves it and an A record that points it here, checks
+  both in DNS, sets them through the tenant's own DNS connection when it has one, and makes the
+  domain the tenant's host only when both check out; the edge's on-demand certificate asks
+  `/tls/ask` first, and signing in on the domain is handed off to the hub's sign-in and back.
   Every name a hub shows of a person or a tenant (an account's, a preferred name, an
   organisation's) is held to the same list, and an email is never a name: a sign-in that gives
   no name leaves the account "Your account" until its person names it (migration 0054 renamed

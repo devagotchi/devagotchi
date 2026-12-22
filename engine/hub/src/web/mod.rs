@@ -108,7 +108,11 @@ pub(crate) fn from_this_hub(
     headers: &axum::http::HeaderMap,
     config: &crate::config::HubConfig,
 ) -> bool {
-    let origins = page_origins(config);
+    let mut origins = page_origins(config);
+    // On a tenant's host, the page the request came from is the hub's own at that address.
+    if let Some(here) = crate::tenancy::hosts::http::here() {
+        origins.push(here.base(&config.public_url));
+    }
     headers
         .get(header::ORIGIN)
         .and_then(|v| v.to_str().ok())

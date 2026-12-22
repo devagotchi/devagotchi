@@ -20,6 +20,39 @@ use crate::{
 pub struct TenantHost {
     pub host: String,
     pub tenant: String,
+    /// The tenant's own domain (C15), not an address under one of the hub's suffixes.
+    pub custom: bool,
+}
+
+tokio::task_local! {
+    /// The tenant's host the request being served came to, set by [`route`].
+    static HERE: TenantHost;
+}
+
+/// Whether `session` may be used where the request being served came to ([`session_fits`]).
+pub fn session_here(session: &crate::identity::accounts::sessions::Session) -> bool {
+    session_fits(
+        here().as_ref(),
+        &session.account.tenant,
+        session.host.as_deref(),
+    )
+}
+
+/// The tenant's host the request being served came to; `None` on the hub's own addresses, or
+/// outside a request.
+pub fn here() -> Option<TenantHost> {
+    HERE.try_with(Clone::clone).ok()
+}
+
+/// Whether a browser session of `tenant` may be used where its request came to (`at`, the
+/// hub's own addresses when `None`). A session opened for a tenant's own domain (`bound`, by a
+/// hand-off) is good on that domain only; any other only on the hub's own addresses and on its
+/// tenant's addresses under the hub's suffixes. On a tenant's host, only that tenant's.
+pub fn session_fits(at: Option<&TenantHost>, tenant: &str, bound: Option<&str>) -> bool {
+    match at {
+        None => bound.is_none(),
+        Some(host) => host.tenant == tenant && bound == host.custom.then_some(host.host.as_str()),
+    }
 }
 
 impl TenantHost {
@@ -138,6 +171,11 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
     if !routes_hosts(&state) {
         return next.run(request).await;
     }
+    // The edge asks whether it may get a certificate for a name, on whatever host it calls the
+    // hub by; the answer says nothing a name's DNS does not (`tenancy::address`).
+    if request.uri().path() == crate::tenancy::address::model::TLS_ASK_PATH {
+        return next.run(request).await;
+    }
     let Some(host) = request_host(&request) else {
         return (StatusCode::BAD_REQUEST, "This request names no host.").into_response();
     };
@@ -149,8 +187,17 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
     };
     match store::tenant_of(&sign_in.accounts().store, &host).await {
         Ok(Some(tenant)) => {
-            request.extensions_mut().insert(TenantHost { host, tenant });
-            next.run(request).await
+            let suffixes = &state.hub.config.tenancy.domains;
+            let custom = !suffixes
+                .iter()
+                .any(|suffix| crate::tenancy::address::model::within(&host, suffix));
+            let here = TenantHost {
+                host,
+                tenant,
+                custom,
+            };
+            request.extensions_mut().insert(here.clone());
+            HERE.scope(here, next.run(request)).await
         }
         Ok(None) => (StatusCode::NOT_FOUND, "No hub at this address.").into_response(),
         Err(error) => {

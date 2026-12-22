@@ -160,7 +160,7 @@ async fn a_random_name_never_holds_a_blocked_word() {
     assert_eq!(given.unwrap_err().code, "names_exhausted");
 }
 
-/// `GET path` as `person`'s browser: status and body.
+/// `GET path` as `person`'s browser: status, and the page or where it went.
 async fn page(hub: &Hosted, person: Option<&Person>, path: &str) -> (StatusCode, String) {
     let mut request = hub.http.get(format!("{}{path}", hub.url));
     if let Some(person) = person {
@@ -176,18 +176,26 @@ async fn page(hub: &Hosted, person: Option<&Person>, path: &str) -> (StatusCode,
     (status, location.unwrap_or(body))
 }
 
-/// The username form posted by `person`'s browser: status, and the page or where it went.
-async fn post(hub: &Hosted, person: &Person, label: &str, suffix: &str) -> (StatusCode, String) {
-    let form = [("label", label), ("suffix", suffix)];
+/// The address page's answer for `person`.
+async fn address(hub: &Hosted, person: &Person) -> Value {
+    let (status, body) = page(hub, Some(person), "/api/v1/tenancy/address").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    serde_json::from_str(&body).unwrap()
+}
+
+/// `person` takes `label` on `suffix` from the address page: status and answer.
+async fn take(hub: &Hosted, person: &Person, label: &str, suffix: &str) -> (StatusCode, Value) {
     let response = hub
-        .form("/account/username", Some(&person.cookie), &form)
-        .await;
+        .http
+        .post(format!("{}/api/v1/tenancy/address/username", hub.url))
+        .header(header::ORIGIN, &hub.url)
+        .header(header::COOKIE, &person.cookie)
+        .json(&json!({ "label": label, "suffix": suffix }))
+        .send()
+        .await
+        .unwrap();
     let status = response.status();
-    let location = response
-        .headers()
-        .get(header::LOCATION)
-        .map(|value| value.to_str().unwrap().to_string());
-    (status, location.unwrap_or(response.text().await.unwrap()))
+    (status, response.json().await.unwrap())
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -201,25 +209,29 @@ async fn the_address_page_takes_a_username_where_the_plan_gives_one() {
         .0
         .clone();
 
-    // Signed out, the page sends you to sign in and back.
-    let (status, location) = page(&hub, None, "/account/address").await;
-    assert_eq!(status, StatusCode::SEE_OTHER);
-    assert!(
-        location.contains("return_to=/account/address"),
-        "{location}"
-    );
+    // Signed out, the page's answer says to sign in and come back.
+    let (status, body) = page(&hub, None, "/api/v1/tenancy/address").await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert!(body.contains("return_to=%2Faccount%2Faddress"), "{body}");
 
     // On Free: the address AI apps connect to, and a username is a paid plan's.
-    let (status, body) = page(&hub, Some(&alice), "/account/address").await;
-    assert_eq!(status, StatusCode::OK, "{body}");
-    assert!(body.contains(&format!("http://{random}/mcp")), "{body}");
-    assert!(
-        body.contains("id=\"paid\"") && !body.contains("id=\"username\""),
-        "{body}"
+    let answer = address(&hub, &alice).await;
+    assert_eq!(
+        answer["addresses"][0]["mcp"],
+        format!("http://{random}/mcp")
     );
-    let (status, body) = post(&hub, &alice, "alice", ONE).await;
-    assert_eq!(status, StatusCode::CONFLICT);
-    assert!(body.contains("comes with a paid plan"), "{body}");
+    assert_eq!(answer["username"]["state"], "paid", "{answer}");
+    assert!(answer["username"]["plans"].is_string(), "{answer}");
+    let (status, refused) = take(&hub, &alice, "alice", ONE).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(refused["error"]["code"], "plan_limit");
+    assert!(
+        refused["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("comes with a paid plan"),
+        "{refused}"
+    );
 
     // The account page leads here.
     let (_, account) = page(&hub, Some(&alice), "/account").await;
@@ -233,40 +245,62 @@ async fn the_address_page_takes_a_username_where_the_plan_gives_one() {
     );
     assert!(!landing.contains("0 usernames"), "{landing}");
 
-    // On Starter: the form, its refusals with why, then the username.
+    // On Starter: both suffixes, the refusals with why, then the username.
     hub.accounts
         .set_plan(&tenant, "starter", "acct_operator")
         .await
         .unwrap();
-    let (_, body) = page(&hub, Some(&alice), "/account/address").await;
-    assert!(body.contains("id=\"username\""), "{body}");
-    assert!(body.contains(&format!("<option>{TWO}</option>")), "{body}");
-    let (status, body) = post(&hub, &alice, "adm1n", ONE).await;
-    assert_eq!(status, StatusCode::CONFLICT);
-    assert!(body.contains("reads as"), "{body}");
-    let (status, body) = post(&hub, &alice, "b4dword", ONE).await;
-    assert_eq!(status, StatusCode::CONFLICT);
-    assert!(body.contains("does not allow"), "{body}");
+    let answer = address(&hub, &alice).await;
+    assert_eq!(answer["username"]["state"], "open", "{answer}");
+    assert_eq!(answer["username"]["suffixes"], json!([ONE, TWO]));
+    let (status, refused) = take(&hub, &alice, "adm1n", ONE).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(
+        refused["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("reads as"),
+        "{refused}"
+    );
+    let (status, refused) = take(&hub, &alice, "b4dword", ONE).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert!(
+        refused["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("does not allow"),
+        "{refused}"
+    );
 
     // From another site, nothing changes.
     let crossed = hub
         .http
-        .post(format!("{}/account/username", hub.url))
+        .post(format!("{}/api/v1/tenancy/address/username", hub.url))
         .header(header::ORIGIN, "https://evil.example")
         .header(header::COOKIE, &alice.cookie)
-        .form(&[("label", "alice"), ("suffix", ONE)])
+        .json(&json!({ "label": "alice", "suffix": ONE }))
         .send()
         .await
         .unwrap();
     assert_eq!(crossed.status(), StatusCode::FORBIDDEN);
 
-    let (status, location) = post(&hub, &alice, "alice", ONE).await;
-    assert_eq!(status, StatusCode::SEE_OTHER);
-    assert_eq!(location, "/account/address");
-    let (_, body) = page(&hub, Some(&alice), "/account/address").await;
-    assert!(body.contains(&format!("http://alice.{ONE}/mcp")), "{body}");
-    assert!(body.contains(&format!("http://{random}/mcp")), "{body}");
-    assert!(!body.contains("id=\"username\""), "{body}");
+    let (status, taken) = take(&hub, &alice, "alice", ONE).await;
+    assert_eq!(status, StatusCode::OK, "{taken}");
+    assert_eq!(taken["recorded"], format!("alice.{ONE}: taken"));
+    let answer = &taken["address"];
+    let mcps: Vec<&str> = (answer["addresses"].as_array().unwrap().iter())
+        .map(|row| row["mcp"].as_str().unwrap())
+        .collect();
+    assert!(
+        mcps.contains(&format!("http://alice.{ONE}/mcp").as_str()),
+        "{answer}"
+    );
+    assert!(
+        mcps.contains(&format!("http://{random}/mcp").as_str()),
+        "{answer}"
+    );
+    assert_eq!(answer["username"]["state"], "full");
+    assert_eq!(answer["username"]["held"], format!("alice.{ONE}"));
 
     // The username's host is Alice's hub: her AI connects there.
     let metadata: Value = hub

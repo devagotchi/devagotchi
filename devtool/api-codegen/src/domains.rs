@@ -174,7 +174,13 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::ServiceAnswer>()
                 .register::<tenancy::RoleLinkIn>()
                 .register::<tenancy::RoleLinkMade>()
-                .register::<tenancy::RoleRemoveIn>())
+                .register::<tenancy::RoleRemoveIn>()
+                .register::<tenancy::AddressAnswer>()
+                .register::<tenancy::AddressChanged>()
+                .register::<tenancy::UsernameTake>()
+                .register::<tenancy::DomainAdd>()
+                .register::<tenancy::DomainNamed>()
+                .register::<tenancy::DomainSet>())
         }
         "events" => {
             use devagotchi_hub::api::models::events;

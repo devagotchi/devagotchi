@@ -9,7 +9,7 @@ Governs: `engine/hub/src/tenancy/`, `ui/src/routes/(cloud)/`.
 ## Live
 
 - [Billing: payment providers connected from the console, subscriptions that move plans](billing.md): plan, active, updated 2026-12-11
-- [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](tenancy-to-cloud.md): plan, active, updated 2026-12-13
+- [Tenancy to the cloud repository: ADR 0007 M2, slice by slice](tenancy-to-cloud.md): plan, active, updated 2026-12-21
 
 ## Decisions
 

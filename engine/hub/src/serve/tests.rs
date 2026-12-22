@@ -70,6 +70,7 @@ fn router_state(
             providers: None,
             updates: Default::default(),
             dns: Default::default(),
+            domains: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
         },

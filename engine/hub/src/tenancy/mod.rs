@@ -11,7 +11,8 @@
 //! In the hub's Postgres: `tenancy_access` (migration 0008, each tenant's admission and plan,
 //! `access`), the organisations' `tenancy_*` tables (`orgs`), and each tenant's chain
 //! `tenancy_events` (written by `crate::accounts::tenants`), and each tenant's addresses,
-//! `tenancy_hosts` (migration 0053, `hosts`).
+//! `tenancy_hosts` (migration 0053, `hosts`), and each tenant's own domains, `tenancy_domains`
+//! and `tenancy_handoffs` (migration 0067, `address`).
 //!
 //! # Serves
 //!
@@ -26,8 +27,9 @@
 //!   `/operator/usage` and `tenancy_usage_get`: what every tenant used, by plan, basis and
 //!   cohort, by tenant and by tool (`operator::{model, service, http}`, `web::usage`).
 //! - Tenant addresses (`hosts`, the cloud plan's C12): a request on a tenant's host is that
-//!   tenant's, and a host nobody holds is refused. `/account/address` shows a person their
-//!   hub's addresses and takes a username where their plan gives one (C13, `web::address`).
+//!   tenant's, and a host nobody holds is refused. The address page (`address`, C13 and C15):
+//!   a person's hub addresses, a username where their plan gives one, a domain of their own,
+//!   its certificate check for the edge, and signing in on it.
 //!
 //! # Settings
 //!
@@ -40,6 +42,7 @@
 //! `crate::machines`.
 
 pub mod access;
+pub mod address;
 pub mod console;
 pub mod gate;
 pub mod hosts;

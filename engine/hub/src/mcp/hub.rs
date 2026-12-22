@@ -48,6 +48,9 @@ pub struct Hub {
     pub updates: Arc<crate::updates::service::Updates>,
     /// The service's own names at the DNS provider in use (`crate::dns`): where they point.
     pub dns: Arc<crate::dns::service::Dns>,
+    /// The tenants' own domains (`crate::tenancy::address`): the resolver a check asks, and
+    /// every live one, for the edge's certificate check.
+    pub domains: Arc<crate::tenancy::address::service::Domains>,
     /// The machines this MCP session's calls were routed to (the service makes one `Hub`
     /// per session, `for_session`): what fills a new ticket's `machine` (P2c).
     pub routed: Arc<Mutex<Routed>>,

@@ -1,6 +1,5 @@
 //! Tenancy's pages, all of them a hosted hub's: the way in (`hosted`), the operator's page
-//! (`/operator`, `operator`, its plan form `grant`), a person's hub address and username
-//! (`/account/address`, `address`), what every tenant used (`/operator/usage`, `usage`), how
+//! (`/operator`, `operator`, its plan form `grant`), what every tenant used (`/operator/usage`, `usage`), how
 //! people find and use the hub (`/operator/analytics`, `analytics`), and organizations with
 //! their invites (`orgs`). The tenants
 //! and their rules are in `crate::tenancy` and `crate::identity::accounts`; these pages show them
@@ -13,7 +12,6 @@ use axum::{
 
 use crate::AppState;
 
-pub(crate) mod address;
 pub(crate) mod analytics;
 pub(crate) mod grant;
 pub(crate) mod hosted;
@@ -39,8 +37,6 @@ pub(crate) fn people_routes(customer_pages: bool) -> Router<AppState> {
 /// The operator page, the address page, and their forms.
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
-        .route("/account/address", get(address::page))
-        .route("/account/username", post(address::take))
         .route("/operator", get(operator::page))
         .route("/operator/admit", post(operator::admit))
         .route("/operator/plan", post(operator::plan))
@@ -54,4 +50,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(crate::tenancy::operator::http::routes())
         // Staff roles: the role link's page and the operator page's Staff section's forms.
         .merge(roles::routes())
+        // The address page's endpoints, the edge's certificate check and the hand-off (C15).
+        .merge(crate::tenancy::address::http::routes())
+        .merge(crate::tenancy::address::web::routes())
 }

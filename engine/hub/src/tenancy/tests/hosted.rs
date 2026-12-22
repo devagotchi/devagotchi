@@ -184,6 +184,7 @@ async fn hosted_as(
             ),
             updates: Default::default(),
             dns: Default::default(),
+            domains: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
         },

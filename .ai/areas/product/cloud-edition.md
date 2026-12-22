@@ -142,6 +142,59 @@ local people wants moderated names too; the word list is the site's.
 Not in C13: giving a username up and its forwarding (with C15's custom domains), reports of a
 name reaching the panel (C8's panel), Unicode's whole confusables table.
 
+### Own domains (C15): how
+
+2026-12-21, branch `custom-domains` (POA&M 97), in core's `engine/hub/src/tenancy/address/` for
+now: it is tenancy code, so it moves to the private repository with the rest of `tenancy` under
+ADR 0007 M2 ([tenancy to the cloud](../hub-tenancy/tenancy-to-cloud.md), slice M2e). The table
+above still names `crates/domains` in the cloud as its home; that is where M2e takes it.
+
+1. **Adding a domain.** On `/account/address` (now the UI's page, `ui/src/routes/account/address/`,
+   over `tenancy_address_get` and its changes) a person adds `example.com` or `hub.example.com`.
+   Refused: not a domain, a special-use name (`.test`, `.local`, ...), the service's own domain
+   or a name under it (`domain_is_the_service`), a name under one of `tenancy.domains`
+   (`domain_is_an_address`: that is a username), one the space has already, past the plan's
+   `domains` limit (`plan_limit`; the default site's Free gives `0`), more than three waiting.
+   Without the server's public address (`DEVAGOTCHI_HUB_PUBLIC_IPV4`) no domain is offered.
+2. **Its two records.** A TXT at `_hub-verify.<domain>` holding a token of this space's own (each
+   space that adds a domain has its own token, so nobody blocks a domain by adding it first), and
+   an A record to the server's address (an AAAA too when it has IPv6). The hub checks both in DNS
+   as the world sees it, through a recursive resolver in DNS's wire format
+   (`tenancy::address::lookup`, `DEVAGOTCHI_HUB_RESOLVERS`, else the system's), and the domain
+   becomes the space's `custom` host in `tenancy_hosts` only when both check out. A domain another
+   space holds moves only when this space's own TXT proves it; the space it leaves sees it on its
+   chain. A new domain added with `replaces` takes the live one's place once it checks out.
+3. **The customer's DNS provider, theirs.** A space that connected its own DNS provider on its
+   connections screen (the connections gateway, tenant-scoped, its own key) has the hub set the
+   records through `dns::zone` (Cloudflare today); a record the domain has of its own is replaced
+   only when the person says so (`records_in_the_way`). Otherwise the page shows the records to
+   set by hand, each with a copy button, and checks again when asked. The service's provider in
+   Cloud Admin › Settings › Providers is never used for a customer's domain.
+4. **TLS.** The bundled Caddy's on-demand TLS (`DEVAGOTCHI_CUSTOM_DOMAINS=on`,
+   `deploy/compose/README.md`, "A space's own domain") asks `GET /tls/ask?domain=` before it gets a
+   certificate; the hub says yes only for a live domain, from memory (read again every minute),
+   so a name nobody holds costs the database nothing, at most 50 answers a second. A stack
+   without it gets certificates for its own names only, as before.
+5. **Signing in on the domain: handed off, not on the domain itself.** Decided by the code as it
+   is: passkeys belong to the service's relying party (`auth.rp_id`, the site's domain), and
+   WebAuthn's related origins cannot carry an open set of customers' domains (a short list of
+   origins, published by the relying party); Google, GitHub, any OpenID Connect provider and Nomen
+   each know only the hub's own callback address. Sign-in on the domain itself would be the
+   password alone. So a signed-out visitor of the domain is sent to the hub's sign-in address
+   (`/auth/handoff`), signs in there with any method the hub offers, and comes back with a
+   one-time code (a minute, used once, kept as a hash) bound to the space, the domain and the
+   browser that left (a cookie on the domain, its hash in the code). The session it opens is the
+   domain's own (a host-only cookie) and good on that domain only; a session of the hub's own
+   addresses is not good on the domain, and one space's session on another's address is refused
+   (`tenancy::hosts::http::session_fits`, tested). This is not the withdrawn C14: no other app
+   signs in through it and it issues no token, only a session of this hub at another of its
+   addresses. On the domain, MCP discovery names the domain (C12's per-host discovery).
+6. **Not yet.** The hub's sign-in page and the app's shell still carry the site's name, not the
+   space's (POA&M 92 stamps the site's name into the app; a space's own name there comes after);
+   a CNAME target the operator sets in place of the A record; Domain Connect and the other
+   registrars (POA&M 101); giving a username up and its forwarding (C13's leftover); a domain
+   that stops pointing here stays live until it is removed.
+
 ## Shape of the private repository
 
 ```
@@ -254,7 +307,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C12 | Tenant addresses (decision 3): each tenant has host names (`tenancy_hosts`: host, kind random, username or custom, verified); a request is routed by its `Host` to its tenant; the MCP resource is `https://<host>/mcp`; `tenancy.domains` lists the suffixes | C3 | hub tests: two tenants on two hosts of one cell never reach each other; an unknown host is refused; the MCP address per host | built (increment 358): `tenancy_hosts`, `tenancy.domains`, the host layer (`tenancy::hosts::http::route`) in place of the MCP transport's allowed hosts, discovery per host, tokens bound to their address, a random name at every creation and for every tenant without one when the store opens. Proven by `tenancy::hosts::tests` (two tenants on two hosts never reach each other; an unknown host refused; the MCP address per host). Usernames and custom domains: C13, C15 |
 | C13 | Names (decision 5): a friendly random name for every new tenant; usernames (one namespace, reserved names); display names; moderation with the site's word list; email never shown as a name | none | hub tests: a reserved or blocked name refused with its reason; look-alikes caught; a name taken on one suffix taken on both | built (increment 359): the site's `content/names.json`, the fold, usernames on `/account/address` behind the plan limit `usernames`, display names held to the list, email never a name (migration 0054). Proven by `identity::names::tests`, `tenancy::hosts::tests::usernames`, `identity::tests::names`. Giving a username up and forwarding: with C15 |
 | C14 | Superseded 2026-12-07 by [ADR 0006](../../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): the hub's own central sign-in is withdrawn; hosted apps sign in with the Shippin ID ([identity plan](../hub-identity/identity.md) I2, I4, I9) | — | — | withdrawn. The started work was the hand-off store, its page and migration 0055_handoffs. It was saved to `increment-390` on 2026-12-12 and retired on 2026-12-13; it is kept at the tag `archive/increment-390-central-sign-in-handoff` (commit a5db1d4d) |
-| C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | not started |
+| C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | in progress (2026-12-21, branch `custom-domains`, not pushed): `tenancy::address` in core (below, "Own domains (C15): how"): a domain on `/account/address`, its TXT and A records, checked in DNS by the hub, live as the tenant's `custom` host only when both check out, plan-gated (`domains`), set through the tenant's own Cloudflare connection or by hand, Caddy's on-demand TLS behind `/tls/ask`, sign-in handed off and back. Proven by `tenancy::address::tests` on Postgres against a stand-in resolver and a stand-in Cloudflare; not yet run against a real domain, Cloudflare or Let's Encrypt. Domain Connect and the other registrars' adapters: POA&M 101 |
 | C18 | Cost to serve and the panel's views (operator, 2026-12-08, [comped plans and usage](../../archive/hub-tenancy/comped-plans-and-usage.md)): the core keeps each tenant's plan basis (standard, comped, paid), cohort and end, and its usage a day and a tool at a time (`/api/v1/tenancy/usage`, increment 362); the cloud adds what each tenant costs (the cell's shared cost split by usage, direct costs exact) and the panel's views by plan, basis and cohort: what friends and family cost to give, beside what paying tenants bring | C3, increment 362 | cloud tests: a cell's cost split across tenants by their usage; the comped cohort's cost shown beside the paid | built: core #362 (`6dc7184b`) and #363 (`d3bb7c62`), cloud #4 (`fd32fcf9`): `/cloud/costs`, its allocation tests and the binary end to end |
 | C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
 | C17 | `tx-infra-dev` and `tx-infra-prod`: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
@@ -290,5 +343,6 @@ Each milestone records its own.
 ## Delivery
 
 C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is devagotchi/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
+2026-12-21: C15 built on branch `custom-domains` in core (own domains, above), tested on Postgres against stand-ins; not pushed, not run against a real domain.
 Implementation: in progress. Push: not_verified. PR: per milestone.
 **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**

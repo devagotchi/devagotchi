@@ -3,7 +3,8 @@
 //! see everything and change nothing; reading usage changes nothing); anyone else gets
 //! `not_found`, as the operator's pages answer. [`usage_of`] gathers the answer for it, for
 //! `/operator/usage` (`tenancy/web/usage.rs`) and for an edition (`HubHandle::usage`). The
-//! operator console's endpoints (`tenancy/console/http.rs`) join [`ENDPOINTS`].
+//! operator console's endpoints (`tenancy/console/http.rs`) and the address page's
+//! (`tenancy/address/http.rs`) join [`ENDPOINTS`].
 
 use axum::{
     Json, Router,
@@ -18,6 +19,7 @@ use serde_json::json;
 use super::model::{USAGE_PATH, UsageAnswer, UsageQuery};
 use super::service;
 use crate::AppState;
+use crate::tenancy::address::http as address;
 use crate::tenancy::console::http as console;
 
 /// What the endpoint answers with, each with its `next`.
@@ -54,6 +56,12 @@ pub const ENDPOINTS: &[Endpoint] = &[
     crate::tenancy::service::http::TENANCY_SERVICE_GET,
     console::TENANCY_ROLE_LINK_MAKE,
     console::TENANCY_ROLE_REMOVE,
+    address::TENANCY_ADDRESS_GET,
+    address::TENANCY_USERNAME_TAKE,
+    address::TENANCY_DOMAIN_ADD,
+    address::TENANCY_DOMAIN_CHECK,
+    address::TENANCY_DOMAIN_SET,
+    address::TENANCY_DOMAIN_REMOVE,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.

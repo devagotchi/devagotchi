@@ -2,7 +2,7 @@
 status: active
 area: hub-tenancy
 kind: plan
-updated: 2026-12-13
+updated: 2026-12-21
 ---
 
 # Tenancy to the cloud repository: ADR 0007 M2, slice by slice
@@ -54,7 +54,7 @@ PR's merge, cloud CI passes). Core merges first; the cloud pin follows.
 | M2b | Tenant test fixtures: `tenancy::tests::tenants` split into core's home-tenant fixture (`accounts::tenants` tests) and the hosted ones, which go with their slices | none | core suite unchanged | after the working alpha |
 | M2c | The seam as an extension: `Hosting`'s answers come from `Extensions` (`with_hosting`); core's default is the solo answer to every question; `tenancy.mode multi` without the cloud's answers is refused at start | `extensions::Hosting` | core suite; cloud starts hosted | after the working alpha |
 | M2d | The operator's pages: `/operator`, its plan form, `/operator/usage`, `/operator/analytics` (`tenancy::operator`, `web::{operator,grant,usage,analytics}`) | `HubHandle` reads for tenants, usage and analytics | cloud tests for each page; core has no `/operator` | after the working alpha |
-| M2e | Tenant addresses: `hosts`, `web::address`, their tables | a host resolver on `Extensions` | cloud's host tests; core serves its own address only | after the working alpha |
+| M2e | Tenant addresses: `hosts`, `address` (the address page's API, a tenant's own domains, their DNS check, the edge's `/tls/ask`, the sign-in hand-off; C15, 2026-12-21), their tables (`tenancy_hosts`, `tenancy_domains`, `tenancy_handoffs`, migrations 0053, 0054, 0058, 0060, 0067) | a host resolver on `Extensions`; `auth_sessions.host` and the session rule stay in core's identity | cloud's host and address tests; core serves its own address only | after the working alpha |
 | M2f | The way in: `web::hosted`, `access`, `gate`, the one door (`store::make_tenant_in`) | an admission hook; core admits its owner and local users only | cloud's sign-up and early-access tests | after the working alpha |
 | M2g | Organisations: `orgs`, `web::orgs` | none beyond M2c | cloud's organisation tests | after the working alpha |
 | M2h | Machine tags, the tenant parts of `offers`, and migrations `0007`, `0008`, `0012`, `0017` and tenancy's later ones | extension migrations run after core's | cloud starts on an empty database and on an existing one | after the working alpha |

@@ -1,0 +1,126 @@
+// Every word the /account/address screen shows (ui.md U8). The addresses, the records and what a
+// check found are the engine's (`tenancy_address_get` and the changes beside it); these are the
+// words around them, and none of them names the service: on a space's own domain the page is the
+// space's. The keys of `kinds`, `states` and `offers` are the Rust enums' values, so the types
+// check each has its words; `refusals` is checked against the codes the endpoints declare by
+// AddressView.test.ts.
+
+import type { AddressKind, OfferState, RecordPurpose, RecordState } from "../../../api/generated/tenancy.ts";
+
+export const content = {
+  title: "Your address",
+  loading: "Reading your addresses…",
+  retry: "Try again",
+  goNext: "Go there",
+  working: "Working…",
+  copy: "Copy",
+  copied: "Copied",
+  copyFailed: "Copy it by hand; the text is selected",
+  connect: {
+    title: "Where your AI apps connect",
+    intro: "Give your AI app one of these addresses. Each one reaches your space.",
+  },
+  kinds: {
+    hub: "This hub's address",
+    random: "Your random name",
+    username: "Your username",
+    custom: "Your own domain",
+  } satisfies Record<AddressKind, string>,
+  username: {
+    title: "A username",
+    intro:
+      "Choose a username and your space has an address of your own. A username is one name across every address here: once it is yours, nobody else can have it.",
+    label: "Username",
+    hint: "Lowercase letters, digits and hyphens, 3 to 63 of them.",
+    suffix: "At",
+    take: "Take this username",
+    held: (host: string) => `Your username's address is ${host}.`,
+    paid: "A username of your own comes with a paid plan.",
+  },
+  domains: {
+    title: "Your own domain",
+    intro:
+      "Use a domain you own, like example.com or hub.example.com. Opening it takes people straight to your space and its sign-in.",
+    paid: "Your own domain comes with a paid plan.",
+    full: (limit: number) =>
+      limit === 1 ? "Your plan holds one domain, and it is in use." : `Your plan holds ${limit} domains, and they are in use.`,
+    plans: "See the plans",
+    label: "Your domain",
+    hint: "Just the name: example.com, without https:// or a path.",
+    add: "Add this domain",
+    replaceLabel: (live: string) => `A domain to use instead of ${live}`,
+    replace: "Use this one instead",
+    replaces: (old: string) => `Once this one checks out, it takes the place of ${old}.`,
+    live: "Live",
+    waiting: "Waiting for its records",
+    liveNote: (domain: string) => `${domain} opens your space. Its certificate is made on its first visit.`,
+    step1: "1. Add these records at your domain's DNS provider",
+    step1Intro:
+      "Where you bought the domain, or where its DNS is kept, add each record exactly as shown. Some providers want only the part of the name before your domain.",
+    step2: "2. Check them",
+    step2Intro: "When both are right, your domain goes live. A new record can take a few minutes to show.",
+    check: "Check now",
+    checkedAt: (when: string) => `Last checked ${when}.`,
+    setTitle: "Or let your DNS connection set them",
+    setIntro: (provider: string) => `Your ${provider} connection can add both records for you.`,
+    set: (name: string) => `Set them with ${name}`,
+    inTheWay: "Your domain points somewhere already",
+    replaceRecords: "Replace those records",
+    remove: "Remove this domain",
+    removeNote: "It stops opening your space at once. The records at your DNS provider stay until you remove them there.",
+  },
+  record: {
+    type: "Type",
+    name: "Name",
+    value: "Value",
+    found: (found: string[]) => `DNS answers: ${found.join(", ")}`,
+  },
+  purposes: {
+    ownership: "Proves the domain is yours",
+    address: "Points the domain here",
+  } satisfies Record<RecordPurpose, string>,
+  states: {
+    unchecked: "Not checked yet",
+    right: "Right",
+    missing: "Not there yet",
+    wrong: "Holds something else",
+    unknown: "Could not be checked",
+  } satisfies Record<RecordState, string>,
+  offers: {
+    not_offered: "",
+    paid: "Comes with a paid plan",
+    open: "",
+    full: "All your plan holds",
+  } satisfies Record<OfferState, string>,
+  refusedTitle: "That did not work",
+  refusals: {
+    not_found: { title: "Spaces here have no address of their own", action: "Go home" },
+    not_from_this_hub: { title: "Only this page changes your address", action: "Open this page again" },
+    sign_in_required: { title: "Sign in to see your address", action: "Sign in" },
+    no_addresses: { title: "Spaces here have no address of their own", action: "Go home" },
+    issuer_unavailable: { title: "This could not be done just now", action: "Try again" },
+    invalid_request: { title: "That was not understood", action: "Try again" },
+    invalid_name: { title: "That username can't be yours" },
+    name_reserved: { title: "That username can't be yours" },
+    name_blocked: { title: "That username can't be yours" },
+    name_is_email: { title: "That username can't be yours" },
+    name_taken: { title: "That username is taken" },
+    username_held: { title: "You have a username already" },
+    plan_limit: { title: "Your plan does not include this", action: "See the plans" },
+    invalid_domain: { title: "That is not a domain this can use" },
+    domain_not_offered: { title: "Your own domain is not offered here" },
+    domain_is_the_service: { title: "That domain is this service's own" },
+    domain_is_an_address: { title: "That name is an address this service gives" },
+    domain_added: { title: "That domain is on this page already" },
+    domain_waiting: { title: "Too many domains are waiting" },
+    domain_not_found: { title: "That domain is not on this page" },
+    connection_not_found: { title: "That connection is gone" },
+    connection_key: { title: "That connection's key cannot be used" },
+    dns_not_supported: { title: "That connection cannot set records yet" },
+    dns_no_zone: { title: "Your DNS provider does not hold that domain" },
+    dns_refused: { title: "Your DNS provider refused the connection's key" },
+    dns_failed: { title: "Your DNS provider did not answer" },
+    records_in_the_way: { title: "Your domain points somewhere already" },
+  } as Record<string, { title: string; action?: string }>,
+  paths: { here: "/account/address" },
+};

@@ -308,6 +308,11 @@
         "one": "{n} username for your hub's address",
         "other": "{n} usernames for your hub's address",
         "unlimited": "A username for your hub's address"
+      },
+      "domains": {
+        "one": "{n} domain of your own",
+        "other": "{n} domains of your own",
+        "unlimited": "Domains of your own"
       }
     }
   },

@@ -279,6 +279,9 @@ async fn usage_of(
                 "usernames" => (view.hosts.iter())
                     .filter(|(_, kind)| *kind == crate::tenancy::hosts::HostKind::Username)
                     .count(),
+                "domains" => (view.hosts.iter())
+                    .filter(|(_, kind)| *kind == crate::tenancy::hosts::HostKind::Custom)
+                    .count(),
                 _ => view.clients,
             };
             let text = match plan.as_ref().map(|plan| plan.cap(key)) {

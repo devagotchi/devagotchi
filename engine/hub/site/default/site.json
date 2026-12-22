@@ -72,7 +72,8 @@
       "price": "Free",
       "limits": {
         "projects": 1,
-        "usernames": 0
+        "usernames": 0,
+        "domains": 0
       },
       "features": [
         "An account on the hosted hub, made the first time your AI connects",

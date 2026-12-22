@@ -45,8 +45,7 @@ pub(crate) struct FakeNomen {
     pub(crate) redirect_uri: Mutex<String>,
     pub(crate) codes: Mutex<HashMap<String, Grant>>,
     pub(crate) status: AtomicU16,
-    /// Codes also buy a refresh token (the app has the refresh grant and the hub asked
-    /// for `offline_access`).
+    /// Codes also buy a refresh token (the app has its grant and the hub asked `offline_access`).
     pub(crate) refresh_on_code: AtomicBool,
     /// Live refresh tokens and the access token each buys; spent on use (rotation).
     pub(crate) refreshes: Mutex<HashMap<String, String>>,
@@ -224,6 +223,7 @@ pub(crate) async fn world_with(
             providers: None,
             updates: Default::default(),
             dns: Default::default(),
+            domains: Default::default(),
             routed: Default::default(),
             sessions: Default::default(),
             push: Some(push),

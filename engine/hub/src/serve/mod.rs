@@ -291,6 +291,14 @@ pub(crate) async fn run(
         crate::dns::service::Dns::from_env(|name| env::var(name).ok())
             .map_err(|why| BridgeError::new("invalid_config", why))?,
     );
+    // The tenants' own domains (`tenancy::address`): the resolvers a check asks, deploy-time.
+    let domains = Arc::new(
+        crate::tenancy::address::service::Domains::from_env(
+            |name| env::var(name).ok(),
+            std::fs::read_to_string("/etc/resolv.conf").ok().as_deref(),
+        )
+        .map_err(|why| BridgeError::new("invalid_config", why))?,
+    );
     let state = AppState {
         verifier,
         hub: Hub {
@@ -310,6 +318,7 @@ pub(crate) async fn run(
                 env::var(name).ok()
             })),
             dns,
+            domains,
             routed: Default::default(),
             sessions: Default::default(),
         },
@@ -367,6 +376,25 @@ pub(crate) async fn run(
         state_dir.clone(),
     );
     crate::mcp::service::follow_site(state.hub.sessions.clone(), config.site_cell());
+    // Every tenant's live domain, in memory for the edge's certificate check, read again every
+    // minute (another process may have added or removed one).
+    if let Some(sign_in) = (state.passkeys.as_ref()).filter(|_| !config.tenancy.domains.is_empty())
+    {
+        let (domains, store) = (
+            state.hub.domains.clone(),
+            sign_in.accounts().store().clone(),
+        );
+        domains.reload(&store).await?;
+        tokio::spawn(async move {
+            let mut every = tokio::time::interval(Duration::from_secs(60));
+            loop {
+                every.tick().await;
+                if let Err(error) = domains.reload(&store).await {
+                    eprintln!("devagotchi-hub: live domains: {}", error.message);
+                }
+            }
+        });
+    }
     eprintln!("{}", ops::telemetry::start_line(&config));
     if let Some(owner) = config.owner_id() {
         eprintln!("devagotchi hub owner: {owner} reaches every broker");

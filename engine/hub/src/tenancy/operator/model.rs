@@ -106,7 +106,11 @@ pub struct UsageAnswer {
     pub tools: Vec<ToolUsage>,
 }
 
-// The operator console's wire types, so the `tenancy` client carries them too.
+// The operator console's and the address page's wire types, so the `tenancy` client carries
+// them too.
+pub use crate::tenancy::address::model::{
+    AddressAnswer, AddressChanged, DomainAdd, DomainNamed, DomainSet, UsernameTake,
+};
 pub use crate::tenancy::console::model::{
     AdmitIn, ConsoleAnswer, CustomerRow, PlanChoice, PlanSet, RoleLinkIn, RoleLinkMade,
     RoleRemoveIn, SignUpSet, StaffRow,

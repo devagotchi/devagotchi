@@ -267,11 +267,11 @@ pub struct Plan {
     pub cta: Option<Action>,
 }
 
-/// The limits a plan may set, each counted per tenant and refused past (`access.rs`):
-/// `projects` boards it binds (`board_bind`); `machines` machines it adds, enrolled or with a
-/// live code; `clients` AI apps and terminals connected at once (live refresh-token families);
-/// `usernames` a username for its address (`0` none; at most one, `tenancy::hosts`).
-pub const LIMIT_KEYS: [&str; 4] = ["projects", "machines", "clients", "usernames"];
+/// The limits a plan may set, each counted per tenant and refused past (`access.rs`): `projects`
+/// boards it binds; `machines` machines it adds, enrolled or with a live code; `clients` AI apps
+/// connected at once; `usernames` a username (`0` none; one at most, `tenancy::hosts`);
+/// `domains` domains of its own, waiting or live (`0` none, `tenancy::address`).
+pub const LIMIT_KEYS: [&str; 5] = ["projects", "machines", "clients", "usernames", "domains"];
 
 /// Limits an earlier site worded but no plan sets now (uncounted): accepted, never drawn.
 const RETIRED_LIMIT_WORDS: [&str; 1] = ["idle_days"];

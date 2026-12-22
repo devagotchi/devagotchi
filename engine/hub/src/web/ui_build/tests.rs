@@ -212,6 +212,7 @@ fn the_app_s_pages_and_the_account_s_own_screens_are_private_and_the_public_ones
         "/app/boards",
         crate::identity::model::MOVE_GUEST_PATH,
         "/account/move-guest/",
+        crate::tenancy::address::model::ADDRESS_PATH,
         crate::ops::model::TOKENS_PATH,
         crate::identity::model::APPS_PATH,
         "/machines/add",

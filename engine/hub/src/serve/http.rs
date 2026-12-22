@@ -23,6 +23,11 @@ pub(crate) fn router(state: AppState) -> Router {
     };
     let router = Router::new()
         .route("/healthz", get(ops::health::healthz))
+        // The edge's on-demand certificate check (C15), outside the pages' layers.
+        .route(
+            tenancy::address::model::TLS_ASK_PATH,
+            get(tenancy::address::http::tls_ask),
+        )
         .merge(machines::routes())
         .route(
             "/webhooks/github/issues",
@@ -105,6 +110,9 @@ pub(crate) fn router(state: AppState) -> Router {
     // Inside the tenant layer, so a tenant's host is marked before it: a product host that does
     // not answer a path sends it on to the one that does (commercial-launch 1.1).
     let split = middleware::from_fn_with_state(state.clone(), web::hosts::split);
+    // On a tenant's own domain, signing in is handed off to the hub's sign-in address (C15).
+    let custom =
+        middleware::from_fn_with_state(state.clone(), tenancy::address::web::on_custom_host);
     // Outermost, so every route (the edition's too) sees the host a request came to (C12).
     let layer = middleware::from_fn_with_state(state.clone(), tenancy::hosts::http::route);
     // Where each request came from, for a session it opens (sign-in-and-sessions S1).
@@ -113,6 +121,7 @@ pub(crate) fn router(state: AppState) -> Router {
     routes
         .mount_with(router.with_state(state), hub)
         .layer(split)
+        .layer(custom)
         .layer(layer)
         .layer(origin)
 }

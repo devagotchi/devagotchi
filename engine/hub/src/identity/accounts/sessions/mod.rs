@@ -74,6 +74,9 @@ pub struct Session {
     #[allow(dead_code)] // shown on the account page (32a-3)
     pub created_at: u64,
     pub last_seen: u64,
+    /// The tenant's own domain it was opened for by a hand-off (migration 0067); `None`: the
+    /// hub's own addresses. A session is good only at the address it was opened for.
+    pub host: Option<String>,
 }
 
 impl Accounts {
@@ -135,7 +138,7 @@ impl Accounts {
             let found = sqlx::query(concat!(
                 "SELECT ",
                 account_columns_a!(),
-                ", s.created_at, s.last_seen, s.expires_at
+                ", s.created_at, s.last_seen, s.expires_at, s.host
                  FROM auth_sessions s JOIN auth_accounts a ON a.id = s.account
                  WHERE s.hash = $1"
             ))
@@ -148,6 +151,7 @@ impl Accounts {
                         account: account_row(&row)?,
                         created_at: unsecs(row.try_get(7)?),
                         last_seen: unsecs(row.try_get(8)?),
+                        host: row.try_get(10)?,
                     },
                     unsecs(row.try_get(9)?),
                 ))
@@ -369,6 +373,21 @@ pub(crate) async fn insert_session(
     .execute(&mut *connection)
     .await?;
     Ok(token)
+}
+
+/// The session `token` names (opened in this transaction) is good only on `host`, a tenant's
+/// own domain it was handed off to (`tenancy::address`).
+pub(crate) async fn bind_to_host_in(
+    connection: &mut AnyConnection,
+    token: &str,
+    host: &str,
+) -> Result<(), Failed> {
+    sqlx::query("UPDATE auth_sessions SET host = $1 WHERE hash = $2")
+        .bind(host)
+        .bind(hash(token))
+        .execute(&mut *connection)
+        .await?;
+    Ok(())
 }
 
 #[cfg(test)]

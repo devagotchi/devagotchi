@@ -392,6 +392,31 @@ impl Connections {
         Ok(answer)
     }
 
+    /// The tenant's connection `name`, for a call the hub makes for the tenant itself (its own
+    /// domain's DNS records, `tenancy::address`): its service and its secret, which never leave
+    /// the hub. Marked used.
+    pub(crate) async fn secret_for(
+        &self,
+        tenant: &str,
+        name: &str,
+    ) -> Result<(String, String), BridgeError> {
+        let stored = self
+            .accounts
+            .connection(tenant, name)
+            .await?
+            .ok_or_else(|| {
+                refuse(
+                    "connection_not_found",
+                    format!("No connection {name:?} on this account."),
+                )
+            })?;
+        let key = self.secret_of(tenant, &stored).await?;
+        if let Err(error) = self.accounts.touch_connection(tenant, &stored.name).await {
+            eprintln!("devagotchi hub: connection last used: {error}");
+        }
+        Ok((stored.service, key))
+    }
+
     /// The secret a stored connection calls with: its key opened, or read from Vaultix now.
     async fn secret_of(
         &self,
