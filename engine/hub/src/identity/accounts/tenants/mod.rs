@@ -456,14 +456,20 @@ impl Accounts {
 
     /// The latest `limit` events of `tenant`, newest first.
     pub async fn events(&self, tenant: &str, limit: u32) -> BridgeResult<Vec<Event>> {
+        self.events_of(tenant, "", limit).await
+    }
+
+    /// The latest `n` events of `tenant` named `kind` (`flags.changed`; empty: any), newest first.
+    pub async fn events_of(&self, tenant: &str, kind: &str, n: u32) -> BridgeResult<Vec<Event>> {
         transaction!(&self.store, |connection| {
             self.store.scope(connection, tenant).await?;
             Ok(sqlx::query(
                 "SELECT seq, at, actor, event, detail FROM tenancy_events
-                 WHERE tenant_id = $1 ORDER BY seq DESC LIMIT $2",
+                 WHERE tenant_id = $1 AND ($3 = '' OR event = $3) ORDER BY seq DESC LIMIT $2",
             )
             .bind(tenant)
-            .bind(i64::from(limit))
+            .bind(i64::from(n))
+            .bind(kind)
             .fetch_all(&mut *connection)
             .await
             .and_then(|rows| {

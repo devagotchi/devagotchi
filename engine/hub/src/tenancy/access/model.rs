@@ -239,6 +239,7 @@ pub const SIGN_UP: Flag = Flag {
         Admission::WaitingList.value(),
         Admission::Open.value(),
     ],
+    home: Some("/cloud/signups/waiting#sign-up"),
 };
 
 /// The flags tenancy's access declares (`crate::flags`).

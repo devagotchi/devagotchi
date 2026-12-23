@@ -2,7 +2,8 @@
 //! test fails the day after, so the unfinished work it hides is finished and the flag deleted,
 //! or its date is moved, with a reason, in the change that moves it.
 
-use crate::flags::model::{Kind, registry};
+use crate::flags::model::{Due, Kind, registry};
+use crate::flags::service::{day_number, last_day};
 
 /// `YYYY-MM-DD`, a real day.
 fn a_day(date: &str) -> bool {
@@ -48,4 +49,23 @@ fn a_day_is_a_date_and_nothing_else_is() {
     assert!(!a_day("2027-1-31"));
     assert!(!a_day("2027-13-01"));
     assert!(!a_day("soon"));
+}
+
+#[test]
+fn a_last_day_says_how_near_it_is() {
+    // 2027-01-31 is day 20849 from 1970-01-01, as the analytics' date of it says.
+    let day = day_number("2027-01-31").unwrap();
+    assert_eq!(
+        crate::ops::analytics::http::date_of(day * 86_400),
+        "2027-01-31"
+    );
+    assert_eq!(day_number("1970-01-01"), Some(0));
+    assert_eq!(day_number("2000-02-29"), Some(11_016));
+    assert_eq!(day_number("soon"), None);
+    assert_eq!(last_day("2027-01-31", day - 30).due, Due::Ahead);
+    assert_eq!(last_day("2027-01-31", day - 14).due, Due::Soon);
+    let on_the_day = last_day("2027-01-31", day);
+    assert_eq!((on_the_day.days_left, on_the_day.due), (0, Due::Soon));
+    let after = last_day("2027-01-31", day + 1);
+    assert_eq!((after.days_left, after.due), (-1, Due::Past));
 }

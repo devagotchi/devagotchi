@@ -12,7 +12,7 @@ const signedIn: SessionAnswer = {
   operator: false,
   settings: false,
   permissions: ["service:read", "customers:read"],
-  flags: { "notify.push": true, "analytics.dashboards": false, "tenancy.sign_up": "invite_only" },
+  flags: { "notify.push": true, "dns.untried_adapters": false, "tenancy.sign_up": "invite_only" },
   entitlements: {},
 };
 
@@ -22,7 +22,7 @@ describe("the one answer's rules", () => {
     expect(holds(signedIn, "staff:read")).toBe(false);
     expect(holds(undefined, "service:read")).toBe(false);
     expect(on(signedIn, "notify.push")).toBe(true);
-    expect(on(signedIn, "analytics.dashboards")).toBe(false);
+    expect(on(signedIn, "dns.untried_adapters")).toBe(false);
     expect(on(signedIn, "tenancy.own_domains")).toBe(false);
     expect(on(signedIn, "tenancy.sign_up")).toBe(false);
     expect(word(signedIn, "tenancy.sign_up")).toBe("invite_only");
@@ -31,7 +31,7 @@ describe("the one answer's rules", () => {
   it("allows what a meta.ts declares only when both the permission and the flag are in it", () => {
     expect(allows(signedIn, {})).toBe(true);
     expect(allows(signedIn, { access: "customers:read", flag: "notify.push" })).toBe(true);
-    expect(allows(signedIn, { access: "customers:read", flag: "analytics.dashboards" })).toBe(false);
+    expect(allows(signedIn, { access: "customers:read", flag: "dns.untried_adapters" })).toBe(false);
     expect(allows(signedIn, { access: "billing:read" })).toBe(false);
     expect(allows(undefined, {})).toBe(true);
     expect(allows(undefined, { flag: "notify.push" })).toBe(false);

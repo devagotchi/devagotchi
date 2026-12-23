@@ -181,6 +181,7 @@ fn a_string_flag_answers_its_word_as_its_variant() {
         off: "Off.",
         ui: false,
         values: &["plain", "bold"],
+        home: None,
     };
     let plain = evaluate(&WORDS, &[], &at(Edition::Hosted, "main"));
     assert_eq!(

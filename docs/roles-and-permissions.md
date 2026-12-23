@@ -35,7 +35,6 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 | Flag | Kind | Last day | What it decides | Hosted | Self-hosted | Development and CI |
 |---|---|---|---|---|---|---|
-| `analytics.dashboards` | release | 2027-01-31 | Cloud Admin's Activity dashboards: visitors, sign-ups and what customers use. | no | yes | yes |
 | `dns.untried_adapters` | release | 2027-01-31 | Reading and setting DNS records at a provider the hub has not yet been run against (every DNS provider but Cloudflare). | no | yes | yes |
 | `notify.push` | release | 2027-01-31 | Phone notifications: turning them on for a device, and a test approval. | no | yes | yes |
 | `tenancy.own_domains` | release | 2027-01-31 | A space's own domain: adding one, checking its records, setting them through the space's DNS connection. | no | yes | yes |
@@ -43,7 +42,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-114 endpoints: 12 answer anyone, 52 any signed-in account on its own things, 49 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 9 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+114 endpoints: 12 answer anyone, 52 any signed-in account on its own things, 49 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -77,7 +76,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `ops_tokens_get` | `GET /api/v1/ops/tokens` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_tool_lists_get` | `GET /api/v1/ops/tool-lists` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_call_get` | `GET /api/v1/ops/calls/{seq}` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
-| `ops_insights_get` | `GET /api/v1/ops/insights` | `insights:read` | `analytics.dashboards` | — | no | no | yes | yes | no | yes | yes | yes |
+| `ops_insights_get` | `GET /api/v1/ops/insights` | `insights:read` | — | — | no | no | yes | yes | no | yes | yes | yes |
 | `ops_installs_get` | `GET /api/v1/ops/installs` | `service:read` | — | — | no | no | yes | yes | yes | yes | yes | yes |
 | `ops_telemetry_install_reset` | `POST /api/v1/ops/telemetry/install/reset` | `settings:manage` | — | — | no | no | yes | no | no | yes | no | yes |
 | `ops_dev_stats_get` | `GET /api/v1/ops/dev-stats` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |

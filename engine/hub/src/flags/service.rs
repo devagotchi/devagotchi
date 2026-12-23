@@ -10,9 +10,11 @@ use std::time::Duration;
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 
+use devagotchi_contracts::Edition;
+
 use super::model::{
-    CONDITIONS_MAX, Condition, Context, ErrorCode, Evaluation, Flag, FlagKind, FlagView, Kind,
-    RULES_MAX, Reason, Rule, Value, WORD_MAX, find, registry,
+    CONDITIONS_MAX, Condition, Context, DUE_SOON_DAYS, Due, ErrorCode, Evaluation, Flag, FlagKind,
+    FlagView, Kind, LastDay, RULES_MAX, Reason, Rule, Shipped, Value, WORD_MAX, find, registry,
 };
 use super::store;
 use crate::identity::accounts::tenants;
@@ -84,6 +86,44 @@ pub fn evaluate(flag: &Flag, stored: &[Rule], context: &Context) -> Evaluation {
         reason,
         error_code,
     }
+}
+
+/// The day `date` (`YYYY-MM-DD`) is, counted in days from 1970-01-01, when it is a date
+/// (Howard Hinnant's days from civil, as `ops::analytics::http::date_of` goes the other way).
+pub fn day_number(date: &str) -> Option<i64> {
+    let mut parts = date.split('-').map(|part| part.parse::<i64>().ok());
+    let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
+    if parts.next().is_some() || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+        return None;
+    }
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
+/// A release flag's last day `date`, seen on the day `today` (days from 1970-01-01).
+pub fn last_day(date: &str, today: i64) -> LastDay {
+    // A date that does not parse is as good as past: `tests::release` fails on it too.
+    let days_left = day_number(date).map_or(-1, |day| day - today);
+    LastDay {
+        date: date.into(),
+        days_left,
+        due: if days_left < 0 {
+            Due::Past
+        } else if days_left <= DUE_SOON_DAYS {
+            Due::Soon
+        } else {
+            Due::Ahead
+        },
+    }
+}
+
+/// `secs` (Unix seconds) as RFC 3339, as a browser reads a time.
+pub fn rfc3339(secs: u64) -> String {
+    devagotchi_contracts::utc_rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(secs))
 }
 
 /// Why `rules` are not ones `flag` takes, if they are not.
@@ -221,9 +261,11 @@ impl Flags {
         self.get(key, context).on()
     }
 
-    /// `flag` as staff see it, evaluated for `context`.
-    pub fn view(&self, flag: &Flag, context: &Context) -> FlagView {
+    /// `flag` as staff see it, evaluated for `context` and for someone signed out, on the day
+    /// `today` (days from 1970-01-01).
+    pub fn view(&self, flag: &Flag, context: &Context, today: i64) -> FlagView {
         let stored = self.stored(flag.key);
+        let hub = |edition| Context::hub(edition, &context.build, &context.channel);
         FlagView {
             key: flag.key.into(),
             label: flag.label.into(),
@@ -236,25 +278,38 @@ impl Flags {
                 Kind::Release { remove_by } => Some(remove_by.into()),
                 Kind::Ops => None,
             },
+            last_day: match flag.kind {
+                Kind::Release { remove_by } => Some(last_day(remove_by, today)),
+                Kind::Ops => None,
+            },
             flag_type: flag.flag_type(),
             values: flag.values.iter().map(|word| (*word).into()).collect(),
             default: flag.default.into(),
             declared: flag.declared(),
+            shipped: [Edition::SelfHosted, Edition::Hosted]
+                .into_iter()
+                .map(|edition| Shipped {
+                    edition,
+                    value: evaluate(flag, &[], &hub(edition)).value,
+                })
+                .collect(),
             rules: stored.as_ref().map(|s| s.rules.clone()).unwrap_or_default(),
             changed_by: stored.as_ref().map(|s| s.changed_by.clone()),
-            changed_at: stored.as_ref().map(|s| crate::web::utc(s.changed_at)),
+            changed_at: stored.as_ref().map(|s| rfc3339(s.changed_at)),
             ui: flag.ui,
             evaluation: self.get(flag.key, context),
+            signed_out: self.get(flag.key, &hub(context.edition)),
+            home: flag.home.map(str::to_string),
         }
     }
 
-    /// Every flag, evaluated for `context`, by key.
-    pub fn views(&self, context: &Context) -> Vec<FlagView> {
+    /// Every flag, evaluated for `context`, by key, on the day `today`.
+    pub fn views(&self, context: &Context, today: i64) -> Vec<FlagView> {
         let mut flags: Vec<&Flag> = registry().collect();
         flags.sort_by_key(|flag| flag.key);
         flags
             .into_iter()
-            .map(|flag| self.view(flag, context))
+            .map(|flag| self.view(flag, context, today))
             .collect()
     }
 

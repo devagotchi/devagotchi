@@ -34,9 +34,12 @@ pub struct Funnel {
     pub visitors: i64,
     pub made: i64,
     pub secured: i64,
+    /// Joined the waiting list.
+    pub waiting: i64,
     pub admitted: i64,
     pub machine: i64,
     pub operation: i64,
+    pub board: i64,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -49,6 +52,8 @@ pub struct Report {
     pub campaigns: Vec<Counted>,
     pub devices: Vec<Counted>,
     pub funnel: Funnel,
+    /// The accounts made each day of the range, oldest first: `(day, made)`.
+    pub made_daily: Vec<(i64, i64)>,
     /// The accounts made in the range by AI client family, and secured by sign-in.
     pub clients: Vec<(String, i64)>,
     pub sign_ins: Vec<(String, i64)>,
@@ -122,8 +127,14 @@ pub async fn daily_in(
     Ok(rows)
 }
 
-/// The `days`-day range ending today, as the page shows it.
+/// The `days`-day range ending today, as the page shows it: its top lists at most ten long.
 pub async fn report(store: &Store, days: i64, now: u64) -> BridgeResult<Report> {
+    report_with(store, days, now, TOP).await
+}
+
+/// The `days`-day range ending today, its top lists at most `most` long (Activity takes them
+/// whole, to hold them to the display rules before it cuts them).
+pub async fn report_with(store: &Store, days: i64, now: u64, most: usize) -> BridgeResult<Report> {
     let from = start_of(days, now);
     let now_i = crate::store::secs(now);
     let (rows, milestones, waiting) = transaction!(store, |connection| {
@@ -157,7 +168,7 @@ pub async fn report(store: &Store, days: i64, now: u64) -> BridgeResult<Report> 
         // How far the accounts made in the range got.
         for row in sqlx::query(
             "SELECT kind, COUNT(*) FROM analytics_events
-             WHERE kind IN ('secured', 'admitted', 'machine', 'operation')
+             WHERE kind IN ('secured', 'waiting', 'admitted', 'machine', 'operation', 'board')
                AND tenant_id IN (SELECT tenant_id FROM analytics_events
                                  WHERE kind = 'made' AND at >= $1)
              GROUP BY kind",
@@ -202,12 +213,18 @@ pub async fn report(store: &Store, days: i64, now: u64) -> BridgeResult<Report> 
     };
     let mut by_day: BTreeMap<i64, (i64, i64)> =
         (0..days).map(|n| (from + n * DAY, (0, 0))).collect();
+    let mut made_by_day: BTreeMap<i64, i64> = (0..days).map(|n| (from + n * DAY, 0)).collect();
     let mut lists: BTreeMap<&str, BTreeMap<String, (i64, i64)>> = BTreeMap::new();
     for (day, metric, item, views, visitors) in &rows {
         match metric.as_str() {
             "total" => {
                 if let Some(slot) = by_day.get_mut(day) {
                     *slot = (*views, *visitors);
+                }
+            }
+            "event" if item == super::funnel::MADE => {
+                if let Some(slot) = made_by_day.get_mut(day) {
+                    *slot += views;
                 }
             }
             "path" | "referrer" | "campaign" | "device" => {
@@ -238,18 +255,21 @@ pub async fn report(store: &Store, days: i64, now: u64) -> BridgeResult<Report> 
         list.truncate(most);
         list
     };
-    report.pages = top("path", TOP);
-    report.referrers = top("referrer", TOP);
-    report.campaigns = top("campaign", TOP);
+    report.pages = top("path", most);
+    report.referrers = top("referrer", most);
+    report.campaigns = top("campaign", most);
     report.devices = top("device", usize::MAX);
     report.funnel = Funnel {
         visitors: report.days.iter().map(|(_, _, visitors)| visitors).sum(),
         made: counts.get("made").copied().unwrap_or(0),
         secured: counts.get("secured").copied().unwrap_or(0),
+        waiting: counts.get("waiting").copied().unwrap_or(0),
         admitted: counts.get("admitted").copied().unwrap_or(0),
         machine: counts.get("machine").copied().unwrap_or(0),
         operation: counts.get("operation").copied().unwrap_or(0),
+        board: counts.get("board").copied().unwrap_or(0),
     };
+    report.made_daily = made_by_day.into_iter().collect();
     Ok(report)
 }
 

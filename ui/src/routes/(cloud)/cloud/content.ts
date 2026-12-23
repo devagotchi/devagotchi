@@ -277,6 +277,8 @@ export const content = {
       "Letting someone in keeps the plan they were given while they waited. Everyone already in is under Customers.",
     ],
     rule: "Who gets in",
+    /** The rule is the flag `tenancy.sign_up`: shown with the other flags under Settings › Flags. */
+    asFlag: "See it among the flags",
     caption: "Waiting to be let in, the earliest first",
     waiting: (n: number) => (n === 1 ? "1 waiting" : `${n} waiting`),
     none: "Nobody waiting",
@@ -290,6 +292,7 @@ export const content = {
     dns: "/cloud/settings/dns",
     domains: "/cloud/settings/domains",
     signups: "/cloud/signups/waiting",
+    signUpFlag: "/cloud/settings/flags#tenancy.sign_up",
     setup: "/cloud/overview/setup",
     plans: "/cloud/revenue/plans",
     payments: "/billing/providers",

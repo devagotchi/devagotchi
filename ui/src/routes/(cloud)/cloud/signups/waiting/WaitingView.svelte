@@ -23,9 +23,11 @@
     onretry?: () => void;
     /** Goes to a page a refusal named as its `next`. */
     onnext?: (path: string) => void;
+    /** Whether the person may open Settings › Flags, where the rule shows as the flag it is. */
+    flags?: boolean;
   }
 
-  let { view, nav, onadmit, onsignup, onretry, onnext }: Props = $props();
+  let { view, nav, onadmit, onsignup, onretry, onnext, flags = false }: Props = $props();
 
   const t = content.signups;
   const shown = $derived(view.kind === "shown" ? view.console : undefined);
@@ -95,6 +97,10 @@
       <div class="rule-words">
         <h2 class="rule-title" id="rule-title">{t.rule}</h2>
         <p class="note">{content.signUpMeans[view.console.sign_up] ?? ""}</p>
+        {#if flags}
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Cloud Admin's own page, from its meta.ts -->
+          <p class="note"><a class="way" href={content.paths.signUpFlag}>{t.asFlag}</a></p>
+        {/if}
       </div>
       {#if view.console.can_change}
         <div class="choice" role="group" aria-labelledby="rule-title">
@@ -122,6 +128,12 @@
 <style>
   .help {
     margin: 0 0 var(--cl-space-2xs);
+  }
+
+  /* The way to the rule among the flags, in the accent's own text colour. */
+  .way {
+    color: var(--cl-color-accent-fg);
+    font-weight: var(--cl-weight-medium);
   }
 
   .rule {

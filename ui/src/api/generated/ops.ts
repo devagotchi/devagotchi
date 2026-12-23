@@ -55,6 +55,12 @@ export type Cost = {
 };
 
 /**
+ *  A count as Activity shows it (ADR 0027 point 5): the number, or why it is withheld. The
+ *  engine decides (`display::service`), so a number withheld never leaves it.
+ */
+export type Count = number | Withheld;
+
+/**
  *  `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on and until when,
  *  and the build and channel this hub runs (the About lines, D3 and D4).
  */
@@ -114,59 +120,61 @@ export type HopTime = {
 };
 
 /**
- *  What the service did over a range (launch L16; operator, 2026-12-12: "dashboard charts over
- *  and over and then one that combines those visuals like an overview"): the operator's
- *  analytics report (`ops::analytics::report`) for Cloud Admin's Insights. Totals only, never
- *  anything of one visitor. `on` is false while the hub keeps no measurements.
+ *  What the service did over a range (launch L16, POA&M 110; operator, 2026-12-12: "dashboard
+ *  charts over and over and then one that combines those visuals like an overview"), for Cloud
+ *  Admin › Activity: who came, who joined and how far, and what the spaces used. Totals only,
+ *  held to the display rules (ADR 0027 point 5): a group of fewer than `smallest` is never
+ *  shown, nor a count that would let one be worked out. Each space's own figures only for staff
+ *  who may read customers. `on` is false while the hub keeps no measurements.
  */
 export type InsightsAnswer = {
 	on: boolean,
 	days: number,
-	/**  How many days the hub keeps measurements. */
+	/**  The ranges offered, in days. */
+	ranges: number[],
+	/**  The range's first day, `YYYY-MM-DD` (UTC). */
+	since: string,
+	/**  How many days raw visits are kept; the daily totals are kept. */
 	retention_days: number,
-	/**  Each day of the range, oldest first. */
-	daily: InsightsDay[],
-	pages: InsightsCount[],
-	referrers: InsightsCount[],
-	/**  `source|medium|campaign`. */
-	campaigns: InsightsCount[],
-	devices: InsightsCount[],
-	funnel: InsightsFunnel,
-	/**  Accounts made in the range by AI client family, and secured by sign-in. */
-	clients: InsightsShare[],
-	sign_ins: InsightsShare[],
-	/**  Customers waiting to be let in now, and active in the last 7 and 30 days. */
-	waiting: number,
-	active_week: number,
-	active_month: number,
+	/**  The smallest group shown (5). */
+	smallest: number,
+	visits: InsightsVisits,
+	sign_ups: InsightsSignUps,
+	usage: InsightsUsage,
+};
+
+/**
+ *  What the spaces' AI apps called over some part of the range: how many spaces called, their
+ *  calls, how many failed or were refused, and the time the calls took.
+ */
+export type InsightsCalls = {
+	tenants: Count,
+	calls: Count,
+	failures: Count,
+	/**  Milliseconds, summed. */
+	ms: Count,
 };
 
 /**  A thing counted over the range: its views, and its visitors summed day by day. */
 export type InsightsCount = {
 	item: string,
-	views: number,
-	visitors: number,
+	views: Count,
+	visitors: Count,
 };
 
 /**  One day's page views and visitors. */
 export type InsightsDay = {
 	/**  The day, `YYYY-MM-DD` (UTC). */
 	day: string,
-	views: number,
-	visitors: number,
+	views: Count,
+	visitors: Count,
 };
 
-/**
- *  The way in over the range: visitors, then the accounts made, and how many of those got to
- *  each later step so far.
- */
-export type InsightsFunnel = {
-	visitors: number,
-	made: number,
-	secured: number,
-	admitted: number,
-	machine: number,
-	operation: number,
+/**  The accounts made on one day. */
+export type InsightsMade = {
+	/**  The day, `YYYY-MM-DD` (UTC). */
+	day: string,
+	count: Count,
 };
 
 /**  `GET /api/v1/ops/insights?days=`: the range to read, 7, 30 or 90 days (default 30). */
@@ -177,7 +185,92 @@ export type InsightsQuery = {
 /**  How many of something, by name. */
 export type InsightsShare = {
 	item: string,
-	count: number,
+	count: Count,
+};
+
+/**  Who joined over the range and how far they got. */
+export type InsightsSignUps = {
+	/**  Made, then how many of those reached each later milestone, in that order. */
+	steps: InsightsStep[],
+	/**  The accounts made each day of the range, oldest first. */
+	daily: InsightsMade[],
+	/**  The accounts made, by the AI app's family that made them. */
+	clients: InsightsShare[],
+	/**  The accounts secured, by the sign-in that secured them. */
+	sign_ins: InsightsShare[],
+	/**  Spaces waiting to be let in now. */
+	waiting: Count,
+	/**  Spaces that ran a command in the last 7 and the last 30 days. */
+	active_week: Count,
+	active_month: Count,
+};
+
+/**  How many of the accounts made in the range reached a milestone so far. */
+export type InsightsStep = {
+	step: Milestone,
+	count: Count,
+};
+
+/**  One space's own calls over the range: its id and plan, never a name or an address. */
+export type InsightsTenant = {
+	tenant: string,
+	plan: string,
+	calls: number,
+	failures: number,
+	ms: number,
+	/**  Its most called tools, at most three, the most first. */
+	top_tools: string[],
+	/**  The last day it called anything in the range, `YYYY-MM-DD`. */
+	last_day: string | null,
+};
+
+/**  What the spaces used over the range (`analytics_usage`, a day and a tool at a time). */
+export type InsightsUsage = {
+	/**  Whether this hub counts usage at all (a hosted hub with measurements on). */
+	metered: boolean,
+	total: InsightsCalls,
+	/**  Each day of the range, oldest first. */
+	daily: InsightsUsageDay[],
+	/**  By the plan each space is on, the most calls first. */
+	plans: InsightsUsageRow[],
+	/**  By tool, the most calls first; at most 20. */
+	tools: InsightsUsageRow[],
+	/**
+	 *  Each space let in, the most calls first: only for staff who may read customers
+	 *  (`customers:read`); none for anyone else.
+	 */
+	tenants: InsightsTenant[] | null,
+};
+
+/**  One day's calls. */
+export type InsightsUsageDay = {
+	/**  The day, `YYYY-MM-DD` (UTC). */
+	day: string,
+	calls: InsightsCalls,
+};
+
+/**  The calls of the spaces on one plan, or of one tool. */
+export type InsightsUsageRow = {
+	/**  The plan's id (empty: no plan on file), or the tool's name. */
+	item: string,
+	calls: InsightsCalls,
+};
+
+/**
+ *  The public pages' visits over the range. A visitor is counted once a day (their id is made
+ *  anew each day), so `visitors` is visitors summed day by day.
+ */
+export type InsightsVisits = {
+	visitors: Count,
+	views: Count,
+	/**  Each day of the range, oldest first. */
+	daily: InsightsDay[],
+	/**  The most visited first, those withheld after; at most 10. */
+	pages: InsightsCount[],
+	referrers: InsightsCount[],
+	/**  `source|medium|campaign`. */
+	campaigns: InsightsCount[],
+	devices: InsightsCount[],
 };
 
 /**  `ops_telemetry_install_reset`'s answer: the install's new id. */
@@ -270,6 +363,23 @@ export type InstallsTool = {
 	failed: number,
 };
 
+/**  A sign-up milestone (`ops::analytics::funnel`): each space's once, never the home tenant's. */
+export type Milestone = 
+/**  An account was made. */
+"made" | 
+/**  It was secured: a passkey, or a sign-in linked. */
+"secured" | 
+/**  It joined the waiting list. */
+"waiting" | 
+/**  It was let in. */
+"admitted" | 
+/**  Its first machine enrolled. */
+"machine" | 
+/**  Its first command ran. */
+"operation" | 
+/**  Its first board was made. */
+"board";
+
 /**  One MCP session's calls in the window: an AI client's one connection. */
 export type SessionTokens = {
 	/**
@@ -352,6 +462,13 @@ export type ToolTokens = {
 	cost: Cost,
 };
 
+/**  Why a count is not shown. */
+export type Withheld = 
+/**  It counts a group of fewer than the smallest shown (`InsightsAnswer::smallest`). */
+"fewer" | 
+/**  Shown, it would let a group of fewer than that be worked out from a total. */
+"inferable";
+
 /** `GET /api/v1/ops/tokens` */
 export const opsTokensGet: Endpoint<TokensQuery, TokensAnswer> = {
   name: "ops_tokens_get",
@@ -411,10 +528,9 @@ export const opsInsightsGet: Endpoint<InsightsQuery, InsightsAnswer> = {
   name: "ops_insights_get",
   method: "GET",
   path: "/api/v1/ops/insights",
-  refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the service's numbers are for the people who run it, in Cloud Admin" },
   needs: "insights:read",
-  flag: "analytics.dashboards",
 };
 /** `GET /api/v1/ops/installs` */
 export const opsInstallsGet: Endpoint<InstallsQuery, InstallsAnswer> = {

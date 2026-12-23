@@ -16,6 +16,15 @@ export type Condition =
 /**  The hub's build channel: `release`, `main`, `ci` or `dev`. */
 ({ channel: string }) & { account?: never; edition?: never; host?: never; plan?: never; role?: never; tenant?: never };
 
+/**  How near a release flag is to its last day. */
+export type Due = 
+/**  More than `DUE_SOON_DAYS` away. */
+"ahead" | 
+/**  Within `DUE_SOON_DAYS`, the day itself included: finish the work it hides. */
+"soon" | 
+/**  Past it: `flags::tests::release` fails until the flag is gone or its date moved. */
+"past";
+
 /**  The edition of the hub that emitted a record. */
 export type Edition = 
 /**  A hub its owner runs. */
@@ -40,6 +49,22 @@ export type Evaluation = {
 	variant: string,
 	reason: Reason,
 	error_code: ErrorCode | null,
+};
+
+/**  One change of a flag's rules, as the home tenant's chain recorded it (`flags.changed`). */
+export type FlagChange = {
+	key: string,
+	/**  When (RFC 3339). */
+	at: string,
+	/**
+	 *  Who: their name, or their account's id when they gave none, or the install that set it
+	 *  at start (`install`).
+	 */
+	by: string,
+	/**  Whether it was the person reading. */
+	you: boolean,
+	/**  The rules set, in order; none: put back to what it ships with. */
+	rules: Rule[] | null,
 };
 
 /**  After a change: the flag as it is now, and what the chain recorded. */
@@ -76,26 +101,43 @@ export type FlagView = {
 	kind: FlagKind,
 	/**  A release flag's last day (`YYYY-MM-DD`). */
 	remove_by: string | null,
+	/**  For a release flag, how near that day is. */
+	last_day: LastDay | null,
 	type: FlagType,
 	/**  The words a string flag may hold; empty: any word (or a boolean flag). */
 	values: string[],
 	default: Value,
 	/**  The rules it ships with, read after `rules`. */
 	declared: Rule[],
+	/**  What it answers with no rule staff set, on each edition, on this hub's build channel. */
+	shipped: Shipped[],
 	/**  The rules staff set, read first. */
 	rules: Rule[],
-	/**  Who last set `rules`, and when (RFC 3339). */
+	/**
+	 *  Who last set `rules` (their name, or their account's id when they gave none), and when
+	 *  (RFC 3339).
+	 */
 	changed_by: string | null,
 	changed_at: string | null,
 	/**  Whether the UI is given its value. */
 	ui: boolean,
 	/**  Its value for the person asking, and why. */
 	evaluation: Evaluation,
+	/**  Its value for someone signed out (no caller: what the hub itself answers), and why. */
+	signed_out: Evaluation,
+	/**  The page of its own it is changed on, when it has one: `flags_set` refuses it there. */
+	home: string | null,
 };
 
 /**  `GET /api/v1/flags`: every flag the hub declares, for its staff. */
 export type FlagsAnswer = {
 	flags: FlagView[],
+	/**  The latest changes of any flag, the latest first, at most `CHANGES_MAX`. */
+	changes: FlagChange[],
+	/**  Today, `YYYY-MM-DD` (UTC): what the last days are counted from. */
+	today: string,
+	/**  This hub's build channel (`release`, `main`, `ci`, `dev`): what `shipped` is for. */
+	channel: string,
 	/**  Whether this person may change them (`settings:manage`). */
 	can_change: boolean,
 };
@@ -105,6 +147,15 @@ export type FlagsAnswer = {
  *  username or own-domain address.
  */
 export type Host = "hub" | "random" | "username" | "custom";
+
+/**  A release flag's last day and how near it is. */
+export type LastDay = {
+	/**  `YYYY-MM-DD`. */
+	date: string,
+	/**  Days from today to it: 0 on the day, below 0 once past. */
+	days_left: number,
+	due: Due,
+};
 
 /**  Why an evaluation has its value (OpenFeature's resolution reasons). */
 export type Reason = 
@@ -123,6 +174,12 @@ export type Rule = {
 	value: Value,
 };
 
+/**  What a flag answers with no rule staff set, on one edition, on this hub's build channel. */
+export type Shipped = {
+	edition: Edition,
+	value: Value,
+};
+
 /**  A flag's value: on or off, or a word. */
 export type Value = boolean | string;
 
@@ -132,7 +189,7 @@ export const flagsList: Endpoint<void, FlagsAnswer> = {
   method: "GET",
   path: "/api/v1/flags",
   refusals: ["not_found", "not_from_this_hub"],
-  ai: { kind: "later", why: "platform-foundations.md F3: an AI reads the flags with Settings › Flags" },
+  ai: { kind: "later", why: "platform-foundations.md F3: an AI reads the flags beside Settings › Flags" },
   needs: "service:read",
 };
 /** `POST /api/v1/flags/set` */
@@ -140,7 +197,7 @@ export const flagsSet: Endpoint<FlagSet, FlagChanged> = {
   name: "flags_set",
   method: "POST",
   path: "/api/v1/flags/set",
-  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_flag", "invalid_rules", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_flag", "changed_elsewhere", "invalid_rules", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a switch of the service is turned by a person who runs it, on its pages" },
   needs: "settings:manage",
 };

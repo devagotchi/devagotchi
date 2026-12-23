@@ -231,6 +231,23 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   Billing's presence (`Extensions::with_billing`) and the setup guide's steps and count are
   `tenancy_service_get`'s (`billing`, `setup`), no longer a folder glob or `setup.ts`.
 
+- 2026-12-23: F3's flags page and ADR 0027's 0027-f built, on branch `flags-activity`, not pushed.
+  Cloud Admin › Settings › Flags (`service:read` reads, `settings:manage` changes): `flags_list`
+  answers each flag's value for the reader and for someone signed out, what it ships with on each
+  edition, a release flag's last day and whether it is due within 14 days or past, who changed it
+  by name, and the latest `flags.changed` steps of the home tenant's chain; a rule is added,
+  changed, moved or removed through the page's own confirm step (a before and after of the rules);
+  a flag with a page of its own (`Flag::home`: the sign-up rule's is Sign-ups) is shown with the way
+  there and refused by `flags_set` (`changed_elsewhere`). Activity on real data
+  (`ops_insights_get`): visits, the sign-up milestones (made, secured, waiting, admitted, first
+  machine, first command, first board), accounts made by day, and what the spaces used (calls,
+  failures, time, by day, plan and tool, and each space's own for `customers:read`), every count
+  held to the display rules in the engine (`ops/analytics/display/`, ADR 0027 point 5: a group of
+  fewer than 5 reads fewer than 5, and a count that would let one be worked out from a total is
+  withheld beside it). Finished, its release flag `analytics.dashboards` went with its declaration
+  and its tests. Not yet: F2, the per-id journey (`insights:journey`, waits on 0027-d's analytics
+  id), the display rules on Installs and on the old `/operator/analytics` page.
+
 ## Non-goals here
 
 A tenant connecting its own providers (the connections gateway keeps that); usage-based billing;

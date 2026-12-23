@@ -98,14 +98,32 @@ async fn staff_read_the_flags_and_only_settings_manage_changes_one() {
     assert_eq!(push["type"], "boolean");
     assert_eq!(push["default"], false);
     assert_eq!(push["rules"], json!([]));
-    // The test hub is a development build: on, by the rule every release flag ships with.
+    // The test hub is a development build: on, by the rule every release flag ships with, for
+    // the person asking and for someone signed out alike; on each edition, as it ships here.
     assert_eq!(push["evaluation"]["value"], true);
     assert_eq!(push["evaluation"]["reason"], "TARGETING_MATCH");
-    for key in [
-        "analytics.dashboards",
-        "dns.untried_adapters",
-        "tenancy.own_domains",
-    ] {
+    assert_eq!(push["signed_out"]["value"], true);
+    assert_eq!(
+        push["shipped"],
+        json!([
+            { "edition": "self_hosted", "value": true },
+            { "edition": "hosted", "value": true }
+        ])
+    );
+    assert_eq!(push["last_day"]["date"], "2027-01-31");
+    assert!(push["last_day"]["days_left"].is_i64());
+    assert!(push["home"].is_null());
+    assert!(listed["today"].as_str().unwrap().len() == 10);
+    // The test hub's sign-up rule, set as it started, is the one change so far.
+    assert_eq!(listed["changes"][0]["key"], "tenancy.sign_up");
+    assert_eq!(listed["changes"][0]["by"], "server");
+    assert_eq!(listed["changes"].as_array().unwrap().len(), 1);
+    // The sign-up rule is shown, and says where it is changed.
+    let sign_up = flag(&listed, "tenancy.sign_up");
+    assert_eq!(sign_up["kind"], "ops");
+    assert!(sign_up["last_day"].is_null());
+    assert_eq!(sign_up["home"], "/cloud/signups/waiting#sign-up");
+    for key in ["dns.untried_adapters", "tenancy.own_domains"] {
         flag(&listed, key);
     }
 
@@ -167,7 +185,38 @@ async fn staff_read_the_flags_and_only_settings_manage_changes_one() {
             .unwrap()
             .starts_with("flags.changed notify.push")
     );
-    assert!(changed["flag"]["changed_by"].is_string());
+    // Who changed it, by name, and the change on the list, as the chain recorded it.
+    assert_eq!(changed["flag"]["changed_by"], "Jesse");
+    let (_, listed) = get(&hub, "/api/v1/flags", &read_only).await;
+    let change = &listed["changes"][0];
+    assert_eq!(change["key"], "notify.push");
+    assert_eq!(
+        (&change["by"], &change["you"]),
+        (&json!("Jesse"), &json!(false))
+    );
+    assert_eq!(change["rules"], json!([{ "when": [], "value": false }]));
+    assert!(change["at"].as_str().unwrap().ends_with('Z'));
+    // Back to as it ships: the change says so, the latest first.
+    let cleared = json!({ "key": "notify.push", "rules": [] });
+    assert_eq!(set(&hub, &owner, cleared).await.0, 200);
+    let (_, listed) = get(&hub, "/api/v1/flags", &owner).await;
+    assert_eq!(listed["changes"][0]["rules"], Value::Null);
+    assert_eq!(listed["changes"][0]["you"], true);
+    assert_eq!(listed["changes"].as_array().unwrap().len(), 3);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_sign_up_rule_is_changed_on_its_own_page_never_here() {
+    let Some(hub) = hub_on(None, None).await else {
+        return;
+    };
+    let owner = operator_cookie(&hub).await;
+    let before = hub.config.flags().stored("tenancy.sign_up");
+    let rules = json!({ "key": "tenancy.sign_up", "rules": [{ "when": [], "value": "open" }] });
+    let refused = set(&hub, &owner, rules).await;
+    assert_eq!(code(&refused), (409, "changed_elsewhere"), "{}", refused.1);
+    assert_eq!(refused.1["error"]["next"], "/cloud/signups/waiting#sign-up");
+    assert_eq!(hub.config.flags().stored("tenancy.sign_up"), before);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

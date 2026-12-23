@@ -20,9 +20,11 @@
 //! - `http`: `flags_list` and `flags_set` (staff, as the settings are), and the gate an endpoint
 //!   behind a flag (`Endpoint::flag`) passes after its permission's (`http::gate`): `not_available`
 //!   for a release flag off, `turned_off` for an ops flag off.
-//! - The flags declared today, each its owner's: `notify.push`, `analytics.dashboards`,
-//!   `tenancy.own_domains`, `dns.untried_adapters` (release, until 2027-01-31), and the first ops
-//!   flag, `tenancy.sign_up`, who may sign up (`tenancy::access::Admission`).
+//! - The flags declared today, each its owner's: `notify.push`, `tenancy.own_domains`,
+//!   `dns.untried_adapters` (release, until 2027-01-31), and the first ops flag,
+//!   `tenancy.sign_up`, who may sign up (`tenancy::access::Admission`). `analytics.dashboards`
+//!   hid Cloud Admin › Activity until it showed real figures under the display rules (0027-f);
+//!   the work finished, it went.
 //!
 //! # Settings
 //!

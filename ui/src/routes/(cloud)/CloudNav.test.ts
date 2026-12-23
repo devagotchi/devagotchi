@@ -4,10 +4,10 @@ import CloudNav from "./CloudNav.svelte";
 import { cloud } from "./cloud.ts";
 import { PERMISSIONS } from "../../api/generated/access.ts";
 import type { Permission } from "../../api/generated/identity.ts";
-import { navAt, opens, sectionsFor } from "./section.ts";
+import { navAt, opens, sectionsFor, sectionsOf, type SectionMeta } from "./section.ts";
 import { sections } from "./sections.ts";
 
-const staff = (permissions: readonly Permission[], flags: Record<string, boolean | string> = { "analytics.dashboards": true }) => ({
+const staff = (permissions: readonly Permission[], flags: Record<string, boolean | string> = { "notify.push": true }) => ({
   staff: true,
   permissions: [...permissions],
   flags,
@@ -33,9 +33,9 @@ describe("CloudNav", () => {
       "/cloud/customers/staff",
       "/cloud/customers/roles",
     ]);
-    // Settings starts with its own pages (Service, Providers, DNS records, Domains, Updates); a page the engine
-    // serves names its own address.
-    const [service, providers, dns, domains, updates, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
+    // Settings starts with its own pages (Service, Providers, DNS records, Domains, Updates, Flags); a page the
+    // engine serves names its own address.
+    const [service, providers, dns, domains, updates, flags, signIn] = sections.find((section) => section.folder === "settings")?.pages ?? [];
     expect(service?.href).toBe("/cloud/settings/service");
     expect(service?.external).toBe(false);
     expect(providers?.href).toBe("/cloud/settings/providers");
@@ -48,6 +48,8 @@ describe("CloudNav", () => {
     expect(domains?.access).toBe("service:read");
     expect(updates?.href).toBe("/cloud/settings/updates");
     expect(updates?.external).toBe(false);
+    expect(flags?.href).toBe("/cloud/settings/flags");
+    expect(flags?.access).toBe("service:read");
     expect(signIn?.href).toBe("/admin#sign-in");
     expect(signIn?.external).toBe(true);
   });
@@ -78,7 +80,7 @@ describe("CloudNav", () => {
     expect(billing.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "installation", "settings"]);
     expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts"]);
     const settings = billing.find((section) => section.folder === "settings");
-    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates"]);
+    expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates", "flags"]);
     expect(settings?.href).toBe("/cloud/settings/service");
     // Someone not on staff sees none, whatever the session lists.
     expect(sectionsFor(sections, { ...staff(everyPermission), staff: false })).toEqual([]);
@@ -86,10 +88,12 @@ describe("CloudNav", () => {
   });
 
   it("leaves out a page behind a flag the one answer has off, whatever the permissions", () => {
-    const off = sectionsFor(sections, staff(everyPermission, { "analytics.dashboards": false }));
-    expect(off.map((section) => section.folder)).not.toContain("insights");
-    expect(opens(sections, "/cloud/insights/overview", staff(everyPermission, {}))).toBe(false);
-    expect(opens(sections, "/cloud/insights/overview", staff(everyPermission))).toBe(true);
+    // No section is behind a release flag today: one made for the test.
+    const meta: SectionMeta = { label: "Phones", order: 1, icon: "bell", access: "service:read", flag: "notify.push", pages: { push: { label: "Push", order: 1 } } };
+    const flagged = sectionsOf({ "./cloud/phones/meta.ts": { meta } });
+    expect(sectionsFor(flagged, staff(everyPermission, { "notify.push": false }))).toEqual([]);
+    expect(opens(flagged, "/cloud/phones/push", staff(everyPermission, {}))).toBe(false);
+    expect(opens(flagged, "/cloud/phones/push", staff(everyPermission))).toBe(true);
   });
 
   it("says whether a page opens for a session; a path that is no page is the engine's to answer", () => {
@@ -116,6 +120,7 @@ describe("a page's tabs (navAt)", () => {
       "/cloud/settings/dns",
       "/cloud/settings/domains",
       "/cloud/settings/updates",
+      "/cloud/settings/flags",
       "/admin#sign-in",
       "/admin#mail",
       "/admin#analytics",
@@ -129,7 +134,7 @@ describe("a page's tabs (navAt)", () => {
   it("leave out a page the person may not open", () => {
     const support = sectionsFor(sections, staff(["service:read", "customers:read"]));
     expect(navAt(support, "/cloud/customers/accounts")?.tabs.map((tab) => tab.id)).toEqual(["accounts"]);
-    expect(navAt(support, "/cloud/settings/service")?.tabs.map((tab) => tab.id)).toEqual(["service", "dns", "domains", "updates"]);
+    expect(navAt(support, "/cloud/settings/service")?.tabs.map((tab) => tab.id)).toEqual(["service", "dns", "domains", "updates", "flags"]);
     // A section they may not open at all gives no tabs.
     expect(navAt(support, "/cloud/revenue/plans")).toBeUndefined();
   });

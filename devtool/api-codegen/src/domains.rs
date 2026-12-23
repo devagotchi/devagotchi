@@ -85,8 +85,9 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<ops::DevStatsSet>()
                 .register::<ops::DiagnosticsExport>()
                 .register::<ops::DiagnosticsMade>()
-                .register::<ops::InsightsQuery>()
-                .register::<ops::InsightsAnswer>()
+                // Activity's types live with its display rules (`ops::analytics::display`).
+                .register::<devagotchi_hub::api::models::insights::InsightsQuery>()
+                .register::<devagotchi_hub::api::models::insights::InsightsAnswer>()
                 // Installs' types live with the reports they add up (`ops::telemetry::installs`).
                 .register::<devagotchi_hub::api::models::installs::InstallsQuery>()
                 .register::<devagotchi_hub::api::models::installs::InstallsAnswer>()

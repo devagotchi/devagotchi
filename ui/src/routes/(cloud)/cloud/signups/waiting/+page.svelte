@@ -3,13 +3,19 @@
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
   import { tenancyAdmit, tenancyConsoleGet, tenancySignUpSet, type ConsoleAnswer } from "../../../../../api/generated/tenancy.ts";
+  import { access } from "../../../../access.svelte.ts";
   import { pageNav } from "../../../../page-nav.ts";
+  import { opens } from "../../../section.ts";
+  import { sections } from "../../../sections.ts";
   import { content } from "../../content.ts";
   import type { ConsoleState } from "../../state.ts";
   import WaitingView from "./WaitingView.svelte";
 
   let view = $state<ConsoleState>({ kind: "loading" });
   const nav = pageNav();
+  const answer = access();
+  // The rule is a flag too: the way to it, when the one answer opens Settings › Flags to them.
+  const flags = $derived(opens(sections, content.paths.signUpFlag.split("#")[0] ?? "", answer?.answer));
 
   const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
 
@@ -48,4 +54,4 @@
   <title>{content.signups.title} · {content.title}</title>
 </svelte:head>
 
-<WaitingView {view} nav={nav()} onadmit={admitted} onsignup={signedUp} onretry={load} onnext={next} />
+<WaitingView {view} nav={nav()} onadmit={admitted} onsignup={signedUp} onretry={load} onnext={next} {flags} />

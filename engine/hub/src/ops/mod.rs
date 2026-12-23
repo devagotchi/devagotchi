@@ -22,6 +22,8 @@
 //!   (`crate::tenancy::web::analytics`), counted by `crate::ops::web::counted`.
 //! - The usage it meters (`analytics::store`, `analytics_usage`) is read by the operator on
 //!   `/operator/usage` and through `tenancy_usage_get` (`crate::tenancy::operator`).
+//! - `/api/v1/ops/insights` (`ops_insights_get`, `insights:read`): visits, sign-up milestones and
+//!   usage for Cloud Admin › Activity, held to the display rules (`analytics::display`).
 //! - `devagotchi hub analytics-resend`: every board event marked to be sent again.
 //! - The typed API ([`http::ENDPOINTS`]): `/api/v1/ops/tokens`, `/api/v1/ops/tool-lists` and
 //!   `/api/v1/ops/calls/{seq}`, a signed-in person's own calls and what they cost, read from

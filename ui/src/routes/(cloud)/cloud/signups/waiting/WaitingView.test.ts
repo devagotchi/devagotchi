@@ -17,6 +17,14 @@ describe("WaitingView", () => {
     expect(within(header).getByText(content.signUp.early_access as string)).toBeTruthy();
   });
 
+  it("leads to the rule as the flag it is, for someone the one answer opens Settings › Flags to", () => {
+    const { unmount } = render(WaitingView, { view: { kind: "shown", console }, flags: true });
+    expect(screen.getByRole("link", { name: t.asFlag }).getAttribute("href")).toBe(content.paths.signUpFlag);
+    unmount();
+    render(WaitingView, { view: { kind: "shown", console } });
+    expect(screen.queryByRole("link", { name: t.asFlag })).toBeNull();
+  });
+
   it("lists only those waiting, with where they came from, and lets one in", async () => {
     const onadmit = vi.fn();
     render(WaitingView, { view: { kind: "shown", console }, onadmit });

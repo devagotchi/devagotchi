@@ -13,7 +13,6 @@ export type Needs = "anyone" | "account" | "key" | Permission;
 
 /** Each flag the one answer gives the UI, by key, with its kind: a release flag hides unfinished work, an ops flag is a switch the service keeps (`crate::flags`). */
 export const FLAGS = {
-  "analytics.dashboards": "release",
   "dns.untried_adapters": "release",
   "notify.push": "release",
   "tenancy.own_domains": "release",

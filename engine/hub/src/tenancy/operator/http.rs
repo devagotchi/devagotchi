@@ -90,6 +90,15 @@ pub(crate) async fn usage_of(
     state: &AppState,
     days: u32,
 ) -> devagotchi_contracts::BridgeResult<UsageAnswer> {
+    Ok(usage_with_rows(state, days).await?.0)
+}
+
+/// [`usage_of`]'s answer, and the usage rows of the range it was made from (Cloud Admin ›
+/// Activity sums them a day, a plan and a tool at a time, `ops::analytics::display`).
+pub(crate) async fn usage_with_rows(
+    state: &AppState,
+    days: u32,
+) -> devagotchi_contracts::BridgeResult<(UsageAnswer, Vec<crate::ops::analytics::model::Usage>)> {
     use crate::tenancy::access::{self, ADMITTED, model::ended};
     let Some(hub) = &state.passkeys else {
         return Err(devagotchi_contracts::BridgeError::new(
@@ -129,13 +138,8 @@ pub(crate) async fn usage_of(
             crate::ops::analytics::store::since_in(connection, from).await?,
         )
     })?;
-    Ok(service::usage(
-        &held,
-        &rows,
-        days,
-        today,
-        state.hub.analytics.is_some(),
-    ))
+    let answer = service::usage(&held, &rows, days, today, state.hub.analytics.is_some());
+    Ok((answer, rows))
 }
 
 /// [`TENANCY_USAGE_GET`].

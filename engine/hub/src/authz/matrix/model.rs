@@ -55,7 +55,6 @@ impl Row {
 }
 
 const PUSH: &str = crate::notify::model::PUSH.key;
-const DASHBOARDS: &str = crate::ops::analytics::model::DASHBOARDS.key;
 const OWN_DOMAINS: &str = crate::tenancy::address::model::OWN_DOMAINS.key;
 
 /// Every typed endpoint (`crate::api::endpoints()`), by domain, and who may call it.
@@ -102,7 +101,7 @@ pub const TABLE: &[Row] = &[
     row("ops_tool_lists_get", Account),
     row("ops_call_get", Account),
     // Activity's dashboards: unfinished on the hosted service (POA&M 110).
-    row("ops_insights_get", Staff(InsightsRead)).flag(DASHBOARDS),
+    row("ops_insights_get", Staff(InsightsRead)),
     // What the self-managed installs report, added up: the service's own figures (POA&M 62).
     row("ops_installs_get", Staff(ServiceRead)),
     // A new random install id for the daily report: who runs the hub's settings.

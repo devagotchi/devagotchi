@@ -1,11 +1,16 @@
 //! Flags over HTTP (`.ai/patterns/api.md`): what the hub's staff read and change, and the gate an
 //! endpoint behind a flag passes after its permission's ([`gate`]; ADR 0027 point 1).
 //!
-//! - [`FLAGS_LIST`]: every flag the hub declares, its rules, and its value for the person asking,
-//!   with why. As `settings_list`: the owner and staff whose roles include `service:read`.
+//! - [`FLAGS_LIST`]: every flag the hub declares, what it ships with on each edition, its rules,
+//!   and its value for the person asking and for someone signed out, with why; each release
+//!   flag's last day and how near it is; and the latest changes as the home tenant's chain
+//!   recorded them, with who and when. As `settings_list`: the owner and staff whose roles
+//!   include `service:read`. Cloud Admin › Settings › Flags reads it (F3, 0027-i).
 //! - [`FLAGS_SET`]: one flag's rules, through settings' one save path
 //!   (`crate::settings::service::save_flag`): as `settings_save`, `settings:manage` from this
-//!   hub's own pages, in force at once and on the audit chain.
+//!   hub's own pages, in force at once and on the audit chain. A flag with a page of its own
+//!   (`Flag::home`: the sign-up rule's is Sign-ups) is refused `changed_elsewhere`, its `next`
+//!   that page.
 
 use axum::{
     Json, Router,
@@ -17,7 +22,10 @@ use axum::{
 use devagotchi_contracts::{Ai, Endpoint, GateRefusal, HttpMethod};
 use serde_json::json;
 
-use super::model::{Context, FLAGS_PATH, FlagChanged, FlagSet, FlagsAnswer, Kind, find};
+use super::model::{
+    CHANGES_MAX, Context, FLAGS_PATH, FlagChange, FlagChanged, FlagSet, FlagView, FlagsAnswer,
+    Kind, Rule, find,
+};
 use super::service::Refused;
 use crate::AppState;
 use crate::authz::model::Permission;
@@ -31,7 +39,7 @@ pub const FLAGS_LIST: Endpoint = Endpoint {
     input: None,
     output: "FlagsAnswer",
     refusals: &["not_found", "not_from_this_hub"],
-    ai: Ai::Later("platform-foundations.md F3: an AI reads the flags with Settings › Flags"),
+    ai: Ai::Later("platform-foundations.md F3: an AI reads the flags beside Settings › Flags"),
     gate: None,
 };
 
@@ -48,6 +56,7 @@ pub const FLAGS_SET: Endpoint = Endpoint {
         "not_permitted",
         "invalid_request",
         "unknown_flag",
+        "changed_elsewhere",
         "invalid_rules",
         "issuer_unavailable",
     ],
@@ -167,6 +176,77 @@ async fn reader(state: &AppState, headers: &HeaderMap) -> Option<(Subject, bool)
     crate::authz::http::can(state, &staff.id, Permission::ServiceRead).then_some((staff, false))
 }
 
+/// Today, in days from 1970-01-01 (UTC).
+fn today() -> i64 {
+    crate::ops::analytics::day_of(crate::machines::now_secs()).div_euclid(86_400)
+}
+
+/// Who `actor` is to `me`: their name (or their account's id when they gave none), or the
+/// word for what is not an account (`install`, `server`), and whether it is `me`.
+async fn who(state: &AppState, me: &Subject, actor: &str) -> (String, bool) {
+    let name = match &state.passkeys {
+        Some(hub) => match hub.accounts().get(actor).await {
+            Ok(Some(account)) if !account.name.is_empty() => account.name,
+            _ => actor.to_string(),
+        },
+        None => actor.to_string(),
+    };
+    (name, actor == me.id)
+}
+
+/// The latest changes of the flags, from the home tenant's chain (`flags.changed`, whose detail
+/// is `<key>: <rules as JSON>` or `<key>: as declared`), each with who made it.
+async fn changes(state: &AppState, me: &Subject) -> Vec<FlagChange> {
+    let Some(hub) = &state.passkeys else {
+        return Vec::new();
+    };
+    let accounts = hub.accounts();
+    let found = match accounts.home_tenant().await {
+        Ok(home) => {
+            accounts
+                .events_of(&home, "flags.changed", CHANGES_MAX)
+                .await
+        }
+        Err(error) => Err(error),
+    };
+    let events = found.unwrap_or_else(|error| {
+        tracing::error!(target: "hub", code = %error.code, "flags: their changes: {}", error.message);
+        Vec::new()
+    });
+    let mut out = Vec::new();
+    for event in events {
+        let Some((key, rules)) = event.detail.split_once(": ") else {
+            continue;
+        };
+        let rules = match rules {
+            "as declared" => None,
+            json => match serde_json::from_str::<Vec<Rule>>(json) {
+                Ok(rules) => Some(rules),
+                Err(_) => continue,
+            },
+        };
+        let (by, you) = who(state, me, &event.actor).await;
+        out.push(FlagChange {
+            key: key.into(),
+            at: super::service::rfc3339(event.at),
+            by,
+            you,
+            rules,
+        });
+    }
+    out
+}
+
+/// `views` with who last changed each named as a person reads it.
+async fn named(state: &AppState, me: &Subject, mut views: Vec<FlagView>) -> Vec<FlagView> {
+    for view in &mut views {
+        if let Some(actor) = view.changed_by.take() {
+            view.changed_by = Some(who(state, me, &actor).await.0);
+        }
+    }
+    views
+}
+
 async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
     if !crate::authz::http::from_here(&state, &headers) {
         return refuse(
@@ -177,10 +257,20 @@ async fn list(State(state): State<AppState>, headers: HeaderMap) -> Response {
         );
     }
     match reader(&state, &headers).await {
-        Some((me, can_change)) => answer(FlagsAnswer {
-            flags: state.hub.config.flags().views(&context(&state, Some(&me))),
-            can_change,
-        }),
+        Some((me, can_change)) => {
+            let views = state
+                .hub
+                .config
+                .flags()
+                .views(&context(&state, Some(&me)), today());
+            answer(FlagsAnswer {
+                flags: named(&state, &me, views).await,
+                changes: changes(&state, &me).await,
+                today: crate::ops::analytics::http::date_of(today() * 86_400),
+                channel: crate::ops::diagnostics::channel().to_string(),
+                can_change,
+            })
+        }
         None => not_found(),
     }
 }
@@ -218,16 +308,33 @@ async fn set(
             FLAGS_PATH,
         );
     };
+    // A flag with a page of its own is changed there, where its permission and its words are.
+    if let Some(home) = find(&input.key).and_then(|flag| flag.home) {
+        return refuse(
+            StatusCode::CONFLICT,
+            "changed_elsewhere",
+            &format!(
+                "{} is changed on its own page. Nothing was changed.",
+                input.key
+            ),
+            home,
+        );
+    }
     match crate::settings::service::save_flag(&state, &person.id, &input.key, &input.rules).await {
         Ok(recorded) => match find(&input.key) {
-            Some(flag) => answer(FlagChanged {
-                flag: state
-                    .hub
-                    .config
-                    .flags()
-                    .view(flag, &context(&state, Some(&person))),
-                recorded,
-            }),
+            Some(flag) => {
+                let view =
+                    state
+                        .hub
+                        .config
+                        .flags()
+                        .view(flag, &context(&state, Some(&person)), today());
+                let mut views = named(&state, &person, vec![view]).await;
+                answer(FlagChanged {
+                    flag: views.remove(0),
+                    recorded,
+                })
+            }
             None => not_found(),
         },
         Err(Refused::Unknown(key)) => refuse(

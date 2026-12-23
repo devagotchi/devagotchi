@@ -27,9 +27,13 @@
 //!   tool at a time: calls, failures, bytes, estimated tokens and time, from the cost each call
 //!   already has (`mcp/handler.rs`). The writer sums a batch and adds it to each day's row of
 //!   `analytics_usage` (migration 0055), kept. Never what a call said.
+//! - **What is shown** (`display/`, ADR 0027 point 5): Cloud Admin › Activity
+//!   (`ops_insights_get`, `http.rs`) gets all three held to the display rules: a group of fewer
+//!   than five is never shown, nor a count that would let one be worked out from a total.
 //!
 //! The tables are migration 0009's, `analytics_*` since 0030: hub-scoped, like `hub_secrets`.
 
+pub mod display;
 pub mod funnel;
 pub(crate) mod http;
 pub mod model;

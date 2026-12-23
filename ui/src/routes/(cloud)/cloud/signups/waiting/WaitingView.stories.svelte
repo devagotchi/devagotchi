@@ -17,7 +17,7 @@
 </Story>
 
 <Story name="One waiting" asChild>
-  <WaitingView view={{ kind: "shown", console }} {nav} />
+  <WaitingView view={{ kind: "shown", console }} {nav} flags />
 </Story>
 
 <Story name="Letting one in" asChild>

@@ -65,6 +65,8 @@ pub mod models {
     pub use crate::knowledge::model as knowledge;
     pub use crate::machines::model as machines;
     pub use crate::notify::model as notify;
+    /// Activity's types, which ops' typed API serves (`ops::analytics::display`).
+    pub use crate::ops::analytics::display::model as insights;
     pub use crate::ops::model as ops;
     /// Installs' types, which ops' typed API serves (`ops::telemetry::installs`).
     pub use crate::ops::telemetry::installs::model as installs;

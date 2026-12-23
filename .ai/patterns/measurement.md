@@ -69,9 +69,14 @@ permission, and `flags::tests::release` failing a release flag past its last day
 their defaults are listed in [docs/roles-and-permissions.md](../../docs/roles-and-permissions.md).
 The first ops flag is who may sign up, `tenancy.sign_up` (`nobody`, `invite_only`, `waiting_list`,
 `open`; read through `tenancy::access::Admission`), which replaced the setting of that key and the
-site file's `early_access.mode`. Not yet: the evaluation context's targeting key (the analytics
-id, 0027-d), the UI given its flags in the one answer (0027-c), Settings › Flags (F3), the
-diagnostic levels as ops flags (F2). Hub settings (`hub_settings`, `/admin`) and deploy-time
+site file's `early_access.mode`. Built since (0027-c, -i): the UI given its flags in the one
+answer, and Cloud Admin › Settings › Flags (F3, `ui/src/routes/(cloud)/cloud/settings/flags/`):
+every flag with its kind and last day (marked when within 14 days or past), what it ships with on
+each edition, its rules and the ones it ships with, its value for the person reading and for
+someone signed out, a rule added, changed, moved or removed through the page's own confirm step,
+and the latest changes with who and when from the chain; the sign-up rule shown there and changed
+only on Sign-ups (`flags_set` refuses it `changed_elsewhere`). Not yet: the evaluation context's
+targeting key (the analytics id, 0027-d), the diagnostic levels as ops flags (F2). Hub settings (`hub_settings`, `/admin`) and deploy-time
 switches (`DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_TELEMETRY`, `DEVAGOTCHI_LOG`) still do the rest.
 
 ## The signals

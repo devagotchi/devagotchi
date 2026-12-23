@@ -9,8 +9,12 @@ use devagotchi_contracts::Edition;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Where staff change the hub's switches until Cloud Admin › Settings › Flags is built (F3).
-pub const FLAGS_PATH: &str = "/cloud/settings/service";
+/// Where staff read and change the hub's flags: Cloud Admin › Settings › Flags (F3, 0027-i).
+pub const FLAGS_PATH: &str = "/cloud/settings/flags";
+/// How many days before its last day a release flag is said to be due soon.
+pub const DUE_SOON_DAYS: i64 = 14;
+/// The most changes of the flags the list answers with, the latest first.
+pub const CHANGES_MAX: u32 = 50;
 /// The most rules staff set on one flag, and conditions in one rule.
 pub const RULES_MAX: usize = 32;
 pub const CONDITIONS_MAX: usize = 8;
@@ -72,6 +76,9 @@ pub struct Flag {
     pub ui: bool,
     /// The words a string flag may hold (none: any word).
     pub values: &'static [&'static str],
+    /// The page of its own it is changed on, when it has one (the sign-up rule: Cloud Admin ›
+    /// Sign-ups): `flags_set` refuses it, and Settings › Flags shows it with the way there.
+    pub home: Option<&'static str>,
 }
 
 impl Flag {
@@ -150,6 +157,7 @@ pub const fn release(key: &'static str, label: &'static str, off: &'static str) 
         off,
         ui: true,
         values: &[],
+        home: None,
     }
 }
 
@@ -157,7 +165,6 @@ pub const fn release(key: &'static str, label: &'static str, off: &'static str) 
 pub fn registry() -> impl Iterator<Item = &'static Flag> {
     [
         crate::notify::model::FLAGS,
-        crate::ops::analytics::model::FLAGS,
         crate::tenancy::address::model::FLAGS,
         crate::tenancy::access::model::FLAGS,
         crate::dns::model::FLAGS,
@@ -370,6 +377,55 @@ impl Evaluation {
     }
 }
 
+/// What a flag answers with no rule staff set, on one edition, on this hub's build channel.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct Shipped {
+    pub edition: Edition,
+    pub value: Value,
+}
+
+/// How near a release flag is to its last day.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum Due {
+    /// More than `DUE_SOON_DAYS` away.
+    Ahead,
+    /// Within `DUE_SOON_DAYS`, the day itself included: finish the work it hides.
+    Soon,
+    /// Past it: `flags::tests::release` fails until the flag is gone or its date moved.
+    Past,
+}
+
+/// A release flag's last day and how near it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct LastDay {
+    /// `YYYY-MM-DD`.
+    pub date: String,
+    /// Days from today to it: 0 on the day, below 0 once past.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
+    pub days_left: i64,
+    pub due: Due,
+}
+
+/// One change of a flag's rules, as the home tenant's chain recorded it (`flags.changed`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct FlagChange {
+    pub key: String,
+    /// When (RFC 3339).
+    pub at: String,
+    /// Who: their name, or their account's id when they gave none, or the install that set it
+    /// at start (`install`).
+    pub by: String,
+    /// Whether it was the person reading.
+    pub you: bool,
+    /// The rules set, in order; none: put back to what it ships with.
+    pub rules: Option<Vec<Rule>>,
+}
+
 /// One flag as staff see it: what it is, its rules, and its value for them now.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
@@ -381,6 +437,8 @@ pub struct FlagView {
     pub kind: FlagKind,
     /// A release flag's last day (`YYYY-MM-DD`).
     pub remove_by: Option<String>,
+    /// For a release flag, how near that day is.
+    pub last_day: Option<LastDay>,
     #[serde(rename = "type")]
     pub flag_type: FlagType,
     /// The words a string flag may hold; empty: any word (or a boolean flag).
@@ -388,15 +446,22 @@ pub struct FlagView {
     pub default: Value,
     /// The rules it ships with, read after `rules`.
     pub declared: Vec<Rule>,
+    /// What it answers with no rule staff set, on each edition, on this hub's build channel.
+    pub shipped: Vec<Shipped>,
     /// The rules staff set, read first.
     pub rules: Vec<Rule>,
-    /// Who last set `rules`, and when (RFC 3339).
+    /// Who last set `rules` (their name, or their account's id when they gave none), and when
+    /// (RFC 3339).
     pub changed_by: Option<String>,
     pub changed_at: Option<String>,
     /// Whether the UI is given its value.
     pub ui: bool,
     /// Its value for the person asking, and why.
     pub evaluation: Evaluation,
+    /// Its value for someone signed out (no caller: what the hub itself answers), and why.
+    pub signed_out: Evaluation,
+    /// The page of its own it is changed on, when it has one: `flags_set` refuses it there.
+    pub home: Option<String>,
 }
 
 /// `GET /api/v1/flags`: every flag the hub declares, for its staff.
@@ -404,6 +469,12 @@ pub struct FlagView {
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct FlagsAnswer {
     pub flags: Vec<FlagView>,
+    /// The latest changes of any flag, the latest first, at most `CHANGES_MAX`.
+    pub changes: Vec<FlagChange>,
+    /// Today, `YYYY-MM-DD` (UTC): what the last days are counted from.
+    pub today: String,
+    /// This hub's build channel (`release`, `main`, `ci`, `dev`): what `shipped` is for.
+    pub channel: String,
     /// Whether this person may change them (`settings:manage`).
     pub can_change: bool,
 }
