@@ -24,6 +24,7 @@
       ".ai/process/contracts/evaluations.json",
       ".ai/process/patterns/workflow.md",
       ".ai/process/patterns/plan-template.md",
+      ".ai/machines/patterns/retry-lifecycle.md",
       ".ai/engine/patterns/shared-rules.md"
     ]
   }

@@ -934,24 +934,24 @@ fn check_contracts(repo: &Path) -> Result<()> {
         }
     }
     // Where the contracts live is the project file's to say (`surfaces`), not this code's.
-    let surfaces = &project["surfaces"];
-    let schema_at = surfaces["capture_schema"]
+    let schema_at = project["surfaces"]["capture_schema"]
         .as_str()
-        .ok_or("no surfaces.capture_schema")?;
+        .ok_or("no capture_schema")?;
     let committed: Value = serde_json::from_slice(&fs::read(repo.join(schema_at))?)?;
     if committed != serde_json::from_str::<Value>(&schema()?)? {
         return Err("capture schema drift; regenerate with devagotchi ai schema".into());
     }
-    let required = surfaces["required"]
+    let required = project["surfaces"]["required"]
         .as_array()
         .ok_or("no surfaces.required")?;
-    for path in required
-        .iter()
-        .map(|path| path.as_str().unwrap_or_default())
-    {
-        if path.is_empty() || !repo.join(path).is_file() {
-            return Err(format!("missing canonical AI surface: {path}").into());
-        }
+    let named: Vec<&str> = required.iter().filter_map(Value::as_str).collect();
+    // The harnesses' entry points are theirs, not the project file's: a list without them fails.
+    let floor = ["AGENTS.md", "CLAUDE.md"].iter().all(|f| named.contains(f));
+    if named.len() != required.len() || !floor {
+        return Err("surfaces.required: paths only, AGENTS.md and CLAUDE.md among them".into());
+    }
+    if let Some(path) = named.iter().find(|path| !repo.join(path).is_file()) {
+        return Err(format!("missing canonical AI surface: {path}").into());
     }
     Ok(())
 }

@@ -67,13 +67,39 @@ def sprint_rows(poam):
     return rows
 
 
+def cells(line):
+    """A table row's cells, split on the pipes Markdown does not escape (`\\|` stays in a cell)."""
+    inner = line.strip()[1:]
+    if inner.endswith("|") and not inner.endswith("\\|"):
+        inner = inner[:-1]
+    return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
+
+
 def items(poam):
-    """The items table: number -> (weakness, sprint, status)."""
+    """The items table, read by its header's column names: number -> (weakness, sprint, status).
+
+    The table is the one whose header names `#`, `Weakness`, `Sprint` and `Status`. A row with more
+    cells than its header (a `|` left unescaped inside a cell) is still read: its number and
+    weakness from the left, the columns after them from the right, so no row drops out."""
     found = {}
+    header = None
     for line in poam.splitlines():
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 8 and re.fullmatch(r"\d{2,3}", cells[0]):
-            found[cells[0]] = (cells[1], cells[5], cells[-1])
+        if not line.strip().startswith("|"):
+            header = None
+            continue
+        row = cells(line)
+        if header is None:
+            if {"#", "Weakness", "Sprint", "Status"} <= set(row):
+                header = row
+            continue
+        if not re.fullmatch(r"\d{2,3}", row[0]):
+            continue
+
+        def at(name):
+            i = header.index(name)
+            return row[i] if len(row) == len(header) or i < 2 else row[i - len(header)]
+
+        found[row[0]] = (at("Weakness"), at("Sprint"), at("Status"))
     return found
 
 

@@ -67,3 +67,78 @@ fn lifecycle_promotion_and_policy_schema_drift_require_explicit_reconciliation()
             .contains("schema drift")
     );
 }
+
+/// The floor the project file cannot lower: a list of surfaces without the harnesses' entry
+/// points, or with something that is not a path, is refused even when every file it names exists.
+#[test]
+fn the_surfaces_cannot_drop_the_entry_points() {
+    let temp = tempfile::tempdir().unwrap();
+    let repo = temp.path();
+    let actual = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut project: Value =
+        serde_json::from_slice(&fs::read(actual.join(".ai/project.json")).unwrap()).unwrap();
+    let schema_at = project["surfaces"]["capture_schema"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    for file in [schema_at.as_str(), "AGENTS.md", "CLAUDE.md"] {
+        let destination = repo.join(file);
+        fs::create_dir_all(destination.parent().unwrap()).unwrap();
+        fs::copy(actual.join(file), destination).unwrap();
+    }
+    let write = |project: &Value| {
+        fs::write(
+            repo.join(".ai/project.json"),
+            serde_json::to_vec(project).unwrap(),
+        )
+        .unwrap()
+    };
+    project["surfaces"]["required"] = json!(["AGENTS.md", "CLAUDE.md"]);
+    write(&project);
+    check_contracts(repo).unwrap();
+    for wrong in [
+        json!([]),
+        json!(["AGENTS.md"]),
+        json!(["AGENTS.md", "CLAUDE.md", 3]),
+    ] {
+        project["surfaces"]["required"] = wrong.clone();
+        write(&project);
+        let refused = check_contracts(repo).unwrap_err().to_string();
+        assert!(
+            refused.contains("AGENTS.md and CLAUDE.md"),
+            "{wrong}: {refused}"
+        );
+    }
+}
+
+/// Every contract `.ai/README.md`'s table names (`DG-…`) has its page among the surfaces the
+/// project file requires, so a contract cannot leave the check by leaving the file.
+#[test]
+fn every_contract_the_index_names_is_a_required_surface() {
+    let actual = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let project: Value =
+        serde_json::from_slice(&fs::read(actual.join(".ai/project.json")).unwrap()).unwrap();
+    let required: Vec<&str> = project["surfaces"]["required"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    let index = fs::read_to_string(actual.join(".ai/README.md")).unwrap();
+    let mut pages = Vec::new();
+    for line in index.lines().filter(|line| line.starts_with("| DG-")) {
+        let Some(at) = line.find("](") else { continue };
+        let target = &line[at + 2..];
+        let page = &target[..target.find(')').unwrap()];
+        pages.push(format!(".ai/{page}"));
+    }
+    assert!(pages.len() >= 4, "the index's contract table: {pages:?}");
+    let missing: Vec<&String> = pages
+        .iter()
+        .filter(|p| !required.contains(&p.as_str()))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "contracts not required in project.json: {missing:?}"
+    );
+}
