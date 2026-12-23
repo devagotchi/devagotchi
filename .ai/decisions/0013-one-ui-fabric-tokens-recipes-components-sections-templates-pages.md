@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0013: One UI fabric: tokens, recipes, components, sections, templates and pages, each with one home
 
-Status: proposed, awaiting the operator's acceptance. Builds on
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on
 [ADR 0012](0012-the-original-coldlight-is-absorbed-not-reinvented.md) (what is absorbed),
 [the operator's rules](../operator-rules.md) "The UI", [ui.md](../patterns/ui.md) U4 to U6 and U20
 to U23, and [components](../areas/ui/components.md) D5 to D8. Evidence:

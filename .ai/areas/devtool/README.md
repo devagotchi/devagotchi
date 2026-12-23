@@ -13,9 +13,9 @@ Governs: `devtool/`.
 ## Decisions
 
 - [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../../decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted
-- [ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files](../../decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md): proposed
-- [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): proposed
-- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): proposed
+- [ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files](../../decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md): accepted
+- [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted
+- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted
 
 ## Archive
 

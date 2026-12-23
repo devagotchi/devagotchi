@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [product, deploy, hub-config, hub-settings, hub-providers, hub-identity]
 date: 2026-12-22
 ---
 
 # ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads
 
-Status: proposed, awaiting the operator's acceptance. The second of five backend decisions (0021 to
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The second of five backend decisions (0021 to
 0025). Answers [the organization audit](../areas/product/organization-audit-2026-12-22.md) finding
 10 and the settings row of finding 4. Builds on
 [ADR 0021](0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md)
@@ -161,6 +161,12 @@ Closes with POA&M **113** ("`config/` the loader only"). Proposed new items, num
 - Config keys and variables named for their domains (point 1), which changes the `.env` of every
   server already set up, in the same commit and with no alias.
 - Point 2's line between a setting and a constant, beside the program's "Nothing hardcoded".
+
+## Accepted with
+
+- Point 7, no recommendation in the draft, chosen by the architect: the one vault is the providers' vault of D3 widened to every domain (extending an existing owner, not a new one).
+- Point 1: config keys and variables are named for their domains, with no alias, each server's `.env` changed in the same commit (pre-release: no shims).
+- Point 2: the line between a setting and a constant as point 2 draws it.
 
 ## Sources
 

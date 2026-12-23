@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [product, devtool, platform, runtime, machine-engine, agenticff, apps]
 date: 2026-12-22
 ---
 
 # ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files
 
-Status: proposed, awaiting the operator's acceptance. The first of five backend decisions: this one
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The first of five backend decisions: this one
 says where code lives; [0022](0022-configuration-belongs-to-its-domain-and-config-only-loads.md)
 configuration, [0023](0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md)
 data, [0024](0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md) the contracts to the UI
@@ -194,6 +194,12 @@ decision is accepted (first labelled 0021-a to 0021-c):
 - Point 5's owners, above all mail and signals under `notifications`, `ops` split into `audit` and
   `analytics`, and where `extensions.rs` (ADR 0007's seam) lives.
 - Point 3's limit of two levels below a domain.
+
+## Accepted with
+
+- Point 2: each domain keeps its `http.rs`, `mcp.rs`, `cli.rs` and `web/` (recommended); layout rule 0's sentence moving them into `interfaces/` goes.
+- Point 5: the owners as point 5's table gives them, mail and signals under `notifications` and `ops` split into `audit` and `analytics` included.
+- Point 3: at most two levels below a domain.
 
 ## Sources
 

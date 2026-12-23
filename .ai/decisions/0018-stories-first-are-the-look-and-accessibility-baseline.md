@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0018: Stories first: every state is a story, and the stories are the look and accessibility baseline
 
-Status: proposed, awaiting the operator's acceptance. Builds on [ui.md](../patterns/ui.md) U7, U13,
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on [ui.md](../patterns/ui.md) U7, U13,
 U21 and U22's check, [components](../areas/ui/components.md) "Validation",
 [ADR 0012](0012-the-original-coldlight-is-absorbed-not-reinvented.md) (absorbed pieces arrive without
 stories), [ADR 0014](0014-visual-families-and-backdrops-are-chosen-by-scope-as-token-data.md) (the

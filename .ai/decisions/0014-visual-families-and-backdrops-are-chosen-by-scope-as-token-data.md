@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0014: Visual families and backdrops are chosen by scope, as token data
 
-Status: proposed, awaiting the operator's acceptance. Builds on
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on
 [ADR 0012](0012-the-original-coldlight-is-absorbed-not-reinvented.md) (the original's families,
 presets and backdrops come over), [ADR 0013](0013-one-ui-fabric-tokens-recipes-components-sections-templates-pages.md)
 (the recipe tier; sections carry scope), [ui.md](../patterns/ui.md) U17, U18, U20 and U23, and

@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0012: The operator's original ColdLight is absorbed into Devagotchi's, layer by layer, not re-invented
 
-Status: proposed, awaiting the operator's acceptance. The first of eight UI decisions (0012 to
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The first of eight UI decisions (0012 to
 0019); the others say how each absorbed layer is used. Evidence:
 [the UI audit of 2026-12-22](../areas/ui/ui-audit-2026-12-22.md), which compares the two file by
 file.
@@ -142,6 +142,14 @@ no stories.
 Proposed POA&M items ([the POA&M](../poam.md)): **115** batch A, **116** batch B, **117** batch C,
 **118** batch D, each as the audit words it; added to the POA&M on 2026-12-22, open until this
 decision is accepted (first drafted as 111 to 114, which the organization audit's items hold).
+
+## Accepted with
+
+- Components D1 (Bits UI) is withdrawn: the original ColdLight's behaviours are absorbed instead (recommended).
+- Glass on cards only in sections whose family has a backdrop (recommended).
+- On the phone, pulling up opens the assistant (recommended, ADR 0019).
+- The original palette is kept as a seed set, not a family; Devagotchi's default seeds stay spring, mint, lime and coral (recommended, ADR 0014 point 8).
+- The operator approves each absorbed family by eye in Storybook before it ships (recommended).
 
 ## Sources
 

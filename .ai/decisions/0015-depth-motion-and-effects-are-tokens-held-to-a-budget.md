@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0015: Depth, motion and effects are tokens, chosen by an effects tier, and held to a budget
 
-Status: proposed, awaiting the operator's acceptance. Builds on
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on
 [ADR 0012](0012-the-original-coldlight-is-absorbed-not-reinvented.md) (the original's depth, bevel,
 glow, blur, SVG filters and motion budgets come over),
 [ADR 0013](0013-one-ui-fabric-tokens-recipes-components-sections-templates-pages.md) (composite

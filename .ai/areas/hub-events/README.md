@@ -13,6 +13,6 @@ Governs: `engine/hub/src/events/`.
 ## Decisions
 
 - [ADR 0008: One account, one list of its sessions, one stream of what happened: every surface a view](../../decisions/0008-one-account-one-session-list-one-event-stream.md): proposed
-- [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): proposed
+- [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted
 
 <!-- bebop:generated end -->

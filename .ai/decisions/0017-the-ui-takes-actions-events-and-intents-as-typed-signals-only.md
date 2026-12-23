@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0017: The UI takes three typed signals only: actions, events and intents
 
-Status: proposed, awaiting the operator's acceptance. Builds on
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on
 [ADR 0008](0008-one-account-one-session-list-one-event-stream.md) (one event stream per account;
 itself proposed), [ADR 0002](0002-bound-board-offline-cache-and-queued-drafts.md) (what may queue),
 [ui.md](../patterns/ui.md) U2, U9, U11, U15 and U22 Q5, [api.md](../patterns/api.md),

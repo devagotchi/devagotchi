@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [product, platform, agenticff, hub-store, hub-authz]
 date: 2026-12-22
 ---
 
 # ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall
 
-Status: proposed, awaiting the operator's acceptance. The third of five backend decisions (0021 to
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The third of five backend decisions (0021 to
 0025). Answers [the organization audit](../areas/product/organization-audit-2026-12-22.md) finding
 5 (SQL outside `store.rs`, role-like stores) and the migration and prefix lines of finding 8. Builds
 on [ADR 0001](0001-hosted-board-postgres-and-clickhouse.md) and [ADR 0005](0005-agenticff-postgres-everywhere.md)
@@ -160,6 +160,11 @@ Closes with POA&M **111** ("SQL only in `store.rs`"). Proposed new items, number
 - Whether the store moves from the Any pool to a Postgres pool (recommended, as its own plan:
   item 141), and when in the order.
 - Migration names by prefix from the next number on, with today's names kept as they are.
+
+## Accepted with
+
+- The store moves from the Any pool to a Postgres pool (recommended), as its own plan (item 141), after milestone M1.
+- Migrations take their domain's prefix from the next number on; today's names stay.
 
 ## Sources
 

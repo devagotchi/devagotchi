@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0016: Every control answers a hand, and delight is earned and rationed
 
-Status: proposed, awaiting the operator's acceptance. Builds on
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on
 [ADR 0012](0012-the-original-coldlight-is-absorbed-not-reinvented.md) (the original's behaviours,
 knowledge games and presence come over), [ADR 0015](0015-depth-motion-and-effects-are-tokens-held-to-a-budget.md)
 (motion tokens, the effects tier), [ui.md](../patterns/ui.md) U14, U19, U22 (Q2, Q4, Q6) and U23's

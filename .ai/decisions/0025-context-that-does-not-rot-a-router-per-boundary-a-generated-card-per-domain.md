@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [product, devtool]
 date: 2026-12-22
 ---
 
 # ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order
 
-Status: proposed, awaiting the operator's acceptance. The fifth of five backend decisions (0021 to
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The fifth of five backend decisions (0021 to
 0025). Extends [ADR 0009](0009-plans-decisions-and-agent-context-live-in-ai-by-area.md) (plans,
 decisions and agent context live in `.ai/`, by area) from `.ai/` to the instruction files, `docs/`
 and the code's front doors. Answers [the organization audit](../areas/product/organization-audit-2026-12-22.md)
@@ -199,6 +199,13 @@ is accepted (first labelled 0025-a to 0025-d):
 - The POA&M numbers given on 2026-12-22 to the work ADRs 0012 to 0019 and 0021 to 0025 propose
   (115 to 148, added as Open), in place of ADR 0012's colliding 111 to 114 and these ADRs'
   provisional labels.
+
+## Accepted with
+
+- An accepted decision's `areas` may change in its front matter, as its `status` does (it routes, it does not decide), so 0009 and 0021 to 0025 take `areas: [every]` once bebop knows the word.
+- The routers' caps (100 lines at the root, 40 in a boundary) and the 30-day staleness warning, as proposed.
+- The program's section 8 is superseded by point 2 and ADR 0009.
+- The POA&M numbers 115 to 148 stand.
 
 ## Sources
 

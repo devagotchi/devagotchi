@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [ui]
 date: 2026-12-22
 ---
 
 # ADR 0019: One phone shell: the portal to every service and AI, with the assistant as one surface
 
-Status: proposed, awaiting the operator's acceptance. Builds on
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Builds on
 [ADR 0012](0012-the-original-coldlight-is-absorbed-not-reinvented.md) (the chat overlay, orb and
 presence come over), [ADR 0017](0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md)
 (actions, events, intents), [ui.md](../patterns/ui.md) U1, U15, U16 and U22 Q16,

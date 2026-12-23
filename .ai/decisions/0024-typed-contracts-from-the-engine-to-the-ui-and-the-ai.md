@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [product, ui, platform, devtool, hub-api, hub-events, hub-mcp]
 date: 2026-12-22
 ---
 
 # ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel
 
-Status: proposed, awaiting the operator's acceptance. The fourth of five backend decisions (0021 to
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The fourth of five backend decisions (0021 to
 0025). Answers [the organization audit](../areas/product/organization-audit-2026-12-22.md) finding
 14 ("no ADR for the typed API and signal contracts, or tool naming") and the tool-name line of
 finding 8. Builds on [the typed API](../patterns/api.md), [mcp-tools](../patterns/mcp-tools.md),
@@ -178,6 +178,12 @@ in [the POA&M](../poam.md) on 2026-12-22 and open until this decision is accepte
   and `agenticff_approval_*` as point 7 reads, or `board_` and `approval_` kept as AgenticFF's own
   prefixes until its tables are renamed (program §5).
 - Whether `BridgeError` is renamed `Refusal` in the renames batch (POA&M 112) or keeps its name.
+
+## Accepted with
+
+- Point 7: only the Desktop Commander and document tools keep their names (recommended); the others take their domain's form, with the plugins, the site's instructions and the scope map.
+- No recommendation in the draft, chosen by the architect: AgenticFF keeps `board_` and `approval_` as its own prefixes until its tables are renamed (program section 5), since it is its own extractable repository.
+- No recommendation in the draft, chosen by the architect: `BridgeError` is renamed `Refusal` in the renames batch (POA&M 112).
 
 ## Sources
 
