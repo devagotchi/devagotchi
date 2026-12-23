@@ -137,7 +137,7 @@ says. Then one numbered line for each `operator` step after `install` whose `whe
 plan's order: its title, then "open" each of its `create` links, the one thing to do there (the
 link's label), and "paste it on" its `paste_on` page on the hub's own address. Mark a line done
 when its check says so, and tell the person. For a commercial install on a domain whose DNS is at
-Cloudflare it reads, with the links filled in:
+Cloudflare it reads, with the links filled in (step `mail_at_install` left out: it comes before the claim):
 
 1. Open your claim link: choose the spare password, then make your account. `<claim_url>`
 2. Make a DNS token at your DNS provider: open Cloudflare's Create Token page (DNS Edit and Zone
@@ -153,7 +153,8 @@ Cloudflare it reads, with the links filled in:
 7. Save the plans you sell: `https://<hub>/cloud/revenue/plans`.
 8. Connect payments: open `https://dashboard.stripe.com/apikeys`, then type the key on
    `https://<hub>/billing/providers`.
-9. Submit `hub.<domain>` to the Public Suffix List, once: the links of step `public_suffix_list`.
+9. Connect the rest you use, text messages and telemetry (optional): `https://<hub>/cloud/settings/providers`.
+10. Submit `hub.<domain>` to the Public Suffix List, once: the links of step `public_suffix_list`.
 
 ## The steps
 
