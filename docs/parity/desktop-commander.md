@@ -10,7 +10,7 @@ users' top complaints, with sources, are in
 |---|---|
 | When | 2026-12-12, 23:57 to 00:01 UTC |
 | Client | Claude, as the person, through app.devagotchi.com (build `main-0224084`) |
-| Machine | dabo: Windows 11, PowerShell 5.1, exec policy `account` |
+| Machine | the operator's laptop: Windows 11, PowerShell 5.1, exec policy `account` |
 | Setup | none: no grant asked for, no agent registered (#384) |
 | Workspace | `l17-proof` |
 
@@ -20,7 +20,7 @@ Every row below is a real call and its real answer.
 
 | Desktop Commander | Devagotchi | Live result |
 |---|---|---|
-| `start_process` (a command) | `run` | `hostname` answered `dabo`, exit 0 |
+| `start_process` (a command) | `run` | `hostname` answered the laptop's own name, exit 0 |
 | `start_process`, `interact_with_process`, `read_process_output` | `operation_start` (interactive, terminal), `operation_input`, `operation_read`, `operation_wait` | Python 3.11 REPL: typed `print("parity", 6*7)`, read back `parity 42` |
 | a command past the client's request timeout (complaint #19) | `operation_start`, `operation_wait` | `ping -n 75` ran 75 s and ended exit 0, the client never holding a request open |
 | `force_terminate` | `operation_cancel` | the REPL's job ended; its state settled |

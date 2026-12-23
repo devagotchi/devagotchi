@@ -16,7 +16,7 @@ superseded-by: .ai/product/plans/program.md
   files and folders properly planned out and consistent."
 - Objective: bring the code in every major area onto its pattern in
   [.ai/patterns](../patterns/shared-rules.md), in seven batches, each one PR merged on green.
-- Non-goals: new features; the cloud edition (the commercial repository waits until the self-hosted
+- Non-goals: new features; the cloud edition (`devagotchi-cloud` waits until the self-hosted
   edition is confirmed on the operator's own server and the phone); renames the structure plan owns.
 - Canonical architecture: [the patterns](../patterns/shared-rules.md) (shared rules G1-G14);
   [the product](../../../docs/product.md); [the structure plan](structure-cleanup.md).

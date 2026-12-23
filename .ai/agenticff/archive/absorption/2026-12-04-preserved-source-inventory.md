@@ -43,7 +43,7 @@ and compare immutable fields if the source needs checking again.
 Read-only verification (does not run CI or mark any row complete):
 
 ```text
-py -3.11 scripts/check-absorption.py --go-source <the local clone of the Go AgentHub> --rust-source <this repository>
+py -3.11 scripts/check-absorption.py --go-source <the operator's local clone of the Go AgentHub> --rust-source <a copy of this repository taken on 2026-11-06>
 ```
 
 The checker verifies exact Git trees, deltas, blob metadata, commit sequences, packet

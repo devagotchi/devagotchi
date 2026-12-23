@@ -16,12 +16,12 @@ not establish implemented behavior. All five preserved sources remain open until
 code, surfaces and source-specific acceptance are verified and merged.
 
 The public home is `devagotchi/devagotchi`; hosted-service work belongs in the private
-the commercial repository ([editions](../../product/plans/editions.md)). Enterprise
+`devagotchi/devagotchi-cloud` repository ([editions](../../product/plans/editions.md)). Enterprise
 code, secrets, and hosted-service deployment configurations must never go in the public
 repository.
 
 The 2026-10-21 ruling put the agents' board in this hub; this directory puts the design beside
-the code. The source is the Go AgentHub's own repository at `97172d9`, the head of its local branch
+the code. The source is the Go AgentHub's own repository (private) at `97172d9`, the head of its local branch
 `feat/devspace-bridge-contract` (2026-10-22, never pushed; its last push, `ca626db` of
 2026-10-20, lacks that branch's changes to `08-threat-model.md`, `26-connectivity.md`,
 `27-gap-tracking.md` and `39c-architecture-on-gold.md`): `.ai/agenticff/archive/01`–`39g` and `adr/`,
@@ -41,7 +41,7 @@ cp -r ../agent-hub/docs/devagotchi/. .ai/agenticff/archive/
 cp ../agent-hub/docs/devagotchi-spec.md docs/devagotchi-spec.md
 cp ../agent-hub/docs/spec.md .ai/agenticff/archive/go-hub-spec.md
 cp ../agent-hub/docs/connect.md .ai/agenticff/archive/go-hub-connect.md
-git add docs && git commit -m "docs: import the Devagotchi design from the Go AgentHub's own repository"
+git add docs && git commit -m "docs: import the Devagotchi design from <the Go AgentHub's repository>@97172d9"
 ```
 
 What that branch and the later `preserve/packaging-2026-10-25` (`adca8b7`) changed was assigned
@@ -55,7 +55,7 @@ hostname is a default ([cloud edition](../../commercial/plans/cloud-edition.md) 
 
 ## What governs what
 
-- **This repository is the one home.** the Go AgentHub's own repository is frozen for reference; nothing
+- **This repository is the one home.** The Go AgentHub's own repository is frozen for reference; nothing
   new lands there.
 - **Where these documents and the plan disagree, the plan wins:**
   [product-and-platform-plan.md](../../product/archive/product-and-platform-plan.md) (D01–D19, G0–G5, the boundary

@@ -22,9 +22,9 @@ complexity while still fast loading with trickery of the eye".
 
 Devagotchi's ColdLight (`ui/src/coldlight/`, 208 files, about 17,000 lines) was built from ui.md's
 rules without the original. The original lives outside this repository:
-`D:\localdev\clyffy\ui\coldlight\` (last changed 2026-12-03, commit `120ee29`; about 84,000 lines of TypeScript, Svelte and CSS,
+`ui/coldlight/` in the operator's own checkout of Clyffy (last changed 2026-12-03, commit `120ee29`; about 84,000 lines of TypeScript, Svelte and CSS,
 and 24,500 of DTCG token files)
-and the same code in `platform_devpulse/packages/coldlight/` (its `theme/` and `visual/` folders are
+and the same code in the operator's DevPulse project, `packages/coldlight/` (its `theme/` and `visual/` folders are
 identical, checked by diff). Its own statement of the look, `VISUAL-LANGUAGE.md`: "Liquid metal
 surfaces … Glass depth … Glow emission … Bevel relief … Text neumorphism … Circuit board grids …
 OKLCH … 3x heavy visuals, optimized. Not conservative. Not MVP. Full neumorphic depth." What it has
@@ -122,7 +122,7 @@ no stories.
 - **Use the original as it is, as a package, in place of Devagotchi's.** Brings Tailwind, the
   run-time resolver, dark only, an earlier palette and no stories, and loses Devagotchi's checks
   (contrast as data, stylelint, the catalog, the generated client). Rejected.
-- **Depend on `platform_devpulse/packages/coldlight` from npm or git.** Two sources of one design
+- **Depend on DevPulse's `packages/coldlight` from npm or git.** Two sources of one design
   system across repositories, each drifting. Rejected; ColdLight becomes one package from this
   repository later (POA&M 103), and the copies are frozen as sources once absorbed.
 - **Absorb only the look (tokens), not the behaviours and components.** Leaves Devagotchi
@@ -159,3 +159,5 @@ The original: `VISUAL-LANGUAGE.md`, `RENDERFORGE.md`, `TRUTH.md`, `theme/`, `tok
 `ChatOverlay.svelte` and `layouts/chat/styles/`; Clyffy `ui/web/static/`. This repository:
 [operator rules](../../operator-rules.md), [ui.md](../patterns/ui.md),
 [components](../plans/components.md), [ui/design](../../../ui/design/README.md).
+
+*Redacted on 2026-12-23, as the repository is public: a local path and a private project's path replaced by generic words. Nothing decided changed.*

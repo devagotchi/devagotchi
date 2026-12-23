@@ -145,7 +145,7 @@ audit UI, and all later baseline commits. No later source branch is being declar
   ID Metadata Documents in place of dynamic client registration (now deprecated), issuer
   validation. The hub's OAuth registers clients dynamically today.
 
-## What the operator's own factory brings (the operator's local clone, Go, surveyed 2026-11-14)
+## What the operator's own factory brings (the operator's local clone of the Go AgentHub, surveyed 2026-11-14)
 
 The Go hub is this board's predecessor; Devagotchi has its claim, lease, fence, handoff, review
 lane and hash-chained history. Not yet absorbed: a roster of principals (jesse, claude-code,
@@ -158,7 +158,7 @@ only; outside services are the [connections gateway](../../connections/plans/con
 
 ### The Go hub's last branches (absorbed 2026-11-18)
 
-Two local refs in the operator's local clone were never pushed: `feat/devspace-bridge-contract`
+Two local refs in that clone were never pushed: `feat/devspace-bridge-contract`
 (`3ca781f`, `34b15b9`, `016883d`, `085b588`, `97172d9`; 2026-10-21 to 22, on top of `ca626db`)
 and `preserve/packaging-2026-10-25` (`adca8b7`, committed 2026-11-18, holding the uncommitted
 packaging work of 2026-10-25). Each capability is either already in Rust or a milestone here:
@@ -221,7 +221,7 @@ packaging work of 2026-10-25). Each capability is either already in Rust or a mi
 ## Project-bound delivery (the 2026-11-06 plan, absorbed 2026-11-18)
 
 `docs/project-agent-delivery-plan.md` was written on 2026-11-06 and never committed (it is on
-branch `preserve/nov6-uncommitted` of `D:\localdev\devagotchi-source-20261106`). Its outcome
+branch `preserve/nov6-uncommitted` of a copy of this repository taken on 2026-11-06). Its outcome
 stands: a person picks a repository and a host, reviews the plan work found in it, and gets one
 project board; an AI provider they chose works its tickets through the broker on that host;
 every ticket keeps its origin, claims, handoffs, attempt evidence, review and outcome; a

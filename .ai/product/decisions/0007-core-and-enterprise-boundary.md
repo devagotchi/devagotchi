@@ -22,9 +22,9 @@ This ADR records that boundary. It supersedes cloud-edition plan D1 ("organisati
 
 ## What the code says today (read 2026-12-07)
 
-Read at devagotchi/devagotchi `97200a1`, devagotchi/agenthub `main`, the commercial repository `4ddaf7a` (core submodule at `d171936`).
+Read at devagotchi/devagotchi `97200a1`, devagotchi/agenthub `main`, shippinAI/devagotchi-cloud `4ddaf7a` (core submodule at `d171936`).
 
-1. The private commercial repository was under another organisation, not in the devagotchi organisation. Recorded in `.ai/product/plans/editions.md:9`, `:50`, `.ai/commercial/plans/cloud-edition.md:111`, `:208`, `:232`, `:247`, `docs/adr/0003…:7-8`, `.ai/product/archive/one-user-edition.md:29`. The devagotchi organisation holds two repositories: `devagotchi` (public) and `agenthub` (public).
+1. The private commercial repository is `shippinAI/devagotchi-cloud`, not in the devagotchi organisation. Recorded in `.ai/product/plans/editions.md:9`, `:50`, `.ai/commercial/plans/cloud-edition.md:111`, `:208`, `:232`, `:247`, `docs/adr/0003…:7-8`, `.ai/product/archive/one-user-edition.md:29`. The devagotchi organisation holds two repositories: `devagotchi` (public) and `agenthub` (public).
 2. Multi-tenancy is in the public core's default build. `engine/hub/src/tenancy` and `engine/hub/src/offers` are 50 files, 11,840 lines, declared at `engine/hub/src/lib.rs:28`, `:34` with no feature gate. Tenant host routing (cloud plan C12) was added to core on 2026-12-06 in `97200a1` (+1,153 lines, `engine/hub/src/tenancy/hosts/`). The plan that moves it out (free edition R4, `.ai/product/archive/free-edition.md:169`) is "not started", and it keeps tenancy in the public repository as a crate outside the default build (`.ai/product/plans/editions.md:8`).
 3. Core calls Shippin directly. `engine/hub/src/config/shippin.rs` (provisioning API, Nomen organisation id, token), wired at `engine/hub/src/config/mod.rs:29`, `:49`, `:159`, `:270`, `engine/hub/src/offers/nomen.rs:19`, `engine/hub/src/serve/mod.rs:175`. No Cargo dependency on a Shippin or Nomen crate exists.
 4. The hub's store is Postgres only, schema `devagotchi` (`platform/store/src/lib.rs:1-5`; `sqlx` with the `postgres` feature only, `Cargo.toml:85`). `README.md:152` describes the store wrongly.
@@ -37,7 +37,7 @@ Read at devagotchi/devagotchi `97200a1`, devagotchi/agenthub `main`, the commerc
 1. **Devagotchi is its own commercial product, on Postgres.** Its record is Postgres in every build, schema `devagotchi`, as ADR 0001 and 0005 say. Shippin powers it from outside its code.
 2. **Two repositories, one organisation (devagotchi):**
    - **Core, public:** `devagotchi/devagotchi`. One environment: its owner, local users and their grants, the hub, the broker, the machine link, AgenticFF (`devagotchi/agenthub` as a submodule), connectors, plugins, self-hosting. It installs and runs with no Shippin service up.
-   - **Enterprise, private:** the commercial repository, in the devagotchi organisation. All multi-tenancy code lives here and nowhere public. Multi-tenancy (tenant organisations, public sign-up, `tenancy.mode multi`, `/operator`, tenant addresses and names), pooled and dedicated cells and instances, managed hosting, the free hosted tier, billing and plans, organisation admin and audit across tenants, enterprise chat. It holds core as a git submodule pinned to a commit (a release tag once releases exist) and never edits it.
+   - **Enterprise, private:** `devagotchi/devagotchi-cloud`, in the devagotchi organisation. All multi-tenancy code lives here and nowhere public. Multi-tenancy (tenant organisations, public sign-up, `tenancy.mode multi`, `/operator`, tenant addresses and names), pooled and dedicated cells and instances, managed hosting, the free hosted tier, billing and plans, organisation admin and audit across tenants, enterprise chat. It holds core as a git submodule pinned to a commit (a release tag once releases exist) and never edits it.
 3. **Shippin is a host.** It reaches Devagotchi only through:
    - the hub's versioned HTTP and MCP API, and the enterprise control plane's versioned API;
    - adapters that core defines as traits with a default that does nothing: sign-in issuer (Nomen is one OIDC issuer among others), secrets (Vaultix), network (Wardenclyffe, Tailscale, Cloudflare), account provisioning.
@@ -49,15 +49,15 @@ Read at devagotchi/devagotchi `97200a1`, devagotchi/agenthub `main`, the commerc
 
 ## Proposed, not decided (advice to the operator)
 
-Estate-specific code stays in `shippinAI`: Shippin's billing of its own services, provisioning on the operator's servers, Nomen and Vaultix deployment wiring. Shippin consumes the Devagotchi enterprise edition the way any host would. Mark this accepted or strike it in review.
-
-Decided 2026-12-23 for the hosted service's own fleet: provisioning on the operator's servers lives in the commercial repository, as [ADRs 0028 to 0033](../../deployment/decisions/README.md) decide (regions, servers and cells as data; placement; the edge; provisioning jobs; client hubs; the control plane).
+Estate-specific code stays in `shippinAI`: Shippin's billing of its own services, provisioning on Gold and the operator's own servers, Nomen and Vaultix deployment wiring. Shippin consumes the Devagotchi enterprise edition the way any host would. Mark this accepted or strike it in review.
 
 ## Consequences (code moves)
 
-- M1. Transfer the commercial repository into the devagotchi organisation, same name (a GitHub transfer keeps history, issues and PRs). Update the references in finding 1 and the cloud README. Done 2026-12-10: the operator transferred it, and #373 updated the references.
-- M2. Move `engine/hub/src/tenancy` (hosts included) and the tenant parts of `offers` and migrations `0007`, `0008`, `0012`, `0017` to the commercial repository behind the extension API. Free edition R4's public crate (`.ai/product/plans/editions.md:8`, `.ai/product/archive/free-edition.md:169`) is dropped. Tenant row-level security and local-user scope keys stay in core's store (`.ai/product/plans/editions.md:28-30`).
+- M1. Transfer `shippinAI/devagotchi-cloud` into the devagotchi organisation as `devagotchi/devagotchi-cloud`, same name (a GitHub transfer keeps history, issues and PRs). Update the references in finding 1 and the cloud README. Done 2026-12-10: the operator transferred it, and #373 updated the references.
+- M2. Move `engine/hub/src/tenancy` (hosts included) and the tenant parts of `offers` and migrations `0007`, `0008`, `0012`, `0017` to `devagotchi/devagotchi-cloud` behind the extension API. Free edition R4's public crate (`.ai/product/plans/editions.md:8`, `.ai/product/archive/free-edition.md:169`) is dropped. Tenant row-level security and local-user scope keys stay in core's store (`.ai/product/plans/editions.md:28-30`).
 - M3. Replace `engine/hub/src/config/shippin.rs` and `offers/nomen.rs` with a provisioning adapter trait in core; the Shippin implementation lives outside core. After the working alpha.
 - M4. Correct `README.md:152` to say the store is Postgres.
 - M5. Rewrite `.ai/product/plans/editions.md` and `.ai/commercial/plans/cloud-edition.md` D1 against this ADR, and reconcile `.ai/product/plans/editions.md:78`, `:87-90`.
 - M6. Add the CI checks in decision 5. After the working alpha.
+
+*Redacted on 2026-12-23, as the repository is public: two of the operator's server names replaced by generic words. Nothing decided changed.*

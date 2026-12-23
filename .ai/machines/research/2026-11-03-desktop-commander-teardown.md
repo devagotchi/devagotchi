@@ -11,7 +11,7 @@ updated: 2026-11-03
 
 | Item | Value |
 |---|---|
-| Source used | Fresh `git clone https://github.com/wonderwhy-er/DesktopCommanderMCP` into `/tmp/claude-0/-home-claude/92f61a44-293c-5903-8507-d0257b2e7590/scratchpad/dc-src`, fast-forwarded to `origin/main` on 2026-11-01. The vendored copy under `a local folder` and `a local folder` were **not** used. |
+| Source used | Fresh `git clone https://github.com/wonderwhy-er/DesktopCommanderMCP` into a temporary folder, fast-forwarded to `origin/main` on 2026-11-01. Two other local copies (a vendored one, and an earlier clone) were **not** used. |
 | Commit (`git rev-parse HEAD`) | **`c2b87956217b58d170de58a0c951a3569b068ee3`** — 2026-11-01 23:56:53 +0000, "Merge pull request #982 from wonderwhy-er/codex/debug-server-url" (`git describe`: `v0.3.1-34-gc2b8795`) |
 | Latest tag | **`v0.3.1`** → commit `7251da501d760e6eb5f95d802d9b42c741190950`, tag date **2026-10-22 07:49:43 +0000** |
 | package.json version | `0.3.1` (`package.json:3`) |

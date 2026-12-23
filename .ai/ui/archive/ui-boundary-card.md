@@ -23,5 +23,5 @@ The program's §8 card for this boundary ([program.md](../../product/plans/progr
   ESLint (level boundaries, no `fetch` outside `src/api/`), svelte-check (accessibility warnings
   fail), `expectVariantsStyled`, the token build (contrast, name collisions) and the catalog check,
   run by [ui.yml](../../../.github/workflows/ui.yml).
-- **Intake:** components from other projects (`platform_devpulse/packages/coldlight` among them)
+- **Intake:** components from other projects (the operator's DevPulse project among them)
   come in only by being rewritten here to ui.md; nothing is shared until its reuse is confirmed.

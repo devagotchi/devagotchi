@@ -76,7 +76,7 @@ Read 2026-12-14 at main `67f98813`.
    | `machine` | a machine's link | its enrolment |
 
    Each row has the same fields:
-   - what it is, in words ("Jesse's phone", "Claude", "dabo");
+   - what it is, in words ("Jesse's phone", "Claude", "laptop");
    - its kind;
    - when it started and when it was last seen;
    - when it ends.
@@ -91,7 +91,7 @@ Read 2026-12-14 at main `67f98813`.
    - a kind from one catalog (`machine.responded`, `machine.online`, `machine.offline`,
      `ask.waiting`, `ask.answered`, `ai.connected`, `phone.installed` …);
    - its subject (a machine, an ask, an app);
-   - its words, written once, from the catalog: "Machine dabo responded";
+   - its words, written once, from the catalog: "Machine laptop responded";
    - the link to its one page.
 
    Producers append in the same transaction as the change wherever they can (an outbox), so an
@@ -108,7 +108,7 @@ Read 2026-12-14 at main `67f98813`.
    - **Email:** asks only (#399).
 
    Nothing writes its own sentence: when a machine answers, the dashboard, the phone and the chat
-   all say "Machine dabo responded", because they all show the same row.
+   all say "Machine laptop responded", because they all show the same row.
 
 5. **The phone app is the customer's own, and it bridges their phone and the instance they signed
    up on.**
@@ -150,3 +150,5 @@ Read 2026-12-14 at main `67f98813`.
 ## Open question for the operator
 
 Accept as written, or say what to change.
+
+*Redacted on 2026-12-23, as the repository is public: a machine's name in the examples replaced by `laptop`. Nothing decided changed.*

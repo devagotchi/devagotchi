@@ -1,6 +1,6 @@
 //! Events: one stream of what happened, per account (ADR 0008), worded once so every surface
 //! that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the
-//! same: "Machine dabo responded".
+//! same: "Machine laptop responded".
 //!
 //! # Owns
 //!

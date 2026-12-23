@@ -46,12 +46,12 @@ updated: 2026-12-22
 - Credential brokering at egress is where Infisical (Agent Proxy, Agent Vault), Composio, Arcade
   and Cloudflare MCP portals converge: the agent holds a handle, the broker attaches the real
   credential per host, and transcripts never carry it.
-- The operator's own Vaultix (an Infisical fork, `D:\localdev\vaultix`) already has "proxied
+- The operator's own Vaultix (an Infisical fork, in the operator's own checkout) already has "proxied
   services" with 36 templates (resend, stripe, slack, github, vercel, supabase, linear, openai,
   anthropic …), placeholders swapped per host, and an MCP that returns references, never values.
   Machine sign-in: `POST /api/v1/auth/universal-auth/login`; a secret:
   `GET /api/v4/secrets/:name?projectId&environment&secretPath`, `Authorization: Bearer`.
-- Nomen (`D:\localdev\nomen-react-go`) issues `client_credentials` and RFC 8693 token exchange
+- Nomen (the operator's own checkout) issues `client_credentials` and RFC 8693 token exchange
   (`act` delegation): the hub can call a Nomen-protected service as itself, or on a person's
   behalf with a token scoped to that call.
 - OWASP Top 10 for Agentic Applications (ASI01–10): least privilege per tool, no secrets in the

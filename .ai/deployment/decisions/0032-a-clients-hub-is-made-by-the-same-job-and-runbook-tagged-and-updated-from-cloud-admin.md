@@ -203,7 +203,7 @@ reversed:
 ## Sources
 
 Read 2026-12-23 (with what each supports, in the commercial repository's provisioning sources,
-`docs/provisioning-sources-2026-12-23.md` in the commercial repository):
+`docs/provisioning-sources-2026-12-23.md` in `devagotchi/devagotchi-cloud`):
 
 - AWS, cell-based architecture, control plane and data plane (its APIs "provision, move, migrate,
   update, remove, deploy, and monitor cells"):

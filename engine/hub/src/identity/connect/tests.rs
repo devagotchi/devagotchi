@@ -232,8 +232,8 @@ fn old_config(dir: &Path) -> PathBuf {
         "auth": { "mode": "nomen", "issuer": "https://id.shippin.cloud", "audiences": ["396558202386251780"],
                   "clients": ["396558202386251999"], "key_file": dir.join("old-key.json") },
         "owner": "396558202386250001",
-        "brokers": [{ "name": "tx-infra-prod", "link": true }],
-        "grants": [{ "subject": "396558202386250002", "brokers": ["tx-infra-prod"] }],
+        "brokers": [{ "name": "home-server", "link": true }],
+        "grants": [{ "subject": "396558202386250002", "brokers": ["home-server"] }],
     });
     std::fs::write(&path, serde_json::to_string_pretty(&config).unwrap()).unwrap();
     path
@@ -285,7 +285,7 @@ async fn connects_a_hub_with_the_owners_approval_and_no_copied_key() {
     );
     assert_eq!(doc["owner"], OWNER);
     assert_eq!(doc["web"]["client_id"], web_client.as_str());
-    assert_eq!(doc["brokers"][0]["name"], "tx-infra-prod");
+    assert_eq!(doc["brokers"][0]["name"], "home-server");
     assert_eq!(
         fake.apps.lock().unwrap()[WEB_APP].2,
         vec!["https://hub.example/auth/callback".to_string()]

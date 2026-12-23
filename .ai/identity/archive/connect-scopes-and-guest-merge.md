@@ -33,7 +33,7 @@ updated: 2026-12-03
 | 1. Clear scopes, layman UI, tooltips and popups | The hub advertises one scope (`mcp` + `offline_access`, `identity/web/oauth.rs` `SCOPES`); the Connect page reads "every tool on the machines you reach"; tooltips and popovers exist only on the landing page | Scopes: §A (engine, with F3). Tooltip and popover: a ColdLight primitive, the glossary in content files (U8), used by the identity screens (with F3) |
 | 2. Forwarding the identity | New connections are right: sign in first, back to the AI, token bound to that account (spec-first-connect, PR A2). Wrong: an AI connected as a guest stays a guest, and signing in from it is refused (`identity/accounts/identities.rs`: "that sign-in already reaches another account here") | §B (engine and screen, with F3) |
 | 3. Research and implement | Research: this page. Implementation: program step 7a, plugins F2 and F3 | — |
-| 4. The "jesse preset" | Dev tokens are loopback and tests only; hosted hubs use `operators` and a tenant per person. What is left is personal defaults and examples (`--person jesse`, `D:\localdev`, constants) | [path](../../product/archive/path.md) row 2.6, unchanged |
+| 4. The "jesse preset" | Dev tokens are loopback and tests only; hosted hubs use `operators` and a tenant per person. What is left is personal defaults and examples (`--person <name>`, a local folder, constants) | [path](../../product/archive/path.md) row 2.6, unchanged |
 
 Live evidence (2026-11-25): the operator's own Claude connector is a guest account ("New
 account", `human: false`) and holds one of their machines. It lapses 14 days after its last

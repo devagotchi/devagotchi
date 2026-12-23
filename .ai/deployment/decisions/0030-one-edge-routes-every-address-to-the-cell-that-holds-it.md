@@ -71,7 +71,7 @@ hostname to a custom origin per hostname.
 
 The edge is two things on a server with the `edge` role (ADR 0028): **Caddy**, which ends TLS and
 gets certificates on demand, as today; and **the router**, a sub-process of the commercial binary
-(the commercial binary's `edge` command; operator rule 4, one wrapper binary with sub-processes), which takes every
+(`devagotchi-cloud edge`; operator rule 4, one wrapper binary with sub-processes), which takes every
 request from Caddy and sends it to the cell its host belongs to, from the route table in memory. It
 does nothing else: no sign-in, no rewriting but C9's (it strips `Forwarded` and identity headers and
 sets its own), no state of its own. HTTP, server-sent events, WebSockets and machines' links all pass
@@ -179,7 +179,7 @@ second cell takes spaces, recommended, taken, the operator's to confirm:**
 
 ## The work it creates
 
-- **0030-a** The router: the commercial binary's `edge` command, the table in memory, versioned loads, the last good
+- **0030-a** The router: `devagotchi-cloud edge`, the table in memory, versioned loads, the last good
   version kept, reverse proxying of HTTP, streams and links, C9's headers, `/tls/ask` from the table.
 - **0030-b** The route table published by the control plane from `placement_spaces` and the hosts,
   with versions.
@@ -209,7 +209,7 @@ reversed:
 ## Sources
 
 Read 2026-12-23 (with what each supports, in the commercial repository's provisioning sources,
-`docs/provisioning-sources-2026-12-23.md` in the commercial repository):
+`docs/provisioning-sources-2026-12-23.md` in `devagotchi/devagotchi-cloud`):
 
 - AWS, cell routing and control plane and data plane (the thinnest layer, a single endpoint, static
   stability):

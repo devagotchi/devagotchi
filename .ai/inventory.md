@@ -58,7 +58,7 @@ Each: what disagrees, where, and which one stands and why.
    - Stands: Main holds: ADR 0011's hosts and ADR 0020's built-in account and onboarding are on main at f7f77d75.
 16. **Sprints or milestones.** the POA&M's sprint table (Sprints 0 to 9, 2026-12-19); the playback's milestones M1 to M6 (2026-12-22), its D1 unanswered.
    - Stands: The POA&M is the work order (ADR 0009). From 2026-12-23 its rows are grouped by milestone, the base camp first, as the operator asked; the sprint column keeps the dates set on 2026-12-19.
-17. **Where multi-tenancy lives, and who owns the commercial repository.** the commercial repository's vision page (multi-tenancy outside core's default build); the code (the `tenancy` domain in core's default build, organization audit finding 3); notes held outside the repository name the commercial repository's earlier owner.
+17. **Where multi-tenancy lives, and who owns the commercial repository.** the commercial repository's `docs/vision.md` (multi-tenancy outside core's default build); the code (the `tenancy` domain in core's default build, organization audit finding 3); notes held outside the repository name the commercial repository's earlier owner.
    - Stands: ADR 0007 is the target and the code is today's fact (its M2 not done). The repository moved to the devagotchi organisation on 2026-12-10 (the commercial repository's README, ADR 0007).
 18. **The install id.** a note held outside the repository (2026-12-05: no persistent install id); `docs/telemetry.md` and `docs/product.md` intent 5 (2026-12-22: a stable random install id, resettable).
    - Stands: 2026-12-22 holds; the note records the change itself.
@@ -514,24 +514,44 @@ The taxonomy move adds one more baseline: `docs.mentions-resolve`, 234 files tha
 
 ## What was scrubbed (2026-12-23)
 
-The repository is public. In `.ai/`, `docs/` and `AGENTS.md`, 162 mentions of private names were
-replaced by generic words that keep each line's meaning ("the commercial repository" and its image
-and binary, "the home base server", "the operator's lab server", "the operator's CI server" and its
-runners, "the server's address", "the operator's local clone" or "own checkout", "a note held
-outside the repository"). By kind: private repositories 83, server and machine names 37 (and 3 more
-by hand), notes held outside the repository 28, local paths 12, server addresses 2. Where:
+The repository is public. A first, scripted pass replaced 162 mentions and broke sentences and
+commands; it was reverted, and the mentions below were edited one by one instead, each read in its
+context. Only what is truly private was replaced: the names of notes kept outside the repository,
+machine and server names, IP addresses, local paths, and private repositories. The product's own
+repository names (the core, AgenticFF's and the commercial one, `devagotchi/devagotchi-cloud`),
+which `deploy/SETUP.md`, `deploy/setup.json` and `.github/workflows/image.yml` publish, stay
+named, and so do Shippin's organisation and its hosted environment, Gold, which
+`deploy/shippin/README.md` names in public.
 
-- product: `.ai/product/decisions/0007-core-and-enterprise-boundary.md`, `.ai/product/plans/{chat-space,commercial-launch,editions,roadmap,vision-playback}.md`, `.ai/product/research/2026-12-22-plans-recovered.md`, `.ai/product/archive/{free-edition,implementation-and-release-plan,one-user-edition,product-and-platform-plan}.md`
-- deployment: `.ai/deployment/decisions/0028` to `0033`, `.ai/deployment/plans/{ai-operated-deployment,operator-controlled-updates}.md`, `.ai/deployment/archive/tell-the-hosted-edition.md`
-- commercial: `.ai/commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md`, `.ai/commercial/plans/{billing,cloud-edition,tenancy-to-cloud}.md`, `.ai/commercial/archive/hosting-split.md`
-- identity: `.ai/identity/plans/ai-identity-at-connect.md`, `.ai/identity/archive/{hub-auth-and-identity,identity-model}.md`
-- ui: `.ai/ui/plans/{components,launch-ui}.md`
-- agenticff: `.ai/agenticff/plans/agenticff-factory-flow.md`, `.ai/agenticff/archive/{agenticff-factory,preserved-design-coverage}.md`, `.ai/agenticff/archive/absorption/2026-12-04-preserved-source-inventory.md`
-- machines, engine, process: `.ai/machines/archive/{claude-on-your-machine,link-and-join-b2}.md`, `.ai/machines/research/2026-11-03-desktop-commander-teardown.md`, `.ai/engine/archive/{kernel,rewrite}.md`, `.ai/process/archive/documentation-map.md`
-- the work order and the reference: `.ai/poam.md` (rows 04, 84, 95, 105, 114 and the preview server's paragraph), `docs/{agent-board,deploy,platform,product}.md`, `AGENTS.md`
+What replaced each kind:
+- a note kept outside the repository: "note 1" to "note 14", numbered once in
+  `.ai/product/research/2026-12-22-plans-recovered.md`, "How it was found";
+- a server: "the home base server" (its development and production servers where the two were
+  meant), "the operator's lab server", "the operator's CI server" and its runners;
+- a machine: "the operator's laptop", and `laptop` in examples of what a screen or an event says;
+- an IP address: "the home base server" or `<server IP>`;
+- a local path: "the operator's local clone" or "own checkout", or a temporary folder;
+- a private repository: "the Go AgentHub's own repository (private)", "a private repository of the
+  operator's", the operator's DevPulse project.
 
-Not scrubbed, because they are outside `.ai/` and `docs/` or are code the other branches own: the
-code comments, tests, scripts and READMEs elsewhere (a later pass, with POA&M 217 and 219).
+Where: `.ai/product/research/2026-12-22-plans-recovered.md`, `.ai/poam.md` (rows 04, 84, 95,
+105, 114 and the preview server's paragraph), `.ai/product/plans/{chat-space,commercial-launch,
+program,roadmap,vision-playback}.md`, `.ai/commercial/plans/cloud-edition.md`,
+`.ai/connections/plans/connections-gateway.md`, `.ai/engine/plans/sessions-and-events.md`,
+`.ai/identity/plans/ai-identity-at-connect.md`, `.ai/ui/plans/{components,launch-ui}.md`,
+`.ai/ui/patterns/ui.md`, `.ai/ui/research/2026-12-22-ui-audit.md`,
+`.ai/product/research/2026-12-23-independent-audit.md`,
+`.ai/machines/research/2026-11-03-desktop-commander-teardown.md`, seven archived records (each a
+history whose words otherwise stay as written), `docs/{agent-board,deploy,platform}.md`,
+`docs/parity/desktop-commander.md`, `AGENTS.md`; three accepted decisions (0007, 0008, 0012),
+each with a dated note at its end that says what was redacted and that nothing decided changed;
+and, outside the documents, the events front door's example (`engine/hub/src/events/mod.rs`),
+a comment in `.github/workflows/ci.yml`, a story's sample machine and a test fixture's broker name.
+
+Left as written, because they describe code that once hardcoded such a path:
+`.ai/machines/archive/link-and-join-b2.md` and `.ai/product/archive/path.md`. Left in code, not
+named in the review: machine names used as test fixtures in `engine/hub/src/events/tests/` and
+`engine/hub/src/agenticff/model.rs`'s doc comment; a POA&M row holds them.
 
 ## Counts
 

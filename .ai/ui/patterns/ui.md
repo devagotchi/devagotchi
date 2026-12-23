@@ -129,7 +129,7 @@ as one, the assistant always there, light and dark but never white, the AI web-d
 template).
 
 **U14. Built for people who do not code.**
-- Every screen states its outcome in plain words ("dabo finished: all tests passed"), and keeps
+- Every screen states its outcome in plain words ("laptop finished: all tests passed"), and keeps
   the technical detail one step away: in an expandable detail, a tooltip, or a Term with its
   KnowledgeDrop ([knowledge.md](knowledge.md)).
 - No task asks the person to know what a port, token, CLI flag or exit code is. The product

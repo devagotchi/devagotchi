@@ -61,7 +61,7 @@ AgenticFF's board is only the hub's server-drawn pages.
 
 | # | Item | Done when |
 |---|---|---|
-| 2.1 | **One version, 19** (deploy/postgres.version). Done for the tests, CI and the dev loop. Left: the self-hosted compose stack, with an upgrade path for an installed 18 (backup, dump, start 19, restore); AgenticFF's own CI; the commercial repository's check; a CI check that every pin agrees. | The deploy test upgrades a real 18 install; the pin check passes. |
+| 2.1 | **One version, 19** (deploy/postgres.version). Done for the tests, CI and the dev loop. Left: the self-hosted compose stack, with an upgrade path for an installed 18 (backup, dump, start 19, restore); AgenticFF's own CI; devagotchi-cloud's check; a CI check that every pin agrees. | The deploy test upgrades a real 18 install; the pin check passes. |
 | 2.2 | **Queries through SeaQuery** (sea-query 1.0.2, sea-query-sqlx 0.9.1, on sqlx 0.9). The 959 raw queries converted module by module, the commercial dashboard's modules first (tenancy, analytics, identity). Migrations and row-level security policies stay SQL. A repository rule then refuses new raw queries outside migrations. | Each converted module's tests pass on Postgres 19; the rule is in place. |
 | 2.3 | **Postgres in Cloud Admin:** version, size, connections, health; backups run, listed, downloaded and restored from the UI. The operator named the whole of it DataMaestro (2026-12-11, recovered 2026-12-22): "datamaestro will represent all of the postgres (think supabase but friendlier) UI that never brings the keys back to the frontend but properly saves to vault on postgres, and has pgvector". So beyond health and backups: the data browsed and edited from a friendly screen, every key written into the one vault (ADR 0022, point 7) and never read back to the browser, and pgvector available. Only health and backups have a "done when" today; the rest waits for the operator's order. | Done on the commercial server from the UI. |
 
@@ -80,7 +80,7 @@ AgenticFF's board is only the hub's server-drawn pages.
 | # | Item | Done when |
 |---|---|---|
 | 4.1 | **The growth measurements:** sign-up to admission to first machine to first command; weekly active people; retention; usage per plan; errors; cost to serve (built). Recorded once, charted. | The charts show real data on the commercial server. |
-| 4.2 | **Customers:** list, admission, early-access terms, plans, notes. The work stranded on the commercial repository's `commercial/action-history` (8 commits, 63 files), reviewed against the approved look, then merged. | Looked at in the local loop; its tests pass. |
+| 4.2 | **Customers:** list, admission, early-access terms, plans, notes. The work stranded on devagotchi-cloud's `commercial/action-history` (8 commits, 63 files), reviewed against the approved look, then merged. | Looked at in the local loop; its tests pass. |
 | 4.3 | **Billing:** checkout, subscriptions, invoices (Stripe and PayPal connect today). | A test-mode purchase completes. |
 | 4.4 | **Service health:** the hub, Postgres, machines online, the running build, the last release. | Shown on the commercial server. |
 | 4.5 | **Every hub setting in Cloud Admin:** the 27 that only an old server page edits move into the app; the 37 with no UI get a screen (sign-in providers, mail, tenancy, telemetry, the site and its branding, limits). **2026-12-18:** the 12 live settings (new accounts and their limits, passwords, machine updates, workflow links, visits, feedback) are on Cloud Admin → Settings → Service (`settings_list`, `settings_save`), saved by the same path as `/admin`. Next: sign-in providers, email, ClickHouse, Vaultix and signal sinks, then the keys set at deploy that a screen can own (the domain and hosts). | The settings inventory shows none without a screen. |
@@ -161,7 +161,7 @@ so nothing is quoted from it.
 
 | # | Item | Done when |
 |---|---|---|
-| 10.1 | the commercial repository `commercial/action-history`: item 4.2. | Merged or replaced. |
+| 10.1 | devagotchi-cloud `commercial/action-history`: item 4.2. | Merged or replaced. |
 | 10.2 | #419 (CI on the operator's own runners): folded into main or closed. | No open PR left. |
 | 10.3 | Dependabot, monthly, one PR per ecosystem. | Each merged when its check passes. |
 | 10.4 | AgenticFF is AgentHub, renamed on 2026-11-29 (the operator, 2026-12-19: "agenthub and agenticFF where the same thing"): what exists only in the Go agent-hub (the AI gateway, Studio) is AgenticFF's to absorb, not a second product. | Absorbed into AgenticFF, or dropped by the operator. |

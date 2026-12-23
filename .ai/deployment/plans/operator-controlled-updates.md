@@ -10,7 +10,7 @@ updated: 2026-12-23
 - Work order: POA&M item 93 (with 04 and 05), Sprint 0.
 - Governs: `deploy/compose/` (the host's updater, backups, installer, compose file),
   `engine/hub/src/updates/` (new domain), `ui/src/routes/(cloud)/cloud/settings/updates/`, and the
-  commercial edition's release workflow (the commercial repository).
+  commercial edition's release workflow (`devagotchi/devagotchi-cloud`).
 - Decisions: [ADR 0010](../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md)
   (devagotchi.com stays on `main` until the operator moves it; the channels are built and the
   operator owns them).
@@ -72,7 +72,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 | U1 | The updater keeps the handshake: `install.sh` makes `control/` and the bind mount, `update.sh` reads `wish.json` (channel, pause, update now, roll back, back up now) and writes `status.json` with history, backups and notes (GitHub's compare of the two revisions), `backup.sh` records each backup; a `.path` unit runs the updater as soon as `wish.json` changes | none | `tests/deploy_scripts.sh` drives each wish on a real stack and reads `status.json` back | built; proven on the real stack 2026-12-21 (CI `hub (deploy scripts)` on 4ea311f7, every check) |
 | U2 | The hub's `updates` domain: typed endpoints `updates_get`, `updates_set` (channel, tag, paused), `updates_act` (update now, roll back, back up now), read with `service:read`, changed with `service:manage`, each change on the audit chain; a new rollback, failure or failed backup becomes an operator alert (push, and `operator_alerts` in `/healthz`) | U1's contract | HTTP tests over a control folder in a temp dir: every refusal, the wish written, the status read, the alert raised once | built 2026-12-21 (`engine/hub/src/updates/`: `service.rs`, `store.rs`, routes in `http.rs`, alerts in `/healthz` and pushed; its tests in `updates/tests/`); the end-to-end proof waits on U1 and U6 |
 | U3 | Cloud Admin › Settings › Updates: the channel (Select), pause (Switch), Update now, Roll back (a confirm that names the version it returns to), Back up now, the running version and what changed, the history as a timeline, the backups; "managed elsewhere" and "the updater has not run since" states | U2 | the page's stories and tests for each state; seen at 390 px and on a computer | built 2026-12-21; seen at 390 px and on a computer: pending |
-| U4 | The commercial edition's release channel: a tag `vX.Y.Z` on the commercial repository builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | built 2026-12-21 in the commercial repository cb01d8a (its main path ran green); a real tag: pending |
+| U4 | The commercial edition's release channel: a tag `vX.Y.Z` on `devagotchi/devagotchi-cloud` builds `:X.Y.Z` and moves `:latest`, with a GitHub release whose notes are the commits since the last tag; core's release likewise | none | a release cut, `:latest` moved, its notes on GitHub and in `status.json` | built 2026-12-21 in devagotchi-cloud cb01d8a (its main path ran green); a real tag: pending |
 | U5 | Backups proven: the nightly backup and Back up now recorded; a restore performed on a scratch stack from a real backup | U1 | the restore's log and a hub answering with the restored data | pending |
 | U6 | On devagotchi.com: the screen shows `main` with its history; a pause holds an update; Back up now runs; a forced bad image rolls back and the alert reaches the operator's phone | U1 to U3 | the operator sees each on the server | pending |
 
@@ -107,7 +107,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
 - 2026-12-21: U3 built: Cloud Admin › Settings › Updates (`ui/src/routes/(cloud)/cloud/settings/updates/`)
   and ColdLight's `Timeline`; the rollback dialog names `roll_back_to`, and Roll back waits while
   there is nothing to return to. 596 UI tests, build and Storybook pass, against fixtures.
-- 2026-12-21: U4 built in the commercial repository (cb01d8a): a tag `vX.Y.Z` builds `:X.Y.Z`,
+- 2026-12-21: U4 built in `devagotchi/devagotchi-cloud` (cb01d8a): a tag `vX.Y.Z` builds `:X.Y.Z`,
   moves `:latest` only for the newest stable, and makes a GitHub release whose notes are the
   commits since the last tag (and core's, when its pin moved); a push to main runs as before
   (verified green). Found on the way, open: core's `:latest` still moves on every main build (an
@@ -115,7 +115,7 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   names core's image, so a hosted hub follows `--track <cloud image>:latest`; a release image
   still reports channel `main` in `/healthz` (`DEVAGOTCHI_BUILD=main-…`).
 
-- 2026-12-21: on devagotchi.com. The commercial edition (the commercial repository 549d581, core e985f43c)
+- 2026-12-21: on devagotchi.com. The commercial edition (devagotchi-cloud 549d581, core e985f43c)
   lists Updates in its own Settings menu, which replaces core's; its image deployed and
   `/healthz` reports `main-e985f43`, `ok`, `operator_alerts: []`; signed out, `/api/v1/updates`
   answers `sign_in_required` (back to Settings › Updates) and the page answers 200. The updater

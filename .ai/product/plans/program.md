@@ -340,7 +340,7 @@ The root `.ai/` keeps only what governs everything: the operator rules, this pro
 lanes. The shared rules G1 to G14 move into the boundaries that use them. A fact lives at the
 narrowest boundary that owns it, and a rule is promoted only when two boundaries confirm the
 same reuse. ColdLight stays inside Devagotchi's UI boundary. Components from other projects
-(`platform_devpulse/packages/coldlight` among them) come in only through intake, held to
+(the operator's DevPulse project among them) come in only through intake, held to
 `ui.md`.
 
 ## 9. What this page replaces

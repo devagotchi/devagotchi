@@ -54,7 +54,7 @@ are 0033-a and on until the POA&M numbers them.
 
 ### 1. Four domains of the commercial binary
 
-In the commercial repository, `crates/cloud/src/`, each with ADR 0021's role files:
+In `devagotchi/devagotchi-cloud`, `crates/cloud/src/`, each with ADR 0021's role files:
 
 | Domain | Owns | Tables |
 |---|---|---|
@@ -65,7 +65,7 @@ In the commercial repository, `crates/cloud/src/`, each with ADR 0021's role fil
 
 Their migrations are the edition's (`Extensions::with_migrations`, as billing's), named by their
 prefix ([ADR 0023](../../engine/decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md)
-point 5). The router of ADR 0030 is a sub-command of the same binary (the commercial binary's `edge` command).
+point 5). The router of ADR 0030 is a sub-command of the same binary (`devagotchi-cloud edge`).
 **Recommended, taken:** these domains, over the separate crates the 2026-12-06 table named, which
 the repository never grew.
 
@@ -208,7 +208,7 @@ reversed:
 ## Sources
 
 Read 2026-12-23 (with what each supports, in the commercial repository's provisioning sources,
-`docs/provisioning-sources-2026-12-23.md` in the commercial repository):
+`docs/provisioning-sources-2026-12-23.md` in `devagotchi/devagotchi-cloud`):
 
 - AWS, cell-based architecture, control plane and data plane (static stability):
   https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/control-plane-and-data-plane.html

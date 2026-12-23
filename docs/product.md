@@ -193,7 +193,7 @@ The line between core and the hosted edition's code is [editions](../.ai/product
 |---|---|
 | `devagotchi/devagotchi` (this one, public) | The hub, the broker, the link, the local MCP adapter, the app and the phone app, the plugins, the documents |
 | `devagotchi/agenthub` | AgenticFF, as the `agenticff` submodule, with its own migration history |
-| the commercial repository (private) | The hosted edition: the control plane, the fleet, placement and provisioning, billing, its image; it carries this repository as its core |
+| `devagotchi/devagotchi-cloud` (private) | The hosted edition: the control plane, the fleet, placement and provisioning, billing, its image; it carries this repository as its core |
 
 ## Licence and stage
 

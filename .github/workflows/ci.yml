@@ -13,8 +13,8 @@ name: ci
 # main. Releases do not wait on this workflow (release.yml runs on every push to main).
 # e2e runs each test step even when an earlier one failed, so one run shows every failure.
 #
-# The Ubuntu x86_64 legs run on va, the lab's CI VM (`forge-ci`, its runners in
-# `/opt/gh-runners`), with warm caches, but only for trusted events: a push here, the nightly and
+# The Ubuntu x86_64 legs run on the operator's own CI server (a VM of its own, with its runners),
+# with warm caches, but only for trusted events: a push here, the nightly and
 # by-hand runs, or a pull request from a branch of this repository. A pull request from a fork
 # never reaches va; it runs on GitHub's own runners, as every other leg does (ARM, Windows,
 # macOS, and host-install, which needs a real systemd). (Increment 420, #419.)

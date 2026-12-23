@@ -41,7 +41,7 @@ updated: 2026-12-19
   the hub does not use it); the input domain already does URL mode by hand: an action answers
   `needs_input` with a link to the hub's own page, the person answers there, and a secret goes from
   that page to the sealed store. The installer (`deploy/compose/install.sh`) takes the domain and
-  prints the claim link; the commercial repository (the commercial repository) carries core as
+  prints the claim link; the commercial repository (`devagotchi/devagotchi-cloud`) carries core as
   its `core` submodule, so one clone with submodules is the whole commercial product.
 
 ## First run, as others do it (read 2026-12-19)
@@ -101,7 +101,7 @@ How a Devagotchi server is claimed, therefore:
 | Id | Item | Done when | Status |
 |---|---|---|---|
 | S1 | `deploy/SETUP.md` and `deploy/setup.json` (A1, A2), held to the installer by a test | an AI given only the repository asks for exactly the `ask` inputs and nothing else | written 2026-12-18 |
-| S2 | The commercial repository's `AGENTS.md` and README send an AI to `core/deploy/SETUP.md` with `--track <commercial image>:main` | an AI given only the commercial repository reaches S1 | built 2026-12-18 (the commercial repository 4797219 `AGENTS.md`; core's `AGENTS.md` points at the runbook too) |
+| S2 | The commercial repository's `AGENTS.md` and README send an AI to `core/deploy/SETUP.md` with `--track ghcr.io/devagotchi/devagotchi-cloud:main` | an AI given only the commercial repository reaches S1 | built 2026-12-18 (devagotchi-cloud 4797219 `AGENTS.md`; core's `AGENTS.md` points at the runbook too) |
 | S3 | Postgres 19 in the stack: `compose.yaml` still defaults to `postgres:18` (found 2026-12-17); pinned by digest, with the upgrade of an 18 volume (commercial-launch 2.1) | a fresh install runs 19; an 18 install upgrades | new stacks: built 2026-12-18 (install.sh writes 19 by digest; a stack installed before keeps 18, written down, so an update cannot change the major under its data; `tests/install_env_keep.sh`); the 18 upgrade: to do |
 | S4 | The claim makes the owner's own account on every hub, hosted or not; no built-in account; operators named at install leave the claim open ("First run") | a hosted hub's claim test: one page, the owner runs it | built 2026-12-19 |
 | S5 | Recovery codes for the built-in account | | removed 2026-12-19 with the built-in account (A4) |

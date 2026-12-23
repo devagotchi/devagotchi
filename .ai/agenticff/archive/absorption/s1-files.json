@@ -2621,7 +2621,7 @@
       "evidence": []
     },
     {
-      "path": "deploy/bundles/hosts/dabo.env",
+      "path": "deploy/bundles/hosts/[a machine, name redacted].env",
       "change": "A",
       "blob": "26b3d5a2d0ff5d8c2c8b611467a8adb91c74af5e",
       "mode": "100644",

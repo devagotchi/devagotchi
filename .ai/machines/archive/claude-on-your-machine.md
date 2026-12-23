@@ -24,10 +24,10 @@ updated: 2026-12-11
 
 | Milestone | Task | Acceptance evidence | State |
 |---|---|---|---|
-| R1 | `Hub::person_on_own_machine` (`mcp/callers/start.rs`), checked first in `send_for_request`; `machine_identity` refuses only API keys with no agent and organisations; the seat header is ignored by machine access | Claude in the operator's session runs `hostname` on `dabo` once deployed | done, deploying |
+| R1 | `Hub::person_on_own_machine` (`mcp/callers/start.rs`), checked first in `send_for_request`; `machine_identity` refuses only API keys with no agent and organisations; the seat header is ignored by machine access | Claude in the operator's session runs `hostname` on the operator's laptop once deployed | done, deploying |
 | R2 | The journey's `register` (`tests/compose_join_access.py`): the person's own client runs first, then the agent path needs a grant | the e2e journey | done |
 
 ## Delivery
 
 Implementation: R1, R2. Validation: `cargo check` (all targets), bebop. Main: merging on the
-operator's instruction. **DELIVERY INCOMPLETE until Claude runs on the operator's machine through the home base server.**
+operator's instruction. **DELIVERY INCOMPLETE until Claude runs on the operator's laptop through the home base server.**

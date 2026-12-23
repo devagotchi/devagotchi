@@ -89,13 +89,13 @@ updated: 2026-12-22
 
 ## How it was found
 
-- **The memory of this repository's sessions:** 32 notes, read only and never changed. The ones
-  that hold plans: devagotchi-product-vision, devagotchi-application-before-cloud,
-  devagotchi-commercial-first-2026-12-07, devagotchi-focus-core-flow, devagotchi-order-after-telemetry,
-  devagotchi-agenthub-submodule, devagotchi-roles-and-build-not-audit, devagotchi-ui-requirements,
-  liftoffdb, product-insight-pseudonymous-stats, claim-link-may-be-shared,
-  claim-only-when-it-serves-others, devagotchi-alpha-means-prerelease and
-  devagotchi-absorb-first-big-batches. The rest record how to work, not what to build.
+- **The notes agents keep about this repository, outside it:** 32 notes, read only and never
+  changed. Fourteen of them hold plans; this page cites them as notes 1 to 14 (their names stay
+  outside the repository: note 1 is the product vision, note 2 the cloud's first decisions, note 3
+  the order of 2026-12-07, note 4 the core flow, note 5 the order after telemetry, note 6
+  AgenticFF's repository, note 7 the roles, note 8 the UI requirements, note 9 the planned
+  database, note 10 the pseudonymous stats, note 11 the claim link, note 12 when to claim, note 13
+  alpha as pre-release, note 14 absorbing first). The rest record how to work, not what to build.
 - **The session transcripts of this repository's project folder** (three files, 2026-11-07 to
   2026-12-23 UTC). A script streamed them and kept only what the operator typed: 501 messages, and
   147 more sent while an agent was working, 648 in all. It printed the ones that name a plan, with
@@ -111,15 +111,15 @@ updated: 2026-12-22
   - personal details;
   - everything said in anger that states no plan.
 - **Where an agent's note disagrees with the words, the words hold:**
-  - The application-before-cloud note credits the operator with `hub.shippin.app` and a `.cloud`
-    domain on 2026-12-06. The product-vision note says `hub.shippin.app` was an agent's proposal
+  - Note 2 credits the operator with `hub.shippin.app` and a `.cloud`
+    domain on 2026-12-06. Note 1 says `hub.shippin.app` was an agent's proposal
     and was called out on 2026-12-10. His own words for that day are not in the transcripts.
   - "Mission control" (enterprise): on 2026-12-05 he first said "a separate repo", then, the same
     day, answering what that meant: "can just be enterprise as a clear boundary that seems to be
-    the common practice and it will stay with devagotchi". The later words hold, as the
-    product-vision note has it: an enterprise boundary inside the core repository. The separate
+    the common practice and it will stay with devagotchi". The later words hold, as
+    note 1 has it: an enterprise boundary inside the core repository. The separate
     commercial repository of ADR 0007 is the hosted edition, not mission control.
-  - The claim-link note says 24 hours. On 2026-12-22 he said one hour (POA&M 87).
+  - Note 11 says 24 hours. On 2026-12-22 he said one hour (POA&M 87).
 
 ## Every statement found
 
@@ -131,30 +131,30 @@ Status words:
 - **for the operator to decide.**
 - **being captured elsewhere:** another branch's work.
 
-Sources: `a note held outside the repository`, `transcript <date>` (and "mid-turn" for a message sent while an agent
+Sources: `note <n>` (a note held outside the repository, numbered above), `transcript <date>` (and "mid-turn" for a message sent while an agent
 was working), or `repo: <file>`.
 
 ### A. Editions, markets and the suite
 
 | # | Date | The operator's words | Source | Status | Where it lives now |
 |---|---|---|---|---|---|
-| R1 | 2026-11-15 | "We provide github that allows them to host their own as a founder we then also offer managed/consulting deployments and then we have the commercial cloud" | transcript 2026-11-15; a note held outside the repository | captured | editions.md "How each edition is claimed and run"; docs/product.md "Editions" |
-| R2 | 2026-11-15 | "the commercial cloud is authored so on demand/lazy provisioning so until they take advantage of vaultix, and the others it stays dormant" | transcript 2026-11-15; a note held outside the repository | captured | ADR 0006 point 3 (activation provisions an app); cloud-edition C10; gathered in cloud-edition "The suite around the service" |
+| R1 | 2026-11-15 | "We provide github that allows them to host their own as a founder we then also offer managed/consulting deployments and then we have the commercial cloud" | transcript 2026-11-15; note 1 | captured | editions.md "How each edition is claimed and run"; docs/product.md "Editions" |
+| R2 | 2026-11-15 | "the commercial cloud is authored so on demand/lazy provisioning so until they take advantage of vaultix, and the others it stays dormant" | transcript 2026-11-15; note 1 | captured | ADR 0006 point 3 (activation provisions an app); cloud-edition C10; gathered in cloud-edition "The suite around the service" |
 | R3 | 2026-11-15 | "when we fold it all under the shippin.ai devspace they can activate as part of the community now rroflow/rrflow" | transcript 2026-11-15 | added here | cloud-edition "The suite around the service" |
-| R4 | 2026-11-18 | "devagotchi gets built as shippin.to" | transcript 2026-11-18; a note held outside the repository | added here | cloud-edition decision 3 and "The suite around the service" |
+| R4 | 2026-11-18 | "devagotchi gets built as shippin.to" | transcript 2026-11-18; note 1 | added here | cloud-edition decision 3 and "The suite around the service" |
 | R5 | 2026-11-18 | "devagotchi and wardenmesh for the indie/solo the enterprise the small/med business" | transcript 2026-11-18 | added here | editions.md "Who each is for" |
 | R6 | 2026-11-18 | "agenthub is onyl separated because 1. it should be 2. so we can pull it into shippin panel" | transcript 2026-11-18 | captured | operator-rules 5; editions.md (AgenticFF provided by Devagotchi or by Shippin); ADR 0005 |
-| R7 | 2026-11-29 | "AgentHub does not have to be its own repo but it does need to be its own boundary/crate"; renamed AgenticFF the same day | transcript 2026-11-29; a note held outside the repository | captured; operator-rules 5 still says "its own repo" (playback D10) | program.md §1; commercial-launch 10.4; the `agenticff/` submodule |
+| R7 | 2026-11-29 | "AgentHub does not have to be its own repo but it does need to be its own boundary/crate"; renamed AgenticFF the same day | transcript 2026-11-29; note 6 | captured; operator-rules 5 still says "its own repo" (playback D10) | program.md §1; commercial-launch 10.4; the `agenticff/` submodule |
 | R8 | 2026-12-19 | "agenthub and agenticFF where the same thing" | transcript 2026-12-19 | captured | docs/product.md intent 7; commercial-launch 10.4 |
 | R9 | 2026-11-17 to 2026-12-19 | "the agenthub is limited" (11-17); "a basic version not the full" (11-18); "solo/founder release will just have a basic version of the pipeline driven agenticFactoryFlow" (12-05); "full capabilities from desktop commander and agent-hub" (12-09); "a more limited version" (12-19) | transcripts | added here; what stays out is for the operator | editions.md "AgenticFF in the self-hosted release" |
-| R10 | 2026-12-05 | "get the missioncontrol planned out properly with clear understanding that we have it as a separate repo" | transcript 2026-12-05 | contradicted by a later statement the same day ("can just be enterprise as a clear boundary ... it will stay with devagotchi") | the enterprise boundary inside the core repository (a note held outside the repository); ADR 0007's second repository is the hosted edition |
+| R10 | 2026-12-05 | "get the missioncontrol planned out properly with clear understanding that we have it as a separate repo" | transcript 2026-12-05 | contradicted by a later statement the same day ("can just be enterprise as a clear boundary ... it will stay with devagotchi") | the enterprise boundary inside the core repository (note 1); ADR 0007's second repository is the hosted edition |
 | R11 | 2026-12-09 | "we have three relesases right? Solo/founder ... the official commercial release, and then ... the internal build" | transcript 2026-12-09 | captured | roadmap.md "The three builds" |
 | R12 | 2026-12-19 | "the solo founder is important but the commercially available hosted version is the priority" | repo: docs/product.md | captured | docs/product.md intent 1; the POA&M's head |
 | R13 | 2026-12-19 | "the solo/founder and then the commercially hosted enterprise version ... allow those solo founder enthusiast to contact an expert or manage their own instance" | transcript 2026-12-19 | captured | editions.md; POA&M 59 |
-| R14 | 2026-12-10 | "every service will run an individual service that can gets wrapped and offered as part of their suite"; "we have app.devagotchi.com shippin is powering devagotchi" | transcript 2026-12-10 (mid-turn); a note held outside the repository | captured | ADR 0007 decisions 3 and 4; cloud-edition "The suite around the service" |
+| R14 | 2026-12-10 | "every service will run an individual service that can gets wrapped and offered as part of their suite"; "we have app.devagotchi.com shippin is powering devagotchi" | transcript 2026-12-10 (mid-turn); note 1 | captured | ADR 0007 decisions 3 and 4; cloud-edition "The suite around the service" |
 | R15 | 2026-12-10 | "we want to be able to have shippin users decide what they use devagotchi, wardenclyffe, but we have it support other thirdparty connectors so the devspace still stays essential" | transcript 2026-12-10 (mid-turn) | captured in part; gathered | connections X9; ADR 0007 decision 3; cloud-edition "The suite around the service" |
-| R16 | 2026-12-04 | "shippin services with free tiers as starters once they are all done, social via fuqn and even an AI gateway" | transcript 2026-12-04; a note held outside the repository | added here; fuqn for the operator | cloud-edition "The suite around the service"; the gateway is connections X11 |
-| R17 | 2026-12-07 | one Shippin ID that Vaultix, Nomen, the Shippin devspace and Wardenclyffe benefit from, "so free tiers have paths to paid"; a connections UI that offers new connections | a note held outside the repository | captured | ADR 0006; cloud-edition "The suite around the service" |
+| R16 | 2026-12-04 | "shippin services with free tiers as starters once they are all done, social via fuqn and even an AI gateway" | transcript 2026-12-04; note 1 | added here; fuqn for the operator | cloud-edition "The suite around the service"; the gateway is connections X11 |
+| R17 | 2026-12-07 | one Shippin ID that Vaultix, Nomen, the Shippin devspace and Wardenclyffe benefit from, "so free tiers have paths to paid"; a connections UI that offers new connections | note 3 | captured | ADR 0006; cloud-edition "The suite around the service" |
 | R18 | 2026-11-18 | "I will have the commercial version powered by Shippin.AI and built by wiredFRONT LLC/AngryVibes LLC" | transcript 2026-11-18 | captured | docs/product.md "Editions" 3 |
 | R19 | 2026-12-20 | "the commercial/enterprise version that will later be offered as a white label service potentially for enterprise where they order it from us to setup for their infrastructure" | transcript 2026-12-21 UTC | captured | POA&M 90; cloud-edition C11 and decision 6 |
 | R20 | 2026-12-19 | "for my commercially hosted yes it will be the official self-branded devagotchi.com" | transcript 2026-12-19 | captured | docs/product.md intent 1 |
@@ -175,8 +175,8 @@ was working), or `repo: <file>`.
 | R30 | 2026-12-21 | "handle what plans are available and offer specials" | transcript 2026-12-21 | captured | POA&M 98 |
 | R31 | 2026-12-22 | "we can easily adjust and move them to true subscriptions later but allow custom early adopter offers/plans" | transcript 2026-12-22 | captured | POA&M 98 |
 | R32 | 2026-12-20 | "configurations that only apply to their own hub/space and then the specific configurations ... shared with specific tiers that have those feature flags" | transcript 2026-12-21 UTC | captured | POA&M 88 |
-| R33 | 2026-12-06 | free users on a friendly random name; paid on `username.hub.devagotchi.com`, `.hub.shippin.app` or a `.cloud` domain, or their own domain by CNAME with a UI that adds the record; email a separate identity; a moderated display name | a note held outside the repository | corrected here: `hub.shippin.app` was an agent's proposal (a note held outside the repository), `.cloud` is not in the 2026-12-22 list | cloud-edition decisions 3 and 5; C12, C13, C15 |
-| R34 | 2026-12-22 | "we offer paid premium self-branding or premium users get to pick their own .devagotchi.com and eventually .shippin.to" | transcript 2026-12-23 UTC (mid-turn); a note held outside the repository | corrected here; the suffix and the tiers are for the operator | cloud-edition decisions 3 and 6; docs/platform.md "The addresses"; playback 2.3 step 12 and `rec-a` |
+| R33 | 2026-12-06 | free users on a friendly random name; paid on `username.hub.devagotchi.com`, `.hub.shippin.app` or a `.cloud` domain, or their own domain by CNAME with a UI that adds the record; email a separate identity; a moderated display name | note 2 (an agent's record; the words are not in the transcripts read) | corrected here: `hub.shippin.app` was an agent's proposal (note 1), `.cloud` is not in the 2026-12-22 list | cloud-edition decisions 3 and 5; C12, C13, C15 |
+| R34 | 2026-12-22 | "we offer paid premium self-branding or premium users get to pick their own .devagotchi.com and eventually .shippin.to" | transcript 2026-12-23 UTC (mid-turn); note 2 | corrected here; the suffix and the tiers are for the operator | cloud-edition decisions 3 and 6; docs/platform.md "The addresses"; playback 2.3 step 12 and `rec-a` |
 | R35 | 2026-11-18 | the plugin "would dynamically show their isntance whether its self-hosted on their own domain or cloud or vm with a provided subdomain url or it could be the one we are providing free/paid tiers" | transcript 2026-11-18 | captured | plugins G15 |
 | R36 | 2026-12-19, 12-21 | "properly variable ... mcp.domain.** or domain.**/mcp"; "when the user sets their own domain for their solo/founder version their sparedomain.com becomes devagotchi" | transcripts | captured | ADR 0011 |
 | R37 | 2026-12-16, 12-19 | "the product is devagotchi.com, auth.devagotchi.com, mcp.devagotchi.com" (as commercial-launch.md quotes it); "ops/managment cloud panel and then if I am a customer I am able to access my hosted hub space" | transcripts | captured | commercial-launch 1.1; docs/platform.md "The addresses"; ADR 0011 |
@@ -188,20 +188,20 @@ was working), or `repo: <file>`.
 
 | # | Date | The operator's words | Source | Status | Where it lives now |
 |---|---|---|---|---|---|
-| R41 | 2026-12-06 | "I also need to be able to have the managed hosting commercial version started getting built so i can deploy and test daily as a customer ... on the home base servers" | transcript 2026-12-06 (mid-turn); a note held outside the repository | captured | cloud-edition "Decisions of 2026-12-06", C17 |
-| R42 | 2026-12-07 | the commercial release to the home base server first; the solo test later on a new Incus instance on the operator's lab server; no release tag "until we have a true baseline" | a note held outside the repository | captured in part | roadmap D3 (no tag); the POA&M's priority; the solo test's host is in the memory note only |
+| R41 | 2026-12-06 | "I also need to be able to have the managed hosting commercial version started getting built so i can deploy and test daily as a customer ... on [the home base's development and production servers]" | transcript 2026-12-06 (mid-turn); note 2 | captured | cloud-edition "Decisions of 2026-12-06", C17 |
+| R42 | 2026-12-07 | the commercial release to the home base server first; the solo test later on a new Incus instance on the operator's lab server; no release tag "until we have a true baseline" | note 3 | captured in part | roadmap D3 (no tag); the POA&M's priority; the solo test's host is in note 3 only |
 | R43 | 2026-12-19 | "i am working on the same server that will eventually become the production" (as docs/product.md quotes it) | transcript 2026-12-19; repo: docs/product.md | captured | docs/product.md intent 2; the POA&M's "The preview server" |
 | R44 | 2026-12-22 | "I will have a strong vm dedicated to this as it will be our main homebase" | transcript 2026-12-22 | captured | playback D3 |
-| R45 | 2026-12-10, 12-11 | "if I am a staff member I should be able to view myself as a customer even"; the admin panel "via a link that appears only for those with the proper role(s)" | transcript 2026-12-11; a note held outside the repository | captured | playback 2.2; POA&M 76, 79 |
+| R45 | 2026-12-10, 12-11 | "if I am a staff member I should be able to view myself as a customer even"; the admin panel "via a link that appears only for those with the proper role(s)" | transcript 2026-12-11; note 7 | captured | playback 2.2; POA&M 76, 79 |
 | R46 | 2026-12-12 | "on my top right avatar usermenu I will also see the ability to click on Cloud Admin which will also provide the ability to go back to normal customer view" | transcript 2026-12-12 | captured | launch-ui L11 (playback 2.1 step 7) |
 | R47 | 2026-12-12 to 12-22 | "the built in admin/password that is required to be changed on login" (12-12); "the built in password is pointless" (12-19); "the real goal is the default password saved and then their master account created" (12-22) | transcripts; repo: commercial-launch.md | captured, the latest holding; the 12-19 statement contradicted by a later one | POA&M 87; ADR 0020 (draft); playback D2 lists the files still saying otherwise |
-| R48 | 2026-12-22 | "the AI should paste this link"; "it is one hour life"; "easy for the AI to trigger a new claim instance" | transcript 2026-12-23 UTC; a note held outside the repository (24 hours) | captured; the note's 24 hours contradicted by the later one hour | POA&M 86, 87, 109 |
+| R48 | 2026-12-22 | "the AI should paste this link"; "it is one hour life"; "easy for the AI to trigger a new claim instance" | transcript 2026-12-23 UTC; note 11 (24 hours) | captured; the note's 24 hours contradicted by the later one hour | POA&M 86, 87, 109 |
 | R49 | 2026-12-22 | "accepts username or email but we require both, first and last name, email, over 18 years of age, 16 for free tier" | transcript 2026-12-22 | captured | POA&M 87; playback D12 |
-| R50 | 2026-12-22 | "We want to not waste my time rushing to claim something ... because it never supported other users or ability to have our users signup or accept invite codes" | transcript 2026-12-22; a note held outside the repository | captured | POA&M 77, 87; playback 2.1 step 6 |
+| R50 | 2026-12-22 | "We want to not waste my time rushing to claim something ... because it never supported other users or ability to have our users signup or accept invite codes" | transcript 2026-12-22; note 12 | captured | POA&M 77, 87; playback 2.1 step 6 |
 | R51 | 2026-12-22 | "once we get the app initially setup we can have it so the app asks if they want to have an account propogated" | transcript 2026-12-23 UTC | captured | POA&M 87 (ADR 0006) |
 | R52 | 2026-12-22 | "the google auth that will use the same one that is for shippin ... if they choose username and password first and then google auth later it just offers to link them" | transcript 2026-12-22 | the shared Google captured (playback D6); the linking added here | identity.md "Risks and approved decisions" |
 | R53 | 2026-11-15 | "Nomen is the product but the auth will be our auth.shippin.ai that has google auth app and github oauth app" | transcript 2026-11-15 | added here | identity.md "Risks and approved decisions" |
-| R54 | 2026-11-17 | "it will offer the default auto key claim but also the google auth to create a new account on shippin.ai nomen auth which can also be replaced with their own or offered with their own, as well as just turned off" | transcript 2026-11-18 UTC; a note held outside the repository | captured | ADR 0006 (three postures); editions.md rule 5; plugins "First connect" |
+| R54 | 2026-11-17 | "it will offer the default auto key claim but also the google auth to create a new account on shippin.ai nomen auth which can also be replaced with their own or offered with their own, as well as just turned off" | transcript 2026-11-18 UTC; note 1 | captured | ADR 0006 (three postures); editions.md rule 5; plugins "First connect" |
 | R55 | 2026-11-14 | "I ALSO OFFERED TO HAVE SHIPPIN.AI AVAILABLE FROM DEPLOYMENT THAT CAN BE TOGGLED OFF SO GOOGLE AUTH IS ALWAYS AVAILABLE" | transcript 2026-11-14 | captured | editions.md (the Sign in with Shippin card's switch) |
 | R56 | 2026-12-07 | "TAKE ADOBE ... ADOBE LOGIN EXISTS AND IS AVAILABLE TO ENABLE FOR EACH"; "I WANT DEVAGOTCHI TO BE DEVAGOTCHI BY ITSELF ... AND ALSO WORKING WITH NOMEN" | transcript 2026-12-07 | captured | ADR 0006; identity.md |
 | R57 | 2026-12-17 | "grainular roles by major taxonomy role is how I am assuming the industry standards are" | transcript 2026-12-17 | captured | commercial-launch 3.5; platform-foundations D4, D5 |
@@ -211,10 +211,10 @@ was working), or `repo: <file>`.
 
 | # | Date | The operator's words | Source | Status | Where it lives now |
 |---|---|---|---|---|---|
-| R59 | 2026-12-05 | telemetry: "really consider requiring it if possible where we walk the gray line for GDPR"; "We get telemetry data from the server and the plugin"; "the more users share the more we better the experience ... can offer bettter free limits" | a note held outside the repository; transcripts 2026-12-05 (the others) | captured | docs/telemetry.md (another build's file, not changed here) |
+| R59 | 2026-12-05 | telemetry: "really consider requiring it if possible where we walk the gray line for GDPR"; "We get telemetry data from the server and the plugin"; "the more users share the more we better the experience ... can offer bettter free limits" | note 1 (the first); transcripts 2026-12-05 (the others) | captured | docs/telemetry.md (another build's file, not changed here) |
 | R60 | 2026-12-19 | "I need to be able to get stats on deployed instances that are self-managaged" | transcript 2026-12-19 | captured | docs/product.md intent 5; POA&M 62 |
 | R61 | 2026-12-16 to 12-22 | "a product that has RBAC enforced UI that I can have for measurements" (12-19); "measurements that are either feature flags or RBAC enforced when best practice" (12-22) | transcripts | captured | docs/product.md intent 6; POA&M 39, 64, 110 |
-| R62 | 2026-12-21, 12-22 | "while we collect anonymous userdata purely on the application itself" (12-21); "are we ensuring that UI that should be feature flagged vs RBAC enforced properly created? ... we then anonyous the user itself but collect their stats and metadata" (12-22) | transcripts; a note held outside the repository | being captured elsewhere | ADR 0027 (proposed, on main since 09b6fc96), with `.ai/ops/patterns/measurement.md` and docs/telemetry.md (another build); not changed here |
+| R62 | 2026-12-21, 12-22 | "while we collect anonymous userdata purely on the application itself" (12-21); "are we ensuring that UI that should be feature flagged vs RBAC enforced properly created? ... we then anonyous the user itself but collect their stats and metadata" (12-22) | transcripts; note 10 | being captured elsewhere | ADR 0027 (proposed, on main since 09b6fc96), with `.ai/ops/patterns/measurement.md` and docs/telemetry.md (another build); not changed here |
 | R63 | 2026-12-22 | "proper efficient logging, signals being consistently built and the envelopes with metadata ... so we can collect user data of the product for those that deploy the solo/founder" | transcript 2026-12-23 UTC | captured | POA&M 36 to 38, 70 (M3's observability); 62 |
 | R64 | 2026-11-17 to 12-09 | "a true dev build that allows me to track our toolcallijng" (11-17); "an internal build where we have the ability to toggle dev stats for tracking hops" (12-02); "the internal build for progressing and have clear dev information and measurements" (12-09) | transcripts | captured | roadmap "Internal (I)"; program step 8 |
 | R65 | 2026-12-17 | "the hops or Took Hops what the hell kind of label is that ... we should be able to have these as tooltips"; "enable advance logging whern necessary" | transcript 2026-12-17 | captured | commercial-launch 8.5 |
@@ -227,13 +227,13 @@ was working), or `repo: <file>`.
 | # | Date | The operator's words | Source | Status | Where it lives now |
 |---|---|---|---|---|---|
 | R69 | 2026-11-14 | the free version is "DESIGNED FOR ONE DEV TO DEPLOY ON THEIR VM ... HAVE AT MINIMAL EVERY ... CAPABILITY AND PROCESS FROM DESKTOP COMMANDER" | transcript 2026-11-14 | captured, widened on 2026-11-20 to one environment with local users | editions.md "Current clarification: 2026-11-20"; docs/product.md "Editions" |
-| R70 | 2026-11-16, 11-18 | "this needs to be properly hosted likely on linux/arm but then support windows/android/linux/arm64"; the hub on Linux only, machines on Windows, Linux and macOS | transcript 2026-11-17 UTC; a note held outside the repository | captured | docs/product.md "Where it runs" |
+| R70 | 2026-11-16, 11-18 | "this needs to be properly hosted likely on linux/arm but then support windows/android/linux/arm64"; the hub on Linux only, machines on Windows, Linux and macOS | transcript 2026-11-17 UTC; note 1 | captured | docs/product.md "Where it runs" |
 | R71 | 2026-12-04 | "we need to have linux, mac, windows, for the connected machines the server is ubuntu linux but the tools need to properly be aligned to their architecture" | transcript 2026-12-04 (mid-turn) | captured | POA&M 61, 80 |
 | R72 | 2026-12-05 | "fully UI driven properly having a rich visual experience but we employ the latest optimizations so it loads fast"; "as if they where lazy and running as admin but we have taken the time to author and provide that experience in a secure manner" | transcript 2026-12-05 | captured | docs/product.md "The experience it must give" |
 | R73 | 2026-12-09, 12-16 | "including ability to do PDF"; "competing with desktop commander, pdf, the phone/browser window for approvals" | transcripts | captured | roadmap "Documents"; desktop-commander-gaps.md; POA&M 80 |
 | R74 | 2026-12-01 | "tricks like convert pdf to png and then send to AI and we want devtools that properly have components display the dev information token processing" | transcript 2026-12-01 | the token figures captured (roadmap "Ops"); the PDF-as-image idea found in no live plan: for the operator | none |
 | R75 | 2026-12-19 | "always available via wan where we can remind them to enable their phone devagotchi app"; "those systems run installs to setup those instances properly as devspaces"; "conversations with other instances of itself" | transcript 2026-12-19 | captured | docs/product.md intents 14 to 16; POA&M 73 to 75 |
-| R76 | 2026-12-06 | "Close C6, C7, C8 and C10. Then run C11 and C12 on your own hub. Build the in-chat views (A10) ... and then do the harness ... that better be quality visuals that will alllow me to create quality social content when announcing the initial alpha" | transcript 2026-12-06; a note held outside the repository | the order captured; the harness and its visuals added here | commercial-launch 6.3; playback `rec-g` |
+| R76 | 2026-12-06 | "Close C6, C7, C8 and C10. Then run C11 and C12 on your own hub. Build the in-chat views (A10) ... and then do the harness ... that better be quality visuals that will alllow me to create quality social content when announcing the initial alpha" | transcript 2026-12-06; note 5 | the order captured; the harness and its visuals added here | commercial-launch 6.3; playback `rec-g` |
 
 ### F. The phone
 
@@ -259,7 +259,7 @@ was working), or `repo: <file>`.
 | R89 | 2026-12-19, 12-22 | "We want to have it clearly defined and configured where we have plugins for devagotchi as an app and then plugins for AI"; "this has to be built modular plugnplay" | transcripts (mid-turn, and 2026-12-22) | added here; where Devagotchi's own plug-ins live is for the operator | plugins "Risks and approved decisions" |
 | R90 | 2026-12-19 | "we have the plugin have sqlite to synchronize with their account space we host for them" | transcript 2026-12-19; repo: docs/product.md | captured; plugins G12 corrected here | POA&M 72; plugins G12 |
 | R91 | 2026-12-21 | "should we have sqlite work with the plugin and be bi-directional or should we not even wate with sqlite rather have them be unique per agent stores" | transcript 2026-12-21 (mid-turn) | for the operator to decide (recommended: ADR 0002's shape) | plugins G12 |
-| R92 | 2026-11-18 | "a turso that we are forking ... as you grow you first would use LiftOffDB starter, then managed, then advanced" | transcript 2026-11-18; a note held outside the repository | captured, open | editions.md "Open, not a commitment"; plugins G12 |
+| R92 | 2026-11-18 | "a turso that we are forking ... as you grow you first would use LiftOffDB starter, then managed, then advanced" | transcript 2026-11-18; note 9 | captured, open | editions.md "Open, not a commitment"; plugins G12 |
 | R93 | 2026-11-18 | "Plugin should allow UI to be triggered by local signals and that capture our lessons learned working with AI ... tests - triggers at the very least a factoid" | transcript 2026-11-18 | captured | plugins G13 |
 | R94 | 2026-12-14 | "when a user has secrets we will ask would you like to activate your free tier of Vaultix. Then they can save UI to the local plugin for vaultix which will bi-directional sync and import from lovable.dev if possible, infisical, and google drive" | transcript 2026-12-14 | added here | connections X12; playback `rec-e` |
 
@@ -268,8 +268,8 @@ was working), or `repo: <file>`.
 | # | Date | The operator's words | Source | Status | Where it lives now |
 |---|---|---|---|---|---|
 | R95 | 2026-11-29 | "the agenthub that is suppose to be also an AI gateway"; AgenticFF built "so any premier frontier subscription services and openAI compatible for local/custom" | transcripts 2026-11-29 | captured | program step 7b; roadmap "Connections: the AI gateway" |
-| R96 | 2026-12-03, 12-04 | Porta is "its entire own crate that eventually will be part of rrflow"; "Yes I have bifrost getting setup as porta for us while we get the rust bersion established" | transcript 2026-12-04; a note held outside the repository | added here (one line in the playback before) | connections X11; chat-space's head; playback `rec-d` |
-| R97 | 2026-12-04 | Devagotchi "gets deployed on a ubuntu server", the person's "local MCP now available via the plugins", "the UI that helps the chats so when a plan is made its a separate component and the UI is local so efficient" | a note held outside the repository | captured | plugins G3, G11, G12, F1, F2 |
+| R96 | 2026-12-03, 12-04 | Porta is "its entire own crate that eventually will be part of rrflow"; "Yes I have bifrost getting setup as porta for us while we get the rust bersion established" | transcript 2026-12-04; note 1, note 4 | added here (one line in the playback before) | connections X11; chat-space's head; playback `rec-d` |
+| R97 | 2026-12-04 | Devagotchi "gets deployed on a ubuntu server", the person's "local MCP now available via the plugins", "the UI that helps the chats so when a plan is made its a separate component and the UI is local so efficient" | note 4 | captured | plugins G3, G11, G12, F1, F2 |
 | R98 | 2026-11-30, 12-21 | "our custom chat that allows the user to share context and work with multiple subscriptions in one shared state chat"; "a unique chat space ... differnt frontier and local AI chat and work together in structured channels" | transcripts | captured | chat-space.md; POA&M 102 |
 | R99 | 2026-12-22 | "the chat overlay where clyffy can be configured" | transcript 2026-12-22 | captured | POA&M 117 (batch C) |
 | R100 | 2026-11-10, 11-29 | "I have rroflow.ai which is my signal manager for AI/sentry for AI"; "We have eventually a meemory engine rrflow and the signal system for AI rroflow" | transcripts | captured as deferred | .ai/product/archive/product-and-platform-plan.md D12; ADR 0005; cloud-edition "The suite around the service" |
@@ -283,7 +283,7 @@ was working), or `repo: <file>`.
 | # | Date | The operator's words | Source | Status | Where it lives now |
 |---|---|---|---|---|---|
 | R105 | 2026-11-23 | the UI rules: Style Dictionary, ColdLight, primitives first, variants with the code, an SEO-friendly landing | repo: operator-rules.md | captured | operator-rules "The UI"; ADRs 0012 to 0019 |
-| R106 | 2026-12-12, 12-15 | "The colors should be #A8370B 68E4AD C5EF5D E66570" (12-12); "#CCFC93 will be our light gradient" (12-15) | transcript 2026-12-12; a note held outside the repository | captured; the 12-12 ember contradicted by the later spring | patterns/ui.md U14 to U19 |
+| R106 | 2026-12-12, 12-15 | "The colors should be #A8370B 68E4AD C5EF5D E66570" (12-12); "#CCFC93 will be our light gradient" (12-15) | transcript 2026-12-12; note 8 | captured; the 12-12 ember contradicted by the later spring | patterns/ui.md U14 to U19 |
 | R107 | 2026-12-15 | "MCPL baked in so machine code and AI both work as one"; "the chat was to be real overlay that existed at all times"; "light and dark but never white" | transcript 2026-12-15 | captured | patterns/ui.md U17 to U19 |
 | R108 | 2026-12-20, 12-22 | "the typography itself has a physics effect and color change"; "gamifiy the whole experience to some degree while keeping it tasteful"; "one section with retro/vector and then the other part of the section glass/cyber" | transcripts | captured | ADRs 0014 to 0016 (accepted 2026-12-22) |
 | R109 | 2026-12-22 | "DYNAMIC UI LIBRARY I CAN LATER EXTRACT AND COMBINE WITH OTHERS TO CREATE A REUSABLE COMPONET LIBRARY FOR ALL OFO UR PROJECTS" | transcript 2026-12-22 (mid-turn) | captured | POA&M 103 |

@@ -20,7 +20,7 @@ makes a client's hub, and [ADR 0033](0033-the-control-plane-lives-in-the-cloud-b
 says where all of it lives and how it is shown. Work items are labelled 0028-a and on until the
 POA&M numbers them at merge. Every source read, the operator's earlier designs among them, is listed
 in the commercial repository's provisioning sources (`docs/provisioning-sources-2026-12-23.md` in
-the commercial repository).
+`devagotchi/devagotchi-cloud`).
 
 ## Context and problem statement
 

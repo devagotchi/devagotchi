@@ -11,7 +11,7 @@ Status: accepted. Date: 2026-11-15. Amended 2026-12-06: decisions 2 and 4 (below
 ## Authority and scope
 
 The operator chose this on 2026-11-15 ("Hybrid: pooled free, per-instance paid") when asked
-how the official hosted Devagotchi is run. It shapes the private commercial repository
+how the official hosted Devagotchi is run. It shapes the private `devagotchi/devagotchi-cloud`
 repository and the parts of this core it relies on. It changes no self-hosted behaviour.
 
 ## Context
@@ -24,7 +24,7 @@ repository and the parts of this core it relies on. It changes no self-hosted be
   sleep. A process per free user costs money for every idle sign-up.
 - Multi-tenancy with row-level security exists (`tenancy.mode multi`); app.devagotchi.com runs
   it. The free edition moves it into its own crate outside the default build (free-edition R4).
-- The cloud's vision (the commercial repository's vision page) already names three ways to get
+- The cloud's vision (`devagotchi-cloud/docs/vision.md`) already names three ways to get
   Devagotchi: self-hosted, managed and consulting deployments, and the commercial cloud.
 
 ## Decision

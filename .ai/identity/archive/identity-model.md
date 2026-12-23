@@ -26,7 +26,7 @@ The hub that is up has this owner row, and it must survive every change here:
 |---|---|
 | Account | `dg_7dae7adce9ba2cc180ed32c1c8bbe7c3` |
 | Linked sign-in | issuer `https://id.shippin.cloud`, subject `395290028818825218` |
-| Brokers | the operator's own machines |
+| Brokers | three of the operator's own machines |
 
 Those broker names stay grant-only. A new account does not receive them. A machine the account enrolls is `devices.owner` of that account (`engine/hub/src/link.rs`).
 

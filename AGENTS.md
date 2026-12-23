@@ -21,7 +21,7 @@ from an unrelated passing test.
 
 Follow [deploy/SETUP.md](deploy/SETUP.md) (the steps as data: `deploy/setup.json`): ask the operator
 for each input it marks `ask`, never for a secret in the conversation, and show each command before
-running it. The commercial edition (the commercial repository) uses the same runbook.
+running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same runbook.
 
 ## Before work
 
@@ -55,7 +55,7 @@ running it. The commercial edition (the commercial repository) uses the same run
   ([layout](.ai/engine/patterns/layout.md)). No network in `mcp`; the machine engine makes no
   request on its own, and fetches a URL only for `read_url`, which only a broker running as its
   account allows (deny.toml says which crates may link an HTTP client, and why).
-  Public OSS code must not contain private WardenMesh deployment code or secrets.
+  Public OSS code must not contain the commercial edition's private deployment code or secrets.
 - Platform execution/IPC backends and unsafe code remain confined to `engine/machine-engine/src/execution/platform/*`
   and `platform/ipc/src/{unix,windows}*`, with real-OS tests. No unsafe shortcut elsewhere.
 - Contracts belong in a family module of `platform/contracts/src/`, re-exported from `lib.rs`;
