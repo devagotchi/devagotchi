@@ -40,7 +40,7 @@ come last.
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 18 | 0 | 20 | 28 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../.ai/deployment/plans/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 1 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
-| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 2 |
+| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 1 |
 | [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 0 | 1 |
 | [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 0 | 1 |
 | [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 8 | 1 |
@@ -335,7 +335,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Endpoints: `fixture_add`
 - MCP tools: none
 - Tables named: `authz_roles`
-- Open entries: `docs.mentions-resolve` 1, `shape.tests-per-subject` 1
+- Open entries: `shape.tests-per-subject` 1
 
 ## cli (wiring)
 

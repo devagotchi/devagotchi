@@ -22,7 +22,7 @@ Every new result must distinguish:
 - **Proposed:** a target or mechanism awaiting evidence.
 - **Unsupported/not run/blocked:** a workload with no successful result; never a zero value.
 
-One useful derived observation is the foundation's output path: at most 1024 raw bytes enter a frame and each positive pipe read calls one journal append transaction. At least 1024 append transactions are therefore required per MiB of raw output; smaller reads can require more. That count is not a throughput measurement. See `drain_pipe and Shared::output` and `Journal::append`.
+One useful derived observation is the foundation's output path: at most 1024 raw bytes enter a frame and each positive pipe read calls one journal append transaction. At least 1024 append transactions are therefore required per MiB of raw output; smaller reads can require more. That count is not a throughput measurement. See `drain_pipe` (`engine/machine-engine/src/execution/output.rs`), `Shared` (`engine/machine-engine/src/broker.rs`) and `Journal::append` (`engine/machine-engine/src/journal.rs`).
 
 ## 2. Baselines and comparison design
 
@@ -195,7 +195,7 @@ Validate retry contexts at the broker, including restart and clock-change rules.
 
 For queued work, test queue-wait versus execution-deadline start points, pinned environment/profile versions, and revalidation before dispatch/commit. Enqueue, then revoke/remove the workspace grant, expire, or cancel before dispatch. The outcome must match the declared policy without unintended execution.
 
-A future contract must distinguish lifecycle, result certainty, resource settlement, and output completeness. In the current source, Unknown may be visible while active cleanup continues: State::fault requests cancellation, while Shared::finish later clears active ownership. An event consumer must not interpret Unknown or a generic terminal enum as proof that all resources stopped. See `contracts` and `State::fault/Shared::finish`.
+A future contract must distinguish lifecycle, result certainty, resource settlement, and output completeness. In the current source, Unknown may be visible while active cleanup continues: State::fault requests cancellation, while Shared::finish later clears active ownership. An event consumer must not interpret Unknown or a generic terminal enum as proof that all resources stopped. See the contracts (`platform/contracts/src/`) and `State::fault` and `Shared::finish` (`engine/machine-engine/src/broker/fault.rs`, `engine/machine-engine/src/broker.rs`).
 
 ### Subscription and cache
 

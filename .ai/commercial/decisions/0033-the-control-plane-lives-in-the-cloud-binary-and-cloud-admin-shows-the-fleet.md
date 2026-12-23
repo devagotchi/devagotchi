@@ -9,18 +9,18 @@ date: 2026-12-23
 
 Status: accepted on 2026-12-23. The operator's words decide where it lives and what it must show:
 operator rule 7 (2026-11-23), "After it, the proper control plane for resource management, which is
-the commercial product"; [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md) decision 2 (accepted
+the commercial product"; [ADR 0007](0007-core-and-enterprise-boundary.md) decision 2 (accepted
 2026-12-07), the private repository holds "pooled and dedicated cells and instances, managed hosting";
 and on 2026-12-23, that he needs "clear RBAC/feature flag enforced UI for measurements, debugging, so
 we can optimize and make sure this is all faithfully getting built" (as his notes record it). The
 open choices take the recommended answer ("we are in pre-release just build it
 if its wrong we fix it", 2026-12-22), listed under "Accepted with". It closes the set begun by
-[ADR 0028](0028-regions-servers-and-cells-are-data-and-every-server-joins-as-a-machine.md). Work items
+[ADR 0028](../../deployment/decisions/0028-regions-servers-and-cells-are-data-and-every-server-joins-as-a-machine.md). Work items
 are 0033-a and on until the POA&M numbers them.
 
 ## Context and problem statement
 
-- The [cloud edition](../../commercial/plans/cloud-edition.md) plan, "Where each part lives" (2026-12-06):
+- The [cloud edition](../plans/cloud-edition.md) plan, "Where each part lives" (2026-12-06):
   "The panel: customers, cells, names, domains, plans, support | cloud, `crates/panel`" and
   "Placement: cells, dedicated cells and instances, moves | cloud, `crates/provisioning`". Its C8, "The
   panel: customers, cells, instances (target, version, provenance, health), staff roles, the support
@@ -219,4 +219,4 @@ Read 2026-12-23 (with what each supports, in the commercial repository's provisi
   access and action history"), `crates/cloud/src/main.rs`, `crates/cloud/src/access.rs`,
   `docs/README.md`.
 - This repository: ADR 0007, ADR 0021, ADR 0023, ADR 0024, ADR 0027, `docs/roles-and-permissions.md`,
-  [cloud edition](../../commercial/plans/cloud-edition.md).
+  [cloud edition](../plans/cloud-edition.md).

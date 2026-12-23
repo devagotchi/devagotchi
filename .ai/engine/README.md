@@ -19,9 +19,9 @@ Governs: [`engine/hub/src/api`](../../engine/hub/src/api), [`engine/hub/src/cli`
 
 Recorded in other categories, and governing this one too:
 
-- [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted. One work order, one decision log and plans kept by where they belong, all in `.ai/`, answer context rot.
-- [ADR 0017: The UI takes three typed signals only: actions, events and intents](../ui/decisions/0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md): accepted. The UI and the engine exchange three typed signals only: actions, events and intents.
-- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document in one taxonomy of categories, a router per boundary and a generated card for every folder.
+- [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted. One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot.
+- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order.
+- [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): proposed. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
 
 ## Plans
 

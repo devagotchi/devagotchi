@@ -1,7 +1,8 @@
 ---
 status: accepted
 areas: [every]
-decides: One work order, one decision log and plans kept by where they belong, all in `.ai/`, answer context rot.
+decides: One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot.
+amended-by: "0034 (proposed)"
 date: 2026-12-21
 ---
 
@@ -51,7 +52,7 @@ removes by naming one canonical and superseding the other.
 
 ## Consequences
 
-- An agent working in `engine/hub/src/identity/` reads `.ai/identity/README.md` and
+- An agent working in `engine/hub/src/identity/` reads `.ai/areas/hub-identity/README.md` and
   finds every live plan and decision for it there; nothing about identity lives anywhere else.
 - Old paths (`.ai/dev/plans/…`, `docs/adr/…`, `.ai/docs/…`) are gone; every link was rewritten.
 - 85 documents left the agents' default reading (done and superseded) without losing history.

@@ -1,6 +1,6 @@
 ---
 status: accepted
-areas: [deployment, commercial, machines, product]
+areas: [deployment, commercial, product]
 decides: Provisioning is a resumable job of idempotent steps, run through the cell's own hub and the server's own broker, never by hand.
 date: 2026-12-23
 ---
@@ -29,7 +29,7 @@ and [ADR 0030](0030-one-edge-routes-every-address-to-the-cell-that-holds-it.md).
 - Cloud-edition C5, "Provisioning at scale", is not started; its extension-point table gives the
   cloud "provisioning, quotas, deletion with export" in place of core's "create on first connect".
   The commercial binary's `main.rs`: "Provisioning (C5) replaces `TenantHooks` here, in its own
-  module, next." [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md) M3 names "a provisioning adapter
+  module, next." [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md) M3 names "a provisioning adapter
   trait in core".
 - Core makes a space in one transaction through one door, `tenancy::store::make_tenant_in`: the
   tenant's row, its random address on the suffixes, the first event of its chain, its access by the

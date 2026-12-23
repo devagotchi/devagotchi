@@ -9,7 +9,7 @@ documents share one name."""
 why = """
 The operator, 2026-12-23: ".ai folder ... the architecture should be organized taxonomy links \
 standardized naming self describing ... have all the major categories covered ... boring and \
-predictable taxonomy aligned and nested and grouped". ADR 0025, amended 2026-12-23, writes the \
+predictable taxonomy aligned and nested and grouped". ADR 0034, proposed 2026-12-23, writes the \
 taxonomy down and why: documentation sorted by what each document is for (Diátaxis), decisions \
 kept beside the part of the system they govern with one numbering for the whole (log4brains' \
 multi-package logs; arc42 keeps decisions and cross-cutting concepts as their own sections), and \
@@ -49,7 +49,7 @@ file = ".ai/taxonomy.toml"
 expected = "`{file}` has its place in `.ai/taxonomy.toml`'s taxonomy."
 fix = """
 `{file}`: {problem}. The categories, the sub-folders and the code each category governs are in \
-`.ai/taxonomy.toml`; ADR 0025's amendment of 2026-12-23 says why."""
+`.ai/taxonomy.toml`; ADR 0034 says why."""
 example = ".ai/identity/plans/identity.md"
 
 [approval]

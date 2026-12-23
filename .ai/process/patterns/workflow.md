@@ -4,8 +4,8 @@
 
 Work comes from the [work order](../../poam.md): its active sprint, one item at a time. Its plan
 lives in the category of the code it changes (`.ai/<category>/plans/`; the categories and their
-code are [taxonomy.toml](../../taxonomy.toml)'s, [ADR 0025](../decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md)
-as amended 2026-12-23): read the category card first, extend the plan that is there, and start
+code are [taxonomy.toml](../../taxonomy.toml)'s, [ADR 0034](../decisions/0034-one-taxonomy-for-ai-category-then-kind.md),
+proposed 2026-12-23): read the category card first, extend the plan that is there, and start
 a new one only when none covers the item, from [the template](plan-template.md). A plan has measurable objectives,
 milestones with their evidence, non-goals and its decisions; it links the architecture
 documents rather than restating them. A lasting decision becomes a numbered record in

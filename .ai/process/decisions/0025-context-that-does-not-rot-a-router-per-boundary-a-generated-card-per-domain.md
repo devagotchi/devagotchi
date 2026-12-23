@@ -1,13 +1,14 @@
 ---
 status: accepted
 areas: [every]
-decides: Context that does not rot: one home per kind of document in one taxonomy of categories, a router per boundary and a generated card for every folder.
+decides: Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order.
+amended-by: "0034 (proposed)"
 date: 2026-12-22
 ---
 
 # ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order
 
-Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). Amended on 2026-12-23: one taxonomy for all of `.ai/` (["Amendment of 2026-12-23"](#amendment-of-2026-12-23-one-taxonomy-for-all-of-ai), below), which replaces the areas and the flat decision log of points 1 and 3 and of ADR 0009. The fifth of five backend decisions (0021 to
+Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them, or tell me what to change": "acceptd"). The fifth of five backend decisions (0021 to
 0025). Extends [ADR 0009](0009-plans-decisions-and-agent-context-live-in-ai-by-area.md) (plans,
 decisions and agent context live in `.ai/`, by area) from `.ai/` to the instruction files, `docs/`
 and the code's front doors. Answers [the organization audit](../../engine/research/2026-12-22-organization-audit.md)
@@ -28,8 +29,8 @@ and cards. What is still open (main at acf9519b):
   and `engine/hub/` and `ui/` have one; no crate under `platform/`, `runtime/`, `interfaces/` or
   `devtool/`, no other engine crate, no app, `deploy/` nor AgenticFF's repository has one.
 - **Plans in two homes** (finding 13): about 18 of the 33 files in `docs/` are plans, specs or
-  research, and the root `AGENTS.md` sends every agent to `.ai/product/archive/implementation-and-release-plan.md`
-  and `.ai/product/archive/product-and-platform-plan.md`; Desktop Commander is described in five places.
+  research, and the root `AGENTS.md` sends every agent to `docs/implementation-and-release-plan.md`
+  and `docs/product-and-platform-plan.md`; Desktop Commander is described in five places.
 - **Decisions do not reach the code** (finding 14): 17 of 26 hub domains have no area card, and a
   decision that governs every boundary (0009, 0021 to 0024) is listed on no hub domain's card.
 - **Patterns contradict decisions and each other** (finding 12): layout's crate table, ui.md's
@@ -207,93 +208,6 @@ is accepted (first labelled 0025-a to 0025-d):
 - The routers' caps (100 lines at the root, 40 in a boundary) and the 30-day staleness warning, as proposed.
 - The program's section 8 is superseded by point 2 and ADR 0009.
 - The POA&M numbers 115 to 148 stand.
-
-## Amendment of 2026-12-23: one taxonomy for all of `.ai/`
-
-Dated 2026-12-23. It changes where documents live (points 1, 3 and 5 here, and ADR 0009 points 2
-and 3); every other point stands.
-
-### Why
-
-The operator, 2026-12-23: "deployment, ops, site, should have folders under the .ai ADR and then
-be clean organized links to the individual ADRs that properly first list all scattered notes and
-docs in the codebase"; then: "I said .ai folder ... the architecture should be organized taxonomy
-links standardized naming self describing ... have all the major categories covered and getting
-the plumbing standardized and real world patterns that are boring and predictable taxonomy
-aligned and nested and grouped". On 2026-12-23 the decisions were 32 files in one flat folder,
-the plans 14 areas named after code folders (`hub-identity`, `machine-engine`), the archive 21
-more such areas, the patterns one flat folder, and 22 plans and specs still in `docs/`
-([the inventory of that day](../../inventory.md) lists every one). Nothing said which major part
-of the product a document belonged to, so a reader had to know the code to find the plan.
-
-### Decision
-
-1. **One shape: `.ai/<category>/<kind>/<document>`**, written down once as data in
-   [taxonomy.toml](../../taxonomy.toml), which bebop reads; no category, kind or product name is
-   in bebop's code.
-2. **The categories are the product's major boundaries**: product, site, deployment, ops,
-   identity, commercial, engine, machines, clients, connections, ui, agenticff and process. Each
-   names the code it governs (its `code` list), and every code folder the taxonomy's `units` match
-   (each hub domain, each crate, `ui`, `deploy`, `plugins`, `agenticff`) belongs to exactly one
-   category, so a domain's code and its documents share one name (`engine/hub/src/tenancy/` is
-   `.ai/commercial/`).
-3. **The kinds are the same standard sub-folders in every category**, and a category holds only
-   those it has documents of: `decisions/` (ADRs, numbered once across all categories, with
-   `status`, `areas` as categories or `every`, and the one sentence each `decides`), `plans/`
-   (proposed or active), `research/` (dated `YYYY-MM-DD-<subject>.md`), `patterns/` (how this
-   kind of code or work is done today) and `archive/` (done, superseded or stale; nested folders
-   allowed, dated names kept).
-4. **Names are kebab-case**; only research, and archived research, carries a date in its name;
-   a decision is `NNNN-<what-was-decided>.md`.
-5. **Every folder has a card**, `README.md`, whose list `bebop map` generates: a category's card
-   says what it holds, links the code it governs, and lists its decisions (and those of other
-   categories that govern it), plans, research, patterns and the way into its archive; a
-   sub-folder's card lists every file in it; `.ai/README.md` lists the categories and every
-   decision by number, the one decision log.
-6. **Only the routers, the work order, the inventory, the taxonomy, the lexicon, the operator
-   rules and the stage file sit directly in `.ai/`**; `.ai/rules/` keeps its own shape (one folder
-   per rule). Plans, specs and research that were in `docs/` moved into their categories (point 5
-   above, POA&M 146): `docs/` keeps the reference pages, among them [the product](../../../docs/product.md),
-   the product's one description.
-7. **A path written out to a document is checked**: links in `.ai/` and `docs/` resolve, and
-   every `.ai/` or `docs/` path a file mentions exists; the files that mentioned a moved path on
-   this date are on a shrink-only baseline, fixed as their code is next worked.
-
-### The practices it follows
-
-- **Diátaxis** sorts documentation by what each document is for (tutorials, how-to guides,
-  reference, explanation) and keeps each kind apart; the kinds here are the same idea for a
-  project's own documents (decisions and research explain, patterns guide, plans direct work,
-  `docs/` is reference). https://diataxis.fr/
-- **arc42** keeps architecture decisions and cross-cutting concepts as sections of their own
-  beside the building blocks they concern. https://arc42.org/overview
-- **log4brains** keeps decision records per package of a monorepo, each beside its package,
-  with one log over all of them; here each category holds its decisions and `.ai/README.md` is
-  the one log. https://github.com/thomvaill/log4brains
-- **MADR** names records `NNNN-<title>.md` with their status in front matter.
-  https://adr.github.io/madr/
-- A generated index checked in CI, never a hand-kept one (point 9 above).
-
-### Considered options
-
-- **Kinds first, categories second** (`.ai/decisions/<category>/`, `.ai/plans/<category>/`): it
-  keeps a decision log in one folder, but a reader working on one part of the product opens five
-  trees. Rejected: the reader's question is "what governs this code", answered by one folder.
-- **Folders named after code folders** (the areas of ADR 0009): 35 of them, many one file each,
-  none naming a part of the product a person knows. Replaced.
-- **A category per hub domain** (26 and growing): the domains change with the code; the
-  categories are the product's parts, each naming its domains as data.
-
-### Confirmation
-
-| Rule | Holds |
-|---|---|
-| `docs.taxonomy` (new) | points 1 to 4 and 6: every document in its place, every folder with its card, every code unit in one category, every path a category names present |
-| `docs.cards-current` (was `docs.area-cards-current`) | point 5 |
-| `docs.decision-records` (version 2) | point 3's decisions: one numbering, `status`, `areas`, `decides` |
-| `docs.front-matter` (version 2) | point 3's plans, research and archive: `status`, `area` as the category, `kind`, `updated` |
-| `docs.live-not-on-archive` (version 2) | live documents off every category's `archive/` |
-| `docs.links-resolve` (now `docs/` too), `docs.mentions-resolve` (new) | point 7 |
 
 ## Sources
 

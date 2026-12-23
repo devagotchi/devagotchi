@@ -10,8 +10,9 @@ Governs: [`AGENTS.md`](../../AGENTS.md), [`CLAUDE.md`](../../CLAUDE.md), [`.clau
 
 ## Decisions
 
-- [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted. One work order, one decision log and plans kept by where they belong, all in `.ai/`, answer context rot.
-- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document in one taxonomy of categories, a router per boundary and a generated card for every folder.
+- [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted. One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot.
+- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order.
+- [ADR 0034: One taxonomy for `.ai/`: category first, then kind](decisions/0034-one-taxonomy-for-ai-category-then-kind.md): proposed. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
 
 Recorded in other categories, and governing this one too:
 

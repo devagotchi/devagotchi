@@ -1,7 +1,7 @@
 ---
 status: accepted
 areas: [agenticff]
-decides: Offline, reads are kept and writes wait in a queue with the hub's receipts; claims, approvals and completion never wait in it.
+decides: Offline, a bound board's reads are kept, and only proposals, notes and drafts wait as pending until the hub accepts them; claims, leases, handoffs and completion never do.
 ---
 
 # ADR 0002: bound-board offline cache and explicitly pending operations

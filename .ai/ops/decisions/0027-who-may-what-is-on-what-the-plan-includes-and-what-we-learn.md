@@ -12,7 +12,7 @@ Status: accepted on 2026-12-22 (the operator: "we are in pre-release just build 
 holds no rule the engine owns") and point 5 (one refusal shape), [ADR 0017](../../ui/decisions/0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md)
 (typed signals; point 7, the browser's own signals go one way), [ADR 0021](../../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md)
 point 5 (one concept, one domain; `analytics` split from `ops`) and [ADR 0022](../../engine/decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md)
-point 3 (each domain registers its live settings). Also on [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md)
+point 3 (each domain registers its live settings). Also on [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md)
 (core and enterprise), [ADR 0010](../../deployment/decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md)
 (devagotchi.com follows `main`), [ADR 0011](../../deployment/decisions/0011-paths-are-the-boundaries-names-are-aliases.md)
 (names are aliases), and ADR 0020 (accepted, on branch `onboarding`, not yet on main: closed sign-ups

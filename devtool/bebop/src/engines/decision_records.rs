@@ -1,5 +1,5 @@
 //! `decision_records`: one decision log, numbered once (ADR 0009 point 2), kept by category
-//! (ADR 0025, amended 2026-12-23). Every file in a numbered sub-folder of the taxonomy
+//! (ADR 0034, proposed 2026-12-23). Every file in a numbered sub-folder of the taxonomy
 //! (`<root>/<category>/decisions/`, as `taxonomy.toml` names it) other than its card is named
 //! `NNNN-<kebab-case>.md`, its four-digit number used by no other record in any category, and
 //! its front matter holds `status` (one of its kind's), `areas: [<category>, …]` (the

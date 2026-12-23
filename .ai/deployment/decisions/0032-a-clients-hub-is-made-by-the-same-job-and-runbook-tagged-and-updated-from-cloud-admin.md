@@ -28,7 +28,7 @@ numbers them.
   consulting customers on infrastructure they name keep their own instance, "the exact release a solo
   developer deploys from GitHub", recorded with its provenance; decision 5: staff never hold standing
   access inside a customer's hub, and infrastructure rights (deploy, upgrade, roll back, restore) are
-  the panel's, audited there. [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md) and editions: a
+  the panel's, audited there. [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md) and editions: a
   managed instance runs the enterprise build, or core alone when its customer wants no accounts of
   their own.
 - POA&M 60: "A managed instance is set up by hand"; done when "the operations panel makes, updates,

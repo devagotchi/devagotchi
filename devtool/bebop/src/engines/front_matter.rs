@@ -1,6 +1,6 @@
 //! `front_matter`: every document in a sub-folder whose kind has statuses (plans, research and
-//! the archive, as the repository's `taxonomy.toml` names them; ADR 0009 point 4, ADR 0025
-//! amended 2026-12-23) starts with front matter (`---` … `---`) that says what it is: `status`
+//! the archive, as the repository's `taxonomy.toml` names them; ADR 0009 point 4, ADR 0034,
+//! proposed 2026-12-23) starts with front matter (`---` … `---`) that says what it is: `status`
 //! (one of its sub-folder's), `area` (the category it sits in), `kind` (one of its sub-folder's)
 //! and `updated` (`YYYY-MM-DD`); a `superseded-by` names a path in the tree, from its root.
 //! Cards (`README.md`), files that are not Markdown and verbatim folders are left alone. One

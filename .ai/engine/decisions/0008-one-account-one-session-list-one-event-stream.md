@@ -151,4 +151,4 @@ Read 2026-12-14 at main `67f98813`.
 
 Accept as written, or say what to change.
 
-*Redacted on 2026-12-23, as the repository is public: a machine's name in the examples replaced by `laptop`. Nothing decided changed.*
+*Redacted on 2026-12-23, as the repository is public: a machine's name in the examples, now `laptop`, replaced by generic words. Nothing decided changed.*

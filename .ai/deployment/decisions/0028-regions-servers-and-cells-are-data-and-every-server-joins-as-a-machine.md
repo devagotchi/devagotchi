@@ -16,7 +16,7 @@ the first of six: this one names the parts; [ADR 0029](0029-placement-the-region
 places a space, [ADR 0030](0030-one-edge-routes-every-address-to-the-cell-that-holds-it.md) routes
 to it, [ADR 0031](0031-provisioning-is-a-resumable-job-of-idempotent-steps-run-through-the-cells-own-hub.md)
 makes it, [ADR 0032](0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md)
-makes a client's hub, and [ADR 0033](0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md)
+makes a client's hub, and [ADR 0033](../../commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md)
 says where all of it lives and how it is shown. Work items are labelled 0028-a and on until the
 POA&M numbers them at merge. Every source read, the operator's earlier designs among them, is listed
 in the commercial repository's provisioning sources (`docs/provisioning-sources-2026-12-23.md` in
@@ -100,7 +100,7 @@ may use, and how are its room and health known?
 | **Space** | A customer's tenant (`tenancy_tenants`), the word the product uses. | the tenant id |
 | **Client hub** | A whole hub of a client's own, on one of our servers or theirs: not a cell of the service ([ADR 0032](0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md)). | `instances_hubs.id` |
 | **The edge** | What answers the service's addresses and sends each request to the cell that holds it ([ADR 0030](0030-one-edge-routes-every-address-to-the-cell-that-holds-it.md)). | — |
-| **The control plane** | What keeps all of these and changes them ([ADR 0033](0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md)); the cells are the data plane. | — |
+| **The control plane** | What keeps all of these and changes them ([ADR 0033](../../commercial/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md)); the cells are the data plane. | — |
 
 A region holds servers; a server holds cells and client hubs; a cell holds spaces. The words go
 into `.ai/lexicon.yaml` with their owner (0028-f).
@@ -221,7 +221,7 @@ machine joins.
 - Good: a server is added in minutes from a screen with no key handed over; the operator's own
   hardware, a cloud's VM and a client's server are one kind of thing; every act on a server is on the
   chain; nothing about the estate is in code, so a white-label operator brings their own.
-- Costs: the broker gains a resource report (a machine capability, `.ai/machines/patterns/machine-capability.md`);
+- Costs: the broker gains a resource report (a machine capability, `.ai/patterns/machine-capability.md`);
   the server's broker needs root for the install's steps, so its grant is scoped to the runbook's
   commands; the home base enrolls its own server as a machine of itself.
 - Self-hosted core changes only by the resource report, which a self-hoster's machine page can show.

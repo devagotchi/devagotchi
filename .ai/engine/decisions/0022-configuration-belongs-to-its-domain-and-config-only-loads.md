@@ -13,7 +13,7 @@ Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them
 [ADR 0021](0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md)
 (one concept, one domain), [identity-and-config](../../identity/patterns/identity-and-config.md) Part A (C1 to
 C8), G2, G3 and G8 of [the shared rules](../patterns/shared-rules.md), [platform-foundations](../../ops/plans/platform-foundations.md)
-D3 (one vault for providers' keys) and [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md) (Shippin's
+D3 (one vault for providers' keys) and [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md) (Shippin's
 pieces leave core).
 
 ## Context and problem statement

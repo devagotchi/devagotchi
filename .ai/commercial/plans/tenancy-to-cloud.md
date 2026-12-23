@@ -7,7 +7,7 @@ updated: 2026-12-21
 
 # Tenancy to the cloud repository: ADR 0007 M2, slice by slice
 
-- Issue / request: [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md) M2 (operator,
+- Issue / request: [ADR 0007](../decisions/0007-core-and-enterprise-boundary.md) M2 (operator,
   2026-12-07 and 2026-12-10): all multi-tenancy code lives in the private
   `devagotchi/devagotchi-cloud` and nowhere public. Replaces [hosting-split](../archive/hosting-split.md) R4c.
 - Stage: **alpha**. Slices M2b to M2h wait for the working alpha, with M3 (the provisioning

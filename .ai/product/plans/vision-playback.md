@@ -62,7 +62,7 @@ In your words:
 | Clients who want it run for them, and enterprises | a managed instance on our servers or theirs, or the whole product under their brand |
 
 **The editions** ([editions](editions.md), [ADR 0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md),
-[ADR 0007](../decisions/0007-core-and-enterprise-boundary.md)):
+[ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md)):
 
 | Edition | What it is | Who runs it | Code | Stands today |
 |---|---|---|---|---|

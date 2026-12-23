@@ -2,8 +2,10 @@
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Up: [Commercial](../README.md). Holds: Architecture decision records, `NNNN-<what-was-decided>.md`, numbered once across every category; never edited once accepted, only superseded.
+Up: [Commercial](../README.md). Holds: Architecture decision records, `NNNN-<what-was-decided>.md`, numbered once across every category. An accepted record's words are never edited, only superseded by a new record; its front matter and the targets of its links are routing, and follow the files.
 
-- [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](0003-hosting-pooled-free-per-instance-paid.md): accepted. Everyone starts in a pooled cell; a dedicated place is a paid option; staff enter a customer's space only by the customer's grant.
+- [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](0003-hosting-pooled-free-per-instance-paid.md): accepted. Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed customers keep their own instance; staff enter a space only by the customer's grant.
+- [ADR 0007: Devagotchi core and enterprise, two repositories in the devagotchi organisation, Shippin as the host](0007-core-and-enterprise-boundary.md): accepted. One organisation (devagotchi) holds two repositories: the public core, and the private enterprise one where all multi-tenancy code lives and nowhere public; Shippin hosts it from outside.
+- [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 
 <!-- bebop:generated end -->

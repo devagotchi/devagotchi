@@ -6,7 +6,7 @@
 //! Nothing stored: the pages are generated, and CI checks they are current (`bebop map --check`,
 //! and `the_map_is_current` in `tests/workspace.rs`), as it checks the UI's API client. Beside
 //! the map, `cards` writes the generated block of every folder's card under the taxonomy's
-//! root and of the root's own (ADR 0025, amended 2026-12-23), from the taxonomy the rule
+//! root and of the root's own (ADR 0025, and ADR 0034, proposed 2026-12-23), from the taxonomy the rule
 //! `cards_current` names, and lends them to that rule's engine.
 //!
 //! # Serves

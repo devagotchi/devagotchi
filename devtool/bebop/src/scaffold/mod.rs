@@ -207,7 +207,7 @@ fn apply(root: &Path, writes: Writes) -> Result<Vec<String>, Broken> {
     Ok(said)
 }
 
-/// Where the documents are: live plans are `.ai/<category>/plans/<plan>.md` (ADR 0025, amended
+/// Where the documents are: live plans are `.ai/<category>/plans/<plan>.md` (ADR 0034, proposed
 /// 2026-12-23). Done or superseded plans are in a category's `archive/`, and nothing new may lean
 /// on them.
 const DOCUMENTS: &str = ".ai";

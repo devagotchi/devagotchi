@@ -17,11 +17,12 @@ updated: 2026-12-23
   catalog (`engine/providers/catalog/ai/`); `plugins/devagotchi/skills/chat/`; in
   `devagotchi/devagotchi-cloud`, the service-paid AI and its metering.
 - Lives in `product` because no `engine/hub/src/chat/` exists yet; M1's commit names the new
-  domain in a category's `code` in [the taxonomy](../../taxonomy.toml) (`clients`, recommended) and
-  moves this plan to that category's `plans/` (ADR 0025, amended 2026-12-23).
+  domain in a category's `code` in [the taxonomy](../../taxonomy.toml) (which one is open; `clients`
+  is the taxonomy's proposal, not the operator's) and
+  moves this plan to that category's `plans/` (ADR 0034, proposed 2026-12-23).
 - Decisions: follows ADR [0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md),
   [0006](../../identity/decisions/0006-one-shippin-id-every-app-its-own-sign-in.md),
-  [0007](../decisions/0007-core-and-enterprise-boundary.md) and
+  [0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md) and
   [0008](../../engine/decisions/0008-one-account-one-session-list-one-event-stream.md); makes D1 to D15
   below; Q1 asks the operator to amend 0007's "enterprise chat" line.
 - The AI gateway: the operator's Porta, Bifrost in its place today, is

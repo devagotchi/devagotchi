@@ -5,13 +5,14 @@ Every path a file writes out from the repository root into `.ai/` or `docs/` (in
 code span or a string) names a file or folder that exists, so a document that moves takes its \
 mentions with it."""
 why = """
-ADR 0025 (amended 2026-12-23): the documents moved into one taxonomy, and code, tests and docs \
+ADR 0034 (proposed 2026-12-23): the documents moved into one taxonomy, and code, tests and docs \
 name them by path in comments and messages, where no Markdown link checker looks. A mention that \
 leads nowhere sends the next reader to guess, as a broken link does (`docs.links-resolve`). The \
 files that mentioned a moved path on 2026-12-23 are on the baseline, because the code belongs to \
 the domains and branches that change it; each is fixed when its file is next worked (POA&M), and \
-the list only shrinks. The change history (`CHANGELOG.md`) and the inventory of 2026-12-23, which \
-records the old paths on purpose, are left as written."""
+the list only shrinks. The change history (`CHANGELOG.md`), the inventory of 2026-12-23, which \
+records the old paths on purpose, and the decision records, whose words are not edited once \
+written (ADR 0009 point 2), are left as written."""
 sources = [
   "https://github.com/lycheeverse/lychee",
   "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
@@ -43,6 +44,7 @@ exclude = [
   "reference",
   "CHANGELOG.md",
   ".ai/inventory.md",
+  ".ai/*/decisions",
   "**/package-lock.json",
   "devtool/bebop/src/**/tests.rs",
   "devtool/bebop/src/**/tests",
