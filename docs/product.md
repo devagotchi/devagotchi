@@ -299,7 +299,7 @@ plans and decisions.
 | Service health | The hub, Postgres, machines online, the running build, the last release | partly: Overview › Service; `tests/live_check.py` checks the live hub hourly from outside (`.github/workflows/live.yml`); latency, errors and traces in Cloud Admin are not built on main (on branch `ops-measure`, not on main); no status page | 0027 | 36, 37, 110, 38 |
 | Measurements and debugging in Cloud Admin | Health, latency, errors, tool calls, queries, one request's trace and its logs, diagnostic levels and flags, each screen gated by roles and flags (the operator, 2026-12-23: "clear RBAC/feature flag enforced UI for measurements, debugging, so we can optimize and make sure this is all faithfully getting built") | partly: Ops › Calls (each call's hops) and Ops › Tokens (`ops/tests/tokens_http.rs::a_signed_in_person_sees_what_their_own_calls_cost_and_never_anothers`); the measurement envelope (`ops/observe/tests/envelope.rs::every_emitted_record_carries_the_envelope_and_validates_against_its_schemas`); traces, errors, levels, per-minute measurements and export are not built on main (on branch `ops-measure`, not on main) | 0027 | 36, 37, 110, 190, 191 |
 | Diagnostics export | One step exports a person's calls with their hops, secrets redacted | built: `ops/diagnostics/tests.rs::an_export_holds_the_person_s_calls_with_their_hops_and_redacts_a_planted_secret` | none | none |
-| Diagnostic levels per account, for a time | Advanced logging switched on for one account until a time | not built on main (on branch `ops-measure`, 4 commits, not on main) | 0027 | 39 |
+| Diagnostic levels per account, for a time | Advanced logging switched on for one account until a time | not built on main (on branch `ops-measure`, not on main) | 0027 | 39 |
 | Database queries measured | Slow and frequent queries shown in Cloud Admin | not built on main | 0027 | 190 |
 | Logs found by their request | A request's log lines found from its trace | partly: the hub's log lines are JSON with a request id and nothing secret in them, and identity's and tenancy's lines are `tracing` events (75ed8efe); but a whole drive (claim, four sign-ups, invites, rule and flag changes) wrote only nine lines, none for sign-ups, invites or changes (audit V8), and no screen finds a request's lines | 0027 | 191, 194 |
 | Feature flags | Whether something is on, per account, plan or edition, audited | built: `flags/tests/evaluate.rs::each_flag_turned_on_for_one_account_is_on_for_that_account_alone`, `flags/tests/store.rs::a_change_is_in_force_at_once_on_the_chain_and_heard_by_every_hub_process`, `authz/tests/proof.rs::with_its_flag_off_a_flagged_endpoint_refuses_whoever_may_call_it_and_only_them`; five flags; turning `analytics.dashboards` off refused its endpoint and took Activity out of Cloud Admin's menu (audit V7); the live build predates the session's `flags` field, so the live UI hides nothing by flag yet (audit V7) | 0027 | 39 |
@@ -312,7 +312,7 @@ plans and decisions.
 | Mail that arrives | SPF, DKIM and DMARC shown and checked; a mail-tester score | partly: a mail server saved and proven (`settings/web/tests/mail.rs::a_mail_server_saved_on_the_page_is_checked_sealed_and_sends_at_once`); no SPF, DKIM, DMARC | none | 10 |
 | Feedback | A person tells the hub's owner what went wrong, from a page or their AI | built: `feedback/tests.rs::the_page_and_the_tool_give_a_person_their_own_draft_and_send_nothing` | none | none |
 | Traces and metrics to a backend | OpenTelemetry from the hub to the backend the operator connects | partly: traces, metrics and logs exported over OpenTelemetry since 8d0b9c8f (`ops/observe/tests/mod.rs::a_request_s_trace_spans_metrics_and_logs_reach_a_collector`, against a local collector); never sent to a real backend | none | 36 |
-| Errors collected | Errors grouped with their traces, browser errors too | not built on main (on branch `ops-measure`, 4 commits, not on main) | none | 37 |
+| Errors collected | Errors grouped with their traces, browser errors too | not built on main (on branch `ops-measure`, not on main) | none | 37 |
 | Alerts to the operator's phone | A test outage reaches the phone | partly: a rollback alert is raised to the people who run the hub (`updates/tests/alerts.rs`); no outage alerts, no service level objectives | none | 38 |
 | Real people's speed | Web vitals from real visits, by page | not built | 0018 | 70 |
 | Controls counted | Each control a person uses counted, first-party | not built | 0027 | 150 |
@@ -326,7 +326,7 @@ plans and decisions.
 | Feature | What it is, in plain words | Status | ADR | POA&M |
 |---|---|---|---|---|
 | The claim link | A one-hour, single-use link the installing AI pastes to the owner | built: `identity/accounts/claim/tests.rs::the_code_lives_one_hour_and_claims_the_hub_once`, `::only_the_newest_unexpired_code_works`, `tests/claim_browser.py` (e2e, nightly; PASS locally, 11 checks, audit V3); the link dies at every restart and the server redeploys on every push, until 86 is closed; not yet used to claim devagotchi.com, whose claim is open (audit V1) | 0020 | 86, 109 |
-| A fresh claim link by email | An owner whose link lapsed gets a new one by email, never a shell | not built on main (two commits on branch `claim-by-email`, 05ca5d5b, not on main; its amendment of ADR 0020 is on that branch only) | 0020 | 227 |
+| A fresh claim link by email | An owner whose link lapsed gets a new one by email, never a shell | partly: on main since 17a65698 and 7f65a1d5 (ADR 0020's amendment): `identity/onboarding/tests/claim_mail.rs::a_fresh_link_goes_only_to_the_owner_address_and_claims_the_hub`, `identity/accounts/claim/tests/mail.rs::a_claimed_hub_mails_no_link`, step 1b of `tests/claim_browser.py`; proven against a stand-in mail server only, and not yet done on devagotchi.com, whose mail is not configured (audit V1) | 0020 | 227 |
 | The built-in account | The claim sets the built-in account's password; it is reset only from the server | built: `identity/accounts/builtin/tests.rs::the_claim_makes_the_built_in_account_once_and_spends_the_code`, `::its_password_is_reset_from_the_server_and_its_sessions_end` | 0020 | 87 |
 | The master account | Username and email (either signs in), first and last name, an age attestation | built: `identity/onboarding/tests/claim.rs::the_claim_sets_the_built_in_password_then_the_master_account_signs_in_both_ways`, `identity/onboarding/tests/sign_up.rs::a_person_signs_up_with_every_field_and_the_age_their_plan_asks`; the age kept as an attestation, its threshold and when, with no date of birth anywhere in the schema (audit V3: PASS locally) | 0020 | 87 |
 | Who may sign up | Nobody, invite only, a waiting list or open: one rule every page reads | partly: `identity/onboarding/tests/admission.rs::every_page_offers_a_sign_up_only_as_the_engine_takes_it`, `::a_hub_that_takes_no_strangers_offers_no_sign_up_anywhere`; Cloud Admin changes three of the four rules and the pages follow each, but "Nobody" is not in the screen, and set through the API it shows a raw `none` badge with no choice selected (audit V5) | 0020, 0027 | 77, 87 |
@@ -514,7 +514,7 @@ plans and decisions.
 | site | 5 | 5 | 5 | 0 |
 | deployment | 1 | 14 | 12 | 0 |
 | ops | 5 | 12 | 9 | 0 |
-| identity | 12 | 9 | 6 | 0 |
+| identity | 12 | 10 | 5 | 0 |
 | commercial | 4 | 5 | 9 | 0 |
 | machines | 6 | 6 | 3 | 0 |
 | clients | 3 | 9 | 6 | 0 |
@@ -522,7 +522,7 @@ plans and decisions.
 | ui | 0 | 12 | 17 | 0 |
 | agenticff | 5 | 2 | 4 | 1 |
 | engine | 1 | 7 | 9 | 0 |
-| **All** | **43** | **93** | **88** | **1** |
+| **All** | **43** | **94** | **87** | **1** |
 
 225 features. Counted by a script that reads every row of every category's table (none skipped by
 its first word) and sorts it by its status's first words. Every feature that is partly built, not
