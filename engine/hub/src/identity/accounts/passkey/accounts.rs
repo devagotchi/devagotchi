@@ -75,9 +75,11 @@ impl Accounts {
     }
 
     /// Add a passkey to the account a live browser session (`session`, its token) is
-    /// signed in to: how an account made on first connect is secured. The challenge must be
-    /// one this hub made to register a passkey on that account, and the session must still
-    /// be its, checked in the same transaction as the passkey is stored.
+    /// signed in to: how an account made on first connect is secured, and how a secured one
+    /// adds another from a session that stepped up (`super::super::stepup`). The challenge must
+    /// be one this hub made to register a passkey on that account, and the session must still
+    /// be its (and, for a secured account, stepped up), checked in the same transaction as the
+    /// passkey is stored. The built-in account adds none.
     pub async fn add_passkey_signed_in(
         &self,
         account: &str,
@@ -85,6 +87,9 @@ impl Accounts {
         label: &str,
         session: &str,
     ) -> BridgeResult<()> {
+        if self.is_builtin(account).await? {
+            return Err(crate::identity::accounts::stepup::builtin_refused());
+        }
         self.put_passkey(
             account,
             credential,
@@ -216,31 +221,29 @@ impl Accounts {
         })?
     }
 
-    /// Remove one of `account`'s passkeys; false when it has no such passkey. Its last one
-    /// stays: removing it would lock the account out.
-    #[allow(dead_code)] // the account page (32a-3)
-
+    /// Remove one of `account`'s passkeys, as the account itself: false when it has no such
+    /// passkey. Never the last way the account signs in (`last_sign_in`): another passkey, its
+    /// password or a linked sign-in must remain. On its tenant's chain (`passkey.removed`); every
+    /// session it opened ends with it.
     pub async fn remove_passkey(&self, account: &str, id: &[u8]) -> BridgeResult<bool> {
+        let now = now_secs();
         transaction!(&self.store, |connection| {
             self.enter(connection, Lookup::Account(account)).await?;
-            let held: i64 = sqlx::query("SELECT COUNT(*) FROM auth_passkeys WHERE account = $1")
-                .bind(account)
-                .fetch_one(&mut *connection)
-                .await?
-                .try_get(0)?;
-            let theirs = sqlx::query("SELECT 1 FROM auth_passkeys WHERE id = $1 AND account = $2")
-                .bind(id)
-                .bind(account)
-                .fetch_optional(&mut *connection)
-                .await?
-                .is_some();
-            if !theirs {
+            let found: Option<(String, String)> = sqlx::query_as(
+                "SELECT label, tenant_id FROM auth_passkeys WHERE id = $1 AND account = $2",
+            )
+            .bind(id)
+            .bind(account)
+            .fetch_optional(&mut *connection)
+            .await?;
+            let Some((label, tenant)) = found else {
                 return Ok(false);
-            }
-            if held <= 1 {
+            };
+            if crate::identity::accounts::stepup::other_ways_in(connection, account, id).await? == 0
+            {
                 return Err(BridgeError::new(
-                    "last_passkey",
-                    "this is the account's only passkey; add another before removing it",
+                    "last_sign_in",
+                    "this is the last way the account signs in; add another before removing it",
                 )
                 .into());
             }
@@ -248,6 +251,8 @@ impl Accounts {
                 .bind(id)
                 .bind(account)
                 .execute(&mut *connection)
+                .await?;
+            tenants::record_in(connection, &tenant, account, "passkey.removed", &label, now)
                 .await?;
             Ok(true)
         })
@@ -317,6 +322,18 @@ impl Accounts {
                     )
                     .into());
                 }
+                // A secured account adds another only from a session that stepped up.
+                if !holder.provisional
+                    && !crate::identity::accounts::stepup::stepped_up_in(
+                        connection,
+                        account,
+                        &hash(session),
+                        now,
+                    )
+                    .await?
+                {
+                    return Err(crate::identity::accounts::stepup::step_up_required().into());
+                }
             }
             if let Some((purpose, token)) = link {
                 let live = live_link(connection, purpose, token, now).await?;
@@ -380,7 +397,19 @@ impl Accounts {
                 .bind(&holder.tenant)
                 .execute(&mut *connection)
                 .await?;
-            // An account made on first connect is secured by its first passkey.
+            // An account made on first connect is secured by its first passkey; a secured one
+            // says it added another.
+            if signed_in.is_some() && !holder.provisional {
+                tenants::record_in(
+                    connection,
+                    &holder.tenant,
+                    account,
+                    "passkey.added",
+                    label,
+                    now,
+                )
+                .await?;
+            }
             tenants::secure_in(connection, &holder, "passkey", self.counting, now).await?;
             // The owner can sign in now: the hub is claimed, and no claim code it
             // printed works any more (`claim.rs`).

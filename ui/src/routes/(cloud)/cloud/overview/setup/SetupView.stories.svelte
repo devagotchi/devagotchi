@@ -2,7 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import SetupView from "./SetupView.svelte";
-  import { dnsAppElsewhere, dnsRight, freshService, notFound, readyService } from "../../fixtures.ts";
+  import { freshService, notFound, payingService, readyElsewhere, readyService } from "../../fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Operator/Setup",
@@ -28,15 +28,15 @@
 </Story>
 
 <Story name="With Billing" asChild>
-  <SetupView view={{ kind: "shown", service: freshService }} billing {nav} />
+  <SetupView view={{ kind: "shown", service: payingService }} {nav} />
 </Story>
 
 <Story name="Ready on its own domain" asChild>
-  <SetupView view={{ kind: "shown", service: readyService, dns: dnsRight }} {nav} />
+  <SetupView view={{ kind: "shown", service: readyService }} {nav} />
 </Story>
 
 <Story name="An address to fix" asChild>
-  <SetupView view={{ kind: "shown", service: readyService, dns: dnsAppElsewhere }} {nav} />
+  <SetupView view={{ kind: "shown", service: readyElsewhere }} {nav} />
 </Story>
 
 <Story name="Not staff" asChild>

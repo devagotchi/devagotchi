@@ -3,7 +3,6 @@
 
 import { ApiError } from "../../../api/call.ts";
 import type { ConsoleAnswer, PlansAnswer, RoleLinkMade, ServiceAnswer, UsageAnswer } from "../../../api/generated/tenancy.ts";
-import type { DnsAnswer } from "../../../api/generated/dns.ts";
 import type { CheckResult, ProvidersAnswer } from "../../../api/generated/providers.ts";
 import type { SettingsAnswer } from "../../../api/generated/settings.ts";
 
@@ -36,8 +35,8 @@ export async function permitted<T>(answer: Promise<T>): Promise<T | undefined> {
   }
 }
 
-/** The overview: the console and what everyone used over a range of days, read together, with the
- * service's DNS for the setup guide's domain step (none when it could not be read). The customers
+/** The overview: the console and what everyone used over a range of days, read together with the
+ * service (its setup counted by the engine). The customers
  * and the usage are each shown only when the viewer's role holds them (`customers:read`,
  * `insights:read`): the engine's answer, not the page's own rule. */
 export type OverviewState =
@@ -51,16 +50,13 @@ export type OverviewState =
       usage?: UsageAnswer;
       /** What is set up and how it runs. */
       service?: ServiceAnswer;
-      /** Where each of the service's hosts points at its DNS provider (`dns_get`). */
-      dns?: DnsAnswer;
     };
 
-/** Overview's Setup page: the service and its DNS, read together (the DNS only feeds the domain's
- * step, so none when it could not be read). */
+/** Overview's Setup page: the service, with its setup's steps as the engine reads them. */
 export type SetupState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
-  | { kind: "shown"; service: ServiceAnswer; dns?: DnsAnswer };
+  | { kind: "shown"; service: ServiceAnswer };
 
 /** The Plans tab: reading the plans, refused, or shown with a save running, done or refused. */
 export type PlansState =

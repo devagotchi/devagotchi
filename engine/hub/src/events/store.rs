@@ -58,6 +58,22 @@ pub(crate) async fn append_in(
     Ok(seq)
 }
 
+/// The `seq` of `account`'s latest event of `tenant` (0 when it has none), in the caller's
+/// transaction (already scoped to `tenant`): where a stream asked from now starts.
+pub(crate) async fn latest_in(
+    connection: &mut AnyConnection,
+    tenant: &str,
+    account: &str,
+) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT COALESCE(MAX(seq), 0) FROM events_stream WHERE tenant_id = $1 AND account = $2",
+    )
+    .bind(tenant)
+    .bind(account)
+    .fetch_one(&mut *connection)
+    .await
+}
+
 /// `account`'s events of `tenant` after `after`, oldest first, at most `limit`, in the caller's
 /// transaction (already scoped to `tenant`). Their words are not written yet
 /// (`model::worded`).

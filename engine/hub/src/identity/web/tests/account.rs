@@ -17,6 +17,8 @@ async fn names_from_nomen_are_escaped_on_the_page() {
             access: None,
             plan: None,
             operator: false,
+            passkeys: "",
+            adding: false,
         },
         &[],
     );

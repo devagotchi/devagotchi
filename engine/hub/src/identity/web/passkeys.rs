@@ -532,66 +532,22 @@ pub async fn register_options(
     }
 }
 
-/// The account this browser is signed in to, when nobody has secured it yet: the only
-/// account a session alone may add a passkey to (anything else takes a link from the hub's
-/// host), with the session's token. The page to show otherwise.
-async fn unsecured_session(
-    hub: &Arc<HubSignIn>,
-    headers: &HeaderMap,
-) -> Result<(crate::identity::Subject, String), Response> {
-    let refused = || {
-        refuse(
-            StatusCode::FORBIDDEN,
-            "not_unsecured",
-            "Only an account that is not secured yet adds its first passkey here.",
-        )
-    };
-    let Some(token) = cookie_value(headers, hub.session_cookie()) else {
-        return Err(expired());
-    };
-    match hub.who(headers).await {
-        Ok(Some(subject)) if subject.provisional_until.is_some() => Ok((subject, token)),
-        Ok(Some(_)) => Err(refused()),
-        Ok(None) => Err(expired()),
-        Err(()) => Err(store_failed("a session could not be checked")),
-    }
-}
-
-/// The options to make the first passkey of the account this browser is signed in to.
+/// The options to make a passkey for the account this browser is signed in to: its first, or
+/// another once the session stepped up (`own_passkeys::adding_session`), never one it holds.
 async fn securing(hub: Arc<HubSignIn>, headers: &HeaderMap) -> Response {
-    let (subject, _) = match unsecured_session(&hub, headers).await {
+    let (subject, _) = match super::own_passkeys::adding_session(&hub, headers).await {
         Ok(found) => found,
         Err(page) => return page,
+    };
+    let existing = match hub.accounts.passkeys_of(&subject.id).await {
+        Ok(existing) => existing,
+        Err(error) => return store_failed(&error.message),
     };
     let challenge = hub
         .accounts
         .challenge(Ceremony::Register, Some(&subject.id));
-    let name = subject.name.clone().unwrap_or_else(|| subject.id.clone());
-    hub.with_challenge(
-        &challenge,
-        json!({
-            "challenge": URL_SAFE_NO_PAD.encode(&challenge),
-            "rp": { "id": hub.rp_id, "name": hub.config.site().name() },
-            "user": {
-                "id": URL_SAFE_NO_PAD.encode(subject.id.as_bytes()),
-                "name": name,
-                "displayName": name,
-            },
-            "pubKeyCredParams": [
-                { "type": "public-key", "alg": -8 },
-                { "type": "public-key", "alg": -7 },
-                { "type": "public-key", "alg": -257 },
-            ],
-            "timeout": crate::identity::accounts::CHALLENGE_TTL_SECS * 1000,
-            "attestation": "none",
-            "authenticatorSelection": {
-                "residentKey": "required",
-                "requireResidentKey": true,
-                "userVerification": "required",
-            },
-            "excludeCredentials": [],
-        }),
-    )
+    let options = super::own_passkeys::creation_options(&hub, &challenge, &subject, &existing);
+    hub.with_challenge(&challenge, options)
 }
 
 /// The options to make a passkey with the owner link `link`: who it is for, the passkeys it
@@ -774,16 +730,16 @@ pub async fn register(
     }
 }
 
-/// The first passkey of the account this browser is signed in to, nobody having secured it
-/// yet: stored on the session's authority, checked again in the same transaction. The
-/// account is secured from then on; the session goes on.
+/// A passkey of the account this browser is signed in to (its first, or another from a session
+/// that stepped up): stored on the session's authority, checked again in the same transaction.
+/// An unsecured account is secured from then on; the session goes on.
 async fn secure_with(
     hub: Arc<HubSignIn>,
     headers: &HeaderMap,
     challenge: &[u8],
     input: &RegisterIn,
 ) -> Response {
-    let (subject, session) = match unsecured_session(&hub, headers).await {
+    let (subject, session) = match super::own_passkeys::adding_session(&hub, headers).await {
         Ok(found) => found,
         Err(page) => return page,
     };
@@ -848,6 +804,9 @@ async fn secure_with(
                 "account_disabled",
                 "This account is disabled.",
             ),
+            "step_up_required" | "builtin_account" => {
+                refuse(StatusCode::FORBIDDEN, &error.code, &error.message)
+            }
             _ => store_failed(&error.message),
         },
         Err(_) => store_failed("a passkey registration did not complete"),

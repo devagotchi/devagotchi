@@ -1,4 +1,4 @@
-<!-- /account/address: reads the space's addresses through the generated client, and changes them (AddressView). -->
+<!-- /account/address: reads the space's addresses through the generated client, and changes them (AddressView). A domain of their own shows only while the one answer has `tenancy.own_domains` on. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../api/call.ts";
@@ -11,10 +11,13 @@
     tenancyUsernameTake,
     type AddressChanged,
   } from "../../../api/generated/tenancy.ts";
+  import { access, on } from "../../access.svelte.ts";
   import AddressView, { type AddressState } from "./AddressView.svelte";
   import { content } from "./content.ts";
 
   let view = $state<AddressState>({ kind: "loading" });
+  const answer = access();
+  const ownDomains = $derived(on(answer?.answer, "tenancy.own_domains"));
 
   const asApiError = (error: unknown) =>
     error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0);
@@ -71,4 +74,5 @@
   onremove={remove}
   onretry={load}
   onnext={next}
+  {ownDomains}
 />

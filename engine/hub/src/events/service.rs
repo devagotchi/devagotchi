@@ -65,6 +65,14 @@ impl Events {
         })
     }
 
+    /// The `seq` of `account`'s latest event of `tenant`, 0 when it has none.
+    pub async fn latest(&self, tenant: &str, account: &str) -> BridgeResult<i64> {
+        transaction!(&self.store, |connection| {
+            self.store.scope(connection, tenant).await?;
+            Ok(store::latest_in(connection, tenant, account).await?)
+        })
+    }
+
     /// `account`'s events of `tenant` after `after`, oldest first, at most `limit`, worded.
     pub async fn since(
         &self,
@@ -80,6 +88,64 @@ impl Events {
         })
         .map(|events: Vec<Event>| events.into_iter().map(worded).collect())
     }
+}
+
+/// Why an account's access changed: `access.changed`'s `why`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AccessWhy {
+    /// A role given, taken, or the permissions of one they hold changed.
+    Role,
+    /// Their space's plan changed.
+    Plan,
+    /// A flag's rule changed (the live stream says so to everyone; nothing is kept).
+    Flag,
+}
+
+impl AccessWhy {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            AccessWhy::Role => "role",
+            AccessWhy::Plan => "plan",
+            AccessWhy::Flag => "flag",
+        }
+    }
+
+    /// The `access.changed` event of this kind, as the hub on its own says it.
+    pub fn happened(self) -> Happened<'static> {
+        Happened {
+            kind: super::model::Kind::AccessChanged,
+            actor_kind: super::model::ActorKind::System,
+            actor: super::model::Named {
+                id: "hub",
+                name: "hub",
+            },
+            subject: None,
+            acting: None,
+            facts: serde_json::json!({ "why": self.as_str() }),
+            link: None,
+        }
+    }
+}
+
+/// `access.changed` on `account`'s stream, wherever its tenant is, in the caller's transaction:
+/// the change that caused it commits with it (a role given, a plan set). It leaves the
+/// transaction scoped to the account's tenant; nothing when no account has that id.
+pub(crate) async fn access_changed_in(
+    store: &Store,
+    connection: &mut sqlx::AnyConnection,
+    account: &str,
+    why: AccessWhy,
+    now: u64,
+) -> Result<(), sqlx::Error> {
+    let Some(tenant) = store
+        .tenant_of(connection, crate::store::Lookup::Account(account))
+        .await?
+    else {
+        return Ok(());
+    };
+    store.scope(connection, &tenant).await?;
+    store::append_in(connection, &tenant, account, &why.happened(), now).await?;
+    Ok(())
 }
 
 /// [`EVENTS_LIST`](super::http::EVENTS_LIST)'s answer from what was read after `after`.

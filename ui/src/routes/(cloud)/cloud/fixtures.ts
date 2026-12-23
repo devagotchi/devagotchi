@@ -3,13 +3,14 @@
 // `engine/hub/src/tenancy/console/http.rs` writes them, with made-up customers.
 
 import { ApiError } from "../../../api/call.ts";
-import type { DnsAnswer, DnsRecord } from "../../../api/generated/dns.ts";
 import type {
   ConsoleAnswer,
   CustomerRow,
   PlanChoice,
   PlansAnswer,
   ServiceAnswer,
+  SetupState,
+  SetupStepId,
   UsageAnswer,
   UsageTotals,
 } from "../../../api/generated/tenancy.ts";
@@ -122,6 +123,14 @@ export const usage: UsageAnswer = {
 /** A hub that does not count calls. */
 export const unmetered: UsageAnswer = { ...usage, metered: false, total: totals(0, 0), groups: [], tenants: [], tools: [] };
 
+/** A setup guide as the engine answers it: each step's state in order, staff optional, and the
+ * count it gives (`done` of `of`). */
+const setup = (states: Array<[SetupStepId, SetupState]>, done: number, of: number) => ({
+  steps: states.map(([id, state]) => ({ id, state, optional: id === "staff" })),
+  done,
+  of,
+});
+
 /** A service just claimed, on its app's name only: email and Google set up, the rest to do. */
 export const freshService: ServiceAnswer = {
   build: "main-024fa12",
@@ -142,6 +151,29 @@ export const freshService: ServiceAnswer = {
   staff: 0,
   tenant_isolation: true,
   can_change: true,
+  billing: false,
+  setup: setup(
+    [
+      ["ownership", "ready"],
+      ["domain", "to_do"],
+      ["mail", "ready"],
+      ["google", "ready"],
+      ["github", "to_do"],
+      ["search", "unchecked"],
+      ["sign_up", "ready"],
+      ["plans", "to_do"],
+      ["staff", "to_do"],
+    ],
+    4,
+    7,
+  ),
+};
+
+/** The fresh service on an edition that takes payments: its setup has the payments step. */
+export const payingService: ServiceAnswer = {
+  ...freshService,
+  billing: true,
+  setup: { ...freshService.setup, steps: [...freshService.setup.steps.slice(0, -1), { id: "payments", state: "unchecked", optional: false }, ...freshService.setup.steps.slice(-1)] },
 };
 
 /** The same service on its own domain, with every sign-in and its plans set up. */
@@ -158,57 +190,30 @@ export const readyService: ServiceAnswer = {
   hosts: true,
   plans_saved: true,
   staff: 1,
-};
-
-/** The ready service's DNS as `dns_get` answers it (the DNS screen's own fixtures hold every
- * reading): each of its hosts right at Cloudflare, DNS only. */
-const dnsHosts = ["example.com", "www.example.com", "app.example.com", "auth.example.com", "mcp.example.com", "api.example.com", "ops.example.com"];
-const dnsRoles = ["site", "www", "app", "auth", "mcp", "api", "ops"];
-const pointedHere: DnsRecord[] = [{ type: "A", content: "203.0.113.7", proxied: false }];
-
-export const dnsRight: DnsAnswer = {
-  reading: "read",
-  message: "Every host points at this server, DNS only, in Cloudflare's zone example.com.",
-  provider: { account: "prv-01JG7Q3M2C8V4K9X5T6B0N1R2D", provider: "cloudflare", provider_name: "Cloudflare", label: "Cloudflare", sets_records: true },
-  address: { ipv4: "203.0.113.7", ipv6: null },
-  zone: { name: "example.com", status: "active" },
-  hosts: dnsHosts.map((host, index) => ({
-    host,
-    role: dnsRoles[index] ?? "app",
-    state: "right",
-    now: pointedHere,
-    want: pointedHere,
-    plan: [],
-    needs_replace: false,
-    why: null,
-  })),
-  can_change: true,
-};
-
-/** The same, but the app is another server's, through Cloudflare's proxy. */
-export const dnsAppElsewhere: DnsAnswer = {
-  ...dnsRight,
-  message: "1 of 7 hosts need a change in Cloudflare's zone example.com.",
-  hosts: dnsRight.hosts.map((host) =>
-    host.role === "app"
-      ? {
-          ...host,
-          state: "elsewhere",
-          now: [{ type: "A", content: "198.51.100.20", proxied: true }],
-          plan: [
-            {
-              action: "update",
-              record: pointedHere[0]!,
-              was: { type: "A", content: "198.51.100.20", proxied: true },
-              replaces: true,
-            },
-          ],
-          needs_replace: true,
-          why: "Its A record 198.51.100.20 is proxied, so the provider's edge answers in place of this server.",
-        }
-      : host,
+  setup: setup(
+    [
+      ["ownership", "ready"],
+      ["domain", "ready"],
+      ["mail", "ready"],
+      ["google", "ready"],
+      ["github", "ready"],
+      ["search", "unchecked"],
+      ["sign_up", "ready"],
+      ["plans", "ready"],
+      ["staff", "ready"],
+    ],
+    7,
+    7,
   ),
 };
+
+/** The ready service with one of its hosts pointing elsewhere at its DNS provider: the domain's
+ * step is to do again. */
+export const readyElsewhere: ServiceAnswer = {
+  ...readyService,
+  setup: { ...readyService.setup, steps: readyService.setup.steps.map((step) => (step.id === "domain" ? { ...step, state: "to_do" } : step)), done: 6 },
+};
+
 
 /** The plans as the operator saved them: Free for everyone new, Pro with more of each. */
 export const plansSaved: PlansAnswer = {

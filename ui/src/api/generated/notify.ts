@@ -52,6 +52,7 @@ export const notifyPushGet: Endpoint<void, PushAnswer> = {
   path: "/api/v1/notify/push",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_a_person", "not_available", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
+  needs: "account",
   flag: "notify.push",
 };
 /** `POST /api/v1/notify/push/subscribe` */
@@ -61,6 +62,7 @@ export const notifyPushSubscribe: Endpoint<PushSubscribe, PushAnswer> = {
   path: "/api/v1/notify/push/subscribe",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_a_person", "not_available", "invalid_request", "push_not_set_up", "bad_subscription", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
+  needs: "account",
   flag: "notify.push",
 };
 /** `POST /api/v1/notify/push/unsubscribe` */
@@ -70,6 +72,7 @@ export const notifyPushUnsubscribe: Endpoint<PushUnsubscribe, PushAnswer> = {
   path: "/api/v1/notify/push/unsubscribe",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_a_person", "not_available", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
+  needs: "account",
   flag: "notify.push",
 };
 /** `POST /api/v1/notify/push/test` */
@@ -79,5 +82,6 @@ export const notifyPushTest: Endpoint<void, PushTested> = {
   path: "/api/v1/notify/push/test",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_a_person", "not_available", "early_access", "push_not_set_up", "no_board", "no_phone", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a person's notifications are their own browser's, turned on there" },
+  needs: "account",
   flag: "notify.push",
 };

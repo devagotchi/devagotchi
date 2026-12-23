@@ -53,7 +53,7 @@ fn every_domain_has_one_file_with_every_endpoint_typed() {
     let files: Vec<Generated> = generate()
         .unwrap()
         .into_iter()
-        .filter(|file| !file.path.ends_with("gates.ts"))
+        .filter(|file| !file.path.ends_with("gates.ts") && !file.path.ends_with("access.ts"))
         .collect();
     let domains = devagotchi_hub::api::domains();
     assert_eq!(files.len(), domains.len());
@@ -367,4 +367,43 @@ fn a_secret_field_is_never_in_a_tools_input() {
         tools::secrets(&leaked),
         vec!["machine_add: /properties/key is a secret field"]
     );
+}
+
+/// ADR 0027 point 2: every core endpoint carries who may call it, as the access matrix decides,
+/// and the one answer's keys are the engine's: every permission, each flag the UI is given.
+#[test]
+fn every_endpoint_carries_its_decision_and_the_one_answers_keys_are_the_engines() {
+    let files = generate().unwrap();
+    for endpoint in devagotchi_hub::api::endpoints() {
+        let needs = devagotchi_hub::api::needs(endpoint.name).unwrap();
+        let constant = format!("export const {}: Endpoint<", camel(endpoint.name));
+        let file = files
+            .iter()
+            .find(|file| file.text.contains(&constant))
+            .unwrap();
+        let from = file.text.find(&constant).unwrap();
+        let declared = &file.text[from..];
+        let declared = &declared[..=declared.find("\n};\n").unwrap()];
+        assert!(
+            declared.contains(&format!("  needs: \"{needs}\",\n")),
+            "{}: {declared}",
+            endpoint.name
+        );
+    }
+    let access = files
+        .iter()
+        .find(|file| file.path.ends_with("access.ts"))
+        .unwrap();
+    for permission in devagotchi_hub::api::permissions() {
+        assert!(
+            access.text.contains(&format!("\"{permission}\"")),
+            "{permission}"
+        );
+    }
+    for (key, kind) in devagotchi_hub::api::ui_flags() {
+        assert!(
+            access.text.contains(&format!("  \"{key}\": \"{kind}\",\n")),
+            "{key}"
+        );
+    }
 }

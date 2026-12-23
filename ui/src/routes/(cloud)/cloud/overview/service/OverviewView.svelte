@@ -12,7 +12,6 @@
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
-  import { setupProgress, setupSteps } from "../../setup.ts";
   import { isPage, type OverviewState } from "../../state.ts";
   import Health from "./Health.svelte";
   import Builtin from "./Builtin.svelte";
@@ -20,8 +19,6 @@
 
   interface Props {
     view: OverviewState;
-    /** Whether this edition has Billing, for the setup's payments step. */
-    billing?: boolean;
     /** The section's pages, as tabs. */
     nav?: PageNav;
     /** Reads usage over another range of days. */
@@ -36,7 +33,7 @@
     now?: number;
   }
 
-  let { view, billing = false, nav, onrange, onretry, onnext, builtin, now = Math.floor(Date.now() / 1000) }: Props = $props();
+  let { view, nav, onrange, onretry, onnext, builtin, now = Math.floor(Date.now() / 1000) }: Props = $props();
 
   const t = content.overview;
   const shown = $derived(view.kind === "shown" ? view : undefined);
@@ -55,8 +52,8 @@
       count: customers.filter((row) => (row.plan ?? defaultPlan) === plan.id).length,
     })),
   );
-  // How far setup is: the Setup page lists the steps.
-  const setup = $derived(shown?.service ? setupProgress(setupSteps(shown.service, shown.dns, billing)) : undefined);
+  // How far setup is, as the engine counts it: the Setup page lists the steps.
+  const setup = $derived(shown?.service?.setup);
   const top = $derived([...(usage?.tenants ?? [])].sort((a, b) => b.totals.calls - a.totals.calls).slice(0, 5));
 
   // The range shown, and the one picked: a new pick reads usage over it.

@@ -35,6 +35,7 @@ pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;
 pub mod signup;
+pub mod stepup;
 pub mod tenants;
 
 use aws_lc_rs::hmac;

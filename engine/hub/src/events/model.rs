@@ -30,10 +30,14 @@ pub enum Kind {
     AiEnded,
     /// The person installed the phone app.
     PhoneInstalled,
+    /// What the person may do, what is on for them or what their plan includes changed (a role
+    /// given, taken or changed, their plan, a flag's rule): the UI reads the one answer again
+    /// (`identity_session_get`, ADR 0027 point 2). Its `why`: `role`, `plan` or `flag`.
+    AccessChanged,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 8] = [
+    pub const ALL: [Kind; 9] = [
         Kind::MachineResponded,
         Kind::MachineOnline,
         Kind::MachineOffline,
@@ -42,6 +46,7 @@ impl Kind {
         Kind::AiConnected,
         Kind::AiEnded,
         Kind::PhoneInstalled,
+        Kind::AccessChanged,
     ];
 
     /// Its name in the stream and on the wire.
@@ -55,6 +60,7 @@ impl Kind {
             Kind::AiConnected => "ai.connected",
             Kind::AiEnded => "ai.ended",
             Kind::PhoneInstalled => "phone.installed",
+            Kind::AccessChanged => "access.changed",
         }
     }
 
@@ -77,6 +83,11 @@ impl Kind {
             Kind::AiConnected => format!("{actor} connected"),
             Kind::AiEnded => format!("{actor}'s connection ended"),
             Kind::PhoneInstalled => "Your phone app is installed".to_string(),
+            Kind::AccessChanged => match facts.get("why").and_then(Value::as_str) {
+                Some("role") => "Your role here changed".to_string(),
+                Some("plan") => "Your plan changed".to_string(),
+                _ => "What is on for you here changed".to_string(),
+            },
         };
         said.chars().take(WORDS_MAX).collect()
     }

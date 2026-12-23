@@ -14,6 +14,7 @@ const fixing: Endpoint<{ hosts: string[] }, { changed: number }> = {
   path: "/api/v1/things/fix",
   refusals: ["thing_failed"],
   ai: { kind: "person_only", why: "a test endpoint" },
+  needs: "account",
 };
 
 /** An event stream that arrives in `pieces`, each read on its own, as a slow network gives it. */

@@ -61,4 +61,5 @@ export const eventsList: Endpoint<EventsListQuery, EventsListAnswer> = {
   path: "/api/v1/activity",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "sessions-and-events.md E4: the plugin reads the stream through events_since" },
+  needs: "account",
 };

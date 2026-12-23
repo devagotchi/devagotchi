@@ -1,13 +1,14 @@
-<!-- The app's pages: the navigation built from the domains' meta.ts (ui.md U3) with who is signed in (a side menu on a computer; on a phone a tab bar at the foot, the Go-to sheet and swipes between the tabs, which move this page), each page with its domain's tabs in its own header (page-nav.ts), the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
+<!-- The app's pages: the navigation built from the domains' meta.ts (ui.md U3) with the one answer (ADR 0027 point 2: who is signed in, what they may do, what is on for them; a domain or a page whose needs it does not allow is neither in the navigation nor shown) (a side menu on a computer; on a phone a tab bar at the foot, the Go-to sheet and swipes between the tabs, which move this page), each page with its domain's tabs in its own header (page-nav.ts), the page's own errors kept in the browser's buffer, and while the person has dev stats on, the dev stats drawer at their foot (D4). -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import { call } from "../../api/call.ts";
   import { remember } from "../../api/buffer.ts";
-  import { identitySessionGet, type SessionAnswer } from "../../api/generated/identity.ts";
+  import Notice from "#coldlight/primitives/Notice/Notice.svelte";
+  import { access } from "../access.svelte.ts";
   import AppNav from "./AppNav.svelte";
   import type { DomainMeta } from "./domain.ts";
-  import { WELCOME, domainsOf, gated, navOf, shownTo } from "./shell.ts";
+  import { WELCOME, domainsOf, gated, nav, navOf, opensIn, shownTo } from "./shell.ts";
   import { givePageNav } from "../page-nav.ts";
   import type { CallSummary, DevStats } from "../../api/generated/ops.ts";
   import { opsDevStatsGet, opsTokensGet } from "../../api/generated/ops.ts";
@@ -15,27 +16,28 @@
 
   let { children } = $props();
   let drawer = $state<{ stats: DevStats; calls: CallSummary[] } | undefined>();
-  let session = $state<SessionAnswer | undefined>();
+  const answer = access();
+  const session = $derived(answer?.answer);
   /** The page, which a swipe on a phone moves to the next or previous tab. */
   let area = $state<HTMLElement | undefined>();
 
   const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
   // Each page's header shows its domain's tabs: only the domains this person may see give any.
-  givePageNav(() => navOf(shownTo(domains, session), page.url.pathname.replace(/\/$/, "")));
+  const path = $derived(page.url.pathname.replace(/\/$/, ""));
+  givePageNav(() => navOf(shownTo(domains, session), path));
+  // A page whose needs the answer does not allow is not shown (its domain is not in the menu).
+  const opens = $derived(session === undefined || opensIn(domains, path, session));
+
+  // The profile gate (ADR 0020): an account that lacks what every account says finishes it first.
+  $effect(() => {
+    if (session && gated(session, window.location.pathname)) window.location.assign(WELCOME);
+  });
 
   onMount(() => {
     const failed = (event: ErrorEvent) => remember({ kind: "error", message: event.message });
     const rejected = (event: PromiseRejectionEvent) => remember({ kind: "rejection", message: String(event.reason) });
     window.addEventListener("error", failed);
     window.addEventListener("unhandledrejection", rejected);
-    // Who is signed in, and so which domains the navigation shows (the staff's only to them).
-    call(identitySessionGet, undefined)
-      .then((answer) => {
-        session = answer;
-        // The profile gate (ADR 0020): an account that lacks what every account says finishes it first.
-        if (gated(answer, window.location.pathname)) window.location.assign(WELCOME);
-      })
-      .catch(() => {});
     // The drawer is extra: a person signed out, or a hub without browser sign-in, has none,
     // and the refusal is already in the buffer `call` keeps.
     call(opsDevStatsGet, undefined)
@@ -53,7 +55,11 @@
 <div class="app" data-backdrop="wash">
   <AppNav {domains} {session} path={page.url.pathname} page={area} />
   <main class="page" bind:this={area}>
-    {@render children()}
+    {#if opens}
+      {@render children()}
+    {:else}
+      <div class="closed"><Notice title={nav.closed.title}>{nav.closed.body}</Notice></div>
+    {/if}
   </main>
 </div>
 {#if drawer}<DevStatsDrawer stats={drawer.stats} calls={drawer.calls} />{/if}
@@ -69,6 +75,10 @@
   .page {
     flex: 999 1 60ch;
     min-inline-size: 0;
+  }
+
+  .closed {
+    padding: var(--cl-space-m) var(--cl-space-s);
   }
 
   /* On a phone (shell.ts PHONE) the tab bar is fixed at the screen's foot: the page's foot stays

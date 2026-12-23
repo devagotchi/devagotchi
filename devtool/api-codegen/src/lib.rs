@@ -7,7 +7,8 @@
 //! Its tests also hold each such endpoint to the tool the hub serves (`tools.rs`). Beside the
 //! domains' files, `gates.ts`: the gates' refusal codes as the contracts declare them
 //! (`devagotchi_contracts::GateRefusal`, ADR 0027), so a page tells a gate's refusal from a
-//! failure without a literal of its own.
+//! failure without a literal of its own; and `access.ts`: the one answer's keys (the permissions,
+//! who may call an endpoint, the flags the UI is given, the entitlement keys; ADR 0027 point 2).
 
 mod ai;
 mod domains;
@@ -95,6 +96,12 @@ fn endpoint(endpoint: &Endpoint, types: &str, schemas: &Schemas) -> Result<Strin
         .collect::<Vec<_>>()
         .join(", ");
     let camel = camel(endpoint.name);
+    // Who may call it, as the access matrix decides (`authz::matrix`): a page's declared
+    // permission is held to it (`ui/src/routes/pages.test.ts`). Every core endpoint has one
+    // (`generate` refuses one without); an edition's own endpoints are its matrix's.
+    let needs = devagotchi_hub::api::needs(endpoint.name)
+        .map(|needs| format!("  needs: \"{needs}\",\n"))
+        .unwrap_or_default();
     // The gates after its permission, when it is behind one (ADR 0027 point 1).
     let gates: String = [
         ("flag", endpoint.flag()),
@@ -104,7 +111,7 @@ fn endpoint(endpoint: &Endpoint, types: &str, schemas: &Schemas) -> Result<Strin
     .filter_map(|(field, key)| key.map(|key| format!("  {field}: \"{key}\",\n")))
     .collect();
     let mut text = format!(
-        "/** `{method} {path}` */\nexport const {camel}: Endpoint<{input}, {output}> = {{\n  name: \"{name}\",\n  method: \"{method}\",\n  path: \"{path}\",\n  refusals: [{refusals}],\n  ai: {ai},\n{gates}}};\n",
+        "/** `{method} {path}` */\nexport const {camel}: Endpoint<{input}, {output}> = {{\n  name: \"{name}\",\n  method: \"{method}\",\n  path: \"{path}\",\n  refusals: [{refusals}],\n  ai: {ai},\n{needs}{gates}}};\n",
         method = endpoint.method.as_str(),
         path = endpoint.path,
         output = endpoint.output,
@@ -119,10 +126,26 @@ fn endpoint(endpoint: &Endpoint, types: &str, schemas: &Schemas) -> Result<Strin
 
 /// Every file this generator writes, as it should read now.
 pub fn generate() -> Result<Vec<Generated>, String> {
-    let mut files = vec![Generated {
-        path: PathBuf::from(format!("{OUT_DIR}/gates.ts")),
-        text: gates(HEADER),
-    }];
+    // No core endpoint ships without a decision of who may call it.
+    let undecided: Vec<&str> = devagotchi_hub::api::endpoints()
+        .filter(|endpoint| devagotchi_hub::api::needs(endpoint.name).is_none())
+        .map(|endpoint| endpoint.name)
+        .collect();
+    if !undecided.is_empty() {
+        return Err(format!(
+            "the access matrix (engine/hub/src/authz/matrix/model.rs) has no decision for {undecided:?}"
+        ));
+    }
+    let mut files = vec![
+        Generated {
+            path: PathBuf::from(format!("{OUT_DIR}/gates.ts")),
+            text: gates(HEADER),
+        },
+        Generated {
+            path: PathBuf::from(format!("{OUT_DIR}/access.ts")),
+            text: access(HEADER),
+        },
+    ];
     for (domain, endpoints) in devagotchi_hub::api::domains() {
         let registry = domains::registry(domain)?;
         files.push(Generated {
@@ -157,6 +180,41 @@ permission's, and a page shows it as a plain state, not as a failure.\n\n"
         names.join(", ")
     ));
     text
+}
+
+/// What the one answer's keys are (ADR 0027 point 2), as the engine declares them: every
+/// permission (the `Permission` type itself is identity's, from the one answer's field), who may
+/// call an endpoint (`Needs`, the access matrix's words), each flag the UI is given with its kind,
+/// and the entitlement keys (none until the entitlements domain, 0027-e). A page's `meta.ts`
+/// names these, never a literal of its own.
+pub fn access(header: &str) -> String {
+    let quoted = |items: Vec<String>| items.join(", ");
+    let permissions = quoted(
+        devagotchi_hub::api::permissions()
+            .map(|permission| format!("\"{permission}\""))
+            .collect(),
+    );
+    let flags: String = devagotchi_hub::api::ui_flags()
+        .into_iter()
+        .map(|(key, kind)| format!("  \"{key}\": \"{kind}\",\n"))
+        .collect();
+    format!(
+        "{header}\n\n// The one answer's keys (ADR 0027 point 2), as the engine declares them: a page's meta.ts \
+names these, and the shell shows it by what identity_session_get answers for them.\n\n\
+import type {{ Permission }} from \"./identity.ts\";\n\n\
+/** Every permission the engine checks, in the roles screen's order (`authz::model::Permission`). */\n\
+export const PERMISSIONS: readonly Permission[] = [{permissions}];\n\n\
+/** Who may call an endpoint, as the access matrix decides (`authz::matrix`): anyone, any signed-in \
+account on its own things, an app's API key alone, or staff holding the permission. */\n\
+export type Needs = \"anyone\" | \"account\" | \"key\" | Permission;\n\n\
+/** Each flag the one answer gives the UI, by key, with its kind: a release flag hides unfinished \
+work, an ops flag is a switch the service keeps (`crate::flags`). */\n\
+export const FLAGS = {{\n{flags}}} as const;\n\n\
+/** A flag the UI is given. */\nexport type FlagKey = keyof typeof FLAGS;\n\n\
+/** The entitlement keys the one answer gives (none until the entitlements domain, ADR 0027's 0027-e). */\n\
+export const ENTITLEMENTS = [] as const;\n\n\
+/** An entitlement the UI is given. */\nexport type EntitlementKey = (typeof ENTITLEMENTS)[number];\n"
+    )
 }
 
 /// One domain's client file: `header`, the import of `call.ts`, the TypeScript of the types

@@ -226,6 +226,10 @@ pub struct HubConfig {
     /// code declares at parse, the rules staff set once the hub opens them on its store (`serve`).
     #[serde(skip)]
     flags: Arc<crate::flags::service::Flags>,
+    /// The account streams' live hints (`crate::events::live`), shared by every holder of this
+    /// config: listened for once the hub opens its store (`serve`).
+    #[serde(skip)]
+    live_events: Arc<crate::events::live::service::Live>,
 }
 
 impl HubConfig {
@@ -343,6 +347,11 @@ impl HubConfig {
     /// The hub's flags (`crate::flags`): the one evaluator every part asks.
     pub fn flags(&self) -> &Arc<crate::flags::service::Flags> {
         &self.flags
+    }
+
+    /// The account streams' live hints (`crate::events::live`).
+    pub fn live_events(&self) -> &Arc<crate::events::live::service::Live> {
+        &self.live_events
     }
 
     /// The `/admin` settings in force now (`config/live.rs`).

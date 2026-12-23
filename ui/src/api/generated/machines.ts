@@ -127,6 +127,7 @@ export const machinesAdd: Endpoint<MachineAdd, MachineAdded> = {
   path: "/api/v1/machines/add",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "invalid_name", "name_taken", "machine_limit", "plan_limit", "early_access", "issuer_unavailable"],
   ai: { kind: "tool", tool: "machine_add", scope: "machines.manage", effect: "write", anchor: "machines.add.submit" },
+  needs: "account",
 };
 /** Who fills each field of `machinesAdd`'s input: the hub (`known`), the AI (`ai`), the person when asked (`ask`), or the person only, on the hub's own page (`secret`). */
 export const machinesAddFields = { name: "ai" } as const satisfies Record<keyof MachineAdd, FieldClass>;
@@ -137,6 +138,7 @@ export const machinesList: Endpoint<void, MachinesAnswer> = {
   path: "/api/v1/machines",
   refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "tool", tool: "machines", scope: "machines.read", effect: "read", anchor: "machines.home.list" },
+  needs: "account",
 };
 /** `GET /api/v1/machines/{name}/ready` */
 export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
@@ -145,6 +147,7 @@ export const machinesReadyGet: Endpoint<MachineReadyQuery, MachineReady> = {
   path: "/api/v1/machines/{name}/ready",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may ask where a new machine is; no tool reads its readiness yet" },
+  needs: "account",
 };
 /** `GET /api/v1/machines/waiting` */
 export const machinesWaitingGet: Endpoint<void, MachinesWaiting> = {
@@ -153,6 +156,7 @@ export const machinesWaitingGet: Endpoint<void, MachinesWaiting> = {
   path: "/api/v1/machines/waiting",
   refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a machine joins a person's account only when that person approves the code it shows" },
+  needs: "account",
 };
 /** `POST /api/v1/machines/approve` */
 export const machinesApprove: Endpoint<MachineApprove, MachinesWaiting> = {
@@ -161,4 +165,5 @@ export const machinesApprove: Endpoint<MachineApprove, MachinesWaiting> = {
   path: "/api/v1/machines/approve",
   refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "wrong_code", "not_yours"],
   ai: { kind: "person_only", why: "a machine joins a person's account only when that person approves the code it shows" },
+  needs: "account",
 };

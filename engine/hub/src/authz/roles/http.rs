@@ -13,14 +13,14 @@ use axum::{
 };
 use devagotchi_contracts::{Endpoint, HttpMethod};
 
+use super::model::{
+    AreaView, PermissionView, RoleDelete, RoleEdit, RoleMake, RoleView, RolesAnswer,
+};
 use crate::AppState;
 use crate::authz::http::{
     ROLES_PATH, allowed, answer, can, changing, endpoint, holds, names, refused,
 };
-use crate::authz::model::{
-    Area, AreaView, Permission, PermissionView, RoleDelete, RoleEdit, RoleMake, RoleView,
-    RolesAnswer,
-};
+use crate::authz::model::{Area, Permission};
 use crate::identity::Subject;
 
 /// `authz_roles_get`: every role and its permissions, and the permissions by area. `staff:read`.

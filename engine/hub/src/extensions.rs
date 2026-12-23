@@ -11,6 +11,7 @@
 //! | Tenant lifecycle | create a tenant on first connect | provisioning, suspend, delete |
 //! | In-process events | record nothing | billing usage, chat |
 //! | Extra routes | none | its own pages, beside the hub's, asking the hub through [`HubHandle`] |
+//! | Payments | none | its billing ([`Extensions::with_billing`]), which Cloud Admin is told of |
 //!
 //! Board and account events already leave through signal sinks and, when configured,
 //! ClickHouse. Those stay. `EventHook` is an in-process listener for the same process,
@@ -266,6 +267,9 @@ pub struct Extensions {
     /// The edition's own tables (billing's, `billing_*`), made at start after the hub's, each
     /// migrator with its own history table.
     pub migrations: Vec<&'static crate::store::Migrator>,
+    /// Whether the edition takes payments (its billing): what the engine tells Cloud Admin
+    /// (`tenancy_service_get`'s `billing`), so no page guesses it from the build.
+    pub billing: bool,
 }
 
 impl std::fmt::Debug for Extensions {
@@ -289,7 +293,14 @@ impl Extensions {
             events: Arc::new(CoreEvents),
             routes: Arc::new(CoreRoutes),
             migrations: Vec::new(),
+            billing: false,
         }
+    }
+
+    /// The edition takes payments: Cloud Admin shows its payments page and the setup's step.
+    pub fn with_billing(mut self) -> Self {
+        self.billing = true;
+        self
     }
 
     /// The edition's own tables: `migrations` runs at start, after the hub's and AgenticFF's.

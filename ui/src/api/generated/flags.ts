@@ -133,6 +133,7 @@ export const flagsList: Endpoint<void, FlagsAnswer> = {
   path: "/api/v1/flags",
   refusals: ["not_found", "not_from_this_hub"],
   ai: { kind: "later", why: "platform-foundations.md F3: an AI reads the flags with Settings › Flags" },
+  needs: "service:read",
 };
 /** `POST /api/v1/flags/set` */
 export const flagsSet: Endpoint<FlagSet, FlagChanged> = {
@@ -141,4 +142,5 @@ export const flagsSet: Endpoint<FlagSet, FlagChanged> = {
   path: "/api/v1/flags/set",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_flag", "invalid_rules", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a switch of the service is turned by a person who runs it, on its pages" },
+  needs: "settings:manage",
 };

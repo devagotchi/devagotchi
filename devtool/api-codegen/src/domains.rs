@@ -39,7 +39,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
             use devagotchi_hub::api::models::identity;
             Ok(Registry::default()
                 .register::<identity::AuthorizeQuery>()
-                .register::<identity::SessionAnswer>()
+                // The one answer's types live with it (`identity::answer`).
+                .register::<devagotchi_hub::api::models::identity_answer::SessionAnswer>()
                 .register::<identity::ConsentAnswer>()
                 .register::<identity::MoveGuestPreview>()
                 .register::<identity::MoveGuestConfirm>()
@@ -191,10 +192,10 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
         "authz" => {
             use devagotchi_hub::api::models::authz;
             Ok(Registry::default()
-                .register::<authz::RolesAnswer>()
-                .register::<authz::RoleMake>()
-                .register::<authz::RoleEdit>()
-                .register::<authz::RoleDelete>()
+                .register::<devagotchi_hub::api::models::authz_roles::RolesAnswer>()
+                .register::<devagotchi_hub::api::models::authz_roles::RoleMake>()
+                .register::<devagotchi_hub::api::models::authz_roles::RoleEdit>()
+                .register::<devagotchi_hub::api::models::authz_roles::RoleDelete>()
                 .register::<authz::StaffAnswer>()
                 .register::<authz::GrantIn>()
                 .register::<authz::RevokeIn>())

@@ -1,6 +1,6 @@
 //! `ops_installs_get`: Cloud Admin › Installation › Installs, for staff with `service:read`
 //! through the one gate (`crate::authz::http::allowed`), as the access matrix says
-//! (`authz/tests/matrix.rs`).
+//! (`authz/matrix/model.rs`).
 
 use axum::{
     extract::{Query, State, rejection::QueryRejection},

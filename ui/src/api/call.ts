@@ -4,6 +4,7 @@
 // remembered in the browser's own buffer (`buffer.ts`) with its status and time.
 
 import { remember } from "./buffer.ts";
+import type { EntitlementKey, FlagKey, Needs } from "./generated/access.ts";
 
 /**
  * Who fills a field of an action's input: the hub (`known`), the AI (`ai`), the person when
@@ -33,10 +34,13 @@ export interface Endpoint<Input, Output> {
   refusals: readonly string[];
   /** How an AI may call it. */
   ai: Ai;
+  /** Who may call it, as the engine's access matrix decides (`generated/access.ts`); every core
+   * endpoint says it, an edition's own endpoint as its own matrix does. */
+  needs?: Needs;
   /** The feature flag it is behind (`<domain>.<name>`): off, it answers a gate's refusal (`gates.ts`). */
-  flag?: string;
+  flag?: FlagKey;
   /** What a plan must include for it: not included or all used, a gate's refusal. */
-  entitlement?: string;
+  entitlement?: EntitlementKey;
   /** Carries the types only; there is never a value here. */
   readonly __types?: { input: Input; output: Output };
 }

@@ -1,4 +1,4 @@
-<!-- SetupView: Overview's Setup page, the service from its claim to customers starting for free, in order, as a checklist read from the engine (tenancy_service_get, and dns_get for the domain; the steps are setup.ts's): claimed, the domain (ready when the service has its own hosts and every one of them is right at its DNS provider; its names are added on the Domains page, ADR 0011), email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition has Billing), staff. Each step says whether it is ready, and a step still to do says what it is for; its button opens a guide (the exact steps, and the address or command to copy) or the page where it is done. -->
+<!-- SetupView: Overview's Setup page, the service from its claim to customers starting for free, in order, as a checklist the engine reads (tenancy_service_get's `setup`: which steps, each one's state and how far it has come; setup.ts says only where each button goes): claimed, the domain (ready when the service has its own hosts and every one of them is right at its DNS provider; its names are added on the Domains page, ADR 0011), email, Google and GitHub sign-in, search engines, who gets in, plans and prices, payments (where the edition takes them), staff. Each step says whether it is ready, and a step still to do says what it is for; its button opens a guide (the exact steps, and the address or command to copy) or the page where it is done. -->
 <script lang="ts">
   import Badge from "#coldlight/primitives/Badge/Badge.svelte";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -9,13 +9,12 @@
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { content } from "../../content.ts";
-  import { setupProgress, setupSteps, type SetupGuide, type SetupStep } from "../../setup.ts";
+  import type { SetupStep } from "../../../../../api/generated/tenancy.ts";
+  import { setupGo, type SetupGuide } from "../../setup.ts";
   import { isPage, type SetupState } from "../../state.ts";
 
   interface Props {
     view: SetupState;
-    /** Whether this edition has Billing, for the payments step. */
-    billing?: boolean;
     /** The section's pages, as tabs. */
     nav?: PageNav;
     /** Goes to one of the hub's pages. */
@@ -24,7 +23,7 @@
     onretry?: () => void;
   }
 
-  let { view, billing = false, nav, onnext, onretry }: Props = $props();
+  let { view, nav, onnext, onretry }: Props = $props();
 
   const t = content.setup;
   const service = $derived(view.kind === "shown" ? view.service : undefined);
@@ -34,15 +33,18 @@
   let mailOpen = $state(false);
   let searchOpen = $state(false);
 
-  const steps = $derived(view.kind === "shown" ? setupSteps(view.service, view.dns, billing) : []);
-  const progress = $derived(setupProgress(steps));
+  const steps = $derived(service?.setup.steps ?? []);
+  const progress = $derived(service?.setup ?? { done: 0, of: 0 });
   const guides: Record<SetupGuide, () => void> = {
     mail: () => (mailOpen = true),
     google: () => (googleOpen = true),
     github: () => (githubOpen = true),
     search: () => (searchOpen = true),
   };
-  const open = (step: SetupStep) => ("page" in step.go ? onnext?.(step.go.page) : guides[step.go.guide]());
+  const open = (step: SetupStep) => {
+    const go = setupGo[step.id];
+    return "page" in go ? onnext?.(go.page) : guides[go.guide]();
+  };
   const copy = { copyLabel: t.copy, copiedLabel: t.copied, copyFailedLabel: t.copyFailed };
 </script>
 
@@ -74,20 +76,20 @@
     <Meter label={t.title} value={progress.done} max={Math.max(1, progress.of)} valueText={t.progress(progress.done, progress.of)} />
     <ol class="steps">
       {#each steps as step (step.id)}
-        <li class="step" class:ready={step.ready === true} data-step={step.id}>
+        <li class="step" class:ready={step.state === "ready"} data-step={step.id}>
           <div class="words">
             <strong>{t.items[step.id].title}</strong>
-            {#if step.ready !== true}<span class="small">{t.items[step.id].body}</span>{/if}
+            {#if step.state !== "ready"}<span class="small">{t.items[step.id].body}</span>{/if}
           </div>
-          {#if step.ready === true}
+          {#if step.state === "ready"}
             <Badge tone="success">{t.ready}</Badge>
           {:else if step.optional}
             <Badge tone="neutral">{t.optional}</Badge>
-          {:else if step.ready === false}
+          {:else if step.state === "to_do"}
             <Badge tone="warning">{t.todo}</Badge>
           {/if}
-          {#if service.can_change || step.ready !== true}
-            <Button tone={step.ready === false ? "accent" : "neutral"} emphasis={step.ready === false ? "solid" : "outline"} onclick={() => open(step)}
+          {#if service.can_change || step.state !== "ready"}
+            <Button tone={step.state === "to_do" ? "accent" : "neutral"} emphasis={step.state === "to_do" ? "solid" : "outline"} onclick={() => open(step)}
               >{t.items[step.id].action}</Button
             >
           {/if}

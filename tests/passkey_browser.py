@@ -9,6 +9,10 @@ what the Rust tests cannot: that the hub's own script (`/assets/passkey.js`) and
 WebAuthn API agree, and that the ways back in ADR 0020 keeps work from the server.
 
 1. The claim: the master account is signed in, and Home offers a passkey (none signs it in yet).
+   Home's offer leads to the account page's Passkeys, where the session that just signed in adds
+   one (ADR 0020 point 6, the step-up: a credential proved in the last few minutes; registration
+   excludes the account's passkeys); the page lists it, Home stops offering one, and the account
+   page removes it again (its password still signs it in).
 2. The server's one-time link for the master account (`devagotchi hub owner`, `/owner#…`) makes
    its passkey and signs in; the token leaves the address bar; the account page says who is
    signed in and that they own the hub.
@@ -17,7 +21,8 @@ WebAuthn API agree, and that the ways back in ADR 0020 keeps work from the serve
 5. `hub owner --replace` works on the device that already holds the master account's passkey.
 6. A replacement link sets a local password instead (`/owner/password`), and the username signs
    in with it.
-7. The built-in account (username admin) signs in with the password chosen on the claim page;
+7. The built-in account (username admin) signs in with the password chosen on the claim page, and
+   its account page says it has no passkeys;
    `devagotchi hub builtin-password --password-stdin` on the server sets a new one (its only
    reset): the session it had ends, the old password is refused, and the new one signs in.
 
@@ -120,6 +125,28 @@ def main() -> int:
             until(lambda: "Add a passkey" in page.inner_text("main"), "Home offers a passkey")
             print("PASS the claim: the master account is signed in, and Home offers a passkey")
 
+            # 1b. Home's offer leads to the account page, where this fresh session adds a passkey;
+            # it is listed, Home stops offering one, and the page removes it again.
+            page.get_by_role("link", name="Add a passkey").click()
+            page.wait_for_url(f"{url}/account#passkeys")
+            assert page.locator("#passkeys").count() == 1, page.inner_text("main")
+            assert "No passkey yet" in page.inner_text("main"), page.inner_text("main")
+            page.click("#passkey-add")
+            page.wait_for_url(f"{url}/account?passkeys=added", timeout=15_000)
+            text = page.inner_text("main")
+            assert "Your passkey is added" in text, text
+            assert page.locator("table.passkeys tbody tr").count() == 1, text
+            page.goto(f"{url}/home")
+            until(lambda: "Reading your hub" not in page.inner_text("main")
+                  and f"Welcome back, {MASTER['first']}" in page.inner_text("main"), "Home is read")
+            assert "nobody can phish it" not in page.inner_text("main"), "Home still offers a passkey"
+            page.goto(f"{url}/account#passkeys")
+            page.click("table.passkeys button[type='submit']")
+            page.wait_for_url(f"{url}/account?passkeys=removed#passkeys", timeout=15_000)
+            text = page.inner_text("main")
+            assert "The passkey is removed" in text and "No passkey yet" in text, text
+            print("PASS the account page adds a passkey from a fresh sign-in, lists it, and removes it")
+
             # 2. The server's link for the master account makes its passkey and signs in.
             owner_link = host("owner")
             assert owner_link.startswith(f"{url}/owner#dgl_"), owner_link
@@ -199,6 +226,8 @@ def main() -> int:
             builtin.wait_for_url(f"{url}/account", timeout=15_000)
             was = session(builtin, url)
             assert was["signed_in"] and was["builtin"], was
+            assert "built-in account signs in with its password alone" in builtin.inner_text("main")
+            assert builtin.locator("#passkey-add").count() == 0, "no passkey for the built-in account"
             said = host("builtin-password", "--password-stdin", given="the spare key kept apart\n")
             assert "sessions ended" in said, said
             builtin.goto(f"{url}/account")

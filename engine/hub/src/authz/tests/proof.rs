@@ -22,7 +22,8 @@ use devagotchi_contracts::{Endpoint, GateRefusal, HttpMethod};
 use reqwest::header;
 use serde_json::{Value, json};
 
-use super::matrix::{Caller, TABLE, markdown};
+use super::matrix::{Caller, markdown};
+use crate::authz::matrix::model::{Row, TABLE, Who};
 use crate::authz::model::{BUILTIN, Permission};
 use crate::authz::service::Authz;
 use crate::identity::accounts::Accounts;
@@ -46,7 +47,7 @@ fn every_endpoint_has_a_decision_and_every_decision_an_endpoint() {
     let missing: Vec<&&str> = served.difference(&declared).collect();
     assert!(
         missing.is_empty(),
-        "decide who may call these in engine/hub/src/authz/tests/matrix.rs: {missing:?}"
+        "decide who may call these in engine/hub/src/authz/matrix/model.rs: {missing:?}"
     );
     let gone: Vec<&&str> = declared.difference(&served).collect();
     assert!(
@@ -197,7 +198,7 @@ async fn the_hub_answers_every_endpoint_as_the_matrix_says_for_every_caller() {
     // What ends the caller's other sessions (the panel's among them) is called last, so every
     // other endpoint sees the caller as signed in.
     const ENDS_SESSIONS: &[&str] = &["identity_sessions_end_others", "identity_session_end"];
-    let mut rows: Vec<&super::matrix::Row> = TABLE.iter().collect();
+    let mut rows: Vec<&Row> = TABLE.iter().collect();
     rows.sort_by_key(|row| ENDS_SESSIONS.contains(&row.endpoint));
     let mut wrong = Vec::new();
     let mut calls = 0;
@@ -234,7 +235,7 @@ async fn with_its_flag_off_a_flagged_endpoint_refuses_whoever_may_call_it_and_on
         return;
     };
     let cookies = callers(&hub).await;
-    let flagged: Vec<&super::matrix::Row> = TABLE.iter().filter(|row| row.flag.is_some()).collect();
+    let flagged: Vec<&Row> = TABLE.iter().filter(|row| row.flag.is_some()).collect();
     assert!(!flagged.is_empty(), "no endpoint is behind a flag");
     let keys: BTreeSet<&str> = flagged.iter().filter_map(|row| row.flag).collect();
     let off = [crate::flags::model::Rule {
@@ -356,7 +357,7 @@ async fn postgres_answers_as_the_matrix_for_every_caller_and_permission() {
         // Each endpoint a permission opens: exactly the callers the matrix lets in hold it
         // where the data is.
         for row in TABLE {
-            if let super::matrix::Who::Staff(permission) = row.who {
+            if let Who::Staff(permission) = row.who {
                 for (caller, account) in &held {
                     assert_eq!(
                         authz.can_in_postgres(account, permission).await.unwrap(),

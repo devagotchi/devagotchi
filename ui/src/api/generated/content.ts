@@ -243,6 +243,7 @@ export const contentList: Endpoint<void, ContentAnswer> = {
   path: "/api/v1/content",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:read",
 };
 /** `POST /api/v1/content/save` */
 export const contentSave: Endpoint<ContentSave, ContentChanged> = {
@@ -251,6 +252,7 @@ export const contentSave: Endpoint<ContentSave, ContentChanged> = {
   path: "/api/v1/content/save",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:manage",
 };
 /** `POST /api/v1/content/publish` */
 export const contentPublish: Endpoint<ContentPublish, ContentChanged> = {
@@ -259,6 +261,7 @@ export const contentPublish: Endpoint<ContentPublish, ContentChanged> = {
   path: "/api/v1/content/publish",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:manage",
 };
 /** `POST /api/v1/content/unpublish` */
 export const contentUnpublish: Endpoint<ContentRef, ContentChanged> = {
@@ -267,6 +270,7 @@ export const contentUnpublish: Endpoint<ContentRef, ContentChanged> = {
   path: "/api/v1/content/unpublish",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:manage",
 };
 /** `POST /api/v1/content/delete` */
 export const contentDelete: Endpoint<ContentRef, ContentChanged> = {
@@ -275,6 +279,7 @@ export const contentDelete: Endpoint<ContentRef, ContentChanged> = {
   path: "/api/v1/content/delete",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:manage",
 };
 /** `POST /api/v1/content/restore` */
 export const contentRestore: Endpoint<ContentRef, ContentChanged> = {
@@ -283,6 +288,7 @@ export const contentRestore: Endpoint<ContentRef, ContentChanged> = {
   path: "/api/v1/content/restore",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:manage",
 };
 /** `POST /api/v1/content/preview` */
 export const contentPreview: Endpoint<ContentDraft, ContentPreview> = {
@@ -291,6 +297,7 @@ export const contentPreview: Endpoint<ContentDraft, ContentPreview> = {
   path: "/api/v1/content/preview",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:read",
 };
 /** `GET /api/v1/content/video-props` */
 export const contentVideoProps: Endpoint<ContentRef, VideoProps> = {
@@ -299,4 +306,5 @@ export const contentVideoProps: Endpoint<ContentRef, VideoProps> = {
   path: "/api/v1/content/video-props",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_item", "invalid_time", "slug_taken", "item_not_found", "no_site_file", "nothing_to_restore", "not_stored", "content_damaged", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 99: the content tools (an AI drafting, scheduling and publishing for the operator) come after Cloud Admin's screens" },
+  needs: "content:read",
 };

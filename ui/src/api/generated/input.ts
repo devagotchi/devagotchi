@@ -148,6 +148,7 @@ export const inputGet: Endpoint<InputQuery, InputRequest> = {
   path: "/api/v1/input/{id}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "input_not_yours", "input_expired", "input_answered", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a secret: the page where the person answers what an AI asked, signed in as the account it asked for; the AI hands over its link and never reads it" },
+  needs: "account",
 };
 /** `POST /api/v1/input/submit` */
 export const inputSubmit: Endpoint<InputSubmit, InputAnswered> = {
@@ -156,6 +157,7 @@ export const inputSubmit: Endpoint<InputSubmit, InputAnswered> = {
   path: "/api/v1/input/submit",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "input_not_yours", "input_expired", "input_answered", "input_missing", "unknown_service", "invalid_name", "invalid_key", "key_refused", "check_failed", "service_unreachable", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a secret: only the person answers, signed in as the account the request was made for; a secret typed here goes to the sealed store, never to an AI" },
+  needs: "account",
 };
 /** `GET /api/v1/asks` */
 export const asksList: Endpoint<void, AsksAnswer> = {
@@ -164,4 +166,5 @@ export const asksList: Endpoint<void, AsksAnswer> = {
   path: "/api/v1/asks",
   refusals: ["not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "what waits for the person is answered by the person, never by an AI for them" },
+  needs: "account",
 };

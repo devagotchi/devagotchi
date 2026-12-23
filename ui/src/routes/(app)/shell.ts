@@ -1,6 +1,7 @@
 // The app shell's navigation (ui.md U3): built from each domain folder's meta.ts, never wired by
-// hand, and the words around it (U8). A domain for the hub's staff is shown only to them, as the
-// engine says (`identity_session_get`); the engine refuses everyone else either way.
+// hand, and the words around it (U8). A domain or a tab is shown only when the one answer
+// (`identity_session_get`, ADR 0027 point 2) allows what its meta.ts declares it needs: a
+// permission held, a flag on; the engine refuses everyone else either way.
 // On a computer the domains are a side menu; on a phone (`PHONE`) the first four are a tab bar at
 // the foot of the screen, and the rest, with every tab and the person's own places, are in the
 // Go-to sheet that More opens (mobile-navigation.md). A domain's tabs are its pages' own (navOf,
@@ -10,6 +11,7 @@ import type { SessionAnswer } from "../../api/generated/identity.ts";
 import type { UserMenuItem } from "#coldlight/patterns/UserMenu/UserMenu.variants.ts";
 import type { Way } from "#coldlight/motion/gestures.ts";
 import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
+import { allows, type Answer, type Requires } from "../access.svelte.ts";
 import type { DomainMeta } from "./domain.ts";
 
 /** When the shell is a phone's: the same width AppNav's and the layout's CSS switch at. */
@@ -38,6 +40,8 @@ export const nav = {
   cloudAdmin: { label: "Cloud Admin", detail: "Run the service: customers, plans, settings" },
   signIn: "Sign in",
   signOut: "Sign out",
+  /** A page the person's answer does not open: not theirs, or not on this hub yet. */
+  closed: { title: "This page is not open here", body: "It is not on for your account on this hub. The pages in the menu are the ones that are." },
   role: (session: SessionAnswer) => (session.operator ? "Operator" : session.staff ? "Staff" : "Customer"),
   tabs: (domain: string) => `${domain} pages`,
   paths: { account: "/account", settings: "/admin", signIn: "/auth/login", signOut: "/auth/logout", cloud: "/cloud" },
@@ -60,8 +64,9 @@ export interface NavDomain {
   /** Its generic icon name, from its meta.ts. */
   icon: string;
   href: string;
-  audience: "everyone" | "staff";
-  tabs: Array<{ folder: string; label: string; href: string }>;
+  /** What it needs to be shown (its meta.ts). */
+  requires: Requires;
+  tabs: Array<{ folder: string; label: string; href: string; requires: Requires }>;
 }
 
 /** The domains, in their order, from the meta.ts files `import.meta.glob` found. */
@@ -72,14 +77,32 @@ export function domainsOf(metas: Record<string, { meta: DomainMeta }>): NavDomai
     .map(({ folder, meta }) => {
       const tabs = Object.entries(meta.tabs)
         .sort(([, a], [, b]) => a.order - b.order)
-        .map(([tab, each]) => ({ folder: tab, label: each.label, href: `/${folder}/${tab}` }));
-      return { folder, label: meta.label, icon: meta.icon, href: tabs[0]?.href ?? `/${folder}`, audience: meta.audience ?? "everyone", tabs };
+        .map(([tab, each]) => ({ folder: tab, label: each.label, href: `/${folder}/${tab}`, requires: requiresOf(each) }));
+      return { folder, label: meta.label, icon: meta.icon, href: tabs[0]?.href ?? `/${folder}`, requires: requiresOf(meta), tabs };
     });
 }
 
-/** What `session` may see: every domain for everyone, the staff's only to the staff. */
-export const shownTo = (domains: NavDomain[], session: SessionAnswer | undefined) =>
-  domains.filter((domain) => domain.audience === "everyone" || session?.staff === true);
+/** What a meta.ts declares a domain or a tab needs, and nothing else of it. */
+const requiresOf = (meta: Requires): Requires => ({
+  ...(meta.access ? { access: meta.access } : {}),
+  ...(meta.flag ? { flag: meta.flag } : {}),
+  ...(meta.entitlement ? { entitlement: meta.entitlement } : {}),
+});
+
+/** What `session` may see: each domain, and each of its tabs, whose needs the one answer allows. */
+export const shownTo = (domains: NavDomain[], session: Answer | undefined) =>
+  domains
+    .filter((domain) => allows(session, domain.requires))
+    .map((domain) => ({ ...domain, tabs: domain.tabs.filter((tab) => allows(session, tab.requires)) }));
+
+/** Whether `session` may open the page at `path`: a page of a domain or a tab it may not see is
+ * not shown; a path that is no domain's is the engine's to answer. */
+export function opensIn(domains: NavDomain[], path: string, session: Answer | undefined): boolean {
+  const domain = currentOf(domains, path);
+  if (!domain) return true;
+  const tab = domain.tabs.find((each) => path === each.href || path.startsWith(`${each.href}/`));
+  return allows(session, domain.requires) && (tab === undefined || allows(session, tab.requires));
+}
 
 /** The domain `path` is in. */
 export const currentOf = (domains: NavDomain[], path: string) =>

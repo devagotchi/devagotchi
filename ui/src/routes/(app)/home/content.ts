@@ -89,7 +89,7 @@ export const content = {
       title: "Sign in without typing a password",
       body: "Add a passkey: your phone's or computer's fingerprint, face or PIN signs you in, and nobody can phish it.",
       action: "Add a passkey",
-      path: "/account#secure",
+      path: "/account#passkeys",
     },
     propagate: {
       title: "Use this same login on the suite's other apps",

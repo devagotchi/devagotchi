@@ -2,7 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import OverviewView from "./OverviewView.svelte";
-  import { asStaff, console, dnsAppElsewhere, dnsRight, empty, freshService, notFound, readyService, unmetered, usage } from "../../fixtures.ts";
+  import { asStaff, console, empty, freshService, notFound, readyElsewhere, readyService, unmetered, usage } from "../../fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Operator/Overview",
@@ -41,11 +41,11 @@
 </Story>
 
 <Story name="Ready on its own domain" asChild>
-  <OverviewView view={{ kind: "shown", console, usage, service: readyService, dns: dnsRight }} {nav} />
+  <OverviewView view={{ kind: "shown", console, usage, service: readyService }} {nav} />
 </Story>
 
 <Story name="On its own domain with an address to fix" asChild>
-  <OverviewView view={{ kind: "shown", console, usage, service: readyService, dns: dnsAppElsewhere }} {nav} />
+  <OverviewView view={{ kind: "shown", console, usage, service: readyElsewhere }} {nav} />
 </Story>
 
 <Story name="As staff" asChild>
@@ -53,11 +53,11 @@
 </Story>
 
 <Story name="As Support without the usage" asChild>
-  <OverviewView view={{ kind: "shown", console, service: readyService, dns: dnsRight }} {nav} />
+  <OverviewView view={{ kind: "shown", console, service: readyService }} {nav} />
 </Story>
 
 <Story name="With the usage alone" asChild>
-  <OverviewView view={{ kind: "shown", usage, service: readyService, dns: dnsRight }} {nav} />
+  <OverviewView view={{ kind: "shown", usage, service: readyService }} {nav} />
 </Story>
 
 <Story name="No customers yet" asChild>

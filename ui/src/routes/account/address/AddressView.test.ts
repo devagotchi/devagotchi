@@ -58,6 +58,13 @@ describe("AddressView", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("shows no part of a domain of one's own while the one answer has it off", () => {
+    render(AddressView, { view: { kind: "ready", address: open }, ownDomains: false });
+    expect(screen.queryByText(content.domains.title)).toBeNull();
+    expect(screen.queryByLabelText(content.domains.label)).toBeNull();
+    expect(screen.queryByText(content.domains.notAvailable)).toBeNull();
+  });
+
   it("adds a domain and takes a username from their forms", async () => {
     const onadd = vi.fn();
     const ontake = vi.fn();

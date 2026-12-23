@@ -35,10 +35,10 @@ pub(crate) async fn run(
     let board_store =
         store::open_with(&url, schema.as_deref(), &config.extensions.migrations).await?;
     let config = Arc::new(config);
-    // Whether something is on (`crate::flags`, ADR 0027), before anything asks (who may sign up).
+    // Whether something is on (`crate::flags`, ADR 0027) before anything asks, and the account streams live.
     config.flags().serve(board_store.clone(), &url).await?;
-    // The running hub follows its site directory: a change is served without a restart,
-    // and one that does not check out is refused while the site it had stays.
+    config.live_events().serve(&url).await?;
+    // The hub follows its site directory: a change is served without a restart, a bad one refused.
     if let Some(dir) = &config.site.dir {
         site::watch(config.site_cell(), PathBuf::from(dir), site::WATCH_EVERY);
     }

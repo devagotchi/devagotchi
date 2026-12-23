@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { content } from "../../content.ts";
-import { dnsAppElsewhere, dnsRight, freshService, readyService } from "../../fixtures.ts";
+import { freshService, payingService, readyElsewhere, readyService } from "../../fixtures.ts";
 import SetupView from "./SetupView.svelte";
 
 const t = content.setup;
@@ -21,7 +21,7 @@ afterAll(() => {
   HTMLDialogElement.prototype.showModal = original.showModal;
   HTMLDialogElement.prototype.close = original.close;
 });
-const order = ["ownership", "domain", "mail", "google", "github", "search", "signUp", "plans", "staff"];
+const order = ["ownership", "domain", "mail", "google", "github", "search", "sign_up", "plans", "staff"];
 
 /** Each step's id, in the order the list shows them, with the badge it carries. */
 function steps() {
@@ -32,7 +32,7 @@ function steps() {
 }
 
 describe("SetupView", () => {
-  it("lists the steps from the claim to starting for free, in order, each ready or to do", () => {
+  it("lists the steps the engine reads, in its order, each ready or to do as it says", () => {
     render(SetupView, { view: { kind: "shown", service: freshService } });
     const shown = steps();
     expect(shown.map((step) => step.id)).toEqual(order);
@@ -44,11 +44,11 @@ describe("SetupView", () => {
       google: t.ready,
       github: t.todo,
       search: null,
-      signUp: t.ready,
+      sign_up: t.ready,
       plans: t.todo,
       staff: t.optional,
     });
-    // Ready: the claim, the domain, email, Google, GitHub, who gets in and plans; search is a guide.
+    // How far setup is, as the engine counts it.
     expect(screen.getAllByText(t.progress(4, 7)).length).toBeGreaterThan(0);
   });
 
@@ -63,13 +63,16 @@ describe("SetupView", () => {
   it("sends who gets in to the waiting list, where the rule is set", async () => {
     const onnext = vi.fn();
     render(SetupView, { view: { kind: "shown", service: freshService }, onnext });
-    await userEvent.click(screen.getByRole("button", { name: t.items.signUp.action }));
+    await userEvent.click(screen.getByRole("button", { name: t.items.sign_up.action }));
     expect(onnext).toHaveBeenCalledWith(content.paths.signups);
   });
 
-  it("adds payments where the edition has Billing", () => {
-    render(SetupView, { view: { kind: "shown", service: freshService }, billing: true });
-    expect(steps().map((step) => step.id)).toContain("payments");
+  it("shows payments where the engine says the edition takes them, and nowhere else", () => {
+    const { unmount } = render(SetupView, { view: { kind: "shown", service: payingService } });
+    expect(steps().find((step) => step.id === "payments")?.badge).toBeNull();
+    unmount();
+    render(SetupView, { view: { kind: "shown", service: freshService } });
+    expect(steps().map((step) => step.id)).not.toContain("payments");
   });
 
   it("guides GitHub with the callback address to register, on sign-in's host once the domain is set", async () => {
@@ -82,32 +85,28 @@ describe("SetupView", () => {
 
   it("sends the domain's step to the Domains page, where a name of any ending is added, with no installer run", async () => {
     const onnext = vi.fn();
-    render(SetupView, { view: { kind: "shown", service: freshService, dns: dnsRight }, onnext });
+    render(SetupView, { view: { kind: "shown", service: freshService }, onnext });
     expect(steps().find((step) => step.id === "domain")?.badge).toBe(t.todo);
     await userEvent.click(screen.getByRole("button", { name: t.items.domain.action }));
     expect(onnext).toHaveBeenCalledWith(content.paths.domains);
     expect(content.paths.domains).toBe("/cloud/settings/domains");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
-  it("counts the domain ready once every one of its addresses is right at the DNS provider, as the DNS screen reads them", () => {
+
+  it("shows the domain ready or to do as the engine read it at the DNS provider", () => {
     const domain = () => steps().find((step) => step.id === "domain")?.badge;
-    const { unmount } = render(SetupView, { view: { kind: "shown", service: readyService, dns: dnsRight } });
+    const { unmount } = render(SetupView, { view: { kind: "shown", service: readyService } });
     expect(domain()).toBe(t.ready);
+    expect(screen.getAllByText(t.progress(7, 7)).length).toBeGreaterThan(0);
     unmount();
-    const elsewhere = render(SetupView, { view: { kind: "shown", service: readyService, dns: dnsAppElsewhere } });
+    render(SetupView, { view: { kind: "shown", service: readyElsewhere } });
     expect(domain()).toBe(t.todo);
-    elsewhere.unmount();
-    // Not read (the page could not ask), or the provider not read: not known to be right.
-    const unread = render(SetupView, { view: { kind: "shown", service: readyService } });
-    expect(domain()).toBe(t.todo);
-    unread.unmount();
-    render(SetupView, { view: { kind: "shown", service: readyService, dns: { ...dnsRight, reading: "failed", hosts: dnsRight.hosts.map((host) => ({ ...host, state: null })) } } });
-    expect(domain()).toBe(t.todo);
+    expect(screen.getAllByText(t.progress(6, 7)).length).toBeGreaterThan(0);
   });
 
   it("sends the domain's step to the Domains page once the service has its own hosts too", async () => {
     const onnext = vi.fn();
-    render(SetupView, { view: { kind: "shown", service: readyService, dns: dnsAppElsewhere }, onnext });
+    render(SetupView, { view: { kind: "shown", service: readyElsewhere }, onnext });
     await userEvent.click(screen.getByRole("button", { name: t.items.domain.action }));
     expect(onnext).toHaveBeenCalledWith(content.paths.domains);
     expect(screen.queryByRole("dialog")).toBeNull();

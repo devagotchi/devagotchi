@@ -243,6 +243,19 @@ export type ConsentScope = {
 	field: string,
 };
 
+/**
+ *  What the caller's plan or edition includes of one entitlement (ADR 0027 point 1): as the
+ *  address page's offers say it, `not_offered` (not shown), `paid` (shown with the plans),
+ *  `open` or `full`.
+ */
+export type EntitlementOffer = {
+	state: OfferState,
+	/**  The most it gives, for a count. */
+	limit: number | null,
+	/**  Where the plans are, when the plan does not include it or all of it is used. */
+	plans: string | null,
+};
+
 /**  One form field and its value. */
 export type FormField = {
 	name: string,
@@ -346,6 +359,19 @@ export type MovingItem = {
 	after: string,
 };
 
+/**  Whether the space may take something on this page, and if not, why. */
+export type OfferState = 
+/**  This hub does not give it. */
+"not_offered" | 
+/**  The hub gives it, and it is not finished for this hub yet (its release flag is off). */
+"not_available" | 
+/**  The space's plan does not include it: `plans` says where the plans are. */
+"paid" | 
+/**  The space may take it. */
+"open" | 
+/**  The space holds all its plan gives. */
+"full";
+
 /**
  *  What happens to the guest's yes to the site's offers: there is none, it moves, or the
  *  account's own yes stays (one per tenant).
@@ -376,6 +402,22 @@ export type PasswordState = {
 	/**  The fewest characters a new one may have. */
 	min_length: number,
 };
+
+/**
+ *  One thing an account may do, checked in the hub (`Authz::can`) and in Postgres
+ *  (`devagotchi.authz_can`). On the wire it is its name, `domain:action` ([`Permission::as_str`]),
+ *  and the UI's `Permission` type is generated from it (ADR 0027 point 2), never typed by hand.
+ */
+export type Permission = "service:read" | "service:manage" | "customers:read" | "customers:manage" | "invites:manage" | "plans:manage" | "billing:read" | "billing:manage" | "providers:read" | "providers:manage" | "staff:read" | "staff:manage" | "roles:manage" | "insights:read" | "audit:read" | "support:access" | 
+/**
+ *  The seam for support acting as a customer (platform-foundations R5): defined, held by no
+ *  built-in role, and not offered to a custom role until R5 builds what it opens.
+ */
+"support:act-as" | "settings:manage" | 
+/**  See the site's posts, guides, videos, changelog and help, drafts included. */
+"content:read" | 
+/**  Write, publish, schedule, unpublish and delete them (`crate::content`). */
+"content:manage";
 
 /**
  *  A person, as the master-account and sign-up forms give them: a username AND an email, both
@@ -514,8 +556,13 @@ export type SentField = {
 };
 
 /**
- *  `GET /api/v1/identity/session`: who the browser is signed in as, and which of the hub's own
- *  pages their navigation shows them (the app shell, `ui/src/routes/(app)/+layout.svelte`).
+ *  `GET /api/v1/identity/session`: the one answer the UI renders from (ADR 0027 point 2). Who
+ *  the browser is signed in as (or that it is not), and for them, on this hub and on the name the
+ *  request came on: what they may do (`permissions`, from `crate::authz`), what is on for them
+ *  (`flags`, each flag the UI is given, through `Flags::get`) and what their plan includes
+ *  (`entitlements`). The root layout reads it once (`ui/src/routes/+layout.svelte`) and again
+ *  when the account's stream says `access.changed`; every shell and page reads it from there. The
+ *  engine checks each permission, flag and entitlement again on every call.
  */
 export type SessionAnswer = {
 	signed_in: boolean,
@@ -538,11 +585,20 @@ export type SessionAnswer = {
 	/**  The hub's owner or an operator: the hub's settings are theirs. */
 	settings: boolean,
 	/**
-	 *  The permissions they hold in Cloud Admin (`crate::authz`), as `domain:action`: which of its
-	 *  pages its menu shows them. Empty for anyone not on a hosted hub's staff. The engine checks
-	 *  each again on every call.
+	 *  Every permission they hold now (`crate::authz`): the owner every one, staff their roles',
+	 *  a customer none. Which of Cloud Admin's pages the menu shows them.
 	 */
-	permissions: string[],
+	permissions: Permission[],
+	/**
+	 *  The value of every flag the UI is given (`Flag::ui`), by key, evaluated for this caller's
+	 *  context (signed out included): whether the page or control it hides is shown.
+	 */
+	flags: { [key in string]: Value },
+	/**
+	 *  What the caller's plan or edition includes, by entitlement key. Empty until the
+	 *  entitlements domain gives them (ADR 0027's 0027-e); a page shows each by its offer.
+	 */
+	entitlements: { [key in string]: EntitlementOffer },
 };
 
 /**  `POST /api/v1/identity/sessions/end`: end the session `id` names. */
@@ -600,6 +656,9 @@ export type UsernameQuery = {
 /**  `free` and `yours` may be taken; the rest say why not. */
 export type UsernameState = "free" | "yours" | "taken" | "invalid" | "reserved";
 
+/**  A flag's value: on or off, or a word. */
+export type Value = boolean | string;
+
 /** `GET /api/v1/identity/consent` */
 export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   name: "identity_consent_get",
@@ -607,6 +666,7 @@ export const identityConsentGet: Endpoint<AuthorizeQuery, ConsentAnswer> = {
   path: "/api/v1/identity/consent",
   refusals: ["not_found", "client_unknown", "redirect_unregistered", "unsupported_response_type", "invalid_request", "invalid_target", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "consent: only the person lets an AI app act for them" },
+  needs: "anyone",
 };
 /** `GET /api/v1/identity/session` */
 export const identitySessionGet: Endpoint<void, SessionAnswer> = {
@@ -615,6 +675,7 @@ export const identitySessionGet: Endpoint<void, SessionAnswer> = {
   path: "/api/v1/identity/session",
   refusals: [],
   ai: { kind: "person_only", why: "sign-in: it says who the browser itself is signed in as" },
+  needs: "anyone",
 };
 /** `GET /api/v1/identity/move-guest` */
 export const identityMoveGuestPreview: Endpoint<void, MoveGuestPreview> = {
@@ -623,6 +684,7 @@ export const identityMoveGuestPreview: Endpoint<void, MoveGuestPreview> = {
   path: "/api/v1/identity/move-guest",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-in: it shows the move the browser's own sign-in proved" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/move-guest` */
 export const identityMoveGuestConfirm: Endpoint<MoveGuestConfirm, MoveGuestReceipt> = {
@@ -631,6 +693,7 @@ export const identityMoveGuestConfirm: Endpoint<MoveGuestConfirm, MoveGuestRecei
   path: "/api/v1/identity/move-guest",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "move_expired", "no_account", "same_account", "not_a_guest", "account_disabled", "guest_in_organisation", "clash_unanswered", "clash_unknown", "choice_unavailable", "invalid_request", "invalid_name", "name_taken", "board_workflow_kept", "too_many_boards", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-in: it moves the guest into the account the browser's own sign-in proved" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/apps` */
 export const identityAppsList: Endpoint<void, ConnectedApps> = {
@@ -639,6 +702,7 @@ export const identityAppsList: Endpoint<void, ConnectedApps> = {
   path: "/api/v1/identity/apps",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "account security: the apps that may act for the person are theirs alone to review" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/apps/scopes` */
 export const identityAppScopesSet: Endpoint<AppScopesSet, AppChanged> = {
@@ -647,6 +711,7 @@ export const identityAppScopesSet: Endpoint<AppScopesSet, AppChanged> = {
   path: "/api/v1/identity/apps/scopes",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "account security: an AI never changes what AI apps may do" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/apps/end` */
 export const identityAppEnd: Endpoint<AppEnd, AppChanged> = {
@@ -655,6 +720,7 @@ export const identityAppEnd: Endpoint<AppEnd, AppChanged> = {
   path: "/api/v1/identity/apps/end",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "app_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "account security: only the person ends an AI app's session" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/profile` */
 export const identityProfileGet: Endpoint<void, ProfileAnswer> = {
@@ -663,6 +729,7 @@ export const identityProfileGet: Endpoint<void, ProfileAnswer> = {
   path: "/api/v1/identity/profile",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/username` */
 export const identityUsernameCheck: Endpoint<UsernameQuery, UsernameAnswer> = {
@@ -671,6 +738,7 @@ export const identityUsernameCheck: Endpoint<UsernameQuery, UsernameAnswer> = {
   path: "/api/v1/identity/username",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request"],
   ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/profile` */
 export const identityProfileSet: Endpoint<ProfileSet, ProfileAnswer> = {
@@ -679,6 +747,7 @@ export const identityProfileSet: Endpoint<ProfileSet, ProfileAnswer> = {
   path: "/api/v1/identity/profile",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "invalid_username", "username_reserved", "username_taken", "invalid_name", "invalid_email", "too_young"],
   ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/security` */
 export const identitySecurityGet: Endpoint<void, SecurityAnswer> = {
@@ -687,6 +756,7 @@ export const identitySecurityGet: Endpoint<void, SecurityAnswer> = {
   path: "/api/v1/identity/security",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/sessions/end` */
 export const identitySessionEnd: Endpoint<SessionEnd, SecurityAnswer> = {
@@ -695,6 +765,7 @@ export const identitySessionEnd: Endpoint<SessionEnd, SecurityAnswer> = {
   path: "/api/v1/identity/sessions/end",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "session_not_found"],
   ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/sessions/end-others` */
 export const identitySessionsEndOthers: Endpoint<void, SecurityAnswer> = {
@@ -703,6 +774,7 @@ export const identitySessionsEndOthers: Endpoint<void, SecurityAnswer> = {
   path: "/api/v1/identity/sessions/end-others",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/password` */
 export const identityPasswordChange: Endpoint<PasswordChange, SecurityAnswer> = {
@@ -711,6 +783,7 @@ export const identityPasswordChange: Endpoint<PasswordChange, SecurityAnswer> = 
   path: "/api/v1/identity/password",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "reauth_required", "password_wrong", "password_short", "invalid_email", "email_taken"],
   ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/claim` */
 export const identityClaimGet: Endpoint<void, ClaimAnswer> = {
@@ -719,6 +792,7 @@ export const identityClaimGet: Endpoint<void, ClaimAnswer> = {
   path: "/api/v1/identity/claim",
   refusals: ["not_found", "not_from_this_hub", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `POST /api/v1/identity/claim` */
 export const identityClaim: Endpoint<ClaimIn, ClaimAnswer> = {
@@ -727,6 +801,7 @@ export const identityClaim: Endpoint<ClaimIn, ClaimAnswer> = {
   path: "/api/v1/identity/claim",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "wrong_code", "claimed", "not_here", "password_short", "password_weak", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `POST /api/v1/identity/master` */
 export const identityMasterMake: Endpoint<PersonIn, AccountMade> = {
@@ -735,6 +810,7 @@ export const identityMasterMake: Endpoint<PersonIn, AccountMade> = {
   path: "/api/v1/identity/master",
   refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_in_required", "not_builtin", "owner_exists", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/sign-up` */
 export const identitySignUpGet: Endpoint<void, SignUpAnswer> = {
@@ -743,6 +819,7 @@ export const identitySignUpGet: Endpoint<void, SignUpAnswer> = {
   path: "/api/v1/identity/sign-up",
   refusals: ["not_found", "not_from_this_hub"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `POST /api/v1/identity/sign-up/invite` */
 export const identityInviteCheck: Endpoint<InviteCheckIn, InviteCheck> = {
@@ -751,6 +828,7 @@ export const identityInviteCheck: Endpoint<InviteCheckIn, InviteCheck> = {
   path: "/api/v1/identity/sign-up/invite",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `POST /api/v1/identity/sign-up` */
 export const identitySignUp: Endpoint<SignUpIn, AccountMade> = {
@@ -759,6 +837,7 @@ export const identitySignUp: Endpoint<SignUpIn, AccountMade> = {
   path: "/api/v1/identity/sign-up",
   refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_up_closed", "invite_invalid", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `GET /api/v1/identity/builtin` */
 export const identityBuiltinGet: Endpoint<void, BuiltinAnswer> = {
@@ -767,6 +846,7 @@ export const identityBuiltinGet: Endpoint<void, BuiltinAnswer> = {
   path: "/api/v1/identity/builtin",
   refusals: ["not_found", "not_from_this_hub", "not_permitted"],
   ai: { kind: "person_only", why: "the hub's staff: the built-in account is watched by a person, in Cloud Admin" },
+  needs: "service:read",
 };
 /** `GET /api/v1/identity/propagation` */
 export const identityPropagationGet: Endpoint<void, PropagationAnswer> = {
@@ -775,6 +855,7 @@ export const identityPropagationGet: Endpoint<void, PropagationAnswer> = {
   path: "/api/v1/identity/propagation",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "account",
 };
 /** `POST /api/v1/identity/propagation` */
 export const identityPropagationSet: Endpoint<PropagationSet, PropagationAnswer> = {
@@ -783,6 +864,7 @@ export const identityPropagationSet: Endpoint<PropagationSet, PropagationAnswer>
   path: "/api/v1/identity/propagation",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "not_offered", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "account",
 };
 /** `GET /api/v1/identity/password-reset` */
 export const identityPasswordResetGet: Endpoint<void, ResetAnswer> = {
@@ -791,6 +873,7 @@ export const identityPasswordResetGet: Endpoint<void, ResetAnswer> = {
   path: "/api/v1/identity/password-reset",
   refusals: ["not_found", "not_from_this_hub"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `POST /api/v1/identity/password-reset/ask` */
 export const identityPasswordResetAsk: Endpoint<ResetAsk, ResetAsked> = {
@@ -799,6 +882,7 @@ export const identityPasswordResetAsk: Endpoint<ResetAsk, ResetAsked> = {
   path: "/api/v1/identity/password-reset/ask",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "no_mail", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };
 /** `POST /api/v1/identity/password-reset` */
 export const identityPasswordReset: Endpoint<ResetSet, ResetDone> = {
@@ -807,4 +891,5 @@ export const identityPasswordReset: Endpoint<ResetSet, ResetDone> = {
   path: "/api/v1/identity/password-reset",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "invalid_link", "builtin_reset", "password_short", "password_weak", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
 };

@@ -11,7 +11,9 @@
 //!
 //! # Serves
 //!
-//! - `events_list` (`http`): the signed-in person's events after a cursor, newest last.
+//! - `events_list` (`http`): the signed-in person's events after a cursor, newest last; asked as
+//!   `text/event-stream`, live from there (`live`, E3): each event as it is appended, and
+//!   `access.changed` when a flag's rules change.
 //! - `service::Events::append`: every producer's one way in (sessions-and-events E2).
 //!
 //! # Settings
@@ -24,6 +26,7 @@
 //! - `web::routes::who` for who is asking.
 
 pub mod http;
+pub mod live;
 pub mod model;
 pub mod service;
 pub mod store;

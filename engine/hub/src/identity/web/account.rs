@@ -33,6 +33,10 @@ pub struct Viewer<'a> {
     pub plan: Option<&'a str>,
     /// The hosted hub's operator: the account page leads to the operator page.
     pub operator: bool,
+    /// A secured hub account's Passkeys section (`own_passkeys::section`), ready to show.
+    pub passkeys: &'a str,
+    /// The section offers to add a passkey now: the hub's passkey script runs on the page.
+    pub adding: bool,
 }
 
 /// Where the account stands on a hosted hub: on the early-access list since when, or in
@@ -174,20 +178,21 @@ autocapitalize=\"none\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"
     let body = format!(
         "<h1>Signed in as {}</h1>\
 <p class=\"meta\">{kind} ID <code>{}</code></p>{owner}{operator}{access}{secure}\
-<h2>Your machines</h2>{machines}{add}{sign_ins}{history}\
+<h2>Your machines</h2>{machines}{add}{sign_ins}{passkeys}{history}\
 <form method=\"post\" action=\"/auth/logout\"><button type=\"submit\">Sign out</button></form>",
         escape(shown),
         escape(viewer.subject),
         access = access_note(viewer),
+        passkeys = viewer.passkeys,
         kind = if viewer.hub_account {
             "Account".to_string()
         } else {
             format!("{} account", escape(site().label("nomen", "Nomen")))
         },
     );
-    // The offer to secure the account makes its passkey on this page: the hub's one
-    // passkey script runs here then, and only then.
-    if viewer.unsecured_until.is_some() {
+    // The offer to secure the account, or to add another passkey, makes it on this page: the
+    // hub's one passkey script runs here then, and only then.
+    if viewer.unsecured_until.is_some() || viewer.adding {
         let mut response = scripted(StatusCode::OK, "Your account", &body, "/assets/passkey.js");
         // Its email form posts here: the browser sends that POST's true Origin only under
         // `same-origin`.
@@ -201,11 +206,58 @@ autocapitalize=\"none\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"
     }
 }
 
+/// What the account page was sent back with: what happened to the person's passkeys.
+#[derive(serde::Deserialize)]
+pub(crate) struct AccountQuery {
+    passkeys: Option<String>,
+}
+
+/// A secured hub account's Passkeys section, and whether it offers to add one now.
+async fn passkeys_of(
+    state: &AppState,
+    headers: &HeaderMap,
+    subject: &crate::identity::Subject,
+    note: Option<&str>,
+) -> (String, bool) {
+    let Some(hub) = state
+        .passkeys
+        .as_ref()
+        .filter(|_| subject.provisional_until.is_none())
+    else {
+        return (String::new(), false);
+    };
+    let accounts = hub.accounts();
+    let token = crate::web::cookie_value(headers, hub.session_cookie()).unwrap_or_default();
+    let seen = accounts
+        .passkeys_seen(&subject.id)
+        .await
+        .unwrap_or_default();
+    let builtin = accounts.is_builtin(&subject.id).await.unwrap_or(false);
+    let stepped_up = !builtin
+        && accounts
+            .stepped_up(&subject.id, &token)
+            .await
+            .unwrap_or(false);
+    let section = super::own_passkeys::section(&super::own_passkeys::Section {
+        seen: &seen,
+        stepped_up,
+        builtin,
+        note,
+    });
+    (section, stepped_up)
+}
+
 /// `GET /account`: the signed-in person's account page, with what it shows gathered here; signed
 /// out, sign-in and back.
-pub(crate) async fn show(State(state): State<AppState>, headers: HeaderMap) -> Response {
+pub(crate) async fn show(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    axum::extract::Query(query): axum::extract::Query<AccountQuery>,
+) -> Response {
     match who(&state, &headers).await {
         Who::Person(subject) => {
+            let (passkeys, adding) =
+                passkeys_of(&state, &headers, &subject, query.passkeys.as_deref()).await;
             let machines = state.hub.machine_status(&subject).await;
             // A tenant's own history, on a hub with its own accounts: its chain only.
             let events = match (&state.passkeys, &subject.tenant) {
@@ -255,6 +307,8 @@ pub(crate) async fn show(State(state): State<AppState>, headers: HeaderMap) -> R
                     // The hosted hub's staff (anyone holding a permission): the way to Cloud Admin.
                     operator: state.passkeys.is_some()
                         && crate::authz::http::on_staff(&state, &subject.id),
+                    passkeys: &passkeys,
+                    adding,
                 },
                 &machines,
             )

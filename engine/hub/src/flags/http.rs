@@ -104,6 +104,20 @@ pub(crate) fn context(state: &AppState, subject: Option<&Subject>) -> Context {
     context
 }
 
+/// The value of every flag the UI is given (`Flag::ui`), by key, for `subject` (none: someone
+/// signed out): the one answer's `flags` (`identity_session_get`, ADR 0027 point 2).
+pub(crate) fn for_ui(
+    state: &AppState,
+    subject: Option<&Subject>,
+) -> std::collections::BTreeMap<String, super::model::Value> {
+    let context = context(state, subject);
+    let flags = state.hub.config.flags();
+    super::model::registry()
+        .filter(|flag| flag.ui)
+        .map(|flag| (flag.key.to_string(), flags.get(flag.key, &context).value))
+        .collect()
+}
+
 /// Whether boolean flag `key` is on for `subject`.
 pub(crate) fn on(state: &AppState, key: &str, subject: Option<&Subject>) -> bool {
     state.hub.config.flags().on(key, &context(state, subject))

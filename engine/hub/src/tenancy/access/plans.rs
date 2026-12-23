@@ -51,6 +51,22 @@ impl Accounts {
                 );
             }
             tenants::record_in(connection, tenant, operator, "tenant.plan", plan, now).await?;
+            // Everyone in the space reads what their plan includes again.
+            let people: Vec<String> =
+                sqlx::query_scalar("SELECT id FROM auth_accounts WHERE tenant_id = $1")
+                    .bind(tenant)
+                    .fetch_all(&mut *connection)
+                    .await?;
+            for person in &people {
+                crate::events::store::append_in(
+                    connection,
+                    tenant,
+                    person,
+                    &crate::events::service::AccessWhy::Plan.happened(),
+                    now,
+                )
+                .await?;
+            }
             let home = tenants::home_in(connection).await?;
             self.store.scope(connection, &home).await?;
             tenants::record_in(

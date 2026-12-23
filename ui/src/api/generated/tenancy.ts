@@ -393,7 +393,66 @@ export type ServiceAnswer = {
 	tenant_isolation: boolean,
 	/**  Whether the person asking may change things (an operator). */
 	can_change: boolean,
+	/**
+	 *  Whether this edition takes payments (its billing, `Extensions::with_billing`): Revenue
+	 *  has its payments page and the setup a payments step.
+	 */
+	billing: boolean,
+	/**
+	 *  The setup guide's steps, from the claim to customers starting for free, each as the
+	 *  engine reads it now, and how far it has come (ADR 0027 point 2: readiness is the
+	 *  engine's, the page only shows it).
+	 */
+	setup: SetupAnswer,
 };
+
+/**  The setup guide (Cloud Admin › Overview › Setup), as the engine reads it. */
+export type SetupAnswer = {
+	/**  Each step, in order; payments only where the edition has billing. */
+	steps: SetupStep[],
+	/**
+	 *  How many of the steps that count are ready, of how many: not the optional ones, nor those
+	 *  the hub cannot check.
+	 */
+	done: number,
+	of: number,
+};
+
+/**  Where a step stands. */
+export type SetupState = "ready" | "to_do" | 
+/**  Not something the hub can check. */
+"unchecked";
+
+/**  One step of the setup guide. */
+export type SetupStep = {
+	id: SetupStepId,
+	state: SetupState,
+	/**  Worth doing, not needed to open the doors (staff beside the owner). */
+	optional: boolean,
+};
+
+/**  Which step: the page that shows it says what each is and where its button goes. */
+export type SetupStepId = 
+/**  The hub is claimed: someone owns it. */
+"ownership" | 
+/**  The service has hosts of its own, and each is right at its DNS provider. */
+"domain" | 
+/**  The hub can send email. */
+"mail" | 
+/**  Sign in with Google is offered. */
+"google" | 
+/**  Sign in with GitHub is offered. */
+"github" | 
+/**  Search engines read the site: the hub cannot check it. */
+"search" | 
+/**  Staff chose who may sign up (the flag's rule set, not left as it ships). */
+"sign_up" | 
+/**  An operator saved the plans. */
+"plans" | 
+/**  Payments are taken: the edition's billing, which the hub cannot check from here. */
+"payments" | 
+/**  Someone helps run the service beside its owner. */
+"staff";
 
 /**  A sign-in provider this hub offers: its name (`/auth/provider/<name>`) and its button's words. */
 export type SignInOffered = {
@@ -509,6 +568,7 @@ export const tenancyUsageGet: Endpoint<UsageQuery, UsageAnswer> = {
   path: "/api/v1/tenancy/usage",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request"],
   ai: { kind: "later", why: "poam.md 91: the operator's AI may read usage; no tool does yet" },
+  needs: "insights:read",
 };
 /** `GET /api/v1/tenancy/console` */
 export const tenancyConsoleGet: Endpoint<void, ConsoleAnswer> = {
@@ -517,6 +577,7 @@ export const tenancyConsoleGet: Endpoint<void, ConsoleAnswer> = {
   path: "/api/v1/tenancy/console",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+  needs: "customers:read",
 };
 /** `POST /api/v1/tenancy/admit` */
 export const tenancyAdmit: Endpoint<AdmitIn, ConsoleAnswer> = {
@@ -525,6 +586,7 @@ export const tenancyAdmit: Endpoint<AdmitIn, ConsoleAnswer> = {
   path: "/api/v1/tenancy/admit",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+  needs: "customers:manage",
 };
 /** `POST /api/v1/tenancy/plan` */
 export const tenancyPlanSet: Endpoint<PlanSet, ConsoleAnswer> = {
@@ -533,6 +595,7 @@ export const tenancyPlanSet: Endpoint<PlanSet, ConsoleAnswer> = {
   path: "/api/v1/tenancy/plan",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+  needs: "customers:manage",
 };
 /** `POST /api/v1/tenancy/sign-up` */
 export const tenancySignUpSet: Endpoint<SignUpSet, ConsoleAnswer> = {
@@ -541,6 +604,7 @@ export const tenancySignUpSet: Endpoint<SignUpSet, ConsoleAnswer> = {
   path: "/api/v1/tenancy/sign-up",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+  needs: "service:manage",
 };
 /** `GET /api/v1/tenancy/plans` */
 export const tenancyPlansGet: Endpoint<void, PlansAnswer> = {
@@ -549,6 +613,7 @@ export const tenancyPlansGet: Endpoint<void, PlansAnswer> = {
   path: "/api/v1/tenancy/plans",
   refusals: ["not_found", "not_from_this_hub", "not_permitted"],
   ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
+  needs: "billing:read",
 };
 /** `POST /api/v1/tenancy/plans` */
 export const tenancyPlansSet: Endpoint<PlansSet, PlansAnswer> = {
@@ -557,6 +622,7 @@ export const tenancyPlansSet: Endpoint<PlansSet, PlansAnswer> = {
   path: "/api/v1/tenancy/plans",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_grant"],
   ai: { kind: "person_only", why: "the service's plans and prices: its staff read them, its operators change them, signed in" },
+  needs: "plans:manage",
 };
 /** `GET /api/v1/tenancy/service` */
 export const tenancyServiceGet: Endpoint<void, ServiceAnswer> = {
@@ -565,6 +631,7 @@ export const tenancyServiceGet: Endpoint<void, ServiceAnswer> = {
   path: "/api/v1/tenancy/service",
   refusals: ["not_found", "not_from_this_hub", "not_permitted"],
   ai: { kind: "person_only", why: "the service's setup and health: its staff, signed in" },
+  needs: "service:read",
 };
 /** `POST /api/v1/tenancy/role-link` */
 export const tenancyRoleLinkMake: Endpoint<RoleLinkIn, RoleLinkMade> = {
@@ -573,6 +640,7 @@ export const tenancyRoleLinkMake: Endpoint<RoleLinkIn, RoleLinkMade> = {
   path: "/api/v1/tenancy/role-link",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "not_permitted", "unknown_plan", "unknown_tenant", "invalid_grant"],
   ai: { kind: "person_only", why: "the hub's staff: running the hosted service is a person's, on the operator console" },
+  needs: "staff:manage",
 };
 /** `GET /api/v1/tenancy/address` */
 export const tenancyAddressGet: Endpoint<void, AddressAnswer> = {
@@ -581,6 +649,7 @@ export const tenancyAddressGet: Endpoint<void, AddressAnswer> = {
   path: "/api/v1/tenancy/address",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 97: an AI may read and check its person's own address and domain; no tool does yet" },
+  needs: "account",
 };
 /** `POST /api/v1/tenancy/address/username` */
 export const tenancyUsernameTake: Endpoint<UsernameTake, AddressChanged> = {
@@ -589,6 +658,7 @@ export const tenancyUsernameTake: Endpoint<UsernameTake, AddressChanged> = {
   path: "/api/v1/tenancy/address/username",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_name", "name_reserved", "name_blocked", "name_is_email", "name_taken", "username_held", "plan_limit", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  needs: "account",
 };
 /** `POST /api/v1/tenancy/address/domains` */
 export const tenancyDomainAdd: Endpoint<DomainAdd, AddressChanged> = {
@@ -597,6 +667,7 @@ export const tenancyDomainAdd: Endpoint<DomainAdd, AddressChanged> = {
   path: "/api/v1/tenancy/address/domains",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_is_the_service", "domain_is_an_address", "domain_added", "domain_waiting", "plan_limit", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  needs: "account",
   flag: "tenancy.own_domains",
 };
 /** `POST /api/v1/tenancy/address/domains/check` */
@@ -606,6 +677,7 @@ export const tenancyDomainCheck: Endpoint<DomainNamed, AddressChanged> = {
   path: "/api/v1/tenancy/address/domains/check",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
   ai: { kind: "later", why: "poam.md 97: an AI may read and check its person's own address and domain; no tool does yet" },
+  needs: "account",
   flag: "tenancy.own_domains",
 };
 /** `POST /api/v1/tenancy/address/domains/set` */
@@ -615,6 +687,7 @@ export const tenancyDomainSet: Endpoint<DomainSet, AddressChanged> = {
   path: "/api/v1/tenancy/address/domains/set",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "connection_not_found", "connection_key", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "records_in_the_way", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  needs: "account",
   flag: "tenancy.own_domains",
 };
 /** `POST /api/v1/tenancy/address/domains/remove` */
@@ -624,6 +697,7 @@ export const tenancyDomainRemove: Endpoint<DomainNamed, AddressChanged> = {
   path: "/api/v1/tenancy/address/domains/remove",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_available", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+  needs: "account",
   flag: "tenancy.own_domains",
 };
 /** `GET /api/v1/tenancy/invites` */
@@ -633,6 +707,7 @@ export const tenancyInvitesList: Endpoint<void, InvitesAnswer> = {
   path: "/api/v1/tenancy/invites",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+  needs: "customers:read",
 };
 /** `POST /api/v1/tenancy/invites` */
 export const tenancyInviteMake: Endpoint<InviteMake, InviteMade> = {
@@ -641,6 +716,7 @@ export const tenancyInviteMake: Endpoint<InviteMake, InviteMade> = {
   path: "/api/v1/tenancy/invites",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+  needs: "invites:manage",
 };
 /** `POST /api/v1/tenancy/invites/revoke` */
 export const tenancyInviteRevoke: Endpoint<InviteRevoke, InvitesAnswer> = {
@@ -649,4 +725,5 @@ export const tenancyInviteRevoke: Endpoint<InviteRevoke, InvitesAnswer> = {
   path: "/api/v1/tenancy/invites/revoke",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
   ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+  needs: "invites:manage",
 };

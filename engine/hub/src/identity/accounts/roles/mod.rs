@@ -208,6 +208,14 @@ impl Accounts {
                 now,
             )
             .await?;
+            crate::events::service::access_changed_in(
+                &self.store,
+                connection,
+                account,
+                crate::events::service::AccessWhy::Role,
+                now,
+            )
+            .await?;
             Ok(role)
         })?;
         self.authz.reload().await?;

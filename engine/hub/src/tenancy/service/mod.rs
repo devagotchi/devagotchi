@@ -19,3 +19,6 @@
 
 pub mod http;
 pub mod model;
+
+#[cfg(test)]
+mod tests;

@@ -44,10 +44,24 @@ handler checks the permission first, then the flag (`crate::flags::http::gate`, 
 caller is known), so a caller who may not learns nothing of what is on. Off, it answers the
 gate's refusal declared once in `devagotchi_contracts::GateRefusal` (`not_available` 404 for a
 release flag, `turned_off` 503 for an ops flag; `not_in_plan` and `plan_limit` 403 for an
-entitlement), and lists it in its `refusals`. The access matrix (`authz/tests/matrix.rs`) carries
+entitlement), and lists it in its `refusals`. The access matrix (`authz/matrix/model.rs`) carries
 the same flag and entitlement for review, and its proof calls each flagged endpoint with its flag
 off too. The UI tells a gate's refusal from a failure with `ui/src/api/gate.ts` (codes generated
 into `generated/gates.ts`) and shows it as a plain state in the engine's words.
+
+## The one answer and what a page declares
+
+A new endpoint gets its row in the access matrix (`authz/matrix/model.rs`) in the same change:
+the generator writes each endpoint's decision into the client as `needs` (`anyone`, `account`,
+`key`, or a permission) and refuses an endpoint without one. The UI never asks who the browser is
+on its own: `identity_session_get` is the one answer (ADR 0027 point 2), read once by the root
+layout (`ui/src/routes/access.svelte.ts`), again when the account's stream says `access.changed`,
+and given to every shell and page. Its keys are generated (`generated/access.ts`: `PERMISSIONS`,
+`FLAGS`, `ENTITLEMENTS`; the `Permission` type is identity's), never typed by hand. A page's
+`meta.ts` declares what it needs (`access`, `flag`), and `ui/src/routes/pages.test.ts` holds each
+declaration to the `needs` and `flag` of the endpoints the page imports. A grant, a role's
+change, a plan or a flag's rule announces `access.changed` (`crate::events`, live on
+`events_list` as `text/event-stream`).
 
 ## How an AI may call it
 

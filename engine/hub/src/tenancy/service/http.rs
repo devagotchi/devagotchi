@@ -1,4 +1,7 @@
-//! [`TENANCY_SERVICE_GET`]: the service's setup and health, for its staff.
+//! [`TENANCY_SERVICE_GET`]: the service's setup and health, for its staff: the setup guide's
+//! steps read here, each where its fact lives (the DNS provider for the domain's), and counted.
+
+use std::time::Duration;
 
 use axum::{
     Json, Router,
@@ -9,7 +12,7 @@ use axum::{
 };
 use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
 
-use super::model::{ServiceAnswer, SignInOffered};
+use super::model::{ServiceAnswer, SetupAnswer, SetupFacts, SignInOffered};
 use crate::AppState;
 use crate::authz::http::{allowed, can};
 use crate::authz::model::Permission;
@@ -47,6 +50,35 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
     };
     let held = |role: Role| holders.iter().filter(|holder| holder.role == role).count() as u32;
     let cell = config.site_cell();
+    let sign_in: Vec<SignInOffered> = hub
+        .provider_names()
+        .into_iter()
+        .map(|(name, label)| SignInOffered { name, label })
+        .collect();
+    let offered = |name: &str| sign_in.iter().any(|provider| provider.name == name);
+    let mail = hub
+        .mail_status()
+        .get("configured")
+        .and_then(serde_json::Value::as_bool)
+        .unwrap_or(false);
+    // Chosen once staff set the flag's rule (Sign-ups), not left as it ships.
+    let sign_up_chosen = config
+        .flags()
+        .stored(crate::tenancy::access::model::SIGN_UP.key)
+        .is_some();
+    let plans_saved = cell.plans_saved();
+    let billing = config.extensions.billing;
+    let setup = SetupAnswer::read(SetupFacts {
+        hosts: config.hosts.is_some(),
+        records_right: config.hosts.is_some() && records_right(&state, &me).await,
+        mail,
+        google: offered("google"),
+        github: offered("github"),
+        sign_up_chosen,
+        plans_saved,
+        billing,
+        staff: held(Role::Staff),
+    });
     let body = ServiceAnswer {
         build: crate::ops::diagnostics::BUILD.to_string(),
         channel: crate::ops::diagnostics::channel().to_string(),
@@ -56,32 +88,50 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
         sitemap: format!("{}/sitemap.xml", config.site_url()),
         hosts: config.hosts.is_some(),
         public_url,
-        sign_in: hub
-            .provider_names()
-            .into_iter()
-            .map(|(name, label)| SignInOffered { name, label })
-            .collect(),
-        mail: hub
-            .mail_status()
-            .get("configured")
-            .and_then(serde_json::Value::as_bool)
-            .unwrap_or(false),
+        sign_in,
+        mail,
         sign_up: crate::tenancy::access::Admission::of(config)
             .as_str()
             .into(),
-        // Chosen once staff set the flag's rule (Sign-ups), not left as it ships.
-        sign_up_chosen: config
-            .flags()
-            .stored(crate::tenancy::access::model::SIGN_UP.key)
-            .is_some(),
+        sign_up_chosen,
         plans: cell.get().info.plans.len() as u32,
-        plans_saved: cell.plans_saved(),
+        plans_saved,
         operators: config.operators.len() as u32 + held(Role::Operator),
         staff: held(Role::Staff),
         tenant_isolation: hub.tenant_rls(),
         can_change: can(&state, &me.id, Permission::ServiceManage),
+        billing,
+        setup,
     };
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
+}
+
+/// How long the setup guide waits for the DNS provider before it leaves the domain's step to do.
+const DNS_WAIT: Duration = Duration::from_secs(5);
+
+/// Whether every one of the service's hosts holds the records it should at the DNS provider in
+/// use, as Settings › DNS reads them for `me`: false when the provider cannot be read, is not
+/// set, or does not answer within [`DNS_WAIT`].
+async fn records_right(state: &AppState, me: &crate::identity::Subject) -> bool {
+    let Some(providers) = state.hub.providers.clone() else {
+        return false;
+    };
+    let reach = crate::dns::service::Reach {
+        providers: &providers,
+        untried: crate::flags::http::on(state, crate::dns::model::UNTRIED_ADAPTERS.key, Some(me)),
+    };
+    let reading = crate::dns::service::answer(&state.hub.dns, &state.hub.config, reach, false);
+    match tokio::time::timeout(DNS_WAIT, reading).await {
+        Ok(Ok(answer)) => {
+            answer.reading == crate::dns::model::DnsReading::Read
+                && !answer.hosts.is_empty()
+                && answer
+                    .hosts
+                    .iter()
+                    .all(|host| host.state == Some(crate::dns::model::DnsState::Right))
+        }
+        Ok(Err(_)) | Err(_) => false,
+    }
 }
 
 pub(crate) fn routes() -> Router<AppState> {

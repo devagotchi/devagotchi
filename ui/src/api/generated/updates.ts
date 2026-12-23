@@ -115,6 +115,7 @@ export const updatesGet: Endpoint<void, UpdatesAnswer> = {
   path: "/api/v1/updates",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator steers the hub's updates from Cloud Admin" },
+  needs: "service:read",
 };
 /** `POST /api/v1/updates/set` */
 export const updatesSet: Endpoint<UpdatesSet, UpdatesAnswer> = {
@@ -123,6 +124,7 @@ export const updatesSet: Endpoint<UpdatesSet, UpdatesAnswer> = {
   path: "/api/v1/updates/set",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_channel", "invalid_tag", "updates_unavailable", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator steers the hub's updates from Cloud Admin" },
+  needs: "service:manage",
 };
 /** `POST /api/v1/updates/act` */
 export const updatesAct: Endpoint<UpdatesAct, UpdatesAnswer> = {
@@ -131,4 +133,5 @@ export const updatesAct: Endpoint<UpdatesAct, UpdatesAnswer> = {
   path: "/api/v1/updates/act",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_act", "nothing_to_roll_back", "updates_unavailable", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator steers the hub's updates from Cloud Admin" },
+  needs: "service:manage",
 };

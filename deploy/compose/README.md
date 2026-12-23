@@ -8,10 +8,13 @@ cp .env.example .env        # set DEVAGOTCHI_DOMAIN to the name that points at t
 docker compose up -d
 ```
 
-Then claim it: the hub hands out its claim link on this box. Open it, give your name,
-and choose either **Claim this hub and make my passkey** or **Use a local email and password
-instead**. The local email is only a login name; it needs no Google account or mail server.
-You are signed in as its owner.
+Then claim it (ADR 0020): the hub hands out its claim link on this box, and the AI that ran the
+install pastes it to you in the chat. Open it within the hour. First choose the password of the
+hub's **built-in account** (username `admin`): it is the way back in if your own sign-in is ever
+lost, and it is reset only from this box. Then, on the same page, make your **master account**
+(your username, email, name and password): it owns the hub, and it is what you sign in with every
+day. Neither needs a Google account or a mail server. A passkey is offered afterwards on your
+Home and your account page, never required.
 
 ```bash
 docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json
@@ -19,15 +22,19 @@ docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devago
 ```
 
 Until then, `https://<DEVAGOTCHI_DOMAIN>/` offers only the claim, and only the code in that link
-claims it: getting one takes this box or its container platform, so nobody who just found the
-address can. The code works for a day (`claim_secs`). Each run of `claim-link` hands out a new
-one, as each start of the hub does (it prints one to its log, for a platform without a shell),
-and only the newest works; once the hub is claimed, `claim-link` prints nothing. Establishing either owner sign-in method ends it.
-On the box,
-`docker compose exec hub devagotchi hub owner --state-dir /var/lib/devagotchi --config
-/etc/devagotchi/hub.json` prints a one-time owner link instead; it can make a passkey or set
-a local email and password, and later add passkeys
-(`engine/hub/README.md`).
+claims it. The link lives one hour and works once: it is spent the moment the built-in account
+is made. `claim-link` prints the live one again, or a fresh one once its hour is past (`--new`
+for a fresh one now); each start of the hub prints the live link to its log too, for a platform
+without a shell. Once the hub is claimed, `claim-link` prints nothing.
+
+The way back from this box, never by email:
+
+- `docker compose exec hub devagotchi hub owner --state-dir /var/lib/devagotchi --config
+  /etc/devagotchi/hub.json` prints a one-time link that gives the master account (the hub's
+  owner) a new sign-in: a passkey or a local email and password (`engine/hub/README.md`).
+- `docker compose exec -T hub devagotchi hub builtin-password --password-stdin --state-dir
+  /var/lib/devagotchi --config /etc/devagotchi/hub.json` sets a new password on the built-in
+  account, read from standard input; every session of it ends.
 
 AI clients connect to `https://<DEVAGOTCHI_DOMAIN>/mcp`: they register themselves, you approve
 each one once while signed in, and the hub issues and checks their tokens itself
@@ -50,9 +57,9 @@ source commit. An image tagged `main` alone is not a record of which build was t
 Development credentials are supplied by the operator for that instance. They are not image
 defaults and are not committed in `.env.example`, Compose, source, logs or release assets.
 
-On a fresh deployment, use the claim flow above and choose the local email/password option.
-For an existing owner, `hub owner` prints a one-time setup link; open it to set the requested
-local login through the normal account flow. To reset a known existing account from the
+On a fresh deployment, use the claim flow above: the built-in account's password, then the master
+account. For an existing master account, `hub owner` prints a one-time link from the server; open
+it to give that account a new sign-in through the normal account flow. To reset a known existing account from the
 host, use `hub set-password --password-stdin` with its actual account ID. Do not put the
 password in command arguments. `hub test-accounts` rotates both test accounts' passwords;
 it is not an idempotent bootstrap command and is not run automatically at startup.
@@ -370,9 +377,10 @@ sudo ./install.sh --domain app.example.com --rp-id example.com --tenancy multi \
 
 ### Mail: sign-in links and notices
 
-The hub needs no mail server: it is claimed, signs its owner in with a local email and
-password or a passkey, and recovers through a replacement owner link (`devagotchi hub owner
---replace`) without one. Mail adds sign-in links by email, the "you're in" notice a hosted
+The hub needs no mail server: it is claimed with the built-in account's password and the master
+account, signs people in with a password or a passkey, and recovers from the server without one
+(`devagotchi hub owner` for the master account, `devagotchi hub builtin-password` for the built-in
+account). Mail adds sign-in links by email, the "you're in" notice a hosted
 hub's tenant gets when let in, and, once built, approvals and recovery by email. Turn it on
 after the hub is up, in this order:
 

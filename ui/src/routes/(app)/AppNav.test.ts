@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SessionAnswer } from "../../api/generated/identity.ts";
 import AppNav from "./AppNav.svelte";
 import type { DomainMeta } from "./domain.ts";
-import { everyPermission } from "../(cloud)/section.ts";
+import { PERMISSIONS } from "../../api/generated/access.ts";
 import { BAR, domainsOf, menuOf, nav, PHONE, shownTo } from "./shell.ts";
 
 const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
@@ -29,9 +29,9 @@ afterAll(() => {
   HTMLDialogElement.prototype.close = original.close;
 });
 
-const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
-const operator: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: everyPermission };
-const signedOut: SessionAnswer = { builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] };
+const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true }, entitlements: {} };
+const operator: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: [...PERMISSIONS], flags: { "notify.push": true }, entitlements: {} };
+const signedOut: SessionAnswer = { builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true }, entitlements: {} };
 
 const links = (name: string) => within(screen.getByRole("navigation", { name })).getAllByRole("link").map((link) => link.textContent);
 

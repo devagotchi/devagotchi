@@ -1,46 +1,28 @@
-// The setup guide's steps, from the claim to customers starting for free, read from the engine
-// (tenancy_service_get, and dns_get for the domain): shared by Overview's Setup page, which lists
-// them, and its Summary, which says how many are left.
+// Where each setup step's button goes, by the step the engine names (tenancy_service_get's
+// `setup`): a page of the hub's, or a guide the Setup page opens. Which steps there are, whether
+// each is ready and how far the setup has come are the engine's (ADR 0027 point 2); this says only
+// where a step's button leads.
 
-import type { DnsAnswer } from "../../../api/generated/dns.ts";
-import type { ServiceAnswer } from "../../../api/generated/tenancy.ts";
+import type { SetupStepId } from "../../../api/generated/tenancy.ts";
 import { content } from "./content.ts";
 
 /** A guide the Setup page opens in a dialog: the exact steps, and the address or command to copy. */
 export type SetupGuide = "mail" | "google" | "github" | "search";
 
-export interface SetupStep {
-  id: keyof typeof content.setup.items;
-  /** Ready, to do, or not something the hub can check (`null`). */
-  ready: boolean | null;
-  optional?: boolean;
-  /** Where its button goes: a page, or a guide. */
-  go: { page: string } | { guide: SetupGuide };
-}
+/** Where a step's button goes: a page, or a guide. */
+export type SetupGo = { page: string } | { guide: SetupGuide };
 
-/** Every one of the service's hosts right at its DNS provider, as the DNS screen reads them. */
-const dnsRight = (dns?: DnsAnswer) => dns?.reading === "read" && dns.hosts.length > 0 && dns.hosts.every((host) => host.state === "right");
-
-/** The steps in order; payments only where the edition has Billing. */
-export function setupSteps(service: ServiceAnswer, dns: DnsAnswer | undefined, billing: boolean): SetupStep[] {
-  const offered = (name: string) => service.sign_in.some((provider) => provider.name === name);
-  return [
-    { id: "ownership", ready: true, go: { page: content.paths.staff } },
-    // Its own hosts come from the installer (the guide); once it has them, the DNS screen keeps their records.
-    { id: "domain", ready: service.hosts && dnsRight(dns), go: { page: content.paths.domains } },
-    { id: "mail", ready: service.mail, go: { guide: "mail" } },
-    { id: "google", ready: offered("google"), go: { guide: "google" } },
-    { id: "github", ready: offered("github"), go: { guide: "github" } },
-    { id: "search", ready: null, go: { guide: "search" } },
-    { id: "signUp", ready: service.sign_up_chosen, go: { page: content.paths.signups } },
-    { id: "plans", ready: service.plans_saved, go: { page: content.paths.plans } },
-    ...(billing ? [{ id: "payments" as const, ready: null, go: { page: content.paths.payments } }] : []),
-    { id: "staff", ready: service.staff > 0, optional: true, go: { page: content.paths.staff } },
-  ];
-}
-
-/** How many of the steps that count are ready: not the optional ones, nor those the hub cannot check. */
-export function setupProgress(steps: SetupStep[]): { done: number; of: number } {
-  const counted = steps.filter((step) => step.ready !== null && !step.optional);
-  return { done: counted.filter((step) => step.ready).length, of: counted.length };
-}
+/** Each step's button, by its id. */
+export const setupGo: Record<SetupStepId, SetupGo> = {
+  ownership: { page: content.paths.staff },
+  // Its own hosts come from the installer (the guide); once it has them, the DNS screen keeps their records.
+  domain: { page: content.paths.domains },
+  mail: { guide: "mail" },
+  google: { guide: "google" },
+  github: { guide: "github" },
+  search: { guide: "search" },
+  sign_up: { page: content.paths.signups },
+  plans: { page: content.paths.plans },
+  payments: { page: content.paths.payments },
+  staff: { page: content.paths.staff },
+};

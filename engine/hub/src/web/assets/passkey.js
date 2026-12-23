@@ -1,5 +1,6 @@
-// Passkeys on the hub's own pages: make one from an owner link, by claiming a new hub, or to
-// secure the account this browser is signed in to; sign in with one; or approve a root step.
+// Passkeys on the hub's own pages: make one from an owner link, or for the account this browser
+// is signed in to (its first, or another once the session stepped up); sign in with one; or
+// approve a root step. Claiming a hub is the app's own page (ui/src/routes/claim/), not this.
 // The hub checks everything; this only moves bytes between the browser's WebAuthn API and
 // the hub, base64url on the wire. No other script runs on these pages.
 "use strict";
@@ -76,32 +77,9 @@
     await makePasskey(await post("/passkey/register/options", { link }));
   }
 
-  // The claim page: the code from the link the hub's log printed (after "#", so it never
-  // reached a request line), or typed in. Each press claims again, so a cancelled prompt
-  // or an expired link is retried with the same code; the hub answers with the passkey's
-  // options and the owner link they are for.
-  // A claim link opened in a tab already on this page changes only the hash, so it is
-  // taken up then too.
-  const claimCode = document.getElementById("claim-code");
-  function takeCode() {
-    if (location.hash.length > 1) {
-      const carried = location.hash.slice(1);
-      try {
-        claimCode.value = decodeURIComponent(carried);
-      } catch (_) {
-        claimCode.value = carried;
-      }
-      history.replaceState(null, "", location.pathname);
-    }
-  }
-  if (claimCode) {
-    takeCode();
-    window.addEventListener("hashchange", takeCode);
-  }
-
-  // The account page of an account nobody secured yet (or a workflow's page): its first
-  // passkey, on the authority of this browser's session (no link), then back to the page
-  // the button names. A workflow's page first asks its own `data-prepare` address for that
+  // The account page (or a workflow's page): a passkey for the account this browser is signed
+  // in to, on the authority of its session (no link): the first of an account nobody secured
+  // yet, or another once the session stepped up; then back to the page the button names. A workflow's page first asks its own `data-prepare` address for that
   // session: the browser that did a step there keeps the account (web/workflow.rs).
   let returnTo = null;
   async function add(button) {
@@ -120,44 +98,6 @@
       }
     }
     await makePasskey(await post("/passkey/register/options", {}));
-  }
-
-  async function claim() {
-    const code = claimCode.value.trim();
-    if (!code) {
-      claimCode.focus();
-      throw new Error("Enter the claim code from the hub's log.");
-    }
-    const name = document.getElementById("claim-name").value.trim();
-    const { link: claimed, ...options } = await post("/claim", { code, name: name || null });
-    link = claimed;
-    await makePasskey(options);
-  }
-
-  // On a server's IP address (before it has a domain) a browser makes no passkey, so the claim
-  // offers the password path alone.
-  const onAddress = /^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname) || location.hostname.startsWith("[");
-  const passkeyClaim = document.getElementById("passkey-claim");
-  if (onAddress && passkeyClaim) passkeyClaim.hidden = true;
-  const claimPasswordButton = document.getElementById("claim-password");
-  if (claimPasswordButton) {
-    claimPasswordButton.disabled = false;
-    claimPasswordButton.addEventListener("click", async () => {
-      claimPasswordButton.disabled = true;
-      try {
-        const code = claimCode.value.trim();
-        if (!code) {
-          claimCode.focus();
-          throw new Error("Enter the claim code from the hub's log.");
-        }
-        const name = document.getElementById("claim-name").value.trim();
-        const answer = await post("/claim", { code, name: name || null });
-        location.assign("/owner/password#" + encodeURIComponent(answer.link));
-      } catch (error) {
-        say(error.message);
-        claimPasswordButton.disabled = false;
-      }
-    });
   }
 
   async function makePasskey(options) {
@@ -257,13 +197,6 @@
 
   wire("passkey-register", register);
   wire("passkey-sign-in", signIn);
-  wire("passkey-claim", claim);
   wire("passkey-add", add);
   wire("passkey-confirm", confirm);
-
-  // The claim form submits with Enter too, and never as a plain form post.
-  const claimForm = document.getElementById("claim-form");
-  if (claimForm) {
-    claimForm.addEventListener("submit", (event) => event.preventDefault());
-  }
 })();

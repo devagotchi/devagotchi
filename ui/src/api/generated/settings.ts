@@ -67,6 +67,7 @@ export const settingsList: Endpoint<void, SettingsAnswer> = {
   path: "/api/v1/settings",
   refusals: ["not_found", "not_from_this_hub"],
   ai: { kind: "later", why: "platform-foundations.md R3: the settings tools come with the settings:manage permission" },
+  needs: "service:read",
 };
 /** `POST /api/v1/settings/save` */
 export const settingsSave: Endpoint<SettingsSave, SettingsSaved> = {
@@ -75,4 +76,5 @@ export const settingsSave: Endpoint<SettingsSave, SettingsSaved> = {
   path: "/api/v1/settings/save",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_group", "invalid_settings", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R3: the settings tools come with the settings:manage permission" },
+  needs: "settings:manage",
 };

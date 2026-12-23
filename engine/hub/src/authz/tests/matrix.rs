@@ -1,216 +1,17 @@
-//! The access matrix (platform-foundations R3, R4): who may call each of the hub's typed
-//! endpoints, declared here as data for a person to review. It is the decision; `proof.rs` holds
-//! the running hub to it, over HTTP for every built-in role, the owner, a customer and a
-//! signed-out caller, and in Postgres (`devagotchi.authz_can`), and writes it out as
-//! `docs/roles-and-permissions.md`. An endpoint missing here fails the proof, so none ships
-//! without a decision; a row whose endpoint is gone fails it too.
-//!
-//! - `Anyone`: answered signed out too (the public catalog and knowledge, "who is this browser",
-//!   the connect screen on a hub that takes strangers).
-//! - `Account`: any signed-in account, on its own things: a customer, and staff and the owner as
-//!   the customers they also are. Signed out, it is refused.
-//! - `Staff(p)`: the owner, and staff whose roles hold `p`. A customer finds nothing there (the
-//!   same `not_found` as an unknown path); staff without `p` are told which permission it needs.
-//! - `Key`: an app's server code with an API key that names the connection; a browser's session
-//!   is never a credential there, whoever it belongs to.
-//!
-//! Beside who may, each row says the gates after the permission (ADR 0027 point 1): the feature
-//! flag it is behind and the entitlement it needs, as its endpoint declares them
-//! (`Endpoint::flag`, `Endpoint::entitlement`). The proof holds the declarations to the rows, and
-//! calls every flagged endpoint with its flag off too: whoever the permission lets in is answered
-//! the flag's refusal (`not_available`, `turned_off`), everyone else the permission's.
+//! The access matrix's proof side (platform-foundations R3, R4): the callers it is proven for and
+//! the published page. The decisions themselves are `crate::authz::matrix` (`model::TABLE`), data
+//! for a person to review; `proof.rs` holds the running hub to them, over HTTP for every built-in
+//! role, the owner, a customer and a signed-out caller, and in Postgres
+//! (`devagotchi.authz_can`), and writes them out as `docs/roles-and-permissions.md`. An endpoint
+//! missing there fails the proof, so none ships without a decision; a row whose endpoint is gone
+//! fails it too. Each row also says the gates after the permission (ADR 0027 point 1); the proof
+//! calls every flagged endpoint with its flag off too.
 
+use crate::authz::matrix::model::{TABLE, Who};
 use crate::authz::model::{Area, BUILTIN, BuiltinRole, Permission};
 use crate::flags::model::{Context, Kind};
-use devagotchi_contracts::Edition;
-
-/// Who may call an endpoint.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Who {
-    Anyone,
-    Account,
-    Staff(Permission),
-    Key,
-}
-
-use Permission::*;
 use Who::{Account, Anyone, Key, Staff};
-
-/// One endpoint's decision: who may call it, and the gates after that.
-pub(super) struct Row {
-    pub endpoint: &'static str,
-    pub who: Who,
-    /// The feature flag it is behind.
-    pub flag: Option<&'static str>,
-    /// The entitlement it needs (none yet: the `entitlements` domain is 0027-e).
-    pub entitlement: Option<&'static str>,
-}
-
-const fn row(endpoint: &'static str, who: Who) -> Row {
-    Row {
-        endpoint,
-        who,
-        flag: None,
-        entitlement: None,
-    }
-}
-
-impl Row {
-    /// The same decision, behind the flag `key`.
-    const fn flag(self, key: &'static str) -> Row {
-        Row {
-            flag: Some(key),
-            ..self
-        }
-    }
-}
-
-const PUSH: &str = crate::notify::model::PUSH.key;
-const DASHBOARDS: &str = crate::ops::analytics::model::DASHBOARDS.key;
-const OWN_DOMAINS: &str = crate::tenancy::address::model::OWN_DOMAINS.key;
-
-/// Every typed endpoint (`crate::api::endpoints()`), by domain, and who may call it.
-pub(super) const TABLE: &[Row] = &[
-    // The AI clients' catalog: public.
-    row("connectors_list", Anyone),
-    // Identity: who the browser is, and each person's own account.
-    // The connect screen: on a hub that takes strangers it shows the app to someone signed out,
-    // and Connect makes their account.
-    row("identity_consent_get", Anyone),
-    row("identity_session_get", Anyone),
-    row("identity_move_guest_preview", Account),
-    row("identity_move_guest_confirm", Account),
-    row("identity_profile_get", Account),
-    row("identity_username_check", Account),
-    row("identity_profile_set", Account),
-    row("identity_security_get", Account),
-    row("identity_session_end", Account),
-    row("identity_sessions_end_others", Account),
-    row("identity_password_change", Account),
-    // The first accounts (ADR 0020): the claim page and the sign-up page answer someone signed
-    // out; the master account is made by the built-in account's session alone (any other account
-    // is refused `not_builtin` past the gate); the offer to make the same login elsewhere is each
-    // person's own.
-    row("identity_claim_get", Anyone),
-    row("identity_claim", Anyone),
-    row("identity_master_make", Account),
-    row("identity_sign_up_get", Anyone),
-    row("identity_invite_check", Anyone),
-    row("identity_sign_up", Anyone),
-    row("identity_propagation_get", Account),
-    row("identity_propagation_set", Account),
-    // Password reset by email: asked and spent signed out, the answer the same for anyone.
-    row("identity_password_reset_get", Anyone),
-    row("identity_password_reset_ask", Anyone),
-    row("identity_password_reset", Anyone),
-    // The built-in account's sign-ins, for whoever sees the service's overview.
-    row("identity_builtin_get", Staff(ServiceRead)),
-    row("identity_apps_list", Account),
-    row("identity_app_scopes_set", Account),
-    row("identity_app_end", Account),
-    // Ops: a person's own tokens and calls; the service's measurements are staff's.
-    row("ops_tokens_get", Account),
-    row("ops_tool_lists_get", Account),
-    row("ops_call_get", Account),
-    // Activity's dashboards: unfinished on the hosted service (POA&M 110).
-    row("ops_insights_get", Staff(InsightsRead)).flag(DASHBOARDS),
-    // What the self-managed installs report, added up: the service's own figures (POA&M 62).
-    row("ops_installs_get", Staff(ServiceRead)),
-    // A new random install id for the daily report: who runs the hub's settings.
-    row("ops_telemetry_install_reset", Staff(SettingsManage)),
-    row("ops_dev_stats_get", Account),
-    row("ops_dev_stats_set", Account),
-    row("ops_diagnostics_export", Account),
-    // A customer's own machines, connections, notifications, boards, questions and words.
-    row("machines_add", Account),
-    row("machines_ready_get", Account),
-    row("machines_list", Account),
-    row("machines_waiting_get", Account),
-    row("machines_approve", Account),
-    row("connections_list", Account),
-    row("connections_add", Account),
-    row("connections_remove", Account),
-    row("connections_call", Key),
-    // Phone notifications: unfinished on the hosted service (POA&M 14).
-    row("notify_push_get", Account).flag(PUSH),
-    row("notify_push_subscribe", Account).flag(PUSH),
-    row("notify_push_unsubscribe", Account).flag(PUSH),
-    row("notify_push_test", Account).flag(PUSH),
-    row("agenticff_boards_list", Account),
-    row("agenticff_board_get", Account),
-    row("agenticff_ticket_get", Account),
-    row("agenticff_ticket_note", Account),
-    row("agenticff_ticket_change", Account),
-    row("agenticff_approvals_list", Account),
-    row("agenticff_approval_decide", Account),
-    row("agenticff_standing_revoke", Account),
-    // The site's own knowledge: public, as the site is.
-    row("knowledge_list", Anyone),
-    row("input_get", Account),
-    row("input_submit", Account),
-    row("asks_list", Account),
-    row("feedback_get", Account),
-    row("events_list", Account),
-    // A customer's own address and domains; a domain of their own is unfinished on the hosted
-    // service (C15).
-    row("tenancy_address_get", Account),
-    row("tenancy_username_take", Account),
-    row("tenancy_domain_add", Account).flag(OWN_DOMAINS),
-    row("tenancy_domain_check", Account).flag(OWN_DOMAINS),
-    row("tenancy_domain_set", Account).flag(OWN_DOMAINS),
-    row("tenancy_domain_remove", Account).flag(OWN_DOMAINS),
-    // Cloud Admin: the service, by permission.
-    row("providers_list", Staff(ProvidersRead)),
-    row("providers_connect", Staff(ProvidersManage)),
-    row("providers_check", Staff(ProvidersManage)),
-    row("providers_use", Staff(ProvidersManage)),
-    row("providers_disconnect", Staff(ProvidersManage)),
-    row("settings_list", Staff(ServiceRead)),
-    row("settings_save", Staff(SettingsManage)),
-    row("updates_get", Staff(ServiceRead)),
-    row("updates_set", Staff(ServiceManage)),
-    row("updates_act", Staff(ServiceManage)),
-    row("dns_get", Staff(ServiceRead)),
-    row("dns_fix", Staff(ServiceManage)),
-    // The service's own names (ADR 0011): Settings › Domains.
-    row("hosts_list", Staff(ServiceRead)),
-    row("hosts_add", Staff(ServiceManage)),
-    row("hosts_check", Staff(ServiceManage)),
-    row("hosts_remove", Staff(ServiceManage)),
-    row("tenancy_usage_get", Staff(InsightsRead)),
-    row("tenancy_console_get", Staff(CustomersRead)),
-    row("tenancy_admit", Staff(CustomersManage)),
-    row("tenancy_plan_set", Staff(CustomersManage)),
-    row("tenancy_sign_up_set", Staff(ServiceManage)),
-    // Invite codes: seen with the customers, made and revoked by `invites:manage`.
-    row("tenancy_invites_list", Staff(CustomersRead)),
-    row("tenancy_invite_make", Staff(InvitesManage)),
-    row("tenancy_invite_revoke", Staff(InvitesManage)),
-    row("tenancy_plans_get", Staff(BillingRead)),
-    row("tenancy_plans_set", Staff(PlansManage)),
-    row("tenancy_service_get", Staff(ServiceRead)),
-    row("tenancy_role_link_make", Staff(StaffManage)),
-    // Cloud Admin › Customers › Staff and Roles.
-    row("authz_roles_get", Staff(StaffRead)),
-    row("authz_role_make", Staff(RolesManage)),
-    row("authz_role_edit", Staff(RolesManage)),
-    row("authz_role_delete", Staff(RolesManage)),
-    row("authz_staff_get", Staff(StaffRead)),
-    row("authz_grant", Staff(StaffManage)),
-    row("authz_revoke", Staff(StaffManage)),
-    // Cloud Admin › Content: the site's posts, guides, help and videos.
-    row("content_list", Staff(ContentRead)),
-    row("content_save", Staff(ContentManage)),
-    row("content_publish", Staff(ContentManage)),
-    row("content_unpublish", Staff(ContentManage)),
-    row("content_delete", Staff(ContentManage)),
-    row("content_restore", Staff(ContentManage)),
-    row("content_preview", Staff(ContentRead)),
-    row("content_video_props", Staff(ContentRead)),
-    // The hub's feature flags: read as its settings are, changed as they are saved.
-    row("flags_list", Staff(ServiceRead)),
-    row("flags_set", Staff(SettingsManage)),
-];
+use devagotchi_contracts::Edition;
 
 /// One caller the proof calls every endpoint as.
 #[derive(Debug, Clone, Copy)]
@@ -268,7 +69,7 @@ pub(super) fn markdown() -> String {
     let callers = Caller::all();
     let mut out = String::from(
         "# Roles and permissions\n\n\
-Generated from the access matrix (`engine/hub/src/authz/tests/matrix.rs`), which a person \
+Generated from the access matrix (`engine/hub/src/authz/matrix/model.rs`), which a person \
 reviews; `authz::tests::proof` holds the running hub to it over HTTP for every caller below and \
 in Postgres (`devagotchi.authz_can`), and fails when this page is not what the code makes. \
 Rewrite it with `DEVAGOTCHI_WRITE_ACCESS_MATRIX=1 cargo test -p devagotchi-hub --lib \

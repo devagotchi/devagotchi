@@ -3,8 +3,8 @@
 //! a role to an account, until a time or for good. Checked in one place in the hub
 //! (`Authz::can`, from memory; over HTTP `http::allowed`) and in Postgres
 //! (`devagotchi.authz_can`, for row-level security), the owner holding every permission. Which
-//! endpoint needs which permission, for every built-in role, is proven by
-//! `tests/matrix.rs` and written out as `docs/roles-and-permissions.md`.
+//! endpoint needs which permission is decided in `matrix/` and, for every built-in role, proven
+//! by `tests/proof.rs` and written out as `docs/roles-and-permissions.md`.
 //!
 //! # Owns
 //!
@@ -36,6 +36,7 @@
 //! (`identity::accounts::tenants`).
 
 pub mod http;
+pub mod matrix;
 pub mod model;
 pub mod roles;
 pub mod service;

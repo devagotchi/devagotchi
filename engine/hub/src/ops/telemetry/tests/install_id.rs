@@ -1,7 +1,7 @@
 //! This install's id: the same on every report until its owner replaces it, a replacement only
 //! for what is made after, on the audit chain; shown in full on `/admin/telemetry` with what it is
 //! tied to, and replaced there behind the page's own confirm step. Who may call the typed reset
-//! is the access matrix's (`authz/tests/matrix.rs`). On the test Postgres.
+//! is the access matrix's (`authz/matrix/model.rs`). On the test Postgres.
 
 use super::super::*;
 use super::config;

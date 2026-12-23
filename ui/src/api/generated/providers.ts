@@ -167,6 +167,7 @@ export const providersList: Endpoint<void, ProvidersAnswer> = {
   path: "/api/v1/providers",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
+  needs: "providers:read",
 };
 /** `POST /api/v1/providers/connect` */
 export const providersConnect: Endpoint<ProviderConnect, ProvidersChanged> = {
@@ -175,6 +176,7 @@ export const providersConnect: Endpoint<ProviderConnect, ProvidersChanged> = {
   path: "/api/v1/providers/connect",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_provider", "invalid_credentials", "invalid_label", "label_taken", "credentials_refused", "check_failed", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
+  needs: "providers:manage",
 };
 /** `POST /api/v1/providers/check` */
 export const providersCheck: Endpoint<ProviderAccountRef, ProvidersChanged> = {
@@ -183,6 +185,7 @@ export const providersCheck: Endpoint<ProviderAccountRef, ProvidersChanged> = {
   path: "/api/v1/providers/check",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "account_not_found", "secret_unreadable", "unknown_provider", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
+  needs: "providers:manage",
 };
 /** `POST /api/v1/providers/use` */
 export const providersUse: Endpoint<ProviderAccountRef, ProvidersChanged> = {
@@ -191,6 +194,7 @@ export const providersUse: Endpoint<ProviderAccountRef, ProvidersChanged> = {
   path: "/api/v1/providers/use",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "account_not_found", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
+  needs: "providers:manage",
 };
 /** `POST /api/v1/providers/disconnect` */
 export const providersDisconnect: Endpoint<ProviderAccountRef, ProvidersChanged> = {
@@ -199,4 +203,5 @@ export const providersDisconnect: Endpoint<ProviderAccountRef, ProvidersChanged>
   path: "/api/v1/providers/disconnect",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "account_not_found", "issuer_unavailable"],
   ai: { kind: "later", why: "platform-foundations.md R2: the providers tools come with the providers:manage permission" },
+  needs: "providers:manage",
 };

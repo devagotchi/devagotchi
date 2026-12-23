@@ -1,9 +1,7 @@
-<!-- Cloud Admin's shell: running the service, apart from the person's own dashboard. A top bar with its name and the person's menu (back to their dashboard); the section rail built from the section folders' meta.ts, showing only the sections the person's permissions open; and the page, whose header shows its section's pages as tabs (page-nav.ts gives them, only those the person may open). Someone signed out is asked to sign in; someone not on staff, or whose role does not open this page, is told so; the engine refuses their calls either way. -->
+<!-- Cloud Admin's shell: running the service, apart from the person's own dashboard, rendered from the one answer (ADR 0027 point 2, the root layout's). A top bar with its name and the person's menu (back to their dashboard); the section rail built from the section folders' meta.ts, showing only the pages the answer opens (each page's permission held, its flag on); and the page, whose header shows its section's pages as tabs (page-nav.ts gives them, only those the person may open). Someone signed out is asked to sign in; someone not on staff, or whose role does not open this page, is told so; the engine refuses their calls either way. -->
 <script lang="ts">
-  import { onMount } from "svelte";
   import { page } from "$app/state";
-  import { call } from "../../api/call.ts";
-  import { identitySessionGet, type SessionAnswer } from "../../api/generated/identity.ts";
+  import { access } from "../access.svelte.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import UserMenu from "#coldlight/patterns/UserMenu/UserMenu.svelte";
@@ -14,8 +12,9 @@
   import { sections } from "./sections.ts";
 
   let { children } = $props();
-  let session = $state<SessionAnswer | undefined>();
-  let failed = $state(false);
+  const answer = access();
+  const session = $derived(answer?.answer);
+  const failed = $derived(answer?.failed ?? false);
 
   const path = $derived(page.url.pathname.replace(/\/$/, ""));
   const visible = $derived(sectionsFor(sections, session));
@@ -24,17 +23,14 @@
 
   givePageNav(() => navAt(visible, path));
 
-  async function load() {
-    failed = false;
-    try {
-      session = await call(identitySessionGet, undefined);
-      // The profile gate (ADR 0020): staff finish their own account first, as everyone does.
-      if (session.needs_profile) window.location.assign("/welcome");
-    } catch {
-      failed = true;
-    }
+  // The profile gate (ADR 0020): staff finish their own account first, as everyone does.
+  $effect(() => {
+    if (session?.needs_profile) window.location.assign("/welcome");
+  });
+
+  function load() {
+    void answer?.load();
   }
-  onMount(() => void load());
 </script>
 
 <div class="cloud">

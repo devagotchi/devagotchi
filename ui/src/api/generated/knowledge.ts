@@ -55,4 +55,5 @@ export const knowledgeList: Endpoint<void, KnowledgeAnswer> = {
   path: "/api/v1/knowledge",
   refusals: [],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read the site's knowledge; no tool lists it yet" },
+  needs: "anyone",
 };

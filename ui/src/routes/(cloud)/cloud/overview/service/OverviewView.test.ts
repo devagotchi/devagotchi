@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../../../api/call.ts";
 import { tenancyUsageGet } from "../../../../../api/generated/tenancy.ts";
 import { content } from "../../content.ts";
-import { comped, console, dnsRight, freshService, notFound, readyService, unmetered, usage, waiting } from "../../fixtures.ts";
+import { comped, console, freshService, notFound, readyService, unmetered, usage, waiting } from "../../fixtures.ts";
 import { sections } from "../../../sections.ts";
 import { permitted } from "../../state.ts";
 import OverviewView from "./OverviewView.svelte";
@@ -45,7 +45,7 @@ describe("OverviewView", () => {
   });
 
   it("says nothing of setup once every step is ready", () => {
-    render(OverviewView, { view: { kind: "shown", console, usage, service: readyService, dns: dnsRight } });
+    render(OverviewView, { view: { kind: "shown", console, usage, service: readyService } });
     expect(screen.queryByRole("button", { name: t.continueSetup })).toBeNull();
   });
 
@@ -74,7 +74,7 @@ describe("OverviewView", () => {
   // ADR 0027's bug: the Summary opened on service:read and refused the whole page to a role
   // without customers:read or insights:read. Each tile now comes with its own answer.
   it("opens for Support with the customers and the service, and no usage tiles, as the engine answers", () => {
-    render(OverviewView, { view: { kind: "shown", console, service: readyService, dns: dnsRight } });
+    render(OverviewView, { view: { kind: "shown", console, service: readyService } });
     const figures = [...document.querySelectorAll(".stat dt")].map((dt) => dt.textContent);
     expect(figures).toContain(t.tiles.customers);
     expect(figures).not.toContain(t.tiles.calls(30));
@@ -85,7 +85,7 @@ describe("OverviewView", () => {
   });
 
   it("opens for a role with the usage alone, and no customers' tiles", () => {
-    render(OverviewView, { view: { kind: "shown", usage, service: readyService, dns: dnsRight } });
+    render(OverviewView, { view: { kind: "shown", usage, service: readyService } });
     const figures = [...document.querySelectorAll(".stat dt")].map((dt) => dt.textContent);
     expect(figures).toContain(t.tiles.calls(30));
     expect(figures).not.toContain(t.tiles.customers);
@@ -96,7 +96,7 @@ describe("OverviewView", () => {
   });
 
   it("opens for Operations, which holds both, with every tile", () => {
-    render(OverviewView, { view: { kind: "shown", console, usage, service: readyService, dns: dnsRight } });
+    render(OverviewView, { view: { kind: "shown", console, usage, service: readyService } });
     const figures = [...document.querySelectorAll(".stat dt")].map((dt) => dt.textContent);
     expect(figures).toEqual(expect.arrayContaining([t.tiles.customers, t.tiles.calls(30)]));
   });

@@ -40,7 +40,7 @@ come last.
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 18 | 0 | 20 | 14 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../../../../.ai/areas/deploy/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 0 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
-| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 0 | 1 |
+| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 1 |
 | [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 0 | 1 |
 | [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 0 | 1 |
 | [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 8 | 1 |
@@ -61,7 +61,7 @@ AgenticFF in the hub.
 
 Authorization (platform-foundations D4, D5; R1 to R4): every permission the hub checks as `domain:action`, roles as named sets of them (built in, and the service's own), and grants of a role to an account, until a time or for good.
 
-- Files: `http.rs`, `mod.rs`, `model.rs`, `roles/`, `service.rs`, `staff/`, `store.rs`, `tests/`
+- Files: `http.rs`, `matrix/`, `mod.rs`, `model.rs`, `roles/`, `service.rs`, `staff/`, `store.rs`, `tests/`
 - Endpoints: none
 - MCP tools: none
 - Tables named: `authz_grants`, `authz_role_permissions`, `authz_roles`
@@ -131,7 +131,7 @@ DNS: the service's own names, kept at the DNS provider the operator connected (P
 
 Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine dabo responded".
 
-- Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
+- Files: `http.rs`, `live/`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
 - Endpoints: `events_list`
 - MCP tools: none
 - Tables named: `events_stream`
@@ -171,7 +171,7 @@ Hosts: the service's own names, held in one list, and the paths that are the bou
 
 Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`).
 
-- Files: `accounts/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `onboarding/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
+- Files: `accounts/`, `answer/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `onboarding/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
 - Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_builtin_get`, `identity_claim`, `identity_claim_get`, `identity_consent_get`, `identity_invite_check`, `identity_master_make`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_password_change`, `identity_password_reset`, `identity_password_reset_ask`, `identity_password_reset_get`, `identity_profile_get`, `identity_profile_set`, `identity_propagation_get`, `identity_propagation_set`, `identity_security_get`, `identity_session_end`, `identity_session_get`, `identity_sessions_end_others`, `identity_sign_up`, `identity_sign_up_get`, `identity_username_check`
 - MCP tools: none
 - Tables named: `auth_account_starts`, `auth_accounts`, `auth_agent_oauth_bindings`, `auth_agents`, `auth_api_keys`, `auth_claim_codes`, `auth_email_links`, `auth_email_sends`, `auth_identities`, `auth_links`, `auth_nomen_sign_ins`, `auth_passkeys`, `auth_passwords`, `auth_preferences`, `auth_propagation`, `auth_role_links`, `auth_sessions`, `auth_sign_in_settings`, `auth_web_sessions`, `authz_grants`, `authz_roles`, `board_context_receipts`, `board_deps`, `board_events`, `board_fence`, `board_imports`, `board_issue_deliveries`, `board_issues`, `board_metadata`, `board_notes`, `board_outbox`, `board_projects`, `board_settings`, `board_sources`, `board_tickets`, `board_workflow_bindings`, `board_workflows`, `hub_secrets`, `hub_spent_challenges`, `machine_devices`, `machine_enroll_codes`, `oauth_clients`, `oauth_codes`, `oauth_devices`, `oauth_tokens`, `org_members`, `push_subscriptions`, `store_request_receipts`, `tenancy_access`, `tenancy_clients`, `tenancy_events`, `tenancy_offers`, `tenancy_tenants`, `tenancy_workflows`
@@ -334,7 +334,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: `fixture_add`
 - MCP tools: none
-- Tables named: none
+- Tables named: `authz_roles`
 - Open entries: `shape.tests-per-subject` 1
 
 ## cli (wiring)

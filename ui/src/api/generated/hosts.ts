@@ -117,6 +117,7 @@ export const hostsList: Endpoint<void, HostsAnswer> = {
   path: "/api/v1/hosts",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator chooses the service's names from Cloud Admin; each one changes where people sign in" },
+  needs: "service:read",
 };
 /** `POST /api/v1/hosts/add` */
 export const hostsAdd: Endpoint<HostAdd, HostsChanged> = {
@@ -125,6 +126,7 @@ export const hostsAdd: Endpoint<HostAdd, HostsChanged> = {
   path: "/api/v1/hosts/add",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "invalid_name", "invalid_part", "address_takes_no_part", "name_is_a_space_address", "name_is_a_space_domain", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator chooses the service's names from Cloud Admin; each one changes where people sign in" },
+  needs: "service:manage",
 };
 /** `POST /api/v1/hosts/check` */
 export const hostsCheck: Endpoint<HostNamed, HostsChanged> = {
@@ -133,6 +135,7 @@ export const hostsCheck: Endpoint<HostNamed, HostsChanged> = {
   path: "/api/v1/hosts/check",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "name_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator chooses the service's names from Cloud Admin; each one changes where people sign in" },
+  needs: "service:manage",
 };
 /** `POST /api/v1/hosts/remove` */
 export const hostsRemove: Endpoint<HostNamed, HostsChanged> = {
@@ -141,4 +144,5 @@ export const hostsRemove: Endpoint<HostNamed, HostsChanged> = {
   path: "/api/v1/hosts/remove",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "name_not_found", "name_from_install", "name_in_use", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator chooses the service's names from Cloud Admin; each one changes where people sign in" },
+  needs: "service:manage",
 };

@@ -287,6 +287,7 @@ export const agenticffBoardsList: Endpoint<void, BoardsAnswer> = {
   path: "/api/v1/agenticff/boards",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the person's own view of their boards; agents read and change boards through the board_* tools" },
+  needs: "account",
 };
 /** `GET /api/v1/agenticff/boards/{project}` */
 export const agenticffBoardGet: Endpoint<BoardRef, BoardAnswer> = {
@@ -295,6 +296,7 @@ export const agenticffBoardGet: Endpoint<BoardRef, BoardAnswer> = {
   path: "/api/v1/agenticff/boards/{project}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "unknown_board", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the person's own view of their boards; agents read and change boards through the board_* tools" },
+  needs: "account",
 };
 /** `GET /api/v1/agenticff/boards/{project}/tickets/{id}` */
 export const agenticffTicketGet: Endpoint<TicketRef, TicketAnswer> = {
@@ -303,6 +305,7 @@ export const agenticffTicketGet: Endpoint<TicketRef, TicketAnswer> = {
   path: "/api/v1/agenticff/boards/{project}/tickets/{id}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "unknown_board", "unknown_ticket", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the person's own view of their boards; agents read and change boards through the board_* tools" },
+  needs: "account",
 };
 /** `POST /api/v1/agenticff/boards/{project}/tickets/{id}/note` */
 export const agenticffTicketNote: Endpoint<NoteAdd, TicketAnswer> = {
@@ -311,6 +314,7 @@ export const agenticffTicketNote: Endpoint<NoteAdd, TicketAnswer> = {
   path: "/api/v1/agenticff/boards/{project}/tickets/{id}/note",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the person's own view of their boards; agents read and change boards through the board_* tools" },
+  needs: "account",
 };
 /** `POST /api/v1/agenticff/boards/{project}/tickets/{id}/change` */
 export const agenticffTicketChange: Endpoint<TicketChange, TicketAnswer> = {
@@ -319,6 +323,7 @@ export const agenticffTicketChange: Endpoint<TicketChange, TicketAnswer> = {
   path: "/api/v1/agenticff/boards/{project}/tickets/{id}/change",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "version_conflict", "held", "undo_too_late", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the person's own view of their boards; agents read and change boards through the board_* tools" },
+  needs: "account",
 };
 /** `GET /api/v1/agenticff/approvals` */
 export const agenticffApprovalsList: Endpoint<void, ApprovalsAnswer> = {
@@ -327,6 +332,7 @@ export const agenticffApprovalsList: Endpoint<void, ApprovalsAnswer> = {
   path: "/api/v1/agenticff/approvals",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
   ai: { kind: "person_only", why: "only the person answers an approval or ends one given ahead of time" },
+  needs: "account",
 };
 /** `POST /api/v1/agenticff/approvals/decide` */
 export const agenticffApprovalDecide: Endpoint<ApprovalDecide, ApprovalsAnswer> = {
@@ -335,6 +341,7 @@ export const agenticffApprovalDecide: Endpoint<ApprovalDecide, ApprovalsAnswer> 
   path: "/api/v1/agenticff/approvals/decide",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_ticket", "already_decided", "version_conflict", "cannot_always", "issuer_unavailable"],
   ai: { kind: "person_only", why: "only the person answers an approval or ends one given ahead of time" },
+  needs: "account",
 };
 /** `POST /api/v1/agenticff/approvals/standing/revoke` */
 export const agenticffStandingRevoke: Endpoint<StandingRevoke, ApprovalsAnswer> = {
@@ -343,4 +350,5 @@ export const agenticffStandingRevoke: Endpoint<StandingRevoke, ApprovalsAnswer> 
   path: "/api/v1/agenticff/approvals/standing/revoke",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_board", "unknown_standing", "issuer_unavailable"],
   ai: { kind: "person_only", why: "only the person answers an approval or ends one given ahead of time" },
+  needs: "account",
 };

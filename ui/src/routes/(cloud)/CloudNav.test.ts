@@ -2,10 +2,17 @@ import { render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import CloudNav from "./CloudNav.svelte";
 import { cloud } from "./cloud.ts";
-import { everyPermission, navAt, opens, sectionsFor, type Permission } from "./section.ts";
+import { PERMISSIONS } from "../../api/generated/access.ts";
+import type { Permission } from "../../api/generated/identity.ts";
+import { navAt, opens, sectionsFor } from "./section.ts";
 import { sections } from "./sections.ts";
 
-const staff = (permissions: Permission[]) => ({ staff: true, permissions });
+const staff = (permissions: readonly Permission[], flags: Record<string, boolean | string> = { "analytics.dashboards": true }) => ({
+  staff: true,
+  permissions: [...permissions],
+  flags,
+});
+const everyPermission = PERMISSIONS;
 
 describe("CloudNav", () => {
   it("builds the sections from every section folder's meta.ts, in order, each with its pages", () => {
@@ -74,12 +81,19 @@ describe("CloudNav", () => {
     expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates"]);
     expect(settings?.href).toBe("/cloud/settings/service");
     // Someone not on staff sees none, whatever the session lists.
-    expect(sectionsFor(sections, { staff: false, permissions: everyPermission })).toEqual([]);
+    expect(sectionsFor(sections, { ...staff(everyPermission), staff: false })).toEqual([]);
     expect(sectionsFor(sections, undefined)).toEqual([]);
   });
 
+  it("leaves out a page behind a flag the one answer has off, whatever the permissions", () => {
+    const off = sectionsFor(sections, staff(everyPermission, { "analytics.dashboards": false }));
+    expect(off.map((section) => section.folder)).not.toContain("insights");
+    expect(opens(sections, "/cloud/insights/overview", staff(everyPermission, {}))).toBe(false);
+    expect(opens(sections, "/cloud/insights/overview", staff(everyPermission))).toBe(true);
+  });
+
   it("says whether a page opens for a session; a path that is no page is the engine's to answer", () => {
-    const support = { staff: true, permissions: ["service:read", "customers:read", "staff:read"] as Permission[] };
+    const support = staff(["service:read", "customers:read", "staff:read"]);
     expect(opens(sections, "/cloud/customers/staff", support)).toBe(true);
     expect(opens(sections, "/cloud/customers/roles", support)).toBe(true);
     expect(opens(sections, "/cloud/customers/roles", staff(["service:read", "customers:read"]))).toBe(false);

@@ -359,6 +359,7 @@ export const opsTokensGet: Endpoint<TokensQuery, TokensAnswer> = {
   path: "/api/v1/ops/tokens",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read what the person's calls cost; no tool does yet" },
+  needs: "account",
 };
 /** `GET /api/v1/ops/tool-lists` */
 export const opsToolListsGet: Endpoint<void, ToolListsAnswer> = {
@@ -367,6 +368,7 @@ export const opsToolListsGet: Endpoint<void, ToolListsAnswer> = {
   path: "/api/v1/ops/tool-lists",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read what each tool list costs; no tool does yet" },
+  needs: "account",
 };
 /** `GET /api/v1/ops/calls/{seq}` */
 export const opsCallGet: Endpoint<CallQuery, CallDetail> = {
@@ -375,6 +377,7 @@ export const opsCallGet: Endpoint<CallQuery, CallDetail> = {
   path: "/api/v1/ops/calls/{seq}",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "call_not_kept", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read one of the person's calls; no tool does yet" },
+  needs: "account",
 };
 /** `GET /api/v1/ops/dev-stats` */
 export const opsDevStatsGet: Endpoint<void, DevStats> = {
@@ -383,6 +386,7 @@ export const opsDevStatsGet: Endpoint<void, DevStats> = {
   path: "/api/v1/ops/dev-stats",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may read whether dev stats are on; no tool does yet" },
+  needs: "account",
 };
 /** `POST /api/v1/ops/dev-stats` */
 export const opsDevStatsSet: Endpoint<DevStatsSet, DevStats> = {
@@ -391,6 +395,7 @@ export const opsDevStatsSet: Endpoint<DevStatsSet, DevStats> = {
   path: "/api/v1/ops/dev-stats",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may switch dev stats on to trace a problem; no tool does yet" },
+  needs: "account",
 };
 /** `POST /api/v1/ops/diagnostics` */
 export const opsDiagnosticsExport: Endpoint<DiagnosticsExport, DiagnosticsMade> = {
@@ -399,6 +404,7 @@ export const opsDiagnosticsExport: Endpoint<DiagnosticsExport, DiagnosticsMade> 
   path: "/api/v1/ops/diagnostics",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "issuer_unavailable", "export_failed"],
   ai: { kind: "later", why: "agenticff-factory-flow.md F3b: an AI may make a bundle for `diagnostics_get`, without the browser's buffer; no tool does yet" },
+  needs: "account",
 };
 /** `GET /api/v1/ops/insights` */
 export const opsInsightsGet: Endpoint<InsightsQuery, InsightsAnswer> = {
@@ -407,6 +413,7 @@ export const opsInsightsGet: Endpoint<InsightsQuery, InsightsAnswer> = {
   path: "/api/v1/ops/insights",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "not_available", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the service's numbers are for the people who run it, in Cloud Admin" },
+  needs: "insights:read",
   flag: "analytics.dashboards",
 };
 /** `GET /api/v1/ops/installs` */
@@ -416,6 +423,7 @@ export const opsInstallsGet: Endpoint<InstallsQuery, InstallsAnswer> = {
   path: "/api/v1/ops/installs",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "what the installs report is for the people who run the service, in Cloud Admin" },
+  needs: "service:read",
 };
 /** `POST /api/v1/ops/telemetry/install/reset` */
 export const opsTelemetryInstallReset: Endpoint<void, InstallId> = {
@@ -424,4 +432,5 @@ export const opsTelemetryInstallReset: Endpoint<void, InstallId> = {
   path: "/api/v1/ops/telemetry/install/reset",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the install's id is its owner's to replace, on the telemetry page" },
+  needs: "settings:manage",
 };

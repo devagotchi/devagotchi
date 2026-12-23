@@ -29,6 +29,10 @@
   <AddressView view={{ kind: "ready", address: notYet }} />
 </Story>
 
+<Story name="Own domains off for this person" asChild>
+  <AddressView view={{ kind: "ready", address: open }} ownDomains={false} ontake={() => {}} />
+</Story>
+
 <Story name="Add a domain" asChild>
   <AddressView view={{ kind: "ready", address: open }} onadd={() => {}} ontake={() => {}} />
 </Story>

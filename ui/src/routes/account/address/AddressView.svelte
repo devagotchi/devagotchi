@@ -1,4 +1,4 @@
-<!-- AddressView: a space's addresses, its username and its own domain, step by step, in each state the screen can be in. -->
+<!-- AddressView: a space's addresses, its username and its own domain, step by step, in each state the screen can be in. Its own domain is not shown at all while the one answer has `tenancy.own_domains` off (`ownDomains`). -->
 <script lang="ts">
   import type { ApiError } from "../../../api/call.ts";
   import type { AddressAnswer, DomainRecord, DomainView, RecordState } from "../../../api/generated/tenancy.ts";
@@ -34,9 +34,11 @@
     onremove?: (domain: string) => void;
     onretry?: () => void;
     onnext?: (path: string) => void;
+    /** Whether a domain of their own is on for this person (the one answer's `tenancy.own_domains`). */
+    ownDomains?: boolean;
   }
 
-  let { view, ontake, onadd, oncheck, onset, onremove, onretry, onnext }: Props = $props();
+  let { view, ontake, onadd, oncheck, onset, onremove, onretry, onnext, ownDomains = true }: Props = $props();
 
   let label = $state("");
   let suffix = $state<string | undefined>(undefined);
@@ -197,7 +199,9 @@
       </Card>
     {/if}
 
-    {#if address.domains.state === "not_available"}
+    {#if !ownDomains}
+      <!-- Off for this person (a release flag): no part of it is shown. -->
+    {:else if address.domains.state === "not_available"}
       <!-- The engine says it is not finished for this hub yet (its flag): said plainly, nothing to fill in. -->
       <Card title={content.domains.title} description={content.domains.intro}>
         <Notice tone="info" title={content.domains.notAvailable}>{content.domains.notAvailableBody}</Notice>

@@ -41,7 +41,7 @@ pub(super) async fn hash_of(password: &str) -> BridgeResult<String> {
 }
 
 /// Whether `password` is the one `hash` holds; with no hash, the same work against a dummy.
-async fn matches(hash: Option<String>, password: &str) -> bool {
+pub(super) async fn matches(hash: Option<String>, password: &str) -> bool {
     static DUMMY: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     let password = password.to_string();
     tokio::task::spawn_blocking(move || {

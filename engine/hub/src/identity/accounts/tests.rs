@@ -517,14 +517,14 @@ async fn passkeys_belong_to_one_account() {
         );
         assert!(accounts.remove_passkey(&jesse.id, &[2; 16]).await.unwrap());
         assert_eq!(accounts.passkeys_of(&jesse.id).await.unwrap().len(), 1);
-        // The last one stays: removing it would lock the account out.
+        // The last one stays: nothing else signs the account in, so removing it would lock it out.
         assert_eq!(
             accounts
                 .remove_passkey(&jesse.id, &[1; 16])
                 .await
                 .unwrap_err()
                 .code,
-            "last_passkey"
+            "last_sign_in"
         );
         assert!(accounts.passkey(&[1; 16]).await.unwrap().is_some());
     }

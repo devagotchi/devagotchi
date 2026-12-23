@@ -24,6 +24,7 @@ pub(crate) mod me;
 pub(crate) mod move_guest;
 pub(crate) mod nomen;
 pub mod oauth;
+pub(crate) mod own_passkeys;
 pub(crate) mod owner_password;
 pub(crate) mod passkeys;
 pub(crate) mod people;
@@ -51,6 +52,8 @@ pub(crate) fn routes() -> Router<AppState> {
             post(passkeys::register_options),
         )
         .route("/passkey/register", post(passkeys::register))
+        .route("/account/confirm", post(own_passkeys::confirm))
+        .route("/account/passkeys/remove", post(own_passkeys::remove))
         .route("/passkey/sign-in/options", post(passkeys::sign_in_options))
         .route("/passkey/sign-in", post(passkeys::sign_in))
         .route("/assets/passkey.js", get(passkeys::script))

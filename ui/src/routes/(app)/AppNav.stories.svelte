@@ -4,13 +4,13 @@
   import type { SessionAnswer } from "../../api/generated/identity.ts";
   import AppNav from "./AppNav.svelte";
   import type { DomainMeta } from "./domain.ts";
-  import { everyPermission } from "../(cloud)/section.ts";
+  import { PERMISSIONS } from "../../api/generated/access.ts";
   import { domainsOf } from "./shell.ts";
 
   const domains = domainsOf(import.meta.glob<{ meta: DomainMeta }>("./*/meta.ts", { eager: true }));
 
-  const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
-  const operator: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: everyPermission };
+  const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true }, entitlements: {} };
+  const operator: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: [...PERMISSIONS], flags: { "notify.push": true }, entitlements: {} };
 
   // The shell at a phone's size and a computer's (the preview's two widths, story-matrix.ts): the
   // same component, laid out by the width.
@@ -44,7 +44,7 @@
 </Story>
 
 <Story name="Signed out" asChild>
-  <AppNav {domains} path="/connections" session={{ builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] }} />
+  <AppNav {domains} path="/connections" session={{ builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [], flags: { "notify.push": true }, entitlements: {} }} />
 </Story>
 
 <Story name="On a phone, 390 by 844" asChild globals={phone} parameters={{ layout: "fullscreen" }}>

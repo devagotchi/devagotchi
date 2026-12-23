@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { SessionAnswer } from "../../api/generated/identity.ts";
-import { barOf, BAR, currentOf, find, gated, nav, navOf, neighbourOf, placesOf, shownTo, type NavDomain } from "./shell.ts";
+import { barOf, BAR, currentOf, find, gated, nav, navOf, neighbourOf, opensIn, placesOf, shownTo, type NavDomain } from "./shell.ts";
 
 const domain = (folder: string, label: string, tabs: string[] = []): NavDomain => ({
   folder,
   label,
   icon: "dot",
   href: tabs[0] ? `/${folder}/${tabs[0]}` : `/${folder}`,
-  audience: "everyone",
-  tabs: tabs.map((tab) => ({ folder: tab, label: tab[0]!.toUpperCase() + tab.slice(1), href: `/${folder}/${tab}` })),
+  requires: {},
+  tabs: tabs.map((tab) => ({ folder: tab, label: tab[0]!.toUpperCase() + tab.slice(1), href: `/${folder}/${tab}`, requires: {} })),
 });
 
 const shown = [
@@ -20,8 +20,19 @@ const shown = [
   domain("ops", "Ops", ["tokens", "calls"]),
 ];
 
-const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
-const signedOut: SessionAnswer = { builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] };
+const customer: SessionAnswer = {
+  builtin: false,
+  needs_profile: false,
+  signed_in: true,
+  name: "Sam",
+  staff: false,
+  operator: false,
+  settings: false,
+  permissions: [],
+  flags: { "notify.push": true },
+  entitlements: {},
+};
+const signedOut: SessionAnswer = { ...customer, signed_in: false, name: null, flags: {} };
 
 describe("the phone's tab bar", () => {
   it("holds the first four domains, and the rest go under More", () => {
@@ -102,9 +113,23 @@ describe("a page's tabs (navOf)", () => {
   });
 
   it("are none for a domain the person may not see", () => {
-    const staffOnly = { ...domain("tenancy", "Customers", ["customers", "staff"]), audience: "staff" as const };
+    const staffOnly: NavDomain = { ...domain("tenancy", "Customers", ["customers", "staff"]), requires: { access: "customers:read" } };
     expect(navOf(shownTo([...shown, staffOnly], customer), "/tenancy/staff")).toBeUndefined();
-    expect(navOf(shownTo([...shown, staffOnly], { ...customer, staff: true }), "/tenancy/staff")?.tabs).toHaveLength(2);
+    expect(navOf(shownTo([...shown, staffOnly], { ...customer, permissions: ["customers:read"] }), "/tenancy/staff")?.tabs).toHaveLength(2);
+  });
+
+  it("are none for a domain behind a flag the one answer has off, and a tab behind one leaves", () => {
+    const flagged: NavDomain = { ...domain("notify", "Notifications"), requires: { flag: "notify.push" } };
+    expect(shownTo([flagged], customer).map((each) => each.folder)).toEqual(["notify"]);
+    expect(shownTo([flagged], { ...customer, flags: { "notify.push": false } })).toEqual([]);
+    const machines = domain("machines", "Machines", ["add", "phone"]);
+    const tabbed: NavDomain = { ...machines, tabs: machines.tabs.map((tab) => (tab.folder === "phone" ? { ...tab, requires: { flag: "notify.push" } } : tab)) };
+    expect(shownTo([tabbed], signedOut)[0]?.tabs.map((tab) => tab.folder)).toEqual(["add"]);
+    expect(opensIn([tabbed], "/machines/phone", signedOut)).toBe(false);
+    expect(opensIn([tabbed], "/machines/add", signedOut)).toBe(true);
+    expect(opensIn([flagged], "/notify", customer)).toBe(true);
+    expect(opensIn([flagged], "/notify", signedOut)).toBe(false);
+    expect(opensIn([flagged], "/account", signedOut)).toBe(true);
   });
 });
 

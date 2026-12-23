@@ -1,4 +1,4 @@
-<!-- Offers: what Home offers once the account is in (ADR 0020), never required: a passkey while none signs the person in, and, once, making the same login on the suite's other apps through the sign-in issuer the hub trusts, with exactly what it would send. -->
+<!-- Offers: what Home offers once the account is in (ADR 0020), never required: a passkey while none signs the person in (on the account page's Passkeys, where a signed-in person adds one after confirming their password; never to the built-in account, which has none), and, once, making the same login on the suite's other apps through the sign-in issuer the hub trusts, with exactly what it would send. -->
 <script lang="ts">
   import type { ProfileAnswer, PropagationAnswer } from "../../../api/generated/identity.ts";
   import Button from "#coldlight/primitives/Button/Button.svelte";
@@ -9,13 +9,15 @@
 
   interface Props {
     profile?: ProfileAnswer;
+    /** Signed in as the hub's built-in account: it has no passkeys to offer. */
+    builtin?: boolean;
     propagation?: PropagationAnswer;
     /** An answer to the offer is being kept. */
     answering?: boolean;
     onpropagate?: (answer: "yes" | "no") => void;
   }
 
-  let { profile, propagation, answering = false, onpropagate }: Props = $props();
+  let { profile, builtin = false, propagation, answering = false, onpropagate }: Props = $props();
 
   const t = content.offers;
   const fields = $derived((propagation?.sends ?? []).map((sent) => ({ label: t.propagate.fields[sent.field] ?? sent.field, detail: sent.value })));
@@ -40,7 +42,7 @@
   <Notice tone="success" title={t.propagate.answered[propagation.answer] ?? ""} />
 {/if}
 
-{#if profile && profile.passkeys === 0}
+{#if profile && profile.passkeys === 0 && !builtin}
   <Notice tone="info" title={t.passkey.title}>
     {t.passkey.body}
     {#snippet next()}

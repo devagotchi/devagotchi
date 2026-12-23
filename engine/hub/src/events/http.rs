@@ -2,7 +2,10 @@
 //! listed in `ENDPOINTS`, and mounted from its declaration by `routes()`.
 //!
 //! - [`EVENTS_LIST`]: the signed-in person's events after a cursor (ADR 0008). Who is asking
-//!   comes from the browser's session, never from the request.
+//!   comes from the browser's session, never from the request. Asked with
+//!   `Accept: text/event-stream` it stays open (`events::live`, E3): what is kept after the
+//!   cursor (or after the browser's `Last-Event-ID` when it reconnects; from now when it names
+//!   neither), then each event as it is appended, each with its `seq` as its `id`.
 
 use axum::{
     Json, Router,
@@ -47,6 +50,22 @@ fn refuse(status: StatusCode, code: &str, message: &str, next: &str) -> Response
         Json(json!({ "error": { "code": code, "message": message, "next": next } })),
     )
         .into_response()
+}
+
+/// Whether the browser asked to watch the stream.
+fn watching(headers: &HeaderMap) -> bool {
+    headers
+        .get(header::ACCEPT)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|accept| accept.contains("text/event-stream"))
+}
+
+/// The last event a reconnecting browser saw (`Last-Event-ID`, a `seq`).
+fn last_event_id(headers: &HeaderMap) -> Option<i64> {
+    headers
+        .get("last-event-id")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.trim().parse().ok())
 }
 
 /// [`EVENTS_LIST`].
@@ -102,6 +121,31 @@ pub async fn events_list(
             "/home",
         );
     };
+    if watching(&headers) {
+        // Where it left off, else the cursor asked for, else from now: what was kept before
+        // the page opened is the list's to show.
+        let after = match last_event_id(&headers).or(query.after) {
+            Some(after) => after,
+            None => match Events::new(hub.accounts().store.clone())
+                .latest(tenant, &subject.id)
+                .await
+            {
+                Ok(latest) => latest,
+                Err(error) => {
+                    tracing::error!(target: "hub", "events: {}", error.message);
+                    return crate::web::routes::unavailable();
+                }
+            },
+        };
+        return super::live::service::watch(
+            state.hub.config.live_events(),
+            hub.accounts().store.clone(),
+            tenant,
+            &subject.id,
+            after,
+        )
+        .await;
+    }
     let after = query.after.unwrap_or(0);
     let events = Events::new(hub.accounts().store.clone());
     match events

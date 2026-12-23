@@ -1,6 +1,6 @@
 # Roles and permissions
 
-Generated from the access matrix (`engine/hub/src/authz/tests/matrix.rs`), which a person reviews; `authz::tests::proof` holds the running hub to it over HTTP for every caller below and in Postgres (`devagotchi.authz_can`), and fails when this page is not what the code makes. Rewrite it with `DEVAGOTCHI_WRITE_ACCESS_MATRIX=1 cargo test -p devagotchi-hub --lib authz::tests::proof::the_published`. Do not edit it by hand.
+Generated from the access matrix (`engine/hub/src/authz/matrix/model.rs`), which a person reviews; `authz::tests::proof` holds the running hub to it over HTTP for every caller below and in Postgres (`devagotchi.authz_can`), and fails when this page is not what the code makes. Rewrite it with `DEVAGOTCHI_WRITE_ACCESS_MATRIX=1 cargo test -p devagotchi-hub --lib authz::tests::proof::the_published`. Do not edit it by hand.
 
 The owner holds every permission without a role. A staff member holds roles beside their own account, so they are a customer too. `support:act-as` is defined for support acting as a customer (platform-foundations R5) and held by no role: R5 adds a ticket and a reason, read-only by default, a time limit, the customer told, and every step audited.
 

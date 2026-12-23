@@ -59,7 +59,7 @@ export const content = {
       github: { title: "GitHub sign-in", body: "Customers sign in with GitHub.", action: "Set up GitHub" },
       mail: { title: "Email", body: "Password resets and welcome emails.", action: "Set up email" },
       search: { title: "Search engines", body: "Google and Bing find the site.", action: "Set up search" },
-      signUp: { title: "Who gets in", body: "Open to all, or only those you let in.", action: "Choose" },
+      sign_up: { title: "Who gets in", body: "Open to all, or only those you let in.", action: "Choose" },
       plans: { title: "Plans and prices", body: "What customers choose from.", action: "Edit plans" },
       payments: { title: "Payments", body: "Customers can pay.", action: "Connect" },
       staff: { title: "Staff", body: "People who help you.", action: "Invite staff" },

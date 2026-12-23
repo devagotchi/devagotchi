@@ -215,6 +215,7 @@ export const dnsGet: Endpoint<void, DnsAnswer> = {
   path: "/api/v1/dns",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator sets the service's DNS records from Cloud Admin or on the server" },
+  needs: "service:read",
 };
 /** `POST /api/v1/dns/fix` */
 export const dnsFix: Endpoint<DnsFix, DnsFixed> = {
@@ -223,4 +224,5 @@ export const dnsFix: Endpoint<DnsFix, DnsFixed> = {
   path: "/api/v1/dns/fix",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "not_permitted", "invalid_request", "unknown_host", "dns_no_names", "dns_no_address", "dns_no_provider", "dns_not_supported", "dns_no_zone", "dns_refused", "dns_failed", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the operator sets the service's DNS records from Cloud Admin or on the server" },
+  needs: "service:manage",
 };

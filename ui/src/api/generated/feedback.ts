@@ -39,4 +39,5 @@ export const feedbackGet: Endpoint<void, FeedbackDraft> = {
   path: "/api/v1/feedback",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "unavailable"],
   ai: { kind: "tool", tool: "give_feedback", scope: null, effect: "read", anchor: "feedback.page.open" },
+  needs: "account",
 };

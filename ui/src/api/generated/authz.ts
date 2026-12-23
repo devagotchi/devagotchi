@@ -125,6 +125,7 @@ export const authzRolesGet: Endpoint<void, RolesAnswer> = {
   path: "/api/v1/authz/roles",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "staff:read",
 };
 /** `POST /api/v1/authz/roles/make` */
 export const authzRoleMake: Endpoint<RoleMake, RolesAnswer> = {
@@ -133,6 +134,7 @@ export const authzRoleMake: Endpoint<RoleMake, RolesAnswer> = {
   path: "/api/v1/authz/roles/make",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "roles:manage",
 };
 /** `POST /api/v1/authz/roles/edit` */
 export const authzRoleEdit: Endpoint<RoleEdit, RolesAnswer> = {
@@ -141,6 +143,7 @@ export const authzRoleEdit: Endpoint<RoleEdit, RolesAnswer> = {
   path: "/api/v1/authz/roles/edit",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "roles:manage",
 };
 /** `POST /api/v1/authz/roles/delete` */
 export const authzRoleDelete: Endpoint<RoleDelete, RolesAnswer> = {
@@ -149,6 +152,7 @@ export const authzRoleDelete: Endpoint<RoleDelete, RolesAnswer> = {
   path: "/api/v1/authz/roles/delete",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "roles:manage",
 };
 /** `GET /api/v1/authz/staff` */
 export const authzStaffGet: Endpoint<void, StaffAnswer> = {
@@ -157,6 +161,7 @@ export const authzStaffGet: Endpoint<void, StaffAnswer> = {
   path: "/api/v1/authz/staff",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "staff:read",
 };
 /** `POST /api/v1/authz/grant` */
 export const authzGrant: Endpoint<GrantIn, StaffAnswer> = {
@@ -165,6 +170,7 @@ export const authzGrant: Endpoint<GrantIn, StaffAnswer> = {
   path: "/api/v1/authz/grant",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "staff:manage",
 };
 /** `POST /api/v1/authz/revoke` */
 export const authzRevoke: Endpoint<RevokeIn, StaffAnswer> = {
@@ -173,4 +179,5 @@ export const authzRevoke: Endpoint<RevokeIn, StaffAnswer> = {
   path: "/api/v1/authz/revoke",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "unknown_role", "unknown_account", "unknown_permission", "not_offered", "invalid_role", "invalid_grant", "role_exists", "role_held", "builtin_role", "beyond_your_permissions"],
   ai: { kind: "person_only", why: "staff and roles: who may run the service is decided by a person, on its pages" },
+  needs: "staff:manage",
 };
