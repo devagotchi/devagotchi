@@ -250,8 +250,8 @@ defaults, unlinked from sign-up (42). **No item names an "About us" page (D13).*
 
 **The decisions, by category.** Every decision, by number, with the one sentence it decides, is [the index](../../README.md) (generated); each category's card lists its own and those that govern it ([product](../README.md), [deployment](../../deployment/README.md), [identity](../../identity/README.md), [ops](../../ops/README.md), [ui](../../ui/README.md), [engine](../../engine/README.md) and the rest). ADR 0026 (where the chat lives) is not written; ADRs 0028 to 0033 (provisioning) were accepted on 2026-12-23.
 
-**The layers and domains** ([program](../archive/program.md) §2, [ADR 0021](../../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md),
-accepted): `platform/` (contracts, store, ipc; depends on `platform/` only), `engine/` (machine
+**The layers and domains** ([ADR 0021](../../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md),
+accepted, which took them from the program's §2, now history): `platform/` (contracts, store, ipc; depends on `platform/` only), `engine/` (machine
 engine, hub, lexicon, catalogs, documents), `interfaces/` (only an interface that is a crate of its
 own: the local MCP), `runtime/` (the wrapper, the link), `agenticff/` (submodule; `platform/` only),
 `apps/`, `ui/` (the generated client only), `devtool/` (bebop, api-codegen; nothing depends on it).

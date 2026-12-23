@@ -80,13 +80,13 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 
 ## The categories
 
-- [Product](product/README.md): What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's. (plans: 3, research: 3, archive: 14)
+- [Product](product/README.md): What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole and the launch list. The editions' code and boundary are commercial's. (plans: 3, research: 3, archive: 14)
 - [Site](site/README.md): The public site: its pages, words, content (blog, guides, help), offers and search. (archive: 2)
 - [Deployment](deployment/README.md): Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's. (decisions: 7, plans: 2, archive: 8)
 - [Ops](ops/README.md): Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's. (decisions: 1, plans: 2, research: 1, patterns: 2, archive: 6)
 - [Identity](identity/README.md): Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too). (decisions: 2, plans: 3, patterns: 1, archive: 7)
 - [Commercial](commercial/README.md): The hosted edition: the editions and the boundary between core and the commercial repository, tenancy, plans, billing, entitlements and the control plane. (decisions: 3, plans: 4, archive: 4)
-- [Engine](engine/README.md): The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape. (decisions: 6, plans: 3, research: 1, patterns: 4, contracts: 9, archive: 4)
+- [Engine](engine/README.md): The shared plumbing: layers and domains, configuration, data, typed contracts, the event stream, the kernel and the devtools that hold the code to its shape. (decisions: 6, plans: 3, research: 1, patterns: 4, contracts: 1, archive: 4)
 - [Machines](machines/README.md): The person's machines and their tools: the broker, the link, joining, documents, root steps, workflows and the desktop inspector (Desktop Commander parity). (research: 3, patterns: 4, archive: 13)
 - [Clients](clients/README.md): How AI clients and people reach the hub: the MCP surfaces, the client catalog, the plugins and notifications. (plans: 1, patterns: 2, archive: 3)
 - [Connections](connections/README.md): Outside services a customer's agents and apps reach through the hub: the connections gateway, keys kept in a vault, the AI gateway. (plans: 1)

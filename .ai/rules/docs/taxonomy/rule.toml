@@ -2,10 +2,10 @@ id = "docs.taxonomy"
 category = "docs"
 statement = """
 Every document has one place, as `.ai/taxonomy.toml` names the places: `.ai/<category>/<kind>/`, \
-the same standard sub-folders (decisions, plans, research, patterns, archive) in every category, \
-kebab-case names, research named by its date, a card in every folder; nothing else directly in \
-`.ai/` or in a category; and every code folder belongs to one category, so a domain's code and its \
-documents share one name."""
+the same standard sub-folders (decisions, plans, research, patterns, contracts, archive) in every \
+category, kebab-case names, research named by its date, a card in every folder; nothing else \
+directly in `.ai/` or in a category; and every code folder belongs to one category, so a domain's \
+code and its documents share one name."""
 why = """
 The operator, 2026-12-23: ".ai folder ... the architecture should be organized taxonomy links \
 standardized naming self describing ... have all the major categories covered ... boring and \
@@ -38,6 +38,15 @@ include = [
   "ui",
   "deploy",
   "plugins",
+  "tests",
+  "scripts",
+  "schemas",
+  "config",
+  "audit",
+  "verification",
+  ".claude-plugin",
+  ".codex",
+  ".agents",
 ]
 exclude = ["**/node_modules", "**/target"]
 

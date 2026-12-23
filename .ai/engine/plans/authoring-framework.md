@@ -76,7 +76,8 @@ written. So the shape drifts and is fixed after the fact.
    each domain, its front door's first line, its role files, its endpoints (read from
    `ENDPOINTS`), its MCP tools, its tables (by prefix), its pages, its plan, and its open
    baseline entries. CI checks it is current (`bebop map --check`), as it checks the UI's API
-   client. The [roadmap](../../product/archive/roadmap.md) links each domain to its line in the map.
+   client. Each category's card links the domains it governs to their documents
+   ([the taxonomy](../../taxonomy.toml)).
 5. **The ratchets reach zero, domain by domain.** Each domain's pull request in program step 7
    takes its own baseline entries to zero; the map shows each domain's count, so what is left
    is visible where the domain is described.

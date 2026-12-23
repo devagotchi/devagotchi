@@ -20,7 +20,7 @@ updated: 2026-12-22
   plugin update; shared state stays on the hub, the one place every client reads and writes.
 - Non-goals: a second transport (the connector, MCP over HTTP with OAuth, is the only way in);
   state kept in the plugin; anything that bypasses a client's own trust prompts for hooks.
-- Canonical architecture / related plan: [roadmap](../../product/archive/roadmap.md),
+- Canonical architecture / related plan: [the work order](../../poam.md),
   [adapters](../../process/patterns/adapters.md), [agent board §6](../../../docs/agent-board.md). What G4
   carries from the done factory and AI-sessions plans: a running session is told of a board change,
   a note or an approval's answer when it happens (the factory's F11, live activity; AI sessions' S6,

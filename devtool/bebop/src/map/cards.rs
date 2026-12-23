@@ -128,7 +128,11 @@ fn file_line(tree: &Tree, path: &str, kind: Option<&Kind>) -> Result<String, Str
         return Ok(format!("- [{name}]({name}): data"));
     }
     let text = markdown::lf(&tree.read(path)?);
-    let title = markdown::title(&text).unwrap_or(name);
+    // A template's heading is a placeholder (`# <what this plan makes true>`), not a title: the
+    // card names such a file by its name.
+    let title = markdown::title(&text)
+        .filter(|heading| !heading.starts_with('<'))
+        .unwrap_or(name);
     let fields = markdown::front_matter(&text).unwrap_or_default();
     let field = |key: &str| fields.get(key).map_or("", String::as_str);
     Ok(match kind {
@@ -407,9 +411,18 @@ fn index(
         let folder = format!("{}/{}", taxonomy.root, category.name);
         let mut counts: BTreeMap<usize, String> = BTreeMap::new();
         for (at, kind) in taxonomy.kinds.iter().enumerate() {
+            // A folder kept as it is (the domain template) counts once, as its card lists it.
+            let mut whole = std::collections::BTreeSet::new();
             let n = tree
                 .files_under(&format!("{folder}/{}", kind.folder))
                 .filter(|p| tree::name(p) != "README.md")
+                .filter(|p| {
+                    let kept = taxonomy.verbatim.iter().chain(&taxonomy.template);
+                    match kept.into_iter().find(|v| p.starts_with(&format!("{v}/"))) {
+                        Some(v) => whole.insert(v.clone()),
+                        None => true,
+                    }
+                })
                 .count();
             if n > 0 {
                 counts.insert(at, format!("{}: {n}", kind.folder));

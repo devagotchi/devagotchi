@@ -4,7 +4,7 @@ The one description of what is being built, its goals in the operator's words an
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Holds: What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's.
+Holds: What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole and the launch list. The editions' code and boundary are commercial's.
 
 Governs: [`docs/product.md`](../../docs/product.md), [`docs/platform.md`](../../docs/platform.md).
 

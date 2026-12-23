@@ -5,7 +5,7 @@ type: plan
 updated: YYYY-MM-DD
 ---
 
-# Plan template: <what this plan makes true, in a sentence>
+# <What this plan makes true, in a sentence>
 
 - Work order: POA&M item(s) <nn> in `.ai/poam.md`
 - Governs: `<code paths this plan changes>`

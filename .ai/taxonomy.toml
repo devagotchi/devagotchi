@@ -101,7 +101,7 @@ nested = true
 [[categories]]
 name = "product"
 title = "Product"
-holds = "What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's"
+holds = "What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole and the launch list. The editions' code and boundary are commercial's"
 code = ["docs/product.md", "docs/platform.md"]
 
 [[categories]]
@@ -161,6 +161,7 @@ code = [
   "engine/hub/src/identity",
   "engine/hub/src/authz",
   "engine/hub/src/login",
+  "ui/src/routes/(app)/apps",
 ]
 
 [[categories]]
@@ -245,6 +246,7 @@ code = [
   "engine/hub/src/input",
   "ui/src/routes/(app)/agenticff",
   "ui/src/routes/(app)/input",
+  "ui/src/routes/(app)/asks",
 ]
 
 [[categories]]

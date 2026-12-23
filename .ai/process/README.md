@@ -30,7 +30,7 @@ Recorded in other categories, and governing this one too:
 - [DG-ADAPTER-1: harness capability matrix](patterns/adapters.md)
 - [DG-CAPTURE-1: private capture and evidence](patterns/capture.md)
 - [DG-LIFECYCLE-1: lifecycle contract](patterns/lifecycle.md)
-- [Plan template: <what this plan makes true, in a sentence>](patterns/plan-template.md)
+- [plan-template.md](patterns/plan-template.md)
 - [DG-DELIVERY-1: plan, implement, verify, deliver](patterns/workflow.md)
 
 ## Contracts

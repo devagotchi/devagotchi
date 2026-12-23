@@ -12,12 +12,12 @@ macOS runners so far. It is alpha: pre-release.
 **[docs/product.md](docs/product.md) is the one description of what is being built and what
 works today, with the evidence for each.** Where another document disagrees, it holds.
 
-## Prerelease roadmap and integration status
+## Prerelease status
 
-The [current delivery roadmap](.ai/product/archive/implementation-and-release-plan.md#current-integration-status-2026-11-22)
-tracks implemented code, missing work, publication and merge separately. The
-[oldest-first source plan](.ai/agenticff/archive/absorb-preserved-sources.md) names every remaining
-source branch and its acceptance requirements. The prerelease is not yet complete.
+What is being built, and what works today, feature by feature with its proof:
+[docs/product.md](docs/product.md). What is next, in order: [the work order](.ai/poam.md). The
+earlier delivery roadmap and the oldest-first source plan are history now, kept in the archive.
+The prerelease is not yet complete.
 
 ## Install: one line, for you or your AI
 
@@ -122,7 +122,7 @@ private opt-in session capture and explicit production promotion.
 
 This directory is the desktop foundation and planning source preview, not a signed product installer. Website/reference-service verification belongs to the existing Site's separate publication receipt and does not extend the original Linux evidence. A public tool schema is documentation; it does not grant access to the documented operation.
 
-**Planning revision, October 17, 2026 UTC:** the [architecture and growth plan](.ai/product/archive/product-and-platform-plan.md) retains the existing owners, G0–G5 native/scale gates, and immediate P0 reference publication. The [task-graph and mesh contract](.ai/agenticff/archive/task-graph-and-mesh-contract.md) defines proposed task/step/attempt/output/event records, local-to-mesh packets, and failure/authorization semantics. The [performance specification](.ai/engine/plans/performance-and-experience.md) defines proposed budgets and reproducible comparisons; none is an achieved benchmark. The [execution guide](.ai/product/archive/implementation-guide.md) separates public publication from core baseline work.
+**Planning revision, October 17, 2026 UTC** (history: superseded by [docs/product.md](docs/product.md) and [the work order](.ai/poam.md)): the [architecture and growth plan](.ai/product/archive/product-and-platform-plan.md) retained the existing owners, G0–G5 native/scale gates, and immediate P0 reference publication. The [task-graph and mesh contract](.ai/agenticff/archive/task-graph-and-mesh-contract.md) defined proposed task/step/attempt/output/event records, local-to-mesh packets, and failure/authorization semantics. The [performance specification](.ai/engine/plans/performance-and-experience.md) defines proposed budgets and reproducible comparisons; none is an achieved benchmark. The [execution guide](.ai/product/archive/implementation-guide.md) separated public publication from core baseline work.
 
 ## Current desktop behavior
 

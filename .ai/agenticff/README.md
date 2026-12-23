@@ -6,7 +6,7 @@ AgenticFF is its own repository, pulled in as the `agenticff` submodule; its boa
 
 Holds: The Agentic Factory Flow: the board agents share, tickets, notes, handoffs, approvals and what an AI asks of its person.
 
-Governs: [`agenticff`](../../agenticff), [`engine/hub/src/agenticff`](../../engine/hub/src/agenticff), [`engine/hub/src/input`](../../engine/hub/src/input), `ui/src/routes/(app)/agenticff`, `ui/src/routes/(app)/input`.
+Governs: [`agenticff`](../../agenticff), [`engine/hub/src/agenticff`](../../engine/hub/src/agenticff), [`engine/hub/src/input`](../../engine/hub/src/input), `ui/src/routes/(app)/agenticff`, `ui/src/routes/(app)/input`, `ui/src/routes/(app)/asks`.
 
 ## Decisions
 

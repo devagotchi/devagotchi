@@ -4,7 +4,7 @@
 
 Holds: Who people are and what they may do: accounts, sign-in, the claim, sessions, roles and permissions (for every screen, Cloud Admin's too).
 
-Governs: [`engine/hub/src/identity`](../../engine/hub/src/identity), [`engine/hub/src/authz`](../../engine/hub/src/authz), [`engine/hub/src/login`](../../engine/hub/src/login).
+Governs: [`engine/hub/src/identity`](../../engine/hub/src/identity), [`engine/hub/src/authz`](../../engine/hub/src/authz), [`engine/hub/src/login`](../../engine/hub/src/login), `ui/src/routes/(app)/apps`.
 
 ## Decisions
 

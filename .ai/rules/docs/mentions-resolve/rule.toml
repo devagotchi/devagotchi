@@ -5,14 +5,16 @@ Every path a file writes out from the repository root into `.ai/` or `docs/` (in
 code span or a string) names a file or folder that exists, so a document that moves takes its \
 mentions with it."""
 why = """
-ADR 0034 (accepted 2026-12-23), point 8: the documents moved into one taxonomy, and code, tests and docs \
-name them by path in comments and messages, where no Markdown link checker looks. A mention that \
-leads nowhere sends the next reader to guess, as a broken link does (`docs.links-resolve`). Every \
-live file's mentions were fixed when the documents moved. Left as written, because each is a \
-record of its date and its words do not change: the change history (`CHANGELOG.md`); the \
-inventory of 2026-12-23, which lists the old paths on purpose; the decision records (ADR 0009 \
-point 2); and every category's archive and research, which keep the paths they were written \
-with. The baseline holds only what another branch in flight owns, and only shrinks."""
+ADR 0034 (accepted 2026-12-23), point 8: the documents moved into one taxonomy, and code, tests \
+and docs name them by path in comments and messages, where no Markdown link checker looks. A \
+mention that leads nowhere sends the next reader to guess, as a broken link does \
+(`docs.links-resolve`). Not checked, because each keeps the words of its date: the change history \
+(`CHANGELOG.md`); the inventory of 2026-12-23, which lists the old paths on purpose; every \
+decision record, proposed ones too (ADR 0009 point 2); and every category's archive and research, \
+active research included. In every other file the mentions were fixed when the documents moved; \
+what still fails is on the baseline, each group with its reason (migrations, recorded manifests, \
+other repositories' paths, test data, files another branch in flight changes), and it only \
+shrinks."""
 sources = [
   "https://github.com/lycheeverse/lychee",
   "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
