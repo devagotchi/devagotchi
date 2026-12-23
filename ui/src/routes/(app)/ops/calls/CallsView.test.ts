@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { opsDevStatsGet, opsDevStatsSet, opsDiagnosticsExport, opsTokensGet } from "../../../../api/generated/ops.ts";
 import CallsView from "./CallsView.svelte";
 import { content } from "./content.ts";
-import { exportFailed, made, off, on, signedOut, tokens } from "./fixtures.ts";
+import { bySupport, exportFailed, made, off, on, signedOut, tokens } from "./fixtures.ts";
 import { meta } from "../meta.ts";
 
 describe("CallsView", () => {
@@ -39,6 +39,23 @@ describe("CallsView", () => {
     if (!newest) throw new Error("the fixture has calls");
     expect(table.textContent).toContain(newest.request_id);
     expect(table.textContent).toContain("hub 20.0 ms · link 18.0 ms · machine 17.0 ms · ipc 12.0 ms · broker 11.0 ms");
+  });
+
+  it("draws the newest call's hops on one time line, each inside the one around it", () => {
+    render(CallsView, { view: { kind: "shown", stats: on, tokens } });
+    const [newest] = tokens.recent;
+    if (!newest) throw new Error("the fixture has calls");
+    const waterfall = screen.getByRole("table", { name: content.waterfall.label(newest.tool, newest.request_id ?? String(newest.seq)) });
+    const names = within(waterfall)
+      .getAllByRole("rowheader")
+      .map((header) => header.querySelector(".words")?.textContent);
+    expect(names).toEqual(["hub", "link", "machine", "ipc", "broker"]);
+    expect(screen.getByText(content.waterfall.words.whole)).toBeTruthy();
+  });
+
+  it("says when someone who helps run the hub turned it on", () => {
+    render(CallsView, { view: { kind: "shown", stats: bySupport, tokens } });
+    expect(document.body.textContent).toContain(content.devStats.bySupport(content.time(bySupport.until as string)));
   });
 
   it("exports a bundle, then offers to save and share it", async () => {

@@ -8,10 +8,13 @@ import type { DevStats, DiagnosticsMade } from "../../../../api/generated/ops.ts
 export { tokens } from "../tokens/fixtures.ts";
 
 /** A main build with dev stats off. */
-export const off: DevStats = { on: false, until: null, hours: 24, build: "main-ad179b5", channel: "main" };
+export const off: DevStats = { on: false, until: null, by_staff: false, hours: 24, build: "main-ad179b5", channel: "main" };
 
 /** The same, switched on until tomorrow. */
 export const on: DevStats = { ...off, on: true, until: "2026-12-03T10:15:02.118Z" };
+
+/** Turned on for them by someone who helps run the hub (support's level 2, for a time). */
+export const bySupport: DevStats = { ...on, by_staff: true };
 
 /** A release build. */
 export const release: DevStats = { ...off, build: "0.1.0", channel: "release" };

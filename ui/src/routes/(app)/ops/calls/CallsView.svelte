@@ -8,7 +8,8 @@
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Table from "#coldlight/primitives/Table/Table.svelte";
   import { content } from "./content.ts";
-  import { hopsText, ms, took } from "../hops.ts";
+  import { hopSteps, hopsText, ms, took } from "../hops.ts";
+  import Waterfall from "#coldlight/primitives/Waterfall/Waterfall.svelte";
   import PageShell from "#coldlight/patterns/PageShell/PageShell.svelte";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
 
@@ -98,7 +99,11 @@
         </Button>
       {/snippet}
       <p class="body">
-        {stats.on && stats.until ? content.devStats.on(content.time(stats.until)) : content.devStats.off(stats.hours)}
+        {#if stats.on && stats.until}
+          {stats.by_staff ? content.devStats.bySupport(content.time(stats.until)) : content.devStats.on(content.time(stats.until))}
+        {:else}
+          {content.devStats.off(stats.hours)}
+        {/if}
       </p>
     </Card>
 
@@ -133,6 +138,22 @@
         </Table>
       {/if}
     </section>
+
+    {@const newest = view.tokens.recent.find((call) => call.hops.length > 0)}
+    <Card title={content.waterfall.title}>
+      {#if newest}
+        {@const steps = hopSteps(newest.hops)}
+        <Waterfall
+          label={content.waterfall.label(newest.tool, newest.request_id ?? String(newest.seq))}
+          {steps}
+          total={steps[0]?.duration}
+          words={content.waterfall.words}
+          density="compact"
+        />
+      {:else}
+        <p class="note">{content.waterfall.none}</p>
+      {/if}
+    </Card>
 
     <Card title={content.export.title}>
       {#snippet actions()}

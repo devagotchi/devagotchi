@@ -1076,6 +1076,43 @@ A short hint about a control, shown while the pointer is over it or it has keybo
 
 **Accessibility:** The hint is an element with role=tooltip that describes its control (aria-describedby), so a screen reader reads it whether or not it is showing. It shows on pointer hover and on keyboard focus, stays while the pointer moves onto it, and Escape hides it without moving focus (WCAG 1.4.13). It never takes focus itself.
 
+#### Waterfall
+
+One piece of work and every step inside it on one time line: each step a row with its name, a bar where and for how long it ran, and its time in words, steps nested under the step they ran in. [src/coldlight/primitives/Waterfall/](src/coldlight/primitives/Waterfall/)
+
+**Use:** A trace: a request and its tool call, queries, outside calls and a machine's hops; a call's hops; a build's stages. Times come from the API in milliseconds from the start; the frame draws the scale.
+
+**Instead:** Amounts side by side: use BarChart. A series over time: use LineChart. Events in order with no durations: use Timeline.
+
+```svelte
+<Waterfall label="Request r-9f2" total={42} words={t.waterfall} steps={[{ id: "0", name: "POST /mcp", start: 0, duration: 42, depth: 0, kind: "request" }, { id: "1", name: "run", start: 2, duration: 38, depth: 1, kind: "tool" }]} />
+```
+
+**kind** (default `span`): What a step is, which gives its bar its colour (and its words say it too).
+
+- `request`: The whole piece of work: the first row, the full width of what it took.
+- `tool`: An AI tool call inside it.
+- `query`: A statement the store ran.
+- `outside`: A call to another service.
+- `hop`: A hop to another process, timed there as a whole: drawn hatched, centred in the step around it, since where it starts is not recorded.
+- `span`: Any other step.
+
+**density** (default `comfortable`): How tall each row stands.
+
+- `comfortable`: A trace read on its own page.
+- `compact`: A few hops under a table row or in a card.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the work is (Request r-9f2…), naming the table to screen readers. |
+| `steps` (required) | `Array<{ id: string; name: string; start: number; duration: number; depth: number; kind?: WaterfallKind; detail?: string; whole?: boolean }>` | Each step, in the order they started: its name, when it started and how long it ran (milliseconds from the start of the work), how deep it is nested (0 is the work itself), its kind, a line of detail under its name, and whether it was timed as a whole. |
+| `total` | `number` | How long the work took, in milliseconds: the scale's end. The longest step's end unless given. |
+| `words` (required) | `{ step: string; start: string; took: string; whole: string; empty?: string; kinds: Record<WaterfallKind, string> }` | Its words: the columns' names, what a hatched bar means, what it says with no steps, and each kind's name. |
+| `formatTime` | `(ms: number) => string` | A time in words (12.3 ms, 1.2 s); milliseconds to a tenth under a second, seconds above, unless given. |
+| `density` | `'comfortable' \| 'compact'` | See the density variants. |
+
+**Accessibility:** A native table named by its label: each step a row whose header is its name (indented by its depth, and its kind in words), then when it started and how long it ran in words. The bars and the scale are pictures hidden from screen readers, so nothing rests on colour, place or length; a hatched bar's meaning is in words under the table. Colours are chart roles only; nothing moves under reduced motion.
+
 ### Blocks
 
 #### DidYouKnow

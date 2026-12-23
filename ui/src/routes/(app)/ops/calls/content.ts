@@ -27,7 +27,9 @@ export const content = {
   },
   devStats: {
     title: "Dev stats",
-    on: (until: string) => `On until ${until}. Every call you make is logged at debug level on the hub, its link and its broker, under its request id.`,
+    on: (until: string) => `On until ${until}. Every call you make is logged at debug level on the hub, its link and its broker, under its request id, and every one of your requests is kept whole to read hop by hop. Nobody else's calls change.`,
+    bySupport: (until: string) =>
+      `Someone who helps run this hub turned it on for you until ${until}, to look into a problem with you: your calls are logged in detail until then. Switch it off whenever you like.`,
     off: (hours: number) => `Off. Switched on, it logs your calls in detail for ${hours} hours, then turns itself off.`,
     switchOn: (hours: number) => `Switch on for ${hours} hours`,
     switchOff: "Switch off",
@@ -38,6 +40,19 @@ export const content = {
     columns: { at: "When", tool: "Tool", id: "Request id", took: "Took", hops: "Hops", tokens: "Tokens" },
     none: "No call yet: connect an AI app and ask it for something.",
     failed: "Failed",
+  },
+  waterfall: {
+    title: "The newest call, hop by hop",
+    label: (tool: string, id: string) => `${tool}, request ${id}`,
+    none: "No call with hops yet.",
+    words: {
+      step: "Hop",
+      start: "Started",
+      took: "Took",
+      whole: "Each hop is timed as a whole by the process it ran in, so it is drawn centred in the hop around it.",
+      empty: "No hops were recorded for this call.",
+      kinds: { request: "The whole call", tool: "Tool call", query: "Query", outside: "Outside call", hop: "Hop", span: "Step" },
+    },
   },
   drawer: {
     summary: (build: string, calls: number) => `Dev stats · ${build} · ${n(calls)} ${calls === 1 ? "call" : "calls"} in the last hour`,

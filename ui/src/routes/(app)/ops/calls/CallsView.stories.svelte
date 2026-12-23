@@ -2,7 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import CallsView from "./CallsView.svelte";
-  import { exportFailed, made, off, on, release, signedOut, tokens } from "./fixtures.ts";
+  import { bySupport, exportFailed, made, off, on, release, signedOut, tokens } from "./fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Calls",
@@ -29,6 +29,10 @@
 
 <Story name="Dev stats on" asChild>
   <CallsView view={{ kind: "shown", stats: on, tokens }} ontoggle={() => {}} onexport={() => {}} {nav} />
+</Story>
+
+<Story name="Turned on by support" asChild>
+  <CallsView view={{ kind: "shown", stats: bySupport, tokens }} ontoggle={() => {}} onexport={() => {}} {nav} />
 </Story>
 
 <Story name="Release build" asChild>
