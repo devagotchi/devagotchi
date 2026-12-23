@@ -9,6 +9,6 @@ Up: [Product](../README.md). Holds: Plans and work orders being worked: how a PO
 - [Editions: what is core and what is cloud](editions.md): decision, active, updated 2026-12-22
 - [The program: one structure, the operator's code absorbed into it, then the UI](program.md): work-order, active, updated 2026-12-04
 - [Roadmap: the platform by domain, across its three builds](roadmap.md): work-order, active, updated 2026-12-12
-- [Vision playback: your product, its people and the order to finish it, for you to correct](vision-playback.md): plan, proposed, updated 2026-12-22
+- [Vision playback: your product, its people and the order to finish it, for you to correct](vision-playback.md): plan, proposed, updated 2026-12-23
 
 <!-- bebop:generated end -->

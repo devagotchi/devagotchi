@@ -38,7 +38,7 @@ Recorded in other categories, and governing this one too:
 - [Editions: what is core and what is cloud](plans/editions.md): decision, active, updated 2026-12-22
 - [The program: one structure, the operator's code absorbed into it, then the UI](plans/program.md): work-order, active, updated 2026-12-04
 - [Roadmap: the platform by domain, across its three builds](plans/roadmap.md): work-order, active, updated 2026-12-12
-- [Vision playback: your product, its people and the order to finish it, for you to correct](plans/vision-playback.md): plan, proposed, updated 2026-12-22
+- [Vision playback: your product, its people and the order to finish it, for you to correct](plans/vision-playback.md): plan, proposed, updated 2026-12-23
 
 ## Research
 
