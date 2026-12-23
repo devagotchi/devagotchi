@@ -7,10 +7,13 @@ secure context) with an empty store, and the UI build the binary serves. Then:
 
 1. `devagotchi hub claim-link` prints the claim link (stdout) and, beside it, what an AI does with
    it: paste it to the person now; theirs; once; one hour; not a secret.
-1b. That link lost, the person opens the claim page with no code and asks "Email me a fresh claim
-   link" (ADR 0020, amended 2026-12-23): it goes to the install's owner address only
-   (`DEVAGOTCHI_HUB_OWNER_EMAIL`), a stand-in mail server receives it, the first link stops working,
-   and `claim-link` prints the fresh one. The rest of the claim uses the link from the email.
+1b. That link runs out before it is used (this hub's claim links live 60 seconds,
+   `auth.tokens.claim_secs`, so the test can wait it out). The person opens the claim page with no
+   code and asks "Email me a fresh claim link" (ADR 0020, amended 2026-12-23): it goes to the
+   install's owner address only (`DEVAGOTCHI_HUB_OWNER_EMAIL`), a stand-in mail server receives it,
+   and `claim-link` prints it as the newest. A second ask, naming another address, goes to the
+   owner's too, beside the first. The rest of the claim uses the first link from the email, and
+   claiming spends the second.
 2. The link opens the claim page with the code filled in, and the code leaves the address bar.
 3. Step 1: the built-in account's password, its strength drawn as it is typed (a weak one is
    refused by the hub, at the field).
@@ -264,7 +267,9 @@ def main() -> int:
     config.write_text(json.dumps({
         "listen": f"127.0.0.1:{port}",
         "public_url": url,
-        "auth": {"mode": "hub", "email": {"smtp_url": smtp.url, "from": "Hub <hub@hub.test>"}},
+        "auth": {"mode": "hub", "email": {"smtp_url": smtp.url, "from": "Hub <hub@hub.test>"},
+                 # Claim links live a minute, the least the hub takes, so step 1b can wait one out.
+                 "tokens": {"claim_secs": 60}},
         "tenancy": {"mode": "multi"},
         "brokers": [],
         "grants": [],
@@ -300,8 +305,17 @@ def main() -> int:
             context = browser.new_context()
             page = context.new_page()
 
-            # 1b. The link lost: the claim page, opened with no code, emails a fresh one to the
-            # install's owner address, and only there; the first link stops working.
+            # 1b. The link the AI pasted runs out before it is used: it lives a minute here, until
+            # the time the hub keeps beside it (`<state>/claim.code`: the code, then when it ends).
+            pasted = link
+            kept_code, ends = (state / "claim.code").read_text().split()[:2]
+            assert kept_code == pasted.split("#", 1)[1], "the kept code is the pasted one"
+            time.sleep(max(0.0, int(ends) + 2 - time.time()))
+            status, body = api(url, "POST", "/api/v1/identity/claim",
+                               {"code": pasted.split("#", 1)[1], "password": BUILTIN_PASSWORD})
+            assert (status, body["error"]["code"]) == (403, "wrong_code"), (status, body)
+            # The claim page, opened with no code, emails a fresh one to the install's owner
+            # address, and only there.
             page.goto(url + "/claim")
             page.get_by_text("No link, or it expired?").wait_for(timeout=15_000)
             assert OWNER_EMAIL not in page.inner_text("main"), "the owner's address is never shown"
@@ -312,24 +326,22 @@ def main() -> int:
             mail = until(lambda: smtp.received[-1] if smtp.received else None, "the stand-in received the claim mail")
             assert smtp.recipients[-1] == [OWNER_EMAIL], smtp.recipients
             fresh = re.search(rf"{re.escape(url)}/claim#[0-9A-Z-]{{29}}", mail).group(0)
-            assert fresh != link, "a new link, not the one the AI was handed"
-            status, body = api(url, "POST", "/api/v1/identity/claim",
-                               {"code": link.split("#", 1)[1], "password": BUILTIN_PASSWORD})
-            assert (status, body["error"]["code"]) == (403, "wrong_code"), (status, body)
+            assert fresh != pasted, "a new link, not the one the AI was handed"
             again = subprocess.run(
                 [args.devagotchi, "hub", "claim-link", "--state-dir", str(state), "--config", str(config)],
                 capture_output=True, text=True, env=env, timeout=60,
             )
             assert again.returncode == 0 and again.stdout.strip() == fresh, (again.stdout, again.stderr)
-            # Whatever address a request names, the link goes to the owner's.
+            # A second ask, naming another address: it goes to the owner's, beside the first.
             status, body = api(url, "POST", "/api/v1/identity/claim/mail", {"to": "mallory@example.com"})
-            assert status == 200 and body == {"minutes": 60}, (status, body)
+            assert status == 200 and body == {"minutes": 1}, (status, body)
             until(lambda: len(smtp.received) >= 2, "the second claim mail")
             assert smtp.recipients[-1] == [OWNER_EMAIL], smtp.recipients
-            fresh = re.search(rf"{re.escape(url)}/claim#[0-9A-Z-]{{29}}", smtp.received[-1]).group(0)
+            second_link = re.search(rf"{re.escape(url)}/claim#[0-9A-Z-]{{29}}", smtp.received[-1]).group(0)
+            assert second_link not in (fresh, pasted), second_link
             link = fresh
-            print("PASS a fresh claim link by email from the claim page: to the owner's address only, "
-                  "the old link dead, claim-link prints the new one")
+            print("PASS the pasted link expired; a fresh one by email from the claim page, to the owner's "
+                  "address only, claim-link prints it; a second ask adds another beside it")
 
             # 2-3. The link from the email fills the code; a weak built-in password is refused at its
             # field. As from the email: a page load of its own.
@@ -432,10 +444,11 @@ def main() -> int:
             "username": "alan", "email": "alan@example.com", "first_name": "Alan", "last_name": "Turing",
             "password": "the bombe at bletchley park", "age": "eighteen_or_older"}, "invite": None})
         assert (status, body["error"]["code"]) == (403, "sign_up_closed"), (status, body)
-        status, body = api(url, "POST", "/api/v1/identity/claim",
-                           {"code": link.split("#", 1)[1], "password": BUILTIN_PASSWORD})
-        assert (status, body["error"]["code"]) == (409, "claimed"), (status, body)
-        print("PASS closed sign-ups refuse a stranger without an invite; the claim code is spent")
+        for spent in (link, second_link, pasted):
+            status, body = api(url, "POST", "/api/v1/identity/claim",
+                               {"code": spent.split("#", 1)[1], "password": BUILTIN_PASSWORD})
+            assert (status, body["error"]["code"]) == (409, "claimed"), (spent, status, body)
+        print("PASS closed sign-ups refuse a stranger without an invite; every claim code is spent")
     finally:
         stop(hub)
 

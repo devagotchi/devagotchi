@@ -16,17 +16,21 @@
 //! - Only its SHA-256 is stored, with when it stops working (`auth.tokens.claim_secs`, one hour
 //!   by default). The hub keeps the code itself beside its private files (`service.rs`), so each
 //!   start of an unclaimed hub prints the same link again until it is used or expires; a new one
-//!   (`claim-link --new`, or one past its hour) replaces it, and then only the newest works.
+//!   (`claim-link --new`, or one past its hour) replaces it and every other, and then only the
+//!   newest works.
 //! - Claiming spends the code at once: it makes the built-in account with the password chosen on
 //!   the page ([`Accounts::claim_builtin`]), and a claimed hub refuses every claim. The person's
 //!   own account follows on the same page, signed in as the built-in account
 //!   (`signup::Accounts::make_master`).
 //! - A link that expired needs no shell (ADR 0020, amended 2026-12-23): the claim page asks for a
 //!   fresh one by email ([`Accounts::mail_claim_code`]), and it goes only to the address the install
-//!   named as its owner's (`identity.owner_email`), never to one typed on the page; a few an hour
-//!   from one client address and from everyone, each on the home tenant's chain
-//!   (`account.claim_mailed`); none once the hub is claimed. As Discourse sends its first admin's activation
-//!   mail only to the install's `DISCOURSE_DEVELOPER_EMAILS`.
+//!   named as its owner's (`identity.owner_email`), never to one typed on the page. It is added
+//!   beside the live codes, never in place of them, so a stranger asking cannot end the link the
+//!   installing AI pasted: each code keeps its own hour, at most three are live at once, and
+//!   claiming with any one spends them all. A few an hour from one client address and from
+//!   everyone, each on the home tenant's chain (`account.claim_mailed`); none once the hub is
+//!   claimed. As Discourse sends its first admin's activation mail only to the install's
+//!   `DISCOURSE_DEVELOPER_EMAILS`.
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row};
@@ -108,8 +112,8 @@ pub(crate) fn crockford_normalized(input: &str, chars: usize) -> Option<String> 
     (out.len() == chars).then_some(out)
 }
 
-/// `kept` (a code's hash) as the one live code until `expires_at`, in place of any other: only the
-/// newest code works.
+/// `kept` (a code's hash) as the one live code until `expires_at`, in place of every other: what
+/// the server's `claim-link --new` and a start with no live code do.
 async fn replace_code_in(
     connection: &mut AnyConnection,
     kept: &str,
@@ -129,7 +133,7 @@ async fn replace_code_in(
 fn wrong_code() -> BridgeError {
     BridgeError::new(
         "wrong_code",
-        "that claim code is wrong, expired or replaced by a newer one",
+        "that claim code is wrong, expired or replaced from the server",
     )
 }
 

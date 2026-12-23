@@ -30,7 +30,8 @@ without a shell. Once the hub is claimed, `claim-link` prints nothing.
 No shell needed when the link lapses: installed with `--owner-email you@example.com` and a mail
 account (`--email-from`, or the catalog's SMTP entry: `devagotchi hub providers connect smtp`, then
 `docker compose restart hub`), the claim page's "Email me a fresh claim link" mails a new one-hour
-link to that address and to no other, a few an hour (ADR 0020, amended 2026-12-23). Without either,
+link to that address and to no other, beside the live ones (at most three; the first used ends the
+rest; `claim-link --new` revokes them all), a few an hour (ADR 0020, amended 2026-12-23). Without either,
 the page says which one it needs.
 
 The way back from this box, never by email:

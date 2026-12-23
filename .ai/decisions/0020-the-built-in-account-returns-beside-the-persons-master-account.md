@@ -207,6 +207,10 @@ exists.
 5. **A claim token from the owner's account at the service** (Plex). For the hosted edition this is
    option 4's address: the control plane that orders a hub knows its customer's verified address and
    passes it as the owner's. A token handed between the control plane and the hub is not built.
+6. **Each mailed link in place of the live one** (as `claim-link --new` does). Refused: a stranger who
+   reaches `/claim` could end the link the AI pasted to the owner, again and again within the limits,
+   a denial of service on the very handover this protects. A mailed link is added beside the live
+   ones instead (point 11).
 
 ### Decision
 
@@ -225,31 +229,40 @@ exists.
     pastes the link to the person at once.
 11. **The claim page offers "Email me a fresh claim link"** while the hub is open to a claim, and only
     when it has an owner address and mail (`ClaimAnswer::mail`, which says which is missing and never
-    the address). `identity_claim_mail` makes a new one-hour code, replacing every earlier one as
-    `claim-link --new` does, keeps it in the state directory so `claim-link` and a restart print the
-    same newest link, and mails it to the owner address only: the request names no address and any it
-    carries is ignored. The answer is the same whoever asks: if this hub has an owner address, a link
-    is on its way. At most 3 an hour on the asking of one client address and 6 an hour in all
-    (`MAILS_PER_ADDRESS`, `MAILS_PER_HUB`), counted from the home tenant's chain, where each is
-    `account.claim_mailed` with a keyed tag of the address, never the address; the hub's audit has
-    `account.claim_code` via `email`. Refused once the hub is claimed, and on a hub whose config names
-    its owner. A refused send says so (`mail_failed`), never a success-shaped answer.
+    the address). `identity_claim_mail` makes a new one-hour code and **adds** it beside the live
+    ones, never in place of them, so a stranger who reaches `/claim` cannot end the link the
+    installing AI pasted to the owner. Each live code keeps its own hour; at most three are live at
+    once, the server's own among them (`LIVE_MAX`), and an ask past that is refused, saying a link is
+    already on its way (`already_sent`); claiming with any one of them spends them all. The newest is
+    kept in the state directory, so `claim-link` and a restart print it; `claim-link --new` on the
+    server stays the operator's way to revoke them all and start over. The code is mailed to the owner
+    address only: the request names no address and any it carries is ignored. The answer is the same
+    whoever asks: if this hub has an owner address, a link is on its way. Beside the live cap, at most
+    3 an hour on the asking of one client address and 6 an hour in all (`MAILS_PER_ADDRESS`,
+    `MAILS_PER_HUB`), counted from the home tenant's chain, where each is `account.claim_mailed` with
+    a keyed tag of the address, never the address; the hub's audit has `account.claim_code` via
+    `email`. Refused once the hub is claimed, and on a hub whose config names its owner. A refused
+    send says so (`mail_failed`), never a success-shaped answer.
 12. **Without an owner address or mail the page says what it needs**, in plain words (the install's
     owner address, a mail account), with what whoever runs the server does one step away. No button is
     drawn that cannot work.
 
 ### Consequences of the amendment
 
-- Code: `identity::accounts::claim::service` (`mail_claim_code`, the limits), `identity::onboarding::
+- Code: `identity::accounts::claim::service` (`mail_claim_code`, the live cap and the limits), `identity::onboarding::
   claim_mail` (`identity_claim_mail`), `ClaimAnswer::mail`, `config::live` (`identity.owner_email`,
   the card "The owner's address"), `HubSignIn::keeping_claim_in`.
 - UI: the claim page's second card (`ui/src/routes/claim/`), its stories for each state.
 - Deploy: `install.sh --owner-email`, `compose.yaml`, `deploy/SETUP.md` and `setup.json`
   (`owner_email`, `mail_account`, step `mail_provider`).
-- Tests: the Rust rules (only the owner address, the limits, refused once claimed, the chain row), the
-  endpoint over HTTP, `tests/claim_browser.py` (the first link spent by a fresh one asked on the page,
-  read from a stand-in mail server, and claimed with it), the runbook test and `tests/deploy_scripts.sh`.
-- Accepted risk: anyone who reaches the claim page can make the owner's live link stop working by
-  asking for a fresh one; the owner then holds the newest in their inbox, and the limits bound how
-  often. The mail account's provider sees the link, as it sees a password-reset link.
+- Tests: the Rust rules (only the owner address, the pasted link still working after a stranger
+  asks, each code its own hour, three live then `already_sent`, claiming with one spends them all,
+  `claim-link --new` revokes them, the hourly limits, refused once claimed, the chain row), the
+  endpoint over HTTP, `tests/claim_browser.py` (the pasted link left to expire, a fresh one asked on
+  the page and read from a stand-in mail server, a second one beside it, the hub claimed with the
+  first and the second spent), the runbook test and `tests/deploy_scripts.sh`.
+- Accepted risk: anyone who reaches the claim page can have up to three links mailed to the owner in
+  an hour; each is a link only the owner's mailbox holds, none ends another, and the live cap and the
+  hourly limits bound how many. The mail account's provider sees the link, as it sees a
+  password-reset link.
 

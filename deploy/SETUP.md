@@ -107,7 +107,8 @@ program can follow; this file and that one say the same thing.
    account, then make your own account." You do nothing on that page. If an hour passes first,
    run `devagotchi hub claim-link --new` on the server and paste the new link. If they cannot reach
    you then, they open the hub's `/claim` page themselves and press "Email me a fresh claim link":
-   it goes to `owner_email`, works for one hour and replaces every earlier link. A hub installed
+   it goes to `owner_email` and works for one hour, beside any earlier link still live (at most three
+   at once); the first one used claims the hub and ends the rest. A hub installed
    before `--owner-email` existed gets it once: run step 4's install command again with
    `--owner-email <owner_email>` (a re-run keeps everything else). If they lose access
    later: `devagotchi hub owner` on the server prints a one-time link for their own account, and

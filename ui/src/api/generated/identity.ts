@@ -151,7 +151,7 @@ export type ClaimMail = {
 
 /**
  *  `POST /api/v1/identity/claim/mail`: the same answer whoever asks. A link is on its way to the
- *  owner's address, live this long; it replaces every earlier claim link.
+ *  owner's address, live this long, beside every earlier link still live.
  */
 export type ClaimMailed = {
 	minutes: number,
@@ -834,7 +834,7 @@ export const identityClaimMail: Endpoint<void, ClaimMailed> = {
   name: "identity_claim_mail",
   method: "POST",
   path: "/api/v1/identity/claim/mail",
-  refusals: ["not_found", "not_from_this_hub", "not_here", "claimed", "no_owner_email", "no_mail", "rate_limited", "mail_failed", "issuer_unavailable"],
+  refusals: ["not_found", "not_from_this_hub", "not_here", "claimed", "no_owner_email", "no_mail", "already_sent", "rate_limited", "mail_failed", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
 };

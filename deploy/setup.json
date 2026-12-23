@@ -214,7 +214,7 @@
         "builtin_password",
         "owner_account"
       ],
-      "do": "Paste the claim link to the person now: it is theirs, works once, expires in one hour, and is not a secret to keep from them. On it they choose the built-in account’s password, then make their own account, and land in Cloud Admin. If it expires: devagotchi hub claim-link --new on the server, and paste the new one. If they cannot reach you then, they press Email me a fresh claim link on the hub’s /claim page: it goes to owner_email only, works one hour and replaces every earlier link. Lost access later: devagotchi hub owner prints a one-time link for their own account; devagotchi hub builtin-password --password-stdin sets the built-in one."
+      "do": "Paste the claim link to the person now: it is theirs, works once, expires in one hour, and is not a secret to keep from them. On it they choose the built-in account’s password, then make their own account, and land in Cloud Admin. If it expires: devagotchi hub claim-link --new on the server, and paste the new one. If they cannot reach you then, they press Email me a fresh claim link on the hub’s /claim page: it goes to owner_email only and works one hour, beside any earlier link still live; the first one used claims the hub and ends the rest. Lost access later: devagotchi hub owner prints a one-time link for their own account; devagotchi hub builtin-password --password-stdin sets the built-in one."
     },
     {
       "id": "providers",

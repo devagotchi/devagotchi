@@ -81,7 +81,7 @@ pub struct ClaimMail {
 }
 
 /// `POST /api/v1/identity/claim/mail`: the same answer whoever asks. A link is on its way to the
-/// owner's address, live this long; it replaces every earlier claim link.
+/// owner's address, live this long, beside every earlier link still live.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct ClaimMailed {

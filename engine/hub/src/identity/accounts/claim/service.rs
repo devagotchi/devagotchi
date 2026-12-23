@@ -7,17 +7,19 @@
 //!
 //! - At start, the live kept code is printed again; a missing, expired or replaced one is
 //!   replaced by a new code, which is kept.
-//! - `devagotchi hub claim-link` prints the live link the same way; `--new` replaces it.
+//! - `devagotchi hub claim-link` prints the live link the same way; `--new` replaces it and every
+//!   mailed one: the operator's way to revoke them all and start over.
 //! - A claimed hub keeps no code: its file is removed.
-//! - A code mailed from the claim page to the owner's address is kept the same way, so the server's
-//!   `claim-link` and a restart print the newest link, the one the email carries.
+//! - A code mailed from the claim page to the owner's address is added beside the live ones and
+//!   kept the same way, so the server's `claim-link` and a restart print the newest link, the one
+//!   the email carries; the older ones still work until their own hour is up.
 
 use std::{net::IpAddr, path::Path};
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::Row;
 
-use super::{CODE_BYTES, ClaimCode, encode, normalize, replace_code_in};
+use super::{CODE_BYTES, ClaimCode, encode, normalize};
 use crate::{
     identity::accounts::{Accounts, email::normalize_email, hash, tenants},
     machines::now_secs,
@@ -31,6 +33,9 @@ pub const KEPT_FILE: &str = "claim.code";
 pub const MAILS_PER_ADDRESS: i64 = 3;
 /// The most mailed in an hour in all: what holds the owner's mailbox to a few, whoever asks.
 pub const MAILS_PER_HUB: i64 = 6;
+/// The most claim codes live at once, the server's own among them: past it the claim page is told a
+/// link is already on its way, and the owner's mailbox holds at most this many working links.
+pub const LIVE_MAX: i64 = 3;
 /// The home tenant's chain event of a claim link mailed (its detail: a keyed tag of the address
 /// that asked, never the address; its actor `claim_page`). The limits count these.
 pub const MAILED: &str = "account.claim_mailed";
@@ -98,10 +103,12 @@ impl Accounts {
     }
 
     /// A fresh claim code to mail to the install's owner address (`identity.owner_email`, never an
-    /// address the asker gives), asked for from the claim page by `address`: it replaces the live
-    /// code and the kept one, and is on the home tenant's chain ([`MAILED`]), in one transaction.
-    /// `no_owner_email` when the install named none; `claimed` once the hub is; `rate_limited`
-    /// past [`MAILS_PER_ADDRESS`] from `address` or [`MAILS_PER_HUB`] in all in the last hour.
+    /// address the asker gives), asked for from the claim page by `address`: added beside the live
+    /// codes, which keep working until their own hour is up (the link the installing AI pasted
+    /// among them), kept as the newest, and on the home tenant's chain ([`MAILED`]), in one
+    /// transaction. `no_owner_email` when the install named none; `claimed` once the hub is;
+    /// `already_sent` with [`LIVE_MAX`] codes live; `rate_limited` past [`MAILS_PER_ADDRESS`] from
+    /// `address` or [`MAILS_PER_HUB`] in all in the last hour.
     /// Whether the hub may be claimed at all (its config names no owner) is the caller's to check,
     /// as for [`Accounts::claim_builtin`].
     pub async fn mail_claim_code(&self, kept: &Path, address: IpAddr) -> BridgeResult<MailedClaim> {
@@ -135,6 +142,21 @@ impl Accounts {
             if self.claimed_in(connection).await? {
                 return Err(BridgeError::new("claimed", "this hub is claimed already").into());
             }
+            // Spent hours first: only the codes still live count toward the cap.
+            sqlx::query("DELETE FROM auth_claim_codes WHERE expires_at <= $1")
+                .bind(secs(now))
+                .execute(&mut *connection)
+                .await?;
+            let live: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM auth_claim_codes")
+                .fetch_one(&mut *connection)
+                .await?;
+            if live >= LIVE_MAX {
+                return Err(BridgeError::new(
+                    "already_sent",
+                    "a claim link is already on its way to the owner's address; each works for its own hour",
+                )
+                .into());
+            }
             // The home tenant's chain holds the mailed links.
             let home = tenants::home_in(connection).await?;
             self.store.scope(connection, &home).await?;
@@ -161,11 +183,15 @@ impl Accounts {
             if from_here >= MAILS_PER_ADDRESS || in_all >= MAILS_PER_HUB {
                 return Err(BridgeError::new(
                     "rate_limited",
-                    "a claim link was emailed too often in the last hour; the newest one sent is the one that works",
+                    "a claim link was emailed too often in the last hour; each one sent works for its own hour",
                 )
                 .into());
             }
-            replace_code_in(connection, &kept_hash, expires_at).await?;
+            sqlx::query("INSERT INTO auth_claim_codes (hash, expires_at) VALUES ($1, $2)")
+                .bind(&kept_hash)
+                .bind(secs(expires_at))
+                .execute(&mut *connection)
+                .await?;
             tenants::record_in(connection, &home, "claim_page", MAILED, &source, now).await?;
             Ok(())
         })?;

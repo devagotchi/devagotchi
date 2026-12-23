@@ -30,6 +30,11 @@
 <Story name="Fresh link emailed" args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "sent", minutes: 60 } }} />
 
 <Story
+  name="Fresh link already on its way"
+  args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.alreadySent } }}
+/>
+
+<Story
   name="Fresh link asked too often"
   args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.tooOften } }}
 />

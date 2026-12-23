@@ -24,9 +24,15 @@ export const fixtures = {
   ),
   taken: new ApiError("username_taken", "that username is taken; choose another", "/claim", 409),
   store: new ApiError("issuer_unavailable", "The hub could not reach its store.", "Try again in a moment.", 503),
+  alreadySent: new ApiError(
+    "already_sent",
+    "A claim link is already on its way to the owner's address. Open the newest email: each link works for its own hour, and this hub keeps at most three working at once.",
+    "/claim",
+    429,
+  ),
   tooOften: new ApiError(
     "rate_limited",
-    "A claim link was emailed too often in the last hour. The newest email is the one that works; ask again in an hour.",
+    "A claim link was emailed too often in the last hour. Each link sent works for its own hour; ask again in an hour.",
     "/claim",
     429,
   ),

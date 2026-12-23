@@ -2,10 +2,13 @@
 //! page's "Email me a fresh claim link" (`ui/src/routes/claim/`):
 //!
 //! - [`IDENTITY_CLAIM_MAIL`]: a new one-hour claim link, mailed to the install's owner address and
-//!   only to it; the answer says only that a link is on its way if the hub has that address. It
-//!   replaces every earlier link, as `claim-link --new` does. Refused once the hub is claimed, on a
-//!   hub whose config names its owner, past the limits, and where the hub has no owner address or
-//!   no mail (the page says so before anyone asks: `ClaimAnswer::mail`).
+//!   only to it; the answer says only that a link is on its way if the hub has that address. It is
+//!   added beside the live links, so the one the installing AI pasted keeps working until its own
+//!   hour is up and a stranger asking ends nothing; claiming with any one spends them all, and only
+//!   `claim-link --new` on the server revokes them. Refused with three links live (one is already on
+//!   its way), once the hub is claimed, on a hub whose config names its owner, past the hourly
+//!   limits, and where the hub has no owner address or no mail (the page says so before anyone
+//!   asks: `ClaimAnswer::mail`).
 //!
 //! The link is never in an answer or a log; the code's issue is on the home tenant's chain
 //! (`account.claim_mailed`) and the hub's audit (`account.claim_code`, via `email`).
@@ -38,6 +41,7 @@ pub const IDENTITY_CLAIM_MAIL: Endpoint = Endpoint {
         "claimed",
         "no_owner_email",
         "no_mail",
+        "already_sent",
         "rate_limited",
         "mail_failed",
         "issuer_unavailable",
@@ -89,11 +93,19 @@ pub async fn identity_claim_mail(
                 CLAIM_PATH,
             );
         }
+        Ok(Err(error)) if error.code == "already_sent" => {
+            return refuse(
+                StatusCode::TOO_MANY_REQUESTS,
+                "already_sent",
+                "A claim link is already on its way to the owner's address. Open the newest email: each link works for its own hour, and this hub keeps at most three working at once.",
+                CLAIM_PATH,
+            );
+        }
         Ok(Err(error)) if error.code == "rate_limited" => {
             return refuse(
                 StatusCode::TOO_MANY_REQUESTS,
                 "rate_limited",
-                "A claim link was emailed too often in the last hour. The newest email is the one that works; ask again in an hour.",
+                "A claim link was emailed too often in the last hour. Each link sent works for its own hour; ask again in an hour.",
                 CLAIM_PATH,
             );
         }
@@ -119,8 +131,8 @@ pub async fn identity_claim_mail(
     let body = format!(
         "Someone asked this {product} hub's claim page for a fresh claim link. It comes to this \
 address because the hub was installed with it as its owner's.\n\n\
-Open this link within {minutes} minutes to claim the hub. It works once, and it replaces every \
-earlier claim link:\n\n{link}\n\n\
+Open this link within {minutes} minutes to claim the hub. Any earlier claim link you have still \
+works until its own time is up; the first one used claims the hub and ends the rest:\n\n{link}\n\n\
 On it you choose the password of the hub's built-in account (username admin), then make your own \
 account.\n\n\
 If you did not ask, nothing happens unless the link is opened, and it stops working in \

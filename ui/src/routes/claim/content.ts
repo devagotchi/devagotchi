@@ -26,11 +26,11 @@ export const content = {
   mail: {
     card: "No link, or it expired?",
     intro: (minutes: number) =>
-      `We can email a fresh claim link to the address this hub was installed with, and only to it. It works for ${minutes} minutes and replaces every earlier link.`,
+      `We can email a fresh claim link to the address this hub was installed with, and only to it. It works for ${minutes} minutes, and any link you already have keeps working too.`,
     submit: "Email me a fresh claim link",
     sentTitle: "Check your email",
     sent: (minutes: number) =>
-      `If this hub has an owner address, a link is on its way. It works once, for ${minutes} minutes, and only the newest one works. Nothing arrived? Look in your spam folder.`,
+      `If this hub has an owner address, a link is on its way. It works for ${minutes} minutes; the first link used claims the hub and ends the rest. Nothing arrived? Look in your spam folder.`,
     cannotTitle: "This hub cannot email you a link",
     needs: {
       owner_email:
@@ -103,6 +103,7 @@ export const content = {
     owner_exists: "This hub has its account already",
     no_owner_email: "No owner address to email",
     no_mail: "This hub cannot send email",
+    already_sent: "A link is already on its way",
     rate_limited: "Asked too often",
     mail_failed: "The email was not sent",
   } as Record<string, string>,

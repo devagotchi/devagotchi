@@ -1,6 +1,8 @@
-//! A fresh claim link by email (ADR 0020, amended 2026-12-23): only to the install's owner address,
-//! a few an hour from one address and from everyone, each on the home tenant's chain, the newest
-//! the one that works (and the one kept for `claim-link`), and none once the hub is claimed.
+//! A fresh claim link by email (ADR 0020, amended 2026-12-23): only to the install's owner address;
+//! added beside the live codes, so the link the installing AI pasted keeps working when a stranger
+//! asks; each code its own hour, at most three live, claiming with one spends them all, and only the
+//! server's `claim-link --new` revokes them; a few an hour from one address and from everyone, each
+//! on the home tenant's chain; none once the hub is claimed.
 
 use std::net::IpAddr;
 
@@ -9,7 +11,7 @@ use crate::identity::accounts::{
     Accounts,
     claim::{
         CODE_BYTES, KEPT_FILE,
-        service::{MAILED, MAILS_PER_ADDRESS, MAILS_PER_HUB},
+        service::{LIVE_MAX, MAILED, MAILS_PER_ADDRESS, MAILS_PER_HUB},
     },
     tenants::home_in,
 };
@@ -51,7 +53,7 @@ async fn mailed_rows(accounts: &Accounts) -> Vec<(String, String)> {
 }
 
 #[tokio::test]
-async fn a_mailed_link_goes_only_to_the_owner_address_and_is_the_one_that_works() {
+async fn a_stranger_asking_leaves_the_pasted_link_working() {
     for (_store, accounts) in stores().await {
         let dir = tempfile::tempdir().unwrap();
         let kept = dir.path().join(KEPT_FILE);
@@ -71,8 +73,13 @@ async fn a_mailed_link_goes_only_to_the_owner_address_and_is_the_one_that_works(
             mailed.to, "owner@example.com",
             "the install's address, as kept"
         );
-        assert_eq!(mailed.claim.expires_at, NOW + 600 + 3600, "a fresh hour");
+        assert_eq!(mailed.claim.expires_at, NOW + 600 + 3600, "its own hour");
         assert_ne!(mailed.claim.code, pasted.code);
+        assert_eq!(
+            rows(&accounts).await,
+            2,
+            "added, not in place of the pasted one"
+        );
         // The server prints the newest link, the one the email carries.
         let printed = accounts
             .live_claim_code_at(&kept, [3; CODE_BYTES], NOW + 601)
@@ -82,32 +89,144 @@ async fn a_mailed_link_goes_only_to_the_owner_address_and_is_the_one_that_works(
         assert!(!printed.new, "the mailed code is the kept one");
         assert_eq!(printed.claim.code, mailed.claim.code);
 
-        let rows = mailed_rows(&accounts).await;
-        assert_eq!(rows.len(), 1, "on the home tenant's chain");
-        assert_eq!(rows[0].0, "claim_page");
+        let rows_now = mailed_rows(&accounts).await;
+        assert_eq!(rows_now.len(), 1, "on the home tenant's chain");
+        assert_eq!(rows_now[0].0, "claim_page");
         assert!(
-            !rows[0].1.contains("203.0.113.7") && rows[0].1.len() == 32,
+            !rows_now[0].1.contains("203.0.113.7") && rows_now[0].1.len() == 32,
             "a keyed tag of the address, never the address: {}",
-            rows[0].1
+            rows_now[0].1
         );
         assert!(accounts.chain_intact(&home(&accounts).await).await.unwrap());
 
-        // Only the newest works: the link pasted earlier is dead, the mailed one claims.
+        // The pasted link still claims; doing so spends the mailed one too.
+        claim(&accounts, &pasted.code, NOW + 700).await.unwrap();
+        assert_eq!(rows(&accounts).await, 0, "claiming spends every code");
         assert_eq!(
-            claim(&accounts, &pasted.code, NOW + 700)
+            claim(&accounts, &mailed.claim.code, NOW + 701)
+                .await
+                .unwrap_err()
+                .code,
+            "claimed"
+        );
+    }
+}
+
+#[tokio::test]
+async fn each_code_keeps_its_own_hour() {
+    for (_store, accounts) in stores().await {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = dir.path().join(KEPT_FILE);
+        owned_by(&accounts, OWNER);
+        let pasted = issue(&accounts, 1, NOW).await;
+        let mailed = accounts
+            .mail_claim_code_at(&kept, ip("203.0.113.7"), [2; CODE_BYTES], NOW + 1800)
+            .await
+            .unwrap();
+        // The pasted link's hour is up; the mailed one's is not.
+        assert_eq!(
+            claim(&accounts, &pasted.code, NOW + 3601)
                 .await
                 .unwrap_err()
                 .code,
             "wrong_code"
         );
-        claim(&accounts, &mailed.claim.code, NOW + 700)
+        claim(&accounts, &mailed.claim.code, NOW + 3601)
             .await
-            .unwrap();
+            .expect("the mailed link works in its own hour");
     }
 }
 
 #[tokio::test]
-async fn without_an_owner_address_nothing_is_mailed_or_replaced() {
+async fn at_most_three_live_then_one_is_already_on_its_way() {
+    for (_store, accounts) in stores().await {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = dir.path().join(KEPT_FILE);
+        owned_by(&accounts, OWNER);
+        // The link the AI pasted expired: nothing is live.
+        let mut codes = Vec::new();
+        for (n, address) in ["198.51.100.1", "198.51.100.2", "198.51.100.3"]
+            .into_iter()
+            .enumerate()
+        {
+            let mailed = accounts
+                .mail_claim_code_at(
+                    &kept,
+                    ip(address),
+                    [10 + n as u8; CODE_BYTES],
+                    NOW + n as u64,
+                )
+                .await
+                .unwrap();
+            codes.push(mailed.claim.code);
+        }
+        assert_eq!(rows(&accounts).await, LIVE_MAX);
+        let newest = std::fs::read_to_string(&kept).unwrap();
+        let refused = accounts
+            .mail_claim_code_at(&kept, ip("192.0.2.9"), [20; CODE_BYTES], NOW + 10)
+            .await
+            .err()
+            .unwrap();
+        assert_eq!(refused.code, "already_sent");
+        assert_eq!(rows(&accounts).await, LIVE_MAX, "nothing added");
+        assert_eq!(
+            std::fs::read_to_string(&kept).unwrap(),
+            newest,
+            "nothing kept"
+        );
+        assert_eq!(
+            mailed_rows(&accounts).await.len() as i64,
+            LIVE_MAX,
+            "a refused one is not recorded"
+        );
+        // Once the first one's hour is up, there is room for another.
+        accounts
+            .mail_claim_code_at(&kept, ip("192.0.2.9"), [21; CODE_BYTES], NOW + 3600)
+            .await
+            .expect("the first one expired");
+        // Claiming with one of them spends them all.
+        claim(&accounts, &codes[2], NOW + 3601).await.unwrap();
+        assert_eq!(rows(&accounts).await, 0);
+        assert_eq!(
+            claim(&accounts, &codes[1], NOW + 3602)
+                .await
+                .unwrap_err()
+                .code,
+            "claimed"
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_servers_new_link_revokes_every_mailed_one() {
+    for (_store, accounts) in stores().await {
+        let dir = tempfile::tempdir().unwrap();
+        let kept = dir.path().join(KEPT_FILE);
+        owned_by(&accounts, OWNER);
+        let mailed = accounts
+            .mail_claim_code_at(&kept, ip("203.0.113.7"), [2; CODE_BYTES], NOW)
+            .await
+            .unwrap();
+        let fresh = accounts
+            .new_claim_code_at(&kept, [3; CODE_BYTES], NOW + 1)
+            .await
+            .unwrap()
+            .unwrap()
+            .claim;
+        assert_eq!(rows(&accounts).await, 1, "only the server's new one");
+        assert_eq!(
+            claim(&accounts, &mailed.claim.code, NOW + 2)
+                .await
+                .unwrap_err()
+                .code,
+            "wrong_code"
+        );
+        claim(&accounts, &fresh.code, NOW + 2).await.unwrap();
+    }
+}
+
+#[tokio::test]
+async fn without_an_owner_address_nothing_is_mailed_or_added() {
     for (_store, accounts) in stores().await {
         let dir = tempfile::tempdir().unwrap();
         let kept = dir.path().join(KEPT_FILE);
@@ -123,6 +242,7 @@ async fn without_an_owner_address_nothing_is_mailed_or_replaced() {
         }
         assert!(mailed_rows(&accounts).await.is_empty());
         assert!(!kept.exists());
+        assert_eq!(rows(&accounts).await, 1);
         claim(&accounts, &live.code, NOW + 1)
             .await
             .expect("the live code still works");
@@ -143,11 +263,27 @@ async fn a_few_an_hour_from_one_address_and_from_everyone() {
                     .await
             }
         };
+        // The server revoking them all (`claim-link --new`) makes room under the live cap; the
+        // hourly limits still hold.
+        let revoke = |seed: u8, at: u64| {
+            let (accounts, kept) = (&accounts, kept.clone());
+            async move {
+                accounts
+                    .new_claim_code_at(&kept, [seed; CODE_BYTES], at)
+                    .await
+                    .unwrap();
+                sqlx::query("DELETE FROM auth_claim_codes")
+                    .execute(accounts.store().admin())
+                    .await
+                    .unwrap();
+            }
+        };
         let mut seed = 10u8;
         for _ in 0..MAILS_PER_ADDRESS {
             seed += 1;
             mail("198.51.100.1", seed, NOW).await.unwrap();
         }
+        revoke(90, NOW + 1).await;
         let refused = mail("198.51.100.1", 99, NOW + 1).await.err().unwrap();
         assert_eq!(refused.code, "rate_limited", "per address");
         // The same address as an IPv4-mapped IPv6 one counts as itself.
@@ -159,13 +295,13 @@ async fn a_few_an_hour_from_one_address_and_from_everyone() {
                 .code,
             "rate_limited"
         );
-        let newest = std::fs::read_to_string(&kept).unwrap();
         // Other addresses until the hub's own limit.
         for n in MAILS_PER_ADDRESS..MAILS_PER_HUB {
             seed += 1;
             let other = if n % 2 == 0 { "192.0.2.1" } else { "192.0.2.2" };
             mail(other, seed, NOW + 2).await.unwrap();
         }
+        revoke(91, NOW + 3).await;
         let refused = mail("192.0.2.3", 97, NOW + 3).await.err().unwrap();
         assert_eq!(refused.code, "rate_limited", "per hub");
         assert_eq!(
@@ -173,7 +309,6 @@ async fn a_few_an_hour_from_one_address_and_from_everyone() {
             MAILS_PER_HUB,
             "a refused one is not recorded"
         );
-        assert_ne!(std::fs::read_to_string(&kept).unwrap(), newest);
         // An hour on, the first address asks again.
         mail("198.51.100.1", 96, NOW + 3601).await.unwrap();
     }

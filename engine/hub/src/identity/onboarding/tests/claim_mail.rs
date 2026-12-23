@@ -1,6 +1,8 @@
 //! A fresh claim link by email over HTTP (ADR 0020, amended 2026-12-23): the claim page learns
 //! whether it can offer one, the link goes to the install's owner address whatever the request
-//! carries, the answer never holds it, it claims the hub, a few an hour, and none once claimed.
+//! carries, the answer never holds it, the link the installing AI pasted keeps working when a
+//! stranger asks, three live at most, any one claims the hub and spends the rest, and none once
+//! claimed.
 
 use reqwest::header;
 use serde_json::{Value, json};
@@ -96,7 +98,10 @@ async fn a_fresh_link_goes_only_to_the_owner_address_and_claims_the_hub() {
         .unwrap();
     assert_eq!(foreign.status().as_u16(), 403);
 
-    // Whatever address the request names, the link goes to the owner's.
+    // The link the installing AI pasted to the owner, live.
+    let pasted = hub.accounts.issue_claim_code().await.unwrap().unwrap().code;
+
+    // A stranger asks; whatever address the request names, the link goes to the owner's.
     let mailed = post(
         &hub,
         MAIL,
@@ -113,63 +118,75 @@ async fn a_fresh_link_goes_only_to_the_owner_address_and_claims_the_hub() {
     let received = mails(&smtp, 1).await;
     assert_eq!(received.len(), 1);
     assert_eq!(received[0].to, OWNER);
-    let live = code_in(&received[0].data);
-    assert_eq!(live.len(), 29, "{}", received[0].data);
+    let emailed = code_in(&received[0].data);
+    assert_eq!(emailed.len(), 29, "{}", received[0].data);
+    assert_ne!(emailed, pasted);
     assert!(received[0].data.contains("60 minutes"));
 
-    // The link from the email claims the hub; then nothing more is mailed.
+    // The stranger ended nothing: the pasted link claims the hub, and spends the emailed one.
     let claimed = post(
         &hub,
         "/api/v1/identity/claim",
-        json!({ "code": live, "password": "correct horse battery staple" }),
+        json!({ "code": pasted, "password": "correct horse battery staple" }),
         None,
     )
     .await;
     assert_eq!(claimed.status, 200, "{}", claimed.body);
     assert_eq!(claimed.body["mail"], Value::Null, "only while it is open");
+    let spent = post(
+        &hub,
+        "/api/v1/identity/claim",
+        json!({ "code": emailed, "password": "correct horse battery staple" }),
+        None,
+    )
+    .await;
+    assert_eq!((spent.status, code(&spent)), (409, "claimed"));
     let after = post(&hub, MAIL, json!({}), None).await;
     assert_eq!((after.status, code(&after)), (409, "claimed"));
     assert_eq!(mails(&smtp, 2).await.len(), 1, "no mail once claimed");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn a_few_an_hour_then_the_page_is_told_to_wait() {
+async fn three_asks_then_one_is_already_on_its_way_and_any_one_claims() {
     let smtp = stub::start("hub").await;
     let hub = or_skip!(mailing(&smtp));
     owned_by(&hub, OWNER);
-    for _ in 0..crate::identity::accounts::claim::service::MAILS_PER_ADDRESS {
+    // No link live (the pasted one expired): three asks, each its own link.
+    for _ in 0..crate::identity::accounts::claim::service::LIVE_MAX {
         let mailed = post(&hub, MAIL, json!({}), None).await;
         assert_eq!(mailed.status, 200, "{}", mailed.body);
     }
     let refused = post(&hub, MAIL, json!({}), None).await;
-    assert_eq!((refused.status, code(&refused)), (429, "rate_limited"));
+    assert_eq!((refused.status, code(&refused)), (429, "already_sent"));
     assert!(
         refused.body["error"]["message"]
             .as_str()
             .unwrap()
-            .contains("newest email is the one that works")
+            .contains("already on its way")
     );
     let received = mails(&smtp, 3).await;
-    assert_eq!(received.len(), 3);
-    // Only the newest claims the hub.
-    let oldest = code_in(&received[0].data);
-    let newest = code_in(&received[2].data);
-    let stale = post(
-        &hub,
-        "/api/v1/identity/claim",
-        json!({ "code": oldest, "password": "correct horse battery staple" }),
-        None,
-    )
-    .await;
-    assert_eq!((stale.status, code(&stale)), (403, "wrong_code"));
+    assert_eq!(received.len(), 3, "the refused ask sent nothing");
+    assert!(received.iter().all(|mail| mail.to == OWNER));
+    // Any one claims the hub (the oldest here), and spends the others.
+    let codes: Vec<String> = received.iter().map(|mail| code_in(&mail.data)).collect();
     let claimed = post(
         &hub,
         "/api/v1/identity/claim",
-        json!({ "code": newest, "password": "correct horse battery staple" }),
+        json!({ "code": codes[0], "password": "correct horse battery staple" }),
         None,
     )
     .await;
     assert_eq!(claimed.status, 200, "{}", claimed.body);
+    for other in &codes[1..] {
+        let spent = post(
+            &hub,
+            "/api/v1/identity/claim",
+            json!({ "code": other, "password": "correct horse battery staple" }),
+            None,
+        )
+        .await;
+        assert_eq!((spent.status, code(&spent)), (409, "claimed"));
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

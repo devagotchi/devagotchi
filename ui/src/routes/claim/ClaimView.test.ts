@@ -73,8 +73,9 @@ describe("ClaimView", () => {
 
   it("shows a refusal of the fresh link in plain words, and lets them ask again", async () => {
     const onmail = vi.fn();
-    render(ClaimView, { view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.tooOften }, onmail });
-    expect(screen.getByText(fixtures.tooOften.message)).toBeTruthy();
+    render(ClaimView, { view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.alreadySent }, onmail });
+    expect(screen.getByText(content.refusals.already_sent ?? "the refusal's title")).toBeTruthy();
+    expect(screen.getByText(fixtures.alreadySent.message)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: content.mail.submit }));
     expect(onmail).toHaveBeenCalledOnce();
   });

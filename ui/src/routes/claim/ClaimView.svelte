@@ -129,7 +129,11 @@
         {:else}
           <p class="muted">{t.mail.intro(can.minutes)}</p>
           {#if mail.kind === "refused"}
-            <Notice tone={mail.error.code === "rate_limited" ? "warning" : "danger"} title={t.refusals[mail.error.code] ?? t.refusedTitle} live>
+            <Notice
+              tone={mail.error.code === "rate_limited" || mail.error.code === "already_sent" ? "warning" : "danger"}
+              title={t.refusals[mail.error.code] ?? t.refusedTitle}
+              live
+            >
               {mail.error.message}
             </Notice>
           {/if}
