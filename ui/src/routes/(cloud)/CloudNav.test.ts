@@ -9,8 +9,8 @@ const staff = (permissions: Permission[]) => ({ staff: true, permissions });
 
 describe("CloudNav", () => {
   it("builds the sections from every section folder's meta.ts, in order, each with its pages", () => {
-    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "content", "settings"]);
-    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Customers", "Revenue", "Activity", "Content", "Settings"]);
+    expect(sections.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "content", "installation", "settings"]);
+    expect(sections.map((section) => section.label)).toEqual(["Overview", "Sign-ups", "Customers", "Revenue", "Activity", "Content", "Installation", "Settings"]);
     // Content: the site's posts, guides, help and videos, each kind's tab its own address.
     expect(sections.find((section) => section.folder === "content")?.pages.map((page) => page.href)).toEqual([
       "/cloud/content/posts",
@@ -68,7 +68,7 @@ describe("CloudNav", () => {
     // The Billing role: the service, its DNS, its names and its updates (read), customers to read, revenue
     // and measurements; no staff list, no providers, no hub settings.
     const billing = sectionsFor(sections, staff(["service:read", "customers:read", "plans:manage", "billing:read", "billing:manage", "insights:read"]));
-    expect(billing.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "settings"]);
+    expect(billing.map((section) => section.folder)).toEqual(["overview", "signups", "customers", "revenue", "insights", "installation", "settings"]);
     expect(billing.find((section) => section.folder === "customers")?.pages.map((page) => page.folder)).toEqual(["accounts"]);
     const settings = billing.find((section) => section.folder === "settings");
     expect(settings?.pages.map((page) => page.folder)).toEqual(["service", "dns", "domains", "updates"]);
