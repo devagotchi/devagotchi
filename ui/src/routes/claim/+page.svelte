@@ -1,13 +1,14 @@
-<!-- /claim: claiming a new hub (ADR 0020). The code comes in the link's fragment, which no request carries, and leaves the address bar at once; the engine says where the claim stands (identity_claim_get), takes the code and the built-in password (identity_claim, which signs the browser in as the built-in account), then the master account (identity_master_make, which signs it in as the person), and the hub's root sends them on. -->
+<!-- /claim: claiming a new hub (ADR 0020). The code comes in the link's fragment, which no request carries, and leaves the address bar at once (or a fresh link is emailed to the install's owner address, identity_claim_mail); the engine says where the claim stands (identity_claim_get), takes the code and the built-in password (identity_claim, which signs the browser in as the built-in account), then the master account (identity_master_make, which signs it in as the person), and the hub's root sends them on. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../api/call.ts";
-  import { identityClaim, identityClaimGet, identityMasterMake, type AgeAnswer } from "../../api/generated/identity.ts";
+  import { identityClaim, identityClaimGet, identityClaimMail, identityMasterMake, type AgeAnswer } from "../../api/generated/identity.ts";
   import ClaimView from "./ClaimView.svelte";
   import { content } from "./content.ts";
-  import { codeOf, viewOf, type ClaimView as View, type PersonChoice } from "./state.ts";
+  import { codeOf, viewOf, type ClaimView as View, type MailAsk, type PersonChoice } from "./state.ts";
 
   let view = $state<View>({ kind: "loading" });
+  let mail = $state<MailAsk>({ kind: "idle" });
   let saving = $state(false);
   let error = $state<ApiError | undefined>();
   let code = "";
@@ -42,6 +43,17 @@
     }
   }
 
+  // A fresh claim link by email: the engine sends it only to the install's owner address.
+  async function mailLink() {
+    mail = { kind: "sending" };
+    try {
+      const sent = await call(identityClaimMail, undefined);
+      mail = { kind: "sent", minutes: sent.minutes };
+    } catch (refused) {
+      mail = { kind: "refused", error: asApiError(refused) };
+    }
+  }
+
   async function master(person: PersonChoice) {
     saving = true;
     error = undefined;
@@ -62,7 +74,7 @@
 </svelte:head>
 
 <main class="page">
-  <ClaimView {view} {saving} {error} onclaim={claim} onmaster={master} onretry={load} />
+  <ClaimView {view} {saving} {error} {mail} onclaim={claim} onmaster={master} onmail={mailLink} onretry={load} />
 </main>
 
 <style>

@@ -1,4 +1,4 @@
-<!-- ClaimView: the claim page in each state (ADR 0020). Step 1: the code from the link and the built-in account's password, with its strength as it is typed. Step 2: the person's own master account (username and email, both signing in; first and last name; an age attestation). Then on to the hub. Draws only: the page's +page.svelte calls the engine. -->
+<!-- ClaimView: the claim page in each state (ADR 0020). Step 1: the code from the link and the built-in account's password, with its strength as it is typed; beside it, a fresh link by email to the install's owner address when the hub can send one, else what it needs. Step 2: the person's own master account (username and email, both signing in; first and last name; an age attestation). Then on to the hub. Draws only: the page's +page.svelte calls the engine. -->
 <script lang="ts">
   import type { ApiError } from "../../api/call.ts";
   import type { AgeAnswer } from "../../api/generated/identity.ts";
@@ -13,19 +13,22 @@
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Select from "#coldlight/primitives/Select/Select.svelte";
   import { content as t, withMin } from "./content.ts";
-  import { blankPerson, fieldOf, filled, type ClaimView, type PersonChoice } from "./state.ts";
+  import { blankPerson, fieldOf, filled, mailNeeds, type ClaimView, type MailAsk, type PersonChoice } from "./state.ts";
 
   interface Props {
     view: ClaimView;
     saving?: boolean;
     /** The engine's refusal of the last step sent. */
     error?: ApiError;
+    /** Where asking for a fresh claim link by email stands. */
+    mail?: MailAsk;
     onclaim?: (code: string, password: string) => void;
     onmaster?: (person: PersonChoice) => void;
+    onmail?: () => void;
     onretry?: () => void;
   }
 
-  let { view, saving = false, error, onclaim, onmaster, onretry }: Props = $props();
+  let { view, saving = false, error, mail = { kind: "idle" }, onclaim, onmaster, onmail, onretry }: Props = $props();
 
   let code = $state("");
   let builtin = $state("");
@@ -114,6 +117,28 @@
         </form>
       </Card>
     </Reveal>
+    {#if view.answer.mail}
+      {@const can = view.answer.mail}
+      {@const needs = mailNeeds(can)}
+      <Card title={t.mail.card}>
+        {#if needs}
+          <Notice tone="info" title={t.mail.cannotTitle}>{t.mail.needs[needs]}</Notice>
+          <Disclosure label={t.mail.forServer}><p class="muted">{t.mail.forServerBody}</p></Disclosure>
+        {:else if mail.kind === "sent"}
+          <Notice tone="success" title={t.mail.sentTitle} live>{t.mail.sent(mail.minutes)}</Notice>
+        {:else}
+          <p class="muted">{t.mail.intro(can.minutes)}</p>
+          {#if mail.kind === "refused"}
+            <Notice tone={mail.error.code === "rate_limited" ? "warning" : "danger"} title={t.refusals[mail.error.code] ?? t.refusedTitle} live>
+              {mail.error.message}
+            </Notice>
+          {/if}
+          <div class="actions">
+            <Button onclick={onmail} busy={mail.kind === "sending"}>{t.mail.submit}</Button>
+          </div>
+        {/if}
+      </Card>
+    {/if}
   {:else if view.kind === "master"}
     {@const min = view.answer.password_min}
     <Reveal>

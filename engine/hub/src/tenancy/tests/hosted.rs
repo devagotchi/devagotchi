@@ -195,7 +195,7 @@ async fn hosted_as(
         web: None,
         passkeys: web::passkeys::HubSignIn::new(config.clone(), accounts.clone())
             .map(|hub| hub.with_providers(web::providers::Providers::from_config(&config).unwrap()))
-            .map(Arc::new),
+            .map(|hub| Arc::new(hub.keeping_claim_in(dir.path()))),
     };
     let hub = state.hub.clone();
     // As `run` does: the install's names on the list (ADR 0011).

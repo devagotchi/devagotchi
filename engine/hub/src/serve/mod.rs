@@ -96,7 +96,7 @@ pub(crate) async fn run(
                 Some(providers) => hub.with_providers(providers),
                 None => hub,
             })
-            .map(Arc::new)
+            .map(|hub| Arc::new(hub.keeping_claim_in(&state_dir)))
     });
     // What the owner set on the settings page, over what the config file says.
     if let Some(hub) = &passkeys {

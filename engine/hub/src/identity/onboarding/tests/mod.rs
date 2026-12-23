@@ -4,6 +4,7 @@
 
 mod admission;
 mod claim;
+mod claim_mail;
 mod propagation;
 mod reset;
 mod sign_up;

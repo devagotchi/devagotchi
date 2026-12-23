@@ -222,6 +222,10 @@ pub struct HubConfig {
     /// The settings the file or the environment set, which the page shows but leaves.
     #[serde(skip)]
     pinned: Pinned,
+    /// The install's owner address (`DEVAGOTCHI_HUB_OWNER_EMAIL`), read once at parse: the value
+    /// in force for the live setting `identity.owner_email`, which it pins (`config::live`).
+    #[serde(skip)]
+    owner_email: Option<String>,
     /// Whether something is on (`crate::flags`), shared by every holder of this config: what the
     /// code declares at parse, the rules staff set once the hub opens them on its store (`serve`).
     #[serde(skip)]
@@ -238,7 +242,8 @@ impl HubConfig {
     }
 
     /// `parse`, with `DEVAGOTCHI_HUB_TENANCY`, `DEVAGOTCHI_HUB_TENANCY_DOMAINS`,
-    /// `DEVAGOTCHI_HUB_OPERATORS`, `DEVAGOTCHI_HUB_HOSTS`,
+    /// `DEVAGOTCHI_HUB_OPERATORS`, `DEVAGOTCHI_HUB_HOSTS`, `DEVAGOTCHI_HUB_OWNER_EMAIL` (the live
+    /// setting `identity.owner_email`, pinned),
     /// `DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS`,
     /// `DEVAGOTCHI_HUB_DOWNLOADS` and `DEVAGOTCHI_SITE_DIR` from `env` over the file's
     /// `tenancy.mode`, `tenancy.domains`, `operators`, `analytics`, `downloads` and `site.dir`: how a deploy sets
@@ -280,6 +285,8 @@ impl HubConfig {
         if let Some(owner) = &config.owner {
             let _ = config.owner_cell.set(owner.clone());
         }
+        config.owner_email =
+            crate::identity::onboarding::model::owner_email_from(&env).map_err(invalid)?;
         config.live = Live::new(LiveSettings::from_config(&config));
         config.pinned = Pinned::from(&raw, &env);
         Ok(config)

@@ -28,6 +28,12 @@
       "prompt": "Which user do I sign in to it as over SSH?"
     },
     {
+      "id": "owner_email",
+      "class": "ask",
+      "prompt": "What is your email address? If the claim link expires before you use it, the hub’s claim page emails a fresh one there, and only there.",
+      "why": "ADR 0020, amended 2026-12-23: the install names its owner’s address, as Discourse’s DISCOURSE_DEVELOPER_EMAILS and GitLab’s GITLAB_ROOT_EMAIL do. The installer keeps it in .env (--owner-email); it pins identity.owner_email, which Cloud Admin › Settings › Service shows. Never shown on the claim page."
+    },
+    {
       "id": "public_ip",
       "class": "derived",
       "from": [
@@ -82,6 +88,12 @@
       "prompt": "Connect Cloudflare on the server yourself: run the command shown and type your API token at its prompt, which does not show it, not here. Make the token from Cloudflare's \"Edit zone DNS\" template with Zone › Zone › Read added, limited to the domain."
     },
     {
+      "id": "mail_account",
+      "class": "page",
+      "prompt": "Connect the mail account the hub sends as on the server yourself: run the command shown and type its SMTP host, username and password at the prompts, not here. Any SMTP server that takes port 587 with STARTTLS (the provider catalog’s smtp entry).",
+      "why": "Without mail the claim page cannot email a fresh claim link, and says so."
+    },
+    {
       "id": "claim_url",
       "class": "exposed",
       "from": "install",
@@ -114,6 +126,7 @@
         "domain",
         "server",
         "ssh_user",
+        "owner_email",
         "public_ip"
       ],
       "do": "Ask each input, work out public_ip, repeat them back, and wait for the operator's yes."
@@ -143,12 +156,13 @@
         "ssh_user",
         "edition",
         "public_ip",
-        "tenancy_domains"
+        "tenancy_domains",
+        "owner_email"
       ],
       "show_first": true,
       "run": {
-        "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --tenancy-domains hub.{domain} --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
-        "self-hosted": "install.sh --domain {domain} --ip {public_ip}"
+        "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --tenancy-domains hub.{domain} --operators none --owner-email {owner_email} --track ghcr.io/devagotchi/devagotchi-cloud:main",
+        "self-hosted": "install.sh --domain {domain} --ip {public_ip} --owner-email {owner_email}"
       },
       "produces": [
         "claim_url"
@@ -163,6 +177,17 @@
       ],
       "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec hub devagotchi hub providers connect cloudflare --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
       "do": "Ask the operator to run it in their own terminal and type the token at its prompt. It checks the token with Cloudflare, keeps it sealed and prints only its last characters. Another provider: the same with its catalog id (Cloud Admin › Settings › Providers lists them)."
+    },
+    {
+      "id": "mail_provider",
+      "needs": [
+        "mail_account",
+        "owner_email",
+        "server",
+        "ssh_user"
+      ],
+      "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec hub devagotchi hub providers connect smtp --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json && docker compose restart hub'",
+      "do": "Ask the operator to run it in their own terminal and type the mail account’s host, username and password at its prompts. It keeps them sealed without trying them (the catalog’s SMTP entry is proven by the first mail through it); the restart puts it in force, and the claim link survives it. From then on the claim page can email a fresh claim link to owner_email, and says so plainly if the mail server refuses."
     },
     {
       "id": "dns",
@@ -189,7 +214,7 @@
         "builtin_password",
         "owner_account"
       ],
-      "do": "Paste the claim link to the person now: it is theirs, works once, expires in one hour, and is not a secret to keep from them. On it they choose the built-in account’s password, then make their own account, and land in Cloud Admin. If it expires: devagotchi hub claim-link --new on the server, and paste the new one. Lost access later: devagotchi hub owner prints a one-time link for their own account; devagotchi hub builtin-password --password-stdin sets the built-in one."
+      "do": "Paste the claim link to the person now: it is theirs, works once, expires in one hour, and is not a secret to keep from them. On it they choose the built-in account’s password, then make their own account, and land in Cloud Admin. If it expires: devagotchi hub claim-link --new on the server, and paste the new one. If they cannot reach you then, they press Email me a fresh claim link on the hub’s /claim page: it goes to owner_email only, works one hour and replaces every earlier link. Lost access later: devagotchi hub owner prints a one-time link for their own account; devagotchi hub builtin-password --password-stdin sets the built-in one."
     },
     {
       "id": "providers",

@@ -4,6 +4,8 @@ use crate::{
     store::testing,
 };
 
+mod mail;
+
 const NOW: u64 = 1_800_000_000;
 
 async fn stores() -> Vec<(testing::TestStore, Accounts)> {

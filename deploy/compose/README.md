@@ -27,6 +27,12 @@ is made. `claim-link` prints the live one again, or a fresh one once its hour is
 for a fresh one now); each start of the hub prints the live link to its log too, for a platform
 without a shell. Once the hub is claimed, `claim-link` prints nothing.
 
+No shell needed when the link lapses: installed with `--owner-email you@example.com` and a mail
+account (`--email-from`, or the catalog's SMTP entry: `devagotchi hub providers connect smtp`, then
+`docker compose restart hub`), the claim page's "Email me a fresh claim link" mails a new one-hour
+link to that address and to no other, a few an hour (ADR 0020, amended 2026-12-23). Without either,
+the page says which one it needs.
+
 The way back from this box, never by email:
 
 - `docker compose exec hub devagotchi hub owner --state-dir /var/lib/devagotchi --config

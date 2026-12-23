@@ -61,6 +61,56 @@ pub struct ClaimAnswer {
     pub builtin_username: String,
     /// Where the person goes once their account is made.
     pub next: String,
+    /// While the hub is open to a claim: whether its claim page can email a fresh claim link to
+    /// the install's owner address, and what it lacks if not. `None` in every other state.
+    #[serde(default)]
+    pub mail: Option<ClaimMail>,
+}
+
+/// Whether a fresh claim link can be emailed (`identity_claim_mail`): it goes only to the address
+/// the install named as its owner's (`identity.owner_email`), which no answer carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ClaimMail {
+    /// The install named its owner's email address.
+    pub owner_email: bool,
+    /// The hub can send email: a mail server from its install, or the email provider in use.
+    pub mail: bool,
+    /// How long a mailed link works, in minutes.
+    pub minutes: u32,
+}
+
+/// `POST /api/v1/identity/claim/mail`: the same answer whoever asks. A link is on its way to the
+/// owner's address, live this long; it replaces every earlier claim link.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ClaimMailed {
+    pub minutes: u32,
+}
+
+/// The variable an install names its owner's email address with (`install.sh --owner-email`,
+/// written to `.env`): it pins the live setting `identity.owner_email` (Cloud Admin › Settings shows
+/// it and leaves it).
+pub const OWNER_EMAIL_ENV: &str = "DEVAGOTCHI_HUB_OWNER_EMAIL";
+
+/// Whether `address` may be the owner's address: one plain email address, as a sign-in takes it.
+/// The words say why not, for the settings page.
+pub fn check_owner_email(address: &str) -> Result<(), String> {
+    match crate::identity::accounts::email::normalize_email(address) {
+        Some(_) => Ok(()),
+        None => Err("one email address, such as you@example.com".into()),
+    }
+}
+
+/// The owner's address [`OWNER_EMAIL_ENV`] names in `env`, as kept (lowercase); `None` when unset
+/// or empty; why not when it is not one address, so a bad install stops the start.
+pub fn owner_email_from(env: &dyn Fn(&str) -> Option<String>) -> Result<Option<String>, String> {
+    let Some(typed) = env(OWNER_EMAIL_ENV).filter(|typed| !typed.trim().is_empty()) else {
+        return Ok(None);
+    };
+    crate::identity::accounts::email::normalize_email(&typed)
+        .map(Some)
+        .ok_or_else(|| format!("{OWNER_EMAIL_ENV} is one email address, not {typed:?}"))
 }
 
 /// `POST /api/v1/identity/claim`: the code from the link, and the built-in account's password.

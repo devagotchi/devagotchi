@@ -6,8 +6,9 @@
 //! - [`IDENTITY_MASTER_MAKE`]: then, signed in so, the person's own master account, which owns the
 //!   hub; the browser is signed in as it.
 //! - [`IDENTITY_BUILTIN_GET`]: the built-in account and its sign-ins, for Cloud Admin.
-//! - Sign-up (`signup/http.rs`) and the offer to make the same login elsewhere
-//!   (`propagation/http.rs`), which share this file's checks and answers.
+//! - Sign-up (`signup/http.rs`), a fresh claim link by email (`claim_mail/http.rs`) and the offer
+//!   to make the same login elsewhere (`propagation/http.rs`), which share this file's checks and
+//!   answers.
 //!
 //! The changes come from this hub's own pages only; who is asking comes from the browser's session.
 
@@ -186,7 +187,10 @@ pub(super) fn invalid(rejection: JsonRejection, next: &str) -> Response {
 /// A refusal the accounts gave, as the page reads it; the store failing as `unavailable`.
 pub(super) fn refused(error: &BridgeError, next: &str) -> Response {
     let status = match error.code.as_str() {
-        "username_taken" | "email_taken" | "claimed" | "owner_exists" => StatusCode::CONFLICT,
+        "username_taken" | "email_taken" | "claimed" | "owner_exists" | "no_owner_email" => {
+            StatusCode::CONFLICT
+        }
+        "rate_limited" => StatusCode::TOO_MANY_REQUESTS,
         "wrong_code" | "sign_up_closed" | "not_here" => StatusCode::FORBIDDEN,
         code if PERSON_REFUSALS.contains(&code) || code == "invite_invalid" => {
             StatusCode::BAD_REQUEST
@@ -251,17 +255,24 @@ async fn claim_of(
     let has_master = !needs_master(accounts)
         .await
         .map_err(|error| refused(&error, CLAIM_PATH))?;
+    let state = service::claim_state(
+        allowed,
+        claimable,
+        who.as_ref().map(|who| who.id.as_str()),
+        builtin.as_deref(),
+        has_master,
+    );
     Ok(ClaimAnswer {
-        state: service::claim_state(
-            allowed,
-            claimable,
-            who.as_ref().map(|who| who.id.as_str()),
-            builtin.as_deref(),
-            has_master,
-        ),
+        state,
         password_min: accounts.password_min_length(),
         builtin_username: builtin::USERNAME.to_string(),
         next: crate::web::ROOT.to_string(),
+        mail: service::claim_mail(
+            state,
+            hub.config().live().owner_email.as_str(),
+            hub.providers.email.get().is_some(),
+            accounts.claim_minutes(),
+        ),
     })
 }
 
@@ -338,6 +349,7 @@ pub async fn identity_claim(
             password_min: hub.accounts().password_min_length(),
             builtin_username: builtin::USERNAME.to_string(),
             next: crate::web::ROOT.to_string(),
+            mail: None,
         },
         &cookies,
     )
@@ -443,4 +455,5 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(super::signup::http::routes())
         .merge(super::propagation::http::routes())
         .merge(super::reset::http::routes())
+        .merge(super::claim_mail::http::routes())
 }

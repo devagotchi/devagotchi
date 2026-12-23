@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import ClaimView from "./ClaimView.svelte";
 import { content } from "./content.ts";
 import { fixtures } from "./fixtures.ts";
-import { codeOf, fieldOf, viewOf } from "./state.ts";
+import { codeOf, fieldOf, mailNeeds, viewOf } from "./state.ts";
 
 describe("ClaimView", () => {
   it("fills the code from the link and sends it with the built-in password", async () => {
@@ -60,6 +60,43 @@ describe("ClaimView", () => {
     expect(screen.getByRole("link", { name: content.done.signIn }).getAttribute("href")).toBe(content.paths.signIn);
   });
 
+  it("offers a fresh link by email when the hub can send one, and says only that one is on its way", async () => {
+    const onmail = vi.fn();
+    const { rerender } = render(ClaimView, { view: { kind: "open", answer: fixtures.open, code: "" }, onmail });
+    expect(screen.getByText(content.mail.intro(60))).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: content.mail.submit }));
+    expect(onmail).toHaveBeenCalledOnce();
+    await rerender({ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "sent", minutes: 60 }, onmail });
+    expect(screen.getByText(content.mail.sent(60))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: content.mail.submit })).toBeNull();
+  });
+
+  it("shows a refusal of the fresh link in plain words, and lets them ask again", async () => {
+    const onmail = vi.fn();
+    render(ClaimView, { view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.tooOften }, onmail });
+    expect(screen.getByText(fixtures.tooOften.message)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: content.mail.submit }));
+    expect(onmail).toHaveBeenCalledOnce();
+  });
+
+  it("never draws a dead button: without an owner address or mail it says what the hub needs", () => {
+    for (const [answer, needs] of [
+      [fixtures.openNoOwner, content.mail.needs.owner_email],
+      [fixtures.openNoMail, content.mail.needs.mail],
+      [fixtures.openNeither, content.mail.needs.both],
+    ] as const) {
+      const { unmount } = render(ClaimView, { view: { kind: "open", answer, code: "" } });
+      expect(screen.getByText(needs)).toBeTruthy();
+      expect(screen.queryByRole("button", { name: content.mail.submit })).toBeNull();
+      unmount();
+    }
+  });
+
+  it("offers no fresh link once the claim is past its first step", () => {
+    render(ClaimView, { view: { kind: "master", answer: fixtures.master } });
+    expect(screen.queryByText(content.mail.card)).toBeNull();
+  });
+
   it("reads the code from the fragment and each answer as its step", () => {
     expect(codeOf("#7K2M-Q9XD")).toBe("7K2M-Q9XD");
     expect(codeOf("")).toBe("");
@@ -70,5 +107,10 @@ describe("ClaimView", () => {
     expect(fieldOf("username_taken")).toBe("username");
     expect(fieldOf("password_weak")).toBe("password");
     expect(fieldOf("issuer_unavailable")).toBeUndefined();
+    expect(mailNeeds(fixtures.open.mail)).toBeUndefined();
+    expect(mailNeeds(fixtures.openNoOwner.mail)).toBe("owner_email");
+    expect(mailNeeds(fixtures.openNoMail.mail)).toBe("mail");
+    expect(mailNeeds(fixtures.openNeither.mail)).toBe("both");
+    expect(mailNeeds(fixtures.master.mail)).toBeUndefined();
   });
 });

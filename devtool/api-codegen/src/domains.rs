@@ -58,6 +58,7 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::PasswordChange>()
                 .register::<identity::ClaimAnswer>()
                 .register::<identity::ClaimIn>()
+                .register::<identity::ClaimMailed>()
                 .register::<identity::PersonIn>()
                 .register::<identity::AccountMade>()
                 .register::<identity::SignUpAnswer>()

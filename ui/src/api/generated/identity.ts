@@ -123,12 +123,38 @@ export type ClaimAnswer = {
 	builtin_username: string,
 	/**  Where the person goes once their account is made. */
 	next: string,
+	/**
+	 *  While the hub is open to a claim: whether its claim page can email a fresh claim link to
+	 *  the install's owner address, and what it lacks if not. `None` in every other state.
+	 */
+	mail?: ClaimMail | null,
 };
 
 /**  `POST /api/v1/identity/claim`: the code from the link, and the built-in account's password. */
 export type ClaimIn = {
 	code: string,
 	password: string,
+};
+
+/**
+ *  Whether a fresh claim link can be emailed (`identity_claim_mail`): it goes only to the address
+ *  the install named as its owner's (`identity.owner_email`), which no answer carries.
+ */
+export type ClaimMail = {
+	/**  The install named its owner's email address. */
+	owner_email: boolean,
+	/**  The hub can send email: a mail server from its install, or the email provider in use. */
+	mail: boolean,
+	/**  How long a mailed link works, in minutes. */
+	minutes: number,
+};
+
+/**
+ *  `POST /api/v1/identity/claim/mail`: the same answer whoever asks. A link is on its way to the
+ *  owner's address, live this long; it replaces every earlier claim link.
+ */
+export type ClaimMailed = {
+	minutes: number,
 };
 
 /**  Where the claim stands for the browser asking. */
@@ -800,6 +826,15 @@ export const identityClaim: Endpoint<ClaimIn, ClaimAnswer> = {
   method: "POST",
   path: "/api/v1/identity/claim",
   refusals: ["not_found", "not_from_this_hub", "invalid_request", "wrong_code", "claimed", "not_here", "password_short", "password_weak", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+  needs: "anyone",
+};
+/** `POST /api/v1/identity/claim/mail` */
+export const identityClaimMail: Endpoint<void, ClaimMailed> = {
+  name: "identity_claim_mail",
+  method: "POST",
+  path: "/api/v1/identity/claim/mail",
+  refusals: ["not_found", "not_from_this_hub", "not_here", "claimed", "no_owner_email", "no_mail", "rate_limited", "mail_failed", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
   needs: "anyone",
 };

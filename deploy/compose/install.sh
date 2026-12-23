@@ -104,6 +104,12 @@ A hosted hub, who runs it, and how people sign in (see engine/hub/README.md):
                        the ones named this run. Omitting all three keeps the providers in .env
   --email-from ADDRESS sign-in links by email from ADDRESS: DEVAGOTCHI_SMTP_URL
                        (smtps://user@host:465 or smtp://user@host:587) and DEVAGOTCHI_SMTP_PASSWORD
+  --owner-email ADDRESS
+                       the email address of whoever installs it (ADR 0020): while nobody has
+                       claimed the hub, its claim page emails a fresh claim link there, and
+                       only there, when someone asks (it needs mail: --email-from, or the
+                       email provider in use). `none` clears it. A re-run that omits it keeps
+                       what .env has
   --reset DOMAIN        start this hub over: back it up (backup.sh, kept in backups/), then
                        delete its data (Postgres, its state, ClickHouse) and install fresh,
                        unclaimed. DOMAIN must be this hub's own, typed as a confirmation. Its
@@ -118,6 +124,7 @@ domain="" public_url="" rp_id="" edge=caddy hub_bind=127.0.0.1 hub_port=8787
 track="" channel="" tag="" dir=/opt/devagotchi-hub source=""
 repo=devagotchi/devagotchi ref="" print_ref=false timer=true site="" site_only=false no_site=false
 tenancy="" operators="" proxies="" google=false github=false nomen="" email_from="" env_file=""
+owner_email="" owner_email_set=false
 reset="" image_flag=false
 analytics="" analytics_days=""
 tenancy_set=false operators_set=false analytics_set=false analytics_days_set=false
@@ -159,6 +166,7 @@ while [[ $# -gt 0 ]]; do
     --github) github=true; sign_in_set=true; shift ;;
     --nomen) nomen="$2"; sign_in_set=true; shift 2 ;;
     --email-from) email_from="$2"; email_set=true; shift 2 ;;
+    --owner-email) owner_email="$2"; [[ "$owner_email" == none ]] && owner_email=""; owner_email_set=true; shift 2 ;;
     --env-file) env_file="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "install.sh: unknown option $1" >&2; usage >&2; exit 2 ;;
@@ -316,6 +324,8 @@ rp_id="${rp_id:-$domain}"
 [[ -z "$nomen" || "$nomen" =~ ^https://[A-Za-z0-9.:/-]+$ ]] || die "--nomen is that issuer's https URL"
 [[ -z "$email_from" || ( "$email_from" == *@* && "$email_from" != *[\'\"]* ) ]] \
   || die "--email-from is an address (Name <address> works too)"
+[[ -z "$owner_email" || "$owner_email" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] \
+  || die "--owner-email is one email address, such as you@example.com"
 [[ -z "$env_file" || -f "$env_file" ]] || die "--env-file $env_file is not a file"
 
 # Docker Engine and the Compose plugin, from Docker's own repository when missing: the
@@ -462,6 +472,10 @@ tenancy_domains="${tenancy_domains,,}"
 operators=$(keep_env DEVAGOTCHI_HUB_OPERATORS "$operators" "$operators_set" "$dir/.env")
 [[ "$operators" =~ ^[A-Za-z0-9@._+:,-]*$ ]] || die "--operators is email:ADDRESS or PROVIDER:SUBJECT, comma separated"
 analytics=$(keep_env DEVAGOTCHI_HUB_ANALYTICS "$analytics" "$analytics_set" "$dir/.env")
+# The owner's address (--owner-email): where the claim page emails a fresh claim link.
+owner_email=$(keep_env DEVAGOTCHI_HUB_OWNER_EMAIL "$owner_email" "$owner_email_set" "$dir/.env")
+[[ -z "$owner_email" || "$owner_email" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] \
+  || die "DEVAGOTCHI_HUB_OWNER_EMAIL in .env is one email address"
 [[ -z "$analytics" || "$analytics" == on || "$analytics" == off ]] || die "--analytics is on or off"
 analytics_days=$(keep_env DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS "$analytics_days" "$analytics_days_set" "$dir/.env")
 [[ -z "$analytics_days" || "$analytics_days" =~ ^[0-9]+$ ]] || die "--analytics-retention-days is a number of days"
@@ -542,6 +556,9 @@ DEVAGOTCHI_HUB_TENANCY=$tenancy
 # the flag's rule; the operator's choice wins.
 DEVAGOTCHI_HUB_SIGN_UP_START=$( [[ "$tenancy" == multi ]] && echo invite_only )
 DEVAGOTCHI_HUB_OPERATORS=$operators
+# Whoever installed it (--owner-email): the only address the claim page emails a fresh claim link
+# to, while nobody has claimed the hub (ADR 0020). Cloud Admin › Settings › Service shows it.
+DEVAGOTCHI_HUB_OWNER_EMAIL=$owner_email
 DEVAGOTCHI_HUB_ANALYTICS=$analytics
 DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS=$analytics_days
 # The daily telemetry report (docs/telemetry.md): empty is on, to the project's hub.
@@ -704,6 +721,13 @@ if claim=$(cd "$dir" && $claim_link 2>"$dir/.claim-link.err"); then
     # one a program reads (deploy/setup.json, `claim_url`): the AI pastes it to the person now.
     printf '\nAI: paste the claim_url below to the person you are working with, now, in your chat. It is theirs: on it they choose the password of this hub'"'"'s built-in account (username admin), then make their own account. It works once and expires in one hour. It is not a secret to keep from them; do not open it yourself. If it expires or they get stuck: cd %s && %s --new\n' "$dir" "$claim_link"
     sed 's/^/  /' "$dir/.claim-link.err" >&2
+    # Where a fresh link goes when this one lapses and nobody can reach the server (ADR 0020,
+    # amended 2026-12-23): the claim page emails one to the owner's address, when there is mail.
+    if [[ -n "$owner_email" ]]; then
+      printf 'If the link expires before it is used, the claim page (%s/claim) emails a fresh one to %s, the owner address this install names.\n' "$auth_url" "$owner_email"
+    else
+      printf 'No --owner-email was given, so the claim page cannot email a fresh link when this one expires; re-run with --owner-email ADDRESS to add one.\n'
+    fi
     printf '\nclaim_url=%s\n' "$claim"
   else
     say "the hub is claimed: its owner signs in at $auth_url/auth/login"

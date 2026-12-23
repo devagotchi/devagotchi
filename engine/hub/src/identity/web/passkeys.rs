@@ -51,6 +51,9 @@ pub struct HubSignIn {
     claimed: AtomicBool,
     /// Sign in with Google, GitHub, OpenID Connect providers and the email link.
     pub(crate) providers: super::providers::Providers,
+    /// Where the hub keeps its live claim code (`<state>/claim.code`), so a code the claim page
+    /// mails is the one `claim-link` and a restart print.
+    claim_file: Option<std::path::PathBuf>,
 }
 
 /// `scheme://host[:port]` of the hub's public URL, as a browser writes an origin.
@@ -90,7 +93,19 @@ impl HubSignIn {
             rp_id,
             claimed: AtomicBool::new(false),
             providers: super::providers::Providers::none(),
+            claim_file: None,
         })
+    }
+
+    /// This sign-in keeping its claim code in the state directory `dir`, as `serve` runs it.
+    pub fn keeping_claim_in(mut self, dir: &std::path::Path) -> Self {
+        self.claim_file = Some(dir.join(crate::identity::accounts::claim::KEPT_FILE));
+        self
+    }
+
+    /// Where the live claim code is kept; `None` for a sign-in that keeps none.
+    pub(crate) fn claim_file(&self) -> Option<&std::path::Path> {
+        self.claim_file.as_deref()
     }
 
     /// Apply what the owner saved on the settings page.

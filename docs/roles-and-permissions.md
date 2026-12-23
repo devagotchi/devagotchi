@@ -42,7 +42,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 
 ## Who may call each endpoint
 
-114 endpoints: 12 answer anyone, 52 any signed-in account on its own things, 49 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
+115 endpoints: 13 answer anyone, 52 any signed-in account on its own things, 49 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused). 8 are behind a feature flag and 0 need an entitlement: whoever may call one is answered the gate's refusal while it is off or not included, and a caller who may not is refused as before, so learns nothing of what is on.
 
 | Endpoint | Method and path | Needs | Flag | Entitlement | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -60,6 +60,7 @@ Whether something is on, beside who may (ADR 0027): each flag is declared by the
 | `identity_password_change` | `POST /api/v1/identity/password` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_claim_get` | `GET /api/v1/identity/claim` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_claim` | `POST /api/v1/identity/claim` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_claim_mail` | `POST /api/v1/identity/claim/mail` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_master_make` | `POST /api/v1/identity/master` | an account | — | — | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_sign_up_get` | `GET /api/v1/identity/sign-up` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |
 | `identity_invite_check` | `POST /api/v1/identity/sign-up/invite` | anyone | — | — | yes | yes | yes | yes | yes | yes | yes | yes |

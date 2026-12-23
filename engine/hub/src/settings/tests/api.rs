@@ -58,9 +58,15 @@ async fn the_app_reads_and_saves_the_hubs_settings_by_the_same_rules_as_its_admi
             "machines",
             "workflows",
             "visits",
-            "feedback"
+            "feedback",
+            "owner"
         ]
     );
+    // The install's owner address: where a fresh claim link is emailed (ADR 0020, amended).
+    let owner_email = setting(&answer, "identity.owner_email");
+    assert_eq!(owner_email["value"], "");
+    assert_eq!(owner_email["kind"]["kind"], "text");
+    assert_eq!(owner_email["kind"]["max"], 254);
     let length = setting(&answer, "passwords.min_length");
     assert_eq!(length["value"], "8");
     assert_eq!(

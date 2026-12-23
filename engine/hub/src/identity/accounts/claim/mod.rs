@@ -21,6 +21,12 @@
 //!   the page ([`Accounts::claim_builtin`]), and a claimed hub refuses every claim. The person's
 //!   own account follows on the same page, signed in as the built-in account
 //!   (`signup::Accounts::make_master`).
+//! - A link that expired needs no shell (ADR 0020, amended 2026-12-23): the claim page asks for a
+//!   fresh one by email ([`Accounts::mail_claim_code`]), and it goes only to the address the install
+//!   named as its owner's (`identity.owner_email`), never to one typed on the page; a few an hour
+//!   from one client address and from everyone, each on the home tenant's chain
+//!   (`account.claim_mailed`); none once the hub is claimed. As Discourse sends its first admin's activation
+//!   mail only to the install's `DISCOURSE_DEVELOPER_EMAILS`.
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row};
@@ -102,6 +108,24 @@ pub(crate) fn crockford_normalized(input: &str, chars: usize) -> Option<String> 
     (out.len() == chars).then_some(out)
 }
 
+/// `kept` (a code's hash) as the one live code until `expires_at`, in place of any other: only the
+/// newest code works.
+async fn replace_code_in(
+    connection: &mut AnyConnection,
+    kept: &str,
+    expires_at: u64,
+) -> Result<(), Failed> {
+    sqlx::query("DELETE FROM auth_claim_codes")
+        .execute(&mut *connection)
+        .await?;
+    sqlx::query("INSERT INTO auth_claim_codes (hash, expires_at) VALUES ($1, $2)")
+        .bind(kept)
+        .bind(secs(expires_at))
+        .execute(&mut *connection)
+        .await?;
+    Ok(())
+}
+
 fn wrong_code() -> BridgeError {
     BridgeError::new(
         "wrong_code",
@@ -169,17 +193,15 @@ impl Accounts {
             if self.claimed_in(connection).await? {
                 return Ok(false);
             }
-            sqlx::query("DELETE FROM auth_claim_codes")
-                .execute(&mut *connection)
-                .await?;
-            sqlx::query("INSERT INTO auth_claim_codes (hash, expires_at) VALUES ($1, $2)")
-                .bind(&kept)
-                .bind(secs(expires_at))
-                .execute(&mut *connection)
-                .await?;
+            replace_code_in(connection, &kept, expires_at).await?;
             Ok(true)
         })?;
         Ok(issued.then_some(ClaimCode { code, expires_at }))
+    }
+
+    /// How long a claim code lives, in minutes (`auth.tokens.claim_secs`).
+    pub fn claim_minutes(&self) -> u32 {
+        u32::try_from(self.tokens.claim_secs / 60).unwrap_or(u32::MAX)
     }
 
     /// Claim the hub with the code it printed, choosing the built-in account's `password`: the
@@ -236,7 +258,7 @@ impl Accounts {
     }
 }
 
-mod service;
+pub(crate) mod service;
 pub use service::{KEPT_FILE, LiveClaim};
 
 #[cfg(test)]

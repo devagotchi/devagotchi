@@ -3,7 +3,7 @@
 // engine's (`identity_claim_get`); these are the page's around it.
 
 import type { ApiError } from "../../api/call.ts";
-import type { AgeAnswer, ClaimAnswer } from "../../api/generated/identity.ts";
+import type { AgeAnswer, ClaimAnswer, ClaimMail } from "../../api/generated/identity.ts";
 
 export type ClaimView =
   | { kind: "loading" }
@@ -71,3 +71,19 @@ export function fieldOf(code: string): keyof PersonChoice | "code" | undefined {
 export const filled = (person: PersonChoice) =>
   [person.username, person.email, person.first_name, person.last_name, person.password].every((value) => value.trim() !== "") &&
   person.age !== "";
+
+/** Asking for a fresh claim link by email (`identity_claim_mail`): not yet, on its way, sent, or refused. */
+export type MailAsk =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "sent"; minutes: number }
+  | { kind: "refused"; error: ApiError };
+
+/** What the hub lacks to email a fresh claim link (the engine says which, never the address); `undefined` when it can. */
+export function mailNeeds(mail: ClaimMail | null | undefined): "owner_email" | "mail" | "both" | undefined {
+  if (!mail) return undefined;
+  if (!mail.owner_email && !mail.mail) return "both";
+  if (!mail.owner_email) return "owner_email";
+  if (!mail.mail) return "mail";
+  return undefined;
+}

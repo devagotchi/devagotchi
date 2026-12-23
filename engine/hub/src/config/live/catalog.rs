@@ -10,16 +10,18 @@ pub enum Group {
     Workflows,
     Analytics,
     Feedback,
+    Owner,
 }
 
 impl Group {
-    pub const ALL: [Group; 6] = [
+    pub const ALL: [Group; 7] = [
         Group::SignUp,
         Group::Passwords,
         Group::Machines,
         Group::Workflows,
         Group::Analytics,
         Group::Feedback,
+        Group::Owner,
     ];
 
     /// The card's anchor and form name.
@@ -31,6 +33,7 @@ impl Group {
             Group::Workflows => "workflows",
             Group::Analytics => "visits",
             Group::Feedback => "feedback",
+            Group::Owner => "owner",
         }
     }
 
@@ -46,6 +49,7 @@ impl Group {
             Group::Workflows => "Workflow links",
             Group::Analytics => "Visits to the public pages",
             Group::Feedback => "Feedback",
+            Group::Owner => "The owner's address",
         }
     }
 
@@ -66,6 +70,9 @@ impl Group {
             }
             Group::Feedback => {
                 "Where people's feedback goes when they send it from this hub's feedback page, or ask their AI to. The hub sends nothing itself: the person's browser opens this address with what they wrote."
+            }
+            Group::Owner => {
+                "The email address of whoever installed this hub (install.sh --owner-email). While nobody has claimed the hub, its claim page emails a fresh claim link to this address, and only to it, when someone asks there. The address is never shown on that page."
             }
         }
     }
@@ -204,6 +211,19 @@ pub const SETTINGS: &[Setting] = &[
         },
         env: None,
     },
+    Setting {
+        key: "identity.owner_email",
+        group: Group::Owner,
+        label: "Owner's email address",
+        help: "Only this address ever gets a claim link by email, at most a few an hour. Set at install, the install keeps it; changed here, it is kept in this hub's database.",
+        kind: Kind::Text {
+            max: 254,
+            check: crate::identity::onboarding::model::check_owner_email,
+            placeholder: "you@example.com",
+            empty: "Empty: the claim page cannot email a link, and says what it needs.",
+        },
+        env: Some(crate::identity::onboarding::model::OWNER_EMAIL_ENV),
+    },
 ];
 
 /// Config keys set only when the hub is deployed or installed, never on `/admin`, and why.
@@ -314,7 +334,11 @@ pub const SPLIT_SECTIONS: &[(&str, &str)] = &[
 
 /// Settings that exist only on `/admin`, with no key in the config file.
 #[cfg(test)]
-pub const PAGE_ONLY: &[&str] = &["passwords.min_length", "feedback.address"];
+pub const PAGE_ONLY: &[&str] = &[
+    "passwords.min_length",
+    "feedback.address",
+    "identity.owner_email",
+];
 
 /// The value a setting has: a number, a switch or text.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -106,12 +106,21 @@ docker tag "$image" "$track"
 docker push -q "$track" >/dev/null
 
 out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.example \
-  --edge external --hub-bind 127.0.0.1 --hub-port "$port" --dir "$dir" --no-timer --track "$track" 2>&1) \
+  --edge external --hub-bind 127.0.0.1 --hub-port "$port" --dir "$dir" --no-timer --track "$track" \
+  --owner-email owner@test.example 2>&1) \
   || { printf '%s\n' "$out" >&2; fail "install.sh brings the stack up"; }
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == localhost:5055/devagotchi@sha256:* ]] || fail "the image is pinned by digest"
 curl -fsS "http://127.0.0.1:$port/healthz" | grep -q '"ok":true' || fail "the hub answers healthy on its port"
 grep -q "https://hub.test.example/claim#" <<<"$out" || fail "install.sh prints the claim link"
 echo "PASS install.sh: stack up, image pinned by digest, claim link printed"
+# The owner's address (ADR 0020, amended 2026-12-23): in .env, said beside the link, and in force on
+# the claim page, which offers a fresh link by email only with mail too (this stack has none).
+[[ "$(env_get DEVAGOTCHI_HUB_OWNER_EMAIL)" == owner@test.example ]] || fail ".env names the owner's address"
+grep -q "emails a fresh one to owner@test.example" <<<"$out" || fail "install.sh says where a fresh link goes"
+claim_state=$(curl -fsS -H "Sec-Fetch-Site: same-origin" "http://127.0.0.1:$port/api/v1/identity/claim")
+grep -q '"owner_email":true,"mail":false' <<<"$claim_state" || fail "the claim page knows the owner's address and that it has no mail ($claim_state)"
+if grep -q "owner@test.example" <<<"$claim_state"; then fail "the claim page never shows the owner's address"; fi
+echo "PASS install.sh --owner-email: kept in .env, said beside the link, never shown on the claim page"
 # The server's public address is found only when certain; hub.test.example resolves nowhere, so
 # none is written, and install.sh says why (update.sh finds it later, the same way).
 grep -q "no public address is set, and it is left so: ." <<<"$out" || fail "install.sh says why it set no public address ($out)"
@@ -198,7 +207,8 @@ echo "PASS update.sh: on a stack installed before this, it mends control/, insta
 "$dir/update.sh" || fail "an update with nothing new is a no-op"
 [[ "$(env_get DEVAGOTCHI_IMAGE)" == "$good" ]] || fail "nothing new changes nothing"
 [[ "$(status_of .last.outcome)|$(status_of '.history | length')" == "unchanged|1" ]] || fail "nothing new is not in the history"
-echo "PASS update.sh: nothing new, nothing changed"
+[[ "$(env_get DEVAGOTCHI_HUB_OWNER_EMAIL)" == owner@test.example ]] || fail "update.sh keeps the owner's address"
+echo "PASS update.sh: nothing new, nothing changed (the owner's address kept)"
 
 # An image that is not a hub at all: deployed, found unhealthy, rolled back, remembered.
 bad=caddy:2@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e
@@ -332,6 +342,7 @@ out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.e
 [[ "$(stat -c %a "$dir/.env")" == 600 ]] || fail ".env is root's alone"
 [[ "$(env_get DEVAGOTCHI_HUB_TENANCY)" == multi ]] || fail ".env names the tenancy"
 [[ "$(env_get DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS)" == 30 ]] || fail ".env names how long raw visits are kept"
+[[ "$(env_get DEVAGOTCHI_HUB_OWNER_EMAIL)" == owner@test.example ]] || fail "a re-run that omits --owner-email keeps it"
 grep -q "test-secret-not-real" <<<"$out" && fail "install.sh printed a secret"
 # An operator named by email counts only once that address is verified, which a new server
 # cannot do yet, so the claim stays open (ai-operated-deployment, "First run").

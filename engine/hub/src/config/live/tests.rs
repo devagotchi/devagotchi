@@ -207,3 +207,54 @@ fn every_holder_of_the_handle_sees_a_save_at_once() {
     live.replace(settings);
     assert_eq!(held.get().password_min, 12);
 }
+
+#[test]
+fn the_install_names_the_owner_address_and_pins_it() {
+    let text = serde_json::json!({
+        "listen": "127.0.0.1:1",
+        "public_url": "https://hub.example.com",
+        "auth": { "mode": "hub" },
+        "brokers": [],
+        "grants": []
+    })
+    .to_string();
+    let env = |value: &'static str| {
+        move |name: &str| {
+            (name == crate::identity::onboarding::model::OWNER_EMAIL_ENV).then(|| value.to_string())
+        }
+    };
+    let config = HubConfig::parse_with(&text, env(" Owner@Example.com ")).unwrap();
+    assert_eq!(config.live().owner_email, "owner@example.com");
+    assert!(config.pinned().contains("identity.owner_email"));
+    // What the hub's start rebuilds the settings from, before the saved ones go over them
+    // (`settings::store::apply_saved`), and a saved one does not replace the install's.
+    assert_eq!(
+        LiveSettings::from_config(&config).owner_email,
+        "owner@example.com"
+    );
+    let saved: BTreeMap<String, String> = [(
+        "identity.owner_email".to_string(),
+        "other@example.com".to_string(),
+    )]
+    .into();
+    assert_eq!(
+        LiveSettings::from_config(&config)
+            .with_saved(&saved, config.pinned())
+            .owner_email,
+        "owner@example.com"
+    );
+    let unset = HubConfig::parse_with(&text, env("")).unwrap();
+    assert_eq!(unset.live().owner_email, "");
+    assert!(!unset.pinned().contains("identity.owner_email"));
+    let error = HubConfig::parse_with(&text, env("owner at example")).unwrap_err();
+    assert!(
+        error.message.contains("DEVAGOTCHI_HUB_OWNER_EMAIL"),
+        "{}",
+        error.message
+    );
+    let setting = Setting::find("identity.owner_email").unwrap();
+    assert_eq!(setting.parse(""), Ok(Value::Text(String::new())));
+    assert!(setting.parse("two@example.com, three@example.com").is_err());
+    assert!(setting.parse("not an address").is_err());
+    assert!(setting.parse("ada@example.com").is_ok());
+}

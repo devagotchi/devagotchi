@@ -27,7 +27,9 @@ program can follow; this file and that one say the same thing.
    If it expires, or they get stuck, run `devagotchi hub claim-link --new` on the server and paste
    the fresh link; without `--new` the same command prints the live one again. The link is
    written on the hub's proven sign-in name, else its IP address, never a name that may point
-   elsewhere. The store keeps only the code's hash.
+   elsewhere. The store keeps only the code's hash. When the person cannot reach you before it
+   expires, they need no one: the hub's claim page emails a fresh link to the owner address the
+   install named (`owner_email`), and only there, once the hub has mail (`mail_account`).
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
 
 ## The inputs
@@ -38,11 +40,13 @@ program can follow; this file and that one say the same thing.
 | `domain` | ask | "Which domain will the product launch on?" The public site is that domain; the app is `app.` under it. |
 | `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 80 and 443 open. |
 | `ssh_user` | ask | "Which user do I sign in to it as over SSH?" |
+| `owner_email` | ask | "What is your email address? If the claim link expires before you use it, the hub's claim page emails a fresh one there, and only there." The installer keeps it (`--owner-email`); Cloud Admin › Settings › Service shows it. Never shown on the claim page. |
 | `public_ip` | derived | The server's public IPv4 address: `server` when it is one; otherwise ask the operator for it (what DNS answers today is no proof, it may point elsewhere). The installer keeps it (`--ip`) and every host's record points there. A server with a public IPv6 address as well: add `--ipv6 <address>` to the install, and each host gets an AAAA record too. |
 | `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
 | `tenancy_domains` | derived | Commercial only: `hub.<domain>`, the suffix every customer's space answers under (`<name>.hub.<domain>`, a friendly random name, and the owner's own space at their username too), each with its AI address `https://<name>.hub.<domain>/mcp`. The installer writes it (`--tenancy-domains`, its default for a hosted hub) and keeps it on a re-run. |
 | `dns_records` | derived | From `domain` and `public_ip`: A records for `domain`, `www.`, `app.`, `auth.`, `mcp.`, `api.` and `ops.` (the operations panel) under it, and for the commercial service the wildcard `*.hub.<domain>` (every space's address, one record), pointing at `public_ip`, DNS only (not proxied: the server's own Caddy holds the certificates, and AI clients must reach the hub itself for MCP and sign-in). The hub sets them once its DNS provider is connected (steps 5 and 6); with a provider it cannot set yet, it lists them and the operator adds them by hand. |
 | `dns_token` | page | When the domain's DNS is at Cloudflare: an API token from Cloudflare's "Edit zone DNS" template with Zone › Zone › Read added, limited to the domain. The operator types it on the server at `providers connect`'s prompt (step 5), never in the conversation. |
+| `mail_account` | page | The mail account the hub sends as (any SMTP server taking port 587 with STARTTLS: the provider catalog's `smtp` entry). The operator types its host, username and password at `providers connect smtp`'s prompts on the server (step 5), never in the conversation. Without it the claim page cannot email a fresh link, and says so. |
 | `claim_url` | exposed | Printed by the installer as its last line. Paste it to the person now (rule 4): theirs, one use, one hour. |
 | `builtin_password` | page | The built-in account's password, chosen by the person on the claim page. Never ask for it. Only the server resets it (`devagotchi hub builtin-password`). |
 | `owner_account` | page | The person's own account, made on the claim page right after: username, email, first and last name, password, their age (18 or older). Never ask for any of it. Their own space answers at `<username>.hub.<domain>` from that moment. |
@@ -50,8 +54,8 @@ program can follow; this file and that one say the same thing.
 
 ## The steps
 
-1. **Ask** `edition`, `domain`, `server` and `ssh_user`, and work out `public_ip`. Repeat them
-   back and wait for a yes.
+1. **Ask** `edition`, `domain`, `server`, `ssh_user` and `owner_email`, and work out `public_ip`.
+   Repeat them back and wait for a yes.
 2. **Connect.** `ssh <ssh_user>@<server> 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'`:
    x86_64, and Debian or Ubuntu. Stop and tell the operator if not; another Linux needs Docker
    Engine with Compose 2.23 or later installed first, and the installer says so.
@@ -60,8 +64,8 @@ program can follow; this file and that one say the same thing.
    token at its prompt, not to you. Docker is installed by step 4 if missing; if `docker` is not
    found, run step 4 first and come back.
 4. **Install.** Copy this repository's `deploy/compose` folder to the server and run, as root:
-   - commercial: `install.sh --domain app.<domain> --hosts <domain> --ip <public_ip> --tenancy multi --tenancy-domains hub.<domain> --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main`
-   - self-hosted: `install.sh --domain <domain> --ip <public_ip>`
+   - commercial: `install.sh --domain app.<domain> --hosts <domain> --ip <public_ip> --tenancy multi --tenancy-domains hub.<domain> --operators none --owner-email <owner_email> --track ghcr.io/devagotchi/devagotchi-cloud:main`
+   - self-hosted: `install.sh --domain <domain> --ip <public_ip> --owner-email <owner_email>`
    Show the command first (rule 3). It installs Docker if missing, Postgres, Caddy with
    certificates for every host, a timer that follows each new image and rolls back an unhealthy
    one, and nightly backups. A commercial install starts with sign-ups closed: only someone with an
@@ -79,6 +83,14 @@ program can follow; this file and that one say the same thing.
    show it. It checks the token with Cloudflare, keeps it sealed, and prints only its last
    characters. Another provider in the catalog connects the same way with its id; the hub sets
    Cloudflare's records itself and lists the others' to set by hand.
+   Then the mail account (`mail_account`), the same way: ask the operator to run, in their own
+   terminal, `ssh -t <ssh_user>@<server> 'cd /opt/devagotchi-hub && docker compose exec hub
+   devagotchi hub providers connect smtp --state-dir /var/lib/devagotchi --config
+   /etc/devagotchi/hub.json && docker compose restart hub'` and to type the mail account's host,
+   username and password at its prompts. It keeps them sealed without trying them (the catalog's
+   SMTP entry is proven by the first mail that goes out through it), and the restart puts it in
+   force; the claim link survives a restart. From then on the claim page can email a fresh claim
+   link to `owner_email`, and says so plainly if the mail server refuses it.
 6. **DNS.** Run `ssh <ssh_user>@<server> 'cd /opt/devagotchi-hub && docker compose exec -T hub
    devagotchi hub dns status --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'`
    and show the operator each host: `right`, `missing`, or `elsewhere` (another address, a CNAME
@@ -93,7 +105,11 @@ program can follow; this file and that one say the same thing.
 7. **Claim.** Paste the claim link to the person now (rule 4), saying in plain words: "This link
    is yours. It works once, for one hour. Open it, choose a password for the hub's built-in
    account, then make your own account." You do nothing on that page. If an hour passes first,
-   run `devagotchi hub claim-link --new` on the server and paste the new link. If they lose access
+   run `devagotchi hub claim-link --new` on the server and paste the new link. If they cannot reach
+   you then, they open the hub's `/claim` page themselves and press "Email me a fresh claim link":
+   it goes to `owner_email`, works for one hour and replaces every earlier link. A hub installed
+   before `--owner-email` existed gets it once: run step 4's install command again with
+   `--owner-email <owner_email>` (a re-run keeps everything else). If they lose access
    later: `devagotchi hub owner` on the server prints a one-time link for their own account, and
    `devagotchi hub builtin-password --password-stdin` sets the built-in account's password.
 8. **Providers.** Tell the operator where to connect the other services the product runs on:

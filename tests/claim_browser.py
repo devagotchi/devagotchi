@@ -7,6 +7,10 @@ secure context) with an empty store, and the UI build the binary serves. Then:
 
 1. `devagotchi hub claim-link` prints the claim link (stdout) and, beside it, what an AI does with
    it: paste it to the person now; theirs; once; one hour; not a secret.
+1b. That link lost, the person opens the claim page with no code and asks "Email me a fresh claim
+   link" (ADR 0020, amended 2026-12-23): it goes to the install's owner address only
+   (`DEVAGOTCHI_HUB_OWNER_EMAIL`), a stand-in mail server receives it, the first link stops working,
+   and `claim-link` prints the fresh one. The rest of the claim uses the link from the email.
 2. The link opens the claim page with the code filled in, and the code leaves the address bar.
 3. Step 1: the built-in account's password, its strength drawn as it is typed (a weak one is
    refused by the hub, at the field).
@@ -46,6 +50,8 @@ MASTER = {
     "first": "Ada", "last": "Lovelace", "username": "ada", "email": "ada@example.com",
     "password": "a quiet lantern by the orchard",
 }
+# The install's owner address (install.sh --owner-email): the only one a fresh claim link goes to.
+OWNER_EMAIL = "owner@hub.test"
 SECOND = {
     "first": "Grace", "last": "Hopper", "username": "grace", "email": "grace@example.com",
     "password": "the harbour lights at dawn",
@@ -57,6 +63,9 @@ class StandInSmtp:
 
     def __init__(self):
         self.received: list[str] = []
+        # Each message's recipients, beside it in `received`.
+        self.recipients: list[list[str]] = []
+        self.lock = threading.Lock()
         self.server = socket.socket()
         self.server.bind(("127.0.0.1", 0))
         self.server.listen()
@@ -75,6 +84,7 @@ class StandInSmtp:
         reader = connection.makefile("rb")
         send = lambda line: connection.sendall(line.encode() + b"\r\n")
         send("220 stand-in ESMTP")
+        to: list[str] = []
         while True:
             line = reader.readline().decode(errors="replace").rstrip("\r\n")
             if not line:
@@ -84,7 +94,10 @@ class StandInSmtp:
                 connection.sendall(b"250-stand-in\r\n250 AUTH PLAIN\r\n")
             elif upper.startswith("AUTH"):
                 send("235 ok")
-            elif upper.startswith(("MAIL FROM", "RCPT TO")):
+            elif upper.startswith("RCPT TO"):
+                to.append(line.split(":", 1)[1].strip().strip("<>").lower())
+                send("250 ok")
+            elif upper.startswith("MAIL FROM"):
                 send("250 ok")
             elif upper == "DATA":
                 send("354 go")
@@ -94,7 +107,10 @@ class StandInSmtp:
                     if data == ".":
                         break
                     body.append(data)
-                self.received.append("\n".join(body))
+                with self.lock:
+                    self.recipients.append(to)
+                    self.received.append("\n".join(body))
+                to = []
                 send("250 queued")
             elif upper == "QUIT":
                 send("221 bye")
@@ -254,7 +270,8 @@ def main() -> int:
         "grants": [],
     }))
     env = {**os.environ, "DEVAGOTCHI_HUB_SIGN_UP_START": "invite_only",
-           "DEVAGOTCHI_HUB_TENANCY": "", "DEVAGOTCHI_HUB_OPERATORS": ""}
+           "DEVAGOTCHI_HUB_TENANCY": "", "DEVAGOTCHI_HUB_OPERATORS": "",
+           "DEVAGOTCHI_HUB_OWNER_EMAIL": OWNER_EMAIL}
     hub = serve(args.devagotchi, state, config, work / "hub.log", env)
     try:
         wait_ready(url, hub, work / "hub.log")
@@ -283,7 +300,40 @@ def main() -> int:
             context = browser.new_context()
             page = context.new_page()
 
-            # 2-3. The link fills the code; a weak built-in password is refused at its field.
+            # 1b. The link lost: the claim page, opened with no code, emails a fresh one to the
+            # install's owner address, and only there; the first link stops working.
+            page.goto(url + "/claim")
+            page.get_by_text("No link, or it expired?").wait_for(timeout=15_000)
+            assert OWNER_EMAIL not in page.inner_text("main"), "the owner's address is never shown"
+            page.get_by_role("button", name="Email me a fresh claim link").click()
+            until(lambda: "Check your email" in page.inner_text("main")
+                  and "If this hub has an owner address, a link is on its way" in page.inner_text("main"),
+                  "the fresh link asked for")
+            mail = until(lambda: smtp.received[-1] if smtp.received else None, "the stand-in received the claim mail")
+            assert smtp.recipients[-1] == [OWNER_EMAIL], smtp.recipients
+            fresh = re.search(rf"{re.escape(url)}/claim#[0-9A-Z-]{{29}}", mail).group(0)
+            assert fresh != link, "a new link, not the one the AI was handed"
+            status, body = api(url, "POST", "/api/v1/identity/claim",
+                               {"code": link.split("#", 1)[1], "password": BUILTIN_PASSWORD})
+            assert (status, body["error"]["code"]) == (403, "wrong_code"), (status, body)
+            again = subprocess.run(
+                [args.devagotchi, "hub", "claim-link", "--state-dir", str(state), "--config", str(config)],
+                capture_output=True, text=True, env=env, timeout=60,
+            )
+            assert again.returncode == 0 and again.stdout.strip() == fresh, (again.stdout, again.stderr)
+            # Whatever address a request names, the link goes to the owner's.
+            status, body = api(url, "POST", "/api/v1/identity/claim/mail", {"to": "mallory@example.com"})
+            assert status == 200 and body == {"minutes": 60}, (status, body)
+            until(lambda: len(smtp.received) >= 2, "the second claim mail")
+            assert smtp.recipients[-1] == [OWNER_EMAIL], smtp.recipients
+            fresh = re.search(rf"{re.escape(url)}/claim#[0-9A-Z-]{{29}}", smtp.received[-1]).group(0)
+            link = fresh
+            print("PASS a fresh claim link by email from the claim page: to the owner's address only, "
+                  "the old link dead, claim-link prints the new one")
+
+            # 2-3. The link from the email fills the code; a weak built-in password is refused at its
+            # field. As from the email: a page load of its own.
+            page.goto("about:blank")
             page.goto(link)
             until(lambda: not page.evaluate("location.hash"), "the claim code left the address bar")
             assert page.url == f"{url}/claim", page.url
@@ -309,6 +359,8 @@ def main() -> int:
             session = page.evaluate("fetch('/api/v1/identity/session').then(r => r.json())")
             assert session["signed_in"] and session["staff"] and not session["builtin"], session
             assert not session["needs_profile"], session
+            status, body = api(url, "POST", "/api/v1/identity/claim/mail", None)
+            assert (status, body["error"]["code"]) == (409, "claimed"), (status, body)
             print("PASS step 2: the master account made (under 18 refused), signed in, running the hub")
 
             # 5. Signed out, in with the username; out again, in with the email.
@@ -325,9 +377,11 @@ def main() -> int:
             page.get_by_role("link", name=re.compile("Forgot", re.I)).first.click()
             page.wait_for_url(f"{url}/reset", timeout=15_000)
             page.get_by_label("Email or username").fill(MASTER["username"])
+            sent = len(smtp.received)
             page.get_by_role("button", name="Email me a link").click()
             until(lambda: "Check your email" in page.inner_text("main"), "the link asked for")
-            mail = until(lambda: smtp.received[-1] if smtp.received else None, "the stand-in received the mail")
+            mail = until(lambda: smtp.received[-1] if len(smtp.received) > sent else None,
+                         "the stand-in received the mail")
             reset_link = re.search(rf"{re.escape(url)}/reset#dgl_[A-Za-z0-9_-]+", mail).group(0)
             # As from the email: a page load of its own, not a change of this page's fragment.
             page.goto("about:blank")

@@ -2,6 +2,7 @@
 status: accepted
 areas: [hub-identity, hub-tenancy, deploy, ui, product]
 date: 2026-12-22
+amended: 2026-12-23
 supersedes: migration 0066 (the built-in account's removal, 2026-12-19)
 ---
 
@@ -124,3 +125,131 @@ customer space; it is what Cloud Admin shows as the owner.
   sign-in are not restored; the command line is the built-in account's recovery.
 - Not yet: an authenticator app (TOTP) for MFA (POA&M 34); sending the propagated login to Nomen;
   sign-up through a sign-in provider (Google, GitHub) carrying an invite code.
+
+## Amendment, 2026-12-23: a fresh claim link by email, never a shell
+
+### The problem
+
+Point 3 left the operator a terminal as the only way to a fresh link: the claim link lives one hour,
+and once it lapses only the hub's log and `devagotchi hub claim-link --new` on the server hand out
+another, so an owner whose link expired, or who has the hub's address and no link at all, needs SSH.
+The operator, 2026-12-23: "WHAT THE FUCK DID I SAY ABOUT FUCKING UI AND PROCESSES TO PROPERLY GROUNDED
+IN REAL WORLD FUCKING EVIDENCE GETS THIS THE FUCK DONE". The owner must never need a terminal or SSH
+to take over their own hub.
+
+### What established products do (each read 2026-12-23, from the product's own pages or code)
+
+- **Discourse** asks for the admins' addresses at install, and mails only them.
+  [`samples/standalone.yml`](https://github.com/discourse/discourse_docker/blob/main/samples/standalone.yml):
+  `DISCOURSE_DEVELOPER_EMAILS`, "List of comma delimited emails that will be made admin and developer
+  on initial signup", and the mail server "used for validation of new accounts".
+  [INSTALL-cloud.md](https://github.com/discourse/discourse/blob/main/docs/INSTALL-cloud.md): the
+  installer asks "Admin email(s)", and "Make sure you register with one of the admin emails you
+  entered during installation to get admin privileges."
+  [`FinishInstallationController`](https://github.com/discourse/discourse/blob/main/app/controllers/finish_installation_controller.rb):
+  `register` refuses any address not on that list (`raise Discourse::InvalidParameters.new if
+  @allowed_emails.exclude?(email)`), sends the activation email, `resend_email` sends it again, and
+  `ensure_no_admins` refuses every step once an admin exists. That controller has no rate limit of
+  its own.
+- **GitLab** takes the first administrator's address and password at install, or makes a random
+  password kept on the server for a day.
+  [Linux package install](https://docs.gitlab.com/install/package/ubuntu/): `GITLAB_ROOT_EMAIL`
+  "Custom email for the root administrator account", `GITLAB_ROOT_PASSWORD`, "These variables only
+  work during the first installation"; otherwise it "stores the password in
+  `/etc/gitlab/initial_root_password`", which "stays on the server until the first `gitlab-ctl
+  reconfigure` run after 24 hours deletes the file".
+  [Docker](https://docs.gitlab.com/install/docker/installation/): read with `docker exec -it gitlab
+  grep 'Password:' /etc/gitlab/initial_root_password`, "automatically deleted in the first container
+  restart after 24 hours". [Reset](https://docs.gitlab.com/security/reset_user_password/): on the
+  server, `gitlab-rake "gitlab:password:reset"`.
+- **Grafana** names its first admin in its config.
+  [Configuration, `[security]`](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/):
+  `admin_password`, "Set once on first-run. Default is `admin`"; `admin_email`, "The email of the
+  default Grafana Admin, created on startup. Default is `admin@localhost`."
+- **Plex** ties a new server to the owner's account at its own service.
+  [`plexinc/pms-docker`](https://github.com/plexinc/pms-docker/blob/master/README.md): `PLEX_CLAIM`,
+  "The claim token for the server to obtain a real server token. If not provided, server will not be
+  automatically logged in", obtained "to login your server to your plex account by visiting
+  https://www.plex.tv/claim". plex.tv/claim itself refused an automated read (403), so the token's
+  lifetime is not taken from Plex here.
+- **Coolify** warns against a first-visitor window and offers the address at install instead.
+  [Installation](https://coolify.io/docs/get-started/installation): "Create your admin account as soon
+  as installation finishes", because "Anyone who reaches the registration page first can become the
+  instance admin and gain root access to your server"; with `ROOT_USER_EMAIL` and
+  `ROOT_USER_PASSWORD` set "Coolify creates the root account only from these values" and
+  "registration in the browser stays closed".
+- **Portainer** closed its first-visitor window with a token in the server's log.
+  [Install](https://docs.portainer.io/start/install-ce/server/docker/linux): "By default, new
+  Portainer instances require a setup token to complete first-time setup";
+  [Initial setup](https://docs.portainer.io/start/install-ce/server/setup): "Your setup token can be
+  found in your Portainer server logs - look for the `setup_token=` line." Neither page says today
+  how long the first-run window stays open, so the five minutes `claim/mod.rs` once cited are not
+  claimed here.
+
+What they agree on: the first administrator's address is given at install (Discourse, GitLab,
+Grafana, Coolify) or the server is bound to the owner's account elsewhere (Plex); an open
+first-visitor window is what their own docs warn against (Coolify) or replaced (Portainer, with a
+token in the log, as this hub's claim link is). Only Discourse mails anything to take over a new
+install, and only to the addresses the install gave, again on request, and never once an admin
+exists.
+
+### Considered options
+
+1. **A link mailed to an address typed on the claim page.** Refused: whoever reaches the page
+   first would claim the hub, Coolify's warning.
+2. **A first-visitor window with a timeout** (Portainer's older form, Coolify's open registration).
+   Refused, as both products now steer away from it.
+3. **A longer-lived link** (GitLab's day-long password file). Refused: it still takes the server to
+   read, and widens the time the pasted link works for whoever else saw it.
+4. **The owner's address named at install, and a fresh link mailed only to it on request from the
+   claim page** (Discourse's form, with the address GitLab, Grafana and Coolify take at install).
+   Chosen.
+5. **A claim token from the owner's account at the service** (Plex). For the hosted edition this is
+   option 4's address: the control plane that orders a hub knows its customer's verified address and
+   passes it as the owner's. A token handed between the control plane and the hub is not built.
+
+### Decision
+
+9. **The install names its owner's address.** `install.sh --owner-email ADDRESS` writes
+   `DEVAGOTCHI_HUB_OWNER_EMAIL` to `.env`; a re-run that omits it keeps it, `--owner-email none` clears
+   it, and `update.sh` keeps it (it edits only its own lines); `compose.yaml` hands it to the hub. It
+   pins the live setting `identity.owner_email` (Cloud Admin › Settings › Service, "The owner's
+   address", which shows it and leaves it); without it the setting is set there. `deploy/setup.json`
+   asks it (`owner_email`, class `ask`). A hub installed before this gets it once: the runbook's AI runs
+   the install again with `--owner-email` (a re-run keeps everything else), or, once claimed, Cloud
+   Admin sets it. A hosted hub's control plane passes its customer's verified address.
+10. **The mail account the install uses:** the catalog's SMTP entry, connected on the server at
+    install as the DNS provider is (`devagotchi hub providers connect smtp`, its credentials typed at
+    the prompts, then a restart that puts it in force; the claim link survives the restart), or the
+    install's own `--email-from`. Point 3's link and words are unchanged: the installing AI still
+    pastes the link to the person at once.
+11. **The claim page offers "Email me a fresh claim link"** while the hub is open to a claim, and only
+    when it has an owner address and mail (`ClaimAnswer::mail`, which says which is missing and never
+    the address). `identity_claim_mail` makes a new one-hour code, replacing every earlier one as
+    `claim-link --new` does, keeps it in the state directory so `claim-link` and a restart print the
+    same newest link, and mails it to the owner address only: the request names no address and any it
+    carries is ignored. The answer is the same whoever asks: if this hub has an owner address, a link
+    is on its way. At most 3 an hour on the asking of one client address and 6 an hour in all
+    (`MAILS_PER_ADDRESS`, `MAILS_PER_HUB`), counted from the home tenant's chain, where each is
+    `account.claim_mailed` with a keyed tag of the address, never the address; the hub's audit has
+    `account.claim_code` via `email`. Refused once the hub is claimed, and on a hub whose config names
+    its owner. A refused send says so (`mail_failed`), never a success-shaped answer.
+12. **Without an owner address or mail the page says what it needs**, in plain words (the install's
+    owner address, a mail account), with what whoever runs the server does one step away. No button is
+    drawn that cannot work.
+
+### Consequences of the amendment
+
+- Code: `identity::accounts::claim::service` (`mail_claim_code`, the limits), `identity::onboarding::
+  claim_mail` (`identity_claim_mail`), `ClaimAnswer::mail`, `config::live` (`identity.owner_email`,
+  the card "The owner's address"), `HubSignIn::keeping_claim_in`.
+- UI: the claim page's second card (`ui/src/routes/claim/`), its stories for each state.
+- Deploy: `install.sh --owner-email`, `compose.yaml`, `deploy/SETUP.md` and `setup.json`
+  (`owner_email`, `mail_account`, step `mail_provider`).
+- Tests: the Rust rules (only the owner address, the limits, refused once claimed, the chain row), the
+  endpoint over HTTP, `tests/claim_browser.py` (the first link spent by a fresh one asked on the page,
+  read from a stand-in mail server, and claimed with it), the runbook test and `tests/deploy_scripts.sh`.
+- Accepted risk: anyone who reaches the claim page can make the owner's live link stop working by
+  asking for a fresh one; the owner then holds the newest in their inbox, and the limits bound how
+  often. The mail account's provider sees the link, as it sees a password-reset link.
+

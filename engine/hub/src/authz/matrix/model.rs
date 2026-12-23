@@ -81,6 +81,8 @@ pub const TABLE: &[Row] = &[
     // person's own.
     row("identity_claim_get", Anyone),
     row("identity_claim", Anyone),
+    // A fresh claim link by email: asked signed out, mailed only to the install's owner address.
+    row("identity_claim_mail", Anyone),
     row("identity_master_make", Account),
     row("identity_sign_up_get", Anyone),
     row("identity_invite_check", Anyone),

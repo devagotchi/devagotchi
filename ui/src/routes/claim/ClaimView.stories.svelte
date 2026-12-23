@@ -25,6 +25,26 @@
 
 <Story name="Step one saving" args={{ view: { kind: "open", answer: fixtures.open, code: fixtures.code }, saving: true }} />
 
+<Story name="Fresh link emailing" args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "sending" } }} />
+
+<Story name="Fresh link emailed" args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "sent", minutes: 60 } }} />
+
+<Story
+  name="Fresh link asked too often"
+  args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.tooOften } }}
+/>
+
+<Story
+  name="Fresh link not sent"
+  args={{ view: { kind: "open", answer: fixtures.open, code: "" }, mail: { kind: "refused", error: fixtures.mailFailed } }}
+/>
+
+<Story name="No owner address to email" args={{ view: { kind: "open", answer: fixtures.openNoOwner, code: "" } }} />
+
+<Story name="No mail to email with" args={{ view: { kind: "open", answer: fixtures.openNoMail, code: "" } }} />
+
+<Story name="Neither owner address nor mail" args={{ view: { kind: "open", answer: fixtures.openNeither, code: "" } }} />
+
 <Story name="Step two" args={{ view: { kind: "master", answer: fixtures.master } }} />
 
 <Story name="Step two too young" args={{ view: { kind: "master", answer: fixtures.master }, error: fixtures.tooYoung }} />

@@ -166,7 +166,7 @@ pub async fn page(
 <a class=\"chip\" href=\"#data\">Data and signals</a></nav>\
 <section class=\"card\" id=\"sign-in\"><h2>Sign-in</h2><p class=\"note help\">How people sign in to this hub: \
 Google, GitHub, Shippin, or any OpenID Connect provider. Shippin's switch is on once you save an issuer, or once install.sh --nomen set one; turn that switch off and the button goes. The issuer is the one you type; nothing is filled in for you. Secrets are encrypted in this hub's Postgres.</p>{cards}{passwords}\
-{mail}</section>\
+{mail}{owner}</section>\
 <section class=\"card\" id=\"access\"><h2>AI access</h2><ul class=\"rows\">{connect}{keys}{connections}</ul>{vaultix}</section>\
 {people}\
 <section class=\"card\" id=\"running\"><h2>Machines and workflows</h2>{machines}{workflows}</section>\
@@ -180,6 +180,7 @@ and where it sends their events for statistics.</p><p><a href=\"/admin/audit\">{
         machines = live(Group::Machines),
         workflows = live(Group::Workflows),
         mail = crate::settings::web::mail::card(hub, stored_mail.as_ref()),
+        owner = live(Group::Owner),
         connect = row(
             "Connect an AI",
             &clients,

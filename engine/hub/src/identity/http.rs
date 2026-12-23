@@ -77,6 +77,7 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::security::http::IDENTITY_PASSWORD_CHANGE,
     super::onboarding::http::IDENTITY_CLAIM_GET,
     super::onboarding::http::IDENTITY_CLAIM,
+    super::onboarding::claim_mail::http::IDENTITY_CLAIM_MAIL,
     super::onboarding::http::IDENTITY_MASTER_MAKE,
     super::onboarding::signup::http::IDENTITY_SIGN_UP_GET,
     super::onboarding::signup::http::IDENTITY_INVITE_CHECK,

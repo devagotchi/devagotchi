@@ -23,6 +23,25 @@ export const content = {
     passwordHint: "At least {n} characters. A short sentence you will remember works well.",
     submit: "Save the password and continue",
   },
+  mail: {
+    card: "No link, or it expired?",
+    intro: (minutes: number) =>
+      `We can email a fresh claim link to the address this hub was installed with, and only to it. It works for ${minutes} minutes and replaces every earlier link.`,
+    submit: "Email me a fresh claim link",
+    sentTitle: "Check your email",
+    sent: (minutes: number) =>
+      `If this hub has an owner address, a link is on its way. It works once, for ${minutes} minutes, and only the newest one works. Nothing arrived? Look in your spam folder.`,
+    cannotTitle: "This hub cannot email you a link",
+    needs: {
+      owner_email:
+        "It was installed without its owner's email address. What it needs: the email address of whoever installed it. Ask them, or the AI that installed it, for a fresh link, or to add that address.",
+      mail: "It cannot send email yet. What it needs: a mail account to send from. Ask whoever installed it, or the AI that did, for a fresh link, or to connect a mail account.",
+      both: "It was installed without its owner's email address, and it cannot send email yet. What it needs: both. Ask whoever installed it, or the AI that did, for a fresh link.",
+    },
+    forServer: "For whoever runs its server",
+    forServerBody:
+      "Run install.sh again with --owner-email and the owner's address (a re-run keeps everything else), and connect a mail account on the server with the hub's providers connect smtp command, then restart the hub. Or print a fresh link there now with the hub's claim-link --new command.",
+  },
   master: {
     card: "Make your own account",
     intro: "This is you: you sign in with your username or your email, and the password you choose here.",
@@ -82,6 +101,10 @@ export const content = {
     sign_in_required: "Sign in as the built-in account first",
     not_builtin: "Only right after the claim",
     owner_exists: "This hub has its account already",
+    no_owner_email: "No owner address to email",
+    no_mail: "This hub cannot send email",
+    rate_limited: "Asked too often",
+    mail_failed: "The email was not sent",
   } as Record<string, string>,
   /** Where finishing goes, and where to sign in: the hub answers both, so full page loads. */
   paths: { signIn: "/auth/login" },

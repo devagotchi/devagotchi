@@ -135,6 +135,9 @@ services:
       DEVAGOTCHI_HUB_TENANCY_DOMAINS: ${DEVAGOTCHI_HUB_TENANCY_DOMAINS:-}
       DEVAGOTCHI_HUB_SIGN_UP_START: ${DEVAGOTCHI_HUB_SIGN_UP_START:-}
       DEVAGOTCHI_HUB_OPERATORS: ${DEVAGOTCHI_HUB_OPERATORS:-}
+      # Whoever installed it (install.sh --owner-email): the only address the claim page emails a
+      # fresh claim link to while nobody has claimed the hub (identity.owner_email, pinned).
+      DEVAGOTCHI_HUB_OWNER_EMAIL: ${DEVAGOTCHI_HUB_OWNER_EMAIL:-}
       # A hosted hub's own visit and milestone counts for its operator (on unless off), and
       # how many days it keeps raw visits (90 unless set).
       DEVAGOTCHI_HUB_ANALYTICS: ${DEVAGOTCHI_HUB_ANALYTICS:-}
