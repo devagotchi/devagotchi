@@ -469,6 +469,10 @@ pub fn login_page(hub: &HubSignIn, return_to: &str) -> Response {
         "Sign in",
         &format!("<h1>Sign in</h1>{others}{password}{email}{passkey}"),
     );
+    // Its password form signs in and goes on to an AI app's authorize request, which answers
+    // with the app's redirect address: the browser follows a form's redirects only to what
+    // `form-action` names (tests/clients_oauth.py's sign-in on a one-owner hub).
+    super::session::form_may_return(&mut response, return_to);
     // Its email form posts here: the browser sends that POST's true Origin only under
     // `same-origin`.
     response.headers_mut().insert(

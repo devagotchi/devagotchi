@@ -828,6 +828,18 @@ async fn an_ai_client_registers_the_owner_approves_it_and_the_hub_checks_its_tok
         Some(client_id.as_str())
     );
     assert_eq!(query_param(&back, "state").as_deref(), Some("st 1/2"));
+    // The sign-in page it is sent to: its password form goes on to the client, so it may lead
+    // there too (a browser follows a form's redirects only to what `form-action` names).
+    let sign_in = world.get(&to_login, None).await;
+    assert_eq!(sign_in.status(), 200);
+    let sign_in_csp = sign_in.headers()[header::CONTENT_SECURITY_POLICY]
+        .to_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        sign_in_csp.contains("form-action 'self' http://127.0.0.1:9;"),
+        "{sign_in_csp}"
+    );
 
     // Signed in: the approval page, whose form may lead to the client and nowhere else.
     let page = world.get(&back, Some(&session)).await;
