@@ -50,10 +50,13 @@
 </div>
 
 <style>
-  /* The actions sit under the title on a narrow card and beside it on a wide one. */
+  /* The actions sit under the title on a narrow card and beside it on a wide one. Its one column is
+     the card's width, never what is inside it: a wide table scrolls inside itself, and nothing pushes
+     the card, or the page, wider than the screen (ui.md Q16). */
   .card {
     container-type: inline-size;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--cl-space-s);
     padding: var(--cl-space-s);
     border: var(--cl-line-thin) solid var(--cl-color-border-default);

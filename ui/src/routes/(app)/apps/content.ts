@@ -17,7 +17,8 @@ export const content = {
   switches: (app: string) => `What ${app} may do`,
   saving: "Saving…",
   end: "End its session now",
-  endLabel: (app: string) => `End the session of ${app} now`,
+  /** The button's name: what it shows, then whose (label in name, WCAG 2.5.3). */
+  endLabel: (app: string) => `End its session now: ${app}`,
   recorded: "Recorded on your account",
   empty: {
     title: "No AI app is connected",

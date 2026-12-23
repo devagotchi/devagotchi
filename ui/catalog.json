@@ -2665,7 +2665,7 @@
           "name": "label",
           "type": "string",
           "required": true,
-          "description": "The avatar button's accessible name (Your menu)."
+          "description": "What the avatar button opens (Your menu); its accessible name is this, then the initials it shows (Your menu, JE)."
         },
         {
           "name": "closeLabel",

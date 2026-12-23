@@ -1,11 +1,12 @@
 // The answers the home dashboard's stories and tests show, typed against the generated types: a
 // change to the Rust shape stops these from compiling. Shaped as the hub writes them
 // (`machines_list`, `ops_tokens_get`, `identity_apps_list`, `identity_session_get`,
-// `connectors_list`), with a made-up person, machines and calls.
+// `connectors_list`, `asks_list`), with a made-up person, machines and calls.
 
 import { ApiError } from "../../../api/call.ts";
 import type { ConnectorsAnswer, Rendered } from "../../../api/generated/client-catalog.ts";
 import type { ConnectedApps, SessionAnswer } from "../../../api/generated/identity.ts";
+import type { AsksAnswer } from "../../../api/generated/input.ts";
 import type { MachinesAnswer } from "../../../api/generated/machines.ts";
 import type { CallSummary, Cost, TokensAnswer } from "../../../api/generated/ops.ts";
 import type { Dashboard } from "./state.ts";
@@ -122,6 +123,41 @@ export const working: Dashboard = {
   apps: claudeApp,
   push: { available: true, public_key: "BKv2c2Vn8n0qkQ", phones: 1 },
 };
+
+/** What waits for Sam (`asks_list`): a machine joining, approved here with the code it shows, and
+ *  a step as root that opens its own page. */
+const asks: AsksAnswer = {
+  unread: [],
+  asks: [
+    {
+      id: "join:web-1",
+      kind: "join",
+      title: "web-1 asks to join",
+      detail: "Type the code it shows to let it in. It joins as yours.",
+      asked_by: null,
+      machine: "web-1",
+      asked_at: null,
+      expires_at: Math.round((NOW + 15 * 60_000) / 1000),
+      page: "/asks",
+      answer: "code",
+    },
+    {
+      id: "root_step:rs_1",
+      kind: "root_step",
+      title: "Claude asks to run as root on build-box",
+      detail: "apt-get install -y nginx",
+      asked_by: "Claude",
+      machine: "build-box",
+      asked_at: Math.round((NOW - 2 * 60_000) / 1000),
+      expires_at: Math.round((NOW + 13 * 60_000) / 1000),
+      page: "/machines/root-steps/rs_1",
+      answer: "page",
+    },
+  ],
+};
+
+/** A working day with two things waiting for Sam: the card at the top of Home. */
+export const waiting: Dashboard = { ...working, asks };
 
 const client = (id: string, name: string, surface: Rendered["surface"], extra: Partial<Rendered>): Rendered => ({
   id,

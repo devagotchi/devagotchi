@@ -105,7 +105,7 @@ describe("ConnectionsView", () => {
 
   it("says a connection is being removed", () => {
     render(ConnectionsView, { view: { kind: "shown", list, removing: resend.name } });
-    const button = screen.getByRole("button", { name: content.connected.removeLabel(resend.name) });
+    const button = screen.getByRole("button", { name: content.connected.removingLabel(resend.name) });
     expect(button.textContent?.trim()).toBe(content.connected.removing);
   });
 

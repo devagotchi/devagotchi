@@ -69,9 +69,12 @@
     list-style: none;
   }
 
+  /* The picture, the words, then the answer, on one line while the words keep room to read
+     (16ch); narrower, as on a phone, the answer wraps under them to the line's end, in the thumb's
+     reach, and never squeezes them (ui.md Q16). No breakpoint: the line decides. */
   .ask {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--cl-space-s);
     align-items: center;
     padding: var(--cl-space-s);
@@ -83,6 +86,7 @@
 
   .words {
     display: grid;
+    flex: 999 1 16ch;
     gap: var(--cl-space-3xs);
     min-inline-size: 0;
   }
@@ -110,12 +114,15 @@
     flex-wrap: wrap;
     gap: var(--cl-space-xs);
     align-items: flex-end;
+    justify-content: flex-end;
+    margin-inline-start: auto;
   }
 
   /* The way to its page: a button-like link, flat with depth, rising under a pointer. */
   .open {
     display: inline-flex;
     align-items: center;
+    margin-inline-start: auto;
     min-block-size: var(--cl-size-target);
     padding-inline: var(--cl-space-s);
     border: var(--cl-line-thin) solid var(--cl-color-action-fill);

@@ -23,9 +23,9 @@ const items = [
 ];
 
 describe("UserMenu", () => {
-  it("is an avatar of the person's initials, named as their menu", () => {
+  it("is an avatar of the person's initials, named as their menu with the initials it shows", () => {
     render(UserMenu, { ...words, items });
-    const button = screen.getByRole("button", { name: words.label });
+    const button = screen.getByRole("button", { name: `${words.label}, JE` });
     expect(button.textContent?.trim()).toBe("JE");
     expect(button.getAttribute("aria-expanded")).toBe("false");
   });
@@ -36,7 +36,7 @@ describe("UserMenu", () => {
       items,
       signOut: { label: "Sign out", action: "/auth/logout" },
     });
-    await userEvent.click(screen.getByRole("button", { name: words.label }));
+    await userEvent.click(screen.getByRole("button", { name: `${words.label}, JE` }));
     const menu = screen.getByRole("dialog", { name: words.name });
     expect(within(menu).getByText(words.role)).toBeTruthy();
     expect(
@@ -56,7 +56,7 @@ describe("UserMenu", () => {
 
   it("loads a move to another view from the hub, so it opens on that view's own host", async () => {
     render(UserMenu, { ...words, items });
-    await userEvent.click(screen.getByRole("button", { name: words.label }));
+    await userEvent.click(screen.getByRole("button", { name: `${words.label}, JE` }));
     const menu = screen.getByRole("dialog", { name: words.name });
     const cloud = within(menu).getByRole("link", { name: /Cloud Admin/ });
     expect(cloud.hasAttribute("data-sveltekit-reload")).toBe(true);

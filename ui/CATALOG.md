@@ -1344,7 +1344,7 @@ Who is signed in, as an avatar at the top right that opens their menu: their acc
 |---|---|---|
 | `name` (required) | `string` | Who is signed in, as the hub knows them. |
 | `role` (required) | `string` | Their role in words (Operator, Staff, Customer). |
-| `label` (required) | `string` | The avatar button's accessible name (Your menu). |
+| `label` (required) | `string` | What the avatar button opens (Your menu); its accessible name is this, then the initials it shows (Your menu, JE). |
 | `closeLabel` (required) | `string` | The accessible name of the menu's close button (Close). |
 | `items` (required) | `UserMenuItem[]` | Where the menu goes, in order; a `switch` item is the move to another view. |
 | `signOut` | `{ label; action }` | The sign-out button and the address its form posts to. |

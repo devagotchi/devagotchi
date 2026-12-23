@@ -108,6 +108,12 @@
     color: var(--cl-color-fg-muted);
   }
 
+  /* The flow is drawn in the page's mode: SvelteFlow forces its own light scheme by default, which
+     would turn every token inside it (light-dark()) light on a dark page. */
+  .flow :global(.svelte-flow) {
+    color-scheme: inherit;
+  }
+
   .map[data-height="compact"] .flow {
     block-size: calc(var(--cl-space-3xl) * 2.5);
   }

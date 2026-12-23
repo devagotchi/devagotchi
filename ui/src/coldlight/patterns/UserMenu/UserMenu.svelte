@@ -16,12 +16,15 @@
   let { name, role, label, closeLabel, items, signOut, view = meta.variants.view.default }: Props = $props();
 
   const initials = $derived(initialsOf(name));
+  // The avatar's name holds the initials it shows, after what it opens, so a person who says what
+  // they see reaches it (label in name, WCAG 2.5.3): "Your menu, JE".
+  const named = $derived(`${label}, ${initials}`);
   const switches = $derived(items.filter((item) => item.switch));
   const links = $derived(items.filter((item) => !item.switch));
 </script>
 
 <div class="menu" data-view={view}>
-  <Popover {label} title={name} {closeLabel} align="end">
+  <Popover label={named} title={name} {closeLabel} align="end">
     {#snippet trigger()}
       <span class="avatar" aria-hidden="true">{initials}</span>
     {/snippet}

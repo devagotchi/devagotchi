@@ -108,7 +108,7 @@
     <Button
       tone="danger"
       emphasis="quiet"
-      aria-label={content.connected.removeLabel(connection.name)}
+      aria-label={removing ? content.connected.removingLabel(connection.name) : content.connected.removeLabel(connection.name)}
       busy={removing}
       onclick={() => onremove?.(connection.name)}
     >

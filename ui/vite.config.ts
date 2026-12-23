@@ -1,8 +1,11 @@
+import { fileURLToPath } from "node:url";
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { svelteTesting } from "@testing-library/svelte/vite";
+import { playwright } from "@vitest/browser-playwright";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { modes, viewports, type Mode, type ViewportName } from "./src/coldlight/testing/story-matrix.ts";
 
 // The whole product on this machine (scripts/dev.sh): with DEVAGOTCHI_DEV_HUB set to a local hub,
 // `vite dev` shows the app's pages with live reload and passes everything the hub serves itself
@@ -75,11 +78,50 @@ export default defineConfig({
       // (routes/worker.svelte.ts): one worker for the hub's pages and the app's.
       serviceWorker: { register: false },
     }),
-    svelteTesting(),
   ],
   test: {
-    environment: "jsdom",
-    setupFiles: ["src/coldlight/testing/browser.ts"],
-    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    projects: [
+      // `npm test`: the unit tests, in jsdom, with Testing Library's browser build and its cleanup
+      // after each test.
+      {
+        extends: true,
+        plugins: [svelteTesting()],
+        test: {
+          name: "unit",
+          environment: "jsdom",
+          setupFiles: ["src/coldlight/testing/browser.ts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+        },
+      },
+      // `npm run test-stories` (ADR 0018): every story, at each width in each mode, in Chromium.
+      ...(process.env.VITEST ? (Object.keys(viewports) as ViewportName[]).flatMap((width) => modes.map((mode) => stories(width, mode))) : []),
+    ],
   },
 });
+
+/** The story run at one width in one mode (stories-phone-light, …): Storybook's Vitest addon makes
+ *  each story a test that renders it, runs its play function and then axe (`a11y.test: "error"`
+ *  fails it) and the layout check (.storybook/preview.ts). Built only when Vitest runs, so `vite dev`
+ *  and `vite build` never load Storybook. */
+function stories(width: ViewportName, mode: Mode) {
+  return {
+    extends: true as const,
+    plugins: [
+      import("@storybook/addon-vitest/vitest-plugin").then(({ storybookTest }) =>
+        storybookTest({
+          configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
+          initialGlobals: { viewport: { value: width, isRotated: false }, theme: mode },
+        }),
+      ),
+    ],
+    test: {
+      name: `stories-${width}-${mode}`,
+      browser: {
+        enabled: true,
+        headless: true,
+        provider: playwright(),
+        instances: [{ browser: "chromium" as const }],
+      },
+    },
+  };
+}

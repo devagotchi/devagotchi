@@ -187,11 +187,11 @@
     >
       <span class="pill" data-layer="surface"><span class="wave" data-layer="wave"></span></span>
       <span class="face" data-layer="content">
+        <span class="name">{domain.label}</span>
         <span class="glyph">
           {@render icon(domain.icon, "glyph-icon")}
           {#if count > 0}<span class="count" aria-hidden="true">{nav.count.shown(count)}</span>{/if}
         </span>
-        <span class="name">{domain.label}</span>
       </span>
     </a>
   {/each}
@@ -207,11 +207,11 @@
   >
     <span class="pill" data-layer="surface"><span class="wave" data-layer="wave"></span></span>
     <span class="face" data-layer="content">
+      <span class="name">{nav.more}</span>
       <span class="glyph">
         {@render icon("more", "glyph-icon")}
         {#if waitingInMore > 0}<span class="count" aria-hidden="true">{nav.count.shown(waitingInMore)}</span>{/if}
       </span>
-      <span class="name">{nav.more}</span>
     </span>
   </button>
 </nav>
@@ -412,9 +412,12 @@
     pointer-events: none;
   }
 
+  /* A tab's name comes before its count in the page, so what is seen reads in the order its name
+     says it ("Asks, 1 new": label in name, WCAG 2.5.3); the grid draws the glyph above the name. */
   .face {
     position: relative;
     display: grid;
+    grid-template-areas: "glyph" "name";
     justify-items: center;
     gap: var(--cl-space-3xs);
     max-inline-size: 100%;
@@ -423,6 +426,7 @@
   .glyph {
     position: relative;
     display: grid;
+    grid-area: glyph;
     place-items: center;
     block-size: var(--cl-space-l);
   }
@@ -454,6 +458,7 @@
   }
 
   .name {
+    grid-area: name;
     max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;

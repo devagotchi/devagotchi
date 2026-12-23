@@ -22,6 +22,7 @@ Root [AGENTS.md](../AGENTS.md) holds; this file only routes you inside `ui/`.
 Checks for a change here, in `ui/`:
 
 1. `npm run check` (0 errors, 0 warnings) and `npm run lint`
-2. `npm test`
+2. `npm test`, then `npm run test-stories` (every story in Chromium at 390 and 1280 px, light and
+   dark: renders, plays, axe, layout; once, `npx playwright install --only-shell chromium`)
 3. `npm run build` and `npm run build-storybook` (CI runs both)
 4. `npm run catalog` after adding a component, then `npm run catalog:check`

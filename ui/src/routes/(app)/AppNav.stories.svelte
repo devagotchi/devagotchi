@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { at } from "#coldlight/testing/story-matrix.ts";
   import type { SessionAnswer } from "../../api/generated/identity.ts";
   import AppNav from "./AppNav.svelte";
   import type { DomainMeta } from "./domain.ts";
@@ -11,18 +12,13 @@
   const customer: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
   const operator: SessionAnswer = { signed_in: true, name: "Jesse", staff: true, operator: true, settings: true, permissions: everyPermission };
 
-  // The shell at a phone's size and a computer's: the same component, laid out by the width.
-  const viewports = {
-    phone: { name: "Phone (390 × 844)", styles: { width: "390px", height: "844px" }, type: "mobile" },
-    computer: { name: "Computer (1280 × 800)", styles: { width: "1280px", height: "800px" }, type: "desktop" },
-  } as const;
-  const phone = { viewport: { value: "phone", isRotated: false } };
-  const computer = { viewport: { value: "computer", isRotated: false } };
+  // The shell at a phone's size and a computer's (the preview's two widths, story-matrix.ts): the
+  // same component, laid out by the width.
+  const { phone, computer } = at;
 
   const { Story } = defineMeta({
     title: "Shell/Navigation",
     component: AppNav,
-    parameters: { viewport: { options: viewports } },
   });
 </script>
 

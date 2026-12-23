@@ -23,9 +23,9 @@ concurrency:
 
 jobs:
   ui:
-    name: ui (tokens, check, lint, test, catalog, build, storybook)
+    name: ui (tokens, check, lint, test, catalog, build, storybook, stories)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: ui
@@ -52,3 +52,23 @@ jobs:
         run: npm run catalog:check
       - run: npm run build
       - run: npm run build-storybook
+      # The stories run in Chromium (ADR 0018): Playwright's own headless build, cached under
+      # Playwright's version, so a new version downloads once; a cached browser still needs the
+      # runner's system libraries.
+      - name: Playwright's version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Chromium from the cache
+        id: chromium
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-headless-shell
+      - name: Chromium downloaded, with its system libraries
+        if: steps.chromium.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Chromium's system libraries
+        if: steps.chromium.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Every story renders, plays, passes axe and lays out at 390 and 1280 px, light and dark
+        run: npm run test-stories

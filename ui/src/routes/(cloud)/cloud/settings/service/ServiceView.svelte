@@ -187,11 +187,17 @@
     gap: var(--cl-space-xs);
   }
 
+  /* Each name beside what it says; a long name takes at most two fifths of the line and breaks
+     there, so on a phone neither reaches past the screen (ui.md Q16). */
   .facts {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: var(--cl-space-2xs) var(--cl-space-s);
     margin: 0;
+  }
+
+  .facts :is(dt, dd) {
+    overflow-wrap: anywhere;
   }
 
   .facts dd {

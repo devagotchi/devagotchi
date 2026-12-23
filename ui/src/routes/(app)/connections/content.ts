@@ -27,8 +27,10 @@ export const content = {
     used: (at: string) => `last called ${at}`,
     never: "not called yet",
     remove: "Remove",
+    /** The button's name: what it shows, then which (label in name, WCAG 2.5.3). */
     removeLabel: (name: string) => `Remove the connection ${name}`,
     removing: "Removing…",
+    removingLabel: (name: string) => `Removing the connection ${name}`,
     empty: {
       title: "Nothing connected yet",
       body: "Connect a service below, and your agents and apps can call it without ever seeing its key.",

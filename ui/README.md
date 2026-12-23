@@ -10,10 +10,14 @@ look any other way. The rules are [ui.md](../.ai/patterns/ui.md); this page is h
 cd ui
 npm ci
 npm run storybook    # every component in every state, light and dark, at http://localhost:6006
-npm run verify       # everything CI checks: types, lint, tests, the catalog, the build
+npx playwright install --only-shell chromium   # once: the browser the story run draws in
+npm run verify       # everything CI checks: types, lint, tests, the stories, the catalog, the build
 ```
 
-Node 22.18 or newer. `npm run build-storybook` builds Storybook as CI does.
+Node 22.18 or newer. `npm run build-storybook` builds Storybook as CI does. `npm run test-stories`
+draws every story in Chromium at a phone's width (390 px) and a computer's (1280 px), light and dark:
+each renders, plays, passes axe, and neither scrolls sideways nor draws two things over each other
+([ADR 0018](../.ai/decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md)).
 
 ## Build a screen
 

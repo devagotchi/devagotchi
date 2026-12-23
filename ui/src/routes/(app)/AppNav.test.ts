@@ -36,7 +36,8 @@ const signedOut: SessionAnswer = { signed_in: false, name: null, staff: false, o
 const links = (name: string) => within(screen.getByRole("navigation", { name })).getAllByRole("link").map((link) => link.textContent);
 
 async function openMenu() {
-  await userEvent.click(screen.getByRole("button", { name: nav.yourMenu }));
+  // Named as the menu, then the initials it shows (UserMenu).
+  await userEvent.click(screen.getByRole("button", { name: new RegExp(`^${nav.yourMenu}, `) }));
   return screen.getByRole("dialog");
 }
 
