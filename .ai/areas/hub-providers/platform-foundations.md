@@ -169,6 +169,30 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   unless the customer allows more; a time box that ends by itself; the customer told and shown it
   while it lasts; every step on both chains (the customer's and the home tenant's); and the
   permission offered to a custom role only then.
+- 2026-12-22: T1 built and the start of F4, on branch `observability`, not pushed. One logging
+  setup (`ops/observe`): every event to the JSON-lines file a day and to standard error, plain
+  on a terminal and JSON lines under systemd or Docker (`log.level`/`DEVAGOTCHI_LOG`,
+  `log.format`/`DEVAGOTCHI_LOG_FORMAT`), the request id on each line inside a request, and every
+  field scrubbed of secrets and email addresses (a test fails if a known secret reaches a line);
+  the start-up words as they were, the ready line byte for byte on a terminal; the hub's
+  `eprintln!` outside identity, authz and tenancy replaced. Each request has an id (a trusted
+  proxy's `x-request-id` or `traceparent`, else the trace's own id), a span with its route
+  template, method and status, the id in `x-request-id`, and `http.server.request.duration`; an
+  MCP call is a span under its request's. OpenTelemetry traces, metrics and logs go over
+  OTLP/HTTP when `otel.endpoint` (`OTEL_EXPORTER_OTLP_ENDPOINT`, keys in
+  `OTEL_EXPORTER_OTLP_HEADERS`) is set or a telemetry provider is in use, on the hub's own
+  `reqwest` (no new HTTP client in deny.toml's terms); a test with a stand-in collector sees a
+  request's trace continue its caller's, the MCP span under it, the RED and tool metrics and the
+  call's log line in its trace. F4's signals at their owners: MCP tools and sessions, each query,
+  the pool and retries (`platform/store/src/metrics.rs`, from sqlx's own timings), vendor calls,
+  errors by code at the audit chain, the process and runtime, the build (measurement.md's table
+  says which file). One envelope (`devagotchi_contracts::Envelope`, measurement.md) on signals
+  (keys version 1 gained) and on the daily report, now version 2 with the install's random id,
+  channel, boards and errors by code; the receiving hub keeps each report's install and Cloud
+  Admin › Installation › Installs reads them (`ops_installs_get`, `service:read`; POA&M 62).
+  Not yet: F2's levels as flags, T2 (link, broker and machine spans), the connections gateway's
+  and sign-ins' outside calls, `devagotchi.ui.interaction`, the ClickHouse export's envelope
+  (AgenticFF's repository), burn-rate alerts. Not run against a real collector or Grafana.
 
 ## Non-goals here
 

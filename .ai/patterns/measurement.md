@@ -42,8 +42,8 @@ B05, W01 to W15). Checked against the code on 2026-12-18.
 
 | Level | Who turns it on | What it adds | For how long | Today |
 |---|---|---|---|---|
-| 0 Off | default for a self-hosted hub | the JSON-lines log at `info`, the daily anonymous report | always | built |
-| 1 Service | the operator (an ops flag, F2) | metrics, sampled traces, errors to the telemetry provider | until turned off | missing (T1) |
+| 0 Off | default for a self-hosted hub | the log at `info` (a JSON-lines file a day, and standard error: plain on a terminal, JSON lines under systemd or Docker; `log.level`, `DEVAGOTCHI_LOG`), the daily anonymous report | always | built (`ops/observe`) |
+| 1 Service | the operator (an ops flag, F2) | metrics, sampled traces, logs to the telemetry provider | until turned off | built as deploy-time settings (T1: `otel.endpoint`, `OTEL_EXPORTER_OTLP_ENDPOINT`, or the telemetry provider in use, read at start); not yet an ops flag (F2) |
 | 2 Advanced, per account | the person for themselves, or staff with `support:access` for a customer, audited | debug logs, every trace whole, arguments redacted, the call waterfall on `/ops/calls` | an end time, at most 24 hours | partial: dev stats opens a **process-wide** debug window, so one account's switch logs every account's calls (`platform/diagnostics/src/trace/mod.rs:135`) |
 | 3 Global debug | an operator, audited | debug for the whole hub | an end time, at most 1 hour | missing |
 
@@ -65,26 +65,53 @@ targeting, expiry or one evaluation path.
 
 | Signal | Kind, unit | Labels | Owner | Today |
 |---|---|---|---|---|
-| Every HTTP route | `http.server.request.duration` histogram, s; count from it | `http.route`, `http.request.method`, `http.response.status_code` | the hub's axum layer | missing |
-| Every MCP tool | `devagotchi.mcp.tool.duration` histogram, s | `tool`, `outcome` (ok or the refusal code), `surface` (hub, local) | the MCP dispatcher | partial: each call's hops, newest 1,000 in memory (`ops/audit/details`) |
-| Open MCP sessions | `devagotchi.mcp.sessions` gauge | `client` (from the catalog's aliases, bounded) | `mcp::service::Sessions` | missing |
-| A call's hops | spans | `hop` | each process | partial: custom hops, not spans |
-| Each query | `db.client.operation.duration` histogram, s | `db.operation.name`, `db.collection.name` (the table) | the store (`platform/store`) | missing |
-| The pool | `db.client.connection.count` (used, idle), `.wait_time` | `state` | the store | missing |
-| Serializable retries | `devagotchi.store.retries` counter | `outcome` | `transaction!` | missing |
-| Outside calls | `http.client.request.duration` histogram, s | `server.address` (the provider's host, from the catalog), `http.response.status_code` | providers' check, connections gateway, sign-in providers, Nomen | missing |
-| Machines linked | `devagotchi.link.machines` gauge, `devagotchi.link.reconnects` counter | `state` | `machines::link` | partial: each machine's online state |
+| Every HTTP route | `http.server.request.duration` histogram, s; count from it | `http.route`, `http.request.method`, `http.response.status_code`, `error.type` (5xx) | the hub's axum layer | built: `ops/observe/http.rs`, with a span per request (`GET /healthz`) and its id in `x-request-id` |
+| Every MCP tool | `devagotchi.mcp.tool.duration` histogram, s | `tool`, `outcome` (ok or error), `surface` (hub) | the MCP dispatcher | built: `mcp/handler.rs` (a span per call, under its request's); each call's hops also kept in memory (`ops/audit/details`) |
+| Open MCP sessions | `devagotchi.mcp.sessions` gauge | `client` (the client's family, bounded) | `mcp::service::Sessions` | built: `ops/observe/gauges/service.rs`, from `Sessions::by_client` |
+| A call's hops | spans | `hop` | each process | partial: the request and its MCP call are spans of one trace (a trusted `traceparent` continued); the link's and machine's hops are still custom (T2) |
+| Each query | `db.client.operation.duration` histogram, s | `db.operation.name`, `db.collection.name` (the table) | the store (`platform/store`) | built: `platform/store/src/metrics.rs`, from sqlx's own timing of each statement; the statement is never kept |
+| The pool | `db.client.connection.count` (used, idle), `.wait_time` | `db.client.connection.state` | the store | built: `platform/store/src/metrics.rs` |
+| Serializable retries | `devagotchi.store.retries` counter | `outcome` (`retried`, `gave_up`) | `transaction!` | built: `Store::finish` |
+| Outside calls | `http.client.request.duration` histogram, s | `server.address` (the provider's host, from the catalog), `http.response.status_code` or `error.type` | providers' check, connections gateway, sign-in providers, Nomen | partial: every call through `providers::vendor` (the providers' check, the DNS adapters); the connections gateway, sign-in providers and Nomen not yet |
+| Machines linked | `devagotchi.link.machines` gauge, `devagotchi.link.reconnects` counter | `state` | `machines::link` | partial: the gauge of connected links (`ops/observe/gauges`); no reconnects counter yet |
 | Queues | `devagotchi.queue.depth` gauge, `devagotchi.queue.age` s | `queue` (events, analytics export, push) | each queue's owner | partial: the analytics export's pending count in `/healthz` |
 | Sign-ins | `devagotchi.auth.sign_in` counter | `method` (password, passkey, provider, email link, recovery), `outcome` | identity | partial: on the audit chain, not counted |
-| Errors | `devagotchi.errors` counter by `BridgeError` code; each error with its trace | `code`, `domain` | where refused | missing |
-| The process | CPU, memory, open files, async tasks (OpenTelemetry's process and runtime metrics) | none | the runtime | missing |
-| The build | `devagotchi.build.info` gauge = 1 | `version`, `channel`, `edition` | start | partial: `/healthz` says the build |
+| Errors | `devagotchi.errors` counter by `BridgeError` code; each error with its trace | `code`, `domain` | where refused | partial: every refusal or failure the audit chain records (`ops/audit`, the MCP tools and the hub's own actions); an HTTP endpoint's coded refusal that is not audited is counted only as its route's status |
+| The process | CPU, memory, open files, async tasks (OpenTelemetry's process and runtime metrics) | none | the runtime | built: `ops/observe/gauges/service.rs` (`process.memory.usage`, `process.cpu.time`, `process.unix.file_descriptor.count`, `process.thread.count` on Linux; `devagotchi.runtime.tasks` everywhere) |
+| The build | `devagotchi.build.info` gauge = 1 | `version`, `channel`, `edition` | start | built: `ops/observe/gauges/service.rs`; `/healthz` says it too |
 | The browser | LCP, INP, CLS, TTFB (web vitals) | the route template | the UI, sent first-party | missing (T3) |
 | The browser's errors | `devagotchi.ui.errors` counter | the route template, the error's kind | the UI | partial: kept in memory only (`ui/src/api/buffer.ts`) |
 | The business | sign-ups, first connections, active accounts, usage per tool | plan | `ops/analytics` (first-party, consented) | built |
-| A control used (the operator, 2026-12-20: "track our interactions") | `devagotchi.ui.interaction` counter | `control` (the name the control declares, from its screen's `content.ts`: a fixed list, never its words or values), `interaction` (tap, commit, go, toggle, caution), `route` (the route template), `plan` | ColdLight's `interaction()`, so every control is counted once and no screen adds its own; sent first-party in batches, only where the business analytics is on and consented | missing |
+| A control used (the operator, 2026-12-20: "track our interactions") | `devagotchi.ui.interaction` counter | `control` (the name the control declares, from its screen's `content.ts`: a fixed list, never its words or values), `interaction` (tap, commit, go, toggle, caution), `route` (the route template), `plan` | ColdLight's `interaction()`, so every control is counted once and no screen adds its own; sent first-party in batches, only where the business analytics is on and consented | missing; when built, its batches are records in the envelope (`source` `ui`) |
+| The installs (POA&M 62) | the daily report (`devagotchi.telemetry/2`), received | the envelope's `hub`, `build`, `channel`, `edition`; the host's platform | `ops/telemetry` (sent), `ops/telemetry/installs` (read) | built: Cloud Admin › Installation › Installs (`ops_installs_get`, `service:read`) |
 | Search visibility (SEO) | `devagotchi.site.crawl` counter; a page's first contentful paint for crawlers from the web vitals above | `crawler` (from `bots.txt`'s list), `page` (the site's page template), `http.response.status_code` | the site's visit recorder (`ops/analytics/visit.rs`), which already tells crawlers apart | partial: crawler visits told apart, not counted per page |
 | What each customer uses of the hosted service | the business row above, by plan and tool, and machines linked per plan | `plan`, `tool` | `ops/analytics` | built; read in Cloud Admin › Insights with `insights:read` |
+
+## The envelope
+
+Every record the hub emits carries the same metadata first (`devagotchi_contracts::Envelope`,
+`platform/contracts/src/envelope.rs`; JSON Schema `docs/envelope/v1.schema.json`, held equal to
+the type by `ops/observe/tests/envelope.rs`), then its own fields. A receiver can tell any
+record's contract, origin and meaning before it reads the rest.
+
+| Field | What it is | Rule |
+|---|---|---|
+| `schema` | The record's contract and version: `devagotchi.signal/v1`, `devagotchi.telemetry/2` | `devagotchi.` and a plain name; a change that breaks a receiver is a new version |
+| `id` | Unique for this record; a receiver deduplicates by it | a signal's is stable (sent again, the same); a report's is random |
+| `source` | The domain it comes from: `board`, `tenancy`, `audit`, `telemetry`, `ui` | a plain word |
+| `kind` | What happened, in the domain's words: `ticket.claimed`, `tool.read_file`, `report.daily` | at most 96 |
+| `at_ms` | When, in milliseconds since the Unix epoch | |
+| `hub` | The emitting hub's install id: 32 hex, random, made when it first starts (`telemetry_install`, migration 0070), tied to nothing else | never derived from a name, an address, hardware or an account |
+| `edition` | `self_hosted` or `hosted` | |
+| `build` | The build (`main-9e38f47`, `0.2.0`, `dev`) | a build name |
+| `channel` | `release`, `main`, `ci` or `dev`, from the build | |
+| `attributes` | Bounded attributes, at most 16 | names and words from fixed vocabularies, numbers, flags; never an account, a name, an address or anything typed |
+
+The emitters: a signal to an operator's sink (`notify/signals`, where `hub`, `edition`, `build`
+and `channel` are keys version 1 gained, optional to a receiver), and the daily telemetry report
+(`ops/telemetry`, version 2, which requires them and takes no other field). Not yet on it: the
+board events AgenticFF exports to ClickHouse (`devagotchi_agenticff::clickhouse`, its own
+repository) and `devagotchi.ui.interaction` (not built).
 
 ## Service level objectives (the hosted service)
 

@@ -44,7 +44,8 @@ over any other document that says otherwise.
    that are self-managed". *Product telemetry from self-managed installs*: each install sends one
    anonymous report a day (counts, build, OS, outcome codes; never content) to devagotchi.com,
    which shows installs, versions and activity. *Stands:* sending and receiving are built
-   (`ops/telemetry`, `telemetry_received`); no screen shows what was received (62).
+   (`ops/telemetry`, `telemetry_received`); since 2026-12-22 each report carries the install's
+   random id and Cloud Admin › Installation › Installs shows what was received (62).
 6. **Measurements behind enforced roles.** "a product that has RBAC enforced UI that I can have
    for measurements". *RBAC*: every measurement screen and its endpoint checks a permission
    (`insights:read`, `customers:read` …), in Rust and in Postgres. *Stands:* the permission
