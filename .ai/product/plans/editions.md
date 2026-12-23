@@ -2,7 +2,7 @@
 status: active
 area: product
 kind: decision
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Editions: what is core and what is cloud
@@ -150,7 +150,7 @@ Decided by the operator on 2026-11-18:
     private repository). Until M2 lands, `/admin` shows a People section (sign-up limits and
     organisations, `engine/hub/src/settings/web/admin.rs:224`, `:231`, `:251-255`) even on a
     single-owner hub; M2 removes it from core.
-  - *Managed deployments*: offer multi-tenancy. [ADR 0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md)
+  - *Managed deployments*: offer multi-tenancy (how a client's hub is made, tagged, listed and updated from Cloud Admin: decided 2026-12-23 by [ADR 0032](../../deployment/decisions/0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md)). [ADR 0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md)
     describes a paid instance as running "no tenancy code"; [ADR 0007](../decisions/0007-core-and-enterprise-boundary.md)
     settles it: a managed instance runs the enterprise build from the commercial repository,
     and runs core alone when its customer wants no accounts of their own.

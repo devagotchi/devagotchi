@@ -2,7 +2,7 @@
 status: proposed
 area: product
 kind: plan
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make

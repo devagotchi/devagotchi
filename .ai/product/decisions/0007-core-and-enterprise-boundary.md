@@ -51,6 +51,8 @@ Read at devagotchi/devagotchi `97200a1`, devagotchi/agenthub `main`, the commerc
 
 Estate-specific code stays in `shippinAI`: Shippin's billing of its own services, provisioning on the operator's servers, Nomen and Vaultix deployment wiring. Shippin consumes the Devagotchi enterprise edition the way any host would. Mark this accepted or strike it in review.
 
+Decided 2026-12-23 for the hosted service's own fleet: provisioning on the operator's servers lives in the commercial repository, as [ADRs 0028 to 0033](../../deployment/decisions/README.md) decide (regions, servers and cells as data; placement; the edge; provisioning jobs; client hubs; the control plane).
+
 ## Consequences (code moves)
 
 - M1. Transfer the commercial repository into the devagotchi organisation, same name (a GitHub transfer keeps history, issues and PRs). Update the references in finding 1 and the cloud README. Done 2026-12-10: the operator transferred it, and #373 updated the references.
