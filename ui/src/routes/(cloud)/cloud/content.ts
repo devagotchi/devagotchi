@@ -28,18 +28,27 @@ export const content = {
     open: "Open to everyone",
     early_access: "Early access",
     closed: "Invite only",
+    none: "Closed to everyone",
   } as Record<string, string>,
   /** What each rule means. */
   signUpMeans: {
     open: "A new customer is in at once.",
     early_access: "A new customer waits until you let them in.",
     closed: "Nobody signs up without an invite code. A fresh install starts here; make codes under Invites.",
+    none: "Nobody signs up, not even with an invite code. Everyone already in carries on as before.",
   } as Record<string, string>,
+  /** The four rules, in the order they are offered, each in plain words. */
   signUpChoice: {
     label: "Who gets in",
     open: "Everyone, at once",
     early_access: "Only those I let in",
     closed: "Only those I invite",
+    none: "Nobody for now",
+  },
+  signUpRules: ["open", "early_access", "closed", "none"] as const,
+  /** Who a customer is, as far as their account says. */
+  person: {
+    username: (username: string) => `@${username}`,
   },
   setup: {
     title: "Setup",
@@ -273,7 +282,7 @@ export const content = {
     title: "Waiting list",
     summary: "People who asked to come in.",
     help: [
-      "Who gets in is the rule for new sign-ups. Open: a new customer is in at once. Early access: they wait here until you let them in.",
+      "Who gets in is the rule for new sign-ups. Everyone, at once: a new customer is in straight away. Only those I let in: they wait here until you let them in. Only those I invite: an invite code is the only way in. Nobody for now: no one signs up, invite or not.",
       "Letting someone in keeps the plan they were given while they waited. Everyone already in is under Customers.",
     ],
     rule: "Who gets in",

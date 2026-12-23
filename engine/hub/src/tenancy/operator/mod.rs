@@ -33,6 +33,18 @@ pub struct TenantView {
     pub clients: usize,
     /// Its addresses (`tenancy::hosts`), oldest first: its random name, its username.
     pub hosts: Vec<(String, crate::tenancy::hosts::HostKind)>,
+    /// Who its first account is, as far as they said: their name, username and the email they
+    /// sign in with (none for an account made on first connect). For staff who may read
+    /// customers (`customers:read`) only: the console leaves it out for anyone else.
+    pub person: Person,
+}
+
+/// A space's person, by what their account holds.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Person {
+    pub name: Option<String>,
+    pub username: Option<String>,
+    pub email: Option<String>,
 }
 
 /// `tenant`'s view, inside a transaction scoped to it.
@@ -43,8 +55,8 @@ async fn view_in(
     now: u64,
 ) -> Result<TenantView, sqlx::Error> {
     let rows = sqlx::query(
-        "SELECT id, provisional, last_active FROM auth_accounts WHERE tenant_id = $1
-         ORDER BY created_at, id",
+        "SELECT id, provisional, last_active, name, username FROM auth_accounts
+         WHERE tenant_id = $1 ORDER BY created_at, id",
     )
     .bind(tenant)
     .fetch_all(&mut *connection)
@@ -52,7 +64,12 @@ async fn view_in(
     let mut accounts = Vec::new();
     let mut secured = false;
     let mut last_active: Option<u64> = None;
+    let mut person = Person::default();
     for row in &rows {
+        if accounts.is_empty() {
+            person.name = row.try_get::<Option<String>, _>(3)?;
+            person.username = row.try_get::<Option<String>, _>(4)?;
+        }
         accounts.push(row.try_get::<String, _>(0)?);
         secured |= row.try_get::<i64, _>(1)? == 0;
         last_active = last_active.max(row.try_get::<Option<i64>, _>(2)?.map(unsecs));
@@ -101,6 +118,12 @@ async fn view_in(
     .fetch_one(&mut *connection)
     .await?;
     let hosts = crate::tenancy::hosts::store::hosts_in(connection, tenant).await?;
+    if let Some(first) = accounts.first() {
+        person.email = sqlx::query_scalar("SELECT email FROM auth_passwords WHERE account_id = $1")
+            .bind(first)
+            .fetch_optional(&mut *connection)
+            .await?;
+    }
     Ok(TenantView {
         tenant: tenant.to_string(),
         access,
@@ -111,6 +134,7 @@ async fn view_in(
         last_active,
         clients: usize::try_from(clients).unwrap_or(0),
         hosts,
+        person,
     })
 }
 

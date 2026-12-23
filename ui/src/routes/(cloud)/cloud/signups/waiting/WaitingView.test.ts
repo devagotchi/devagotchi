@@ -25,10 +25,14 @@ describe("WaitingView", () => {
     expect(screen.queryByRole("link", { name: t.asFlag })).toBeNull();
   });
 
-  it("lists only those waiting, with where they came from, and lets one in", async () => {
+  it("lists only those waiting, by who they are and where they came from, and lets one in", async () => {
     const onadmit = vi.fn();
     render(WaitingView, { view: { kind: "shown", console }, onadmit });
     const table = screen.getByRole("table", { name: t.caption });
+    // Their name, username and email, as the engine gives them to staff who may read customers.
+    expect(within(table).getByText(waiting.name as string)).toBeTruthy();
+    expect(within(table).getByText(`${content.person.username(waiting.username as string)} · ${waiting.email}`)).toBeTruthy();
+    expect(within(table).getByText(waiting.tenant)).toBeTruthy();
     expect(within(table).getByText(waiting.hosts[0] as string)).toBeTruthy();
     expect(within(table).getByText("Claude")).toBeTruthy();
     expect(within(table).queryByText(comped.hosts[0] as string)).toBeNull();
@@ -49,6 +53,21 @@ describe("WaitingView", () => {
     expect(within(rule).getByRole("button", { name: content.signUpChoice.early_access }).getAttribute("aria-pressed")).toBe("true");
     await userEvent.click(within(rule).getByRole("button", { name: content.signUpChoice.open }));
     expect(onsignup).toHaveBeenCalledWith("open");
+  });
+
+  it("offers all four rules in plain words, nobody among them, the one in force pressed", async () => {
+    const onsignup = vi.fn();
+    render(WaitingView, { view: { kind: "shown", console: { ...console, sign_up: "none" } }, onsignup });
+    const rule = screen.getByRole("group", { name: t.rule });
+    const choices = within(rule).getAllByRole("button").map((button) => button.textContent?.trim());
+    expect(choices).toEqual(content.signUpRules.map((mode) => content.signUpChoice[mode]));
+    expect(within(rule).getByRole("button", { name: content.signUpChoice.none }).getAttribute("aria-pressed")).toBe("true");
+    // The badge and the words say the rule in force, never its raw word.
+    expect(within(screen.getByRole("banner")).getByText(content.signUp.none as string)).toBeTruthy();
+    expect(screen.getByText(content.signUpMeans.none as string)).toBeTruthy();
+    expect(screen.queryByText("none")).toBeNull();
+    await userEvent.click(within(rule).getByRole("button", { name: content.signUpChoice.closed }));
+    expect(onsignup).toHaveBeenCalledWith("closed");
   });
 
   it("says when nobody waits", () => {

@@ -17,7 +17,7 @@
     nav?: PageNav;
     /** Lets a waiting person in, on the plan they were given. */
     onadmit?: (tenant: string) => void;
-    /** Sets who gets in: `open`, `early_access` or `closed`. */
+    /** Sets who gets in: `open`, `early_access`, `closed` or `none`. */
     onsignup?: (mode: string) => void;
     /** Reads the console again. */
     onretry?: () => void;
@@ -57,7 +57,13 @@
 
 {#snippet cell(row: CustomerRow, key: string)}
   {#if key === "who"}
-    <span class="who">{row.hosts[0] ?? row.tenant}{#if row.hosts[0]}<code class="id">{row.tenant}</code>{/if}</span>
+    <!-- Who they are, to staff who may read customers (the engine leaves it out for anyone else). -->
+    <span class="who">
+      {#if row.name}<span class="name">{row.name}</span>{/if}
+      {#if row.username || row.email}<span class="contact">{[row.username ? content.person.username(row.username) : "", row.email ?? ""].filter(Boolean).join(" · ")}</span>{/if}
+      {#if row.hosts[0]}<span>{row.hosts[0]}</span>{/if}
+      <code class="id">{row.tenant}</code>
+    </span>
   {:else if key === "joined"}
     {row.made_by ?? t.direct}
   {:else if key === "plan"}
@@ -104,7 +110,7 @@
       </div>
       {#if view.console.can_change}
         <div class="choice" role="group" aria-labelledby="rule-title">
-          {#each ["open", "early_access", "closed"] as const as mode (mode)}
+          {#each content.signUpRules as mode (mode)}
             <Button
               tone={view.console.sign_up === mode ? "accent" : "neutral"}
               emphasis={view.console.sign_up === mode ? "solid" : "outline"}
@@ -173,6 +179,14 @@
   .who {
     display: grid;
     gap: var(--cl-space-3xs);
+  }
+
+  .name {
+    font: var(--cl-type-label);
+  }
+
+  .contact {
+    overflow-wrap: anywhere;
   }
 
   .id {

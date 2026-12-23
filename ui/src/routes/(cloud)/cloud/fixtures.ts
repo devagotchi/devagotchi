@@ -35,6 +35,9 @@ export const waiting: CustomerRow = {
   last_active: 1796994000,
   clients: 1,
   hosts: ["quiet-river-42.hub.example.org"],
+  name: "Grace Hopper",
+  username: "grace",
+  email: "grace@example.com",
 };
 
 /** A friend, comped on Pro until the end of January. */
@@ -53,6 +56,9 @@ export const comped: CustomerRow = {
   last_active: 1796990000,
   clients: 2,
   hosts: ["sam.hub.example.org"],
+  name: "Sam Rivera",
+  username: "sam",
+  email: "sam@example.com",
 };
 
 /** The operator's console: one customer waiting, one comped. */

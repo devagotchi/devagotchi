@@ -157,3 +157,124 @@ async fn billing_sees_and_changes_what_its_permissions_allow_and_nothing_else() 
     assert_eq!(session["staff"], false);
     assert_eq!(session["permissions"], json!([]));
 }
+
+/// POA&M 77: Sign-ups' waiting list names its people: each one's name, username and email go to
+/// every role that reads customers (each built-in role) and the owner, and to nobody else. A role
+/// of the hub's own with `service:manage` alone may set who gets in, all four rules, nobody among
+/// them, and the console it answers that change with names nobody; the console itself it may not
+/// read. A customer is answered as for a page that is not there.
+#[tokio::test]
+async fn who_waits_is_named_to_staff_who_read_customers_and_to_nobody_else() {
+    let Some(hub) = hub_on(None, None).await else {
+        return;
+    };
+    let signed = hub
+        .http
+        .post(format!("{}/api/v1/identity/sign-up", hub.url))
+        .header(header::ORIGIN, &hub.url)
+        .header("sec-fetch-site", "same-origin")
+        .json(&json!({ "invite": null, "person": {
+            "username": "grace", "email": "grace@example.com", "first_name": "Grace",
+            "last_name": "Hopper", "password": "the harbour lights at dawn", "age": "eighteen_or_older",
+        }}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(signed.status(), 200);
+    let grace = crate::tenancy::tests::hosted::set_cookie(&signed, "dg_session").unwrap();
+    // Everyone waiting (the staff below signed up too, onto the same list).
+    let waiting = |console: &Value| -> Vec<Value> {
+        let rows: Vec<Value> = console["customers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|row| row["waiting"] == true)
+            .cloned()
+            .collect();
+        assert!(!rows.is_empty(), "nobody waits: {console}");
+        rows
+    };
+    let grace_in = |console: &Value| -> Value {
+        waiting(console)
+            .into_iter()
+            .find(|row| row["username"] == "grace")
+            .unwrap_or_else(|| panic!("Grace is not named: {console}"))
+    };
+    let named = |row: &Value, who: &str| {
+        assert_eq!(
+            (&row["name"], &row["username"], &row["email"]),
+            (
+                &json!("Grace Hopper"),
+                &json!("grace"),
+                &json!("grace@example.com")
+            ),
+            "{who}: {row}"
+        );
+    };
+
+    for role in crate::authz::model::BUILTIN.iter().map(|role| role.id) {
+        let (_, cookie) = holding(&hub, &format!("{role}@staff.example.com"), role).await;
+        let (status, console) = get(&hub, "/api/v1/tenancy/console", &cookie).await;
+        assert_eq!(status, 200, "{role}: {console}");
+        named(&grace_in(&console), role);
+    }
+    let owner = crate::tenancy::web::tests::operator::operator_cookie(&hub).await;
+    let (_, console) = get(&hub, "/api/v1/tenancy/console", &owner).await;
+    named(&grace_in(&console), "the owner");
+
+    // `service:manage` alone: every rule, nobody too, and nobody named in the answer.
+    let account = hub
+        .accounts
+        .sign_up_password("rules@staff.example.com", "a long enough password")
+        .await
+        .unwrap();
+    let every = crate::authz::model::Permission::ALL.into_iter().collect();
+    let role = hub
+        .accounts
+        .authz()
+        .make_role(
+            "server",
+            &every,
+            "Sign-up rule",
+            "Sets who gets in.",
+            &["service:manage".into()],
+        )
+        .await
+        .unwrap();
+    hub.accounts
+        .authz()
+        .grant(&account.id, &role, "server", None)
+        .await
+        .unwrap();
+    let rules = format!(
+        "dg_session={}; dg_staff={}",
+        hub.accounts.open_session(&account.id, None).await.unwrap(),
+        hub.accounts.open_staff_session(&account.id).await.unwrap()
+    );
+    refused_for(
+        &get(&hub, "/api/v1/tenancy/console", &rules).await,
+        "customers:read",
+    );
+    for mode in ["none", "closed", "open", "early_access"] {
+        let (status, answer) = post(
+            &hub,
+            "/api/v1/tenancy/sign-up",
+            &rules,
+            json!({ "mode": mode }),
+        )
+        .await;
+        assert_eq!(
+            (status, answer["sign_up"].as_str()),
+            (200, Some(mode)),
+            "{answer}"
+        );
+        for row in waiting(&answer) {
+            assert!(
+                row["name"].is_null() && row["username"].is_null() && row["email"].is_null(),
+                "{row}"
+            );
+        }
+    }
+    let (status, _) = get(&hub, "/api/v1/tenancy/console", &grace).await;
+    assert_eq!(status, 404, "a customer");
+}

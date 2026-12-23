@@ -75,7 +75,7 @@ pub const TENANCY_PLAN_SET: Endpoint = Endpoint {
     gate: None,
 };
 
-/// `tenancy_sign_up_set`: who gets in, open, early access or invite only: the flag
+/// `tenancy_sign_up_set`: who gets in, open, early access, invite only or nobody: the flag
 /// `tenancy.sign_up`, through settings' save path. `service:manage`.
 pub const TENANCY_SIGN_UP_SET: Endpoint = Endpoint {
     name: "tenancy_sign_up_set",
@@ -159,10 +159,13 @@ pub(crate) async fn console_of(
         .tenant_views(crate::tenancy::access::ADMITTED, MOST)
         .await?;
     let can_change = can(state, &me.id, Permission::CustomersManage);
+    // Who each person is goes only to staff who may read customers: the console also answers a
+    // change of the sign-up rule, which `service:manage` alone may make.
+    let can_read = can(state, &me.id, Permission::CustomersRead);
     let customers: Vec<CustomerRow> = waiting
         .iter()
         .chain(admitted.iter())
-        .map(|view| service::customer_row(view, can_change))
+        .map(|view| service::customer_row(view, can_change, can_read))
         .collect();
     let site = crate::web::pages::site();
     let plans = site
@@ -247,10 +250,10 @@ pub async fn tenancy_sign_up_set(
         return crate::web::routes::unavailable();
     }
     use crate::tenancy::access::{Admission, model::SIGN_UP};
-    let Some(rule) = Admission::from_word(&input.mode).filter(|rule| rule.takes_sign_ups()) else {
+    let Some(rule) = Admission::from_word(&input.mode) else {
         return refused_by_store(&devagotchi_contracts::BridgeError::new(
             "invalid_grant",
-            "who gets in is open, early_access or closed",
+            "who gets in is none, closed, early_access or open",
         ));
     };
     // The flag `tenancy.sign_up` for everyone, through settings' one save path (on the chain).

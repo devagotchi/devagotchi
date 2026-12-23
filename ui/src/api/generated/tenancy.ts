@@ -84,6 +84,13 @@ export type CustomerRow = {
 	clients: number,
 	/**  Its addresses on this hub, oldest first. */
 	hosts: string[],
+	/**
+	 *  Its person's name, username and sign-in email: only for staff who may read customers
+	 *  (`customers:read`), and only as far as the account holds them.
+	 */
+	name: string | null,
+	username: string | null,
+	email: string | null,
 };
 
 /**  A connection of the space's that can set a domain's records. */
@@ -462,7 +469,8 @@ export type SignInOffered = {
 
 /**
  *  `POST /api/v1/tenancy/sign-up`: who gets in, `open` (at once), `early_access` (when an operator
- *  lets them in) or `closed` (only with an invite). Kept as the flag `tenancy.sign_up`.
+ *  lets them in), `closed` (only with an invite) or `none` (nobody, invite or not). Kept as the
+ *  flag `tenancy.sign_up`.
  */
 export type SignUpSet = {
 	mode: string,

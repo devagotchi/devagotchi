@@ -4,9 +4,11 @@
 use super::model::CustomerRow;
 use crate::tenancy::operator::TenantView;
 
-/// One customer as the console lists it.
-pub(crate) fn customer_row(view: &TenantView, can_change: bool) -> CustomerRow {
+/// One customer as the console lists it: who they are only for staff who may read customers
+/// (`can_read`).
+pub(crate) fn customer_row(view: &TenantView, can_change: bool, can_read: bool) -> CustomerRow {
     let access = &view.access;
+    let person = |field: &Option<String>| field.clone().filter(|_| can_read);
     CustomerRow {
         tenant: view.tenant.clone(),
         waiting: access.waiting,
@@ -33,5 +35,8 @@ pub(crate) fn customer_row(view: &TenantView, can_change: bool) -> CustomerRow {
         last_active: view.last_active,
         clients: u32::try_from(view.clients).unwrap_or(u32::MAX),
         hosts: view.hosts.iter().map(|(host, _)| host.clone()).collect(),
+        name: person(&view.person.name),
+        username: person(&view.person.username),
+        email: person(&view.person.email),
     }
 }

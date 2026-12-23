@@ -88,7 +88,7 @@
 
 {#snippet cell(row: CustomerRow, key: string)}
   {#if key === "who"}
-    <span class="who"><code class="id">{row.tenant}</code>{#if row.hosts[0]}<span class="note">{row.hosts[0]}</span>{/if}{#if row.made_by}<span class="note">{t.madeBy(row.made_by)}</span>{/if}</span>
+    <span class="who">{#if row.name}<span class="name">{row.name}</span>{/if}{#if row.username || row.email}<span class="note">{[row.username ? content.person.username(row.username) : "", row.email ?? ""].filter(Boolean).join(" · ")}</span>{/if}<code class="id">{row.tenant}</code>{#if row.hosts[0]}<span class="note">{row.hosts[0]}</span>{/if}{#if row.made_by}<span class="note">{t.madeBy(row.made_by)}</span>{/if}</span>
   {:else if key === "status"}
     <span class="badges">
       {#if row.waiting}<Badge tone="pending">{t.waiting}</Badge>{:else}<Badge tone="success">{t.in}</Badge>{/if}
@@ -172,6 +172,10 @@
     margin: 0;
     font: var(--cl-type-small);
     color: var(--cl-color-fg-muted);
+  }
+
+  .name {
+    font: var(--cl-type-label);
   }
 
   .who {

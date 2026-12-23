@@ -3,12 +3,17 @@
 
 export const content = {
   title: "Invites",
-  summary: "Codes that let someone sign up whatever the rule: one person or many, for some days, with a plan or an early-adopter offer.",
+  summary: "Codes that let someone sign up under every rule but nobody: one person or many, for some days, with a plan or an early-adopter offer.",
   loading: "Reading the invites…",
   refusedTitle: "The invites could not be read",
   changeRefused: "That change was refused",
   retry: "Try again",
-  rule: { open: "Sign-up is open", early_access: "Sign-up is early access", closed: "Sign-up is invite only" } as Record<string, string>,
+  rule: {
+    open: "Sign-up is open",
+    early_access: "Sign-up is early access",
+    closed: "Sign-up is invite only",
+    none: "Sign-up is closed to everyone",
+  } as Record<string, string>,
   staffOnly: "You can see the invites. Making and revoking them needs invites:manage.",
   form: {
     title: "Make an invite",
