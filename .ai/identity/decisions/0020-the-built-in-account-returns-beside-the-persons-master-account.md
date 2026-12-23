@@ -1,7 +1,7 @@
 ---
 status: accepted
 categories: [identity, commercial, deployment, ui, product]
-decides: The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed.
+decides: The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names.
 date: 2026-12-22
 amended: 2026-12-23
 supersedes: migration 0066 (the built-in account's removal, 2026-12-19)

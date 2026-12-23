@@ -12,6 +12,6 @@
 //! (`MailCell`, from the install or the email provider in use) and `identity::cli::link_of` (the
 //! link on the hub's proven sign-in name).
 //!
-//! Area card: `.ai/areas/hub-identity/README.md`.
+//! Category card: `.ai/identity/README.md`.
 
 pub mod http;

@@ -70,14 +70,14 @@ it the sprint table above is the order of work and its dates hold. What the tabl
   so that none joins a sprint whose exit does not cover it.
 
 Each open row is in exactly one milestone: when the table was written, a script read it beside
-the items, printed every row's milestone, and found none in two and no open row left out (228
+the items, printed every row's milestone, and found none in two and no open row left out (229
 placed; the 9 closed by a merge are listed below the table).
 
 "The audit of 2026-12-23" in a row is [the independent audit](product/research/2026-12-23-independent-audit.md).
 
 | Milestone | Part | Rows, in order |
 |---|---|---|
-| M1: Open the doors: the base camp ready to claim | 1. The server and every push on it | 05, 01, 02, 04, 235, 93, 57, 108, 19, 197, 20, 21, 234, 85, 94, 95, 104, 105, 106, 107, 100 |
+| M1: Open the doors: the base camp ready to claim | 1. The server and every push on it | 05, 01, 02, 04, 235, 93, 57, 108, 19, 197, 20, 21, 234, 85, 94, 95, 104, 105, 106, 107, 238, 100 |
 | | 2. The claim and onboarding: a service that serves other people | 86, 87, 227, 109, 06, 07, 08, 53, 09, 10, 96, 101, 42, 198, 199, 77, 79, 55, 56, 65, 99, 193 |
 | | 3. Measurements and debugging in Cloud Admin, gated by roles and flags | 110, 39, 62, 192, 64, 31, 76, 36, 37, 190, 191, 194, 149, 78 |
 | | 4. Customers' hubs provisioned on assigned servers by region, on the home base's one cell | 186, 187, 152, 153, 154, 155, 157, 158, 159, 169, 170, 171, 173, 174, 184 |
@@ -351,6 +351,7 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 235 | Core cannot prove the commercial build: its `hosted` job asks the commercial repository to build and ends green when no token is set, and none is | docs/product.md, "One core, two releases" and "Every push on the server within 30 minutes"; `.github/workflows/image.yml` | High | the token saved; the job fails when the follow run cannot start; closes with a push's commercial image built and seen on the preview server within 30 minutes | – | unscheduled (playback D1) | Open |
 | 236 | A machine's nickname is still the example in code: `dabo` in the hub's event, ask and machine-tool tests, two doc comments and their generated UI types, and the UI's fixtures | the inventory of 2026-12-23, "What was scrubbed" | Moderate | each renamed `laptop` in the same commit as its assertion, the UI types regenerated; closes when `git grep -w dabo` finds nothing outside the changelog | – | unscheduled (playback D1) | Open |
 | 237 | The signals contract is proven only against a stand-in receiver: no real sink (ClickHouse, a customer's endpoint) has received a hub's signals | docs/product.md, "The signals contract" | Moderate | a real sink receiving a hub's signals; closes with `tests/signals_probe.py` against one in CI and the operator's own sink receiving devagotchi.com's | – | unscheduled (playback D1) | Open |
+| 238 | Three access tests fail under the full suite's load and pass alone: `machines::access::maintenance_tests::access_maintenance_recovers_start_receipt_renews_once_and_records_actual_completion`, `agenticff::http::tests::access_reads::access_read_long_poll_rechecks_revoked_credentials_before_returning_history` and `machines::access::continuation_tests::access_continuation_broker_refresh_requires_matching_receipt_and_rechecks_revocation` | the full hub suite on the branches of 2026-12-23 (the coordinator's note) | Moderate | each waits for the event it expects, or a clock the test controls, not wall time under load; closes when each passes 20 full-suite runs in a row on the CI runners | – | unscheduled (playback D1) | Open |
 
 ## Sprint 0, in detail
 

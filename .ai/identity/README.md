@@ -9,7 +9,7 @@ Governs: [`engine/hub/src/identity`](../../engine/hub/src/identity), [`engine/hu
 ## Decisions
 
 - [ADR 0006: One Shippin ID for every app, and every app its own sign-in](decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): proposed. Nomen is the suite's one identity, and every app keeps its own sign-in in three postures, with identities for AIs.
-- [ADR 0020: The built-in account returns, beside the person's own master account](decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed.
+- [ADR 0020: The built-in account returns, beside the person's own master account](decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link and invite codes, and a commercial install starts with sign-ups closed; amended 2026-12-23, the claim page mails a fresh link to the owner address the install names.
 
 Recorded in other categories, and governing this one too:
 

@@ -17,27 +17,27 @@ come last.
 | [`catalog`](../engine/hub/src/catalog/mod.rs) | Editable environment catalog data. | 0 | 0 | 11 | 13 |
 | [`client_catalog`](../engine/hub/src/client_catalog/mod.rs) | The client catalog: how each AI client connects to this hub. | 1 | 0 | 0 | 0 |
 | [`config`](../engine/hub/src/config/mod.rs) | Hub configuration: who may reach which broker, and how callers are authenticated. | 0 | 0 | 1 | 15 |
-| [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/areas/hub-connections/connections-gateway.md`). | 4 | 4 | 4 | 0 |
+| [`connections`](../engine/hub/src/connections/mod.rs) | Connections: a tenant's outside services, called through the hub (plan `.ai/connections/plans/connections-gateway.md`). | 4 | 4 | 4 | 0 |
 | [`content`](../engine/hub/src/content/mod.rs) | Content: the site's blog posts, guides, how-tos, videos, changelog entries and help articles, one typed model for all six (`schema`), seeded from the site's own files (`seed`), written, scheduled and published from Cloud Admin › Content, and served for people and search engines (`web`): each section's index, a page per item and per tag, the Atom feed, the sitemap's lines, titles, descriptions, canonical addresses, Open Graph cards and structured data. | 0 | 0 | 1 | 0 |
 | [`dns`](../engine/hub/src/dns/mod.rs) | DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96, platform-foundations P5's DNS). | 2 | 0 | 0 | 2 |
 | [`events`](../engine/hub/src/events/mod.rs) | Events: one stream of what happened, per account (ADR 0008), worded once so every surface that shows it (the dashboard, the phone app, an AI app through the plugin, email) says the same: "Machine laptop responded". | 1 | 0 | 1 | 0 |
-| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/areas/hub-agenticff/agenticff-factory-flow.md`; plan `.ai/archive/hub-feedback/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
+| [`feedback`](../engine/hub/src/feedback/mod.rs) | Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7). | 1 | 1 | 2 | 1 |
 | [`flags`](../engine/hub/src/flags/mod.rs) | Flags: whether something is on for a caller's context (ADR 0027 point 1, platform-foundations F1, `.ai/patterns/measurement.md`'s feature flags, OpenFeature's model). | 2 | 0 | 2 | 3 |
 | [`hosts`](../engine/hub/src/hosts/mod.rs) | Hosts: the service's own names, held in one list, and the paths that are the boundaries of its parts (ADR 0011). | 4 | 0 | 2 | 0 |
-| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`). | 27 | 0 | 54 | 54 |
-| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
-| [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/archive/hub-kernel/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
-| [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`). | 1 | 0 | 0 | 0 |
+| [`identity`](../engine/hub/src/identity/mod.rs) | Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 27 | 0 | 54 | 54 |
+| [`input`](../engine/hub/src/input/mod.rs) | Input: what an AI cannot know, asked of its person (`.ai/agenticff/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4). | 3 | 0 | 1 | 0 |
+| [`kernel`](../engine/hub/src/kernel/mod.rs) | The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/engine/archive/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools. | 0 | 5 | 4 | 4 |
+| [`knowledge`](../engine/hub/src/knowledge/mod.rs) | Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/ui/patterns/knowledge.md`). | 1 | 0 | 0 | 0 |
 | [`login`](../engine/hub/src/login/mod.rs) | The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (D22). | 0 | 0 | 0 | 7 |
-| [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`). | 5 | 48 | 15 | 97 |
-| [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/patterns/layout.md`). | 0 | 6 | 0 | 13 |
-| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`). | 4 | 0 | 6 | 6 |
+| [`machines`](../engine/hub/src/machines/mod.rs) | Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 5 | 48 | 15 | 97 |
+| [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/engine/patterns/layout.md`). | 0 | 6 | 0 | 13 |
+| [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 4 | 0 | 6 | 6 |
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 1 | 5 |
 | [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 9 | 1 | 16 | 17 |
 | [`providers`](../engine/hub/src/providers/mod.rs) | Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3). | 5 | 0 | 1 | 0 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 2 | 0 | 3 | 1 |
 | [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 28 |
-| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`). | 18 | 0 | 20 | 19 |
+| [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 18 | 0 | 20 | 19 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../.ai/deployment/plans/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 0 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
 | [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 1 |
@@ -99,7 +99,7 @@ Hub configuration: who may reach which broker, and how callers are authenticated
 
 ## connections
 
-Connections: a tenant's outside services, called through the hub (plan `.ai/areas/hub-connections/connections-gateway.md`).
+Connections: a tenant's outside services, called through the hub (plan `.ai/connections/plans/connections-gateway.md`).
 
 - Files: `apps/`, `ask/`, `catalog/`, `email/`, `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`, `vaultix/`
 - Endpoints: `connections_add`, `connections_call`, `connections_list`, `connections_remove`
@@ -139,7 +139,7 @@ Events: one stream of what happened, per account (ADR 0008), worded once so ever
 
 ## feedback
 
-Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/areas/hub-agenticff/agenticff-factory-flow.md`; plan `.ai/archive/hub-feedback/telemetry-and-feedback.md` T7).
+Feedback: a person tells the hub's owner, and through the default address the project, what works and what does not (Desktop Commander's `give_feedback_to_desktop_commander`; parity A9; decision D5 in `.ai/agenticff/plans/agenticff-factory-flow.md`; plan `.ai/ops/archive/telemetry-and-feedback.md` T7).
 
 - Files: `http.rs`, `mcp.rs`, `mod.rs`, `model.rs`, `service.rs`, `tests.rs`
 - Endpoints: `feedback_get`
@@ -169,7 +169,7 @@ Hosts: the service's own names, held in one list, and the paths that are the bou
 
 ## identity
 
-Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`).
+Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen, passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what every request is checked against (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 
 - Files: `accounts/`, `answer/`, `apps/`, `auth.rs`, `bearer.rs`, `cli/`, `connect/`, `consent/`, `http.rs`, `mod.rs`, `model.rs`, `names/`, `nomen/`, `onboarding/`, `preferences/`, `profile/`, `sealed.rs`, `security/`, `service.rs`, `tests/`, `web/`
 - Endpoints: `identity_app_end`, `identity_app_scopes_set`, `identity_apps_list`, `identity_builtin_get`, `identity_claim`, `identity_claim_get`, `identity_claim_mail`, `identity_consent_get`, `identity_invite_check`, `identity_master_make`, `identity_move_guest_confirm`, `identity_move_guest_preview`, `identity_password_change`, `identity_password_reset`, `identity_password_reset_ask`, `identity_password_reset_get`, `identity_profile_get`, `identity_profile_set`, `identity_propagation_get`, `identity_propagation_set`, `identity_security_get`, `identity_session_end`, `identity_session_get`, `identity_sessions_end_others`, `identity_sign_up`, `identity_sign_up_get`, `identity_username_check`
@@ -179,7 +179,7 @@ Identity: who someone is on this hub and how they prove it: accounts, sign-in (e
 
 ## input
 
-Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.2 and §3.3, F4).
+Input: what an AI cannot know, asked of its person (`.ai/agenticff/plans/agenticff-factory-flow.md` §3.2 and §3.3, F4).
 
 - Files: `asks/`, `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `store.rs`, `tests/`
 - Endpoints: `asks_list`, `input_get`, `input_submit`
@@ -189,7 +189,7 @@ Input: what an AI cannot know, asked of its person (`.ai/areas/hub-agenticff/age
 
 ## kernel
 
-The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/archive/hub-kernel/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools.
+The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/engine/archive/kernel.md`): the words a person and their projects use, kept in the hub's Postgres, and the dictionary Devagotchi ships, served to their AI as MCP tools.
 
 - Files: `authority.rs`, `handoff.rs`, `mcp.rs`, `mod.rs`, `schema.rs`, `stored.rs`, `tests/`
 - Endpoints: none
@@ -199,7 +199,7 @@ The kernel's lexicon and dictionary, hosted by the hub (kernel K3 and K5, `.ai/a
 
 ## knowledge
 
-Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/patterns/knowledge.md`).
+Knowledge: the short explanations the UI shows beside the product, so a person learns how development works while they use it (`.ai/ui/patterns/knowledge.md`).
 
 - Files: `http.rs`, `mod.rs`, `model.rs`, `service.rs`, `tests/`
 - Endpoints: `knowledge_list`
@@ -219,7 +219,7 @@ The account this machine signs in with: `devagotchi login`, `logout`, `whoami` (
 
 ## machines
 
-Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`).
+Machines: the computers, servers and devspaces that reach this hub, and everything the hub does to reach them (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 
 - Files: `access/`, `cli.rs`, `clis/`, `devices/`, `documents/`, `downloads.rs`, `files/`, `handoff/`, `history.rs`, `http.rs`, `join/`, `link/`, `manage.rs`, `mod.rs`, `model.rs`, `operations/`, `readiness/`, `root_steps/`, `routes.rs`, `run.rs`, `search.rs`, `searches/`, `system.rs`, `tests/`, `transfer/`, `update.rs`, `web/`
 - Endpoints: `machines_add`, `machines_approve`, `machines_list`, `machines_ready_get`, `machines_waiting_get`
@@ -229,7 +229,7 @@ Machines: the computers, servers and devspaces that reach this hub, and everythi
 
 ## mcp
 
-MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/patterns/layout.md`).
+MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/engine/patterns/layout.md`).
 
 - Files: `apps/`, `callers/`, `handler.rs`, `hub.rs`, `machines.rs`, `mod.rs`, `output_schema.rs`, `schema.rs`, `service.rs`, `tests/`, `tools/`
 - Endpoints: none
@@ -239,7 +239,7 @@ MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the m
 
 ## notify
 
-Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/patterns/layout.md`).
+Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 
 - Files: `http.rs`, `mail.rs`, `mod.rs`, `model.rs`, `push/`, `signal_sinks.rs`, `signals/`, `tests/`, `web/`
 - Endpoints: `notify_push_get`, `notify_push_subscribe`, `notify_push_test`, `notify_push_unsubscribe`
@@ -299,7 +299,7 @@ The hub's site: every word, name, link, colour and picture its pages, its sign-i
 
 ## tenancy
 
-Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/patterns/layout.md`).
+Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 
 - Files: `access/`, `address/`, `console/`, `gate.rs`, `hosts/`, `invites/`, `machines.rs`, `mod.rs`, `model.rs`, `operator/`, `orgs/`, `plans/`, `service/`, `store.rs`, `tests/`, `web/`
 - Endpoints: `tenancy_address_get`, `tenancy_admit`, `tenancy_console_get`, `tenancy_domain_add`, `tenancy_domain_check`, `tenancy_domain_remove`, `tenancy_domain_set`, `tenancy_invite_make`, `tenancy_invite_revoke`, `tenancy_invites_list`, `tenancy_plan_set`, `tenancy_plans_get`, `tenancy_plans_set`, `tenancy_role_link_make`, `tenancy_service_get`, `tenancy_sign_up_set`, `tenancy_usage_get`, `tenancy_username_take`
