@@ -1,4 +1,4 @@
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use devagotchi_contracts::{CallCost, Hop};
 
@@ -40,32 +40,6 @@ fn call(at: &str, id: &str, output: &str) -> Detail {
             },
         ],
     }
-}
-
-#[test]
-fn dev_stats_turns_itself_off_after_24_hours() {
-    let diagnostics = Diagnostics::default();
-    let now = SystemTime::now();
-    assert_eq!(diagnostics.dev_stats_until("acct-sam", now), None);
-    let until = diagnostics.set_dev_stats("acct-sam", true, now).unwrap();
-    assert_eq!(until, now + DEV_STATS_FOR);
-    assert_eq!(
-        diagnostics.dev_stats_until("acct-sam", now + Duration::from_secs(3600)),
-        Some(until)
-    );
-    assert_eq!(
-        diagnostics.dev_stats_until("acct-ann", now),
-        None,
-        "each person's own"
-    );
-    assert_eq!(
-        diagnostics.dev_stats_until("acct-sam", until),
-        None,
-        "off at 24 hours"
-    );
-    diagnostics.set_dev_stats("acct-sam", true, now);
-    assert_eq!(diagnostics.set_dev_stats("acct-sam", false, now), None);
-    assert!(!diagnostics.dev_stats_on("acct-sam"));
 }
 
 #[test]

@@ -107,8 +107,9 @@ fn each_flag_turned_off_by_staff_is_off_even_where_it_ships_on() {
         let mut held = at(Edition::Hosted, "dev");
         held.roles = vec!["support".into()];
         assert!(!evaluate(flag, &support, &held).on(), "{}", flag.key);
-        assert!(
+        assert_eq!(
             evaluate(flag, &support, &at(Edition::Hosted, "dev")).on(),
+            evaluate(flag, &[], &at(Edition::Hosted, "dev")).on(),
             "{}",
             flag.key
         );

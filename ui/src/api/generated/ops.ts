@@ -61,13 +61,18 @@ export type Cost = {
 export type Count = number | Withheld;
 
 /**
- *  `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on and until when,
- *  and the build and channel this hub runs (the About lines, D3 and D4).
+ *  `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on (their diagnostic
+ *  level 2) and until when, and the build and channel this hub runs (the About lines, D3 and D4).
  */
 export type DevStats = {
 	on: boolean,
 	/**  When it turns itself off, RFC 3339 UTC; `null` while off. */
 	until: string | null,
+	/**
+	 *  Whether someone who helps run the hub turned it on for them (support, for a time), rather
+	 *  than they themselves.
+	 */
+	by_staff?: boolean,
 	/**  How long one switch-on lasts, in hours. */
 	hours: number,
 	/**

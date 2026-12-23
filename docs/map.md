@@ -33,14 +33,14 @@ come last.
 | [`mcp`](../engine/hub/src/mcp/mod.rs) | MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines and operations tools routed to each machine's broker, `whoami` and `machines`, with each domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers, connections) (free-edition R2, `.ai/engine/patterns/layout.md`). | 0 | 6 | 0 | 13 |
 | [`notify`](../engine/hub/src/notify/mod.rs) | Notify: how the hub reaches people and other systems when something happens: Web Push to their phones and browsers, email, and the signal stream to the operator's sinks (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 4 | 0 | 6 | 6 |
 | [`offers`](../engine/hub/src/offers/mod.rs) | The site's offers (increment 73): the network a site belongs to and its free offerings (`site.json` `offers`, `site/offers.rs`), offered by the AI once, in the chat, and taken up with one word. | 0 | 2 | 1 | 5 |
-| [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 9 | 1 | 16 | 17 |
+| [`ops`](../engine/hub/src/ops/mod.rs) | Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`). | 15 | 1 | 21 | 17 |
 | [`providers`](../engine/hub/src/providers/mod.rs) | Providers: the hub's own accounts at the services it runs on (DNS, email, text messages, sign-in, payments, telemetry), each a provider from the catalog (`engine/providers`), its credentials proven by the provider before they are kept (platform-foundations P3). | 5 | 0 | 1 | 0 |
 | [`settings`](../engine/hub/src/settings/mod.rs) | Settings: the hub's own settings page, `/admin`, for its owner, and the settings it keeps in Postgres: what each card sets, how it is saved, and the values in force after a save, with no restart. | 2 | 0 | 3 | 1 |
 | [`site`](../engine/hub/src/site/mod.rs) | The hub's site: every word, name, link, colour and picture its pages, its sign-in email and its MCP display show, from a site directory instead of the code. | 0 | 0 | 5 | 28 |
 | [`tenancy`](../engine/hub/src/tenancy/mod.rs) | Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let in and on which plan, organisations with their members, teams, project roles and invites, the machines a tenant holds, and what the operator reads about each tenant (structure-cleanup S4, `.ai/engine/patterns/layout.md`). | 18 | 0 | 20 | 19 |
 | [`updates`](../engine/hub/src/updates/mod.rs) | Updates: the hub's own updates as the operator sees and steers them from Cloud Admin › Settings › Updates ([the plan](../.ai/deployment/plans/operator-controlled-updates.md), ADR 0010). | 3 | 0 | 0 | 0 |
 | [`workflows`](../engine/hub/src/workflows/mod.rs) | Workflows with direct links (increment 68): the AI does the work, its person just clicks. | 0 | 5 | 1 | 6 |
-| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 1 | 1 |
+| [`api`](../engine/hub/src/api/mod.rs) | The hub's typed API: every domain's endpoints, gathered in one list. | 1 | 0 | 4 | 1 |
 | [`cli`](../engine/hub/src/cli/mod.rs) | `devagotchi hub …`: the hub's command line. | 0 | 0 | 0 | 1 |
 | [`serve`](../engine/hub/src/serve/mod.rs) | `devagotchi hub serve`: the running hub. | 0 | 0 | 0 | 1 |
 | [`store`](../engine/hub/src/store/mod.rs) | The hub's store: the Postgres engine `devagotchi-store` (`platform/store`), re-exported so the hub's code names it `crate::store`, with what the hub's database holds: the hub's own tables (`engine/hub/migrations`, history in `_sqlx_migrations`), then AgenticFF's (`devagotchi_agenticff::migrations`, history of its own). | 0 | 0 | 8 | 1 |
@@ -262,9 +262,9 @@ The site's offers (increment 73): the network a site belongs to and its free off
 Ops: what the hub records about itself and reports to its operator: the audit chain of every routed call, first-party analytics, AgenticFF's statistics from ClickHouse (structure-cleanup S4, `.ai/patterns/layout.md`), what each person's AI calls cost in tokens (token economy TOK6), and the daily telemetry report (`telemetry`).
 
 - Files: `analytics/`, `analytics_settings.rs`, `audit/`, `diagnostics/`, `health.rs`, `http.rs`, `mod.rs`, `model.rs`, `observe/`, `service.rs`, `telemetry/`, `tests/`, `warehouse/`, `web/`
-- Endpoints: `ops_call_get`, `ops_dev_stats_get`, `ops_dev_stats_set`, `ops_diagnostics_export`, `ops_insights_get`, `ops_installs_get`, `ops_telemetry_install_reset`, `ops_tokens_get`, `ops_tool_lists_get`
+- Endpoints: `observe_advanced_set`, `observe_debug_set`, `observe_errors_get`, `observe_health_get`, `observe_levels_get`, `observe_request_get`, `ops_call_get`, `ops_dev_stats_get`, `ops_dev_stats_set`, `ops_diagnostics_export`, `ops_insights_get`, `ops_installs_get`, `ops_telemetry_install_reset`, `ops_tokens_get`, `ops_tool_lists_get`
 - MCP tools: `diagnostics_get`
-- Tables named: `analytics_daily`, `analytics_events`, `analytics_settings`, `analytics_usage`, `analytics_views`, `audit_entries`, `auth_sessions`, `board_outbox`, `hub_secrets`, `hub_settings`, `telemetry_counts`, `telemetry_hub`, `telemetry_install`, `telemetry_received`, `telemetry_reports`, `tenancy_tenants`
+- Tables named: `analytics_daily`, `analytics_events`, `analytics_settings`, `analytics_usage`, `analytics_views`, `audit_entries`, `auth_sessions`, `board_outbox`, `hub_secrets`, `hub_settings`, `observe_errors`, `observe_hours`, `observe_levels`, `observe_minutes`, `observe_traces`, `telemetry_counts`, `telemetry_hub`, `telemetry_install`, `telemetry_received`, `telemetry_reports`, `tenancy_tenants`
 - Open entries: `docs.mentions-resolve` 7, `layout.file-size-cap` 1, `naming.domain-role-files` 9
 
 ## providers
@@ -334,7 +334,7 @@ The hub's typed API: every domain's endpoints, gathered in one list.
 - Files: `mod.rs`, `tests.rs`
 - Endpoints: `fixture_add`
 - MCP tools: none
-- Tables named: `authz_roles`
+- Tables named: `authz_roles`, `observe_errors`, `observe_levels`, `observe_traces`
 - Open entries: `shape.tests-per-subject` 1
 
 ## cli (wiring)

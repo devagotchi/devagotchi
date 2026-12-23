@@ -40,7 +40,10 @@ impl HubSignIn {
                 if session.staff == staff
                     && crate::tenancy::hosts::http::session_here(&session) =>
             {
-                Ok(Some(self.accounts().subject(&session.account, "passkey")))
+                let subject = self.accounts().subject(&session.account, "passkey");
+                // The request is this account's: its trace says so (`ops::observe::traces`).
+                crate::ops::observe::traces::service::note(&subject.id, subject.tenant.as_deref());
+                Ok(Some(subject))
             }
             Ok(Ok(_)) => Ok(None),
             Ok(Err(error)) => {

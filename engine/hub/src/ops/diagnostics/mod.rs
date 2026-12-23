@@ -1,21 +1,24 @@
 //! Dev stats and diagnostics on the hub (`.ai/archive/hub-ops/dev-build-and-diagnostics.md`, D3 to
 //! D6): who has dev stats on, until when, and the diagnostics bundles people made.
 //!
-//! - **Owns:** nothing in Postgres. Who has dev stats on and the bundles made live in this
-//!   hub's memory, beside the calls' details (`ops::audit::details`): a restart turns dev stats
-//!   off and forgets the bundles, which a person makes again in one step.
+//! - **Owns:** the diagnostic levels in memory as last read (`levels`, kept in Postgres by
+//!   `ops::observe::levels`). Dev stats is a person's level 2 for themselves: on for
+//!   [`DEV_STATS_FOR`], kept across restarts, on the audit chain, and theirs alone (their calls
+//!   log at debug and their traces are kept whole, nobody else's). The bundles made live in this
+//!   hub's memory, beside the calls' details (`ops::audit::details`): a restart forgets them, and a
+//!   person makes one again in one step.
 //! - **Serves:** `GET`/`POST /api/v1/ops/dev-stats` and `POST /api/v1/ops/diagnostics`
 //!   (`http`), for the UI's `/ops/calls`; the MCP tool `diagnostics_get` (`mcp`).
 //! - **Settings:** none; dev stats is each person's own switch, on for [`DEV_STATS_FOR`].
 //! - **Depends on:** `devagotchi_diagnostics` (the bundle, redaction, the hub's JSON-lines log),
-//!   `ops::audit::details` (the calls with their hops and cost).
+//!   `ops::audit::details` (the calls with their hops and cost), `ops::observe::levels`.
 
 pub mod http;
 pub mod mcp;
 #[cfg(test)]
 mod tests;
 
-use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
@@ -61,7 +64,8 @@ pub struct Kept {
 
 #[derive(Default)]
 pub struct Diagnostics {
-    dev_stats: Mutex<HashMap<String, SystemTime>>,
+    /// The diagnostic levels with an end time: level 2 per account (dev stats among them), level 3.
+    pub levels: crate::ops::observe::levels::service::Levels,
     bundles: Mutex<VecDeque<Kept>>,
     sources: OnceLock<Sources>,
 }
@@ -82,38 +86,23 @@ impl Diagnostics {
         let _ = self.sources.set(sources);
     }
 
-    /// When `subject`'s dev stats turn off, while they are on.
-    pub fn dev_stats_until(&self, subject: &str, now: SystemTime) -> Option<SystemTime> {
-        let mut on = self.dev_stats.lock().unwrap_or_else(|p| p.into_inner());
-        match on.get(subject) {
-            Some(until) if *until > now => Some(*until),
-            Some(_) => {
-                on.remove(subject);
-                None
-            }
-            None => None,
-        }
+    /// When `subject`'s dev stats (their level 2) turn off, while they are on, and who turned
+    /// them on.
+    pub fn dev_stats_until(&self, subject: &str, now: SystemTime) -> Option<(SystemTime, String)> {
+        let now = now
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|since| since.as_secs())
+            .unwrap_or_default();
+        self.levels.advanced_for(subject, now).map(|kept| {
+            (
+                std::time::UNIX_EPOCH + Duration::from_secs(kept.ends_at),
+                kept.by,
+            )
+        })
     }
 
     pub fn dev_stats_on(&self, subject: &str) -> bool {
-        self.dev_stats_until(subject, SystemTime::now()).is_some()
-    }
-
-    /// Switch `subject`'s dev stats on for [`DEV_STATS_FOR`] from `now`, or off. When the last
-    /// person turns it off, the hub's debug window closes too.
-    pub fn set_dev_stats(&self, subject: &str, on: bool, now: SystemTime) -> Option<SystemTime> {
-        let mut all = self.dev_stats.lock().unwrap_or_else(|p| p.into_inner());
-        if on {
-            let until = now + DEV_STATS_FOR;
-            all.insert(subject.to_string(), until);
-            Some(until)
-        } else {
-            all.remove(subject);
-            if all.values().all(|until| *until <= now) {
-                devagotchi_diagnostics::trace::debug_off();
-            }
-            None
-        }
+        self.levels.advanced(subject)
     }
 
     /// `subject`'s bundles still kept, newest first.

@@ -24,8 +24,8 @@ pub struct Audit {
     changed: tokio::sync::watch::Sender<u64>,
     /// The newest calls' arguments and output, by their line (`details`).
     details: details::Details,
-    /// Who has dev stats on, and the diagnostics bundles made, in this hub's memory beside
-    /// the details (`crate::ops::diagnostics`).
+    /// The diagnostic levels (who has dev stats on among them), and the diagnostics bundles made
+    /// (`crate::ops::diagnostics`).
     pub diagnostics: crate::ops::diagnostics::Diagnostics,
     /// The calls served since telemetry's last pass, by AI client and plugin
     /// (`crate::ops::telemetry::service::Counters`).
@@ -95,12 +95,14 @@ fn read_error(error: impl std::fmt::Display) -> BridgeError {
 impl Audit {
     /// The chain in the hub's store.
     pub fn new(store: Store) -> Self {
+        let diagnostics = crate::ops::diagnostics::Diagnostics::default();
+        diagnostics.levels.attach(store.clone());
         Self {
             store,
             write_failures: completion::WriteFailures::default(),
             changed: tokio::sync::watch::channel(0).0,
             details: details::Details::default(),
-            diagnostics: crate::ops::diagnostics::Diagnostics::default(),
+            diagnostics,
             telemetry: crate::ops::telemetry::Counters::default(),
         }
     }

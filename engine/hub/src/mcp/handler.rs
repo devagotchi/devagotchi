@@ -129,6 +129,12 @@ impl ServerHandler for Hub {
             tool = tool.as_ref(),
             outcome = tracing::field::Empty,
         );
+        // The request is this account's: its trace says so, and at level 2 it is kept whole.
+        if let Some(subject) = &subject {
+            span.in_scope(|| {
+                crate::ops::observe::traces::service::note(&subject.id, subject.tenant.as_deref())
+            });
+        }
         // Whatever the call causes on the account's stream is credited to this client and
         // session (`events::service::acting`, ADR 0008).
         let acting = crate::events::model::Acting {
@@ -188,14 +194,44 @@ impl ServerHandler for Hub {
         }
         let outcome = if failed { "error" } else { "ok" };
         span.record("outcome", outcome);
+        let machine = hops
+            .iter()
+            .any(|hop| hop.name == devagotchi_contracts::HOP_LINK);
         crate::ops::observe::service::mcp_tool(
             started.elapsed().as_secs_f64(),
             &tool,
             outcome,
             known,
+            machine,
         );
-        // In the call's span, so its log line carries its trace.
+        if failed {
+            let code = match &answer {
+                Ok(rmcp::model::CallToolResponse::Complete(result)) => {
+                    devagotchi_mcp::outputs::payload(result)
+                        .and_then(|value| value["code"].as_str().map(str::to_string))
+                }
+                _ => None,
+            };
+            crate::ops::observe::errors::service::record(
+                crate::ops::observe::errors::model::ErrorRecord {
+                    at_ms: crate::machines::now_secs() * 1000,
+                    request_id: traced.request_id().to_string(),
+                    surface: "mcp",
+                    place: tool.to_string(),
+                    code: crate::ops::observe::errors::model::tool_code(code.as_deref()),
+                    domain: crate::ops::observe::model::domain(&tool).to_string(),
+                    status: 200,
+                    account: subject.as_ref().map(|subject| subject.id.clone()),
+                    tenant: subject.as_ref().and_then(|subject| subject.tenant.clone()),
+                },
+            );
+        }
+        // In the call's span, so its log line carries its trace, and the trace its hops.
         span.in_scope(|| {
+            crate::ops::observe::traces::service::hops(started, &hops);
+            if failed {
+                crate::ops::observe::traces::service::failed();
+            }
             tracing::info!(
                 target: "hub",
                 request_id = traced.request_id(),

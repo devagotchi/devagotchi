@@ -125,6 +125,8 @@ async fn hosted_as(
     // access transactions. A second test database hides broken cross-owner wiring.
     let devices = Arc::new(machines::devices::Devices::new(accounts.store().clone()));
     let audit = crate::ops::audit::test_audit().await?;
+    // The levels are kept where the accounts and their spaces' chains are, as on a real hub.
+    audit.diagnostics.levels.attach(accounts.store().clone());
     let changes = Arc::new(tokio::sync::Notify::new());
     let links = Arc::new(
         machines::link::Links::new(config.clone(), devices.clone(), audit.clone())

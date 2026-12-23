@@ -77,7 +77,8 @@ pub fn dev_stats(state: &AppState, subject: &str, now: SystemTime) -> DevStats {
     let until = state.hub.audit.diagnostics.dev_stats_until(subject, now);
     DevStats {
         on: until.is_some(),
-        until: until.map(devagotchi_contracts::utc_rfc3339),
+        by_staff: until.as_ref().is_some_and(|(_, by)| by != subject),
+        until: until.map(|(until, _)| devagotchi_contracts::utc_rfc3339(until)),
         hours: u32::try_from(DEV_STATS_FOR.as_secs() / 3600).unwrap_or(24),
         build: BUILD.into(),
         channel: channel().into(),
@@ -111,11 +112,32 @@ pub async fn ops_dev_stats_set(
         );
     };
     let now = SystemTime::now();
-    state
-        .hub
-        .audit
-        .diagnostics
-        .set_dev_stats(&subject.id, set.on, now);
+    let at = crate::machines::now_secs();
+    let seconds = set.on.then_some(DEV_STATS_FOR.as_secs());
+    let levels = &state.hub.audit.diagnostics.levels;
+    match levels
+        .set(
+            &subject.id,
+            2,
+            Some(&subject.id),
+            subject.tenant.as_deref(),
+            seconds,
+            at,
+        )
+        .await
+    {
+        Ok(_) | Err(crate::ops::observe::levels::service::Refused::NotOn) => {}
+        Err(crate::ops::observe::levels::service::Refused::TooLong(_)) => {}
+        Err(crate::ops::observe::levels::service::Refused::Store(error)) => {
+            tracing::error!(target: "hub", code = %error.code, "dev stats: {}", error.message);
+            return refuse(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "issuer_unavailable",
+                "The hub could not switch dev stats just now; try again.",
+                CALLS_PATH,
+            );
+        }
+    }
     tracing::info!(target: "hub", on = set.on, "dev stats switched");
     answer(dev_stats(&state, &subject.id, now))
 }

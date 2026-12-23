@@ -1,13 +1,17 @@
 //! The observe tests: a request's trace, metrics and logs as a collector receives them (a stand-in
-//! of one, `collector`), the export a connected provider names, and the labels' bounds.
+//! of one, `collector`), the export a connected provider names, the labels' bounds, a request's
+//! trace as the hub keeps it (`traces`), and Cloud Admin › Service's gates (`service_pages`).
 
 mod collector;
 mod envelope;
+mod service_pages;
+mod traces;
 
 use std::collections::BTreeMap;
 
 use serde_json::json;
 
+use super::export::service as export;
 use super::model::{self, Export};
 use super::service;
 use crate::config::HubConfig;
@@ -38,11 +42,17 @@ async fn a_request_s_trace_spans_metrics_and_logs_reach_a_collector() {
         sample: 1.0,
         from: "test".into(),
     };
-    let providers = service::providers(&export).unwrap();
+    let providers = export::providers(
+        &export,
+        opentelemetry_sdk::metrics::SdkMeterProvider::builder(),
+    )
+    .unwrap();
     opentelemetry::global::set_text_map_propagator(
         opentelemetry_sdk::propagation::TraceContextPropagator::new(),
     );
-    let subscriber = service::registry_with(service::layers(&config(), &providers));
+    // Level 1 on: the flag's answer, as the levels hand it to the export.
+    export::set_on(true);
+    let subscriber = service::registry_with(export::layers(&config(), &providers));
     let _default = tracing::subscriber::set_default(subscriber);
     // With a single scoped subscriber in the process, tracing asks only the thread a callsite is
     // first reached on whether it is wanted, and another test's thread (with none) says no for

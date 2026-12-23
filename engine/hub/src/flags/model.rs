@@ -168,6 +168,7 @@ pub fn registry() -> impl Iterator<Item = &'static Flag> {
         crate::tenancy::address::model::FLAGS,
         crate::tenancy::access::model::FLAGS,
         crate::dns::model::FLAGS,
+        crate::ops::observe::levels::model::FLAGS,
     ]
     .into_iter()
     .flatten()

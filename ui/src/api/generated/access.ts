@@ -15,6 +15,7 @@ export type Needs = "anyone" | "account" | "key" | Permission;
 export const FLAGS = {
   "dns.untried_adapters": "release",
   "notify.push": "release",
+  "observe.screens": "release",
   "tenancy.own_domains": "release",
   "tenancy.sign_up": "ops",
 } as const;

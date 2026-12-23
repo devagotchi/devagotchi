@@ -11,7 +11,8 @@ use crate::config::OtelConfig;
 pub const HTTP_SERVER: &str = "http.server.request.duration";
 /// Each call to a vendor's API (`server.address`, `http.response.status_code`).
 pub const HTTP_CLIENT: &str = "http.client.request.duration";
-/// Each MCP tool call (`tool`, `outcome`, `surface`).
+/// Each MCP tool call (`tool`, `outcome`, `surface`, and `via`: `hub` when the hub answered it
+/// itself, `machine` when it went to a machine).
 pub const MCP_TOOL: &str = "devagotchi.mcp.tool.duration";
 /// The MCP sessions open now (`client`).
 pub const MCP_SESSIONS: &str = "devagotchi.mcp.sessions";
@@ -27,10 +28,42 @@ pub const PROCESS_CPU: &str = "process.cpu.time";
 pub const PROCESS_FILES: &str = "process.unix.file_descriptor.count";
 pub const PROCESS_THREADS: &str = "process.thread.count";
 pub const RUNTIME_TASKS: &str = "devagotchi.runtime.tasks";
+/// The store's (`devagotchi_store::metrics`): each query's time, the wait for a connection, the
+/// pool's connections and the transactions run again.
+pub const DB_QUERY: &str = "db.client.operation.duration";
+pub const DB_WAIT: &str = "db.client.connection.wait_time";
+pub const DB_POOL: &str = "db.client.connection.count";
+pub const DB_RETRIES: &str = "devagotchi.store.retries";
+/// The levels Health reads at their latest minute (the CPU's time beside them, a counter).
+pub const LEVELS: [&str; 6] = [
+    PROCESS_MEMORY,
+    PROCESS_CPU,
+    PROCESS_FILES,
+    PROCESS_THREADS,
+    RUNTIME_TASKS,
+    DB_POOL,
+];
+/// Every metric Health reads.
+pub const HEALTH: [&str; 12] = [
+    HTTP_SERVER,
+    HTTP_CLIENT,
+    MCP_TOOL,
+    DB_QUERY,
+    DB_WAIT,
+    DB_POOL,
+    DB_RETRIES,
+    PROCESS_MEMORY,
+    PROCESS_CPU,
+    PROCESS_FILES,
+    PROCESS_THREADS,
+    RUNTIME_TASKS,
+];
 
-/// Buckets of the duration histograms, in seconds: a millisecond to a minute.
-pub const SECONDS: [f64; 14] = [
-    0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0,
+/// Buckets of the duration histograms, in seconds: a millisecond to a minute, with the
+/// objectives' thresholds (300 ms, 500 ms, 1 s) among them, so a share under one is counted, never
+/// guessed.
+pub const SECONDS: [f64; 15] = [
+    0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.3, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0, 60.0,
 ];
 
 /// What a label value outside its vocabulary is counted as.

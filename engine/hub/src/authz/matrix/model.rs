@@ -56,6 +56,7 @@ impl Row {
 
 const PUSH: &str = crate::notify::model::PUSH.key;
 const OWN_DOMAINS: &str = crate::tenancy::address::model::OWN_DOMAINS.key;
+const SERVICE_PAGES: &str = crate::ops::observe::levels::model::SCREENS.key;
 
 /// Every typed endpoint (`crate::api::endpoints()`), by domain, and who may call it.
 pub const TABLE: &[Row] = &[
@@ -108,6 +109,16 @@ pub const TABLE: &[Row] = &[
     row("ops_installs_get", Staff(ServiceRead)),
     // A new random install id for the daily report: who runs the hub's settings.
     row("ops_telemetry_install_reset", Staff(SettingsManage)),
+    // Cloud Admin › Service: the service's health and errors, one request's trace (a customer's
+    // only for whoever may open their requests, past the gate), the diagnostic levels; level 2 for
+    // a customer by Support, level 3 by whoever runs the service. Unfinished on the hosted service.
+    row("observe_health_get", Staff(ServiceRead)).flag(SERVICE_PAGES),
+    row("observe_errors_get", Staff(ServiceRead)).flag(SERVICE_PAGES),
+    row("observe_request_get", Staff(ServiceRead)).flag(SERVICE_PAGES),
+    row("observe_levels_get", Staff(ServiceRead)).flag(SERVICE_PAGES),
+    row("observe_advanced_set", Staff(SupportAccess)).flag(SERVICE_PAGES),
+    row("observe_debug_set", Staff(ServiceManage)).flag(SERVICE_PAGES),
+    // A person's own level 2 (`/ops/calls`' switch).
     row("ops_dev_stats_get", Account),
     row("ops_dev_stats_set", Account),
     row("ops_diagnostics_export", Account),

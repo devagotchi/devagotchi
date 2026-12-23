@@ -250,14 +250,18 @@ pub struct CallDetail {
 /// The calls page (`ui/src/routes/(app)/ops/calls/`): build, dev stats and the export.
 pub const CALLS_PATH: &str = "/ops/calls";
 
-/// `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on and until when,
-/// and the build and channel this hub runs (the About lines, D3 and D4).
+/// `GET` and `POST /api/v1/ops/dev-stats`: whether the person has dev stats on (their diagnostic
+/// level 2) and until when, and the build and channel this hub runs (the About lines, D3 and D4).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct DevStats {
     pub on: bool,
     /// When it turns itself off, RFC 3339 UTC; `null` while off.
     pub until: Option<String>,
+    /// Whether someone who helps run the hub turned it on for them (support, for a time), rather
+    /// than they themselves.
+    #[serde(default)]
+    pub by_staff: bool,
     /// How long one switch-on lasts, in hours.
     pub hours: u32,
     /// The hub's build (`main-<sha7>`, a release's version, `dev`) and its channel (`release`,

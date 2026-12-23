@@ -49,7 +49,6 @@ engine/hub/src/ops/diagnostics/http.rs
 engine/hub/src/ops/diagnostics/mod.rs
 engine/hub/src/ops/mod.rs
 engine/hub/src/ops/model.rs
-engine/hub/src/ops/observe/mod.rs
 engine/hub/src/tenancy/access/model.rs
 engine/hub/src/tenancy/address/http.rs
 engine/hub/src/tenancy/console/http.rs

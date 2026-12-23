@@ -23,6 +23,7 @@ pub fn domains() -> Vec<(&'static str, &'static [Endpoint])> {
         ("client_catalog", crate::client_catalog::http::ENDPOINTS),
         ("identity", crate::identity::http::ENDPOINTS),
         ("ops", crate::ops::http::ENDPOINTS),
+        ("observe", crate::ops::observe::http::ENDPOINTS),
         ("machines", crate::machines::http::ENDPOINTS),
         ("connections", crate::connections::http::ENDPOINTS),
         ("providers", crate::providers::http::ENDPOINTS),
@@ -68,6 +69,11 @@ pub mod models {
     /// Activity's types, which ops' typed API serves (`ops::analytics::display`).
     pub use crate::ops::analytics::display::model as insights;
     pub use crate::ops::model as ops;
+    /// Cloud Admin › Service's types, which `ops::observe`'s sub-domains serve.
+    pub use crate::ops::observe::errors::model as observe_errors;
+    pub use crate::ops::observe::levels::model as observe_levels;
+    pub use crate::ops::observe::measure::model as observe_measure;
+    pub use crate::ops::observe::traces::model as observe_traces;
     /// Installs' types, which ops' typed API serves (`ops::telemetry::installs`).
     pub use crate::ops::telemetry::installs::model as installs;
     /// The daily report's types, the install's id among them (`ops::telemetry`).

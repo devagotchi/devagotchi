@@ -47,7 +47,7 @@ pub(crate) async fn run(
     // Its one logging setup (`ops::observe`): the JSON-lines file a day in `<state>/logs` that a
     // diagnostics bundle reads (dev build and diagnostics, D2 and D5), standard error (plain on a
     // terminal, JSON lines otherwise), and OpenTelemetry's export when one is set.
-    let observing = ops::observe::service::begin(&config, &state_dir, &board_store).await;
+    let mut observing = ops::observe::service::begin(&config, &state_dir, &board_store).await;
     let logs = observing.logs.clone();
     let observe_store = board_store.clone();
     let devices = Arc::new(Devices::new(board_store.clone()));
@@ -402,10 +402,8 @@ pub(crate) async fn run(
             }
         });
     }
-    // What the meter reads as a level each time it collects (`ops::observe::gauges`).
-    if let Some(meter) = observing.meter() {
-        ops::observe::gauges::service::watch(&meter, &state.hub, &observe_store);
-    }
+    // The levels, the gauges and the tasks that keep measurements, errors and traces (`ops::observe`).
+    ops::observe::service::running(&mut observing, &state.hub, &observe_store).await;
     tracing::info!(target: "hub", announce = true, "{}", ops::telemetry::start_line(&config));
     if let Some(owner) = config.owner_id() {
         tracing::info!(target: "hub", announce = true, "devagotchi hub owner: {owner} reaches every broker");

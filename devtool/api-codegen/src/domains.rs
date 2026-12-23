@@ -94,6 +94,22 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<devagotchi_hub::api::models::installs::InstallsAnswer>()
                 .register::<devagotchi_hub::api::models::telemetry::InstallId>())
         }
+        "observe" => {
+            use devagotchi_hub::api::models::{
+                observe_errors, observe_levels, observe_measure, observe_traces,
+            };
+            Ok(Registry::default()
+                .register::<observe_measure::HealthQuery>()
+                .register::<observe_measure::HealthAnswer>()
+                .register::<observe_errors::ErrorsQuery>()
+                .register::<observe_errors::ErrorsAnswer>()
+                .register::<observe_traces::RequestQuery>()
+                .register::<observe_traces::RequestAnswer>()
+                .register::<observe_levels::LevelsAnswer>()
+                .register::<observe_levels::AdvancedSet>()
+                .register::<observe_levels::DebugSet>()
+                .register::<observe_levels::LevelChanged>())
+        }
         "machines" => {
             use devagotchi_hub::api::models::machines;
             Ok(Registry::default()
