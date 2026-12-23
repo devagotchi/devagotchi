@@ -38,6 +38,14 @@
       "Note the number to send from, or the ID of the messaging profile whose number pool sends."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://portal.telnyx.com/#/app/api-keys",
+      "label": "API Keys in Mission Control: create a key",
+      "docs": "https://developers.telnyx.com/docs/development/api-fundamentals/first-api-request.md",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.telnyx.com/v2",

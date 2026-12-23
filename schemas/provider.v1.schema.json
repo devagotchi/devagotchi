@@ -444,6 +444,42 @@
         }
       ]
     },
+    "Link": {
+      "additionalProperties": false,
+      "description": "A page of the vendor's that the operator opens, keyed in [`Provider::links`] by what it is\nfor: `create` (where the credential is made, pre-filled where the vendor documents how),\n`read` (for an entry with no vendor of its own: what to set up on the operator's own service),\nor a purpose of the entry's own (`registry-token`, `webhook`). The setup plan names one as\n`catalog:<kind>/<id>#<link-id>` (`deploy/setup.json`), never by its URL.",
+      "properties": {
+        "docs": {
+          "description": "The vendor's page that documents this URL, or the steps that reach it (then `label` gives\nthem, and the entry's `verification.gaps` says so), and each query parameter in `params`.",
+          "type": "string"
+        },
+        "label": {
+          "description": "What the operator does there, in one line.",
+          "type": "string"
+        },
+        "params": {
+          "description": "Every query parameter `url` sets, each as `docs` documents it; none is invented.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "read": {
+          "description": "The day `docs` was read, `YYYY-MM-DD`.",
+          "type": "string"
+        },
+        "url": {
+          "description": "`https://`, on a host the entry names already (its website, its credentials page or its\ndocumentation). `{domain}`, the service's domain, is the one placeholder it may hold.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "label",
+        "docs",
+        "read"
+      ],
+      "type": "object"
+    },
     "Proof": {
       "description": "How far an entry has been proven.",
       "oneOf": [
@@ -539,6 +575,13 @@
     "kind": {
       "$ref": "#/$defs/Kind",
       "description": "The folder it lives in."
+    },
+    "links": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Link"
+      },
+      "description": "The vendor's pages the operator opens, by link id ([`Link`]).",
+      "type": "object"
     },
     "name": {
       "type": "string"

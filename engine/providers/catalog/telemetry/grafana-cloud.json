@@ -37,6 +37,14 @@
       "Generate a token there (or make an access policy token with metrics:write, logs:write and traces:write) and copy it."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://grafana.com/auth/sign-in/",
+      "label": "Your stack › OpenTelemetry tile › Configure: its endpoint and a token",
+      "docs": "https://grafana.com/docs/grafana-cloud/send-data/otlp/send-data-otlp/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "otlp",
     "endpoint": "https://{otlp_host}/otlp",

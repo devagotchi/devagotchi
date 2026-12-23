@@ -26,6 +26,14 @@
       "Select Create Token and copy it: GoDaddy shows it once."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://developer.godaddy.com/personal-access-token",
+      "label": "Create a personal access token with the domains scope",
+      "docs": "https://developer.godaddy.com/getstarted",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.godaddy.com/v3/domains",

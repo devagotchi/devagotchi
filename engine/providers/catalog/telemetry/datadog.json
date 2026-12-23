@@ -29,6 +29,14 @@
       "Name the key, choose Create API key, and copy it."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://app.datadoghq.com/organization-settings/api-keys",
+      "label": "Organization settings › API keys (on your Datadog site)",
+      "docs": "https://docs.datadoghq.com/account_management/api-app-keys/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "otlp",
     "endpoint": "https://otlp.{site}",
@@ -54,6 +62,6 @@
       "https://docs.datadoghq.com/account_management/api-app-keys/",
       "https://github.com/DataDog/documentation/blob/master/shared/regions.yaml"
     ],
-    "gaps": "The rendered pages fill the endpoint by a site selector; the per-site hosts (otlp.<site>/v1/traces, /v1/metrics, /v1/logs for every site listed) were read from Datadog's own documentation source, shared/regions.yaml. The pages do not say whether the direct intake is generally available or in preview. Trace metrics are not computed unless trace exports also carry compute_stats=true in their headers, which this entry does not send. Datadog's limits are 5.1 MiB uncompressed per metrics or logs request and 15 MiB per traces request (413 above). The pages do not say who may create an API key or whether its value stays viewable."
+    "gaps": "The rendered pages fill the endpoint by a site selector; the per-site hosts (otlp.<site>/v1/traces, /v1/metrics, /v1/logs for every site listed) were read from Datadog's own documentation source, shared/regions.yaml. The pages do not say whether the direct intake is generally available or in preview. Trace metrics are not computed unless trace exports also carry compute_stats=true in their headers, which this entry does not send. Datadog's limits are 5.1 MiB uncompressed per metrics or logs request and 15 MiB per traces request (413 above). The pages do not say who may create an API key or whether its value stays viewable. The create link is on Datadog's US1 site, as its docs give it; an account on another site opens the same page on that site's host."
   }
 }

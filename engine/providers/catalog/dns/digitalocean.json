@@ -26,6 +26,14 @@
       "Click Generate Token and copy it: the secret is only shown once."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://cloud.digitalocean.com",
+      "label": "Account › API › Tokens › Generate New Token, with the domain scopes",
+      "docs": "https://docs.digitalocean.com/reference/api/create-personal-access-token/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.digitalocean.com",

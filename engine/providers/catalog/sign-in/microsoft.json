@@ -31,6 +31,14 @@
       "Copy the secret's Value at once: Microsoft never displays it again after you leave the page."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://entra.microsoft.com",
+      "label": "Entra ID › App registrations › New registration",
+      "docs": "https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "oidc",
     "issuer": "https://login.microsoftonline.com/common/v2.0",

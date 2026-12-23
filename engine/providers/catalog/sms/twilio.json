@@ -45,6 +45,17 @@
       "Copy the SMS-capable Twilio number to send from, or the SID of a Messaging Service that holds your senders."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://1console.twilio.com/go?to=/account/__account__/settings/us1/api-keys/list",
+      "label": "Account settings › API keys & auth tokens: the Account SID and Auth Token",
+      "docs": "https://www.twilio.com/docs/iam/api-keys/keys-in-console",
+      "read": "2026-12-23",
+      "params": [
+        "to"
+      ]
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.twilio.com",

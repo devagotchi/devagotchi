@@ -28,6 +28,14 @@
       "Note the region in the Ingestion URL (ingest.<region>.signoz.cloud) and copy the Ingestion Key."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://signoz.io/docs/ingestion/signoz-cloud/keys/",
+      "label": "In SigNoz Cloud: Settings › Ingestion › New Ingestion Key",
+      "docs": "https://signoz.io/docs/ingestion/signoz-cloud/keys/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "otlp",
     "endpoint": "https://ingest.{region}.signoz.cloud:443",
@@ -50,6 +58,6 @@
       "https://signoz.io/docs/migration/migrate-from-opentelemetry/cloud/",
       "https://signoz.io/docs/gcp-monitoring/compute-engine/tracing/"
     ],
-    "gaps": "The region table (US, IN, EU) was read on a SigNoz guide page; the overview page's own table did not render. SigNoz names the settings page both Settings > Ingestion and Settings > Ingestion Settings. Pricing was not read."
+    "gaps": "The region table (US, IN, EU) was read on a SigNoz guide page; the overview page's own table did not render. SigNoz names the settings page both Settings > Ingestion and Settings > Ingestion Settings. Pricing was not read. SigNoz Cloud's settings are on each tenant's own host, which its docs do not give: the create link is the steps."
   }
 }

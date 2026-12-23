@@ -32,6 +32,14 @@
       "Copy both the public prefix and the secret: the secret is never shown again."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://developer.hosting.ionos.com/keys",
+      "label": "The API Keys portal: Create New Key (after signing up for API access)",
+      "docs": "https://developer.hosting.ionos.com/docs/getstarted",
+      "read": "2026-12-21"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.hosting.ionos.com/dns",

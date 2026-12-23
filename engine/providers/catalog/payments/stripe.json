@@ -27,6 +27,20 @@
       "Optionally attach an access policy that allows only the hub's addresses."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://dashboard.stripe.com/apikeys",
+      "label": "API keys › Create secret key, with only the permissions the hub needs",
+      "docs": "https://docs.stripe.com/keys",
+      "read": "2026-12-23"
+    },
+    "webhook": {
+      "url": "https://dashboard.stripe.com/webhooks",
+      "label": "Webhooks › Create an event destination › Webhook endpoint",
+      "docs": "https://docs.stripe.com/webhooks",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.stripe.com",

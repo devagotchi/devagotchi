@@ -8,5 +8,6 @@ the public site and the CLI read this crate, so a provider is added in one file
 (`.ai/ops/plans/platform-foundations.md`, D1).
 
 Add a provider: write its file from the vendor's own pages (with the pages and the date in
-`verification`, and what they do not confirm in `gaps`), add its line to `src/catalog.rs`, and run
+`verification`, and what they do not confirm in `gaps`; the pages the operator opens in `links`,
+each with the page that documents it), add its line to `src/catalog.rs`, and run
 `cargo test -p devagotchi-providers`.

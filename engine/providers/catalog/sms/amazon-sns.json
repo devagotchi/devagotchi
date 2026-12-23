@@ -44,6 +44,14 @@
       "In the Amazon SNS console, under Origination numbers, note the number to send from."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://console.aws.amazon.com/iam",
+      "label": "IAM: a user allowed to publish SMS › Security credentials › Create access key",
+      "docs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-key-self-managed.html",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://sns.{region}.amazonaws.com",

@@ -30,6 +30,14 @@
       "Copy the Key Secret before choosing Done: Honeycomb returns it only on creation."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://docs.honeycomb.io/configure/environments/manage-api-keys",
+      "label": "In Honeycomb: Manage Environments › API Keys › Ingest › Create Ingest API Key",
+      "docs": "https://docs.honeycomb.io/configure/environments/manage-api-keys",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "otlp",
     "endpoint": "https://{api_host}",
@@ -50,6 +58,6 @@
       "https://docs.honeycomb.io/send-data/opentelemetry/",
       "https://docs.honeycomb.io/configure/environments/manage-api-keys"
     ],
-    "gaps": "Honeycomb Classic also needs an x-honeycomb-dataset header, which this entry does not send. The pages read do not say how metrics are routed to a dataset. Pricing was not read."
+    "gaps": "Honeycomb Classic also needs an x-honeycomb-dataset header, which this entry does not send. The pages read do not say how metrics are routed to a dataset. Pricing was not read. Honeycomb's docs give the steps to the API Keys view, not its address: the create link is those steps."
   }
 }

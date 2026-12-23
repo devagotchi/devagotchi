@@ -38,6 +38,14 @@
       "Give the hub your account username as the API username."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://ap.www.namecheap.com/settings/tools/apiaccess/",
+      "label": "Namecheap API Access: turn it on, whitelist the server's IP, copy the key",
+      "docs": "https://www.namecheap.com/support/api/intro/",
+      "read": "2026-12-21"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.namecheap.com",

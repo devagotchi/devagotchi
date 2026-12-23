@@ -43,6 +43,14 @@
       "Copy the Key ID shown below the key's name, and the Team ID from Membership details."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://developer.apple.com/account/resources",
+      "label": "Identifiers › + › Services ID › Sign in with Apple › Configure",
+      "docs": "https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "oidc",
     "issuer": "https://appleid.apple.com",

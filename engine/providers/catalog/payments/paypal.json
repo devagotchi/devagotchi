@@ -30,6 +30,14 @@
       "Copy the app's client ID and client secret."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://developer.paypal.com/dashboard/",
+      "label": "Apps & Credentials › Create App: its client ID and secret",
+      "docs": "https://developer.paypal.com/api/rest/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api-m.paypal.com",

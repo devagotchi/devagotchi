@@ -15,10 +15,12 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 mod catalog;
+mod links;
 mod model;
 #[cfg(test)]
 mod tests;
 
+pub use links::*;
 pub use model::*;
 
 /// The schema's identifier, carried by every catalog file.

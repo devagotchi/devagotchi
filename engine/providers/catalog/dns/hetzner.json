@@ -26,6 +26,14 @@
       "Copy the token: it cannot be viewed again once the window is closed."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://console.hetzner.com",
+      "label": "Open your project › Security › API tokens › Generate API token",
+      "docs": "https://docs.hetzner.com/dns-console/dns/general/api-access-token/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.hetzner.cloud/v1",

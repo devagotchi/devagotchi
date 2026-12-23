@@ -31,6 +31,14 @@
       "Choose Create, then copy the client ID and client secret from the top of the client's page."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://console.developers.google.com/auth/clients",
+      "label": "Clients › Create Client › Web application",
+      "docs": "https://developers.google.com/identity/protocols/oauth2/web-server",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "oidc",
     "issuer": "https://accounts.google.com",

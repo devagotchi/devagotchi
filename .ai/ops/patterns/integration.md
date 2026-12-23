@@ -39,6 +39,14 @@ its eight adapters are `engine/hub/src/dns/zone/`; the act and its steps are
    access per domain). What the docs did not confirm, and what the adapter does about it, goes
    in `verification.gaps`. Every fact carries its page and the date it was read
    (`verification.docs`, `verification.on`); none is filled in from memory.
+   `links` are the vendor's pages the operator opens, by link id (`create`, where the credential
+   is made; `read`, for an entry with no vendor of its own; or one of its own, GitHub's
+   `registry-token`), each with `docs` (the page that documents its URL, or the steps that reach
+   it), `read` (the day) and `params` (every query parameter the URL sets, as `docs` gives it: a
+   pre-filled form only where the vendor documents one, Cloudflare's token template URL). The
+   setup plan names a link by reference (`catalog:<kind>/<id>#<link-id>`, `deploy/setup.json`),
+   never by its URL; `link_problems` refuses one off the entry's hosts or setting a parameter it
+   does not name (POA&M 247).
 2. **One trait per kind, opened with the entry and its credentials alone.** DNS's is
    `dns::zone::Adapter` (find, records, create, overwrite, delete). `zone::open(entry,
    credentials, base)` picks the adapter from the table `ADAPTERS` by the entry's id; nothing in
@@ -101,7 +109,8 @@ its eight adapters are `engine/hub/src/dns/zone/`; the act and its steps are
    pages and the date. Do not call the vendor's API.
 2. Write or correct its entry: `credentials`, `get_credentials`, `connect` (`base`, `auth`,
    `check` with `expect` if it answers 200 to a refusal), `requirements` (what an account needs),
-   `verification` (`docs`, `on`, `gaps`). Run `cargo test -p devagotchi-providers`.
+   `verification` (`docs`, `on`, `gaps`), and `links` (`create` at least, each from the page
+   that documents it). Run `cargo test -p devagotchi-providers`.
 3. Write its stand-in in `<kind>/tests/stand_in/<vendor>.rs` from those pages, with its `Kit`
    (credentials, the one it checks, its refusal words, its next step, its failure words), and
    add it to `VENDORS`.

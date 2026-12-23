@@ -32,6 +32,14 @@
       "Copy the access key ID and the secret access key: this is the only time the secret can be seen."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://console.aws.amazon.com/iam",
+      "label": "IAM: a user limited to this zone's records › Security credentials › Create access key",
+      "docs": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-key-self-managed.html",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://route53.amazonaws.com",

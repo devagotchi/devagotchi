@@ -2,6 +2,8 @@
 //! reaches it, and how far each fact has been proven. The JSON Schema every catalog file follows
 //! is generated from these (`schemas/provider.v1.schema.json`).
 
+use std::collections::BTreeMap;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -93,6 +95,30 @@ pub struct Guide {
     pub url: String,
     /// What to do there, in order.
     pub steps: Vec<String>,
+}
+
+/// A page of the vendor's that the operator opens, keyed in [`Provider::links`] by what it is
+/// for: `create` (where the credential is made, pre-filled where the vendor documents how),
+/// `read` (for an entry with no vendor of its own: what to set up on the operator's own service),
+/// or a purpose of the entry's own (`registry-token`, `webhook`). The setup plan names one as
+/// `catalog:<kind>/<id>#<link-id>` (`deploy/setup.json`), never by its URL.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct Link {
+    /// `https://`, on a host the entry names already (its website, its credentials page or its
+    /// documentation). `{domain}`, the service's domain, is the one placeholder it may hold.
+    pub url: String,
+    /// What the operator does there, in one line.
+    pub label: String,
+    /// The vendor's page that documents this URL, or the steps that reach it (then `label` gives
+    /// them, and the entry's `verification.gaps` says so), and each query parameter in `params`.
+    pub docs: String,
+    /// The day `docs` was read, `YYYY-MM-DD`.
+    pub read: String,
+    /// Every query parameter `url` sets, each as `docs` documents it; none is invented.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub params: Vec<String>,
 }
 
 /// A header (or query parameter) whose value is a template of the entry's credentials:
@@ -250,6 +276,9 @@ pub struct Provider {
     pub requirements: Option<String>,
     pub credentials: Vec<Credential>,
     pub get_credentials: Guide,
+    /// The vendor's pages the operator opens, by link id ([`Link`]).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub links: BTreeMap<String, Link>,
     pub connect: Connect,
     /// For DNS: nameserver host patterns that say a domain's DNS is answered here
     /// (`*.ns.cloudflare.com`), so the panel names the provider from a lookup.

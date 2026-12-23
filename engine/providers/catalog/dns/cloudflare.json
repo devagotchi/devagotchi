@@ -26,6 +26,26 @@
       "Create the token and copy it: Cloudflare shows it once."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=DNS%20for%20{domain}",
+      "label": "Create Token with DNS Edit and Zone Read filled in: set Zone Resources to this domain only",
+      "docs": "https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/",
+      "read": "2026-12-23",
+      "params": [
+        "permissionGroupKeys",
+        "accountId",
+        "zoneId",
+        "name"
+      ]
+    },
+    "manage": {
+      "url": "https://dash.cloudflare.com/profile/api-tokens",
+      "label": "Your API tokens: roll or delete it here",
+      "docs": "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/",
+      "read": "2026-12-21"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.cloudflare.com/client/v4",
@@ -52,6 +72,6 @@
       "https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/list/",
       "https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/create/"
     ],
-    "gaps": "An account-owned token is verified at /accounts/{account_id}/tokens/verify instead; this entry checks a user token."
+    "gaps": "An account-owned token is verified at /accounts/{account_id}/tokens/verify instead; this entry checks a user token. The create link's permission keys are the short keys of Cloudflare's table (dns, zone); a user token drops a key that matches no group, silently, so the operator checks both permissions are on the form. No parameter selects one zone: zoneId=all is the only documented value, and the operator narrows Zone Resources to the domain."
   }
 }

@@ -31,6 +31,23 @@
       "Choose Register application, copy the Client ID, then generate a client secret on the same page and copy it."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://github.com/settings/developers",
+      "label": "Developer settings › OAuth apps › New OAuth App",
+      "docs": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "read": "2026-12-23"
+    },
+    "registry-token": {
+      "url": "https://github.com/settings/tokens/new?scopes=read:packages",
+      "label": "New token (classic) with read:packages ticked: add a note and an expiry, then Generate",
+      "docs": "https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry",
+      "read": "2026-12-23",
+      "params": [
+        "scopes"
+      ]
+    }
+  },
   "connect": {
     "via": "oauth2",
     "authorize_url": "https://github.com/login/oauth/authorize",
@@ -51,6 +68,6 @@
       "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/best-practices-for-creating-an-oauth-app",
       "https://docs.github.com/en/rest/users/emails"
     ],
-    "gaps": "GitHub OAuth apps are not OpenID Connect: there is no ID token. The token URL answers form-encoded unless the request sends Accept: application/json. The pages read do not say whether GET /user returns a private email; the verified, primary address comes from GET https://api.github.com/user/emails, which needs user:email. GitHub's guidance is to key the account on the user's numeric id, never the login or email. PKCE is supported with S256 only. The pages read do not describe the button that generates the client secret, and give no direct settings URL."
+    "gaps": "GitHub OAuth apps are not OpenID Connect: there is no ID token. The token URL answers form-encoded unless the request sends Accept: application/json. The pages read do not say whether GET /user returns a private email; the verified, primary address comes from GET https://api.github.com/user/emails, which needs user:email. GitHub's guidance is to key the account on the user's numeric id, never the login or email. PKCE is supported with S256 only. The pages read do not describe the button that generates the client secret, and give no direct settings URL. The create link is the page GitHub's steps reach (Settings, Developer settings); the docs give the steps, not the address."
   }
 }

@@ -32,6 +32,14 @@
       "Turn on API access for that domain: Domain Management, the domain's Details."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://porkbun.com/account/api",
+      "label": "API Access: create a key, then turn on API Access for this domain",
+      "docs": "https://kb.porkbun.com/article/190-getting-started-with-the-porkbun-api",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.porkbun.com/api/json/v3",

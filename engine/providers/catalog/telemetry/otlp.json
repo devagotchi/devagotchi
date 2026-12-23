@@ -22,6 +22,14 @@
       "Enter its address here; the collector needs no credential from the hub."
     ]
   },
+  "links": {
+    "read": {
+      "url": "https://opentelemetry.io/docs/specs/otel/protocol/exporter/",
+      "label": "Your own collector's OTLP over HTTP endpoint: what the hub sends to",
+      "docs": "https://opentelemetry.io/docs/specs/otel/protocol/exporter/",
+      "read": "2026-12-17"
+    }
+  },
   "connect": {
     "via": "otlp",
     "endpoint": "https://{collector}"

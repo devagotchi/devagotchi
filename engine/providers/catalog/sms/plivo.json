@@ -42,6 +42,14 @@
       "Note the Plivo number to send from, or the UUID of a Powerpack that holds your senders."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://cx.plivo.com/home",
+      "label": "Plivo's console › API Keys: the Auth ID and Auth Token",
+      "docs": "https://www.plivo.com/docs/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://api.plivo.com/v1",
@@ -65,6 +73,6 @@
       "https://www.plivo.com/docs/faq/account/plans",
       "https://docs.plivo.com/docs/faq/messaging/us-messaging"
     ],
-    "gaps": "Trial-account limits appear only on Plivo's legacy support pages and are not recorded. SMS prices are not published for the Professional plan, since SMS is Enterprise-only. Whether unregistered 10DLC or unverified toll-free traffic is blocked was not stated on the current pages. The console path to API Keys comes from Plivo's troubleshooting table."
+    "gaps": "Trial-account limits appear only on Plivo's legacy support pages and are not recorded. SMS prices are not published for the Professional plan, since SMS is Enterprise-only. Whether unregistered 10DLC or unverified toll-free traffic is blocked was not stated on the current pages. The console path to API Keys comes from Plivo's troubleshooting table. Plivo's docs name its console; where the Auth ID and Auth Token sit in it is this entry's steps."
   }
 }

@@ -31,6 +31,14 @@
       "Copy the Application ID, and copy the Secret at once: GitLab shows it only right after the application is created."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://docs.gitlab.com/integration/oauth_provider/",
+      "label": "On GitLab: avatar › Edit profile › Access › Applications › Add new application",
+      "docs": "https://docs.gitlab.com/integration/oauth_provider/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "oidc",
     "issuer": "https://gitlab.com",
@@ -48,6 +56,6 @@
       "https://docs.gitlab.com/integration/oauth_provider/",
       "https://gitlab.com/.well-known/openid-configuration"
     ],
-    "gaps": "GitLab includes email and email_verified only when the application has the email scope and the user has a public email address. The pages read do not mention a Confidential setting on the application, nor a direct URL to the Applications page."
+    "gaps": "GitLab includes email and email_verified only when the application has the email scope and the user has a public email address. The pages read do not mention a Confidential setting on the application, nor a direct URL to the Applications page. GitLab's docs give the steps to a user's Applications, not its address, and a self-managed GitLab has its own host: the create link is those steps."
   }
 }

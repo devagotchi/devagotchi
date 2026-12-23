@@ -34,6 +34,14 @@
       "Copy the public key and the project ID, and the organization ID from the o<orgId> ingest host."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://sentry.io/orgredirect/organizations/:orgslug/settings/projects/:projectId/keys/",
+      "label": "Your project's Client Keys (DSN)",
+      "docs": "https://docs.sentry.io/concepts/key-terms/dsn-explainer/",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "otlp",
     "endpoint": "https://o{org_id}.ingest.sentry.io/api/{project_id}/integration/otlp",
@@ -57,6 +65,6 @@
       "https://docs.sentry.io/concepts/otlp/direct/logs/",
       "https://docs.sentry.io/concepts/key-terms/dsn-explainer/"
     ],
-    "gaps": "Sentry documents per-signal URLs (.../integration/otlp/v1/traces and .../v1/logs); the base endpoint here is those without /v1/<signal>. The pages read show only the host o<orgId>.ingest.sentry.io; whether organizations in another data region use another host was not confirmed, so compare with the host in the project's DSN. The pages read do not list the accepted encodings (their examples use the OTLP HTTP exporters) nor say exactly where the organization ID appears on the Client Keys page. Span events are dropped; span links and array attributes are shown but not searchable."
+    "gaps": "Sentry documents per-signal URLs (.../integration/otlp/v1/traces and .../v1/logs); the base endpoint here is those without /v1/<signal>. The pages read show only the host o<orgId>.ingest.sentry.io; whether organizations in another data region use another host was not confirmed, so compare with the host in the project's DSN. The pages read do not list the accepted encodings (their examples use the OTLP HTTP exporters) nor say exactly where the organization ID appears on the Client Keys page. Span events are dropped; span links and array attributes are shown but not searchable. The create link holds Sentry's own :orgslug and :projectId, as its docs give it; the operator picks the project there."
   }
 }

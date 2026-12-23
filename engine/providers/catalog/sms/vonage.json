@@ -36,6 +36,14 @@
       "Note the Vonage number messages will be sent from."
     ]
   },
+  "links": {
+    "create": {
+      "url": "https://dashboard.nexmo.com/settings",
+      "label": "Dashboard settings: the API key and secret",
+      "docs": "https://developer.vonage.com/en/account/secret-management",
+      "read": "2026-12-23"
+    }
+  },
   "connect": {
     "via": "api",
     "base": "https://rest.nexmo.com",
