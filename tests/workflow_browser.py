@@ -39,6 +39,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -96,7 +97,10 @@ def downloads(work: Path, binary: str) -> Path:
     """The build the hub hands out: this binary for this machine, and the installer."""
     dist = work / "dist"
     dist.mkdir()
-    target = subprocess.run(["bash", str(ROOT / "deploy/linux/install-devagotchi.sh"), "--print-target"],
+    # The bash PATH names (on Windows, Git Bash: a bare "bash" there starts WSL's), given the
+    # installer with forward slashes, which it reads as a path (it drops backslashes).
+    installer = (ROOT / "deploy/linux/install-devagotchi.sh").as_posix()
+    target = subprocess.run([shutil.which("bash") or "bash", installer, "--print-target"],
                             capture_output=True, text=True, check=True).stdout.strip()
     packed = io.BytesIO()
     with tarfile.open(fileobj=packed, mode="w:xz", preset=0) as archive:
