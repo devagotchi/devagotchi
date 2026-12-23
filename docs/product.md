@@ -9,8 +9,9 @@ dates; devagotchi.com as the base camp; the editions; and every feature, by cate
 status from evidence, the decision it follows and the [POA&M](../.ai/poam.md) row that delivers it.
 Every other document agrees with it; where one says something different, this page holds and the
 other is fixed. The statuses were read on 2026-12-23 from the code, the tests and CI at `main`
-(f7f77d75 to 129d990d) and from the independent audit of that day ("audit V1" to "audit V14": what
-the audit ran itself, on its own machine or with read-only requests to devagotchi.com). A status is
+(f7f77d75 to 129d990d) and from [the independent audit of that day](../.ai/product/research/2026-12-23-independent-audit.md)
+("audit V1" to "audit V14": what the audit ran itself, on its own machine or with read-only
+requests to devagotchi.com). A status is
 never a plan's own claim. Nothing here is claimed as seen by the operator on devagotchi.com unless
 it says so.
 

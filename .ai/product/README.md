@@ -44,6 +44,7 @@ Recorded in other categories, and governing this one too:
 
 - [The bar: what a commercial SaaS is held to, and where Devagotchi stands](research/2026-12-19-commercial-bar.md): research, active, updated 2026-12-19
 - [Plans recovered, 2026-12-22: every plan the operator stated, and where each lives now](research/2026-12-22-plans-recovered.md): research, active, updated 2026-12-22
+- [The independent audit of 2026-12-23: 14 claims, each with its verdict and evidence](research/2026-12-23-independent-audit.md): research, active, updated 2026-12-23
 
 ## Archive
 

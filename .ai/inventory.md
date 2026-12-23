@@ -494,7 +494,7 @@ are those still to carry in.
 
 ## The code organisation's starting point (the audit, 2026-12-23)
 
-Measured on f7f77d75 by the independent audit; the start from which POA&M 111, 112 and 113 (and
+Measured on f7f77d75 by the independent audit (`.ai/product/research/2026-12-23-independent-audit.md`); the start from which POA&M 111, 112 and 113 (and
 133 to 140) are measured.
 
 | Measure (ADR) | On 2026-12-23 |
