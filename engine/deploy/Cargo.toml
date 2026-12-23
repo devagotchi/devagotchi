@@ -1,0 +1,41 @@
+[package]
+name = "devagotchi-deploy"
+description = "A server's deployment, run step by step from the runbook's data (deploy/setup.json) and shown live: the plan, the run and its record, what is scrubbed from a command's output, and the view a person watches it in (an MCP Apps resource and a page on this computer's loopback)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The page on this computer's loopback (`view::page`): HTTP/1.1, JSON and server-sent events,
+# the version and features the hub already builds. It listens on 127.0.0.1 only and makes no
+# request (deny.toml: no HTTP client here).
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+base64 = { workspace = true }
+# A catalog link (`catalog:<kind>/<entry>#create`) is the entry's own (`get_credentials`).
+devagotchi-providers = { workspace = true }
+# The page's server-sent events: a stream of the run at each change (axum's own dependency).
+futures-util = { version = "0.3", default-features = false }
+# The link's one-time code and the page's session: 32 random bytes each.
+getrandom = "0.4"
+# What is scrubbed from a command's output before anyone sees it (`scrub`).
+regex = "1"
+schemars = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# The run's record on disk (`tokio::fs`, on the blocking pool).
+tokio = { workspace = true, features = ["fs"] }
+tracing = { workspace = true }
+specta = { workspace = true, optional = true }
+
+[features]
+# The wire types derive `specta::Type`, for the view's generated TypeScript (devtool/api-codegen).
+typescript = ["dep:specta"]
+
+[dev-dependencies]
+tempfile = { workspace = true }

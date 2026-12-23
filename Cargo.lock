@@ -1439,6 +1439,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "devagotchi-deploy"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "base64 0.23.1",
+ "devagotchi-providers",
+ "futures-util",
+ "getrandom 0.4.4",
+ "regex",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "specta",
+ "tempfile",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "devagotchi-desktop"
 version = "0.1.0"
 dependencies = [

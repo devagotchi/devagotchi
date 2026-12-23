@@ -1,0 +1,394 @@
+//! What may happen to a run's steps, and what each thing that happens changes: the AI begins a
+//! step, the machine engine reports a command's output and its end. Each refusal says what to do
+//! instead. The AI's reports, the operator's acts and the finish are in [`super::acts`].
+
+use std::path::PathBuf;
+
+use super::{CommandRun, Run, model};
+use crate::plan::{self, StepKind, When, command};
+use model::{Actor, Refusal, RunState, StepState};
+
+/// What beginning a step did.
+#[derive(Debug)]
+pub enum Begun {
+    /// The plan shows it first: it waits for the operator's yes.
+    AwaitingApproval,
+    /// Run these, in order, through the machine engine.
+    Commands(Vec<command::Command>),
+}
+
+/// How a command ended.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Ended {
+    /// It exited with this code.
+    Exited(i32),
+    /// It ran past its time and was stopped.
+    TimedOut,
+    /// The operator stopped it.
+    Cancelled,
+    /// The machine engine could not run it, or lost it: why, in its words.
+    NotRun(String),
+}
+
+/// The refusal a run that takes no step answers with, when it takes none.
+pub(super) fn over(run: &Run) -> Option<Refusal> {
+    match run.state {
+        RunState::Running => None,
+        RunState::Paused => Some(Refusal::new(
+            "deploy_run_paused",
+            "The operator paused the run.",
+            "Call deploy_run_wait: it answers when they resume it.",
+        )),
+        RunState::Failed => Some(Refusal::new(
+            "deploy_run_failed",
+            "A step failed, and the run waits for the operator.",
+            "Tell the operator what failed, in plain words, and call deploy_run_wait: they try it again or stop the run in the view. Do not try another way on your own.",
+        )),
+        RunState::Stopped | RunState::Finished => Some(Refusal::new(
+            "deploy_run_over",
+            "The run is over.",
+            "Start a new one with deploy_run_start if the operator asks for it.",
+        )),
+    }
+}
+
+impl Run {
+    /// The step `id`'s place, when it is the one the run is at.
+    pub(super) fn at(&self, id: &str) -> Result<usize, Refusal> {
+        let Some(index) = self.steps.iter().position(|step| step.id == id) else {
+            return Err(Refusal::new(
+                "deploy_step_unknown",
+                format!("The plan has no step {id:?}."),
+                "deploy_run_get lists the steps.",
+            ));
+        };
+        match self.current() {
+            Some(current) if current == index => Ok(index),
+            Some(current) => Err(Refusal::new(
+                "deploy_step_not_next",
+                format!(
+                    "The run is at step {:?}, not {id:?}.",
+                    self.steps[current].id
+                ),
+                "Do the steps in the plan's order.",
+            )),
+            None => Err(Refusal::new(
+                "deploy_step_not_next",
+                "Every step is done.",
+                "Call deploy_run_finish.",
+            )),
+        }
+    }
+
+    /// `deploy_step_run`: begin the step `id`. `upload` is where an upload's files are laid out
+    /// for an attempt.
+    pub fn begin(
+        &mut self,
+        id: &str,
+        now: u64,
+        upload: &dyn Fn(u32) -> PathBuf,
+    ) -> Result<Begun, Refusal> {
+        if let Some(refused) = over(self) {
+            return Err(refused);
+        }
+        let index = self.at(id)?;
+        let step = self.plan.steps[index].clone();
+        if let Some(refused) =
+            refused_now(&step, self.steps[index].state, self.steps[index].approved)
+        {
+            return Err(refused);
+        }
+        // A check after the operator's own step runs whatever its condition: they did the step.
+        let condition = match plan::when(step.when.as_deref(), &self.inputs) {
+            _ if self.steps[index].state == StepState::Checking => None,
+            When::Ask(words) => Some(words),
+            When::Unknown => step.when.clone(),
+            When::Holds | When::DoesNot => None,
+        };
+        if let Some(condition) = condition {
+            return Err(Refusal::new(
+                "deploy_step_condition",
+                format!("\"{}\" is only for when {condition}.", step.title),
+                "Ask the operator; when it does not hold, report the step skipped with deploy_step_report.",
+            ));
+        }
+        let attempt = self.steps[index].attempt + 1;
+        let checking = self.steps[index].state == StepState::Checking;
+        let made = if checking {
+            command::check(&step, &self.inputs)
+        } else {
+            let dir = step.upload.as_ref().map(|_| upload(attempt));
+            command::commands(
+                &step,
+                self.edition(),
+                &self.inputs,
+                &self.id,
+                attempt,
+                dir.as_deref(),
+            )
+        };
+        let commands = made.map_err(|error| {
+            Refusal::new(
+                "deploy_step_needs_input",
+                error.0,
+                "Ask the operator for what is missing and report it on the step that asks it.",
+            )
+        })?;
+        let shown: Vec<String> = commands.iter().map(|c| c.shown.clone()).collect();
+        if step.show_first && !checking && !self.steps[index].approved {
+            let entry = &mut self.steps[index];
+            entry.state = StepState::AwaitingApproval;
+            entry.commands = commands.into_iter().map(CommandRun::new).collect();
+            self.event(
+                now,
+                Actor::Ai,
+                Some(id),
+                format!(
+                    "Asks to run \"{}\": {}. It runs on the operator's yes.",
+                    step.title,
+                    shown.join(" then ")
+                ),
+            );
+            return Ok(Begun::AwaitingApproval);
+        }
+        let entry = &mut self.steps[index];
+        entry.state = StepState::Running;
+        entry.attempt = attempt;
+        entry.reason = None;
+        entry.next = None;
+        entry.started_at = Some(now);
+        entry.ended_at = None;
+        entry.commands = commands.iter().cloned().map(CommandRun::new).collect();
+        let verb = if checking { "Checks" } else { "Runs" };
+        self.event(
+            now,
+            Actor::Ai,
+            Some(id),
+            format!("{verb} \"{}\": {}", step.title, shown.join(" then ")),
+        );
+        Ok(Begun::Commands(commands))
+    }
+
+    /// The machine engine started command `n` of step `id`.
+    pub fn command_started(&mut self, id: &str, n: usize, now: u64) {
+        if let Some(entry) = self.steps.iter_mut().find(|step| step.id == id)
+            && let Some(command) = entry.commands.get_mut(n)
+        {
+            command.state = StepState::Running;
+            self.seq += 1;
+            self.updated_at = now;
+        }
+    }
+
+    /// More output from command `n` of step `id`: the view sees it, the AI is not woken for it.
+    pub fn output(&mut self, id: &str, n: usize, text: &str, now: u64) {
+        if text.is_empty() {
+            return;
+        }
+        if let Some(entry) = self.steps.iter_mut().find(|step| step.id == id)
+            && let Some(command) = entry.commands.get_mut(n)
+        {
+            command.push(text);
+            self.seq += 1;
+            self.updated_at = now;
+        }
+    }
+
+    /// Command `n` of step `id` ended. When it was the last and every one ended well, the step is
+    /// done (or checked by the AI when the plan expects something of its output); otherwise the
+    /// step and the run have failed, with why and what to do.
+    pub fn command_ended(&mut self, id: &str, n: usize, ended: Ended, now: u64) {
+        let Some(index) = self.steps.iter().position(|step| step.id == id) else {
+            return;
+        };
+        let step = self.plan.steps[index].clone();
+        let Some(command) = self.steps[index].commands.get_mut(n) else {
+            return;
+        };
+        let label = command.command.label.clone();
+        let output = command.scrubbed_output(&[]);
+        command.exit_code = match ended {
+            Ended::Exited(code) => Some(code),
+            Ended::TimedOut | Ended::Cancelled | Ended::NotRun(_) => None,
+        };
+        let kept = super::Record::Output {
+            step: id.to_string(),
+            label: label.clone(),
+            shown: crate::scrub::scrub(&command.command.shown, &[]),
+            exit_code: command.exit_code,
+            output: output.clone(),
+            cut: command.cut,
+        };
+        self.unwritten.push(kept);
+        let ok = ended == Ended::Exited(0);
+        command.state = if ok {
+            StepState::Done
+        } else {
+            StepState::Failed
+        };
+        let last = n + 1 == self.steps[index].commands.len();
+        if ok && !last {
+            self.seq += 1;
+            self.updated_at = now;
+            return;
+        }
+        if !ok {
+            let (reason, next) = failure(&label, &ended, &output);
+            return self.fail(index, now, reason, next);
+        }
+        match command::expected(&step, &self.inputs) {
+            Err(error) => {
+                return self.fail(
+                    index,
+                    now,
+                    format!("What its output should say cannot be worked out: {error}."),
+                    "Tell the operator; the run waits for them.".to_string(),
+                );
+            }
+            Ok(Some(want)) if !output.contains(&want) => {
+                return self.fail(
+                    index,
+                    now,
+                    format!("Its output does not say \"{want}\", which the plan expects of it."),
+                    "Read its output below and tell the operator, in its own words, what it says is missing. When that is fixed, press Try again.".to_string(),
+                );
+            }
+            Ok(_) => {}
+        }
+        if step.produces.iter().any(|p| p == "claim_url") {
+            let outputs: Vec<String> = self.steps[index]
+                .commands
+                .iter()
+                .map(|c| c.scrubbed_output(&[]))
+                .collect();
+            let Some(link) = outputs.iter().rev().find_map(|o| claim_line(o)) else {
+                return self.fail(
+                    index,
+                    now,
+                    "It ended without printing its claim link (a line claim_url=…).".to_string(),
+                    "Read its output below. Running it again is safe: the installer keeps what it set. Press Try again, or stop the run.".to_string(),
+                );
+            };
+            self.claim_url = Some(link.clone());
+            self.inputs.insert("claim_url".to_string(), link);
+            self.event(
+                now,
+                Actor::Engine,
+                Some(id),
+                "The install printed your claim link".to_string(),
+            );
+        }
+        let entry = &mut self.steps[index];
+        entry.ended_at = Some(now);
+        entry.state = StepState::Done;
+        self.event(
+            now,
+            Actor::Engine,
+            Some(id),
+            format!("\"{}\" is done", step.title),
+        );
+        self.settle(now);
+    }
+
+    /// Step `index` failed, and with it the run, with why and what to do.
+    pub(super) fn fail(&mut self, index: usize, now: u64, reason: String, next: String) {
+        let title = self.plan.steps[index].title.clone();
+        let id = self.steps[index].id.clone();
+        let entry = &mut self.steps[index];
+        entry.state = StepState::Failed;
+        entry.ended_at = Some(now);
+        entry.reason = Some(reason.clone());
+        entry.next = Some(next);
+        if !matches!(self.state, RunState::Stopped | RunState::Finished) {
+            self.state = RunState::Failed;
+        }
+        self.event(
+            now,
+            Actor::Engine,
+            Some(&id),
+            format!("\"{title}\" failed: {reason}"),
+        );
+    }
+}
+
+/// Why a step in `state` cannot begin, if it cannot.
+fn refused_now(step: &plan::Step, state: StepState, approved: bool) -> Option<Refusal> {
+    let title = &step.title;
+    match state {
+        StepState::Running => Some(Refusal::new(
+            "deploy_step_running",
+            format!("\"{title}\" is running."),
+            "Call deploy_run_wait: it answers when the step ends.",
+        )),
+        StepState::AwaitingApproval if !approved => Some(Refusal::new(
+            "deploy_step_awaiting_approval",
+            format!("\"{title}\" waits for the operator's yes."),
+            "Ask them to read it in the view and press Run it, then call deploy_run_wait.",
+        )),
+        StepState::AwaitingOperator => Some(Refusal::new(
+            "deploy_step_operators",
+            format!("\"{title}\" is the operator's."),
+            "Tell them what to do (the view shows it with its links) and call deploy_run_wait.",
+        )),
+        StepState::Checking => None,
+        _ if step.kind == StepKind::Operator => Some(Refusal::new(
+            "deploy_step_operators",
+            format!("\"{title}\" is the operator's."),
+            "Call deploy_run_wait.",
+        )),
+        _ if step.run.is_none() && state != StepState::Checking => Some(Refusal::new(
+            "deploy_step_has_no_command",
+            format!("\"{title}\" is done in the chat, not by a command."),
+            "Do what it says and report it with deploy_step_report.",
+        )),
+        _ => None,
+    }
+}
+
+/// The claim link the installer printed on a line of its own (`claim_url=<link>`, SETUP.md step 4).
+pub fn claim_line(output: &str) -> Option<String> {
+    output.lines().rev().find_map(|line| {
+        let link = line.trim().strip_prefix("claim_url=")?.trim();
+        (link.starts_with("https://") || link.starts_with("http://")).then(|| link.to_string())
+    })
+}
+
+/// Why a command failed and what to do, in plain words.
+fn failure(label: &str, ended: &Ended, output: &str) -> (String, String) {
+    let again = "Read its output below. Running a step again is safe: each one keeps what it set. Press Try again, or stop the run.";
+    let tail = output
+        .lines()
+        .rev()
+        .find(|line| !line.trim().is_empty())
+        .map(str::trim);
+    let said = |sep: &str| tail.map(|t| format!("{sep}{t}")).unwrap_or_default();
+    match ended {
+        Ended::Exited(_) if label == command::SUDO_CHECK => (
+            "sudo on the server asks for a password, and nothing here can type one.".to_string(),
+            "Sign in as root instead, or give the SSH user sudo without a password on the server, then press Try again.".to_string(),
+        ),
+        Ended::Exited(255) => (
+            format!(
+                "{label}: the server could not be reached over SSH{}.",
+                said(": ")
+            ),
+            "Check the server's address and user, that your SSH key is loaded (ssh-add -l), and that the server takes SSH from this computer. Then press Try again.".to_string(),
+        ),
+        Ended::Exited(code) => (
+            format!("{label} ended with exit code {code}{}.", said(": ")),
+            again.to_string(),
+        ),
+        Ended::TimedOut => (
+            format!("{label} ran past its time limit and was stopped."),
+            again.to_string(),
+        ),
+        Ended::Cancelled => (
+            format!("{label} was stopped by the operator."),
+            "The run is stopped.".to_string(),
+        ),
+        Ended::NotRun(why) => (
+            format!("{label} could not be run on this computer: {why}"),
+            "Check that ssh and scp are installed here (OpenSSH), then press Try again.".to_string(),
+        ),
+    }
+}

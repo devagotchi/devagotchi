@@ -1,0 +1,314 @@
+use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
+
+use super::{
+    Begun, Ended, Run,
+    model::{Act, Driver, Outcome, RunState, StepReportInput, StepState, Turn},
+};
+use crate::plan::{Plan, links::ProviderCatalog};
+
+/// A plan in the runbook's shape: the operator's questions, a check shown first that prints the
+/// claim link, an operator's step checked after, an optional one, and a last step of the AI's.
+const PLAN: &str = r#"{"schema": "devagotchi.setup/v1",
+  "inputs": [
+    {"id": "edition", "class": "ask", "choices": ["commercial", "self-hosted"]},
+    {"id": "server", "class": "ask"}, {"id": "ssh_user", "class": "ask"},
+    {"id": "domain", "class": "ask"}, {"id": "token", "class": "page", "secret": true},
+    {"id": "suffix", "class": "derived", "value": "hub.{domain}"},
+    {"id": "claim_url", "class": "exposed"}
+  ],
+  "steps": [
+    {"id": "ask", "kind": "operator", "title": "Ask", "needs": ["edition", "server", "ssh_user", "domain"]},
+    {"id": "install", "kind": "ai", "title": "Install", "where": "server", "show_first": true,
+     "run": "install --domain {domain}", "produces": ["claim_url"], "expect": "claim_url="},
+    {"id": "token", "kind": "operator", "title": "Paste the token", "check": "test -f /t && echo ok=1",
+     "check_where": "server", "expect": "ok=1", "paste_on": "/cloud/settings/providers"},
+    {"id": "extra", "kind": "operator", "title": "Optional", "optional": true},
+    {"id": "commercial_only", "kind": "ai", "title": "Only commercial", "when": "edition == commercial",
+     "where": "server", "run": "true"},
+    {"id": "note", "kind": "ai", "title": "Tell them", "do": "Say it is done."}
+  ]}"#;
+
+fn run() -> Run {
+    let driver = Driver {
+        client: "claude-code".to_string(),
+        client_title: Some("Claude Code".to_string()),
+        client_version: "2.1.354".to_string(),
+        model: Some("a model".to_string()),
+        renders_views: false,
+        seen_at: 0,
+    };
+    Run::new(
+        "r1".to_string(),
+        Plan::read(PLAN).unwrap(),
+        driver,
+        "record.jsonl".to_string(),
+        1,
+        Arc::new(ProviderCatalog),
+    )
+}
+
+fn report(step: &str, outcome: Outcome, inputs: &[(&str, &str)]) -> StepReportInput {
+    StepReportInput {
+        run: "r1".to_string(),
+        step: step.to_string(),
+        outcome,
+        note: "noted".to_string(),
+        inputs: inputs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect::<BTreeMap<_, _>>(),
+    }
+}
+
+fn state(run: &Run, id: &str) -> StepState {
+    run.view().steps.iter().find(|s| s.id == id).unwrap().state
+}
+
+fn no_upload(_: u32) -> PathBuf {
+    PathBuf::from("/nowhere")
+}
+
+const ANSWERS: &[(&str, &str)] = &[
+    ("edition", "self-hosted"),
+    ("server", "203.0.113.5"),
+    ("ssh_user", "root"),
+    ("domain", "example.com"),
+];
+
+/// The run past its questions, the operator's yes given.
+fn answered() -> Run {
+    let mut run = run();
+    run.report(&report("ask", Outcome::Done, ANSWERS), 2)
+        .unwrap();
+    run.act(Act::Confirm, Some("ask"), "page", 3).unwrap();
+    run
+}
+
+#[test]
+fn the_questions_are_the_ais_to_ask_and_the_operators_to_confirm() {
+    let mut run = run();
+    assert_eq!(state(&run, "ask"), StepState::AwaitingOperator);
+    assert_eq!(run.view().turn, Turn::Ai, "the AI asks first");
+    let refused = run.act(Act::Confirm, Some("ask"), "page", 2).unwrap_err();
+    assert_eq!(
+        refused.code, "deploy_act_not_now",
+        "nothing to confirm before the answers"
+    );
+    let secret = run
+        .report(&report("ask", Outcome::Done, &[("token", "abc123456")]), 2)
+        .unwrap_err();
+    assert_eq!(secret.code, "deploy_input_secret");
+    let missing = run
+        .report(&report("ask", Outcome::Done, &[("server", "h")]), 2)
+        .unwrap_err();
+    assert_eq!(missing.code, "deploy_inputs_missing");
+    run.report(&report("ask", Outcome::Done, ANSWERS), 2)
+        .unwrap();
+    assert_eq!(
+        run.view().turn,
+        Turn::Operator,
+        "the operator's yes is next"
+    );
+    assert_eq!(
+        run.inputs.get("suffix").map(String::as_str),
+        Some("hub.example.com")
+    );
+    run.act(Act::Change, Some("ask"), "page", 3).unwrap();
+    assert_eq!(
+        run.view().turn,
+        Turn::Ai,
+        "asked to change, the AI asks again"
+    );
+    run.report(&report("ask", Outcome::Done, ANSWERS), 4)
+        .unwrap();
+    run.act(Act::Confirm, Some("ask"), "page", 5).unwrap();
+    assert_eq!(state(&run, "ask"), StepState::Done);
+    assert_eq!(state(&run, "install"), StepState::Next);
+}
+
+#[test]
+fn a_step_shown_first_runs_only_after_the_operators_yes_and_its_output_is_checked() {
+    let mut run = answered();
+    assert!(matches!(
+        run.begin("install", 4, &no_upload).unwrap(),
+        Begun::AwaitingApproval
+    ));
+    assert_eq!(
+        run.view().steps[1].commands.len(),
+        1,
+        "what it would run is shown"
+    );
+    assert_eq!(
+        run.begin("install", 5, &no_upload).unwrap_err().code,
+        "deploy_step_awaiting_approval"
+    );
+    run.act(Act::Approve, Some("install"), "page", 6).unwrap();
+    let Begun::Commands(commands) = run.begin("install", 7, &no_upload).unwrap() else {
+        panic!("approved, it runs")
+    };
+    assert_eq!(commands.len(), 1);
+    run.command_started("install", 0, 8);
+    run.output(
+        "install",
+        0,
+        "installing\nclaim_url=https://203.0.113.5:8443/claim#c0de\n",
+        9,
+    );
+    assert_eq!(run.view().turn, Turn::Engine);
+    run.command_ended("install", 0, Ended::Exited(0), 10);
+    assert_eq!(state(&run, "install"), StepState::Done);
+    let view = run.view();
+    assert_eq!(
+        view.claim_url.as_deref(),
+        Some("https://203.0.113.5:8443/claim#c0de")
+    );
+    assert_eq!(view.hub.as_deref(), Some("https://203.0.113.5:8443"));
+    let paste = view.steps[2].paste_on.as_ref().unwrap();
+    assert_eq!(
+        paste.url.as_deref(),
+        Some("https://203.0.113.5:8443/cloud/settings/providers")
+    );
+}
+
+#[test]
+fn output_that_lacks_what_the_plan_expects_fails_the_step_and_stops_the_run() {
+    let mut run = answered();
+    run.begin("install", 4, &no_upload).unwrap();
+    run.act(Act::Approve, Some("install"), "page", 5).unwrap();
+    run.begin("install", 6, &no_upload).unwrap();
+    run.output("install", 0, "done, but no link\n", 7);
+    run.command_ended("install", 0, Ended::Exited(0), 8);
+    let view = run.view();
+    assert_eq!(view.state, RunState::Failed);
+    assert_eq!(view.steps[1].state, StepState::Failed);
+    assert!(
+        view.steps[1]
+            .reason
+            .as_deref()
+            .unwrap()
+            .contains("claim_url=")
+    );
+    assert!(view.steps[1].next.is_some(), "it says what to do");
+    assert_eq!(
+        run.begin("install", 9, &no_upload).unwrap_err().code,
+        "deploy_run_failed"
+    );
+    run.act(Act::Retry, Some("install"), "page", 10).unwrap();
+    assert!(
+        matches!(
+            run.begin("install", 11, &no_upload).unwrap(),
+            Begun::Commands(_)
+        ),
+        "Try again is the yes"
+    );
+    assert_eq!(run.view().steps[1].attempt, 2);
+}
+
+#[test]
+fn an_ssh_failure_says_so_in_plain_words() {
+    let mut run = answered();
+    run.begin("install", 4, &no_upload).unwrap();
+    run.act(Act::Approve, Some("install"), "page", 5).unwrap();
+    run.begin("install", 6, &no_upload).unwrap();
+    run.output(
+        "install",
+        0,
+        "ssh: connect to host 203.0.113.5 port 22: Connection refused\n",
+        7,
+    );
+    run.command_ended("install", 0, Ended::Exited(255), 8);
+    let reason = run.view().steps[1].reason.clone().unwrap();
+    assert!(reason.contains("could not be reached over SSH"), "{reason}");
+    assert!(reason.contains("Connection refused"), "{reason}");
+}
+
+#[test]
+fn an_operators_step_is_theirs_and_its_check_runs_after_they_say_it_is_done() {
+    let mut run = answered();
+    run.begin("install", 4, &no_upload).unwrap();
+    run.act(Act::Approve, Some("install"), "page", 5).unwrap();
+    run.begin("install", 6, &no_upload).unwrap();
+    run.output("install", 0, "claim_url=https://h/claim#c\n", 7);
+    run.command_ended("install", 0, Ended::Exited(0), 8);
+    assert_eq!(state(&run, "token"), StepState::AwaitingOperator);
+    assert_eq!(
+        run.begin("token", 9, &no_upload).unwrap_err().code,
+        "deploy_step_operators"
+    );
+    assert_eq!(
+        run.report(&report("token", Outcome::Done, &[]), 9)
+            .unwrap_err()
+            .code,
+        "deploy_step_operators",
+        "the AI cannot say the operator's step is done"
+    );
+    run.act(Act::Confirm, Some("token"), "page", 10).unwrap();
+    assert_eq!(state(&run, "token"), StepState::Checking);
+    let Begun::Commands(check) = run.begin("token", 11, &no_upload).unwrap() else {
+        panic!("the check runs")
+    };
+    assert_eq!(check[0].label, crate::plan::command::CHECK);
+    run.output("token", 0, "ok=1\n", 12);
+    run.command_ended("token", 0, Ended::Exited(0), 13);
+    assert_eq!(state(&run, "token"), StepState::Done);
+    // The optional step is the operator's to leave out; the commercial one skips itself.
+    assert_eq!(state(&run, "extra"), StepState::AwaitingOperator);
+    run.act(Act::Skip, Some("extra"), "page", 14).unwrap();
+    assert_eq!(state(&run, "commercial_only"), StepState::Skipped);
+    assert_eq!(state(&run, "note"), StepState::Next);
+    assert_eq!(
+        run.finish("set up", 15).unwrap_err().code,
+        "deploy_run_not_done"
+    );
+    run.report(&report("note", Outcome::Done, &[]), 16).unwrap();
+    run.finish("set up", 17).unwrap();
+    assert_eq!(run.view().state, RunState::Finished);
+    assert_eq!(run.view().turn, Turn::Nobody);
+}
+
+#[test]
+fn a_paused_run_takes_no_step_and_a_stopped_one_takes_nothing() {
+    let mut run = answered();
+    run.act(Act::Pause, None, "page", 4).unwrap();
+    assert_eq!(
+        run.begin("install", 5, &no_upload).unwrap_err().code,
+        "deploy_run_paused"
+    );
+    run.act(Act::Resume, None, "page", 6).unwrap();
+    run.begin("install", 7, &no_upload).unwrap();
+    run.act(Act::Approve, Some("install"), "page", 8).unwrap();
+    run.begin("install", 9, &no_upload).unwrap();
+    let effect = run.act(Act::Stop, None, "page", 10).unwrap();
+    assert!(effect.cancel, "a running command is to be stopped");
+    assert_eq!(run.view().state, RunState::Stopped);
+    assert_eq!(
+        run.begin("install", 11, &no_upload).unwrap_err().code,
+        "deploy_run_over"
+    );
+    assert_eq!(
+        run.act(Act::Resume, None, "page", 12).unwrap_err().code,
+        "deploy_run_over"
+    );
+}
+
+#[test]
+fn steps_go_in_order_and_every_change_is_an_event_in_order() {
+    let mut run = answered();
+    assert_eq!(
+        run.begin("note", 4, &no_upload).unwrap_err().code,
+        "deploy_step_not_next"
+    );
+    let view = run.view();
+    let seqs: Vec<u64> = view.events.iter().map(|e| e.seq).collect();
+    assert!(seqs.windows(2).all(|w| w[0] < w[1]), "{seqs:?}");
+    assert!(
+        view.events[0].words.contains("Claude Code (a model)"),
+        "{:?}",
+        view.events[0]
+    );
+    assert_eq!(
+        run.take_unwritten().len(),
+        view.events.len(),
+        "every event is for the record"
+    );
+}

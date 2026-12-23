@@ -1,0 +1,368 @@
+//! A step's command, from the plan and the run's inputs only: the template filled, each value
+//! quoted for the shell that reads it, and the whole made into the exact program and arguments
+//! the machine engine starts (no shell on this computer). A step on the server is one `ssh` with
+//! the filled command as the remote shell's line; a step here is the template's own words.
+//!
+//! Nothing here runs anything; [`Command`] is what the run shows before it runs and what the
+//! machine engine is asked to start.
+
+use std::collections::BTreeMap;
+
+use super::{PlanError, Step, Where};
+
+/// SSH's options for every command on the server: never ask a question (no terminal is there to
+/// answer it), give up on a server that does not answer, and take a new server's host key the
+/// first time (said in the view), refusing one that changed.
+pub const SSH_OPTIONS: [&str; 6] = [
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=15",
+    "-o",
+    "StrictHostKeyChecking=accept-new",
+];
+
+/// Where an upload goes on the server: a folder of its own per attempt, so a step run again
+/// never copies into the last attempt's folder.
+pub fn upload_dir(run: &str, attempt: u32, folder: &str) -> String {
+    let name = folder.rsplit('/').next().unwrap_or(folder);
+    format!("/tmp/devagotchi-deploy-{run}-{attempt}/{name}")
+}
+
+/// The label of the check that sudo on the server needs no password, before a step that runs as root.
+pub const SUDO_CHECK: &str = "Check that sudo needs no password";
+
+/// One program the machine engine starts for a step, and how the view shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Command {
+    /// What it is for, in a few words (Copy the installer, Check sudo, Run).
+    pub label: String,
+    pub program: String,
+    pub args: Vec<String>,
+    /// The command line as a person reads it.
+    pub shown: String,
+}
+
+/// What a step needs to run on the server.
+pub struct Target<'a> {
+    pub user: &'a str,
+    pub server: &'a str,
+}
+
+/// `value` as one word for a POSIX shell: itself when it holds nothing a shell reads, else in
+/// single quotes.
+pub fn quote(value: &str) -> String {
+    let plain = !value.is_empty()
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "@%+=:,./_-".contains(c));
+    if plain {
+        value.to_string()
+    } else {
+        format!("'{}'", value.replace('\'', r"'\''"))
+    }
+}
+
+/// `template` with each `{name}` replaced by `value(name)`; a name with no value refuses.
+pub fn fill(
+    template: &str,
+    inputs: &BTreeMap<String, String>,
+    value: impl Fn(&str) -> String,
+) -> Result<String, PlanError> {
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        let Some(close) = after.find('}') else {
+            return Err(PlanError(format!(
+                "{template:?} opens a {{ it never closes"
+            )));
+        };
+        let name = &after[..close];
+        let named = !name.is_empty()
+            && name
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+        if !named {
+            return Err(PlanError(format!(
+                "{template:?} has {{{name}}}, which is no input's name"
+            )));
+        }
+        match inputs.get(name) {
+            Some(known) => out.push_str(&value(known)),
+            None => {
+                return Err(PlanError(format!(
+                    "the command needs {name}, which the run does not have yet"
+                )));
+            }
+        }
+        rest = &after[close + 1..];
+    }
+    out.push_str(rest);
+    Ok(out)
+}
+
+/// `line` split into words as a POSIX shell would (single and double quotes, backslashes), for a
+/// command that runs here with no shell. Anything only a shell can do (a pipe, `;`, `&&`, a
+/// redirection, `$(…)`, a backquote) refuses: there is no shell to do it.
+pub fn words(line: &str) -> Result<Vec<String>, PlanError> {
+    let mut words = Vec::new();
+    let mut word = String::new();
+    let mut started = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\'' => {
+                started = true;
+                loop {
+                    match chars.next() {
+                        Some('\'') => break,
+                        Some(inner) => word.push(inner),
+                        None => return Err(PlanError(format!("{line:?} leaves a ' open"))),
+                    }
+                }
+            }
+            '"' => {
+                started = true;
+                loop {
+                    match chars.next() {
+                        Some('"') => break,
+                        Some('\\') => match chars.next() {
+                            Some(escaped) => word.push(escaped),
+                            None => return Err(PlanError(format!("{line:?} ends in \\"))),
+                        },
+                        Some('$' | '`') => {
+                            return Err(PlanError(format!(
+                                "{line:?} asks a shell to expand something; a command here runs with none"
+                            )));
+                        }
+                        Some(inner) => word.push(inner),
+                        None => return Err(PlanError(format!("{line:?} leaves a \" open"))),
+                    }
+                }
+            }
+            '\\' => match chars.next() {
+                Some(escaped) => {
+                    started = true;
+                    word.push(escaped);
+                }
+                None => return Err(PlanError(format!("{line:?} ends in \\"))),
+            },
+            '|' | '&' | ';' | '<' | '>' | '`' | '$' | '(' | ')' | '*' | '?' => {
+                return Err(PlanError(format!(
+                    "{line:?} needs a shell ({c}); a command here runs with none"
+                )));
+            }
+            c if c.is_whitespace() => {
+                if started {
+                    words.push(std::mem::take(&mut word));
+                    started = false;
+                }
+            }
+            c => {
+                started = true;
+                word.push(c);
+            }
+        }
+    }
+    if started {
+        words.push(word);
+    }
+    Ok(words)
+}
+
+/// `ssh` with its options to `target`, running `remote` there.
+pub fn ssh(target: &Target<'_>, label: &str, remote: &str) -> Command {
+    let mut args: Vec<String> = SSH_OPTIONS.iter().map(|s| s.to_string()).collect();
+    args.push(format!("{}@{}", target.user, target.server));
+    args.push(remote.to_string());
+    Command {
+        label: label.to_string(),
+        program: "ssh".to_string(),
+        shown: format!("ssh {}@{} {}", target.user, target.server, quote(remote)),
+        args,
+    }
+}
+
+/// The label of a step's check, after its command or after the operator says it is done.
+pub const CHECK: &str = "Check it";
+
+/// `template` as the commands that run it at `place`: on the server one `ssh` (first sudo's check
+/// when it runs as root and the user is not), here its own words. `cd` is a folder on the server
+/// it runs inside.
+fn at(
+    step: &Step,
+    place: Option<Where>,
+    as_root: bool,
+    template: &str,
+    label: &str,
+    inputs: &BTreeMap<String, String>,
+    cd: Option<&str>,
+) -> Result<Vec<Command>, PlanError> {
+    match place {
+        Some(Where::Here) => {
+            if cd.is_some() || as_root {
+                return Err(PlanError(format!(
+                    "step {:?} runs here, so it can neither run inside an upload nor as root",
+                    step.id
+                )));
+            }
+            let words = words(template)?;
+            let mut filled = Vec::with_capacity(words.len());
+            for word in &words {
+                filled.push(fill(word, inputs, str::to_string)?);
+            }
+            let Some((program, args)) = filled.split_first() else {
+                return Err(PlanError(format!(
+                    "step {:?} has an empty command",
+                    step.id
+                )));
+            };
+            Ok(vec![Command {
+                label: label.to_string(),
+                program: program.clone(),
+                args: args.to_vec(),
+                shown: filled
+                    .iter()
+                    .map(|w| quote(w))
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            }])
+        }
+        Some(Where::Server) => {
+            let target = target(step, inputs)?;
+            let mut line = fill(template, inputs, quote)?;
+            if let Some(dir) = cd {
+                line = format!("cd {} && {line}", quote(dir));
+            }
+            let mut out = Vec::new();
+            if as_root && target.user != "root" {
+                out.push(ssh(&target, SUDO_CHECK, "sudo -n true"));
+                line = format!("sudo -n sh -c {}", quote(&line));
+            }
+            out.push(ssh(&target, label, &line));
+            Ok(out)
+        }
+        None => Err(PlanError(format!(
+            "step {:?} names no `where` for its command",
+            step.id
+        ))),
+    }
+}
+
+/// The SSH user and server a step on the server needs.
+fn target<'a>(step: &Step, inputs: &'a BTreeMap<String, String>) -> Result<Target<'a>, PlanError> {
+    let needed = |name: &str| {
+        inputs.get(name).map(String::as_str).ok_or_else(|| {
+            PlanError(format!(
+                "step {:?} runs on the server and needs {name}, which the run does not have yet",
+                step.id
+            ))
+        })
+    };
+    Ok(Target {
+        user: needed("ssh_user")?,
+        server: needed("server")?,
+    })
+}
+
+/// The commands that do `step` for `edition`, in order: the upload when it has one (its folder made,
+/// then copied), its command, then its check when it has one. `local_upload` is where the upload's
+/// files were laid out on this computer; `attempt` numbers this try of the step.
+pub fn commands(
+    step: &Step,
+    edition: Option<&str>,
+    inputs: &BTreeMap<String, String>,
+    run: &str,
+    attempt: u32,
+    local_upload: Option<&std::path::Path>,
+) -> Result<Vec<Command>, PlanError> {
+    let template = step
+        .run
+        .as_ref()
+        .and_then(|text| text.for_edition(edition))
+        .ok_or_else(|| {
+            PlanError(format!(
+                "step {:?} has no command for the edition {}",
+                step.id,
+                edition.unwrap_or("not chosen yet")
+            ))
+        })?;
+    let mut out = Vec::new();
+    let mut cd = None;
+    if let Some(folder) = &step.upload {
+        if step.place != Some(Where::Server) {
+            return Err(PlanError(format!(
+                "step {:?} uploads but does not run on the server",
+                step.id
+            )));
+        }
+        let local = local_upload.ok_or_else(|| {
+            PlanError(format!(
+                "step {:?} uploads {folder}, which was not laid out",
+                step.id
+            ))
+        })?;
+        let target = target(step, inputs)?;
+        let remote = upload_dir(run, attempt, folder);
+        let parent = remote.rsplit_once('/').map_or("/tmp", |(parent, _)| parent);
+        out.push(ssh(
+            &target,
+            "Make the upload's folder",
+            &format!("mkdir -p {}", quote(parent)),
+        ));
+        let mut args: Vec<String> = SSH_OPTIONS.iter().map(|s| s.to_string()).collect();
+        args.push("-r".to_string());
+        args.push(local.display().to_string());
+        args.push(format!("{}@{}:{}", target.user, target.server, remote));
+        out.push(Command {
+            label: format!("Copy {folder} to the server"),
+            program: "scp".to_string(),
+            shown: format!(
+                "scp -r {} {}@{}:{}",
+                quote(&local.display().to_string()),
+                target.user,
+                target.server,
+                remote
+            ),
+            args,
+        });
+        cd = Some(remote);
+    }
+    let root = step.run_as.as_deref() == Some("root");
+    out.extend(at(
+        step,
+        step.place,
+        root,
+        template,
+        "Run",
+        inputs,
+        cd.as_deref(),
+    )?);
+    if step.check.is_some() {
+        out.extend(check(step, inputs)?);
+    }
+    Ok(out)
+}
+
+/// The commands of `step`'s check alone: run after the operator says their step is done.
+pub fn check(step: &Step, inputs: &BTreeMap<String, String>) -> Result<Vec<Command>, PlanError> {
+    let template = step
+        .check
+        .as_deref()
+        .ok_or_else(|| PlanError(format!("step {:?} has no check", step.id)))?;
+    let root = step.check_as.as_deref() == Some("root");
+    at(step, step.check_where, root, template, CHECK, inputs, None)
+}
+
+/// What the plan expects the last command's output to say, filled in; `None` when it expects nothing.
+pub fn expected(
+    step: &Step,
+    inputs: &BTreeMap<String, String>,
+) -> Result<Option<String>, PlanError> {
+    step.expect
+        .as_deref()
+        .map(|text| fill(text, inputs, str::to_string))
+        .transpose()
+}
