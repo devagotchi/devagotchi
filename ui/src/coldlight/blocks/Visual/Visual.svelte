@@ -1,4 +1,4 @@
-<!-- Visual: one of Devagotchi's flat vector 2.0 illustrations (references.md beside it): the hub, a machine, an AI app, the phone, a connection, or nothing yet, drawn in the theme's colours with a spark of life. Its variants are in Visual.variants.ts. -->
+<!-- Visual: one of ColdLight's flat vector 2.0 illustrations (references.md beside it): the hub, a machine, an AI app, the phone, a connection, or nothing yet, drawn in the theme's colours with a spark of life. Its variants are in Visual.variants.ts. -->
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
   import { meta, type VisualKind, type VisualSize } from "./Visual.variants.ts";

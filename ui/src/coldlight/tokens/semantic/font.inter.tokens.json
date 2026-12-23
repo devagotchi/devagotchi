@@ -1,6 +1,6 @@
 {
   "$extensions": {
-    "devagotchi.typeset": {
+    "coldlight.typeset": {
       "label": "Inter",
       "about": "Inter 4.1 for everything you read, the same on every computer, with JetBrains Mono for code. Inter comes from the repository's font pack, shared with generated documents.",
       "faces": [

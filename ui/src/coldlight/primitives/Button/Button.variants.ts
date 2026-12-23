@@ -49,6 +49,7 @@ export const meta = {
     { name: "iconAt", type: "'start' | 'end'", description: "Which side of the label the icon is on; start unless an arrow that leads on (end)." },
     { name: "interaction", type: "'tap' | 'commit' | 'go' | 'toggle' | 'caution'", description: "See the interaction variants; chosen from the others when not given." },
     { name: "pressed", type: "boolean", description: "Makes it a toggle that is on or off, said to screen readers (aria-pressed)." },
+    { name: "state", type: "'lit' | 'focus' | 'pressed'", description: "Draws it lit, focused or held down without a hand, so a story or a screenshot shows every state at once. Never on a screen a person uses." },
     { name: "disabled", type: "boolean", description: "The action cannot run now. Say why nearby." },
     { name: "type", type: "'button' | 'submit' | 'reset'", description: "Defaults to button; a form's own button is submit." },
     { name: "onclick", type: "(event: MouseEvent) => void", description: "What pressing it does." },
@@ -59,3 +60,8 @@ export const meta = {
 
 export type ButtonTone = keyof typeof meta.variants.tone.values;
 export type ButtonEmphasis = keyof typeof meta.variants.emphasis.values;
+
+/** The states a button can be drawn in without a hand (ADR 0016 point 1): under a pointer (lit),
+ *  under keyboard focus (focus: lit, with its ring), and held down (pressed). Rest, disabled and busy
+ *  are its own props. */
+export type ButtonState = "lit" | "focus" | "pressed";

@@ -1,5 +1,7 @@
-/* ColdLight's base: the page and the focus ring, from tokens only. Components style themselves. */
-@layer tokens, base;
+/* ColdLight's base: the page and the focus ring, from tokens only. Components style themselves; the
+   recipe tier (data-surface, data-depth, data-backdrop) paints a scope after the base, under any
+   component's own style (tokens/build/tokens.css, @layer recipes). */
+@layer tokens, base, recipes;
 
 @layer base {
   *,
@@ -29,9 +31,10 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Flat vector depth for a page's heading: a warm offset under it (Card's title has the same). */
+  /* A page's heading wears its family's text depth: the spring offset in flat vector 2.0, a glow in
+     glass, a hard offset in retro, an emboss in neumorphic (Card's title has the same). */
   h1 {
-    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-effect-text-depth);
+    text-shadow: var(--cl-text-depth-heading);
   }
 
   :focus-visible {

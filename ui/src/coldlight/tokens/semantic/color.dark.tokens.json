@@ -205,6 +205,128 @@
       "wash-lime": {
         "$value": "{palette.translucent.wash-lime-dark}"
       }
+    },
+    "depth": {
+      "$description": "The colours of depth (ADR 0015): the five shadow parts, the hard offset of retro vector, and the rim of light around what floats. Never text, never the only sign of a state. Forest, never black.",
+      "ambient": {
+        "$value": "{palette.tint.shade-ambient-dark}"
+      },
+      "key": {
+        "$value": "{palette.tint.shade-key-dark}"
+      },
+      "fill": {
+        "$value": "{palette.tint.shade-fill-dark}"
+      },
+      "contact": {
+        "$value": "{palette.tint.shade-contact-dark}"
+      },
+      "hard": {
+        "$value": "{palette.tint.shade-hard-dark}"
+      },
+      "rim": {
+        "$value": "{palette.tint.rim-dark}"
+      }
+    },
+    "bevel": {
+      "$description": "A bevel's light and shade (the original ColdLight's bevel stacks, ADR 0012): the lit top edge and the shaded foot of a raised surface.",
+      "light": {
+        "$value": "{palette.tint.bevel-light-dark}"
+      },
+      "shade": {
+        "$value": "{palette.tint.bevel-shade-dark}"
+      },
+      "on-fill": {
+        "$value": "{palette.tint.bevel-on-fill-dark}"
+      }
+    },
+    "neu": {
+      "$description": "Neumorphic depth's pair: the light falling from above and to the left, the shade below and to the right.",
+      "light": {
+        "$value": "{palette.tint.neu-light-dark}"
+      },
+      "shade": {
+        "$value": "{palette.tint.neu-shade-dark}"
+      }
+    },
+    "glass": {
+      "$description": "Glass (ADR 0014, 0015): only on what floats, or on the cards of a section that has a backdrop. Each fill is measured for text contrast over every backdrop's lightest and darkest stop.",
+      "strong": {
+        "$value": "{palette.tint.glass-strong-dark}"
+      },
+      "frost": {
+        "$value": "{palette.tint.glass-frost-dark}"
+      },
+      "veil": {
+        "$value": "{palette.tint.glass-veil-dark}"
+      },
+      "highlight": {
+        "$value": "{palette.tint.glass-highlight-dark}"
+      },
+      "sheen": {
+        "$value": "{palette.tint.glass-sheen-dark}"
+      },
+      "edge-strong": {
+        "$value": "{palette.tint.glass-edge-strong-dark}"
+      },
+      "solid": {
+        "$value": "{palette.neutral.9}"
+      }
+    },
+    "glow": {
+      "$description": "Glows (the original's glow emission): halos in the palette's colours. Never text, never the only sign of anything; coral only for stop and failed.",
+      "spring": {
+        "$value": "{palette.tint.glow-spring-dark}"
+      },
+      "mint": {
+        "$value": "{palette.tint.glow-mint-dark}"
+      },
+      "lime": {
+        "$value": "{palette.tint.glow-lime-dark}"
+      },
+      "coral": {
+        "$value": "{palette.tint.glow-coral-dark}"
+      }
+    },
+    "backdrop": {
+      "$description": "What a section's content sits over (ADR 0014 point 4): halos, the circuit grid, the mesh. Never behind words without a surface between.",
+      "halo-spring": {
+        "$value": "{palette.tint.halo-spring-dark}"
+      },
+      "halo-mint": {
+        "$value": "{palette.tint.halo-mint-dark}"
+      },
+      "halo-lime": {
+        "$value": "{palette.tint.halo-lime-dark}"
+      },
+      "grid": {
+        "$value": "{palette.tint.grid-dark}"
+      },
+      "node": {
+        "$value": "{palette.tint.node-dark}"
+      },
+      "mesh-spring": {
+        "$value": "{palette.tint.mesh-spring-dark}"
+      },
+      "mesh-mint": {
+        "$value": "{palette.tint.mesh-mint-dark}"
+      },
+      "mesh-lime": {
+        "$value": "{palette.tint.mesh-lime-dark}"
+      },
+      "scan": {
+        "$value": "{palette.tint.scan-dark}"
+      }
+    },
+    "chrome": {
+      "hi": {
+        "$value": "{palette.neutral.8}"
+      },
+      "mid": {
+        "$value": "{palette.neutral.9}"
+      },
+      "lo": {
+        "$value": "{palette.neutral.10}"
+      }
     }
   }
 }

@@ -12,7 +12,14 @@
 //   fonts.ts    every type set (semantic/font.<name>.tokens.json): its name, label and what it is
 //               for, for a picker and for Storybook's Font switch;
 //   tokens.json each token's name, CSS property, layer, type, description and values, which the
-//               catalog (scripts/catalog/build.ts) publishes for people and AIs.
+//               catalog (scripts/catalog/build.ts) publishes for people and AIs;
+//   recipes.ts  the visual families, backdrops, surfaces, presets and effects tiers (recipes.ts),
+//               whose tokens, scopes and painting rules tokens.css carries;
+//   springs.ts  each role's spring for Motion (springs.ts), the same springs tokens.css has as easings;
+//   contrast.json every text pair on every preset and surface, in every family and mode, measured
+//               over the page and every backdrop stop: the lowest ratio of each and where;
+//   seeds.<name>.css a white-label seed set (primitive/palette.<name>.seeds.json): every colour role
+//               it changes, under `[data-seeds="<name>"]`, checked like the default palette.
 // Primitive tokens are resolved but never emitted, so a component cannot reach a raw value.
 // The build fails, saying how to fix it, on two names that collide, on a text colour that
 // does not reach WCAG AA contrast on the background it is meant for, in either theme, and on a
@@ -23,8 +30,10 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { relative, resolve as resolvePath } from "node:path";
 import StyleDictionary from "style-dictionary";
 import { contrast } from "./contrast.ts";
-import { css, modeProblems, ts, typeSets, type Face, type TypeSet } from "./emit.ts";
+import { block, css, modeProblems, ts, typeSets, valueOf, type Face, type TypeSet } from "./emit.ts";
 import { paletteTokens, type Seeds } from "./palette.ts";
+import { flatten, recipes, recipesTs, type Context, type RecipeBuild } from "./recipes.ts";
+import { springsTs } from "./springs.ts";
 import { specGaps, specOf, variantBlocks, variantProblems, variantsOf, variantsTs, type VariantSpec } from "./variants.ts";
 
 const SOURCES = "src/coldlight/tokens";
@@ -86,7 +95,7 @@ type Mode = "light" | "dark";
 export interface BuiltToken {
   name: string;
   css: string;
-  layer: "semantic" | "composite" | "component";
+  layer: "semantic" | "composite" | "recipe" | "component";
   type: string;
   description: string;
   value: string;
@@ -112,15 +121,18 @@ const TRANSFORMS = [
 /** The type set every page has unless a scope says otherwise (data-font, ui.md U20). */
 export const DEFAULT_FONT = "system";
 
-async function resolve(mode: Mode, font = DEFAULT_FONT): Promise<BuiltToken[]> {
+/** The composites Style Dictionary resolves; the others keep their references (recipes.ts). */
+const RESOLVED_COMPOSITES = ["elevation", "type"];
+
+async function resolve(mode: Mode, font = DEFAULT_FONT, palette = "palette"): Promise<BuiltToken[]> {
   const sd = new StyleDictionary({
     source: [
-      `${OUT}/palette.tokens.json`,
+      `${OUT}/${palette}.tokens.json`,
       `${SOURCES}/primitive/**/*.tokens.json`,
       `${SOURCES}/semantic/size.tokens.json`,
       `${SOURCES}/semantic/color.${mode}.tokens.json`,
       `${SOURCES}/semantic/font.${font}.tokens.json`,
-      `${SOURCES}/composite/**/*.tokens.json`,
+      ...RESOLVED_COMPOSITES.map((name) => `${SOURCES}/composite/${name}.tokens.json`),
       `${SOURCES}/component/**/*.tokens.json`,
     ],
     usesDtcg: true,
@@ -161,7 +173,7 @@ function checkNames(tokens: BuiltToken[]): void {
   if (clashes.length) fail(clashes);
 }
 
-function checkContrast(byMode: Record<Mode, Map<string, BuiltToken>>): void {
+function contrastProblems(byMode: Record<Mode, Map<string, BuiltToken>>): string[] {
   const problems: string[] = [];
   for (const mode of ["light", "dark"] as const) {
     for (const [fg, bg] of READABLE_PAIRS) {
@@ -180,10 +192,10 @@ function checkContrast(byMode: Record<Mode, Map<string, BuiltToken>>): void {
       }
     }
   }
-  if (problems.length) fail(problems);
+  return problems;
 }
 
-function checkGrounds(byMode: Record<Mode, Map<string, BuiltToken>>): void {
+function groundProblems(byMode: Record<Mode, Map<string, BuiltToken>>): string[] {
   const problems: string[] = [];
   for (const mode of ["light", "dark"] as const) {
     for (const name of GROUNDS) {
@@ -201,7 +213,25 @@ function checkGrounds(byMode: Record<Mode, Map<string, BuiltToken>>): void {
       }
     }
   }
-  if (problems.length) fail(problems);
+  return problems;
+}
+
+/** What the recipe engine needs to know of the rest: the built tokens by mode, each one's CSS as
+ *  tokens.css declares it, and the primitives (the palette and the scales). */
+async function contextOf(byMode: Record<Mode, Map<string, BuiltToken>>, palette = "palette"): Promise<Context> {
+  const primitives = new Map<string, string>();
+  for (const file of [`${OUT}/${palette}.tokens.json`, `${SOURCES}/primitive/scale.tokens.json`]) {
+    for (const raw of flatten(JSON.parse(await readFile(file, "utf8")) as Record<string, unknown>, file)) {
+      primitives.set(raw.name, Array.isArray(raw.value) ? raw.value.join(", ") : String(raw.value));
+    }
+  }
+  const declared = new Map<string, string>();
+  for (const [name, light] of byMode.light) {
+    const dark = byMode.dark.get(name);
+    declared.set(name, valueOf(dark && dark.value !== light.value ? { ...light, dark: dark.value } : light));
+  }
+  const strip = (m: Map<string, BuiltToken>) => new Map([...m].map(([name, t]) => [name, { value: t.value, type: t.type }]));
+  return { built: { light: strip(byMode.light), dark: strip(byMode.dark) }, declared, primitives };
 }
 
 // The palette first: Style Dictionary reads it as a source, beside the primitive files.
@@ -232,7 +262,7 @@ const fonts = Object.fromEntries(
   fontSets.map(([name, set]) => [name, set.filter((t) => changedByFont.has(t.name))]),
 );
 // What each type set says about itself and the fonts it brings, in its file's
-// `$extensions["devagotchi.typeset"]`: a font from a package (its CSS, with every alphabet's file and
+// `$extensions["coldlight.typeset"]`: a font from a package (its CSS, with every alphabet's file and
 // the licence the package ships) or a file in the repository, with the licence beside it.
 interface Declared {
   label?: string;
@@ -247,10 +277,10 @@ const typeProblems: string[] = [];
 for (const name of fontNames) {
   const file = `${SOURCES}/semantic/font.${name}.tokens.json`;
   const declared = (JSON.parse(await readFile(file, "utf8")) as { $extensions?: Record<string, Declared> }).$extensions?.[
-    "devagotchi.typeset"
+    "coldlight.typeset"
   ];
   if (!declared?.label || !declared.about) {
-    typeProblems.push(`${file} needs $extensions["devagotchi.typeset"] with a label and an about: what a person sees when they choose it.`);
+    typeProblems.push(`${file} needs $extensions["coldlight.typeset"] with a label and an about: what a person sees when they choose it.`);
     continue;
   }
   sets.push({ name, label: declared.label, about: declared.about });
@@ -285,16 +315,15 @@ const tokens = light.map((t) => {
   const other = byMode.dark.get(t.name);
   return other && other.value !== t.value ? { ...t, dark: other.value } : t;
 });
-checkNames(tokens);
 const modes = modeProblems(tokens);
 if (modes.length) fail(modes);
-checkContrast(byMode);
-checkGrounds(byMode);
+const colourProblems = [...contrastProblems(byMode), ...groundProblems(byMode)];
+if (colourProblems.length) fail(colourProblems);
 // Component variants (tokens/component/): each file's spec, its variants, their blocks and checks.
 const specs: VariantSpec[] = [];
 for (const file of (await readdir(`${SOURCES}/component`)).filter((f) => f.endsWith(".tokens.json")).sort()) {
   const spec = specOf(JSON.parse(await readFile(`${SOURCES}/component/${file}`, "utf8")) as Record<string, unknown>);
-  if (!spec) fail([`component/${file} needs $extensions["devagotchi.variants"]: its attribute, axes, states, layers and contrast.`]);
+  if (!spec) fail([`component/${file} needs $extensions["coldlight.variants"]: its attribute, axes, states, layers and contrast.`]);
   const gaps = specGaps(spec);
   if (gaps.length) fail(gaps.map((gap) => `component/${file}: ${gap}`));
   specs.push(spec);
@@ -304,12 +333,73 @@ if (variantFailures.length) fail(variantFailures);
 const variantLists = Object.fromEntries(specs.map((spec) => [spec.component, variantsOf(spec, tokens)]));
 const blocks = specs.flatMap((spec) => variantBlocks(spec, tokens));
 
+// The recipe tier and the composites that keep their references (recipes.ts).
+const built: RecipeBuild = recipes(SOURCES, await contextOf(byMode));
+if (built.problems.length) fail(built.problems);
+const all: BuiltToken[] = [...tokens, ...built.tokens];
+checkNames(all);
+
+// White-label seed sets (ui.md U20, ADR 0014 point 8): each primitive/palette.<name>.seeds.json is a
+// whole palette; the same roles are resolved from it and checked as the default palette is, and the
+// roles it changes are written under [data-seeds="<name>"], in a sheet of its own that only a
+// product using it loads.
+const seedSheets: Array<[string, string]> = [];
+for (const file of (await readdir(`${SOURCES}/primitive`)).filter((f) => /^palette\.[a-z-]+\.seeds\.json$/.test(f)).sort()) {
+  const name = /^palette\.([a-z-]+)\./.exec(file)?.[1] as string;
+  const palette = `palette.${name}`;
+  try {
+    const seeds = JSON.parse(await readFile(`${SOURCES}/primitive/${file}`, "utf8")) as Seeds;
+    await writeFile(`${OUT}/${palette}.tokens.json`, `${JSON.stringify(paletteTokens(seeds, file), null, 2)}\n`);
+  } catch (error) {
+    fail([`primitive/${file}: ${(error as Error).message}`]);
+  }
+  const [seedLight, seedDark] = await Promise.all([resolve("light", DEFAULT_FONT, palette), resolve("dark", DEFAULT_FONT, palette)]);
+  const seedByMode = { light: new Map(seedLight.map((t) => [t.name, t])), dark: new Map(seedDark.map((t) => [t.name, t])) };
+  const seedProblems = [
+    ...contrastProblems(seedByMode),
+    ...groundProblems(seedByMode),
+    ...specs.flatMap((spec) => variantProblems(spec, seedByMode, [...GROUNDS].slice(0, 2))),
+    ...recipes(SOURCES, await contextOf(seedByMode, palette)).problems,
+  ];
+  if (seedProblems.length) fail(seedProblems.map((p) => `seed set ${name} (primitive/${file}): ${p}`));
+  const changed = seedLight
+    .filter((t) => t.type === "color")
+    .map((t) => {
+      const dark = seedByMode.dark.get(t.name);
+      return { ...t, ...(dark && dark.value !== t.value ? { dark: dark.value } : {}) };
+    })
+    .filter((t) => valueOf(t) !== valueOf(all.find((d) => d.name === t.name) ?? t) || !all.some((d) => d.name === t.name));
+  seedSheets.push([
+    `${OUT}/seeds.${name}.css`,
+    [
+      `/* Generated by ui/scripts/tokens/build.ts from primitive/${file}: the seed set "${name}". Do not edit. */`,
+      "@layer tokens {",
+      block(`[data-seeds="${name}"]`, changed.map((t) => `${t.css}: ${valueOf(t)};`), "  "),
+      "}",
+      "",
+    ].join("\n"),
+  ]);
+}
+
+const durations = built.tokens.filter((t) => t.type === "duration").map((t) => t.css);
 await mkdir(OUT, { recursive: true });
 await Promise.all([
-  writeFile(`${OUT}/tokens.css`, css(tokens, { fonts, faces, imports: [...imports], variants: blocks })),
+  writeFile(
+    `${OUT}/tokens.css`,
+    css(tokens, { fonts, faces, imports: [...imports], variants: blocks, recipes: { ...built, durations } }),
+  ),
   writeFile(`${OUT}/variants.ts`, variantsTs(variantLists)),
   writeFile(`${OUT}/fonts.ts`, typeSets(sets)),
-  writeFile(`${OUT}/tokens.ts`, ts(tokens)),
-  writeFile(`${OUT}/tokens.json`, `${JSON.stringify(tokens, null, 2)}\n`),
+  writeFile(`${OUT}/tokens.ts`, ts(all)),
+  writeFile(`${OUT}/tokens.json`, `${JSON.stringify(all, null, 2)}\n`),
+  writeFile(`${OUT}/recipes.ts`, recipesTs(built)),
+  writeFile(`${OUT}/springs.ts`, springsTs(built.springs)),
+  writeFile(`${OUT}/contrast.json`, `${JSON.stringify(built.measured, null, 2)}\n`),
+  ...seedSheets.map(([file, text]) => writeFile(file, text)),
 ]);
-console.log(`tokens: ${tokens.length} tokens (${tokens.filter((t) => t.dark).length} with a dark value) in ${OUT}`);
+const lowest = [...built.measured].sort((a, b) => a.ratio - b.ratio)[0];
+console.log(
+  `tokens: ${all.length} tokens (${all.filter((t) => t.dark).length} with a dark value), ${built.families.length} families, ` +
+    `${built.backdrops.length} backdrops, ${built.measured.length} text pairs measured (lowest ${lowest ? `${lowest.ratio}:1, ${lowest.what}, ${lowest.family}, ${lowest.mode}, over ${lowest.on}` : "none"}), ` +
+    `${seedSheets.length} seed set(s), in ${OUT}`,
+);

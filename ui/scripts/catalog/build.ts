@@ -11,6 +11,7 @@ import { pathToFileURL } from "node:url";
 import type { BuiltToken } from "../tokens/build.ts";
 import type { ComponentMeta, Level } from "../../src/coldlight/catalog/types.ts";
 import { typeSets } from "../../src/coldlight/tokens/build/fonts.ts";
+import { backdrops, families, presets, surfaces, tiers } from "../../src/coldlight/tokens/build/recipes.ts";
 
 const UI = new URL("../../", import.meta.url);
 const ROOT = new URL("src/coldlight/", UI);
@@ -19,6 +20,7 @@ const LEVELS: Level[] = ["primitive", "block", "template", "pattern"];
 const RULES = [
   "Build a screen from ColdLight components; reach for a lower level only when no higher one fits.",
   "Style with tokens only: `var(--cl-…)` from the list below. stylelint refuses a literal colour, size, weight or font, and names the closest token.",
+  "Choose a look by scope, never by restyling: `data-family` and `data-backdrop` on a section, `data-surface` or `data-depth` on a region; the recipe tier draws everything inside (ADR 0014).",
   "Give every component its words through props or snippets; no text is written inside a component.",
   "A level imports only from the levels below it: primitives, then blocks, templates and patterns.",
   "Each component folder holds <Name>.svelte, <Name>.variants.ts, <Name>.stories.svelte and <Name>.test.ts.",
@@ -99,7 +101,7 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
     "",
     "`data-font=\"<name>\"` on any element sets the type for everything inside it (ui.md U20); the first is the default. " +
       "A set is one file, `src/coldlight/tokens/semantic/font.<name>.tokens.json`: its four font roles and, in " +
-      "`$extensions[\"devagotchi.typeset\"]`, its label, what it is for and its fonts (a package with its licence, or a file " +
+      "`$extensions[\"coldlight.typeset\"]`, its label, what it is for and its fonts (a package with its licence, or a file " +
       "in the repository with the licence beside it). The token build finds it; nothing else changes.",
     "",
     "| Name | Label | For |",
@@ -107,8 +109,50 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
     ...typeSets.map((set) => `| \`${set.name}\` | ${cell(set.label)} | ${cell(set.about)} |`),
     "",
   );
-  const headings = { semantic: "Tokens: roles", composite: "Tokens: composites", component: "Tokens: component variants" } as const;
-  for (const layer of ["semantic", "composite", "component"] as const) {
+  out.push(
+    "## Visual families",
+    "",
+    "`data-family=\"<name>\"` on any element draws everything inside it in that family (ADR 0014); the first is the default. " +
+      "A family is one file, `src/coldlight/tokens/recipe/family.<name>.tokens.json`, changing only tokens flat vector 2.0 defines; " +
+      "the build refuses one whose text falls under 4.5:1 on any surface, in either mode, over any backdrop.",
+    "",
+    "| Name | Label | What it is | The original's |",
+    "|---|---|---|---|",
+    ...families.map((f) => `| \`${f.name}\` | ${cell(f.label)} | ${cell(f.about)}${f.needsBackdrop ? " Only over a backdrop." : ""} | \`${f.original}\` |`),
+    "",
+    "## Backdrops",
+    "",
+    "`data-backdrop=\"<name>\"` on a section: what its content sits over. CSS gradients only.",
+    "",
+    "| Name | What it is |",
+    "|---|---|",
+    ...backdrops.map((b) => `| \`${b.name}\` | ${cell(b.about)} |`),
+    "",
+    "## Surfaces and presets",
+    "",
+    "`data-surface=\"<name>\"` paints a region as a surface recipe (ui.md U23); `data-depth=\"<name>\"` as one of the family's presets.",
+    "",
+    "| Attribute | Name | What it is for |",
+    "|---|---|---|",
+    ...surfaces.map((x) => `| \`data-surface\` | \`${x.name}\` | ${cell(x.about)} |`),
+    ...presets.map((x) => `| \`data-depth\` | \`${x.name}\` | ${cell(x.about)} |`),
+    "",
+    "## Effects tiers",
+    "",
+    "`data-fx=\"<tier>\"` (ADR 0015): the page's tier, or `full` on a section that asks for it. What each may draw in one viewport is checked in every story.",
+    "",
+    "| Tier | What it draws | Blurred layers | SVG-filtered | Loops |",
+    "|---|---|---|---|---|",
+    ...tiers.map((t) => `| \`${t.name}\` | ${cell(t.about)} | ${t.blurred} | ${t.filtered} | ${t.loops} |`),
+    "",
+  );
+  const headings = {
+    semantic: "Tokens: roles",
+    composite: "Tokens: composites",
+    recipe: "Tokens: recipes (the families' presets, controls, fields, badges and floating layers; the surfaces, backdrops and effects)",
+    component: "Tokens: component variants",
+  } as const;
+  for (const layer of ["semantic", "composite", "recipe", "component"] as const) {
     out.push(`## ${headings[layer]}`, "");
     if (layer === "component") {
       out.push(
@@ -134,7 +178,7 @@ function markdown(list: BuiltToken[], entries: Entry[]): string {
 const list = tokens();
 const entries = await components();
 const files = {
-  "catalog.json": `${JSON.stringify({ generatedBy: "ui/scripts/catalog/build.ts", rules: RULES, components: entries, typeSets, tokens: list }, null, 2)}\n`,
+  "catalog.json": `${JSON.stringify({ generatedBy: "ui/scripts/catalog/build.ts", rules: RULES, components: entries, typeSets, families, backdrops, surfaces, presets, tiers, tokens: list }, null, 2)}\n`,
   "CATALOG.md": markdown(list, entries),
 };
 

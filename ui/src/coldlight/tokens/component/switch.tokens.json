@@ -3,7 +3,7 @@
     "$description": "Switch's two positions as data (components D8): off and on, each at rest and lit (under a pointer or keyboard focus; pressed wears lit, and the motion differs, motion/interaction.ts). Layers: track (the pill the knob slides along), edge (the track's outline, which shows where the control is), knob (the circle that slides), mark (the check on the knob, on only: the position is never shown by colour alone) and wave (the light spreading from a press, in the colour it is turning to). The token build writes each position's block, its TypeScript type and its catalog entry, and checks the edge on every ground, the knob on its track and the mark on its knob, in each state and mode.",
     "$type": "color",
     "$extensions": {
-      "devagotchi.variants": {
+      "coldlight.variants": {
         "attribute": "data-cl-switch",
         "axes": ["position"],
         "states": ["rest", "lit"],

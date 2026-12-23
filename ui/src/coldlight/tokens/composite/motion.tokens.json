@@ -1,0 +1,71 @@
+{
+  "$description": "Motion (ADR 0015 point 4): the springs by role, each by how long its move looks (visualDuration, seconds) and how far it overshoots (bounce, 0 to 1), written once and built into Motion's options (tokens/build/springs.ts) and a CSS linear() easing with its settling time; and the ambient loops (the original's breathe, glow pulse, shimmer and drift), which move only transform and opacity, play only at the full effects tier and never under reduced motion.",
+  "$extensions": {
+    "coldlight.keyframes": {
+      "breathe": {
+        "0%, 100%": { "opacity": "1", "transform": "scale(1)" },
+        "50%": { "opacity": "0.88", "transform": "scale(0.985)" }
+      },
+      "glow-pulse": {
+        "0%, 100%": { "opacity": "0.55" },
+        "50%": { "opacity": "1" }
+      },
+      "shimmer": {
+        "from": { "transform": "translateX(-100%)" },
+        "to": { "transform": "translateX(100%)" }
+      },
+      "drift": {
+        "0%, 100%": { "transform": "translate(0, 0)" },
+        "33%": { "transform": "translate(0.0625rem, -0.125rem)" },
+        "66%": { "transform": "translate(-0.0625rem, -0.1875rem)" }
+      }
+    }
+  },
+  "spring": {
+    "$type": "spring",
+    "press": {
+      "$value": { "visualDuration": 0.12, "bounce": 0 },
+      "$description": "Sinking under a finger or a click: at once, no overshoot (U18: within 120 ms)."
+    },
+    "lift": {
+      "$value": { "visualDuration": 0.12, "bounce": 0.2 },
+      "$description": "Rising under a pointer: quick, with a touch of give."
+    },
+    "release": {
+      "$value": { "visualDuration": 0.12, "bounce": 0.4 },
+      "$description": "Coming back up when let go: a small overshoot, so it feels let go of rather than switched."
+    },
+    "settle": {
+      "$value": { "visualDuration": 0.28, "bounce": 0.15 },
+      "$description": "A larger surface coming to rest: a panel sliding in, a node dropped on the map."
+    },
+    "float": {
+      "$value": { "visualDuration": 0.2, "bounce": 0.35 },
+      "$description": "The words over a surface: a touch later and softer than the surface under them, so the two read as separate layers."
+    },
+    "arrive": {
+      "$value": { "visualDuration": 0.4, "bounce": 0.1 },
+      "$description": "A view coming in: a page, a sheet, a card growing into its page."
+    }
+  },
+  "loop": {
+    "$type": "string",
+    "$description": "The ambient loops, each a whole animation; it plays only where fx.ambient lets it (the full tier).",
+    "breathe": {
+      "$value": "cl-breathe {duration.ambient} ease-in-out infinite",
+      "$description": "A slow breath: something alive and waiting."
+    },
+    "glow-pulse": {
+      "$value": "cl-glow-pulse {duration.ambient} ease-in-out infinite",
+      "$description": "A glow that swells and fades, on a halo drawn behind its surface."
+    },
+    "shimmer": {
+      "$value": "cl-shimmer {duration.ambient} linear infinite",
+      "$description": "A light passing across: a skeleton, a sheen on liquid metal."
+    },
+    "drift": {
+      "$value": "cl-drift {duration.ambient} ease-in-out infinite",
+      "$description": "A drift of a pixel or two: something floating."
+    }
+  }
+}

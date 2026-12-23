@@ -1,8 +1,8 @@
-<!-- Card: a surface that groups one thing. Its variants are in Card.variants.ts. -->
+<!-- Card: a surface that groups one thing. Its variants are in Card.variants.ts: its emphasis picks one of the family's presets (data-depth), and the recipe tier draws it (tokens/recipe/family.<name>.tokens.json), so the same card is flat vector, glass, retro or neumorphic by the family of the section it is in, with no line of its own. -->
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { meta, type CardEmphasis, type CardHeadingLevel } from "./Card.variants.ts";
+  import { depthOf, meta, type CardEmphasis, type CardHeadingLevel } from "./Card.variants.ts";
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> {
     title?: string;
@@ -26,7 +26,7 @@
   const heading = $derived(`h${headingLevel}`);
 </script>
 
-<div {...rest} class="card" data-emphasis={emphasis}>
+<div {...rest} class="card" data-emphasis={emphasis} data-depth={depthOf[emphasis]}>
   {#if title || description || actions}
     <div class="header">
       {#if title || description}
@@ -52,17 +52,14 @@
 <style>
   /* The actions sit under the title on a narrow card and beside it on a wide one. Its one column is
      the card's width, never what is inside it: a wide table scrolls inside itself, and nothing pushes
-     the card, or the page, wider than the screen (ui.md Q16). */
+     the card, or the page, wider than the screen (ui.md Q16). Its fill, edge, corners and depth are
+     its preset's ([data-depth], the recipe tier): this file holds only its structure. */
   .card {
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--cl-space-s);
     padding: var(--cl-space-s);
-    border: var(--cl-line-thin) solid var(--cl-color-border-default);
-    border-radius: var(--cl-radius-l);
-    background: var(--cl-color-bg-surface);
-    color: var(--cl-color-fg-default);
   }
 
   .header {
@@ -78,7 +75,7 @@
   .title {
     margin: 0;
     font: var(--cl-type-title);
-    text-shadow: 0 var(--cl-line-thick) 0 var(--cl-color-effect-text-depth);
+    text-shadow: var(--cl-text-depth-heading);
   }
 
   .description {
@@ -102,13 +99,5 @@
     .actions {
       grid-column: 2;
     }
-  }
-
-  .card[data-emphasis="flat"] {
-    box-shadow: none;
-  }
-
-  .card[data-emphasis="raised"] {
-    box-shadow: var(--cl-elevation-raised);
   }
 </style>

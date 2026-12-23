@@ -1,0 +1,488 @@
+{
+  "$description": "The original ColdLight's palette as a white-label seed set (ADR 0014 point 8; VISUAL-LANGUAGE.md, \"The owner's palette\"): teal, green, lime and coral on blue slate, with its purple and pink kept, so a product built on the original keeps its colours from the same build. Each scale takes the place of the default one of the same name (the roles read spring, mint, lime, coral, amber and neutral); the build checks every role of it as it checks the default, and writes what it changes under [data-seeds=\"original\"] in tokens/build/seeds.original.css.",
+  "scales": {
+    "neutral": {
+      "about": "Slate (the original's void, deep and matte: rgba(15, 23, 42), #1e293b, #334155): every ground, text and line. Never black: darks, but blue slate.",
+      "keep": {
+        "1": "#f2f5f9",
+        "2": "#e5eaf1",
+        "3": "#d9e0ea",
+        "4": "#c3cddb",
+        "5": "#a3b1c4",
+        "7": "#475569",
+        "8": "#2f3b50",
+        "9": "#1e293b",
+        "10": "#182235",
+        "11": "#131c2e",
+        "12": "#0f172a"
+      }
+    },
+    "spring": {
+      "about": "Teal (the original's primary teal, rgba(65, 240, 219)): the brand, the main action's light, links, the focus ring, the gradient's start.",
+      "seed": "#41f0db",
+      "keep": {
+        "1": "#dcfbf6",
+        "2": "#41f0db",
+        "6": "#138374",
+        "8": "#085a50",
+        "9": "#064a42",
+        "12": "#032822"
+      }
+    },
+    "mint": {
+      "about": "Green (the original's brand green, #29b468): live and done; the gradient's end.",
+      "seed": "#29b468",
+      "keep": {
+        "1": "#e3f7ec",
+        "2": "#a9e8c5",
+        "3": "#5fe39a",
+        "4": "#29b468",
+        "9": "#146b3f",
+        "10": "#0f5230",
+        "12": "#072615"
+      }
+    },
+    "lime": {
+      "about": "Lime (the original's lime, hsl(125 100% 59%)): new and waiting.",
+      "seed": "#2eff3f",
+      "keep": {
+        "1": "#e7ffe9",
+        "2": "#2eff3f",
+        "8": "#1f7a28",
+        "12": "#0b260e"
+      }
+    },
+    "coral": {
+      "about": "Coral (the original's brand coral, #fc6b83): stop and failed only.",
+      "seed": "#fc6b83",
+      "keep": {
+        "1": "#fdeaee",
+        "3": "#f9b9c4",
+        "5": "#fb8a9d",
+        "6": "#fc6b83",
+        "8": "#a8445a",
+        "10": "#7a3040",
+        "12": "#2f1218"
+      }
+    },
+    "amber": {
+      "about": "Amber (the original's amber, hsl(38 95% 55%)): warning only.",
+      "keep": {
+        "1": "#fef3dc",
+        "3": "#f5a524",
+        "8": "#855a0a",
+        "12": "#33230a"
+      }
+    },
+    "purple": {
+      "about": "Purple (the original's tertiary purple, rgba(147, 51, 234)), kept with the set; no role reads it yet.",
+      "seed": "#9333ea",
+      "keep": {
+        "1": "#f3e8ff",
+        "6": "#9333ea",
+        "12": "#2a0f45"
+      }
+    },
+    "pink": {
+      "about": "Pink (the original's secondary pink, rgba(255, 10, 190)), kept with the set; no role reads it yet.",
+      "seed": "#ff0abe",
+      "keep": {
+        "1": "#ffe6f7",
+        "5": "#ff0abe",
+        "12": "#3d0a2c"
+      }
+    }
+  },
+  "translucent": {
+    "clear": {
+      "value": "rgba(0, 0, 0, 0)",
+      "about": "Nothing drawn: the surface or edge of a quiet control."
+    },
+    "overlay-light": {
+      "value": "rgba(7, 38, 21, 0.5)",
+      "about": "The dimming behind a dialog, in light."
+    },
+    "overlay-dark": {
+      "value": "rgba(2, 6, 23, 0.66)",
+      "about": "The dimming behind a dialog, in dark."
+    },
+    "shadow-8": {
+      "value": "rgba(7, 38, 21, 0.08)",
+      "about": "The faintest shadow: a card at rest."
+    },
+    "shadow-14": {
+      "value": "rgba(7, 38, 21, 0.14)",
+      "about": "A lifted surface's shadow."
+    },
+    "shadow-22": {
+      "value": "rgba(7, 38, 21, 0.22)",
+      "about": "The deepest shadow: what floats over the page."
+    },
+    "glass-light": {
+      "value": "rgba(242, 245, 249, 0.62)",
+      "about": "Glass over the page, in light: only on what floats (ui.md U18)."
+    },
+    "glass-dark": {
+      "value": "rgba(30, 41, 59, 0.8)",
+      "about": "Glass over the page, in dark: the original's glass smoke, a touch denser over teal."
+    },
+    "glass-edge-light": {
+      "value": "rgba(19, 28, 46, 0.1)",
+      "about": "The hairline around glass, in light."
+    },
+    "glass-edge-dark": {
+      "value": "rgba(65, 240, 219, 0.16)",
+      "about": "The hairline around glass, in dark."
+    },
+    "wash-spring-light": {
+      "value": "rgba(65, 240, 219, 0.9)",
+      "about": "The page's spring wash from the top left, in light."
+    },
+    "wash-mint-light": {
+      "value": "rgba(95, 227, 154, 0.34)",
+      "about": "The page's mint wash from the top right, in light."
+    },
+    "wash-lime-light": {
+      "value": "rgba(46, 255, 63, 0.32)",
+      "about": "The page's lime wash from the foot, in light."
+    },
+    "wash-spring-dark": {
+      "value": "rgba(65, 240, 219, 0.09)",
+      "about": "The page's spring wash, in dark."
+    },
+    "wash-mint-dark": {
+      "value": "rgba(95, 227, 154, 0.09)",
+      "about": "The page's mint wash, in dark."
+    },
+    "wash-lime-dark": {
+      "value": "rgba(46, 255, 63, 0.06)",
+      "about": "The page's lime wash, in dark."
+    },
+    "sheen-light": {
+      "value": "rgba(231, 255, 233, 0.55)",
+      "about": "The light that follows the pointer on a surface, in light."
+    },
+    "sheen-dark": {
+      "value": "rgba(65, 240, 219, 0.14)",
+      "about": "The light that follows the pointer on a surface, in dark."
+    },
+    "sheen-on-fill-light": {
+      "value": "rgba(65, 240, 219, 0.16)",
+      "about": "The pointer's light on a filled control, in light."
+    },
+    "sheen-on-fill-dark": {
+      "value": "rgba(15, 23, 42, 0.1)",
+      "about": "The pointer's light on a filled control, in dark."
+    },
+    "wave-on-fill-light": {
+      "value": "rgba(65, 240, 219, 0.26)",
+      "about": "The wave spreading from a press through a filled control, in light."
+    },
+    "wave-on-fill-dark": {
+      "value": "rgba(15, 23, 42, 0.22)",
+      "about": "The wave spreading from a press through a filled control, in dark."
+    }
+  },
+  "tints": {
+    "shade-ambient-light": {
+      "of": "neutral.12",
+      "alpha": 0.1,
+      "about": "Depth, in light: the ambient part, the widest and faintest shadow under anything raised (forest, never black)."
+    },
+    "shade-key-light": {
+      "of": "neutral.12",
+      "alpha": 0.16,
+      "about": "Depth, in light: the key part, the shadow the light above casts."
+    },
+    "shade-fill-light": {
+      "of": "neutral.11",
+      "alpha": 0.07,
+      "about": "Depth, in light: the fill part, the soft shadow that rounds the key."
+    },
+    "shade-contact-light": {
+      "of": "neutral.12",
+      "alpha": 0.2,
+      "about": "Depth, in light: the contact part, the tight dark line where a surface meets the page."
+    },
+    "shade-ambient-dark": {
+      "of": "#020617",
+      "alpha": 0.38,
+      "about": "Depth, in dark: the ambient part, deeper than the forest ground."
+    },
+    "shade-key-dark": {
+      "of": "#020617",
+      "alpha": 0.55,
+      "about": "Depth, in dark: the key part."
+    },
+    "shade-fill-dark": {
+      "of": "#020617",
+      "alpha": 0.3,
+      "about": "Depth, in dark: the fill part."
+    },
+    "shade-contact-dark": {
+      "of": "#020617",
+      "alpha": 0.62,
+      "about": "Depth, in dark: the contact part."
+    },
+    "shade-hard-light": {
+      "of": "neutral.11",
+      "alpha": 0.9,
+      "about": "Retro vector's hard offset shadow, in light: ink, no blur."
+    },
+    "shade-hard-dark": {
+      "of": "spring.8",
+      "alpha": 1,
+      "about": "Retro vector's hard offset shadow, in dark: a block of deep spring, so it reads on the forest ground."
+    },
+    "rim-light": {
+      "of": "spring.5",
+      "alpha": 0.22,
+      "about": "The rim of light around what floats, in light."
+    },
+    "rim-dark": {
+      "of": "spring.2",
+      "alpha": 0.2,
+      "about": "The rim of light around what floats, in dark."
+    },
+    "bevel-light-light": {
+      "of": "neutral.1",
+      "alpha": 0.95,
+      "about": "A bevel's lit edge, in light: the palette's lightest step, never white."
+    },
+    "bevel-shade-light": {
+      "of": "neutral.12",
+      "alpha": 0.14,
+      "about": "A bevel's shaded edge, in light."
+    },
+    "bevel-light-dark": {
+      "of": "spring.2",
+      "alpha": 0.14,
+      "about": "A bevel's lit edge, in dark: spring, faint."
+    },
+    "bevel-shade-dark": {
+      "of": "#020617",
+      "alpha": 0.5,
+      "about": "A bevel's shaded edge, in dark."
+    },
+    "bevel-on-fill-light": {
+      "of": "spring.2",
+      "alpha": 0.3,
+      "about": "The lit top edge of a filled control (ink in light)."
+    },
+    "bevel-on-fill-dark": {
+      "of": "neutral.1",
+      "alpha": 0.5,
+      "about": "The lit top edge of a filled control (spring in dark)."
+    },
+    "neu-light-light": {
+      "of": "neutral.1",
+      "alpha": 1,
+      "about": "Neumorphic depth, in light: the raised side's light, up and to the left."
+    },
+    "neu-shade-light": {
+      "of": "neutral.5",
+      "alpha": 0.6,
+      "about": "Neumorphic depth, in light: the raised side's shade, down and to the right."
+    },
+    "neu-light-dark": {
+      "of": "neutral.8",
+      "alpha": 0.6,
+      "about": "Neumorphic depth, in dark: the light side."
+    },
+    "neu-shade-dark": {
+      "of": "#020617",
+      "alpha": 0.62,
+      "about": "Neumorphic depth, in dark: the shade side."
+    },
+    "glass-strong-light": {
+      "of": "neutral.1",
+      "alpha": 0.6,
+      "about": "Dense glass in light: a floating layer over a busy backdrop, the light behind still coming through."
+    },
+    "glass-strong-dark": {
+      "of": "neutral.10",
+      "alpha": 0.76,
+      "about": "Dense glass in dark."
+    },
+    "glass-frost-light": {
+      "of": "neutral.1",
+      "alpha": 0.56,
+      "about": "Frost in light: a card over a section's backdrop, with no blur (the backdrop shows through, softened)."
+    },
+    "glass-frost-dark": {
+      "of": "neutral.9",
+      "alpha": 0.78,
+      "about": "Frost in dark."
+    },
+    "glass-highlight-light": {
+      "of": "neutral.1",
+      "alpha": 0.9,
+      "about": "Glass's inner top highlight, in light."
+    },
+    "glass-highlight-dark": {
+      "of": "spring.2",
+      "alpha": 0.24,
+      "about": "Glass's inner top highlight, in dark."
+    },
+    "glass-sheen-light": {
+      "of": "neutral.1",
+      "alpha": 0.55,
+      "about": "The light across the top of a glass pane, in light."
+    },
+    "glass-sheen-dark": {
+      "of": "spring.2",
+      "alpha": 0.05,
+      "about": "The light across the top of a glass pane, in dark."
+    },
+    "glass-edge-strong-light": {
+      "of": "spring.7",
+      "alpha": 0.32,
+      "about": "Glass's edge over a backdrop, in light: spring, so the pane reads against the halos."
+    },
+    "glass-edge-strong-dark": {
+      "of": "spring.2",
+      "alpha": 0.28,
+      "about": "Glass's edge over a backdrop, in dark."
+    },
+    "glow-spring-light": {
+      "of": "spring.6",
+      "alpha": 0.34,
+      "about": "A spring glow, in light."
+    },
+    "glow-spring-dark": {
+      "of": "spring.2",
+      "alpha": 0.32,
+      "about": "A spring glow, in dark."
+    },
+    "glow-mint-light": {
+      "of": "mint.7",
+      "alpha": 0.3,
+      "about": "A mint glow, in light: live and done."
+    },
+    "glow-mint-dark": {
+      "of": "mint.3",
+      "alpha": 0.32,
+      "about": "A mint glow, in dark."
+    },
+    "glow-lime-light": {
+      "of": "lime.6",
+      "alpha": 0.3,
+      "about": "A lime glow, in light: new and waiting."
+    },
+    "glow-lime-dark": {
+      "of": "lime.2",
+      "alpha": 0.28,
+      "about": "A lime glow, in dark."
+    },
+    "glow-coral-light": {
+      "of": "coral.7",
+      "alpha": 0.3,
+      "about": "A coral glow, in light: only for stop and failed."
+    },
+    "glow-coral-dark": {
+      "of": "coral.6",
+      "alpha": 0.34,
+      "about": "A coral glow, in dark."
+    },
+    "halo-spring-light": {
+      "of": "spring.2",
+      "alpha": 0.9,
+      "about": "A backdrop's spring halo, in light."
+    },
+    "halo-mint-light": {
+      "of": "mint.3",
+      "alpha": 0.45,
+      "about": "A backdrop's mint halo, in light."
+    },
+    "halo-lime-light": {
+      "of": "lime.2",
+      "alpha": 0.45,
+      "about": "A backdrop's lime halo, in light."
+    },
+    "halo-spring-dark": {
+      "of": "spring.8",
+      "alpha": 0.5,
+      "about": "A backdrop's spring halo, in dark: a saturated green that glows without lifting the ground under light words."
+    },
+    "halo-mint-dark": {
+      "of": "mint.9",
+      "alpha": 0.4,
+      "about": "A backdrop's mint halo, in dark."
+    },
+    "halo-lime-dark": {
+      "of": "lime.8",
+      "alpha": 0.3,
+      "about": "A backdrop's lime halo, in dark."
+    },
+    "grid-light": {
+      "of": "spring.8",
+      "alpha": 0.1,
+      "about": "The circuit grid's lines, in light."
+    },
+    "grid-dark": {
+      "of": "spring.2",
+      "alpha": 0.06,
+      "about": "The circuit grid's lines, in dark."
+    },
+    "node-light": {
+      "of": "spring.7",
+      "alpha": 0.16,
+      "about": "The circuit grid's nodes, where its lines cross, in light."
+    },
+    "node-dark": {
+      "of": "spring.6",
+      "alpha": 0.2,
+      "about": "The circuit grid's nodes, in dark."
+    },
+    "mesh-spring-light": {
+      "of": "spring.2",
+      "alpha": 1,
+      "about": "The mesh's spring corner, in light."
+    },
+    "mesh-mint-light": {
+      "of": "mint.2",
+      "alpha": 0.9,
+      "about": "The mesh's mint corner, in light."
+    },
+    "mesh-lime-light": {
+      "of": "lime.2",
+      "alpha": 0.6,
+      "about": "The mesh's lime corner, in light."
+    },
+    "mesh-spring-dark": {
+      "of": "spring.10",
+      "alpha": 0.9,
+      "about": "The mesh's spring corner, in dark."
+    },
+    "mesh-mint-dark": {
+      "of": "mint.10",
+      "alpha": 0.85,
+      "about": "The mesh's mint corner, in dark."
+    },
+    "mesh-lime-dark": {
+      "of": "lime.11",
+      "alpha": 0.8,
+      "about": "The mesh's lime corner, in dark."
+    },
+    "scan-light": {
+      "of": "neutral.11",
+      "alpha": 0.04,
+      "about": "Retro vector's scan lines, in light: barely there, never moving."
+    },
+    "scan-dark": {
+      "of": "spring.2",
+      "alpha": 0.035,
+      "about": "Retro vector's scan lines, in dark."
+    },
+    "glass-veil-light": {
+      "of": "neutral.1",
+      "alpha": 0.6,
+      "about": "A veil in light: a surface that is barely there, still holding its words over a backdrop."
+    },
+    "glass-veil-dark": {
+      "of": "neutral.12",
+      "alpha": 0.7,
+      "about": "A veil in dark."
+    }
+  }
+}

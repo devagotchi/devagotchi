@@ -5,7 +5,8 @@
   import type { Attachment } from "svelte/attachments";
   import type { HTMLDialogAttributes } from "svelte/elements";
   import { dismisses } from "../../motion/gestures.ts";
-  import { reducedMotion, springs } from "../../motion/springs.ts";
+  import { reducedMotion } from "../../motion/springs.ts";
+  import { springs } from "../../tokens/build/springs.ts";
   import Button from "../Button/Button.svelte";
   import { meta, type SheetSide } from "./Sheet.variants.ts";
 

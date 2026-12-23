@@ -12,7 +12,7 @@ describe("ConnectionMap", () => {
       summary: "You, Claude, the hub and dabo, online",
       person: { id: "you", title: "You", detail: "Signed in" },
       apps: [{ id: "claude", title: "Claude", detail: "Connected" }],
-      hub: { id: "hub", title: "Devagotchi", detail: "app.devagotchi.com" },
+      hub: { id: "hub", title: "Your hub", detail: "hub.example.com" },
       machines: [{ id: "dabo", title: "dabo", detail: "Online", live: true }],
     });
     expect(screen.getByRole("figure", { name: "Your setup" })).toBeTruthy();

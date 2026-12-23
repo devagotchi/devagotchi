@@ -1,0 +1,136 @@
+{
+  "$description": "Flat vector 2.0, the default family (ADR 0014 point 2; the look approved on 2026-12-15): flat fills, hairlines, one soft depth per step made of the five parts, the gradient only for brand moments, glass only on what floats. It holds every token a family sets: the six presets (the original's depth variants, each with its axes), the controls, fields and badges, the floating layers and the heading's depth. Another family's file changes some of them, in its scope only.",
+  "$extensions": {
+    "coldlight.family": {
+      "label": "Flat vector 2.0",
+      "about": "Flat fills, crisp hairlines and one soft depth per step: the default, and the fastest to draw.",
+      "original": "flat"
+    },
+    "coldlight.presets": {
+      "elevated": "Raised off the page: the one card a screen is about, a panel that can be picked up.",
+      "deep": "Sunk into the page: a well, code, an empty state, a table's header.",
+      "minimal": "Barely there: an edge and nothing else, many to a screen.",
+      "solid": "The usual card: a fill and an edge standing on the page.",
+      "glow": "Lit from within: the card that is live, or the one the person should look at.",
+      "muted": "Dimmed: secondary, or not yet ready."
+    }
+  },
+  "preset": {
+    "elevated": {
+      "fill": { "$type": "color", "$value": "{color.bg.surface}", "$description": "What an elevated surface is filled with." },
+      "image": { "$type": "string", "$value": "none", "$description": "What is drawn over an elevated surface's fill: a sheen, scan lines, or nothing." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The words on an elevated surface." },
+      "edge": { "$type": "color", "$value": "{color.border.default}", "$description": "An elevated surface's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick an elevated surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{radius.l}", "$description": "An elevated surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.raised}", "$description": "An elevated surface's depth." },
+      "shadow-lit": { "$type": "shadow", "$value": "{depth.overlay}", "$description": "An elevated surface's depth under a hand." },
+      "filter": { "$type": "string", "$value": "none", "$description": "What an elevated surface does to what is behind it (none: only what floats blurs)." }
+    },
+    "deep": {
+      "fill": { "$type": "color", "$value": "{color.bg.soft}", "$description": "A sunk surface's fill." },
+      "image": { "$type": "string", "$value": "none", "$description": "What is drawn over a sunk surface's fill." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The words in a sunk surface." },
+      "edge": { "$type": "color", "$value": "{color.border.default}", "$description": "A sunk surface's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a sunk surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{radius.l}", "$description": "A sunk surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.pressed}", "$description": "A sunk surface's depth: into the page." },
+      "shadow-lit": { "$type": "shadow", "$value": "{depth.pressed}", "$description": "A sunk surface's depth under a hand." },
+      "filter": { "$type": "string", "$value": "none", "$description": "What a sunk surface does to what is behind it." }
+    },
+    "minimal": {
+      "fill": { "$type": "color", "$value": "{color.glass.veil}", "$description": "A minimal surface's fill: a veil, barely there, that still holds its words over any backdrop." },
+      "image": { "$type": "string", "$value": "none", "$description": "What is drawn over a minimal surface." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The words on a minimal surface." },
+      "edge": { "$type": "color", "$value": "{color.border.default}", "$description": "A minimal surface's edge, all it is." },
+      "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a minimal surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{radius.l}", "$description": "A minimal surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.ground}", "$description": "A minimal surface's depth: none." },
+      "shadow-lit": { "$type": "shadow", "$value": "{depth.rest}", "$description": "A minimal surface's depth under a hand." },
+      "filter": { "$type": "string", "$value": "none", "$description": "What a minimal surface does to what is behind it." }
+    },
+    "solid": {
+      "fill": { "$type": "color", "$value": "{color.bg.surface}", "$description": "The usual card's fill." },
+      "image": { "$type": "string", "$value": "none", "$description": "What is drawn over the usual card's fill." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The words on the usual card." },
+      "edge": { "$type": "color", "$value": "{color.border.default}", "$description": "The usual card's hairline." },
+      "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick the usual card's edge is." },
+      "radius": { "$type": "dimension", "$value": "{radius.l}", "$description": "The usual card's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.rest}", "$description": "The usual card's depth: standing on the page." },
+      "shadow-lit": { "$type": "shadow", "$value": "{depth.raised}", "$description": "The usual card's depth under a hand: it rises." },
+      "filter": { "$type": "string", "$value": "none", "$description": "What the usual card does to what is behind it." }
+    },
+    "glow": {
+      "fill": { "$type": "color", "$value": "{color.bg.surface}", "$description": "A lit surface's fill." },
+      "image": { "$type": "string", "$value": "none", "$description": "What is drawn over a lit surface's fill." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The words on a lit surface." },
+      "edge": { "$type": "color", "$value": "{color.accent.fg}", "$description": "A lit surface's edge: the accent." },
+      "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a lit surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{radius.l}", "$description": "A lit surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.rest}", "$description": "A lit surface's depth (its halo is its own layer)." },
+      "shadow-lit": { "$type": "shadow", "$value": "{depth.raised}", "$description": "A lit surface's depth under a hand." },
+      "halo": { "$type": "shadow", "$value": "{glow.wide}", "$description": "A lit surface's halo, on its own layer: still at the standard tier, breathing at the full one, gone at the light one." },
+      "filter": { "$type": "string", "$value": "none", "$description": "What a lit surface does to what is behind it." }
+    },
+    "muted": {
+      "fill": { "$type": "color", "$value": "{color.bg.soft}", "$description": "A dimmed surface's fill." },
+      "image": { "$type": "string", "$value": "none", "$description": "What is drawn over a dimmed surface's fill." },
+      "ink": { "$type": "color", "$value": "{color.fg.muted}", "$description": "The words on a dimmed surface: quieter, still 4.5:1." },
+      "edge": { "$type": "color", "$value": "{color.none}", "$description": "A dimmed surface's edge: none." },
+      "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a dimmed surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{radius.l}", "$description": "A dimmed surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.ground}", "$description": "A dimmed surface's depth: none." },
+      "shadow-lit": { "$type": "shadow", "$value": "{depth.rest}", "$description": "A dimmed surface's depth under a hand." },
+      "filter": { "$type": "string", "$value": "none", "$description": "What a dimmed surface does to what is behind it." }
+    }
+  },
+  "control": {
+    "$description": "How a control (a button, a toggle) stands on the page in this family: its corners, its edge and its depth at rest, under a hand and pressed. Its colours are its own (tokens/component/).",
+    "radius": { "$type": "dimension", "$value": "{radius.m}", "$description": "A control's corners." },
+    "radius-small": { "$type": "dimension", "$value": "{radius.s}", "$description": "A small control's or a badge's corners." },
+    "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a control's edge is." },
+    "tracking": { "$type": "dimension", "$value": "0em", "$description": "The spacing of a control's label." },
+    "glow": { "$type": "shadow", "$value": "0 0.25rem 1rem -0.125rem currentcolor", "$description": "The light a filled control gives off at rest, in its own glow colour (currentcolor: the tone's, tokens/component/button.tokens.json). None at the light tier." },
+    "glow-lit": { "$type": "shadow", "$value": "0 0.375rem 1.5rem 0.125rem currentcolor", "$description": "The light a filled control gives off under a hand: wider." },
+    "solid": {
+      "$type": "shadow",
+      "shadow": { "$value": "inset 0 0.0625rem 0 0 {color.bevel.on-fill}, {elevation.rest}", "$description": "A filled control at rest: its lit top edge and the band it stands on." },
+      "shadow-lit": { "$value": "inset 0 0.0625rem 0 0 {color.bevel.on-fill}, {elevation.lift}, 0 0.625rem 1rem -0.5rem {color.depth.key}", "$description": "A filled control under a hand: it rises, its band deepens and its shadow falls further." },
+      "shadow-pressed": { "$value": "inset 0 0.125rem 0.25rem 0 {color.depth.contact}", "$description": "A filled control pressed: down on the page, its shade inside." }
+    },
+    "outline": {
+      "$type": "shadow",
+      "shadow": { "$value": "inset 0 -0.0625rem 0 0 {color.bevel.shade}, {elevation.rest}", "$description": "An edged control at rest: its shaded foot and the band it stands on." },
+      "shadow-lit": { "$value": "inset 0 -0.0625rem 0 0 {color.bevel.shade}, {elevation.lift}, 0 0.625rem 1rem -0.5rem {color.depth.key}", "$description": "An edged control under a hand." },
+      "shadow-pressed": { "$value": "inset 0 0.125rem 0.25rem 0 {color.bevel.shade}", "$description": "An edged control pressed." }
+    },
+    "quiet": {
+      "$type": "shadow",
+      "shadow": { "$value": "none", "$description": "A quiet control at rest: no depth." },
+      "shadow-lit": { "$value": "none", "$description": "A quiet control under a hand: still no depth, only its fill." },
+      "shadow-pressed": { "$value": "inset 0 0.125rem 0.25rem 0 {color.bevel.shade}", "$description": "A quiet control pressed: a shallow well." }
+    }
+  },
+  "field": {
+    "$description": "A field a person types into, in this family.",
+    "radius": { "$type": "dimension", "$value": "{radius.m}", "$description": "A field's corners." },
+    "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a field's edge is." },
+    "shadow": { "$type": "shadow", "$value": "inset 0 0.0625rem 0.125rem 0 {color.bevel.shade}", "$description": "A field's depth: a shallow well." }
+  },
+  "badge": {
+    "$description": "A badge, in this family.",
+    "radius": { "$type": "dimension", "$value": "{radius.s}", "$description": "A badge's corners." },
+    "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a badge's edge is." }
+  },
+  "float": {
+    "$description": "What floats over the page in this family (the header once scrolled, the dock, toasts, menus): glass in flat vector 2.0.",
+    "fill": { "$type": "color", "$value": "{color.bg.glass}", "$description": "A floating layer's fill: glass, blurred behind." },
+    "image": { "$type": "string", "$value": "{glass.sheen}", "$description": "The light across the top of a floating pane." },
+    "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The words on a floating layer." },
+    "edge": { "$type": "color", "$value": "{color.border.glass}", "$description": "A floating layer's hairline." },
+    "edge-width": { "$type": "dimension", "$value": "{line.thin}", "$description": "How thick a floating layer's edge is." },
+    "radius": { "$type": "dimension", "$value": "{radius.xl}", "$description": "A floating layer's corners, where it has any." },
+    "shadow": { "$type": "shadow", "$value": "{depth.float}", "$description": "A floating layer's depth: the rim and the deepest drop but one." },
+    "filter": { "$type": "string", "$value": "{glass.filter}", "$description": "A floating layer's backdrop filter." }
+  }
+}

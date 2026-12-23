@@ -1,0 +1,72 @@
+{
+  "$description": "Stark (the original's stark presets, ADR 0014 point 2), in the operator's palette: maximum contrast. Thick ink edges on every surface and control, bold deep shadows, tight corners, no glass and no glow; the family for a screen that must be read at a glance.",
+  "$extensions": {
+    "coldlight.family": {
+      "label": "Stark",
+      "about": "Maximum contrast: thick ink edges, bold deep shadows, tight corners.",
+      "original": "stark"
+    }
+  },
+  "depth": {
+    "$type": "shadow",
+    "part": {
+      "key": { "$value": "0 0.5rem 1.5rem -0.25rem {color.depth.key}" },
+      "contact": { "$value": "0 0.125rem 0.375rem 0 {color.depth.contact}" },
+      "deep": { "$value": "0 1.25rem 2.5rem -0.5rem {color.depth.key}" }
+    }
+  },
+  "preset": {
+    "elevated": {
+      "edge": { "$value": "{color.fg.default}" },
+      "edge-width": { "$value": "{line.thick}" },
+      "radius": { "$value": "{radius.s}" }
+    },
+    "deep": {
+      "edge": { "$value": "{color.fg.default}" },
+      "edge-width": { "$value": "{line.thick}" },
+      "radius": { "$value": "{radius.s}" }
+    },
+    "minimal": {
+      "edge": { "$value": "{color.fg.muted}" },
+      "radius": { "$value": "{radius.s}" }
+    },
+    "solid": {
+      "edge": { "$value": "{color.fg.default}" },
+      "edge-width": { "$value": "{line.thick}" },
+      "radius": { "$value": "{radius.s}" }
+    },
+    "glow": {
+      "edge": { "$value": "{color.accent.fg}" },
+      "edge-width": { "$value": "{line.thick}" },
+      "radius": { "$value": "{radius.s}" }
+    },
+    "muted": {
+      "edge": { "$value": "{color.fg.muted}" },
+      "radius": { "$value": "{radius.s}" }
+    }
+  },
+  "control": {
+    "radius": { "$value": "{radius.s}" },
+    "radius-small": { "$value": "{radius.s}" },
+    "edge-width": { "$value": "{line.thick}" },
+    "tracking": { "$value": "0.01em" },
+    "glow": { "$value": "0 0 0 0 transparent" },
+    "glow-lit": { "$value": "0 0 0 0 transparent" }
+  },
+  "field": {
+    "radius": { "$value": "{radius.s}" },
+    "edge-width": { "$value": "{line.thick}" }
+  },
+  "badge": {
+    "radius": { "$value": "{radius.s}" },
+    "edge-width": { "$value": "{line.thick}" }
+  },
+  "float": {
+    "fill": { "$value": "{color.bg.surface}" },
+    "image": { "$value": "none" },
+    "edge": { "$value": "{color.fg.default}" },
+    "edge-width": { "$value": "{line.thick}" },
+    "radius": { "$value": "{radius.s}" },
+    "filter": { "$value": "none" }
+  }
+}

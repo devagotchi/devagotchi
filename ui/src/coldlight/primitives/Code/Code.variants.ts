@@ -25,7 +25,7 @@ export const meta = {
     { name: "display", type: "'block' | 'inline'", description: "See the display variants." },
   ],
   a11y: "Inline it is a <code>; as a block it is <pre><code>, focusable so a keyboard can scroll a long line. The copy button is a Button, at least 48 dp. A copy is announced through a polite live region (role=status). If the clipboard refuses, the text is selected instead, ready to copy by hand.",
-  example: '<Code code="devagotchi hub serve" language="bash" copyLabel={t.copy} copiedLabel={t.copied} />',
+  example: '<Code code="hub serve" language="bash" copyLabel={t.copy} copiedLabel={t.copied} />',
 } as const satisfies ComponentMeta;
 
 export type CodeDisplay = keyof typeof meta.variants.display.values;

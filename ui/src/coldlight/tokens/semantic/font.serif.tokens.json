@@ -1,6 +1,6 @@
 {
   "$extensions": {
-    "devagotchi.typeset": {
+    "coldlight.typeset": {
       "label": "Serif for reading",
       "about": "Source Serif 4 for running text and headings, for long reading (docs, reports), with Inter kept for controls and JetBrains Mono for code.",
       "faces": [

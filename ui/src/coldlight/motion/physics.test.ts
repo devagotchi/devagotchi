@@ -17,7 +17,7 @@ vi.mock("motion", () => ({
 }));
 
 const { feels, physics, sheen } = await import("./physics.ts");
-const { springs } = await import("./springs.ts");
+const { springs } = await import("../tokens/build/springs.ts");
 
 function reduce(motion: boolean) {
   window.matchMedia = ((query: string) => ({ matches: motion && query.includes("reduce") })) as typeof window.matchMedia;

@@ -1,0 +1,32 @@
+{
+  "$description": "Blur and glass (the original's theme/blur.css and its glass surfaces, ADR 0012): real backdrop blur of at most 16 px (U18), saturated so the colours behind stay alive, on what floats only. The light effects tier, reduced transparency, more contrast and a browser without backdrop-filter turn it off, and glass becomes its solid fallback.",
+  "blur": {
+    "$type": "dimension",
+    "sm": { "$value": "0.25rem", "$description": "A slight blur (4 px)." },
+    "md": { "$value": "0.5rem", "$description": "A soft blur (8 px): a menu over a list." },
+    "lg": { "$value": "0.75rem", "$description": "A frosted blur (12 px)." },
+    "xl": { "$value": "1rem", "$description": "The most glass blurs (16 px, U18); the original's 24 px is dropped (ADR 0012)." }
+  },
+  "glass": {
+    "saturate": {
+      "$type": "string",
+      "$value": "160%",
+      "$description": "How much glass saturates what it blurs, so the halos behind stay alive."
+    },
+    "filter": {
+      "$type": "string",
+      "$value": "blur({blur.xl}) saturate({glass.saturate})",
+      "$description": "The backdrop filter of a floating pane: the header, the dock, a toast."
+    },
+    "filter-soft": {
+      "$type": "string",
+      "$value": "blur({blur.md}) saturate({glass.saturate})",
+      "$description": "A lighter backdrop filter: a menu or popover over the page."
+    },
+    "sheen": {
+      "$type": "string",
+      "$value": "linear-gradient(180deg, {color.glass.sheen}, transparent 55%)",
+      "$description": "The light across the top of a pane: the trick that makes a fill read as glass."
+    }
+  }
+}

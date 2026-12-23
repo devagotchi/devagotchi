@@ -172,12 +172,20 @@ template).
 - **Type:** one UI typeface with tabular figures and a five-step scale (13, 15, 16, 22, 32),
   plus a monospace for machine output.
 - **Edges:** one-pixel hairlines.
-- **Elevation:** a four-step shadow scale (flat, card, lifted, overlay), each step used for one
-  role, and glass above them.
+- **Elevation:** six steps, each one role (ADR 0015 point 1, built in batch A): `ground`, `rest`,
+  `raised`, `menu`, `overlay`, `float`, made of five shadow parts (ambient, key, fill, contact, rim)
+  in tokens (`tokens/composite/depth.tokens.json`), with glass above them; each family redraws the
+  parts, and the flat band under a control (`elevation.rest`, `elevation.lift`) stays the C0 look.
+- **Two visual languages, chosen by scope** (ADR 0012, 0014; built in batch A): flat vector 2.0 is the
+  default family; the original's glass, retro vector, neumorphic, chrome and stark are families a
+  section takes with `data-family`, over a backdrop it takes with `data-backdrop` (wash, glow, the
+  circuit grid, a mesh); the original's bevels and glows are tokens; the effects tier (`data-fx`:
+  lite, standard, full) decides how much is drawn. How: `ui/src/coldlight/README.md`.
 - **Flat vector 2.0:** flat fills and crisp vector shapes with one soft shadow per step. The
   gradient is kept for brand moments: the mark, the passkey, the person's own chat bubble.
 - **Glass, at times:** only on layers that float over the page: the assistant dock, a header,
-  menus, toasts, notifications. Never on a list or a page section.
+  menus, toasts, notifications; and the cards of a section that has a backdrop (ADR 0014 point 5),
+  as frost with no blur. Never on a list's rows (checked in every story).
   - Blur of at most 16 px.
   - A solid surface when the browser lacks `backdrop-filter` or the person asks for
     `prefers-reduced-transparency`.
@@ -240,7 +248,7 @@ colors … per component per section per page … never relying on overrides …
     (the default), `inter`, `atkinson` (low vision), `lexend` (easier reading), `geist` and
     `serif` (Source Serif 4 for reading, Inter for controls), each with a code face.
   - **Adding a type set is one file**, `ui/src/coldlight/tokens/semantic/font.<name>.tokens.json`:
-    its roles and, in `$extensions["devagotchi.typeset"]`, its label, what it is for and its
+    its roles and, in `$extensions["coldlight.typeset"]`, its label, what it is for and its
     fonts. A font comes from an open-licensed package (Fontsource, installed as a dev
     dependency, its licence shipped with it) or from a file in the repository with its licence
     beside it; the build refuses one without. The build finds the file and writes its CSS, the
@@ -357,7 +365,8 @@ what is already decided and built, in one place:
     in, Chat cards, Components; approved "for now" on 2026-12-15) and its canvas;
   - the decisions: [components.md](../areas/ui/components.md) D1 to D8 (Bits UI behaviour, one
     shell, the palette, physics and surfaces, themes by scope, variants as data, the routing map);
-  - the motion, in code: `ui/src/coldlight/motion/` (`springs.ts`, `physics.ts`,
+  - the motion, in code: `ui/src/coldlight/motion/` (`springs.ts` with the springs themselves as
+    tokens in `tokens/composite/motion.tokens.json`, `physics.ts`,
     `interaction.ts`);
   - the landing page's principles and scenes: [landing.md](../archive/hub-site/landing.md) (real views
     by the real code, recorded examples, one idea per scene that the visitor does);
@@ -409,7 +418,8 @@ what is already decided and built, in one place:
     Each interaction says how far its words float and hold back (`go` and `caution` keep them
     still). Only the surface scales; words move by whole pixels and never shrink (the operator,
     2026-12-20: "the typography itself has a physics effect and color change").
-  - **Springs, not durations** (`springs.ts`): `press`, `lift`, `release`, `settle`, each set by
+  - **Springs, not durations** (tokens, `tokens/composite/motion.tokens.json`, built into Motion's
+    options and CSS `linear()` easings): `press`, `lift`, `release`, `settle`, `float`, `arrive`, each set by
     how long the move looks and how far it overshoots. `sheen()` is a soft light that follows the
     pointer on a surface that can be picked up. Under reduced motion nothing moves; colours still
     change.

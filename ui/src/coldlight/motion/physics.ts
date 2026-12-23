@@ -14,7 +14,8 @@
 import { animate, hover, press } from "motion";
 import type { Attachment } from "svelte/attachments";
 import { tokens } from "../tokens/build/tokens.ts";
-import { reducedMotion, springs, type Spring } from "./springs.ts";
+import { springs } from "../tokens/build/springs.ts";
+import { reducedMotion, type Spring } from "./springs.ts";
 
 /** How far a surface rises and sinks, in pixels, and how much it gives when pressed. */
 interface Feel {

@@ -1,7 +1,7 @@
 // Component variants as data (components D8, ui.md U23). A file in tokens/component/ gives one
 // component's variants: its tokens nest by the component's axes (button.<tone>.<emphasis>), then a
 // state (rest, lit) and a layer (surface, edge, label, icon, wave, sheen), each a colour role, so
-// light and dark come with it. Its `$extensions["devagotchi.variants"]` says how:
+// light and dark come with it. Its `$extensions["coldlight.variants"]` says how:
 //   attribute  the data attribute that selects a variant on the component's element;
 //   axes       what each level of nesting is (the component's props);
 //   states     the states each variant gives, `rest` first;
@@ -76,7 +76,7 @@ export function specGaps(spec: VariantSpec): string[] {
 export function specOf(json: Record<string, unknown>): VariantSpec | undefined {
   const [component, tree] = Object.entries(json).find(([key]) => !key.startsWith("$")) ?? [];
   const declared = (tree as { $extensions?: Record<string, Omit<VariantSpec, "component">> } | undefined)?.$extensions?.[
-    "devagotchi.variants"
+    "coldlight.variants"
   ];
   // The component is the file's own key, whatever the declaration says.
   return component && declared ? { ...declared, component } : undefined;

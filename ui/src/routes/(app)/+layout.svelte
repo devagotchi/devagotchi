@@ -50,7 +50,7 @@
   });
 </script>
 
-<div class="app">
+<div class="app" data-backdrop="wash">
   <AppNav {domains} {session} path={page.url.pathname} page={area} />
   <main class="page" bind:this={area}>
     {@render children()}
@@ -60,16 +60,10 @@
 
 <style>
   /* The side menu beside the page on a computer, above it on a phone, both on the spring wash
-     (ui.md U17): a CSS gradient, nothing downloaded. */
+     (ui.md U17), the wash backdrop recipe (data-backdrop): CSS gradients, nothing downloaded. */
   .app {
     display: flex;
     flex-wrap: wrap;
-    background-color: var(--cl-color-bg-page);
-    background-image:
-      radial-gradient(60% 46% at 0% 0%, var(--cl-color-effect-wash-spring), transparent),
-      radial-gradient(46% 40% at 100% 0%, var(--cl-color-effect-wash-mint), transparent),
-      radial-gradient(52% 44% at 78% 100%, var(--cl-color-effect-wash-lime), transparent);
-    background-attachment: fixed;
   }
 
   .page {

@@ -3,7 +3,7 @@ import type { ComponentMeta } from "../../catalog/types.ts";
 export const meta = {
   name: "Visual",
   level: "block",
-  summary: "One of Devagotchi's flat vector 2.0 illustrations, drawn in the theme's colours with a spark of life (references.md).",
+  summary: "One of ColdLight's flat vector 2.0 illustrations, drawn in the theme's colours with a spark of life (references.md).",
   use: "Beside a heading, in an empty state or a guide, to show at a glance what a screen or step is about: the hub, a machine, an AI app, the phone, a connection, or nothing yet.",
   avoid: "Saying something only the picture says: the words must say it too. Status (use Badge or Pulse).",
   variants: {
@@ -11,7 +11,7 @@ export const meta = {
       description: "What it shows.",
       default: "hub",
       values: {
-        hub: "The service: Devagotchi itself.",
+        hub: "The service itself: the hub everything connects to.",
         machine: "A person's computer or server.",
         ai: "An AI app: Claude, ChatGPT, Grok, Codex.",
         phone: "The installed app on a phone, with a notification.",

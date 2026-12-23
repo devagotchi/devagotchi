@@ -2,10 +2,9 @@ import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
-import { expectVariantsStyled } from "../../testing/variants.ts";
-import source from "./Card.svelte?raw";
 import Card from "./Card.svelte";
-import { meta } from "./Card.variants.ts";
+import { presets } from "../../tokens/build/recipes.ts";
+import { depthOf, meta } from "./Card.variants.ts";
 
 const text = (words: string) => createRawSnippet(() => ({ render: () => `<p>${words}</p>` }));
 
@@ -48,7 +47,13 @@ describe("Card", () => {
     expect(onclick).toHaveBeenCalledOnce();
   });
 
-  it("styles every variant it declares, and no other", () => {
-    expectVariantsStyled(meta, source);
+  it("wears one of the family's presets for every emphasis it declares, and no other", () => {
+    expect(Object.keys(depthOf).sort()).toEqual(Object.keys(meta.variants.emphasis.values).sort());
+    for (const depth of Object.values(depthOf)) expect(presets.map((p) => p.name)).toContain(depth);
+  });
+
+  it("draws the preset its emphasis names", () => {
+    const { container } = render(Card, { title: "office-pc", emphasis: "raised" });
+    expect(container.querySelector<HTMLElement>(".card")?.dataset.depth).toBe(depthOf.raised);
   });
 });

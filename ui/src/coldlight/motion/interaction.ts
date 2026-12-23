@@ -17,7 +17,8 @@
 
 import { animate, hover } from "motion";
 import type { Attachment } from "svelte/attachments";
-import { FOLLOW, reducedMotion, springs, type Spring } from "./springs.ts";
+import { springs } from "../tokens/build/springs.ts";
+import { FOLLOW, reducedMotion, type Spring } from "./springs.ts";
 
 interface Interaction {
   /** What it is for, in a sentence: the catalog shows it. */

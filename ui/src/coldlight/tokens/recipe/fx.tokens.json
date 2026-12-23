@@ -1,0 +1,91 @@
+{
+  "$description": "The effects tiers (ADR 0015 point 2; the original's motion budgets) and the person's settings (ADR 0014 point 1: they win over every family). A tier is data-fx on the page (the person's, or lite when the browser asks to save data or has little memory, fx/tier.ts) or full on a section that asks for it, which it gets only where the page is not lite. Each tier and setting changes tokens; the build writes each change in every scope root, after the families, so it holds inside any section. The budgets are what one viewport may draw, checked in every story (testing/effects.ts).",
+  "$extensions": {
+    "coldlight.tiers": [
+      {
+        "name": "lite",
+        "about": "The approved flat baseline: flat fills, hairlines, one shadow per step; no blur, no glow, no SVG filter, no loop. Always readable.",
+        "blurred": 0,
+        "filtered": 0,
+        "loops": 0,
+        "sets": {
+          "glass.filter": "none",
+          "glass.filter-soft": "none",
+          "color.bg.glass": "{color.glass.solid}",
+          "color.glass.strong": "{color.glass.solid}",
+          "color.glass.frost": "{color.glass.solid}",
+          "color.glow.spring": "{color.none}",
+          "color.glow.mint": "{color.none}",
+          "color.glow.lime": "{color.none}",
+          "color.glow.coral": "{color.none}",
+          "depth.part.ambient": "0 0 0 0 transparent",
+          "depth.part.key": "0 0 0 0 transparent",
+          "depth.part.fill": "0 0 0 0 transparent",
+          "depth.part.rim": "0 0 0 0 transparent",
+          "depth.part.deep": "0 0.75rem 2rem 0 {color.depth.ambient}",
+          "control.glow": "0 0 0 0 transparent",
+          "control.glow-lit": "0 0 0 0 transparent",
+          "fx.ambient": "paused"
+        }
+      },
+      {
+        "name": "standard",
+        "about": "The default: CSS bevels, the five-part depth, glass on what floats, still glows.",
+        "blurred": 4,
+        "filtered": 0,
+        "loops": 2
+      },
+      {
+        "name": "full",
+        "about": "Everything the original drew: the ambient loops too. A section asks for it (a hero, a celebration); it gets it only where the page is not lite.",
+        "blurred": 4,
+        "filtered": 10,
+        "loops": 4,
+        "sets": {
+          "fx.ambient": "running"
+        }
+      }
+    ],
+    "coldlight.when": {
+      "reduced-transparency": {
+        "glass.filter": "none",
+        "glass.filter-soft": "none",
+        "color.bg.glass": "{color.glass.solid}",
+        "color.glass.strong": "{color.glass.solid}",
+        "color.glass.frost": "{color.glass.solid}"
+      },
+      "contrast-more": {
+        "glass.filter": "none",
+        "glass.filter-soft": "none",
+        "color.bg.glass": "{color.glass.solid}",
+        "color.glass.strong": "{color.glass.solid}",
+        "color.glass.frost": "{color.glass.solid}",
+        "color.border.default": "{color.fg.muted}",
+        "color.border.glass": "{color.fg.muted}",
+        "color.glass.edge-strong": "{color.fg.muted}"
+      },
+      "forced-colors": {
+        "glass.filter": "none",
+        "glass.filter-soft": "none",
+        "color.glow.spring": "{color.none}",
+        "color.glow.mint": "{color.none}",
+        "color.glow.lime": "{color.none}",
+        "color.glow.coral": "{color.none}"
+      },
+      "no-backdrop-filter": {
+        "color.bg.glass": "{color.glass.solid}",
+        "color.glass.strong": "{color.glass.solid}"
+      },
+      "reduced-motion": {
+        "fx.ambient": "paused"
+      }
+    }
+  },
+  "fx": {
+    "$type": "string",
+    "ambient": {
+      "$value": "paused",
+      "$description": "Whether the ambient loops play (animation-play-state): only at the full tier, never under reduced motion."
+    }
+  }
+}

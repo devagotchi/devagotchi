@@ -1,13 +1,13 @@
 {
   "button": {
-    "$description": "Button's variants as data (components D8): for each tone and emphasis, what each layer wears at rest and lit (under a pointer or keyboard focus; pressed wears lit, and the motion differs, motion/interaction.ts). Layers: surface (the fill; surface-end makes it a gradient), edge, label, icon, wave (the light spreading from a press) and sheen (the pointer's light). The token build writes each variant's block, its TypeScript type and its catalog entry, and checks every label and icon against its surface, in each state and mode.",
+    "$description": "Button's variants as data (components D8): for each tone and emphasis, what each layer wears at rest and lit (under a pointer or keyboard focus; pressed wears lit, and the motion differs, motion/interaction.ts). Layers: surface (the fill; surface-end makes it a gradient), edge, label, icon, wave (the light spreading from a press), sheen (the pointer's light) and glow (the light it gives off, which the family's control depth draws: the spring for the main action, coral for one that destroys). The token build writes each variant's block, its TypeScript type and its catalog entry, and checks every label and icon against its surface, in each state and mode.",
     "$type": "color",
     "$extensions": {
-      "devagotchi.variants": {
+      "coldlight.variants": {
         "attribute": "data-cl-button",
         "axes": ["tone", "emphasis"],
         "states": ["rest", "lit"],
-        "layers": ["surface", "surface-end", "edge", "label", "icon", "wave", "sheen"],
+        "layers": ["surface", "surface-end", "edge", "label", "icon", "wave", "sheen", "glow"],
         "cssNames": { "sheen": "sheen-color" },
         "shared": { "toggle-on": "data-cl-button-state=\"on\"" },
         "contrast": [
@@ -25,7 +25,8 @@
           "label": { "$value": "{color.bg.surface}" },
           "icon": { "$value": "{color.bg.surface}" },
           "wave": { "$value": "{color.effect.wave-on-fill}" },
-          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" },
+          "glow": { "$value": "{color.depth.key}" }
         },
         "lit": {
           "surface": { "$value": "{color.action.fill-lit}" },
@@ -41,7 +42,8 @@
           "label": { "$value": "{color.fg.default}" },
           "icon": { "$value": "{color.fg.muted}" },
           "wave": { "$value": "{color.effect.wave}" },
-          "sheen": { "$value": "{color.effect.sheen}" }
+          "sheen": { "$value": "{color.effect.sheen}" },
+          "glow": { "$value": "{color.none}" }
         },
         "lit": {
           "surface": { "$value": "{color.bg.soft}" },
@@ -57,7 +59,8 @@
           "label": { "$value": "{color.fg.default}" },
           "icon": { "$value": "{color.fg.muted}" },
           "wave": { "$value": "{color.effect.wave}" },
-          "sheen": { "$value": "{color.effect.sheen}" }
+          "sheen": { "$value": "{color.effect.sheen}" },
+          "glow": { "$value": "{color.none}" }
         },
         "lit": {
           "surface": { "$value": "{color.bg.soft}" },
@@ -76,7 +79,8 @@
           "label": { "$value": "{color.action.on-fill}" },
           "icon": { "$value": "{color.action.on-fill}" },
           "wave": { "$value": "{color.effect.wave-on-fill}" },
-          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" },
+          "glow": { "$value": "{color.glow.spring}" }
         },
         "lit": {
           "surface": { "$value": "{color.action.fill-lit}" },
@@ -92,7 +96,8 @@
           "label": { "$value": "{color.accent.fg}" },
           "icon": { "$value": "{color.accent.fg}" },
           "wave": { "$value": "{color.effect.wave}" },
-          "sheen": { "$value": "{color.effect.sheen}" }
+          "sheen": { "$value": "{color.effect.sheen}" },
+          "glow": { "$value": "{color.none}" }
         },
         "lit": {
           "surface": { "$value": "{color.bg.soft}" },
@@ -108,7 +113,8 @@
           "label": { "$value": "{color.accent.fg}" },
           "icon": { "$value": "{color.accent.fg}" },
           "wave": { "$value": "{color.effect.wave}" },
-          "sheen": { "$value": "{color.effect.sheen}" }
+          "sheen": { "$value": "{color.effect.sheen}" },
+          "glow": { "$value": "{color.none}" }
         },
         "lit": {
           "surface": { "$value": "{color.bg.soft}" },
@@ -127,7 +133,8 @@
           "label": { "$value": "{color.danger.on-fill}" },
           "icon": { "$value": "{color.danger.on-fill}" },
           "wave": { "$value": "{color.effect.wave-on-fill}" },
-          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" },
+          "glow": { "$value": "{color.glow.coral}" }
         },
         "lit": {
           "surface": { "$value": "{color.danger.fill-lit}" },
@@ -143,7 +150,8 @@
           "label": { "$value": "{color.danger.fg}" },
           "icon": { "$value": "{color.danger.fg}" },
           "wave": { "$value": "{color.danger.subtle}" },
-          "sheen": { "$value": "{color.effect.sheen}" }
+          "sheen": { "$value": "{color.effect.sheen}" },
+          "glow": { "$value": "{color.none}" }
         },
         "lit": {
           "surface": { "$value": "{color.bg.soft}" },
@@ -159,7 +167,8 @@
           "label": { "$value": "{color.danger.fg}" },
           "icon": { "$value": "{color.danger.fg}" },
           "wave": { "$value": "{color.danger.subtle}" },
-          "sheen": { "$value": "{color.effect.sheen}" }
+          "sheen": { "$value": "{color.effect.sheen}" },
+          "glow": { "$value": "{color.none}" }
         },
         "lit": {
           "surface": { "$value": "{color.bg.soft}" },
@@ -179,7 +188,8 @@
           "label": { "$value": "{color.brand.on-fill}" },
           "icon": { "$value": "{color.brand.on-fill}" },
           "wave": { "$value": "{color.effect.wave-on-fill}" },
-          "sheen": { "$value": "{color.effect.sheen-on-fill}" }
+          "sheen": { "$value": "{color.effect.sheen-on-fill}" },
+          "glow": { "$value": "{color.glow.spring}" }
         },
         "lit": {
           "surface": { "$value": "{color.brand.end}" },

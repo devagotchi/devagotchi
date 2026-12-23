@@ -1,4 +1,5 @@
 import type { ComponentMeta } from "../../catalog/types.ts";
+import type { PresetName } from "../../tokens/build/recipes.ts";
 
 export const meta = {
   name: "Card",
@@ -11,8 +12,8 @@ export const meta = {
       description: "How far it stands off the canvas.",
       default: "flat",
       values: {
-        flat: "Edged and level with the page: the usual card, many to a screen.",
-        raised: "Lifted with a shadow: the one card a screen is about, or one that can be picked up.",
+        flat: "Standing on the page: the usual card, many to a screen (the family's solid preset).",
+        raised: "Raised off the page: the one card a screen is about, or one that can be picked up (the family's elevated preset).",
       },
     },
   },
@@ -29,4 +30,7 @@ export const meta = {
 } as const satisfies ComponentMeta;
 
 export type CardEmphasis = keyof typeof meta.variants.emphasis.values;
+
+/** The preset each emphasis wears (data-depth): the family in scope draws it (tokens/recipe/). */
+export const depthOf = { flat: "solid", raised: "elevated" } as const satisfies Record<CardEmphasis, PresetName>;
 export type CardHeadingLevel = 2 | 3 | 4 | 5 | 6;

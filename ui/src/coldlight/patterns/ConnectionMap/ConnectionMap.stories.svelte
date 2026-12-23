@@ -10,7 +10,7 @@
   });
 
   const person = { id: "you", title: "You", detail: "Signed in" };
-  const hub = { id: "hub", title: "Devagotchi", detail: "app.devagotchi.com" };
+  const hub = { id: "hub", title: "Your hub", detail: "hub.example.com" };
   const apps = [
     { id: "claude", title: "Claude", detail: "Connected" },
     { id: "codex", title: "Codex", detail: "Connected" },

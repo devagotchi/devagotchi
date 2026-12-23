@@ -11,18 +11,18 @@
 
   const config = `[hub]
 listen = "0.0.0.0:8443"
-storage = "postgres://devagotchi@localhost:55432/devagotchi?sslmode=disable&application_name=devagotchi-hub"`;
+storage = "postgres://app@localhost:55432/app?sslmode=disable&application_name=app-hub"`;
 </script>
 
 <Story name="Every display" asChild>
-  <Code code="devagotchi hub serve --config hub.toml" language="bash" />
+  <Code code="hub serve --config hub.toml" language="bash" />
   <p>
-    The hub reads <Code display="inline" code="~/.config/devagotchi/hub.toml" /> when it starts.
+    The hub reads <Code display="inline" code="~/.config/hub/hub.toml" /> when it starts.
   </p>
 </Story>
 
 <Story name="Block with copy" asChild>
-  <Code code="devagotchi machine add --name office-pc" language="bash" copyLabel="Copy" copiedLabel="Copied" />
+  <Code code="hub machine add --name office-pc" language="bash" copyLabel="Copy" copiedLabel="Copied" />
 </Story>
 
 <Story name="Block without language or copy" asChild>
@@ -43,6 +43,6 @@ storage = "postgres://devagotchi@localhost:55432/devagotchi?sslmode=disable&appl
 
 <Story name="Inline, long, wrapping" asChild>
   <p style:max-inline-size="30ch">
-    Logs are under <Code display="inline" code="D:\localdev\devagotchi\wt-coldlight\ui\node_modules\.cache\storybook" />.
+    Logs are under <Code display="inline" code="C:\Users\you\project\ui\node_modules\.cache\storybook" />.
   </p>
 </Story>

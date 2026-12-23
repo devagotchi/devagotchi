@@ -1,0 +1,77 @@
+{
+  "$description": "The surface recipes (ui.md U23; ADR 0013's recipe tier): a complete set of choices for a region, chosen by name with data-surface on any element. Each reads the family's presets and floating layer, so a surface is right in every family. The build writes the rule that paints each (in @layer recipes, under any component's own style).",
+  "$extensions": {
+    "coldlight.surfaces": {
+      "page": { "about": "The page itself, under its backdrop." },
+      "surface": { "about": "Cards, panels, forms, a machine row: the usual surface (the family's solid preset)." },
+      "raised": { "about": "The hovered card, a lifted tile, the one panel a screen is about (the family's elevated preset)." },
+      "soft": { "about": "Wells, code, empty states, a table's header (the family's deep preset)." },
+      "menu": { "about": "Menus and the person's menu." },
+      "glass": { "about": "Only what floats: the header, the dock, toasts, notifications (the family's floating layer; solid under reduced transparency)." },
+      "inverse": { "about": "The other mode's ground: the staff chrome, a tooltip. Everything inside follows by its colour scheme.", "reads": [] },
+      "brand": { "about": "A brand moment: the mark, the passkey, the person's own chat bubble (the spring-to-mint gradient).", "reads": ["ink"] }
+    }
+  },
+  "surface": {
+    "page": {
+      "fill": { "$type": "color", "$value": "{color.bg.page}", "$description": "The page's ground." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The page's words." }
+    },
+    "surface": {
+      "fill": { "$type": "color", "$value": "{preset.solid.fill}", "$description": "The usual surface's fill." },
+      "image": { "$type": "string", "$value": "{preset.solid.image}", "$description": "What is drawn over the usual surface." },
+      "ink": { "$type": "color", "$value": "{preset.solid.ink}", "$description": "The usual surface's words." },
+      "edge": { "$type": "color", "$value": "{preset.solid.edge}", "$description": "The usual surface's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{preset.solid.edge-width}", "$description": "How thick the usual surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{preset.solid.radius}", "$description": "The usual surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{preset.solid.shadow}", "$description": "The usual surface's depth." }
+    },
+    "raised": {
+      "fill": { "$type": "color", "$value": "{preset.elevated.fill}", "$description": "A raised surface's fill." },
+      "image": { "$type": "string", "$value": "{preset.elevated.image}", "$description": "What is drawn over a raised surface." },
+      "ink": { "$type": "color", "$value": "{preset.elevated.ink}", "$description": "A raised surface's words." },
+      "edge": { "$type": "color", "$value": "{preset.elevated.edge}", "$description": "A raised surface's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{preset.elevated.edge-width}", "$description": "How thick a raised surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{preset.elevated.radius}", "$description": "A raised surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{preset.elevated.shadow}", "$description": "A raised surface's depth." }
+    },
+    "soft": {
+      "fill": { "$type": "color", "$value": "{preset.deep.fill}", "$description": "A soft surface's fill." },
+      "image": { "$type": "string", "$value": "{preset.deep.image}", "$description": "What is drawn over a soft surface." },
+      "ink": { "$type": "color", "$value": "{preset.deep.ink}", "$description": "A soft surface's words." },
+      "edge": { "$type": "color", "$value": "{preset.deep.edge}", "$description": "A soft surface's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{preset.deep.edge-width}", "$description": "How thick a soft surface's edge is." },
+      "radius": { "$type": "dimension", "$value": "{preset.deep.radius}", "$description": "A soft surface's corners." },
+      "shadow": { "$type": "shadow", "$value": "{preset.deep.shadow}", "$description": "A soft surface's depth: sunk." }
+    },
+    "menu": {
+      "fill": { "$type": "color", "$value": "{color.bg.surface}", "$description": "A menu's fill." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "A menu's words." },
+      "edge": { "$type": "color", "$value": "{color.border.default}", "$description": "A menu's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{control.edge-width}", "$description": "How thick a menu's edge is." },
+      "radius": { "$type": "dimension", "$value": "{preset.elevated.radius}", "$description": "A menu's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.menu}", "$description": "A menu's depth." }
+    },
+    "glass": {
+      "fill": { "$type": "color", "$value": "{float.fill}", "$description": "A floating pane's fill." },
+      "image": { "$type": "string", "$value": "{float.image}", "$description": "The light across a floating pane." },
+      "ink": { "$type": "color", "$value": "{float.ink}", "$description": "A floating pane's words." },
+      "edge": { "$type": "color", "$value": "{float.edge}", "$description": "A floating pane's edge." },
+      "edge-width": { "$type": "dimension", "$value": "{float.edge-width}", "$description": "How thick a floating pane's edge is." },
+      "radius": { "$type": "dimension", "$value": "{float.radius}", "$description": "A floating pane's corners." },
+      "shadow": { "$type": "shadow", "$value": "{float.shadow}", "$description": "A floating pane's depth." },
+      "filter": { "$type": "string", "$value": "{float.filter}", "$description": "A floating pane's backdrop filter." }
+    },
+    "inverse": {
+      "fill": { "$type": "color", "$value": "{color.bg.page}", "$description": "The inverse surface's fill: the page's ground in the other mode." },
+      "ink": { "$type": "color", "$value": "{color.fg.default}", "$description": "The inverse surface's words, in the other mode." }
+    },
+    "brand": {
+      "fill": { "$type": "color", "$value": "{color.brand.start}", "$description": "A brand moment's fill, under its gradient." },
+      "image": { "$type": "string", "$value": "linear-gradient(to bottom right, {color.brand.start}, {color.brand.end})", "$description": "The brand's gradient: spring into mint." },
+      "ink": { "$type": "color", "$value": "{color.brand.on-fill}", "$description": "The words on a brand moment." },
+      "radius": { "$type": "dimension", "$value": "{preset.solid.radius}", "$description": "A brand moment's corners." },
+      "shadow": { "$type": "shadow", "$value": "{depth.rest}", "$description": "A brand moment's depth." }
+    }
+  }
+}

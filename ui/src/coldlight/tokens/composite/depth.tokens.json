@@ -1,0 +1,85 @@
+{
+  "$description": "Depth (ADR 0015 point 1): five shadow parts (DevPulse's depth.css: ambient, key, fill, contact, rim, with the inner highlight and the deepest drop), composed into the six steps, each one role. Every colour is a role, so each part is light in light and dark in dark; a family redraws the parts (hard offsets in retro vector, carved pairs in neumorphic) and every step made of them follows, in its scope only. Nothing animates a shadow: a change of depth swaps the step.",
+  "depth": {
+    "$type": "shadow",
+    "part": {
+      "$description": "The five parts and their two helpers. A step is made of them; a family redraws them.",
+      "ambient": {
+        "$value": "0 0.75rem 2rem -1rem {color.depth.ambient}",
+        "$description": "The ambient part: the widest, faintest shadow, light from everywhere."
+      },
+      "key": {
+        "$value": "0 0.5rem 1rem -0.375rem {color.depth.key}",
+        "$description": "The key part: the shadow the light above casts, directional and soft."
+      },
+      "fill": {
+        "$value": "0 0.125rem 0.375rem 0 {color.depth.fill}",
+        "$description": "The fill part: the soft shadow that rounds the key."
+      },
+      "contact": {
+        "$value": "0 0.0625rem 0.125rem 0 {color.depth.contact}",
+        "$description": "The contact part: the tight line where a surface meets what it stands on."
+      },
+      "rim": {
+        "$value": "0 -0.0625rem 0.75rem 0.125rem {color.depth.rim}",
+        "$description": "The rim of light around what floats."
+      },
+      "highlight": {
+        "$value": "inset 0 0.0625rem 0 0 {color.bevel.light}",
+        "$description": "The inner top highlight: the lit edge of a raised surface."
+      },
+      "deep": {
+        "$value": "0 1.5rem 3rem -1rem {color.depth.key}",
+        "$description": "The deepest drop, for what covers the page: a dialog, a sheet."
+      }
+    },
+    "ground": {
+      "$value": "none",
+      "$description": "The page: no depth (the original's flat)."
+    },
+    "rest": {
+      "$value": "{depth.part.contact}, {depth.part.ambient}",
+      "$description": "Cards, panels and rows that can be picked, at rest: contact and ambient, with a hairline edge (the original's card)."
+    },
+    "raised": {
+      "$value": "{depth.part.highlight}, {depth.part.key}, {depth.part.fill}, {depth.part.contact}, {depth.part.ambient}",
+      "$description": "The hovered or picked card; the one card a screen is about: key, fill, contact, ambient and the inner highlight (the original's panel)."
+    },
+    "menu": {
+      "$value": "{depth.part.key}, {depth.part.contact}, {depth.part.ambient}",
+      "$description": "Menus, popovers, tooltips (the original's dropdown)."
+    },
+    "overlay": {
+      "$value": "{depth.part.highlight}, {depth.part.deep}, {depth.part.key}, {depth.part.fill}, {depth.part.contact}",
+      "$description": "Dialogs and sheets, over a scrim: every part but the rim, the deepest (the original's modal)."
+    },
+    "float": {
+      "$value": "{depth.part.highlight}, {depth.part.rim}, {depth.part.key}, {depth.part.contact}, {depth.part.ambient}",
+      "$description": "What floats over everything: the header once scrolled, the dock, toasts, notifications; with glass (the original's lifted)."
+    },
+    "pressed": {
+      "$value": "inset 0 0.125rem 0.3125rem 0 {color.bevel.shade}, inset 0 -0.0625rem 0 0 {color.bevel.light}",
+      "$description": "Sunk into the page: a well, a pressed control, a field."
+    }
+  },
+  "text-depth": {
+    "$type": "shadow",
+    "$description": "Depth on words (the original's text neumorphism): drawn on the text itself, never the only sign of anything.",
+    "offset": {
+      "$value": "0 {line.thick} 0 {color.effect.text-depth}",
+      "$description": "Flat vector depth for a heading: a spring offset under it."
+    },
+    "emboss": {
+      "$value": "0 0.0625rem 0 {color.bevel.light}, 0 -0.0625rem 0 {color.bevel.shade}",
+      "$description": "Words pressed into the surface: lit below, shaded above."
+    },
+    "glow": {
+      "$value": "0 0 0.25rem {color.glow.spring}, 0 0 0.75rem {color.glow.spring}",
+      "$description": "Words that give off light (the original's glow emission on text)."
+    },
+    "heading": {
+      "$value": "{text-depth.offset}",
+      "$description": "What a heading wears in this scope's family: the offset in flat vector, a glow in glass, a hard offset in retro, an emboss in neumorphic."
+    }
+  }
+}

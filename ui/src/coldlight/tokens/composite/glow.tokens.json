@@ -1,0 +1,37 @@
+{
+  "$description": "Glow emission (the original's theme/glow.css, ADR 0012): halos in the palette's colours, from a tight 12 px to a wide 40 px, drawn as a shadow with no offset. A glow is never text and never the only sign of anything; coral glows only for stop and failed. The light effects tier and forced colours draw none.",
+  "glow": {
+    "spread": {
+      "$type": "dimension",
+      "sm": { "$value": "0.75rem", "$description": "A tight halo (12 px)." },
+      "md": { "$value": "1.25rem", "$description": "The usual halo (20 px)." },
+      "lg": { "$value": "1.875rem", "$description": "A wide halo (30 px)." },
+      "xl": { "$value": "2.5rem", "$description": "The widest halo (40 px): a celebration, a hero." }
+    },
+    "spring": {
+      "$type": "shadow",
+      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.spring}",
+      "$description": "A spring halo: the brand, the one main action lit."
+    },
+    "mint": {
+      "$type": "shadow",
+      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.mint}",
+      "$description": "A mint halo: live and done."
+    },
+    "lime": {
+      "$type": "shadow",
+      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.lime}",
+      "$description": "A lime halo: new and waiting."
+    },
+    "coral": {
+      "$type": "shadow",
+      "$value": "0 0 {glow.spread.md} 0.125rem {color.glow.coral}",
+      "$description": "A coral halo: only for stop and failed."
+    },
+    "wide": {
+      "$type": "shadow",
+      "$value": "0 0 {glow.spread.sm} 0 {color.glow.spring}, 0 0 {glow.spread.xl} 0.25rem {color.glow.spring}",
+      "$description": "A two-ring spring halo, tight and wide (the original's glow at full strength)."
+    }
+  }
+}

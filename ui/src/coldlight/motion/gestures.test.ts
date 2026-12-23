@@ -7,7 +7,7 @@ const motion = vi.hoisted(() => ({
 vi.mock("motion", () => ({ animate: motion.animate }));
 
 const { axisOf, clearOfEdges, dismisses, follow, gesture, ownsTouch, slideIn, swipeBetween, swipeOf, swipesUp, swipeUp } = await import("./gestures.ts");
-const { springs } = await import("./springs.ts");
+const { springs } = await import("../tokens/build/springs.ts");
 
 // A phone's width, so the thresholds read as they do on one.
 const WIDTH = 390;

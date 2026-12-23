@@ -1,7 +1,8 @@
 <!-- Refit: inside a RouteMap's SvelteFlow, glides the view to fit every end again whenever `on` changes (a panel opening beside the map, or closing); at once under reduced motion. -->
 <script lang="ts">
   import { useSvelteFlow } from "@xyflow/svelte";
-  import { reducedMotion, springs } from "../../motion/springs.ts";
+  import { reducedMotion } from "../../motion/springs.ts";
+  import { springs } from "../../tokens/build/springs.ts";
 
   let { on }: { on: unknown } = $props();
   const { fitView } = useSvelteFlow();

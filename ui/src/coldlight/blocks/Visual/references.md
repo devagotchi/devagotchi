@@ -1,4 +1,4 @@
-# Visual: Devagotchi's flat vector 2.0 style
+# Visual: ColdLight's flat vector 2.0 style
 
 The reference every visual in `Visual.svelte` is drawn to (operator, 2026-12-12: "unique flat
 vector 2.0 visuals that will be colocated code"). A new visual follows it and is added as a

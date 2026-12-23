@@ -63,7 +63,14 @@ Style Dictionary), never the CSS:
   something sits on), `on-fill`, `subtle`, and `-lit` under a pointer or keyboard focus;
   `color.brand.*`, `color.diff.*`, `color.chart.*` and `color.effect.*` (glow, spark, sheen, wave,
   the washes). Also `space.m`, `step.0`. This is what components use.
-- `composite/`: roles made of several values (`type.body`, `elevation.overlay`, `focus.width`).
+- `composite/`: roles made of several values (`type.body`, `elevation.overlay`, `focus.width`), and the
+  ones that keep their references so a family or an effects tier redraws them in its scope: `depth`
+  (the five shadow parts and the six steps, text depth), `bevel`, `glow`, `glass` and `motion` (the
+  springs, built into Motion's options and CSS `linear()` easings, and the ambient loops).
+- `recipe/`: complete sets of choices for a scope (ADR 0013 to 0015): the visual families
+  (`family.<name>.tokens.json`; flat vector 2.0 is the default and holds every token a family sets),
+  the surface recipes (`data-surface`), the backdrops (`data-backdrop`), and the effects tiers and the
+  person's settings (`fx.tokens.json`). How to use them: [src/coldlight/README.md](src/coldlight/README.md).
 - `component/`: a component's variants as data (`button.tokens.json`, `switch.tokens.json`): for
   each variant, what each layer (a button's surface, edge, label, icon, wave and sheen; a switch's
   track, edge, knob and mark) wears at rest and lit, each a role, and what is read on what (its
@@ -71,11 +78,13 @@ Style Dictionary), never the CSS:
   build checks each pair in every state and mode, writes the `[data-cl-<component>="<variant>"]` block
   the component wears and its variants' list (`build/variants.ts`). A component reads its layers
   (`var(--label)`), never these tokens. To add a variant, add its entry; to give a component
-  variants, add its file with `$extensions["devagotchi.variants"]` (see button's).
+  variants, add its file with `$extensions["coldlight.variants"]` (see button's).
 
 `npm run tokens` builds them into `src/coldlight/tokens/build/` (CSS custom properties, a
-TypeScript map and the catalog's data). The build refuses two tokens whose CSS names collide, and
-any text colour that falls below WCAG AA contrast (4.5:1) on its background in either theme.
+TypeScript map and the catalog's data, the families and the springs, and `contrast.json`). The build
+refuses two tokens whose CSS names collide, and any text colour that falls below WCAG AA contrast
+(4.5:1) on its background in either theme: every text role on every preset and surface, in every
+family, tier, setting and seed set, measured over the page and every stop of every backdrop.
 
 ## When a check fails
 

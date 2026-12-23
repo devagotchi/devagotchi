@@ -224,6 +224,18 @@
     "normal": {
       "$value": "{scale.time.200}",
       "$description": "A dialog or panel opening."
+    },
+    "smooth": {
+      "$value": "{scale.time.400}",
+      "$description": "A larger move: a panel sliding in, a card growing into its page (the original ColdLight's smooth). 0ms under reduced motion."
+    },
+    "glacial": {
+      "$value": "{scale.time.700}",
+      "$description": "The slowest one-off move: a backdrop or a celebration settling (the original's glacial). 0ms under reduced motion."
+    },
+    "ambient": {
+      "$value": "{scale.time.3000}",
+      "$description": "One beat of an ambient loop (breathe, glow pulse), drawn only at the full effects tier and never under reduced motion."
     }
   },
   "easing": {
@@ -236,6 +248,24 @@
         1
       ],
       "$description": "Every transition."
+    },
+    "enter": {
+      "$value": [
+        0,
+        0,
+        0.2,
+        1
+      ],
+      "$description": "Something arriving: fast out of nowhere, gentle into place."
+    },
+    "exit": {
+      "$value": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "$description": "Something leaving: gentle at first, then gone."
     }
   }
 }

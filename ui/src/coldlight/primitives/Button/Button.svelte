@@ -7,7 +7,7 @@
   import { sheen } from "../../motion/physics.ts";
   import Icon from "../Icon/Icon.svelte";
   import type { ButtonVariant } from "../../tokens/build/variants.ts";
-  import { meta, type ButtonEmphasis, type ButtonTone } from "./Button.variants.ts";
+  import { meta, type ButtonEmphasis, type ButtonState, type ButtonTone } from "./Button.variants.ts";
 
   interface Props extends Omit<HTMLButtonAttributes, "children"> {
     children: Snippet;
@@ -19,6 +19,8 @@
     interaction?: InteractionName;
     /** A toggle: on or off. Given, the button says so (aria-pressed) and answers as a toggle. */
     pressed?: boolean;
+    /** A state drawn without a hand, so every state can be seen at once (a story, a screenshot). */
+    state?: ButtonState;
   }
 
   let {
@@ -32,6 +34,7 @@
     iconAt = "start",
     interaction,
     pressed,
+    state,
     ...rest
   }: Props = $props();
 
@@ -56,6 +59,7 @@
   data-interaction={kind}
   data-cl-button={variant}
   data-cl-button-state={pressed ? "on" : undefined}
+  data-state={state}
   disabled={disabled || busy}
   aria-busy={busy || undefined}
   aria-pressed={pressed ?? rest["aria-pressed"]}
@@ -87,11 +91,18 @@
     min-inline-size: var(--cl-size-target);
     padding: 0;
     border: none;
-    border-radius: var(--cl-radius-m);
+    border-radius: var(--cl-control-radius);
     background: transparent;
     color: var(--label);
     font: var(--cl-type-label);
+    letter-spacing: var(--cl-control-tracking);
     cursor: pointer;
+  }
+
+  /* Keyboard focus drawn without a keyboard (state="focus"): the ring base.css gives :focus-visible. */
+  .button[data-state="focus"] {
+    outline: var(--cl-focus-width) solid var(--cl-color-border-focus);
+    outline-offset: var(--cl-focus-offset);
   }
 
   .button:disabled {
@@ -109,13 +120,16 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border: var(--cl-line-thin) solid var(--edge);
-    border-radius: var(--cl-radius-m);
+    border: var(--cl-control-edge-width) solid var(--edge);
+    border-radius: var(--cl-control-radius);
     background-color: var(--surface);
+
+    /* The surface holds no words: its colour is its glow's, which the family's control.glow draws
+       in currentcolor (a spring halo under the main action, coral under one that destroys). */
+    color: var(--glow);
     transition:
       background-color var(--cl-duration-fast) var(--cl-easing-standard),
-      border-color var(--cl-duration-fast) var(--cl-easing-standard),
-      box-shadow var(--cl-duration-fast) var(--cl-easing-standard);
+      border-color var(--cl-duration-fast) var(--cl-easing-standard);
   }
 
   /* A gradient surface (a variant that gives --surface-end, the brand's): drawn over the fill. With
@@ -169,19 +183,41 @@
       translate var(--cl-duration-fast) var(--cl-easing-standard) var(--cl-duration-follow);
   }
 
-  /* Flat vector depth: a solid or edged button's surface stands on the page, its shadow grows
-     under a hand and goes while it is pressed. A quiet one has none. */
-  .button:is([data-emphasis="solid"], [data-emphasis="outline"]) .surface {
-    box-shadow: var(--cl-elevation-rest);
+  /* Depth, as the family in scope draws a control (tokens/recipe/family.<name>.tokens.json,
+     control.<emphasis>.*): at rest a solid or edged button stands on the page with its lit edge;
+     under a hand it rises and its shadow falls further; pressed it is down on the page, its shade
+     inside. A quiet one has none until it is pressed. The depth swaps, it never animates (ADR
+     0015); the surface's spring carries the move. */
+  .button[data-emphasis="solid"] .surface {
+    box-shadow: var(--cl-control-solid-shadow), var(--cl-control-glow);
   }
 
-  .button:is([data-emphasis="solid"], [data-emphasis="outline"]):is(:hover, :focus-visible):enabled .surface {
-    box-shadow: var(--cl-elevation-lift);
+  .button[data-emphasis="outline"] .surface {
+    box-shadow: var(--cl-control-outline-shadow);
   }
 
-  /* Pressed, nothing casts a shadow: the surface is down on the page. */
-  .button:is([data-emphasis="solid"], [data-emphasis="outline"]):active:enabled .surface {
-    box-shadow: none;
+  .button[data-emphasis="quiet"] .surface {
+    box-shadow: var(--cl-control-quiet-shadow);
+  }
+
+  .button[data-emphasis="solid"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .surface {
+    box-shadow: var(--cl-control-solid-shadow-lit), var(--cl-control-glow-lit);
+  }
+
+  .button[data-emphasis="outline"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .surface {
+    box-shadow: var(--cl-control-outline-shadow-lit);
+  }
+
+  .button[data-emphasis="solid"]:is(:active, [data-state="pressed"]):enabled .surface {
+    box-shadow: var(--cl-control-solid-shadow-pressed);
+  }
+
+  .button[data-emphasis="outline"]:is(:active, [data-state="pressed"]):enabled .surface {
+    box-shadow: var(--cl-control-outline-shadow-pressed);
+  }
+
+  .button[data-emphasis="quiet"]:is(:active, [data-state="pressed"]):enabled .surface {
+    box-shadow: var(--cl-control-quiet-shadow-pressed);
   }
 
   /* Each interaction's own touch, beyond the motion it shares with the others. */
@@ -190,11 +226,11 @@
   }
 
   /* commit: the icon steps forward, toward the side it is on. */
-  .button[data-interaction="commit"]:is(:hover, :focus-visible):enabled .icon[data-at="end"] {
+  .button[data-interaction="commit"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .icon[data-at="end"] {
     translate: var(--cl-line-thick) 0;
   }
 
-  .button[data-interaction="commit"]:is(:hover, :focus-visible):enabled .icon[data-at="start"] {
+  .button[data-interaction="commit"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .icon[data-at="start"] {
     translate: calc(-1 * var(--cl-line-thick)) 0;
   }
 
@@ -206,11 +242,11 @@
       background-size var(--cl-duration-normal) var(--cl-easing-standard);
   }
 
-  .button[data-interaction="go"]:is(:hover, :focus-visible):enabled .label {
+  .button[data-interaction="go"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .label {
     background-size: 100% var(--cl-line-thin);
   }
 
-  .button[data-interaction="go"]:is(:hover, :focus-visible):enabled .icon[data-at="end"] {
+  .button[data-interaction="go"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .icon[data-at="end"] {
     translate: calc(var(--cl-line-thick) * 2) 0;
   }
 
@@ -221,7 +257,7 @@
 
   /* Under a hand (a pointer, or keyboard focus) every layer takes its lit colour from its variant
      (or a toggle's on state): this file sets no colour of its own, so this always wins. */
-  .button:is(:hover, :focus-visible):enabled {
+  .button:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled {
     --surface: var(--surface-lit);
     --surface-end: var(--surface-end-lit);
     --edge: var(--edge-lit);
@@ -230,7 +266,11 @@
   }
 
   /* caution: it never rises, so its shadow stays where it is. */
-  .button[data-interaction="caution"]:is([data-emphasis="solid"], [data-emphasis="outline"]):is(:hover, :focus-visible):enabled .surface {
-    box-shadow: var(--cl-elevation-rest);
+  .button[data-interaction="caution"][data-emphasis="solid"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .surface {
+    box-shadow: var(--cl-control-solid-shadow), var(--cl-control-glow);
+  }
+
+  .button[data-interaction="caution"][data-emphasis="outline"]:is(:hover, :focus-visible, [data-state="lit"], [data-state="focus"]):enabled .surface {
+    box-shadow: var(--cl-control-outline-shadow);
   }
 </style>

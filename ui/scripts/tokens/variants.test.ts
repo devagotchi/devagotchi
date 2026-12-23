@@ -36,7 +36,7 @@ const modes = (list: Built[]) => ({ light: new Map(list.map((x) => [x.name, x]))
 
 describe("component variants as data", () => {
   it("reads a component file's spec, and only one that declares it", () => {
-    expect(specOf({ $description: "x", chip: { $extensions: { "devagotchi.variants": { ...spec, component: undefined } } } })?.component).toBe("chip");
+    expect(specOf({ $description: "x", chip: { $extensions: { "coldlight.variants": { ...spec, component: undefined } } } })?.component).toBe("chip");
     expect(specOf({ chip: { calm: {} } })).toBeUndefined();
   });
 

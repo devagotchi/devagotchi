@@ -97,15 +97,23 @@
     color: var(--cl-color-danger-fg);
   }
 
+  /* Its corners, edge and well are the family's (tokens/recipe/family.<name>.tokens.json, field.*):
+     a shallow well in flat vector, a hard inset in retro, a carved pair in neumorphic. Its fill
+     stays the surface's in every family, so what is typed always reads. */
   .control {
     min-block-size: var(--cl-size-target);
     padding-block: var(--cl-space-3xs);
     padding-inline: var(--cl-space-xs);
-    border: var(--cl-line-thin) solid var(--cl-color-border-default);
-    border-radius: var(--cl-radius-m);
+    border: var(--cl-field-edge-width) solid var(--cl-color-border-default);
+    border-radius: var(--cl-field-radius);
     background: var(--cl-color-bg-surface);
     color: var(--cl-color-fg-default);
     font: var(--cl-type-body);
+    box-shadow: var(--cl-field-shadow);
+  }
+
+  .control:focus-visible {
+    border-color: var(--cl-color-border-focus);
   }
 
   textarea.control {

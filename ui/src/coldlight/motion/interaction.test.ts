@@ -12,7 +12,8 @@ vi.mock("motion", () => ({
 }));
 
 const { interaction, interactions, waveCircle } = await import("./interaction.ts");
-const { FOLLOW, springs } = await import("./springs.ts");
+const { FOLLOW } = await import("./springs.ts");
+const { springs } = await import("../tokens/build/springs.ts");
 
 function reduce(less: boolean) {
   window.matchMedia = ((query: string) => ({ matches: less && query.includes("reduce") })) as typeof window.matchMedia;

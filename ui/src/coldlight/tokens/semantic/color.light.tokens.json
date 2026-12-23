@@ -260,6 +260,163 @@
         "$value": "{palette.translucent.wash-lime-light}",
         "$description": "The page's lime wash, from the foot."
       }
+    },
+    "depth": {
+      "$description": "The colours of depth (ADR 0015): the five shadow parts, the hard offset of retro vector, and the rim of light around what floats. Never text, never the only sign of a state. Forest, never black.",
+      "ambient": {
+        "$value": "{palette.tint.shade-ambient-light}",
+        "$description": "The ambient part: the widest, faintest shadow under anything raised."
+      },
+      "key": {
+        "$value": "{palette.tint.shade-key-light}",
+        "$description": "The key part: the shadow the light above casts."
+      },
+      "fill": {
+        "$value": "{palette.tint.shade-fill-light}",
+        "$description": "The fill part: the soft shadow that rounds the key."
+      },
+      "contact": {
+        "$value": "{palette.tint.shade-contact-light}",
+        "$description": "The contact part: the tight line where a surface meets what it stands on."
+      },
+      "hard": {
+        "$value": "{palette.tint.shade-hard-light}",
+        "$description": "Retro vector's hard offset shadow: no blur."
+      },
+      "rim": {
+        "$value": "{palette.tint.rim-light}",
+        "$description": "The rim of light around what floats (the header, the dock, a toast)."
+      }
+    },
+    "bevel": {
+      "$description": "A bevel's light and shade (the original ColdLight's bevel stacks, ADR 0012): the lit top edge and the shaded foot of a raised surface.",
+      "light": {
+        "$value": "{palette.tint.bevel-light-light}",
+        "$description": "A bevel's lit edge: the top of a raised surface."
+      },
+      "shade": {
+        "$value": "{palette.tint.bevel-shade-light}",
+        "$description": "A bevel's shaded edge: the foot of a raised surface, or the top of a sunk one."
+      },
+      "on-fill": {
+        "$value": "{palette.tint.bevel-on-fill-light}",
+        "$description": "The lit top edge of a filled control."
+      }
+    },
+    "neu": {
+      "$description": "Neumorphic depth's pair: the light falling from above and to the left, the shade below and to the right.",
+      "light": {
+        "$value": "{palette.tint.neu-light-light}",
+        "$description": "The light side of a carved or raised neumorphic surface."
+      },
+      "shade": {
+        "$value": "{palette.tint.neu-shade-light}",
+        "$description": "The shaded side of a carved or raised neumorphic surface."
+      }
+    },
+    "glass": {
+      "$description": "Glass (ADR 0014, 0015): only on what floats, or on the cards of a section that has a backdrop. Each fill is measured for text contrast over every backdrop's lightest and darkest stop.",
+      "strong": {
+        "$value": "{palette.tint.glass-strong-light}",
+        "$description": "Dense glass: a floating layer that holds words over a busy backdrop."
+      },
+      "frost": {
+        "$value": "{palette.tint.glass-frost-light}",
+        "$description": "Frost: a card over a section's backdrop, with no blur."
+      },
+      "veil": {
+        "$value": "{palette.tint.glass-veil-light}",
+        "$description": "A veil: a surface that is barely there (the minimal preset), still holding its words over any backdrop."
+      },
+      "highlight": {
+        "$value": "{palette.tint.glass-highlight-light}",
+        "$description": "Glass's inner top highlight, the line that says it is a pane."
+      },
+      "sheen": {
+        "$value": "{palette.tint.glass-sheen-light}",
+        "$description": "The light across the top of a glass pane."
+      },
+      "edge-strong": {
+        "$value": "{palette.tint.glass-edge-strong-light}",
+        "$description": "Glass's edge over a backdrop."
+      },
+      "solid": {
+        "$value": "{palette.neutral.1}",
+        "$description": "The solid fallback of glass: what it becomes when the browser has no backdrop-filter, at the light effects tier, or when the person asks for less transparency."
+      }
+    },
+    "glow": {
+      "$description": "Glows (the original's glow emission): halos in the palette's colours. Never text, never the only sign of anything; coral only for stop and failed.",
+      "spring": {
+        "$value": "{palette.tint.glow-spring-light}",
+        "$description": "A spring glow: the brand, the main action lit."
+      },
+      "mint": {
+        "$value": "{palette.tint.glow-mint-light}",
+        "$description": "A mint glow: live and done."
+      },
+      "lime": {
+        "$value": "{palette.tint.glow-lime-light}",
+        "$description": "A lime glow: new and waiting."
+      },
+      "coral": {
+        "$value": "{palette.tint.glow-coral-light}",
+        "$description": "A coral glow: only for stop and failed."
+      }
+    },
+    "backdrop": {
+      "$description": "What a section's content sits over (ADR 0014 point 4): halos, the circuit grid, the mesh. Never behind words without a surface between.",
+      "halo-spring": {
+        "$value": "{palette.tint.halo-spring-light}",
+        "$description": "A backdrop's spring halo."
+      },
+      "halo-mint": {
+        "$value": "{palette.tint.halo-mint-light}",
+        "$description": "A backdrop's mint halo."
+      },
+      "halo-lime": {
+        "$value": "{palette.tint.halo-lime-light}",
+        "$description": "A backdrop's lime halo."
+      },
+      "grid": {
+        "$value": "{palette.tint.grid-light}",
+        "$description": "The circuit grid's lines."
+      },
+      "node": {
+        "$value": "{palette.tint.node-light}",
+        "$description": "The circuit grid's nodes, where its lines cross."
+      },
+      "mesh-spring": {
+        "$value": "{palette.tint.mesh-spring-light}",
+        "$description": "The mesh's spring corner."
+      },
+      "mesh-mint": {
+        "$value": "{palette.tint.mesh-mint-light}",
+        "$description": "The mesh's mint corner."
+      },
+      "mesh-lime": {
+        "$value": "{palette.tint.mesh-lime-light}",
+        "$description": "The mesh's lime corner."
+      },
+      "scan": {
+        "$value": "{palette.tint.scan-light}",
+        "$description": "Retro vector's scan lines: barely there, never moving."
+      }
+    },
+    "chrome": {
+      "$description": "Liquid metal (the original's chrome): the stops of its sheen, every word on it measured over each.",
+      "hi": {
+        "$value": "{palette.neutral.1}",
+        "$description": "Liquid metal's highlight stop: where the light catches it."
+      },
+      "mid": {
+        "$value": "{palette.neutral.2}",
+        "$description": "Liquid metal's middle stop."
+      },
+      "lo": {
+        "$value": "{palette.neutral.4}",
+        "$description": "Liquid metal's low stop: where it turns from the light."
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "$extensions": {
-    "devagotchi.typeset": {
+    "coldlight.typeset": {
       "label": "System",
       "about": "Each computer's own interface font (Segoe UI, San Francisco, Roboto) with DIN for headings: nothing to download. The default.",
       "faces": []

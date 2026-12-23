@@ -11,7 +11,8 @@
 
 import { animate } from "motion";
 import type { Attachment } from "svelte/attachments";
-import { reducedMotion, springs } from "./springs.ts";
+import { springs } from "../tokens/build/springs.ts";
+import { reducedMotion } from "./springs.ts";
 
 export const gesture = {
   /** Pixels at each side of the screen where a swipe may not start. */

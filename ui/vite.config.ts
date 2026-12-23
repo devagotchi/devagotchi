@@ -5,6 +5,7 @@ import { svelteTesting } from "@testing-library/svelte/vite";
 import { playwright } from "@vitest/browser-playwright";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { CSS_TARGETS } from "./scripts/css-targets.ts";
 import { modes, storyFont, storyLocale, viewports, type Mode, type ViewportName } from "./src/coldlight/testing/story-matrix.ts";
 
 // The whole product on this machine (scripts/dev.sh): with DEVAGOTCHI_DEV_HUB set to a local hub,
@@ -69,6 +70,8 @@ export default defineConfig({
         },
       }
     : undefined,
+  // The CSS is built for the browsers that draw light-dark() themselves (scripts/css-targets.ts says why).
+  build: { cssTarget: CSS_TARGETS },
   plugins: [
     ...(hub && site ? [appPagesOnTheAppsHost()] : []),
     // The hub serves this static build (ui.md U1); every route behind sign-in falls back to the shell.

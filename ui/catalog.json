@@ -3,6 +3,7 @@
   "rules": [
     "Build a screen from ColdLight components; reach for a lower level only when no higher one fits.",
     "Style with tokens only: `var(--cl-…)` from the list below. stylelint refuses a literal colour, size, weight or font, and names the closest token.",
+    "Choose a look by scope, never by restyling: `data-family` and `data-backdrop` on a section, `data-surface` or `data-depth` on a region; the recipe tier draws everything inside (ADR 0014).",
     "Give every component its words through props or snippets; no text is written inside a component.",
     "A level imports only from the levels below it: primitives, then blocks, templates and patterns.",
     "Each component folder holds <Name>.svelte, <Name>.variants.ts, <Name>.stories.svelte and <Name>.test.ts."
@@ -260,6 +261,11 @@
           "description": "Makes it a toggle that is on or off, said to screen readers (aria-pressed)."
         },
         {
+          "name": "state",
+          "type": "'lit' | 'focus' | 'pressed'",
+          "description": "Draws it lit, focused or held down without a hand, so a story or a screenshot shows every state at once. Never on a screen a person uses."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "description": "The action cannot run now. Say why nearby."
@@ -290,8 +296,8 @@
           "description": "How far it stands off the canvas.",
           "default": "flat",
           "values": {
-            "flat": "Edged and level with the page: the usual card, many to a screen.",
-            "raised": "Lifted with a shadow: the one card a screen is about, or one that can be picked up."
+            "flat": "Standing on the page: the usual card, many to a screen (the family's solid preset).",
+            "raised": "Raised off the page: the one card a screen is about, or one that can be picked up (the family's elevated preset)."
           }
         }
       },
@@ -449,7 +455,7 @@
         }
       ],
       "a11y": "Inline it is a <code>; as a block it is <pre><code>, focusable so a keyboard can scroll a long line. The copy button is a Button, at least 48 dp. A copy is announced through a polite live region (role=status). If the clipboard refuses, the text is selected instead, ready to copy by hand.",
-      "example": "<Code code=\"devagotchi hub serve\" language=\"bash\" copyLabel={t.copy} copiedLabel={t.copied} />",
+      "example": "<Code code=\"hub serve\" language=\"bash\" copyLabel={t.copy} copiedLabel={t.copied} />",
       "path": "src/coldlight/primitives/Code/"
     },
     {
@@ -2247,7 +2253,7 @@
     {
       "name": "Visual",
       "level": "block",
-      "summary": "One of Devagotchi's flat vector 2.0 illustrations, drawn in the theme's colours with a spark of life (references.md).",
+      "summary": "One of ColdLight's flat vector 2.0 illustrations, drawn in the theme's colours with a spark of life (references.md).",
       "use": "Beside a heading, in an empty state or a guide, to show at a glance what a screen or step is about: the hub, a machine, an AI app, the phone, a connection, or nothing yet.",
       "avoid": "Saying something only the picture says: the words must say it too. Status (use Badge or Pulse).",
       "variants": {
@@ -2255,7 +2261,7 @@
           "description": "What it shows.",
           "default": "hub",
           "values": {
-            "hub": "The service: Devagotchi itself.",
+            "hub": "The service itself: the hub everything connects to.",
             "machine": "A person's computer or server.",
             "ai": "An AI app: Claude, ChatGPT, Grok, Codex.",
             "phone": "The installed app on a phone, with a notification.",
@@ -2796,6 +2802,189 @@
       "about": "Source Serif 4 for running text and headings, for long reading (docs, reports), with Inter kept for controls and JetBrains Mono for code."
     }
   ],
+  "families": [
+    {
+      "name": "chrome",
+      "label": "Chrome",
+      "about": "Liquid metal: a sheen across each surface, a specular top edge and a turned foot.",
+      "original": "chrome",
+      "needsBackdrop": false
+    },
+    {
+      "name": "flat",
+      "label": "Flat vector 2.0",
+      "about": "Flat fills, crisp hairlines and one soft depth per step: the default, and the fastest to draw.",
+      "original": "flat",
+      "needsBackdrop": false
+    },
+    {
+      "name": "glass",
+      "label": "Glass / cyber",
+      "about": "Frosted panes with a lit edge and a spring glow, over a backdrop: the circuit grid makes it cyber.",
+      "original": "glass",
+      "needsBackdrop": true
+    },
+    {
+      "name": "neuro",
+      "label": "Neumorphic",
+      "about": "Surfaces carved from the ground, raised and sunk by light and shade, with embossed words.",
+      "original": "neuro",
+      "needsBackdrop": false
+    },
+    {
+      "name": "retro",
+      "label": "Retro vector",
+      "about": "Thick ink edges, stepped corners and hard offset shadows, answering a touch in steps.",
+      "original": "retro",
+      "needsBackdrop": false
+    },
+    {
+      "name": "stark",
+      "label": "Stark",
+      "about": "Maximum contrast: thick ink edges, bold deep shadows, tight corners.",
+      "original": "stark",
+      "needsBackdrop": false
+    }
+  ],
+  "backdrops": [
+    {
+      "name": "none",
+      "about": "Nothing: the page shows through."
+    },
+    {
+      "name": "wash",
+      "about": "The page's spring wash: three soft washes from its corners, fixed as the page scrolls."
+    },
+    {
+      "name": "glow",
+      "about": "Glow halos: mint from the top, spring at the corner, lime from the foot (the original's backdrop glow)."
+    },
+    {
+      "name": "grid",
+      "about": "The circuit grid: hairlines every 40 px, a node where they cross, under a mint halo from the top and spring at the corner (the original's circuit grid; with the glass family, the operator's glass/cyber)."
+    },
+    {
+      "name": "mesh",
+      "about": "A gradient mesh: spring, mint and lime from the corners, meeting in the middle."
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "page",
+      "about": "The page itself, under its backdrop.",
+      "reads": [
+        "ink",
+        "muted",
+        "accent"
+      ]
+    },
+    {
+      "name": "surface",
+      "about": "Cards, panels, forms, a machine row: the usual surface (the family's solid preset).",
+      "reads": [
+        "ink",
+        "muted",
+        "accent"
+      ]
+    },
+    {
+      "name": "raised",
+      "about": "The hovered card, a lifted tile, the one panel a screen is about (the family's elevated preset).",
+      "reads": [
+        "ink",
+        "muted",
+        "accent"
+      ]
+    },
+    {
+      "name": "soft",
+      "about": "Wells, code, empty states, a table's header (the family's deep preset).",
+      "reads": [
+        "ink",
+        "muted",
+        "accent"
+      ]
+    },
+    {
+      "name": "menu",
+      "about": "Menus and the person's menu.",
+      "reads": [
+        "ink",
+        "muted",
+        "accent"
+      ]
+    },
+    {
+      "name": "glass",
+      "about": "Only what floats: the header, the dock, toasts, notifications (the family's floating layer; solid under reduced transparency).",
+      "reads": [
+        "ink",
+        "muted",
+        "accent"
+      ]
+    },
+    {
+      "name": "inverse",
+      "about": "The other mode's ground: the staff chrome, a tooltip. Everything inside follows by its colour scheme.",
+      "reads": []
+    },
+    {
+      "name": "brand",
+      "about": "A brand moment: the mark, the passkey, the person's own chat bubble (the spring-to-mint gradient).",
+      "reads": [
+        "ink"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "elevated",
+      "about": "Raised off the page: the one card a screen is about, a panel that can be picked up."
+    },
+    {
+      "name": "deep",
+      "about": "Sunk into the page: a well, code, an empty state, a table's header."
+    },
+    {
+      "name": "minimal",
+      "about": "Barely there: an edge and nothing else, many to a screen."
+    },
+    {
+      "name": "solid",
+      "about": "The usual card: a fill and an edge standing on the page."
+    },
+    {
+      "name": "glow",
+      "about": "Lit from within: the card that is live, or the one the person should look at."
+    },
+    {
+      "name": "muted",
+      "about": "Dimmed: secondary, or not yet ready."
+    }
+  ],
+  "tiers": [
+    {
+      "name": "lite",
+      "about": "The approved flat baseline: flat fills, hairlines, one shadow per step; no blur, no glow, no SVG filter, no loop. Always readable.",
+      "blurred": 0,
+      "filtered": 0,
+      "loops": 0
+    },
+    {
+      "name": "standard",
+      "about": "The default: CSS bevels, the five-part depth, glass on what floats, still glows.",
+      "blurred": 4,
+      "filtered": 0,
+      "loops": 2
+    },
+    {
+      "name": "full",
+      "about": "Everything the original drew: the ambient loops too. A section asks for it (a hero, a celebration); it gets it only where the page is not lite.",
+      "blurred": 4,
+      "filtered": 10,
+      "loops": 4
+    }
+  ],
   "tokens": [
     {
       "name": "step.0",
@@ -3190,12 +3379,52 @@
       "value": "200ms"
     },
     {
+      "name": "duration.smooth",
+      "css": "--cl-duration-smooth",
+      "layer": "semantic",
+      "type": "duration",
+      "description": "A larger move: a panel sliding in, a card growing into its page (the original ColdLight's smooth). 0ms under reduced motion.",
+      "value": "400ms"
+    },
+    {
+      "name": "duration.glacial",
+      "css": "--cl-duration-glacial",
+      "layer": "semantic",
+      "type": "duration",
+      "description": "The slowest one-off move: a backdrop or a celebration settling (the original's glacial). 0ms under reduced motion.",
+      "value": "700ms"
+    },
+    {
+      "name": "duration.ambient",
+      "css": "--cl-duration-ambient",
+      "layer": "semantic",
+      "type": "duration",
+      "description": "One beat of an ambient loop (breathe, glow pulse), drawn only at the full effects tier and never under reduced motion.",
+      "value": "3000ms"
+    },
+    {
       "name": "easing.standard",
       "css": "--cl-easing-standard",
       "layer": "semantic",
       "type": "cubicBezier",
       "description": "Every transition.",
       "value": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "name": "easing.enter",
+      "css": "--cl-easing-enter",
+      "layer": "semantic",
+      "type": "cubicBezier",
+      "description": "Something arriving: fast out of nowhere, gentle into place.",
+      "value": "cubic-bezier(0, 0, 0.2, 1)"
+    },
+    {
+      "name": "easing.exit",
+      "css": "--cl-easing-exit",
+      "layer": "semantic",
+      "type": "cubicBezier",
+      "description": "Something leaving: gentle at first, then gone.",
+      "value": "cubic-bezier(0.4, 0, 1, 1)"
     },
     {
       "name": "color.none",
@@ -3248,7 +3477,7 @@
       "type": "color",
       "description": "The fill of a layer that floats over the page (the assistant dock, a menu, a toast), blurred behind. Never a page section.",
       "value": "rgba(246, 251, 238, 0.62)",
-      "dark": "rgba(26, 49, 40, 0.6)"
+      "dark": "rgba(26, 49, 40, 0.68)"
     },
     {
       "name": "color.fg.default",
@@ -3687,6 +3916,312 @@
       "dark": "rgba(197, 239, 93, 0.08)"
     },
     {
+      "name": "color.depth.ambient",
+      "css": "--cl-color-depth-ambient",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The ambient part: the widest, faintest shadow under anything raised.",
+      "value": "rgba(14, 29, 23, 0.1)",
+      "dark": "rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "color.depth.key",
+      "css": "--cl-color-depth-key",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The key part: the shadow the light above casts.",
+      "value": "rgba(14, 29, 23, 0.16)",
+      "dark": "rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "color.depth.fill",
+      "css": "--cl-color-depth-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The fill part: the soft shadow that rounds the key.",
+      "value": "rgba(17, 33, 26, 0.07)",
+      "dark": "rgba(2, 10, 6, 0.3)"
+    },
+    {
+      "name": "color.depth.contact",
+      "css": "--cl-color-depth-contact",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The contact part: the tight line where a surface meets what it stands on.",
+      "value": "rgba(14, 29, 23, 0.2)",
+      "dark": "rgba(2, 10, 6, 0.62)"
+    },
+    {
+      "name": "color.depth.hard",
+      "css": "--cl-color-depth-hard",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Retro vector's hard offset shadow: no blur.",
+      "value": "rgba(17, 33, 26, 0.9)",
+      "dark": "#2b6a12"
+    },
+    {
+      "name": "color.depth.rim",
+      "css": "--cl-color-depth-rim",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The rim of light around what floats (the header, the dock, a toast).",
+      "value": "rgba(107, 165, 57, 0.22)",
+      "dark": "rgba(204, 252, 147, 0.2)"
+    },
+    {
+      "name": "color.bevel.light",
+      "css": "--cl-color-bevel-light",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A bevel's lit edge: the top of a raised surface.",
+      "value": "rgba(248, 252, 242, 0.95)",
+      "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "color.bevel.shade",
+      "css": "--cl-color-bevel-shade",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A bevel's shaded edge: the foot of a raised surface, or the top of a sunk one.",
+      "value": "rgba(14, 29, 23, 0.14)",
+      "dark": "rgba(2, 10, 6, 0.5)"
+    },
+    {
+      "name": "color.bevel.on-fill",
+      "css": "--cl-color-bevel-on-fill",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The lit top edge of a filled control.",
+      "value": "rgba(204, 252, 147, 0.3)",
+      "dark": "rgba(248, 252, 242, 0.5)"
+    },
+    {
+      "name": "color.neu.light",
+      "css": "--cl-color-neu-light",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The light side of a carved or raised neumorphic surface.",
+      "value": "#f8fcf2",
+      "dark": "rgba(46, 76, 62, 0.6)"
+    },
+    {
+      "name": "color.neu.shade",
+      "css": "--cl-color-neu-shade",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The shaded side of a carved or raised neumorphic surface.",
+      "value": "rgba(163, 191, 171, 0.6)",
+      "dark": "rgba(2, 10, 6, 0.62)"
+    },
+    {
+      "name": "color.glass.strong",
+      "css": "--cl-color-glass-strong",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Dense glass: a floating layer that holds words over a busy backdrop.",
+      "value": "rgba(248, 252, 242, 0.6)",
+      "dark": "rgba(19, 38, 32, 0.76)"
+    },
+    {
+      "name": "color.glass.frost",
+      "css": "--cl-color-glass-frost",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Frost: a card over a section's backdrop, with no blur.",
+      "value": "rgba(248, 252, 242, 0.56)",
+      "dark": "rgba(26, 49, 40, 0.78)"
+    },
+    {
+      "name": "color.glass.veil",
+      "css": "--cl-color-glass-veil",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A veil: a surface that is barely there (the minimal preset), still holding its words over any backdrop.",
+      "value": "rgba(248, 252, 242, 0.6)",
+      "dark": "rgba(14, 29, 23, 0.7)"
+    },
+    {
+      "name": "color.glass.highlight",
+      "css": "--cl-color-glass-highlight",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Glass's inner top highlight, the line that says it is a pane.",
+      "value": "rgba(248, 252, 242, 0.9)",
+      "dark": "rgba(204, 252, 147, 0.24)"
+    },
+    {
+      "name": "color.glass.sheen",
+      "css": "--cl-color-glass-sheen",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The light across the top of a glass pane.",
+      "value": "rgba(248, 252, 242, 0.55)",
+      "dark": "rgba(204, 252, 147, 0.05)"
+    },
+    {
+      "name": "color.glass.edge-strong",
+      "css": "--cl-color-glass-edge-strong",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Glass's edge over a backdrop.",
+      "value": "rgba(59, 122, 20, 0.32)",
+      "dark": "rgba(204, 252, 147, 0.28)"
+    },
+    {
+      "name": "color.glass.solid",
+      "css": "--cl-color-glass-solid",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The solid fallback of glass: what it becomes when the browser has no backdrop-filter, at the light effects tier, or when the person asks for less transparency.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "color.glow.spring",
+      "css": "--cl-color-glow-spring",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A spring glow: the brand, the main action lit.",
+      "value": "rgba(76, 138, 20, 0.34)",
+      "dark": "rgba(204, 252, 147, 0.32)"
+    },
+    {
+      "name": "color.glow.mint",
+      "css": "--cl-color-glow-mint",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A mint glow: live and done.",
+      "value": "rgba(65, 143, 108, 0.3)",
+      "dark": "rgba(104, 228, 173, 0.32)"
+    },
+    {
+      "name": "color.glow.lime",
+      "css": "--cl-color-glow-lime",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A lime glow: new and waiting.",
+      "value": "rgba(119, 144, 56, 0.3)",
+      "dark": "rgba(197, 239, 93, 0.28)"
+    },
+    {
+      "name": "color.glow.coral",
+      "css": "--cl-color-glow-coral",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A coral glow: only for stop and failed.",
+      "value": "rgba(192, 85, 94, 0.3)",
+      "dark": "rgba(230, 101, 112, 0.34)"
+    },
+    {
+      "name": "color.backdrop.halo-spring",
+      "css": "--cl-color-backdrop-halo-spring",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A backdrop's spring halo.",
+      "value": "rgba(204, 252, 147, 0.9)",
+      "dark": "rgba(76, 138, 20, 0.24)"
+    },
+    {
+      "name": "color.backdrop.halo-mint",
+      "css": "--cl-color-backdrop-halo-mint",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A backdrop's mint halo.",
+      "value": "rgba(104, 228, 173, 0.45)",
+      "dark": "rgba(75, 163, 124, 0.4)"
+    },
+    {
+      "name": "color.backdrop.halo-lime",
+      "css": "--cl-color-backdrop-halo-lime",
+      "layer": "semantic",
+      "type": "color",
+      "description": "A backdrop's lime halo.",
+      "value": "rgba(197, 239, 93, 0.45)",
+      "dark": "rgba(101, 122, 47, 0.3)"
+    },
+    {
+      "name": "color.backdrop.grid",
+      "css": "--cl-color-backdrop-grid",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The circuit grid's lines.",
+      "value": "rgba(43, 106, 18, 0.1)",
+      "dark": "rgba(204, 252, 147, 0.06)"
+    },
+    {
+      "name": "color.backdrop.node",
+      "css": "--cl-color-backdrop-node",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The circuit grid's nodes, where its lines cross.",
+      "value": "rgba(59, 122, 20, 0.16)",
+      "dark": "rgba(94, 206, 156, 0.16)"
+    },
+    {
+      "name": "color.backdrop.mesh-spring",
+      "css": "--cl-color-backdrop-mesh-spring",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The mesh's spring corner.",
+      "value": "#ccfc93",
+      "dark": "rgba(42, 68, 32, 0.9)"
+    },
+    {
+      "name": "color.backdrop.mesh-mint",
+      "css": "--cl-color-backdrop-mesh-mint",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The mesh's mint corner.",
+      "value": "rgba(187, 243, 218, 0.9)",
+      "dark": "rgba(35, 78, 59, 0.85)"
+    },
+    {
+      "name": "color.backdrop.mesh-lime",
+      "css": "--cl-color-backdrop-mesh-lime",
+      "layer": "semantic",
+      "type": "color",
+      "description": "The mesh's lime corner.",
+      "value": "rgba(197, 239, 93, 0.6)",
+      "dark": "rgba(44, 53, 21, 0.8)"
+    },
+    {
+      "name": "color.backdrop.scan",
+      "css": "--cl-color-backdrop-scan",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Retro vector's scan lines: barely there, never moving.",
+      "value": "rgba(17, 33, 26, 0.04)",
+      "dark": "rgba(204, 252, 147, 0.035)"
+    },
+    {
+      "name": "color.chrome.hi",
+      "css": "--cl-color-chrome-hi",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Liquid metal's highlight stop: where the light catches it.",
+      "value": "#f8fcf2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "color.chrome.mid",
+      "css": "--cl-color-chrome-mid",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Liquid metal's middle stop.",
+      "value": "#ecf4e2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "color.chrome.lo",
+      "css": "--cl-color-chrome-lo",
+      "layer": "semantic",
+      "type": "color",
+      "description": "Liquid metal's low stop: where it turns from the light.",
+      "value": "#d0e0c2",
+      "dark": "#132620"
+    },
+    {
       "name": "font.ui",
       "css": "--cl-font-ui",
       "layer": "semantic",
@@ -3877,6 +4412,15 @@
       "dark": "rgba(14, 29, 23, 0.1)"
     },
     {
+      "name": "button.neutral.solid.rest.glow",
+      "css": "--cl-button-neutral-solid-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(14, 29, 23, 0.16)",
+      "dark": "rgba(2, 10, 6, 0.55)"
+    },
+    {
       "name": "button.neutral.solid.lit.surface",
       "css": "--cl-button-neutral-solid-lit-surface",
       "layer": "component",
@@ -3967,6 +4511,14 @@
       "dark": "rgba(204, 252, 147, 0.14)"
     },
     {
+      "name": "button.neutral.outline.rest.glow",
+      "css": "--cl-button-neutral-outline-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
       "name": "button.neutral.outline.lit.surface",
       "css": "--cl-button-neutral-outline-lit-surface",
       "layer": "component",
@@ -4053,6 +4605,14 @@
       "description": "",
       "value": "rgba(246, 255, 232, 0.55)",
       "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.neutral.quiet.rest.glow",
+      "css": "--cl-button-neutral-quiet-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
     },
     {
       "name": "button.neutral.quiet.lit.surface",
@@ -4142,6 +4702,15 @@
       "description": "",
       "value": "rgba(204, 252, 147, 0.16)",
       "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.accent.solid.rest.glow",
+      "css": "--cl-button-accent-solid-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(76, 138, 20, 0.34)",
+      "dark": "rgba(204, 252, 147, 0.32)"
     },
     {
       "name": "button.accent.solid.lit.surface",
@@ -4234,6 +4803,14 @@
       "dark": "rgba(204, 252, 147, 0.14)"
     },
     {
+      "name": "button.accent.outline.rest.glow",
+      "css": "--cl-button-accent-outline-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
       "name": "button.accent.outline.lit.surface",
       "css": "--cl-button-accent-outline-lit-surface",
       "layer": "component",
@@ -4320,6 +4897,14 @@
       "description": "",
       "value": "rgba(246, 255, 232, 0.55)",
       "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.accent.quiet.rest.glow",
+      "css": "--cl-button-accent-quiet-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
     },
     {
       "name": "button.accent.quiet.lit.surface",
@@ -4409,6 +4994,15 @@
       "description": "",
       "value": "rgba(204, 252, 147, 0.16)",
       "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.danger.solid.rest.glow",
+      "css": "--cl-button-danger-solid-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(192, 85, 94, 0.3)",
+      "dark": "rgba(230, 101, 112, 0.34)"
     },
     {
       "name": "button.danger.solid.lit.surface",
@@ -4501,6 +5095,14 @@
       "dark": "rgba(204, 252, 147, 0.14)"
     },
     {
+      "name": "button.danger.outline.rest.glow",
+      "css": "--cl-button-danger-outline-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
       "name": "button.danger.outline.lit.surface",
       "css": "--cl-button-danger-outline-lit-surface",
       "layer": "component",
@@ -4587,6 +5189,14 @@
       "description": "",
       "value": "rgba(246, 255, 232, 0.55)",
       "dark": "rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "button.danger.quiet.rest.glow",
+      "css": "--cl-button-danger-quiet-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(0, 0, 0, 0)"
     },
     {
       "name": "button.danger.quiet.lit.surface",
@@ -4680,6 +5290,15 @@
       "description": "",
       "value": "rgba(204, 252, 147, 0.16)",
       "dark": "rgba(14, 29, 23, 0.1)"
+    },
+    {
+      "name": "button.brand.solid.rest.glow",
+      "css": "--cl-button-brand-solid-rest-glow",
+      "layer": "component",
+      "type": "color",
+      "description": "",
+      "value": "rgba(76, 138, 20, 0.34)",
+      "dark": "rgba(204, 252, 147, 0.32)"
     },
     {
       "name": "button.brand.solid.lit.surface",
@@ -4936,6 +5555,1702 @@
       "description": "",
       "value": "#2e4c3e",
       "dark": "#ddf7be"
+    },
+    {
+      "name": "bevel.off",
+      "css": "--cl-bevel-off",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "No bevel: a flat surface.",
+      "value": "none"
+    },
+    {
+      "name": "bevel.subtle",
+      "css": "--cl-bevel-subtle",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A visible edge: one lit line and one shaded line (2 layers).",
+      "value": "inset 0 0.0625rem 0 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 45%, transparent), inset 0 -0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 55%, transparent)",
+      "dark": "inset 0 0.0625rem 0 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 45%, transparent), inset 0 -0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 55%, transparent)"
+    },
+    {
+      "name": "bevel.soft",
+      "css": "--cl-bevel-soft",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Gentle depth: three layers with a soft blur.",
+      "value": "inset 0 0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 55%, transparent), inset 0 0.125rem 0.25rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 35%, transparent), inset 0 -0.0625rem 0.1875rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 70%, transparent)",
+      "dark": "inset 0 0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 55%, transparent), inset 0 0.125rem 0.25rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 35%, transparent), inset 0 -0.0625rem 0.1875rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 70%, transparent)"
+    },
+    {
+      "name": "bevel.medium",
+      "css": "--cl-bevel-medium",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Noticeable depth: four layers with graduated offsets.",
+      "value": "inset 0 0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 65%, transparent), inset 0 0.125rem 0.3125rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 45%, transparent), inset 0 -0.0625rem 0.1875rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 85%, transparent), inset 0 -0.1875rem 0.375rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 55%, transparent)",
+      "dark": "inset 0 0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 65%, transparent), inset 0 0.125rem 0.3125rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 45%, transparent), inset 0 -0.0625rem 0.1875rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 85%, transparent), inset 0 -0.1875rem 0.375rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 55%, transparent)"
+    },
+    {
+      "name": "bevel.pronounced",
+      "css": "--cl-bevel-pronounced",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A strong neumorphic edge: five layers with a wide blur.",
+      "value": "inset 0 0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 85%, transparent), inset 0 0.125rem 0.3125rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 60%, transparent), inset 0 0.25rem 0.625rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 35%, transparent), inset 0 -0.0625rem 0.1875rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.25rem 0.5rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 70%, transparent)",
+      "dark": "inset 0 0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 85%, transparent), inset 0 0.125rem 0.3125rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 60%, transparent), inset 0 0.25rem 0.625rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 35%, transparent), inset 0 -0.0625rem 0.1875rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.25rem 0.5rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 70%, transparent)"
+    },
+    {
+      "name": "bevel.deep",
+      "css": "--cl-bevel-deep",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The most a CSS bevel draws: seven layers, true relief.",
+      "value": "inset 0 0.0625rem 0.0625rem 0 rgba(248, 252, 242, 0.95), inset 0 0.125rem 0.25rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 75%, transparent), inset 0 0.25rem 0.5rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 45%, transparent), inset 0 0.375rem 0.875rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 22%, transparent), inset 0 -0.0625rem 0.1875rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.25rem 0.5rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 75%, transparent), inset 0 -0.5rem 1rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 45%, transparent)",
+      "dark": "inset 0 0.0625rem 0.0625rem 0 rgba(204, 252, 147, 0.14), inset 0 0.125rem 0.25rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 75%, transparent), inset 0 0.25rem 0.5rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 45%, transparent), inset 0 0.375rem 0.875rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 22%, transparent), inset 0 -0.0625rem 0.1875rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.25rem 0.5rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 75%, transparent), inset 0 -0.5rem 1rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 45%, transparent)"
+    },
+    {
+      "name": "bevel.pressed",
+      "css": "--cl-bevel-pressed",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Inverted depth: a field, a well, a control held down.",
+      "value": "inset 0 0.0625rem 0.1875rem 0 rgba(14, 29, 23, 0.14), inset 0 0.125rem 0.375rem 0 color-mix(in oklab, rgba(14, 29, 23, 0.14) 60%, transparent), inset 0 -0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(248, 252, 242, 0.95) 40%, transparent)",
+      "dark": "inset 0 0.0625rem 0.1875rem 0 rgba(2, 10, 6, 0.5), inset 0 0.125rem 0.375rem 0 color-mix(in oklab, rgba(2, 10, 6, 0.5) 60%, transparent), inset 0 -0.0625rem 0.0625rem 0 color-mix(in oklab, rgba(204, 252, 147, 0.14) 40%, transparent)"
+    },
+    {
+      "name": "depth.part.ambient",
+      "css": "--cl-depth-part-ambient",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The ambient part: the widest, faintest shadow, light from everywhere.",
+      "value": "0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "depth.part.key",
+      "css": "--cl-depth-part-key",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The key part: the shadow the light above casts, directional and soft.",
+      "value": "0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "depth.part.fill",
+      "css": "--cl-depth-part-fill",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The fill part: the soft shadow that rounds the key.",
+      "value": "0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07)",
+      "dark": "0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3)"
+    },
+    {
+      "name": "depth.part.contact",
+      "css": "--cl-depth-part-contact",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The contact part: the tight line where a surface meets what it stands on.",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62)"
+    },
+    {
+      "name": "depth.part.rim",
+      "css": "--cl-depth-part-rim",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The rim of light around what floats.",
+      "value": "0 -0.0625rem 0.75rem 0.125rem rgba(107, 165, 57, 0.22)",
+      "dark": "0 -0.0625rem 0.75rem 0.125rem rgba(204, 252, 147, 0.2)"
+    },
+    {
+      "name": "depth.part.highlight",
+      "css": "--cl-depth-part-highlight",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The inner top highlight: the lit edge of a raised surface.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "depth.part.deep",
+      "css": "--cl-depth-part-deep",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The deepest drop, for what covers the page: a dialog, a sheet.",
+      "value": "0 1.5rem 3rem -1rem rgba(14, 29, 23, 0.16)",
+      "dark": "0 1.5rem 3rem -1rem rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "depth.ground",
+      "css": "--cl-depth-ground",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The page: no depth (the original's flat).",
+      "value": "none"
+    },
+    {
+      "name": "depth.rest",
+      "css": "--cl-depth-rest",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Cards, panels and rows that can be picked, at rest: contact and ambient, with a hairline edge (the original's card).",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "depth.raised",
+      "css": "--cl-depth-raised",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "The hovered or picked card; the one card a screen is about: key, fill, contact, ambient and the inner highlight (the original's panel).",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "depth.menu",
+      "css": "--cl-depth-menu",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Menus, popovers, tooltips (the original's dropdown).",
+      "value": "0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "depth.overlay",
+      "css": "--cl-depth-overlay",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Dialogs and sheets, over a scrim: every part but the rim, the deepest (the original's modal).",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 1.5rem 3rem -1rem rgba(14, 29, 23, 0.16), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 1.5rem 3rem -1rem rgba(2, 10, 6, 0.55), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62)"
+    },
+    {
+      "name": "depth.float",
+      "css": "--cl-depth-float",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "What floats over everything: the header once scrolled, the dock, toasts, notifications; with glass (the original's lifted).",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0.75rem 0.125rem rgba(107, 165, 57, 0.22), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0.75rem 0.125rem rgba(204, 252, 147, 0.2), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "depth.pressed",
+      "css": "--cl-depth-pressed",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Sunk into the page: a well, a pressed control, a field.",
+      "value": "inset 0 0.125rem 0.3125rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.0625rem 0 0 rgba(248, 252, 242, 0.95)",
+      "dark": "inset 0 0.125rem 0.3125rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.0625rem 0 0 rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "text-depth.offset",
+      "css": "--cl-text-depth-offset",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Flat vector depth for a heading: a spring offset under it.",
+      "value": "0 0.125rem 0 #ccfc93",
+      "dark": "0 0.125rem 0 #15260f"
+    },
+    {
+      "name": "text-depth.emboss",
+      "css": "--cl-text-depth-emboss",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Words pressed into the surface: lit below, shaded above.",
+      "value": "0 0.0625rem 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0 rgba(14, 29, 23, 0.14)",
+      "dark": "0 0.0625rem 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0 rgba(2, 10, 6, 0.5)"
+    },
+    {
+      "name": "text-depth.glow",
+      "css": "--cl-text-depth-glow",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "Words that give off light (the original's glow emission on text).",
+      "value": "0 0 0.25rem rgba(76, 138, 20, 0.34), 0 0 0.75rem rgba(76, 138, 20, 0.34)",
+      "dark": "0 0 0.25rem rgba(204, 252, 147, 0.32), 0 0 0.75rem rgba(204, 252, 147, 0.32)"
+    },
+    {
+      "name": "text-depth.heading",
+      "css": "--cl-text-depth-heading",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "What a heading wears in this scope's family: the offset in flat vector, a glow in glass, a hard offset in retro, an emboss in neumorphic.",
+      "value": "0 0.125rem 0 #ccfc93",
+      "dark": "0 0.125rem 0 #15260f"
+    },
+    {
+      "name": "blur.sm",
+      "css": "--cl-blur-sm",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "A slight blur (4 px).",
+      "value": "0.25rem"
+    },
+    {
+      "name": "blur.md",
+      "css": "--cl-blur-md",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "A soft blur (8 px): a menu over a list.",
+      "value": "0.5rem"
+    },
+    {
+      "name": "blur.lg",
+      "css": "--cl-blur-lg",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "A frosted blur (12 px).",
+      "value": "0.75rem"
+    },
+    {
+      "name": "blur.xl",
+      "css": "--cl-blur-xl",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "The most glass blurs (16 px, U18); the original's 24 px is dropped (ADR 0012).",
+      "value": "1rem"
+    },
+    {
+      "name": "glass.saturate",
+      "css": "--cl-glass-saturate",
+      "layer": "composite",
+      "type": "string",
+      "description": "How much glass saturates what it blurs, so the halos behind stay alive.",
+      "value": "160%"
+    },
+    {
+      "name": "glass.filter",
+      "css": "--cl-glass-filter",
+      "layer": "composite",
+      "type": "string",
+      "description": "The backdrop filter of a floating pane: the header, the dock, a toast.",
+      "value": "blur(1rem) saturate(160%)"
+    },
+    {
+      "name": "glass.filter-soft",
+      "css": "--cl-glass-filter-soft",
+      "layer": "composite",
+      "type": "string",
+      "description": "A lighter backdrop filter: a menu or popover over the page.",
+      "value": "blur(0.5rem) saturate(160%)"
+    },
+    {
+      "name": "glass.sheen",
+      "css": "--cl-glass-sheen",
+      "layer": "composite",
+      "type": "string",
+      "description": "The light across the top of a pane: the trick that makes a fill read as glass.",
+      "value": "linear-gradient(180deg, rgba(248, 252, 242, 0.55), transparent 55%)",
+      "dark": "linear-gradient(180deg, rgba(204, 252, 147, 0.05), transparent 55%)"
+    },
+    {
+      "name": "glow.spread.sm",
+      "css": "--cl-glow-spread-sm",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "A tight halo (12 px).",
+      "value": "0.75rem"
+    },
+    {
+      "name": "glow.spread.md",
+      "css": "--cl-glow-spread-md",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "The usual halo (20 px).",
+      "value": "1.25rem"
+    },
+    {
+      "name": "glow.spread.lg",
+      "css": "--cl-glow-spread-lg",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "A wide halo (30 px).",
+      "value": "1.875rem"
+    },
+    {
+      "name": "glow.spread.xl",
+      "css": "--cl-glow-spread-xl",
+      "layer": "composite",
+      "type": "dimension",
+      "description": "The widest halo (40 px): a celebration, a hero.",
+      "value": "2.5rem"
+    },
+    {
+      "name": "glow.spring",
+      "css": "--cl-glow-spring",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A spring halo: the brand, the one main action lit.",
+      "value": "0 0 1.25rem 0.125rem rgba(76, 138, 20, 0.34)",
+      "dark": "0 0 1.25rem 0.125rem rgba(204, 252, 147, 0.32)"
+    },
+    {
+      "name": "glow.mint",
+      "css": "--cl-glow-mint",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A mint halo: live and done.",
+      "value": "0 0 1.25rem 0.125rem rgba(65, 143, 108, 0.3)",
+      "dark": "0 0 1.25rem 0.125rem rgba(104, 228, 173, 0.32)"
+    },
+    {
+      "name": "glow.lime",
+      "css": "--cl-glow-lime",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A lime halo: new and waiting.",
+      "value": "0 0 1.25rem 0.125rem rgba(119, 144, 56, 0.3)",
+      "dark": "0 0 1.25rem 0.125rem rgba(197, 239, 93, 0.28)"
+    },
+    {
+      "name": "glow.coral",
+      "css": "--cl-glow-coral",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A coral halo: only for stop and failed.",
+      "value": "0 0 1.25rem 0.125rem rgba(192, 85, 94, 0.3)",
+      "dark": "0 0 1.25rem 0.125rem rgba(230, 101, 112, 0.34)"
+    },
+    {
+      "name": "glow.wide",
+      "css": "--cl-glow-wide",
+      "layer": "composite",
+      "type": "shadow",
+      "description": "A two-ring spring halo, tight and wide (the original's glow at full strength).",
+      "value": "0 0 0.75rem 0 rgba(76, 138, 20, 0.34), 0 0 2.5rem 0.25rem rgba(76, 138, 20, 0.34)",
+      "dark": "0 0 0.75rem 0 rgba(204, 252, 147, 0.32), 0 0 2.5rem 0.25rem rgba(204, 252, 147, 0.32)"
+    },
+    {
+      "name": "spring.press",
+      "css": "--cl-spring-press",
+      "layer": "composite",
+      "type": "easing",
+      "description": "Sinking under a finger or a click: at once, no overshoot (U18: within 120 ms). As a CSS easing, over spring.press-duration.",
+      "value": "linear(0, 0.023, 0.08, 0.155, 0.238, 0.324, 0.406, 0.484, 0.554, 0.618, 0.675, 0.724, 0.767, 0.804, 0.836, 0.863, 0.885, 0.905, 0.921, 0.934, 0.946, 0.955, 0.963, 0.97, 0.975, 0.98, 0.983, 0.986, 0.989, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 0.997, 0.998, 0.998, 0.999, 0.999, 1)"
+    },
+    {
+      "name": "spring.press-duration",
+      "css": "--cl-spring-press-duration",
+      "layer": "composite",
+      "type": "duration",
+      "description": "How long spring.press takes to settle. 0ms under reduced motion.",
+      "value": "213ms"
+    },
+    {
+      "name": "spring.lift",
+      "css": "--cl-spring-lift",
+      "layer": "composite",
+      "type": "easing",
+      "description": "Rising under a pointer: quick, with a touch of give. As a CSS easing, over spring.lift-duration.",
+      "value": "linear(0, 0.02, 0.073, 0.146, 0.23, 0.32, 0.41, 0.497, 0.578, 0.652, 0.718, 0.775, 0.825, 0.867, 0.902, 0.93, 0.953, 0.972, 0.986, 0.996, 1.004, 1.009, 1.012, 1.014, 1.015, 1.015, 1.014, 1.014, 1.012, 1.011, 1.01, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.002, 1.002, 1.001, 1)"
+    },
+    {
+      "name": "spring.lift-duration",
+      "css": "--cl-spring-lift-duration",
+      "layer": "composite",
+      "type": "duration",
+      "description": "How long spring.lift takes to settle. 0ms under reduced motion.",
+      "value": "196ms"
+    },
+    {
+      "name": "spring.release",
+      "css": "--cl-spring-release",
+      "layer": "composite",
+      "type": "easing",
+      "description": "Coming back up when let go: a small overshoot, so it feels let go of rather than switched. As a CSS easing, over spring.release-duration.",
+      "value": "linear(0, 0.029, 0.105, 0.211, 0.333, 0.46, 0.583, 0.698, 0.799, 0.884, 0.954, 1.007, 1.047, 1.073, 1.088, 1.094, 1.094, 1.088, 1.079, 1.068, 1.056, 1.044, 1.033, 1.023, 1.014, 1.007, 1.001, 0.997, 0.994, 0.992, 0.991, 0.991, 0.991, 0.992, 0.993, 0.994, 0.995, 0.997, 0.998, 0.998, 1)"
+    },
+    {
+      "name": "spring.release-duration",
+      "css": "--cl-spring-release-duration",
+      "layer": "composite",
+      "type": "duration",
+      "description": "How long spring.release takes to settle. 0ms under reduced motion.",
+      "value": "234ms"
+    },
+    {
+      "name": "spring.settle",
+      "css": "--cl-spring-settle",
+      "layer": "composite",
+      "type": "easing",
+      "description": "A larger surface coming to rest: a panel sliding in, a node dropped on the map. As a CSS easing, over spring.settle-duration.",
+      "value": "linear(0, 0.021, 0.075, 0.149, 0.235, 0.324, 0.413, 0.497, 0.576, 0.647, 0.71, 0.765, 0.812, 0.852, 0.886, 0.913, 0.936, 0.954, 0.968, 0.979, 0.988, 0.994, 0.999, 1.002, 1.004, 1.005, 1.006, 1.006, 1.006, 1.006, 1.005, 1.005, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1.002, 1.001, 1)"
+    },
+    {
+      "name": "spring.settle-duration",
+      "css": "--cl-spring-settle-duration",
+      "layer": "composite",
+      "type": "duration",
+      "description": "How long spring.settle takes to settle. 0ms under reduced motion.",
+      "value": "470ms"
+    },
+    {
+      "name": "spring.float",
+      "css": "--cl-spring-float",
+      "layer": "composite",
+      "type": "easing",
+      "description": "The words over a surface: a touch later and softer than the surface under them, so the two read as separate layers. As a CSS easing, over spring.float-duration.",
+      "value": "linear(0, 0.03, 0.107, 0.212, 0.333, 0.456, 0.576, 0.685, 0.781, 0.862, 0.927, 0.978, 1.016, 1.042, 1.058, 1.066, 1.068, 1.066, 1.06, 1.053, 1.045, 1.036, 1.028, 1.021, 1.014, 1.009, 1.005, 1.001, 0.999, 0.997, 0.996, 0.995, 0.995, 0.996, 0.996, 0.996, 0.997, 0.998, 0.998, 0.999, 1)"
+    },
+    {
+      "name": "spring.float-duration",
+      "css": "--cl-spring-float-duration",
+      "layer": "composite",
+      "type": "duration",
+      "description": "How long spring.float takes to settle. 0ms under reduced motion.",
+      "value": "397ms"
+    },
+    {
+      "name": "spring.arrive",
+      "css": "--cl-spring-arrive",
+      "layer": "composite",
+      "type": "easing",
+      "description": "A view coming in: a page, a sheet, a card growing into its page. As a CSS easing, over spring.arrive-duration.",
+      "value": "linear(0, 0.019, 0.069, 0.136, 0.214, 0.296, 0.378, 0.457, 0.531, 0.599, 0.66, 0.714, 0.762, 0.803, 0.839, 0.869, 0.895, 0.916, 0.934, 0.948, 0.96, 0.97, 0.977, 0.983, 0.988, 0.992, 0.995, 0.997, 0.998, 1, 1, 1.001, 1.001, 1.001, 1.002, 1.002, 1.001, 1.001, 1.001, 1.001, 1)"
+    },
+    {
+      "name": "spring.arrive-duration",
+      "css": "--cl-spring-arrive-duration",
+      "layer": "composite",
+      "type": "duration",
+      "description": "How long spring.arrive takes to settle. 0ms under reduced motion.",
+      "value": "641ms"
+    },
+    {
+      "name": "loop.breathe",
+      "css": "--cl-loop-breathe",
+      "layer": "composite",
+      "type": "string",
+      "description": "A slow breath: something alive and waiting.",
+      "value": "cl-breathe 3000ms ease-in-out infinite"
+    },
+    {
+      "name": "loop.glow-pulse",
+      "css": "--cl-loop-glow-pulse",
+      "layer": "composite",
+      "type": "string",
+      "description": "A glow that swells and fades, on a halo drawn behind its surface.",
+      "value": "cl-glow-pulse 3000ms ease-in-out infinite"
+    },
+    {
+      "name": "loop.shimmer",
+      "css": "--cl-loop-shimmer",
+      "layer": "composite",
+      "type": "string",
+      "description": "A light passing across: a skeleton, a sheen on liquid metal.",
+      "value": "cl-shimmer 3000ms linear infinite"
+    },
+    {
+      "name": "loop.drift",
+      "css": "--cl-loop-drift",
+      "layer": "composite",
+      "type": "string",
+      "description": "A drift of a pixel or two: something floating.",
+      "value": "cl-drift 3000ms ease-in-out infinite"
+    },
+    {
+      "name": "preset.elevated.fill",
+      "css": "--cl-preset-elevated-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "What an elevated surface is filled with.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "preset.elevated.image",
+      "css": "--cl-preset-elevated-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over an elevated surface's fill: a sheen, scan lines, or nothing.",
+      "value": "none"
+    },
+    {
+      "name": "preset.elevated.ink",
+      "css": "--cl-preset-elevated-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on an elevated surface.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "preset.elevated.edge",
+      "css": "--cl-preset-elevated-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "An elevated surface's edge.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "preset.elevated.edge-width",
+      "css": "--cl-preset-elevated-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick an elevated surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "preset.elevated.radius",
+      "css": "--cl-preset-elevated-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "An elevated surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "preset.elevated.shadow",
+      "css": "--cl-preset-elevated-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "An elevated surface's depth.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.elevated.shadow-lit",
+      "css": "--cl-preset-elevated-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "An elevated surface's depth under a hand.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 1.5rem 3rem -1rem rgba(14, 29, 23, 0.16), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 1.5rem 3rem -1rem rgba(2, 10, 6, 0.55), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62)"
+    },
+    {
+      "name": "preset.elevated.filter",
+      "css": "--cl-preset-elevated-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What an elevated surface does to what is behind it (none: only what floats blurs).",
+      "value": "none"
+    },
+    {
+      "name": "preset.deep.fill",
+      "css": "--cl-preset-deep-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A sunk surface's fill.",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "preset.deep.image",
+      "css": "--cl-preset-deep-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over a sunk surface's fill.",
+      "value": "none"
+    },
+    {
+      "name": "preset.deep.ink",
+      "css": "--cl-preset-deep-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words in a sunk surface.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "preset.deep.edge",
+      "css": "--cl-preset-deep-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A sunk surface's edge.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "preset.deep.edge-width",
+      "css": "--cl-preset-deep-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a sunk surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "preset.deep.radius",
+      "css": "--cl-preset-deep-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A sunk surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "preset.deep.shadow",
+      "css": "--cl-preset-deep-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A sunk surface's depth: into the page.",
+      "value": "inset 0 0.125rem 0.3125rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.0625rem 0 0 rgba(248, 252, 242, 0.95)",
+      "dark": "inset 0 0.125rem 0.3125rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.0625rem 0 0 rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "preset.deep.shadow-lit",
+      "css": "--cl-preset-deep-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A sunk surface's depth under a hand.",
+      "value": "inset 0 0.125rem 0.3125rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.0625rem 0 0 rgba(248, 252, 242, 0.95)",
+      "dark": "inset 0 0.125rem 0.3125rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.0625rem 0 0 rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "preset.deep.filter",
+      "css": "--cl-preset-deep-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What a sunk surface does to what is behind it.",
+      "value": "none"
+    },
+    {
+      "name": "preset.minimal.fill",
+      "css": "--cl-preset-minimal-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A minimal surface's fill: a veil, barely there, that still holds its words over any backdrop.",
+      "value": "rgba(248, 252, 242, 0.6)",
+      "dark": "rgba(14, 29, 23, 0.7)"
+    },
+    {
+      "name": "preset.minimal.image",
+      "css": "--cl-preset-minimal-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over a minimal surface.",
+      "value": "none"
+    },
+    {
+      "name": "preset.minimal.ink",
+      "css": "--cl-preset-minimal-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on a minimal surface.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "preset.minimal.edge",
+      "css": "--cl-preset-minimal-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A minimal surface's edge, all it is.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "preset.minimal.edge-width",
+      "css": "--cl-preset-minimal-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a minimal surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "preset.minimal.radius",
+      "css": "--cl-preset-minimal-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A minimal surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "preset.minimal.shadow",
+      "css": "--cl-preset-minimal-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A minimal surface's depth: none.",
+      "value": "none"
+    },
+    {
+      "name": "preset.minimal.shadow-lit",
+      "css": "--cl-preset-minimal-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A minimal surface's depth under a hand.",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.minimal.filter",
+      "css": "--cl-preset-minimal-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What a minimal surface does to what is behind it.",
+      "value": "none"
+    },
+    {
+      "name": "preset.solid.fill",
+      "css": "--cl-preset-solid-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The usual card's fill.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "preset.solid.image",
+      "css": "--cl-preset-solid-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over the usual card's fill.",
+      "value": "none"
+    },
+    {
+      "name": "preset.solid.ink",
+      "css": "--cl-preset-solid-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on the usual card.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "preset.solid.edge",
+      "css": "--cl-preset-solid-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The usual card's hairline.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "preset.solid.edge-width",
+      "css": "--cl-preset-solid-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick the usual card's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "preset.solid.radius",
+      "css": "--cl-preset-solid-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "The usual card's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "preset.solid.shadow",
+      "css": "--cl-preset-solid-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "The usual card's depth: standing on the page.",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.solid.shadow-lit",
+      "css": "--cl-preset-solid-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "The usual card's depth under a hand: it rises.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.solid.filter",
+      "css": "--cl-preset-solid-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What the usual card does to what is behind it.",
+      "value": "none"
+    },
+    {
+      "name": "preset.glow.fill",
+      "css": "--cl-preset-glow-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A lit surface's fill.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "preset.glow.image",
+      "css": "--cl-preset-glow-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over a lit surface's fill.",
+      "value": "none"
+    },
+    {
+      "name": "preset.glow.ink",
+      "css": "--cl-preset-glow-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on a lit surface.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "preset.glow.edge",
+      "css": "--cl-preset-glow-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A lit surface's edge: the accent.",
+      "value": "#2b6a12",
+      "dark": "#ccfc93"
+    },
+    {
+      "name": "preset.glow.edge-width",
+      "css": "--cl-preset-glow-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a lit surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "preset.glow.radius",
+      "css": "--cl-preset-glow-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A lit surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "preset.glow.shadow",
+      "css": "--cl-preset-glow-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A lit surface's depth (its halo is its own layer).",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.glow.shadow-lit",
+      "css": "--cl-preset-glow-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A lit surface's depth under a hand.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.glow.halo",
+      "css": "--cl-preset-glow-halo",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A lit surface's halo, on its own layer: still at the standard tier, breathing at the full one, gone at the light one.",
+      "value": "0 0 0.75rem 0 rgba(76, 138, 20, 0.34), 0 0 2.5rem 0.25rem rgba(76, 138, 20, 0.34)",
+      "dark": "0 0 0.75rem 0 rgba(204, 252, 147, 0.32), 0 0 2.5rem 0.25rem rgba(204, 252, 147, 0.32)"
+    },
+    {
+      "name": "preset.glow.filter",
+      "css": "--cl-preset-glow-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What a lit surface does to what is behind it.",
+      "value": "none"
+    },
+    {
+      "name": "preset.muted.fill",
+      "css": "--cl-preset-muted-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A dimmed surface's fill.",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "preset.muted.image",
+      "css": "--cl-preset-muted-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over a dimmed surface's fill.",
+      "value": "none"
+    },
+    {
+      "name": "preset.muted.ink",
+      "css": "--cl-preset-muted-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on a dimmed surface: quieter, still 4.5:1.",
+      "value": "#4a5e50",
+      "dark": "#a3bfab"
+    },
+    {
+      "name": "preset.muted.edge",
+      "css": "--cl-preset-muted-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A dimmed surface's edge: none.",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "preset.muted.edge-width",
+      "css": "--cl-preset-muted-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a dimmed surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "preset.muted.radius",
+      "css": "--cl-preset-muted-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A dimmed surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "preset.muted.shadow",
+      "css": "--cl-preset-muted-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A dimmed surface's depth: none.",
+      "value": "none"
+    },
+    {
+      "name": "preset.muted.shadow-lit",
+      "css": "--cl-preset-muted-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A dimmed surface's depth under a hand.",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "preset.muted.filter",
+      "css": "--cl-preset-muted-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What a dimmed surface does to what is behind it.",
+      "value": "none"
+    },
+    {
+      "name": "control.radius",
+      "css": "--cl-control-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A control's corners.",
+      "value": "0.5rem"
+    },
+    {
+      "name": "control.radius-small",
+      "css": "--cl-control-radius-small",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A small control's or a badge's corners.",
+      "value": "0.375rem"
+    },
+    {
+      "name": "control.edge-width",
+      "css": "--cl-control-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a control's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "control.tracking",
+      "css": "--cl-control-tracking",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "The spacing of a control's label.",
+      "value": "0em"
+    },
+    {
+      "name": "control.glow",
+      "css": "--cl-control-glow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "The light a filled control gives off at rest, in its own glow colour (currentcolor: the tone's, tokens/component/button.tokens.json). None at the light tier.",
+      "value": "0 0.25rem 1rem -0.125rem currentcolor"
+    },
+    {
+      "name": "control.glow-lit",
+      "css": "--cl-control-glow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "The light a filled control gives off under a hand: wider.",
+      "value": "0 0.375rem 1.5rem 0.125rem currentcolor"
+    },
+    {
+      "name": "control.solid.shadow",
+      "css": "--cl-control-solid-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A filled control at rest: its lit top edge and the band it stands on.",
+      "value": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.3), 0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.5), 0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)"
+    },
+    {
+      "name": "control.solid.shadow-lit",
+      "css": "--cl-control-solid-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A filled control under a hand: it rises, its band deepens and its shadow falls further.",
+      "value": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.3), 0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14), 0 0.625rem 1rem -0.5rem rgba(14, 29, 23, 0.16)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.5), 0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14), 0 0.625rem 1rem -0.5rem rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "control.solid.shadow-pressed",
+      "css": "--cl-control-solid-shadow-pressed",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A filled control pressed: down on the page, its shade inside.",
+      "value": "inset 0 0.125rem 0.25rem 0 rgba(14, 29, 23, 0.2)",
+      "dark": "inset 0 0.125rem 0.25rem 0 rgba(2, 10, 6, 0.62)"
+    },
+    {
+      "name": "control.outline.shadow",
+      "css": "--cl-control-outline-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "An edged control at rest: its shaded foot and the band it stands on.",
+      "value": "inset 0 -0.0625rem 0 0 rgba(14, 29, 23, 0.14), 0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)",
+      "dark": "inset 0 -0.0625rem 0 0 rgba(2, 10, 6, 0.5), 0rem 0.125rem 0rem 0rem rgba(17, 40, 25, 0.14)"
+    },
+    {
+      "name": "control.outline.shadow-lit",
+      "css": "--cl-control-outline-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "An edged control under a hand.",
+      "value": "inset 0 -0.0625rem 0 0 rgba(14, 29, 23, 0.14), 0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14), 0 0.625rem 1rem -0.5rem rgba(14, 29, 23, 0.16)",
+      "dark": "inset 0 -0.0625rem 0 0 rgba(2, 10, 6, 0.5), 0rem 0.25rem 0rem 0rem rgba(17, 40, 25, 0.14), 0 0.625rem 1rem -0.5rem rgba(2, 10, 6, 0.55)"
+    },
+    {
+      "name": "control.outline.shadow-pressed",
+      "css": "--cl-control-outline-shadow-pressed",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "An edged control pressed.",
+      "value": "inset 0 0.125rem 0.25rem 0 rgba(14, 29, 23, 0.14)",
+      "dark": "inset 0 0.125rem 0.25rem 0 rgba(2, 10, 6, 0.5)"
+    },
+    {
+      "name": "control.quiet.shadow",
+      "css": "--cl-control-quiet-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A quiet control at rest: no depth.",
+      "value": "none"
+    },
+    {
+      "name": "control.quiet.shadow-lit",
+      "css": "--cl-control-quiet-shadow-lit",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A quiet control under a hand: still no depth, only its fill.",
+      "value": "none"
+    },
+    {
+      "name": "control.quiet.shadow-pressed",
+      "css": "--cl-control-quiet-shadow-pressed",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A quiet control pressed: a shallow well.",
+      "value": "inset 0 0.125rem 0.25rem 0 rgba(14, 29, 23, 0.14)",
+      "dark": "inset 0 0.125rem 0.25rem 0 rgba(2, 10, 6, 0.5)"
+    },
+    {
+      "name": "field.radius",
+      "css": "--cl-field-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A field's corners.",
+      "value": "0.5rem"
+    },
+    {
+      "name": "field.edge-width",
+      "css": "--cl-field-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a field's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "field.shadow",
+      "css": "--cl-field-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A field's depth: a shallow well.",
+      "value": "inset 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.14)",
+      "dark": "inset 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.5)"
+    },
+    {
+      "name": "badge.radius",
+      "css": "--cl-badge-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A badge's corners.",
+      "value": "0.375rem"
+    },
+    {
+      "name": "badge.edge-width",
+      "css": "--cl-badge-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a badge's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "float.fill",
+      "css": "--cl-float-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A floating layer's fill: glass, blurred behind.",
+      "value": "rgba(246, 251, 238, 0.62)",
+      "dark": "rgba(26, 49, 40, 0.68)"
+    },
+    {
+      "name": "float.image",
+      "css": "--cl-float-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The light across the top of a floating pane.",
+      "value": "linear-gradient(180deg, rgba(248, 252, 242, 0.55), transparent 55%)",
+      "dark": "linear-gradient(180deg, rgba(204, 252, 147, 0.05), transparent 55%)"
+    },
+    {
+      "name": "float.ink",
+      "css": "--cl-float-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on a floating layer.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "float.edge",
+      "css": "--cl-float-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A floating layer's hairline.",
+      "value": "rgba(17, 33, 26, 0.1)",
+      "dark": "rgba(204, 252, 147, 0.16)"
+    },
+    {
+      "name": "float.edge-width",
+      "css": "--cl-float-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a floating layer's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "float.radius",
+      "css": "--cl-float-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A floating layer's corners, where it has any.",
+      "value": "1.25rem"
+    },
+    {
+      "name": "float.shadow",
+      "css": "--cl-float-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A floating layer's depth: the rim and the deepest drop but one.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0.75rem 0.125rem rgba(107, 165, 57, 0.22), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0.75rem 0.125rem rgba(204, 252, 147, 0.2), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "float.filter",
+      "css": "--cl-float-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "A floating layer's backdrop filter.",
+      "value": "blur(1rem) saturate(160%)"
+    },
+    {
+      "name": "backdrop.none.base",
+      "css": "--cl-backdrop-none-base",
+      "layer": "recipe",
+      "type": "color",
+      "description": "No backdrop: nothing drawn.",
+      "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "name": "backdrop.none.image",
+      "css": "--cl-backdrop-none-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "No backdrop: nothing drawn.",
+      "value": "none"
+    },
+    {
+      "name": "backdrop.wash.base",
+      "css": "--cl-backdrop-wash-base",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The wash's ground.",
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "backdrop.wash.image",
+      "css": "--cl-backdrop-wash-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The three washes.",
+      "value": "radial-gradient(60% 46% at 0% 0%, rgba(204, 252, 147, 0.9), transparent), radial-gradient(46% 40% at 100% 0%, rgba(104, 228, 173, 0.34), transparent), radial-gradient(52% 44% at 78% 100%, rgba(197, 239, 93, 0.32), transparent)",
+      "dark": "radial-gradient(60% 46% at 0% 0%, rgba(204, 252, 147, 0.14), transparent), radial-gradient(46% 40% at 100% 0%, rgba(104, 228, 173, 0.13), transparent), radial-gradient(52% 44% at 78% 100%, rgba(197, 239, 93, 0.08), transparent)"
+    },
+    {
+      "name": "backdrop.wash.attachment",
+      "css": "--cl-backdrop-wash-attachment",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The wash stays as the page scrolls.",
+      "value": "fixed"
+    },
+    {
+      "name": "backdrop.glow.base",
+      "css": "--cl-backdrop-glow-base",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The glow's ground.",
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "backdrop.glow.image",
+      "css": "--cl-backdrop-glow-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "A halo from the top, one at the corner, one rising from the foot (the original's boot backdrop, widened).",
+      "value": "radial-gradient(ellipse 72% 58% at 50% 18%, rgba(104, 228, 173, 0.45), transparent 70%), radial-gradient(circle at 88% 12%, rgba(204, 252, 147, 0.9), transparent 36%), radial-gradient(ellipse 56% 44% at 14% 100%, rgba(197, 239, 93, 0.45), transparent 72%)",
+      "dark": "radial-gradient(ellipse 72% 58% at 50% 18%, rgba(75, 163, 124, 0.4), transparent 70%), radial-gradient(circle at 88% 12%, rgba(76, 138, 20, 0.24), transparent 36%), radial-gradient(ellipse 56% 44% at 14% 100%, rgba(101, 122, 47, 0.3), transparent 72%)"
+    },
+    {
+      "name": "backdrop.grid.base",
+      "css": "--cl-backdrop-grid-base",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The circuit grid's ground.",
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "backdrop.grid.image",
+      "css": "--cl-backdrop-grid-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "Nodes, hairlines across and down, a halo from the top and one at the corner (the original's devpulse backdrop, its composition kept).",
+      "value": "radial-gradient(circle, rgba(59, 122, 20, 0.16) 0.09375rem, transparent 0.125rem), linear-gradient(rgba(43, 106, 18, 0.1) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(43, 106, 18, 0.1) 0.0625rem, transparent 0.0625rem), radial-gradient(ellipse 82% 68% at 50% 12%, rgba(104, 228, 173, 0.45), transparent 62%), radial-gradient(circle at 86% 14%, rgba(204, 252, 147, 0.9), transparent 34%)",
+      "dark": "radial-gradient(circle, rgba(94, 206, 156, 0.16) 0.09375rem, transparent 0.125rem), linear-gradient(rgba(204, 252, 147, 0.06) 0.0625rem, transparent 0.0625rem), linear-gradient(90deg, rgba(204, 252, 147, 0.06) 0.0625rem, transparent 0.0625rem), radial-gradient(ellipse 82% 68% at 50% 12%, rgba(75, 163, 124, 0.4), transparent 62%), radial-gradient(circle at 86% 14%, rgba(76, 138, 20, 0.24), transparent 34%)"
+    },
+    {
+      "name": "backdrop.grid.size",
+      "css": "--cl-backdrop-grid-size",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The grid's pitch (40 px, the original's) and the halos' reach.",
+      "value": "2.5rem 2.5rem, 2.5rem 2.5rem, 2.5rem 2.5rem, 100% 100%, 100% 100%"
+    },
+    {
+      "name": "backdrop.grid.position",
+      "css": "--cl-backdrop-grid-position",
+      "layer": "recipe",
+      "type": "string",
+      "description": "Each node where two lines cross.",
+      "value": "-1.25rem -1.25rem, 0 0, 0 0, 0 0, 0 0"
+    },
+    {
+      "name": "backdrop.mesh.base",
+      "css": "--cl-backdrop-mesh-base",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The mesh's ground.",
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "backdrop.mesh.image",
+      "css": "--cl-backdrop-mesh-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "Four corners of colour meeting in the middle.",
+      "value": "radial-gradient(at 0% 0%, #ccfc93 0, transparent 58%), radial-gradient(at 100% 0%, rgba(187, 243, 218, 0.9) 0, transparent 56%), radial-gradient(at 100% 100%, rgba(197, 239, 93, 0.6) 0, transparent 52%), radial-gradient(at 0% 100%, rgba(104, 228, 173, 0.45) 0, transparent 52%)",
+      "dark": "radial-gradient(at 0% 0%, rgba(42, 68, 32, 0.9) 0, transparent 58%), radial-gradient(at 100% 0%, rgba(35, 78, 59, 0.85) 0, transparent 56%), radial-gradient(at 100% 100%, rgba(44, 53, 21, 0.8) 0, transparent 52%), radial-gradient(at 0% 100%, rgba(75, 163, 124, 0.4) 0, transparent 52%)"
+    },
+    {
+      "name": "fx.ambient",
+      "css": "--cl-fx-ambient",
+      "layer": "recipe",
+      "type": "string",
+      "description": "Whether the ambient loops play (animation-play-state): only at the full tier, never under reduced motion.",
+      "value": "paused"
+    },
+    {
+      "name": "surface.page.fill",
+      "css": "--cl-surface-page-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The page's ground.",
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "surface.page.ink",
+      "css": "--cl-surface-page-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The page's words.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.surface.fill",
+      "css": "--cl-surface-surface-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The usual surface's fill.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "surface.surface.image",
+      "css": "--cl-surface-surface-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over the usual surface.",
+      "value": "none"
+    },
+    {
+      "name": "surface.surface.ink",
+      "css": "--cl-surface-surface-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The usual surface's words.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.surface.edge",
+      "css": "--cl-surface-surface-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The usual surface's edge.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "surface.surface.edge-width",
+      "css": "--cl-surface-surface-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick the usual surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "surface.surface.radius",
+      "css": "--cl-surface-surface-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "The usual surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "surface.surface.shadow",
+      "css": "--cl-surface-surface-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "The usual surface's depth.",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "surface.raised.fill",
+      "css": "--cl-surface-raised-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A raised surface's fill.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "surface.raised.image",
+      "css": "--cl-surface-raised-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over a raised surface.",
+      "value": "none"
+    },
+    {
+      "name": "surface.raised.ink",
+      "css": "--cl-surface-raised-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A raised surface's words.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.raised.edge",
+      "css": "--cl-surface-raised-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A raised surface's edge.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "surface.raised.edge-width",
+      "css": "--cl-surface-raised-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a raised surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "surface.raised.radius",
+      "css": "--cl-surface-raised-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A raised surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "surface.raised.shadow",
+      "css": "--cl-surface-raised-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A raised surface's depth.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.125rem 0.375rem 0 rgba(17, 33, 26, 0.07), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.125rem 0.375rem 0 rgba(2, 10, 6, 0.3), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "surface.soft.fill",
+      "css": "--cl-surface-soft-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A soft surface's fill.",
+      "value": "#e2eed6",
+      "dark": "#132620"
+    },
+    {
+      "name": "surface.soft.image",
+      "css": "--cl-surface-soft-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "What is drawn over a soft surface.",
+      "value": "none"
+    },
+    {
+      "name": "surface.soft.ink",
+      "css": "--cl-surface-soft-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A soft surface's words.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.soft.edge",
+      "css": "--cl-surface-soft-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A soft surface's edge.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "surface.soft.edge-width",
+      "css": "--cl-surface-soft-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a soft surface's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "surface.soft.radius",
+      "css": "--cl-surface-soft-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A soft surface's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "surface.soft.shadow",
+      "css": "--cl-surface-soft-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A soft surface's depth: sunk.",
+      "value": "inset 0 0.125rem 0.3125rem 0 rgba(14, 29, 23, 0.14), inset 0 -0.0625rem 0 0 rgba(248, 252, 242, 0.95)",
+      "dark": "inset 0 0.125rem 0.3125rem 0 rgba(2, 10, 6, 0.5), inset 0 -0.0625rem 0 0 rgba(204, 252, 147, 0.14)"
+    },
+    {
+      "name": "surface.menu.fill",
+      "css": "--cl-surface-menu-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A menu's fill.",
+      "value": "#f8fcf2",
+      "dark": "#1a3128"
+    },
+    {
+      "name": "surface.menu.ink",
+      "css": "--cl-surface-menu-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A menu's words.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.menu.edge",
+      "css": "--cl-surface-menu-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A menu's edge.",
+      "value": "#d0e0c2",
+      "dark": "#2e4c3e"
+    },
+    {
+      "name": "surface.menu.edge-width",
+      "css": "--cl-surface-menu-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a menu's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "surface.menu.radius",
+      "css": "--cl-surface-menu-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A menu's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "surface.menu.shadow",
+      "css": "--cl-surface-menu-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A menu's depth.",
+      "value": "0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "surface.glass.fill",
+      "css": "--cl-surface-glass-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A floating pane's fill.",
+      "value": "rgba(246, 251, 238, 0.62)",
+      "dark": "rgba(26, 49, 40, 0.68)"
+    },
+    {
+      "name": "surface.glass.image",
+      "css": "--cl-surface-glass-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The light across a floating pane.",
+      "value": "linear-gradient(180deg, rgba(248, 252, 242, 0.55), transparent 55%)",
+      "dark": "linear-gradient(180deg, rgba(204, 252, 147, 0.05), transparent 55%)"
+    },
+    {
+      "name": "surface.glass.ink",
+      "css": "--cl-surface-glass-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A floating pane's words.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.glass.edge",
+      "css": "--cl-surface-glass-edge",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A floating pane's edge.",
+      "value": "rgba(17, 33, 26, 0.1)",
+      "dark": "rgba(204, 252, 147, 0.16)"
+    },
+    {
+      "name": "surface.glass.edge-width",
+      "css": "--cl-surface-glass-edge-width",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "How thick a floating pane's edge is.",
+      "value": "0.0625rem"
+    },
+    {
+      "name": "surface.glass.radius",
+      "css": "--cl-surface-glass-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A floating pane's corners.",
+      "value": "1.25rem"
+    },
+    {
+      "name": "surface.glass.shadow",
+      "css": "--cl-surface-glass-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A floating pane's depth.",
+      "value": "inset 0 0.0625rem 0 0 rgba(248, 252, 242, 0.95), 0 -0.0625rem 0.75rem 0.125rem rgba(107, 165, 57, 0.22), 0 0.5rem 1rem -0.375rem rgba(14, 29, 23, 0.16), 0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "inset 0 0.0625rem 0 0 rgba(204, 252, 147, 0.14), 0 -0.0625rem 0.75rem 0.125rem rgba(204, 252, 147, 0.2), 0 0.5rem 1rem -0.375rem rgba(2, 10, 6, 0.55), 0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
+    },
+    {
+      "name": "surface.glass.filter",
+      "css": "--cl-surface-glass-filter",
+      "layer": "recipe",
+      "type": "string",
+      "description": "A floating pane's backdrop filter.",
+      "value": "blur(1rem) saturate(160%)"
+    },
+    {
+      "name": "surface.inverse.fill",
+      "css": "--cl-surface-inverse-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The inverse surface's fill: the page's ground in the other mode.",
+      "value": "#ecf4e2",
+      "dark": "#0e1d17"
+    },
+    {
+      "name": "surface.inverse.ink",
+      "css": "--cl-surface-inverse-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The inverse surface's words, in the other mode.",
+      "value": "#11211a",
+      "dark": "#ecf4e2"
+    },
+    {
+      "name": "surface.brand.fill",
+      "css": "--cl-surface-brand-fill",
+      "layer": "recipe",
+      "type": "color",
+      "description": "A brand moment's fill, under its gradient.",
+      "value": "#ccfc93"
+    },
+    {
+      "name": "surface.brand.image",
+      "css": "--cl-surface-brand-image",
+      "layer": "recipe",
+      "type": "string",
+      "description": "The brand's gradient: spring into mint.",
+      "value": "linear-gradient(to bottom right, #ccfc93, #68e4ad)"
+    },
+    {
+      "name": "surface.brand.ink",
+      "css": "--cl-surface-brand-ink",
+      "layer": "recipe",
+      "type": "color",
+      "description": "The words on a brand moment.",
+      "value": "#11211a"
+    },
+    {
+      "name": "surface.brand.radius",
+      "css": "--cl-surface-brand-radius",
+      "layer": "recipe",
+      "type": "dimension",
+      "description": "A brand moment's corners.",
+      "value": "0.75rem"
+    },
+    {
+      "name": "surface.brand.shadow",
+      "css": "--cl-surface-brand-shadow",
+      "layer": "recipe",
+      "type": "shadow",
+      "description": "A brand moment's depth.",
+      "value": "0 0.0625rem 0.125rem 0 rgba(14, 29, 23, 0.2), 0 0.75rem 2rem -1rem rgba(14, 29, 23, 0.1)",
+      "dark": "0 0.0625rem 0.125rem 0 rgba(2, 10, 6, 0.62), 0 0.75rem 2rem -1rem rgba(2, 10, 6, 0.38)"
     }
   ]
 }

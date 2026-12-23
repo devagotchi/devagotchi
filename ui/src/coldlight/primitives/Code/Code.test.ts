@@ -6,7 +6,7 @@ import source from "./Code.svelte?raw";
 import Code from "./Code.svelte";
 import { meta } from "./Code.variants.ts";
 
-const command = "devagotchi hub serve --config hub.toml";
+const command = "hub serve --config hub.toml";
 
 /** userEvent.setup() installs its own clipboard; this replaces it with one the test controls. */
 function withClipboard(writeText: (text: string) => Promise<void>) {
@@ -62,7 +62,7 @@ describe("Code", () => {
     const { rerender } = render(Code, { code: command, copyLabel: "Copy", copiedLabel: "Copied" });
     await user.click(screen.getByRole("button", { name: "Copy" }));
     await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Copied"));
-    await rerender({ code: "devagotchi hub stop" });
+    await rerender({ code: "hub stop" });
     expect(screen.getByRole("status").textContent).toBe("");
   });
 

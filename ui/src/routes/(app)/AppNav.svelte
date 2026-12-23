@@ -173,7 +173,7 @@
   </div>
 </header>
 
-<nav class="bar" aria-label={nav.bar} bind:this={tabBar} {@attach swipeUp(open)}>
+<nav class="bar" data-surface="glass" aria-label={nav.bar} bind:this={tabBar} {@attach swipeUp(open)}>
   {#each bar.tabs as domain, index (domain.folder)}
     {@const count = counts[domain.folder] ?? 0}
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own route, from a domain's meta.ts (import.meta.glob) -->
@@ -359,17 +359,16 @@
     margin-block-start: auto;
   }
 
-  /* The tab bar: only on a phone, fixed at the foot of the screen above the phone's home bar. */
+  /* The tab bar: only on a phone, a dock floating over the page's foot, above the phone's home bar.
+     It is glass (the glass surface recipe, data-surface): the page shows through it, blurred, and it
+     is solid where the person asks for less transparency or the effects are light. */
   .bar {
     position: fixed;
-    inset-inline: 0;
-    inset-block-end: 0;
+    inset-inline: var(--cl-space-2xs);
+    inset-block-end: calc(var(--cl-space-3xs) + env(safe-area-inset-bottom));
     z-index: var(--cl-layer-overlay);
     display: none;
     padding-inline: var(--cl-space-3xs);
-    padding-block-end: env(safe-area-inset-bottom);
-    border-block-start: var(--cl-line-thin) solid var(--cl-color-border-default);
-    background: var(--cl-color-bg-surface);
   }
 
   /* Each tab is an equal share of the bar, at least 48 dp: its icon in a pill (the surface, which
@@ -599,15 +598,22 @@
      domains are there, not here, and a domain's tabs are in the page's own header. The layout keeps
      the page's foot clear of the tab bar at the same width. */
   @media (width <= 80ch) {
+    /* The slim bar stays at the top as the page scrolls under it, glass from the same recipe as the
+       dock (the header once scrolled, ui.md U18). */
     .shell {
-      position: static;
+      position: sticky;
+      z-index: var(--cl-layer-sticky);
       flex: 1 1 100%;
       flex-flow: row wrap;
       align-items: center;
       max-inline-size: none;
       padding: var(--cl-space-2xs) var(--cl-space-s);
       border-inline-end: none;
-      border-block-end: var(--cl-line-thin) solid var(--cl-color-border-default);
+      border-block-end: var(--cl-surface-glass-edge-width) solid var(--cl-surface-glass-edge);
+      background-color: var(--cl-surface-glass-fill);
+      background-image: var(--cl-surface-glass-image);
+      box-shadow: var(--cl-depth-part-contact);
+      backdrop-filter: var(--cl-surface-glass-filter);
     }
 
     .domains {

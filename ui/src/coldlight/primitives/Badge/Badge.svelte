@@ -19,15 +19,16 @@
 <style>
   /* A tone names a quiet background and the ink that reads on it. A label on one line where it
      fits; where it does not (a long state, a phone, a wider font), it wraps between its words inside
-     its edge rather than reaching past the page's side (ui.md Q16), every word still shown. */
+     its edge rather than reaching past the page's side (ui.md Q16), every word still shown. Its
+     corners and edge are the family's (badge.*): a pill in glass, square in retro vector. */
   .badge {
     display: inline-flex;
     align-items: center;
     gap: var(--cl-space-3xs);
     max-inline-size: 100%;
     padding-inline: var(--cl-space-2xs);
-    border: var(--cl-line-thin) solid var(--edge);
-    border-radius: var(--cl-radius-s);
+    border: var(--cl-badge-edge-width) solid var(--edge);
+    border-radius: var(--cl-badge-radius);
     background: var(--fill);
     color: var(--ink);
     font: var(--cl-type-small);
