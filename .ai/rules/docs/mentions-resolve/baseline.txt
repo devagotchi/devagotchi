@@ -47,7 +47,6 @@ devtool/api-codegen/src/tools.rs
 docs/agent-board.md
 docs/map.md
 docs/parity/desktop-commander.md
-docs/product.md
 engine/documents/src/docx/tests/mod.rs
 engine/documents/src/lib.rs
 engine/documents/src/markdown/mod.rs

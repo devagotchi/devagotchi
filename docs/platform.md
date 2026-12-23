@@ -8,6 +8,10 @@ words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works to
 [product.md](product.md); the commercial order is
 [commercial-launch.md](../.ai/product/plans/commercial-launch.md).
 
+**Statuses.** The Stands column below was read on 2026-12-18. The statuses of 2026-12-23, each from
+a test, a CI job or the audit of that day, are [the product's features](product.md#every-feature-by-category);
+where the two differ, those hold (feature flags, for one, are built: `engine/hub/src/flags/`).
+
 ## One core, two editions
 
 - **The core** (`devagotchi/devagotchi`, public): one binary that runs the hub, the broker, the
