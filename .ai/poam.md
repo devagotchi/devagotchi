@@ -70,7 +70,7 @@ it the sprint table above is the order of work and its dates hold. What the tabl
   so that none joins a sprint whose exit does not cover it.
 
 Each open row is in exactly one milestone: when the table was written, a script read it beside
-the items, printed every row's milestone, and found none in two and no open row left out (227
+the items, printed every row's milestone, and found none in two and no open row left out (228
 placed; the 9 closed by a merge are listed below the table).
 
 "The audit of 2026-12-23" in a row is [the independent audit](product/research/2026-12-23-independent-audit.md).
@@ -89,7 +89,7 @@ placed; the 9 closed by a merge are listed below the table).
 | M4b: One UI, the hand and the delight | – | 116, 118, 125, 126, 68, 54, 26, 92, 132, 25, 29, 200 |
 | M5: The chat space | – | 102, 117, 75, 47, 72, 30 |
 | M6: Billing and early-adopter plans | – | 40, 41, 98, 226, 88, 43, 175, 44, 97, 45, 90, 59, 71, 201, 202, 203, 204 |
-| After M6 | – | 46, 83, 210, 209, 211, 212, 74, 48, 228, 134, 137, 139, 49, 141, 138, 222, 66, 22, 23, 24, 207, 208, 233, 213, 214, 215, 223, 224, 225, 229, 230, 231 |
+| After M6 | – | 46, 83, 210, 209, 211, 212, 74, 48, 228, 134, 137, 139, 49, 141, 138, 222, 66, 22, 23, 24, 207, 208, 233, 237, 213, 214, 215, 223, 224, 225, 229, 230, 231 |
 
 Closed by a merge (their weakness lives on in the row named): 160 and 161 into 67; 162 into 63;
 177, 178, 179 and 181 into 60; 183 into 152, 158, 169 and 176; 196 into 01.
@@ -159,7 +159,7 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 43 | A person cannot export or delete their data | bar 7, commercial-launch 9.2 | High | both from the app, the deletion tested | 8 | 02-25 | Open |
 | 44 | A customer cannot use their own domain | bar 9, commercial-launch 1.1 | Moderate | per-customer domains with their certificates | 8 | 02-25 | Open |
 | 45 | A reseller cannot bring their own plans and legal pages; no edition key | bar 9 | Low | both | 8 | 02-25 | Open |
-| 46 | AgenticFF is only server-drawn pages, and not on the phone | commercial-launch 5.4, agenticff-factory-flow | High | its board, tickets, approvals and the factory flow in the app and the phone app | 9 | 03-05 | Open |
+| 46 | AgenticFF is only server-drawn pages, and not on the phone | commercial-launch 5.4, agenticff-factory-flow | High | its board, tickets, approvals and the factory flow (agenticff-factory-flow F1 to F23) in the app and the phone app | 9 | 03-05 | Open |
 | 47 | Nothing of Devagotchi shows on the person's own machine or inside AI desktop clients | plugins G3, G12 | Moderate | views the plugin shows (MCP Apps) from local state and the hub | 9 | 03-05 | Open |
 | 48 | An organisation cannot bring its own sign-in or directory | bar 3 | Low | SSO (OIDC, then SAML), then SCIM | 9 | 03-05 | Open |
 | 49 | Most queries are raw SQL outside migrations | bar 1, commercial-launch 2.2 | Low | converted to SeaQuery module by module | 9 | 03-05 | Open |
@@ -350,6 +350,7 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 234 | The install line's own edge and timers are never run in a test: every `install.sh` call in `tests/deploy_scripts.sh` passes `--edge external --no-timer` | docs/product.md, "One install line with a domain" and "Release channels and updates by themselves" | High | a CI job that runs `install.sh` with its Caddy edge and its update and backup timers on a fresh VM, and sees an update and a backup run by themselves; closes with that job green and the preview server installed the same way | – | unscheduled (playback D1) | Open |
 | 235 | Core cannot prove the commercial build: its `hosted` job asks the commercial repository to build and ends green when no token is set, and none is | docs/product.md, "One core, two releases" and "Every push on the server within 30 minutes"; `.github/workflows/image.yml` | High | the token saved; the job fails when the follow run cannot start; closes with a push's commercial image built and seen on the preview server within 30 minutes | – | unscheduled (playback D1) | Open |
 | 236 | A machine's nickname is still the example in code: `dabo` in the hub's event, ask and machine-tool tests, two doc comments and their generated UI types, and the UI's fixtures | the inventory of 2026-12-23, "What was scrubbed" | Moderate | each renamed `laptop` in the same commit as its assertion, the UI types regenerated; closes when `git grep -w dabo` finds nothing outside the changelog | – | unscheduled (playback D1) | Open |
+| 237 | The signals contract is proven only against a stand-in receiver: no real sink (ClickHouse, a customer's endpoint) has received a hub's signals | docs/product.md, "The signals contract" | Moderate | a real sink receiving a hub's signals; closes with `tests/signals_probe.py` against one in CI and the operator's own sink receiving devagotchi.com's | – | unscheduled (playback D1) | Open |
 
 ## Sprint 0, in detail
 
