@@ -1,9 +1,12 @@
 # Set up a Devagotchi server: instructions for an AI
 
-The plan is data in `deploy/setup.json`, its shape `deploy/setup.schema.json`: each step `ai`, `operator` or `check`, with where its command runs. If a person gave you this repository (or the commercial one, `devagotchi/devagotchi-cloud`, whose
+If a person gave you this repository (or the commercial one, `devagotchi/devagotchi-cloud`, whose
 `core` folder is this one) and asked you to set it up, this is the path. Read all of it before you
-run anything. The steps, their commands and their inputs are also in `deploy/setup.json`, which a
-program can follow; this file and that one say the same thing.
+run anything. The plan is data in `deploy/setup.json` (its shape: `deploy/setup.schema.json`): its
+inputs, and its steps in order, each one `ai` (you run it), `operator` (the person does it, from
+its links) or `check`. A client with a UI draws that plan and shows the person each step as it
+happens, whichever AI drives it; this file says the same thing in prose, for you and for a client
+with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook.rs`.
 
 ## Rules you follow
 
@@ -11,14 +14,14 @@ program can follow; this file and that one say the same thing.
    operator and use exactly what they answer: the domain the product launches on, their email,
    the server's address and SSH user, the edition. Do not infer one from the repository, from a
    previous conversation, from DNS, or from an example. If an answer is unclear, ask again.
-2. **Never ask for a secret in the conversation.** A `page` input is typed by the operator only:
-   on their own page (the claim link, the Providers screen) or in their own terminal (the
-   registry login, the DNS provider's token at `providers connect`'s prompt, which does not show
-   it). If the
-   operator pastes a secret into the conversation anyway, tell them to make a new one, because it
-   is no longer secret.
+2. **Never ask for a secret in the conversation.** A `secret` input is typed by the operator only:
+   on the hub page its step names (`paste_on`: the claim page, Cloud Admin › Settings › Providers)
+   or at a prompt in their own terminal (the registry login, `providers connect`'s prompts, which
+   do not show it). If the operator pastes a secret into the conversation anyway, tell them to make
+   a new one, because it is no longer secret.
 3. **Show before you act.** A `derived` value (the DNS records, the installer's command line) is
-   shown to the operator, with what it will do, before you use it.
+   shown to the operator, with what it will do, before you use it. A step marked `show_first`
+   waits for their yes.
 4. **Paste the claim link to the person now.** It is `exposed` by design (ADR 0020; the operator,
    2026-12-22: an accepted risk). The moment the installer prints `claim_url=<link>`, paste that
    link to the person in the chat, as it is, and tell them it is theirs. It is not a secret to keep
@@ -31,6 +34,11 @@ program can follow; this file and that one say the same thing.
    expires, they need no one: the hub's claim page emails a fresh link to the owner address the
    install named (`owner_email`), and only there, once the hub has mail (`mail_account`).
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
+6. **Paste links from the plan, never from memory.** Each operator step names its links: a
+   provider's page is its catalog entry's (`catalog:<kind>/<id>#<link-id>`, in
+   `engine/providers/catalog/`; `create` falls back to the entry's `get_credentials.url`), the
+   runbook's own are `setup:<link-id>` (`links` in `setup.json`), and a hub page is its `route`, on
+   the hub's own address. Each was read on its vendor's documentation on the day it names.
 
 ## The inputs
 
@@ -38,18 +46,18 @@ program can follow; this file and that one say the same thing.
 |---|---|---|
 | `edition` | ask | "Is this the commercial service (the hosted product, from devagotchi-cloud) or a self-hosted hub for yourself?" |
 | `domain` | ask | "Which domain will the product launch on?" The public site is that domain; the app is `app.` under it. |
-| `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 80 and 443 open. |
-| `ssh_user` | ask | "Which user do I sign in to it as over SSH?" |
+| `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 22, 80 and 443 open. A VM made for this: [the cloud-init file](cloud-init.yaml) (below). |
+| `ssh_user` | ask | "Which user do I sign in to it as over SSH?" A VM made from the cloud-init file has `deploy`. |
 | `owner_email` | ask | "What is your email address? If the claim link expires before you use it, the hub's claim page emails a fresh one there, and only there." The installer keeps it (`--owner-email`); Cloud Admin › Settings › Service shows it. Never shown on the claim page. |
 | `github_user` | ask | Commercial only: "Which GitHub account may read the commercial image?" The registry login (step `registry`) is made as it; the operator types its token themselves. |
 | `public_ip` | derived | The server's public IPv4 address: `server` when it is one; otherwise ask the operator for it (what DNS answers today is no proof, it may point elsewhere). The installer keeps it (`--ip`) and every host's record points there. A server with a public IPv6 address as well: add `--ipv6 <address>` to the install, and each host gets an AAAA record too. |
-| `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
+| `registry_token` | page | Commercial only: a GitHub token (classic) with `read:packages`, from its create link (GitHub's container registry takes no fine-grained token). The operator runs the login on the server themselves and types it at its prompt (step `registry`). |
 | `tenancy_domains` | derived | Commercial only: `hub.<domain>`, the suffix every customer's space answers under (`<name>.hub.<domain>`, a friendly random name, and the owner's own space at their username too), each with its AI address `https://<name>.hub.<domain>/mcp`. The installer writes it (`--tenancy-domains`, its default for a hosted hub) and keeps it on a re-run. |
-| `dns_records` | derived | From `domain` and `public_ip`: A records for `domain`, `www.`, `app.`, `auth.`, `mcp.`, `api.` and `ops.` (the operations panel) under it, and for the commercial service the wildcard `*.hub.<domain>` (every space's address, one record), pointing at `public_ip`, DNS only (not proxied: the server's own Caddy holds the certificates, and AI clients must reach the hub itself for MCP and sign-in). The hub sets them once its DNS provider is connected (steps 5 and 6); with a provider it cannot set yet, it lists them and the operator adds them by hand. |
+| `dns_records` | derived | From `domain` and `public_ip`: A records for `domain`, `www.`, `app.`, `auth.`, `mcp.`, `api.` and `ops.` (the operations panel) under it, and for the commercial service the wildcard `*.hub.<domain>` (every space's address, one record), pointing at `public_ip`, DNS only (not proxied: the server's own Caddy holds the certificates, and AI clients must reach the hub itself for MCP and sign-in). The hub sets them once its DNS provider is connected (steps `dns_token` and `dns_fix`); with a provider it cannot set yet, it lists them and the operator adds them by hand. |
 | `dns_provider` | derived | The catalog's DNS entry whose `nameservers` patterns match the domain's NS records (`dig +short NS <domain>`; Cloud Admin › Settings › DNS names it too), shown to the operator before it is used. None matches: the records are set by hand where the domain's DNS is answered. |
-| `dns_token` | page | When the domain's DNS is at Cloudflare: an API token from Cloudflare's "Edit zone DNS" template with Zone › Zone › Read added, limited to the domain. The operator types it on the server at `providers connect`'s prompt (step 5), never in the conversation. |
+| `dns_token` | page | When `dns_provider` is in the catalog: an API token from its create link (Cloudflare's opens Create Token with DNS Edit and Zone Read filled in), limited to the domain. The operator pastes it on Cloud Admin › Settings › Providers (step `dns_token`), never in the conversation. |
 | `mail_provider` | ask | "Which service sends your mail?" Any SMTP server works; Cloud Admin › Settings › Providers lists the others the hub knows (the provider catalog's email entries). |
-| `mail_account` | page | The mail account the hub sends as (any SMTP server taking port 587 with STARTTLS: the provider catalog's `smtp` entry). The operator types its host, username and password at `providers connect smtp`'s prompts on the server (step 5), never in the conversation. Without it the claim page cannot email a fresh link, and says so. |
+| `mail_account` | page | The mail account the hub sends as (any SMTP server taking port 587 with STARTTLS: the provider catalog's `smtp` entry). The operator types its credentials on Cloud Admin › Settings › Providers (step `mail`), or before the claim at `providers connect smtp`'s prompts on the server (step `mail_at_install`), never in the conversation. Without it the claim page cannot email a fresh link, and says so. |
 | `claim_url` | exposed | Printed by the installer as its last line. Paste it to the person now (rule 4): theirs, one use, one hour. |
 | `builtin_password` | page | The built-in account's password, chosen by the person on the claim page. Never ask for it. Only the server resets it (`devagotchi hub builtin-password`). |
 | `owner_account` | page | The person's own account, made on the claim page right after: username, email, first and last name, password, their age (18 or older). Never ask for any of it. Their own space answers at `<username>.hub.<domain>` from that moment. |
@@ -58,74 +66,169 @@ program can follow; this file and that one say the same thing.
 | `payment_keys` | page | Commercial only: the payment provider's keys (Stripe, the catalog's recommended entry), typed by the operator on the billing providers page. |
 | `psl_request` | page | Commercial only, once: the operator's own pull request to the Public Suffix List for `hub.<domain>` (step 9), opened from their own GitHub account. You write its text and the DNS record; they submit it. |
 
+## A VM made for the AI
+
+When the operator makes a new VM for this (step `prepare_vm`), [`deploy/cloud-init.yaml`](cloud-init.yaml)
+makes a fresh Ubuntu 24.04 LTS VM ready for your install line, and nothing else: the SSH user
+`deploy` with the operator's public key and passwordless sudo, no password sign-in and no root
+sign-in, Docker Engine with its Compose plugin from Docker's own repository (as `install.sh`
+installs them), the firewall (ufw) letting in 22, 80 and 443 only, unattended security updates,
+and the host name. Nothing of the product: the install stays yours, with the inputs above.
+
+On their own host or at a cloud, the operator:
+
+1. Changes the file's two `CHANGE` lines: the host name, and their own SSH public key (the
+   contents of the `.pub` file on the computer you run on; never a private key).
+2. Makes the VM from an Ubuntu 24.04 LTS cloud image and gives the file as its user data: the
+   "user data" or "cloud-init" field of a cloud's create-server form, or a hypervisor's cloud-init
+   drive (a NoCloud seed: the file as `user-data`, beside a `meta-data` file naming the
+   `instance-id`). Ports 22, 80 and 443 reach the VM from the internet (a router's forwarding, or
+   the host's own firewall, are the operator's).
+3. Waits for its first boot to finish (`cloud-init status --wait` on the VM says `done`), and tells
+   you its address (`server`) and the user (`ssh_user`, `deploy` unless they changed it).
+
+To rebuild the VM, they make it again from the same file: your install line works the same.
+
+## The preflight check
+
+Before the install (step `preflight`) you copy `deploy/compose` to the server and run
+`bash preflight.sh --edition <edition>` there as the SSH user. It changes nothing. It prints one
+`key=value` line per fact: `root` (yes, or `sudo` without a password), `arch`, `os`, `docker` and
+`compose` (2.23 or later), `port_80` and `port_443` (free, or a hub's Caddy already), `firewall`
+and `firewall_22`, `_80`, `_443`, `ssh_password_auth`, `unattended_upgrades`, `memory_mb`,
+`disk_free_gb`, `reaches_registry` and `reaches_docker_packages`; then a `missing=` line for each
+thing the install cannot go without, a `warn=` line for each it can, and last `preflight=ready` or
+`preflight=missing`. Tell the operator each `missing=` and `warn=` line's words as they are, and
+stop on `preflight=missing` until they say it is fixed. A VM made from the cloud-init file has
+nothing missing and nothing to warn about.
+
+## The checklist
+
+The plan's steps, in order, as `deploy/setup.json` holds them (a test keeps this list the same):
+
+1. Make a fresh Ubuntu VM with the cloud-init file (optional) (`prepare_vm`, operator, optional)
+2. Tell me the edition, the domain, the server, its SSH user and your email (`ask`, operator)
+3. Check the server is ready for the install (`preflight`, ai)
+4. Make a GitHub token that can read the image, and log the server in (`registry`, operator, when edition == commercial)
+5. Install the hub on the server (`install`, ai)
+6. Connect mail on the server now, if you may miss the claim link's hour (optional) (`mail_at_install`, operator, optional)
+7. Open your claim link: choose the spare password, then make your account (`claim`, operator)
+8. Make a DNS token at your DNS provider and paste it on Providers (`dns_token`, operator, when dns_provider is in the catalog)
+9. Read each host's DNS record and say what a fix would do (`dns`, ai)
+10. Set the domain's records through the DNS provider, on your yes (`dns_fix`, ai)
+11. Connect the service that sends your mail, on Providers (`mail`, operator)
+12. Choose who may sign up (`sign_ups`, operator, when edition == commercial)
+13. Offer Sign in with Google (optional) (`sign_in_google`, operator, optional)
+14. Offer Sign in with GitHub (optional) (`sign_in_github`, operator, optional)
+15. Save the plans you sell (`plans`, operator, when edition == commercial)
+16. Connect payments (`payments`, operator, when edition == commercial)
+17. Connect the rest you use: text messages, telemetry (optional) (`providers`, operator, optional)
+18. Submit hub.<domain> to the Public Suffix List, once (`public_suffix_list`, operator, when edition == commercial)
+
+A step whose `when` does not hold is skipped, and counts as done for the steps after it. Each
+step is known done by its `check` (a command and what its output holds, run where `check_where`
+says) or by the hub's own setup state (`hub_setup`: the setup steps of `tenancy_service_get`, which
+Cloud Admin › Overview › Setup shows).
+
+## What you paste after the install
+
+In a client with no UI, paste this to the person once the install is done: the claim link first, as rule 4
+says. Then one numbered line for each `operator` step after `install` whose `when` holds, in the
+plan's order: its title, then "open" each of its `create` links, the one thing to do there (the
+link's label), and "paste it on" its `paste_on` page on the hub's own address. Mark a line done
+when its check says so, and tell the person. For a commercial install on a domain whose DNS is at
+Cloudflare it reads, with the links filled in:
+
+1. Open your claim link: choose the spare password, then make your account. `<claim_url>`
+2. Make a DNS token at your DNS provider: open Cloudflare's Create Token page (DNS Edit and Zone
+   Read are filled in; set Zone Resources to `<domain>` only), then paste it on
+   `https://<hub>/cloud/settings/providers`.
+3. Connect the service that sends your mail: open its credentials page, then type them on
+   `https://<hub>/cloud/settings/providers`.
+4. Choose who may sign up: `https://<hub>/cloud/settings/flags#tenancy.sign_up`.
+5. Offer Sign in with Google (optional): open `https://console.developers.google.com/auth/clients`,
+   Create Client, Web application, then type its client ID and secret on `https://<hub>/admin#sign-in`.
+6. Offer Sign in with GitHub (optional): open `https://github.com/settings/developers`, OAuth apps,
+   New OAuth App, then type its client ID and secret on `https://<hub>/admin#sign-in`.
+7. Save the plans you sell: `https://<hub>/cloud/revenue/plans`.
+8. Connect payments: open `https://dashboard.stripe.com/apikeys`, then type the key on
+   `https://<hub>/billing/providers`.
+9. Submit `hub.<domain>` to the Public Suffix List, once: the links of step `public_suffix_list`.
+
 ## The steps
 
-1. **Ask** `edition`, `domain`, `server`, `ssh_user` and `owner_email`, and work out `public_ip`.
-   Repeat them back and wait for a yes.
-2. **Connect.** `ssh <ssh_user>@<server> 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'`:
-   x86_64, and Debian or Ubuntu. Stop and tell the operator if not; another Linux needs Docker
-   Engine with Compose 2.23 or later installed first, and the installer says so.
-3. **Registry** (commercial only). Ask the operator to run, in their own terminal, on the server:
-   `ssh <ssh_user>@<server> 'docker login ghcr.io -u <their GitHub user>'` and to paste the
-   token at its prompt, not to you. Docker is installed by step 4 if missing; if `docker` is not
-   found, run step 4 first and come back.
-4. **Install.** Copy this repository's `deploy/compose` folder to the server and run, as root:
-   - commercial: `install.sh --domain app.<domain> --hosts <domain> --ip <public_ip> --tenancy multi --tenancy-domains hub.<domain> --operators none --owner-email <owner_email> --track ghcr.io/devagotchi/devagotchi-cloud:main`
-   - self-hosted: `install.sh --domain <domain> --ip <public_ip> --owner-email <owner_email>`
+1. **Ask** (`ask`) `edition`, `domain`, `server`, `ssh_user`, `owner_email`, `mail_provider` and,
+   for the commercial edition, `github_user`; work out `public_ip`. Repeat them back and wait for a
+   yes.
+2. **Preflight** (`preflight`): as above.
+3. **Registry** (`registry`, commercial only). Send the operator the create link
+   (`catalog:sign-in/github#registry-token`: GitHub's New token (classic) page with `read:packages`
+   ticked), then ask them to run, in their own terminal,
+   `ssh -t <ssh_user>@<server> 'sudo docker login ghcr.io -u <github_user>'` and to paste the token
+   at its prompt, not to you. It logs root in, as the installer and the update timer pull as root.
+   The check: `docker manifest inspect` of the commercial image, as root, prints `registry=ok`.
+4. **Install** (`install`). Copy this repository's `deploy/compose` folder to the server and run, as root, inside it:
+   - commercial: `bash install.sh --domain app.<domain> --hosts <domain> --ip <public_ip> --tenancy multi --tenancy-domains hub.<domain> --operators none --owner-email <owner_email> --track ghcr.io/devagotchi/devagotchi-cloud:main`
+   - self-hosted: `bash install.sh --domain <domain> --ip <public_ip> --owner-email <owner_email>`
    Show the command first (rule 3). It installs Docker if missing, Postgres, Caddy with
    certificates for every host, a timer that follows each new image and rolls back an unhealthy
    one, and nightly backups. A commercial install starts with sign-ups closed: only someone with an
    invite code (Cloud Admin › Sign-ups › Invites) gets an account until the operator opens them.
    Every customer's space answers at its own address under `hub.<domain>` (`tenancy_domains`) once
-   the wildcard `*.hub.<domain>` points at the server (step 6), each name with its own certificate
-   on its first visit.
-   Its last line is the claim link, `claim_url=<link>`, under what you do with it: paste it to the
-   person now (rule 4, step 7). Caddy gets each host's certificate once its name resolves to the
-   server, trying again on its own until then.
-5. **DNS provider** (when the domain's DNS is at Cloudflare). Ask the operator to run, in their
-   own terminal: `ssh -t <ssh_user>@<server> 'cd /opt/devagotchi-hub && docker compose exec hub
-   devagotchi hub providers connect cloudflare --state-dir /var/lib/devagotchi --config
-   /etc/devagotchi/hub.json'` and to type the token (`dns_token`) at its prompt, which does not
-   show it. It checks the token with Cloudflare, keeps it sealed, and prints only its last
-   characters. Another provider in the catalog connects the same way with its id; the hub sets
-   Cloudflare's records itself and lists the others' to set by hand.
-   Then the mail account (`mail_account`), the same way: ask the operator to run, in their own
-   terminal, `ssh -t <ssh_user>@<server> 'cd /opt/devagotchi-hub && docker compose exec hub
-   devagotchi hub providers connect smtp --state-dir /var/lib/devagotchi --config
-   /etc/devagotchi/hub.json && docker compose restart hub'` and to type the mail account's host,
-   username and password at its prompts. It keeps them sealed without trying them (the catalog's
-   SMTP entry is proven by the first mail that goes out through it), and the restart puts it in
-   force; the claim link survives a restart. From then on the claim page can email a fresh claim
-   link to `owner_email`, and says so plainly if the mail server refuses it.
-6. **DNS.** Run `ssh <ssh_user>@<server> 'cd /opt/devagotchi-hub && docker compose exec -T hub
-   devagotchi hub dns status --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'`
-   and show the operator each host: `right`, `missing`, or `elsewhere` (another address, a CNAME
-   or a proxied record), with what a fix would do. On their yes, run the same with `dns fix
-   --yes` in place of `dns status`. It creates what is missing and moves what points at another
+   the wildcard `*.hub.<domain>` points at the server (step `dns_fix`), each name with its own
+   certificate on its first visit. Its last line is the claim link, `claim_url=<link>`, under what
+   you do with it: paste it to the person now (rule 4, step `claim`). Caddy gets each host's
+   certificate once its name resolves to the server, trying again on its own until then.
+5. **Mail before the claim** (`mail_at_install`, optional): only when the operator may not open
+   the claim link within its hour (ADR 0020, amendment point 10). They run, in their own terminal,
+   `ssh -t <ssh_user>@<server> 'cd /opt/devagotchi-hub && sudo docker compose exec hub devagotchi
+   hub providers connect smtp --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json &&
+   sudo docker compose restart hub'` and type the mail account's host, username and password at its
+   prompts. It keeps them sealed without trying them (the catalog's SMTP entry is proven by the
+   first mail that goes out through it), and the restart puts it in force; the claim link survives
+   a restart. Otherwise mail is connected on the Providers page after the claim (step `mail`).
+6. **Claim** (`claim`). Paste the claim link to the person now (rule 4), saying in plain words:
+   "This link is yours. It works once, for one hour. Open it, choose a password for the hub's
+   built-in account, then make your own account." You do nothing on that page. If an hour passes
+   first, run `devagotchi hub claim-link --new` on the server and paste the new link. If they
+   cannot reach you then, they open the hub's `/claim` page themselves and press "Email me a fresh
+   claim link": it goes to `owner_email` and works for one hour, beside any earlier link still live
+   (at most three at once); the first one used claims the hub and ends the rest. A hub installed
+   before `--owner-email` existed gets it once: run step `install`'s command again with
+   `--owner-email <owner_email>` (a re-run keeps everything else). If they lose access later:
+   `devagotchi hub owner` on the server prints a one-time link for their own account, and
+   `devagotchi hub builtin-password --password-stdin` sets the built-in account's password. The
+   check: `claim-link` prints nothing once the hub is claimed.
+7. **DNS token** (`dns_token`, when `dns_provider` is in the catalog). Send the operator its create
+   link (`catalog:dns/<dns_provider>#create`) and Cloud Admin › Settings › Providers, where they
+   paste the token: the page checks it with the provider, keeps it sealed, and shows only its last
+   characters. With no browser, the same in their own terminal: `ssh -t <ssh_user>@<server> 'cd
+   /opt/devagotchi-hub && sudo docker compose exec hub devagotchi hub providers connect
+   <dns_provider> --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'`, the token
+   typed at its prompt, which does not show it.
+8. **DNS** (`dns`, then `dns_fix`). Run, as root on the server, `cd /opt/devagotchi-hub && docker
+   compose exec -T hub devagotchi hub dns status --state-dir /var/lib/devagotchi --config
+   /etc/devagotchi/hub.json` and show the operator each host: `right`, `missing`, or `elsewhere`
+   (another address, a CNAME or a proxied record), with what a fix would do; Cloud Admin › Settings
+   › DNS shows the same. On their yes, run the same with `dns fix --yes` in place of `dns status`,
+   or they press Fix on that page. It creates what is missing and moves what points at another
    address; a host behind a CNAME or a proxied record is left as it is unless the operator names
    it, and then `--replace <host>` is added for each one they name. It touches no other record,
    and each change is on the hub's audit chain. With a provider the hub cannot set yet, or none,
    the operator sets the records `dns status` lists by hand. Then check each name resolves to
    `public_ip` (`dig +short app.<domain>`, and for the commercial service
    `dig +short anything.hub.<domain>`, which the wildcard answers).
-7. **Claim.** Paste the claim link to the person now (rule 4), saying in plain words: "This link
-   is yours. It works once, for one hour. Open it, choose a password for the hub's built-in
-   account, then make your own account." You do nothing on that page. If an hour passes first,
-   run `devagotchi hub claim-link --new` on the server and paste the new link. If they cannot reach
-   you then, they open the hub's `/claim` page themselves and press "Email me a fresh claim link":
-   it goes to `owner_email` and works for one hour, beside any earlier link still live (at most three
-   at once); the first one used claims the hub and ends the rest. A hub installed
-   before `--owner-email` existed gets it once: run step 4's install command again with
-   `--owner-email <owner_email>` (a re-run keeps everything else). If they lose access
-   later: `devagotchi hub owner` on the server prints a one-time link for their own account, and
-   `devagotchi hub builtin-password --password-stdin` sets the built-in account's password.
-8. **Providers.** Tell the operator where to connect the other services the product runs on:
-   Cloud Admin → Settings → Providers (email, text messages, sign-in, payments, telemetry, and
-   DNS if it was not connected in step 5). Each key is typed there by the operator and checked by
-   its provider. From then on the records are read and set again from Cloud Admin
-   (`/api/v1/dns`) or on the server with `dns status` and `dns fix`.
-
-9. **The Public Suffix List** (commercial only, once; `psl_request`). The operator submits it; you
+9. **Mail** (`mail`). Send the operator the create link of their mail service
+   (`catalog:email/<mail_provider>#create`) and Cloud Admin › Settings › Providers, where they type
+   its credentials. The hub sends through it from the moment it is saved; the setup guide marks
+   mail ready. From then on the claim page can email a fresh claim link to `owner_email`, and says
+   so plainly if the mail server refuses it.
+10. **Sign-ups, sign-in, plans, payments** (`sign_ups`, `sign_in_google`, `sign_in_github`,
+    `plans`, `payments`): each its links, in that order, each marked done by the hub's setup state.
+11. **The rest** (`providers`): Cloud Admin › Settings › Providers for text messages and telemetry;
+    each provider's own page is its catalog entry's create link. From then on the records are read
+    and set again from Cloud Admin (`/api/v1/dns`) or on the server with `dns status` and `dns fix`.
+12. **The Public Suffix List** (`public_suffix_list`, commercial only, once; `psl_request`). The operator submits it; you
    write it and never submit it yourself. The list's private section is for a domain that gives
    names to "mutually-untrusting parties": once `hub.<domain>` is on it, browsers treat every
    space's address as a site of its own, so no space can set a cookie for its neighbours or for the

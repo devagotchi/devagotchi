@@ -156,6 +156,12 @@ retry. See the [API and consistency contract](../../engine/hub/README.md#issue-c
 
 ## On a server, kept current by itself
 
+Before it, `preflight.sh` (run as the SSH user, changing nothing) says whether the server is ready:
+root or passwordless sudo, the processor and system, Docker and Compose, ports 80 and 443 free,
+the firewall, SSH by key, unattended updates, and the registry reachable, each as a `key=value`
+line, then `preflight=ready` or `preflight=missing` ([the runbook](../SETUP.md), "The preflight
+check"; a VM made from [`../cloud-init.yaml`](../cloud-init.yaml) is ready).
+
 `install.sh` does the steps above on a Debian or Ubuntu server, and more: Docker from
 Docker's repository if it is missing, `.env` from its flags (Postgres sized for the box), the
 image pinned by digest, and two systemd timers:

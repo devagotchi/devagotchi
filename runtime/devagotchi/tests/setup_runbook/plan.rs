@@ -1,54 +1,14 @@
-//! The runbook an AI follows to set up a server (`deploy/setup.json`, `deploy/SETUP.md`;
-//! `.ai/deployment/plans/ai-operated-deployment.md`, S1) is held to its schema
-//! (`deploy/setup.schema.json`), to the installer and to its own rules: every flag it passes is
-//! one the installer takes, every placeholder is a declared input, every command says where it
-//! runs, no secret is ever asked for in the conversation, and the prose names every input the
-//! data does.
-
-mod support;
+//! The plan's own rules: its schema, who does each step and where it runs, the inputs' classes
+//! (no secret asked in the conversation), its placeholders, the installer's flags and lines, and
+//! the prose naming every input.
 
 use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use super::{commands, inputs, placeholders, read, runbook, steps};
+
 const CLASSES: [&str; 5] = ["ask", "page", "derived", "exposed", "shown-once"];
-
-fn read(path: &str) -> String {
-    std::fs::read_to_string(support::workspace_root().join(path))
-        .unwrap_or_else(|error| panic!("{path}: {error}"))
-}
-
-fn runbook() -> (Value, String, String) {
-    let setup: Value = serde_json::from_str(&read("deploy/setup.json")).expect("setup.json reads");
-    (setup, read("deploy/SETUP.md"), read("deploy/compose/install.sh"))
-}
-
-fn inputs(setup: &Value) -> Vec<&Value> {
-    setup["inputs"].as_array().expect("inputs").iter().collect()
-}
-
-fn steps(setup: &Value) -> Vec<&Value> {
-    setup["steps"].as_array().expect("steps").iter().collect()
-}
-
-/// Every string a step runs, checks or hands the operator, and what a check expects.
-fn commands(setup: &Value) -> Vec<String> {
-    let mut out = Vec::new();
-    for step in steps(setup) {
-        for key in ["run", "check", "operator_runs", "expect"] {
-            match &step[key] {
-                Value::String(text) => out.push(text.clone()),
-                Value::Object(by_edition) => out.extend(
-                    by_edition
-                        .values()
-                        .filter_map(|v| v.as_str().map(str::to_string)),
-                ),
-                _ => {}
-            }
-        }
-    }
-    out
-}
 
 #[test]
 fn the_plan_follows_its_schema() {
@@ -90,7 +50,10 @@ fn every_step_says_who_does_it_and_depends_only_on_steps_before_it() {
         let id = step["id"].as_str().expect("an id");
         for before in step["depends_on"].as_array().into_iter().flatten() {
             let before = before.as_str().unwrap();
-            assert!(seen.contains(before), "{id} depends on {before}, not before it");
+            assert!(
+                seen.contains(before),
+                "{id} depends on {before}, not before it"
+            );
         }
         assert!(seen.insert(id), "{id} twice");
         if step["run"].is_string() || step["run"].is_object() {
@@ -100,7 +63,9 @@ fn every_step_says_who_does_it_and_depends_only_on_steps_before_it() {
             );
             let runs = match &step["run"] {
                 Value::String(text) => vec![text.as_str()],
-                Value::Object(by_edition) => by_edition.values().filter_map(Value::as_str).collect(),
+                Value::Object(by_edition) => {
+                    by_edition.values().filter_map(Value::as_str).collect()
+                }
                 _ => unreachable!(),
             };
             for run in runs {
@@ -128,11 +93,16 @@ fn every_input_has_a_class_and_no_secret_is_asked_in_the_conversation() {
         assert!(ids.insert(id), "{id} twice");
         let class = input["class"].as_str().expect("a class");
         assert!(CLASSES.contains(&class), "{id}: {class}");
-        let secret = ["password", "token", "secret", "key", "code", "account", "sign_in"]
-            .iter()
-            .any(|word| id.contains(word));
+        let secret = [
+            "password", "token", "secret", "key", "code", "account", "sign_in",
+        ]
+        .iter()
+        .any(|word| id.contains(word));
         if secret {
-            assert_ne!(class, "ask", "{id} is a secret: never asked in the conversation");
+            assert_ne!(
+                class, "ask",
+                "{id} is a secret: never asked in the conversation"
+            );
             assert_eq!(input["secret"], true, "{id} is marked secret");
         }
         if input["secret"] == true {
@@ -160,7 +130,11 @@ fn every_step_needs_declared_inputs_and_every_placeholder_is_one() {
         .collect();
     for step in steps(&setup) {
         for need in step["needs"].as_array().into_iter().flatten() {
-            assert!(ids.contains(need.as_str().unwrap()), "{}: {need}", step["id"]);
+            assert!(
+                ids.contains(need.as_str().unwrap()),
+                "{}: {need}",
+                step["id"]
+            );
         }
     }
     for command in commands(&setup) {
@@ -168,19 +142,6 @@ fn every_step_needs_declared_inputs_and_every_placeholder_is_one() {
             assert!(ids.contains(name), "{command}: {{{name}}} is no input");
         }
     }
-}
-
-/// The `{name}`s of a command.
-fn placeholders(text: &str) -> Vec<&str> {
-    let mut out = Vec::new();
-    let mut rest = text;
-    while let Some(open) = rest.find('{') {
-        let after = &rest[open + 1..];
-        let close = after.find('}').expect("a closed placeholder");
-        out.push(&after[..close]);
-        rest = &after[close + 1..];
-    }
-    out
 }
 
 #[test]
@@ -197,13 +158,19 @@ fn every_installer_flag_the_runbook_passes_is_one_the_installer_takes() {
             }
         }
     }
-    assert!(flags.contains("--domain") && flags.contains("--track"), "{flags:?}");
+    assert!(
+        flags.contains("--domain") && flags.contains("--track"),
+        "{flags:?}"
+    );
     for flag in &flags {
         assert!(
             installer.contains(&format!("    {flag})")),
             "install.sh takes no {flag}"
         );
-        assert!(prose.contains(flag.as_str()), "SETUP.md does not say {flag}");
+        assert!(
+            prose.contains(flag.as_str()),
+            "SETUP.md does not say {flag}"
+        );
     }
 }
 
@@ -230,6 +197,9 @@ fn the_prose_names_every_input_the_data_does() {
     let (setup, prose, _) = runbook();
     for input in inputs(&setup) {
         let id = input["id"].as_str().unwrap();
-        assert!(prose.contains(&format!("`{id}`")), "SETUP.md does not name {id}");
+        assert!(
+            prose.contains(&format!("`{id}`")),
+            "SETUP.md does not name {id}"
+        );
     }
 }
