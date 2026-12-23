@@ -79,7 +79,7 @@ Change a plan in the same commit as the code it describes; a new plan goes in it
 
 ## The categories
 
-- [Product](product/README.md): What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's. (plans: 5, research: 3, archive: 12)
+- [Product](product/README.md): What is being built, for whom and in what order: the operator's goals, the base camp devagotchi.com as a whole, the roadmap and the launch list. The editions' code and boundary are commercial's. (plans: 3, research: 3, archive: 14)
 - [Site](site/README.md): The public site: its pages, words, content (blog, guides, help), offers and search. (archive: 2)
 - [Deployment](deployment/README.md): Installing a hub, keeping it updated, its addresses and names, hosting, the release, and the fleet: regions, servers, cells, placement, the edge and provisioning. What a dedicated place costs is commercial's. (decisions: 7, plans: 2, archive: 8)
 - [Ops](ops/README.md): Running the service: Cloud Admin and its staff screens, measurement, diagnostics, feature flags, settings, the operator's providers and feedback. Who may open a staff screen is identity's. (decisions: 1, plans: 2, research: 1, patterns: 2, archive: 6)

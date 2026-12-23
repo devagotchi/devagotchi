@@ -3,12 +3,12 @@ status: superseded
 category: engine
 type: plan
 updated: 2026-11-29
-superseded-by: .ai/product/plans/program.md
+superseded-by: .ai/product/archive/program.md
 ---
 
 # Structure cleanup: one boundary, one home, one test convention
 
-> **Order and layout replaced** by [the program](../../product/plans/program.md) (2026-11-25). This page keeps its detail and history.
+> **Order and layout replaced** by [the program](../../product/archive/program.md) (2026-11-25). This page keeps its detail and history.
 
 - Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json)
 - Issue / request: operator, 2026-11-13: everything grouped, nested and consistent in file and
@@ -22,7 +22,7 @@ superseded-by: .ai/product/plans/program.md
   AgenticFF is a crate of its own, and a test keeps the layout from drifting back.
 - Non-goals: behavior changes; the connectors/integrations rename (its own plan, below);
   the config sweep (its own plan); new features. Every increment here is moves and renames.
-- File-by-file map: [structure-cleanup-map](2026-11-29-structure-cleanup-map.md), every Rust file, where it
+- File-by-file map: [structure-cleanup-map](2026-11-16-structure-cleanup-map.md), every Rust file, where it
   goes, which step takes it there and the one job it owns.
 - Canonical architecture / related plan: [patterns](../patterns/shared-rules.md),
   [agenticff-module](../../agenticff/archive/agenticff-module.md), [connectors](../../clients/archive/connectors-plan.md)

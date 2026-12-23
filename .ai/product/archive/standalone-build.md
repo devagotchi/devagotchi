@@ -3,12 +3,12 @@ status: superseded
 category: product
 type: work-order
 updated: 2026-11-29
-superseded-by: .ai/product/plans/program.md
+superseded-by: .ai/product/archive/program.md
 ---
 
 # The standalone build: what is left, in order, and where each piece lives
 
-> **Order and layout replaced** by [the program](../plans/program.md) (2026-11-25). This page keeps its detail and history.
+> **Order and layout replaced** by [the program](program.md) (2026-11-25). This page keeps its detail and history.
 
 - Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json) (alpha = pre-release)
 - Request: the operator, 2026-11-20: plan everything that is left so that it is built with

@@ -1,8 +1,9 @@
 ---
-status: stale
+status: superseded
 category: identity
 type: reference
 updated: 2026-11-30
+superseded-by: docs/auth.md
 ---
 
 # Devagotchi identity

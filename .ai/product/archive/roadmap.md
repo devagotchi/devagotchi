@@ -1,8 +1,9 @@
 ---
-status: active
+status: superseded
 category: product
 type: work-order
 updated: 2026-12-12
+superseded-by: .ai/poam.md
 ---
 
 # Roadmap: the platform by domain, across its three builds

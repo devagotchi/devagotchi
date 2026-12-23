@@ -1,8 +1,9 @@
 ---
-status: active
+status: superseded
 category: product
 type: work-order
 updated: 2026-12-04
+superseded-by: .ai/poam.md
 ---
 
 # The program: one structure, the operator's code absorbed into it, then the UI

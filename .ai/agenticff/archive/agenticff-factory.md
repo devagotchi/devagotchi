@@ -101,7 +101,7 @@ audit UI, and all later baseline commits. No later source branch is being declar
   factory board plan); a task store separate from the board.
 - Canonical architecture / related plan: [factory board plan](agenticff-factory-board-plan.md)
   (phases F1 to F8, rulings of 2026-11-09), [agent board contract](../../../docs/agent-board.md),
-  [roadmap](../../product/plans/roadmap.md). Code: `engine/hub/src/agenticff/`. The 2026-11-06 project-agent
+  [roadmap](../../product/archive/roadmap.md). Code: `engine/hub/src/agenticff/`. The 2026-11-06 project-agent
   delivery plan (M0 to M9, never on `main`) is folded in: M1 is F5a, M2 F1b, M3 and M4
   F5b and F5c, M5 F19, M6 F20, M7 F8b, M8 F21, M9 F22 and the
   [release readiness](../../deployment/archive/v0.1-release-readiness.md) plan's M5; M0 is the broker's own work.

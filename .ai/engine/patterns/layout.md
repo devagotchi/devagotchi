@@ -9,7 +9,7 @@ The [structure cleanup plan](../archive/structure-cleanup.md) brings the existin
 it one step at a time; until a step lands, the code it covers stays where it is.
 
 0. **A layer per kind of code, the same domain names in every layer.** The workspace's top
-   level is its layers, nothing else (operator, 2026-11-25; [the program](../../product/plans/program.md)):
+   level is its layers, nothing else (operator, 2026-11-25; [the program](../../product/archive/program.md)):
 
    | Layer | Holds | Crates today |
    |---|---|---|

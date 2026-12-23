@@ -12,7 +12,7 @@ Status: accepted on 2026-12-22 (the operator, 2026-12-22, answering "accept them
 0025). Extends [ADR 0009](0009-plans-decisions-and-agent-context-live-in-ai-by-area.md) (plans,
 decisions and agent context live in `.ai/`, by area) from `.ai/` to the instruction files, `docs/`
 and the code's front doors. Answers [the organization audit](../../engine/research/2026-12-22-organization-audit.md)
-findings 13 and 14. Supersedes [the program](../../product/plans/program.md) §8 (a `.ai/` in every
+findings 13 and 14. Supersedes [the program](../../product/archive/program.md) §8 (a `.ai/` in every
 boundary), which ADR 0009 replaced in practice without saying so.
 
 ## Context and problem statement

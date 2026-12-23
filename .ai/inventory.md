@@ -14,8 +14,9 @@
   - **superseded**: replaced by the document named, or done and kept as history.
   - **duplicate**: says what another document says; the one that stands is named.
 - Homes are those after the taxonomy change of the same day: `.ai/<category>/` with
-  `decisions/`, `plans/`, `research/`, `patterns/` and `archive/` (ADR 0034, proposed 2026-12-23).
-  "stays" means the file keeps its path. "Folded" means its written part goes into its
+  `decisions/`, `plans/`, `research/`, `patterns/`, `contracts/` and `archive/` (ADR 0034,
+  proposed 2026-12-23), as corrected after the review of the same day (testing and security
+  became categories; the category column follows the home). "stays" means the file keeps its path. "Folded" means its written part goes into its
   category's card.
 - Paths are written as code, not as links, so this page has nothing to break when files move.
   The Path column and the evidence give each document's path at f7f77d75; the Home column, and
@@ -78,7 +79,7 @@ Each: what disagrees, where, and which one stands and why.
    - Stands: The POA&M holds; the notes are history.
 26. **The operator rules' collision table.** `.ai/operator-rules.md` "Known collisions" (2026-11-23): the hub's pages in Rust strings with hand-written CSS, AgentHub's pages inside the hub.
    - Stands: Partly overtaken: ColdLight and its token build exist (ADRs 0012 to 0019) while 64 Rust pages remain (POA&M 26). Only the operator edits the page.
-27. **Decision number 0026.** the chat-space plan and the playback reserve 0026 for where the chat lives; no 0026 file exists. The provisioning decisions being written on 2026-12-23 are not on main yet; each takes its number from the file on main when it lands.
+27. **Decision number 0026.** the chat-space plan and the playback reserve 0026 for where the chat lives; no 0026 file exists. The provisioning decisions arrived on main on 2026-12-23 as ADRs 0028 to 0033 (49572f68).
    - Stands: 0026 stays reserved for the chat (D7); numbers are taken from the files on main at the moment of the commit.
 28. **A how-to that leans on an archived plan.** `deploy/linux/README.md` cites "plan §11b" of `docs/product-and-platform-plan.md`.
    - Stands: The plan is superseded; the README is stale until its steps are read against `install-devagotchi.sh`.
@@ -132,12 +133,12 @@ Each: what disagrees, where, and which one stands and why.
 | `.ai/areas/product/chat-space.md` | plan | product | live (front matter proposed, updated 2026-12-22) | `.ai/product/plans/chat-space.md` |
 | `.ai/areas/product/cloud-edition.md` | plan | commercial | live (front matter active, updated 2026-12-22) | `.ai/commercial/plans/cloud-edition.md` |
 | `.ai/areas/product/commercial-launch.md` | plan | product | live (front matter active, updated 2026-12-22) | `.ai/product/plans/commercial-launch.md` |
-| `.ai/areas/product/editions.md` | decision | product | live (front matter active, updated 2026-12-22) | `.ai/commercial/plans/editions.md` |
+| `.ai/areas/product/editions.md` | decision | commercial | live (front matter active, updated 2026-12-22) | `.ai/commercial/plans/editions.md` |
 | `.ai/areas/product/gates-inventory-2026-12-22.md` | research | ops | live (front matter active, updated 2026-12-22) | `.ai/ops/research/2026-12-22-gates-inventory.md` |
 | `.ai/areas/product/organization-audit-2026-12-22.md` | research | engine | live (front matter active, updated 2026-12-22) | `.ai/engine/research/2026-12-22-organization-audit.md` |
 | `.ai/areas/product/plans-recovered-2026-12-22.md` | research | product | live (front matter active, updated 2026-12-22); its item 15 (two code comments with the withdrawn suffix) no longer holds: none left at f7f77d75 | `.ai/product/research/2026-12-22-plans-recovered.md` |
-| `.ai/areas/product/program.md` | plan | product | stale: front matter active but updated 2026-12-04; its order is replaced by the POA&M (2026-12-19) and its §8 by ADR 0025 | `.ai/product/plans/program.md` |
-| `.ai/areas/product/roadmap.md` | plan | product | duplicate: a second list of what is next beside the POA&M (ADR 0025 point 6); front matter active, updated 2026-12-12 | `.ai/product/plans/roadmap.md` |
+| `.ai/areas/product/program.md` | plan | product | superseded: front matter active but updated 2026-12-04; its order is replaced by the POA&M (2026-12-19) and its §8 by ADR 0025; archived with `superseded-by: .ai/poam.md` | `.ai/product/archive/program.md` |
+| `.ai/areas/product/roadmap.md` | plan | product | superseded: a second list of what is next beside the POA&M (ADR 0025 point 6); front matter active, updated 2026-12-12; archived with `superseded-by: .ai/poam.md` | `.ai/product/archive/roadmap.md` |
 | `.ai/areas/product/vision-playback.md` | plan | product | live (front matter proposed, updated 2026-12-22); some lines are overtaken: ADR 0020 is on main, SETUP.md says one hour | `.ai/product/plans/vision-playback.md` |
 | `.ai/areas/ui/README.md` | router | ui | live: the area card; its lists generated by `bebop map` | folded into `.ai/ui/README.md` |
 | `.ai/areas/ui/components.md` | plan | ui | live (front matter active, updated 2026-12-21) | `.ai/ui/plans/components.md` |
@@ -152,12 +153,12 @@ Each: what disagrees, where, and which one stands and why.
 | Path | Kind | Category | Status | Home after this change |
 |---|---|---|---|---|
 | `.ai/decisions/0001-hosted-board-postgres-and-clickhouse.md` | decision | agenticff | live: accepted 2026-11-09 | `.ai/agenticff/decisions/0001-hosted-board-postgres-and-clickhouse.md` |
-| `.ai/decisions/0002-bound-board-offline-cache-and-queued-drafts.md` | decision | agenticff | live: accepted 2026-11-09 | `.ai/agenticff/decisions/0002-bound-board-offline-cache-and-queued-drafts.md` |
+| `.ai/decisions/0002-bound-board-offline-cache-and-queued-drafts.md` | decision | agenticff | live: accepted 2026-11-09, superseded in part by ADR 0005 | `.ai/agenticff/decisions/0002-bound-board-offline-cache-and-queued-drafts.md` |
 | `.ai/decisions/0003-hosting-pooled-free-per-instance-paid.md` | decision | commercial | live: accepted 2026-11-15 | `.ai/commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md` |
 | `.ai/decisions/0004-optional-cache-dragonfly.md` | decision | engine | live: accepted 2026-11-15 | `.ai/engine/decisions/0004-optional-cache-dragonfly.md` |
 | `.ai/decisions/0005-agenticff-postgres-everywhere.md` | decision | agenticff | live: accepted 2026-11-15 | `.ai/agenticff/decisions/0005-agenticff-postgres-everywhere.md` |
 | `.ai/decisions/0006-one-shippin-id-every-app-its-own-sign-in.md` | decision | identity | live: proposed, awaiting the operator's acceptance; code already depends on it | `.ai/identity/decisions/0006-one-shippin-id-every-app-its-own-sign-in.md` |
-| `.ai/decisions/0007-core-and-enterprise-boundary.md` | decision | product | live: accepted 2026-12-07 | `.ai/commercial/decisions/0007-core-and-enterprise-boundary.md` |
+| `.ai/decisions/0007-core-and-enterprise-boundary.md` | decision | commercial | live: accepted 2026-12-07 | `.ai/commercial/decisions/0007-core-and-enterprise-boundary.md` |
 | `.ai/decisions/0008-one-account-one-session-list-one-event-stream.md` | decision | engine | live: proposed, awaiting the operator's acceptance; code already depends on it | `.ai/engine/decisions/0008-one-account-one-session-list-one-event-stream.md` |
 | `.ai/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md` | decision | process | live: accepted 2026-12-21 | `.ai/process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md` |
 | `.ai/decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md` | decision | deployment | live: accepted 2026-12-21 | `.ai/deployment/decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md` |
@@ -199,7 +200,7 @@ Each: what disagrees, where, and which one stands and why.
 | `.ai/patterns/mcp-tools.md` | pattern | clients | live: how this code is written today (last commit 2026-12-21) | `.ai/clients/patterns/mcp-tools.md` |
 | `.ai/patterns/measurement.md` | pattern | ops | live: how this code is written today (last commit 2026-12-23) | `.ai/ops/patterns/measurement.md` |
 | `.ai/patterns/persistence.md` | pattern | engine | live: how this code is written today (last commit 2026-12-21) | `.ai/engine/patterns/persistence.md` |
-| `.ai/patterns/tests-and-ci.md` | pattern | engine | live: how this code is written today (last commit 2026-12-22) | `.ai/testing/patterns/tests-and-ci.md` |
+| `.ai/patterns/tests-and-ci.md` | pattern | testing | live: how this code is written today (last commit 2026-12-22) | `.ai/testing/patterns/tests-and-ci.md` |
 | `.ai/patterns/ui.md` | pattern | ui | live: how this code is written today (last commit 2026-12-23) | `.ai/ui/patterns/ui.md` |
 
 ### `.ai/process/`: how work flows
@@ -268,7 +269,7 @@ Each: what disagrees, where, and which one stands and why.
 | `.ai/archive/agenticff/october-registered-agents.md` | history | agenticff | superseded: superseded-by `.ai/archive/agenticff/absorption/implementation.md` (updated 2026-11-29) | `.ai/agenticff/archive/october-registered-agents.md` |
 | `.ai/archive/ci/ci-macos-intel-postgres.md` | plan | deployment | superseded: done 2026-12-11, kept as history | `.ai/deployment/archive/ci-macos-intel-postgres.md` |
 | `.ai/archive/ci/main-builds.md` | plan | deployment | superseded: done 2026-11-24, kept as history | `.ai/deployment/archive/main-builds.md` |
-| `.ai/archive/ci/serde-json-security-20261208.md` | plan | deployment | superseded: done 2026-12-10, kept as history | `.ai/security/archive/serde-json-security-20261208.md` |
+| `.ai/archive/ci/serde-json-security-20261208.md` | plan | security | superseded: done 2026-12-10, kept as history | `.ai/security/archive/serde-json-security-20261208.md` |
 | `.ai/archive/ci/tell-the-hosted-edition.md` | plan | deployment | superseded: done 2026-12-11, kept as history | `.ai/deployment/archive/tell-the-hosted-edition.md` |
 | `.ai/archive/ci/windows-free-port.md` | plan | deployment | superseded: done 2026-12-11, kept as history | `.ai/deployment/archive/windows-free-port.md` |
 | `.ai/archive/deploy/mirror-fallback.md` | plan | deployment | superseded: done 2026-11-11, kept as history | `.ai/deployment/archive/mirror-fallback.md` |
@@ -278,7 +279,7 @@ Each: what disagrees, where, and which one stands and why.
 | `.ai/archive/devtool/alpha-stage-obvious.md` | plan | process | superseded: done 2026-11-10, kept as history | `.ai/process/archive/alpha-stage-obvious.md` |
 | `.ai/archive/devtool/documentation-map.md` | history | process | superseded: superseded-by `.ai/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md` (updated 2026-11-19) | `.ai/process/archive/documentation-map.md` |
 | `.ai/archive/devtool/rewrite.md` | plan | engine | superseded: superseded-by `.ai/areas/product/program.md` (updated 2026-11-29) | `.ai/engine/archive/rewrite.md` |
-| `.ai/archive/devtool/structure-cleanup-map.md` | research | engine | superseded (updated 2026-11-29) | `.ai/engine/archive/2026-11-29-structure-cleanup-map.md` |
+| `.ai/archive/devtool/structure-cleanup-map.md` | research | engine | superseded (it maps main 5104f35 of 2026-11-16; updated 2026-11-29) | `.ai/engine/archive/2026-11-16-structure-cleanup-map.md` |
 | `.ai/archive/devtool/structure-cleanup.md` | plan | engine | superseded: superseded-by `.ai/areas/product/program.md` (updated 2026-11-29) | `.ai/engine/archive/structure-cleanup.md` |
 | `.ai/archive/hub-agenticff/agenticff-module.md` | plan | agenticff | superseded: superseded-by `.ai/archive/agenticff/agenticff-crate.md` (updated 2026-11-29) | `.ai/agenticff/archive/agenticff-module.md` |
 | `.ai/archive/hub-agenticff/notes-that-reach-them.md` | plan | agenticff | superseded: done 2026-11-10, kept as history | `.ai/agenticff/archive/notes-that-reach-them.md` |
@@ -346,14 +347,14 @@ Each: what disagrees, where, and which one stands and why.
 | `docs/desktop-commander-user-evidence.md` | research | machines | live: user evidence of 2026-10-17, tracked by POA&M 80 | `.ai/machines/research/2026-10-17-desktop-commander-user-evidence.md` |
 | `docs/devagotchi/README.md` | history | agenticff | superseded: the preserved-design coverage; its absorption plan was superseded 2026-12-04 | `.ai/agenticff/archive/preserved-design-coverage.md` |
 | `docs/foundation-archive-readme.md` | history | product | superseded: the October 2026 foundation's readme | `.ai/product/archive/foundation-archive-readme.md` |
-| `docs/identity.md` | reference | identity | stale: the identity model of 2026-11-15 (`auth.mode devagotchi`, removed); ADRs 0006 and 0020 and the identity plan hold | `.ai/identity/archive/identity-model.md` |
+| `docs/identity.md` | reference | identity | superseded: its banner says so, on 2026-11-15, by `auth.mode hub` (`docs/auth.md`); the `auth.mode devagotchi` it describes is removed | `.ai/identity/archive/identity-model.md` |
 | `docs/implementation-and-release-plan.md` | plan | product | superseded: the plan of 2026-11-23, replaced by the POA&M (ADR 0009); `AGENTS.md` still sends agents to it | `.ai/product/archive/implementation-and-release-plan.md` |
 | `docs/implementation-guide.md` | plan | product | superseded: the execution guide of 2026-10-17 (packets P0, G0) | `.ai/product/archive/implementation-guide.md` |
 | `docs/map.md` | reference | engine | live: generated by `bebop map`, checked in CI | stays |
 | `docs/parity/desktop-commander.md` | reference | machines | live: real calls and answers, 2026-12-12 (launch-ui L17) | stays |
 | `docs/performance-and-experience-spec.md` | plan | engine | live: proposed budgets of 2026-10-17, cited by `docs/product.md` (§5); no page-load budget yet | `.ai/engine/plans/performance-and-experience.md` |
 | `docs/plan-phone-and-signals.md` | plan | ui | superseded: approved 2026-11-06, replaced by `.ai/areas/ui/mobile-experience.md` | `.ai/ui/archive/plan-phone-and-signals.md` |
-| `docs/plan/hub-auth-and-identity.md` | plan | identity | superseded: the plan of 2026-11-15, replaced by the identity plan and ADRs 0006 and 0020 | `.ai/identity/archive/hub-auth-and-identity.md` |
+| `docs/plan/hub-auth-and-identity.md` | plan | identity | superseded: the plan of 2026-11-15, replaced by `auth.mode hub` (`docs/auth.md`), as its banner says | `.ai/identity/archive/hub-auth-and-identity.md` |
 | `docs/platform.md` | reference | product | live, with stale rows: Feature flags "Missing" (flags on main, 27e800d9); addresses and Bootstrap rows "branch, not pushed" for work on main | stays |
 | `docs/product-and-platform-plan.md` | plan | product | superseded: the architecture plan of 2026-10-17 (edits to 2026-11-18), replaced by `docs/product.md`, editions and the ADRs; its D-rows cited by ADR 0006 stay readable there | `.ai/product/archive/product-and-platform-plan.md` |
 | `docs/product.md` | reference | product | live: the one product description; its status table was checked at 2b3feec and is rewritten 2026-12-23 | stays |
@@ -459,13 +460,13 @@ are those still to carry in.
 |---|---|---|---|
 | The product vision: three ways to get it (self-hosted, managed and consulting, the commercial cloud), the suite it belongs to, lazy provisioning, the platforms (the hub on Linux, machines on Windows, Linux and macOS), the experience bar | plan | product | `docs/product.md`; `.ai/commercial/plans/editions.md`; `.ai/commercial/plans/cloud-edition.md` ("The suite around the service"); `.ai/product/research/2026-12-22-plans-recovered.md` (R1 to R119) |
 | The hosted service is Devagotchi's own service, which Shippin powers and offers in its suite; never an address on a Shippin domain | plan | product | ADR 0007; cloud-edition decision 3 |
-| Commercial first (2026-12-07): the commercial release first, the solo test later on a lab instance of its own, no release tag until a true baseline | plan | product | `.ai/product/plans/roadmap.md` D3 (no tag); the POA&M's head (the hosted service first); where the solo test runs is held only outside the repository, on purpose (private infrastructure) |
+| Commercial first (2026-12-07): the commercial release first, the solo test later on a lab instance of its own, no release tag until a true baseline | plan | product | `.ai/product/archive/roadmap.md` D3 (no tag); the POA&M's head (the hosted service first); where the solo test runs is held only outside the repository, on purpose (private infrastructure) |
 | The order after telemetry (2026-12-06): the parity gate's last items, then the operator's own hub, the in-chat views, then the benchmark harness with visuals fit for the alpha's announcement | plan | product | superseded by the POA&M; the harness is `.ai/product/plans/commercial-launch.md` 6.3 |
 | The core flow first (2026-12-04): a hub on a server, the person's local MCP through the plugins, a local UI beside the chat; Porta waits | rule | clients | `.ai/clients/plans/plugins.md` G2, G3, G11, G12; `.ai/connections/plans/connections-gateway.md` X11; its "the Go AgentHub is not absorbed now" is overtaken by POA&M 84 (2026-12-19) |
 | AgenticFF is AgentHub renamed (2026-11-29): its own boundary and crate, a submodule, its kept table names | reference | agenticff | `agenticff/README.md`; `docs/product.md` "Repositories"; `.ai/engine/patterns/persistence.md` and ADR 0005 (the kept `_agenthub_migrations` and `board_*` names) |
 | Absorb the operator's work first, in large batches; the Go AgentHub stays Go and AgenticFF is authored in Rust | rule | agenticff | `.ai/operator-rules.md` rules 5 and 6; POA&M 84 |
 | Unabsorbed local work found 2026-11-18 and absorbed; "absorbed" means every local copy was checked, not only the remote | rule | process | the absorption is history (`.ai/archive/agenticff/`); the check-every-copy rule is only outside the repository: POA&M row to carry it in |
-| Alpha means pre-release: fix forward, no compatibility layers, no shims when code moves; since 2026-12-22, build on the recommended answer and record it so the operator can reverse it | rule | process | `.ai/README.md`; `.ai/process/patterns/lifecycle.md`; the no-shims rule in `.ai/product/plans/program.md`; "build on the recommended answer" only in ADR headers (0027) and outside the repository: POA&M row to carry it in |
+| Alpha means pre-release: fix forward, no compatibility layers, no shims when code moves; since 2026-12-22, build on the recommended answer and record it so the operator can reverse it | rule | process | `.ai/README.md`; `.ai/process/patterns/lifecycle.md`; the no-shims rule in `.ai/product/archive/program.md`; "build on the recommended answer" only in ADR headers (0027) and outside the repository: POA&M row to carry it in |
 | Nothing is live yet (2026-11-10): say what was run and what was only read | rule | process | `.ai/README.md` (the alpha banner) and `AGENTS.md` (report honestly); overtaken in part by `docs/product.md` intent 2 (the server becomes production in place) |
 | Claim readiness: do not urge the claim until the service serves others (sign-up with the required fields, invites, onboarding, a polished panel and hub on browser and phone) and, since 2026-12-23, the panel shows measurements and debugging behind roles and flags, and the claim leads into the site, the panel and test hubs for customers | rule | ops | POA&M 79 and 87; the bar of 2026-12-23 is only outside the repository: POA&M row to carry it in |
 | The claim link may be handed to the owner in chat: it is theirs, single use, one hour; never another secret | rule | identity | `deploy/SETUP.md` rule 4; ADR 0020; POA&M 109 |
@@ -509,8 +510,10 @@ Measured on f7f77d75 by the independent audit (`.ai/product/research/2026-12-23-
 | Front doors over 200 lines (0021 point 6) | 144 of 328 `mod.rs` (94 of 241 in the hub) |
 | UI pages importing another page's files (0013, 0024) | 3, and 89 imports of shared helpers kept in route folders |
 
-The taxonomy move adds one more baseline: `docs.mentions-resolve`, 234 files that name a moved
-`.ai/` or `docs/` path (POA&M 218).
+The taxonomy move adds one more baseline: `docs.mentions-resolve`, 47 files that still name a
+moved `.ai/` or `docs/` path, each group with its reason in the baseline's header (migrations,
+recorded manifests, other repositories' paths, test data, and files other branches change); every
+other file's mentions were fixed (POA&M 218).
 
 ## What was scrubbed (2026-12-23)
 
@@ -558,6 +561,8 @@ named in the review: machine names used as test fixtures in `engine/hub/src/even
 - Rows in the document tables: 299 (292 in this repository and its
   submodule, 7 in the commercial repository); 23 topics from the notes held
   outside the repository.
-- By status: live 180, stale 23, superseded 90, duplicate 6.
-- By category: product 25, site 6, deployment 25, ops 16, identity 16, engine 43, machines 28, clients 13, connections 2, ui 32, agenticff 51, commercial 13, process 29.
+- By status: live 180, stale 21, superseded 93, duplicate 5 (corrected 2026-12-23 after the
+  review: `docs/identity.md` and `program.md` are superseded, not stale, and `roadmap.md` is
+  superseded, not a duplicate).
+- By category, as the taxonomy now files them: product 23, site 6, deployment 24, ops 16, identity 16, engine 42, machines 28, clients 13, connections 2, ui 32, agenticff 51, commercial 15, testing 1, security 1, process 29, process 29.
 - Duplicates and contradictions: 29.

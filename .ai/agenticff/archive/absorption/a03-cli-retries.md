@@ -3,7 +3,7 @@ status: superseded
 category: agenticff
 type: plan
 updated: 2026-11-20
-superseded-by: .ai/product/plans/program.md
+superseded-by: .ai/product/archive/program.md
 ---
 
 # A03 CLI retry implementation handoff

@@ -16,7 +16,7 @@ updated: 2026-12-23
   unchanged, pinned to a release, and moves forward by bumping the pin.
 - Non-goals: moving any self-hosting feature out of the core ([editions](editions.md),
   rule 1); a fork (rule 2).
-- Canonical architecture / related plan: [editions](editions.md), [roadmap](../../product/plans/roadmap.md),
+- Canonical architecture / related plan: [editions](editions.md), [roadmap](../../product/archive/roadmap.md),
   [factory board plan](../../agenticff/archive/agenticff-factory-board-plan.md) ("After this plan").
 
 ## Decided by the provisioning decisions (2026-12-23)

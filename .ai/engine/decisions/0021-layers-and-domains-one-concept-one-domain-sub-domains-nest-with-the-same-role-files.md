@@ -15,7 +15,7 @@ data, [0024](0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md) the c
 and the AI, [0025](../../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md)
 what agents read. Answers [the organization audit](../research/2026-12-22-organization-audit.md)
 findings 4, 5, 7, 9 and 14. Builds on [layout](../patterns/layout.md) rules 0 to 8,
-[the program](../../product/plans/program.md) §2 and §5 (N1 to N5, agreed 2026-11-25),
+[the program](../../product/archive/program.md) §2 and §5 (N1 to N5, agreed 2026-11-25),
 [the domain template](../contracts/domain-template/README.md), G1 and G10 of
 [the shared rules](../patterns/shared-rules.md), and [ADR 0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md).
 

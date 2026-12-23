@@ -3,7 +3,7 @@ status: superseded
 category: agenticff
 type: history
 updated: 2026-11-29
-superseded-by: .ai/product/plans/program.md
+superseded-by: .ai/product/archive/program.md
 ---
 
 # A03 HTTP source mapping and authoring

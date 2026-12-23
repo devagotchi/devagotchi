@@ -18,7 +18,7 @@ superseded-by: .ai/ui/plans/components.md
 - Non-goals: a second front end. The same server-rendered pages, the same routes, one
   stylesheet; the wide layout is CSS and a little script on top.
 - Canonical architecture / related plan: [mobile experience](../plans/mobile-experience.md) (the same
-  pages), [roadmap](../../product/plans/roadmap.md). Code: `engine/hub/src/web/`.
+  pages), [roadmap](../../product/archive/roadmap.md). Code: `engine/hub/src/web/`.
 
 ## Where it stands
 

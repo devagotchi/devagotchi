@@ -12,7 +12,7 @@ superseded-by: .ai/commercial/plans/tenancy-to-cloud.md
 - Issue / request: [free-edition](../../product/archive/free-edition.md) R4 (operator, 2026-11-14, 2026-11-18 and
   2026-11-20: the solo release is one environment with an owner and local users; hosting many
   customers is the commercial build). The way to do it agreed with the operator on 2026-12-08:
-  group by taxonomy first, then cut, never a compile switch at every place ([roadmap](../../product/plans/roadmap.md),
+  group by taxonomy first, then cut, never a compile switch at every place ([roadmap](../../product/archive/roadmap.md),
   "What is next").
 - PR: R4a [#365](https://github.com/devagotchi/devagotchi/pull/365)
 - Branch / baseline: `increment-365/hosting-seam` from `main` at `d3bb7c62`
@@ -52,7 +52,7 @@ questions:
 ## Risks and approved decisions
 
 - Approved by the operator on 2026-12-08 with the R4 plan ("hell yes ... do your shit"),
-  including the bebop rule and D5 of the [roadmap](../../product/plans/roadmap.md): hosted hubs run only the
+  including the bebop rule and D5 of the [roadmap](../../product/archive/roadmap.md): hosted hubs run only the
   commercial image.
 - R4a and R4b change no behaviour; R4c changes what the solo build can do, by design.
 

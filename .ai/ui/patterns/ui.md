@@ -2,7 +2,7 @@
 
 This page is how every screen of Devagotchi is built. The authority is the operator's:
 - [operator rules](../../operator-rules.md), "The UI";
-- [the program](../../product/plans/program.md) §1;
+- [the program](../../product/archive/program.md) §1;
 - the operator's decision of 2026-11-25: **all existing UI converts to Svelte**.
 
 The shared rules G1 to G14 in [README.md](../../engine/patterns/shared-rules.md) hold here too. The foundation (program

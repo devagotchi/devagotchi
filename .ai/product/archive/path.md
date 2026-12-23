@@ -3,7 +3,7 @@ status: superseded
 category: product
 type: work-order
 updated: 2026-12-06
-superseded-by: .ai/product/plans/program.md
+superseded-by: .ai/product/archive/program.md
 ---
 
 # The path: every feature the operator asked for, in order, each proven on a real device
@@ -184,7 +184,7 @@ Nothing new is built until this phase has run once; what it finds is fixed first
 | 9.2 | AgenticFF's standalone board on Postgres too (decision 1 below; [structure-cleanup](../../engine/archive/structure-cleanup.md) S11) | done, increment 197 (2026-11-17): `board init` makes the board in the Postgres `DEVAGOTCHI_BOARD_STORAGE_URL` names, under a fixed local tenant; the SQLite board, its schema and upgrades are deleted; no importer (pre-release) | `rusqlite` gone from AgenticFF's `Cargo.toml`; its tests run on Postgres |
 | 9.3 | sign in through Cloudflare Access and Tailscale; Cloudflare Tunnel and Tailscale as machine link routes (D24); Wardenclyffe ([server baseline](../../deployment/archive/server-baseline.md) M6) | absent | the operator's server reached through each |
 | 9.4 | AgenticFF as its own server with its own release, protection and the Devagotchi pin (ADR 0005, [server baseline](../../deployment/archive/server-baseline.md) M7) | absent: AgenticFF is served by the hub | an AgenticFF release installed alone |
-| 9.5 | the structure finished: each domain serves its own pages (decision 6), the other crates (S10), a test that every front door has its sections (S12) ([structure-cleanup](../../engine/archive/structure-cleanup.md), map in [structure-cleanup-map](../../engine/archive/2026-11-29-structure-cleanup-map.md)) | S5 to S7 and S9 merged (#228 to #236, agenticff #1 to #3) | the layout tests, and `web/` left with the shell |
+| 9.5 | the structure finished: each domain serves its own pages (decision 6), the other crates (S10), a test that every front door has its sections (S12) ([structure-cleanup](../../engine/archive/structure-cleanup.md), map in [structure-cleanup-map](../../engine/archive/2026-11-16-structure-cleanup-map.md)) | S5 to S7 and S9 merged (#228 to #236, agenticff #1 to #3) | the layout tests, and `web/` left with the shell |
 | 9.6 | **central logging via shippin.ai**: every hub's tool calls and events reach Shippin's logging (operator, 2026-11-17) | partial: the hub already streams its audit chain, board and tenancy events to any HTTPS endpoint (`notify/signals`, signal contract v1, `docs/signals.md`); Shippin's endpoint and how it takes them are not decided | a hub's calls seen in Shippin's logging |
 
 Only after Phase 9 is proven: the cloud edition ([cloud-edition](../../commercial/plans/cloud-edition.md)).

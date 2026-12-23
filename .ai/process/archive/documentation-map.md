@@ -29,7 +29,7 @@ rewrite.
 
 Method. Short and mid-size documents were read in full. The largest (CHANGELOG.md,
 engine/hub/README.md, .ai/machines/research/2026-11-03-desktop-commander-teardown.md, .ai/product/archive/desktop-bridge-audit-and-foundation.md,
-.ai/agenticff/archive/agenticff-issue-lifecycle-and-wardenmesh-plan.md, .ai/engine/archive/2026-11-29-structure-cleanup-map.md,
+.ai/agenticff/archive/agenticff-issue-lifecycle-and-wardenmesh-plan.md, .ai/engine/archive/2026-11-16-structure-cleanup-map.md,
 .ai/process/research/2026-11-10-cross-project-training-standard.md, .ai/engine/plans/performance-and-experience.md,
 .ai/product/archive/implementation-guide.md, .ai/agenticff/archive/task-graph-and-mesh-contract.md,
 .ai/machines/research/2026-10-17-desktop-commander-user-evidence.md, .ai/engine/archive/kernel.md, landing.md,
@@ -49,7 +49,7 @@ release tags and links to retiring documents. A FIX list for those files may be 
 | `.ai/product/archive/path.md` | Order of phases 0 to 9; what "done" means; standalone edition scope (L28-58) | Current on order; status column read at ea50352 |
 | `.ai/product/archive/one-user-edition.md` | Increments 208 to 270 in the operator's 2026-11-18 order; platform default (L902) | Current |
 | `.ai/product/archive/standalone-build.md` | The order across path, one-user, rewrite B5/B6, the S8 moves, P10 and D1 to D7 (waves W0 to W10); the hub's and the other crates' target trees; naming rules N1 to N12 | Added 2026-11-20 at 726af4e; current |
-| `.ai/product/plans/roadmap.md` | Four tracks; core lane and cloud lane order (L32-37) | Stale; its cloud lane contradicts path.md (X4) |
+| `.ai/product/archive/roadmap.md` | Four tracks; core lane and cloud lane order (L32-37) | Stale; its cloud lane contradicts path.md (X4) |
 | `.ai/product/archive/free-edition.md` | "Order, as of 2026-11-15" (L188-201) | Order superseded by path.md and one-user-edition.md |
 | `.ai/commercial/plans/cloud-edition.md` | The commercial cloud and its milestones | Current, one internal contradiction (X6) |
 | `.ai/commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md` | How the hosted product is run | Conflicts with editions 2026-11-18 (X7) |
@@ -296,7 +296,7 @@ means the code and the plans do not settle it.
 |---|---|
 | `.ai/clients/archive/connectors-plan.md` | `.ai/clients/patterns/connectors.md`, `engine/connectors/README.md` |
 | `.ai/machines/archive/desktop-commander-parity-plan.md` | `.ai/machines/research/2026-12-05-desktop-commander-gaps.md`, one-user increments 212-224 |
-| `.ai/product/plans/roadmap.md` | `cloud-edition.md` (gate, D1-D5); plans/README (track list) |
+| `.ai/product/archive/roadmap.md` | `cloud-edition.md` (gate, D1-D5); plans/README (track list) |
 | `.ai/deployment/archive/v0.1-release-readiness.md` | factory F22 (M5); docs/product.md (tag decision) |
 | `.ai/agenticff/archive/agenticff-factory-board-plan.md` | `.ai/agenticff/archive/agenticff-factory.md` |
 | `.ai/identity/archive/identity-model.md` (Machines section) | `engine/hub/README.md` |

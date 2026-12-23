@@ -23,7 +23,7 @@ updated: 2026-11-24
   changing app.devagotchi.com, the test hub, which keeps following `:main` (its `.env` pins
   `DEVAGOTCHI_TRACK` explicitly).
 - Canonical architecture / related plan: [cloud edition](../../commercial/plans/cloud-edition.md) (C2, C3),
-  [roadmap](../../product/plans/roadmap.md).
+  [roadmap](../../product/archive/roadmap.md).
 
 ## What is already true (checked 2026-11-14)
 

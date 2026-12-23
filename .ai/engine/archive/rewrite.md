@@ -3,12 +3,12 @@ status: superseded
 category: engine
 type: work-order
 updated: 2026-11-29
-superseded-by: .ai/product/plans/program.md
+superseded-by: .ai/product/archive/program.md
 ---
 
 # The rewrite: every major area on its golden pattern
 
-> **Order and layout replaced** by [the program](../../product/plans/program.md) (2026-11-25). This page keeps its detail and history.
+> **Order and layout replaced** by [the program](../../product/archive/program.md) (2026-11-25). This page keeps its detail and history.
 
 - Contract: DG-DELIVERY-1; stage: read [project.json](../../project.json)
 - Request: the operator, 2026-11-19: "Get this actually planned out and fully implemented

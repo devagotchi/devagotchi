@@ -346,7 +346,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
   area, including `hub_settings::page`, `save_sign_in`, `save_analytics`,
   `hub_settings_mail::save` and `hub_settings_sinks::save` and `remove`. -> Move `routes()`
   into `hub_settings.rs` and merge `hub_settings::routes()`. The folder move waits for S8,
-  which targets `settings/` (`.ai/engine/archive/2026-11-29-structure-cleanup-map.md:221`).
+  which targets `settings/` (`.ai/engine/archive/2026-11-16-structure-cleanup-map.md:221`).
 
 ### Rule 2 (one strict origin check, in one layer)
 
@@ -411,7 +411,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 
 - `web/sessions.rs` (`SessionStore`): the Nomen web-session store (`auth_web_sessions`) runs
   sqlx queries from `web/`. -> It moves with S8 to `identity/web/sessions.rs`
-  (`.ai/engine/archive/2026-11-29-structure-cleanup-map.md:246`), with its SQL in that domain's stored rows.
+  (`.ai/engine/archive/2026-11-16-structure-cleanup-map.md:246`), with its SQL in that domain's stored rows.
   `nomen_login.rs` calls it through the domain's API.
 
 ### Rule 5 (one render path, `same-origin` by default)
@@ -488,7 +488,7 @@ All re-checked at main 2b3feec. Paths are under `engine/hub/src/` unless they sa
 - `web/pages.rs` with `web/pages/`, and `web/landing.rs` with `web/landing/`: each area has two
   homes. -> `pages` is shell and stays: `git mv pages.rs pages/mod.rs` now and move its
   `layout.file-size-cap` baseline entry (`.ai/rules/layout/file-size-cap/baseline.txt`). `landing` moves in S8 to `site/web/landing/mod.rs`
-  (`.ai/engine/archive/2026-11-29-structure-cleanup-map.md:223`).
+  (`.ai/engine/archive/2026-11-16-structure-cleanup-map.md:223`).
 - `web/{analytics,claim,discovery,hub_settings,hub_settings_live,hub_settings_mail,hub_settings_sinks,landing,media,naming,operator,passkey,shippin,site,walkthrough}_tests.rs`,
   `web/app/approval_tests.rs`, `web/app/agenticff/ticket_tests.rs`: 17 `*_tests.rs` files beside
   code (G10). -> Each moves once, with its domain in S8, as a rename with the nextest count

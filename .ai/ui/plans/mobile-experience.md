@@ -17,7 +17,7 @@ updated: 2026-12-22
 - Non-goals: a native app (the installed web app is the app); features that only make sense
   with a keyboard (those are the browser track).
 - Canonical architecture / related plan: [spec P1](../archive/spec-phone-app.md),
-  [mobile navigation](../archive/mobile-navigation.md), [roadmap](../../product/plans/roadmap.md). Code: `engine/hub/src/web/app/`,
+  [mobile navigation](../archive/mobile-navigation.md), [roadmap](../../product/archive/roadmap.md). Code: `engine/hub/src/web/app/`,
   `web/assets/app.js`, `web/hub.css`; the app's service worker and offline: `ui/src/service-worker/`,
   `ui/src/routes/worker.svelte.ts`, `engine/hub/src/web/ui_build/http.rs` (`worker`).
 

@@ -23,7 +23,7 @@ updated: 2026-12-03
 - Non-goals: any code in this PR. New server-rendered pages (forbidden by
   [ui.md](../../ui/patterns/ui.md)). Fine-grained per-tool or per-machine scopes (limits per
   machine stay grants and approvals, as today).
-- Related: [program](../../product/plans/program.md) step 7a; [plugins](../../clients/plans/plugins.md) F2 and F3; [path](../../product/archive/path.md) rows 1.7, 1.9, 1.10, 2.6;
+- Related: [program](../../product/archive/program.md) step 7a; [plugins](../../clients/plans/plugins.md) F2 and F3; [path](../../product/archive/path.md) rows 1.7, 1.9, 1.10, 2.6;
   [ui.md](../../ui/patterns/ui.md) U8, U9, U10; `engine/hub/src/identity/`.
 
 ## What the four items are, on main `198e453`

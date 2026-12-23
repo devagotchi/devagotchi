@@ -3,7 +3,7 @@ status: superseded
 category: identity
 type: plan
 updated: 2026-11-24
-superseded-by: .ai/identity/plans/identity.md
+superseded-by: docs/auth.md
 ---
 
 # Hub auth and identity
