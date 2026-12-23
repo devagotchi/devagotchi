@@ -5,7 +5,7 @@
 //! ```jsonc
 //! "tenancy": {
 //!   "mode": "multi",                 // "single" (the default): today's hub, claimed by its owner
-//!   "domains": ["hub.devagotchi.com", "hub.shippin.app"],  // optional: tenants' addresses
+//!   "domains": ["hub.devagotchi.com"],  // optional: tenants' addresses; later "shippin.to" too
 //!   "trusted_proxies": ["10.0.0.0/8"],  // whose X-Forwarded-For names the client
 //!   "starts_per_hour": 8,            // new accounts per client address per hour
 //!   "max_unsecured": 10000,          // accounts not yet secured, live at once

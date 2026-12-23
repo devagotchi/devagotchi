@@ -1,7 +1,8 @@
 //! Tenant addresses (the cloud plan's C12, decision 3): on a hosted hub, every tenant has host
-//! names of its own (`quiet-falcon-17.hub.shippin.app`), a request is that host's tenant's, and
-//! a host nobody holds is refused. Sign-in stays on the hub's own address; a tenant's own domain
-//! hands its sign-in off there and back (`crate::tenancy::address::web`).
+//! names of its own (`quiet-falcon-17.hub.devagotchi.com`, and later under `shippin.to`), a
+//! request is that host's tenant's, and a host nobody holds is refused. Sign-in stays on the
+//! hub's own address; a tenant's own domain hands its sign-in off there and back
+//! (`crate::tenancy::address::web`).
 //!
 //! # Owns
 //!
