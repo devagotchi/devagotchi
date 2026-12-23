@@ -4,7 +4,7 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row, any::AnyRow};
 
-use super::{Accounts, LINK_TTL_SECS, LinkPurpose, account_in, hash};
+use super::{Accounts, LinkPurpose, account_in, hash};
 use crate::{
     machines::{now_secs, random},
     store::{Failed, Lookup, secs, store_error, transaction},
@@ -130,7 +130,7 @@ pub(super) async fn issue_in(
     .bind(hash(token))
     .bind(purpose.as_str())
     .bind(account)
-    .bind(secs(now + LINK_TTL_SECS))
+    .bind(secs(now + purpose.ttl_secs()))
     .bind(i64::from(replaces))
     .bind(&holder.tenant)
     .execute(&mut *connection)

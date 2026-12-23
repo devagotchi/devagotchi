@@ -65,7 +65,12 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::InviteCheck>()
                 .register::<identity::BuiltinAnswer>()
                 .register::<identity::PropagationAnswer>()
-                .register::<identity::PropagationSet>())
+                .register::<identity::PropagationSet>()
+                .register::<identity::ResetAnswer>()
+                .register::<identity::ResetAsk>()
+                .register::<identity::ResetAsked>()
+                .register::<identity::ResetSet>()
+                .register::<identity::ResetDone>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;

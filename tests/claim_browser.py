@@ -13,6 +13,8 @@ secure context) with an empty store, and the UI build the binary serves. Then:
 4. Step 2: the master account (username, email, first and last name, password, age 18 or older);
    someone under 18 is refused in plain words. It lands in the hub, signed in.
 5. Signed out, the person signs in with their username; signed out again, with their email.
+   Then they forget it: "Forgot password?" asks for a link, a stand-in mail server receives it,
+   the link sets a new password, and the new one signs in.
 6. In Cloud Admin › Sign-ups › Invites they make an invite; its link is shown once.
 7. A second person opens the link in another browser while sign-ups are closed: under the age the
    plan asks is refused in plain words; then they sign up with every field and are let in.
@@ -27,6 +29,7 @@ Needs Python Playwright (tests/requirements-browser.txt) and a Postgres for the 
 
 import argparse
 import json
+import threading
 import os
 import re
 import socket
@@ -47,6 +50,58 @@ SECOND = {
     "first": "Grace", "last": "Hopper", "username": "grace", "email": "grace@example.com",
     "password": "the harbour lights at dawn",
 }
+
+
+class StandInSmtp:
+    """A mail server for the test: plain SMTP on loopback, any AUTH accepted, every message kept."""
+
+    def __init__(self):
+        self.received: list[str] = []
+        self.server = socket.socket()
+        self.server.bind(("127.0.0.1", 0))
+        self.server.listen()
+        self.url = f"smtp://127.0.0.1:{self.server.getsockname()[1]}?tls=none"
+        threading.Thread(target=self.serve, daemon=True).start()
+
+    def serve(self):
+        while True:
+            try:
+                connection, _ = self.server.accept()
+            except OSError:
+                return
+            threading.Thread(target=self.talk, args=(connection,), daemon=True).start()
+
+    def talk(self, connection):
+        reader = connection.makefile("rb")
+        send = lambda line: connection.sendall(line.encode() + b"\r\n")
+        send("220 stand-in ESMTP")
+        while True:
+            line = reader.readline().decode(errors="replace").rstrip("\r\n")
+            if not line:
+                break
+            upper = line.upper()
+            if upper.startswith("EHLO"):
+                connection.sendall(b"250-stand-in\r\n250 AUTH PLAIN\r\n")
+            elif upper.startswith("AUTH"):
+                send("235 ok")
+            elif upper.startswith(("MAIL FROM", "RCPT TO")):
+                send("250 ok")
+            elif upper == "DATA":
+                send("354 go")
+                body = []
+                while True:
+                    data = reader.readline().decode(errors="replace").rstrip("\r\n")
+                    if data == ".":
+                        break
+                    body.append(data)
+                self.received.append("\n".join(body))
+                send("250 queued")
+            elif upper == "QUIT":
+                send("221 bye")
+                break
+            else:
+                send("502 no")
+        connection.close()
 
 
 def free_port() -> int:
@@ -178,10 +233,11 @@ def main() -> int:
     state, config = work / "state", work / "hub.json"
     port = free_port()
     url = f"http://localhost:{port}"
+    smtp = StandInSmtp()
     config.write_text(json.dumps({
         "listen": f"127.0.0.1:{port}",
         "public_url": url,
-        "auth": {"mode": "hub"},
+        "auth": {"mode": "hub", "email": {"smtp_url": smtp.url, "from": "Hub <hub@hub.test>"}},
         "tenancy": {"mode": "multi"},
         "brokers": [],
         "grants": [],
@@ -251,6 +307,27 @@ def main() -> int:
             sign_out(page, url)
             sign_in(page, url, MASTER["email"], MASTER["password"])
             print("PASS signed in with the email")
+
+            # 5b. Forgotten: a link by email, a new password, signed in with it.
+            sign_out(page, url)
+            page.goto(url + "/auth/login")
+            page.get_by_role("link", name=re.compile("Forgot", re.I)).first.click()
+            page.wait_for_url(f"{url}/reset", timeout=15_000)
+            page.get_by_label("Email or username").fill(MASTER["username"])
+            page.get_by_role("button", name="Email me a link").click()
+            until(lambda: "Check your email" in page.inner_text("main"), "the link asked for")
+            mail = until(lambda: smtp.received[-1] if smtp.received else None, "the stand-in received the mail")
+            reset_link = re.search(rf"{re.escape(url)}/reset#dgl_[A-Za-z0-9_-]+", mail).group(0)
+            # As from the email: a page load of its own, not a change of this page's fragment.
+            page.goto("about:blank")
+            page.goto(reset_link)
+            until(lambda: not page.evaluate("location.hash"), "the reset token left the address bar")
+            MASTER["password"] = "the evening tide comes in slow"
+            page.get_by_label("New password").fill(MASTER["password"])
+            page.get_by_role("button", name="Save my new password").click()
+            until(lambda: "Your password is changed" in page.inner_text("main"), "the new password saved")
+            sign_in(page, url, MASTER["username"], MASTER["password"])
+            print("PASS forgot the password: a link by email (the stand-in received it), a new one, signed in with it")
 
             # 6. Cloud Admin › Sign-ups › Invites: one invite, its link shown once.
             page.goto(url + "/cloud/signups/invites")

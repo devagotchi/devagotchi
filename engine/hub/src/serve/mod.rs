@@ -212,6 +212,10 @@ pub(crate) async fn run(
         ),
         None => None,
     };
+    // Mail through the email provider in use, over the file's and `/admin`'s (`settings::web::mail`).
+    if let (Some(hub), Some(catalog)) = (&passkeys, &providers) {
+        crate::settings::web::mail::apply_provider(hub, catalog).await?;
+    }
     let verifier = Arc::new(Verifier::from_hub_config(&config, &board_store, accounts).await?);
     let web = crate::identity::web::nomen::WebLogin::for_hub(&config, &state_dir, &board_store)?
         .map(Arc::new);

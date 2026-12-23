@@ -30,6 +30,7 @@ mod passwords;
 pub mod people;
 pub mod profile;
 pub mod receipts;
+pub mod reset;
 pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;
@@ -94,17 +95,28 @@ pub fn valid_account_id(id: &str) -> bool {
     crate::identity::auth::valid_org(id)
 }
 
-/// What a one-time link is for. The owner's link is the only one so far; invites and
-/// reset links (decisions 5 and 7) join it.
+/// What a one-time link is for: the owner's sign-in from the server, or a password reset mailed
+/// to an account's address (`reset`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinkPurpose {
     Owner,
+    PasswordReset,
 }
 
 impl LinkPurpose {
     fn as_str(self) -> &'static str {
         match self {
             LinkPurpose::Owner => "owner",
+            LinkPurpose::PasswordReset => "password_reset",
+        }
+    }
+
+    /// How long a link of this purpose stays good: the owner's [`LINK_TTL_SECS`], a reset
+    /// [`reset::RESET_TTL_SECS`].
+    fn ttl_secs(self) -> u64 {
+        match self {
+            LinkPurpose::Owner => LINK_TTL_SECS,
+            LinkPurpose::PasswordReset => reset::RESET_TTL_SECS,
         }
     }
 }

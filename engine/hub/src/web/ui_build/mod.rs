@@ -81,6 +81,12 @@ pub(crate) fn sign_up(state: &crate::AppState) -> Option<&'static str> {
     ui.is_some_and(|ui| ui.find(page).is_some()).then_some(page)
 }
 
+/// The app's reset page, when this hub's UI build has it: password reset by email.
+pub(crate) fn reset(ui: Option<&UiBuild>) -> Option<&'static str> {
+    let page = crate::identity::onboarding::model::RESET_PATH;
+    ui.is_some_and(|ui| ui.find(page).is_some()).then_some(page)
+}
+
 /// [`landing`], for the build `ui` (none on a hub built without the UI).
 pub(crate) fn landing_in(ui: Option<&UiBuild>) -> &'static str {
     let home = ui.is_some_and(|ui| ui.find(HOME_PATH).is_some());

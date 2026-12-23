@@ -378,8 +378,12 @@ fn mailing(state: &AppState) -> Result<std::sync::Arc<HubSignIn>, Response> {
     ))
 }
 
-/// `GET /auth/password/forgot`: ask for the email sign-in link, or say why not.
+/// `GET /auth/password/forgot`: the app's reset page (a link to set a new password, ADR 0020) when
+/// this hub's UI build has it; else ask for the email sign-in link, or say why not.
 async fn forgot(State(state): State<AppState>) -> Response {
+    if let Some(page) = crate::web::ui_build::reset(state.hub.ui.as_deref()) {
+        return crate::web::routes::see_other(page, &[]);
+    }
     let hub = match mailing(&state) {
         Ok(hub) => hub,
         Err(page) => return page,

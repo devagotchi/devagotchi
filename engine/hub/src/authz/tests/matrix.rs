@@ -68,6 +68,10 @@ pub(super) const TABLE: &[Row] = &[
     row("identity_sign_up", Anyone),
     row("identity_propagation_get", Account),
     row("identity_propagation_set", Account),
+    // Password reset by email: asked and spent signed out, the answer the same for anyone.
+    row("identity_password_reset_get", Anyone),
+    row("identity_password_reset_ask", Anyone),
+    row("identity_password_reset", Anyone),
     // The built-in account's sign-ins, for whoever sees the service's overview.
     row("identity_builtin_get", Staff(ServiceRead)),
     row("identity_apps_list", Account),

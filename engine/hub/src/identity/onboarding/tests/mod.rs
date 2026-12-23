@@ -4,6 +4,7 @@
 
 mod claim;
 mod propagation;
+mod reset;
 mod sign_up;
 
 use reqwest::header;

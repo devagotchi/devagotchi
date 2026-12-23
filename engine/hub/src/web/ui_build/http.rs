@@ -18,10 +18,11 @@ use crate::{AppState, site::discovery};
 /// `/connections` their outside services, `/input` the page where they answer what an AI asked
 /// for, `/feedback` where they write feedback, and `/oauth/` the approval screen
 /// (`/oauth/authorize`); robots.txt keeps crawlers out of them too.
-const PRIVATE_ROOTS: [&str; 17] = [
+const PRIVATE_ROOTS: [&str; 18] = [
     "/app",
     "/claim",
     "/signup",
+    "/reset",
     "/home",
     "/asks",
     "/agenticff",

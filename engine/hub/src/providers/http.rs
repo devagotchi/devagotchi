@@ -254,6 +254,12 @@ async fn changed(
         );
         return unavailable();
     }
+    // Mail goes through the email provider in use from now on (`settings::web::mail`).
+    if let Some(hub) = &state.passkeys
+        && let Err(error) = crate::settings::web::mail::apply_provider(hub, &providers).await
+    {
+        eprintln!("devagotchi-hub: providers: mail: {}", error.message);
+    }
     match providers.list().await {
         Ok(accounts) => answer(ProvidersChanged {
             recorded,

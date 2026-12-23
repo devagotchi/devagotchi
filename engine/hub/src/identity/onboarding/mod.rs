@@ -8,6 +8,7 @@
 pub mod http;
 pub mod model;
 pub mod propagation;
+pub mod reset;
 pub mod service;
 pub mod signup;
 

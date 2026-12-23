@@ -450,6 +450,38 @@ export type PropagationSet = {
 };
 
 /**
+ *  `GET /api/v1/identity/password-reset`: whether this hub can mail a reset link, and the shortest
+ *  password it takes.
+ */
+export type ResetAnswer = {
+	mail: boolean,
+	password_min: number,
+	sign_in: string,
+};
+
+/**  `POST /api/v1/identity/password-reset/ask`: the address or username to mail a link to. */
+export type ResetAsk = {
+	login: string,
+};
+
+/**  The same answer whoever asked: a link went if the address has an account, live this long. */
+export type ResetAsked = {
+	sent: boolean,
+	minutes: number,
+};
+
+/**  The password is changed and every session ended: where to sign in. */
+export type ResetDone = {
+	next: string,
+};
+
+/**  `POST /api/v1/identity/password-reset`: the link's token and the new password. */
+export type ResetSet = {
+	token: string,
+	password: string,
+};
+
+/**
  *  One checkable permission: what a person lets a connected AI app do. A token holds a set
  *  of them (`identity::service::Scopes`); a tool needs one of them, or none ([`Needs`]).
  */
@@ -745,5 +777,29 @@ export const identityPropagationSet: Endpoint<PropagationSet, PropagationAnswer>
   method: "POST",
   path: "/api/v1/identity/propagation",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "not_offered", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `GET /api/v1/identity/password-reset` */
+export const identityPasswordResetGet: Endpoint<void, ResetAnswer> = {
+  name: "identity_password_reset_get",
+  method: "GET",
+  path: "/api/v1/identity/password-reset",
+  refusals: ["not_found", "not_from_this_hub"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/password-reset/ask` */
+export const identityPasswordResetAsk: Endpoint<ResetAsk, ResetAsked> = {
+  name: "identity_password_reset_ask",
+  method: "POST",
+  path: "/api/v1/identity/password-reset/ask",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "no_mail", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/password-reset` */
+export const identityPasswordReset: Endpoint<ResetSet, ResetDone> = {
+  name: "identity_password_reset",
+  method: "POST",
+  path: "/api/v1/identity/password-reset",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "invalid_link", "builtin_reset", "password_short", "password_weak", "issuer_unavailable"],
   ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
 };

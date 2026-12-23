@@ -12,6 +12,8 @@ use crate::identity::accounts::signup::model::AgeBand;
 /// The claim page (`ui/src/routes/claim/`) and the sign-up page (`ui/src/routes/signup/`).
 pub const CLAIM_PATH: &str = "/claim";
 pub const SIGN_UP_PATH: &str = "/signup";
+/// The reset page (`ui/src/routes/reset/`).
+pub const RESET_PATH: &str = "/reset";
 
 /// What a person attests about their age, as the forms ask it: never a date of birth.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -191,4 +193,46 @@ pub struct PropagationAnswer {
 pub struct PropagationSet {
     /// `yes` or `no`.
     pub answer: String,
+}
+
+/// `GET /api/v1/identity/password-reset`: whether this hub can mail a reset link, and the shortest
+/// password it takes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ResetAnswer {
+    pub mail: bool,
+    pub password_min: u32,
+    pub sign_in: String,
+}
+
+/// `POST /api/v1/identity/password-reset/ask`: the address or username to mail a link to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct ResetAsk {
+    pub login: String,
+}
+
+/// The same answer whoever asked: a link went if the address has an account, live this long.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ResetAsked {
+    pub sent: bool,
+    pub minutes: u32,
+}
+
+/// `POST /api/v1/identity/password-reset`: the link's token and the new password.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct ResetSet {
+    pub token: String,
+    pub password: String,
+}
+
+/// The password is changed and every session ended: where to sign in.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ResetDone {
+    pub next: String,
 }

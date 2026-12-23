@@ -84,6 +84,9 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::onboarding::http::IDENTITY_BUILTIN_GET,
     super::onboarding::propagation::http::IDENTITY_PROPAGATION_GET,
     super::onboarding::propagation::http::IDENTITY_PROPAGATION_SET,
+    super::onboarding::reset::http::IDENTITY_PASSWORD_RESET_GET,
+    super::onboarding::reset::http::IDENTITY_PASSWORD_RESET_ASK,
+    super::onboarding::reset::http::IDENTITY_PASSWORD_RESET,
 ];
 
 /// `identity_session_get`: who the browser is signed in as (or that it is not), and whether

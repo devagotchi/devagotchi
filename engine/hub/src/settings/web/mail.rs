@@ -42,6 +42,68 @@ pub async fn apply_saved(hub: &HubSignIn) -> devagotchi_contracts::BridgeResult<
     Ok(())
 }
 
+/// The email provider in use (Cloud Admin › Settings › Providers: the catalog's SMTP entry) as the
+/// hub's mail server, over the config file's and the one saved on `/admin`, which serve only while
+/// no provider is in use (the seed of an install that set mail in its `.env`). Its sender is the
+/// one already set, else its username when that is an address. Whether one was put in force. Run
+/// when the hub starts and after each change of the providers (`providers::http`).
+pub async fn apply_provider(
+    hub: &HubSignIn,
+    providers: &crate::providers::service::Providers,
+) -> devagotchi_contracts::BridgeResult<bool> {
+    let Some(in_use) = providers.in_use(devagotchi_providers::Kind::Email).await? else {
+        return Ok(false);
+    };
+    let devagotchi_providers::Connect::Smtp {
+        host,
+        port,
+        tls,
+        username,
+        password,
+    } = &in_use.provider.connect
+    else {
+        eprintln!(
+            "devagotchi hub: the email provider in use, {}, sends over its HTTP API, which the hub does not send through yet; mail stays as configured",
+            in_use.provider.name
+        );
+        return Ok(false);
+    };
+    let fill = |template: &str| devagotchi_providers::fill(template, &in_use.credentials);
+    let (host, user, password) = match (fill(host), fill(username), fill(password)) {
+        (Ok(host), Ok(user), Ok(password)) => (host, user, password),
+        _ => {
+            eprintln!(
+                "devagotchi hub: the email provider in use lacks a credential; mail stays as configured"
+            );
+            return Ok(false);
+        }
+    };
+    let scheme = match tls {
+        devagotchi_providers::Tls::Starttls => "smtp",
+        devagotchi_providers::Tls::Implicit => "smtps",
+    };
+    let encoded = percent_encoding::utf8_percent_encode(&user, percent_encoding::NON_ALPHANUMERIC);
+    let url = format!("{scheme}://{encoded}@{host}:{port}");
+    let now = hub.providers.email.get();
+    let from = now
+        .as_ref()
+        .map(|mailer| mailer.from().to_string())
+        .filter(|from| !from.is_empty())
+        .or_else(|| user.contains('@').then(|| user.clone()))
+        .unwrap_or_else(|| format!("noreply@{host}"));
+    let per_address = now.as_ref().map_or(5, |mailer| mailer.per_address);
+    match Mailer::from_parts(&url, Some(password), &from, per_address) {
+        Ok(mailer) => {
+            hub.providers.email.set(Some(mailer));
+            Ok(true)
+        }
+        Err(why) => {
+            eprintln!("devagotchi hub: the email provider in use is off: {why}");
+            Ok(false)
+        }
+    }
+}
+
 fn mailer_of(mail: &StoredMail, hub: &HubSignIn) -> Result<Mailer, String> {
     let password = hub
         .sealer()

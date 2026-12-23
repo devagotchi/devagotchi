@@ -438,4 +438,5 @@ pub(crate) fn routes() -> Router<AppState> {
         .route(IDENTITY_BUILTIN_GET.path, get(identity_builtin_get))
         .merge(super::signup::http::routes())
         .merge(super::propagation::http::routes())
+        .merge(super::reset::http::routes())
 }

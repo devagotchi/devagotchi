@@ -136,6 +136,11 @@ impl Mailer {
         })
     }
 
+    /// The address its mail is sent from.
+    pub fn from(&self) -> &str {
+        &self.from
+    }
+
     /// Connect, negotiate TLS and sign in, sending nothing (`devagotchi hub check-mail`).
     pub async fn check(&self) -> Result<(), String> {
         mail::check(&self.server, self.password.as_deref(), &self.from).await
