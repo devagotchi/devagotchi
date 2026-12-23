@@ -324,7 +324,7 @@ M5 by 03-21, M6 by 04-04.
 
 ### M1: Open the doors (install, claim, onboard, invite; browser and phone)
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M1, in their order there. Each row holds its own detail and status; this section holds only the demo. Changed on 2026-12-23 to serve the base camp first (the operator: "devagotchi.com is the official base camp user stats staff manage it", and the commercial build "needs to actually provision accounts ... on assigned servers based on region"): M1 now also holds the measurement and debugging screens of Cloud Admin, gated by roles and flags, that the operator set as part of being ready to claim, and the first provisioning of customers' hubs on assigned servers by region ([ADRs 0028 to 0033](../../deployment/decisions/README.md)).
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M1, in their order there. Each row holds its own detail and status; this section holds only the demo. Changed on 2026-12-23 to serve the base camp first (the operator: "devagotchi.com is the official base camp user stats staff manage it", and the commercial build "needs to actually provision accounts ... on assigned servers based on region"): M1 now also holds the measurement and debugging screens of Cloud Admin, gated by roles and flags, that the operator set as part of being ready to claim, and the first provisioning of customers' hubs on assigned servers by region ([ADRs 0028 to 0033](../../deployment/decisions/README.md)).
 
 **One connected system, proven in order** (the operator, 2026-12-22: "a true foundation to extend and test myself as a customer and the official mcp, auth, identity manager, creating myself as a customer, the automatic URL we established ... none of this is being connected as one true system"): you are the operator and the first customer of the same hub. After the master account, your own space is made at your first use, it answers at its automatic address `<your-name>.hub.<domain>` over a trusted certificate (`tenancy.domains` set at install, the tenant names approved for certificates, the wildcard on the DNS records page), an AI client connects to the official MCP at that address through the hub's own sign-in and consent, and `whoami` answers with your space; a second person invited signs up into a space of their own that neither of you can see across. One automated journey, `tests/m1_journey_browser.py`, walks every link in that order on a real stack in CI (with this stack's Caddy) and then against devagotchi.com; the claim waits for it to pass.
 
@@ -344,14 +344,24 @@ M5 by 03-21, M6 by 04-04.
 9. In Cloud Admin › Customers you see them, where they came from and their grant; your own space on
    `app.` shows nothing of the panel.
 10. After a redeploy every link still works; a link past its hour is refused and `claim-link --new`
-    gives a fresh one.
+    gives a fresh one, or the claim page mails one to the owner (227).
+11. In Cloud Admin › Overview (on the laptop and on the staff phone app): real figures with the last
+    period beside them and a line per day; tap a figure and its rows open (110). Installs: the
+    self-managed installs by build, system and processor, active this day, week and month, nothing
+    personal (62, 192).
+12. A measurement still being built shows for one account, behind a flag, until a date (39); the
+    slowest database queries (190) and a request's trace with its log lines (36, 191), each screen
+    refused to a role without the permission (64).
+13. The second person's sign-up chose a region; their space was placed in a cell of it, and its job
+    shows `done` in Cloud Admin, its steps on the event stream (152 to 159, 169 to 174).
 
-Proved by 87's browser test (install to a second person signing up with an invite), bebop green on
-the new rules, and the nightly green.
+Proved by 87's browser test (install to a second person signing up with an invite) and
+`tests/m1_journey_browser.py` extended as ADR 0031 says (a sign-up's job `done` in Cloud Admin),
+the provisioning domain's tests (169, 170), bebop green on the new rules, and the nightly green.
 
 ### M2: Their machine, their AI, their phone
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M2, in their order there. Each row holds its own detail and status; this section holds only the demo.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M2, in their order there. Each row holds its own detail and status; this section holds only the demo.
 
 **Proposed, rec-b** (you, 2026-12-22: "android for now"; [mobile](../../ui/plans/mobile-experience.md), "Which
 phone first"): M2's phone receipt is the Android phone's. The iPhone's receipt, with the app's
@@ -375,25 +385,24 @@ mcp.devagotchi.com on Windows, Linux and macOS, and your receipt on a real iPhon
 
 ### M3: Run the business (dashboards, Installs, managed deployments with tags)
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M3, in their order there. Each row holds its own detail and status; this section holds only the demo. Its measurement and debugging rows moved to M1 on 2026-12-23; the fleet, the edge and client hubs of ADRs 0028 to 0033 are here.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M3, in their order there. Each row holds its own detail and status; this section holds only the demo. Its measurement and debugging rows moved to M1 on 2026-12-23; the fleet, the edge and client hubs of ADRs 0028 to 0033 are here.
 
-**The demo:**
-1. Cloud Admin › Overview on the laptop and on the staff phone app: real figures with the last period
-   beside them and a line per day; tap a figure and its rows open.
-2. Installs: self-managed installs by build, system and processor, active this day, week and month;
-   nothing personal.
-3. Instances: devagotchi.com's shared cell; "Make an instance" for a test client on a server you
+**The demo** (Overview, Installs and the flag-gated measurement moved to M1's demo on 2026-12-23,
+with their rows):
+1. Fleet: the home base server as server one with its real figures, its first cell and the spaces
+   in it; a second cell made on a server the provider makes (155, 184, 156, 172).
+2. Instances: devagotchi.com's shared cell; "Make an instance" for a test client on a server you
    name, tagged; it installs from cloud-init and its owner gets the claim link; you update it, back it
-   up and restore it from the panel, and the restore is timed.
-4. Customers: one near a threshold, and the tier that pays for the move.
-5. A Support member's phone shows only what Support may see.
-6. A measurement still being built shows for one account, behind a flag, until a date.
-7. Ops › Agents and › Instructions show the last session of parallel agents and every `.md` they read.
-8. A test outage reaches your phone.
+   up and restore it from the panel, and the restore is timed (60, 176).
+3. Customers: one near a threshold, the tier that pays for the move, and the move proposed; a space
+   moved to the second cell keeps its address (63, 67, through the edge: 163 to 168).
+4. A Support member's phone shows only what Support may see (186).
+5. Ops › Agents and › Instructions show the last session of parallel agents and every `.md` they read.
+6. A test outage reaches your phone.
 
 ### M4a: One UI, the fabric and its looks
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M4a, in their order there. Each row holds its own detail and status; this section holds only the demo.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M4a, in their order there. Each row holds its own detail and status; this section holds only the demo.
 
 **The demo:**
 1. Storybook, published with every push at a staff-only address, opened on your phone.
@@ -405,7 +414,7 @@ mcp.devagotchi.com on Windows, Linux and macOS, and your receipt on a real iPhon
 
 ### M4b: One UI, the hand and the delight
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M4b, in their order there. Each row holds its own detail and status; this section holds only the demo.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M4b, in their order there. Each row holds its own detail and status; this section holds only the demo.
 
 **The demo:** the setup guide as a quest ending in one rationed celebration; the Devagotchi mark's
 moods (at work, waiting for you); a knowledge game while a machine joins; Undo after a change instead
@@ -414,7 +423,7 @@ for any screen converted so far.
 
 ### M5: The chat space
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M5, in their order there. Each row holds its own detail and status; this section holds only the demo.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M5, in their order there. Each row holds its own detail and status; this section holds only the demo.
 
 **The demo:**
 1. A customer opens their space: #general, their assistant channel, #approvals, #machines; makes
@@ -429,7 +438,7 @@ for any screen converted so far.
 
 ### M6: Billing and early-adopter plans
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), M6, in their order there. Each row holds its own detail and status; this section holds only the demo.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M6, in their order there. Each row holds its own detail and status; this section holds only the demo.
 
 **Proposed, recovered 2026-12-22:**
 - **rec-a** the premium tiers as plan entitlements: a name the customer picks on
@@ -453,7 +462,7 @@ for any screen converted so far.
 
 ### After M6, in this order
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23), After M6, in their order there. Each row holds its own detail and status; this section holds only the demo.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), After M6, in their order there. Each row holds its own detail and status; this section holds only the demo.
 
 ## 5. Decisions you must make
 
@@ -539,5 +548,5 @@ shown as you accepted them (D4, D8 and D9 decided); the plans recovered that day
 and the journeys, and those that change a milestone added to it as proposed items rec-a to rec-g
 ([plans recovered](../research/2026-12-22-plans-recovered.md)).
 No code changed; no build or test run. Committed, not pushed.
-2026-12-23 (branch `docs-together`): section 4's milestones point at [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-2026-12-23) instead of repeating their rows; section 3's decision table points at the generated index. The rows themselves, 152 to 225 new among them, are the POA&M's.
+2026-12-23 (branch `docs-together`): section 4's milestones point at [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered) instead of repeating their rows, and that table is labelled as this playback's proposal until you answer D1; the conditions the item lists carried (112's quiet window, 113's concepts, 42 pulled forward, the order of 134, 137, 139, 142, 143 and 138, rec-d to rec-g's sources) are now in their rows; M1's demo gained the measurement steps of M3's and a provisioning step; section 3's decision table points at the generated index. The rows themselves, 152 to 230 new among them, are the POA&M's.
 **DELIVERY INCOMPLETE: NOT PUSHED**
