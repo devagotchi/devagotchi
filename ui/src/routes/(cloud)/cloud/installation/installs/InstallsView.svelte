@@ -204,19 +204,19 @@
 
   .figures {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14ch, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(14ch, 100%), 1fr));
     gap: var(--cl-space-s);
   }
 
   .charts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(42ch, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(42ch, 100%), 1fr));
     gap: var(--cl-space-s);
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(30ch, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(30ch, 100%), 1fr));
     gap: var(--cl-space-s);
   }
 </style>
