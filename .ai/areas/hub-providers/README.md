@@ -16,6 +16,6 @@ conformance suite, the steps shown as they happen, the checklist for the next on
 
 ## Decisions
 
-- None recorded for this area yet.
+- [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../../decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): proposed
 
 <!-- bebop:generated end -->

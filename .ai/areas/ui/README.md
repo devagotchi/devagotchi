@@ -26,6 +26,7 @@ Governs: `ui/src/coldlight/`, `ui/src/routes/(app)/AppNav.svelte`, `ui/src/route
 - [ADR 0017: The UI takes three typed signals only: actions, events and intents](../../decisions/0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md): proposed
 - [ADR 0018: Stories first: every state is a story, and the stories are the look and accessibility baseline](../../decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md): proposed
 - [ADR 0019: One phone shell: the portal to every service and AI, with the assistant as one surface](../../decisions/0019-one-phone-shell-the-portal-with-the-assistant-as-one-surface.md): proposed
+- [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): proposed
 
 ## Archive
 
