@@ -1,4 +1,4 @@
-//! Invites' typed endpoints (`.ai/patterns/api.md`), listed with the operator's
+//! Invites' typed endpoints (`.ai/engine/patterns/api.md`), listed with the operator's
 //! (`tenancy::operator::http::ENDPOINTS`), one `tenancy` client: Cloud Admin › Sign-ups › Invites.
 //! Each passes the one gate (`crate::authz::http::allowed`): the list asks `customers:read`, a new
 //! invite and a revoked one `invites:manage`. Each change is on the home tenant's chain

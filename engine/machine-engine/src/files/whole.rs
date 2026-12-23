@@ -1,6 +1,6 @@
 //! A whole file's bytes, read under the same policy as `read_file`: for a document job, which
 //! takes every file it names whole, read by the broker before the job starts
-//! (`.ai/patterns/documents.md`, D2). The caller's cap is checked against the file's size
+//! (`.ai/machines/patterns/documents.md`, D2). The caller's cap is checked against the file's size
 //! before anything is allocated, and the read is capped again in case the file grows.
 
 use std::io::Read;

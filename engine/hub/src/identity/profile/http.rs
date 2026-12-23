@@ -1,4 +1,4 @@
-//! The profile's typed endpoints (`.ai/patterns/api.md`), listed in identity's `ENDPOINTS` and
+//! The profile's typed endpoints (`.ai/engine/patterns/api.md`), listed in identity's `ENDPOINTS` and
 //! mounted by identity's `routes()`:
 //!
 //! - [`IDENTITY_PROFILE_GET`]: the signed-in person's username, name and email, and whether

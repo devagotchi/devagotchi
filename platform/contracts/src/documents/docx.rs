@@ -1,4 +1,4 @@
-//! Word on a machine: `read_docx`, `write_docx`, `edit_docx` (`.ai/patterns/documents.md`,
+//! Word on a machine: `read_docx`, `write_docx`, `edit_docx` (`.ai/machines/patterns/documents.md`,
 //! D1). A read shows one part of a document (the body, a header or a footer) as an outline,
 //! as plain text, or as the XML an edit matches; a write makes a new document from markdown;
 //! an edit replaces exact XML in one part and changes nothing else in the file. Every job

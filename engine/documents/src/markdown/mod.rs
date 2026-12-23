@@ -1,5 +1,5 @@
 //! Markdown to one block model, shared by the PDF and Word writers so both read markdown the
-//! same way (`.ai/patterns/documents.md`). pulldown-cmark's events, with tables,
+//! same way (`.ai/machines/patterns/documents.md`). pulldown-cmark's events, with tables,
 //! strikethrough and task lists; never wiki links (RUSTSEC-2026-0414, -0433), never math or
 //! raw HTML as anything but text. Every text run stays data: a writer places it as text, never
 //! as markup.

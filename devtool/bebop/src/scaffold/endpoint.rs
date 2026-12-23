@@ -408,9 +408,8 @@ pub fn new_endpoint(root: &Path, wanted: &Wanted) -> Result<Vec<String>, Broken>
     };
     if !wanted.plan.ends_with(".md") || wanted.plan.contains(['/', '\\']) {
         return Err(refuse(format!(
-            "{:?} is not a plan file of {}",
-            wanted.plan,
-            super::PLANS
+            "{:?} is not a plan's file name (`<name>.md`)",
+            wanted.plan
         )));
     }
     let found = super::live_plan(root, wanted.plan).map_err(refuse)?;

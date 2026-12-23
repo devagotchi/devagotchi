@@ -1,4 +1,4 @@
-//! Settings' wire types (`.ai/patterns/api.md`): the settings the hub reads while it runs
+//! Settings' wire types (`.ai/engine/patterns/api.md`): the settings the hub reads while it runs
 //! (`crate::config::live`), as Cloud Admin → Settings → Service shows and saves them. No IO here.
 
 use std::collections::BTreeMap;

@@ -1,4 +1,4 @@
-//! Events's types and rules, and the wire types its endpoints carry (`.ai/patterns/api.md`).
+//! Events's types and rules, and the wire types its endpoints carry (`.ai/engine/patterns/api.md`).
 //! No IO here.
 //!
 //! An event is kept as facts, not as a sentence: who acted (the actor, with its name as it was

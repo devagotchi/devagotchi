@@ -1,4 +1,4 @@
-//! Root steps (Desktop Commander parity C6, plan `.ai/archive/runtime/root-steps.md`, ruling 23c):
+//! Root steps (Desktop Commander parity C6, plan `.ai/machines/archive/root-steps.md`, ruling 23c):
 //! one command a person approved with a passkey, which the hub signs and the machine's root
 //! helper runs once as root. The hub signs; the link and the broker only carry; the helper
 //! believes nothing but the signature, under the key it pinned when it was installed, and runs

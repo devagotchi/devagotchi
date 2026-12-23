@@ -1,4 +1,4 @@
-//! Excel on a machine: `read_xlsx`, `write_xlsx`, `edit_xlsx` (`.ai/patterns/documents.md`,
+//! Excel on a machine: `read_xlsx`, `write_xlsx`, `edit_xlsx` (`.ai/machines/patterns/documents.md`,
 //! D1). A read pages through one sheet's cells as a compact table; a write makes a new
 //! workbook from rows (or a CSV file); an edit writes rows into a range of an existing
 //! workbook and changes nothing else in it. Every job runs in the render child under

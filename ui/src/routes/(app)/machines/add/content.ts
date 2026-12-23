@@ -80,7 +80,7 @@ export const content = {
     early_access: { title: "This hub is still letting people in", action: "Open your account" },
     issuer_unavailable: { title: "The hub could not do that just now", action: "Try again" },
   } as Record<string, { title: string; action: string } | undefined>,
-  /** The help beside the screen, by the ids of the hub's knowledge (.ai/patterns/knowledge.md). */
+  /** The help beside the screen, by the ids of the hub's knowledge (.ai/ui/patterns/knowledge.md). */
   knowledge: {
     words: "Words here:",
     terms: ["machines.machine.term", "machines.broker.term"],

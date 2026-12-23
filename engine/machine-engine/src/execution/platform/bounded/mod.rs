@@ -1,6 +1,6 @@
 //! The bounded child: one program run with the given stdin, its stdout collected up to a cap,
 //! under a memory cap and a wall-clock deadline, and killed with everything it started when
-//! it passes either (`.ai/patterns/documents.md`, D3). A document job runs here so that a
+//! it passes either (`.ai/machines/patterns/documents.md`, D3). A document job runs here so that a
 //! hostile or huge file can kill the child, never the broker.
 //!
 //! The child's environment is exactly what the caller passes (Windows adds `SystemRoot`, as

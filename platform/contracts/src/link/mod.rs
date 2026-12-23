@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 /// broker's own validation and executable grants still decide what runs.
 ///
 /// Never bump it to ship a feature: a hub that refuses a machine's version strands it until
-/// someone reinstalls it by hand (`.ai/patterns/link.md` rule 2).
+/// someone reinstalls it by hand (`.ai/machines/patterns/link.md` rule 2).
 pub const LINK_PROTOCOL_VERSION: u32 = 1;
 /// Largest WebSocket message either side accepts.
 pub const MAX_LINK_MESSAGE_BYTES: usize = 1024 * 1024;

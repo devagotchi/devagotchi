@@ -1,5 +1,5 @@
 //! The content's Postgres: `content_items` (migration 0069), read and written inside the caller's
-//! transaction (`.ai/patterns/persistence.md`). No decisions here: the item's fields cross as the
+//! transaction (`.ai/engine/patterns/persistence.md`). No decisions here: the item's fields cross as the
 //! JSON text the service checked.
 
 use sqlx::{AnyConnection, Row as _};

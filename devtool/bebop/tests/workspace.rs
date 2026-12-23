@@ -31,9 +31,9 @@ fn the_workspace_keeps_every_enforced_rule() {
 
 /// Every page `bebop map` writes is what it makes of the tree now: the map (`docs/map.md`),
 /// which a change to a domain's files, front door, endpoints, tools or tables, or to a
-/// baseline, regenerates; and each area card's generated block and the areas block of
-/// `.ai/README.md`, which a document's front matter, a decision's areas or a new area
-/// regenerates (ADR 0009).
+/// baseline, regenerates; and each folder card's generated block and the categories block of
+/// `.ai/README.md`, which a document's front matter, a decision's categories or a new category
+/// regenerates (ADR 0025 point 9, ADR 0034).
 #[test]
 fn the_map_is_current() {
     let pages = devagotchi_bebop::map::pages(&workspace())
@@ -67,10 +67,15 @@ fn the_map_is_current() {
 /// front door it writes has the four sections `shape.front-door` asks for.
 #[test]
 fn the_domain_template_fills_every_placeholder() {
-    use devagotchi_bebop::scaffold::{FILES, PLACEHOLDERS, TEMPLATE, fill};
+    use devagotchi_bebop::scaffold::{FILES, PLACEHOLDERS, TAXONOMY, fill};
+    let text = std::fs::read_to_string(repository().join(TAXONOMY)).unwrap();
+    let taxonomy = devagotchi_bebop::taxonomy::Taxonomy::parse(TAXONOMY, &text).unwrap();
+    let at = taxonomy
+        .template
+        .expect("the taxonomy names the domain template");
     for file in FILES {
-        let template = std::fs::read_to_string(repository().join(TEMPLATE).join(file))
-            .unwrap_or_else(|e| panic!("{TEMPLATE}/{file}: {e}"));
+        let template = std::fs::read_to_string(repository().join(&at).join(file))
+            .unwrap_or_else(|e| panic!("{at}/{file}: {e}"));
         let filled = fill(&template, "shop_items", "shop_");
         for placeholder in PLACEHOLDERS {
             assert!(!filled.contains(placeholder), "{file} keeps {placeholder}");

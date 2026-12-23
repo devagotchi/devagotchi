@@ -29,7 +29,7 @@ impl Links {
 
     /// Spend an account's one-time code and bind `public_key` to `name`, for tests that need
     /// a machine joined without its socket. A real machine binds its key only by signing the
-    /// link's challenge (`enroll.rs` `admit`, `.ai/patterns/link.md` rule 8).
+    /// link's challenge (`enroll.rs` `admit`, `.ai/machines/patterns/link.md` rule 8).
     #[cfg(test)]
     pub async fn enroll_owned(
         &self,

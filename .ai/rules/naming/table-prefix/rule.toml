@@ -26,6 +26,8 @@ include = [
 
 [check]
 engine = "table_prefix"
+# The page that states the rule (layout rule 8); `bebop new domain` adds a domain to its list.
+page = ".ai/engine/patterns/layout.md"
 
 [check.prefixes]
 agenticff = ["board_"]

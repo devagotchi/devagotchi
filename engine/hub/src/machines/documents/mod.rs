@@ -1,5 +1,5 @@
 //! Documents on one of the user's machines (`read_pdf`, `write_pdf`, `edit_pdf` here; the Excel
-//! three in `xlsx/`, the Word three in `docx/`; `.ai/patterns/documents.md`): its broker
+//! three in `xlsx/`, the Word three in `docx/`; `.ai/machines/patterns/documents.md`): its broker
 //! resolves every path the request names through its
 //! grant, runs the job in its render child and commits the result; the hub names the machine
 //! and passes each request on through `Hub::call`, which writes the one audit line. A

@@ -1,4 +1,4 @@
-//! The approvals screen's typed endpoints (`.ai/patterns/api.md`), as the person answers from
+//! The approvals screen's typed endpoints (`.ai/engine/patterns/api.md`), as the person answers from
 //! the app; the approvals page the hub draws (`/approvals`) answers through the same
 //! `agenticff::service`, so both write the same audit line.
 //!

@@ -30,6 +30,7 @@ fn repo() -> tempfile::TempDir {
     put("engine/hub/src/api/mod.rs", API);
     put("devtool/api-codegen/src/domains.rs", CODEGEN);
     put("engine/hub/src/web/http.rs", ROUTES);
+    put(crate::scaffold::TAXONOMY, super::TAXONOMY_TEXT);
     put(
         ".ai/commercial/plans/shop.md",
         "| Row | Task |\n|---|---|\n| S1 | the shop |\n",

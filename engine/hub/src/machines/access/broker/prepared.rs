@@ -2,7 +2,7 @@
 use super::*;
 
 /// The refusal for an invocation the machine's broker is too old to run: the hub writes it
-/// and only tests compare it (`.ai/patterns/link.md`, rule 1).
+/// and only tests compare it (`.ai/machines/patterns/link.md`, rule 1).
 pub(crate) const REFUSAL_MACHINE_UPDATE_REQUIRED: &str = "machine_update_required";
 
 #[derive(Debug, Clone)]
@@ -31,7 +31,7 @@ impl PreparedInput {
     }
     /// Refused, with what to update, when the broker's remote file access `version` predates
     /// this invocation's: an older link could not parse it, so it is never sent
-    /// (`.ai/patterns/link.md`, rule 3).
+    /// (`.ai/machines/patterns/link.md`, rule 3).
     pub(super) fn needs(&self, version: u32, machine: &str) -> BridgeResult<()> {
         let Self::Files(invocation) = self else {
             return Ok(());

@@ -1,5 +1,5 @@
 //! Machines: the computers, servers and devspaces that reach this hub, and everything the hub
-//! does to reach them (structure-cleanup S4, `.ai/patterns/layout.md`).
+//! does to reach them (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 //!
 //! # Owns
 //!
@@ -11,7 +11,7 @@
 //! # Serves
 //!
 //! - `/link`: the WebSocket each machine's `devagotchi link` holds open (`link`).
-//! - The typed API (`http`, `.ai/patterns/api.md`) of the add-a-machine screen
+//! - The typed API (`http`, `.ai/engine/patterns/api.md`) of the add-a-machine screen
 //!   (`/machines/add`): `POST /api/v1/machines/add` and `GET /api/v1/machines/{name}/ready`.
 //!   Adding is one action with the tool `machine_add`: the same input and audit line.
 //! - Readiness (`readiness`): a linked machine is `online` only while its broker answers.

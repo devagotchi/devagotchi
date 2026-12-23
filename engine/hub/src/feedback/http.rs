@@ -1,4 +1,4 @@
-//! Feedback's typed endpoint (`.ai/patterns/api.md`), declared in [`ENDPOINTS`], served by its
+//! Feedback's typed endpoint (`.ai/engine/patterns/api.md`), declared in [`ENDPOINTS`], served by its
 //! handler here and mounted from its declaration:
 //!
 //! - [`FEEDBACK_GET`]: the draft for the signed-in person, which the feedback page shows. It is

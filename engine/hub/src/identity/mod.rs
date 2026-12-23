@@ -1,7 +1,7 @@
 //! Identity: who someone is on this hub and how they prove it: accounts, sign-in (email and
 //! password, email links, Google, GitHub, OpenID Connect, Sign in with Shippin through Nomen,
 //! passkeys), browser sessions, the OAuth server AI apps sign in with, API keys, and what
-//! every request is checked against (structure-cleanup S4, `.ai/patterns/layout.md`).
+//! every request is checked against (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 //!
 //! # Owns
 //!
@@ -28,7 +28,7 @@
 //!   what it holds, the decisions and the one transaction (`accounts::merge`, through
 //!   `service::move_guest`), offered when a guest's browser proves a sign-in of another
 //!   account (`web::move_guest`).
-//! - The typed API (`http`, `.ai/patterns/api.md`): `GET /api/v1/identity/consent` (the
+//! - The typed API (`http`, `.ai/engine/patterns/api.md`): `GET /api/v1/identity/consent` (the
 //!   approval screen's, `consent`), `GET` and `POST /api/v1/identity/move-guest`, and the
 //!   connected apps (`apps`): `GET /api/v1/identity/apps`, `POST .../apps/scopes` and
 //!   `POST .../apps/end`.

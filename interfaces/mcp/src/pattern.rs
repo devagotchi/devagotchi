@@ -1,4 +1,4 @@
-//! Every tool a surface serves, held to `.ai/patterns/mcp-tools.md`.
+//! Every tool a surface serves, held to `.ai/clients/patterns/mcp-tools.md`.
 use serde_json::Value;
 
 /// Answers that carry text from outside the AI and the hub's records (D3).

@@ -1,5 +1,5 @@
 //! Flags' Postgres: `flags_rules` (migration 0072), the rules staff set on a flag, read and
-//! written inside the caller's transaction (`.ai/patterns/persistence.md`) through SeaQuery
+//! written inside the caller's transaction (`.ai/engine/patterns/persistence.md`) through SeaQuery
 //! (ADR 0023 point 3), and the notice that one changed. No decisions here.
 
 use sea_query::{Expr, ExprTrait, Func, Iden, OnConflict, PostgresQueryBuilder, Query};

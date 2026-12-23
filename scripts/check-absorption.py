@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTORY = ROOT / ".ai/dev/plans/absorption"
+INVENTORY = ROOT / ".ai/agenticff/archive/absorption"
 PACKETS = {f"A{i:02}" for i in range(13)} | {"B01", "C01", "D01", "E01"}
 CLOSED = {"implemented", "equivalent", "superseded_in_source", "archival"}
 STATES = CLOSED | {"unverified", "planned", "authored", "partial", "deferred"}

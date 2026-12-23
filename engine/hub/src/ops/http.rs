@@ -1,4 +1,4 @@
-//! Ops' typed endpoints (`.ai/patterns/api.md`), for the token devtools page (token economy
+//! Ops' typed endpoints (`.ai/engine/patterns/api.md`), for the token devtools page (token economy
 //! TOK6): each declared in [`ENDPOINTS`], served by its handler here and mounted from its
 //! declaration.
 //!

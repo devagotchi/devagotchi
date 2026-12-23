@@ -1,5 +1,5 @@
 //! The runbook an AI follows to set up a server (`deploy/setup.json`, `deploy/SETUP.md`;
-//! `.ai/areas/deploy/ai-operated-deployment.md`, S1) is held to the installer and to its own rules:
+//! `.ai/deployment/plans/ai-operated-deployment.md`, S1) is held to the installer and to its own rules:
 //! every flag it passes is one the installer takes, every placeholder is a declared input, no
 //! secret is ever asked for in the conversation, and the prose names every input the data does.
 

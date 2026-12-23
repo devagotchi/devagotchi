@@ -933,24 +933,23 @@ fn check_contracts(repo: &Path) -> Result<()> {
             return Err(format!("policy default drift: {key}").into());
         }
     }
-    let committed = repo.join(".ai/process/patterns/capture-event.schema.json");
-    let committed: Value = serde_json::from_slice(&fs::read(committed)?)?;
+    // Where the contracts live is the project file's to say (`surfaces`), not this code's.
+    let surfaces = &project["surfaces"];
+    let schema_at = surfaces["capture_schema"]
+        .as_str()
+        .ok_or("no surfaces.capture_schema")?;
+    let committed: Value = serde_json::from_slice(&fs::read(repo.join(schema_at))?)?;
     if committed != serde_json::from_str::<Value>(&schema()?)? {
         return Err("capture schema drift; regenerate with devagotchi ai schema".into());
     }
-    for path in [
-        "AGENTS.md",
-        "CLAUDE.md",
-        ".github/copilot-instructions.md",
-        ".ai/process/patterns/lifecycle.md",
-        ".ai/process/patterns/capture.md",
-        ".ai/process/patterns/adapters.md",
-        ".ai/process/patterns/evaluations.json",
-        ".ai/process/patterns/workflow.md",
-        ".ai/process/patterns/plan-template.md",
-        ".ai/engine/patterns/shared-rules.md",
-    ] {
-        if !repo.join(path).is_file() {
+    let required = surfaces["required"]
+        .as_array()
+        .ok_or("no surfaces.required")?;
+    for path in required
+        .iter()
+        .map(|path| path.as_str().unwrap_or_default())
+    {
+        if path.is_empty() || !repo.join(path).is_file() {
             return Err(format!("missing canonical AI surface: {path}").into());
         }
     }

@@ -1,4 +1,4 @@
-//! What the store measures (`.ai/patterns/measurement.md`, the signals table), once, where the
+//! What the store measures (`.ai/ops/patterns/measurement.md`, the signals table), once, where the
 //! work is done, with OpenTelemetry's names:
 //!
 //! - every query's time, `db.client.operation.duration` (seconds), by `db.operation.name` and

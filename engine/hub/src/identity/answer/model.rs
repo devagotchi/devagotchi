@@ -1,4 +1,4 @@
-//! The one answer's wire types (`.ai/patterns/api.md`). No IO here.
+//! The one answer's wire types (`.ai/engine/patterns/api.md`). No IO here.
 
 use std::collections::BTreeMap;
 

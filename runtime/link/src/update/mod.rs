@@ -1,4 +1,4 @@
-//! The link updates its machine to the hub's build (docs/spec-machine-update.md, U3): wait
+//! The link updates its machine to the hub's build (.ai/machines/archive/spec-machine-update.md, U3): wait
 //! until the broker runs no jobs (unless forced), download the installer and this machine's
 //! archive from the hub, check both against the hub's `SHA256SUMS`, then hand off to the
 //! platform's updater (`handoff.rs`), which outlives this link and the broker it replaces.

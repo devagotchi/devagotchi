@@ -3,7 +3,7 @@
 //! the time each hop took, carried back with the answer.
 //!
 //! A request carries a [`TraceContext`] only to a peer that said it reads one (the link's
-//! hello `trace`, `.ai/patterns/link.md` rule 3), and a peer answers with [`Hop`]s only to a
+//! hello `trace`, `.ai/machines/patterns/link.md` rule 3), and a peer answers with [`Hop`]s only to a
 //! request that carried one (rule 4), so an older peer never meets either.
 
 use schemars::JsonSchema;

@@ -1,6 +1,6 @@
 //! How an AI may call each endpoint, in the generated client: the `ai` of its constant and,
 //! for an endpoint that is also an MCP tool, who fills each field of its input
-//! (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.1).
+//! (`.ai/agenticff/plans/agenticff-factory-flow.md` §3.1).
 
 use devagotchi_contracts::{Ai, AiFacet, Endpoint, field_classes};
 

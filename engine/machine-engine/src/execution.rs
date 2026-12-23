@@ -29,7 +29,7 @@ pub(crate) mod platform;
 /// A root step's child, for the root helper (`runtime/root-helper`, C6).
 #[cfg(unix)]
 pub use platform::bounded::tail::{Ended, TailChild, run_tail};
-/// The bounded child every document job runs in (`.ai/patterns/documents.md`, D3).
+/// The bounded child every document job runs in (`.ai/machines/patterns/documents.md`, D3).
 pub use platform::bounded::{BoundedChild, BoundedFailure, Finished, STDERR_KEPT, run_bounded};
 
 pub(crate) use input::{InputRequest, InputStep};

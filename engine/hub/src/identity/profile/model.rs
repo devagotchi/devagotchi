@@ -1,4 +1,4 @@
-//! The profile's wire types (`.ai/patterns/api.md`), re-exported from `identity::model`. They
+//! The profile's wire types (`.ai/engine/patterns/api.md`), re-exported from `identity::model`. They
 //! derive `specta::Type` under the crate's `typescript` feature (`devtool/api-codegen`).
 
 use schemars::JsonSchema;

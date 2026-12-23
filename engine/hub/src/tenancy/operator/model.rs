@@ -1,4 +1,4 @@
-//! The operator's usage, as the typed API carries it (`.ai/patterns/api.md`, increment 362):
+//! The operator's usage, as the typed API carries it (`.ai/engine/patterns/api.md`, increment 362):
 //! what every tenant used over a range of days, by plan, basis and cohort, by tenant and by
 //! tool. The hosted hub's operator reads it on `/operator/usage` (`tenancy/web/usage.rs`) and
 //! through `tenancy_usage_get` (`http.rs`); an edition reads it through `HubHandle::usage`.

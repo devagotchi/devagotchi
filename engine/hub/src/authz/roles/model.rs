@@ -1,4 +1,4 @@
-//! The roles screen's wire types (`.ai/patterns/api.md`): each permission by area, each role with
+//! The roles screen's wire types (`.ai/engine/patterns/api.md`): each permission by area, each role with
 //! its permissions and holders, and the changes the screen sends. No IO here.
 
 use schemars::JsonSchema;

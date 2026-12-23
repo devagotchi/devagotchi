@@ -1,5 +1,5 @@
 //! Excel workbooks on one of the user's machines (`read_xlsx`, `write_xlsx`, `edit_xlsx`;
-//! `.ai/patterns/documents.md`; the documents plan's DOC3): a sub-domain of `documents`, as
+//! `.ai/machines/patterns/documents.md`; the documents plan's DOC3): a sub-domain of `documents`, as
 //! the PDF tools in `documents/mcp.rs` are its own. Its broker resolves every path the
 //! request names through its grant, runs the job in its render child and commits the result;
 //! the hub names the machine and passes each request on through `Hub::call`, which writes the

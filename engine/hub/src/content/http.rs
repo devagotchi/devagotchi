@@ -1,4 +1,4 @@
-//! The content's typed endpoints (`.ai/patterns/api.md`), for Cloud Admin › Content: read with
+//! The content's typed endpoints (`.ai/engine/patterns/api.md`), for Cloud Admin › Content: read with
 //! `content:read`, changed with `content:manage` (`crate::authz`), from this hub's own pages.
 //!
 //! - [`CONTENT_LIST`]: every item (drafts and the site's own files too), each kind's fields, the

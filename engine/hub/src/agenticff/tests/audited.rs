@@ -1,5 +1,5 @@
 //! Every board call leaves exactly one audit line, refusals included, over HTTP-MCP as an AI
-//! client calls (`.ai/patterns/board-operations.md`, rule 12; mcp-tools AU1): a seat header
+//! client calls (`.ai/agenticff/patterns/board-operations.md`, rule 12; mcp-tools AU1): a seat header
 //! that is not a name, a fence the hub does not know, a dependency kind that does not exist,
 //! a wait on a board nobody holds, and a bind that made the board; and none of the successes
 //! counted a failure by `get_usage_stats`. On the test Postgres

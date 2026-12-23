@@ -1,4 +1,4 @@
-//! Input's typed endpoints (`.ai/patterns/api.md`), each declared in [`ENDPOINTS`], served by
+//! Input's typed endpoints (`.ai/engine/patterns/api.md`), each declared in [`ENDPOINTS`], served by
 //! its handler here and mounted from its declaration. For the page where a person answers an
 //! AI's request (`ui/src/routes/(app)/input/`, at `model::PAGE_PATH`):
 //!

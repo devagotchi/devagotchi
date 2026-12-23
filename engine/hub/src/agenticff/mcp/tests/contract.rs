@@ -1,4 +1,4 @@
-//! The board tools held to what boards promise (`.ai/patterns/board-operations.md`, rules 9
+//! The board tools held to what boards promise (`.ai/agenticff/patterns/board-operations.md`, rules 9
 //! and 11): a viewer may call exactly the tools that change nothing but its own read state,
 //! and every code the store refuses with names the call to make next. Titles, hints, closed
 //! and documented inputs and output schemas are every tool's, checked by `check_tools`

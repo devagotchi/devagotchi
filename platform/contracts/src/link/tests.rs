@@ -72,7 +72,7 @@ fn update_and_update_status_round_trip() {
 }
 
 /// Every frame shape a released peer sends, oldest first. APPEND ONLY: a peer that sends an
-/// old line may still be out there (`.ai/patterns/link.md` rule 2). Never edit or delete a line.
+/// old line may still be out there (`.ai/machines/patterns/link.md` rule 2). Never edit or delete a line.
 const SEEN: &[&str] = &[
     r#"{"type":"challenge","nonce":"n","hub":"https://h"}"#,
     r#"{"type":"welcome","device":"d"}"#,
@@ -166,7 +166,7 @@ fn every_frame_a_released_peer_sends_still_parses_and_every_variant_has_a_line()
 fn the_signed_bytes_and_the_protocol_never_change() {
     assert_eq!(
         LINK_PROTOCOL_VERSION, 1,
-        "bumping strands every machine: .ai/patterns/link.md rule 2"
+        "bumping strands every machine: .ai/machines/patterns/link.md rule 2"
     );
     assert_eq!(
         link_signing_message("https://h", "d", "n"),

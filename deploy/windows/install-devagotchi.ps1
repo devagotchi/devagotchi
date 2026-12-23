@@ -106,7 +106,7 @@ if (-not $Version -and -not $BinDir -and $Release) { $Version = $Release }
 # Windows PowerShell 5.1 may not offer TLS 1.2 by default; GitHub requires it.
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 if (-not $Root) {
-    # No machine- or person-specific default (.ai/patterns/link.md rule 11): the variable,
+    # No machine- or person-specific default (.ai/machines/patterns/link.md rule 11): the variable,
     # else the user's local app data.
     if ($env:DEVAGOTCHI_ROOT) { $Root = $env:DEVAGOTCHI_ROOT } else { $Root = Join-Path $env:LOCALAPPDATA 'Devagotchi' }
 }

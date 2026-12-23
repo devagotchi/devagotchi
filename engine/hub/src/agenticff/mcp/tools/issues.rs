@@ -1,6 +1,6 @@
 //! A configured shared board's GitHub issues: attaching to the board, reading an issue's shared
 //! context, and checkpointing into it. Each reaches the board through its `Board` face
-//! (`.ai/patterns/board-operations.md`, rule 13), and a repository the hub does not map is a
+//! (`.ai/agenticff/patterns/board-operations.md`, rule 13), and a repository the hub does not map is a
 //! refusal with its own audit line.
 
 use rmcp::{

@@ -1,5 +1,5 @@
 //! `devagotchi render`, driven as the broker drives it: one job frame on stdin, one answer
-//! frame on stdout (`.ai/patterns/documents.md`, D3). The frames themselves are tested in
+//! frame on stdout (`.ai/machines/patterns/documents.md`, D3). The frames themselves are tested in
 //! `engine/documents/src/render/tests.rs`; this proves the one binary routes to them, and
 //! that the binary alone carries the font pack (documents plan, DOC1c).
 

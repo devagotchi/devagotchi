@@ -264,7 +264,7 @@ jobs:
     # has no Intel bottles since September 2026; tests/throwaway_postgres.sh).
     timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 100 || 60 }}
     env:
-      # Every hub these probes start keeps accounts and boards in Postgres (.ai/decisions/0001),
+      # Every hub these probes start keeps accounts and boards in Postgres (ADR 0001),
       # and a database holds one hub (migration 0007): a throwaway server on Linux
       # (tests/throwaway_postgres.sh), on Windows the same major from Chocolatey (user
       # postgres/root; the runner images' own stays off), and Homebrew's on macOS

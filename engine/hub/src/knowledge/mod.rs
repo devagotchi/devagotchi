@@ -1,5 +1,5 @@
 //! Knowledge: the short explanations the UI shows beside the product, so a person learns how
-//! development works while they use it (`.ai/patterns/knowledge.md`).
+//! development works while they use it (`.ai/ui/patterns/knowledge.md`).
 //!
 //! An entry is one of three kinds: a `term` (one sentence a Tooltip shows on a word), a
 //! `drop` (a KnowledgeDrop: a short explainer of a practice, in a Popover, with references)

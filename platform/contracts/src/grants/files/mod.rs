@@ -8,7 +8,7 @@ use crate::*;
 use serde::{Deserialize, Serialize};
 
 /// The remote file access this build speaks, answered to `RemoteRequest::FileCapabilities`.
-/// Each version adds to the one before it (`.ai/patterns/link.md`, rule 2):
+/// Each version adds to the one before it (`.ai/machines/patterns/link.md`, rule 2):
 /// - 1 ([`REMOTE_FILE_ACCESS_FIRST`]): the file tools, batches and images;
 /// - 2 ([`REMOTE_FILE_ACCESS_JOBS`]): the PDF jobs (`read_pdf`, `write_pdf`, `edit_pdf`) and
 ///   search sessions (`search_start`, `search_read`, `search_stop`, `search_list`);

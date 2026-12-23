@@ -1,5 +1,5 @@
 //! The envelope: the metadata every record the hub emits carries, whatever it is
-//! (`.ai/patterns/measurement.md`, "The envelope"). A signal to an operator's sink
+//! (`.ai/ops/patterns/measurement.md`, "The envelope"). A signal to an operator's sink
 //! (`devagotchi.signal/v1`), the daily telemetry report (`devagotchi.telemetry/2`) and whatever
 //! comes next each put their own fields beside these, so one reader can tell any record's
 //! contract, origin and meaning before it reads the rest. Its JSON Schema is

@@ -1,5 +1,5 @@
 //! Word documents on one of the user's machines (`read_docx`, `write_docx`, `edit_docx`;
-//! `.ai/patterns/documents.md`; the documents plan's DOC4): a sub-domain of `documents`, as
+//! `.ai/machines/patterns/documents.md`; the documents plan's DOC4): a sub-domain of `documents`, as
 //! the Excel tools in `xlsx/` are. Its broker resolves every path the request names through
 //! its grant, runs the job in its render child and commits the result; the hub names the
 //! machine and passes each request on through `Hub::call`, which writes the one audit line. A

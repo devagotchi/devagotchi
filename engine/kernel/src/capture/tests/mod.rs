@@ -1,5 +1,8 @@
 use super::*;
 
+mod contracts;
+mod providers;
+
 fn setup() -> (tempfile::TempDir, PathBuf, PathBuf, Journal) {
     let temp = tempfile::tempdir().unwrap();
     let repo = temp.path().join("checkout");
@@ -138,132 +141,6 @@ fn durable_replay_conflict_paging_and_revocation() {
         .query_row("SELECT count(*) FROM policy_audit", [], |r| r.get(0))
         .unwrap();
     assert_eq!(audit, 2);
-}
-
-#[test]
-fn all_configured_provider_events_translate_without_model_vendor_guessing() {
-    let (_temp, repo, _, _) = setup();
-    let expected = [
-        AiEventKind::SessionStart,
-        AiEventKind::UserPrompt,
-        AiEventKind::ToolBefore,
-        AiEventKind::ToolAfter,
-        AiEventKind::TurnEnd,
-        AiEventKind::SessionEnd,
-    ];
-    for harness in [AiHarness::ClaudeCode, AiHarness::Codex, AiHarness::Copilot] {
-        let names = if harness == AiHarness::Copilot {
-            [
-                "sessionStart",
-                "userPromptSubmitted",
-                "preToolUse",
-                "postToolUse",
-                "agentStop",
-                "sessionEnd",
-            ]
-        } else {
-            [
-                "SessionStart",
-                "UserPromptSubmit",
-                "PreToolUse",
-                "PostToolUse",
-                "Stop",
-                "SessionEnd",
-            ]
-        };
-        for (name, kind) in names.into_iter().zip(expected) {
-            let raw = if harness == AiHarness::Copilot {
-                json!({"sessionId":"copilot-1","cwd":repo,"model":"claude-in-copilot","timestamp":1794300000000u64})
-            } else {
-                json!({"session_id":"native-1","hook_event_name":name,"cwd":repo,"model":"native-model"})
-            };
-            let normalized =
-                normalize(harness, name, raw.clone(), &repo, Capture::Content).unwrap();
-            assert_eq!(normalized.kind, kind);
-            assert_eq!(normalized.harness, harness);
-            assert_eq!(normalized.content, Some(raw));
-        }
-    }
-    assert_eq!(
-        normalize(
-            AiHarness::Copilot,
-            "errorOccurred",
-            json!({"sessionId":"c"}),
-            &repo,
-            Capture::Metadata
-        )
-        .unwrap()
-        .kind,
-        AiEventKind::Error
-    );
-}
-
-#[test]
-fn provider_payload_mismatches_and_outside_cwd_are_explicit_errors() {
-    let (temp, repo, _, _) = setup();
-    for (harness, name, raw) in [
-        (
-            AiHarness::Copilot,
-            "sessionStart",
-            json!({"session_id":"wrong-schema"}),
-        ),
-        (
-            AiHarness::Copilot,
-            "SessionStart",
-            json!({"sessionId":"wrong-event"}),
-        ),
-        (
-            AiHarness::ClaudeCode,
-            "SessionStart",
-            json!({"session_id":"x","hook_event_name":"Stop"}),
-        ),
-        (
-            AiHarness::Codex,
-            "SessionStart",
-            json!({"session_id":"x","cwd":temp.path()}),
-        ),
-        (AiHarness::Manual, "SessionStart", json!({"session_id":"x"})),
-        (
-            AiHarness::Codex,
-            "Stop",
-            json!({"session_id":"x","cwd":"relative"}),
-        ),
-        (
-            AiHarness::Codex,
-            "Stop",
-            json!({"session_id":"x","model":false}),
-        ),
-    ] {
-        assert!(normalize(harness, name, raw, &repo, Capture::Metadata).is_err());
-    }
-}
-
-#[test]
-fn replay_scope_is_harness_and_session_and_native_invocations_are_not_falsely_deduplicated() {
-    let (_temp, repo, _, mut store) = setup();
-    enable(&mut store, Capture::Metadata);
-    for (harness, session) in [
-        (AiHarness::Codex, "s"),
-        (AiHarness::Copilot, "s"),
-        (AiHarness::Codex, "other"),
-    ] {
-        let mut item = event("same-id");
-        item.harness = harness;
-        item.session_id = session.into();
-        store.append(&item).unwrap();
-    }
-    for _ in 0..2 {
-        let item = normalize(
-            AiHarness::Codex,
-            "Stop",
-            json!({"session_id":"s"}),
-            &repo,
-            Capture::Metadata,
-        )
-        .unwrap();
-        store.append(&item).unwrap();
-    }
-    assert_eq!(store.verify().unwrap(), 5);
 }
 
 #[test]
@@ -532,73 +409,6 @@ fn archive_and_import_limits_refuse_foreign_checkouts_and_oversized_sources() {
             .is_err()
     );
     assert_eq!(store.verify().unwrap(), 0);
-}
-
-#[test]
-fn lifecycle_promotion_and_policy_schema_drift_require_explicit_reconciliation() {
-    let actual = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
-    let temp = tempfile::tempdir().unwrap();
-    let repo = temp.path();
-    for file in [
-        ".ai/project.json",
-        ".ai/process/patterns/capture-event.schema.json",
-        "AGENTS.md",
-        "CLAUDE.md",
-        ".github/copilot-instructions.md",
-        ".ai/process/patterns/lifecycle.md",
-        ".ai/process/patterns/capture.md",
-        ".ai/process/patterns/adapters.md",
-        ".ai/process/patterns/evaluations.json",
-        ".ai/process/patterns/workflow.md",
-        ".ai/process/patterns/plan-template.md",
-        ".ai/engine/patterns/shared-rules.md",
-    ] {
-        let destination = repo.join(file);
-        fs::create_dir_all(destination.parent().unwrap()).unwrap();
-        fs::copy(actual.join(file), destination).unwrap();
-    }
-    check_contracts(repo).unwrap();
-    let file = repo.join(".ai/project.json");
-    let original: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
-    let mut project = original.clone();
-    project["stage"] = json!("production");
-    project["release_mode"] = json!("production");
-    fs::write(&file, serde_json::to_vec(&project).unwrap()).unwrap();
-    assert!(check_contracts(repo).is_err());
-    project["production_promotion"] = json!({
-        "approval":"https://example.invalid/review/1","candidate":"sha256:candidate",
-        "evidence":"https://example.invalid/evidence/1","date":"2026-11-10"
-    });
-    fs::write(&file, serde_json::to_vec(&project).unwrap()).unwrap();
-    check_contracts(repo).unwrap();
-    project = original.clone();
-    project["alpha_readiness"] = json!("confirmed");
-    fs::write(&file, serde_json::to_vec(&project).unwrap()).unwrap();
-    assert!(check_contracts(repo).is_err());
-    project["alpha_acceptance"] = json!("https://example.invalid/acceptance/1");
-    fs::write(&file, serde_json::to_vec(&project).unwrap()).unwrap();
-    check_contracts(repo).unwrap();
-    project = original.clone();
-    project["policy_defaults"]["merge"] = json!("validated");
-    fs::write(&file, serde_json::to_vec(&project).unwrap()).unwrap();
-    assert!(
-        check_contracts(repo)
-            .unwrap_err()
-            .to_string()
-            .contains("default drift")
-    );
-    fs::write(&file, serde_json::to_vec(&original).unwrap()).unwrap();
-    fs::write(
-        repo.join(".ai/process/patterns/capture-event.schema.json"),
-        b"{}",
-    )
-    .unwrap();
-    assert!(
-        check_contracts(repo)
-            .unwrap_err()
-            .to_string()
-            .contains("schema drift")
-    );
 }
 
 #[test]

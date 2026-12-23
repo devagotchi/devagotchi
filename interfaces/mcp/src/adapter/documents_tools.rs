@@ -1,4 +1,4 @@
-//! Documents (`.ai/patterns/documents.md`): `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`,
+//! Documents (`.ai/machines/patterns/documents.md`): `read_pdf`, `write_pdf`, `edit_pdf`, `read_xlsx`,
 //! `write_xlsx`, `edit_xlsx`, `read_docx`, `write_docx` and `edit_docx`, each one request to
 //! this user's broker, which resolves every path, runs the job in its render child
 //! and commits the result. A refusal carries `next` from the contracts' one table

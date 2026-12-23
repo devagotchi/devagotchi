@@ -1,4 +1,4 @@
-//! The service's names' typed endpoints (`.ai/patterns/api.md`), for Cloud Admin › Settings ›
+//! The service's names' typed endpoints (`.ai/engine/patterns/api.md`), for Cloud Admin › Settings ›
 //! Domains: read with `service:read`, changed with `service:manage`, from this hub's own pages.
 //!
 //! - [`HOSTS_LIST`]: every name the server answers to, what each is for, its proof, and where each

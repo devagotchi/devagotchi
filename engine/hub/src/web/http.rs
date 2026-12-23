@@ -1,4 +1,4 @@
-//! The typed API's routes of the domains without pages (`.ai/patterns/api.md`): each one's
+//! The typed API's routes of the domains without pages (`.ai/engine/patterns/api.md`): each one's
 //! `http::routes()`, which mounts the endpoints its `http::ENDPOINTS` declares, merged here
 //! once, so the shell's router (`routes.rs`) takes them as one. `bebop new endpoint` adds a
 //! domain's line with its first endpoint. A domain with pages of its own merges its typed

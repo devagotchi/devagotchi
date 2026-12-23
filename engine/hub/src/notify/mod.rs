@@ -1,6 +1,6 @@
 //! Notify: how the hub reaches people and other systems when something happens: Web Push to
 //! their phones and browsers, email, and the signal stream to the operator's sinks
-//! (structure-cleanup S4, `.ai/patterns/layout.md`).
+//! (structure-cleanup S4, `.ai/engine/patterns/layout.md`).
 //!
 //! # Owns
 //!

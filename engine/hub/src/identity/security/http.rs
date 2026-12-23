@@ -1,4 +1,4 @@
-//! The Security page's typed endpoints (`.ai/patterns/api.md`), listed in identity's
+//! The Security page's typed endpoints (`.ai/engine/patterns/api.md`), listed in identity's
 //! `ENDPOINTS` and mounted by identity's `routes()`:
 //!
 //! - [`IDENTITY_SECURITY_GET`]: where the person is signed in, and their password.

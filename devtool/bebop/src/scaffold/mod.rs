@@ -1,5 +1,5 @@
-//! Scaffolding: a new domain of the hub written from the domain template
-//! (`.ai/engine/patterns/domain-template/`), the authoring framework's F3
+//! Scaffolding: a new domain of the hub written from the domain template (the folder the
+//! documents' `taxonomy.toml` names as its `template`), the authoring framework's F3
 //! (`.ai/engine/plans/authoring-framework.md`). What a new domain is and where its files go is
 //! decided here, the same way every time, so extending the hub starts in its canonical shape.
 //!
@@ -7,7 +7,7 @@
 //!
 //! Nothing stored. It writes `engine/hub/src/<name>/` from the template and registers the
 //! domain where the repository lists domains: its `mod` line in the hub's `lib.rs`, its table
-//! prefix in layout rule 8 (`.ai/engine/patterns/layout.md`) and in the rule that holds it
+//! prefix in layout rule 8 (the page the rule names as its `page`) and in the rule that holds it
 //! (`naming.table-prefix`'s `[check.prefixes]`, which its Postgres test reads too). Every edit
 //! is worked out before any is written: a missing anchor, a name taken, or a prefix that is
 //! another domain's or overlaps one, refuses with nothing changed.
@@ -30,20 +30,20 @@
 use std::path::Path;
 
 use crate::checks::Broken;
+use crate::taxonomy::Taxonomy;
 
 pub mod endpoint;
 
 /// The files a scaffold writes, each with its whole new text, worked out before any is written.
 type Writes = Vec<(String, String)>;
 
-/// The template, from the repository root.
-pub const TEMPLATE: &str = ".ai/engine/patterns/domain-template";
+/// The documents' taxonomy, which names the domain template and the kinds that hold live plans
+/// (ADR 0034); this code names neither.
+pub const TAXONOMY: &str = ".ai/taxonomy.toml";
 /// The hub's domains and its crate root.
 const DOMAINS: &str = "engine/hub/src";
 /// The rule that holds layout rule 8, with the one list of prefixes.
 const PREFIX_RULE: &str = ".ai/rules/naming/table-prefix/rule.toml";
-/// The page that states layout rule 8.
-const LAYOUT: &str = ".ai/engine/patterns/layout.md";
 /// Rule 8's list of prefixes ends where this text starts.
 const LAYOUT_ANCHOR: &str = ". Postgres only: no SQLite twin";
 /// The template's files a new domain starts with, as the template's `mod.rs` declares them.
@@ -172,17 +172,33 @@ fn with_prefix_in_rule(rule: &str, name: &str, prefix: &str) -> Result<String, B
     ))
 }
 
-/// The layout page with `<name> `<prefix>`` last in rule 8's list.
-fn with_prefix_in_layout(layout: &str, name: &str, prefix: &str) -> Result<String, Broken> {
+/// The page the prefix rule names as its `page`: where rule 8 is stated in prose.
+fn layout_page(rule: &str) -> Result<String, Broken> {
+    let rule: toml::Value =
+        toml::from_str(rule).map_err(|e| Broken::one(format!("{PREFIX_RULE}: {e}")))?;
+    rule.get("check")
+        .and_then(|check| check.get("page"))
+        .and_then(toml::Value::as_str)
+        .map(str::to_owned)
+        .ok_or_else(|| Broken::one(format!("{PREFIX_RULE} names no `page` in its `[check]`")))
+}
+
+/// The layout page (`page`) with `<name> `<prefix>`` last in rule 8's list.
+fn with_prefix_in_layout(
+    page: &str,
+    layout: &str,
+    name: &str,
+    prefix: &str,
+) -> Result<String, Broken> {
     let at = layout.find(LAYOUT_ANCHOR).ok_or_else(|| {
         Broken::one(format!(
-            "{LAYOUT}: rule 8 no longer ends its list with {LAYOUT_ANCHOR:?}"
+            "{page}: rule 8 no longer ends its list with {LAYOUT_ANCHOR:?}"
         ))
     })?;
     let rule = layout[..at].rfind("\n8. ").unwrap_or(0);
     if layout[rule..at].contains(&format!("`{prefix}`")) {
         return Err(Broken::one(format!(
-            "the table prefix `{prefix}` is another domain's ({LAYOUT}, rule 8)"
+            "the table prefix `{prefix}` is another domain's ({page}, rule 8)"
         )));
     }
     Ok(format!(
@@ -207,36 +223,44 @@ fn apply(root: &Path, writes: Writes) -> Result<Vec<String>, Broken> {
     Ok(said)
 }
 
-/// Where the documents are: live plans are `.ai/<category>/plans/<plan>.md` (ADR 0034, proposed
-/// 2026-12-23). Done or superseded plans are in a category's `archive/`, and nothing new may lean
-/// on them.
-const DOCUMENTS: &str = ".ai";
-/// The sub-folder of a category that holds its live plans.
-const PLANS: &str = "plans";
+/// The taxonomy under `root`.
+fn taxonomy(root: &Path) -> Result<Taxonomy, String> {
+    let text = std::fs::read_to_string(root.join(TAXONOMY))
+        .map_err(|error| format!("reading {TAXONOMY}: {error}"))?;
+    Taxonomy::parse(TAXONOMY, &text.replace("\r\n", "\n"))
+}
 
-/// The live plan named `file`: the work order (`poam.md`), or the plan in whichever category
-/// holds it. Its path from `root`.
+/// The live plan named `file`: the work order (`poam.md`, in the taxonomy's root), or the one
+/// plan of that name in a live kind of any category (a kind whose documents may be plans and be
+/// active; a done or superseded plan is archived, and nothing new may lean on it). Its path from
+/// `root`; two plans of one name are refused, never chosen between.
 fn live_plan(root: &Path, file: &str) -> Result<String, String> {
+    let taxonomy = taxonomy(root)?;
     if file == "poam.md" {
-        return Ok(format!("{DOCUMENTS}/poam.md"));
+        return Ok(format!("{}/poam.md", taxonomy.root));
     }
-    let categories =
-        std::fs::read_dir(root.join(DOCUMENTS)).map_err(|error| format!("{DOCUMENTS}: {error}"))?;
-    let mut found: Vec<String> = categories
-        .flatten()
-        .map(|c| {
-            format!(
-                "{DOCUMENTS}/{}/{PLANS}/{file}",
-                c.file_name().to_string_lossy()
-            )
-        })
-        .filter(|path| root.join(path).is_file())
-        .collect();
-    found.sort();
-    found
-        .into_iter()
-        .next()
-        .ok_or_else(|| format!("no live plan {file:?} in {DOCUMENTS}/<category>/{PLANS}/"))
+    let live = |kind: &&crate::taxonomy::Kind| {
+        kind.types.iter().any(|t| t == "plan") && kind.statuses.iter().any(|s| s == "active")
+    };
+    let mut found = Vec::new();
+    for category in &taxonomy.categories {
+        for kind in taxonomy.kinds.iter().filter(live) {
+            let path = format!("{}/{}/{}/{file}", taxonomy.root, category.name, kind.folder);
+            if root.join(&path).is_file() {
+                found.push(path);
+            }
+        }
+    }
+    match found.len() {
+        1 => Ok(found.remove(0)),
+        0 => Err(format!(
+            "no live plan {file:?} in any category of {TAXONOMY}"
+        )),
+        _ => Err(format!(
+            "{file:?} names more than one plan: {}",
+            found.join(", ")
+        )),
+    }
 }
 
 fn read(root: &Path, path: &str) -> Result<String, Broken> {
@@ -263,9 +287,13 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
     if root.join(DOMAINS).join(name).exists() {
         return Err(Broken::one(format!("{DOMAINS}/{name}/ already exists")));
     }
+    let at = taxonomy(root)
+        .map_err(Broken::one)?
+        .template
+        .ok_or_else(|| Broken::one(format!("{TAXONOMY} names no `template`")))?;
     let mut writes: Writes = Vec::new();
     for file in FILES {
-        let template = read(root, &format!("{TEMPLATE}/{file}"))?;
+        let template = read(root, &format!("{at}/{file}"))?;
         writes.push((
             format!("{DOMAINS}/{name}/{file}"),
             fill(&template, name, &prefix),
@@ -273,14 +301,14 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
     }
     let lib = format!("{DOMAINS}/lib.rs");
     writes.push((lib.clone(), with_module(&read(root, &lib)?, name)?));
+    let rule = read(root, PREFIX_RULE)?;
+    let page = layout_page(&rule)?;
     writes.push((
         PREFIX_RULE.to_owned(),
-        with_prefix_in_rule(&read(root, PREFIX_RULE)?, name, &prefix)?,
+        with_prefix_in_rule(&rule, name, &prefix)?,
     ));
-    writes.push((
-        LAYOUT.to_owned(),
-        with_prefix_in_layout(&read(root, LAYOUT)?, name, &prefix)?,
-    ));
+    let layout = with_prefix_in_layout(&page, &read(root, &page)?, name, &prefix)?;
+    writes.push((page, layout));
     let mut said = apply(root, writes)?;
     said.push(format!(
         "next: say what {name} is in its front door ({DOMAINS}/{name}/mod.rs), section by \

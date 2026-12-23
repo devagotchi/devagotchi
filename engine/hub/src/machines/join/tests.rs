@@ -109,7 +109,7 @@ fn a_script_carries_the_name_the_version_every_checksum_and_the_code() {
         !ps.contains("-EnrollCode"),
         "the code never goes on a command line"
     );
-    // No machine- or person-specific path (.ai/patterns/link.md rule 11): the person's own
+    // No machine- or person-specific path (.ai/machines/patterns/link.md rule 11): the person's own
     // choice, else their local app data.
     assert!(!ps.contains("localdev") && !ps.contains("D:\\"), "{ps}");
     assert!(ps.contains("$env:DEVAGOTCHI_ROOT") && ps.contains("$env:LOCALAPPDATA"));

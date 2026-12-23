@@ -1,4 +1,4 @@
-//! The machine link's mechanical check (`.ai/patterns/link.md`, The mechanical check, 2):
+//! The machine link's mechanical check (`.ai/machines/patterns/link.md`, The mechanical check, 2):
 //! the frame dispatches name every variant (rule 5), the words both sides compare come from
 //! the contracts (rule 1), and nothing a person runs to join carries one person's paths
 //! (rule 11). The wire's own golden test is in `platform/contracts/src/link/tests.rs`.
@@ -97,7 +97,7 @@ fn every_frame_dispatch_names_its_variants() {
     }
     assert!(
         found.is_empty(),
-        "a frame dispatch with a wildcard arm turns a new frame into a reconnect loop instead of a compile error (.ai/patterns/link.md rule 5):\n{}",
+        "a frame dispatch with a wildcard arm turns a new frame into a reconnect loop instead of a compile error (.ai/machines/patterns/link.md rule 5):\n{}",
         found.join("\n")
     );
 }
@@ -124,7 +124,7 @@ fn the_words_both_sides_compare_come_from_the_contracts() {
     }
     assert!(
         found.is_empty(),
-        "use the devagotchi_contracts constant, so a typo on one side cannot compile (.ai/patterns/link.md rule 1):\n{}",
+        "use the devagotchi_contracts constant, so a typo on one side cannot compile (.ai/machines/patterns/link.md rule 1):\n{}",
         found.join("\n")
     );
 }
@@ -142,7 +142,7 @@ fn nothing_a_person_runs_to_join_carries_one_persons_paths() {
     }
     assert!(
         found.is_empty(),
-        "a join template or installer holds a machine- or person-specific path (.ai/patterns/link.md rule 11):\n{}",
+        "a join template or installer holds a machine- or person-specific path (.ai/machines/patterns/link.md rule 11):\n{}",
         found.join("\n")
     );
 }

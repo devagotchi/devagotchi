@@ -3,7 +3,7 @@
 //! trait, [`Adapter`]: find the zone that holds a name, read a name's records, create one,
 //! overwrite one, delete one. Every DNS entry in the catalog has an adapter here, and every
 //! adapter passes the same conformance suite against a stand-in that answers as its vendor's
-//! documentation says (`super::tests::conformance`; `.ai/patterns/integration.md`).
+//! documentation says (`super::tests::conformance`; `.ai/ops/patterns/integration.md`).
 //!
 //! An adapter is opened with the provider's catalog entry and its credentials alone, through the
 //! one way the hub calls a vendor (`providers::vendor::Vendor`: the entry's origin only, the

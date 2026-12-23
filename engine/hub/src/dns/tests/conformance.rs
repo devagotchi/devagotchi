@@ -1,4 +1,4 @@
-//! The DNS conformance suite (`.ai/patterns/integration.md`): every adapter behind `dns::zone`,
+//! The DNS conformance suite (`.ai/ops/patterns/integration.md`): every adapter behind `dns::zone`,
 //! against its vendor's stand-in (`stand_in`), proves the same claims, and an adapter that fails
 //! one says which vendor it is. It finds the zone and reads a name's records and no other's;
 //! a fix creates what is missing, updates in place what points elsewhere, and replaces a CNAME

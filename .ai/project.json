@@ -11,5 +11,20 @@
     "push": "validated",
     "merge": "approval",
     "capture": "off"
+  },
+  "surfaces": {
+    "capture_schema": ".ai/process/contracts/capture-event.schema.json",
+    "required": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      ".github/copilot-instructions.md",
+      ".ai/process/patterns/lifecycle.md",
+      ".ai/process/patterns/capture.md",
+      ".ai/process/patterns/adapters.md",
+      ".ai/process/contracts/evaluations.json",
+      ".ai/process/patterns/workflow.md",
+      ".ai/process/patterns/plan-template.md",
+      ".ai/engine/patterns/shared-rules.md"
+    ]
   }
 }

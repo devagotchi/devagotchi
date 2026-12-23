@@ -314,7 +314,7 @@ if all(who in tokens for who in ("alice", "bob", "carol")):
     check("and holds none of the first org's tickets", task["id"] not in [t["id"] for t in listed], json.dumps(listed)[:160])
     bob.refused("board_bind", {"project": "acme-second"}, "plan_limit", "the free limit counts the org's projects")
 
-# The hub's board lives in Postgres (docs/adr/0001): the project directory the hub's config
+# The hub's board lives in Postgres (ADR 0001): the project directory the hub's config
 # names is never the board of record, so the command line reading that directory as a local
 # board sees none of the hub's tickets. The command line that shares the hub's board is a
 # bound one (`board bind --hub`), exercised in tests/nomen_probe.py.

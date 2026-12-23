@@ -1,4 +1,4 @@
-//! Every hub tool follows `.ai/patterns/mcp-tools.md` (`check_tools`): no exceptions since B4.
+//! Every hub tool follows `.ai/clients/patterns/mcp-tools.md` (`check_tools`): no exceptions since B4.
 #[test]
 fn every_hub_tool_follows_the_pattern() {
     let tools = crate::mcp::tools();
@@ -11,7 +11,7 @@ fn every_hub_tool_follows_the_pattern() {
     }
     assert!(
         broken.is_empty(),
-        "every hub tool follows .ai/patterns/mcp-tools.md:\n  {}",
+        "every hub tool follows .ai/clients/patterns/mcp-tools.md:\n  {}",
         broken.join("\n  ")
     );
 }

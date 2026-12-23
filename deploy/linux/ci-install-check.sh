@@ -108,7 +108,7 @@ wait_for 20 "broker listening again" broker_up
 ok "restarted by systemd (pid $pid -> $(prop devagotchi-broker.service MainPID))"
 
 echo "--- the link joins a hub"
-# Each hub keeps its accounts and boards in Postgres (.ai/decisions/0001) and a database holds
+# Each hub keeps its accounts and boards in Postgres (ADR 0001) and a database holds
 # one hub (migration 0007): the five hubs this check starts (the one the link joins, the
 # one that hands out a build, the update probe's, the installed hub role's and the hub role
 # with an identity provider) need an empty database each.
@@ -367,7 +367,7 @@ sudo "$INSTALL" "${COMMON[@]}" --uninstall
 wait_for 20 "no process left for $ACCOUNT" no_processes_left
 ok "services stopped and removed; lingering off"
 
-echo "--- a machine updates itself through its hub (docs/spec-machine-update.md, U5)"
+echo "--- a machine updates itself through its hub (.ai/machines/archive/spec-machine-update.md, U5)"
 # Two builds of this commit by name; the probe installs ci-a from local artifacts as its own
 # account, then a broken build rolls back to ci-a with "failed", then ci-b comes up.
 for build in a b; do

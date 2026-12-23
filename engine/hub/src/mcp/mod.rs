@@ -1,7 +1,7 @@
 //! MCP: the hub's tools as AI clients call them, at `/mcp` (Streamable HTTP): the machines
 //! and operations tools routed to each machine's broker, `whoami` and `machines`, with each
 //! domain's own tools mounted on the same router (AgenticFF's boards, workflows, offers,
-//! connections) (free-edition R2, `.ai/patterns/layout.md`).
+//! connections) (free-edition R2, `.ai/engine/patterns/layout.md`).
 //!
 //! # Owns
 //!

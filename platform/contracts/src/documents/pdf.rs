@@ -1,4 +1,4 @@
-//! PDF on a machine: `read_pdf`, `write_pdf`, `edit_pdf` (`.ai/patterns/documents.md`, D1).
+//! PDF on a machine: `read_pdf`, `write_pdf`, `edit_pdf` (`.ai/machines/patterns/documents.md`, D1).
 //! A read pages through the text, a write makes a new PDF from markdown, and an edit changes
 //! an existing PDF's pages (delete, insert, rotate, merge), each operation on the result of
 //! the one before. Every job runs in the render child under `deadline_ms` (D3); every path

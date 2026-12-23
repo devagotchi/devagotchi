@@ -68,6 +68,7 @@ fn prefixes() -> Check {
             ("shop".to_owned(), vec!["shop_".to_owned()]),
             ("board".to_owned(), vec!["board_".to_owned()]),
         ]),
+        page: None,
     }
 }
 

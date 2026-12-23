@@ -1,6 +1,6 @@
 //! `log` and `otel` in the hub's config: how much the hub logs and in what form, and where its
 //! traces, metrics and logs go over OpenTelemetry's OTLP (`src/ops/observe/`,
-//! `.ai/patterns/measurement.md`, platform-foundations D6 and T1).
+//! `.ai/ops/patterns/measurement.md`, platform-foundations D6 and T1).
 //!
 //! ```jsonc
 //! "log": {

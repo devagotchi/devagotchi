@@ -1,4 +1,4 @@
-//! The phone control app (`docs/spec-phone-app.md`): server-rendered pages in one fixed
+//! The phone control app (`.ai/ui/archive/spec-phone-app.md`): server-rendered pages in one fixed
 //! frame (`pages::app_page`: the bar on top, the tabs at the bottom, the page scrolling in
 //! between), installable from the hub's manifest. Every word is the site's
 //! (`content/messages.json` `app`). The one script, `/assets/app.js`, shows the install

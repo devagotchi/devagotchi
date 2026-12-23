@@ -233,7 +233,7 @@ impl Scope<'_> {
     /// by [`Self::prepare`], written to a new file beside the target and renamed into place
     /// (or linked, when an existing file is refused, so one that appears meanwhile is never
     /// replaced). No size cap of its own: `write_file` bounds what one call carries, and a
-    /// document job (`.ai/patterns/documents.md`, D6) bounds what it renders.
+    /// document job (`.ai/machines/patterns/documents.md`, D6) bounds what it renders.
     pub(crate) fn put(&self, put: Put<'_>) -> BridgeResult<FileWritten> {
         let prepared =
             self.prepare(put.path, put.create_dirs, put.existing, put.expected_sha256)?;

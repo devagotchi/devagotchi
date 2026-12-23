@@ -1,4 +1,4 @@
-//! The documents pattern's D2, held by a source scan (`.ai/patterns/documents.md`, The
+//! The documents pattern's D2, held by a source scan (`.ai/machines/patterns/documents.md`, The
 //! mechanical checks): `engine/documents` decides nothing about the machine. No file, path or
 //! environment access outside `fonts/` (which reads the pack) and `render/` (stdin and
 //! stdout); no network, process, async runtime or clock anywhere in it. HTTP clients are also

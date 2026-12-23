@@ -2,7 +2,7 @@
 //! the hub draws (`agenticff/web/`) and the app's (`agenticff/app/http.rs`). Each is the board
 //! call the MCP tool for the same intent makes, as the person (`Actor::human`), with that tool's
 //! one audit line after it, so a button on either screen and the tool leave the same line
-//! (`.ai/patterns/api.md`).
+//! (`.ai/engine/patterns/api.md`).
 //!
 //! - [`act`]: on a ticket, a note, assigning it, delegating it, closing it (undone within
 //!   [`UNDO_MS`](crate::agenticff::UNDO_MS)), opening it again, or handing it back to the queue.

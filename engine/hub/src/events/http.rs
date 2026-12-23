@@ -1,4 +1,4 @@
-//! Events's typed endpoints (`.ai/patterns/api.md`): each declared once as an `Endpoint`,
+//! Events's typed endpoints (`.ai/engine/patterns/api.md`): each declared once as an `Endpoint`,
 //! listed in `ENDPOINTS`, and mounted from its declaration by `routes()`.
 //!
 //! - [`EVENTS_LIST`]: the signed-in person's events after a cursor (ADR 0008). Who is asking

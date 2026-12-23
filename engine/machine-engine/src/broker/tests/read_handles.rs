@@ -1,4 +1,4 @@
-//! Desktop Commander's strongest continuing complaint (docs/desktop-commander-user-evidence.md
+//! Desktop Commander's strongest continuing complaint (.ai/machines/research/2026-10-17-desktop-commander-user-evidence.md
 //! §5): a completed read left a Windows file that another writer could not replace. Here, in
 //! one long-lived broker, every kind of read a file tool does (a bounded page, the whole file,
 //! a line page, a whole-file checksum, a content search, and a refused read of a folder) is

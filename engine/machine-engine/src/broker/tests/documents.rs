@@ -1,4 +1,4 @@
-//! Document jobs in the broker (`.ai/patterns/documents.md`, the canonical test): the grant
+//! Document jobs in the broker (`.ai/machines/patterns/documents.md`, the canonical test): the grant
 //! is checked before any job starts, a job past its deadline refuses `render_timeout`, one
 //! past its memory cap `render_failed`, the broker answers the next call, and a `write_file`
 //! during a render is not held up by it. The render child here is this test binary, started

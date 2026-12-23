@@ -1,4 +1,4 @@
-//! How an AI may call an endpoint (`.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.1). Every
+//! How an AI may call an endpoint (`.ai/agenticff/plans/agenticff-factory-flow.md` §3.1). Every
 //! endpoint says it, so "an AI can do what the person can do on screen" is checked endpoint by
 //! endpoint instead of promised.
 
@@ -13,7 +13,8 @@ pub enum Ai {
     PersonOnly(&'static str),
     /// An AI may call it, but no tool does yet. The text starts with the plan row that adds
     /// one, as `<plan>.md <row>: ` (`agenticff-factory-flow.md F3: ...`), the plan being a
-    /// file in `.ai/dev/plans/`, then says what stands in the way.
+    /// live plan in a category's `plans/` (`.ai/<category>/plans/`), then says what stands in the
+    /// way.
     Later(&'static str),
 }
 

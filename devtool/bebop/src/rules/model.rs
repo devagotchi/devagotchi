@@ -152,13 +152,15 @@ pub enum Check {
     /// Every table the migrations in scope leave carries one of these prefixes, by domain.
     TablePrefix {
         prefixes: BTreeMap<String, Vec<String>>,
+        /// The page that states the rule in prose, whose list `bebop new domain` extends.
+        page: Option<String>,
     },
     /// Every document in a sub-folder with statuses (as the taxonomy in `taxonomy` names
     /// them) starts with front matter that holds `status`, `area` (its category), `kind` and
     /// `updated`, and a `superseded-by` that names a path in the tree.
     FrontMatter { taxonomy: String },
     /// Every file in a numbered sub-folder of the taxonomy in `taxonomy` is a numbered decision
-    /// record, numbered once, with its status, its areas (categories) and what it decides.
+    /// record, numbered once, with its status, the categories it governs and what it decides.
     DecisionRecords { taxonomy: String },
     /// Every relative Markdown link in scope leads to a file or folder in the tree.
     LinksResolve,

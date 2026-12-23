@@ -1,4 +1,4 @@
-//! The DNS domain's typed endpoints (`.ai/patterns/api.md`), for Cloud Admin › Settings › DNS:
+//! The DNS domain's typed endpoints (`.ai/engine/patterns/api.md`), for Cloud Admin › Settings › DNS:
 //! read with `service:read`, set with `service:manage`, from this hub's own pages.
 //!
 //! - [`DNS_GET`]: each of the service's hosts, the records it should have, what the DNS provider

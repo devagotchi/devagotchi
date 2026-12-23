@@ -117,6 +117,6 @@ export async function handleReferenceMcp(request: Request): Promise<Response> {
   else result = documentation[args.topic as DocumentationTopic];
   if (failure) return complete(id, { isError: true, content: [{ type: "text", text: failure }] });
   // One compact JSON text block and nothing beside it: every client reads the data once
-  // (token economy TOK2, `.ai/patterns/mcp-tools.md` O1).
+  // (token economy TOK2, `.ai/clients/patterns/mcp-tools.md` O1).
   return complete(id, { isError: false, content: [{ type: "text", text: JSON.stringify(result) }] });
 }

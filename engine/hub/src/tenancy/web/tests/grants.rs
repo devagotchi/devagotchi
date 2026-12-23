@@ -1,5 +1,5 @@
 //! Comped plans and usage on a hosted hub, the whole router as it serves (increment 362,
-//! `.ai/archive/hub-tenancy/comped-plans-and-usage.md`): the operator puts a person on a paid plan for
+//! `.ai/commercial/archive/comped-plans-and-usage.md`): the operator puts a person on a paid plan for
 //! free, for a cohort, until a day, and the person's next call is on it; the row says so and
 //! the chain records it; a bad end, cohort or basis changes nothing; what the person's AI calls
 //! is metered and shown on `/operator/usage` and by `tenancy_usage_get`, to the operator alone; and

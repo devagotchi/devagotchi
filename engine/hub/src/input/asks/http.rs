@@ -1,4 +1,4 @@
-//! The asks' typed endpoint (`.ai/patterns/api.md`), listed in input's `ENDPOINTS` and mounted
+//! The asks' typed endpoint (`.ai/engine/patterns/api.md`), listed in input's `ENDPOINTS` and mounted
 //! by input's `routes()`:
 //!
 //! - [`ASKS_LIST`]: everything waiting for the signed-in person, each with its one page.

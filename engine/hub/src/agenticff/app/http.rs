@@ -1,4 +1,4 @@
-//! AgenticFF's typed endpoints for the person's app (`.ai/patterns/api.md`), drawn phone first
+//! AgenticFF's typed endpoints for the person's app (`.ai/engine/patterns/api.md`), drawn phone first
 //! in `ui/src/routes/(app)/agenticff/`: their boards with the agents at work, one board's
 //! tickets, one ticket's story with a note or a close, and the approvals that wait for them.
 //! Who is asking comes from the browser's session, never from the request; a read comes only

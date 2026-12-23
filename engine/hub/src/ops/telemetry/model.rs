@@ -1,5 +1,5 @@
 //! A telemetry report: what one hub did on one UTC day, and nothing else, in the envelope every
-//! emitted record carries (`devagotchi_contracts::Envelope`, `.ai/patterns/measurement.md`).
+//! emitted record carries (`devagotchi_contracts::Envelope`, `.ai/ops/patterns/measurement.md`).
 //! The fields are fixed ([`parse`] refuses any other), every name in it comes from a fixed
 //! vocabulary or a rule ([`Report::check`]), and a receiving hub refuses a report that does not
 //! check out. A test fails if a field is added without being listed in `docs/telemetry.md`, and

@@ -32,8 +32,7 @@
 625	engine/hub/src/workflows/stored/mod.rs
 1752	engine/hub/src/workflows/tests.rs
 1080	engine/hub/src/workflows/web/mod.rs
-1017	engine/kernel/src/capture/mod.rs
-647	engine/kernel/src/capture/tests.rs
+1016	engine/kernel/src/capture/mod.rs
 550	engine/machine-engine/src/broker.rs
 540	engine/machine-engine/src/execution/platform/windows.rs
 802	interfaces/mcp/src/connect.rs

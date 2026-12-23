@@ -1,5 +1,5 @@
 //! The service's names as the list keeps them (ADR 0011), the rules a name is held to, and the
-//! wire types of Cloud Admin › Settings › Domains (`.ai/patterns/api.md`). No IO here.
+//! wire types of Cloud Admin › Settings › Domains (`.ai/engine/patterns/api.md`). No IO here.
 
 use std::net::IpAddr;
 

@@ -1,4 +1,4 @@
-//! Providers' types and rules, and the wire types its endpoints carry (`.ai/patterns/api.md`).
+//! Providers' types and rules, and the wire types its endpoints carry (`.ai/engine/patterns/api.md`).
 //! No IO here.
 
 use std::collections::BTreeMap;

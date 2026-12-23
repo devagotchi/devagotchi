@@ -1,5 +1,5 @@
 //! `machines` in the hub's config: whether machines update themselves to the build this hub
-//! hands out (docs/spec-machine-update.md, U4).
+//! hands out (.ai/machines/archive/spec-machine-update.md, U4).
 //!
 //! ```jsonc
 //! "machines": {

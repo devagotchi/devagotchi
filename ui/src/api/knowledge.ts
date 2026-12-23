@@ -1,6 +1,6 @@
 // The hub's knowledge (`GET /api/v1/knowledge`, `engine/hub/src/knowledge/`), loaded once per
 // page and looked up by id: the words a Term explains, a KnowledgeDrop's explainer, a domain's
-// DidYouKnow facts (.ai/patterns/knowledge.md). Knowledge is help beside the product, never
+// DidYouKnow facts (.ai/ui/patterns/knowledge.md). Knowledge is help beside the product, never
 // part of a task: when the hub does not answer, a screen shows no help and works as before;
 // the refusal is in the buffer `call` keeps, and the next screen asks again.
 

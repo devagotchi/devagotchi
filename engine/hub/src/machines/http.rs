@@ -1,4 +1,4 @@
-//! Machines' typed endpoints (`.ai/patterns/api.md`), for the add-a-machine screen
+//! Machines' typed endpoints (`.ai/engine/patterns/api.md`), for the add-a-machine screen
 //! (`ui/src/routes/(app)/machines/add/`): each declared in [`ENDPOINTS`], served by its handler
 //! here and mounted from its declaration.
 //!

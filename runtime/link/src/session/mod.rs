@@ -35,7 +35,7 @@ const MAX_IN_FLIGHT: usize = 16;
 /// caller waiting on many operations never crowds out ordinary calls.
 const MAX_WAITS: usize = 8;
 
-/// How a connection proves both ends are still there (`.ai/patterns/link.md` rule 6): a
+/// How a connection proves both ends are still there (`.ai/machines/patterns/link.md` rule 6): a
 /// `heartbeat` frame and a WebSocket Ping every `heartbeat`; give up after `idle` with nothing
 /// from the hub (its Pong included), and after `send` on any one write.
 #[derive(Debug, Clone, Copy)]

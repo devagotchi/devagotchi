@@ -1,5 +1,5 @@
 //! Handing a checked update to something that outlives this link and the broker it replaces
-//! (docs/spec-machine-update.md, U3 step 3). The link never installs anything itself.
+//! (.ai/machines/archive/spec-machine-update.md, U3 step 3). The link never installs anything itself.
 //!
 //! Windows: `powershell.exe` runs the updater script (`update-windows.ps1`) on a hidden
 //! console of its own, in a new process group, outside any job of ours (breakaway is asked

@@ -1,5 +1,5 @@
 //! Events's Postgres: `events_stream`, read and written inside the caller's transaction
-//! (`.ai/patterns/persistence.md`). No decisions here.
+//! (`.ai/engine/patterns/persistence.md`). No decisions here.
 
 use sqlx::{AnyConnection, Row};
 

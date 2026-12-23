@@ -1,5 +1,5 @@
 //! A provider's API as its catalog entry names it: the one way the hub calls a vendor
-//! (`.ai/patterns/integration.md`). Every call goes to the entry's base (or a test's stand-in)
+//! (`.ai/ops/patterns/integration.md`). Every call goes to the entry's base (or a test's stand-in)
 //! and nowhere else (`connections::catalog::target`, the origin check), on a client that follows
 //! no redirect, with the credentials carried as the entry's `auth` says (a bearer token, headers,
 //! HTTP Basic, query parameters, fields of the JSON body, or AWS Signature Version 4, computed

@@ -103,7 +103,7 @@ if (Get-CimInstance Win32_Process -Filter "Name = 'devagotchi.exe'" -ErrorAction
 Write-Host 'ok   uninstall stopped the broker and removed the autostart entry'
 
 # Everything from here starts a hub on this runner, and a hub keeps its accounts and boards
-# in Postgres (.ai/decisions/0001): without a database to point it at, the check ends here.
+# in Postgres (ADR 0001): without a database to point it at, the check ends here.
 if (-not $env:DEVAGOTCHI_HUB_STORAGE_URL) {
     Write-Host 'skip the hub, link and join checks: no Postgres on this runner (DEVAGOTCHI_HUB_STORAGE_URL is empty)'
     exit 0
@@ -266,7 +266,7 @@ try {
     Stop-Process -Id $joinHub.Id -Force -ErrorAction SilentlyContinue
 }
 
-# A machine updates itself through its hub (docs/spec-machine-update.md, U5): build A from
+# A machine updates itself through its hub (.ai/machines/archive/spec-machine-update.md, U5): build A from
 # local artifacts, its broker and link started as the Run entries start them, a broken build
 # that rolls back to A with `failed`, then build B. Two builds of this commit by name.
 $updates = Join-Path $env:RUNNER_TEMP 'update'

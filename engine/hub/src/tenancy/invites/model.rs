@@ -1,4 +1,4 @@
-//! Invite codes' wire types (`.ai/patterns/api.md`) and what an invite gives (POA&M 87; the
+//! Invite codes' wire types (`.ai/engine/patterns/api.md`) and what an invite gives (POA&M 87; the
 //! operator, 2026-12-22: "sign-up with invite codes"). Cloud Admin › Sign-ups › Invites makes, lists
 //! and revokes them; a sign-up takes one. The types derive `specta::Type` under the crate's
 //! `typescript` feature, so the UI's `tenancy` client is generated from them. No IO here.

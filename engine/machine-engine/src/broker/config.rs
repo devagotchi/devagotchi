@@ -38,7 +38,7 @@ pub struct BrokerConfig {
     /// Absent: this OS's default. `set_config_value` changes it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_shell: Option<String>,
-    /// PDF, Excel and Word jobs (`.ai/patterns/documents.md`). Optional: a broker.json
+    /// PDF, Excel and Word jobs (`.ai/machines/patterns/documents.md`). Optional: a broker.json
     /// without it gets every default, so files written before documents keep loading.
     #[serde(default)]
     pub documents: DocumentSettings,

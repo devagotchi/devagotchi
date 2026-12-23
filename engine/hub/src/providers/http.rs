@@ -1,4 +1,4 @@
-//! Providers' typed endpoints (`.ai/patterns/api.md`): each declared once as an `Endpoint`,
+//! Providers' typed endpoints (`.ai/engine/patterns/api.md`): each declared once as an `Endpoint`,
 //! listed in `ENDPOINTS`, and mounted from its declaration by `routes()`.
 //!
 //! For Cloud Admin → Settings → Providers (`ui/src/routes/(cloud)/cloud/settings/providers`):

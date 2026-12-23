@@ -1,4 +1,4 @@
-//! The updates domain's typed endpoints (`.ai/patterns/api.md`), for Cloud Admin › Settings ›
+//! The updates domain's typed endpoints (`.ai/engine/patterns/api.md`), for Cloud Admin › Settings ›
 //! Updates: read with `service:read`, changed with `service:manage`, from this hub's own pages.
 //!
 //! - [`UPDATES_GET`]: the channel, what runs, what changed, the history and the backups.

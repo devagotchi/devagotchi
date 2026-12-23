@@ -1,6 +1,6 @@
 //! Authorization's Postgres: `authz_roles`, `authz_role_permissions` and `authz_grants`
 //! (migration 0064), read and written inside the caller's transaction
-//! (`.ai/patterns/persistence.md`) through SeaQuery (platform-foundations D7). No decisions here.
+//! (`.ai/engine/patterns/persistence.md`) through SeaQuery (platform-foundations D7). No decisions here.
 
 use sea_query::{Expr, ExprTrait, Func, Iden, OnConflict, PostgresQueryBuilder, Query};
 use sea_query_sqlx::SqlxBinder;

@@ -2,7 +2,7 @@
 //! protocol verb, for agents on any machine. The command line (`agenticff/src/cli/`)
 //! and these tools reach the same boards in the hub's Postgres, so an agent on the hub's host
 //! and one across the world see one board. Every tool follows
-//! `.ai/patterns/board-operations.md`: one call into the board per intent, one audit line
+//! `.ai/agenticff/patterns/board-operations.md`: one call into the board per intent, one audit line
 //! per call, refusals with a `next` of their own (`refusals.rs`).
 //!
 //! Identity is the hub's: the actor is the authenticated subject, a person only when its

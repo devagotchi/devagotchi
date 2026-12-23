@@ -2,7 +2,7 @@
 //! the code they front: the hooks are the handler's own, every tool a skill names is one the
 //! hub serves, no manifest names a hub, the connect skill's steps are there, and Codex's version
 //! is this release's. The real clients install, sign in and call the tools in
-//! `tests/plugins_connect.py` (`.ai/areas/hub-client-catalog/plugins.md`, receipts).
+//! `tests/plugins_connect.py` (`.ai/clients/plans/plugins.md`, receipts).
 
 use std::path::{Path, PathBuf};
 

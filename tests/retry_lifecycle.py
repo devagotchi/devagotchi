@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The retry lifecycle (DG-RETRY-1, .ai/process/retry-lifecycle.md), black box: a real
+"""The retry lifecycle (DG-RETRY-1, .ai/machines/patterns/retry-lifecycle.md), black box: a real
 broker (`devagotchi broker run`) and real stdio MCP adapters (`devagotchi mcp`).
 
 All effects, configuration and journals are confined to a fresh subdirectory of

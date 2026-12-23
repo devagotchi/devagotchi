@@ -1,4 +1,4 @@
-//! The Word verbs, each with the canonical three (`.ai/patterns/documents.md`): a round trip, a
+//! The Word verbs, each with the canonical three (`.ai/machines/patterns/documents.md`): a round trip, a
 //! bound one past its `MAX_*`, and damage that refuses `document_damaged` rather than
 //! panicking; the Go bridge's docx test ported; and a test for each of its Word bugs (a
 //! negative offset panicked, edits reached headers and footers the reader could not show,

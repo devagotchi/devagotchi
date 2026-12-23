@@ -1,4 +1,4 @@
-//! Notify's typed endpoints (`.ai/patterns/api.md`): a person's phone notifications, for the app's
+//! Notify's typed endpoints (`.ai/engine/patterns/api.md`): a person's phone notifications, for the app's
 //! opt-in (`ui/src/coldlight/patterns/PushOptIn`). The page script's `/push/subscribe`
 //! (`notify/web`) keeps the same subscriptions through the same [`keep`], and the approvals page's
 //! "Send me a test approval" sends the same test through the same [`send_test`].

@@ -71,7 +71,7 @@ fn run(args: Vec<OsString>) -> ExitCode {
         ),
         Some("broker") => devagotchi_machine_engine::service::cli(args),
         // The child every document job runs in, started by the broker with one job on
-        // stdin (`.ai/patterns/documents.md`, D3). Not for people, so not in USAGE.
+        // stdin (`.ai/machines/patterns/documents.md`, D3). Not for people, so not in USAGE.
         Some("render") => devagotchi_documents::render::cli(args),
         Some("hub") => devagotchi_hub::cli(args),
         Some("link") => devagotchi_link::cli(args, env!("DEVAGOTCHI_BUILD")),

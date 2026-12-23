@@ -1,5 +1,5 @@
 //! Connections: a tenant's outside services, called through the hub (plan
-//! `.ai/areas/hub-connections/connections-gateway.md`). A person adds one on the connections screen
+//! `.ai/connections/plans/connections-gateway.md`). A person adds one on the connections screen
 //! (`/connections`) with its key, which is checked against the service, sealed, and never shown
 //! again. Their agents then call the service with `connection_call` (or `email_send`), and
 //! their apps' server code with an API key that names it: the hub attaches the key, sends the

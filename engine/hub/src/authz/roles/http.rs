@@ -1,4 +1,4 @@
-//! The roles screen's typed endpoints (platform-foundations R4; `.ai/patterns/api.md`): every
+//! The roles screen's typed endpoints (platform-foundations R4; `.ai/engine/patterns/api.md`): every
 //! role, built in and the service's own, with its permissions in plain words by area; a role of
 //! the service's own made, changed, or deleted once nobody holds it. Seeing them is `staff:read`,
 //! changing them `roles:manage`, and nobody makes or changes a role past their own permissions

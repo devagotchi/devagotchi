@@ -1,4 +1,4 @@
-//! Input's wire types for the UI (`.ai/patterns/api.md`): what the page where a person answers
+//! Input's wire types for the UI (`.ai/engine/patterns/api.md`): what the page where a person answers
 //! an AI's request (`ui/src/routes/(app)/input/`) reads and sends. No secret is in any answer:
 //! a secret's value is only ever in [`InputSubmit`], on its way to the sealed store.
 //!

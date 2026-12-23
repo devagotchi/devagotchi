@@ -1,4 +1,4 @@
-//! Connections' typed endpoints (`.ai/patterns/api.md`), each declared in [`ENDPOINTS`],
+//! Connections' typed endpoints (`.ai/engine/patterns/api.md`), each declared in [`ENDPOINTS`],
 //! served by its handler here and mounted from its declaration.
 //!
 //! For the connections screen (`ui/src/routes/(app)/connections/`), as the signed-in person:

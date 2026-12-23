@@ -1,5 +1,5 @@
 //! The catalog of outside services agents and apps call through the hub (plan
-//! `.ai/areas/hub-connections/connections-gateway.md`): the part that needs no store. Which services, where
+//! `.ai/connections/plans/connections-gateway.md`): the part that needs no store. Which services, where
 //! a request may go, how the key is attached, and keeping the key out of whatever comes back.
 //! The hub keeps each tenant's keys sealed (`connector_keys`) and makes the calls
 //! (`super::service`).

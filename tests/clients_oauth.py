@@ -57,7 +57,7 @@ from mcp_payload import payload
 
 
 def storage_url() -> str:
-    """The empty Postgres database the environment names for this script's hub (docs/adr/0001)."""
+    """The empty Postgres database the environment names for this script's hub (ADR 0001)."""
     url = os.environ.get("DEVAGOTCHI_HUB_STORAGE_URL", "")
     if not url.startswith(("postgres://", "postgresql://")):
         sys.exit("set DEVAGOTCHI_HUB_STORAGE_URL to an empty Postgres database for this script's hub")

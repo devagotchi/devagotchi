@@ -115,13 +115,15 @@ fn plan(file: &str) -> Option<PathBuf> {
     if file == "poam.md" {
         return Some(ai.join(file));
     }
-    let mut found: Vec<PathBuf> = std::fs::read_dir(&ai)
+    let found: Vec<PathBuf> = std::fs::read_dir(&ai)
         .ok()?
         .flatten()
         .map(|category| category.path().join("plans").join(file))
         .filter(|path| path.is_file())
         .collect();
-    found.sort();
+    // Two categories holding a plan of one name would make a reason ambiguous: refused, never
+    // resolved by which comes first.
+    assert!(found.len() <= 1, "{file} names more than one plan: {found:?}");
     found.into_iter().next()
 }
 

@@ -8,7 +8,7 @@
 //! is also an MCP tool classes each field of its input ([`FieldClass`], in `fields.rs`).
 //! An action an AI calls without what only the person can give answers [`NeedsInput`], and
 //! the AI sees a secret the person set only as [`SecretSet`] (`needs.rs`):
-//! `.ai/areas/hub-agenticff/agenticff-factory-flow.md` §3.
+//! `.ai/agenticff/plans/agenticff-factory-flow.md` §3.
 //!
 //! An endpoint behind a feature flag or an entitlement says so ([`Endpoint::gate`], read as
 //! [`Endpoint::flag`] and [`Endpoint::entitlement`]; ADR 0027 point 1), and answers that gate's

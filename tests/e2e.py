@@ -57,13 +57,13 @@ link_cmd = [str(devagotchi), "link"]
 git = shutil.which("git")
 if not git:
     sys.exit("git not found on PATH")
-# The hub keeps accounts and boards in Postgres (docs/adr/0001); every hub this run starts
+# The hub keeps accounts and boards in Postgres (ADR 0001); every hub this run starts
 # reads the database from this variable. A password may travel in it: it is the secret store.
 storage = os.environ.get("DEVAGOTCHI_HUB_STORAGE_URL", "")
 if not args.no_hub and not storage.startswith(("postgres://", "postgresql://")):
     sys.exit("set DEVAGOTCHI_HUB_STORAGE_URL to an empty Postgres database the hubs may fill "
              "(for example postgres://postgres@127.0.0.1:55432/e2e); the hub does not serve from SQLite")
-# A project's standalone board (`devagotchi board init`) is in Postgres too (docs/adr/0005): the
+# A project's standalone board (`devagotchi board init`) is in Postgres too (ADR 0005): the
 # same database, under the local tenant, which is none of the hubs' tenants.
 if storage:
     os.environ.setdefault("DEVAGOTCHI_BOARD_STORAGE_URL", storage)
@@ -297,7 +297,7 @@ try:
     link_ok = all(steps)
     print(f"--- link steps: {['ok' if s else 'FAIL' for s in steps]}", flush=True)
 
-    # A machine updates to its hub's build when asked (docs/spec-machine-update.md, U5).
+    # A machine updates to its hub's build when asked (.ai/machines/archive/spec-machine-update.md, U5).
     if args.update_builds and os.name != "nt":
         build_a, build_b = (str(d.resolve()) for d in args.update_builds)
         update_ok = run_probe([str(HERE / "machine_update_probe.py"), "--installer", "none", "--a", build_a,

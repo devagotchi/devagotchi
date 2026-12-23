@@ -1,4 +1,4 @@
-//! The Excel verbs, each with the canonical three (`.ai/patterns/documents.md`): a round trip, a
+//! The Excel verbs, each with the canonical three (`.ai/machines/patterns/documents.md`): a round trip, a
 //! bound one past its `MAX_*`, and damage that refuses `document_damaged` rather than
 //! panicking; and a test for each of the Go bridge's five Excel bugs (a range's sheet ignored,
 //! sheets in random order, a sheet's name parsed as a cell, `<dimension>` left stale, no

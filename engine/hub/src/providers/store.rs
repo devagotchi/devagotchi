@@ -1,5 +1,5 @@
 //! Providers' Postgres: `providers_accounts` (migration 0063), read and written inside the
-//! caller's transaction (`.ai/patterns/persistence.md`) through SeaQuery (platform-foundations
+//! caller's transaction (`.ai/engine/patterns/persistence.md`) through SeaQuery (platform-foundations
 //! D7). No decisions here. The JSON columns cross as text: the store's driver binds no JSON, so
 //! they are cast to `jsonb` going in and to `text` coming out.
 

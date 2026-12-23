@@ -176,7 +176,7 @@ impl Connections {
     }
 
     /// The secret fields of an add request whose value is kept already: an empty answer keeps
-    /// it (`.ai/patterns/identity-and-config.md` rule 5).
+    /// it (`.ai/identity/patterns/identity-and-config.md` rule 5).
     pub async fn kept_for(
         &self,
         tenant: &str,

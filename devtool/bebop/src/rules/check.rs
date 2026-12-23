@@ -47,6 +47,8 @@ struct Listings {
 #[serde(deny_unknown_fields)]
 struct Prefixes {
     prefixes: BTreeMap<String, Vec<String>>,
+    #[serde(default)]
+    page: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -174,8 +176,8 @@ pub(super) fn parse_check(mut table: toml::Table) -> Result<Check, String> {
             Check::ListedIn { listings }
         }
         "table_prefix" => {
-            let Prefixes { prefixes } = params(table, &engine)?;
-            Check::TablePrefix { prefixes }
+            let Prefixes { prefixes, page } = params(table, &engine)?;
+            Check::TablePrefix { prefixes, page }
         }
         "front_matter" => {
             let TaxonomyFile { taxonomy } = params(table, &engine)?;
@@ -262,7 +264,7 @@ pub(super) fn check_params(check: &Check) -> Vec<String> {
                 }
             }
         }
-        Check::TablePrefix { prefixes } => {
+        Check::TablePrefix { prefixes, .. } => {
             if prefixes.is_empty() {
                 problems.push("check.prefixes: empty".to_owned());
             }

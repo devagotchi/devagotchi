@@ -1,4 +1,4 @@
-//! Machines' wire types for the UI (`.ai/patterns/api.md`): what the add-a-machine screen
+//! Machines' wire types for the UI (`.ai/engine/patterns/api.md`): what the add-a-machine screen
 //! (`ui/src/routes/(app)/machines/add/`) sends and reads. Adding is `machine_add`'s own input and
 //! answer (`mcp::schema`), so the screen and an AI get the same lines; whether the machine is
 //! ready is [`MachineReady`], from `machines::readiness`.

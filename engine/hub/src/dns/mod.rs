@@ -30,7 +30,7 @@
 //!   what an installer runs before the owner claims the hub.
 //! - `zone`: the seam to a DNS provider's API (platform-foundations D2), the kind's one trait
 //!   with an adapter for every DNS entry in the catalog, given the provider's catalog entry and
-//!   its credentials alone (`.ai/patterns/integration.md`).
+//!   its credentials alone (`.ai/ops/patterns/integration.md`).
 //! - `act`: an act on a zone whoever's names they are (find, judge, apply), each step said as
 //!   it happens and each change in the caller's ledger.
 //!

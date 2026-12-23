@@ -3,7 +3,7 @@
 // newer version ready, held, pinned, after a rollback, with acts asked and not yet done, with an
 // updater that stopped or never ran, as staff see it, and a hub whose updates are managed elsewhere.
 // The hub's side (U2) is built alongside; these follow the handshake in
-// `.ai/areas/deploy/operator-controlled-updates.md`.
+// `.ai/deployment/plans/operator-controlled-updates.md`.
 
 import type { BackupRecord, ChangeNote, Deployed, UpdateEvent, UpdatesAnswer } from "../../../../../api/generated/updates.ts";
 

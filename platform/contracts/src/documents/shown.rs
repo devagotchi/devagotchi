@@ -1,4 +1,4 @@
-//! `read_file` on a document (`.ai/patterns/documents.md` D1, the documents plan's DOC7): a
+//! `read_file` on a document (`.ai/machines/patterns/documents.md` D1, the documents plan's DOC7): a
 //! `.pdf`, `.xlsx` or `.docx` is read with its format's reader in the render child and shown in
 //! the cheapest representation that keeps what the model needs. A PDF page is its text when
 //! its text layer is usable, else a page image sized to [`MAX_VISUAL_TOKENS`]; a workbook is its

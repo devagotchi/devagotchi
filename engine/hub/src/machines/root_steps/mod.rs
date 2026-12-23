@@ -1,5 +1,5 @@
 //! Root steps (Desktop Commander parity C6; ruling 23c and decision 2; plan
-//! `.ai/archive/runtime/root-steps.md`): an AI asks `run` for a command `as_root`; the person sees the
+//! `.ai/machines/archive/root-steps.md`): an AI asks `run` for a command `as_root`; the person sees the
 //! exact command on their phone and approves it with a passkey; the hub signs the step, and the
 //! machine's root helper (`runtime/root-helper`) runs it once as root, believing only that
 //! signature. The broker and the link only carry it.

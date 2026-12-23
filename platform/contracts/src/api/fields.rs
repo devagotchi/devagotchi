@@ -1,4 +1,4 @@
-//! Who fills each field of an action's input (`.ai/areas/hub-agenticff/agenticff-factory-flow.md`
+//! Who fills each field of an action's input (`.ai/agenticff/plans/agenticff-factory-flow.md`
 //! §3.1). The class is a JSON Schema annotation on the field, so the UI's generated client and
 //! the MCP tool's schema read the same one:
 //!

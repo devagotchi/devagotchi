@@ -1,6 +1,6 @@
 //! `telemetry` in the hub's config: whether this hub sends its daily telemetry report to the
 //! project, where to, and whether this hub receives other hubs' reports (`src/ops/telemetry/`,
-//! `.ai/archive/hub-feedback/telemetry-and-feedback.md`).
+//! `.ai/ops/archive/telemetry-and-feedback.md`).
 //!
 //! ```jsonc
 //! "telemetry": {

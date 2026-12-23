@@ -1,4 +1,4 @@
-//! The Plans tab's typed endpoints (`.ai/patterns/api.md`): [`TENANCY_PLANS_GET`] for the hub's
+//! The Plans tab's typed endpoints (`.ai/engine/patterns/api.md`): [`TENANCY_PLANS_GET`] for the hub's
 //! staff, [`TENANCY_PLANS_SET`] for its operators. A save is checked as the site's plans are,
 //! kept in Postgres and in force at once.
 

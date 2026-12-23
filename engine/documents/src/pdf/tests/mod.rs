@@ -1,4 +1,4 @@
-//! The PDF verbs, each with the canonical three (`.ai/patterns/documents.md`): a round trip, a
+//! The PDF verbs, each with the canonical three (`.ai/machines/patterns/documents.md`): a round trip, a
 //! bound one past its `MAX_*`, and damage that refuses `document_damaged` rather than
 //! panicking. Every PDF here is made by the tests themselves, with this crate's writer (Typst)
 //! or by hand with lopdf (`engine/documents/fixtures/README.md` lists them), and the fonts are

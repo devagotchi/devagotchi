@@ -8,7 +8,10 @@ use std::fs;
 use crate::scaffold::*;
 
 const LIB: &str = "//! The hub.\n\npub mod api;\nmod catalog;\n#[cfg(test)]\nmod test_keys;\nmod web;\n\nfn main() {}\n";
-const PREFIXES: &str = "id = \"naming.table-prefix\"\n\n[check]\nengine = \"table_prefix\"\n\n[check.prefixes]\ncatalog = [\"catalog_\"]\nidentity = [\"auth_\", \"oauth_\"]\n\n[guidance]\nfix = \"x\"\n";
+const PREFIXES: &str = "id = \"naming.table-prefix\"\n\n[check]\nengine = \"table_prefix\"\npage = \".ai/engine/patterns/layout.md\"\n\n[check.prefixes]\ncatalog = [\"catalog_\"]\nidentity = [\"auth_\", \"oauth_\"]\n\n[guidance]\nfix = \"x\"\n";
+/// The template and the layout page, where the taxonomy and the prefix rule above put them.
+const TEMPLATE: &str = ".ai/engine/contracts/domain-template";
+const LAYOUT: &str = ".ai/engine/patterns/layout.md";
 const RULE: &str = "8. **Tables carry their domain.** catalog `catalog_`; input\n   `input_`. Postgres only: no SQLite twin (ADR 0001).\n";
 
 fn repo() -> tempfile::TempDir {
@@ -24,6 +27,7 @@ fn repo() -> tempfile::TempDir {
             &format!("//! __Domain__ ({file}): `__domain__`, tables `__prefix__*`.\n"),
         );
     }
+    put(TAXONOMY, super::TAXONOMY_TEXT);
     put(&format!("{DOMAINS}/lib.rs"), LIB);
     put(PREFIX_RULE, PREFIXES);
     put(LAYOUT, RULE);

@@ -1,6 +1,6 @@
 //! What a hosted edition adds, and what this core does when nothing is added.
 //!
-//! The cloud edition ([the plan](../../../.ai/areas/product/cloud-edition.md), C2) starts this
+//! The cloud edition ([the plan](../../../.ai/commercial/plans/cloud-edition.md), C2) starts this
 //! hub and replaces these pieces. Each default is today's behaviour, so `devagotchi hub
 //! serve` changes nothing. Nothing here names a billing provider, a plan catalogue, or a
 //! hosted deployment.

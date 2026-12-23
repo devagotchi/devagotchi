@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First connect in a real browser (docs/spec-first-connect.md, acceptance 1).
+"""First connect in a real browser (.ai/machines/archive/spec-first-connect.md, acceptance 1).
 
 Starts `devagotchi hub serve` as a hosted hub (`tenancy.mode multi`, no `anonymous_connect`)
 on PostgreSQL at http://localhost, handing out a build made from this binary (`downloads`). Then,

@@ -24,7 +24,7 @@ Checks for a change here, in order:
 1. `cargo fmt --all`
 2. The domain's tests: `cargo test -p devagotchi-hub --lib -- <domain>` with
    `DEVAGOTCHI_TEST_POSTGRES_URL` set to a throwaway Postgres and
-   `DEVAGOTCHI_TEST_REQUIRE_POSTGRES=1` ([tests and CI](../../.ai/engine/patterns/tests-and-ci.md)).
+   `DEVAGOTCHI_TEST_REQUIRE_POSTGRES=1` ([tests and CI](../../.ai/testing/patterns/tests-and-ci.md)).
 3. `cargo run -p devagotchi-bebop -- map`, then `-- check`.
 4. Before a push that touches the hub: the whole suite (`cargo test -p devagotchi-hub --lib`), run
    alone; a timing test that fails under load is rerun alone before anything is concluded.

@@ -120,7 +120,7 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="device-login-"))
     port = free_port()
     url = f"http://localhost:{port}"
-    # The hub keeps accounts in Postgres (docs/adr/0001); the environment names an empty
+    # The hub keeps accounts in Postgres (ADR 0001); the environment names an empty
     # database for it, and the config carries it since the hub's environment is stripped of
     # every DEVAGOTCHI_ variable below (the command line under test must find nothing of
     # this machine's own Devagotchi).

@@ -1,4 +1,4 @@
-//! The connected apps' typed endpoints (`.ai/patterns/api.md`), listed in identity's
+//! The connected apps' typed endpoints (`.ai/engine/patterns/api.md`), listed in identity's
 //! `ENDPOINTS` and mounted by identity's `routes()`:
 //!
 //! - [`IDENTITY_APPS_LIST`]: the AI apps connected to the signed-in person's account.

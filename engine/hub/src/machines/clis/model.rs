@@ -1,5 +1,5 @@
 //! The AI command lines the hub installs, and each vendor's own installer (sources in
-//! `.ai/areas/ui/launch-ui-research.md`): Claude Code from claude.ai's installer on its stable
+//! `.ai/ui/research/2026-12-12-launch-ui.md`): Claude Code from claude.ai's installer on its stable
 //! channel, Codex from OpenAI's installer.
 
 use schemars::JsonSchema;

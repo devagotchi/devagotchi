@@ -1,7 +1,7 @@
 //! Tenancy: many people's spaces on one hub, run for others as a hosted service: who is let
 //! in and on which plan, organisations with their members, teams, project roles and invites,
 //! the machines a tenant holds, and what the operator reads about each tenant
-//! (structure-cleanup S4, `.ai/patterns/layout.md`). Free-edition R4 makes this its own
+//! (structure-cleanup S4, `.ai/engine/patterns/layout.md`). Free-edition R4 makes this its own
 //! crate outside the default build; a one-owner hub (`tenancy.mode single`) uses none of it.
 //! The tenant itself and its row-level security scope stay with the accounts
 //! (`crate::accounts::tenants`), since every hub has its home tenant.

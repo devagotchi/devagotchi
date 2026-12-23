@@ -311,7 +311,7 @@ fi
 
 # ------------------------------------------------------------------ apply an update
 # com.devagotchi.update runs the installed copy of this installer here when the link asked for
-# an update (docs/spec-machine-update.md, U3): it writes update-request.json in its state,
+# an update (.ai/machines/archive/spec-machine-update.md, U3): it writes update-request.json in its state,
 # beside the installer and archive it downloaded and checked against the hub's list. The
 # installer that runs is this installed one, never the downloaded one. If the new build does
 # not come up, the version that was current is installed again. The log says how it ended
@@ -589,7 +589,7 @@ fi
 # ------------------------------------------------------------------ self-update
 # The link asks for an update with a file in its state; com.devagotchi.update sees it
 # (WatchPaths) and applies it with the installed copy of this installer (--apply-update above).
-# docs/spec-machine-update.md, U3.
+# .ai/machines/archive/spec-machine-update.md, U3.
 step "Self-update"
 UPDATE_PLIST=$(WATCH=$LINK_STATE/update-request.json plist $UPDATE false /bin/sh "$PREFIX/libexec/install-devagotchi.sh" --apply-update --prefix "$PREFIX")
 if put_agent $UPDATE "$UPDATE_PLIST"; then UPDATE_AGENT=1; else UPDATE_AGENT=0; fi
