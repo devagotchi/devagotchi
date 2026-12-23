@@ -114,8 +114,11 @@ updated: 2026-12-22
   - The application-before-cloud note credits the operator with `hub.shippin.app` and a `.cloud`
     domain on 2026-12-06. The product-vision note says `hub.shippin.app` was an agent's proposal
     and was called out on 2026-12-10. His own words for that day are not in the transcripts.
-  - The product-vision note reads "mission control" as "not a separate repo". His words say
-    separate repo, as ADR 0007 has it.
+  - "Mission control" (enterprise): on 2026-12-05 he first said "a separate repo", then, the same
+    day, answering what that meant: "can just be enterprise as a clear boundary that seems to be
+    the common practice and it will stay with devagotchi". The later words hold, as the
+    product-vision note has it: an enterprise boundary inside the core repository. The separate
+    commercial repository of ADR 0007 is the hosted edition, not mission control.
   - The claim-link note says 24 hours. On 2026-12-22 he said one hour (POA&M 87).
 
 ## Every statement found
@@ -144,7 +147,7 @@ was working), or `repo: <file>`.
 | R7 | 2026-11-29 | "AgentHub does not have to be its own repo but it does need to be its own boundary/crate"; renamed AgenticFF the same day | transcript 2026-11-29; memory: devagotchi-agenthub-submodule | captured; operator-rules 5 still says "its own repo" (playback D10) | program.md §1; commercial-launch 10.4; the `agenticff/` submodule |
 | R8 | 2026-12-19 | "agenthub and agenticFF where the same thing" | transcript 2026-12-19 | captured | docs/product.md intent 7; commercial-launch 10.4 |
 | R9 | 2026-11-17 to 2026-12-19 | "the agenthub is limited" (11-17); "a basic version not the full" (11-18); "solo/founder release will just have a basic version of the pipeline driven agenticFactoryFlow" (12-05); "full capabilities from desktop commander and agent-hub" (12-09); "a more limited version" (12-19) | transcripts | added here; what stays out is for the operator | editions.md "AgenticFF in the self-hosted release" |
-| R10 | 2026-12-05 | "get the missioncontrol planned out properly with clear understanding that we have it as a separate repo" | transcript 2026-12-05; memory: devagotchi-product-vision reads it otherwise | captured | ADR 0007 (two repositories); the name "mission control" is recorded here only |
+| R10 | 2026-12-05 | "get the missioncontrol planned out properly with clear understanding that we have it as a separate repo" | transcript 2026-12-05 | contradicted by a later statement the same day ("can just be enterprise as a clear boundary ... it will stay with devagotchi") | the enterprise boundary inside the core repository (memory: devagotchi-product-vision); ADR 0007's second repository is the hosted edition |
 | R11 | 2026-12-09 | "we have three relesases right? Solo/founder ... the official commercial release, and then ... the internal build" | transcript 2026-12-09 | captured | roadmap.md "The three builds" |
 | R12 | 2026-12-19 | "the solo founder is important but the commercially available hosted version is the priority" | repo: docs/product.md | captured | docs/product.md intent 1; the POA&M's head |
 | R13 | 2026-12-19 | "the solo/founder and then the commercially hosted enterprise version ... allow those solo founder enthusiast to contact an expert or manage their own instance" | transcript 2026-12-19 | captured | editions.md; POA&M 59 |
