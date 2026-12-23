@@ -66,6 +66,8 @@ pub(super) const TABLE: &[Row] = &[
     row("ops_insights_get", Staff(InsightsRead)),
     // What the self-managed installs report, added up: the service's own figures (POA&M 62).
     row("ops_installs_get", Staff(ServiceRead)),
+    // A new random install id for the daily report: who runs the hub's settings.
+    row("ops_telemetry_install_reset", Staff(SettingsManage)),
     row("ops_dev_stats_get", Account),
     row("ops_dev_stats_set", Account),
     row("ops_diagnostics_export", Account),

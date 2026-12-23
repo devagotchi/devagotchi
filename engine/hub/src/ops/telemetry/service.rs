@@ -168,7 +168,9 @@ pub async fn make(
 // Where every record this hub emits comes from (`devagotchi_contracts::Origin`): its install
 // id, read once at start ([`know_origin`]), its edition, its build and the build's channel.
 
-static ORIGIN: std::sync::OnceLock<devagotchi_contracts::Origin> = std::sync::OnceLock::new();
+/// Read once at start ([`know_origin`]); a reset ([`reset_install`]) changes its id.
+static ORIGIN: std::sync::RwLock<Option<devagotchi_contracts::Origin>> =
+    std::sync::RwLock::new(None);
 
 /// The edition `config` runs as.
 pub fn edition(config: &HubConfig) -> devagotchi_contracts::Edition {
@@ -183,7 +185,10 @@ pub fn edition(config: &HubConfig) -> devagotchi_contracts::Edition {
 /// the hub emits from now on. Once per process; the first answer stands.
 pub async fn know_origin(config: &HubConfig, store: &Store, now: u64) -> BridgeResult<()> {
     let hub = store::install_id(store, now).await?;
-    let _ = ORIGIN.set(devagotchi_contracts::Origin {
+    let mut known = ORIGIN
+        .write()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    known.get_or_insert(devagotchi_contracts::Origin {
         hub: Some(hub),
         edition: Some(edition(config)),
         build: crate::ops::diagnostics::BUILD.into(),
@@ -192,12 +197,43 @@ pub async fn know_origin(config: &HubConfig, store: &Store, now: u64) -> BridgeR
     Ok(())
 }
 
+/// The owner's reset (`/admin/telemetry`, `ops_telemetry_install_reset`): a new random install
+/// id for every record made from now on, the reset on the hub's audit chain by `subject`. The
+/// reports already made, sent or waiting, keep the id they carry. Returns the new id.
+pub async fn reset_install(
+    audit: &Audit,
+    subject: &str,
+    via: &str,
+    now: u64,
+) -> BridgeResult<String> {
+    let id = store::reset_install(audit.store(), now).await?;
+    if let Some(known) = ORIGIN
+        .write()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .as_mut()
+    {
+        known.hub = Some(id.clone());
+    }
+    audit
+        .record(&crate::ops::audit::AuditEntry {
+            subject,
+            via,
+            tool: "telemetry.install_reset",
+            broker: "",
+            operation_id: "",
+            outcome: "ok",
+        })
+        .await?;
+    Ok(id)
+}
+
 /// Where this hub's records come from: its install id and edition once [`know_origin`] has
 /// read them (absent before, as in a test that never starts a hub), its build and channel.
 pub fn origin() -> devagotchi_contracts::Origin {
     ORIGIN
-        .get()
-        .cloned()
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .clone()
         .unwrap_or_else(|| devagotchi_contracts::Origin {
             hub: None,
             edition: None,

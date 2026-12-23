@@ -39,6 +39,18 @@ pub const OTHER: &str = "other";
 /// single one out.
 pub const AGES: [&str; 6] = ["0-1", "2-7", "8-30", "31-90", "91-365", "366+"];
 
+/// What the install's id is and is not tied to, in the words every surface uses (`/admin/telemetry`,
+/// `docs/telemetry.md`).
+pub const INSTALL_ID_SAYS: &str = "This hub's install id is random, made when it first started; it is tied to no name, address, hardware or account, and every report carries it so installs can be counted. Make a new one at any time: the reports already made keep the one they carry.";
+
+/// `ops_telemetry_install_reset`'s answer: the install's new id.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InstallId {
+    /// 32 hex, random.
+    pub id: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Report {
     /// What every record carries: `schema` ([`SCHEMA`]), `id` (random, for this report alone),

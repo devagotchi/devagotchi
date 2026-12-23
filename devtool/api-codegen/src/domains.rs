@@ -72,7 +72,8 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<ops::InsightsAnswer>()
                 // Installs' types live with the reports they add up (`ops::telemetry::installs`).
                 .register::<devagotchi_hub::api::models::installs::InstallsQuery>()
-                .register::<devagotchi_hub::api::models::installs::InstallsAnswer>())
+                .register::<devagotchi_hub::api::models::installs::InstallsAnswer>()
+                .register::<devagotchi_hub::api::models::telemetry::InstallId>())
         }
         "machines" => {
             use devagotchi_hub::api::models::machines;

@@ -55,7 +55,7 @@ pub fn why(product: &str) -> String {
     WHY.replace("{product}", product)
 }
 
-const WHY: &str = "Once a day this hub sends {product} a small report: counts of the tools called and how they ended, the AI apps and plugin versions that called them, how many machines and boards it has, the build and its channel, and the operating systems and processors of the hub and its machines. Never a command, path, file content, name, email or address. Each report carries this install's random id, made when it first started and tied to nothing else, so installs can be counted; never who runs it. It is how the free edition is paid for: it shows us what to fix first, and the more hubs send, the better the free limits and features we can offer.";
+const WHY: &str = "Once a day this hub sends {product} a small report: counts of the tools called and how they ended, the AI apps and plugin versions that called them, how many machines and boards it has, the build and its channel, and the operating systems and processors of the hub and its machines. Never a command, path, file content, name, email or address. Each report carries this install's random id, made when it first started and tied to nothing else, so installs can be counted; never who runs it. Its owner can replace that id with a new one at any time on /admin/telemetry. It is how the free edition is paid for: it shows us what to fix first, and the more hubs send, the better the free limits and features we can offer.";
 /// How a deploy turns it off, in the words every surface uses.
 pub const HOW_OFF: &str = "A deploy turns it off with DEVAGOTCHI_TELEMETRY=off (or \"telemetry\": {\"enabled\": false} in the hub's config file); docs/telemetry.md says how.";
 

@@ -30,7 +30,7 @@ The owner holds every permission without a role. A staff member holds roles besi
 
 ## Who may call each endpoint
 
-96 endpoints: 4 answer anyone, 49 any signed-in account on its own things, 42 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused).
+97 endpoints: 4 answer anyone, 49 any signed-in account on its own things, 43 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused).
 
 | Endpoint | Method and path | Needs | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -54,6 +54,7 @@ The owner holds every permission without a role. A staff member holds roles besi
 | `ops_call_get` | `GET /api/v1/ops/calls/{seq}` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_insights_get` | `GET /api/v1/ops/insights` | `insights:read` | no | no | yes | yes | no | yes | yes | yes |
 | `ops_installs_get` | `GET /api/v1/ops/installs` | `service:read` | no | no | yes | yes | yes | yes | yes | yes |
+| `ops_telemetry_install_reset` | `POST /api/v1/ops/telemetry/install/reset` | `settings:manage` | no | no | yes | no | no | yes | no | yes |
 | `ops_dev_stats_get` | `GET /api/v1/ops/dev-stats` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_dev_stats_set` | `POST /api/v1/ops/dev-stats` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `ops_diagnostics_export` | `POST /api/v1/ops/diagnostics` | an account | no | yes | yes | yes | yes | yes | yes | yes |

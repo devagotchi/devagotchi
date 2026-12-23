@@ -11,6 +11,7 @@ use serde_json::json;
 use super::model::{Made, Making, this_host};
 use crate::ops::audit::AuditEntry;
 
+mod install_id;
 mod installs;
 mod pass;
 mod receive;

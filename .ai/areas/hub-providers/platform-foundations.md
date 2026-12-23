@@ -190,6 +190,11 @@ tests; nothing a person sees is pushed before the operator has looked at it in t
   (keys version 1 gained) and on the daily report, now version 2 with the install's random id,
   channel, boards and errors by code; the receiving hub keeps each report's install and Cloud
   Admin › Installation › Installs reads them (`ops_installs_get`, `service:read`; POA&M 62).
+  The operator agreed to that pseudonymous id on 2026-12-22 ("anonymous the user itself but
+  collect their stats and metadata") with its protections: `/admin/telemetry` shows it in full
+  with what it is and is not tied to, and its owner replaces it there behind the page's own
+  confirm step or with `ops_telemetry_install_reset` (`settings:manage`, on the audit chain);
+  reports already made keep theirs. The 24-hour hold and the off switch are as they were.
   Not yet: F2's levels as flags, T2 (link, broker and machine spans), the connections gateway's
   and sign-ins' outside calls, `devagotchi.ui.interaction`, the ClickHouse export's envelope
   (AgenticFF's repository), burn-rate alerts. Not run against a real collector or Grafana.

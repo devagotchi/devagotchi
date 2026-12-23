@@ -4,6 +4,9 @@
 //! row: it is held in this process's memory for at most an hour, only to limit how many
 //! reports one address may send ([`PER_ADDRESS_PER_HOUR`]). Any other hub answers 404, as for
 //! an unknown path.
+//!
+//! [`OPS_TELEMETRY_INSTALL_RESET`]: the owner's reset of this install's random id, for staff
+//! holding `settings:manage`, on the hub's audit chain.
 
 use std::collections::HashMap;
 use std::net::IpAddr;
@@ -17,8 +20,50 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
+use devagotchi_contracts::{Ai, Endpoint, HttpMethod};
+
 use super::{DAY, model::Report, store};
 use crate::AppState;
+
+/// `ops_telemetry_install_reset`: a new random install id for every report made from now on.
+pub const OPS_TELEMETRY_INSTALL_RESET: Endpoint = Endpoint {
+    name: "ops_telemetry_install_reset",
+    method: HttpMethod::Post,
+    path: "/api/v1/ops/telemetry/install/reset",
+    input: None,
+    output: "InstallId",
+    refusals: &[
+        "not_found",
+        "not_from_this_hub",
+        "not_permitted",
+        "issuer_unavailable",
+    ],
+    ai: Ai::PersonOnly("the install's id is its owner's to replace, on the telemetry page"),
+};
+
+pub async fn ops_telemetry_install_reset(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Response {
+    let subject = match crate::authz::http::allowed(
+        &state,
+        &headers,
+        crate::authz::model::Permission::SettingsManage,
+    )
+    .await
+    {
+        Ok(subject) => subject,
+        Err(refusal) => return refusal,
+    };
+    let now = crate::machines::now_secs();
+    match super::service::reset_install(&state.hub.audit, &subject.id, "api", now).await {
+        Ok(id) => crate::ops::http::answer(super::model::InstallId { id }),
+        Err(error) => {
+            tracing::error!(target: "hub", code = %error.code, "telemetry: the install id was not replaced: {}", error.message);
+            crate::web::routes::unavailable()
+        }
+    }
+}
 
 /// The largest report taken.
 pub const MOST_BYTES: usize = 64 * 1024;

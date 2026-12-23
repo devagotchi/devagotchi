@@ -1,13 +1,15 @@
 //! `/admin/telemetry`, for the hub's owner: whether telemetry is on and why, how a deploy turns
-//! it off, the report as it stands now (exactly what would be sent, but for its random id), and
-//! every report made, each with what was sent and what sending did. On a hub that receives, the
-//! totals of the reports received. Server-rendered, no script.
+//! it off, this install's id in full with what it is and is not tied to, and the way to replace
+//! it (`POST /admin/telemetry/install/reset`, behind a confirm step of the page's own), the
+//! report as it stands now (exactly what would be sent, but for its random id), and every report
+//! made, each with what was sent and what sending did. On a hub that receives, the totals of the
+//! reports received. Server-rendered, no script.
 
 use std::collections::BTreeMap;
 
 use axum::{
     Router,
-    extract::State,
+    extract::{Query, State},
     http::{HeaderMap, StatusCode},
     response::Response,
     routing::{get, post},
@@ -26,6 +28,7 @@ use crate::{
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route("/admin/telemetry", get(page))
+        .route("/admin/telemetry/install/reset", post(reset))
         .route("/api/v1/telemetry/reports", post(http::take))
 }
 
@@ -147,7 +150,61 @@ fn received(totals: &http::Totals) -> String {
     )
 }
 
-async fn page(State(state): State<AppState>, headers: HeaderMap) -> Response {
+/// `?reset=1` after the install's id was replaced.
+#[derive(serde::Deserialize)]
+pub(crate) struct Shown {
+    reset: Option<String>,
+}
+
+/// This install's id, what it is, and its reset behind a confirm step: the `<details>` opens the
+/// step, its button does it. No browser dialog.
+fn install_card(id: &str, reset: bool) -> String {
+    let done = if reset {
+        "<p class=\"note\" id=\"install-reset\">A new install id was made. Reports made from now on carry it; the ones already made keep theirs.</p>"
+    } else {
+        ""
+    };
+    format!(
+        "<section class=\"card\" id=\"install\"><h2>This install's id</h2><p><code id=\"install-id\">{id}</code></p>\
+<p class=\"meta\" id=\"install-says\">{says}</p>{done}\
+<details id=\"install-reset-step\"><summary>Make a new install id</summary>\
+<p>The next report, and every signal from now on, carries a new random id; the project then counts this hub as a new install. Reports already made, sent or waiting, keep this one.</p>\
+<form method=\"post\" action=\"/admin/telemetry/install/reset\"><p class=\"actions\"><button type=\"submit\">Yes, make a new id</button></p></form></details></section>",
+        id = escape(id),
+        says = escape(model::INSTALL_ID_SAYS),
+    )
+}
+
+/// `POST /admin/telemetry/install/reset`: the confirm step's button. The owner's, from this
+/// hub's own page only; back to the page, which says it was done.
+async fn reset(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    let person = match owner(&state, &headers).await {
+        Ok(person) => person,
+        Err(response) => return response,
+    };
+    if !crate::agenticff::web::approvals::same_origin(&headers, &state.hub.config) {
+        return pages::message(
+            StatusCode::FORBIDDEN,
+            "Not changed",
+            "Change this from the hub's own telemetry page.",
+            Some(("/admin/telemetry", "Telemetry")),
+        );
+    }
+    let now = crate::machines::now_secs();
+    match super::service::reset_install(&state.hub.audit, &person.id, "web", now).await {
+        Ok(_) => crate::web::routes::see_other("/admin/telemetry?reset=1#install", &[]),
+        Err(error) => {
+            tracing::error!(target: "hub", code = %error.code, "telemetry: the install id was not replaced: {}", error.message);
+            unavailable()
+        }
+    }
+}
+
+async fn page(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(shown): Query<Shown>,
+) -> Response {
     if let Err(response) = owner(&state, &headers).await {
         return response;
     }
@@ -156,6 +213,7 @@ async fn page(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let status = super::status(config);
     let read = async {
         let started = store::started_at(state.hub.audit.store(), now).await?;
+        let install = store::install_id(state.hub.audit.store(), now).await?;
         let reports = store::reports(state.hub.audit.store()).await?;
         let preview = so_far(&state, now).await?;
         let totals = if config.telemetry.receive {
@@ -166,10 +224,10 @@ async fn page(State(state): State<AppState>, headers: HeaderMap) -> Response {
         } else {
             None
         };
-        devagotchi_contracts::BridgeResult::Ok((started, reports, preview, totals))
+        devagotchi_contracts::BridgeResult::Ok((started, install, reports, preview, totals))
     }
     .await;
-    let (started, reports, preview, totals) = match read {
+    let (started, install, reports, preview, totals) = match read {
         Ok(read) => read,
         Err(error) => {
             tracing::error!(target: "hub", "telemetry page: {}", error.message);
@@ -187,13 +245,14 @@ async fn page(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let preview = serde_json::to_string_pretty(&preview).unwrap_or_default();
     let body = format!(
         "<h1>Telemetry</h1><p id=\"status\">Telemetry is <strong>{status}</strong>. Reports go to <code>{endpoint}</code>.</p>\
-<p class=\"note help\" id=\"why\">{why}</p><p class=\"meta\" id=\"how-off\">{how_off}</p>{when}\
+<p class=\"note help\" id=\"why\">{why}</p><p class=\"meta\" id=\"how-off\">{how_off}</p>{when}{install}\
 <section class=\"card\" id=\"now\"><h2>Today's report so far</h2><p class=\"meta\">Exactly what would be sent for today if the day ended now, but for its id, which is made at random when the report is made.</p><pre>{preview}</pre></section>\
 <section class=\"card\" id=\"made\"><h2>Every report</h2>{reports}</section>{received}",
         status = escape(&status.words()),
         endpoint = escape(&super::endpoint(config).unwrap_or_else(|| "nowhere".into())),
         why = escape(&super::why(config.site().name())),
         how_off = escape(HOW_OFF),
+        install = install_card(&install, shown.reset.is_some()),
         preview = escape(&preview),
         reports = reports_table(&reports),
         received = totals.as_ref().map(received).unwrap_or_default(),

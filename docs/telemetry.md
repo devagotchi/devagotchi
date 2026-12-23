@@ -1,4 +1,4 @@
-Once a day this hub sends Devagotchi a small report: counts of the tools called and how they ended, the AI apps and plugin versions that called them, how many machines and boards it has, the build and its channel, and the operating systems and processors of the hub and its machines. Never a command, path, file content, name, email or address. Each report carries this install's random id, made when it first started and tied to nothing else, so installs can be counted; never who runs it. It is how the free edition is paid for: it shows us what to fix first, and the more hubs send, the better the free limits and features we can offer.
+Once a day this hub sends Devagotchi a small report: counts of the tools called and how they ended, the AI apps and plugin versions that called them, how many machines and boards it has, the build and its channel, and the operating systems and processors of the hub and its machines. Never a command, path, file content, name, email or address. Each report carries this install's random id, made when it first started and tied to nothing else, so installs can be counted; never who runs it. Its owner can replace that id with a new one at any time on /admin/telemetry. It is how the free edition is paid for: it shows us what to fix first, and the more hubs send, the better the free limits and features we can offer.
 
 A deploy turns it off with DEVAGOTCHI_TELEMETRY=off (or "telemetry": {"enabled": false} in the hub's config file); docs/telemetry.md says how.
 
@@ -34,7 +34,7 @@ emits carries ([measurement.md](../.ai/patterns/measurement.md), "The envelope")
 | `source` | `telemetry`. |
 | `kind` | `report.daily`. |
 | `at_ms` | When the report was made, in milliseconds since 1970 (UTC). |
-| `hub` | This install's id: 32 random hex characters, made when the hub first started and tied to nothing else (no name, address, hardware or account goes into it). The same on each of its reports, so installs can be counted and how long they run. |
+| `hub` | This install's id: 32 random hex characters, made when the hub first started and tied to nothing else (no name, address, hardware or account goes into it). The same on each of its reports, so installs can be counted and how long they run, until its owner replaces it on `/admin/telemetry`; reports already made keep the one they carry. |
 | `edition` | `self_hosted` or `hosted`. |
 | `build` | Its build (`main-9e38f47`, `0.2.0`). |
 | `channel` | Where the build comes from: `release`, `main`, `ci` or `dev`. |
@@ -76,6 +76,13 @@ system and processor, active in the last day, week and month, and each install b
 `/admin/telemetry`, for the hub's owner, shows:
 
 - whether telemetry is on, and if not why (turned off, a development build, CI);
+- this install's id in full: "This hub's install id is random, made when it first started; it is
+  tied to no name, address, hardware or account, and every report carries it so installs can be
+  counted. Make a new one at any time: the reports already made keep the one they carry." Its
+  *Make a new install id* step, confirmed on the page itself, replaces it with a new random one
+  for every report and signal made after (`ops_telemetry_install_reset` for the same, by whoever
+  holds `settings:manage`; each reset on the hub's audit chain). The project then counts the hub
+  as a new install;
 - today's report so far, exactly as it would be sent if the day ended now, but for its id;
 - every report made, each with what was sent, when, where, and what the receiver answered.
 

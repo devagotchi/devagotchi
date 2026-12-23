@@ -271,6 +271,24 @@ pub async fn install_id(store: &Store, now: u64) -> BridgeResult<String> {
     })
 }
 
+/// Replace this install's id with a new random one (its owner's choice, on `/admin/telemetry`):
+/// the reports already made keep the id they were made with. Returns the new id.
+pub async fn reset_install(store: &Store, now: u64) -> BridgeResult<String> {
+    transaction!(store, |connection| {
+        sqlx::query(
+            "INSERT INTO telemetry_install (one, made_at) VALUES (true, $1)
+             ON CONFLICT (one) DO UPDATE
+               SET id = replace(gen_random_uuid()::text, '-', ''), made_at = EXCLUDED.made_at",
+        )
+        .bind(secs(now))
+        .execute(&mut *connection)
+        .await?;
+        Ok(sqlx::query_scalar("SELECT id FROM telemetry_install")
+            .fetch_one(&mut *connection)
+            .await?)
+    })
+}
+
 /// How many boards the hub holds, every tenant's (`telemetry_boards()`, migration 0070).
 pub async fn boards(store: &Store) -> BridgeResult<u64> {
     transaction!(store, |connection| {

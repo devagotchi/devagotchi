@@ -101,7 +101,7 @@ record's contract, origin and meaning before it reads the rest.
 | `source` | The domain it comes from: `board`, `tenancy`, `audit`, `telemetry`, `ui` | a plain word |
 | `kind` | What happened, in the domain's words: `ticket.claimed`, `tool.read_file`, `report.daily` | at most 96 |
 | `at_ms` | When, in milliseconds since the Unix epoch | |
-| `hub` | The emitting hub's install id: 32 hex, random, made when it first starts (`telemetry_install`, migration 0070), tied to nothing else | never derived from a name, an address, hardware or an account |
+| `hub` | The emitting hub's install id: 32 hex, random, made when it first starts (`telemetry_install`, migration 0070), tied to nothing else; shown in full on `/admin/telemetry`, where its owner replaces it (`ops_telemetry_install_reset`, `settings:manage`, on the audit chain); records already made keep theirs | never derived from a name, an address, hardware or an account |
 | `edition` | `self_hosted` or `hosted` | |
 | `build` | The build (`main-9e38f47`, `0.2.0`, `dev`) | a build name |
 | `channel` | `release`, `main`, `ci` or `dev`, from the build | |

@@ -60,6 +60,8 @@ pub mod models {
     pub use crate::ops::model as ops;
     /// Installs' types, which ops' typed API serves (`ops::telemetry::installs`).
     pub use crate::ops::telemetry::installs::model as installs;
+    /// The daily report's types, the install's id among them (`ops::telemetry`).
+    pub use crate::ops::telemetry::model as telemetry;
     pub use crate::providers::model as providers;
     pub use crate::settings::model as settings;
     pub use crate::tenancy::operator::model as tenancy;

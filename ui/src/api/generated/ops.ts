@@ -180,6 +180,12 @@ export type InsightsShare = {
 	count: number,
 };
 
+/**  `ops_telemetry_install_reset`'s answer: the install's new id. */
+export type InstallId = {
+	/**  32 hex, random. */
+	id: string,
+};
+
 /**  One install as its reports in the range say it. */
 export type InstallRow = {
 	/**  The first 8 hex digits of its random id. */
@@ -409,4 +415,12 @@ export const opsInstallsGet: Endpoint<InstallsQuery, InstallsAnswer> = {
   path: "/api/v1/ops/installs",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "what the installs report is for the people who run the service, in Cloud Admin" },
+};
+/** `POST /api/v1/ops/telemetry/install/reset` */
+export const opsTelemetryInstallReset: Endpoint<void, InstallId> = {
+  name: "ops_telemetry_install_reset",
+  method: "POST",
+  path: "/api/v1/ops/telemetry/install/reset",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "the install's id is its owner's to replace, on the telemetry page" },
 };
