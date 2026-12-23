@@ -1,6 +1,6 @@
 {
   "schema": "devagotchi.setup/v1",
-  "about": "The steps an AI follows to set up a Devagotchi server with its operator (deploy/SETUP.md, which says the same in prose). Each input has a class: ask (the operator states it; never inferred), page (a secret the operator types on their own page or terminal; never in the conversation), derived (worked out and shown before use), exposed (may pass through the AI by design), shown-once (made by the server, shown to the operator once).",
+  "about": "The plan an AI follows to set up a Devagotchi server with its operator (deploy/SETUP.md says the same in prose; deploy/setup.schema.json is its shape). Each input has a class: ask (the operator states it; never inferred), page (typed by the operator on their own page or terminal; never in the conversation), derived (worked out and shown before use), exposed (may pass through the AI by design), shown-once (made by the server, shown to the operator once); secret marks one that never passes through the chat or the AI. Each step has a kind: ai (the AI runs it: run at where, inside upload, as root when it says so), operator (the operator does it, from its links; a secret is typed on paste_on), check (it verifies). A step whose when does not hold is skipped, and counts as done for the steps that depend on it.",
   "inputs": [
     {
       "id": "edition",
@@ -9,29 +9,53 @@
       "choices": [
         "commercial",
         "self-hosted"
-      ]
+      ],
+      "no_link": "Theirs to choose: which product this server runs."
     },
     {
       "id": "domain",
       "class": "ask",
       "prompt": "Which domain will the product launch on?",
-      "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+      "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+      "no_link": "Theirs to say: the domain they registered for the product. Never read from DNS, the repository or an example."
     },
     {
       "id": "server",
       "class": "ask",
-      "prompt": "What is the server's IP address or host name? (Debian or Ubuntu, x86_64, ports 80 and 443 open)"
+      "prompt": "What is the server's IP address or host name? (Ubuntu or Debian, x86_64, ports 22, 80 and 443 open)",
+      "links": [
+        {
+          "purpose": "read",
+          "label": "Making a fresh VM? Paste this file as its user data",
+          "ref": "file:deploy/cloud-init.yaml"
+        }
+      ]
     },
     {
       "id": "ssh_user",
       "class": "ask",
-      "prompt": "Which user do I sign in to it as over SSH?"
+      "prompt": "Which user do I sign in to it as over SSH?",
+      "links": [
+        {
+          "purpose": "read",
+          "label": "A VM made from the cloud-init file has the user it names (deploy unless changed)",
+          "ref": "file:deploy/cloud-init.yaml"
+        }
+      ]
     },
     {
       "id": "owner_email",
       "class": "ask",
       "prompt": "What is your email address? If the claim link expires before you use it, the hub’s claim page emails a fresh one there, and only there.",
-      "why": "ADR 0020, amended 2026-12-23: the install names its owner’s address, as Discourse’s DISCOURSE_DEVELOPER_EMAILS and GitLab’s GITLAB_ROOT_EMAIL do. The installer keeps it in .env (--owner-email); it pins identity.owner_email, which Cloud Admin › Settings › Service shows. Never shown on the claim page."
+      "why": "ADR 0020, amended 2026-12-23: the install names its owner’s address, as Discourse’s DISCOURSE_DEVELOPER_EMAILS and GitLab’s GITLAB_ROOT_EMAIL do. The installer keeps it in .env (--owner-email); it pins identity.owner_email, which Cloud Admin › Settings › Service shows. Never shown on the claim page.",
+      "no_link": "Theirs to say: the address they read."
+    },
+    {
+      "id": "github_user",
+      "class": "ask",
+      "when": "edition == commercial",
+      "prompt": "Which GitHub account may read the commercial image? I log the server in to the image registry as it; you type its token yourself.",
+      "no_link": "Their own GitHub username: the account the registry token is made on."
     },
     {
       "id": "public_ip",
@@ -44,8 +68,9 @@
     {
       "id": "registry_token",
       "class": "page",
+      "secret": true,
       "when": "edition == commercial",
-      "prompt": "Run the registry login on the server yourself and paste your GitHub token (read:packages) at its prompt, not here."
+      "prompt": "Make a GitHub token (classic) with read:packages from the link, then log the server in yourself and paste the token at the prompt, not here."
     },
     {
       "id": "tenancy_domains",
@@ -56,6 +81,14 @@
       ],
       "value": "hub.{domain}",
       "how": "The suffix every customer's space answers under: <name>.hub.{domain} (a friendly random name; the owner's own space at their username too), its AI address https://<name>.hub.{domain}/mcp. The installer writes it (--tenancy-domains, its default for a hosted hub) and keeps it on a re-run."
+    },
+    {
+      "id": "dns_provider",
+      "class": "derived",
+      "from": [
+        "domain"
+      ],
+      "how": "The catalog's DNS entry whose nameservers patterns match the domain's NS records (dig +short NS {domain}; Cloud Admin › Settings › DNS names it too). Shown to the operator before it is used. None matches: the records are set by hand at whoever answers the domain's DNS."
     },
     {
       "id": "dns_records",
@@ -76,7 +109,7 @@
       ],
       "type": "A",
       "proxied": false,
-      "kept_by": "the hub, once the DNS provider is connected (steps dns_provider and dns); else the operator, by hand",
+      "kept_by": "the hub, once the DNS provider is connected (steps dns_token and dns_fix); else the operator, by hand",
       "records_when": {
         "*.hub.{domain}": "edition == commercial: every space's address, one wildcard record"
       }
@@ -84,14 +117,28 @@
     {
       "id": "dns_token",
       "class": "page",
-      "when": "the domain's DNS is at Cloudflare",
-      "prompt": "Connect Cloudflare on the server yourself: run the command shown and type your API token at its prompt, which does not show it, not here. Make the token from Cloudflare's \"Edit zone DNS\" template with Zone › Zone › Read added, limited to the domain."
+      "secret": true,
+      "when": "dns_provider is in the catalog",
+      "prompt": "Make an API token at your DNS provider from the link, limited to this domain, and paste it on Cloud Admin › Settings › Providers, not here."
+    },
+    {
+      "id": "mail_provider",
+      "class": "ask",
+      "prompt": "Which service sends your mail? Any SMTP server works; the Providers page lists the others the hub knows.",
+      "links": [
+        {
+          "purpose": "read",
+          "label": "The mail services the hub works with",
+          "route": "/cloud/settings/providers"
+        }
+      ]
     },
     {
       "id": "mail_account",
       "class": "page",
-      "prompt": "Connect the mail account the hub sends as on the server yourself: run the command shown and type its SMTP host, username and password at the prompts, not here. Any SMTP server that takes port 587 with STARTTLS (the provider catalog’s smtp entry).",
-      "why": "Without mail the claim page cannot email a fresh claim link, and says so."
+      "secret": true,
+      "prompt": "Connect the mail account the hub sends as on Cloud Admin › Settings › Providers yourself, with the credentials from the link: not here.",
+      "why": "Without mail the claim page cannot email a fresh claim link, and says so; sign-up and sign-in mail need it too."
     },
     {
       "id": "claim_url",
@@ -104,12 +151,33 @@
     {
       "id": "builtin_password",
       "class": "page",
+      "secret": true,
       "prompt": "Choose the password of the hub’s built-in account (username admin) on the claim page. It is the spare key: only the server resets it (devagotchi hub builtin-password --password-stdin)."
     },
     {
       "id": "owner_account",
       "class": "page",
+      "secret": true,
       "prompt": "Make your own account on the claim page, right after the built-in account’s password: username, email, first and last name, your password and your age (18 or older). Never in the conversation. Your own space answers at <your username>.hub.<domain> from then on."
+    },
+    {
+      "id": "google_sign_in",
+      "class": "page",
+      "secret": true,
+      "prompt": "Make a Google OAuth client (a web application) from the link and type its client ID and secret on the hub's sign-in settings, not here."
+    },
+    {
+      "id": "github_sign_in",
+      "class": "page",
+      "secret": true,
+      "prompt": "Register a GitHub OAuth app from the link and type its client ID and secret on the hub's sign-in settings, not here."
+    },
+    {
+      "id": "payment_keys",
+      "class": "page",
+      "secret": true,
+      "when": "edition == commercial",
+      "prompt": "Make the payment provider's keys from the link and type them on the billing providers page, not here."
     },
     {
       "id": "psl_request",
@@ -118,38 +186,123 @@
       "prompt": "Open the Public Suffix List pull request for hub.<domain> from your own GitHub account, with the entry and the text I wrote (deploy/SETUP.md step 9); then set the _psl.hub.<domain> TXT record to its address. I never submit it."
     }
   ],
+  "links": {
+    "psl-file": {
+      "url": "https://github.com/publicsuffix/list/blob/main/public_suffix_list.dat",
+      "label": "The Public Suffix List: press the pencil to add your entry",
+      "docs": "https://github.com/publicsuffix/list",
+      "read": "2026-12-23"
+    },
+    "psl-template": {
+      "url": "https://github.com/publicsuffix/list/blob/main/.github/pull_request_template.md",
+      "label": "The questions the pull request answers",
+      "docs": "https://github.com/publicsuffix/list",
+      "read": "2026-12-23"
+    },
+    "psl-guidelines": {
+      "url": "https://github.com/publicsuffix/list/blob/main/docs/guidelines.md",
+      "label": "The list's guidelines for a private-section entry",
+      "docs": "https://github.com/publicsuffix/list/blob/main/.github/pull_request_template.md",
+      "read": "2026-12-23"
+    },
+    "psl-pulls": {
+      "url": "https://github.com/publicsuffix/list/pulls",
+      "label": "The list's pull requests: find yours and its number",
+      "docs": "https://github.com/publicsuffix/list",
+      "read": "2026-12-23"
+    }
+  },
   "steps": [
     {
+      "id": "prepare_vm",
+      "kind": "operator",
+      "title": "Make a fresh Ubuntu VM with the cloud-init file (optional)",
+      "optional": true,
+      "do": "Only when the operator is making a new VM for this: they paste deploy/cloud-init.yaml as its user data, with their own SSH public key and the host name in it, on their own host or cloud (deploy/SETUP.md, A VM made for the AI). It leaves Ubuntu with the SSH user and key, Docker, a firewall that opens 22, 80 and 443 only, and unattended security updates; nothing of the product. Then the preflight step finds everything it needs.",
+      "links": [
+        {
+          "purpose": "read",
+          "label": "The cloud-init file: paste it as the VM's user data",
+          "ref": "file:deploy/cloud-init.yaml"
+        },
+        {
+          "purpose": "read",
+          "label": "How to use it on your own host",
+          "ref": "file:deploy/SETUP.md"
+        }
+      ]
+    },
+    {
       "id": "ask",
+      "kind": "operator",
+      "title": "Tell me the edition, the domain, the server, its SSH user and your email",
       "needs": [
         "edition",
         "domain",
         "server",
         "ssh_user",
         "owner_email",
+        "github_user",
+        "mail_provider",
         "public_ip"
       ],
-      "do": "Ask each input, work out public_ip, repeat them back, and wait for the operator's yes."
+      "do": "Ask each input (github_user for the commercial edition only), work out public_ip, repeat them back, and wait for the operator's yes.",
+      "no_link": "Answered in the conversation: none of them is a secret, and each ask input says where to look it up."
     },
     {
-      "id": "connect",
+      "id": "preflight",
+      "kind": "ai",
+      "title": "Check the server is ready for the install",
+      "depends_on": [
+        "ask"
+      ],
       "needs": [
+        "edition",
         "server",
         "ssh_user"
       ],
-      "run": "ssh {ssh_user}@{server} 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'",
-      "expect": "x86_64, and debian or ubuntu (any release the installer installs Docker on)"
+      "where": "server",
+      "upload": "deploy/compose",
+      "run": "bash preflight.sh --edition {edition}",
+      "expect": "preflight=ready",
+      "do": "It changes nothing on the server and prints one key=value line per fact, then preflight=ready or preflight=missing. On missing, tell the operator each missing= line's words as they are, and stop until they say it is fixed: a VM made from deploy/cloud-init.yaml has none missing."
     },
     {
       "id": "registry",
+      "kind": "operator",
+      "title": "Make a GitHub token that can read the image, and log the server in",
       "when": "edition == commercial",
-      "needs": [
-        "registry_token"
+      "depends_on": [
+        "preflight"
       ],
-      "operator_runs": "ssh {ssh_user}@{server} 'docker login ghcr.io -u <their GitHub user>'"
+      "needs": [
+        "registry_token",
+        "github_user",
+        "server",
+        "ssh_user"
+      ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Make the token (classic, read:packages ticked)",
+          "ref": "catalog:sign-in/github#registry-token"
+        }
+      ],
+      "operator_runs": "ssh -t {ssh_user}@{server} 'sudo docker login ghcr.io -u {github_user}'",
+      "check": "docker manifest inspect ghcr.io/devagotchi/devagotchi-cloud:main >/dev/null && echo registry=ok",
+      "check_where": "server",
+      "check_as": "root",
+      "expect": "registry=ok",
+      "do": "Ask the operator to make the token from the link, then run the login in their own terminal and paste the token at its prompt, not to you. It logs root in, as the installer and the update timer pull as root. GitHub's container registry takes only a token (classic) (docs.github.com, Working with the Container registry, read 2026-12-23)."
     },
     {
       "id": "install",
+      "kind": "ai",
+      "title": "Install the hub on the server",
+      "depends_on": [
+        "preflight",
+        "registry"
+      ],
       "needs": [
         "domain",
         "server",
@@ -160,77 +313,333 @@
         "owner_email"
       ],
       "show_first": true,
+      "where": "server",
+      "upload": "deploy/compose",
+      "as": "root",
       "run": {
-        "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --tenancy-domains hub.{domain} --operators none --owner-email {owner_email} --track ghcr.io/devagotchi/devagotchi-cloud:main",
-        "self-hosted": "install.sh --domain {domain} --ip {public_ip} --owner-email {owner_email}"
+        "commercial": "bash install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --tenancy-domains hub.{domain} --operators none --owner-email {owner_email} --track ghcr.io/devagotchi/devagotchi-cloud:main",
+        "self-hosted": "bash install.sh --domain {domain} --ip {public_ip} --owner-email {owner_email}"
       },
+      "expect": "claim_url=",
       "produces": [
         "claim_url"
       ],
-      "note": "A commercial install starts with sign-ups closed: only an invite code (Cloud Admin, Sign-ups, Invites) makes an account until the operator opens them. The output’s last line is claim_url=<link>. Every customer's space answers at its own address under hub.{domain} once *.hub.{domain} points at the server (step dns)."
+      "do": "A commercial install starts with sign-ups closed: only an invite code (Cloud Admin, Sign-ups, Invites) makes an account until the operator opens them. The output’s last line is claim_url=<link>. Every customer's space answers at its own address under hub.{domain} once *.hub.{domain} points at the server (step dns_fix)."
     },
     {
-      "id": "dns_provider",
-      "when": "the domain's DNS is at Cloudflare",
-      "needs": [
-        "dns_token"
+      "id": "mail_at_install",
+      "kind": "operator",
+      "title": "Connect mail on the server now, if you may miss the claim link's hour (optional)",
+      "optional": true,
+      "depends_on": [
+        "install"
       ],
-      "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec hub devagotchi hub providers connect cloudflare --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
-      "do": "Ask the operator to run it in their own terminal and type the token at its prompt. It checks the token with Cloudflare, keeps it sealed and prints only its last characters. Another provider: the same with its catalog id (Cloud Admin › Settings › Providers lists them)."
-    },
-    {
-      "id": "mail_provider",
       "needs": [
         "mail_account",
         "owner_email",
         "server",
         "ssh_user"
       ],
-      "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec hub devagotchi hub providers connect smtp --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json && docker compose restart hub'",
-      "do": "Ask the operator to run it in their own terminal and type the mail account’s host, username and password at its prompts. It keeps them sealed without trying them (the catalog’s SMTP entry is proven by the first mail through it); the restart puts it in force, and the claim link survives it. From then on the claim page can email a fresh claim link to owner_email, and says so plainly if the mail server refuses."
-    },
-    {
-      "id": "dns",
-      "needs": [
-        "dns_records"
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Get the mail account's SMTP host, username and password",
+          "ref": "catalog:email/smtp#create"
+        }
       ],
-      "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns status --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
-      "do": "Show the operator each host's state (right, missing, elsewhere) and what a fix would do. A provider the hub cannot set yet, or none: it lists the records to set by hand; wait until the operator says they are set. Otherwise run step dns_fix."
-    },
-    {
-      "id": "dns_fix",
-      "needs": [
-        "dns_records"
-      ],
-      "show_first": true,
-      "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns fix --yes --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
-      "do": "Only on the operator's yes to the plan step dns showed. A host pointing elsewhere through a CNAME or a proxied record is left as it is unless the operator names it: add --replace HOST for each one they name. Each change is on the hub's audit chain. The commercial service's *.hub.{domain} is one of the hosts (role spaces).",
-      "check": "dig +short app.{domain}"
+      "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && sudo docker compose exec hub devagotchi hub providers connect smtp --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json && sudo docker compose restart hub'",
+      "do": "Only when the operator may not open the claim link within its hour (ADR 0020, amendment point 10): they run it in their own terminal and type the mail account’s host, username and password at its prompts. It keeps them sealed without trying them; the restart puts it in force, and the claim link survives it. From then on the claim page can email a fresh claim link to owner_email. Otherwise skip it: mail is connected on the Providers page after the claim (step mail)."
     },
     {
       "id": "claim",
+      "kind": "operator",
+      "title": "Open your claim link: choose the spare password, then make your account",
+      "depends_on": [
+        "install"
+      ],
       "needs": [
         "claim_url",
         "builtin_password",
         "owner_account"
       ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Your claim link: yours, one use, one hour",
+          "ref": "input:claim_url"
+        }
+      ],
+      "paste_on": "/claim",
+      "check": "cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json | grep -q . && echo claim=open || echo claim=done",
+      "check_where": "server",
+      "check_as": "root",
+      "expect": "claim=done",
+      "hub_setup": "ownership",
       "do": "Paste the claim link to the person now: it is theirs, works once, expires in one hour, and is not a secret to keep from them. On it they choose the built-in account’s password, then make their own account, and land in Cloud Admin. If it expires: devagotchi hub claim-link --new on the server, and paste the new one. If they cannot reach you then, they press Email me a fresh claim link on the hub’s /claim page: it goes to owner_email only and works one hour, beside any earlier link still live; the first one used claims the hub and ends the rest. Lost access later: devagotchi hub owner prints a one-time link for their own account; devagotchi hub builtin-password --password-stdin sets the built-in one."
     },
     {
+      "id": "dns_token",
+      "kind": "operator",
+      "title": "Make a DNS token at your DNS provider and paste it on Providers",
+      "when": "dns_provider is in the catalog",
+      "depends_on": [
+        "claim"
+      ],
+      "needs": [
+        "dns_provider",
+        "dns_token"
+      ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Make the token, limited to this domain",
+          "ref": "catalog:dns/{dns_provider}#create"
+        },
+        {
+          "purpose": "paste",
+          "label": "Paste it on Cloud Admin › Settings › Providers › Domains & DNS",
+          "route": "/cloud/settings/providers"
+        }
+      ],
+      "paste_on": "/cloud/settings/providers",
+      "do": "The operator makes the token from the link and pastes it on the Providers page, which checks it with the provider and keeps it sealed. With no browser: the same on the server in their own terminal, ssh -t <ssh_user>@<server> 'cd /opt/devagotchi-hub && sudo docker compose exec hub devagotchi hub providers connect <dns_provider> --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json', the token typed at its prompt."
+    },
+    {
+      "id": "dns",
+      "kind": "ai",
+      "title": "Read each host's DNS record and say what a fix would do",
+      "depends_on": [
+        "claim"
+      ],
+      "needs": [
+        "dns_records"
+      ],
+      "where": "server",
+      "as": "root",
+      "run": "cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns status --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json",
+      "do": "Show the operator each host's state (right, missing, elsewhere) and what a fix would do; the same is on Cloud Admin › Settings › DNS. A provider the hub cannot set yet, or none: it lists the records to set by hand; wait until the operator says they are set. Otherwise step dns_fix."
+    },
+    {
+      "id": "dns_fix",
+      "kind": "ai",
+      "title": "Set the domain's records through the DNS provider, on your yes",
+      "depends_on": [
+        "dns",
+        "dns_token"
+      ],
+      "needs": [
+        "dns_records"
+      ],
+      "show_first": true,
+      "where": "server",
+      "as": "root",
+      "run": "cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns fix --yes --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json",
+      "do": "Only on the operator's yes to the plan step dns showed; or the operator presses Fix on Cloud Admin › Settings › DNS themselves. A host pointing elsewhere through a CNAME or a proxied record is left as it is unless the operator names it: add --replace HOST for each one they name. Each change is on the hub's audit chain. The commercial service's *.hub.{domain} is one of the hosts (role spaces).",
+      "check": "dig +short app.{domain}",
+      "check_where": "here",
+      "expect": "{public_ip}",
+      "hub_setup": "domain"
+    },
+    {
+      "id": "mail",
+      "kind": "operator",
+      "title": "Connect the service that sends your mail, on Providers",
+      "depends_on": [
+        "claim"
+      ],
+      "needs": [
+        "mail_provider",
+        "mail_account"
+      ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Get its credentials",
+          "ref": "catalog:email/{mail_provider}#create"
+        },
+        {
+          "purpose": "paste",
+          "label": "Type them on Cloud Admin › Settings › Providers › Email delivery",
+          "route": "/cloud/settings/providers"
+        }
+      ],
+      "paste_on": "/cloud/settings/providers",
+      "hub_setup": "mail",
+      "do": "Skip it when step mail_at_install connected the same account. The hub sends through the email provider in use from the moment it is saved; the setup guide (Cloud Admin › Overview › Setup) marks mail ready."
+    },
+    {
+      "id": "sign_ups",
+      "kind": "operator",
+      "title": "Choose who may sign up",
+      "when": "edition == commercial",
+      "depends_on": [
+        "claim"
+      ],
+      "links": [
+        {
+          "purpose": "verify",
+          "label": "Sign-ups: closed, invite only, a waiting list or open",
+          "route": "/cloud/settings/flags#tenancy.sign_up"
+        }
+      ],
+      "hub_setup": "sign_up",
+      "do": "A commercial install starts with sign-ups closed. Invite codes are on Cloud Admin › Sign-ups › Invites."
+    },
+    {
+      "id": "sign_in_google",
+      "kind": "operator",
+      "title": "Offer Sign in with Google (optional)",
+      "optional": true,
+      "depends_on": [
+        "dns_fix"
+      ],
+      "needs": [
+        "google_sign_in"
+      ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Make the OAuth client (a web application)",
+          "ref": "catalog:sign-in/google#create"
+        },
+        {
+          "purpose": "paste",
+          "label": "Type its client ID and secret on the hub's sign-in settings",
+          "route": "/admin#sign-in"
+        }
+      ],
+      "paste_on": "/admin#sign-in",
+      "hub_setup": "google",
+      "do": "After the domain resolves: Google sends the person back to the hub's own sign-in name, which the client must list."
+    },
+    {
+      "id": "sign_in_github",
+      "kind": "operator",
+      "title": "Offer Sign in with GitHub (optional)",
+      "optional": true,
+      "depends_on": [
+        "dns_fix"
+      ],
+      "needs": [
+        "github_sign_in"
+      ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Register the OAuth app",
+          "ref": "catalog:sign-in/github#create"
+        },
+        {
+          "purpose": "paste",
+          "label": "Type its client ID and secret on the hub's sign-in settings",
+          "route": "/admin#sign-in"
+        }
+      ],
+      "paste_on": "/admin#sign-in",
+      "hub_setup": "github",
+      "do": "After the domain resolves: GitHub sends the person back to the callback the app names, on the hub's own sign-in name."
+    },
+    {
+      "id": "plans",
+      "kind": "operator",
+      "title": "Save the plans you sell",
+      "when": "edition == commercial",
+      "depends_on": [
+        "claim"
+      ],
+      "links": [
+        {
+          "purpose": "verify",
+          "label": "Cloud Admin › Revenue › Plans",
+          "route": "/cloud/revenue/plans"
+        }
+      ],
+      "hub_setup": "plans"
+    },
+    {
+      "id": "payments",
+      "kind": "operator",
+      "title": "Connect payments",
+      "when": "edition == commercial",
+      "depends_on": [
+        "plans"
+      ],
+      "needs": [
+        "payment_keys"
+      ],
+      "links": [
+        {
+          "purpose": "create",
+          "label": "Make the payment provider's keys",
+          "ref": "catalog:payments/stripe#create"
+        },
+        {
+          "purpose": "paste",
+          "label": "Type them on the billing providers page",
+          "route": "/billing/providers"
+        }
+      ],
+      "paste_on": "/billing/providers",
+      "hub_setup": "payments",
+      "do": "Stripe is the catalog's recommended payments entry; PayPal's is catalog:payments/paypal#create. The hub cannot check payments from here: the operator says when a test-mode purchase went through."
+    },
+    {
       "id": "providers",
-      "do": "Send the operator to Cloud Admin, Settings, Providers to connect email, text messages, sign-in, payments and telemetry (DNS is connected already, or there too); each key is typed there by the operator. From then on the records are read and set again from Cloud Admin (/api/v1/dns) or with dns status and dns fix."
+      "kind": "operator",
+      "title": "Connect the rest you use: text messages, telemetry (optional)",
+      "optional": true,
+      "depends_on": [
+        "claim"
+      ],
+      "links": [
+        {
+          "purpose": "paste",
+          "label": "Cloud Admin › Settings › Providers",
+          "route": "/cloud/settings/providers"
+        }
+      ],
+      "do": "Each provider's own page, where its keys are made, is its catalog entry's create link (engine/providers/catalog/<kind>/<id>.json, links.create); each key is typed on the Providers page by the operator. From then on the records are read and set again from Cloud Admin (/api/v1/dns) or with dns status and dns fix."
     },
     {
       "id": "public_suffix_list",
+      "kind": "operator",
+      "title": "Submit hub.<domain> to the Public Suffix List, once",
       "when": "edition == commercial",
+      "depends_on": [
+        "dns_fix"
+      ],
       "needs": [
         "domain",
         "tenancy_domains",
         "psl_request"
       ],
+      "links": [
+        {
+          "purpose": "read",
+          "label": "The list's guidelines for a private-section entry",
+          "ref": "setup:psl-guidelines"
+        },
+        {
+          "purpose": "create",
+          "label": "Add the entry: press the pencil, GitHub forks the list for you",
+          "ref": "setup:psl-file"
+        },
+        {
+          "purpose": "read",
+          "label": "The questions the pull request answers",
+          "ref": "setup:psl-template"
+        },
+        {
+          "purpose": "verify",
+          "label": "Find your pull request and its number",
+          "ref": "setup:psl-pulls"
+        }
+      ],
       "do": "Once: write the operator's Public Suffix List submission for hub.{domain} as deploy/SETUP.md step 9 gives it (the entry in the private section, sorted by the organisation's name; the pull request's text; the _psl TXT record), check with them that {domain} is registered for more than two more years and that the role address and the abuse contact exist, and let them submit it from their own account. Never submit it yourself.",
-      "operator_does": "Fork github.com/publicsuffix/list, add the entry, open the pull request with its template answered, then set _psl.hub.{domain} TXT to the pull request's address and keep it while the entry is listed.",
-      "check": "dig +short TXT _psl.hub.{domain}"
+      "operator_does": "Edit public_suffix_list.dat from the link (GitHub forks it), add the entry, Propose changes and open the pull request with its template answered, then set _psl.hub.{domain} TXT to the pull request's address and keep it while the entry is listed.",
+      "check": "dig +short TXT _psl.hub.{domain}",
+      "check_where": "here",
+      "expect": "https://github.com/publicsuffix/list/pull/"
     }
   ]
 }

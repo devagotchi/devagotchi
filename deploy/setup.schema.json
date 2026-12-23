@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devagotchi.com/schemas/setup.v1.schema.json",
+  "title": "devagotchi.setup/v1: the plan an AI and its operator follow to set up a server",
+  "description": "deploy/setup.json follows this schema; runtime/devagotchi/tests/setup_runbook.rs holds it to it. Written by hand: setup.json is data that an AI, a UI and a test read, not a Rust type's output. `inputs` are what the plan needs, each with a class that decides how it is asked and `secret` on any that never passes through the chat or the AI. `steps` are the plan, in order: an `ai` step is run by the AI or the UI's engine (its command is data: `run` at `where`, inside `upload`, `as` root; its inputs named as {placeholders}; never a secret), an `operator` step is done by the person (the links they open; the hub route where they type its secret, `paste_on`), a `check` step verifies. A UI draws the steps in order and marks each done by its `check`, `expect` and `hub_setup`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "about",
+    "inputs",
+    "links",
+    "steps"
+  ],
+  "properties": {
+    "schema": {
+      "const": "devagotchi.setup/v1"
+    },
+    "about": {
+      "$ref": "#/$defs/text"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "links": {
+      "description": "The runbook's own pages outside the hub that belong to no provider of the catalog (the Public Suffix List, the cloud-init file), keyed by link id and named in a step as `setup:<link-id>`. A provider's URLs live in its catalog entry's `links` (engine/providers/catalog), never here.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/linkId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "line": {
+      "description": "One line of plain words.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\n]+$"
+    },
+    "route": {
+      "description": "A page of the hub itself, by its path on the hub's own address (an anchor allowed).",
+      "type": "string",
+      "pattern": "^/[a-z0-9/_-]*(#[a-z0-9._-]+)?$"
+    },
+    "condition": {
+      "description": "When it applies, in the runbook's words: `edition == commercial`, or a sentence a person reads.",
+      "type": "string",
+      "minLength": 1
+    },
+    "link": {
+      "description": "The same shape as a catalog entry's link: the URL, its label, the page that documents the URL (and each query parameter it sets), the day it was read; `params` names every query parameter the URL sets, each documented on `docs`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "label",
+        "docs",
+        "read"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "label": {
+          "$ref": "#/$defs/line"
+        },
+        "docs": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "read": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "linkRef": {
+      "description": "A link a step shows the operator: what it is for, its label, and either `ref` (a provider's link, `catalog:<kind>/<entry id>#<link-id>`, the entry id may be an {input}; one of the runbook's own, `setup:<link-id>`; an exposed input's value, `input:<id>`; a file of this repository, `file:<path>`) or `route` (a page of the hub itself).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "label"
+      ],
+      "properties": {
+        "purpose": {
+          "description": "create: where the operator makes it; paste: where they type it in the hub; verify: where they see it worked; read: what they read first.",
+          "enum": [
+            "create",
+            "paste",
+            "verify",
+            "read"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/line"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^(catalog:[a-z-]+/([a-z0-9-]+|\\{[a-z_]+\\})#[a-z][a-z0-9-]*|setup:[a-z][a-z0-9-]*|input:[a-z][a-z0-9_]*|file:[A-Za-z0-9._/-]+)$"
+        },
+        "route": {
+          "$ref": "#/$defs/route"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "ref"
+          ]
+        },
+        {
+          "required": [
+            "route"
+          ]
+        }
+      ]
+    },
+    "byEdition": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "commercial": {
+          "$ref": "#/$defs/text"
+        },
+        "self-hosted": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "class"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "class": {
+          "description": "ask: the operator states it in the conversation (never inferred); page: typed by the operator only, on their own page or terminal, never in the conversation; derived: worked out from inputs and shown before use; exposed: may pass through the AI by design; shown-once: made by the server and shown to the operator once.",
+          "enum": [
+            "ask",
+            "page",
+            "derived",
+            "exposed",
+            "shown-once"
+          ]
+        },
+        "secret": {
+          "description": "Never passes through the chat or the AI: typed by the operator on a hub page (`paste_on`) or at a prompt in their own terminal.",
+          "const": true
+        },
+        "prompt": {
+          "$ref": "#/$defs/text"
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        },
+        "how": {
+          "$ref": "#/$defs/text"
+        },
+        "ai": {
+          "description": "What the AI does with an exposed input.",
+          "$ref": "#/$defs/text"
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "from": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            {
+              "$ref": "#/$defs/id"
+            }
+          ]
+        },
+        "value": {
+          "type": "string"
+        },
+        "line": {
+          "description": "The line of a step's output that carries it (claim_url=).",
+          "type": "string"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "records_when": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "type": "string"
+        },
+        "proxied": {
+          "type": "boolean"
+        },
+        "kept_by": {
+          "type": "string"
+        },
+        "links": {
+          "description": "For an ask input the operator looks something up for: where they find it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkRef"
+          },
+          "minItems": 1
+        },
+        "no_link": {
+          "description": "For an ask input: why no link helps the operator answer it.",
+          "$ref": "#/$defs/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "class": {
+                "const": "ask"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "links"
+                ]
+              },
+              {
+                "required": [
+                  "no_link"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "secret"
+            ]
+          },
+          "then": {
+            "properties": {
+              "class": {
+                "enum": [
+                  "page",
+                  "shown-once"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "description": "ai: the AI runs it; operator: the operator fulfils it; check: it verifies something.",
+          "enum": [
+            "ai",
+            "operator",
+            "check"
+          ]
+        },
+        "title": {
+          "description": "What the operator sees, in plain words.",
+          "$ref": "#/$defs/line"
+        },
+        "needs": {
+          "description": "The inputs the step uses or the operator gives in it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "depends_on": {
+          "description": "Steps before this one that must be done first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "optional": {
+          "description": "Worth doing, not needed to finish the plan; `do` says when.",
+          "type": "boolean"
+        },
+        "do": {
+          "description": "What is done, in full, for the AI and for a client with no UI.",
+          "$ref": "#/$defs/text"
+        },
+        "show_first": {
+          "description": "The AI shows the command and what it does, and waits for a yes.",
+          "type": "boolean"
+        },
+        "run": {
+          "description": "What the AI runs: one command, or one per edition, at `where` (inside `upload` when given). {placeholders} are inputs.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "$ref": "#/$defs/byEdition"
+            }
+          ]
+        },
+        "where": {
+          "description": "Where `run` runs: here (the operator's computer, from this repository's checkout) or server (over SSH as {ssh_user}@{server}); `run` is the command itself, never wrapped in ssh. Required with `run`.",
+          "enum": [
+            "here",
+            "server"
+          ]
+        },
+        "upload": {
+          "description": "A folder of this repository the engine copies to the server before the step; `run` runs inside it. Only with `where: server`.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$"
+        },
+        "as": {
+          "description": "root: the command needs root; the engine adds `sudo -n` when the SSH user is not root (the preflight says so when sudo asks for a password).",
+          "const": "root"
+        },
+        "operator_runs": {
+          "description": "What the operator types in their own terminal, whole (an ssh line included), typing its secret at its prompt.",
+          "$ref": "#/$defs/text"
+        },
+        "produces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "operator_does": {
+          "$ref": "#/$defs/text"
+        },
+        "check": {
+          "description": "A command run at `check_where` to see the step worked; `expect` is what its output holds.",
+          "$ref": "#/$defs/text"
+        },
+        "check_where": {
+          "description": "Where `check` runs, as `where` for `run`. Required with `check`.",
+          "enum": [
+            "here",
+            "server"
+          ]
+        },
+        "check_as": {
+          "description": "As `as`, for `check`.",
+          "const": "root"
+        },
+        "expect": {
+          "$ref": "#/$defs/text"
+        },
+        "hub_setup": {
+          "description": "The hub's own setup step that reads ready once this step is done (tenancy_service_get's setup steps, SetupStepId).",
+          "$ref": "#/$defs/id"
+        },
+        "links": {
+          "description": "What the operator opens, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkRef"
+          },
+          "minItems": 1
+        },
+        "no_link": {
+          "description": "An operator step with no link: why.",
+          "$ref": "#/$defs/text"
+        },
+        "paste_on": {
+          "description": "The hub route where the operator types the step's secret.",
+          "$ref": "#/$defs/route"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ai"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "run"
+            ],
+            "not": {
+              "required": [
+                "operator_runs"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "operator"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "run"
+              ]
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "links"
+                ]
+              },
+              {
+                "required": [
+                  "no_link"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "check"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "check"
+                ]
+              },
+              {
+                "required": [
+                  "hub_setup"
+                ]
+              }
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "run"
+                  ]
+                },
+                {
+                  "required": [
+                    "operator_runs"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "expect"
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "check"
+                ]
+              },
+              {
+                "required": [
+                  "run"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "run"
+            ]
+          },
+          "then": {
+            "required": [
+              "where"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "check"
+            ]
+          },
+          "then": {
+            "required": [
+              "check_where"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "upload"
+            ]
+          },
+          "then": {
+            "required": [
+              "run"
+            ],
+            "properties": {
+              "where": {
+                "const": "server"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "where"
+            ]
+          },
+          "then": {
+            "required": [
+              "run"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "as"
+            ]
+          },
+          "then": {
+            "required": [
+              "run"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "check_where"
+            ]
+          },
+          "then": {
+            "required": [
+              "check"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "check_as"
+            ]
+          },
+          "then": {
+            "required": [
+              "check"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

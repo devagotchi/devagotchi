@@ -1,6 +1,6 @@
 # Set up a Devagotchi server: instructions for an AI
 
-If a person gave you this repository (or the commercial one, `devagotchi/devagotchi-cloud`, whose
+The plan is data in `deploy/setup.json`, its shape `deploy/setup.schema.json`: each step `ai`, `operator` or `check`, with where its command runs. If a person gave you this repository (or the commercial one, `devagotchi/devagotchi-cloud`, whose
 `core` folder is this one) and asked you to set it up, this is the path. Read all of it before you
 run anything. The steps, their commands and their inputs are also in `deploy/setup.json`, which a
 program can follow; this file and that one say the same thing.
@@ -41,15 +41,21 @@ program can follow; this file and that one say the same thing.
 | `server` | ask | "What is the server's IP address or host name?" It runs Debian or Ubuntu (the installer installs Docker on either) on x86_64 (the commercial image is x86_64 only today), with ports 80 and 443 open. |
 | `ssh_user` | ask | "Which user do I sign in to it as over SSH?" |
 | `owner_email` | ask | "What is your email address? If the claim link expires before you use it, the hub's claim page emails a fresh one there, and only there." The installer keeps it (`--owner-email`); Cloud Admin › Settings › Service shows it. Never shown on the claim page. |
+| `github_user` | ask | Commercial only: "Which GitHub account may read the commercial image?" The registry login (step `registry`) is made as it; the operator types its token themselves. |
 | `public_ip` | derived | The server's public IPv4 address: `server` when it is one; otherwise ask the operator for it (what DNS answers today is no proof, it may point elsewhere). The installer keeps it (`--ip`) and every host's record points there. A server with a public IPv6 address as well: add `--ipv6 <address>` to the install, and each host gets an AAAA record too. |
 | `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
 | `tenancy_domains` | derived | Commercial only: `hub.<domain>`, the suffix every customer's space answers under (`<name>.hub.<domain>`, a friendly random name, and the owner's own space at their username too), each with its AI address `https://<name>.hub.<domain>/mcp`. The installer writes it (`--tenancy-domains`, its default for a hosted hub) and keeps it on a re-run. |
 | `dns_records` | derived | From `domain` and `public_ip`: A records for `domain`, `www.`, `app.`, `auth.`, `mcp.`, `api.` and `ops.` (the operations panel) under it, and for the commercial service the wildcard `*.hub.<domain>` (every space's address, one record), pointing at `public_ip`, DNS only (not proxied: the server's own Caddy holds the certificates, and AI clients must reach the hub itself for MCP and sign-in). The hub sets them once its DNS provider is connected (steps 5 and 6); with a provider it cannot set yet, it lists them and the operator adds them by hand. |
+| `dns_provider` | derived | The catalog's DNS entry whose `nameservers` patterns match the domain's NS records (`dig +short NS <domain>`; Cloud Admin › Settings › DNS names it too), shown to the operator before it is used. None matches: the records are set by hand where the domain's DNS is answered. |
 | `dns_token` | page | When the domain's DNS is at Cloudflare: an API token from Cloudflare's "Edit zone DNS" template with Zone › Zone › Read added, limited to the domain. The operator types it on the server at `providers connect`'s prompt (step 5), never in the conversation. |
+| `mail_provider` | ask | "Which service sends your mail?" Any SMTP server works; Cloud Admin › Settings › Providers lists the others the hub knows (the provider catalog's email entries). |
 | `mail_account` | page | The mail account the hub sends as (any SMTP server taking port 587 with STARTTLS: the provider catalog's `smtp` entry). The operator types its host, username and password at `providers connect smtp`'s prompts on the server (step 5), never in the conversation. Without it the claim page cannot email a fresh link, and says so. |
 | `claim_url` | exposed | Printed by the installer as its last line. Paste it to the person now (rule 4): theirs, one use, one hour. |
 | `builtin_password` | page | The built-in account's password, chosen by the person on the claim page. Never ask for it. Only the server resets it (`devagotchi hub builtin-password`). |
 | `owner_account` | page | The person's own account, made on the claim page right after: username, email, first and last name, password, their age (18 or older). Never ask for any of it. Their own space answers at `<username>.hub.<domain>` from that moment. |
+| `google_sign_in` | page | Optional: a Google OAuth client (a web application), its client ID and secret typed by the operator on the hub's sign-in settings (`/admin#sign-in`). |
+| `github_sign_in` | page | Optional: a GitHub OAuth app, its client ID and secret typed by the operator on the hub's sign-in settings (`/admin#sign-in`). |
+| `payment_keys` | page | Commercial only: the payment provider's keys (Stripe, the catalog's recommended entry), typed by the operator on the billing providers page. |
 | `psl_request` | page | Commercial only, once: the operator's own pull request to the Public Suffix List for `hub.<domain>` (step 9), opened from their own GitHub account. You write its text and the DNS record; they submit it. |
 
 ## The steps

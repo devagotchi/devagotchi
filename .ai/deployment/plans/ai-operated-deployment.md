@@ -2,7 +2,7 @@
 status: active
 category: deployment
 type: plan
-updated: 2026-12-19
+updated: 2026-12-23
 ---
 
 # AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator
@@ -94,6 +94,7 @@ How a Devagotchi server is claimed, therefore:
 | A3 | **The claim link may pass through the AI: an accepted, bounded risk.** It is single-use, lives 24 hours (`auth.tokens.claim_secs`), only its hash is kept, it is on the audit chain, and it is spent within minutes: the operator's first step on it sets the built-in account's password and makes their own account, after which no claim is possible. Whoever holds it can do no more than the operator is about to do, and only until then. | The AI that ran the installer must be able to hand over the first page; a hidden log is not more secure |
 | A4 | **Replaced 2026-12-19** by "First run, as others do it": the claim makes the owner's own account; there is no built-in account and no recovery codes (migration 0066 switches off any built-in account a claim made). The way back is `devagotchi hub owner` on the server. |
 | A5 | **The hub speaks MCP 2025-11-25 and asks through elicitation where the client can.** `needs_input` becomes a URL-mode elicitation for a secret and a form-mode one for an ordinary field when the client declares the capability; the link stays for clients that do not. | The AI client shows the request natively; nothing secret reaches the model |
+| A7 | **The plan is data a UI draws and an engine runs** (the operator, 2026-12-23: "truly ui driven experience where we have the plugin offer the ability to be transparently showing whatever AI is handling the deployment"; POA&M 246). Every step of `deploy/setup.json` has a `kind` (`ai`: the AI or the UI's engine runs it; `operator`: the person does it from its links; `check`), a one-line `title`, its `depends_on`, and an `ai` step's command as data: `run` at `where` (`here` or `server`, never an `ssh` line to parse), inside `upload` (a folder of this repository copied to the server first), `as` root (the engine adds `sudo -n`). Every `secret` input is typed on its step's `paste_on` page or at a prompt in the operator's own terminal. The shape is `deploy/setup.schema.json`, written by hand (the file is data, not a type's output) and held by the runbook test; `SETUP.md` says the same in prose, for a client with no UI. | Whichever AI drives the install, the person sees the same steps, and the commercial `instance` job (ADR 0032) runs the same file |
 | A6 | **No step needs the operator's terminal except two:** making the server (their cloud account) and logging the server into the image registry with their token. Everything else is the AI over SSH, or the operator on their own page. | Turnkey for a person and for an AI alike |
 
 ## Checklist
@@ -115,3 +116,4 @@ How a Devagotchi server is claimed, therefore:
 | S13 | The VM in one step: `deploy/cloud-init.yaml`, pasted as the provider's "user data" when the operator makes the VM (Ubuntu 24.04 LTS or Debian 12/13, x86_64 or arm64); it runs the installer and leaves the setup link where the operator's AI or terminal reads it | a VM made with it on two providers reaches the claim page with nothing typed on the server | to do |
 | S14 | One name and one command on the server: everything under `devagotchi` (`/opt/devagotchi`, units `devagotchi-update` and `devagotchi-backup`, the Compose project, containers and volumes), and `/usr/local/bin/devagotchi`'s server verbs (`status`, `logs`, `update`, `backup`, `restore`, `claim-link`, `owner`, `uninstall`) wrapping Compose; an existing `/opt/devagotchi-hub` moved on update | `devagotchi claim-link` prints the setup link on a server; uninstall leaves the data unless asked | to do |
 | S15 | The server hardened at install: only SSH, 80 and 443 open (ufw), unattended security updates on, a warning when SSH accepts passwords | a fresh install's open ports and settings checked by `devagotchi status` | to do |
+| S16 | The plan as data (A7): `kind`, `title`, `depends_on`, `where`, `upload`, `as`, `paste_on`, `secret`, `links`; `deploy/setup.schema.json` | the runbook test holds `setup.json` to the schema and refuses a run without `where` | built 2026-12-23 (POA&M 246, branch `ai-deploy-steps`) |
