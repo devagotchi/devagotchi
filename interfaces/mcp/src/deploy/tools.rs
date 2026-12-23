@@ -13,7 +13,10 @@ use devagotchi_deploy::run::{
         ActInput, FinishInput, PlanGetInput, RunInput, RunStartInput, StepReportInput,
         StepRunInput, WaitInput,
     },
-    model::{MAX_WAIT_S, PlanView, RunView, Started, TELL_THE_OPERATOR, ViewLink},
+    model::{
+        ACT_TOOL, GET_TOOL, MAX_WAIT_S, PlanView, RunView, Started, TELL_THE_OPERATOR, ViewLink,
+        WATCH_TOOL,
+    },
 };
 use rmcp::{
     Json, RoleServer, handler::server::wrapper::Parameters, service::RequestContext, tool,
@@ -24,9 +27,9 @@ use super::{Deploy, DeployAdapter, refused};
 use crate::deploy;
 
 /// The tools only the view calls.
-pub const APP_ONLY: [&str; 2] = ["deploy_run_watch", "deploy_operator_act"];
+pub const APP_ONLY: [&str; 2] = [WATCH_TOOL, ACT_TOOL];
 /// The tools whose answer the view draws.
-pub const VIEWED: [&str; 3] = ["deploy_run_start", "deploy_run_get", "deploy_view_link"];
+pub const VIEWED: [&str; 3] = ["deploy_run_start", GET_TOOL, "deploy_view_link"];
 
 fn waited(seconds: u64) -> Result<Duration, Json<BridgeError>> {
     if (1..=MAX_WAIT_S).contains(&seconds) {
@@ -141,6 +144,7 @@ impl DeployAdapter {
         let page = self.deploy()?.page().await.map_err(|e| Json(refused(e)))?;
         let view_url = page.link(&input.run).map_err(|e| Json(refused(e)))?;
         Ok(Json(ViewLink {
+            run: input.run.clone(),
             view_url,
             tell_the_operator: TELL_THE_OPERATOR.to_string(),
         }))

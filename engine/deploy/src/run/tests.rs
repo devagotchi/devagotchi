@@ -313,3 +313,45 @@ fn steps_go_in_order_and_every_change_is_an_event_in_order() {
         "every event is for the record"
     );
 }
+
+#[test]
+fn the_acts_a_step_lists_are_the_ones_the_run_takes_and_no_others() {
+    let acts = |run: &Run, id: &str| {
+        run.view()
+            .steps
+            .iter()
+            .find(|s| s.id == id)
+            .unwrap()
+            .acts
+            .clone()
+    };
+    let mut run = run();
+    assert!(
+        acts(&run, "ask").is_empty(),
+        "nothing to confirm before the answers"
+    );
+    assert_eq!(run.view().acts, [Act::Pause, Act::Stop]);
+    run.report(&report("ask", Outcome::Done, ANSWERS), 2)
+        .unwrap();
+    assert_eq!(acts(&run, "ask"), [Act::Confirm, Act::Change]);
+    assert!(
+        acts(&run, "install").is_empty(),
+        "a later step offers nothing yet"
+    );
+    run.act(Act::Confirm, Some("ask"), "page", 3).unwrap();
+    run.begin("install", 4, &no_upload).unwrap();
+    assert_eq!(acts(&run, "install"), [Act::Approve]);
+    run.act(Act::Pause, None, "page", 5).unwrap();
+    assert!(
+        acts(&run, "install").is_empty(),
+        "a paused run offers no step's act"
+    );
+    assert_eq!(run.view().acts, [Act::Resume, Act::Stop]);
+    assert_eq!(
+        run.act(Act::Approve, Some("install"), "page", 6)
+            .unwrap_err()
+            .code,
+        "deploy_run_paused",
+        "and takes none"
+    );
+}

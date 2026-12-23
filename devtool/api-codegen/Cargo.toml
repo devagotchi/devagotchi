@@ -20,6 +20,8 @@ path = "src/main.rs"
 # their `typescript` feature so they derive `specta::Type` here and only here.
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true, features = ["typescript"] }
+# The deploy view's types (`ui/src/api/generated/deploy.ts`): the run it draws, the acts it sends.
+devagotchi-deploy = { workspace = true, features = ["typescript"] }
 devagotchi-hub = { path = "../../engine/hub", features = ["typescript"] }
 # Each wire type's JSON Schema, which carries an action's field classes (`x-field-class`).
 schemars = { workspace = true }

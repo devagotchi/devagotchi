@@ -28,8 +28,8 @@ use crate::plan::{
     links::{self, Catalog},
 };
 use model::{
-    Actor, CommandView, Driver, EventView, InputView, MAX_EVENTS, MAX_OUTPUT_BYTES, RUN_SCHEMA,
-    RunState, RunView, StepState, StepView, Turn,
+    Act, Actor, CommandView, Driver, EventView, InputView, MAX_EVENTS, MAX_OUTPUT_BYTES,
+    RUN_SCHEMA, RunState, RunView, StepState, StepView, Turn,
 };
 
 /// The repository a `file:` link opens a file in: this build's own.
@@ -400,6 +400,12 @@ impl Run {
             claim_url: self.claim_url.clone(),
             hub,
             stopped_because: self.stopped_because.clone(),
+            acts: match self.state {
+                RunState::Running => vec![Act::Pause, Act::Stop],
+                RunState::Paused => vec![Act::Resume, Act::Stop],
+                RunState::Failed => vec![Act::Stop],
+                RunState::Stopped | RunState::Finished => Vec::new(),
+            },
             events: self.events.clone(),
             record: self.record.clone(),
             plan_source: self.plan_source.clone(),
@@ -407,6 +413,35 @@ impl Run {
             updated_at: self.updated_at,
             seq: self.seq,
         }
+    }
+
+    /// What the operator can do on step `index` now: exactly what [`Run::act`] takes.
+    fn step_acts(&self, index: usize) -> Vec<Act> {
+        let state = self.steps[index].state;
+        let current = self.current() == Some(index);
+        let mut acts = Vec::new();
+        if self.state == RunState::Failed && state == StepState::Failed {
+            acts.push(Act::Retry);
+        }
+        if self.state != RunState::Running || !current {
+            return acts;
+        }
+        let asks = self.asks(index);
+        match state {
+            StepState::AwaitingApproval => acts.push(Act::Approve),
+            StepState::AwaitingOperator if asks && self.steps[index].answered => {
+                acts.extend([Act::Confirm, Act::Change]);
+            }
+            StepState::AwaitingOperator if !asks => acts.push(Act::Confirm),
+            _ => {}
+        }
+        let step = &self.plan.steps[index];
+        let theirs =
+            step.optional || matches!(plan::when(step.when.as_deref(), &self.inputs), When::Ask(_));
+        if theirs && state != StepState::Running {
+            acts.push(Act::Skip);
+        }
+        acts
     }
 
     fn step_view(
@@ -433,6 +468,7 @@ impl Run {
             optional: step.optional,
             no_link: step.no_link.clone(),
             checked: step.check.is_some(),
+            acts: self.step_acts(index),
             asks: self.asks(index),
             answered: run.answered,
             commands: run

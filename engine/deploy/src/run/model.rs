@@ -10,6 +10,12 @@ use crate::plan::{InputClass, StepKind, links::Link};
 
 /// The identifier every answer about a run carries.
 pub const RUN_SCHEMA: &str = "devagotchi.deploy-run/v1";
+/// The tool the view follows a run with, in a chat (its own: `visibility: ["app"]`).
+pub const WATCH_TOOL: &str = "deploy_run_watch";
+/// The tool the view sends the operator's acts with, in a chat (its own).
+pub const ACT_TOOL: &str = "deploy_operator_act";
+/// The tool the view reads a run with, when a chat hands it only the run's id.
+pub const GET_TOOL: &str = "deploy_run_get";
 /// The view's MCP Apps resource (`resources/read`).
 pub const VIEW_URI: &str = "ui://devagotchi/deploy";
 /// Longest a wait holds before it answers unchanged: under the minute an MCP client waits.
@@ -109,6 +115,7 @@ pub struct Driver {
     /// Whether the client renders MCP Apps views (it declared `io.modelcontextprotocol/ui`).
     pub renders_views: bool,
     /// When the AI last called a deploy tool, in milliseconds since 1970.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub seen_at: u64,
 }
 
@@ -169,6 +176,8 @@ pub struct StepView {
     pub no_link: Option<String>,
     /// It has a check the engine runs when it is done.
     pub checked: bool,
+    /// What the operator can do on it now, as the run would take it.
+    pub acts: Vec<Act>,
     /// It asks the operator questions the AI repeats back for their yes.
     pub asks: bool,
     /// The AI has repeated the answers back.
@@ -192,8 +201,10 @@ pub struct StepView {
     pub note: Option<String>,
     pub attempt: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
     pub started_at: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
     pub ended_at: Option<u64>,
 }
 
@@ -201,7 +212,9 @@ pub struct StepView {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct EventView {
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub seq: u64,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub at: u64,
     pub actor: Actor,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -234,15 +247,20 @@ pub struct RunView {
     /// Why it stopped, when it did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stopped_because: Option<String>,
+    /// What the operator can do to the whole run now: pause, resume, stop.
+    pub acts: Vec<Act>,
     /// The newest events, oldest first.
     pub events: Vec<EventView>,
     /// The run's record on this computer.
     pub record: String,
     /// Where the plan came from: the one this build carries, or a file named for a test.
     pub plan_source: String,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub started_at: u64,
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub updated_at: u64,
     /// Every change moves it: a watcher passes it back as `after`.
+    #[cfg_attr(feature = "typescript", specta(type = specta_typescript::Number))]
     pub seq: u64,
 }
 
@@ -356,6 +374,7 @@ pub struct Started {
 /// `deploy_view_link`'s answer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 pub struct ViewLink {
+    pub run: String,
     pub view_url: String,
     pub tell_the_operator: String,
 }

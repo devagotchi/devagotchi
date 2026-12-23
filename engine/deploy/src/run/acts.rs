@@ -246,6 +246,14 @@ impl Run {
             })?;
             run.at(id)
         };
+        let on_a_step = matches!(act, Act::Approve | Act::Confirm | Act::Change | Act::Skip);
+        if on_a_step && self.state != RunState::Running {
+            return Err(Refusal::new(
+                "deploy_run_paused",
+                "The run is paused or held at a failed step.",
+                "Resume it, or try the failed step again, first.",
+            ));
+        }
         match act {
             Act::Pause if self.state == RunState::Running => {
                 self.state = RunState::Paused;

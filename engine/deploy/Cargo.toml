@@ -32,10 +32,11 @@ serde_json = { workspace = true }
 tokio = { workspace = true, features = ["fs"] }
 tracing = { workspace = true }
 specta = { workspace = true, optional = true }
+specta-typescript = { workspace = true, optional = true }
 
 [features]
 # The wire types derive `specta::Type`, for the view's generated TypeScript (devtool/api-codegen).
-typescript = ["dep:specta"]
+typescript = ["dep:specta", "dep:specta-typescript"]
 
 [dev-dependencies]
 tempfile = { workspace = true }
