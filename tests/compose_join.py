@@ -5,10 +5,11 @@ Runs against a deploy/compose stack already up from the hub image this commit bu
 (`DEVAGOTCHI_HUB_TENANCY=single`) with no `downloads` anywhere in its config or environment
 (image.yml, `hub image / build`). Then, on this runner, as a person would:
 
-1. `/healthz` reports the builds the image carries (its VERSION, nine files), and `/dist`
-   serves every file `SHA256SUMS` lists with that checksum: the Linux archive holds the
-   `devagotchi` binary (Linux and macOS) and the Windows zip `devagotchi.exe`, for x86_64 and
-   ARM64.
+1. `/healthz` reports the builds the image carries (its VERSION, nine files, or seven when the
+   run's macOS builds never ran, the two it lacks under `missing`), and `/dist` serves every
+   file `SHA256SUMS` lists with that checksum: the Linux archive holds the `devagotchi` binary
+   (Linux and macOS) and the Windows zip `devagotchi.exe`, for x86_64 and ARM64. A Mac archive
+   the image lacks answers 404 with where to get one.
 2. The owner claims this environment as ADR 0020 has it: the claim link `devagotchi hub
    claim-link` prints in the hub's container, the built-in account's password, then their own
    master account. Their AI client connects (dynamic registration, Connect, PKCE) and calls
@@ -67,6 +68,10 @@ ARCHIVES = {
     "devagotchi-x86_64-pc-windows-msvc.zip": "devagotchi.exe",
     "devagotchi-aarch64-pc-windows-msvc.zip": "devagotchi.exe",
 }
+# What an image may lack: the macOS archives, when that run's macOS builds never ran
+# (release.yml `custom-hub-image`, scripts/stage-downloads.sh MISSING).
+MACOS = {"devagotchi-aarch64-apple-darwin.tar.xz", "devagotchi-x86_64-apple-darwin.tar.xz"}
+INSTALLERS = {"install-devagotchi.sh", "install-devagotchi-macos.sh", "install-devagotchi.ps1"}
 
 
 def ok(text: str) -> None:
@@ -77,6 +82,15 @@ def get(url: str) -> bytes:
     with urllib.request.urlopen(url, timeout=60) as answer:
         assert answer.status == 200, (url, answer.status)
         return answer.read()
+
+
+def refused(url: str) -> tuple[int, str]:
+    """The status and body of an answer that is not a success (`urlopen` raises on those)."""
+    try:
+        with urllib.request.urlopen(url, timeout=60) as answer:
+            return answer.status, answer.read().decode()
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode()
 
 
 def reachable(hub: str, seconds: int = 60) -> bytes:
@@ -204,21 +218,32 @@ def main() -> int:
     args = parser.parse_args()
     hub = args.hub.rstrip("/")
 
-    # 1. The builds the image carries, with nothing configured.
+    # 1. The builds the image carries, with nothing configured: all nine files, or seven when
+    #    this run's macOS builds never ran, each archive it lacks named, and /dist saying where
+    #    to get it.
     health = json.loads(reachable(hub))
-    assert health["downloads"] == {"version": args.version, "files": 9}, health["downloads"]
+    downloads = health["downloads"]
+    missing = set(downloads.get("missing", []))
+    assert missing <= MACOS, downloads
+    carried = set(ARCHIVES) - missing
+    assert downloads == {"version": args.version, "files": len(carried) + len(INSTALLERS),
+                         "missing": sorted(missing)}, downloads
     sums = {}
     for line in get(f"{hub}/dist/SHA256SUMS").decode().splitlines():
         digest, name = line.split()
         sums[name] = digest
-    assert set(sums) == set(ARCHIVES) | {"install-devagotchi.sh", "install-devagotchi-macos.sh",
-                                         "install-devagotchi.ps1"}, sums
+    assert set(sums) == carried | INSTALLERS, sums
     for name, digest in sums.items():
         data = get(f"{hub}/dist/{name}")
         assert hashlib.sha256(data).hexdigest() == digest, name
         if name in ARCHIVES:
             assert ARCHIVES[name] in names_in(name, data), (name, names_in(name, data))
-    ok(f"the image's hub hands out {args.version} with nothing configured: nine files, each as listed")
+    for name in sorted(missing):
+        status, body = refused(f"{hub}/dist/{name}")
+        assert status == 404 and f"has no {name}; get one from https://" in body, (name, status, body)
+    lacking = f"; no {', '.join(sorted(missing))}, each pointing at its release page" if missing else ""
+    ok(f"the image's hub hands out {args.version} with nothing configured: {len(sums)} files, "
+       f"each as listed{lacking}")
 
     # 2. A person's AI connects and adds a machine; the Windows line is ready to run.
     link = claim_link([

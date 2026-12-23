@@ -47,7 +47,13 @@ pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
         "operator_alerts": alert.into_iter().chain(state.hub.updates.standing()).collect::<Vec<_>>(),
         "issuer": state.verifier.issuer_health(),
         "downloads": match (&state.hub.downloads, &state.hub.config.downloads) {
-            (Some(downloads), _) => serde_json::json!({ "version": downloads.version, "files": downloads.files().count() }),
+            // `missing`: the archives this build lacks (`downloads.rs` MISSING), e.g. a Mac's when
+            // no macOS build ran; a machine that needs one is told where to get it.
+            (Some(downloads), _) => serde_json::json!({
+                "version": downloads.version,
+                "files": downloads.files().count(),
+                "missing": downloads.missing().collect::<Vec<_>>(),
+            }),
             (None, Some(_)) => serde_json::json!({ "off": "the downloads directory did not check out; see the hub's log" }),
             (None, None) => serde_json::Value::Null,
         },

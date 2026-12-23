@@ -2,7 +2,7 @@
 status: active
 area: deploy
 kind: plan
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 
 # Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts
@@ -160,7 +160,39 @@ nothing else: on the host `<dir>/control/` (owned 65532, mode 0700), bind-mounte
   the rollback (38 checks, all pass). Run here: `bash -n`, `shellcheck -S warning` (clean). Not
   run: `tests/deploy_scripts.sh` (CI); a server whose name truly resolves to its own interface.
 
+- 2026-12-23: the hub image no longer needs the macOS builds on main (POA&M 04, task 0.5).
+  That day GitHub's hosted macOS runners picked jobs up late or never: Release 51282265808
+  (9b1995ca) had its macOS builds at 10:24 UTC, 95 minutes after Windows, and its macOS
+  install-check was never picked up; in 51343137155 (f7f77d75) `x86_64-apple-darwin` got no
+  runner and was cancelled after 15 minutes. `custom-hub-image` needed both halves of the
+  matrix, so such a commit published no image, follow-core had no `sha-` image to pin, and
+  devagotchi.com stayed behind for hours. Now: release.yml's `custom-hub-image` runs when
+  `plan` and the Linux and Windows builds succeed, whatever the macOS half did (`always()` and
+  explicit results; a tag still needs every build); image.yml stages whichever archives the run
+  made; `scripts/stage-downloads.sh` requires Linux and Windows, takes macOS when present, and
+  writes each missing Mac archive to the downloads' `MISSING` with the release page
+  (`$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest`), saying so in one log line. The hub
+  reads `MISSING` (`machines/downloads.rs`): a Mac that runs the `/join/<code>` or `/add` line is
+  told "this hub's build X has no Mac download, so nothing was installed; get one for your Mac
+  from <page>" before anything downloads; `/dist/<that archive>` answers 404 with the same;
+  `/healthz` lists it under `downloads.missing`; and a Mac already joined is not asked to update
+  to that build (by hand it is told why; the hourly round passes it by), so its person is not
+  told every hour that an update failed. `tests/compose_join.py` accepts seven files with the two
+  Mac archives listed as missing. The GitHub release itself (`build-global-artifacts`,
+  installers, install-check, `host`, `announce`) still waits for macOS, and `--release` staging
+  still requires all six. The hosted edition's trigger (image.yml `hosted`) already followed the
+  image's own publish, not the whole Release; only its comment changed. Still open for item 04:
+  when the macOS runners do start but late, the image still waits for them to end (9b1995ca's
+  95 minutes); and the image is built on GitHub's runners, not the operator's.
+
 ## Decision log
+
+- 2026-12-23: the image waits for the macOS half to end rather than not waiting at all, so an
+  image carries the Mac builds whenever they succeed (a Mac joining devagotchi.com gets its own
+  build in the usual case) and lacks them only when that half failed or was never picked up. Not
+  waiting would leave almost every image without them, as the macOS builds finish last. The
+  release page, not a guessed download, is what a Mac is sent to: it is where a release's Mac
+  installer is, and the hub writes nothing it was not given.
 
 - 2026-12-21: a shared folder, not an HTTP call from the updater to the hub: it works while the hub
   is unhealthy (the moment a rollback matters most), adds no route reachable through the edge

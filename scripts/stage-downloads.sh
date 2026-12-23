@@ -2,19 +2,25 @@
 # Lay down the builds a hub hands to joining machines (`/join`, `/dist`) from one commit's
 # release artifacts, in the layout downloads.rs reads: the archive for every target, the three
 # installers (Linux, macOS as install-devagotchi-macos.sh, Windows), SHA256SUMS listing them
-# all, and VERSION. The same set is what a GitHub release
-# publishes beside dist's files (release.yml, free-edition D8).
+# all, VERSION, and MISSING when a macOS archive is not there. The same set is what a GitHub
+# release publishes beside dist's files (release.yml, free-edition D8).
 #
 #   scripts/stage-downloads.sh [--release] ARTIFACTS_DIR VERSION OUT_DIR
 #
 # ARTIFACTS_DIR holds dist's archives and their .sha256 files, as the release workflow's
 # `artifacts-build-local-*` artifacts unpack (image.yml, before the hub image is built); each
-# archive is checked against its .sha256 and every target must be there, so an image never
-# carries a partial set. The installers come from this checkout, the same commit. OUT_DIR is
-# made, and must be new or empty.
+# archive is checked against its .sha256. The Linux and Windows archives must all be there. The
+# macOS ones are taken when they are: the hub image does not need the macOS builds to succeed
+# (release.yml `custom-hub-image`, 2026-12-23), because GitHub's macOS runners sometimes never
+# start. Each macOS archive that is not there gets a line `<archive> <release page>` in MISSING,
+# so the hub tells a Mac that this build has no Mac download and where to get one; the release
+# page is $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest (GitHub Actions sets both in
+# every job; a run elsewhere sets them by hand). The installers come from this checkout, the
+# same commit. OUT_DIR is made, and must be new or empty.
 #
-# --release: the installers are a GitHub release's own, run with no arguments by the one line
-# per OS (`curl -fsSL …/releases/latest/download/install-devagotchi.sh | sh` on Linux and macOS,
+# --release: every archive must be there, macOS's too, so a GitHub release is always complete.
+# Its installers are the release's own, run with no arguments by the one line per OS
+# (`curl -fsSL …/releases/latest/download/install-devagotchi.sh | sh` on Linux and macOS,
 # `irm …ps1 | iex`). Each is stamped with VERSION (its `RELEASE=''` and `$Release = ''` lines), so it fetches the
 # archive of that very release and checks it against that release's SHA256SUMS. A hub's copies
 # are not stamped: its join script always names the version.
@@ -34,17 +40,38 @@ die() { echo "stage-downloads: $*" >&2; exit 1; }
 mkdir -p "$out"
 [ -z "$(ls -A "$out")" ] || die "$out is not empty"
 
-for archive in devagotchi-x86_64-unknown-linux-gnu.tar.xz devagotchi-aarch64-unknown-linux-gnu.tar.xz \
-    devagotchi-aarch64-apple-darwin.tar.xz devagotchi-x86_64-apple-darwin.tar.xz \
-    devagotchi-x86_64-pc-windows-msvc.zip devagotchi-aarch64-pc-windows-msvc.zip; do
+required="devagotchi-x86_64-unknown-linux-gnu.tar.xz devagotchi-aarch64-unknown-linux-gnu.tar.xz
+devagotchi-x86_64-pc-windows-msvc.zip devagotchi-aarch64-pc-windows-msvc.zip"
+macos="devagotchi-aarch64-apple-darwin.tar.xz devagotchi-x86_64-apple-darwin.tar.xz"
+if [ $release = 1 ]; then required="$required $macos"; macos=""; fi
+
+# Copy one archive into OUT_DIR once its .sha256 vouches for it; false when it is not there.
+take() {
+    local archive=$1 found expected actual
     found=$(find "$artifacts" -type f -name "$archive" | head -n 1)
-    [ -n "$found" ] || die "no $archive in $artifacts"
+    [ -n "$found" ] || return 1
     [ -f "$found.sha256" ] || die "no $archive.sha256 beside $found"
-    expected=$(cut -d' ' -f1 < "$found.sha256" | tr 'A-F' 'a-f')
-    actual=$(sha256sum "$found" | cut -d' ' -f1)
+    expected=$(cut -d' ' -f1 < "$found.sha256" | tr 'A-F' 'a-f') || die "cannot read $found.sha256"
+    actual=$(sha256sum "$found" | cut -d' ' -f1) || die "cannot hash $found"
     [ "$expected" = "$actual" ] || die "$archive has sha256 $actual, its .sha256 says $expected"
-    cp "$found" "$out/$archive"
+    cp "$found" "$out/$archive" || die "cannot copy $found"
+}
+for archive in $required; do
+    take "$archive" || die "no $archive in $artifacts"
 done
+missing=()
+for archive in $macos; do
+    take "$archive" || missing+=("$archive")
+done
+if [ ${#missing[@]} -gt 0 ]; then
+    [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] \
+        || die "no ${missing[*]} in $artifacts, and GITHUB_SERVER_URL and GITHUB_REPOSITORY are not set to say where the release page is"
+    page="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest"
+    # The page goes into the join script as is: downloads.rs holds it to the same rule.
+    [[ $page =~ ^https://[A-Za-z0-9.:/_~-]{1,192}$ ]] || die "the release page $page is not a plain https URL"
+    printf "%s $page\n" "${missing[@]}" > "$out/MISSING"
+    echo "stage-downloads: this run has no macOS build (${missing[*]}), so a Mac that joins this hub is sent to $page" >&2
+fi
 cp "$root/deploy/linux/install-devagotchi.sh" "$root/deploy/windows/install-devagotchi.ps1" "$out/"
 # The Mac's installer under its own name: the Linux one hands a Mac to it (and the hub's
 # scripts fetch it on Darwin).

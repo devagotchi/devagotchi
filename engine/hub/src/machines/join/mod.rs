@@ -112,7 +112,18 @@ pub(super) fn fill(
     extra: &[(&str, String)],
 ) -> String {
     let sum = |name: &str| downloads.sha256(name).unwrap_or("").to_string();
+    // Where a Mac gets a build when this one has none for it (`Downloads::elsewhere`), else
+    // nothing; the scripts say it only when the Mac's own archive is not here.
+    let mac_page = [
+        "devagotchi-aarch64-apple-darwin.tar.xz",
+        "devagotchi-x86_64-apple-darwin.tar.xz",
+    ]
+    .into_iter()
+    .find_map(|name| downloads.elsewhere(name))
+    .unwrap_or("")
+    .to_string();
     let replacements = [
+        ("@MACOS_RELEASES@", mac_page),
         ("@HUB@", hub.to_string()),
         (
             "@PROTO@",
@@ -281,7 +292,19 @@ pub async fn download(State(state): State<AppState>, Path(name): Path<String>) -
         .as_ref()
         .and_then(|downloads| downloads.path(&name));
     let Some(path) = found else {
-        return text(StatusCode::NOT_FOUND, "no such file\n".into());
+        // A file this build lacks says where to get one; still a 404, so `curl -f` saves nothing.
+        let elsewhere = state.hub.downloads.as_ref().and_then(|downloads| {
+            downloads.elsewhere(&name).map(|page| {
+                format!(
+                    "this hub's build {} has no {name}; get one from {page}\n",
+                    downloads.version
+                )
+            })
+        });
+        return text(
+            StatusCode::NOT_FOUND,
+            elsewhere.unwrap_or_else(|| "no such file\n".into()),
+        );
     };
     let Ok(file) = tokio::fs::File::open(&path).await else {
         return text(StatusCode::NOT_FOUND, "no such file\n".into());

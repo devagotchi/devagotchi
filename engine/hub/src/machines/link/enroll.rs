@@ -72,6 +72,7 @@ impl Links {
         };
         let container = kind.as_deref() == Some(MACHINE_KIND_CONTAINER);
         let trace = trace == Some(devagotchi_contracts::TRACE_VERSION);
+        let platform = platform.filter(|platform| devagotchi_contracts::valid_platform(platform));
         if version != LINK_PROTOCOL_VERSION {
             return refuse(
                 "protocol_version",
@@ -137,6 +138,7 @@ impl Links {
                 joined_for: bound.owner,
                 build,
                 container,
+                platform,
                 remote_access,
                 trace,
             });
@@ -166,6 +168,7 @@ impl Links {
                     joined_for: None,
                     build,
                     container,
+                    platform,
                     remote_access,
                     trace,
                 })

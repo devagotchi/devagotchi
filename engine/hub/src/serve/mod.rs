@@ -134,25 +134,7 @@ pub(crate) async fn run(
     };
     // A downloads directory that does not check out is logged and left out: the hub still
     // serves everything else, and /healthz says why /join is off.
-    let downloads = match &config.downloads {
-        Some(dir) => match machines::downloads::Downloads::open(std::path::Path::new(dir)) {
-            Ok(downloads) => {
-                tracing::info!(
-                    target: "hub",
-                    announce = true,
-                    "devagotchi hub: handing out build {} to joining machines ({} files checked in {dir})",
-                    downloads.version,
-                    downloads.files().count()
-                );
-                Some(Arc::new(downloads))
-            }
-            Err(error) => {
-                tracing::warn!(target: "hub", announce = true, "devagotchi hub: /join is off: {error}");
-                None
-            }
-        },
-        None => None,
-    };
+    let downloads = machines::downloads::Downloads::load(config.downloads.as_deref()).map(Arc::new);
     // The UI's build: a directory the config or the environment names (the development
     // override), else the one built into this binary; one that does not check out is logged
     // and left out, and the approval screen then says how to fix it.
@@ -163,7 +145,8 @@ pub(crate) async fn run(
         .notifying(push.clone())
         .counting(analytics.clone())
         .signalling(changes.clone())
-        .offering(downloads.as_ref().map(|d| d.version.clone()));
+        .offering(downloads.as_ref().map(|d| d.version.clone()))
+        .lacking(downloads.as_ref().map(|d| d.lacking()).unwrap_or_default());
     // A machine joins for an account only once its tenant is let in (early access).
     let links = Arc::new(match &accounts {
         Some(accounts) => links.gated(accounts.enroll_gate()),

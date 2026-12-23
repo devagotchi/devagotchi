@@ -8,6 +8,12 @@
 //! The hub image carries the Linux, macOS and Windows builds of its own commit in [`BUILT_IN`]
 //! (increment 71), so a hub from the image hands out builds with nothing configured;
 //! `downloads` in the config, or [`DOWNLOADS_ENV`] over it, names another directory.
+//!
+//! An image whose run had no macOS build (GitHub's macOS runners sometimes never start, and the
+//! image does not wait on them: release.yml `custom-hub-image`) carries no Mac archive, and its
+//! [`MISSING`] file says so: `<file> <release page>` per archive the build lacks. A Mac that
+//! joins is then told that this build has no Mac download and where to get one, and a Mac
+//! already joined is not asked to update to it ([`Downloads::lacking`]).
 
 use std::{
     collections::BTreeMap,
@@ -15,8 +21,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use devagotchi_contracts::{BridgeError, BridgeResult, valid_build_name};
+use devagotchi_contracts::{
+    BridgeError, BridgeResult, PLATFORM_ARCHES, PLATFORM_OSES, valid_build_name,
+};
 use sha2::{Digest, Sha256};
+
+/// The file in a downloads directory that names each archive this build lacks and where to get
+/// one (`scripts/stage-downloads.sh`). Optional: a directory without it lacks nothing it says.
+pub const MISSING: &str = "MISSING";
 
 /// Where the hub image keeps the builds of its own commit (`deploy/compose/Dockerfile`).
 /// Used when neither the config nor the environment names a directory and this one holds
@@ -53,6 +65,34 @@ pub struct Downloads {
     dir: PathBuf,
     pub version: String,
     sums: BTreeMap<String, String>,
+    /// Each archive this build lacks, with the page to get one ([`MISSING`]).
+    missing: BTreeMap<String, String>,
+}
+
+/// A page safe to put in single quotes in a script: https, then nothing but the characters
+/// of a plain URL path (`scripts/stage-downloads.sh` holds it to the same rule).
+fn plain_page(url: &str) -> bool {
+    url.strip_prefix("https://").is_some_and(|rest| {
+        !rest.is_empty()
+            && rest.len() <= 192
+            && rest.bytes().all(|b| {
+                b.is_ascii_alphanumeric() || matches!(b, b'.' | b':' | b'/' | b'_' | b'~' | b'-')
+            })
+    })
+}
+
+/// The archive a machine on `platform` (its hello's `<os>-<arch>`, `machine_platform`) installs.
+pub fn archive_for(platform: &str) -> Option<String> {
+    let (os, arch) = platform.split_once('-')?;
+    if !PLATFORM_ARCHES.contains(&arch) {
+        return None;
+    }
+    match os {
+        "linux" => Some(format!("devagotchi-{arch}-unknown-linux-gnu.tar.xz")),
+        "macos" => Some(format!("devagotchi-{arch}-apple-darwin.tar.xz")),
+        "windows" => Some(format!("devagotchi-{arch}-pc-windows-msvc.zip")),
+        _ => None,
+    }
 }
 
 fn invalid(dir: &Path, why: impl std::fmt::Display) -> BridgeError {
@@ -84,6 +124,38 @@ fn file_sha256(path: &Path) -> std::io::Result<String> {
 }
 
 impl Downloads {
+    /// The builds in `dir` for `hub serve`, each step said in its log: what it hands out, what
+    /// the build lacks, or why `/join` is off when the directory does not check out.
+    pub fn load(dir: Option<&str>) -> Option<Self> {
+        let dir = dir?;
+        match Self::open(Path::new(dir)) {
+            Ok(downloads) => {
+                tracing::info!(
+                    target: "hub",
+                    announce = true,
+                    "devagotchi hub: handing out build {} to joining machines ({} files checked in {dir})",
+                    downloads.version,
+                    downloads.files().count()
+                );
+                let missing: Vec<&str> = downloads.missing().collect();
+                if !missing.is_empty() {
+                    tracing::warn!(
+                        target: "hub",
+                        announce = true,
+                        "devagotchi hub: build {} has no {}; a machine that needs one is told where to get it",
+                        downloads.version,
+                        missing.join(", ")
+                    );
+                }
+                Some(downloads)
+            }
+            Err(error) => {
+                tracing::warn!(target: "hub", announce = true, "devagotchi hub: /join is off: {error}");
+                None
+            }
+        }
+    }
+
     pub fn open(dir: &Path) -> BridgeResult<Self> {
         let read = |name: &str| {
             std::fs::read_to_string(dir.join(name))
@@ -123,11 +195,69 @@ impl Downloads {
         if sums.is_empty() {
             return Err(invalid(dir, "SHA256SUMS lists nothing"));
         }
+        let missing = match std::fs::read_to_string(dir.join(MISSING)) {
+            Ok(text) => text,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(error) => return Err(invalid(dir, format!("{MISSING}: {error}"))),
+        };
+        let mut lacks = BTreeMap::new();
+        for line in missing.lines().filter(|l| !l.trim().is_empty()) {
+            let bad = || invalid(dir, format!("{MISSING} line {line:?}"));
+            let (name, page) = line.trim().split_once(' ').ok_or_else(bad)?;
+            // A file is in this build or lacking from it, never both.
+            if !servable(name) || sums.contains_key(name) || !plain_page(page.trim()) {
+                return Err(bad());
+            }
+            lacks.insert(name.to_string(), page.trim().to_string());
+        }
         Ok(Self {
             dir: dir.to_path_buf(),
             version,
             sums,
+            missing: lacks,
         })
+    }
+
+    /// Where to get `name` when this build lacks it ([`MISSING`]); `None` when it has it, or
+    /// nothing says.
+    pub fn elsewhere(&self, name: &str) -> Option<&str> {
+        self.missing.get(name).map(String::as_str)
+    }
+
+    /// The archives this build lacks, as [`MISSING`] names them.
+    pub fn missing(&self) -> impl Iterator<Item = &str> {
+        self.missing.keys().map(String::as_str)
+    }
+
+    /// What a machine on `platform` is told when this build has no archive for it, and where to
+    /// get one when [`MISSING`] says; `None` when it has one, or `platform` is not one it knows.
+    pub fn lacks(&self, platform: &str) -> Option<String> {
+        let archive = archive_for(platform)?;
+        if self.sha256(&archive).is_some() {
+            return None;
+        }
+        let version = &self.version;
+        Some(match self.elsewhere(&archive) {
+            Some(page) => {
+                format!(
+                    "this hub's build {version} has no {platform} download; get one from {page}"
+                )
+            }
+            None => format!("this hub's build {version} has no {platform} download"),
+        })
+    }
+
+    /// [`Self::lacks`] for every platform the contracts know: what the links refuse to update.
+    pub fn lacking(&self) -> BTreeMap<String, String> {
+        PLATFORM_OSES
+            .iter()
+            .flat_map(|os| {
+                PLATFORM_ARCHES
+                    .iter()
+                    .map(move |arch| format!("{os}-{arch}"))
+            })
+            .filter_map(|platform| self.lacks(&platform).map(|why| (platform, why)))
+            .collect()
     }
 
     /// The checksum of a file this hub serves, or `None` when it serves no such file.

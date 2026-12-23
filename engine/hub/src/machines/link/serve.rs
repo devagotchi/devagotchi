@@ -129,6 +129,7 @@ impl Links {
             joined_for,
             build,
             container,
+            platform,
             remote_access,
             trace,
         } = match self.admit(hello, &nonce).await {
@@ -170,6 +171,7 @@ impl Links {
                 pending: pending.clone(),
                 build: build.clone(),
                 container,
+                platform,
                 trace,
                 control: control_tx,
                 remote: remote_session,

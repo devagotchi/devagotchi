@@ -370,7 +370,11 @@ starts the broker and the link with the computer (for the user who ran it; as ro
 dedicated account from boot). Fetching the script does not spend the code; enrolling
 does. A spent, expired or unknown code gets a script that only says so. The hub hashes every
 listed file at start and leaves `/join` off (reported in `/healthz` `downloads`) when one does
-not match. Operator codes from `devagotchi hub enroll` work with `/join` too.
+not match. A build whose run had no macOS build carries no Mac archive, and its `MISSING` file
+names each with the release page (`scripts/stage-downloads.sh`): a Mac that runs the line is told
+that this build has no Mac download and where to get one, `/dist` answers 404 with the same,
+`/healthz` lists them under `downloads.missing`, and a Mac already joined is not asked to update
+to it. Operator codes from `devagotchi hub enroll` work with `/join` too.
 
 ### Setup links the AI hands over (workflows)
 

@@ -34,6 +34,13 @@ if [ "$os" = macos ]; then
         x86_64) target=x86_64-apple-darwin; sum='@SHA_MACOS_X86_64@' ;;
         *) say "no devagotchi build for $arch"; exit 1 ;;
     esac
+    # A build made while no macOS build ran has no Mac archive: said before anything downloads,
+    # with the page to get one when the hub knows it.
+    releases='@MACOS_RELEASES@'
+    [ -n "$sum" ] || {
+        say "this hub's build $version has no Mac download, so nothing was installed${releases:+; get one for your Mac from $releases}"
+        exit 1
+    }
 else
     need curl sha256sum tar xz bash
     installer=install-devagotchi.sh; installer_sum='@SHA_INSTALLER@'; runner='bash'

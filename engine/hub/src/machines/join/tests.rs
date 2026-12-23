@@ -14,6 +14,7 @@ fn unfilled(text: &str) -> bool {
         "@VERSION@",
         "@CODE@",
         "@SHA_",
+        "@MACOS_RELEASES@",
     ]
     .iter()
     .any(|placeholder| text.contains(placeholder))

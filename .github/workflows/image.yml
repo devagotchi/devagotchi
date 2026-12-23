@@ -2,9 +2,13 @@ name: image
 
 # The hub image (deploy/compose/Dockerfile) on GHCR, so `docker compose up` pulls it instead of
 # building, and so every hub from it hands out builds with nothing configured. release.yml
-# calls this once dist has built every target (`custom-hub-image`), so the image carries those
-# very archives: the Linux, macOS and Windows builds of the same commit, x86_64 and ARM64 (all six
-# are required, scripts/stage-downloads.sh), with the installers, laid down by scripts/stage-downloads.sh and passed between jobs as an artifact.
+# calls this once dist's builds have ended (`custom-hub-image`), so the image carries those very
+# archives: the Linux, macOS and Windows builds of the same commit, x86_64 and ARM64, with the
+# installers, laid down by scripts/stage-downloads.sh and passed between jobs as an artifact.
+# The Linux and Windows builds are required. On main the macOS ones are taken when that half
+# succeeded (2026-12-23: GitHub's macOS runners sometimes never start, and the hosted edition
+# must not wait on them); each one missing is written to the downloads' MISSING with this
+# repository's release page, which a Mac that joins is sent to. A tag needs all six.
 # Each arch is built natively, brought up as a self-hosted compose stack with no downloads
 # configured, and a machine joins it the way a person's AI tells them to (tests/compose_join.py).
 # Then, for main and release tags only: one multi-arch tag set with a signed build-provenance
@@ -56,6 +60,9 @@ jobs:
           pattern: artifacts-build-local-*
           path: ${{ runner.temp }}/dist
           merge-multiple: true
+      # Whichever builds this run made: Linux and Windows always, macOS when its half
+      # succeeded. A macOS archive missing goes into MISSING with the release page,
+      # $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest (both set in every job).
       - name: Lay down the builds
         run: scripts/stage-downloads.sh "$RUNNER_TEMP/dist" "$VERSION" "$RUNNER_TEMP/downloads"
         env:
@@ -259,12 +266,14 @@ jobs:
 
   # The hosted edition (devagotchi/devagotchi-cloud) follows core's main: told here that main's
   # image is published, it pins this commit within minutes instead of at its next schedule (its
-  # follow-core.yml; GitHub's schedules fire a few times a day). Telling another repository needs a
-  # token GitHub's own cannot be. Preferred: the operator's GitHub App (CLOUD_APP_ID and
-  # CLOUD_APP_KEY, the app installed on devagotchi-cloud with Actions: write), which gives each
-  # run a token that expires within the hour. Otherwise CLOUD_FOLLOW_TOKEN, a fine-grained token
-  # with Actions: write on devagotchi-cloud alone. With neither, this says so and the cloud follows
-  # on its schedule; it never fails the image.
+  # follow-core.yml; GitHub's schedules fire a few times a day). It follows the image's own
+  # publish, never the whole Release: a failed macOS build, the installers, install-check and
+  # `host` do not hold it, and follow-core pins the newest commit whose image exists. Telling
+  # another repository needs a token GitHub's own cannot be. Preferred: the operator's GitHub
+  # App (CLOUD_APP_ID and CLOUD_APP_KEY, the app installed on devagotchi-cloud with Actions:
+  # write), which gives each run a token that expires within the hour. Otherwise
+  # CLOUD_FOLLOW_TOKEN, a fine-grained token with Actions: write on devagotchi-cloud alone. With
+  # neither, this says so and the cloud follows on its schedule; it never fails the image.
   hosted:
     name: tell the hosted edition
     needs: publish

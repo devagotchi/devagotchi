@@ -19,6 +19,13 @@ impl Links {
             .and_then(|session| session.build.clone())
     }
 
+    /// Why the build offered cannot update a machine on `platform`: it has no download for it.
+    fn lacks(&self, platform: Option<&str>) -> Option<&str> {
+        platform
+            .and_then(|platform| self.lacking.get(platform))
+            .map(String::as_str)
+    }
+
     /// A machine's latest update, if it had one since this hub started.
     pub fn update_of(&self, device: &str) -> Option<Update> {
         self.updates.lock().expect("updates").get(device).cloned()
@@ -73,6 +80,14 @@ impl Links {
         };
         if build == version {
             return Ok(UpdateAsked::AlreadyOn(build));
+        }
+        // A build with no download for this machine (a run whose macOS builds never ran): its
+        // link would only fail to fetch it, so it is not asked, and is told where to get one.
+        if let Some(why) = self.lacks(session.platform.as_deref()) {
+            return Err(BridgeError::new(
+                "no_build_for_machine",
+                format!("{device} stays on {build}: {why}"),
+            ));
         }
         session
             .control
@@ -175,12 +190,13 @@ impl Links {
         else {
             return;
         };
-        // A machine in a container moves with its image; it is never asked.
+        // A machine in a container moves with its image; it is never asked. Nor is one this
+        // build has no download for: it would fail every hour, and its person hear it each time.
         let live: Vec<(String, Option<String>)> = {
             let sessions = self.sessions.lock().expect("links");
             sessions
                 .iter()
-                .filter(|(_, s)| !s.container)
+                .filter(|(_, s)| !s.container && self.lacks(s.platform.as_deref()).is_none())
                 .map(|(name, s)| (name.clone(), s.build.clone()))
                 .collect()
         };

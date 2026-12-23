@@ -53,6 +53,9 @@ struct Session {
     build: Option<String>,
     /// Its hello said it runs in a container: it updates with its image, never on request.
     container: bool,
+    /// The `<os>-<arch>` its hello said (`valid_platform`); None from a link too old to say.
+    /// It is not asked to update to a build that has no download for it (`updates.rs`).
+    platform: Option<String>,
     /// Its hello said it reads a call's trace (`TRACE_VERSION`): only then does a call carry one.
     trace: bool,
     /// Frames the hub sends on its own: `update` (`updates.rs`).
@@ -79,6 +82,7 @@ impl Session {
             pending: Pending::default(),
             build: build.map(str::to_string),
             container,
+            platform: None,
             trace: true,
             control,
             remote: RemoteSession::unavailable(),
@@ -128,6 +132,9 @@ pub struct Links {
     changes: Option<Arc<tokio::sync::Notify>>,
     /// The build this hub hands out (`downloads.rs`), which machines update to.
     offered: Option<String>,
+    /// The platforms that build has no download for, each with what its machine is told
+    /// (`Downloads::lacking`): they are not asked to update to it.
+    lacking: std::collections::BTreeMap<String, String>,
     /// Each machine's latest update, and who waits on one (`machine_update`).
     updates: Mutex<HashMap<String, Update>>,
     update_changed: tokio::sync::Notify,
@@ -191,6 +198,7 @@ struct Admitted {
     joined_for: Option<String>,
     build: Option<String>,
     container: bool,
+    platform: Option<String>,
     remote_access: Option<u32>,
     trace: bool,
 }
@@ -231,6 +239,7 @@ impl Links {
             analytics: None,
             changes: None,
             offered: None,
+            lacking: Default::default(),
             updates: Mutex::new(HashMap::new()),
             update_changed: tokio::sync::Notify::new(),
             jobs: Mutex::new(HashMap::new()),
@@ -255,6 +264,13 @@ impl Links {
     /// Machines update to `version`, the build this hub hands out, when there is one.
     pub fn offering(mut self, version: Option<String>) -> Self {
         self.offered = version;
+        self
+    }
+
+    /// Machines on these platforms are not asked to update to the build offered: it has no
+    /// download for them, and each value says so (`Downloads::lacking`).
+    pub fn lacking(mut self, lacking: std::collections::BTreeMap<String, String>) -> Self {
+        self.lacking = lacking;
         self
     }
 

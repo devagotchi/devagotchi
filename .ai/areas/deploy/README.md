@@ -9,7 +9,7 @@ Governs: `deploy/`.
 ## Live
 
 - [AI-operated deployment: any AI, pointed at the repository, sets up the server with its operator](ai-operated-deployment.md): plan, active, updated 2026-12-19
-- [Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts](operator-controlled-updates.md): plan, active, updated 2026-12-21
+- [Updates the operator controls from Cloud Admin: channels, history, rollback, backups, alerts](operator-controlled-updates.md): plan, active, updated 2026-12-23
 
 ## Decisions
 
