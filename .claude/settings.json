@@ -1,6 +1,12 @@
 {
   "hooks": {
-    "SessionStart": [{"hooks": [{"type": "command", "command": "devagotchi ai hook claude-code SessionStart", "timeout": 10}]}],
+    "SessionStart": [{"hooks": [
+      {"type": "command", "command": "devagotchi ai hook claude-code SessionStart", "timeout": 10},
+      {"type": "command", "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_brief.py\" SessionStart", "timeout": 15}
+    ]}],
+    "SubagentStart": [{"matcher": "*", "hooks": [
+      {"type": "command", "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_brief.py\" SubagentStart", "timeout": 15}
+    ]}],
     "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "devagotchi ai hook claude-code UserPromptSubmit", "timeout": 10}]}],
     "PreToolUse": [{"hooks": [{"type": "command", "command": "devagotchi ai hook claude-code PreToolUse", "timeout": 10}]}],
     "PostToolUse": [{"hooks": [{"type": "command", "command": "devagotchi ai hook claude-code PostToolUse", "timeout": 10}]}],
