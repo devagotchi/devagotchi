@@ -37,7 +37,7 @@ requirements against the current Rust owners before importing historical documen
 
 ```bash
 # both clones side by side, ../agent-hub checked out at 97172d9
-cp -r ../agent-hub/docs/devagotchi/. .ai/agenticff/archive/
+cp -r ../agent-hub/docs/devagotchi/. docs/devagotchi/
 cp ../agent-hub/docs/devagotchi-spec.md docs/devagotchi-spec.md
 cp ../agent-hub/docs/spec.md docs/devagotchi/go-hub-spec.md
 cp ../agent-hub/docs/connect.md docs/devagotchi/go-hub-connect.md

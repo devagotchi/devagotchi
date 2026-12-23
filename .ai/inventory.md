@@ -379,14 +379,14 @@ Each: what disagrees, where, and which one stands and why.
 | `CLAUDE.md` | router | process | live: imports `AGENTS.md` | stays |
 | `README.md` | reference | product | live, with stale lines: it opens on the solo developer (2026-11-22) where `docs/product.md` makes the hosted service the priority (2026-12-19) | stays |
 | `SECURITY.md` | rule | security | live: how to report a defect | stays |
-| `apps/desktop/README.md` | reference | clients | live (not checked against the app) | stays |
+| `apps/desktop/README.md` | reference | machines | live (not checked against the app) | stays |
 | `apps/website/README.md` | reference | site | stale: the Worker site of 2026-07-28; POA&M 114 archives `apps/website` | stays |
-| `apps/website/public/reference/task-graph-and-mesh-contract.md` | plan | agenticff | duplicate of `docs/task-graph-and-mesh-contract.md` (2026-10-17), published by the old website | stays |
+| `apps/website/public/reference/task-graph-and-mesh-contract.md` | plan | site | duplicate of `docs/task-graph-and-mesh-contract.md` (2026-10-17), published by the old website | stays |
 | `audit/README.md` | reference | testing | live: the upstream Desktop Commander evidence at f508e52 | stays |
 | `deploy/SETUP.md` | rule | deployment | live: the AI's install runbook (2026-12-22), one-hour claim link | stays |
 | `deploy/compose/README.md` | reference | deployment | live: the compose stack (2026-12-21) | stays |
-| `deploy/compose/site/README.md` | reference | site | live | stays |
-| `deploy/devspace/README.md` | reference | machines | live as the devspace's how-to; "the hosted devspace the plan describes" names no live plan (POA&M 74) | stays |
+| `deploy/compose/site/README.md` | reference | deployment | live | stays |
+| `deploy/devspace/README.md` | reference | deployment | live as the devspace's how-to; "the hosted devspace the plan describes" names no live plan (POA&M 74) | stays |
 | `deploy/linux/README.md` | reference | deployment | stale: cites "plan §11b" of the archived product plan; not checked against `install-devagotchi.sh` | stays |
 | `deploy/proxmox/README.md` | reference | deployment | live (not checked) | stays |
 | `deploy/shippin/README.md` | reference | deployment | stale: it names an earlier hosted deployment inside Shippin's workspaces and an old second domain, against ADR 0007 (contradiction 13) | stays |
@@ -524,8 +524,10 @@ context. Only what is truly private was replaced: the names of notes kept outsid
 machine and server names, IP addresses, local paths, and private repositories. The product's own
 repository names (the core, AgenticFF's and the commercial one, `devagotchi/devagotchi-cloud`),
 which `deploy/SETUP.md`, `deploy/setup.json` and `.github/workflows/image.yml` publish, stay
-named, and so do Shippin's organisation and its hosted environment, Gold, which
-`deploy/shippin/README.md` names in public.
+named. So does Shippin's hosted environment, Gold, which `deploy/shippin/README.md` names in
+public. Shippin's organisation, `shippinAI`, is kept by judgment (that file does not name it, but
+the public changelog did); whether it is private is the operator's call. The Go hub's own private
+repository is redacted everywhere, the changelog included.
 
 What replaced each kind:
 - a note kept outside the repository: "note 1" to "note 14", numbered once in
@@ -545,8 +547,15 @@ vision-playback}.md`, `.ai/product/archive/{program,roadmap}.md`, `.ai/commercia
 `.ai/identity/plans/ai-identity-at-connect.md`, `.ai/ui/plans/{components,launch-ui}.md`,
 `.ai/ui/patterns/ui.md`, `.ai/ui/research/2026-12-22-ui-audit.md`,
 `.ai/product/research/2026-12-23-independent-audit.md`,
-`.ai/machines/research/2026-11-03-desktop-commander-teardown.md`, seven archived records (each a
-history whose words otherwise stay as written), `docs/{agent-board,deploy,platform}.md`,
+`.ai/machines/research/2026-11-03-desktop-commander-teardown.md`; thirteen archived records,
+whose other words also changed where they named this repository's moved files (ADR 0034 point 8):
+`.ai/agenticff/archive/absorption/2026-12-04-preserved-source-inventory.md`,
+`.ai/agenticff/archive/absorption/s1-files.json` (one path; noted in its folder's card),
+`.ai/agenticff/archive/agenticff-factory.md`, `.ai/agenticff/archive/preserved-design-coverage.md`,
+`.ai/engine/archive/kernel.md`, `.ai/identity/archive/{hub-auth-and-identity,identity-model}.md`,
+`.ai/machines/archive/claude-on-your-machine.md`,
+`.ai/product/archive/{free-edition,implementation-and-release-plan,product-and-platform-plan,program,roadmap}.md`;
+`docs/{agent-board,deploy,platform}.md`,
 `docs/parity/desktop-commander.md`, `AGENTS.md`, `CHANGELOG.md` (one private repository's name);
 two accepted decisions (0007, 0012) and the proposed 0008, each with a dated note at its end that says what was redacted and that nothing decided changed;
 and, outside the documents, the events front door's example (`engine/hub/src/events/mod.rs`),
@@ -555,11 +564,35 @@ a comment in `.github/workflows/ci.yml`, a story's sample machine and a test fix
 Left as written, because they describe code that once hardcoded such a path:
 `.ai/machines/archive/link-and-join-b2.md`, `.ai/machines/patterns/link.md`,
 `.ai/product/archive/path.md` and `.ai/identity/archive/connect-scopes-and-guest-merge.md`. The
-operator's first name stays where the documents use it. Left in code: one machine's nickname as
-the example machine in `engine/hub/src/events/tests/`, `engine/hub/src/input/asks/tests.rs`,
-`engine/hub/src/machines/clis/tests.rs`, the doc comments of `engine/hub/src/agenticff/model.rs`
-and `engine/hub/src/input/model.rs` (and the UI types generated from them), and the UI's
-fixtures; POA&M 236 renames them.
+operator's first name stays where the documents use it.
+
+Left in code, 27 files: the operator's old machine name, used as the example machine. In the hub:
+`engine/hub/src/events/tests/{catalog,stream}.rs`, `engine/hub/src/input/asks/tests.rs`,
+`engine/hub/src/machines/clis/tests.rs`, and the doc comments of
+`engine/hub/src/{agenticff/model,input/model,machines/link/calls,notify/push/service}.rs`. In the
+UI: the types generated from those comments (`ui/src/api/generated/{agenticff,input}.ts`); the
+ConnectionMap pattern (`ui/src/coldlight/patterns/ConnectionMap/ConnectionMap.{stories.svelte,test.ts,variants.ts}`)
+and the catalog generated from it (`ui/catalog.json`, `ui/CATALOG.md`); three design canvases
+(`ui/design/canvas/{ChatCards,Main,SignIn}.dc.html`); the agenticff and asks screens' fixtures and
+tests (`ui/src/routes/(app)/agenticff/{fixtures.ts,approvals/fixtures.ts,approvals/ApprovalsView.test.ts,board/fixtures.ts,ticket/fixtures.ts,ticket/TicketView.test.ts}`,
+`ui/src/routes/(app)/asks/{fixtures.ts,AsksView.test.ts}`); and
+`ui/src/service-worker/notify.test.ts`. POA&M 236 renames them; this list is its closing check.
+
+The redacted names stay in the public git history up to the commits that replaced them; whether to
+rewrite that history is the operator's call.
+
+## Merge notes: the branches in flight beside this one
+
+`docs-together` lands on main first. A branch that also edits `.ai/poam.md` or `docs/map.md`
+(`base-camp-fixes` among them) then rebases onto it, and:
+- takes this branch's structure of `.ai/poam.md` whole: the milestone table, the "Being built now"
+  table, every row's cells as they are here, the rows added from 152 on with no sprint, and the
+  goal numbering (an "intent N" or an old "goal N" in its own rows reads as the table in
+  `docs/product.md` maps it);
+- re-applies by hand only its own row edits: for `base-camp-fixes`, rows 192, 194, 195, 65, 77 and
+  108, each in the cell it changed, against this branch's text of that row;
+- regenerates `docs/map.md` and the cards with `bebop map`, never merges them by hand;
+- moves any path it adds under `.ai/` to its category's folder, as `docs.taxonomy` asks.
 
 ## Counts
 
@@ -569,5 +602,5 @@ fixtures; POA&M 236 renames them.
 - By status: live 180, stale 21, superseded 93, duplicate 5 (corrected 2026-12-23 after the
   review: `docs/identity.md` and `program.md` are superseded, not stale, and `roadmap.md` is
   superseded, not a duplicate).
-- By category, as the taxonomy now files them: product 23, site 5, deployment 24, ops 16, identity 16, engine 42, machines 26, clients 13, connections 2, ui 32, agenticff 51, commercial 15, testing 4, security 3, process 27.
+- By category, as the taxonomy now files them: product 23, site 5, deployment 26, ops 16, identity 16, engine 42, machines 26, clients 12, connections 2, ui 32, agenticff 50, commercial 15, testing 4, security 3, process 27.
 - Duplicates and contradictions: 29, 28 of them open (27 is resolved).
