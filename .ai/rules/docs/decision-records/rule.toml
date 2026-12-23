@@ -5,10 +5,11 @@ One decision log, kept by category: `.ai/<category>/decisions/NNNN-<what-was-dec
 numbered once across every category and never reused, each with `status`, the `categories` it \
 governs (categories, or `every`) and the one sentence it `decides` in its front matter. The \
 front matter is routing: it may change in an accepted record, as the targets of its links may when \
-files move; the words under it do not, except a dated redaction of a private name noted at the \
-record's foot (ADR 0034 point 9), and a change of decision is a new record."""
+files move. Its words change only by a dated amendment under its own heading (as in ADRs 0001, \
+0003, 0011 and 0020) or a dated redaction of a private name; a change of decision is a new \
+record (ADR 0034 point 9, proposed, enforced pending the operator's word)."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 2, 3 and 8, and ADR 0034 (accepted 2026-12-23): decisions \
+ADR 0009 (accepted 2026-12-21), point 2's numbering, and ADR 0034 points 3, 5 and 9: decisions \
 had lived in two places, then in one folder (26 records, and 6 more in `decisions/deployment/`) no \
 reader could map to the boundary they govern. A number used once is how a decision is cited and superseded (Nygard, "Documenting \
 architecture decisions", 2011; MADR 4.0's front matter); a log split by package with one global \

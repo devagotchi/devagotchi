@@ -1,7 +1,7 @@
 ---
 status: accepted
 categories: [every]
-decides: Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order.
+decides: Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
 amended-by: "0034"
 date: 2026-12-22
 ---

@@ -1,7 +1,7 @@
 ---
 status: accepted
 categories: [every]
-decides: Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files.
+decides: Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files; point 8's area cards amended by ADR 0034 (proposed, enforced pending the operator's word).
 amended-by: "0034"
 date: 2026-12-22
 ---

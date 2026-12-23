@@ -7,8 +7,8 @@ sub-folder's card lists every file in it, a decision with the one sentence it de
 `.ai/README.md` lists the categories and every decision by number. `bebop map` writes them from \
 `.ai/taxonomy.toml` and the documents' front matter."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 3 and 8, ADR 0025 points 3 and 9, and ADR 0034 point 6 \
-(accepted 2026-12-23): an agent working on code reads its category's card first, so the card must name \
+ADR 0025 point 9 (a generated index checked in CI, which stands) and ADR 0034 point 6 (a card in \
+every folder): an agent working on code reads its category's card first, so the card must name \
 every live plan and decision for that code and nothing that is gone. A hand-kept index went \
 stale within weeks (`.ai/process/archive/documentation-map.md`, 2026-11-19); a generated one checked in CI \
 cannot, as the hub's map (`docs/map.md`) and the UI's API client are kept. Only the generated \
@@ -38,5 +38,5 @@ same commit as the documents that changed; never edit the block by hand."""
 example = ".ai/ui/README.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); every folder's card on the operator's instruction of 2026-12-23 (\"a README.md in every folder\" through the coordinator's brief, from his \".ai folder ... organized taxonomy links\")"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); every folder's card from the operator, 2026-12-23 (\"I SAID .AI FOLDER I SAID THE ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING ... NESTED AND GROUPED\") (ADR 0034 point 6)"
 date = "2026-12-23"

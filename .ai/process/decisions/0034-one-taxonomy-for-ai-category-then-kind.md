@@ -1,27 +1,30 @@
 ---
 status: accepted
 categories: [every]
-decides: Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
+decides: Every document in `.ai/` lives at `.ai/<category>/<kind>/`, organized as one taxonomy with standardized, self-describing names and links, as the operator asked on 2026-12-23; the specific choices, and the points of earlier ADRs it replaces, are proposed and enforced pending his word.
 date: 2026-12-23
 ---
 
 # ADR 0034: One taxonomy for `.ai/`: category first, then kind
 
-Status: accepted on 2026-12-23, under the operator's standing rule of 2026-12-22 ("we are in
-pre-release just build it if its wrong we fix it but most of it appeared correct"), with the
-choices listed under "Accepted with"; each may be reversed. The files were moved into this shape
-the same day, on his instruction (quoted under "Why"). ADRs 0009, 0021 and 0025 keep their words;
-their front matter says `amended-by: "0034"`, and the points this record replaces are listed
-below.
+Status: accepted on 2026-12-23 for what the operator's own words decide, quoted under "Why":
+points 1, 2 (the principle), 4, 6, 7 and 8. Proposed, enforced pending his word: points 2's list,
+3, 5 and 9, and "What it replaces". Every choice made in writing it is listed under "Chosen for
+the operator to confirm or reverse"; none of them is his decision until he says so. The files were
+moved into this shape the same day, on his request. ADRs 0009, 0021 and 0025 keep their words;
+their front matter says `amended-by: "0034"` and their `decides` lines say the amendment is
+pending.
 
 ## Why
 
-The operator, 2026-12-23: "deployment, ops, site, should have folders under the .ai ADR and then
-be clean organized links to the individual ADRs that properly first list all scattered notes and
-docs in the codebase"; then: "I said .ai folder ... the architecture should be organized taxonomy
-links standardized naming self describing ... have all the major categories covered and getting
-the plumbing standardized and real world patterns that are boring and predictable taxonomy
-aligned and nested and grouped".
+The operator, 2026-12-23, earlier in the day: "deployment, ops, site, should have folders under
+the .ai ADR and then be clean organized links to the idividual ADRs that proprely first list all
+scattered notes and docs in the codebase".
+
+Later the same day, in his capitals, a repeated profanity left out: "I SAID .AI FOLDER I SAID THE
+ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING HAVE ALL THE
+MAJOR CATEGORIES COVERED AND GETTING THE PLUMBING STANDARDIZED ASND REAL WORLD PATTERNS THAT ARE
+BORING AND PREDICTABLE TAXONOMY ALIGNED AND NESTED AND GROUPED".
 
 On 2026-12-23, before the move:
 - the decisions were 32 files: 26 in `.ai/decisions/` and 6 in `.ai/decisions/deployment/`;
@@ -33,49 +36,56 @@ On 2026-12-23, before the move:
 [The inventory of that day](../../inventory.md) lists every one. Nothing said which part of the
 product a document belonged to, so a reader had to know the code to find the plan.
 
-## What it replaces
+## What it replaces (proposed, enforced pending his word)
 
-Only these points, and only the parts named; every other point of these decisions stands.
+Only these points, and only the parts named. In the points that stand, "area" now reads
+"category" and "area card" reads "category card".
 - **ADR 0009**:
   - point 2 in part: the decision log's folder (`.ai/decisions/`) and its key `areas`, now
-    `categories`; its rule that an accepted decision is not edited stands, with the one
-    exception of point 9 below;
+    `categories`; its rule that an accepted decision is not edited is replaced by point 9 below,
+    which writes down how the records were in fact changed;
   - point 3 (plans by area);
-  - point 4 (the front-matter keys `area` and `kind`, now `category` and `type`);
+  - point 4 (the front-matter keys `area` and `kind`, now `category` and `type`, and their
+    values, now the types of point 5);
   - point 5 (`.ai/archive/<area>/`);
   - point 6 in part (`.ai/patterns/` as one folder; the patterns now sit in each category);
+  - point 7 in part (the instruction files route to the category card, not the area);
   - point 8 (the area cards).
 - **ADR 0021**:
   - point 6 in part: a front door's line names its category's card, not an area card;
   - point 8 (an area card at `.ai/areas/hub-<domain>/README.md` for each domain): a domain's
     folder is named in its category's `code` instead (point 2 below).
 - **ADR 0025**:
-  - point 1 (the homes in its table for decisions, patterns, plans and the archive);
+  - point 1: the homes in its table for decisions, patterns, plans and the archive, and the
+    "Changes" cells of the decision ("never once accepted") and of the archive ("not edited"),
+    which point 9 replaces;
+  - point 2 in part: a boundary's router names its category card, not its area card;
   - point 3, whole: a card for every folder and every category, not one per domain or crate;
   - point 4 in part: a decision that governs every category says `categories: [every]`, and the
     cards are generated from `categories`;
   - point 5 in part: a plan in `docs/` moves to its category, not "to its area", and what stays
-    says `type: reference`.
+    says `type: reference`;
+  - points 8 (step 4) and 9 in part: the categories block of `.ai/README.md`, not its areas.
 
 ## Decision
 
 1. **One shape: `.ai/<category>/<kind>/<document>`.** It is written once, as data, in
    [taxonomy.toml](../../taxonomy.toml). bebop reads the categories, the kinds, the code units and
    the domain template from that file, and its code names none of them.
-2. **A category is one of the product's major parts**: product, site, deployment, ops, identity,
-   commercial, engine, machines, clients, connections, ui, agenticff, testing, security and
-   process. Each names the code it governs (its `code` list). Every code folder that the
-   taxonomy's `units` match (each hub domain, each crate, `ui`, `deploy`, `plugins`, `tests` and
-   the other root folders it lists) belongs to one category, or is split among the categories that
-   name folders inside it, as `ui` is among the categories whose screens it holds. So a domain's
-   code and its documents share one name: `engine/hub/src/tenancy/` is `.ai/commercial/`. A new
-   hub domain's folder is added to its category's `code` in the commit that makes it; until then
+2. **A category is one of the product's major parts**, so that all of them are covered. Proposed,
+   enforced pending his word, the list: product, site, deployment, ops, identity, commercial,
+   engine, machines, clients, connections, ui, agenticff, testing, security and process. Each
+   names the code it governs (its `code` list). Every code folder that the taxonomy's `units`
+   match (each hub domain, each crate, `ui`, `deploy`, `plugins`, `tests` and the other root
+   folders it lists) belongs to one category, or is split among the categories that name folders
+   inside it, as `ui` is among the categories whose screens it holds. So a domain's code and its
+   documents share one name: `engine/hub/src/tenancy/` is `.ai/commercial/`. A new hub domain's
+   folder is added to its category's `code` in the commit that makes it; until then
    `docs.taxonomy` refuses it. ("Category" here is the taxonomy's word. ADR 0021 point 3 calls a
    domain "the major category" of its sub-domains: that is the code's nesting, not this.)
-3. **A kind is one of the same sub-folders in every category**, and a category holds only the
-   kinds it has documents of:
-   - `decisions/`: the ADRs, numbered once across all categories, with `status`, `categories`
-     (category names, or `every`) and the one sentence each `decides`;
+3. **A kind is one of the same sub-folders in every category** (proposed, enforced pending his
+   word), and a category holds only the kinds it has documents of:
+   - `decisions/`: the ADRs, numbered once across all categories;
    - `plans/`: proposed or active work;
    - `research/`: what was found, dated `YYYY-MM-DD-<subject>.md`;
    - `patterns/`: how this kind of code or work is done today, as prose;
@@ -84,11 +94,13 @@ Only these points, and only the parts named; every other point of these decision
 4. **Names are kebab-case.** A decision is `NNNN-<what-was-decided>.md`. A research note carries
    its date in its name; any other new document does not. An archived document keeps the name it
    had, a date included. One category does not hold two files of one name in different kinds.
-5. **Front matter routes.** A plan, research note or archived file says its `category`, its
-   `type` (plan, work-order, decision, research, history, process, reference), its `status` and
-   `updated`, and `superseded-by` when one replaces it. A decision says its `status`,
-   `categories`, `decides` and `date`, and `amended-by` or `superseded-by` when a later one
-   changes it. Front matter, and the targets of a document's links, follow the files when they
+5. **Front matter routes** (proposed, enforced pending his word). A plan, research note or
+   archived file says its `category`, its `type` (plan, work-order, decision, research, history,
+   process, reference), its `status` and `updated`, and `superseded-by` when one replaces it. A
+   decision says its `status`, `categories` and `decides`; `date` (records 0001 to 0008 carry
+   none, and no rule asks for it); and, where they apply, `amended` (the date of an amendment
+   written into it), `amended-by` (a later record that changes it in part), `superseded-by` and
+   `supersedes`. Front matter, and the targets of a document's links, follow the files when they
    move, in an accepted decision too.
 6. **Every folder has a card**, `README.md`, whose lists `bebop map` generates. A category's card
    says what it holds, links the code it governs, and lists its decisions (and those of other
@@ -99,28 +111,31 @@ Only these points, and only the parts named; every other point of these decision
    lexicon, the operator rules and the project file. `.ai/rules/` keeps its own shape (one folder
    per rule).
 8. **A path written out to a document is checked.** Links in `.ai/` and `docs/` resolve, and every
-   `.ai/` or `docs/` path a file mentions exists (`docs.mentions-resolve`). Left out of that check,
-   because each keeps the words of its date: the changelog, the inventory, every decision record,
-   and each category's archive and research. What the check covers and still fails is on a
-   shrink-only baseline, each group with its reason: migrations, recorded manifests, other
-   repositories' paths, test data, and files another branch in flight changes.
-9. **The one edit an accepted record takes** is a dated redaction of a private name (a machine, a
-   server, a local path, a private repository), replaced by a generic word and noted at the
-   record's foot, with nothing decided changed. Any other change is a new record.
+   `.ai/` or `docs/` path a file mentions exists (`docs.mentions-resolve`). Left out of that check
+   (proposed, enforced pending his word): the changelog, the inventory, every decision record,
+   and each category's archive and research, as records of their date. Their link targets were
+   still moved with the files, and their path mentions were moved too where they named this
+   repository's own moved files; what is left in them may name a path as it was. What the check
+   covers and still fails is on a shrink-only baseline, each group with its reason: migrations,
+   recorded manifests, other repositories' paths, test data, and files another branch in flight
+   changes.
+9. **How a dated record changes** (proposed, enforced pending his word), as the records were in
+   fact changed:
+   - an accepted decision is changed by a new record that supersedes or amends it, or by an
+     amendment written into it under its own dated heading, as ADRs 0001, 0003, 0011 and 0020 were
+     (0020 also says `amended:` in its front matter);
+   - a private name (a machine, a server, a local path, a private repository) may be replaced by a
+     generic word in any dated record (a decision, an archived record, research, a recorded
+     manifest, the changelog), with a dated note saying so, and nothing it decided or recorded
+     changed; this was done on 2026-12-23 in accepted ADRs 0007 and 0012, the proposed 0008, and
+     the archived records the inventory lists;
+   - nothing else in a dated record changes. The names stay in the git history up to the
+     redaction; whether to rewrite the history is the operator's call.
 
-## What `taxonomy.toml` holds
+## Chosen for the operator to confirm or reverse
 
-- `root` (`.ai`), `files` (what sits directly in it), `own_shape` (`rules`), `template` (the domain
-  template `bebop new domain` copies) and `verbatim` (other folders kept as they are), `every` (the
-  word for every category) and `units` (the code folders that each belong to a category).
-- Each kind: `folder`, `title`, `holds`, its `statuses`, the `types` its documents may say, and
-  whether it is `numbered` (decisions), `dated` (research), `keeps_dates` and `nested` (archive).
-- Each category: `name`, `title`, `holds` (what it keeps, and what a neighbouring category keeps)
-  and `code`.
-
-## Accepted with
-
-The choices taken under the operator's standing rule; each may be reversed:
+None of these is his decision until he says so; each is enforced meanwhile, and each may be
+reversed:
 
 1. Category first, then kind; the fifteen categories of point 2, `testing` and `security` among
    them.
@@ -131,8 +146,8 @@ The choices taken under the operator's standing rule; each may be reversed:
    crate), rather than one owner for each whole folder.
 5. The dated records left out of the mentions check (point 8), and the baseline for what other
    branches own.
-6. The redaction of private names in accepted records (point 9), done on 2026-12-23 in ADRs 0007,
-   0008 and 0012.
+6. The way a dated record changes, the redaction of private names included (point 9).
+7. The points of ADRs 0009, 0021 and 0025 listed under "What it replaces".
 
 ## The practices it follows
 
@@ -148,6 +163,16 @@ The choices taken under the operator's standing rule; each may be reversed:
 - **MADR** names records `NNNN-<title>.md`, with their status in front matter.
   https://adr.github.io/madr/
 - **A generated index checked in CI**, never a hand-kept one (ADR 0025 point 9).
+
+## What `taxonomy.toml` holds
+
+- `root` (`.ai`), `files` (what sits directly in it), `own_shape` (`rules`), `template` (the domain
+  template `bebop new domain` copies) and `verbatim` (other folders kept as they are), `every` (the
+  word for every category) and `units` (the code folders that each belong to a category).
+- Each kind: `folder`, `title`, `holds`, its `statuses`, the `types` its documents may say, and
+  whether it is `numbered` (decisions), `dated` (research), `keeps_dates` and `nested` (archive).
+- Each category: `name`, `title`, `holds` (what it keeps, and what a neighbouring category keeps)
+  and `code`.
 
 ## Considered options
 
@@ -175,6 +200,5 @@ The choices taken under the operator's standing rule; each may be reversed:
 Read 2026-12-23: [ADR 0009](0009-plans-decisions-and-agent-context-live-in-ai-by-area.md),
 [ADR 0021](../../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md),
 [ADR 0025](0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md),
-[ADR 0027](../../ops/decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md)
-(the standing rule, as it recorded it), [the inventory](../../inventory.md), and
+the in-place amendments of ADRs 0001, 0003, 0011 and 0020, [the inventory](../../inventory.md), and
 [taxonomy.toml](../../taxonomy.toml).

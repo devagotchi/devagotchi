@@ -1,7 +1,7 @@
 ---
 status: accepted
 categories: [every]
-decides: One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot.
+decides: One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot; amended in part by ADR 0034 (proposed, enforced pending the operator's word).
 amended-by: "0034"
 date: 2026-12-21
 ---

@@ -4,12 +4,12 @@ statement = """
 Every document has one place, as `.ai/taxonomy.toml` names the places: `.ai/<category>/<kind>/`, \
 the same standard sub-folders (decisions, plans, research, patterns, contracts, archive) in every \
 category, kebab-case names, research named by its date, a card in every folder; nothing else \
-directly in `.ai/` or in a category; and every code folder belongs to one category, so a domain's \
-code and its documents share one name."""
+directly in `.ai/` or in a category; and every code folder belongs to one category, or is split \
+among those naming folders inside it, so a domain's code and its documents share one name."""
 why = """
 The operator, 2026-12-23: ".ai folder ... the architecture should be organized taxonomy links \
 standardized naming self describing ... have all the major categories covered ... boring and \
-predictable taxonomy aligned and nested and grouped". ADR 0034, accepted 2026-12-23, writes the \
+predictable taxonomy aligned and nested and grouped". ADR 0034 writes the \
 taxonomy down and why: documentation sorted by what each document is for (Diátaxis), decisions \
 kept beside the part of the system they govern with one numbering for the whole (log4brains' \
 multi-package logs; arc42 keeps decisions and cross-cutting concepts as their own sections), and \
@@ -62,5 +62,5 @@ fix = """
 example = ".ai/identity/plans/identity.md"
 
 [approval]
-by = "the operator, 2026-12-23 (\".ai folder ... organized taxonomy links standardized naming self describing ... boring and predictable taxonomy aligned and nested and grouped\"), relayed by the coordinator: \"make bebop enforce it (a rule that refuses a document outside the taxonomy or a folder without its README)\""
+by = "the operator, 2026-12-23 (\"I SAID .AI FOLDER I SAID THE ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING ... NESTED AND GROUPED\"); ADR 0034 points 1, 2, 4 and 7, his; the categories' list and the kinds proposed, enforced pending his word"
 date = "2026-12-23"

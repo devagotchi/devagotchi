@@ -14,8 +14,8 @@
   - **superseded**: replaced by the document named, or done and kept as history.
   - **duplicate**: says what another document says; the one that stands is named.
 - Homes are those after the taxonomy change of the same day: `.ai/<category>/` with
-  `decisions/`, `plans/`, `research/`, `patterns/`, `contracts/` and `archive/` (ADR 0034,
-  accepted 2026-12-23), as corrected after the review of the same day (testing and security
+  `decisions/`, `plans/`, `research/`, `patterns/`, `contracts/` and `archive/` (ADR 0034),
+  as corrected after the review of the same day (testing and security
   became categories; the category column follows the home). "stays" means the file keeps its path. "Folded" means its written part goes into its
   category's card.
 - Paths are written as code, not as links, so this page has nothing to break when files move.
