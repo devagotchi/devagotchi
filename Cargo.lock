@@ -1452,6 +1452,7 @@ dependencies = [
  "schemars 1.2.3",
  "serde",
  "serde_json",
+ "sha2",
  "specta",
  "specta-typescript",
  "tempfile",

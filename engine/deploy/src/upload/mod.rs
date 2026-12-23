@@ -40,6 +40,10 @@ pub const FOLDERS: &[(&str, &[File])] = &[(
             include_bytes!("../../../../deploy/compose/backup.sh"),
         ),
         (
+            "preflight.sh",
+            include_bytes!("../../../../deploy/compose/preflight.sh"),
+        ),
+        (
             "check.sh",
             include_bytes!("../../../../deploy/compose/check.sh"),
         ),
@@ -63,6 +67,34 @@ pub const NOT_UPLOADED: &[(&str, &str)] = &[
     ),
 ];
 
+/// A carried file's bytes as they are laid out: text, its line endings LF for the server's shell
+/// (a Windows checkout may hold CRLF).
+fn laid(bytes: &[u8]) -> Vec<u8> {
+    String::from_utf8_lossy(bytes)
+        .replace("\r\n", "\n")
+        .into_bytes()
+}
+
+/// Each file `folder` uploads, with the SHA-256 of its bytes as laid out: shown in the view before
+/// the copy, and checked on the server after it, so what runs there is this build's file.
+pub fn hashes(folder: &str) -> Vec<(&'static str, String)> {
+    use sha2::{Digest, Sha256};
+    FOLDERS
+        .iter()
+        .find(|(name, _)| *name == folder)
+        .map(|(_, files)| {
+            files
+                .iter()
+                .map(|(file, bytes)| {
+                    let digest = Sha256::digest(laid(bytes));
+                    let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+                    (*file, hex)
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// Whether `folder` is one a step may upload.
 pub fn carried(folder: &str) -> bool {
     FOLDERS.iter().any(|(name, _)| *name == folder)
@@ -82,9 +114,8 @@ pub fn lay_out(folder: &str, dir: &Path) -> std::io::Result<PathBuf> {
     let out = dir.join(name);
     std::fs::create_dir_all(&out)?;
     for (file, bytes) in *files {
-        let text = String::from_utf8_lossy(bytes).replace("\r\n", "\n");
         let path = out.join(file);
-        std::fs::write(&path, text.as_bytes())?;
+        std::fs::write(&path, laid(bytes))?;
         #[cfg(unix)]
         if file.ends_with(".sh") {
             use std::os::unix::fs::PermissionsExt;

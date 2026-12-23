@@ -38,9 +38,9 @@ fn every_deploy_tool_follows_the_pattern() {
 /// a client that renders views lists them (the most): the baseline only shrinks (G12).
 const BUDGET: devagotchi_contracts::ListCost = devagotchi_contracts::ListCost {
     tools: 10,
-    tools_bytes: 8_584,
-    instructions_bytes: 647,
-    text_tokens: 2_308,
+    tools_bytes: 9_042,
+    instructions_bytes: 711,
+    text_tokens: 2_439,
 };
 
 #[test]
@@ -76,9 +76,24 @@ fn the_views_own_tools_are_listed_only_to_a_client_that_renders_views_and_hidden
             "{name}"
         );
     }
+    let step_run = plain
+        .iter()
+        .find(|tool| tool.name == "deploy_step_run")
+        .unwrap();
+    let meta = serde_json::to_value(step_run.meta.as_ref().unwrap()).unwrap();
+    assert_eq!(
+        meta["anthropic/requiresUserInteraction"], true,
+        "the person is asked every time"
+    );
+    let hints = step_run.annotations.as_ref().unwrap();
+    assert_eq!(
+        hints.destructive_hint,
+        Some(true),
+        "a client that asks for destructive tools asks"
+    );
     let others = plain
         .iter()
-        .filter(|tool| !VIEWED.contains(&tool.name.as_ref()));
+        .filter(|tool| !VIEWED.contains(&tool.name.as_ref()) && tool.name != "deploy_step_run");
     for tool in others {
         assert!(tool.meta.is_none(), "{} draws no view", tool.name);
     }
@@ -126,4 +141,56 @@ fn the_view_resource_is_the_built_view_or_says_it_is_missing() {
             html.map(str::len)
         ),
     }
+}
+
+fn repository(path: &str) -> String {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    std::fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+#[test]
+fn the_deploy_plugin_starts_this_mode_and_its_skill_names_only_tools_it_serves() {
+    let claude: serde_json::Value = serde_json::from_str(&repository(
+        "plugins/devagotchi-deploy/.claude-plugin/plugin.json",
+    ))
+    .unwrap();
+    assert_eq!(claude["name"], "devagotchi-deploy");
+    let server = &claude["mcpServers"]["deploy"];
+    assert_eq!(server["type"], "stdio");
+    assert_eq!(server["command"], "devagotchi");
+    assert_eq!(server["args"], json!(["mcp", "--deploy"]));
+    let codex: serde_json::Value = serde_json::from_str(&repository(
+        "plugins/devagotchi-deploy/.codex-plugin/plugin.json",
+    ))
+    .unwrap();
+    assert_eq!(codex["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(codex["skills"], "./skills/");
+    assert!(
+        codex.get("mcpServers").is_none(),
+        "Codex adds the server itself"
+    );
+    let skill = repository("plugins/devagotchi-deploy/skills/deploy/SKILL.md");
+    assert!(skill.starts_with("---\nname: deploy\ndescription: "));
+    assert!(skill.contains("codex mcp add devagotchi-deploy -- devagotchi mcp --deploy"));
+    let served: Vec<String> = crate::deploy_tools()
+        .iter()
+        .map(|tool| tool.name.to_string())
+        .collect();
+    let mut named = 0;
+    for token in skill.split('`').skip(1).step_by(2) {
+        if token.starts_with("deploy_")
+            && token.bytes().all(|b| b.is_ascii_lowercase() || b == b'_')
+        {
+            named += 1;
+            assert!(
+                served.iter().any(|tool| tool == token),
+                "the skill names `{token}`, which is not served"
+            );
+            assert!(
+                !APP_ONLY.contains(&token),
+                "the skill sends the AI to the view's own `{token}`"
+            );
+        }
+    }
+    assert!(named >= 7, "the skill teaches the tools ({named})");
 }

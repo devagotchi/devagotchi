@@ -46,6 +46,13 @@ pub fn tool_meta() -> serde_json::Value {
     })
 }
 
+/// A tool's `_meta` for the tool that runs a step: a client asks its person on every call, in every
+/// mode, where it reads the key (Claude Code: "Use this for tools whose permission prompt is
+/// itself the point", code.claude.com/docs/en/mcp, read 2026-12-23), beside the view's own yes.
+pub fn asks_every_time_meta() -> serde_json::Value {
+    serde_json::json!({ "anthropic/requiresUserInteraction": true })
+}
+
 /// A tool's `_meta` for a tool only the view calls: hidden from the model (MCP Apps, `visibility`).
 pub fn app_only_meta() -> serde_json::Value {
     serde_json::json!({ "ui": { "visibility": ["app"] } })

@@ -15,6 +15,8 @@ use model::{Act, Actor, Refusal, RunState, StepState};
 pub struct Effect {
     /// Stop the command that is running.
     pub cancel: bool,
+    /// Run these commands of the step now (the operator pressed Run it).
+    pub commands: Option<Vec<crate::plan::command::Command>>,
 }
 
 fn not_now(message: &str) -> Refusal {
@@ -246,7 +248,10 @@ impl Run {
             })?;
             run.at(id)
         };
-        let on_a_step = matches!(act, Act::Approve | Act::Confirm | Act::Change | Act::Skip);
+        let on_a_step = matches!(
+            act,
+            Act::ApprovePlan | Act::Run | Act::Confirm | Act::Change | Act::Skip
+        );
         if on_a_step && self.state != RunState::Running {
             return Err(Refusal::new(
                 "deploy_run_paused",
@@ -288,19 +293,50 @@ impl Run {
                     format!("Stopped the run ({from})"),
                 );
             }
-            Act::Approve => {
-                let i = index(self)?;
-                if self.steps[i].state != StepState::AwaitingApproval {
-                    return Err(not_now("That step waits for no yes."));
+            Act::ApprovePlan => {
+                if !self.plan_approval_due() {
+                    return Err(not_now("The plan waits for no approval now."));
                 }
-                self.steps[i].approved = true;
-                self.steps[i].state = StepState::Next;
+                self.plan_approved = true;
+                self.event(
+                    now,
+                    Actor::Operator,
+                    None,
+                    format!("Approved the whole plan ({from})"),
+                );
+                self.settle(now);
+            }
+            Act::Run => {
+                let i = index(self)?;
+                let runnable = matches!(
+                    self.steps[i].state,
+                    StepState::Next | StepState::AwaitingApproval | StepState::Checking
+                ) && (self.plan.steps[i].run.is_some()
+                    || self.steps[i].state == StepState::Checking);
+                if !runnable {
+                    return Err(not_now("That step has nothing to run now."));
+                }
+                let id = self.steps[i].id.clone();
                 let title = self.plan.steps[i].title.clone();
+                // The press is the operator's yes to this step; it stands only if the step runs.
+                let was = self.steps[i].approved;
+                self.steps[i].approved = true;
+                match self.begin_as(&id, now, Actor::Operator) {
+                    Ok(super::Begun::Commands(commands)) => effect.commands = Some(commands),
+                    Ok(super::Begun::AwaitingApproval) => {
+                        self.steps[i].approved = was;
+                        return Err(not_now("That step still waits for a yes."));
+                    }
+                    Err(refusal) => {
+                        self.steps[i].approved = was;
+                        return Err(refusal);
+                    }
+                }
                 self.event(
                     now,
                     Actor::Operator,
                     step,
-                    format!("Said yes to \"{title}\" ({from})"),
+                    format!("Pressed Run it on \"{title}\" ({from})"),
                 );
             }
             Act::Confirm | Act::Change => {

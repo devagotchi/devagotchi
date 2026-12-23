@@ -26,12 +26,16 @@ use devagotchi_deploy::{
 };
 
 pub use adapter::{DeployAdapter, INSTRUCTIONS};
-pub use execute::{Upload, execute};
+pub use execute::{BrokerRunner, execute};
 pub use tools::{APP_ONLY, VIEWED};
 
 /// The plan a test or a demo follows instead of the built-in one: a file's path. Read once, where
 /// `devagotchi mcp` starts; every run says where its plan came from.
 pub const PLAN_ENV: &str = "DEVAGOTCHI_DEPLOY_PLAN";
+
+/// An SSH configuration file every deploy command reads instead of the user's own: for a test's
+/// keys and known hosts. Read once, where `devagotchi mcp --deploy` starts.
+pub const SSH_CONFIG_ENV: &str = "DEVAGOTCHI_DEPLOY_SSH_CONFIG";
 
 /// The deploy runs of this session, and their page once it is opened.
 pub struct Deploy {
@@ -130,6 +134,9 @@ pub fn serve_blocking(socket: PathBuf, state: PathBuf) -> devagotchi_contracts::
     let plan = std::env::var_os(PLAN_ENV)
         .filter(|value| !value.is_empty())
         .map(PathBuf::from);
+    if let Some(config) = std::env::var(SSH_CONFIG_ENV).ok().filter(|v| !v.is_empty()) {
+        devagotchi_deploy::plan::command::use_ssh_config(config);
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

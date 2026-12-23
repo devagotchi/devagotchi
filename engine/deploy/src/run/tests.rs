@@ -45,6 +45,7 @@ fn run() -> Run {
         "record.jsonl".to_string(),
         1,
         Arc::new(ProviderCatalog),
+        PathBuf::from("/runs/r1/upload"),
     )
 }
 
@@ -65,10 +66,6 @@ fn state(run: &Run, id: &str) -> StepState {
     run.view().steps.iter().find(|s| s.id == id).unwrap().state
 }
 
-fn no_upload(_: u32, _: &str) -> PathBuf {
-    PathBuf::from("/nowhere")
-}
-
 const ANSWERS: &[(&str, &str)] = &[
     ("edition", "self-hosted"),
     ("server", "203.0.113.5"),
@@ -82,7 +79,47 @@ fn answered() -> Run {
     run.report(&report("ask", Outcome::Done, ANSWERS), 2)
         .unwrap();
     run.act(Act::Confirm, Some("ask"), "page", 3).unwrap();
+    run.act(Act::ApprovePlan, None, "page", 3).unwrap();
     run
+}
+
+#[test]
+fn nothing_runs_before_the_operator_approves_the_whole_plan_every_command_filled_in() {
+    let mut run = run();
+    run.report(&report("ask", Outcome::Done, ANSWERS), 2)
+        .unwrap();
+    run.act(Act::Confirm, Some("ask"), "page", 3).unwrap();
+    let view = run.view();
+    assert_eq!(view.turn, Turn::Operator);
+    assert!(view.acts.contains(&Act::ApprovePlan));
+    let install = view.steps.iter().find(|s| s.id == "install").unwrap();
+    assert_eq!(
+        install.preview.len(),
+        1,
+        "what it will run is shown, filled in"
+    );
+    assert!(
+        install.preview[0].contains("install --domain example.com"),
+        "{:?}",
+        install.preview
+    );
+    assert_eq!(
+        run.begin("install", 4).unwrap_err().code,
+        "deploy_plan_unapproved"
+    );
+    assert_eq!(
+        run.act(Act::Run, Some("install"), "page", 4)
+            .unwrap_err()
+            .code,
+        "deploy_plan_unapproved",
+        "not even the operator's own press runs before the plan's approval"
+    );
+    run.act(Act::ApprovePlan, None, "page", 5).unwrap();
+    assert!(!run.view().acts.contains(&Act::ApprovePlan));
+    assert!(matches!(
+        run.begin("install", 6).unwrap(),
+        Begun::AwaitingApproval
+    ));
 }
 
 #[test]
@@ -131,7 +168,7 @@ fn the_questions_are_the_ais_to_ask_and_the_operators_to_confirm() {
 fn a_step_shown_first_runs_only_after_the_operators_yes_and_its_output_is_checked() {
     let mut run = answered();
     assert!(matches!(
-        run.begin("install", 4, &no_upload).unwrap(),
+        run.begin("install", 4).unwrap(),
         Begun::AwaitingApproval
     ));
     assert_eq!(
@@ -140,13 +177,14 @@ fn a_step_shown_first_runs_only_after_the_operators_yes_and_its_output_is_checke
         "what it would run is shown"
     );
     assert_eq!(
-        run.begin("install", 5, &no_upload).unwrap_err().code,
+        run.begin("install", 5).unwrap_err().code,
         "deploy_step_awaiting_approval"
     );
-    run.act(Act::Approve, Some("install"), "page", 6).unwrap();
-    let Begun::Commands(commands) = run.begin("install", 7, &no_upload).unwrap() else {
-        panic!("approved, it runs")
-    };
+    let commands = run
+        .act(Act::Run, Some("install"), "page", 6)
+        .unwrap()
+        .commands
+        .expect("pressed, it runs");
     assert_eq!(commands.len(), 1);
     run.command_started("install", 0, 8);
     run.output(
@@ -174,9 +212,8 @@ fn a_step_shown_first_runs_only_after_the_operators_yes_and_its_output_is_checke
 #[test]
 fn output_that_lacks_what_the_plan_expects_fails_the_step_and_stops_the_run() {
     let mut run = answered();
-    run.begin("install", 4, &no_upload).unwrap();
-    run.act(Act::Approve, Some("install"), "page", 5).unwrap();
-    run.begin("install", 6, &no_upload).unwrap();
+    run.begin("install", 4).unwrap();
+    run.act(Act::Run, Some("install"), "page", 5).unwrap();
     run.output("install", 0, "done, but no link\n", 7);
     run.command_ended("install", 0, Ended::Exited(0), 8);
     let view = run.view();
@@ -191,15 +228,12 @@ fn output_that_lacks_what_the_plan_expects_fails_the_step_and_stops_the_run() {
     );
     assert!(view.steps[1].next.is_some(), "it says what to do");
     assert_eq!(
-        run.begin("install", 9, &no_upload).unwrap_err().code,
+        run.begin("install", 9).unwrap_err().code,
         "deploy_run_failed"
     );
     run.act(Act::Retry, Some("install"), "page", 10).unwrap();
     assert!(
-        matches!(
-            run.begin("install", 11, &no_upload).unwrap(),
-            Begun::Commands(_)
-        ),
+        matches!(run.begin("install", 11).unwrap(), Begun::Commands(_)),
         "Try again is the yes"
     );
     assert_eq!(run.view().steps[1].attempt, 2);
@@ -208,9 +242,8 @@ fn output_that_lacks_what_the_plan_expects_fails_the_step_and_stops_the_run() {
 #[test]
 fn an_ssh_failure_says_so_in_plain_words() {
     let mut run = answered();
-    run.begin("install", 4, &no_upload).unwrap();
-    run.act(Act::Approve, Some("install"), "page", 5).unwrap();
-    run.begin("install", 6, &no_upload).unwrap();
+    run.begin("install", 4).unwrap();
+    run.act(Act::Run, Some("install"), "page", 5).unwrap();
     run.output(
         "install",
         0,
@@ -226,14 +259,13 @@ fn an_ssh_failure_says_so_in_plain_words() {
 #[test]
 fn an_operators_step_is_theirs_and_its_check_runs_after_they_say_it_is_done() {
     let mut run = answered();
-    run.begin("install", 4, &no_upload).unwrap();
-    run.act(Act::Approve, Some("install"), "page", 5).unwrap();
-    run.begin("install", 6, &no_upload).unwrap();
+    run.begin("install", 4).unwrap();
+    run.act(Act::Run, Some("install"), "page", 5).unwrap();
     run.output("install", 0, "claim_url=https://h/claim#c\n", 7);
     run.command_ended("install", 0, Ended::Exited(0), 8);
     assert_eq!(state(&run, "token"), StepState::AwaitingOperator);
     assert_eq!(
-        run.begin("token", 9, &no_upload).unwrap_err().code,
+        run.begin("token", 9).unwrap_err().code,
         "deploy_step_operators"
     );
     assert_eq!(
@@ -245,7 +277,7 @@ fn an_operators_step_is_theirs_and_its_check_runs_after_they_say_it_is_done() {
     );
     run.act(Act::Confirm, Some("token"), "page", 10).unwrap();
     assert_eq!(state(&run, "token"), StepState::Checking);
-    let Begun::Commands(check) = run.begin("token", 11, &no_upload).unwrap() else {
+    let Begun::Commands(check) = run.begin("token", 11).unwrap() else {
         panic!("the check runs")
     };
     assert_eq!(check[0].label, crate::plan::command::CHECK);
@@ -272,18 +304,17 @@ fn a_paused_run_takes_no_step_and_a_stopped_one_takes_nothing() {
     let mut run = answered();
     run.act(Act::Pause, None, "page", 4).unwrap();
     assert_eq!(
-        run.begin("install", 5, &no_upload).unwrap_err().code,
+        run.begin("install", 5).unwrap_err().code,
         "deploy_run_paused"
     );
     run.act(Act::Resume, None, "page", 6).unwrap();
-    run.begin("install", 7, &no_upload).unwrap();
-    run.act(Act::Approve, Some("install"), "page", 8).unwrap();
-    run.begin("install", 9, &no_upload).unwrap();
+    run.begin("install", 7).unwrap();
+    run.act(Act::Run, Some("install"), "page", 8).unwrap();
     let effect = run.act(Act::Stop, None, "page", 10).unwrap();
     assert!(effect.cancel, "a running command is to be stopped");
     assert_eq!(run.view().state, RunState::Stopped);
     assert_eq!(
-        run.begin("install", 11, &no_upload).unwrap_err().code,
+        run.begin("install", 11).unwrap_err().code,
         "deploy_run_over"
     );
     assert_eq!(
@@ -296,7 +327,7 @@ fn a_paused_run_takes_no_step_and_a_stopped_one_takes_nothing() {
 fn steps_go_in_order_and_every_change_is_an_event_in_order() {
     let mut run = answered();
     assert_eq!(
-        run.begin("note", 4, &no_upload).unwrap_err().code,
+        run.begin("note", 4).unwrap_err().code,
         "deploy_step_not_next"
     );
     let view = run.view();
@@ -339,8 +370,19 @@ fn the_acts_a_step_lists_are_the_ones_the_run_takes_and_no_others() {
         "a later step offers nothing yet"
     );
     run.act(Act::Confirm, Some("ask"), "page", 3).unwrap();
-    run.begin("install", 4, &no_upload).unwrap();
-    assert_eq!(acts(&run, "install"), [Act::Approve]);
+    assert_eq!(run.view().acts, [Act::ApprovePlan, Act::Pause, Act::Stop]);
+    assert!(
+        acts(&run, "install").is_empty(),
+        "nothing runs before the plan's approval"
+    );
+    run.act(Act::ApprovePlan, None, "page", 3).unwrap();
+    assert_eq!(
+        acts(&run, "install"),
+        [Act::Run],
+        "the operator may run it themselves"
+    );
+    run.begin("install", 4).unwrap();
+    assert_eq!(acts(&run, "install"), [Act::Run]);
     run.act(Act::Pause, None, "page", 5).unwrap();
     assert!(
         acts(&run, "install").is_empty(),
@@ -348,7 +390,7 @@ fn the_acts_a_step_lists_are_the_ones_the_run_takes_and_no_others() {
     );
     assert_eq!(run.view().acts, [Act::Resume, Act::Stop]);
     assert_eq!(
-        run.act(Act::Approve, Some("install"), "page", 6)
+        run.act(Act::Run, Some("install"), "page", 6)
             .unwrap_err()
             .code,
         "deploy_run_paused",

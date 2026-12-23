@@ -12,7 +12,7 @@ use devagotchi_deploy::{
     plan::command::Command,
     run::{
         Ended,
-        desk::{Desk, now},
+        desk::{Desk, Runner, Upload, now},
         model::RunState,
     },
 };
@@ -22,10 +22,29 @@ pub const DEADLINE_MS: u64 = 60 * 60 * 1000;
 /// How long one wait on a running command holds, so a stop in the view is seen within it.
 const POLL_MS: u64 = 1_000;
 
-/// What the upload of a step lays out before its commands run: the folder and where.
-pub struct Upload {
-    pub folder: String,
-    pub parent: PathBuf,
+/// The machine engine as the desk's runner: each step's commands, as this adapter's caller,
+/// through the broker at `socket`, on a task of their own.
+pub struct BrokerRunner {
+    pub desk: std::sync::Weak<Desk>,
+    pub socket: PathBuf,
+    pub caller: Caller,
+}
+
+impl Runner for BrokerRunner {
+    fn run(&self, run: String, step: String, commands: Vec<Command>, upload: Option<Upload>) {
+        let Some(desk) = self.desk.upgrade() else {
+            return;
+        };
+        tokio::spawn(execute(
+            desk,
+            self.socket.clone(),
+            self.caller.clone(),
+            run,
+            step,
+            commands,
+            upload,
+        ));
+    }
 }
 
 /// Run `commands` of `step` in `run`, as `caller`, through the broker at `socket`.

@@ -49,3 +49,21 @@ fn only_a_carried_folder_is_laid_out() {
     let dir = tempfile::tempdir().unwrap();
     assert!(lay_out("engine", dir.path()).is_err());
 }
+
+#[test]
+fn each_uploaded_file_has_the_sha256_of_what_is_laid_out() {
+    use sha2::{Digest, Sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let out = lay_out("deploy/compose", dir.path()).unwrap();
+    let hashes = super::hashes("deploy/compose");
+    assert!(hashes.iter().any(|(file, _)| *file == "install.sh"));
+    for (file, hash) in hashes {
+        let bytes = std::fs::read(out.join(file)).unwrap();
+        let digest: String = Sha256::digest(&bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(digest, hash, "{file}");
+    }
+    assert!(super::hashes("engine").is_empty());
+}

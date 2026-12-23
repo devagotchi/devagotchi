@@ -14,9 +14,9 @@ use tokio::sync::watch;
 
 use super::{
     Record, Run,
-    model::{Driver, Refusal, RunView, Turn},
+    model::{Act, Driver, Refusal, RunView, Turn},
 };
-use crate::plan::{Plan, PlanError, links::Catalog};
+use crate::plan::{Plan, PlanError, command::Command, links::Catalog};
 
 /// Milliseconds since 1970, the run's one clock.
 pub fn now() -> u64 {
@@ -51,6 +51,18 @@ pub struct Cell {
     record: PathBuf,
 }
 
+/// Who runs a step's commands: the machine engine, through whoever holds the broker's address
+/// (`devagotchi mcp --deploy`'s executor). Each call starts the commands and returns at once.
+pub trait Runner: Send + Sync {
+    fn run(&self, run: String, step: String, commands: Vec<Command>, upload: Option<Upload>);
+}
+
+/// An upload to lay out before a step's commands: the folder, and the attempt's folder it goes in.
+pub struct Upload {
+    pub folder: String,
+    pub parent: PathBuf,
+}
+
 /// The runs of this process.
 pub struct Desk {
     dir: PathBuf,
@@ -59,6 +71,7 @@ pub struct Desk {
     source: String,
     catalog: Arc<dyn Catalog>,
     runs: Mutex<HashMap<String, Arc<Cell>>>,
+    runner: std::sync::OnceLock<Arc<dyn Runner>>,
 }
 
 fn unavailable(what: &str, error: impl std::fmt::Display) -> Refusal {
@@ -84,6 +97,7 @@ impl Desk {
             source: source.to_string(),
             catalog,
             runs: Mutex::new(HashMap::new()),
+            runner: std::sync::OnceLock::new(),
         }
     }
 
@@ -103,18 +117,6 @@ impl Desk {
         })
     }
 
-    /// Where an attempt's upload of `folder` for `run` is laid out: the folder itself, under
-    /// `<runs>/<run>/upload/<attempt>/` ([`crate::upload::lay_out`] makes it there).
-    pub fn upload_dir(&self, run: &str, attempt: u32, folder: &str) -> PathBuf {
-        let name = folder.rsplit('/').next().unwrap_or(folder);
-        self.upload_parent(run, attempt).join(name)
-    }
-
-    /// The folder an attempt's uploads are laid out in.
-    pub fn upload_parent(&self, run: &str, attempt: u32) -> PathBuf {
-        self.dir.join(run).join("upload").join(attempt.to_string())
-    }
-
     /// A new run, driven by `driver`, its record begun on disk.
     pub async fn start(&self, driver: Driver) -> Result<RunView, Refusal> {
         let plan = self.plan()?.clone();
@@ -131,6 +133,7 @@ impl Desk {
             record.display().to_string(),
             now,
             self.catalog.clone(),
+            self.dir.join(&id).join("upload"),
         );
         run.plan_source = self.source.clone();
         let head = serde_json::json!({
@@ -197,6 +200,62 @@ impl Desk {
         cell.seq.send_replace(run.seq);
         cell.milestone.send_replace(run.milestone);
         Ok(answer)
+    }
+
+    /// Who runs the steps' commands; set once, by whoever holds the broker's address.
+    pub fn set_runner(&self, runner: Arc<dyn Runner>) {
+        let _ = self.runner.set(runner);
+    }
+
+    /// Hand `commands` of `step` to the runner, with the step's upload laid out first.
+    pub async fn launch(
+        &self,
+        run: &str,
+        step: &str,
+        commands: Vec<Command>,
+    ) -> Result<(), Refusal> {
+        let Some(runner) = self.runner.get().cloned() else {
+            return Err(Refusal::new(
+                "unavailable",
+                "Nothing here runs commands: this page has no machine engine behind it.",
+                "Run the step from your AI instead.",
+            ));
+        };
+        let cell = self.cell(run)?;
+        let upload = {
+            let run = cell.run.lock().await;
+            let attempt = run
+                .steps
+                .iter()
+                .find(|s| s.id == step)
+                .map_or(0, |s| s.attempt);
+            run.plan
+                .step(step)
+                .and_then(|s| s.upload.clone())
+                .map(|folder| Upload {
+                    parent: run.upload_root.join(attempt.to_string()),
+                    folder,
+                })
+        };
+        runner.run(run.to_string(), step.to_string(), commands, upload);
+        Ok(())
+    }
+
+    /// The operator acted (`from` names where): the act taken, and a step they ran started.
+    pub async fn act(
+        &self,
+        run: &str,
+        act: Act,
+        step: Option<&str>,
+        from: &str,
+    ) -> Result<RunView, Refusal> {
+        let effect = self
+            .change(run, |r| r.act(act, step, from, now()))
+            .await??;
+        if let (Some(commands), Some(step)) = (effect.commands, step) {
+            self.launch(run, step, commands).await?;
+        }
+        self.view(run).await
     }
 
     /// The run `id` as it stands.

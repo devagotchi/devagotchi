@@ -93,15 +93,25 @@ fn an_upload_as_root_copies_first_checks_sudo_and_runs_inside_the_copy() {
         [
             "Make the upload's folder",
             "Copy deploy/compose to the server",
+            command::VERIFY,
             SUDO_CHECK,
             "Run"
         ]
     );
     assert_eq!(made[1].program, "scp");
+    // The copy is checked on the server, file by file, against this build's SHA-256.
+    let verify = made[2].args.last().unwrap();
+    for (file, hash) in crate::upload::hashes("deploy/compose") {
+        assert!(
+            verify.contains(&format!("{hash}  {file}")),
+            "{file} not checked: {verify}"
+        );
+    }
+    assert!(verify.ends_with("| sha256sum -c -"), "{verify}");
     let remote = command::upload_dir("r1", 2, "deploy/compose");
     assert_eq!(made[1].args.last().unwrap(), &format!("deploy@h:{remote}"));
     assert_eq!(
-        made[3].args.last().unwrap(),
+        made[4].args.last().unwrap(),
         &format!("sudo -n sh -c 'cd {remote} && bash install.sh --domain example.com'")
     );
     // As root already, no sudo at all.
@@ -165,6 +175,7 @@ fn each_kind_of_link_resolves_or_says_why_not() {
     let plan = Plan::built_in().unwrap();
     let known = inputs(&[
         ("dns_provider", "cloudflare"),
+        ("domain", "example.com"),
         ("claim_url", "https://203.0.113.5:8443/claim#c0de"),
     ]);
     let context = Context {
@@ -186,10 +197,11 @@ fn each_kind_of_link_resolves_or_says_why_not() {
         &spec(Some("catalog:dns/{dns_provider}#create"), None),
         &context,
     );
-    assert_eq!(
-        made.url.as_deref(),
-        Some(cloudflare.get_credentials.url.as_str())
-    );
+    let want = cloudflare
+        .link_url("create")
+        .unwrap()
+        .replace("{domain}", "example.com");
+    assert_eq!(made.url.as_deref(), Some(want.as_str()));
     let made = links::resolve(&spec(Some("input:claim_url"), None), &context);
     assert_eq!(
         made.url.as_deref(),
@@ -211,6 +223,7 @@ fn each_kind_of_link_resolves_or_says_why_not() {
     }
     for (reference, why) in [
         ("catalog:dns/cloudflare#no-such-link", "no link"),
+        ("catalog:dns/nowhere#create", "no dns entry"),
         ("file:../secrets", "not a file"),
         ("ftp:anything", "not a kind"),
     ] {

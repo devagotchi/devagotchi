@@ -135,6 +135,22 @@ pub struct CommandView {
     pub cut: bool,
 }
 
+/// A folder a step copies to the server, from this build, each file with its SHA-256 (checked on
+/// the server after the copy).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct UploadView {
+    pub folder: String,
+    pub files: Vec<FileSum>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct FileSum {
+    pub name: String,
+    pub sha256: String,
+}
+
 /// One input as the view shows it: its value only when it may pass through the AI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
@@ -183,6 +199,12 @@ pub struct StepView {
     /// The AI has repeated the answers back.
     pub answered: bool,
     pub commands: Vec<CommandView>,
+    /// What it will run, every command filled in, before it has run (empty until the questions
+    /// it needs are answered).
+    pub preview: Vec<String>,
+    /// What it copies to the server first: this build's own files, each with its SHA-256.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upload: Option<UploadView>,
     /// The command the operator runs in their own terminal, filled in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operator_runs: Option<String>,
@@ -247,7 +269,9 @@ pub struct RunView {
     /// Why it stopped, when it did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stopped_because: Option<String>,
-    /// What the operator can do to the whole run now: pause, resume, stop.
+    /// The operator approved the whole plan: nothing reaches their server before.
+    pub plan_approved: bool,
+    /// What the operator can do to the whole run now: approve the plan, pause, resume, stop.
     pub acts: Vec<Act>,
     /// The newest events, oldest first.
     pub events: Vec<EventView>,
@@ -392,8 +416,11 @@ pub enum Act {
     Resume,
     /// End the run, and stop a command that is running.
     Stop,
-    /// Yes to a step shown first: run it.
-    Approve,
+    /// Approve the whole plan, every command filled in, before the first reaches the server.
+    ApprovePlan,
+    /// Run this step now, through the machine engine: the operator's yes to a step shown first,
+    /// or the operator running one of the AI's steps (or a check) themselves.
+    Run,
     /// The operator's step is done, or the answers the AI repeated back are right.
     Confirm,
     /// The answers the AI repeated back are not right: it asks again.

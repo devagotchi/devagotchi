@@ -23,6 +23,8 @@ devagotchi-providers = { workspace = true }
 futures-util = { version = "0.3", default-features = false }
 # The link's one-time code and the page's session: 32 random bytes each.
 getrandom = "0.4"
+# Each uploaded file's SHA-256, shown before the copy and checked on the server after it.
+sha2 = { workspace = true }
 # What is scrubbed from a command's output before anyone sees it (`scrub`).
 regex = "1"
 schemars = { workspace = true }

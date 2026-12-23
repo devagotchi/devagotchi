@@ -28,6 +28,8 @@ use crate::deploy;
 
 /// The tools only the view calls.
 pub const APP_ONLY: [&str; 2] = [WATCH_TOOL, ACT_TOOL];
+/// The tool that runs a step's commands on the server: the client asks its person every time.
+pub const RUNS_STEPS: &str = "deploy_step_run";
 /// The tools whose answer the view draws.
 pub const VIEWED: [&str; 3] = ["deploy_run_start", GET_TOOL, "deploy_view_link"];
 
@@ -168,40 +170,16 @@ impl DeployAdapter {
     ) -> Result<Json<RunView>, Json<BridgeError>> {
         let wait = waited(input.wait_seconds)?;
         self.seen(&input.run).await?;
-        let deploy = self.deploy()?.clone();
-        let desk = deploy.desk.clone();
+        let desk = self.deploy()?.desk.clone();
         let begun = desk
-            .change(&input.run, |r| {
-                r.begin(&input.step, now(), &|attempt, folder| {
-                    desk.upload_dir(&input.run, attempt, folder)
-                })
-            })
+            .change(&input.run, |r| r.begin(&input.step, now()))
             .await
             .map_err(|e| Json(refused(e)))?
             .map_err(|e| Json(refused(e)))?;
         if let Begun::Commands(commands) = begun {
-            let view = desk.view(&input.run).await.map_err(|e| Json(refused(e)))?;
-            let step = view.steps.iter().find(|s| s.id == input.step);
-            let plan_step = desk
-                .plan()
-                .ok()
-                .and_then(|plan| plan.step(&input.step).cloned());
-            let upload = match (plan_step.and_then(|s| s.upload), step) {
-                (Some(folder), Some(step)) => Some(deploy::Upload {
-                    parent: desk.upload_parent(&input.run, step.attempt),
-                    folder,
-                }),
-                _ => None,
-            };
-            tokio::spawn(deploy::execute(
-                desk.clone(),
-                self.socket.clone(),
-                self.caller.clone(),
-                input.run.clone(),
-                input.step.clone(),
-                commands,
-                upload,
-            ));
+            desk.launch(&input.run, &input.step, commands)
+                .await
+                .map_err(|e| Json(refused(e)))?;
         }
         let view = desk.wait(&input.run, None, wait, false).await;
         view.map(Json).map_err(|e| Json(refused(e)))
@@ -320,13 +298,7 @@ impl DeployAdapter {
             .unwrap_or_else(|| "the chat".to_string());
         let from = format!("in {client}'s view");
         let desk = self.deploy()?.desk.clone();
-        desk.change(&input.run, |r| {
-            r.act(input.action, input.step.as_deref(), &from, now())
-        })
-        .await
-        .map_err(|e| Json(refused(e)))?
-        .map_err(|e| Json(refused(e)))?;
-        desk.view(&input.run)
+        desk.act(&input.run, input.action, input.step.as_deref(), &from)
             .await
             .map(Json)
             .map_err(|e| Json(refused(e)))

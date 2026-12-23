@@ -20,7 +20,7 @@ mod tests;
 pub use acts::Effect;
 pub use steps::{Begun, Ended, claim_line};
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, path::PathBuf};
 
 use crate::plan::{
     self, Plan, StepKind, When,
@@ -114,6 +114,10 @@ pub struct StepRun {
 pub struct Run {
     pub id: String,
     pub plan: Plan,
+    /// The operator approved the whole plan; no command runs before.
+    pub plan_approved: bool,
+    /// Where this run's uploads are laid out on this computer, an attempt's folder each.
+    pub upload_root: PathBuf,
     /// The inputs the run knows: the operator's answers the AI gave, and what the engine worked out.
     pub inputs: BTreeMap<String, String>,
     pub driver: Driver,
@@ -143,6 +147,7 @@ impl Run {
         record: String,
         now: u64,
         catalog: std::sync::Arc<dyn Catalog>,
+        upload_root: PathBuf,
     ) -> Self {
         let steps = plan
             .steps
@@ -164,6 +169,8 @@ impl Run {
         let mut run = Self {
             id,
             plan,
+            plan_approved: false,
+            upload_root,
             inputs: BTreeMap::new(),
             driver,
             state: RunState::Running,
@@ -315,6 +322,12 @@ impl Run {
             );
         };
         let title = &self.plan.steps[at].title;
+        if self.plan_approval_due() {
+            return (
+                Turn::Operator,
+                "The operator reads the whole plan, every command filled in, and approves it before anything runs on their server.".to_string(),
+            );
+        }
         match self.steps[at].state {
             StepState::AwaitingApproval => (
                 Turn::Operator,
@@ -400,7 +413,11 @@ impl Run {
             claim_url: self.claim_url.clone(),
             hub,
             stopped_because: self.stopped_because.clone(),
+            plan_approved: self.plan_approved,
             acts: match self.state {
+                RunState::Running if self.plan_approval_due() => {
+                    vec![Act::ApprovePlan, Act::Pause, Act::Stop]
+                }
                 RunState::Running => vec![Act::Pause, Act::Stop],
                 RunState::Paused => vec![Act::Resume, Act::Stop],
                 RunState::Failed => vec![Act::Stop],
@@ -415,6 +432,22 @@ impl Run {
         }
     }
 
+    /// Where an attempt's upload of `folder` is laid out on this computer.
+    pub fn upload_path(&self, attempt: u32, folder: &str) -> PathBuf {
+        let name = folder.rsplit('/').next().unwrap_or(folder);
+        self.upload_root.join(attempt.to_string()).join(name)
+    }
+
+    /// The whole plan waits for the operator's approval: the questions are answered and the first
+    /// step with a command is next.
+    pub fn plan_approval_due(&self) -> bool {
+        !self.plan_approved
+            && self.state == RunState::Running
+            && self.current().is_some_and(|at| {
+                self.steps[at].state == StepState::Next && self.plan.steps[at].run.is_some()
+            })
+    }
+
     /// What the operator can do on step `index` now: exactly what [`Run::act`] takes.
     fn step_acts(&self, index: usize) -> Vec<Act> {
         let state = self.steps[index].state;
@@ -427,8 +460,11 @@ impl Run {
             return acts;
         }
         let asks = self.asks(index);
+        let runs = self.plan.steps[index].run.is_some();
         match state {
-            StepState::AwaitingApproval => acts.push(Act::Approve),
+            StepState::AwaitingApproval => acts.push(Act::Run),
+            StepState::Next if runs && self.plan_approved => acts.push(Act::Run),
+            StepState::Checking => acts.push(Act::Run),
             StepState::AwaitingOperator if asks && self.steps[index].answered => {
                 acts.extend([Act::Confirm, Act::Change]);
             }
@@ -471,6 +507,37 @@ impl Run {
             acts: self.step_acts(index),
             asks: self.asks(index),
             answered: run.answered,
+            preview: match (&step.run, run.commands.is_empty()) {
+                (Some(_), true) => plan::command::commands(
+                    step,
+                    edition,
+                    &self.inputs,
+                    &self.id,
+                    run.attempt + 1,
+                    step.upload
+                        .as_deref()
+                        .map(|folder| self.upload_path(run.attempt + 1, folder))
+                        .as_deref(),
+                )
+                .map(|commands| {
+                    commands
+                        .iter()
+                        .map(|c| crate::scrub::scrub(&c.shown, &[]))
+                        .collect()
+                })
+                .unwrap_or_default(),
+                _ => Vec::new(),
+            },
+            upload: step.upload.as_ref().map(|folder| model::UploadView {
+                folder: folder.clone(),
+                files: crate::upload::hashes(folder)
+                    .into_iter()
+                    .map(|(name, sha256)| model::FileSum {
+                        name: name.to_string(),
+                        sha256,
+                    })
+                    .collect(),
+            }),
             commands: run
                 .commands
                 .iter()

@@ -2,8 +2,6 @@
 //! step, the machine engine reports a command's output and its end. Each refusal says what to do
 //! instead. The AI's reports, the operator's acts and the finish are in [`super::acts`].
 
-use std::path::PathBuf;
-
 use super::{CommandRun, Run, model};
 use crate::plan::{self, StepKind, When, command};
 use model::{Actor, Refusal, RunState, StepState};
@@ -80,17 +78,23 @@ impl Run {
         }
     }
 
-    /// `deploy_step_run`: begin the step `id`. `upload` says where an attempt's upload of a folder
-    /// is laid out on this computer (the folder itself, which the caller lays out before it runs
-    /// the commands).
-    pub fn begin(
-        &mut self,
-        id: &str,
-        now: u64,
-        upload: &dyn Fn(u32, &str) -> PathBuf,
-    ) -> Result<Begun, Refusal> {
+    /// `deploy_step_run`: the AI begins the step `id`.
+    pub fn begin(&mut self, id: &str, now: u64) -> Result<Begun, Refusal> {
+        self.begin_as(id, now, Actor::Ai)
+    }
+
+    /// Begin the step `id` for `actor`: the AI, or the operator pressing Run it in the view. The
+    /// commands are laid out for the caller to run (an upload in [`Run::upload_path`]).
+    pub(super) fn begin_as(&mut self, id: &str, now: u64, actor: Actor) -> Result<Begun, Refusal> {
         if let Some(refused) = over(self) {
             return Err(refused);
+        }
+        if !self.plan_approved {
+            return Err(Refusal::new(
+                "deploy_plan_unapproved",
+                "The operator has not approved the plan yet: nothing runs on their server before.",
+                "Ask them to read the whole plan in the view and press Approve the plan, then call deploy_run_wait.",
+            ));
         }
         let index = self.at(id)?;
         let step = self.plan.steps[index].clone();
@@ -118,7 +122,10 @@ impl Run {
         let made = if checking {
             command::check(&step, &self.inputs)
         } else {
-            let dir = step.upload.as_deref().map(|folder| upload(attempt, folder));
+            let dir = step
+                .upload
+                .as_deref()
+                .map(|folder| self.upload_path(attempt, folder));
             command::commands(
                 &step,
                 self.edition(),
@@ -142,7 +149,7 @@ impl Run {
             entry.commands = commands.into_iter().map(CommandRun::new).collect();
             self.event(
                 now,
-                Actor::Ai,
+                actor,
                 Some(id),
                 format!(
                     "Asks to run \"{}\": {}. It runs on the operator's yes.",
@@ -163,7 +170,7 @@ impl Run {
         let verb = if checking { "Checks" } else { "Runs" };
         self.event(
             now,
-            Actor::Ai,
+            actor,
             Some(id),
             format!("{verb} \"{}\": {}", step.title, shown.join(" then ")),
         );
@@ -324,7 +331,7 @@ fn refused_now(step: &plan::Step, state: StepState, approved: bool) -> Option<Re
         StepState::AwaitingApproval if !approved => Some(Refusal::new(
             "deploy_step_awaiting_approval",
             format!("\"{title}\" waits for the operator's yes."),
-            "Ask them to read it in the view and press Run it, then call deploy_run_wait.",
+            "Ask them to read it in the view and press Run it: it runs then, and deploy_run_wait answers when it ends.",
         )),
         StepState::AwaitingOperator => Some(Refusal::new(
             "deploy_step_operators",

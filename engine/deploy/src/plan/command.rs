@@ -22,6 +22,34 @@ pub const SSH_OPTIONS: [&str; 6] = [
     "StrictHostKeyChecking=accept-new",
 ];
 
+/// An SSH configuration file every `ssh` and `scp` reads instead of the user's own (`-F`), when
+/// the entry point names one (`DEVAGOTCHI_DEPLOY_SSH_CONFIG`, for a test's own keys and known
+/// hosts). Set once, before the first run; every command shows it.
+static SSH_CONFIG: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// Use `path` as the SSH configuration of every command from now on.
+pub fn use_ssh_config(path: String) {
+    let _ = SSH_CONFIG.set(path);
+}
+
+/// SSH's options, with the configuration file when one is named.
+fn ssh_options() -> Vec<String> {
+    let mut options: Vec<String> = SSH_OPTIONS.iter().map(|s| s.to_string()).collect();
+    if let Some(path) = SSH_CONFIG.get() {
+        options.push("-F".to_string());
+        options.push(path.clone());
+    }
+    options
+}
+
+/// The configuration file as a command line shows it, when one is named.
+fn shown_config() -> String {
+    SSH_CONFIG
+        .get()
+        .map(|path| format!("-F {} ", quote(path)))
+        .unwrap_or_default()
+}
+
 /// Where an upload goes on the server: a folder of its own per attempt, so a step run again
 /// never copies into the last attempt's folder.
 pub fn upload_dir(run: &str, attempt: u32, folder: &str) -> String {
@@ -174,16 +202,25 @@ pub fn words(line: &str) -> Result<Vec<String>, PlanError> {
 
 /// `ssh` with its options to `target`, running `remote` there.
 pub fn ssh(target: &Target<'_>, label: &str, remote: &str) -> Command {
-    let mut args: Vec<String> = SSH_OPTIONS.iter().map(|s| s.to_string()).collect();
+    let mut args = ssh_options();
     args.push(format!("{}@{}", target.user, target.server));
     args.push(remote.to_string());
     Command {
         label: label.to_string(),
         program: "ssh".to_string(),
-        shown: format!("ssh {}@{} {}", target.user, target.server, quote(remote)),
+        shown: format!(
+            "ssh {}{}@{} {}",
+            shown_config(),
+            target.user,
+            target.server,
+            quote(remote)
+        ),
         args,
     }
 }
+
+/// The label of the check, on the server, that every uploaded file is this build's.
+pub const VERIFY: &str = "Check each copied file's SHA-256";
 
 /// The label of a step's check, after its command or after the operator says it is done.
 pub const CHECK: &str = "Check it";
@@ -312,7 +349,7 @@ pub fn commands(
             "Make the upload's folder",
             &format!("mkdir -p {}", quote(parent)),
         ));
-        let mut args: Vec<String> = SSH_OPTIONS.iter().map(|s| s.to_string()).collect();
+        let mut args = ssh_options();
         args.push("-r".to_string());
         args.push(local.display().to_string());
         args.push(format!("{}@{}:{}", target.user, target.server, remote));
@@ -320,7 +357,8 @@ pub fn commands(
             label: format!("Copy {folder} to the server"),
             program: "scp".to_string(),
             shown: format!(
-                "scp -r {} {}@{}:{}",
+                "scp {}-r {} {}@{}:{}",
+                shown_config(),
                 quote(&local.display().to_string()),
                 target.user,
                 target.server,
@@ -328,6 +366,16 @@ pub fn commands(
             ),
             args,
         });
+        // What was copied is this build's: each file's SHA-256, checked on the server.
+        let sums: String = crate::upload::hashes(folder)
+            .iter()
+            .map(|(file, hash)| format!("{hash}  {file}\\n"))
+            .collect();
+        out.push(ssh(
+            &target,
+            VERIFY,
+            &format!("cd {} && printf '{sums}' | sha256sum -c -", quote(&remote)),
+        ));
         cd = Some(remote);
     }
     let root = step.run_as.as_deref() == Some("root");
