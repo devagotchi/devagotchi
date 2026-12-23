@@ -24,11 +24,21 @@ the UI build it serves:
 5b. The second person's space answers at its own random address the same way, and a token minted
    for one person's address is refused at the other's (ADR 0011: tokens are per name), as is the
    operator's token for the hub's own address.
+2b. The app's pages under the hub's own security policy (POA&M 195), at 1280 by 900: every font
+   face their stylesheets declare loads and nothing is refused (`served_pages.py`), on Home, the
+   address page, Cloud Admin's Sign-ups and the pages before sign-in; Home offers the passkey with
+   the shared button; both side menus run to the window's foot; the address page is in the app's
+   shell.
 6. Who may sign up, read once and said the same everywhere: while sign-ups are closed a stranger
    sees "Have an invite?" (on the sign-in page and the landing), which opens the sign-up page's
-   code field; the operator opens a waiting list, then opens sign-ups, and the tab and the
-   landing's button say each one. (A hub that takes no strangers offers no sign-up at all: that
-   edition is the Rust test `identity::onboarding::tests::admission`'s.)
+   code field; the operator opens a waiting list, then opens sign-ups, then lets nobody in, and
+   the tab, the landing's button and its words say each one: by invite, the waiting list, sign up
+   with the email this hub takes, no sign-up at all (POA&M 65). (A hub that takes no strangers
+   offers no sign-up at all: that edition is the Rust test
+   `identity::onboarding::tests::admission`'s.)
+7. On a bare hub, its log has a line for each act (POA&M 194): the claim, the master account, the
+   invite made and used, the second person's account, the sign-ins and the rule's changes, each
+   with its request id and no email address.
 
 Two ways to run it, one flag apart:
 
@@ -71,6 +81,8 @@ from claim_browser import claim_in_browser, fill_person, free_port, serve, stop,
 from clients_oauth import Callback
 from mcp_payload import payload
 from operator_browser import NoRedirect, Person, call
+from hub_log import acts_logged
+from served_pages import offered, set_rule, the_app_pages
 from workflow_browser import Connector
 
 OPERATOR = {
@@ -226,28 +238,6 @@ def refused_at(mcp: str, token: str) -> int:
     return status
 
 
-def offered(browser, url: str) -> tuple:
-    """What a stranger is offered: the sign-in page's tabs and the landing's sign-up button."""
-    page = new_page(browser)
-    page.goto(url + "/auth/login")
-    tabs = page.locator("p.tabs a").all_inner_texts()
-    page.goto(url + "/")
-    button = page.locator("a.button.primary[href='/auth/login?tab=up']").first.inner_text()
-    page.context.close()
-    return tabs, button
-
-
-def set_rule(page, mode: str) -> None:
-    """The operator chooses who may sign up, as Cloud Admin › Sign-ups does."""
-    status = page.evaluate(
-        """mode => fetch('/api/v1/tenancy/sign-up', {method: 'POST',
-             headers: {'content-type': 'application/json'}, body: JSON.stringify({mode})})
-           .then(r => r.status)""",
-        mode,
-    )
-    assert status == 200, (mode, status)
-
-
 def read_env(directory: Path) -> dict:
     values = {}
     for line in (directory / ".env").read_text().splitlines():
@@ -389,6 +379,11 @@ def main() -> int:
             until(lambda: "Welcome back, Ada Lovelace" in operator.inner_text("main"), "the operator's Home")
             print("PASS 2 the operator opens their own space in the app as a customer")
 
+            # 2b. The app's pages under the hub's own policy, as the person has them on a computer.
+            the_app_pages(operator, browser, url, until, ACCEPT_STACK_CA)
+            print("PASS 2b the app's pages load every font face under the hub's policy, nothing refused; the passkey "
+                  "offer is the shared button; both side menus reach the window's foot; the address page has the shell")
+
             # 3. Their AI, through the hub's own OAuth.
             at_hub, mine = connect_ai(operator, url, "Claude")
             assert mine.get("owner") is True and mine.get("via") == "hub", mine
@@ -456,9 +451,11 @@ def main() -> int:
             print(f"PASS 5b the second person's space answers at {customer_mcp}, whoami their own space; "
                   "each address refuses a token minted for the other's, and one for the hub's own address")
 
-            # 6. Who may sign up, the same on every page: invite only, a waiting list, open.
-            tabs, button = offered(browser, url)
+            # 6. Who may sign up, the same on every page: invite only, a waiting list, open, nobody.
+            promise = "made the moment it connects"
+            tabs, button, lead = offered(browser, url, ACCEPT_STACK_CA)
             assert tabs == ["Sign in", "Have an invite?"] and button == "Have an invite?", (tabs, button)
+            assert "Sign-up is by invite for now" in lead and promise not in lead, lead
             stranger = new_page(browser)
             stranger.goto(url + "/auth/login")
             stranger.get_by_role("link", name="Have an invite?").click()
@@ -468,15 +465,28 @@ def main() -> int:
             assert code_field.get_attribute("required") is not None
             stranger.context.close()
             set_rule(operator, "early_access")
-            tabs, button = offered(browser, url)
+            tabs, button, lead = offered(browser, url, ACCEPT_STACK_CA)
             assert tabs == ["Sign in", "Sign up"] and button == "Join the waiting list", (tabs, button)
+            assert "Join the waiting list with your email" in lead, lead
             set_rule(operator, "open")
-            tabs, button = offered(browser, url)
+            tabs, button, lead = offered(browser, url, ACCEPT_STACK_CA)
             assert tabs == ["Sign in", "Sign up"] and button == "Start for free", (tabs, button)
+            # This hub has no sign-in provider and makes no account on connect: it says neither.
+            assert "Sign up for free with your email," in lead and "Google" not in lead, lead
+            set_rule(operator, "none")
+            tabs, button, lead = offered(browser, url, ACCEPT_STACK_CA)
+            assert tabs in ([], ["Sign in"]) and button is None, (tabs, button)
+            assert "It takes no new sign-ups for now" in lead, lead
             set_rule(operator, "closed")
             print("PASS 6 who may sign up, said the same on the sign-in page, the landing and the sign-up page: "
-                  "invite only (Have an invite?, the code field), a waiting list, open")
+                  "invite only (Have an invite?, the code field), a waiting list, open, nobody; the landing's "
+                  "words name only the ways in this hub has")
             browser.close()
+
+        # 7. The log, on a bare hub (a stack's is the container's): a line for each act.
+        if not args.stack:
+            kinds = acts_logged(hub.state, until)
+            print(f"PASS 7 the log has a line for each act, with its request id: {kinds}")
     finally:
         hub.close()
     print(f"M1 JOURNEY PASSED ({'the stack through its Caddy, ' + url if args.stack else 'a bare hub, ' + url})")
