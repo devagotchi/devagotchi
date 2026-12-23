@@ -199,7 +199,11 @@ pub async fn page(
         _ => String::new(),
     };
 
-    let key = state.hub.push.as_ref().map(|p| p.public_key.clone());
+    // The phone's push controls only while phone notifications are on for this person (the
+    // release flag `notify.push`, ADR 0027): no control the engine would refuse.
+    let key = (state.hub.push.as_ref())
+        .filter(|_| crate::flags::http::on(&state, crate::notify::model::PUSH.key, Some(&subject)))
+        .map(|p| p.public_key.clone());
     let can_test = match state.hub.approval_boards(&subject) {
         Ok(boards) => !boards.is_empty(),
         Err(error) => {

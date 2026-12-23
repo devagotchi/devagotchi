@@ -245,3 +245,32 @@ async fn the_address_page_says_its_own_domains_are_not_available_while_their_fla
     let body: Value = response.json().await.unwrap();
     assert_eq!(body["error"]["code"], "not_available", "{body}");
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn with_phone_notifications_off_no_page_offers_their_controls() {
+    let Some(hub) = hub_on(None, None).await else {
+        return;
+    };
+    let owner = operator_cookie(&hub).await;
+    let (_, carol) = person(&hub, "carol@example.com", None).await;
+    let page = |path: &'static str| {
+        let hub = &hub;
+        let carol = carol.clone();
+        async move {
+            let (status, html) = Hosted::text(hub.get(path, Some(&carol)).await).await;
+            assert_eq!(status, 200, "{path}: {html}");
+            html
+        }
+    };
+    // On (a development build): the account page and the approvals page offer them.
+    for path in ["/app/me", "/approvals"] {
+        assert!(page(path).await.contains("Notify this phone"), "{path}");
+    }
+    let off = json!({ "key": "notify.push", "rules": [{ "when": [], "value": false }] });
+    assert_eq!(set(&hub, &owner, off).await.0, 200);
+    for path in ["/app/me", "/approvals"] {
+        let html = page(path).await;
+        assert!(!html.contains("Notify this phone"), "{path}: {html}");
+        assert!(!html.contains("Send me a test approval"), "{path}: {html}");
+    }
+}
