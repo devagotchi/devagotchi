@@ -11,6 +11,7 @@
 
 mod acts;
 pub mod desk;
+pub mod inputs;
 pub mod model;
 mod steps;
 #[cfg(test)]
@@ -121,6 +122,7 @@ pub struct Run {
     pub claim_url: Option<String>,
     pub stopped_because: Option<String>,
     pub record: String,
+    pub plan_source: String,
     pub started_at: u64,
     pub updated_at: u64,
     /// Moves with every change.
@@ -169,6 +171,7 @@ impl Run {
             claim_url: None,
             stopped_because: None,
             record,
+            plan_source: String::new(),
             started_at: now,
             updated_at: now,
             seq: 0,
@@ -399,6 +402,7 @@ impl Run {
             stopped_because: self.stopped_because.clone(),
             events: self.events.clone(),
             record: self.record.clone(),
+            plan_source: self.plan_source.clone(),
             started_at: self.started_at,
             updated_at: self.updated_at,
             seq: self.seq,

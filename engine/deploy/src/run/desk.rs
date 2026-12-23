@@ -55,6 +55,8 @@ pub struct Cell {
 pub struct Desk {
     dir: PathBuf,
     plan: Result<Plan, PlanError>,
+    /// Where the plan came from, said on every run.
+    source: String,
     catalog: Arc<dyn Catalog>,
     runs: Mutex<HashMap<String, Arc<Cell>>>,
 }
@@ -68,14 +70,26 @@ fn unavailable(what: &str, error: impl std::fmt::Display) -> Refusal {
 }
 
 impl Desk {
-    /// The desk for the state directory `state` (its runs under `state/deploy/runs`).
-    pub fn new(state: &Path, plan: Result<Plan, PlanError>, catalog: Arc<dyn Catalog>) -> Self {
+    /// The desk for the state directory `state` (its runs under `state/deploy/runs`), following
+    /// `plan`, which came from `source`.
+    pub fn new(
+        state: &Path,
+        plan: Result<Plan, PlanError>,
+        source: &str,
+        catalog: Arc<dyn Catalog>,
+    ) -> Self {
         Self {
             dir: state.join("deploy").join("runs"),
             plan,
+            source: source.to_string(),
             catalog,
             runs: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// Where the plan came from.
+    pub fn source(&self) -> &str {
+        &self.source
     }
 
     /// The plan this desk follows, or why it cannot.
@@ -89,8 +103,15 @@ impl Desk {
         })
     }
 
-    /// Where step uploads of `run` are laid out for an attempt.
-    pub fn upload_dir(&self, run: &str, attempt: u32) -> PathBuf {
+    /// Where an attempt's upload of `folder` for `run` is laid out: the folder itself, under
+    /// `<runs>/<run>/upload/<attempt>/` ([`crate::upload::lay_out`] makes it there).
+    pub fn upload_dir(&self, run: &str, attempt: u32, folder: &str) -> PathBuf {
+        let name = folder.rsplit('/').next().unwrap_or(folder);
+        self.upload_parent(run, attempt).join(name)
+    }
+
+    /// The folder an attempt's uploads are laid out in.
+    pub fn upload_parent(&self, run: &str, attempt: u32) -> PathBuf {
         self.dir.join(run).join("upload").join(attempt.to_string())
     }
 
@@ -111,11 +132,13 @@ impl Desk {
             now,
             self.catalog.clone(),
         );
+        run.plan_source = self.source.clone();
         let head = serde_json::json!({
             "type": "run",
             "run": id,
             "schema": super::model::RUN_SCHEMA,
             "plan": run.plan.schema,
+            "plan_source": run.plan_source,
             "driver": run.driver,
             "started_at": now,
         });

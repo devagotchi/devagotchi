@@ -51,6 +51,7 @@ async fn opened() -> (tempfile::TempDir, Arc<Desk>, Page, String) {
     let desk = Arc::new(Desk::new(
         dir.path(),
         Plan::read(PLAN),
+        "test",
         Arc::new(ProviderCatalog),
     ));
     let driver = Driver {

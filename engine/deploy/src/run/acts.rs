@@ -5,9 +5,10 @@
 
 use std::collections::BTreeMap;
 
+use super::inputs::{Outcome, StepReportInput};
 use super::{Run, model, steps::over};
 use crate::plan::{self, StepKind, When};
-use model::{Act, Actor, Outcome, Refusal, RunState, StepReportInput, StepState};
+use model::{Act, Actor, Refusal, RunState, StepState};
 
 /// What an operator's act asks of whoever runs the commands.
 #[derive(Debug, Default, PartialEq, Eq)]

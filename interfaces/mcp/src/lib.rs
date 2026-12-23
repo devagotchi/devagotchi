@@ -7,6 +7,7 @@ pub mod capabilities;
 pub mod concise;
 pub mod connect;
 pub mod cost;
+pub mod deploy;
 pub mod files;
 pub mod image;
 pub mod inputs;
@@ -20,7 +21,7 @@ use std::{ffi::OsString, path::PathBuf, process::ExitCode};
 
 use devagotchi_contracts::{BridgeError, BridgeResult, ResponseBody};
 
-pub const USAGE: &str = "Usage:\n  devagotchi mcp --socket ABS_PATH\n  devagotchi mcp --hub [URL]\n  devagotchi mcp --help\n\nConnects MCP tools to an already running local broker.\nABS_PATH is the endpoint on the broker's ready line: a Unix socket path, or a\n\\\\.\\pipe\\ named-pipe path on Windows. Without --socket, `devagotchi mcp` uses this user's own broker.\n--hub relays the session to a hub's MCP as the account `devagotchi login` signed in with;\nthe token stays on this machine. Pass the hub's URL, or set DEVAGOTCHI_HUB. There is no\nbuilt-in hub.";
+pub const USAGE: &str = "Usage:\n  devagotchi mcp --socket ABS_PATH\n  devagotchi mcp --deploy\n  devagotchi mcp --hub [URL]\n  devagotchi mcp --help\n\nConnects MCP tools to an already running local broker.\nABS_PATH is the endpoint on the broker's ready line: a Unix socket path, or a\n\\\\.\\pipe\\ named-pipe path on Windows. Without --socket, `devagotchi mcp` uses this user's own broker.\n--deploy serves the tools that set up a hub on a server with its operator, step by step from\nthe runbook's plan, shown live in a view (an MCP Apps resource and a page on 127.0.0.1), each\ncommand run by this user's broker.\n--hub relays the session to a hub's MCP as the account `devagotchi login` signed in with;\nthe token stays on this machine. Pass the hub's URL, or set DEVAGOTCHI_HUB. There is no\nbuilt-in hub.";
 
 enum Command {
     Help,
@@ -98,6 +99,11 @@ mod adapter;
 /// Every local tool, for schema/parity checks without starting a broker.
 pub fn local_tools() -> Vec<rmcp::model::Tool> {
     adapter::BridgeAdapter::router().list_all()
+}
+
+/// Every tool `devagotchi mcp --deploy` serves (as a client that renders views lists them).
+pub fn deploy_tools() -> Vec<rmcp::model::Tool> {
+    deploy::DeployAdapter::listed(true)
 }
 
 /// The server instructions `devagotchi mcp` sends, for what its tool list costs (`cost`).

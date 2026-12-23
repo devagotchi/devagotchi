@@ -2,7 +2,8 @@ use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
 
 use super::{
     Begun, Ended, Run,
-    model::{Act, Driver, Outcome, RunState, StepReportInput, StepState, Turn},
+    inputs::{Outcome, StepReportInput},
+    model::{Act, Driver, RunState, StepState, Turn},
 };
 use crate::plan::{Plan, links::ProviderCatalog};
 
@@ -64,7 +65,7 @@ fn state(run: &Run, id: &str) -> StepState {
     run.view().steps.iter().find(|s| s.id == id).unwrap().state
 }
 
-fn no_upload(_: u32) -> PathBuf {
+fn no_upload(_: u32, _: &str) -> PathBuf {
     PathBuf::from("/nowhere")
 }
 

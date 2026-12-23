@@ -80,13 +80,14 @@ impl Run {
         }
     }
 
-    /// `deploy_step_run`: begin the step `id`. `upload` is where an upload's files are laid out
-    /// for an attempt.
+    /// `deploy_step_run`: begin the step `id`. `upload` says where an attempt's upload of a folder
+    /// is laid out on this computer (the folder itself, which the caller lays out before it runs
+    /// the commands).
     pub fn begin(
         &mut self,
         id: &str,
         now: u64,
-        upload: &dyn Fn(u32) -> PathBuf,
+        upload: &dyn Fn(u32, &str) -> PathBuf,
     ) -> Result<Begun, Refusal> {
         if let Some(refused) = over(self) {
             return Err(refused);
@@ -117,7 +118,7 @@ impl Run {
         let made = if checking {
             command::check(&step, &self.inputs)
         } else {
-            let dir = step.upload.as_ref().map(|_| upload(attempt));
+            let dir = step.upload.as_deref().map(|folder| upload(attempt, folder));
             command::commands(
                 &step,
                 self.edition(),

@@ -7,6 +7,7 @@
 //! devagotchi setup                 every AI client here, in one step, no account needed
 //! devagotchi start                 this user's broker, no paths to remember
 //! devagotchi mcp                   the stdio MCP adapter an agent runs; finds that broker
+//! devagotchi mcp --deploy          the same, serving a server's setup run, shown live
 //! devagotchi connect               point Claude Code, Codex and Claude Desktop at it
 //! devagotchi board <verb> …        the project's ticket board
 //! devagotchi broker run …          the broker with explicit paths
@@ -31,7 +32,8 @@ Usage: devagotchi <command> [options]
   start        run this user's broker (first run writes its config); Ctrl+C stops it
                (start --background: detached; `mcp` does this itself when none is running)
   mcp          the stdio MCP adapter your agent runs; finds your broker, or starts it
-               (mcp --hub [URL]: the hosted hub instead, as the account you signed in with)
+               (mcp --hub [URL]: the hosted hub instead, as the account you signed in with;
+               mcp --deploy: the tools that set up a hub on a server with you, shown live)
   connect      point Claude Code, Codex and Claude Desktop at Devagotchi, then check it answers
   board        the project's ticket board: prime, claim, beat, note, done, handoff … (board --help)
   ai           local operator policy, private session capture and delivery status (ai --help)
@@ -249,6 +251,31 @@ fn mcp(args: Vec<OsString>) -> ExitCode {
             &config_dir.join(devagotchi_hub::login::FILE_NAME),
             seat.as_deref(),
         );
+    }
+    // `devagotchi mcp --deploy`: the tools that set up a hub on a server, against this user's
+    // broker like the machine's tools, keeping their runs in its state folder.
+    if args.len() == 1 && args[0] == "--deploy" {
+        let Some(state) = paths::state_dir() else {
+            eprintln!(
+                "devagotchi mcp --deploy: no home directory in the environment; set DEVAGOTCHI_STATE_DIR"
+            );
+            return ExitCode::from(64);
+        };
+        let endpoint = match local_broker(&state) {
+            Ok(endpoint) => endpoint,
+            Err(why) => {
+                eprintln!("devagotchi mcp --deploy: {why}");
+                return ExitCode::from(69);
+            }
+        };
+        log_mcp(&state);
+        return match devagotchi_mcp::deploy::serve_blocking(endpoint, state) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("devagotchi mcp --deploy: {error}");
+                ExitCode::FAILURE
+            }
+        };
     }
     if args.is_empty() {
         let Some(state) = paths::state_dir() else {

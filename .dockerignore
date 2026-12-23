@@ -11,6 +11,10 @@
 !agenticff/
 !apps/desktop/src-tauri/
 !ui/
+# The deploy run's plan and the folder its install step uploads, built into the binary
+# (engine/deploy: plan::BUILT_IN, upload::FOLDERS).
+!deploy/setup.json
+!deploy/compose/
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/icons/
 **/target/

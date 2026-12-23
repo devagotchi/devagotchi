@@ -20,6 +20,9 @@ path = "src/lib.rs"
 base64 = { workspace = true }
 devagotchi-contracts = { workspace = true }
 devagotchi-connectors = { workspace = true }
+# `devagotchi mcp --deploy`: a server's setup run step by step and shown live (`src/deploy`). It
+# links no HTTP client: its page only listens, on 127.0.0.1.
+devagotchi-deploy = { workspace = true }
 devagotchi-ipc = { workspace = true }
 # Each tool call's request id and hops, and its JSON-lines log line (dev build and diagnostics, D1).
 devagotchi-diagnostics = { workspace = true }

@@ -3,8 +3,6 @@
 //! TypeScript is generated from these (devtool/api-codegen, `ui/src/api/generated/deploy.ts`), so
 //! the UI keeps no second model of a run (ADR 0024 point 3).
 
-use std::collections::BTreeMap;
-
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -240,11 +238,130 @@ pub struct RunView {
     pub events: Vec<EventView>,
     /// The run's record on this computer.
     pub record: String,
+    /// Where the plan came from: the one this build carries, or a file named for a test.
+    pub plan_source: String,
     pub started_at: u64,
     pub updated_at: u64,
     /// Every change moves it: a watcher passes it back as `after`.
     pub seq: u64,
 }
+
+/// What the AI follows on every run, said once in `deploy_plan_get` (deploy/SETUP.md, "Rules you
+/// follow").
+pub const RULES: &[&str] = &[
+    "Start a run with deploy_run_start and paste its view_url to the operator at once: the operator watches every step there and acts there.",
+    "Never assume an input: ask the operator each `ask` input and report exactly what they said with deploy_step_report on the step that asks it; they confirm your read-back in the view.",
+    "Never ask for a secret in the conversation: a `secret` or `page` input is typed by the operator on their own page or terminal. If they paste one into the chat, tell them to make a new one.",
+    "Every command is the plan's: run a step with deploy_step_run, never by hand, and never another command in its place.",
+    "Between steps, call deploy_run_wait: it answers when the operator acts or a running step ends.",
+    "When the install prints the claim link, paste it to the operator as it is: it is theirs, one use, one hour (ADR 0020).",
+    "When a step fails, tell the operator what failed in plain words and wait: they try it again or stop the run. Do not try another way on your own.",
+    "Connect only to the server the operator named.",
+];
+
+/// One input as `deploy_plan_get` answers it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct PlanInput {
+    pub id: String,
+    pub class: InputClass,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt: Option<String>,
+    /// How the AI works it out, for a derived input with no template.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub how: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub when: Option<String>,
+    /// Never given through the AI.
+    pub secret: bool,
+}
+
+/// One step as `deploy_plan_get` answers it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct PlanStep {
+    pub id: String,
+    pub kind: StepKind,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub what: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub when: Option<String>,
+    pub optional: bool,
+    pub show_first: bool,
+    /// It has a command the machine engine runs (deploy_step_run).
+    pub runs: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<String>,
+}
+
+/// `deploy_plan_get`'s answer: the rules, the inputs and the steps, in order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct PlanView {
+    pub schema: String,
+    pub source: String,
+    pub rules: Vec<String>,
+    pub inputs: Vec<PlanInput>,
+    pub steps: Vec<PlanStep>,
+}
+
+impl PlanView {
+    pub fn of(plan: &crate::plan::Plan, source: &str) -> Self {
+        Self {
+            schema: plan.schema.clone(),
+            source: source.to_string(),
+            rules: RULES.iter().map(|rule| rule.to_string()).collect(),
+            inputs: plan
+                .inputs
+                .iter()
+                .map(|input| PlanInput {
+                    id: input.id.clone(),
+                    class: input.class,
+                    prompt: input.prompt.clone(),
+                    how: input.how.clone(),
+                    choices: input.choices.clone(),
+                    when: input.when.clone(),
+                    secret: !input.may_pass_through_the_ai() && input.class != InputClass::Exposed,
+                })
+                .collect(),
+            steps: plan
+                .steps
+                .iter()
+                .map(|step| PlanStep {
+                    id: step.id.clone(),
+                    kind: step.kind,
+                    title: step.title.clone(),
+                    what: step.what.clone().or_else(|| step.operator_does.clone()),
+                    when: step.when.clone(),
+                    optional: step.optional,
+                    show_first: step.show_first,
+                    runs: step.run.is_some() || step.check.is_some(),
+                    needs: step.needs.clone(),
+                })
+                .collect(),
+        }
+    }
+}
+
+/// `deploy_run_start`'s answer: the run, and the link to paste to the operator now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct Started {
+    /// The page on this computer that shows the run live: paste it to the operator now.
+    pub view_url: String,
+    /// What to say with it.
+    pub tell_the_operator: String,
+    pub run: RunView,
+}
+
+/// `deploy_view_link`'s answer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonSchema)]
+pub struct ViewLink {
+    pub view_url: String,
+    pub tell_the_operator: String,
+}
+
+/// What to say with a view link.
+pub const TELL_THE_OPERATOR: &str = "Open this link on this computer to watch the setup live and to act on it: every command shows there before it runs, and you can pause or stop the run there. It works once; ask me for a new one if you need it.";
 
 /// What the operator does in the view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -266,99 +383,6 @@ pub enum Act {
     Skip,
     /// Try the failed step again.
     Retry,
-}
-
-/// `deploy_plan_get` takes nothing.
-#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct PlanGetInput {}
-
-/// `deploy_run_start`.
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct RunStartInput {
-    /// Your model's name, as you know it (shown to the operator beside your client's name).
-    #[serde(default)]
-    pub model: Option<String>,
-}
-
-/// A tool that names a run.
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct RunInput {
-    /// The run, from deploy_run_start.
-    pub run: String,
-}
-
-/// `deploy_step_run`.
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct StepRunInput {
-    pub run: String,
-    /// The step's id: the run's next step.
-    pub step: String,
-    /// Seconds to wait for it to end, 1 to 50 (default 30); it keeps running after.
-    #[serde(default = "default_wait_s")]
-    pub wait_seconds: u64,
-}
-
-/// How a step the AI reports went.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum Outcome {
-    Done,
-    Failed,
-    /// Its condition does not hold for this server (the operator said so).
-    Skipped,
-}
-
-/// `deploy_step_report`.
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct StepReportInput {
-    pub run: String,
-    pub step: String,
-    pub outcome: Outcome,
-    /// What you did or saw, in a sentence or two, for the operator.
-    pub note: String,
-    /// The answers the operator gave, by input id: only `ask` and `derived` inputs, exactly as
-    /// they were said. Never a secret.
-    #[serde(default)]
-    pub inputs: BTreeMap<String, String>,
-}
-
-/// `deploy_run_wait` and the view's watch.
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct WaitInput {
-    pub run: String,
-    /// The `seq` of the answer you have; the wait ends when the run moves past it.
-    #[serde(default)]
-    pub after: Option<u64>,
-    /// Seconds to wait, 1 to 50 (default 30).
-    #[serde(default = "default_wait_s")]
-    pub wait_seconds: u64,
-}
-
-/// `deploy_run_finish`.
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct FinishInput {
-    pub run: String,
-    /// What was set up, in a sentence, for the operator.
-    pub note: String,
-}
-
-/// What the operator did in the chat's view (`deploy_operator_act`, the view's alone).
-#[derive(Debug, Clone, Deserialize, JsonSchema)]
-#[cfg_attr(feature = "typescript", derive(specta::Type))]
-#[serde(deny_unknown_fields)]
-pub struct ActInput {
-    pub run: String,
-    pub action: Act,
-    /// The step it is about, for approve, confirm, change, skip and retry.
-    #[serde(default)]
-    pub step: Option<String>,
 }
 
 /// A refusal, the same on every surface: a code, what happened, and what to do (ADR 0024 point 5).
