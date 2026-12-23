@@ -25,10 +25,12 @@ The owner holds every permission without a role. A staff member holds roles besi
 | Measurements and audit | `audit:read` | Read the record of every change. | yes | no | yes | yes | yes |
 | Support | `support:access` | Open a customer's space with their consent, for a time. | yes | no | yes | no | no |
 | Support | `support:act-as` | Act as a customer for a ticket and a reason, for a time, as they see. | no | no | no | no | no |
+| The site's content | `content:read` | See the site's posts, guides, help and videos, drafts included. | yes | no | no | no | yes |
+| The site's content | `content:manage` | Write, publish, schedule, unpublish and delete the site's posts, guides, help and videos. | yes | no | no | no | no |
 
 ## Who may call each endpoint
 
-87 endpoints: 4 answer anyone, 49 any signed-in account on its own things, 33 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused).
+95 endpoints: 4 answer anyone, 49 any signed-in account on its own things, 41 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused).
 
 | Endpoint | Method and path | Needs | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -119,3 +121,11 @@ The owner holds every permission without a role. A staff member holds roles besi
 | `authz_staff_get` | `GET /api/v1/authz/staff` | `staff:read` | no | no | yes | no | yes | no | yes | yes |
 | `authz_grant` | `POST /api/v1/authz/grant` | `staff:manage` | no | no | yes | no | no | no | no | yes |
 | `authz_revoke` | `POST /api/v1/authz/revoke` | `staff:manage` | no | no | yes | no | no | no | no | yes |
+| `content_list` | `GET /api/v1/content` | `content:read` | no | no | yes | no | no | no | yes | yes |
+| `content_save` | `POST /api/v1/content/save` | `content:manage` | no | no | yes | no | no | no | no | yes |
+| `content_publish` | `POST /api/v1/content/publish` | `content:manage` | no | no | yes | no | no | no | no | yes |
+| `content_unpublish` | `POST /api/v1/content/unpublish` | `content:manage` | no | no | yes | no | no | no | no | yes |
+| `content_delete` | `POST /api/v1/content/delete` | `content:manage` | no | no | yes | no | no | no | no | yes |
+| `content_restore` | `POST /api/v1/content/restore` | `content:manage` | no | no | yes | no | no | no | no | yes |
+| `content_preview` | `POST /api/v1/content/preview` | `content:read` | no | no | yes | no | no | no | yes | yes |
+| `content_video_props` | `GET /api/v1/content/video-props` | `content:read` | no | no | yes | no | no | no | yes | yes |

@@ -29,12 +29,12 @@ use super::model::{
 use super::service::Content;
 use super::web;
 use crate::AppState;
+use crate::authz::http::{can, from_here, on_staff};
 use crate::authz::model::Permission;
 use crate::identity::Subject;
 use crate::site::Site;
 use crate::site::discovery::site_base;
-use crate::tenancy::console::http::{can, from_here};
-use crate::web::routes::{Who, who};
+use crate::web::routes::Who;
 
 /// An AI writes for the operator only once the content tools exist.
 const LATER: Ai = Ai::Later(
@@ -226,7 +226,7 @@ pub(crate) async fn person(
     if state.passkeys.is_none() {
         return Err(not_found());
     }
-    let subject = match who(state, headers).await {
+    let subject = match crate::tenancy::web::roles::runner(state, headers).await {
         Who::Person(subject) => subject,
         Who::SignedOut => {
             return Err(refuse(
@@ -248,11 +248,12 @@ pub(crate) async fn person(
             return Err(not_found());
         }
     };
-    let owner = state.hub.config.is_owner(&subject.id);
-    if !owner && !crate::tenancy::web::roles::is_staff(state, &subject.id) {
+    // Anyone who holds no permission finds nothing here (a one-owner hub has no staff: its owner
+    // holds them all).
+    if !state.hub.config.is_owner(&subject.id) && !on_staff(state, &subject.id) {
         return Err(not_found());
     }
-    let may = |permission| owner || can(state, &subject, permission);
+    let may = |permission| can(state, &subject.id, permission);
     if !may(needs) {
         return Err(refuse(
             StatusCode::FORBIDDEN,

@@ -93,7 +93,10 @@ async fn a_role_of_the_services_own_is_made_used_kept_while_held_changed_and_del
             .contains(&json!("support:act-as")),
         "no built-in role holds support:act-as: {roles}"
     );
-    assert_eq!(roles["areas"].as_array().unwrap().len(), 7);
+    assert_eq!(
+        roles["areas"].as_array().unwrap().len(),
+        crate::authz::model::Area::ALL.len()
+    );
     let edit_builtin = post(
         &hub,
         "/api/v1/authz/roles/edit",

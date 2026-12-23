@@ -138,6 +138,15 @@ pub(super) const TABLE: &[Row] = &[
     row("authz_staff_get", Staff(StaffRead)),
     row("authz_grant", Staff(StaffManage)),
     row("authz_revoke", Staff(StaffManage)),
+    // Cloud Admin › Content: the site's posts, guides, help and videos.
+    row("content_list", Staff(ContentRead)),
+    row("content_save", Staff(ContentManage)),
+    row("content_publish", Staff(ContentManage)),
+    row("content_unpublish", Staff(ContentManage)),
+    row("content_delete", Staff(ContentManage)),
+    row("content_restore", Staff(ContentManage)),
+    row("content_preview", Staff(ContentRead)),
+    row("content_video_props", Staff(ContentRead)),
 ];
 
 /// One caller the proof calls every endpoint as.
