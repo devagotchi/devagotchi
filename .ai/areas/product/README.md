@@ -12,6 +12,7 @@ Governs: `docs/product.md`, `engine/hub/site/`.
 - [The cloud edition: a private repository with this one as a submodule](cloud-edition.md): plan, active, updated 2026-12-21
 - [Devagotchi as a commercial product: the whole list](commercial-launch.md): work-order, active, updated 2026-12-19
 - [Editions: what is core and what is cloud](editions.md): decision, active, updated 2026-12-19
+- [Organization audit, 2026-12-22 (main at bbfa7ab4)](organization-audit-2026-12-22.md): research, active, updated 2026-12-22
 - [The program: one structure, the operator's code absorbed into it, then the UI](program.md): work-order, active, updated 2026-12-04
 - [Roadmap: the platform by domain, across its three builds](roadmap.md): work-order, active, updated 2026-12-12
 
