@@ -321,8 +321,9 @@ Section 6 says how each is kept from coming back.
 **Target** dates, two weeks a milestone; each is set firm when its milestone starts and moves only by
 a dated line (POA&M rule 3): M1 by 2027-01-10, M2 by 01-24, M3 by 02-07, M4a by 02-21, M4b by 03-07,
 M5 by 03-21, M6 by 04-04. They hold only once you answer D1. Until then the POA&M's sprint dates
-hold, and some of M1's rows keep later ones (42 in sprint 8; 36, 37 and 39 in sprint 7; 31 and 140
-in sprint 6).
+hold, and some of M1's rows keep later ones: 113, 135 and 136 in sprint 2 (01-19); 19, 20 and 21
+in sprint 4 (01-24), which the demo needs first; 31 and 140 in sprint 6; 36, 37 and 39 in sprint
+7; 42 in sprint 8. So on the sprint dates M1's demo cannot run before 2027-01-24.
 
 ### M1: Open the doors (install, claim, onboard, invite; browser and phone)
 
@@ -560,5 +561,5 @@ shown as you accepted them (D4, D8 and D9 decided); the plans recovered that day
 and the journeys, and those that change a milestone added to it as proposed items rec-a to rec-g
 ([plans recovered](../research/2026-12-22-plans-recovered.md)).
 No code changed; no build or test run. Committed, not pushed.
-2026-12-23 (branch `docs-together`): section 4's milestones point at [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered) instead of repeating their rows, and that table is labelled as this playback's proposal until you answer D1; the conditions the item lists carried (112's quiet window, 113's concepts, 42 pulled forward, the order of 134, 137, 139, 142, 143 and 138, rec-d to rec-g's sources) are now in their rows; M1's demo gained the measurement steps of M3's and a provisioning step; section 3's decision table points at the generated index. The rows themselves, 152 to 233 new among them, are the POA&M's.
+2026-12-23 (branch `docs-together`): section 4's milestones point at [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered) instead of repeating their rows, and that table is labelled as this playback's proposal until you answer D1; the conditions the item lists carried (112's quiet window, 113's concepts, 42 proposed for M1, the order of 134, 137, 139, 142, 143 and 138, rec-d to rec-g's sources) are now in their rows; M1's demo gained the measurement steps of M3's and a provisioning step; section 3's decision table points at the generated index. The rows themselves, 152 to 239 new among them, are the POA&M's.
 **DELIVERY INCOMPLETE: NOT PUSHED**
