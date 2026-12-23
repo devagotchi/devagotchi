@@ -2,6 +2,7 @@
 //! master account, sign-up with and without an invite, the profile gate and the offer to make the
 //! same login elsewhere. A file per subject; on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`).
 
+mod admission;
 mod claim;
 mod propagation;
 mod reset;

@@ -462,6 +462,8 @@ pub struct Landing {
     pub rail_label: String,
     /// The Sign in button's label by front (`{sign_in}` in the copy).
     pub sign_in: Variants<String>,
+    /// The sign-up buttons' label by who may sign up (`{sign_up}`, [`super::plans::SignUpLabels`]).
+    pub sign_up: super::plans::SignUpLabels,
     pub hero: Hero,
     /// What a new hub shows under the hero: how to claim it.
     pub claim: StepsBand,
@@ -1156,6 +1158,8 @@ pub struct SignInMessages {
     pub or: String,
     pub tab_in: String,
     pub tab_up: String,
+    pub tab_invite: String,
+    pub invite_only: String,
     pub email: String,
     /// The sign-in tab's field, which takes a username too (launch L12).
     pub email_or_username: String,
@@ -1188,6 +1192,10 @@ impl Default for SignInMessages {
             or: s("or"),
             tab_in: s("Sign in"),
             tab_up: s("Sign up"),
+            tab_invite: s("Have an invite?"),
+            invite_only: s(
+                "Sign-ups here are by invite: open the link in your invite, or type its code on the sign-up page.",
+            ),
             email: s("Email"),
             email_or_username: s("Email or username"),
             password: s("Password"),

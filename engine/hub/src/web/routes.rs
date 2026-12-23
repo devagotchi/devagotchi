@@ -191,9 +191,10 @@ async fn root(
     let on = on.map(|Extension(part)| part);
     let here = crate::hosts::paths::service::here();
     let elsewhere = |part: Part| here.as_ref().and_then(|here| here.elsewhere(config, part));
+    let admission = crate::tenancy::access::Admission::of(config);
     let front = |page: pages::Front| match (on, elsewhere(Part::Site)) {
         (Some(Part::App), Some(site)) => see_other(&format!("{site}{ROOT}"), &[]),
-        _ => pages::home(page, &config.public_url, &config.mcp_endpoint()),
+        _ => pages::home(page, admission, &config.public_url, &config.mcp_endpoint()),
     };
     let arrive = |path: &str| match (on, elsewhere(Part::App)) {
         (Some(part), Some(app)) if part != Part::App => see_other(&format!("{app}{path}"), &[]),
@@ -241,14 +242,11 @@ async fn login(
         if hub.signed_in_fully(&headers).await {
             return see_other(return_to, &[]);
         }
-        // Alone, sign-up is the app's page (ADR 0020); on an AI app's way back, this form.
-        let page = crate::web::ui_build::sign_up(&state).filter(|_| return_to == ROOT);
-        let tab = match (query.tab.as_deref(), page) {
-            (Some("up"), Some(page)) => return see_other(page, &[]),
-            (Some("up"), None) => sign_in::Tab::Up,
-            _ => sign_in::Tab::In,
+        let up = sign_in::up_tab(&state);
+        return match sign_in::asked_tab(&state, up, query.tab.as_deref(), return_to) {
+            Ok(tab) => sign_in::page(&hub, return_to, tab, None, up),
+            Err(elsewhere) => elsewhere,
         };
-        return sign_in::page(&hub, return_to, tab, None, true);
     }
     if state.passkeys.is_some() {
         return passkeys::login(State(state), headers, Query(query)).await;

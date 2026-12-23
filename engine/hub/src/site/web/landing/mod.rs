@@ -1,9 +1,8 @@
 //! `/` for someone not signed in: the site's product page, served by every hub. Its words
 //! come from the site (`content/landing.json`, `site.rs`); this file only lays them out. A
 //! hub nobody owns shares the hero and offers only the claim. A hosted hub (`tenancy.mode
-//! multi`) is never claimed: its page gets people started, since their account is made the
-//! first time their AI connects. The MCP address on it is always this hub's own
-//! `public_url`, never a hosted one.
+//! multi`) is never claimed: its page gets people started as who may sign up says
+//! (`plans.rs`). Its MCP address is always this hub's own `public_url`.
 //!
 //! The page is a stack of full-viewport pages under the hub's fixed top bar: each `section`
 //! snaps into place as it scrolls in, and a rail beside them shows which one you are on.
@@ -26,13 +25,11 @@ pub(crate) use popups::{OFFER_TOOLS, TOOLS};
 pub use walkthrough::script;
 
 use crate::site::{self, Action, Ctx, Front, Item, Site, Step, Variants};
+use crate::tenancy::access::Admission;
 use crate::web::pages::escape;
 
-/// Where Sign in goes from the landing page: sign-in with nowhere named, so each person then
-/// lands in their own place (`web::ROOT`).
+/// Where Sign in goes: nowhere named, so each person lands in their own place (`web::ROOT`).
 const SIGN_IN: &str = "/auth/login";
-/// Where Start for free goes: the same page, on its sign-up tab.
-const SIGN_UP: &str = "/auth/login?tab=up";
 
 /// What `/` adds to the head beside the app's manifest, icon and colour (`pages/head.rs`): the
 /// script that moves the setup walkthrough along, deferred (the page works without it).
@@ -40,12 +37,12 @@ pub fn head() -> &'static str {
     "<script src=\"/assets/landing.js\" defer></script>"
 }
 
-/// The title and body of `/` for this kind of hub, with the site the request is served, and
-/// the MCP endpoint it gives AI apps (`mcp`).
-pub fn page(front: &Front, public_url: &str, mcp: &str) -> (String, String) {
+/// The title and body of `/` for this kind of hub and who may sign up, with the site the request
+/// is served, and the MCP endpoint it gives AI apps (`mcp`).
+pub fn page(front: &Front, admission: Admission, url: &str, mcp: &str) -> (String, String) {
     let site = crate::web::pages::site();
     let ctx = Ctx::new(&site);
-    render(&site, &ctx, *front, public_url, mcp)
+    render(&site, &ctx, *front, admission, url, mcp)
 }
 
 /// The landing page drawn with `ctx` (`site.rs` checks every front this way at start).
@@ -53,10 +50,11 @@ pub(crate) fn render(
     site: &Site,
     ctx: &Ctx,
     front: Front,
+    admission: Admission,
     public_url: &str,
     mcp: &str,
 ) -> (String, String) {
-    let ctx = with_page_vars(ctx, site, front, public_url, mcp);
+    let ctx = with_page_vars(ctx, site, front, admission, public_url, mcp);
     let landing = &site.landing;
     let title = pick(&landing.title, front)
         .map(|t| ctx.plain(t))
@@ -72,7 +70,7 @@ pub(crate) fn render(
     } else {
         let mut parts = vec![rail(&ctx, front), hero(&ctx, front)];
         for id in site.info.sections() {
-            parts.push(section(&ctx, front, id));
+            parts.push(section(&ctx, front, admission, id));
         }
         parts.push(footer(&ctx));
         parts.push(popups::all(&ctx));
@@ -87,6 +85,7 @@ fn with_page_vars<'a>(
     ctx: &'a Ctx<'a>,
     site: &'a Site,
     front: Front,
+    admission: Admission,
     public_url: &str,
     mcp: &str,
 ) -> PageCtx<'a> {
@@ -110,7 +109,8 @@ fn with_page_vars<'a>(
         .with("host", host.to_string())
         .with("sign_in", sign_in)
         .with("sign_in_url", SIGN_IN)
-        .with("sign_up_url", SIGN_UP),
+        .with("sign_up", ctx.plain(plans::sign_up_label(site, admission)))
+        .with("sign_up_url", plans::SIGN_UP),
     }
 }
 
@@ -276,13 +276,13 @@ fn rail_name<'a>(site: &'a Site, id: &'a str) -> &'a str {
     }
 }
 
-fn section(ctx: &Ctx, front: Front, id: &str) -> String {
+fn section(ctx: &Ctx, front: Front, admission: Admission, id: &str) -> String {
     match id {
         "how" => how(ctx, front),
         "compare" => compare::section(ctx),
         "features" => features(ctx, front),
         "network" => network::section(ctx, front),
-        "plans" => plans::section(ctx),
+        "plans" => plans::section(ctx, admission),
         "services" => services(ctx),
         "connect" => connect(ctx, front),
         "self-host" => self_host(ctx),

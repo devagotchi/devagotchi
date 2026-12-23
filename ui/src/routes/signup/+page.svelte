@@ -1,11 +1,11 @@
-<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check); then the account (identity_sign_up), which signs the browser in, and the hub's root sends them on. -->
+<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check); then the account (identity_sign_up), which signs the browser in and sends it on: to where an AI app's way back goes (`?return_to=`), else the hub's root. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../api/call.ts";
   import { identityInviteCheck, identitySignUp, identitySignUpGet, type AgeAnswer } from "../../api/generated/identity.ts";
   import SignUpView from "./SignUpView.svelte";
   import { content } from "./content.ts";
-  import { inviteOf, type PersonChoice, type SignUpView as View } from "./state.ts";
+  import { inviteOf, returnOf, type PersonChoice, type SignUpView as View } from "./state.ts";
 
   let view = $state<View>({ kind: "loading" });
   let saving = $state(false);
@@ -52,6 +52,7 @@
       const made = await call(identitySignUp, {
         person: { ...person, age: person.age as AgeAnswer },
         invite: code || null,
+        return_to: returnOf(window.location.search),
       });
       view = { kind: "made", waiting: made.waiting, next: made.next };
       if (!made.waiting) window.location.assign(made.next);

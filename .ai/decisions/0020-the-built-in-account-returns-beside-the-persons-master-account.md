@@ -85,6 +85,13 @@ Option 3.
    used each, and revokes them (`invites:manage`; the list `customers:read`). While sign-ups are
    closed or early access, a live code lets its holder in at once. Sign-ups have a third rule,
    `closed`, in which only an invite makes an account; a commercial install starts with it.
+   Who may sign up is one decision, `tenancy::access::Admission` (the edition, then the rule in
+   force): nobody on a hub that takes no strangers, invite only, a waiting list, or open. The
+   engine's refusal, the sign-in page's Sign-up tab ("Have an invite?" where only an invite works,
+   opening the app's sign-up page and its code field), the app's sign-up page, the landing's
+   sign-up buttons and the service card read it, so no page offers a sign-up the engine refuses
+   (the gates inventory of 2026-12-22, gap 2). ADR 0027's sign-up flag is to keep the rule in
+   place of the setting; it changes where the rule is kept, not who reads it.
 
 ## Why both accounts exist
 

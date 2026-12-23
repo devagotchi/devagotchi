@@ -255,7 +255,7 @@ impl Accounts {
         person: &Person,
         invite: Option<&str>,
     ) -> BridgeResult<Account> {
-        if !self.tenancy.multi() {
+        if !self.admission().takes_sign_ups() {
             return Err(BridgeError::new(
                 "sign_up_closed",
                 "this hub has one owner: ask them to add you",

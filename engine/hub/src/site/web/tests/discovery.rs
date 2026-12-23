@@ -351,14 +351,14 @@ async fn the_landing_pages_json_ld_parses_and_says_only_what_the_page_shows() {
             "{answer}"
         );
     }
-    // A hub nobody owns yet shows only its claim: the software, nothing else, and it asks
-    // not to be indexed.
-    let site = site::builtin();
+    // A hub nobody owns yet shows only its claim, and asks not to be indexed.
+    let (site, mcp) = (site::builtin(), format!("{url}/mcp"));
     assert_eq!(
-        discovery::landing_json_ld(&site, Front::Unclaimed, url, &format!("{url}/mcp")).len(),
+        discovery::landing_json_ld(&site, Front::Unclaimed, url, &mcp).len(),
         1
     );
-    let new = crate::web::pages::home(Front::Unclaimed, url, &format!("{url}/mcp"));
+    let none = crate::tenancy::access::Admission::Nobody;
+    let new = crate::web::pages::home(Front::Unclaimed, none, url, &mcp);
     let new = axum::body::to_bytes(new.into_body(), usize::MAX)
         .await
         .unwrap();

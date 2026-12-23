@@ -29,7 +29,7 @@ use std::sync::Arc;
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row, any::AnyRow};
 
-pub use model::{Basis, Grant, GrantCopy};
+pub use model::{Admission, Basis, Grant, GrantCopy};
 
 use crate::identity::accounts::*;
 use crate::store::{Failed, Lookup, secs, transaction, unsecs};
@@ -134,28 +134,28 @@ async fn insert_in(
     Ok(())
 }
 
-/// A new tenant's row: in, or waiting since `now`, as the site's sign-up is now, on its default
+/// A new tenant's row: in, or waiting since `now`, as `admission` is now, on the site's default
 /// plan; or in at once on what its invite gives (`invited`: its plan, and an early-adopter grant).
-/// While sign-up is closed, only an invite makes a tenant (`sign_up_closed` otherwise). With
+/// Where only an invite lets anyone in, none makes no tenant (`sign_up_closed`). With
 /// `counting`, its waiting or admitted milestone. Inside the transaction that makes the tenant,
 /// scoped to it.
 pub(crate) async fn begin_in(
     connection: &mut AnyConnection,
     tenant: &str,
     site: &Site,
-    sign_up: SignUp,
+    admission: Admission,
     invited: Option<&crate::tenancy::invites::model::Invited>,
     counting: bool,
     now: u64,
 ) -> Result<Access, Failed> {
-    if invited.is_none() && sign_up == SignUp::Closed {
+    if invited.is_none() && admission.needs_invite() {
         return Err(BridgeError::new(
             "sign_up_closed",
             "sign-ups are closed here: an invite code lets you in",
         )
         .into());
     }
-    let waiting = invited.is_none() && sign_up == SignUp::EarlyAccess;
+    let waiting = invited.is_none() && admission == Admission::WaitingList;
     let plan = invited
         .and_then(|invited| invited.plan.clone())
         .or_else(|| site.default_plan().map(|plan| plan.id.clone()));
@@ -256,6 +256,11 @@ impl Accounts {
     /// Who gets in now: the operator's choice (Postgres, the console) over the site's own.
     pub(crate) fn sign_up(&self) -> SignUp {
         crate::config::live::sign_up_of(&self.live.get().sign_up, &self.site())
+    }
+
+    /// Who may sign up here now ([`Admission`]): what every page that offers a sign-up reads.
+    pub(crate) fn admission(&self) -> Admission {
+        Admission::from_parts(self.tenancy.multi(), self.sign_up())
     }
 
     /// Who hears that tenants were let in (set once, when the hub starts with mail).

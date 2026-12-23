@@ -193,12 +193,17 @@ async fn app_builds_in_every_auth_mode() {
             assert_eq!(status, StatusCode::NOT_FOUND, "{mode}: {metadata}");
         }
 
-        let claim = http.get(format!("{base}/claim")).send().await.unwrap();
+        // The claim's typed API (ADR 0020; its page is the app's): open on a hub nobody claimed.
+        let claim = http
+            .get(format!("{base}/api/v1/identity/claim"))
+            .send()
+            .await
+            .unwrap();
         let claim_status = claim.status();
         let claim = claim.text().await.unwrap();
         if hub_mode {
             assert_eq!(claim_status, StatusCode::OK, "{mode}");
-            assert!(claim.contains("Claim this hub"), "{mode}: {claim}");
+            assert!(claim.contains("\"state\":\"open\""), "{mode}: {claim}");
         }
 
         // The hub's own token endpoint answers only in hub mode (elsewhere it is mounted

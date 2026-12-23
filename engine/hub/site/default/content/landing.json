@@ -8,6 +8,11 @@
     "default": "Sign in",
     "nomen": "Sign in with {label:nomen}"
   },
+  "sign_up": {
+    "open": "Start for free",
+    "early_access": "Join the waiting list",
+    "closed": "Have an invite?"
+  },
   "hero": {
     "rail": "Top",
     "title": "Your AI gets your server.",
@@ -29,7 +34,7 @@
       ],
       "hosted": [
         {
-          "label": "Start for free",
+          "label": "{sign_up}",
           "href": "{sign_up_url}",
           "primary": true
         },
@@ -469,7 +474,7 @@
     "actions": {
       "hosted": [
         {
-          "label": "Start for free",
+          "label": "{sign_up}",
           "href": "{sign_up_url}",
           "primary": true
         },

@@ -82,12 +82,7 @@ pub async fn identity_sign_up_get(State(state): State<AppState>, headers: Header
         Ok(hub) => hub,
         Err(refusal) => return refusal,
     };
-    let config = &state.hub.config;
-    let mode = if config.hosting().takes_strangers() {
-        config.sign_up().as_str()
-    } else {
-        "none"
-    };
+    let mode = crate::tenancy::access::Admission::of(&state.hub.config).as_str();
     answer(SignUpAnswer {
         mode: mode.to_string(),
         password_min: hub.accounts().password_min_length(),
@@ -152,6 +147,8 @@ pub async fn identity_sign_up(
         Ok(input) => input,
         Err(rejection) => return invalid(rejection, SIGN_UP_PATH),
     };
+    let next = crate::web::safe_return_to(input.return_to.as_deref().unwrap_or(crate::web::ROOT));
+    let next = next.to_string();
     let person = service::person_of(input.person);
     let accounts = hub.accounts().clone();
     let invite = input.invite.clone();
@@ -186,7 +183,7 @@ pub async fn identity_sign_up(
         AccountMade {
             username: username.trim().to_ascii_lowercase(),
             waiting,
-            next: crate::web::ROOT.to_string(),
+            next,
         },
         &cookies,
     )

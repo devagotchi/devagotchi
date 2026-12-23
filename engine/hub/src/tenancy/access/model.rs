@@ -201,3 +201,62 @@ impl GrantCopy {
         }
     }
 }
+
+/// Who may sign up here now: the one decision (ADR 0020) that the engine's own refusal
+/// (`begin_in`), the sign-in page's Sign-up tab (`identity::web::sign_in`), the app's sign-up
+/// page (`identity_sign_up_get`), the landing's calls to action (`site::web::landing`) and the
+/// service card (`/.well-known/devagotchi.json`) all read, so none of them offers a sign-up the
+/// engine then refuses. It is the edition (a hub that takes no strangers has no sign-up: its
+/// owner adds people) and the sign-up rule in force (`tenancy.sign_up`, saved in Cloud Admin
+/// over the site file's, `config::live::sign_up_of`). ADR 0027's sign-up flag is to keep the rule
+/// in place of the setting; it replaces where the rule is kept, and every reader stays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Admission {
+    /// Nobody: the hub takes no strangers (a one-owner hub; its owner adds people).
+    Nobody,
+    /// Only with an invite code: sign-ups are closed (`closed`), and a live invite lets its
+    /// holder in at once.
+    InviteOnly,
+    /// Anyone, who then waits to be let in (`early_access`); an invite lets its holder in at once.
+    WaitingList,
+    /// Anyone, in at once (`open`).
+    Open,
+}
+
+impl Admission {
+    /// This hub's now: its edition and the sign-up rule in force.
+    pub fn of(config: &crate::config::HubConfig) -> Self {
+        Self::from_parts(config.hosting().takes_strangers(), config.sign_up())
+    }
+
+    /// From whether the hub takes strangers and the rule in force.
+    pub fn from_parts(takes_strangers: bool, rule: crate::site::SignUp) -> Self {
+        match (takes_strangers, rule) {
+            (false, _) => Self::Nobody,
+            (true, crate::site::SignUp::Closed) => Self::InviteOnly,
+            (true, crate::site::SignUp::EarlyAccess) => Self::WaitingList,
+            (true, crate::site::SignUp::Open) => Self::Open,
+        }
+    }
+
+    /// The word the app's sign-up page, the service card and the landing's words read: `none`,
+    /// or the rule's own (`closed`, `early_access`, `open`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Nobody => "none",
+            Self::InviteOnly => crate::site::SignUp::Closed.as_str(),
+            Self::WaitingList => crate::site::SignUp::EarlyAccess.as_str(),
+            Self::Open => crate::site::SignUp::Open.as_str(),
+        }
+    }
+
+    /// Whether a sign-up can succeed here, with an invite where that is the only way.
+    pub fn takes_sign_ups(self) -> bool {
+        self != Self::Nobody
+    }
+
+    /// Whether only an invite code lets someone sign up.
+    pub fn needs_invite(self) -> bool {
+        self == Self::InviteOnly
+    }
+}

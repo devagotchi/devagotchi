@@ -12,7 +12,12 @@ use crate::{
 const URL: &str = "https://hub.example.org";
 
 fn body(front: Front) -> String {
-    page(&front, URL, &format!("{URL}/mcp")).1
+    use crate::tenancy::access::Admission;
+    let admission = match front {
+        Front::Hosted => Admission::Open,
+        _ => Admission::Nobody,
+    };
+    page(&front, admission, URL, &format!("{URL}/mcp")).1
 }
 
 #[test]

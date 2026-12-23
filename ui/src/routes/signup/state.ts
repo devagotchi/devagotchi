@@ -40,6 +40,13 @@ export function inviteOf(hash: string): string {
   return (found ?? "").trim();
 }
 
+/** Where an AI app's way back goes on once the account is made (`?return_to=`, which the sign-in
+ * page carries here when only an invite lets anyone in); `null` for the hub's root. The engine
+ * holds it to the hub's own paths. */
+export function returnOf(search: string): string | null {
+  return new URLSearchParams(search).get("return_to") || null;
+}
+
 /** The age the form asks for: the invite's plan's when a live invite says it, else the default
  * plan's. */
 export const ageOf = (view: Extract<SignUpView, { kind: "form" }>) => (view.check?.live ? view.check.age : view.answer.age);

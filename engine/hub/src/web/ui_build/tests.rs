@@ -41,6 +41,7 @@ pub(crate) fn lay_down() -> tempfile::TempDir {
     write("home.html", &page("Home", ""));
     write("cloud.html", &page("Cloud Admin", ""));
     write("welcome.html", &page("Finish your account", ""));
+    write("signup.html", &page("Make your account", ""));
     write("oauth/authorize.html", &page("Connect an app", ""));
     write(
         "account/move-guest.html",
@@ -62,7 +63,7 @@ pub(crate) fn fixture() -> Arc<UiBuild> {
 fn it_finds_a_page_by_its_route_and_an_asset_by_its_path_and_nothing_else() {
     let dir = lay_down();
     let build = UiBuild::open(dir.path()).unwrap();
-    assert_eq!(build.len(), 10);
+    assert_eq!(build.len(), 11);
     assert_eq!(build.find("/connect").unwrap().0, "/connect.html");
     assert_eq!(build.find("/connect/").unwrap().0, "/connect.html");
     assert_eq!(build.find("/app/boards").unwrap().0, "/app/boards.html");

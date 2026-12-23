@@ -8,6 +8,11 @@
     "default": "Log in",
     "nomen": "Log in with {label:nomen}"
   },
+  "sign_up": {
+    "open": "Get started",
+    "early_access": "Join the waiting list",
+    "closed": "Have an invite?"
+  },
   "hero": {
     "rail": "Start",
     "title": "Your assistant, on your computers, with you in charge.",

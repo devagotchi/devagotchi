@@ -19,6 +19,16 @@ pub struct EarlyAccess {
     pub cta: Option<Action>,
 }
 
+/// The sign-up buttons' label on the landing (`{sign_up}`) by who may sign up
+/// (`tenancy::access::Admission`): anyone, anyone to a waiting list, or only with an invite.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SignUpLabels {
+    pub open: String,
+    pub early_access: String,
+    pub closed: String,
+}
+
 impl Default for EarlyAccess {
     fn default() -> Self {
         Self {

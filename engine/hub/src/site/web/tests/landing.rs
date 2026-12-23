@@ -15,8 +15,14 @@ use crate::{
 
 const URL: &str = "https://hub.example.org";
 
+/// The page for `front`; a hosted one as when anyone may sign up.
 fn body(front: Front) -> String {
-    page(&front, URL, &format!("{URL}/mcp")).1
+    use crate::tenancy::access::Admission;
+    let admission = match front {
+        Front::Hosted => Admission::Open,
+        _ => Admission::Nobody,
+    };
+    page(&front, admission, URL, &format!("{URL}/mcp")).1
 }
 
 async fn served(response: Response) -> (String, String) {
@@ -91,6 +97,7 @@ fn ai_apps_connect_at_this_hubs_own_address_and_nothing_else_is_hard_coded() {
     // The address is escaped like every other value.
     let (_, odd) = page(
         &Front::Passkeys,
+        crate::tenancy::access::Admission::Nobody,
         "https://hub.example.org/a\"<b>/",
         "https://hub.example.org/a\"<b>/mcp",
     );
@@ -176,7 +183,11 @@ async fn the_page_needs_nothing_the_plain_csp_refuses() {
         Front::Nomen,
         Front::Hosted,
     ] {
-        let (csp, html) = served(home(front, URL, &format!("{URL}/mcp"))).await;
+        let admission = match front {
+            Front::Hosted => crate::tenancy::access::Admission::Open,
+            _ => crate::tenancy::access::Admission::Nobody,
+        };
+        let (csp, html) = served(home(front, admission, URL, &format!("{URL}/mcp"))).await;
         assert!(
             csp.starts_with("default-src 'none'; style-src 'self'; script-src 'self';")
                 && !csp.contains("unsafe")
@@ -419,6 +430,7 @@ fn section<'a>(html: &'a str, marker: &str) -> &'a str {
 async fn a_search_result_shows_what_it_does_and_an_icon() {
     let (_, html) = served(crate::web::pages::home(
         Front::Passkeys,
+        crate::tenancy::access::Admission::Nobody,
         "https://hub.example",
         "https://hub.example/mcp",
     ))

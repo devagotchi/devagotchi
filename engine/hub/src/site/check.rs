@@ -19,17 +19,22 @@ impl Site {
         crate::content::seed::service::check_site(self)?;
         self.info.landing.check(&self.landing)?;
         let mut errors = Vec::new();
-        for front in [
-            Front::Unclaimed,
-            Front::Passkeys,
-            Front::Nomen,
-            Front::Hosted,
+        // Each front, and a hosted one as each rule of who may sign up draws it.
+        use crate::tenancy::access::Admission;
+        for (front, admission) in [
+            (Front::Unclaimed, Admission::Nobody),
+            (Front::Passkeys, Admission::Nobody),
+            (Front::Nomen, Admission::Nobody),
+            (Front::Hosted, Admission::Open),
+            (Front::Hosted, Admission::WaitingList),
+            (Front::Hosted, Admission::InviteOnly),
         ] {
             let ctx = Ctx::checking(self);
             crate::site::web::landing::render(
                 self,
                 &ctx,
                 front,
+                admission,
                 "https://hub.example.org",
                 "https://hub.example.org/mcp",
             );

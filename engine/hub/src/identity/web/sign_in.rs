@@ -2,7 +2,9 @@
 //! provider), or email and password (`POST /auth/password`, `/auth/password/new`). A sign-in
 //! sets `dvg_fresh`, the SHA-256 of where it returns to, for five minutes: that authorize
 //! request then gives the AI app its code with no Connect page (`oauth::authorize`). Forgot
-//! password (`/auth/password/forgot`) mails the email sign-in link to the account page.
+//! password (`/auth/password/forgot`) mails the email sign-in link to the account page. Its
+//! Sign-up tab is what who may sign up says (`tenancy::access::Admission`, [`up_tab`]), so it
+//! never offers a sign-up the hub then refuses.
 
 use axum::{
     Form, Router,
@@ -25,6 +27,55 @@ const FRESH: &str = "dvg_fresh";
 pub enum Tab {
     In,
     Up,
+}
+
+/// The Sign-up tab this page offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpTab {
+    /// None: nobody can sign up here (a hub that takes no strangers), or only with an invite on
+    /// a hub with no app to take it.
+    None,
+    /// "Have an invite?": only an invite lets anyone in; it opens the app's sign-up page, whose
+    /// code field takes the code.
+    Invite,
+    /// "Sign up": anyone (let in at once, or to a waiting list), on this page's form.
+    Anyone,
+}
+
+/// The Sign-up tab, as who may sign up says ([`crate::tenancy::access::Admission`]).
+pub fn up_tab(state: &AppState) -> UpTab {
+    use crate::tenancy::access::Admission;
+    match Admission::of(&state.hub.config) {
+        Admission::Nobody => UpTab::None,
+        Admission::InviteOnly if crate::web::ui_build::sign_up(state).is_some() => UpTab::Invite,
+        Admission::InviteOnly => UpTab::None,
+        Admission::WaitingList | Admission::Open => UpTab::Anyone,
+    }
+}
+
+/// The tab `/auth/login?tab=` opens (`asked`), or the app's sign-up page the browser goes to
+/// instead (ADR 0020): every sign-up where only an invite lets anyone in (carrying where an AI
+/// app's way back goes on), and a sign-up alone; one on an AI app's way back keeps this form.
+pub fn asked_tab(
+    state: &AppState,
+    up: UpTab,
+    asked: Option<&str>,
+    return_to: &str,
+) -> Result<Tab, Response> {
+    if asked != Some("up") || up == UpTab::None {
+        return Ok(Tab::In);
+    }
+    let alone = return_to == crate::web::ROOT;
+    match crate::web::ui_build::sign_up(state) {
+        Some(page) if up == UpTab::Invite || alone => {
+            let to = match alone {
+                true => page.to_string(),
+                false => format!("{page}?return_to={}", encode(return_to)),
+            };
+            Err(crate::web::routes::see_other(&to, &[]))
+        }
+        _ => Ok(Tab::Up),
+    }
 }
 
 fn digest(return_to: &str) -> String {
@@ -58,7 +109,7 @@ pub fn page(
     return_to: &str,
     tab: Tab,
     notice: Option<&str>,
-    allow_signup: bool,
+    up: UpTab,
 ) -> Response {
     let (site, e) = (hub.site(), pages::escape);
     let words = &site.messages.sign_in;
@@ -74,17 +125,22 @@ pub fn page(
     } else {
         or
     };
-    let tab = if allow_signup { tab } else { Tab::In };
+    // This page's own sign-up form is for anyone; an invite's sign-up is the app's page.
+    let tab = if up == UpTab::Anyone { tab } else { Tab::In };
     let (action, submit, complete) = match tab {
         Tab::In => ("/auth/password", &words.submit_in, "current-password"),
         Tab::Up => ("/auth/password/new", &words.submit_up, "new-password"),
     };
-    let tabs = if allow_signup {
+    let tabs = if up != UpTab::None {
         format!(
             "<p class=\"tabs\"><a href=\"/auth/login?tab=in&amp;return_to={back}\"{in_now}>{}</a> \
 <a href=\"/auth/login?tab=up&amp;return_to={back}\"{up_now}>{}</a></p>",
             e(&words.tab_in),
-            e(&words.tab_up),
+            e(if up == UpTab::Invite {
+                &words.tab_invite
+            } else {
+                &words.tab_up
+            }),
             in_now = if matches!(tab, Tab::In) {
                 " aria-current=\"page\""
             } else {
@@ -130,7 +186,7 @@ pub fn page(
         },
         password = e(&words.password),
         submit = e(submit),
-        forgot = if allow_signup || hub.providers.email.get().is_some() {
+        forgot = if up != UpTab::None || hub.providers.email.get().is_some() {
             format!(
                 "<p><a href=\"/auth/password/forgot?return_to={back}\">{}</a></p>",
                 e(&words.forgot)
@@ -240,7 +296,19 @@ async fn answer(
             None,
         );
     }
-    if tab == Tab::Up && !state.hub.config.hosting().takes_strangers() {
+    // This form signs up anyone; where only an invite lets anyone in, the app's page takes it.
+    let up = up_tab(&state);
+    let invite_only = crate::tenancy::access::Admission::of(&state.hub.config).needs_invite();
+    if tab == Tab::Up && up != UpTab::Anyone && invite_only {
+        let words = hub.site().messages.sign_in.clone();
+        return pages::message(
+            StatusCode::FORBIDDEN,
+            &words.tab_invite,
+            &words.invite_only,
+            Some(("/auth/login?tab=up", &words.tab_invite)),
+        );
+    }
+    if tab == Tab::Up && up != UpTab::Anyone {
         return pages::message(
             StatusCode::NOT_FOUND,
             "Sign-up is not available",
@@ -317,13 +385,7 @@ async fn answer(
             }
         },
     };
-    let mut response = page(
-        &hub,
-        &return_to,
-        tab,
-        Some(&notice),
-        state.hub.config.hosting().takes_strangers(),
-    );
+    let mut response = page(&hub, &return_to, tab, Some(&notice), up);
     *response.status_mut() = status;
     response
 }

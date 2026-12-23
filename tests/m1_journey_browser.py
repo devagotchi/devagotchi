@@ -16,6 +16,11 @@ A fresh hosted hub, as a commercial install starts (sign-ups closed), with the U
 5. A second person, in another browser, signs up with it while sign-ups are closed, and gets a
    space of their own; their AI connects the same way and `whoami` names their space, not the
    operator's; neither sees the other's machines or apps.
+6. Who may sign up, read once and said the same everywhere: while sign-ups are closed a stranger
+   sees "Have an invite?" (on the sign-in page and the landing), which opens the sign-up page's
+   code field; the operator opens a waiting list, then opens sign-ups, and the tab and the
+   landing's button say each one. (A hub that takes no strangers offers no sign-up at all: that
+   edition is the Rust test `identity::onboarding::tests::admission`'s.)
 
 Needs Python Playwright and a Postgres for the hub (`DEVAGOTCHI_HUB_STORAGE_URL`, an empty
 database). Locally:
@@ -63,6 +68,28 @@ def connect_ai(page, url: str, name: str) -> tuple:
     answer = ai.tool("whoami")
     assert not answer.get("isError"), answer
     return ai, payload(answer)
+
+
+def offered(browser, url: str) -> tuple:
+    """What a stranger is offered: the sign-in page's tabs and the landing's sign-up button."""
+    page = browser.new_context().new_page()
+    page.goto(url + "/auth/login")
+    tabs = page.locator("p.tabs a").all_inner_texts()
+    page.goto(url + "/")
+    button = page.locator("a.button.primary[href='/auth/login?tab=up']").first.inner_text()
+    page.context.close()
+    return tabs, button
+
+
+def set_rule(page, mode: str) -> None:
+    """The operator chooses who may sign up, as Cloud Admin › Sign-ups does."""
+    status = page.evaluate(
+        """mode => fetch('/api/v1/tenancy/sign-up', {method: 'POST',
+             headers: {'content-type': 'application/json'}, body: JSON.stringify({mode})})
+           .then(r => r.status)""",
+        mode,
+    )
+    assert status == 200, (mode, status)
 
 
 def main() -> int:
@@ -159,6 +186,27 @@ def main() -> int:
                 names = [app["name"] for app in apps.get("apps", [])]
                 assert other not in names, f"a space shows another's AI app: {names}"
             print(f"PASS 5 the second person signed up with the invite; their space {their_space} is their own")
+
+            # 6. Who may sign up, the same on every page: invite only, a waiting list, open.
+            tabs, button = offered(browser, url)
+            assert tabs == ["Sign in", "Have an invite?"] and button == "Have an invite?", (tabs, button)
+            stranger = browser.new_context().new_page()
+            stranger.goto(url + "/auth/login")
+            stranger.get_by_role("link", name="Have an invite?").click()
+            stranger.wait_for_url(f"{url}/signup", timeout=15_000)
+            code_field = stranger.get_by_label("Invite code")
+            until(lambda: code_field.is_visible(), "the sign-up page's code field")
+            assert code_field.get_attribute("required") is not None
+            stranger.context.close()
+            set_rule(operator, "early_access")
+            tabs, button = offered(browser, url)
+            assert tabs == ["Sign in", "Sign up"] and button == "Join the waiting list", (tabs, button)
+            set_rule(operator, "open")
+            tabs, button = offered(browser, url)
+            assert tabs == ["Sign in", "Sign up"] and button == "Start for free", (tabs, button)
+            set_rule(operator, "closed")
+            print("PASS 6 who may sign up, said the same on the sign-in page, the landing and the sign-up page: "
+                  "invite only (Have an invite?, the code field), a waiting list, open")
             browser.close()
     finally:
         stop(hub)

@@ -49,6 +49,11 @@ fn everything(site: &Site) -> Vec<(String, String)> {
             site,
             &ctx,
             front,
+            if front == Front::Hosted {
+                crate::tenancy::access::Admission::Open
+            } else {
+                crate::tenancy::access::Admission::Nobody
+            },
             "https://hub.example.org",
             "https://hub.example.org/mcp",
         );
@@ -191,6 +196,7 @@ fn the_built_in_site_checks_out_and_says_what_the_hub_always_said() {
         &site,
         &ctx,
         Front::Passkeys,
+        crate::tenancy::access::Admission::Nobody,
         "https://hub.example.org",
         "https://hub.example.org/mcp",
     );
@@ -227,10 +233,12 @@ fn a_neutral_site_names_nothing_of_the_built_in_one_anywhere() {
     }
     // And it is its own: its name, its operator, its links and its sign-in label.
     let ctx = Ctx::new(&site);
+    // A hub that takes strangers, on this site's own rule (early access: its note shows).
     let (title, page) = landing::render(
         &site,
         &ctx,
         Front::Nomen,
+        crate::tenancy::access::Admission::from_parts(true, site.sign_up()),
         "https://hub.example.org",
         "https://hub.example.org/mcp",
     );

@@ -110,7 +110,8 @@ pub async fn hub_card(State(state): State<AppState>) -> Response {
         Some(hub) => hub.claimable().await.unwrap_or(false),
         None => false,
     };
-    let sign_up = hosted.then(|| config.sign_up().as_str());
+    let admission = crate::tenancy::access::Admission::of(config);
+    let sign_up = admission.takes_sign_ups().then(|| admission.as_str());
     let card = serde_json::json!({
         "schema": "devagotchi.hub/v1",
         "name": config.site().info.product.name,

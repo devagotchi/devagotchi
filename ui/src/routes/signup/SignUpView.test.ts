@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import SignUpView from "./SignUpView.svelte";
 import { content } from "./content.ts";
 import { fixtures } from "./fixtures.ts";
-import { blankPerson, fieldOf, inviteOf, sendable } from "./state.ts";
+import { blankPerson, fieldOf, inviteOf, returnOf, sendable } from "./state.ts";
 
 async function fill() {
   await userEvent.type(screen.getByLabelText(content.first), "Grace");
@@ -66,6 +66,8 @@ describe("SignUpView", () => {
   it("reads the invite from the link and each refusal at its field", () => {
     expect(inviteOf("#invite=9QKD-2M7X")).toBe("9QKD-2M7X");
     expect(inviteOf("")).toBe("");
+    expect(returnOf("?return_to=%2Foauth%2Fauthorize%3Fclient_id%3Dc")).toBe("/oauth/authorize?client_id=c");
+    expect(returnOf("")).toBeNull();
     expect(fieldOf("invite_invalid")).toBe("invite");
     expect(fieldOf("email_taken")).toBe("email");
     expect(sendable({ kind: "form", answer: fixtures.open, invite: "" }, blankPerson())).toBe(false);

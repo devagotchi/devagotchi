@@ -43,12 +43,12 @@ impl Accounts {
         )
         .await?;
         tenants::record_in(connection, tenant, "hub", "tenant.created", how, now).await?;
-        let sign_up = self.sign_up();
+        let admission = self.admission();
         access::begin_in(
             connection,
             tenant,
             &site,
-            sign_up,
+            admission,
             invited,
             self.counting,
             now,

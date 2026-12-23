@@ -302,6 +302,8 @@
     "or": "or",
     "tab_in": "Sign in",
     "tab_up": "Sign up",
+    "tab_invite": "Have an invite?",
+    "invite_only": "Sign-ups here are by invite: open the link in your invite, or type its code on the sign-up page.",
     "email": "Email",
     "email_or_username": "Email or username",
     "password": "Password",

@@ -576,6 +576,11 @@ export type SignUpAnswer = {
 export type SignUpIn = {
 	person: PersonIn,
 	invite?: string | null,
+	/**
+	 *  Where the browser goes on once signed in: the hub's own path an AI app's way back named
+	 *  (its authorize request), held to this hub's own paths; the hub's root when none.
+	 */
+	return_to?: string | null,
 };
 
 /**  Whether a username may be taken by the person asking. */

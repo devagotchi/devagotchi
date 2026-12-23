@@ -94,6 +94,10 @@ pub struct SignUpIn {
     pub person: PersonIn,
     #[serde(default)]
     pub invite: Option<String>,
+    /// Where the browser goes on once signed in: the hub's own path an AI app's way back named
+    /// (its authorize request), held to this hub's own paths; the hub's root when none.
+    #[serde(default)]
+    pub return_to: Option<String>,
 }
 
 /// An account just made: where its browser goes now (signed in), and whether it waits to be let in

@@ -1,11 +1,35 @@
 //! The plans band: the plans `site.json` lists, each with its price, its limits in the words of
-//! `landing.json` and its features, and the early-access note when sign-up waits.
+//! `landing.json` and its features, and the early-access note when sign-up waits; and the
+//! sign-up buttons' address and label, which say what who may sign up says
+//! (`tenancy::access::Admission`), so the page never offers a sign-up the hub then refuses.
 
 use super::{actions, intro};
-use crate::site::{Ctx, Limit, SignUp};
+use crate::site::{Action, Ctx, Limit, Site};
+use crate::tenancy::access::Admission;
 
-/// The plans `site.json` lists, with their limits in the words of `landing.json`.
-pub(super) fn section(ctx: &Ctx) -> String {
+/// Where the sign-up buttons go: the sign-in page's sign-up tab, which sends the browser on to
+/// the app's sign-up page where only that page can take the sign-up (an invite's, ADR 0020).
+pub(super) const SIGN_UP: &str = "/auth/login?tab=up";
+
+/// The sign-up buttons' label (`{sign_up}`): anyone, anyone to a waiting list, or only with an
+/// invite. A hub that takes no strangers draws no sign-up button (its front is not `hosted`).
+pub(super) fn sign_up_label(site: &Site, admission: Admission) -> &str {
+    let words = &site.landing.sign_up;
+    match admission {
+        Admission::InviteOnly => &words.closed,
+        Admission::WaitingList => &words.early_access,
+        Admission::Open | Admission::Nobody => &words.open,
+    }
+}
+
+/// The plans `site.json` lists, with their limits in the words of `landing.json`. Where only an
+/// invite lets anyone in, each plan's button is the sign-up button ("Have an invite?").
+pub(super) fn section(ctx: &Ctx, admission: Admission) -> String {
+    let invite = Action {
+        label: "{sign_up}".into(),
+        href: "{sign_up_url}".into(),
+        primary: true,
+    };
     let site = ctx.site;
     let copy = &site.landing.plans;
     let cards: String = site
@@ -46,9 +70,7 @@ pub(super) fn section(ctx: &Ctx) -> String {
             } else {
                 format!("<ul class=\"features\">{features}</ul>")
             };
-            let cta = plan
-                .cta
-                .as_ref()
+            let cta = (if admission.needs_invite() { Some(&invite) } else { plan.cta.as_ref() })
                 .map(|cta| format!("<p class=\"cta\">{}</p>", actions(ctx, std::slice::from_ref(cta))))
                 .unwrap_or_default();
             format!(
@@ -59,7 +81,7 @@ pub(super) fn section(ctx: &Ctx) -> String {
         })
         .collect();
     let early = &site.info.early_access;
-    let early = if early.mode == SignUp::EarlyAccess {
+    let early = if admission == Admission::WaitingList {
         let cta = early
             .cta
             .as_ref()
