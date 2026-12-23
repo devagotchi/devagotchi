@@ -1,7 +1,7 @@
-<!-- TimeChart: the frame every chart over time stands in, on LayerChart (components D2). Its name; a legend whose entries hide and show each series; the plot, a LayerChart Chart over a time axis and a value axis from 0, with what the caller draws in it (marks) for the series shown, a highlight and a tooltip that follow a pointer or the arrow keys, each point read out politely; the same numbers as a Table one step away in a Disclosure; and its loading and empty states in the plot's own shape. Every colour is a chart role (tokens), LayerChart's own colours are pointed at roles, and nothing moves under reduced motion. Right to left, time runs from the right and the value axis stands on the right. What it is for is in TimeChart.variants.ts. -->
+<!-- TimeChart: the frame every chart over time stands in, on LayerChart (components D2). Its name; a legend whose entries hide and show each series; the plot, a LayerChart Chart over a time axis and a value axis from 0, with what the caller draws in it (marks) for the series shown, a highlight and a tooltip that follow a pointer or the arrow keys, each point read out politely; the same numbers as a Table one step away in a Disclosure; and its loading and empty states in the plot's own shape. Every colour is a chart role (tokens), LayerChart's own colours are pointed at roles, and nothing moves under reduced motion. Its time labels are measured in the font they are drawn in: centred on their ticks, flush with the plot's end where one would reach past the chart, and one that would touch another left out. Right to left, time runs from the right and the value axis stands on the right. What it is for is in TimeChart.variants.ts. -->
 <script lang="ts">
-  import type { ChartState } from "layerchart";
-  import { Axis, Chart, Tooltip } from "layerchart/svg";
+  import { autoTickVals, clearStringWidths, getTextRect, getTextStyle, type AnyScale, type ChartState } from "layerchart";
+  import { Axis, Chart, Text, Tooltip, type TextProps } from "layerchart/svg";
   import "layerchart/core.css";
   import "./layerchart.css";
   import type { Snippet } from "svelte";
@@ -10,9 +10,13 @@
   import Disclosure from "../Disclosure/Disclosure.svelte";
   import Table from "../Table/Table.svelte";
   import {
+    keptLabels,
+    labelSide,
     meta,
+    PLOT_SIDE,
     seriesColour,
     stepTo,
+    textAnchor,
     type ShownSeries,
     type TimeChartSize,
     type TimeChartState,
@@ -123,6 +127,39 @@
     at = -1;
   }
 
+  // The time axis's labels, measured in the font they are drawn in (LayerChart measures them so too),
+  // and again once a web font arrives, as it can draw them wider.
+  let fontLoads = $state(0);
+  $effect(() => {
+    // Not every DOM has a font set (jsdom has none).
+    const fonts = document.fonts as FontFaceSet | undefined;
+    if (!fonts) return;
+    const loaded = () => {
+      clearStringWidths();
+      fontLoads += 1;
+    };
+    fonts.addEventListener("loadingdone", loaded);
+    return () => fonts.removeEventListener("loadingdone", loaded);
+  });
+  const labelStyle = $derived.by(() => {
+    void fontLoads;
+    return getTextStyle(figure, "lc-text lc-axis-tick-label");
+  });
+  const labelWidth = (words: string) => getTextRect(words, 0, 0, { style: labelStyle }).width;
+
+  /** The time axis's ticks: LayerChart's own for the plot's width (one per 80 px, its spacing for a
+   *  bottom axis), less each whose label would touch another's (`keptLabels`). */
+  function timeTicks(scale: AnyScale): unknown[] {
+    const width = context?.width ?? 0;
+    const ticks = autoTickVals(scale, undefined, width > 0 ? Math.round(width / 80) : undefined);
+    const format = formatTick ?? formatTime;
+    const kept = keptLabels(
+      ticks.map((tick: Date) => ({ x: Number(scale(tick)), width: labelWidth(format(tick)) })),
+      width,
+    );
+    return ticks.filter((_, index) => kept[index]);
+  }
+
   const fade = reducedMotion() ? 0 : 100;
   const columns = $derived([
     { key: "\u0000at", label: words.time, rowHeader: true },
@@ -130,23 +167,30 @@
   ]);
 </script>
 
+{#snippet timeLabel({ props }: { props: TextProps })}
+  <!-- Centred on its tick, or flush with it where it would reach past the chart (`labelSide`). -->
+  {@const side = labelSide({ x: Number(props.x), width: labelWidth(String(props.value ?? "")) }, context?.width ?? 0)}
+  <Text {...props} textAnchor={textAnchor(side, rtl)} />
+{/snippet}
+
 {#snippet axes()}
   <!-- Under the marks: the value grid and the time axis. -->
   <Axis placement={rtl ? "right" : "left"} format={() => ""} grid rule={false} tickMarks={false} ticks={4} />
-  <Axis placement="bottom" format={(value: Date) => (formatTick ?? formatTime)(value)} rule />
+  <Axis placement="bottom" format={(value: Date) => (formatTick ?? formatTime)(value)} rule ticks={timeTicks} tickLabel={timeLabel} />
 {/snippet}
 
 {#snippet values()}
   <!-- Over the marks, so an area never hides them: the values, inside the plot just above their grid
        lines, so the plot's edges never depend on how wide they are (a measured edge and the time
-       axis's labels can chase each other). -->
+       axis's labels can chase each other). Each starts at the plot's edge and reads inwards: right to
+       left, SVG reads `start` from the right, so it is `start` both ways. -->
   <Axis
     placement={rtl ? "right" : "left"}
     format={(value: number) => formatValue(value)}
     rule={false}
     tickMarks={false}
     ticks={4}
-    tickLabelProps={{ textAnchor: rtl ? "end" : "start", verticalAnchor: "end", dx: rtl ? -4 : 4, dy: -4 }}
+    tickLabelProps={{ textAnchor: "start", verticalAnchor: "end", dx: rtl ? -4 : 4, dy: -4 }}
   />
 {/snippet}
 
@@ -243,7 +287,7 @@
           tooltipContext={{ mode: "bisect-x" }}
           tooltip={tip}
           marks={chartMarks}
-          padding={{ top: 8, bottom: 24, left: 24, right: 24 }}
+          padding={{ top: 8, bottom: 24, left: PLOT_SIDE, right: PLOT_SIDE }}
         />
       </div>
     </div>

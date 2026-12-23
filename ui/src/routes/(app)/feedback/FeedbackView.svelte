@@ -128,10 +128,13 @@
     color: var(--cl-color-fg-muted);
   }
 
+  /* Where it goes names the whole address, which has no space to break at: it breaks anywhere
+     rather than widening the form past a phone's side (ui.md Q16). */
   .note {
     margin: 0;
     font: var(--cl-type-small);
     color: var(--cl-color-fg-muted);
+    overflow-wrap: anywhere;
   }
 
   .form {

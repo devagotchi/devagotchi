@@ -25,3 +25,9 @@
   <p>web-1 <Badge tone="warning">Offline for 3 days</Badge></p>
   <p>deploy-hub <Badge tone="pending">Waiting for approval</Badge></p>
 </Story>
+
+<Story name="A long state wraps" asChild>
+  <p>
+    example-company.com <Badge tone="warning">Waiting for the domain's nameservers to point at the provider you chose</Badge>
+  </p>
+</Story>

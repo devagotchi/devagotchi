@@ -220,9 +220,11 @@
           <div class="call" in:fly={{ y: -8, duration: 240 }} data-seq={call.seq}>
             <span class="dot" class:failed={call.failed} aria-hidden="true"></span>
             <code class="tool">{call.tool}</code>
-            <span class="small">{content.activity.took(call.cost.duration_ms)}</span>
-            <Badge tone={call.failed ? "danger" : "success"}>{call.failed ? content.activity.failed : content.activity.ok}</Badge>
-            <time class="small when" datetime={call.at}>{content.ago(call.at, now)}</time>
+            <span class="facts">
+              <span class="small">{content.activity.took(call.cost.duration_ms)}</span>
+              <Badge tone={call.failed ? "danger" : "success"}>{call.failed ? content.activity.failed : content.activity.ok}</Badge>
+              <time class="small when" datetime={call.at}>{content.ago(call.at, now)}</time>
+            </span>
           </div>
         {/snippet}
         {#snippet empty()}
@@ -321,14 +323,28 @@
     gap: var(--cl-space-3xs);
   }
 
+  /* The dot and the tool, then how long, how it went and when, on one line while the tool keeps
+     room to read (12ch); narrower, as on a phone or in a wider font, those three wrap under it to
+     the line's end, and a tool's name too long for the line breaks rather than pushing the page
+     wider (ui.md Q16). No breakpoint: the line decides. */
   .call {
-    display: grid;
-    grid-template-columns: auto 1fr auto auto auto;
-    gap: var(--cl-space-xs);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-3xs) var(--cl-space-xs);
     align-items: center;
   }
 
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cl-space-xs);
+    align-items: center;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
   .dot {
+    flex: none;
     inline-size: var(--cl-space-2xs);
     block-size: var(--cl-space-2xs);
     border-radius: var(--cl-radius-pill);
@@ -340,7 +356,10 @@
   }
 
   .tool {
+    flex: 999 1 12ch;
+    min-inline-size: 0;
     font-family: var(--cl-font-mono);
+    overflow-wrap: anywhere;
   }
 
   .when {

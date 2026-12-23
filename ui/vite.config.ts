@@ -5,7 +5,7 @@ import { svelteTesting } from "@testing-library/svelte/vite";
 import { playwright } from "@vitest/browser-playwright";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { modes, viewports, type Mode, type ViewportName } from "./src/coldlight/testing/story-matrix.ts";
+import { modes, storyFont, storyLocale, viewports, type Mode, type ViewportName } from "./src/coldlight/testing/story-matrix.ts";
 
 // The whole product on this machine (scripts/dev.sh): with DEVAGOTCHI_DEV_HUB set to a local hub,
 // `vite dev` shows the app's pages with live reload and passes everything the hub serves itself
@@ -99,10 +99,11 @@ export default defineConfig({
   },
 });
 
-/** The story run at one width in one mode (stories-phone-light, …): Storybook's Vitest addon makes
- *  each story a test that renders it, runs its play function and then axe (`a11y.test: "error"`
- *  fails it) and the layout check (.storybook/preview.ts). Built only when Vitest runs, so `vite dev`
- *  and `vite build` never load Storybook. */
+/** The story run at one width in one mode (stories-phone-light, …), in the story type set, language
+ *  and time zone (story-matrix.ts): Storybook's Vitest addon makes each story a test that renders it,
+ *  runs its play function and then axe (`a11y.test: "error"` fails it) and the layout check
+ *  (.storybook/preview.ts). Built only when Vitest runs, so `vite dev` and `vite build` never load
+ *  Storybook. */
 function stories(width: ViewportName, mode: Mode) {
   return {
     extends: true as const,
@@ -110,7 +111,7 @@ function stories(width: ViewportName, mode: Mode) {
       import("@storybook/addon-vitest/vitest-plugin").then(({ storybookTest }) =>
         storybookTest({
           configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
-          initialGlobals: { viewport: { value: width, isRotated: false }, theme: mode },
+          initialGlobals: { viewport: { value: width, isRotated: false }, theme: mode, font: storyFont },
         }),
       ),
     ],
@@ -119,7 +120,8 @@ function stories(width: ViewportName, mode: Mode) {
       browser: {
         enabled: true,
         headless: true,
-        provider: playwright(),
+        // One language and time zone, so a story's dates and numbers read alike on every computer.
+        provider: playwright({ contextOptions: storyLocale }),
         instances: [{ browser: "chromium" as const }],
       },
     },

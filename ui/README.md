@@ -15,8 +15,10 @@ npm run verify       # everything CI checks: types, lint, tests, the stories, th
 ```
 
 Node 22.18 or newer. `npm run build-storybook` builds Storybook as CI does. `npm run test-stories`
-draws every story in Chromium at a phone's width (390 px) and a computer's (1280 px), light and dark:
-each renders, plays, passes axe, and neither scrolls sideways nor draws two things over each other
+draws every story in Chromium at a phone's width (390 px) and a computer's (1280 px), light and dark,
+in Inter from the repository, en-US and UTC, so it lays out the same on every computer
+(`src/coldlight/testing/story-matrix.ts`): each renders, plays, passes axe, and neither scrolls
+sideways nor draws two things over each other
 ([ADR 0018](../.ai/decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md)).
 
 ## Build a screen

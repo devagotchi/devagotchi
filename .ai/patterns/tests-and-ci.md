@@ -46,8 +46,13 @@ Known gaps, recorded here rather than hidden:
 - There is no macOS broker provider (`ci.yml` `core` matrix comment), so there is no macOS e2e.
 - No real Android device runs in CI. The browser layer is emulation.
 - No job runs `cargo fmt` or clippy yet. See Known violations.
-- The story run draws each story with motion on and in the default family and type set only:
-  reduced motion on, each family, the effects budgets and the look's screenshot baseline
+- The story run draws each story with motion on, in the default family and in one type set,
+  Inter from the repository, with the browser's language en-US and its time zone UTC
+  (`ui/src/coldlight/testing/story-matrix.ts`), so a story lays out the same on every computer.
+  The page's default type set, `system`, is each computer's own font: in it the run passed on
+  Windows (Segoe UI) and failed on GitHub's Linux runner (DejaVu Sans, wider), which showed rows
+  and labels that did not hold in a wider font (2026-12-22; fixed in the components). Reduced
+  motion on, each family, each type set, the effects budgets and the look's screenshot baseline
   (ADR 0018, 2 and 3) are not run yet.
 
 **Cadence.**

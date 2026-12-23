@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { expectVariantsStyled } from "../../testing/variants.ts";
 import source from "./TimeChart.svelte?raw";
 import TimeChart from "./TimeChart.svelte";
-import { meta, seriesColour, stepTo, type TimePoint } from "./TimeChart.variants.ts";
+import { keptLabels, labelSide, meta, PLOT_SIDE, seriesColour, stepTo, textAnchor, type TimePoint } from "./TimeChart.variants.ts";
 
 // jsdom lays nothing out, so LayerChart never measures a size and draws nothing: these tests are of
 // the frame around the drawing (its name, legend, keyboard, words and table). The drawing is looked
@@ -71,6 +71,42 @@ describe("TimeChart", () => {
     expect(stepTo("End", 0, 3, true)).toBe(2);
     expect(stepTo("Tab", 0, 3, false)).toBeUndefined();
     expect(stepTo("Home", -1, 0, false)).toBeUndefined();
+  });
+
+  it("centres a time label on its tick while it fits in the chart, else stands it flush and inwards", () => {
+    expect(labelSide({ x: 600, width: 50 }, 1200)).toBe("centre");
+    // At an end, a label up to twice the side room wide still fits centred.
+    expect(labelSide({ x: 0, width: 2 * PLOT_SIDE }, 1200)).toBe("centre");
+    expect(labelSide({ x: 1200, width: 2 * PLOT_SIDE }, 1200)).toBe("centre");
+    // A wider one, as a wide font draws it, would reach past the chart: it reaches inwards.
+    expect(labelSide({ x: 0, width: 2 * PLOT_SIDE + 2 }, 1200)).toBe("left");
+    expect(labelSide({ x: 1200, width: 2 * PLOT_SIDE + 2 }, 1200)).toBe("right");
+    expect(labelSide({ x: 1190, width: 120 }, 1200)).toBe("right");
+    // Before the plot has a width, every label is centred.
+    expect(labelSide({ x: 0, width: 400 }, 0)).toBe("centre");
+  });
+
+  it("stands a label with SVG's text-anchor, which reads start and end from the right, right to left", () => {
+    expect(textAnchor("centre", false)).toBe("middle");
+    expect(textAnchor("left", false)).toBe("start");
+    expect(textAnchor("right", false)).toBe("end");
+    expect(textAnchor("left", true)).toBe("end");
+    expect(textAnchor("right", true)).toBe("start");
+    expect(textAnchor("centre", true)).toBe("middle");
+  });
+
+  it("leaves out a time label that would touch another, keeping the ends and then the newest", () => {
+    // Five ticks 60 px apart, labels 40 px wide: every label has room.
+    const roomy = [0, 60, 120, 180, 240].map((x) => ({ x, width: 40 }));
+    expect(keptLabels(roomy, 240)).toEqual([true, true, true, true, true]);
+    // Labels 70 px wide touch their neighbours: the ends stay, then the newest that fit between.
+    const tight = [0, 60, 120, 180, 240].map((x) => ({ x, width: 70 }));
+    expect(keptLabels(tight, 240)).toEqual([true, false, true, false, true]);
+    // Labels 80 px wide, 100 px apart, would all fit centred, but the first and last reach past the
+    // chart centred, so they stand flush and reach further in: their neighbours are left out.
+    const flushed = [0, 100, 200, 300, 400].map((x) => ({ x, width: 80 }));
+    expect(keptLabels(flushed, 400)).toEqual([true, false, true, false, true]);
+    expect(keptLabels([], 400)).toEqual([]);
   });
 
   it("colours each series from the chart roles in turn", () => {

@@ -49,7 +49,7 @@
           <span class="body">{steps[step] ? t.done : words.body}</span>
         </div>
         {#if !steps[step]}
-          <Button tone={next === step ? "accent" : "neutral"} onclick={() => act(step)}>{words.action}</Button>
+          <span class="act"><Button tone={next === step ? "accent" : "neutral"} onclick={() => act(step)}>{words.action}</Button></span>
         {/if}
       </li>
     {/each}
@@ -69,9 +69,13 @@
     list-style: none;
   }
 
+  /* The mark, the words, then the action, on one line while the words keep room to read (16ch);
+     narrower, as on a phone or in a wider font, the action wraps under them to the line's end and
+     never squeezes them or is drawn over them (ui.md Q16), as AsksList does. No breakpoint: the
+     line decides. */
   .step {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--cl-space-s);
     align-items: center;
     padding: var(--cl-space-xs) var(--cl-space-s);
@@ -94,6 +98,7 @@
 
   .mark {
     display: grid;
+    flex: none;
     place-items: center;
     inline-size: var(--cl-space-l);
     block-size: var(--cl-space-l);
@@ -115,7 +120,14 @@
 
   .words {
     display: grid;
+    flex: 999 1 16ch;
     gap: var(--cl-space-3xs);
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  .act {
+    margin-inline-start: auto;
   }
 
   .body {

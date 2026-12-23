@@ -84,6 +84,61 @@ export function seriesColour(index: number): string {
   return `var(--cl-color-chart-series-${(index % 4) + 1})`;
 }
 
+/** The room, in pixels, the plot leaves at its left and right, where the time axis's first and last
+ *  labels reach. */
+export const PLOT_SIDE = 24;
+
+/** How a time label stands on its tick, across the screen: its left edge, its middle or its right
+ *  edge on it. */
+export type LabelSide = "left" | "centre" | "right";
+
+/** A time label: where its tick is across the plot (0 at its left, `plotWidth` at its right) and how
+ *  wide its words are in the font they are drawn in. */
+export interface TimeLabel {
+  x: number;
+  width: number;
+}
+
+/** Centred under its tick while it fits inside the chart (the plot and its side room); a label that
+ *  would reach past the chart's side, as one at an end can in a wide font, is flush with its tick
+ *  and reaches inwards instead (Vega-Lite's labelFlush), however wide its font draws it. */
+export function labelSide({ x, width }: TimeLabel, plotWidth: number): LabelSide {
+  if (plotWidth <= 0) return "centre";
+  if (x - width / 2 < -PLOT_SIDE) return "left";
+  if (x + width / 2 > plotWidth + PLOT_SIDE) return "right";
+  return "centre";
+}
+
+/** The `text-anchor` that stands a label on that side of its tick: right to left, SVG reads `start`
+ *  and `end` from the right, so they swap. */
+export function textAnchor(side: LabelSide, rtl: boolean): "start" | "middle" | "end" {
+  if (side === "centre") return "middle";
+  return (side === "left") !== rtl ? "start" : "end";
+}
+
+/** Which time labels are drawn, given in time order: each stood as `labelSide` says, a label that
+ *  would come within `gap` pixels of one already kept is left out, the first and the last kept
+ *  first, then the newest back, so the labels never touch, whatever the font. */
+export function keptLabels(labels: readonly TimeLabel[], plotWidth: number, gap = 4): boolean[] {
+  const spans = labels.map((label) => {
+    const side = labelSide(label, plotWidth);
+    const left = side === "left" ? label.x : side === "right" ? label.x - label.width : label.x - label.width / 2;
+    return { left, right: left + label.width };
+  });
+  const last = labels.length - 1;
+  const rank = (index: number) => (index === last ? labels.length + 1 : index === 0 ? labels.length : index);
+  const order = labels.map((_, index) => index).sort((a, b) => rank(b) - rank(a));
+  const kept = labels.map(() => false);
+  const taken: Array<{ left: number; right: number }> = [];
+  for (const index of order) {
+    const span = spans[index];
+    if (!span || taken.some((other) => span.left < other.right + gap && span.right > other.left - gap)) continue;
+    kept[index] = true;
+    taken.push(span);
+  }
+  return kept;
+}
+
 /** The point a key moves to from `at` (-1 for none), the way time runs on the screen: right is later
  *  left to right and earlier right to left. Undefined for a key that does not move it. */
 export function stepTo(key: string, at: number, count: number, reversed: boolean): number | undefined {
