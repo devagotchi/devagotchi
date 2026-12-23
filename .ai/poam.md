@@ -70,7 +70,7 @@ it the sprint table above is the order of work and its dates hold. What the tabl
   so that none joins a sprint whose exit does not cover it.
 
 Each open row is in exactly one milestone: when the table was written, a script read it beside
-the items, printed every row's milestone, and found none in two and no open row left out (219
+the items, printed every row's milestone, and found none in two and no open row left out (222
 placed; the 11 closed or merged are listed below the table).
 
 "The audit of 2026-12-23" in a row is [the independent audit](product/research/2026-12-23-independent-audit.md).
@@ -83,13 +83,13 @@ placed; the 11 closed or merged are listed below the table).
 | | 4. Customers' hubs provisioned on assigned servers by region | 152, 153, 154, 157, 158, 159, 169, 170, 171, 173, 174 |
 | | 5. The first screens the operator sees | 195, 84, 50 |
 | | 6. The foundation under them (gating no claim) | 111, 112, 113, 133, 135, 136, 140, 144, 145, 146, 147, 148, 216, 217, 218, 219, 220, 221 |
-| M2: Their machine, their AI, their phone | – | 61, 80, 18, 14, 11, 12, 13, 58, 73, 15, 16, 17, 51, 52, 81, 82, 131, 206 |
+| M2: Their machine, their AI, their phone | – | 61, 80, 232, 18, 14, 11, 12, 13, 58, 73, 15, 16, 17, 51, 52, 81, 82, 131, 206 |
 | M3: Run the business | – | 155, 184, 186, 187, 189, 185, 188, 63, 67, 60, 176, 180, 182, 156, 163, 164, 165, 166, 167, 168, 172, 03, 89, 91, 38, 70, 150, 151, 32, 33, 34, 35, 205 |
 | M4a: One UI, the fabric and its looks | – | 114, 115, 119, 120, 121, 122, 123, 124, 129, 130, 103, 69, 27, 28, 127, 128, 142, 143 |
 | M4b: One UI, the hand and the delight | – | 116, 118, 125, 126, 68, 54, 26, 92, 132, 25, 29, 200 |
 | M5: The chat space | – | 102, 117, 75, 47, 72, 30 |
 | M6: Billing and early-adopter plans | – | 40, 41, 98, 226, 88, 43, 175, 44, 97, 45, 90, 59, 71, 201, 202, 203, 204 |
-| After M6 | – | 46, 83, 210, 209, 211, 212, 74, 48, 228, 134, 137, 139, 49, 141, 138, 222, 66, 22, 23, 24, 207, 208, 213, 214, 215, 223, 225, 229, 230 |
+| After M6 | – | 46, 83, 210, 209, 211, 212, 74, 48, 228, 134, 137, 139, 49, 141, 138, 222, 66, 22, 23, 24, 207, 208, 233, 213, 214, 215, 223, 225, 229, 230, 231 |
 
 Merged rows (their weakness lives on in the row named): 160 and 161 into 67; 162 into 63; 177,
 178, 179 and 181 into 60; 183 into 152, 158, 169 and 176; 196 into 01. Closed: 149, 224.
@@ -343,6 +343,9 @@ Status: **Open**, **Active** (in the active sprint), **Closed** (date and eviden
 | 228 | The concepts M1 does not touch still have several owners (the rest of 113) | 113; playback, "After M6" | Moderate | one domain per concept, each with the milestone that touches it, the others calling its `service`; closes with 134's lexicon check showing no concept with two owners | – | unscheduled (playback D1) | Open |
 | 229 | No how-to videos | docs/product.md, "How-to videos" | Low | each how-to guide with a short screen recording made by the turnkey video tool (`apps/turnkey-video`); closes with one video published beside its guide on devagotchi.com | – | unscheduled (playback D1) | Open |
 | 230 | Nothing runs the devspace's check (`deploy/devspace/check.sh`) | docs/product.md, "The devspace" | Low | the check run in CI on a fresh devspace; closes with the CI job green | – | unscheduled (playback D1) | Open |
+| 231 | The site's network offers are proven only against a stand-in Nomen, and the site's own pages offer nothing | docs/product.md, "The site's network offers" | Low | the offer on the site's pages as well as through the AI's tools, and a yes linking an account on a real Nomen; closes with a browser test taking the offer on a page, and one account linked on the operator's Nomen | – | unscheduled (playback D1) | Open |
+| 232 | No AI client has been seen drawing the hub's cards (MCP Apps) | docs/product.md, "Cards inside the chat" | Low | a card drawn in a client that supports MCP Apps; closes with a screenshot test of that client showing one card, and the operator seeing it in his own client | – | unscheduled (playback D1) | Open |
+| 233 | No connection has reached a real outside service: the gateway, apps' calls with an API key and keys in Vaultix are proven only against stand-ins | docs/product.md, "Outside services through the hub", "Apps call connections with an API key", "Keys kept in Vaultix" | Moderate | one real service called through the hub, by an agent and by an app, its key read from a real Vaultix; closes with a test against the service's sandbox (where it offers one) and the operator's own call on devagotchi.com | – | unscheduled (playback D1) | Open |
 
 ## Sprint 0, in detail
 
