@@ -21,7 +21,7 @@ status = "enforced"
 version = 1
 
 [scope]
-include = [".ai/**/*.md", "**/AGENTS.md", "**/CLAUDE.md"]
+include = [".ai/**/*.md", "docs/**/*.md", "**/AGENTS.md", "**/CLAUDE.md"]
 exclude = ["**/node_modules", "**/target", "agenticff"]
 
 [check]
@@ -33,7 +33,7 @@ Every relative link in `{file}` leads to a file or folder in the repository, as 
 file's own folder."""
 fix = """
 In `{file}`, these links lead nowhere: {links}. Point each at the document that now holds what it \
-named (moved plans are in `.ai/areas/<area>/` or `.ai/archive/<area>/`), or remove the link."""
+named (every document is in `.ai/<category>/<kind>/`, and the cards list them), or remove the link."""
 example = ".ai/README.md"
 
 [approval]

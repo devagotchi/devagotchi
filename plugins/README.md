@@ -119,4 +119,4 @@ this checkout's marketplaces into throwaway Claude Code and Codex homes and conn
 its own OAuth, from every address form of a commercial and a self-hosted hub, calling `whoami`,
 `machines`, `board_bind` and `board_prime` (CI's e2e job, on Linux). Check a change with
 `claude plugin validate plugins/devagotchi` and that test. The plan and receipts:
-`.ai/areas/hub-client-catalog/plugins.md`.
+`.ai/clients/plans/plugins.md`.

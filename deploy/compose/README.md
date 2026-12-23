@@ -93,7 +93,7 @@ Give newly created or reset passwords to their users privately; the hub does not
 
 These are acceptance requirements. Build separation remains incomplete; the test-account
 command alone does not satisfy them. Track
-results in [release readiness](../../.ai/archive/deploy/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
+results in [release readiness](../../.ai/deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 
 ## Connect a GitHub issue repository to the shared board
 
@@ -259,7 +259,7 @@ updater share one folder and nothing else: `control/` beside `.env`, owned by th
   timer's service. Without the folder or `jq`, updates go on as before and the screen says the
   updater has not run.
 
-The handshake, field by field: `.ai/areas/deploy/operator-controlled-updates.md`.
+The handshake, field by field: `.ai/deployment/plans/operator-controlled-updates.md`.
 
 ### Claiming a hosted service, and starting over
 

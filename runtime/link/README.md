@@ -1,6 +1,6 @@
 # devagotchi link
 
-The machine side of the link (`.ai/patterns/link.md`). It lets a Devagotchi hub reach the broker
+The machine side of the link (`.ai/machines/patterns/link.md`). It lets a Devagotchi hub reach the broker
 on this machine without opening any port here: the link dials out to the hub over one
 WebSocket on 443, proves this machine's key, and hands each routed request to the local
 broker over private IPC. Jobs stay with the broker and outlive the link, the hub and the
@@ -58,7 +58,7 @@ machine's archive from the hub, checks both against the hub's `SHA256SUMS`, and 
 the platform's updater, which outlives the link it replaces. It reports each step as an
 `update_status` (`UPDATE_STATES` in the contracts); the new link reports how the handoff went.
 A machine in a container (`DEVAGOTCHI_MACHINE_KIND=container`) is never asked: it moves with
-its image. The code is in `src/update/`; the design in `docs/spec-machine-update.md`.
+its image. The code is in `src/update/`; the design in `.ai/machines/archive/spec-machine-update.md`.
 
 ## Layout
 

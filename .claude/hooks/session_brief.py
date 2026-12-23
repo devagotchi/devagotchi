@@ -27,8 +27,10 @@ Rules every session and every subagent follows:
    before you change anything. A failure found on the way is fixed when it blocks the item, else it
    becomes a new POA&M row. Nothing else is started. Requests in chat become POA&M rows first.
 2. Read before you change: AGENTS.md, .ai/README.md, the item's row, the ADRs it names
-   (.ai/decisions/), the area card of every folder you touch (.ai/areas/<area>/README.md), and
-   .ai/patterns/. Accepted ADRs are binding; never contradict one silently.
+   (.ai/<category>/decisions/; .ai/README.md lists every one by number), the card of the category
+   of every folder you touch (.ai/<category>/README.md; .ai/taxonomy.toml says which category a
+   folder's code is), and that category's patterns/. Accepted ADRs are binding; never contradict
+   one silently.
 3. An item closes only with its evidence: its tests passing, the commands and their output, CI's run,
    and the result on the preview server (.ai/poam.md, "The preview server") where a person uses it.
    A commit is not a closure. Report
@@ -121,7 +123,7 @@ def brief():
     except Exception as error:
         parts.append(f"(could not read .ai/poam.md: {error})")
     parts.append("In flight on other branches (do not touch their paths):\n" + "\n".join(in_flight()))
-    for index in (".ai/decisions/README.md", ".ai/product.md", ".ai/inventory.md"):
+    for index in (".ai/README.md", "docs/product.md", ".ai/inventory.md"):
         if os.path.exists(os.path.join(ROOT, index)):
             parts.append(f"Read {index} for the index it holds.")
     text = "\n\n".join(parts)

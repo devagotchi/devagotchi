@@ -1,7 +1,7 @@
 # devagotchi-connectors
 
 How each AI client connects to a Devagotchi hub, as data. See the
-[pattern](../../.ai/patterns/connectors.md) before adding one.
+[pattern](../../.ai/clients/patterns/connectors.md) before adding one.
 
 | Path | What it is |
 |---|---|

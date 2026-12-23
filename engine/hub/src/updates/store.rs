@@ -1,4 +1,4 @@
-//! The files of the updates domain ([the plan](../../../../.ai/areas/deploy/operator-controlled-updates.md),
+//! The files of the updates domain ([the plan](../../../../.ai/deployment/plans/operator-controlled-updates.md),
 //! "The handshake"): where the control folder the hub shares with the host's updater is, the
 //! updater's `status.json` read as far as it can be, the operator's `wish.json` read and written
 //! whole (a temporary file in the same folder, renamed into place), and what the hub last alerted

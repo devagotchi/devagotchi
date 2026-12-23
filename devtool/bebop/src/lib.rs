@@ -1,4 +1,4 @@
-//! bebop, the rules devtool (`.ai/areas/product/program.md`, §6), phase B0.
+//! bebop, the rules devtool (`.ai/product/plans/program.md`, §6), phase B0.
 //!
 //! A rule is data: `<boundary>/.ai/rules/<category>/<name>/rule.toml`, with its baseline and
 //! its good and bad examples beside it. bebop walks the tree, runs each enforced rule's engine
@@ -13,7 +13,8 @@
 //! - [`baselines`]: the shrink-only lists of today's violations;
 //! - [`checks`]: a rule against the tree and its baseline, its examples, and baseline upkeep;
 //! - [`reports`]: one finding, two forms (XML and text);
-//! - [`map`]: every domain of the hub, read from the tree, as `docs/map.md`;
+//! - [`taxonomy`]: where every document lives, read from the repository's `taxonomy.toml`;
+//! - [`map`]: every domain of the hub, read from the tree, as `docs/map.md`, and the cards;
 //! - [`scaffold`]: a new domain of the hub, written from the template and registered;
 //! - [`cli`]: the `bebop` command line.
 
@@ -25,4 +26,5 @@ pub mod map;
 pub mod reports;
 pub mod rules;
 pub mod scaffold;
+pub mod taxonomy;
 pub mod tree;

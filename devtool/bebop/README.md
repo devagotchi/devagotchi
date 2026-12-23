@@ -3,9 +3,9 @@
 bebop holds the workspace to its rules. A rule is data in the repository, every finding says
 what good looks like and how to get there, and today's violations sit on a baseline that only
 shrinks. It is a devtool: `publish = false` and `dist = false`, never in the official build
-([the program](../../.ai/areas/product/program.md), §6). This is phase B0: the rule format, the
+([the program](../../.ai/product/plans/program.md), §6). This is phase B0: the rule format, the
 structure engines, the two output forms, examples as tests, the layout and naming rules, and
-the docs rules that keep `.ai/` from rotting ([ADR 0009](../../.ai/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md),
+the docs rules that keep `.ai/` from rotting ([ADR 0009](../../.ai/process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md),
 point 8).
 
 ## The commands
@@ -31,10 +31,11 @@ repository as the nearest folder up from the working directory with `.ai/rules/`
   It never adds an entry and never raises a number.
 - `baseline seed` writes a new rule's first baseline from today's tree, and refuses when the
   rule already has one.
-- `map` writes every generated page: `docs/map.md` (every domain of the hub), the generated
-  block of each area card (`.ai/areas/<area>/README.md`: its live documents, its decisions, the
-  way into its archive, from the documents' front matter) and the areas block of
-  `.ai/README.md`. It rewrites only between a block's first line and
+- `map` writes every generated page: `docs/map.md` (every domain of the hub) and the card of
+  every folder under `.ai/` (`README.md`: a category's holds, code, decisions, plans, research,
+  patterns and archive; a sub-folder's every file, a decision with the sentence it decides),
+  with the categories and every decision by number in `.ai/README.md`, all from
+  `.ai/taxonomy.toml` and the documents' front matter; a folder without a card gets one. It rewrites only between a block's first line and
   `<!-- bebop:generated end -->`. `--check` writes nothing and fails when a page is stale.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or baseline, or a

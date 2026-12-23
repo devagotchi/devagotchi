@@ -5,7 +5,7 @@ A folder per domain. Inside a crate, each domain is `src/<domain>/`, and `src/<d
 its front door. A domain has exactly one home. No `<domain>.rs` beside a `<domain>/` folder."""
 why = """
 One module in two places (`x.rs` and `x/`) makes a reader look in two places for one thing, and \
-the folder no longer shows the module whole. Layout rule 2 (.ai/patterns/layout.md) keeps \
+the folder no longer shows the module whole. Layout rule 2 (.ai/engine/patterns/layout.md) keeps \
 the `mod.rs` form, which Clippy's self_named_module_files lint enforces and the Rust Reference \
 describes. The modules that were both when the check arrived (B3, 2026-11-19) are on the \
 baseline."""

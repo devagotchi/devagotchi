@@ -1,5 +1,5 @@
 //! Updates: the hub's own updates as the operator sees and steers them from Cloud Admin ›
-//! Settings › Updates ([the plan](../../../../.ai/areas/deploy/operator-controlled-updates.md),
+//! Settings › Updates ([the plan](../../../../.ai/deployment/plans/operator-controlled-updates.md),
 //! ADR 0010). The host's updater (`deploy/compose/update.sh`) does the updating; the hub and it
 //! share one folder and nothing else.
 //!

@@ -2,12 +2,12 @@
 
 Revision: **2026-11-20 UTC**. Status: **every board is in Postgres: hosted CLI/MCP/web, and standalone boards since 2026-11-17 (ADR 0005); offline queue pending**.
 Owner: `engine/hub/src/agenticff/`. This document owns the board contract; the
-[architecture master](product-and-platform-plan.md) owns product decisions and sequencing; the
-[task-graph contract](task-graph-and-mesh-contract.md) owns execution graphs, which are a different thing.
+[architecture master](../.ai/product/archive/product-and-platform-plan.md) owns product decisions and sequencing; the
+[task-graph contract](../.ai/agenticff/archive/task-graph-and-mesh-contract.md) owns execution graphs, which are a different thing.
 
-Storage/offline amendment accepted 2026-11-09: [ADR 0001](../.ai/decisions/0001-hosted-board-postgres-and-clickhouse.md)
+Storage/offline amendment accepted 2026-11-09: [ADR 0001](../.ai/agenticff/decisions/0001-hosted-board-postgres-and-clickhouse.md)
 puts hosted authority in scoped Postgres with required ClickHouse analytics;
-[ADR 0002](../.ai/decisions/0002-bound-board-offline-cache-and-queued-drafts.md) allows explicitly pending
+[ADR 0002](../.ai/agenticff/decisions/0002-bound-board-offline-cache-and-queued-drafts.md) allows explicitly pending
 offline discovery/new tickets/notes/drafts, never offline shared ownership or completion.
 The user authorized direct recording of these two ADRs while the component was unavailable.
 Hub boards run on Postgres (ADR 0001); standalone boards too (ADR 0005, done 2026-11-17): the
@@ -53,7 +53,7 @@ Saving uses the version originally opened: a stale save is refused and keeps the
 until you reload the current configuration. Standing approvals are preserved. A workflow
 cannot remove or change the type of a state used by existing tasks, or leave an active state
 without a work stage. These pages configure one board; shared workflow catalogs and project
-rebinding are not yet restored. See the [configuration plan](../.ai/archive/hub-agenticff/october-board-configuration.md)
+rebinding are not yet restored. See the [configuration plan](../.ai/agenticff/archive/october-board-configuration.md)
 for delivery and acceptance status.
 
 The hub owner can open **Hub settings → Hub activity** for recorded calls and
@@ -273,7 +273,7 @@ for a configured hub.
   Explicit handoff/release or database-time expiry remains authoritative.
 
 Claude Code (`.claude/settings.json`) and Codex (`.codex/hooks.json`) get printed
-snippets. The `devagotchi-agenticff` plugin (`plugins/`, [plan](../.ai/areas/hub-client-catalog/plugins.md))
+snippets. The `devagotchi-agenticff` plugin (`plugins/`, [plan](../.ai/clients/plans/plugins.md))
 ships the same four hooks as `board hook PHASE --as auto --if-board`: the agent is the client
 whose plugin runs it, and a project without a board answers `{}`. Keep unrelated entries when merging. Current Codex documentation requires
 project trust and review of exact hook definitions using `/hooks`; changed definitions
@@ -416,7 +416,7 @@ user-authorized direct-recording exception, limited to hosted storage and offlin
 | B12 | RULED 2026-10-24 (chat, 17:13 EDT; ADR pending through the component) | Connecting never lands on an empty board: a board the hub opens for the first time with no tickets gets a Getting started ticket in the attention state (the steps: machines, phone notifications with a one-tap test approval, one small job, close it). Account boards (B11) get it too, when `board_bind` first makes them. |
 | B13 | RULED 2026-10-24 (chat; ADR pending through the component) | Multi-tenant by default: a project's board belongs to the org (tenant) the identity provider proves the account belongs to, and the org manages it. Every member and the members' agents work it; another org never sees it. Tokens are least-privilege: a sign-in asks only for who the person is, a refresh token, the org and the hub's audience; roles and per-tool scopes follow (21e). The Shippin identity works with PAM on the machines (21f). |
 | B14 | RULED 2026-10-24 (chat; ADR pending through the component) | A project starts when an AI or a person names it, and it must be linked to a real repository (GitHub, GitLab, or wherever the person's code lives). All notes and all chats of the work are saved to that project, so every session has its context (21c, 21d). |
-| B15 | ACCEPTED 2026-11-18 (increment 205) | A ticket imported from a document names its origin `{path, item, revision?, content_sha256?}`; `(path, item)` is unique per board and recorded once with who and when. An exact repeat returns the ticket as it is; changed inputs, a new revision included, are `source_conflict` with nothing written (§10). The wire field is `origin` (the tenant probe fills every `source` argument with a path string). Rescans at a later commit therefore conflict until the scanner's increment ([factory plan](../.ai/archive/agenticff/agenticff-factory.md) F5b) decides how a moved revision is reconciled. |
+| B15 | ACCEPTED 2026-11-18 (increment 205) | A ticket imported from a document names its origin `{path, item, revision?, content_sha256?}`; `(path, item)` is unique per board and recorded once with who and when. An exact repeat returns the ticket as it is; changed inputs, a new revision included, are `source_conflict` with nothing written (§10). The wire field is `origin` (the tenant probe fills every `source` argument with a path string). Rescans at a later commit therefore conflict until the scanner's increment ([factory plan](../.ai/agenticff/archive/agenticff-factory.md) F5b) decides how a moved revision is reconciled. |
 
 ## 9. Packets
 
@@ -432,7 +432,7 @@ user-authorized direct-recording exception, limited to hosted storage and offlin
 | 21a (built) | Org boards (B13): the identity carries the org (`urn:nomen:iam:user:resourceowner:id`; web and CLI sign-in and the RFC 9728 metadata ask for it); `board_bind` makes the org's board, which every member finds; seats are `<account>/<seat>` on it; the free limit counts the org's projects; `whoami.org` | `board::mcp::tests::org_boards_belong_to_the_org_and_every_member_works_them`; `tests/board_probe.py` org section (two members share, another org never sees it) |
 | 21b | Approvals and push on org and account boards: `/approvals` lists their pending approvals, a push reaches the org's members who turned on notifications | an agent's approval on an org board buzzes another member's phone |
 | 21c | A project is a repo (B14): `board_bind` takes the repository, the hub checks it exists and the person can reach it, `whoami` and the projects view show it | a bind with no reachable repo is refused with how to link one |
-| 21d | Notes and chats saved to the project (B14): a session's transcript and notes land on the project's board, findable by the next session. [DG-CAPTURE-1](../.ai/process/capture.md) now implements consented **private local** session capture; it is not automatic hosted transcript publication, complete provider coverage or B14 completion. | a new chat on the project primes with the last session's notes; sharing obeys explicit content/recipient authorization |
+| 21d | Notes and chats saved to the project (B14): a session's transcript and notes land on the project's board, findable by the next session. [DG-CAPTURE-1](../.ai/process/patterns/capture.md) now implements consented **private local** session capture; it is not automatic hosted transcript publication, complete provider coverage or B14 completion. | a new chat on the project primes with the last session's notes; sharing obeys explicit content/recipient authorization |
 | 21e | Roles and least-privilege scopes from Nomen: org admins make and archive projects; agents' tokens carry only the tools they use | a member without the admin role cannot archive; a read-only token cannot claim |
 | 21f | PAM: the Shippin identity is the login on the machines; jobs run as the person's mapped account | a job started by a member runs as that member's OS account |
 | 21g | Projects view: every project of the org with what is held, ready and waiting, to cycle between them and see parallel work at a glance | the org's three projects show their agents working in parallel |

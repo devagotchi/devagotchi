@@ -1,7 +1,7 @@
 //! The engines' tests, a file per engine, over small trees written to a temporary folder.
 
 mod build_context;
-mod cards;
+mod cards_current;
 mod crate_names;
 mod decisions;
 mod domain_roles;
@@ -11,6 +11,7 @@ mod listings;
 mod max_lines;
 mod module_home;
 mod names;
+mod taxonomy;
 mod text;
 
 use std::fs;

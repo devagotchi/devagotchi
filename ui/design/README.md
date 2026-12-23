@@ -1,8 +1,8 @@
 # The look, for review (components plan C0)
 
 These are the screens the UI is being built towards, drawn before they are built so the
-operator can approve the look first ([components.md](../../.ai/areas/ui/components.md) C0,
-rules U14 to U19 in [ui.md](../../.ai/patterns/ui.md)). Every board is shown light and dark,
+operator can approve the look first ([components.md](../../.ai/ui/plans/components.md) C0,
+rules U14 to U19 in [ui.md](../../.ai/ui/patterns/ui.md)). Every board is shown light and dark,
 in the operator's palette, never white and never plain black.
 
 **The look:**

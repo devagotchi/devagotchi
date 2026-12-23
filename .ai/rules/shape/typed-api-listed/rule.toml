@@ -7,7 +7,7 @@ arm in api-codegen's registry (`"<domain>" =>`, `devtool/api-codegen/src/domains
 why = """
 `ENDPOINTS` that no list names are served but never reach the UI's generated client or the \
 API's tests, and nothing fails: CI does not deny the dead-code warning such a constant gives. \
-The typed API (`.ai/patterns/api.md`, steps 2 and 3) lists a domain with its first endpoint, \
+The typed API (`.ai/engine/patterns/api.md`, steps 2 and 3) lists a domain with its first endpoint, \
 and `bebop new endpoint` does so; this rule holds a domain written by hand to the same."""
 sources = ["https://spec.openapis.org/oas/latest.html"]
 severity = "error"

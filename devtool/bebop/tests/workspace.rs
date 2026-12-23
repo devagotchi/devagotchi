@@ -45,7 +45,7 @@ fn the_map_is_current() {
             && pages.iter().any(|page| page.path == ".ai/README.md")
             && pages
                 .iter()
-                .any(|page| page.path == ".ai/areas/ui/README.md"),
+                .any(|page| page.path == ".ai/ui/README.md"),
         "the map, the index and the cards are all generated"
     );
     let stale: Vec<&str> = pages

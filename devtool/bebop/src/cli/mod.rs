@@ -50,11 +50,11 @@ with the rule, why, what good looks like and the fix; --changed keeps the violat
 given paths. rule test runs each rule's examples/bad and examples/good trees. baseline tighten
 lowers numbers and drops resolved entries, and never adds one. baseline seed writes a rule's
 first baseline from today's tree and refuses when it already has one. map writes docs/map.md,
-every domain of the hub read from the tree, and the generated blocks of the area cards and
+every domain of the hub read from the tree, and the generated blocks of every folder's card and
 .ai/README.md; --check writes nothing and fails when one is stale.
-new domain writes engine/hub/src/<name>/ from .ai/patterns/domain-template, registers it (its
+new domain writes engine/hub/src/<name>/ from .ai/engine/patterns/domain-template, registers it (its
 mod line, its table prefix in layout rule 8 and its test) and rewrites the map. new endpoint
-writes an endpoint where .ai/patterns/api.md puts each part (a GET, or a POST with --post),
+writes an endpoint where .ai/engine/patterns/api.md puts each part (a GET, or a POST with --post),
 registers its domain and types, formats the code and rewrites the map.
 
 Exit codes: 0 clean, 1 a violation or a failing example, 2 a malformed rule or a usage error.
@@ -213,7 +213,7 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             if flags.is_empty() {
                 let wrote = write_pages(&root)?;
                 let said = if wrote.is_empty() {
-                    format!("bebop map: {} and the area cards are current\n", map::PAGE)
+                    format!("bebop map: {} and the cards are current\n", map::PAGE)
                 } else {
                     format!("bebop map: wrote {}\n", wrote.join(", "))
                 };
@@ -224,7 +224,7 @@ fn command(args: &[String], cwd: &Path, out: &mut dyn Write) -> Result<i32, Brok
             if stale.is_empty() {
                 write(
                     out,
-                    &format!("bebop map: {} and the area cards are current\n", map::PAGE),
+                    &format!("bebop map: {} and the cards are current\n", map::PAGE),
                 )?;
                 Ok(CLEAN)
             } else {
@@ -259,7 +259,12 @@ fn stale_pages(root: &Path) -> Result<Vec<map::Generated>, Broken> {
 fn write_pages(root: &Path) -> Result<Vec<String>, Broken> {
     let mut wrote = Vec::new();
     for page in stale_pages(root)? {
-        std::fs::write(root.join(&page.path), &page.text)
+        let full = root.join(&page.path);
+        if let Some(parent) = full.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| Broken::one(format!("making {}: {e}", parent.display())))?;
+        }
+        std::fs::write(&full, &page.text)
             .map_err(|e| Broken::one(format!("writing {}: {e}", page.path)))?;
         wrote.push(page.path);
     }

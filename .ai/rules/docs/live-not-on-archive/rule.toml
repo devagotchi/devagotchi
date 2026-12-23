@@ -1,41 +1,41 @@
 id = "docs.live-not-on-archive"
 category = "docs"
 statement = """
-A live document in `.ai/areas/` does not lean on the archive: what it needs from a done or \
-superseded document is carried into the live one, and the link goes. The card's generated Archive \
-line and a `superseded-by` are the ways into `.ai/archive/`."""
+A live document (a category's plans or research) does not lean on the archive: what it needs \
+from a done or superseded document is carried into the live one, and the link goes. The cards' \
+generated lines and a `superseded-by` are the ways into a category's `archive/`."""
 why = """
 ADR 0009 (accepted 2026-12-21), points 5 and 8: done, superseded and stale documents left the \
 agents' default reading so that what an agent reads first is current. A live plan that sends its \
 reader into the archive brings the stale context back (Chroma, "Context rot", 2025: more \
 context, and older context, degrades a model's answers). A warning, not an error: the plans moved \
 on 2026-12-21 still point at their history, and each link is folded into its live plan as the \
-area is next worked."""
+category is next worked (POA&M 148)."""
 sources = [
   "https://research.trychroma.com/context-rot",
   "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
 ]
 severity = "warning"
 status = "enforced"
-version = 1
+version = 2
 
 [scope]
-include = [".ai/areas/**/*.md"]
+include = [".ai/*/plans/**/*.md", ".ai/*/research/**/*.md"]
 
 [check]
 engine = "no_links_into"
-folder = ".ai/archive"
+folder = ".ai/*/archive"
 
 [guidance]
 expected = """
-`{file}` holds what it needs and links into `{folder}/` only through its card's generated \
-Archive line."""
+`{file}` holds what it needs and links into a folder `{folder}` matches only through a card's \
+generated lines."""
 fix = """
-In `{file}`, these links lead into `{folder}/`: {links}. Carry what the live plan still needs \
-into it and drop the link, or, when the archived document is the history the reader wants, say \
-so in words and leave the way in to the card."""
-example = ".ai/areas/ui/components.md"
+In `{file}`, these links lead into the archive: {links}. Carry what the live document still \
+needs into it and drop the link, or, when the archived document is the history the reader \
+wants, say so in words and leave the way in to the card."""
+example = ".ai/ui/plans/components.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
-date = "2026-12-21"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); the taxonomy on the operator's instruction of 2026-12-23"
+date = "2026-12-23"

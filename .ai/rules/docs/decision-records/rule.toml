@@ -1,58 +1,42 @@
 id = "docs.decision-records"
 category = "docs"
 statement = """
-One decision log: `.ai/decisions/NNNN-<what-was-decided>.md`, numbered once and never reused, each \
-with `status` and the `areas` it governs in its front matter. Every area is a code boundary: \
-`hub-<domain>` for a folder of `engine/hub/src/`, or a layer or crate by its name; the folders of \
-`.ai/areas/` and `.ai/archive/` are named as areas."""
+One decision log, kept by category: `.ai/<category>/decisions/NNNN-<what-was-decided>.md`, \
+numbered once across every category and never reused, each with `status`, the `areas` it \
+governs (categories, or `every`) and the one sentence it `decides` in its front matter."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 2, 3 and 8: decisions had lived in two places and plans had \
-no tie to the code they govern. A number used once is how a decision is cited and superseded \
-(Nygard, "Documenting architecture decisions", 2011; MADR 4.0's front matter), and an area named \
-after its code boundary is how an agent working in `engine/hub/src/identity/` finds every plan \
-and decision for it in `.ai/areas/hub-identity/`. The area names come from the tree, so a new hub \
-domain is an area the day it exists."""
+ADR 0009 (accepted 2026-12-21), points 2, 3 and 8, and ADR 0025 (amended 2026-12-23): decisions \
+had lived in two places, then in one flat folder no reader could map to the boundary they \
+govern. A number used once is how a decision is cited and superseded (Nygard, "Documenting \
+architecture decisions", 2011; MADR 4.0's front matter); a log split by package with one global \
+numbering is how log4brains keeps a monorepo's decisions; and the one sentence a decision \
+decides is what its category's card shows, so a reader knows which record to open. The \
+categories come from `.ai/taxonomy.toml`, never from bebop's code."""
 sources = [
   "https://adr.github.io/madr/",
   "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+  "https://github.com/thomvaill/log4brains",
 ]
 severity = "error"
 status = "enforced"
-version = 1
+version = 2
 
 [scope]
-include = [".ai/decisions/*", ".ai/areas/*", ".ai/archive/*"]
+include = [".ai/**"]
 
 [check]
 engine = "decision_records"
-folder = ".ai/decisions"
-statuses = ["proposed", "accepted", "rejected", "deprecated", "superseded"]
-areas = [
-  "agenticff",
-  "machine-engine",
-  "link",
-  "runtime",
-  "platform",
-  "ui",
-  "deploy",
-  "ci",
-  "devtool",
-  "apps",
-  "product",
-]
-domains = "engine/hub/src"
-domain_prefix = "hub-"
-area_folders = [".ai/areas", ".ai/archive"]
+taxonomy = ".ai/taxonomy.toml"
 
 [guidance]
 expected = """
 `{file}` is a decision record named `NNNN-<kebab-case>.md` with a number of its own and front \
-matter holding `status` and `areas: [..]`, or an area folder named as an area: one of {areas}."""
+matter holding `status`, `areas: [..]` (each one of {areas}) and `decides`."""
 fix = """
 `{file}`: {problem}. A decision that replaces another gets a new number, and the old one's \
 status says `superseded`."""
-example = ".ai/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md"
+example = ".ai/process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
-date = "2026-12-21"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); the taxonomy on the operator's instruction of 2026-12-23 (\".ai folder ... organized taxonomy links standardized naming self describing\")"
+date = "2026-12-23"

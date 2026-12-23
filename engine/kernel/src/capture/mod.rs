@@ -933,7 +933,7 @@ fn check_contracts(repo: &Path) -> Result<()> {
             return Err(format!("policy default drift: {key}").into());
         }
     }
-    let committed = repo.join(".ai/process/capture-event.schema.json");
+    let committed = repo.join(".ai/process/patterns/capture-event.schema.json");
     let committed: Value = serde_json::from_slice(&fs::read(committed)?)?;
     if committed != serde_json::from_str::<Value>(&schema()?)? {
         return Err("capture schema drift; regenerate with devagotchi ai schema".into());
@@ -942,13 +942,13 @@ fn check_contracts(repo: &Path) -> Result<()> {
         "AGENTS.md",
         "CLAUDE.md",
         ".github/copilot-instructions.md",
-        ".ai/process/lifecycle.md",
-        ".ai/process/capture.md",
-        ".ai/process/adapters.md",
-        ".ai/process/evaluations.json",
-        ".ai/process/workflow.md",
-        ".ai/process/plan-template.md",
-        ".ai/patterns/README.md",
+        ".ai/process/patterns/lifecycle.md",
+        ".ai/process/patterns/capture.md",
+        ".ai/process/patterns/adapters.md",
+        ".ai/process/patterns/evaluations.json",
+        ".ai/process/patterns/workflow.md",
+        ".ai/process/patterns/plan-template.md",
+        ".ai/engine/patterns/shared-rules.md",
     ] {
         if !repo.join(path).is_file() {
             return Err(format!("missing canonical AI surface: {path}").into());

@@ -68,7 +68,7 @@ over any other document that says otherwise.
    is in the app yet, but copy buttons.
 10. **The Desktop Commander competitor, with the phone as the assistant: everything its users
     asked for, and more.** Every tool working on every machine, and each requirement of
-    `docs/desktop-commander-user-evidence.md` proven, not proposed (80). Tools including PDF,
+    `.ai/machines/research/2026-10-17-desktop-commander-user-evidence.md` proven, not proposed (80). Tools including PDF,
     plugins in the AI marketplaces, messages into a running AI session, the app on Android then
     iPhone, and work kept moving from the phone while machines run (11 to 14, 18, 46, 58, 61).
 11. **A solo founder may ask an expert, or have their own instance managed** (59, 60).
@@ -140,12 +140,12 @@ still open.
 
 | Part of the bar | Where it is built and checked | Open |
 |---|---|---|
-| Every capability has a screen; the screen and the AI's tool are one call | [ui.md](../.ai/patterns/ui.md), [api.md](../.ai/patterns/api.md); actions in [agenticff-factory-flow.md](../.ai/areas/hub-agenticff/agenticff-factory-flow.md) F2 to F7 (F2, F3 merged) | Most screens still convert to Svelte on ColdLight ([program](../.ai/areas/product/program.md) step 7) |
-| Visual, with interactions and motion | ColdLight components with a story for every state; motion from the Motion tokens, `prefers-reduced-motion` honoured, 48 dp targets ([ui.md](../.ai/patterns/ui.md)) | The factory floor's visuals (factory flow F8) |
-| Loads fast | Interaction and frame budgets ([performance spec](performance-and-experience-spec.md) §5: admission and queries p95 ≤ 100 ms, frame work ≤ 16.7 ms); the UI's build is in the binary | **No page-load budget yet** (first paint, script size per page): to add to the performance spec |
-| A non-technical person learns as they go | Terms, KnowledgeDrops and DidYouKnow beside the screens ([knowledge.md](../.ai/patterns/knowledge.md)); practice hints once per person (factory flow F10) | Seen-once (knowledge K2); every screen's words and drops (K3) |
-| Everything Desktop Commander does, its complaints resolved | The gate in [desktop-commander-parity.md](../.ai/archive/machine-engine/desktop-commander-parity-plan.md): every tool proven through a hub on Linux, Windows and macOS, x64 and Arm64; complaints §2, §5 and §9 proven; telemetry (A11): one anonymous report a day from the hub alone, each one readable on `/admin/telemetry` ([docs/telemetry.md](telemetry.md)); feedback (A9): `give_feedback` and the `/feedback` page, which send nothing themselves | The views in the chat (A10, after the actions), complaints §1, §3, §4, §6, §7, §8 |
-| Rust, a solo/founder edition, a true mobile version, clean taxonomy | Domain × layer folders, the 500-line cap and bebop ([layout.md](../.ai/patterns/layout.md)); [Editions](#editions); the Android phone app ([mobile-experience.md](../.ai/areas/ui/mobile-experience.md)) | The phone confirmed on the operator's own phone |
+| Every capability has a screen; the screen and the AI's tool are one call | [ui.md](../.ai/ui/patterns/ui.md), [api.md](../.ai/engine/patterns/api.md); actions in [agenticff-factory-flow.md](../.ai/agenticff/plans/agenticff-factory-flow.md) F2 to F7 (F2, F3 merged) | Most screens still convert to Svelte on ColdLight ([program](../.ai/product/plans/program.md) step 7) |
+| Visual, with interactions and motion | ColdLight components with a story for every state; motion from the Motion tokens, `prefers-reduced-motion` honoured, 48 dp targets ([ui.md](../.ai/ui/patterns/ui.md)) | The factory floor's visuals (factory flow F8) |
+| Loads fast | Interaction and frame budgets ([performance spec](../.ai/engine/plans/performance-and-experience.md) §5: admission and queries p95 ≤ 100 ms, frame work ≤ 16.7 ms); the UI's build is in the binary | **No page-load budget yet** (first paint, script size per page): to add to the performance spec |
+| A non-technical person learns as they go | Terms, KnowledgeDrops and DidYouKnow beside the screens ([knowledge.md](../.ai/ui/patterns/knowledge.md)); practice hints once per person (factory flow F10) | Seen-once (knowledge K2); every screen's words and drops (K3) |
+| Everything Desktop Commander does, its complaints resolved | The gate in [desktop-commander-parity.md](../.ai/machines/archive/desktop-commander-parity-plan.md): every tool proven through a hub on Linux, Windows and macOS, x64 and Arm64; complaints §2, §5 and §9 proven; telemetry (A11): one anonymous report a day from the hub alone, each one readable on `/admin/telemetry` ([docs/telemetry.md](telemetry.md)); feedback (A9): `give_feedback` and the `/feedback` page, which send nothing themselves | The views in the chat (A10, after the actions), complaints §1, §3, §4, §6, §7, §8 |
+| Rust, a solo/founder edition, a true mobile version, clean taxonomy | Domain × layer folders, the 500-line cap and bebop ([layout.md](../.ai/engine/patterns/layout.md)); [Editions](#editions); the Android phone app ([mobile-experience.md](../.ai/ui/plans/mobile-experience.md)) | The phone confirmed on the operator's own phone |
 | As easy as admin, secure by design | A machine's broker runs as its account by the operator's choice at install; trust by default, irreversible steps ask (2026-10-30); every call within the machine's grants, an approval bound to its exact content and target; secrets typed only on the hub's own page and sealed (factory flow F4); one audit line per action, whichever door it came through (F3); every refusal says what to do next | The opaque secret page (F4, in progress) |
 
 ## Where it runs
@@ -154,7 +154,7 @@ still open.
 |---|---|
 | The hub | Linux only, x86_64 and arm64 |
 | Machines (the broker and its link to the hub) | Windows, Linux and macOS, x86_64 and arm64 |
-| The phone | Android now; iPhone later, installed from the Home Screen (the operator, 2026-12-22: "android for now"; [mobile-experience](../.ai/areas/ui/mobile-experience.md), "Which phone first") |
+| The phone | Android now; iPhone later, installed from the Home Screen (the operator, 2026-12-22: "android for now"; [mobile-experience](../.ai/ui/plans/mobile-experience.md), "Which phone first") |
 
 The hub's image is built for `linux/amd64` and `linux/arm64` (`.github/workflows/image.yml`).
 CI's `e2e` job also starts a hub on Windows to drive its probes. That is a test setup, not a
@@ -175,18 +175,18 @@ table under "What works today".
    and comes later, with a free tier and paid tiers. It reuses the accepted self-hosted
    release and adds public hosting and commercial optimizations. The tiers, among them the
    premium ones (a name the customer picks, self-branding), and the addresses are
-   [cloud-edition](../.ai/areas/product/cloud-edition.md) decisions 3 and 6; the suite around it
+   [cloud-edition](../.ai/commercial/plans/cloud-edition.md) decisions 3 and 6; the suite around it
    is that plan's "The suite around the service".
 
 The line between core, multi-tenant and cloud code is kept in
-[.ai/areas/product/editions.md](../.ai/areas/product/editions.md).
+[.ai/product/plans/editions.md](../.ai/product/plans/editions.md).
 
 The operator clarified this boundary on 2026-11-20: **one environment is not one account**.
 This supersedes the 2026-11-18 restriction against managing local users. Development must
 exercise the self-hosted Docker deployment, with a deployment-local test owner credential;
 that credential is never a default in the distributed image or source. Branch integration
 and the deployment acceptance are tracked in
-[release readiness](../.ai/archive/deploy/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
+[release readiness](../.ai/deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 These are requirements, not a claim that local-user management or deployment is complete.
 
 ## Repositories
@@ -195,7 +195,7 @@ These are requirements, not a claim that local-user management or deployment is 
 |---|---|
 | `devagotchi/devagotchi` (this one) | The hub, the broker, the link, the local MCP adapter, the phone app's pages, the plugins |
 | `devagotchi/agenthub` | AgenticFF. It is a git submodule at `agenticff` and keeps its own migration history |
-| `devagotchi/devagotchi-cloud` (private) | The commercial cloud: the control plane (panel), custom domains, placement and billing. Started 2026-12-06 at the operator's request, after the parity gaps in priority ([cloud edition](../.ai/areas/product/cloud-edition.md), "Decisions of 2026-12-06") |
+| `devagotchi/devagotchi-cloud` (private) | The commercial cloud: the control plane (panel), custom domains, placement and billing. Started 2026-12-06 at the operator's request, after the parity gaps in priority ([cloud edition](../.ai/commercial/plans/cloud-edition.md), "Decisions of 2026-12-06") |
 
 ## Licence and stage
 
@@ -205,7 +205,7 @@ These are requirements, not a claim that local-user management or deployment is 
 
 ## What works today
 
-Status words come from [the path](../.ai/archive/product/path.md):
+Status words come from [the path](../.ai/product/archive/path.md):
 
 - **built**: code and a test exist;
 - **partial**: some of it is built, and the gap is named;
@@ -217,25 +217,25 @@ exists and CI is set up to run it. It does not mean this check ran the test.
 
 | Capability | Status | Evidence at 2b3feec |
 |---|---|---|
-| Commands, files and processes through the hub, on Linux machines | built | `tests/e2e.py` drives `tests/adapter_probe.py` (local MCP) and `tests/hub_probe.py` (through the hub). The CI `e2e` job runs it on `ubuntu-24.04` and `ubuntu-24.04-arm` (`.github/workflows/ci.yml`). Gaps: reading PDF, DOCX and XLSX, Office writes, and `write_pdf` ([one-user edition](../.ai/archive/product/one-user-edition.md) increments 221, 222 and 223; [parity](../.ai/areas/machine-engine/desktop-commander-gaps.md)) |
+| Commands, files and processes through the hub, on Linux machines | built | `tests/e2e.py` drives `tests/adapter_probe.py` (local MCP) and `tests/hub_probe.py` (through the hub). The CI `e2e` job runs it on `ubuntu-24.04` and `ubuntu-24.04-arm` (`.github/workflows/ci.yml`). Gaps: reading PDF, DOCX and XLSX, Office writes, and `write_pdf` ([one-user edition](../.ai/product/archive/one-user-edition.md) increments 221, 222 and 223; [parity](../.ai/machines/research/2026-12-05-desktop-commander-gaps.md)) |
 | The same, on Windows machines | built | Provider in `engine/machine-engine/src/execution/platform/windows.rs`. CI runs `tests/e2e.py` with the hub on `windows-2022` and `windows-2025`. `windows-11-arm` runs it with `--no-hub` |
-| macOS machines | partial | The broker runs on macOS: `engine/machine-engine/src/execution/platform/macos/` (kqueue exits, libproc groups) on the POSIX core in `posix/`, terminal sessions, and the bounded child with a memory watchdog (`bounded/macos.rs`), so documents too ([macos.md](../.ai/archive/machine-engine/macos.md) MAC1 to MAC4). Its tests run only on CI's `macos-latest` runner. The gap: no installer or updater for a Mac (MAC5), no Darwin branch in the hub's `/add` and `/join` (MAC6), and `dist-workspace.toml` `targets` lists no Apple target (MAC7) |
+| macOS machines | partial | The broker runs on macOS: `engine/machine-engine/src/execution/platform/macos/` (kqueue exits, libproc groups) on the POSIX core in `posix/`, terminal sessions, and the bounded child with a memory watchdog (`bounded/macos.rs`), so documents too ([macos.md](../.ai/machines/archive/macos.md) MAC1 to MAC4). Its tests run only on CI's `macos-latest` runner. The gap: no installer or updater for a Mac (MAC5), no Darwin branch in the hub's `/add` and `/join` (MAC6), and `dist-workspace.toml` `targets` lists no Apple target (MAC7) |
 | Docker machine join | built | `engine/hub/src/machines/join/compose.yml`, served by `engine/hub/src/machines/join/compose.rs`. Test `a_container_is_never_asked_to_update_and_is_told_how_to_move` (`engine/hub/src/machines/link/tests/container.rs`). The Docker leg of `tests/compose_join.py` (`--docker`) runs only in `.github/workflows/image.yml` |
-| Self-hosted users share one environment | local-user administration implemented; release acceptance tracked separately | `web::people` lets the owner add, edit, disable and reset local users through existing PostgreSQL accounts. `web::one_user` hides organization/invite pages and APIs in single mode. Domain and HTTP tests cover authority, versions and session revocation; hosted build separation remains open in [free edition](../.ai/archive/product/free-edition.md) R4. |
+| Self-hosted users share one environment | local-user administration implemented; release acceptance tracked separately | `web::people` lets the owner add, edit, disable and reset local users through existing PostgreSQL accounts. `web::one_user` hides organization/invite pages and APIs in single mode. Domain and HTTP tests cover authority, versions and session revocation; hosted build separation remains open in [free edition](../.ai/product/archive/free-edition.md) R4. |
 | AgenticFF board: claim, notes, handoff, approvals | built | `agenticff/src/tests/hosted.rs` `native_board_graph_filters_versions_handoff_and_approval_rules`; `agenticff/src/tests/approvals.rs` `an_approval_waits_for_a_person_and_records_the_verdict`. The hub serves the board tools from `engine/hub/src/agenticff/mcp/`. `tests/e2e.py` runs `tests/board_probe.py` |
-| Board settings and workflow forms | built; development Docker accepted | Owners/admins edit lease/task defaults, states, work stages and manual moves through versioned PostgreSQL methods. Stale saves retain the draft; standing approvals and used-state meanings are preserved. PR277 passed CI and official-image browser/restart acceptance ([configuration plan](../.ai/archive/hub-agenticff/october-board-configuration.md)). Shared catalogs and bindings are being integrated separately ([shared-workflow plan](../.ai/archive/hub-agenticff/october-shared-workflows.md)). |
-| AgenticFF as a software factory | mostly absent | [agenticff-factory](../.ai/archive/agenticff/agenticff-factory.md), milestone table: F12 done, F5a built, F1, F2 and F5 partial. Not started: F1b, F3, F4, F4b, F5b, F5c, F6, F8, F8b, F9, F10, F11 and F13 to F23 (completion gated on checks, plan before code, proof of work, review agents, the notification outbox, the project overview, and the rest) |
+| Board settings and workflow forms | built; development Docker accepted | Owners/admins edit lease/task defaults, states, work stages and manual moves through versioned PostgreSQL methods. Stale saves retain the draft; standing approvals and used-state meanings are preserved. PR277 passed CI and official-image browser/restart acceptance ([configuration plan](../.ai/agenticff/archive/october-board-configuration.md)). Shared catalogs and bindings are being integrated separately ([shared-workflow plan](../.ai/agenticff/archive/october-shared-workflows.md)). |
+| AgenticFF as a software factory | mostly absent | [agenticff-factory](../.ai/agenticff/archive/agenticff-factory.md), milestone table: F12 done, F5a built, F1, F2 and F5 partial. Not started: F1b, F3, F4, F4b, F5b, F5c, F6, F8, F8b, F9, F10, F11 and F13 to F23 (completion gated on checks, plan before code, proof of work, review agents, the notification outbox, the project overview, and the rest) |
 | Android phone app, installable | built, never on a real phone | `engine/hub/src/site/pwa.rs`. `tests/android_browser.py` claims a one-user hub on an emulated Pixel 7 in the runner's Chrome, driven by Playwright (`--channel chrome`), and checks `Page.getInstallabilityErrors`; CI runs it on `ubuntu-24.04`. No real-device test exists yet (increment 253) |
 | Web push to the phone | built, tested only against a fake push service | `engine/hub/src/notify/push/mod.rs`. Test `notify_this_phone_then_an_approval_buzzes_it_encrypted` (`engine/hub/src/web/tests/mod.rs`) sends to a fake push service. Nothing has been sent through a real push service |
 | Approval email | absent | The hub's mailer (`engine/hub/src/identity/web/email.rs`, over `engine/hub/src/notify/mail.rs`) sends sign-in links, the test message from `/admin` and the early-access "let in" notice. It sends no approval email. Increment 259 |
 | Desktop notifications | absent | There is no `devagotchi watch` (262) and no companion popup (263). The hooks plugin (`plugins/devagotchi-agenticff/hooks/hooks.json`) has `SessionStart`, `PostToolUse`, `Stop` and `SessionEnd` only, with no notification hook (264) |
-| Claude Code plugin | partial: installs and asks for the hub; no signed-in session recorded | Marketplace `.claude-plugin/marketplace.json`. Installing asks for the `hub_url` in `plugins/devagotchi/.claude-plugin/plugin.json` (required, no default), and the **connect** skill guides hosted or self-hosted (plugins plan F1). Codex brings the skills and no connector; the person adds their hub with `codex mcp add`. Test `no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat` (`engine/hub/src/mcp/tests/plugins.rs`). [plugins](../.ai/areas/hub-client-catalog/plugins.md) records an install into a throwaway config on 2026-11-13, made when the plugin still pointed at app.devagotchi.com, and no signed-in session (G7) |
+| Claude Code plugin | partial: installs and asks for the hub; no signed-in session recorded | Marketplace `.claude-plugin/marketplace.json`. Installing asks for the `hub_url` in `plugins/devagotchi/.claude-plugin/plugin.json` (required, no default), and the **connect** skill guides hosted or self-hosted (plugins plan F1). Codex brings the skills and no connector; the person adds their hub with `codex mcp add`. Test `no_manifest_names_a_hub_until_the_person_gives_one_and_claude_names_its_seat` (`engine/hub/src/mcp/tests/plugins.rs`). [plugins](../.ai/clients/plans/plugins.md) records an install into a throwaway config on 2026-11-13, made when the plugin still pointed at app.devagotchi.com, and no signed-in session (G7) |
 | Codex plugin | partial: installs, cannot set the hub | `plugins/devagotchi/.codex-plugin/plugin.json` has no `userConfig`. Increment 211 |
 | VS Code extension | absent | No VS Code extension exists in `plugins/` (increment 268). `engine/connectors/catalog/microsoft/vscode-copilot.json` is connect steps for VS Code's MCP config, not an extension |
 | ChatGPT Desktop | absent | Increment 269. `engine/connectors/catalog/openai/chatgpt.json` is the web surface (`"surface": "web"`) |
 | Claude Desktop | partial | `devagotchi setup` writes the MCP entry into Claude Desktop's config ([README](../README.md), "Install: one line, for you or your AI"). The local package (`.mcpb`, increment 269) does not exist |
 | Update notice in the UI | absent | The hub has no release check (increment 240) and no update notice or button (241). The plugins' notice (270) is not built either. Machines already follow the hub's build (`tests/machine_update_probe.py`, run by `tests/e2e.py` on Linux when it is given two builds with `--update-builds`) |
-| Connections: outside services through the hub (added at increment 337) | built, tested against stand-ins only | `engine/hub/src/connections/`: 27 key-based services (`catalog/model.rs`, each checked against its own API docs). Agents call them with `connection_call` and `email_send`; an app's server code calls them with an API key that names them (`POST /api/v1/connections/call`, `apps/`); a connection's key may stay in the person's Vaultix (`vaultix/`, set on `/admin`). The screen is `ui/src/routes/(app)/connections/`. An AI starts adding one with `connection_add` and the person types the key on the hub's own page, `/input?request=<id>` (`engine/hub/src/input/`, agentic factory flow F4). Tests `connections::tests::agents`, `::screen` and `::ask`, `input::tests`, `connections::apps::tests`, `connections::email::tests`, `connections::vaultix::tests`, all against a stand-in service and a stand-in Vaultix. No call has reached a real service or a real Vaultix yet ([connections gateway](../.ai/areas/hub-connections/connections-gateway.md), X4 and X5 receipts). OAuth connections (X7b) are absent |
+| Connections: outside services through the hub (added at increment 337) | built, tested against stand-ins only | `engine/hub/src/connections/`: 27 key-based services (`catalog/model.rs`, each checked against its own API docs). Agents call them with `connection_call` and `email_send`; an app's server code calls them with an API key that names them (`POST /api/v1/connections/call`, `apps/`); a connection's key may stay in the person's Vaultix (`vaultix/`, set on `/admin`). The screen is `ui/src/routes/(app)/connections/`. An AI starts adding one with `connection_add` and the person types the key on the hub's own page, `/input?request=<id>` (`engine/hub/src/input/`, agentic factory flow F4). Tests `connections::tests::agents`, `::screen` and `::ask`, `input::tests`, `connections::apps::tests`, `connections::email::tests`, `connections::vaultix::tests`, all against a stand-in service and a stand-in Vaultix. No call has reached a real service or a real Vaultix yet ([connections gateway](../.ai/connections/plans/connections-gateway.md), X4 and X5 receipts). OAuth connections (X7b) are absent |
 | Sign in with Shippin | partial: the card exists, untested end to end | The card is one of the Sign-in cards on `/admin`, in `engine/hub/src/identity/web/sign_in_cards.rs`. Tests `the_switch_hides_shippin_and_keeps_the_install_secret` and `a_fresh_hub_shows_shippin_off_until_an_issuer_is_saved` (`engine/hub/src/identity/web/tests/shippin.rs`). `tests/nomen_probe.py` signs in against a fake Nomen, but only in the hub's `nomen` auth mode. No test signs in through the card on a one-user hub (226). Nothing has signed in through the real Shippin issuer |
 
 ## What the code is
@@ -330,19 +330,19 @@ account pages as accounts.
 | Subject | Canonical document |
 |---|---|
 | What is being built (this page) | `docs/product.md` |
-| How every agent works in alpha | [.ai/README.md](../.ai/README.md), [AGENTS.md](../AGENTS.md), [lifecycle](../.ai/process/lifecycle.md) |
-| Core, multi-tenant and cloud; the licence | [.ai/areas/product/editions.md](../.ai/areas/product/editions.md) |
-| The order of work, and what "done" means | [.ai/archive/product/path.md](../.ai/archive/product/path.md) |
-| The one-user edition's increments (208 to 269, and 270 from the operator's later clarification) | [.ai/archive/product/one-user-edition.md](../.ai/archive/product/one-user-edition.md) |
-| Desktop Commander tools and gaps | [.ai/areas/machine-engine/desktop-commander-gaps.md](../.ai/areas/machine-engine/desktop-commander-gaps.md), [plan](../.ai/archive/machine-engine/desktop-commander-parity-plan.md) |
+| How every agent works in alpha | [.ai/README.md](../.ai/README.md), [AGENTS.md](../AGENTS.md), [lifecycle](../.ai/process/patterns/lifecycle.md) |
+| Core, multi-tenant and cloud; the licence | [.ai/product/plans/editions.md](../.ai/product/plans/editions.md) |
+| The order of work, and what "done" means | [.ai/product/archive/path.md](../.ai/product/archive/path.md) |
+| The one-user edition's increments (208 to 269, and 270 from the operator's later clarification) | [.ai/product/archive/one-user-edition.md](../.ai/product/archive/one-user-edition.md) |
+| Desktop Commander tools and gaps | [.ai/machines/research/2026-12-05-desktop-commander-gaps.md](../.ai/machines/research/2026-12-05-desktop-commander-gaps.md), [plan](../.ai/machines/archive/desktop-commander-parity-plan.md) |
 | The AgenticFF board contract | [docs/agent-board.md](agent-board.md), [agenticff/README.md](../agenticff/README.md) |
-| AgenticFF as a software factory | [.ai/archive/agenticff/agenticff-factory.md](../.ai/archive/agenticff/agenticff-factory.md) |
-| The phone | [.ai/areas/ui/mobile-experience.md](../.ai/areas/ui/mobile-experience.md), [docs/spec-phone-app.md](spec-phone-app.md) |
-| Plugins | [.ai/areas/hub-client-catalog/plugins.md](../.ai/areas/hub-client-catalog/plugins.md), [plugins/README.md](../plugins/README.md) |
-| Sign-in and identity | [docs/identity.md](identity.md) |
+| AgenticFF as a software factory | [.ai/agenticff/archive/agenticff-factory.md](../.ai/agenticff/archive/agenticff-factory.md) |
+| The phone | [.ai/ui/plans/mobile-experience.md](../.ai/ui/plans/mobile-experience.md), [.ai/ui/archive/spec-phone-app.md](../.ai/ui/archive/spec-phone-app.md) |
+| Plugins | [.ai/clients/plans/plugins.md](../.ai/clients/plans/plugins.md), [plugins/README.md](../plugins/README.md) |
+| Sign-in and identity | [.ai/identity/archive/identity-model.md](../.ai/identity/archive/identity-model.md) |
 | Security | [docs/security-baseline.md](security-baseline.md) |
 | Running a hub | [docs/deploy.md](deploy.md), [deploy/compose/README.md](../deploy/compose/README.md), [engine/hub/README.md](../engine/hub/README.md) |
-| The free and cloud editions' plans | [free edition](../.ai/archive/product/free-edition.md), [cloud edition](../.ai/areas/product/cloud-edition.md) |
-| How code is written | [.ai/patterns/README.md](../.ai/patterns/README.md) |
-| Decisions | [.ai/decisions/](../.ai/decisions/) |
+| The free and cloud editions' plans | [free edition](../.ai/product/archive/free-edition.md), [cloud edition](../.ai/commercial/plans/cloud-edition.md) |
+| How code is written | [.ai/engine/patterns/shared-rules.md](../.ai/engine/patterns/shared-rules.md) |
+| Decisions | [.ai/decisions/](../.ai/) |
 | What changed | [CHANGELOG.md](../CHANGELOG.md) |

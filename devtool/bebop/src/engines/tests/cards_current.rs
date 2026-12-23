@@ -1,129 +1,117 @@
-//! `area_cards_current`: every area folder has its card with a generated block, and the cards'
-//! and the index's blocks read as `bebop map` writes them; a stale block is named by its first
-//! line that differs.
+//! `cards_current` and the cards it holds (`crate::map::cards`): every folder under the
+//! taxonomy's root has its card, a category's lists its code, its decisions (its own, and those
+//! of other categories that name it), its plans and the way into its archive; a sub-folder's
+//! lists every file; the root's lists the categories and every decision by number; a missing or
+//! stale card is found.
+
+use std::fs;
 
 use super::*;
+use crate::map::cards;
+use crate::taxonomy::Taxonomy;
+use crate::taxonomy::tests::SMALL;
 
-const BEGIN: &str = "<!-- bebop:generated begin: the lists; do not edit them by hand -->\n";
-const END: &str = "<!-- bebop:generated end -->\n";
+const BEGIN: &str = "<!-- bebop:generated begin: from .ai/taxonomy.toml; do not edit -->";
+const END: &str = "<!-- bebop:generated end -->";
 
-fn card(title: &str, body: &str) -> String {
-    format!("# {title}\n\nWhat it governs.\n\n{BEGIN}{body}{END}")
+fn check() -> Check {
+    Check::CardsCurrent {
+        taxonomy: ".ai/taxonomy.toml".to_owned(),
+    }
 }
 
-const UI_BODY: &str = "\n## Live\n\n\
-                       - [Components first](components.md): plan, active, updated 2026-12-20\n\
-                       \n## Decisions\n\n\
-                       - [ADR 0001: one UI](../../decisions/0001-one-ui.md): accepted\n\
-                       \n## Archive\n\n\
-                       Done, superseded and stale documents: [archive/ui](../../archive/ui/). Read one only when a live document points there.\n\
-                       \n";
-const DEPLOY_BODY: &str = "\n## Live\n\n\n## Decisions\n\n- None recorded for this area yet.\n\n";
-const INDEX_BODY: &str = "\n- [`deploy`](areas/deploy/README.md): Deploying a hub\n\
-                          - [`ui`](areas/ui/README.md): The UI\n\n";
-
-fn files(ui: &str, deploy: &str, index: &str) -> Vec<(&'static str, String)> {
+fn files() -> Vec<(&'static str, String)> {
+    let card = |title: &str| format!("# {title}\n\nIn its own words.\n\n{BEGIN}\n{END}\n");
     vec![
-        (".ai/areas/ui/README.md", card("The UI", ui)),
-        (".ai/areas/deploy/README.md", card("Deploying a hub", deploy)),
+        (".ai/taxonomy.toml", SMALL.to_owned()),
+        (".ai/README.md", card("The documents")),
+        (".ai/identity/README.md", card("Identity")),
+        (".ai/engine/README.md", card("Engine")),
         (
-            ".ai/areas/ui/components.md",
-            "---\nstatus: active\narea: ui\nkind: plan\nupdated: 2026-12-20\n---\n\n# Components first\n"
+            ".ai/identity/plans/sign-in.md",
+            "---\nstatus: active\narea: identity\nkind: plan\nupdated: 2026-12-20\n---\n\n# Sign-in\n"
                 .to_owned(),
         ),
         (
-            ".ai/decisions/0001-one-ui.md",
-            "---\nstatus: accepted\nareas: [ui]\n---\n\n# ADR 0001: one UI\n".to_owned(),
+            ".ai/identity/decisions/0002-one-account.md",
+            "---\nstatus: accepted\nareas: [identity]\ndecides: A person has one account.\n---\n\n# ADR 0002: one account\n"
+                .to_owned(),
         ),
-        (".ai/archive/ui/old.md", "# Old\n".to_owned()),
-        (".ai/README.md", format!("# Contracts\n\n{BEGIN}{index}{END}\nAfter.\n")),
+        (
+            ".ai/engine/decisions/0001-one-store.md",
+            "---\nstatus: proposed\nareas: [every]\ndecides: Data goes through one store.\n---\n\n# ADR 0001: one store\n"
+                .to_owned(),
+        ),
+        ("engine/hub/src/identity/mod.rs", "//! Identity.\n".to_owned()),
     ]
 }
 
-fn problems(files: &[(&str, String)]) -> Vec<(String, String, Option<usize>)> {
-    let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (_dir, tree) = tree(&files);
-    let scope = scope(&[".ai/areas/*", ".ai/README.md"], &[]);
-    let Outcome::Found(found) = run(&Check::AreaCardsCurrent, &tree, &scope).unwrap() else {
-        panic!("area_cards_current finds");
-    };
-    found
-        .into_iter()
-        .map(|f| {
-            let problem = f.var("problem").unwrap_or("").to_owned();
-            (f.file, problem, f.line)
-        })
-        .collect()
+/// The tree of `files`, with every card `bebop map` writes written.
+fn generated() -> tempfile::TempDir {
+    let owned = files();
+    let borrowed: Vec<(&str, &str)> = owned.iter().map(|(p, t)| (*p, t.as_str())).collect();
+    let (dir, tree) = tree(&borrowed);
+    let taxonomy = Taxonomy::read(&tree, ".ai/taxonomy.toml").unwrap();
+    for page in cards::pages(&tree, &taxonomy, ".ai/taxonomy.toml").unwrap() {
+        let path = dir.path().join(&page.path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, page.fresh).unwrap();
+    }
+    dir
+}
+
+fn found_in(dir: &tempfile::TempDir) -> Vec<Finding> {
+    let tree = Tree::walk(dir.path(), true).unwrap();
+    match run(&check(), &tree, &scope(&[".ai/**"], &[])).unwrap() {
+        Outcome::Found(found) => found,
+        Outcome::Measured(_) => panic!("cards_current finds"),
+    }
 }
 
 #[test]
-fn cards_that_read_as_generated_keep_the_rule() {
-    let found = problems(&files(UI_BODY, DEPLOY_BODY, INDEX_BODY));
-    assert!(found.is_empty(), "{found:?}");
-    let crlf: Vec<(&str, String)> = files(UI_BODY, DEPLOY_BODY, INDEX_BODY)
-        .into_iter()
-        .map(|(path, text)| (path, text.replace('\n', "\r\n")))
-        .collect();
-    assert!(problems(&crlf).is_empty(), "line endings aside");
-}
-
-#[test]
-fn a_stale_card_is_named_by_its_first_line_that_differs() {
-    let stale = UI_BODY.replace("updated 2026-12-20", "updated 2026-12-01");
-    let found = problems(&files(&stale, DEPLOY_BODY, INDEX_BODY));
-    assert_eq!(found.len(), 1, "{found:?}");
-    let (file, problem, line) = &found[0];
-    assert_eq!(file, ".ai/areas/ui/README.md");
-    assert_eq!(*line, Some(9));
-    assert_eq!(
-        problem,
-        "its generated block is stale: line 9 reads `- [Components first](components.md): plan, \
-         active, updated 2026-12-01` where the documents make it `- [Components first](components.md): \
-         plan, active, updated 2026-12-20`"
+fn the_cards_name_the_code_the_decisions_and_every_file() {
+    let dir = generated();
+    let read = |path: &str| fs::read_to_string(dir.path().join(path)).unwrap();
+    let identity = read(".ai/identity/README.md");
+    assert!(identity.starts_with("# Identity\n\nIn its own words.\n\n"), "{identity}");
+    assert!(
+        identity.contains(
+            "Governs: [`engine/hub/src/identity`](../../engine/hub/src/identity), \
+             [`engine/hub/src/login`](../../engine/hub/src/login)."
+        ),
+        "{identity}"
     );
-}
-
-#[test]
-fn a_stale_index_and_a_card_without_its_block_or_file_are_found() {
-    let mut all = files(
-        UI_BODY,
-        DEPLOY_BODY,
-        "\n- [`ui`](areas/ui/README.md): The UI\n\n",
-    );
-    all.push((
-        ".ai/areas/product/README.md",
-        "# The product\n\n- by hand\n".to_owned(),
+    assert!(identity.contains(
+        "- [ADR 0002: one account](decisions/0002-one-account.md): accepted. A person has one account."
     ));
-    all.push((
-        ".ai/areas/link/link.md",
-        "# A plan with no card\n".to_owned(),
+    assert!(identity.contains("Recorded in other categories, and governing this one too:"));
+    assert!(identity.contains(
+        "- [ADR 0001: one store](../engine/decisions/0001-one-store.md): proposed. Data goes through one store."
     ));
-    let found = problems(&all);
-    let files: Vec<&str> = found.iter().map(|(f, _, _)| f.as_str()).collect();
-    assert_eq!(
-        files,
-        [
-            ".ai/README.md",
-            ".ai/areas/link/README.md",
-            ".ai/areas/product/README.md"
-        ]
-    );
-    assert!(
-        found[0]
-            .1
-            .starts_with("its generated block is stale: line 5 reads `- [`ui`]"),
-        "{found:?}"
-    );
-    assert!(
-        found[1]
-            .1
-            .starts_with(".ai/areas/link/README.md is missing"),
-        "{found:?}"
-    );
-    assert!(
-        found[2]
-            .1
-            .starts_with(".ai/areas/product/README.md has no generated block: add a line"),
-        "{found:?}"
-    );
+    assert!(identity.contains("- [Sign-in](plans/sign-in.md): plan, active, updated 2026-12-20"));
+    let plans = read(".ai/identity/plans/README.md");
+    assert!(plans.starts_with("# Identity: plans\n"), "{plans}");
+    assert!(plans.contains("Up: [Identity](../README.md). Holds: Plans."), "{plans}");
+    let index = read(".ai/README.md");
+    assert!(index.contains("- [Identity](identity/README.md): Accounts. (decisions: 1, plans: 1)"));
+    let one = index.find("ADR 0001: one store").unwrap();
+    let two = index.find("ADR 0002: one account").unwrap();
+    assert!(one < two, "every decision by number: {index}");
+    assert!(found_in(&dir).is_empty(), "{:?}", found_in(&dir));
+}
+
+#[test]
+fn a_missing_card_and_a_stale_block_are_found() {
+    let dir = generated();
+    fs::remove_file(dir.path().join(".ai/identity/plans/README.md")).unwrap();
+    let card = dir.path().join(".ai/engine/README.md");
+    let stale = fs::read_to_string(&card)
+        .unwrap()
+        .replace("proposed.", "accepted.");
+    fs::write(&card, stale).unwrap();
+    let found = found_in(&dir);
+    let files: Vec<&str> = found.iter().map(|f| f.file.as_str()).collect();
+    assert_eq!(files, [".ai/engine/README.md", ".ai/identity/plans/README.md"]);
+    assert!(found[0].var("problem").unwrap().starts_with("its generated block is stale: line"));
+    assert!(found[1].var("problem").unwrap().starts_with("it is missing"));
 }

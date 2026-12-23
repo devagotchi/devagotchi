@@ -21,38 +21,38 @@ terms:
 
   - term: golden pattern
     plain: "the one way we write this kind of thing here, so every instance looks the same"
-    means: "a page in .ai/patterns with an exemplar, testable rules, file homes, the canonical test, anti-patterns and the check that holds it"
-    where: [.ai/patterns/README.md]
+    means: "a page in a category's patterns/ (.ai/<category>/patterns/) with an exemplar, testable rules, file homes, the canonical test, anti-patterns and the check that holds it"
+    where: [.ai/engine/patterns/shared-rules.md]
     also: [boring, predictable, repeatable, "the way we do it", "senior dev way"]
 
   - term: domain
     plain: "one subject the product deals with, like machines, identity or documents"
     means: "a folder per subject, src/<domain>/, with the same name in every layer (contracts, engine, interfaces, ui)"
-    where: [.ai/patterns/layout.md]
+    where: [.ai/engine/patterns/layout.md]
     also: [colocated, "keep it together", "mind map", feature folder]
 
   - term: knowledge entry
     plain: "a short piece of help the screens show: a word explained, why a step is done, a sourced fact"
     means: "an entry of content/knowledge.json keyed <domain>.<topic>.<slug>, of kind term, drop or did_you_know, checked when the site is read and served by knowledge_list"
-    where: [.ai/patterns/knowledge.md, engine/hub/src/knowledge/mod.rs, engine/hub/site/default/content/knowledge.json]
+    where: [.ai/ui/patterns/knowledge.md, engine/hub/src/knowledge/mod.rs, engine/hub/site/default/content/knowledge.json]
     also: [knowledge drop, KnowledgeDrop, did you know, DidYouKnow, factoid, tooltip help, term]
 
   - term: front door
     plain: "the one file that tells you what a folder is and what it lets others use"
     means: "a domain's mod.rs: module docs in a fixed order (Owns, Serves, Settings, Depends on), its mod lines, and its pub use"
-    where: [.ai/patterns/layout.md]
+    where: [.ai/engine/patterns/layout.md]
     also: [entry point, index file, barrel]
 
   - term: boundary
     plain: "a part that can be built and tested without the rest"
     means: "a crate per boundary; it never reaches into another crate's modules, only its public surface or platform/contracts"
-    where: [.ai/patterns/layout.md]
+    where: [.ai/engine/patterns/layout.md]
     also: [hypermodular, "its own crate", "could be its own repo", extractable]
 
   - term: layer
     plain: "a top-level folder for one kind of code"
     means: "platform/, engine/, interfaces/, runtime/, agenticff/, apps/, devtool/, ui/; the same domain names repeat in each"
-    where: [.ai/patterns/layout.md]
+    where: [.ai/engine/patterns/layout.md]
     also: [tier, "where does this go"]
 
   - term: ratchet
@@ -78,13 +78,13 @@ terms:
   - term: dumb UI
     plain: "the screen shows what the engine says and does nothing clever of its own"
     means: "Svelte renders the engine's JSON and refusals as they are; decisions, words that matter and validation live in Rust"
-    where: [.ai/patterns/ui.md, .ai/patterns/api.md]
+    where: [.ai/ui/patterns/ui.md, .ai/engine/patterns/api.md]
     also: ["Rust drives the UI", "UI stays dumb", thin client]
 
   - term: wire type
     plain: "the exact shape of what goes between two parts"
     means: "a Rust struct in <domain>/model.rs or platform/contracts with serde, schemars and specta derives; the one source of the shape"
-    where: [.ai/patterns/api.md, platform/contracts/src/lib.rs]
+    where: [.ai/engine/patterns/api.md, platform/contracts/src/lib.rs]
     also: [schema, DTO, payload, "the types"]
 
   - term: generated client
@@ -114,7 +114,7 @@ terms:
   - term: story
     plain: "a picture of one screen in one state, to look at without running the app"
     means: "a Storybook story per state (loading, refused, empty, full, done) beside the view"
-    where: [.ai/patterns/ui.md]
+    where: [.ai/ui/patterns/ui.md]
     also: [storybook, preview]
 
   # How the engine behaves
@@ -134,13 +134,13 @@ terms:
   - term: link
     plain: "the always-on line from a machine to its hub"
     means: "runtime/link: one outbound WebSocket per machine, frames in platform/contracts, bounded loops"
-    where: [runtime/link, .ai/patterns/link.md]
+    where: [runtime/link, .ai/machines/patterns/link.md]
     also: [tunnel, "Tailscale-like", connection]
 
   - term: machine capability
     plain: "one thing an AI can do on a machine"
     means: "contract, then broker, then local tool, then hub tool, then probes; always in that order"
-    where: [.ai/patterns/machine-capability.md]
+    where: [.ai/machines/patterns/machine-capability.md]
     also: [tool, feature, "Desktop Commander tool"]
 
   - term: search session
@@ -164,13 +164,13 @@ terms:
   - term: document format
     plain: "PDF, Excel or Word, read and written by the AI on a machine"
     means: "engine/documents per the documents pattern: three verbs per format, bytes in and out, run in the render child; the same tools on devagotchi mcp and through a hub"
-    where: [.ai/patterns/documents.md, engine/hub/src/machines/documents/mod.rs]
+    where: [.ai/machines/patterns/documents.md, engine/hub/src/machines/documents/mod.rs]
     also: [write_pdf, read_xlsx, read_docx, spreadsheet, workbook, docx, Word, rendering]
 
   - term: render child
     plain: "a short-lived copy of the program that opens one document, so a bad file can crash it but never the broker"
     means: "devagotchi render, started per job with a memory cap, CPU limit and deadline (RLIMIT_AS / Job Object); job in on stdin, answer out on stdout"
-    where: [.ai/patterns/documents.md, engine/machine-engine/src/execution/platform/linux.rs]
+    where: [.ai/machines/patterns/documents.md, engine/machine-engine/src/execution/platform/linux.rs]
     also: [sandbox, worker process, isolation, "run it separately"]
 
   - term: account access
@@ -214,19 +214,19 @@ terms:
   - term: closed input
     plain: "anything sent in with an unknown field is refused, not ignored"
     means: "serde deny_unknown_fields on every struct read from outside (G2)"
-    where: [.ai/patterns/README.md]
+    where: [.ai/engine/patterns/shared-rules.md]
     also: [strict schema, validation]
 
   - term: refusal
     plain: "a clear no that says why and what to do next"
     means: "{code, message, next}: a stable snake_case code, words a person reads, and the next step (G4)"
-    where: [.ai/patterns/README.md, ui/src/api/call.ts]
+    where: [.ai/engine/patterns/shared-rules.md, ui/src/api/call.ts]
     also: [error, "failures that help"]
 
   - term: bounded
     plain: "every size, count and wait has a limit, set before trusting the input"
     means: "MAX_* and DEFAULT_* constants defined once (G3, G6); deadlines derived, blocking work on the blocking pool"
-    where: [.ai/patterns/README.md]
+    where: [.ai/engine/patterns/shared-rules.md]
     also: [limits, timeouts, "can't be blown up"]
 
   - term: audit line
@@ -238,7 +238,7 @@ terms:
   - term: tenant
     plain: "one account's own space, walled off from every other"
     means: "forced row-level security in Postgres, plus tenant_id named in every statement (G8)"
-    where: [.ai/patterns/persistence.md]
+    where: [.ai/engine/patterns/persistence.md]
     also: [account isolation, multi-tenant]
 
   - term: scope
@@ -256,7 +256,7 @@ terms:
   - term: connection
     plain: "an outside service, like Resend or Stripe, you connect once so your agents and apps can call it through the hub without ever seeing its key"
     means: "a tenant's row in connector_keys, its key sealed or a Vaultix reference; every call goes to that service's own origin only, the hub adds the key and takes it out of the answer, one audit line"
-    where: [engine/hub/src/connections/mod.rs, .ai/areas/hub-connections/connections-gateway.md]
+    where: [engine/hub/src/connections/mod.rs, .ai/connections/plans/connections-gateway.md]
     also: [connector, integration, gateway, "connect a service"]
 
   - term: app key
@@ -286,13 +286,13 @@ terms:
   - term: ROTI
     plain: "return on token investment: what the user gets for every token a tool call costs"
     means: "measure tokens per call and per tool list (a shrink-only budget per surface), send each answer once as one JSON text block, keep the list lean, answer concisely by default and size images to their tokens"
-    where: [.ai/archive/hub-mcp/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
+    where: [.ai/clients/archive/token-economy.md, interfaces/mcp/src/cost.rs, interfaces/mcp/src/outputs.rs, interfaces/mcp/src/inputs.rs, interfaces/mcp/src/concise/mod.rs, interfaces/mcp/src/image/scale.rs, engine/hub/src/ops/http.rs]
     also: [token cost, token budget, "filter fluff", "concise answers", context cost, token devtools, token page]
 
   - term: test proves one claim
     plain: "a test's name says what it proves, and it fails if that is false"
     means: "falsifiable test names, no hidden skips, store tests required in CI (G13)"
-    where: [.ai/patterns/tests-and-ci.md]
+    where: [.ai/engine/patterns/tests-and-ci.md]
     also: [real tests, "prove it"]
 
   # The product
@@ -300,13 +300,13 @@ terms:
   - term: Desktop Commander parity
     plain: "everything Desktop Commander lets an AI do, Devagotchi does too, self-hosted"
     means: "the tool-by-tool gap list against Desktop Commander's source, closed one capability at a time"
-    where: [.ai/areas/machine-engine/desktop-commander-gaps.md, docs/desktop-commander-teardown.md]
+    where: [.ai/machines/research/2026-12-05-desktop-commander-gaps.md, .ai/machines/research/2026-11-03-desktop-commander-teardown.md]
     also: [DC parity, "cover Desktop Commander", solo release]
 
   - term: AgenticFF
     plain: "Agentic Factory Flow: AIs from different subscriptions sharing one board and one state"
     means: "the agenticff crate (submodule), with boards, issues and handoffs; also the AI gateway"
-    where: [agenticff, .ai/patterns/board-operations.md]
+    where: [agenticff, .ai/agenticff/patterns/board-operations.md]
     also: [AgentHub, factory flow, shared state, AI gateway]
 
   - term: plugin
@@ -315,7 +315,7 @@ terms:
     where: [plugins/devagotchi]
     also: [Claude plugin, Codex plugin, skill]
 
-  # Who a person is (docs/commercial-bar.md, section 3)
+  # Who a person is (.ai/product/research/2026-12-19-commercial-bar.md, section 3)
 
   - term: account and identity
     plain: "an account is the person here; an identity is one way they get in (their email, Google, GitHub, a passkey), and one account can have several"
@@ -326,7 +326,7 @@ terms:
   - term: assurance level
     plain: "how sure the service is that it is really you: an email link is a start, a passkey is stronger, a hardware key the strongest"
     means: "NIST SP 800-63B-4's authenticator assurance levels: AAL1 one factor (email link or password), AAL2 two factors or a phishing-resistant passkey, AAL3 hardware-bound; a person starts at AAL1 and steps up"
-    where: [docs/commercial-bar.md, engine/hub/src/identity/accounts/passkey/mod.rs]
+    where: [.ai/product/research/2026-12-19-commercial-bar.md, engine/hub/src/identity/accounts/passkey/mod.rs]
     also: [AAL, "email first", "step up security", "stronger sign-in", "progressive security"]
 
   - term: magic link
@@ -344,7 +344,7 @@ terms:
   - term: MFA
     plain: "a second proof after the first: a code from an app, a passkey, a security key"
     means: "multi-factor authentication; TOTP (an authenticator app's six digits) is the common second factor; a passkey is both factors at once"
-    where: [docs/commercial-bar.md]
+    where: [.ai/product/research/2026-12-19-commercial-bar.md]
     also: [2FA, "two-factor", TOTP, "authenticator app", "Google Authenticator"]
 
   - term: step-up
@@ -356,7 +356,7 @@ terms:
   - term: claim
     plain: "the first visit to a new server, where the person who installed it makes it theirs"
     means: "a one-time setup code from the install (only its hash kept) that lets the person with the server make their own owner account; no built-in or default account, as Portainer's setup token and Jenkins' initial password; exposed to the installing AI by design"
-    where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/areas/deploy/ai-operated-deployment.md]
+    where: [engine/hub/src/identity/accounts/claim/mod.rs, .ai/deployment/plans/ai-operated-deployment.md]
     also: [bootstrap, "first run", "initial setup", "setup code", "setup token", onboarding, "initial admin", "built-in account", "default password"]
 
   - term: SSO
@@ -368,10 +368,10 @@ terms:
   - term: SCIM
     plain: "an organisation's directory adding and removing its people here automatically"
     means: "System for Cross-domain Identity Management: the IdP provisions and deprovisions accounts and groups; follows SSO for organisations"
-    where: [docs/commercial-bar.md]
+    where: [.ai/product/research/2026-12-19-commercial-bar.md]
     also: [provisioning, "directory sync", deprovisioning, "user provisioning"]
 
-  # Who may do what (docs/commercial-bar.md, section 4)
+  # Who may do what (.ai/product/research/2026-12-19-commercial-bar.md, section 4)
 
   - term: organisation
     plain: "a shared space for a team, with its own members, roles and projects, apart from each person's own space"
@@ -400,10 +400,10 @@ terms:
   - term: control plane
     plain: "the part that runs the service itself (accounts, plans, settings, Cloud Admin), as opposed to the part doing the customers' work"
     means: "control plane: management and configuration; data plane: the machines, brokers and calls the customers' AIs make"
-    where: [.ai/archive/hub-tenancy/control-plane-overview.md]
+    where: [.ai/ops/archive/control-plane-overview.md]
     also: [data plane, "management plane", "admin side"]
 
-  # Running it as a service (docs/commercial-bar.md, sections 5 to 7)
+  # Running it as a service (.ai/product/research/2026-12-19-commercial-bar.md, sections 5 to 7)
 
   - term: runbook
     plain: "written steps for a job, here the steps an AI follows to set up a server, with what it must ask the operator"
@@ -414,7 +414,7 @@ terms:
   - term: elicitation
     plain: "the AI asking you for something it cannot know: a plain answer in the chat, or a secret on a page of its own so the AI never sees it"
     means: "MCP elicitation: form mode for ordinary fields, URL mode (MCP 2025-11-25) for secrets, which never pass through the client"
-    where: [.ai/areas/deploy/ai-operated-deployment.md, engine/hub/src/input/mod.rs]
+    where: [.ai/deployment/plans/ai-operated-deployment.md, engine/hub/src/input/mod.rs]
     also: [operator input, needs input, "ask the user", "secure input"]
 
   - term: provider
@@ -426,19 +426,19 @@ terms:
   - term: OpenTelemetry
     plain: "the standard way a service reports what it is doing, so any monitoring tool can show it"
     means: "OTel: traces (a call's spans), metrics and logs over OTLP to a collector or a vendor; the request id is the trace id"
-    where: [.ai/areas/hub-providers/platform-foundations.md]
+    where: [.ai/ops/plans/platform-foundations.md]
     also: [OTel, OTLP, telemetry, observability, tracing, monitoring]
 
   - term: SLO
     plain: "a promise the service keeps itself to, like answering in under a second 99.9% of the time, and the alert when it does not"
     means: "service level objective over a service level indicator (SLI); breaches page the operator; the status page shows them"
-    where: [.ai/areas/product/commercial-launch.md]
+    where: [.ai/product/plans/commercial-launch.md]
     also: [SLA, SLI, uptime, "status page", alerting]
 
   - term: staging
     plain: "a copy of the service where a change runs before real customers see it"
     means: "an environment that takes each build before production, with its own data, hosts and keys"
-    where: [.ai/areas/product/commercial-launch.md]
+    where: [.ai/product/plans/commercial-launch.md]
     also: [preview, "test environment", "pre-production"]
 
   - term: build provenance
@@ -447,34 +447,34 @@ terms:
     where: [.github/workflows/image.yml]
     also: [attestation, SLSA, "signed images", "supply chain"]
 
-  # Measuring it (.ai/patterns/measurement.md)
+  # Measuring it (.ai/ops/patterns/measurement.md)
 
   - term: feature flag
     plain: "a switch that turns a piece of the product on or off, for everyone or for some accounts, without a new release"
     means: "the OpenFeature model: a key, a type, a default and rules over an evaluation context, kept in Postgres and audited; release flags carry a remove-by date, ops flags are kill switches and diagnostic levels"
-    where: [.ai/patterns/measurement.md]
+    where: [.ai/ops/patterns/measurement.md]
     also: [flag, toggle, "kill switch", OpenFeature, "dark launch", rollout]
 
   - term: percentile
     plain: "p95 is the time 95 of every 100 calls finish within; the slow tail, which an average hides"
     means: "p50, p95 and p99 read from a latency histogram; budgets and objectives are written in them"
-    where: [.ai/patterns/measurement.md, docs/performance-and-experience-spec.md]
+    where: [.ai/ops/patterns/measurement.md, .ai/engine/plans/performance-and-experience.md]
     also: [p95, p99, latency, "tail latency", histogram]
 
   - term: cardinality
     plain: "how many different values a measurement's label can take; too many and the monitoring bill and the dashboards break"
     means: "labels from bounded sets only (route template, tool, status class, outcome code); ids and addresses go on spans, never on metrics"
-    where: [.ai/patterns/measurement.md]
+    where: [.ai/ops/patterns/measurement.md]
     also: [labels, dimensions, tags, "high cardinality"]
 
   - term: error budget
     plain: "how much failing an objective allows (0.1% of calls for 99.9%), and the alert when it is being spent too fast"
     means: "1 minus the SLO over its window; alerts on the burn rate over a fast and a slow window, never on one slow call"
-    where: [.ai/patterns/measurement.md]
+    where: [.ai/ops/patterns/measurement.md]
     also: [burn rate, "SLO alert", "budget burn"]
 
   - term: golden signals
     plain: "the four things to watch on any service: how fast, how much, how often it fails, how full it is"
     means: "latency, traffic, errors and saturation (RED for requests: rate, errors, duration; USE for resources: utilisation, saturation, errors)"
-    where: [.ai/patterns/measurement.md]
+    where: [.ai/ops/patterns/measurement.md]
     also: [RED, USE, "four golden signals", "what to monitor"]

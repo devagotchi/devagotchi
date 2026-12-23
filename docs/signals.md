@@ -36,7 +36,7 @@ These are there when they apply:
 | `data` | Everything else, and only for a sink that takes `full`: a board event's data (ticket text, notes, issue context), a tenant event's detail, a tool call's `via`. |
 
 The hub also sends the envelope every record it emits carries
-([measurement.md](../.ai/patterns/measurement.md), "The envelope";
+([measurement.md](../.ai/ops/patterns/measurement.md), "The envelope";
 [`envelope/v1.schema.json`](envelope/v1.schema.json)), keys version 1 gained on 2026-12-22,
 optional to a receiver:
 

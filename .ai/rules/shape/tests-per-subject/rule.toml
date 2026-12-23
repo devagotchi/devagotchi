@@ -7,7 +7,7 @@ why = """
 A single `tests.rs` gathers every subject a domain has, grows with each one, and is split only \
 once it is past the size cap (layout rule 6), by then one long file a reader cannot hold. A \
 file per subject from the start keeps each test file about one thing and its name says which. \
-The domain template starts every domain so (`.ai/patterns/domain-template/README.md`, the \
+The domain template starts every domain so (`.ai/engine/patterns/domain-template/README.md`, the \
 authoring framework, operator 2026-12-09); the Rust Book groups tests by what they test. The \
 domains with a `tests.rs` when the rule arrived are on its baseline."""
 sources = ["https://doc.rust-lang.org/book/ch11-03-test-organization.html"]

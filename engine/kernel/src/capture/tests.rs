@@ -545,17 +545,17 @@ fn lifecycle_promotion_and_policy_schema_drift_require_explicit_reconciliation()
     let repo = temp.path();
     for file in [
         ".ai/project.json",
-        ".ai/process/capture-event.schema.json",
+        ".ai/process/patterns/capture-event.schema.json",
         "AGENTS.md",
         "CLAUDE.md",
         ".github/copilot-instructions.md",
-        ".ai/process/lifecycle.md",
-        ".ai/process/capture.md",
-        ".ai/process/adapters.md",
-        ".ai/process/evaluations.json",
-        ".ai/process/workflow.md",
-        ".ai/process/plan-template.md",
-        ".ai/patterns/README.md",
+        ".ai/process/patterns/lifecycle.md",
+        ".ai/process/patterns/capture.md",
+        ".ai/process/patterns/adapters.md",
+        ".ai/process/patterns/evaluations.json",
+        ".ai/process/patterns/workflow.md",
+        ".ai/process/patterns/plan-template.md",
+        ".ai/engine/patterns/shared-rules.md",
     ] {
         let destination = repo.join(file);
         fs::create_dir_all(destination.parent().unwrap()).unwrap();
@@ -592,7 +592,7 @@ fn lifecycle_promotion_and_policy_schema_drift_require_explicit_reconciliation()
             .contains("default drift")
     );
     fs::write(&file, serde_json::to_vec(&original).unwrap()).unwrap();
-    fs::write(repo.join(".ai/process/capture-event.schema.json"), b"{}").unwrap();
+    fs::write(repo.join(".ai/process/patterns/capture-event.schema.json"), b"{}").unwrap();
     assert!(
         check_contracts(repo)
             .unwrap_err()

@@ -1,0 +1,42 @@
+id = "docs.cards-current"
+category = "docs"
+statement = """
+Every folder under `.ai/` has its card, `README.md`, and the list on it is generated: a \
+category's card names what it holds, the code it governs and each of its documents; a \
+sub-folder's card lists every file in it, a decision with the one sentence it decides; \
+`.ai/README.md` lists the categories and every decision by number. `bebop map` writes them from \
+`.ai/taxonomy.toml` and the documents' front matter."""
+why = """
+ADR 0009 (accepted 2026-12-21), points 3 and 8, and ADR 0025 points 3 and 9 (amended \
+2026-12-23): an agent working on code reads its category's card first, so the card must name \
+every live plan and decision for that code and nothing that is gone. A hand-kept index went \
+stale within weeks (`.ai/process/archive/documentation-map.md`, 2026-11-19); a generated one checked in CI \
+cannot, as the hub's map (`docs/map.md`) and the UI's API client are kept. Only the generated \
+block is rewritten; what a card says beside it stays in the author's words."""
+sources = [
+  "https://abseil.io/resources/swe-book/html/ch10.html",
+  "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+]
+severity = "error"
+status = "enforced"
+version = 2
+
+[scope]
+include = [".ai/**"]
+
+[check]
+engine = "cards_current"
+taxonomy = ".ai/taxonomy.toml"
+
+[guidance]
+expected = """
+`{file}` exists and holds a generated block (`<!-- bebop:generated begin` … \
+`<!-- bebop:generated end -->`) that reads as `bebop map` writes it."""
+fix = """
+`{file}`: {problem}. Run `cargo run -p devagotchi-bebop -- map` and commit what it writes, in the \
+same commit as the documents that changed; never edit the block by hand."""
+example = ".ai/ui/README.md"
+
+[approval]
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); every folder's card on the operator's instruction of 2026-12-23 (\"a README.md in every folder\" through the coordinator's brief, from his \".ai folder ... organized taxonomy links\")"
+date = "2026-12-23"

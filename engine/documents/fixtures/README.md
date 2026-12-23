@@ -1,9 +1,9 @@
 # Document fixtures
 
 Small sample files the format tests read, one folder per format: `pdf/`, `xlsx/`, `docx/`
-(`.ai/patterns/documents.md`, the folder picture). No file is committed yet: the PDF tests
+(`.ai/machines/patterns/documents.md`, the folder picture). No file is committed yet: the PDF tests
 (DOC2, DOC7), the Excel tests (DOC3) and the Word tests (DOC4) make every file they read in memory,
-listed below (`.ai/archive/machine-engine/documents.md`).
+listed below (`.ai/machines/archive/documents.md`).
 
 Every fixture is listed below with where it came from and its license, in the same change
 that adds it. A fixture is either made by this repository's own tests or tools (say which),

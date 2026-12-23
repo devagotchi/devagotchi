@@ -3,9 +3,9 @@
 Root [AGENTS.md](../AGENTS.md) holds; this file only routes you inside `ui/`.
 
 - **Read the area card first.** The design library, the shell and the console:
-  [.ai/areas/ui/README.md](../.ai/areas/ui/README.md). A domain's screens in
-  `src/routes/(app)/<domain>/` belong to that domain's card, `.ai/areas/hub-<domain>/README.md`.
-  How screens are built: [the UI pattern](../.ai/patterns/ui.md); the components and tokens:
+  [.ai/ui/README.md](../.ai/ui/README.md). A domain's screens in
+  `src/routes/(app)/<domain>/` belong to that domain's card, its category's card, `.ai/<category>/README.md` (each hub domain's category is in `.ai/taxonomy.toml`).
+  How screens are built: [the UI pattern](../.ai/ui/patterns/ui.md); the components and tokens:
   [CATALOG.md](CATALOG.md).
 - **Base component first.** A screen uses ColdLight (`src/coldlight/`); a component it needs and
   ColdLight lacks is built there first, with `.variants.ts`, stories and a test, then used.

@@ -25,7 +25,7 @@ The two paragraphs above are the words the hub prints when it starts and shows o
 Every field, and nothing else: the receiver refuses a report with any other field, and a
 test fails if one is added without being listed here. A report is version 2
 (`docs/telemetry/v2.schema.json`); its first ten fields are the envelope every record the hub
-emits carries ([measurement.md](../.ai/patterns/measurement.md), "The envelope").
+emits carries ([measurement.md](../.ai/ops/patterns/measurement.md), "The envelope").
 
 | Field | What it is |
 |---|---|

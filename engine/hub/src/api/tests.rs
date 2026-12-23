@@ -108,19 +108,21 @@ fn every_domain_is_named_once_in_snake_case() {
 }
 
 /// The live plan a `Later` reason names: the work order (`poam.md`, `.ai/poam.md`) or `<file>` in
-/// one of `.ai/areas/<area>/` (ADR 0009). A plan that is done or superseded is in `.ai/archive/`,
-/// and no reason may lean on it.
+/// one of `.ai/<category>/plans/` (ADR 0025, amended 2026-12-23). A plan that is done or superseded
+/// is in its category's `archive/`, and no reason may lean on it.
 fn plan(file: &str) -> Option<PathBuf> {
     let ai = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.ai");
     if file == "poam.md" {
         return Some(ai.join(file));
     }
-    let areas = ai.join("areas");
-    std::fs::read_dir(areas)
+    let mut found: Vec<PathBuf> = std::fs::read_dir(&ai)
         .ok()?
         .flatten()
-        .map(|area| area.path().join(file))
-        .find(|path| path.is_file())
+        .map(|category| category.path().join("plans").join(file))
+        .filter(|path| path.is_file())
+        .collect();
+    found.sort();
+    found.into_iter().next()
 }
 
 /// The names of the MCP tools the hub serves.
@@ -129,7 +131,7 @@ fn served() -> BTreeSet<String> {
 }
 
 /// A `Later` reason starts with `<plan>.md <row>: ` and then says why; the plan is a live plan in
-/// `.ai/areas/<area>/`, or the POA&M, with a table row of that id.
+/// `.ai/<category>/plans/`, or the POA&M, with a table row of that id.
 fn names_a_plan_row(why: &str) -> Result<(), String> {
     let refuse = |what: &str| {
         Err(format!(
@@ -149,7 +151,7 @@ fn names_a_plan_row(why: &str) -> Result<(), String> {
         return refuse("no plan file");
     }
     let Some(plan) = plan(file).and_then(|path| std::fs::read_to_string(path).ok()) else {
-        return refuse(&format!("no live plan `{file}` in .ai/areas"));
+        return refuse(&format!("no live plan `{file}` in .ai/<category>/plans/"));
     };
     let starts = format!("| {row} |");
     if !plan.lines().any(|line| line.starts_with(&starts)) {

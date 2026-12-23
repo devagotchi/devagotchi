@@ -1,28 +1,16 @@
-//! `decision_records`: one decision log, numbered once (ADR 0009, point 2). Every file in the
-//! decisions folder is named `NNNN-<kebab-case>.md`, its four-digit number used by no other,
-//! and its front matter holds `status` (one of the rule's) and `areas: [<area>, …]`, each an
-//! area. The areas are computed from the tree: `<domain_prefix><folder>` for each folder of
-//! `domains` (`_` written `-`), and the rule's own list. Every folder of the area folders
-//! (`.ai/areas/`, `.ai/archive/`) is named as an area too. One finding per file or folder.
+//! `decision_records`: one decision log, numbered once (ADR 0009 point 2), kept by category
+//! (ADR 0025, amended 2026-12-23). Every file in a numbered sub-folder of the taxonomy
+//! (`<root>/<category>/decisions/`, as `taxonomy.toml` names it) other than its card is named
+//! `NNNN-<kebab-case>.md`, its four-digit number used by no other record in any category, and
+//! its front matter holds `status` (one of its kind's), `areas: [<category>, …]` (the
+//! categories it governs, or the taxonomy's word for every one) and `decides` (the one sentence
+//! it decides, which the cards show). One finding per record.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Finding, is_kebab, markdown};
-use crate::rules::Decisions;
+use crate::taxonomy::{Kind, Taxonomy};
 use crate::tree::{self, Scope, Tree};
-
-/// Every area name: the rule's own, and one per folder of `domains`.
-pub(crate) fn areas(tree: &Tree, decisions: &Decisions) -> BTreeSet<String> {
-    let mut areas: BTreeSet<String> = decisions.areas.iter().cloned().collect();
-    for folder in tree.child_dirs(&decisions.domains) {
-        areas.insert(format!(
-            "{}{}",
-            decisions.domain_prefix,
-            tree::name(folder).replace('_', "-")
-        ));
-    }
-    areas
-}
 
 /// The four digits a decision's name starts with, before its first `-`.
 fn number(name: &str) -> Option<&str> {
@@ -37,22 +25,31 @@ fn well_named(name: &str) -> bool {
         .is_some_and(|(_, words)| number(name).is_some() && is_kebab(words))
 }
 
-pub fn run(tree: &Tree, scope: &Scope, decisions: &Decisions) -> Result<Vec<Finding>, String> {
-    let valid = areas(tree, decisions);
+pub fn run(tree: &Tree, scope: &Scope, file: &str) -> Result<Vec<Finding>, String> {
+    let taxonomy = Taxonomy::read(tree, file)?;
+    let mut valid: BTreeSet<String> = taxonomy.categories.iter().map(|c| c.name.clone()).collect();
+    valid.insert(taxonomy.every.clone());
     let listed = valid.iter().cloned().collect::<Vec<_>>().join(", ");
-    let records: Vec<&str> = tree
-        .child_files(&decisions.folder)
-        .into_iter()
-        .filter(|path| scope.contains(path))
-        .collect();
+    let mut records: Vec<(&str, &Kind)> = Vec::new();
+    for category in &taxonomy.categories {
+        for kind in taxonomy.kinds.iter().filter(|k| k.numbered) {
+            let folder = format!("{}/{}/{}", taxonomy.root, category.name, kind.folder);
+            for path in tree.child_files(&folder) {
+                if tree::name(path) != "README.md" {
+                    records.push((path, kind));
+                }
+            }
+        }
+    }
+    records.sort_by_key(|(path, _)| tree::name(path));
     let next = records
         .iter()
-        .filter_map(|path| number(tree::name(path))?.parse::<u32>().ok())
+        .filter_map(|(path, _)| number(tree::name(path))?.parse::<u32>().ok())
         .max()
         .map_or(1, |n| n + 1);
     let mut first: BTreeMap<&str, &str> = BTreeMap::new();
     let mut found = Vec::new();
-    for path in records {
+    for (path, kind) in records {
         let name = tree::name(path);
         let mut problems = Vec::new();
         if !well_named(name) {
@@ -64,15 +61,18 @@ pub fn run(tree: &Tree, scope: &Scope, decisions: &Decisions) -> Result<Vec<Find
         if let Some(n) = number(name) {
             if let Some(earlier) = first.get(n) {
                 problems.push(format!(
-                    "its number {n} is also `{earlier}`'s: a number is used once; renumber it \
-                     {next:04}"
+                    "its number {n} is also `{earlier}`'s: a number is used once in every \
+                     category; renumber it {next:04}"
                 ));
             } else {
                 first.insert(n, path);
             }
         }
+        if !scope.contains(path) {
+            continue;
+        }
         let text = markdown::lf(&tree.read(path)?);
-        problems.extend(front_matter(&text, decisions, &valid, &listed));
+        problems.extend(front_matter(&text, kind, &valid, &listed));
         if !problems.is_empty() {
             found.push(
                 Finding::new(path)
@@ -81,69 +81,42 @@ pub fn run(tree: &Tree, scope: &Scope, decisions: &Decisions) -> Result<Vec<Find
             );
         }
     }
-    for folder in tree.dirs().filter(|dir| {
-        scope.contains(dir)
-            && decisions
-                .area_folders
-                .iter()
-                .any(|f| f == tree::parent(dir))
-    }) {
-        let name = tree::name(folder);
-        if !valid.contains(name) {
-            found.push(
-                Finding::new(folder)
-                    .with(
-                        "problem",
-                        format!(
-                            "`{name}` is not an area: an area is `{}<folder>` for a folder of \
-                             `{}/` or one of the rule's names; `git mv` the folder to the area \
-                             whose code its documents govern",
-                            decisions.domain_prefix, decisions.domains
-                        ),
-                    )
-                    .with("areas", listed.clone()),
-            );
-        }
-    }
     Ok(found)
 }
 
-fn front_matter(
-    text: &str,
-    decisions: &Decisions,
-    valid: &BTreeSet<String>,
-    listed: &str,
-) -> Vec<String> {
-    let statuses = decisions.statuses.join(" | ");
+fn front_matter(text: &str, kind: &Kind, valid: &BTreeSet<String>, listed: &str) -> Vec<String> {
+    let statuses = kind.statuses.join(" | ");
     let Some(fields) = markdown::front_matter(text) else {
         return vec![format!(
             "it has no front matter: start it with a line `---`, then `status: <{statuses}>`, \
-             `areas: [<area>, …]` and a line `---`"
+             `areas: [<category>, …]`, `decides: <the one sentence it decides>` and a line `---`"
         )];
     };
     let mut problems = Vec::new();
     match fields.get("status").map(String::as_str) {
-        None | Some("") => {
-            problems.push(format!("`status` is missing: add `status: <{statuses}>`"))
-        }
-        Some(status) if !decisions.statuses.iter().any(|s| s == status) => {
-            problems.push(format!(
-                "`status: {status}` is not a decision's status: set one of {}",
-                decisions.statuses.join(", ")
-            ));
-        }
+        None | Some("") => problems.push(format!("`status` is missing: add `status: <{statuses}>`")),
+        Some(status) if !kind.statuses.iter().any(|s| s == status) => problems.push(format!(
+            "`status: {status}` is not a decision's status: set one of {}",
+            kind.statuses.join(", ")
+        )),
         Some(_) => {}
+    }
+    if fields.get("decides").is_none_or(|d| d.trim().is_empty()) {
+        problems.push(
+            "`decides` is missing: add `decides: <the one sentence it decides>`, which its \
+             category's card shows"
+                .to_owned(),
+        );
     }
     match fields.get("areas").map(String::as_str) {
         None | Some("") => problems.push(
-            "`areas` is missing: add `areas: [<area>, …]`, the areas the decision governs"
+            "`areas` is missing: add `areas: [<category>, …]`, the categories it governs"
                 .to_owned(),
         ),
         Some(value) => {
-            let inside = value
+            let names: Vec<&str> = value
                 .strip_prefix('[')
-                .and_then(|rest| rest.strip_suffix(']'));
-            let names: Vec<&str> = inside
+                .and_then(|rest| rest.strip_suffix(']'))
                 .map(|inside| {
                     inside
                         .split(',')
@@ -154,12 +127,12 @@ fn front_matter(
                 .unwrap_or_default();
             if names.is_empty() {
                 problems.push(format!(
-                    "`areas: {value}` is not a list of areas: write `areas: [<area>, …]`"
+                    "`areas: {value}` is not a list of categories: write `areas: [<category>, …]`"
                 ));
             }
             for name in names.into_iter().filter(|name| !valid.contains(*name)) {
                 problems.push(format!(
-                    "`{name}` in `areas` is not an area: name one of {listed}"
+                    "`{name}` in `areas` is not a category: name one of {listed}"
                 ));
             }
         }

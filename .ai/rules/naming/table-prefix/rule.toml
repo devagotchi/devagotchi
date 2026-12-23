@@ -8,7 +8,7 @@ list of prefixes: this rule, the Postgres test that reads the migrated schema \
 why = """
 A table named for its domain says who owns it wherever it shows up: a query, a migration, a \
 backup, a log. One schema holds every domain's tables, so a name without its domain is one a \
-reader must look up (layout rule 8, `.ai/patterns/layout.md`; the five made before the rule \
+reader must look up (layout rule 8, `.ai/engine/patterns/layout.md`; the five made before the rule \
 were renamed by migration 0029). The Postgres test holds the migrated schema in CI's \
 hub-postgres job; this rule says so in the same report as every other shape rule, before a \
 database is made."""

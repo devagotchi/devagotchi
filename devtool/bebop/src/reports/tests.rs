@@ -84,7 +84,7 @@ fn the_text_groups_by_rule_and_carries_the_same_content() {
 
 #[test]
 fn a_warning_is_reported_apart_and_leaves_the_report_clean() {
-    let mut warning = violation("docs.live-not-on-archive", ".ai/areas/ui/a.md", Some(9));
+    let mut warning = violation("docs.live-not-on-archive", ".ai/ui/plans/a.md", Some(9));
     warning.severity = "warning".to_owned();
     let report = Report {
         rules: 2,

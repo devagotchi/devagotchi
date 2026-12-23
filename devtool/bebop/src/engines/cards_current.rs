@@ -1,39 +1,42 @@
-//! `area_cards_current`: every area folder in scope has its card (`README.md`) with a generated
-//! block, and every card's block and the index's areas block (`.ai/README.md`, when in scope)
-//! read as `bebop map` writes them (`crate::map::cards`). One finding per card or index: what is
+//! `cards_current`: every folder under the taxonomy's root has its card (`README.md`), and every
+//! card's generated block, the root's included, reads as `bebop map` writes it from the
+//! taxonomy and the documents (`crate::map::cards`). One finding per card in scope: that it is
 //! missing, or the first line that differs.
 
 use super::Finding;
 use crate::map::cards::{self, Page};
-use crate::tree::{self, Scope, Tree};
+use crate::taxonomy::Taxonomy;
+use crate::tree::{Scope, Tree};
 
-pub fn run(tree: &Tree, scope: &Scope) -> Result<Vec<Finding>, String> {
-    let decisions = cards::decisions(tree)?;
-    let mut found = Vec::new();
-    for folder in tree
-        .dirs()
-        .filter(|dir| scope.contains(dir) && tree::parent(dir) == cards::AREAS)
-    {
-        let card = format!("{folder}/README.md");
-        match cards::card(tree, tree::name(folder), &decisions) {
-            Ok(page) => found.extend(stale(&page)),
-            Err(problem) => found.push(Finding::new(&card).with("problem", problem)),
+pub fn run(tree: &Tree, scope: &Scope, taxonomy_file: &str) -> Result<Vec<Finding>, String> {
+    let taxonomy = Taxonomy::read(tree, taxonomy_file)?;
+    let pages = match cards::pages(tree, &taxonomy, taxonomy_file) {
+        Ok(pages) => pages,
+        Err(problems) => {
+            return Ok(problems
+                .into_iter()
+                .map(|problem| Finding::new(taxonomy_file).with("problem", problem))
+                .collect());
         }
-    }
-    if scope.contains(cards::INDEX) && tree.is_file(cards::INDEX) {
-        match cards::index(tree) {
-            Ok(page) => found.extend(stale(&page)),
-            Err(problem) => found.push(Finding::new(cards::INDEX).with("problem", problem)),
-        }
-    }
-    Ok(found)
+    };
+    Ok(pages
+        .iter()
+        .filter(|page| scope.contains(&page.path))
+        .filter_map(stale)
+        .collect())
 }
 
-/// A finding when the page's block is not what `bebop map` writes, naming the first line that
-/// differs.
+/// A finding when the page is missing or its block is not what `bebop map` writes, naming the
+/// first line that differs.
 fn stale(page: &Page) -> Option<Finding> {
     if page.kept == page.fresh {
         return None;
+    }
+    if page.kept.is_empty() {
+        return Some(Finding::new(&page.path).with(
+            "problem",
+            "it is missing: every folder has its card, which lists what the folder holds",
+        ));
     }
     let kept: Vec<&str> = page.kept.lines().collect();
     let fresh: Vec<&str> = page.fresh.lines().collect();

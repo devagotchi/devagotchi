@@ -1,13 +1,13 @@
 //! Scaffolding: a new domain of the hub written from the domain template
-//! (`.ai/patterns/domain-template/`), the authoring framework's F3
-//! (`.ai/areas/devtool/authoring-framework.md`). What a new domain is and where its files go is
+//! (`.ai/engine/patterns/domain-template/`), the authoring framework's F3
+//! (`.ai/engine/plans/authoring-framework.md`). What a new domain is and where its files go is
 //! decided here, the same way every time, so extending the hub starts in its canonical shape.
 //!
 //! # Owns
 //!
 //! Nothing stored. It writes `engine/hub/src/<name>/` from the template and registers the
 //! domain where the repository lists domains: its `mod` line in the hub's `lib.rs`, its table
-//! prefix in layout rule 8 (`.ai/patterns/layout.md`) and in the rule that holds it
+//! prefix in layout rule 8 (`.ai/engine/patterns/layout.md`) and in the rule that holds it
 //! (`naming.table-prefix`'s `[check.prefixes]`, which its Postgres test reads too). Every edit
 //! is worked out before any is written: a missing anchor, a name taken, or a prefix that is
 //! another domain's or overlaps one, refuses with nothing changed.
@@ -37,13 +37,13 @@ pub mod endpoint;
 type Writes = Vec<(String, String)>;
 
 /// The template, from the repository root.
-pub const TEMPLATE: &str = ".ai/patterns/domain-template";
+pub const TEMPLATE: &str = ".ai/engine/patterns/domain-template";
 /// The hub's domains and its crate root.
 const DOMAINS: &str = "engine/hub/src";
 /// The rule that holds layout rule 8, with the one list of prefixes.
 const PREFIX_RULE: &str = ".ai/rules/naming/table-prefix/rule.toml";
 /// The page that states layout rule 8.
-const LAYOUT: &str = ".ai/patterns/layout.md";
+const LAYOUT: &str = ".ai/engine/patterns/layout.md";
 /// Rule 8's list of prefixes ends where this text starts.
 const LAYOUT_ANCHOR: &str = ". Postgres only: no SQLite twin";
 /// The template's files a new domain starts with, as the template's `mod.rs` declares them.
@@ -207,22 +207,31 @@ fn apply(root: &Path, writes: Writes) -> Result<Vec<String>, Broken> {
     Ok(said)
 }
 
-/// Where live plans are: `.ai/areas/<area>/<plan>.md` (ADR 0009). Done or superseded plans are in
-/// `.ai/archive/`, and nothing new may lean on them.
-const PLANS: &str = ".ai/areas";
+/// Where the documents are: live plans are `.ai/<category>/plans/<plan>.md` (ADR 0025, amended
+/// 2026-12-23). Done or superseded plans are in a category's `archive/`, and nothing new may lean
+/// on them.
+const DOCUMENTS: &str = ".ai";
+/// The sub-folder of a category that holds its live plans.
+const PLANS: &str = "plans";
 
-/// The live plan named `file`: the work order (`poam.md`), or the plan in whichever area holds it.
-/// Its path from `root`.
+/// The live plan named `file`: the work order (`poam.md`), or the plan in whichever category
+/// holds it. Its path from `root`.
 fn live_plan(root: &Path, file: &str) -> Result<String, String> {
     if file == "poam.md" {
-        return Ok(".ai/poam.md".to_string());
+        return Ok(format!("{DOCUMENTS}/poam.md"));
     }
-    let areas = std::fs::read_dir(root.join(PLANS)).map_err(|error| format!("{PLANS}: {error}"))?;
-    areas
+    let categories = std::fs::read_dir(root.join(DOCUMENTS))
+        .map_err(|error| format!("{DOCUMENTS}: {error}"))?;
+    let mut found: Vec<String> = categories
         .flatten()
-        .map(|area| format!("{PLANS}/{}/{file}", area.file_name().to_string_lossy()))
-        .find(|path| root.join(path).is_file())
-        .ok_or_else(|| format!("no live plan {file:?} in {PLANS}/<area>/"))
+        .map(|c| format!("{DOCUMENTS}/{}/{PLANS}/{file}", c.file_name().to_string_lossy()))
+        .filter(|path| root.join(path).is_file())
+        .collect();
+    found.sort();
+    found
+        .into_iter()
+        .next()
+        .ok_or_else(|| format!("no live plan {file:?} in {DOCUMENTS}/<category>/{PLANS}/"))
 }
 
 fn read(root: &Path, path: &str) -> Result<String, Broken> {

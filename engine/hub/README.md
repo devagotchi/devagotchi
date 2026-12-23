@@ -54,8 +54,8 @@ endpoints owned by anyone else) or linked (`"link": true`: a machine that dials 
 
 `devagotchi ai` uses this library for provider-neutral local policy and private session
 evidence; it does not start the hub or require an initialized board/account.
-See [DG-CAPTURE-1](../../.ai/process/capture.md) for consent, source authorization, replay,
-import/export and privacy boundaries, and [the harness matrix](../../.ai/process/adapters.md)
+See [DG-CAPTURE-1](../../.ai/process/patterns/capture.md) for consent, source authorization, replay,
+import/export and privacy boundaries, and [the harness matrix](../../.ai/process/patterns/adapters.md)
 for actual Claude Code/Codex/Copilot coverage. Its local SQLite journal is not hosted
 board storage, cloud sync, or automatic training permission.
 
@@ -505,7 +505,7 @@ hub's Postgres is, first match wins:
    `revoke`, `devices`, `owner` …), which read the same `--config`.
 
 The hub's tables live in the `devagotchi` schema, each named by its domain's prefix
-(`.ai/patterns/layout.md` rule 8, held by a test): `auth_*` (accounts, passkeys, sessions,
+(`.ai/engine/patterns/layout.md` rule 8, held by a test): `auth_*` (accounts, passkeys, sessions,
 links, linked sign-ins, email links, passwords, preferences, API keys, sign-in settings,
 browser sessions, Nomen sign-ins), `oauth_*`, `tenancy_*` (tenants and their event chains),
 `org_*` and `project_*`, `hub_*` (its keys), `machine_*` (machines and join codes), `push_*`,
@@ -1223,7 +1223,7 @@ see the names of the others through `machines`.
 
 ## The phone app and a person's preferences
 
-`/app` is the installable phone app (`docs/spec-phone-app.md`): one frame with the person's mark
+`/app` is the installable phone app (`.ai/ui/archive/spec-phone-app.md`): one frame with the person's mark
 in the bar, five tabs (Home, Approvals, Boards, Machines, You) and the page scrolling between. The
 Approvals tab and the installed icon show how many approvals wait (`GET /app/attention`, the
 count only, never kept). Home greets the person and its mascot's mood follows what waits. An

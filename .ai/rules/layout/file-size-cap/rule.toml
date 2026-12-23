@@ -6,7 +6,7 @@ count. Tests count: a long `tests.rs` becomes `tests/` with a file per subject."
 why = """
 A file a person or an agent can read whole is one they can review whole; a file past the cap \
 holds several subjects, and its readers lose the thread. The cap is layout rule 6 \
-(.ai/patterns/layout.md), the practice ESLint's max-lines rule holds for JavaScript. The files \
+(.ai/engine/patterns/layout.md), the practice ESLint's max-lines rule holds for JavaScript. The files \
 already over it when the rule arrived (main 332bf25, 2026-11-13) are on the baseline, each held to \
 its own number."""
 sources = [

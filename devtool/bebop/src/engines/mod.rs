@@ -1,6 +1,6 @@
 //! The engines: what each kind of check finds in a tree. B0's engines are native and look at
 //! structure: files, folders, their names, their line counts and crate names, and the
-//! documents of `.ai/` (their front matter, their links and the area cards).
+//! documents of the taxonomy's root (their places, front matter, links and cards).
 //!
 //! # Owns
 //!
@@ -20,10 +20,11 @@
 //!
 //! `crate::rules` (the check), `crate::tree` (the tree and the scope), and `toml` to read a
 //! crate's `Cargo.toml`. `table_prefix` lends its reading of migrations to `crate::map`, and
-//! `markdown` its reading of documents; `area_cards` asks `crate::map` for the cards' blocks.
+//! `markdown` its reading of documents; `cards_current` asks `crate::map` for the cards' blocks;
+//! the docs engines read the taxonomy through `crate::taxonomy`.
 
-mod area_cards;
 mod build_context;
+mod cards_current;
 mod crate_names;
 mod decision_records;
 mod domain_roles;
@@ -40,6 +41,7 @@ mod max_lines;
 mod module_home;
 mod required_text;
 pub(crate) mod table_prefix;
+mod taxonomy;
 #[cfg(test)]
 mod tests;
 
@@ -129,11 +131,13 @@ pub fn run(check: &Check, tree: &Tree, scope: &Scope) -> Result<Outcome, String>
         Check::RequiredText { texts } => required_text::run(tree, scope, texts)?,
         Check::ListedIn { listings } => listed_in::run(tree, scope, listings)?,
         Check::TablePrefix { prefixes } => table_prefix::run(tree, scope, prefixes)?,
-        Check::FrontMatter { roots, kinds } => front_matter::run(tree, scope, roots, kinds)?,
-        Check::DecisionRecords(decisions) => decision_records::run(tree, scope, decisions)?,
+        Check::FrontMatter { taxonomy } => front_matter::run(tree, scope, taxonomy)?,
+        Check::DecisionRecords { taxonomy } => decision_records::run(tree, scope, taxonomy)?,
         Check::LinksResolve => links::resolve(tree, scope)?,
-        Check::AreaCardsCurrent => area_cards::run(tree, scope)?,
+        Check::CardsCurrent { taxonomy } => cards_current::run(tree, scope, taxonomy)?,
         Check::NoLinksInto { folder } => links::into(tree, scope, folder)?,
+        Check::Taxonomy { file } => taxonomy::run(tree, scope, file)?,
+        Check::MentionsResolve { prefixes } => links::mentions(tree, scope, prefixes)?,
     };
     found.sort_by(|a, b| a.file.cmp(&b.file));
     found.dedup_by(|a, b| a.file == b.file);
@@ -157,9 +161,11 @@ pub fn vars(check: &Check) -> &'static [&'static str] {
         Check::ListedIn { .. } => &["file", "folder", "listing", "text"],
         Check::TablePrefix { .. } => &["file", "table", "prefixes"],
         Check::FrontMatter { .. } => &["file", "problem", "area", "statuses", "kinds"],
-        Check::DecisionRecords(_) => &["file", "problem", "areas"],
+        Check::DecisionRecords { .. } => &["file", "problem", "areas"],
         Check::LinksResolve => &["file", "links", "line"],
-        Check::AreaCardsCurrent => &["file", "problem"],
+        Check::CardsCurrent { .. } => &["file", "problem"],
         Check::NoLinksInto { .. } => &["file", "links", "line", "folder"],
+        Check::Taxonomy { .. } => &["file", "problem"],
+        Check::MentionsResolve { .. } => &["file", "mentions", "line"],
     }
 }

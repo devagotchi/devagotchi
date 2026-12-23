@@ -1,4 +1,4 @@
-//! What the docs engines and the area cards read in a Markdown document: its front matter, its
+//! What the docs engines and the cards read in a Markdown document: its front matter, its
 //! first heading and its links, as `.ai/` writes them (ADR 0009). The front matter is the lines
 //! between a first line `---` and the next line `---`, each `key: value` split at its first
 //! colon and trimmed. A link is `](target)`, outside fenced code blocks and inline code; a

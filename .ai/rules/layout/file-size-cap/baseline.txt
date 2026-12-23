@@ -2,7 +2,7 @@
 # 2026-11-13), moved here from runtime/devagotchi/tests/layout/oversize.txt by bebop B0.
 # <lines><TAB><path>, sorted by path. A listed file may shrink, never grow; a file that is
 # not listed may not exceed the cap. Lower a number with `bebop baseline tighten`; never add
-# a line or raise a number to make the check pass: see .ai/patterns/layout.md.
+# a line or raise a number to make the check pass: see .ai/engine/patterns/layout.md.
 588	agenticff/src/clickhouse.rs
 619	engine/hub/src/agenticff/issue_lifecycle/tests.rs
 566	engine/hub/src/identity/accounts/oauth/mod.rs

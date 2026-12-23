@@ -1,5 +1,5 @@
 //! A new endpoint of a hub domain, each part written where the typed API's pattern puts it
-//! (`.ai/patterns/api.md`, "Adding an endpoint, in order"), the authoring framework's F3b:
+//! (`.ai/engine/patterns/api.md`, "Adding an endpoint, in order"), the authoring framework's F3b:
 //! its wire types in `model.rs`, its operation in `service.rs`, its `Endpoint` constant, its
 //! handler and its route in `http.rs`; the domain's line in `api::domains()` and
 //! `api::models`, and its types in api-codegen's registry; the domain's routes mounted once.
@@ -22,13 +22,13 @@ const MOUNT_ANCHOR: &str = "pub(crate) fn routes() -> Router<AppState> {";
 /// What `bebop new endpoint` is asked for.
 pub struct Wanted<'a> {
     pub domain: &'a str,
-    /// `<domain>_<verb>`, as `.ai/patterns/api.md` names an endpoint.
+    /// `<domain>_<verb>`, as `.ai/engine/patterns/api.md` names an endpoint.
     pub name: &'a str,
     /// A POST that takes a request; a GET that takes none otherwise.
     pub post: bool,
     /// Under `/api/v1/`; `/api/v1/<domain>/<verb>` (kebab-case) when not given.
     pub path: Option<&'a str>,
-    /// The live plan in `.ai/areas/<area>/` and its row that say when an AI may call it.
+    /// The live plan in `.ai/<category>/plans/` and its row that say when an AI may call it.
     pub plan: &'a str,
     pub row: &'a str,
 }

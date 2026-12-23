@@ -67,7 +67,7 @@ fn what_is_not_a_path_in_the_tree_is_left_alone() {
 
 fn run_on(check: &Check, files: &[(&str, &str)]) -> Vec<Finding> {
     let (_dir, tree) = tree(files);
-    let Outcome::Found(found) = run(check, &tree, &scope(&["**/*.md"], &[])).unwrap() else {
+    let Outcome::Found(found) = run(check, &tree, &scope(&["**"], &[])).unwrap() else {
         panic!("{} finds", check.engine());
     };
     found
@@ -126,57 +126,107 @@ fn every_link_that_leads_nowhere_is_named_on_its_line() {
 
 fn into() -> Check {
     Check::NoLinksInto {
-        folder: ".ai/archive".to_owned(),
+        folder: ".ai/*/archive".to_owned(),
     }
 }
 
 #[test]
 fn a_live_document_that_keeps_off_the_archive_keeps_no_links_into() {
     let card = "# The UI\n\n<!-- bebop:generated begin: lists -->\n\
-                Done documents: [archive/ui](../../archive/ui/).\n\
+                Done documents: [archive/](archive/README.md).\n\
                 <!-- bebop:generated end -->\n";
     let found = run_on(
         &into(),
         &[
-            (".ai/areas/ui/README.md", card),
+            (".ai/ui/README.md", card),
             (
-                ".ai/areas/ui/a.md",
-                "---\nsuperseded-by: .ai/archive/ui/x.md\n---\n[card](README.md)\n",
+                ".ai/ui/plans/a.md",
+                "---\nsuperseded-by: .ai/ui/archive/x.md\n---\n[card](../README.md)\n",
             ),
-            (".ai/archive/ui/x.md", "# X\n"),
+            (".ai/ui/archive/x.md", "# X\n"),
+            (".ai/ui/archive/README.md", "# UI: archive\n"),
         ],
     );
     assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]
-fn every_link_into_the_folder_is_named_outside_the_generated_blocks() {
+fn every_link_into_an_archive_is_named_outside_the_generated_blocks() {
     let found = run_on(
         &into(),
         &[
             (
-                ".ai/areas/ui/README.md",
-                "# The UI\n\nHistory: [the old home](../../archive/ui/home.md).\n",
+                ".ai/ui/README.md",
+                "# The UI\n\nHistory: [the old home](archive/home.md).\n",
             ),
             (
-                ".ai/areas/ui/a.md",
-                "# A\n[ok](README.md)\n[old](../../archive/ui/home.md#rules)\n[all](../../archive)\n",
+                ".ai/ui/plans/a.md",
+                "# A\n[ok](../README.md)\n[old](../archive/home.md#rules)\n[all](../archive)\n[theirs](../../identity/archive/x.md)\n",
             ),
-            (".ai/archive/ui/home.md", "# Home\n"),
+            (".ai/ui/archive/home.md", "# Home\n"),
+            (".ai/identity/archive/x.md", "# X\n"),
         ],
     );
     let files: Vec<&str> = found.iter().map(|f| f.file.as_str()).collect();
-    assert_eq!(files, [".ai/areas/ui/README.md", ".ai/areas/ui/a.md"]);
+    assert_eq!(files, [".ai/ui/README.md", ".ai/ui/plans/a.md"]);
     assert_eq!(
         found[1].var("links"),
-        Some("`../../archive/ui/home.md#rules` (line 3), `../../archive` (line 4)")
+        Some(
+            "`../archive/home.md#rules` (line 3), `../archive` (line 4), \
+             `../../identity/archive/x.md` (line 5)"
+        )
     );
     assert_eq!(found[1].line, Some(3));
-    assert_eq!(found[1].var("folder"), Some(".ai/archive"));
+    assert_eq!(found[1].var("folder"), Some(".ai/*/archive"));
     let one = Link {
         line: 3,
         target: "x.md".to_owned(),
         generated: false,
     };
     assert_eq!(markdown::listed(&[&one]), "`x.md` (line 3)");
+}
+
+fn mentions() -> Check {
+    Check::MentionsResolve {
+        prefixes: vec![".ai/".to_owned(), "docs/".to_owned()],
+    }
+}
+
+#[test]
+fn a_mention_that_names_what_is_there_keeps_mentions_resolve() {
+    let found = run_on(
+        &mentions(),
+        &[
+            (".ai/ui/plans/components.md", "# Components\n"),
+            ("docs/product.md", "# The product: `.ai/ui/plans/components.md`.\n"),
+            (
+                "engine/hub/src/ui/mod.rs",
+                "//! The screens (`.ai/ui/plans/components.md`, [plan](../../../../.ai/ui/plans/components.md)),\n\
+                 //! docs/product.md, .ai/ui/ and `.ai/<category>/plans/`; https://example.org/docs/x and\n\
+                 //! apps/website/docs/y are not paths here.\n",
+            ),
+        ],
+    );
+    assert!(found.is_empty(), "{found:?}");
+}
+
+#[test]
+fn every_mention_that_leads_nowhere_is_named_on_its_line() {
+    let found = run_on(
+        &mentions(),
+        &[
+            (".ai/ui/plans/components.md", "# Components\n"),
+            (
+                "engine/hub/src/ui/mod.rs",
+                "//! The screens\n//! (`.ai/areas/ui/components.md`), and \"docs/spec-phone-app.md\".\n",
+            ),
+        ],
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].file, "engine/hub/src/ui/mod.rs");
+    assert_eq!(
+        found[0].var("mentions"),
+        Some("`.ai/areas/ui/components.md` (line 2), `docs/spec-phone-app.md` (line 2)")
+    );
+    assert_eq!(found[0].line, Some(2));
 }

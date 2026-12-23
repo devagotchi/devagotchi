@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, de::DeserializeOwned};
 
-use super::model::{Case, Check, Decisions, DocRoot, Listing};
+use super::model::{Case, Check, Listing};
 use crate::tree;
 
 #[derive(Deserialize)]
@@ -77,9 +77,20 @@ struct Roles {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct FrontMatter {
-    roots: Vec<DocRoot>,
-    kinds: Vec<String>,
+struct TaxonomyFile {
+    taxonomy: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct File {
+    file: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Mentions {
+    prefixes: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -99,7 +110,7 @@ const ENGINES: &str = "max_lines, module_home, forbidden_file_name, forbidden_fo
                        folder_case, crate_name_matches_folder, layer_folders, domain_role_files, \
                        members_in_build_context, forbidden_text, required_text, listed_in, \
                        table_prefix, front_matter, decision_records, links_resolve, \
-                       area_cards_current, no_links_into";
+                       cards_current, no_links_into, taxonomy, mentions_resolve";
 
 pub(super) fn parse_check(mut table: toml::Table) -> Result<Check, String> {
     let engine = match table.remove("engine") {
@@ -167,24 +178,32 @@ pub(super) fn parse_check(mut table: toml::Table) -> Result<Check, String> {
             Check::TablePrefix { prefixes }
         }
         "front_matter" => {
-            let FrontMatter { roots, kinds } = params(table, &engine)?;
-            Check::FrontMatter { roots, kinds }
+            let TaxonomyFile { taxonomy } = params(table, &engine)?;
+            Check::FrontMatter { taxonomy }
         }
         "decision_records" => {
-            let decisions: Decisions = params(table, &engine)?;
-            Check::DecisionRecords(Box::new(decisions))
+            let TaxonomyFile { taxonomy } = params(table, &engine)?;
+            Check::DecisionRecords { taxonomy }
         }
         "links_resolve" => {
             let NoParams {} = params(table, &engine)?;
             Check::LinksResolve
         }
-        "area_cards_current" => {
-            let NoParams {} = params(table, &engine)?;
-            Check::AreaCardsCurrent
+        "cards_current" => {
+            let TaxonomyFile { taxonomy } = params(table, &engine)?;
+            Check::CardsCurrent { taxonomy }
         }
         "no_links_into" => {
             let Folder { folder } = params(table, &engine)?;
             Check::NoLinksInto { folder }
+        }
+        "taxonomy" => {
+            let File { file } = params(table, &engine)?;
+            Check::Taxonomy { file }
+        }
+        "mentions_resolve" => {
+            let Mentions { prefixes } = params(table, &engine)?;
+            Check::MentionsResolve { prefixes }
         }
         "domain_role_files" => {
             let Roles {
@@ -259,42 +278,20 @@ pub(super) fn check_params(check: &Check) -> Vec<String> {
             problems.push("check.prefix: empty".to_owned());
         }
         Check::LayerFolders { allowed } => nonempty("allowed", allowed),
-        Check::FrontMatter { roots, kinds } => {
-            nonempty("kinds", kinds);
-            if roots.is_empty() {
-                problems.push("check.roots: empty".to_owned());
-            }
-            for root in roots {
-                if root.folder.trim().is_empty()
-                    || root.statuses.is_empty()
-                    || root.statuses.iter().any(|s| s.trim().is_empty())
-                {
-                    problems.push(format!(
-                        "check.roots: {root:?} needs a folder and its statuses"
-                    ));
-                }
-            }
+        Check::FrontMatter { taxonomy }
+        | Check::DecisionRecords { taxonomy }
+        | Check::CardsCurrent { taxonomy }
+            if taxonomy.trim().is_empty() =>
+        {
+            problems.push("check.taxonomy: empty".to_owned());
         }
-        Check::DecisionRecords(decisions) => {
-            let Decisions {
-                folder,
-                statuses,
-                areas,
-                domains,
-                domain_prefix,
-                area_folders,
-            } = decisions.as_ref();
-            nonempty("statuses", statuses);
-            nonempty("areas", areas);
-            nonempty("area_folders", area_folders);
-            for (field, value) in [
-                ("folder", folder),
-                ("domains", domains),
-                ("domain_prefix", domain_prefix),
-            ] {
-                if value.trim().is_empty() {
-                    problems.push(format!("check.{field}: empty"));
-                }
+        Check::Taxonomy { file } if file.trim().is_empty() => {
+            problems.push("check.file: empty".to_owned());
+        }
+        Check::MentionsResolve { prefixes } => {
+            nonempty("prefixes", prefixes);
+            if prefixes.iter().any(|p| !p.ends_with('/')) {
+                problems.push("check.prefixes: each is a folder, ending with `/`".to_owned());
             }
         }
         Check::NoLinksInto { folder } if folder.trim().is_empty() => {

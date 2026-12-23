@@ -1,4 +1,4 @@
-# AI development contracts
+# The documents
 
-- [`ui`](areas/ui/README.md): The UI
-- [`identity`](areas/hub-identity/README.md): moved, and the link was not rewritten
+- [UI](ui/README.md): the screens
+- [Identity](areas/hub-identity/README.md): moved, and the link was not rewritten

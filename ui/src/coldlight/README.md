@@ -4,7 +4,7 @@ ColdLight is the design system the app is built from: one set of tokens, the rec
 and the components that read them. It names no product and imports nothing from outside this folder
 (`testing/boundary.test.ts` fails the build if it does), so it can be lifted out as a package and
 used by any product (POA&M 103). It absorbs the operator's original ColdLight layer by layer
-([ADR 0012](../../../.ai/decisions/0012-the-original-coldlight-is-absorbed-not-reinvented.md));
+([ADR 0012](../../../.ai/ui/decisions/0012-the-original-coldlight-is-absorbed-not-reinvented.md));
 batch A, the visual layers, is here.
 
 ## What is where
@@ -27,7 +27,7 @@ batch A, the visual layers, is here.
 ## Choosing a look
 
 A look is chosen by scope, with attributes on any element, never by restyling a component
-([ADR 0014](../../../.ai/decisions/0014-visual-families-and-backdrops-are-chosen-by-scope-as-token-data.md)):
+([ADR 0014](../../../.ai/ui/decisions/0014-visual-families-and-backdrops-are-chosen-by-scope-as-token-data.md)):
 
 ```svelte
 <section data-family="retro">…every card, button, field and badge inside is retro vector…</section>
@@ -49,7 +49,7 @@ A look is chosen by scope, with attributes on any element, never by restyling a 
 - `data-depth`: `elevated`, `deep`, `minimal`, `solid`, `glow`, `muted` (the original's six variants).
 - `data-text`: `eyebrow` (small, uppercase, tracked, quiet), `title`, `body` (a step smaller, quieter):
   the steps of a card's or tile's words.
-- `data-fx`: `lite`, `standard` (default), `full` ([ADR 0015](../../../.ai/decisions/0015-depth-motion-and-effects-are-tokens-held-to-a-budget.md));
+- `data-fx`: `lite`, `standard` (default), `full` ([ADR 0015](../../../.ai/ui/decisions/0015-depth-motion-and-effects-are-tokens-held-to-a-budget.md));
   `effects/tier.ts` sets the page's. A section may ask for `full`; the page's `lite` wins.
 - `data-seeds="<name>"`: a white-label palette, with `tokens/build/seeds.<name>.css` loaded.
 - `data-mode` and `data-font` as before (ui.md U20).

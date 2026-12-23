@@ -84,7 +84,7 @@ hex = "0.4.3"
 rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
 # The Postgres engine every part shares (`platform/store`), AgenticFF's boards included,
 # standalone ones too (ADR 0005); the machine's own journals are rusqlite (the kernel and the
-# machine engine, `.ai/archive/product/path.md` decision 1).
+# machine engine, `.ai/product/archive/path.md` decision 1).
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs", "postgres", "any", "migrate", "macros"] }
 # Queries built as values, bound through sqlx (commercial-launch 2.2; platform-foundations D7).
 sea-query = { version = "1.0.2", default-features = false, features = ["backend-postgres", "derive"] }
@@ -96,7 +96,7 @@ tracing = "0.1.44"
 # Its registry, filters and per-layer filtering (`platform/diagnostics`, the store's statement
 # timings, the hub's OpenTelemetry layers). MIT, tokio-rs.
 tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["std", "registry", "env-filter"] }
-# OpenTelemetry's API (`.ai/patterns/measurement.md`, platform-foundations D6): instruments and
+# OpenTelemetry's API (`.ai/ops/patterns/measurement.md`, platform-foundations D6): instruments and
 # spans, a no-op until a process installs the SDK. No network in it. Apache-2.0.
 opentelemetry = { version = "0.33", default-features = false, features = ["trace", "metrics", "logs"] }
 # Its SDK, which only the hub installs (`engine/hub/src/ops/otel`), and tests. Apache-2.0.

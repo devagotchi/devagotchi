@@ -1,0 +1,49 @@
+# A small taxonomy for the rule's example: two categories, the standard kinds.
+root = ".ai"
+files = ["README.md", "taxonomy.toml"]
+own_shape = ["rules"]
+every = "every"
+units = ["engine/hub/src/*"]
+
+[[kinds]]
+folder = "decisions"
+title = "decisions"
+holds = "Decision records, numbered once"
+statuses = ["proposed", "accepted", "superseded"]
+numbered = true
+
+[[kinds]]
+folder = "plans"
+title = "plans"
+holds = "Plans being worked"
+statuses = ["proposed", "active"]
+kinds = ["plan", "work-order"]
+
+[[kinds]]
+folder = "research"
+title = "research"
+holds = "Research, named by its date"
+statuses = ["proposed", "active"]
+kinds = ["research"]
+dated = true
+
+[[kinds]]
+folder = "archive"
+title = "archive"
+holds = "Done, superseded and stale documents"
+statuses = ["done", "superseded", "stale"]
+kinds = ["plan", "research"]
+keeps_dates = true
+nested = true
+
+[[categories]]
+name = "identity"
+title = "Identity"
+holds = "Accounts and sign-in"
+code = ["engine/hub/src/identity"]
+
+[[categories]]
+name = "ui"
+title = "UI"
+holds = "The screens"
+code = ["ui"]

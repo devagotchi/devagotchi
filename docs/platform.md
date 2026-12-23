@@ -6,7 +6,7 @@ on 2026-12-18. **Built** means it works and a test proves it; **partial** says w
 **missing** means nothing exists yet. The last column names the plan row that finishes it. The
 words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works today in detail is
 [product.md](product.md); the commercial order is
-[commercial-launch.md](../.ai/areas/product/commercial-launch.md).
+[commercial-launch.md](../.ai/product/plans/commercial-launch.md).
 
 ## One core, two editions
 
@@ -63,7 +63,7 @@ port, because (corrected 2026-12-19, with the operator's leave to correct):
 Read on devagotchi.com on 2026-12-19.
 
 **Superseded where it says the panel lives on a host, 2026-12-21, by
-[ADR 0011](../.ai/decisions/0011-paths-are-the-boundaries-names-are-aliases.md)** (the operator: "this
+[ADR 0011](../.ai/deployment/decisions/0011-paths-are-the-boundaries-names-are-aliases.md)** (the operator: "this
 should work via IP and /boundaries"): every part answers under its path on every name the server
 answers to, its IP address included (the site `/`, the app `/app`, sign-in `/auth`, the AI address
 `/mcp`, the API `/api`, Cloud Admin `/ops`). The names below are aliases on one list (Cloud Admin ›
@@ -81,7 +81,7 @@ a cookie of its own, and passkeys work on the relying party's names, the passwor
 | `auth.devagotchi.com` | sign in, sign up, the AI-app approval screen, account security | anyone signing in | **partial**: `/` shows the marketing page instead of sending to sign-in (POA&M 56) |
 | `mcp.devagotchi.com` | where AI apps connect (`/mcp`) | AI apps | **partial**: `/mcp` built; `/` shows the marketing page (POA&M 56) |
 | `api.devagotchi.com` | the typed API, for a customer's own code | programs | **partial**: `/` shows the marketing page (POA&M 56) |
-| `<name>.hub.devagotchi.com` (recommended; the operator said `<name>.devagotchi.com`, his choice to make), later `<name>.shippin.to`, or the customer's own domain | a customer's own hub address: a generated name free, a name they pick on a premium tier, their own domain paid ([cloud-edition](../.ai/areas/product/cloud-edition.md) decisions 3 and 6, corrected 2026-12-22) | that customer | **partial**: generated names and chosen names built in core (cloud-edition C12, C13); own domains built on main against stand-ins only (C15, POA&M 44 and 97); no suffix set on devagotchi.com yet |
+| `<name>.hub.devagotchi.com` (recommended; the operator said `<name>.devagotchi.com`, his choice to make), later `<name>.shippin.to`, or the customer's own domain | a customer's own hub address: a generated name free, a name they pick on a premium tier, their own domain paid ([cloud-edition](../.ai/commercial/plans/cloud-edition.md) decisions 3 and 6, corrected 2026-12-22) | that customer | **partial**: generated names and chosen names built in core (cloud-edition C12, C13); own domains built on main against stand-ins only (C15, POA&M 44 and 97); no suffix set on devagotchi.com yet |
 
 ## A. Running the service: the control plane
 
@@ -95,8 +95,8 @@ a cookie of its own, and passkeys work on the relying party's names, the passwor
 | **Privileged access (PAM, step-up)** | A fresh passkey check for root steps, unsandboxed grants and operator actions, audited and listed | none | none | **Missing** | 3.3 |
 | **Multi-tenancy** | Each customer a tenant, their rows kept apart by Postgres row-level security | `engine/hub/src/tenancy/`, migrations | Cloud Admin → Customers | **Built** | |
 | **Billing and entitlements** | Plans with limits checked by key; credits, payments and invoices | `tenancy_plans`, `site::LIMIT_KEYS` | Cloud Admin → Revenue → Plans | **Partial.** Plans and limits only; no payments, credits or invoices | 4.3, 4.6, 9.4 |
-| **Platform integrations** (the operator's third-party services) | **Providers**: DNS, email, SMS, sign-in, payments, telemetry; 33 entries in a catalog of data | `engine/providers/`, `engine/hub/src/providers/` | Cloud Admin → Settings → Providers | **Partial.** Connecting and checking an account is built. DNS uses it: the service's own records are read and set at the DNS provider in use (Cloud Admin → Settings → DNS), through an adapter for each of the eight DNS entries, each passing one conformance suite against a stand-in of its vendor's documented answers, none yet run against a real account ([integration pattern](../.ai/patterns/integration.md)); mail and sign-in still read their own settings | platform-foundations P5, POA&M 101 |
-| **Observability** | The audit log (a hash chain), first-party product analytics, dev stats and each call's hops; metrics and traces | `ops/`, `platform/diagnostics/` | Ops → Calls; Cloud Admin → Insights | **Partial.** Audit and analytics built; no OpenTelemetry, no per-route latency, no error tracking | platform-foundations T1 to T4, F1 to F4 ([measurement](../.ai/patterns/measurement.md)) |
+| **Platform integrations** (the operator's third-party services) | **Providers**: DNS, email, SMS, sign-in, payments, telemetry; 33 entries in a catalog of data | `engine/providers/`, `engine/hub/src/providers/` | Cloud Admin → Settings → Providers | **Partial.** Connecting and checking an account is built. DNS uses it: the service's own records are read and set at the DNS provider in use (Cloud Admin → Settings → DNS), through an adapter for each of the eight DNS entries, each passing one conformance suite against a stand-in of its vendor's documented answers, none yet run against a real account ([integration pattern](../.ai/ops/patterns/integration.md)); mail and sign-in still read their own settings | platform-foundations P5, POA&M 101 |
+| **Observability** | The audit log (a hash chain), first-party product analytics, dev stats and each call's hops; metrics and traces | `ops/`, `platform/diagnostics/` | Ops → Calls; Cloud Admin → Insights | **Partial.** Audit and analytics built; no OpenTelemetry, no per-route latency, no error tracking | platform-foundations T1 to T4, F1 to F4 ([measurement](../.ai/ops/patterns/measurement.md)) |
 | **Feature flags** | Switches per account, plan or edition, audited | none | none | **Missing** | platform-foundations F1 to F3 |
 | **Notifications** | Web push to the phone; email (sign-in links, early-access notices) | `notify/` | none | **Partial.** Push tested only against a fake push service; no approval email | 5.3, 9.3 |
 | **Edge and hosts** | TLS at the edge (Caddy), the site and app, auth, mcp and api each on its own host | `deploy/compose/`, `config/hosts/` | none | **Built**; on the commercial server since 2026-12-18 | |

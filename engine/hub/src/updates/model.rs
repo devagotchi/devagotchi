@@ -1,6 +1,6 @@
 //! The hub's updates as Cloud Admin › Settings › Updates shows and steers them: what the host's
 //! updater reported (`status.json`) and what the operator asked of it (`wish.json`), in the
-//! shared control folder ([the plan](../../../../.ai/areas/deploy/operator-controlled-updates.md),
+//! shared control folder ([the plan](../../../../.ai/deployment/plans/operator-controlled-updates.md),
 //! "The handshake"). Times are Unix seconds.
 
 use schemars::JsonSchema;

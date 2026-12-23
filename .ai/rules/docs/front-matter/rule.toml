@@ -1,18 +1,19 @@
 id = "docs.front-matter"
 category = "docs"
 statement = """
-Every plan, research note and work order says what it is in its front matter: `status`, `area`, \
-`kind` and `updated`, and `superseded-by` when one replaces it. A live document in \
-`.ai/areas/<area>/` is proposed or active; a document in `.ai/archive/<area>/` is done, superseded \
-or stale."""
+Every plan, research note, work order and archived document says what it is in its front \
+matter: `status`, `area` (its category), `kind` and `updated`, and `superseded-by` when one \
+replaces it. A document in a category's `plans/` or `research/` is proposed or active; one in \
+its `archive/` is done, superseded or stale; each sub-folder takes only its kinds."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 4, 5 and 8: plans had piled up in one folder, named four \
-ways, with nothing saying which were live, so every session started new documents instead of \
-finding the right one. Front matter is what the area cards are generated from and what tells an \
-agent, before it reads a page, whether it is the canonical document or history. Context that \
-looks current but is not degrades an agent's work (Chroma, "Context rot", 2025; Anthropic, \
-"Effective context engineering for AI agents", 2025); docs kept with an owner and a freshness \
-date stay true (Google SWE book, ch. 10)."""
+ADR 0009 (accepted 2026-12-21), points 4, 5 and 8, and ADR 0025 (amended 2026-12-23): plans had \
+piled up in one folder, named four ways, with nothing saying which were live, so every session \
+started new documents instead of finding the right one. Front matter is what the cards are \
+generated from and what tells an agent, before it reads a page, whether it is the canonical \
+document or history. Context that looks current but is not degrades an agent's work (Chroma, \
+"Context rot", 2025; Anthropic, "Effective context engineering for AI agents", 2025); docs kept \
+with an owner and a freshness date stay true (Google SWE book, ch. 10). The sub-folders, their \
+statuses and kinds are `.ai/taxonomy.toml`'s."""
 sources = [
   "https://adr.github.io/madr/",
   "https://research.trychroma.com/context-rot",
@@ -21,23 +22,14 @@ sources = [
 ]
 severity = "error"
 status = "enforced"
-version = 1
+version = 2
 
 [scope]
-include = [".ai/areas/**/*.md", ".ai/archive/**/*.md"]
-exclude = [".ai/areas/*/README.md"]
+include = [".ai/**/*.md"]
 
 [check]
 engine = "front_matter"
-kinds = ["plan", "research", "work-order", "history", "decision", "process"]
-
-[[check.roots]]
-folder = ".ai/areas"
-statuses = ["proposed", "active"]
-
-[[check.roots]]
-folder = ".ai/archive"
-statuses = ["done", "superseded", "stale"]
+taxonomy = ".ai/taxonomy.toml"
 
 [guidance]
 expected = """
@@ -45,9 +37,9 @@ expected = """
 {statuses}), `area: {area}`, `kind` (one of {kinds}) and `updated` (YYYY-MM-DD), and a \
 `superseded-by` that names a path from the repository root."""
 fix = """
-In `{file}`: {problem}. Copy the front matter of .ai/process/plan-template.md when in doubt."""
-example = ".ai/areas/ui/components.md"
+In `{file}`: {problem}. Copy the front matter of .ai/process/patterns/plan-template.md when in doubt."""
+example = ".ai/ui/plans/components.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\")"
-date = "2026-12-21"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); the taxonomy on the operator's instruction of 2026-12-23"
+date = "2026-12-23"

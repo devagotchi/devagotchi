@@ -1,0 +1,57 @@
+# UI
+
+The rules every screen follows are [ui.md](patterns/ui.md) (U1 to U23) and the UI decisions 0012 to 0019 below.
+
+<!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
+
+Holds: The app and the phone: ColdLight, the shells, the screens, the server-drawn pages still in Rust and the knowledge shown beside them.
+
+Governs: [`ui`](../../ui), [`engine/hub/src/web`](../../engine/hub/src/web), [`engine/hub/src/knowledge`](../../engine/hub/src/knowledge).
+
+## Decisions
+
+- [ADR 0012: The operator's original ColdLight is absorbed into Devagotchi's, layer by layer, not re-invented](decisions/0012-the-original-coldlight-is-absorbed-not-reinvented.md): accepted. The operator's original ColdLight is absorbed into Devagotchi's, layer by layer, in four batches, not re-invented.
+- [ADR 0013: One UI fabric: tokens, recipes, components, sections, templates and pages, each with one home](decisions/0013-one-ui-fabric-tokens-recipes-components-sections-templates-pages.md): accepted. One UI fabric: tokens, recipes, components, sections, templates and pages, each with one home, and pages only place.
+- [ADR 0014: Visual families and backdrops are chosen by scope, as token data](decisions/0014-visual-families-and-backdrops-are-chosen-by-scope-as-token-data.md): accepted. Visual families and backdrops are chosen per section as token data, with contrast checked in every scheme.
+- [ADR 0015: Depth, motion and effects are tokens, chosen by an effects tier, and held to a budget](decisions/0015-depth-motion-and-effects-are-tokens-held-to-a-budget.md): accepted. Depth, motion and effects are tokens, chosen by an effects tier and held to a budget per page.
+- [ADR 0016: Every control answers a hand, and delight is earned and rationed](decisions/0016-every-control-answers-a-hand-and-delight-is-rationed.md): accepted. Every control answers a hand, and delight (quests, milestones, celebrations) is earned and rationed.
+- [ADR 0017: The UI takes three typed signals only: actions, events and intents](decisions/0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md): accepted. The UI and the engine exchange three typed signals only: actions, events and intents.
+- [ADR 0018: Stories first: every state is a story, and the stories are the look and accessibility baseline](decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md): accepted. Every state is a story, and the stories run in CI as the look and accessibility baseline.
+- [ADR 0019: One phone shell: the portal to every service and AI, with the assistant as one surface](decisions/0019-one-phone-shell-the-portal-with-the-assistant-as-one-surface.md): accepted. One phone shell: the portal to every service and AI, with the assistant as one surface.
+
+Recorded in other categories, and governing this one too:
+
+- [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../process/decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted. One work order, one decision log and plans kept by where they belong, all in `.ai/`, answer context rot.
+- [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../deployment/decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted. Every part answers under its path on every name and on the IP; names are aliases.
+- [ADR 0020: The built-in account returns, beside the person's own master account](../identity/decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted. The built-in account returns beside the person's own master account, with a one-hour single-use claim link, invite codes and sign-ups closed at first.
+- [ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files](../engine/decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md): accepted. Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files.
+- [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../engine/decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted. Each domain owns its configuration and registers its live settings; `config/` only loads.
+- [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../engine/decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted. Data goes through sqlx and the one Postgres store, new queries in SeaQuery, SQL only in `store.rs`, with row-level security as the wall.
+- [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../engine/decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted. One name, one shape and one refusal per act, from the engine to the UI and the AI, over one live channel.
+- [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document in one taxonomy of categories, a router per boundary and a generated card for every folder.
+- [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../ops/decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): accepted. Roles say who may, flags whether something is on, and the plan what is included, all decided in the engine; product analytics are pseudonymous.
+- [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](../deployment/decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
+
+## Plans
+
+- [Components first: one shell, one component set, every screen built from them](plans/components.md): plan, active, updated 2026-12-21
+- [Knowledge beside the product: Terms, KnowledgeDrops and DidYouKnow](plans/knowledge.md): plan, active, updated 2026-12-04
+- [Launch: the Devagotchi look, claim in the UI, machines through the plugin, the chat overlay](plans/launch-ui.md): plan, active, updated 2026-12-19
+- [The phone: the tailored mobile experience](plans/mobile-experience.md): plan, active, updated 2026-12-22
+
+## Research
+
+- [Launch, second wave: the research behind L14, L15 and L17](research/2026-12-12-launch-ui.md): research, active, updated 2026-12-12
+- [The UI against the operator's requirements of 2026-12-22: what is built, what reaches a page, what the original had](research/2026-12-22-ui-audit.md): research, active, updated 2026-12-22
+
+## Patterns
+
+- [Pattern: a hub page and its form](patterns/hub-pages.md)
+- [Pattern: knowledge beside the product, grouped as the code is](patterns/knowledge.md)
+- [Pattern: the UI, Svelte on ColdLight](patterns/ui.md)
+
+## Archive
+
+- [archive/](archive/README.md): 7 files. Done, superseded and stale documents, kept as history; read one only when a live document points there.
+
+<!-- bebop:generated end -->

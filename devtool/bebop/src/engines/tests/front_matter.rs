@@ -1,24 +1,26 @@
-//! `front_matter`: a document in an area folder or the archive says what it is, with the
-//! statuses of the root it sits in, the area of its folder, a known kind, a date and a
-//! `superseded-by` that leads somewhere; each problem is named with its fix.
+//! `front_matter`: a document in a sub-folder with statuses (plans, research, the archive, as
+//! the taxonomy names them) says what it is: a status of its sub-folder, its category as its
+//! area, a kind its sub-folder holds, a date and a `superseded-by` that leads somewhere; cards,
+//! numbered records and pattern pages are left alone; each problem is named with its fix.
 
 use super::*;
-use crate::rules::DocRoot;
+use crate::taxonomy::tests::SMALL;
+
+/// The small taxonomy with an archive and a research folder beside its plans.
+fn taxonomy() -> String {
+    format!(
+        "{SMALL}\n[[kinds]]\nfolder = \"research\"\ntitle = \"research\"\nholds = \"Research\"\n\
+         statuses = [\"proposed\", \"active\"]\nkinds = [\"research\"]\ndated = true\n\n\
+         [[kinds]]\nfolder = \"patterns\"\ntitle = \"patterns\"\nholds = \"How\"\n\n\
+         [[kinds]]\nfolder = \"archive\"\ntitle = \"archive\"\nholds = \"History\"\n\
+         statuses = [\"done\", \"superseded\", \"stale\"]\nkinds = [\"plan\", \"research\", \"history\"]\n\
+         nested = true\n"
+    )
+}
 
 fn check() -> Check {
-    let own = |list: &[&str]| list.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     Check::FrontMatter {
-        roots: vec![
-            DocRoot {
-                folder: ".ai/areas".to_owned(),
-                statuses: own(&["proposed", "active"]),
-            },
-            DocRoot {
-                folder: ".ai/archive".to_owned(),
-                statuses: own(&["done", "superseded", "stale"]),
-            },
-        ],
-        kinds: own(&["plan", "research", "work-order", "history"]),
+        taxonomy: ".ai/taxonomy.toml".to_owned(),
     }
 }
 
@@ -26,14 +28,13 @@ fn doc(fields: &str) -> String {
     format!("---\n{fields}\n---\n\n# A plan\n")
 }
 
-/// The problem found in each file, with the docs' scope (a card is not a document).
+/// The problem found in each file.
 fn problems(files: &[(&str, &str)]) -> Vec<(String, String)> {
-    let (_dir, tree) = tree(files);
-    let scope = scope(
-        &[".ai/areas/**/*.md", ".ai/archive/**/*.md"],
-        &[".ai/areas/*/README.md"],
-    );
-    let Outcome::Found(found) = run(&check(), &tree, &scope).unwrap() else {
+    let taxonomy = taxonomy();
+    let mut all = vec![(".ai/taxonomy.toml", taxonomy.as_str())];
+    all.extend_from_slice(files);
+    let (_dir, tree) = tree(&all);
+    let Outcome::Found(found) = run(&check(), &tree, &scope(&[".ai/**/*.md"], &[])).unwrap() else {
         panic!("front_matter finds");
     };
     found
@@ -44,117 +45,74 @@ fn problems(files: &[(&str, &str)]) -> Vec<(String, String)> {
 
 #[test]
 fn documents_that_say_what_they_are_keep_the_rule() {
-    let live = doc("status: active\narea: ui\nkind: plan\nupdated: 2026-12-20");
+    let live = doc("status: active\narea: identity\nkind: plan\nupdated: 2026-12-20");
     let replaced = doc(
-        "status: superseded\narea: ui\nkind: plan\nupdated: 2026-12-11\nsuperseded-by: .ai/areas/ui/components.md",
+        "status: superseded\narea: identity\nkind: plan\nupdated: 2026-12-11\nsuperseded-by: .ai/identity/plans/sign-in.md",
     );
-    let deep = doc("status: done\narea: agenticff\nkind: history\nupdated: 2026-12-04");
+    let deep = doc("status: done\narea: identity\nkind: history\nupdated: 2026-12-04");
+    let research = doc("status: proposed\narea: engine\nkind: research\nupdated: 2026-12-19");
     let crlf = live.replace('\n', "\r\n");
     let found = problems(&[
-        (".ai/areas/ui/components.md", &live),
-        (".ai/areas/ui/mobile.md", &crlf),
-        (
-            ".ai/areas/ui/README.md",
-            "# The UI, a card without front matter\n",
-        ),
-        (".ai/archive/ui/browser.md", &replaced),
-        (".ai/archive/agenticff/absorption/a01.md", &deep),
+        (".ai/identity/plans/sign-in.md", &live),
+        (".ai/identity/plans/passkeys.md", &crlf),
+        (".ai/identity/plans/README.md", "# A card, no front matter\n"),
+        (".ai/identity/archive/browser.md", &replaced),
+        (".ai/identity/archive/older/wave.md", &deep),
+        (".ai/engine/research/2026-12-19-maps.md", &research),
+        (".ai/engine/patterns/layout.md", "# A pattern, no front matter\n"),
+        (".ai/engine/decisions/0001-one.md", "# A decision is another rule's\n"),
     ]);
     assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]
-fn each_problem_is_named_with_its_fix() {
+fn each_problem_is_named_with_where_the_document_belongs() {
     let found = problems(&[
-        (".ai/areas/ui/bare.md", "# No front matter\n"),
+        (".ai/identity/plans/bare.md", "# No front matter\n"),
         (
-            ".ai/areas/ui/done.md",
-            &doc("status: done\narea: ui\nkind: plan\nupdated: 2026-12-11"),
+            ".ai/identity/plans/home.md",
+            &doc("status: done\narea: identity\nkind: plan\nupdated: 2026-12-11"),
         ),
         (
-            ".ai/areas/ui/wrong.md",
-            &doc("status: live\narea: product\nkind: notes\nupdated: last week"),
-        ),
-        (
-            ".ai/areas/ui/short.md",
-            &doc("status: active\narea: ui\nupdated: 2026-12-11"),
-        ),
-        (
-            ".ai/archive/ui/replaced.md",
+            ".ai/identity/archive/browser.md",
             &doc(
-                "status: superseded\narea: ui\nkind: plan\nupdated: 2026-12-11\nsuperseded-by: .ai/areas/ui/gone.md",
+                "status: superseded\narea: engine\nkind: plan\nupdated: yesterday\nsuperseded-by: .ai/identity/plans/gone.md",
             ),
         ),
         (
-            ".ai/archive/ui/active.md",
-            &doc("status: active\narea: ui\nkind: plan\nupdated: 2026-12-11"),
+            ".ai/engine/research/2026-12-19-maps.md",
+            &doc("status: active\narea: engine\nkind: plan\nupdated: 2026-12-19"),
         ),
-        (
-            ".ai/areas/loose.md",
-            &doc("status: active\narea: ui\nkind: plan\nupdated: 2026-12-11"),
-        ),
+        (".ai/identity/plans/half.md", &doc("status: active")),
     ]);
     let problem = |file: &str| {
         found
             .iter()
             .find(|(f, _)| f == file)
-            .map(|(_, p)| p.as_str())
-            .unwrap_or_else(|| panic!("{file} is not found: {found:?}"))
+            .map(|(_, p)| p.clone())
+            .unwrap_or_default()
     };
-    assert_eq!(found.len(), 7, "{found:?}");
+    assert!(problem(".ai/identity/plans/bare.md").starts_with("it has no front matter"));
+    assert!(problem(".ai/identity/plans/bare.md").contains("`area: identity`"));
     assert!(
-        problem(".ai/areas/ui/bare.md").starts_with(
-            "it has no front matter: start it with a line `---`, then `status: <proposed | active>`, `area: ui`"
-        ),
+        problem(".ai/identity/plans/home.md")
+            .contains("belongs in `.ai/identity/archive/` (`git mv` it there)"),
         "{found:?}"
     );
+    let browser = problem(".ai/identity/archive/browser.md");
+    assert!(browser.contains("`area: engine` is not the category it sits in"), "{browser}");
+    assert!(browser.contains("`updated: yesterday` is not a date"), "{browser}");
     assert!(
-        problem(".ai/areas/ui/done.md").contains(
-            "`status: done` is not a status in `.ai/areas` (proposed, active): a document that \
-             is done belongs in `.ai/archive/ui/` (`git mv` it there)"
-        ),
-        "{found:?}"
-    );
-    let wrong = problem(".ai/areas/ui/wrong.md");
-    for part in [
-        "`status: live` is not a status in `.ai/areas`: set one of proposed, active",
-        "`area: product` is not the folder it sits in: write `area: ui`, or move it to `.ai/areas/product/`",
-        "`kind: notes` is not a kind: set the one of plan, research, work-order, history",
-        "`updated: last week` is not a date as YYYY-MM-DD",
-    ] {
-        assert!(wrong.contains(part), "{part} in {wrong}");
-    }
-    assert_eq!(
-        problem(".ai/areas/ui/short.md"),
-        "`kind` is missing: add `kind: <plan | research | work-order | history>`"
+        browser.contains("`superseded-by: .ai/identity/plans/gone.md` names nothing"),
+        "{browser}"
     );
     assert!(
-        problem(".ai/archive/ui/replaced.md")
-            .starts_with("`superseded-by: .ai/areas/ui/gone.md` names nothing in the tree"),
+        problem(".ai/engine/research/2026-12-19-maps.md")
+            .contains("`kind: plan` is not a kind `research/` holds"),
         "{found:?}"
     );
-    assert!(
-        problem(".ai/archive/ui/active.md")
-            .contains("a document that is active belongs in `.ai/areas/ui/`"),
-        "{found:?}"
-    );
-    assert!(
-        problem(".ai/areas/loose.md").starts_with("it sits directly in `.ai/areas`"),
-        "{found:?}"
-    );
-}
-
-#[test]
-fn a_finding_carries_its_area_and_the_lists_it_checks_against() {
-    let files = [(".ai/archive/deploy/old.md", "# Old\n")];
-    let (_dir, tree) = tree(&files);
-    let Outcome::Found(found) = run(&check(), &tree, &scope(&["**"], &[])).unwrap() else {
-        panic!("front_matter finds");
-    };
-    assert_eq!(found[0].var("area"), Some("deploy"));
-    assert_eq!(found[0].var("statuses"), Some("done, superseded, stale"));
-    assert_eq!(
-        found[0].var("kinds"),
-        Some("plan, research, work-order, history")
-    );
+    let half = problem(".ai/identity/plans/half.md");
+    assert!(half.contains("`area` is missing: add `area: identity`"), "{half}");
+    assert!(half.contains("`kind` is missing"), "{half}");
+    assert!(half.contains("`updated` is missing"), "{half}");
 }

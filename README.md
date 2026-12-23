@@ -14,9 +14,9 @@ works today, with the evidence for each.** Where another document disagrees, it 
 
 ## Prerelease roadmap and integration status
 
-The [current delivery roadmap](docs/implementation-and-release-plan.md#current-integration-status-2026-11-22)
+The [current delivery roadmap](.ai/product/archive/implementation-and-release-plan.md#current-integration-status-2026-11-22)
 tracks implemented code, missing work, publication and merge separately. The
-[oldest-first source plan](.ai/archive/agenticff/absorb-preserved-sources.md) names every remaining
+[oldest-first source plan](.ai/agenticff/archive/absorb-preserved-sources.md) names every remaining
 source branch and its acceptance requirements. The prerelease is not yet complete.
 
 ## Install: one line, for you or your AI
@@ -106,7 +106,7 @@ is not quarantined, so Gatekeeper does not stop it, but a copy downloaded with a
 
 ## Project status and source preview
 
-The canonical lifecycle is **alpha** ([DG-LIFECYCLE-1](.ai/process/lifecycle.md)).
+The canonical lifecycle is **alpha** ([DG-LIFECYCLE-1](.ai/process/patterns/lifecycle.md)).
 Contributors and AI clients start at [AGENTS.md](AGENTS.md).
 The [.ai contracts](.ai/README.md) define PR plans, configurable operator autonomy,
 private opt-in session capture and explicit production promotion.
@@ -122,7 +122,7 @@ private opt-in session capture and explicit production promotion.
 
 This directory is the desktop foundation and planning source preview, not a signed product installer. Website/reference-service verification belongs to the existing Site's separate publication receipt and does not extend the original Linux evidence. A public tool schema is documentation; it does not grant access to the documented operation.
 
-**Planning revision, October 17, 2026 UTC:** the [architecture and growth plan](docs/product-and-platform-plan.md) retains the existing owners, G0–G5 native/scale gates, and immediate P0 reference publication. The [task-graph and mesh contract](docs/task-graph-and-mesh-contract.md) defines proposed task/step/attempt/output/event records, local-to-mesh packets, and failure/authorization semantics. The [performance specification](docs/performance-and-experience-spec.md) defines proposed budgets and reproducible comparisons; none is an achieved benchmark. The [execution guide](docs/implementation-guide.md) separates public publication from core baseline work.
+**Planning revision, October 17, 2026 UTC:** the [architecture and growth plan](.ai/product/archive/product-and-platform-plan.md) retains the existing owners, G0–G5 native/scale gates, and immediate P0 reference publication. The [task-graph and mesh contract](.ai/agenticff/archive/task-graph-and-mesh-contract.md) defines proposed task/step/attempt/output/event records, local-to-mesh packets, and failure/authorization semantics. The [performance specification](.ai/engine/plans/performance-and-experience.md) defines proposed budgets and reproducible comparisons; none is an achieved benchmark. The [execution guide](.ai/product/archive/implementation-guide.md) separates public publication from core baseline work.
 
 ## Current desktop behavior
 
@@ -136,7 +136,7 @@ This directory is the desktop foundation and planning source preview, not a sign
 - The desktop inspector reads the same operations, displays exact command details and live retained output, and can request cancellation.
 - The native host validates broker responses against Rust types. Desktop types are generated from the same canonical Rust contracts.
 
-The desktop broker provides the file, search, edit and process tools in the table below, including interactive jobs on a pseudo-terminal (Linux) or a pseudo-console (Windows, ConPTY). It does not yet provide macOS process supervision, signed updates, task-graph execution, a trusted mesh, or runtime HTTP. Those follow the scoped sequence in the [master plan](docs/product-and-platform-plan.md). `write_pdf`, and reading PDF, Excel and DOCX inside the file tools, are not in this tree; the gap list is [.ai/areas/machine-engine/desktop-commander-gaps.md](.ai/areas/machine-engine/desktop-commander-gaps.md). The website/reference publication is a separate workstream and does not wait for a full native release.
+The desktop broker provides the file, search, edit and process tools in the table below, including interactive jobs on a pseudo-terminal (Linux) or a pseudo-console (Windows, ConPTY). It does not yet provide macOS process supervision, signed updates, task-graph execution, a trusted mesh, or runtime HTTP. Those follow the scoped sequence in the [master plan](.ai/product/archive/product-and-platform-plan.md). `write_pdf`, and reading PDF, Excel and DOCX inside the file tools, are not in this tree; the gap list is [.ai/machines/research/2026-12-05-desktop-commander-gaps.md](.ai/machines/research/2026-12-05-desktop-commander-gaps.md). The website/reference publication is a separate workstream and does not wait for a full native release.
 
 ## Components
 

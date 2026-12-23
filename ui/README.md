@@ -2,7 +2,7 @@
 
 Devagotchi's screens, built in Svelte on **ColdLight**, its own design system. Every colour,
 size and font comes from one set of design tokens, so a screen looks right because it cannot
-look any other way. The rules are [ui.md](../.ai/patterns/ui.md); this page is how to work in it.
+look any other way. The rules are [ui.md](../.ai/ui/patterns/ui.md); this page is how to work in it.
 
 ## Start
 
@@ -19,7 +19,7 @@ draws every story in Chromium at a phone's width (390 px) and a computer's (1280
 in Inter from the repository, en-US and UTC, so it lays out the same on every computer
 (`src/coldlight/testing/story-matrix.ts`): each renders, plays, passes axe, and neither scrolls
 sideways nor draws two things over each other
-([ADR 0018](../.ai/decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md)).
+([ADR 0018](../.ai/ui/decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md)).
 
 ## Build a screen
 
