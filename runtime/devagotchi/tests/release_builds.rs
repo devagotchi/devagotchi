@@ -32,6 +32,7 @@ const BUILDING: &str =
 const PUBLISHING: &str = "publishing: ${{ startsWith(github.ref, 'refs/tags/') }}";
 const ATTEST_IF: &str = "if: ${{ needs.plan.outputs.building == 'true' }}";
 const HOST_IF: &str = "needs.plan.outputs.publishing == 'true'";
+const IMAGE_IF: &str = "if: ${{ always() && needs.plan.result == 'success' && needs.build-local-artifacts.result == 'success' && (needs.plan.outputs.publishing != 'true' || needs.build-local-artifacts-apple.result == 'success') }}";
 
 /// The lines of the job `name` (two-space indented key) up to the next job.
 fn job<'a>(workflow: &'a str, name: &str) -> Option<&'a str> {
@@ -102,13 +103,21 @@ fn main_builds(workflow: &str) -> Result<(), String> {
     if !host.contains(HOST_IF) {
         return Err("host is not limited to a tag (publishing)".into());
     }
-    // The hub image and the install gate follow the local build: no condition of their own
-    // may skip them on main.
-    for name in [
-        "build-global-artifacts",
-        "custom-hub-image",
-        "custom-install-check",
-    ] {
+    // On main the hub image follows the Linux and Windows half whatever the macOS half did
+    // (POA&M 04: a macOS runner that never comes must not hold a server back); a tag's image
+    // still needs every build. This exact condition, and no other, may be its own.
+    let conditions: Vec<&str> = image
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .collect();
+    if conditions != [format!("    {IMAGE_IF}").as_str()] {
+        return Err(format!(
+            "custom-hub-image's condition is not `{IMAGE_IF}` (main builds the image when the Linux and Windows half succeeds; a tag needs macOS too)"
+        ));
+    }
+    // The global artifacts and the install gate follow the local build: no condition of their
+    // own may skip them on main.
+    for name in ["build-global-artifacts", "custom-install-check"] {
         let body = job(&workflow, name).ok_or_else(|| format!("no {name} job"))?;
         if body.lines().any(|line| line.starts_with("    if:")) {
             return Err(format!(
@@ -151,8 +160,8 @@ fn the_check_fails_where_main_would_not_build() {
         good.replace(STEPS_SHARED, "steps: []"),
         // #402: the image stopped waiting for the macOS builds it carries.
         good.replace(
-            "      - build-local-artifacts\n      - build-local-artifacts-apple\n    uses: ./.github/workflows/image.yml",
-            "      - build-local-artifacts\n    uses: ./.github/workflows/image.yml",
+            "      - build-local-artifacts\n      - build-local-artifacts-apple\n    if:",
+            "      - build-local-artifacts\n    if:",
         ),
         // e94174a: main built but was never attested.
         good.replace(
@@ -169,6 +178,18 @@ fn the_check_fails_where_main_would_not_build() {
             "  custom-hub-image:\n",
             "  custom-hub-image:\n    if: ${{ startsWith(github.ref, 'refs/tags/') }}\n",
         ),
+        // POA&M 04: the image waits for macOS on main again.
+        good.replace(
+            "(needs.plan.outputs.publishing != 'true' || needs.build-local-artifacts-apple.result == 'success')",
+            "needs.build-local-artifacts-apple.result == 'success'",
+        ),
+        // A tag's image no longer needs every build.
+        good.replace(
+            " && (needs.plan.outputs.publishing != 'true' || needs.build-local-artifacts-apple.result == 'success')",
+            "",
+        ),
+        // The image goes ahead even when the Linux and Windows half failed.
+        good.replace(" && needs.build-local-artifacts.result == 'success'", ""),
     ];
     for (n, workflow) in broken.iter().enumerate() {
         assert_ne!(

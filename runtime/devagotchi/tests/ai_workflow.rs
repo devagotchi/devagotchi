@@ -345,9 +345,16 @@ fn committed_contract_and_all_hook_stubs_match_the_binary_adapter() {
                     vec![group.clone()]
                 };
                 for handler in handlers {
+                    assert_eq!(handler["type"], "command");
+                    // Claude Code's start hooks also put the work order in front of the session
+                    // and each subagent (`.claude/hooks/session_brief.py`); it is checked by
+                    // running it, every other handler is the capture adapter's.
+                    if harness == "claude-code" && handler["command"] == brief_command(native) {
+                        assert_brief(repo, native);
+                        continue;
+                    }
                     let expected = format!("devagotchi ai hook {harness} {native}");
                     assert_eq!(handler["command"], expected);
-                    assert_eq!(handler["type"], "command");
                     let key = if harness == "copilot" {
                         "sessionId"
                     } else {
@@ -368,6 +375,49 @@ fn committed_contract_and_all_hook_stubs_match_the_binary_adapter() {
             }
         }
     }
+}
+
+/// The session brief's hook command for a Claude Code event, as `.claude/settings.json` holds it.
+fn brief_command(native: &str) -> String {
+    format!("python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_brief.py\" {native}")
+}
+
+/// The brief runs for a start event and answers as Claude Code takes added context: its event's
+/// name, a work order that is not empty, under the hook's 10,000-character limit.
+fn assert_brief(repo: &Path, native: &str) {
+    assert!(
+        matches!(native, "SessionStart" | "SubagentStart"),
+        "the session brief runs only at a session's or a subagent's start, not on {native}"
+    );
+    let python = if cfg!(windows) { "python" } else { "python3" };
+    let mut child = std::process::Command::new(python)
+        .arg("-I")
+        .arg(repo.join(".claude/hooks/session_brief.py"))
+        .arg(native)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("python runs the session brief");
+    use std::io::Write;
+    child.stdin.take().unwrap().write_all(b"{}").unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(
+        out.status.success(),
+        "the session brief failed for {native}"
+    );
+    let answer: Value = serde_json::from_slice(&out.stdout).expect("the brief prints JSON");
+    assert_eq!(answer["hookSpecificOutput"]["hookEventName"], native);
+    let context = answer["hookSpecificOutput"]["additionalContext"]
+        .as_str()
+        .expect("the brief adds context");
+    assert!(
+        context.contains("WORK ORDER"),
+        "the brief does not carry the work order"
+    );
+    assert!(
+        context.chars().count() <= 10_000,
+        "the brief is over Claude Code's 10,000-character limit"
+    );
 }
 
 #[test]
