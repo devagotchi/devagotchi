@@ -123,8 +123,8 @@ async fn runners(config: &HubConfig, accounts: Option<&Accounts>) -> Vec<String>
                         .can(false, account, Permission::ServiceManage)
                 },
             )),
-            Err(error) => eprintln!(
-                "devagotchi hub: updates: who runs the hub, for an alert: {}",
+            Err(error) => tracing::error!(target: "hub",
+                "updates: who runs the hub, for an alert: {}",
                 error.message
             ),
         }
@@ -143,7 +143,7 @@ pub(crate) async fn check(hub: &Hub, accounts: Option<&Accounts>, state_dir: &Pa
             Err(why) => {
                 let mut said = updates.problem.lock().expect("updates lock");
                 if said.as_deref() != Some(why.as_str()) {
-                    eprintln!("devagotchi hub: updates: the updater's report does not read: {why}");
+                    tracing::error!(target: "hub", "updates: the updater's report does not read: {why}");
                     *said = Some(why);
                 }
                 None
@@ -174,8 +174,8 @@ pub(crate) async fn check(hub: &Hub, accounts: Option<&Accounts>, state_dir: &Pa
     if let Some(alerted) = remember
         && let Err(why) = store::write_alerted(state_dir, &alerted)
     {
-        eprintln!(
-            "devagotchi hub: updates: could not remember an alert, so a restart repeats it: {why}"
+        tracing::error!(target: "hub",
+            "updates: could not remember an alert, so a restart repeats it: {why}"
         );
     }
     if fresh.is_empty() {

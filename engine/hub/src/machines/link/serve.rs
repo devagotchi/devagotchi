@@ -391,8 +391,8 @@ impl Links {
             0 => String::new(),
             n => format!("{n} more refusals not itemized"),
         };
-        eprintln!(
-            "devagotchi hub: link refused from {peer} claiming {claimed:?}: {}",
+        tracing::warn!(target: "hub",
+            "link refused from {peer} claiming {claimed:?}: {}",
             error
         );
         self.event(

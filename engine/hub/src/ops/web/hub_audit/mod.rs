@@ -113,7 +113,7 @@ async fn page(
             Tab::Me,
         ),
         Err(error) => {
-            eprintln!("hub audit history: {error}");
+            tracing::error!(target: "hub", "hub audit history: {error}");
             unavailable()
         }
     }
@@ -149,7 +149,7 @@ async fn changes(
             }
             Ok(_) => {}
             Err(error) => {
-                eprintln!("hub audit wait: {error}");
+                tracing::error!(target: "hub", "hub audit wait: {error}");
                 return unavailable();
             }
         }

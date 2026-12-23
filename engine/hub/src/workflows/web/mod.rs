@@ -140,7 +140,7 @@ async fn found(
         Ok(Some(row)) => row,
         Ok(None) => return Err(dead()),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return Err(unavailable());
         }
     };
@@ -151,7 +151,7 @@ async fn found(
         Ok(Some(subject)) => Ok((row, subject, standing)),
         Ok(None) => Err(dead()),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             Err(unavailable())
         }
     }
@@ -218,7 +218,7 @@ pub async fn page(
     {
         Ok(status) => status,
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return unavailable();
         }
     };
@@ -849,7 +849,7 @@ pub async fn command(
         )
         .await
     {
-        eprintln!("devagotchi-hub: account store: {}", error.message);
+        tracing::error!(target: "hub", "account store: {}", error.message);
         return unavailable();
     }
     workflows.changed();
@@ -901,7 +901,7 @@ pub async fn phone(
             )
             .await
     {
-        eprintln!("devagotchi-hub: account store: {}", error.message);
+        tracing::error!(target: "hub", "account store: {}", error.message);
         return unavailable();
     }
     let mut response = (StatusCode::NO_CONTENT, ()).into_response();
@@ -970,7 +970,7 @@ pub async fn client(
                 see_other(&path, &[])
             }
             _ => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 unavailable()
             }
         },
@@ -1036,7 +1036,7 @@ pub async fn keep(
                 "not_this_browser" | "too_soon" | "secured" | "unknown_workflow"
                 | "account_disabled" => see_other(&path, &[]),
                 _ => {
-                    eprintln!("devagotchi-hub: account store: {}", error.message);
+                    tracing::error!(target: "hub", "account store: {}", error.message);
                     unavailable()
                 }
             };

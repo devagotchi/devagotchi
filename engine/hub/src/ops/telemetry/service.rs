@@ -42,7 +42,7 @@ pub fn start(config: Arc<HubConfig>, audit: Arc<Audit>) {
     let http = match client() {
         Ok(http) => http,
         Err(why) => {
-            eprintln!("devagotchi hub: telemetry: no HTTP client, nothing will be sent: {why}");
+            tracing::error!(target: "hub", "telemetry: no HTTP client, nothing will be sent: {why}");
             return;
         }
     };
@@ -53,7 +53,7 @@ pub fn start(config: Arc<HubConfig>, audit: Arc<Audit>) {
         loop {
             ticks.tick().await;
             if let Err(error) = pass(&config, &audit, &http, crate::machines::now_secs()).await {
-                eprintln!("devagotchi hub: telemetry: {}", error.message);
+                tracing::error!(target: "hub", "telemetry: {}", error.message);
             }
         }
     });
@@ -102,7 +102,7 @@ pub async fn pass_with(
         let report = make(config, store, &yesterday, started, now).await?;
         let body = serde_json::to_string(&report)
             .map_err(|error| BridgeError::new("telemetry", error.to_string()))?;
-        if store::keep(store, &yesterday, &report.id, &body, now).await? {
+        if store::keep(store, &yesterday, &report.envelope.id, &body, now).await? {
             passed.made = Some(yesterday);
         }
     }
@@ -117,8 +117,8 @@ pub async fn pass_with(
             if sent {
                 passed.sent.push(waiting.day);
             } else {
-                eprintln!(
-                    "devagotchi hub: telemetry: the report of {} was not taken: {answer}",
+                tracing::warn!(target: "hub",
+                    "telemetry: the report of {} was not taken: {answer}",
                     waiting.day
                 );
                 passed.failed.push(waiting.day);
@@ -134,7 +134,7 @@ pub async fn pass_with(
     Ok(passed)
 }
 
-/// `day`'s report from what is counted, with a new random id.
+/// `day`'s report from what is counted, with a new random id, in this hub's envelope.
 pub async fn make(
     config: &HubConfig,
     store: &Store,
@@ -147,11 +147,63 @@ pub async fn make(
         machines: crate::machines::devices::Devices::new(store.clone())
             .platforms()
             .await?,
+        boards: store::boards(store).await?,
     };
     let tools: BTreeSet<String> = model::declared_tools();
-    let hub = model::this_hub(config.hosting().is_hosted(), started, now);
-    let id = hex::encode(crate::machines::random::<16>());
-    Ok(model::make(id, day, hub, &made, &tools))
+    let mut origin = origin();
+    if origin.hub.is_none() {
+        origin.hub = Some(store::install_id(store, now).await?);
+    }
+    origin.edition = Some(edition(config));
+    let making = model::Making {
+        id: hex::encode(crate::machines::random::<16>()),
+        day,
+        now,
+        origin: &origin,
+        host: model::this_host(started, now),
+    };
+    Ok(model::make(making, &made, &tools))
+}
+
+// Where every record this hub emits comes from (`devagotchi_contracts::Origin`): its install
+// id, read once at start ([`know_origin`]), its edition, its build and the build's channel.
+
+static ORIGIN: std::sync::OnceLock<devagotchi_contracts::Origin> = std::sync::OnceLock::new();
+
+/// The edition `config` runs as.
+pub fn edition(config: &HubConfig) -> devagotchi_contracts::Edition {
+    if config.hosting().is_hosted() {
+        devagotchi_contracts::Edition::Hosted
+    } else {
+        devagotchi_contracts::Edition::SelfHosted
+    }
+}
+
+/// Read this install's id (made the first time) and keep it with the edition, for every record
+/// the hub emits from now on. Once per process; the first answer stands.
+pub async fn know_origin(config: &HubConfig, store: &Store, now: u64) -> BridgeResult<()> {
+    let hub = store::install_id(store, now).await?;
+    let _ = ORIGIN.set(devagotchi_contracts::Origin {
+        hub: Some(hub),
+        edition: Some(edition(config)),
+        build: crate::ops::diagnostics::BUILD.into(),
+        channel: crate::ops::diagnostics::channel().into(),
+    });
+    Ok(())
+}
+
+/// Where this hub's records come from: its install id and edition once [`know_origin`] has
+/// read them (absent before, as in a test that never starts a hub), its build and channel.
+pub fn origin() -> devagotchi_contracts::Origin {
+    ORIGIN
+        .get()
+        .cloned()
+        .unwrap_or_else(|| devagotchi_contracts::Origin {
+            hub: None,
+            edition: None,
+            build: crate::ops::diagnostics::BUILD.into(),
+            channel: crate::ops::diagnostics::channel().into(),
+        })
 }
 
 /// Post `body` to `endpoint`: whether it was taken (a 2xx answer), and what was answered.

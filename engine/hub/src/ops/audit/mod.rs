@@ -169,6 +169,8 @@ impl Audit {
         .map_err(|error| BridgeError::new("audit_write", error.message))?;
         self.changed.send_modify(|head| *head = (*head).max(seq));
         details::saw(seq);
+        // A refusal or failure, counted by its code where it was refused (`ops::observe`).
+        crate::ops::observe::service::refused(entry.tool, entry.outcome);
         Ok(seq)
     }
 }

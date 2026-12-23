@@ -64,6 +64,8 @@ pub(super) const TABLE: &[Row] = &[
     row("ops_tool_lists_get", Account),
     row("ops_call_get", Account),
     row("ops_insights_get", Staff(InsightsRead)),
+    // What the self-managed installs report, added up: the service's own figures (POA&M 62).
+    row("ops_installs_get", Staff(ServiceRead)),
     row("ops_dev_stats_get", Account),
     row("ops_dev_stats_set", Account),
     row("ops_diagnostics_export", Account),

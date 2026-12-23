@@ -89,7 +89,7 @@ fn call_refused(error: &BridgeError) -> Response {
             "Try again in a moment; the service did not answer the hub.".to_string(),
         ),
         _ => {
-            eprintln!("devagotchi-hub: connections: {}", error.message);
+            tracing::error!(target: "hub", "connections: {}", error.message);
             return unavailable();
         }
     };
@@ -130,7 +130,7 @@ pub async fn connections_call(
             );
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: connections: an API key: {}", error.message);
+            tracing::error!(target: "hub", "connections: an API key: {}", error.message);
             return unavailable();
         }
     };

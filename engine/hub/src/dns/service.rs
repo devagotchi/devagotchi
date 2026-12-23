@@ -389,7 +389,7 @@ impl Ledger for Chain<'_> {
                 .record(&self.home, self.by, event, detail)
                 .await
                 .map_err(|error| {
-                    eprintln!("devagotchi hub: dns: the audit chain refused {event}: {error}");
+                    tracing::error!(target: "hub", "dns: the audit chain refused {event}: {error}");
                     ZoneError::Failed(error.to_string())
                 })
         })

@@ -46,4 +46,4 @@ pub(crate) mod service;
 pub(crate) mod web;
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

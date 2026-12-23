@@ -96,7 +96,7 @@ impl Hub {
                 match board.inbox_deliver(&actor, &who, &id, true) {
                     Ok(delivery) if !delivery.is_quiet() => heard.push((project, delivery)),
                     Ok(_) => {}
-                    Err(error) => eprintln!("devagotchi hub: inbox on {project}: {error}"),
+                    Err(error) => tracing::error!(target: "hub", "inbox on {project}: {error}"),
                 }
             }
             crate::agenticff::inbox::banner(&heard)

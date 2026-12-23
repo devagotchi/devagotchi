@@ -101,7 +101,7 @@ pub async fn page(
     let opened = match open_board(&state, &subject, &project) {
         Ok(board) => board,
         Err(error) => {
-            eprintln!("devagotchi hub: open board: {error}");
+            tracing::error!(target: "hub", "open board: {error}");
             return crate::web::routes::unavailable();
         }
     };
@@ -171,7 +171,7 @@ pub async fn page(
     let (head, all, shown, state_counts, configuration) = match read {
         Ok(Ok(value)) => value,
         other => {
-            eprintln!("devagotchi hub: read board page: {other:?}");
+            tracing::error!(target: "hub", "read board page: {other:?}");
             return crate::web::routes::unavailable();
         }
     };

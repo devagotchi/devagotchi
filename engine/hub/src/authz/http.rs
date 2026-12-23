@@ -184,7 +184,7 @@ pub(super) fn refused(error: &BridgeError, next: &str) -> Response {
         "role_exists" | "role_held" => StatusCode::CONFLICT,
         "beyond_your_permissions" => StatusCode::FORBIDDEN,
         _ => {
-            eprintln!("devagotchi hub: authz: {}", error.message);
+            tracing::error!(target: "hub", code = %error.code, "authz: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

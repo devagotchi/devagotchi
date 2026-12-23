@@ -166,7 +166,7 @@ pub async fn save(
     let current = match accounts.clickhouse_setting().await {
         Ok(current) => current,
         Err(error) => {
-            eprintln!("devagotchi hub: analytics settings: {error}");
+            tracing::error!(target: "hub", "analytics settings: {error}");
             return unavailable();
         }
     };
@@ -208,7 +208,7 @@ pub async fn save(
         state.hub.boards.set_warehouse(None);
     }
     if let Err(error) = accounts.save_clickhouse(&person.id, &setting).await {
-        eprintln!("devagotchi hub: saving the ClickHouse setting: {error}");
+        tracing::error!(target: "hub", "saving the ClickHouse setting: {error}");
         return unavailable();
     }
     see_other("/admin?saved=ClickHouse#analytics", &[])

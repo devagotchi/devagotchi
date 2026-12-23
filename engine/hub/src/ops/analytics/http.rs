@@ -151,7 +151,7 @@ pub async fn ops_insights_get(
             match report::report(hub.accounts().store(), days, crate::machines::now_secs()).await {
                 Ok(report) => shown(&report, days, analytics.retention_days()),
                 Err(error) => {
-                    eprintln!("devagotchi hub: insights: {}", error.message);
+                    tracing::error!(target: "hub", "insights: {}", error.message);
                     return crate::web::routes::unavailable();
                 }
             }

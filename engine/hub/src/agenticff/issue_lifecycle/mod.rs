@@ -104,7 +104,7 @@ fn error_response(error: BridgeError) -> Response {
         _ => StatusCode::SERVICE_UNAVAILABLE,
     };
     if status == StatusCode::SERVICE_UNAVAILABLE {
-        eprintln!("devagotchi hub: issue integration: {error}");
+        tracing::error!(target: "hub", "issue integration: {error}");
         return (status,Json(serde_json::json!({"error":"issue_store_unavailable","message":"issue storage is unavailable; retry the same delivery/request ID"}))).into_response();
     }
     (status, Json(error)).into_response()

@@ -105,7 +105,7 @@ pub async fn page(
         Ok(Some(board)) => board,
         Ok(None) => return unknown(),
         Err(error) => {
-            eprintln!("devagotchi hub: open ticket board: {error}");
+            tracing::error!(target: "hub", "open ticket board: {error}");
             return crate::web::routes::unavailable();
         }
     };
@@ -120,7 +120,7 @@ pub async fn page(
             {
                 Ok(page) => page,
                 Err(error) => {
-                    eprintln!("devagotchi hub: ticket recipients: {error}");
+                    tracing::error!(target: "hub", "ticket recipients: {error}");
                     return crate::web::routes::unavailable();
                 }
             };
@@ -169,7 +169,7 @@ pub async fn page(
         Ok(Ok(value)) => value,
         Ok(Err(error)) if error.code == "not_found" => return unknown(),
         other => {
-            eprintln!("devagotchi hub: read ticket: {other:?}");
+            tracing::error!(target: "hub", "read ticket: {other:?}");
             return crate::web::routes::unavailable();
         }
     };

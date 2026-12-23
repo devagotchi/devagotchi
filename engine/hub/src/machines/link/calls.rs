@@ -145,6 +145,11 @@ impl Links {
         self.sessions.lock().expect("links").contains_key(device)
     }
 
+    /// How many machines' links are connected now.
+    pub fn linked(&self) -> usize {
+        self.sessions.lock().expect("links").len()
+    }
+
     /// A broker answer through `device`'s link: a start (`started` is what it ran) adds a
     /// job; any later answer about a kept operation moves its state and exit code.
     pub(crate) fn jobs_saw(&self, device: &str, started: Option<String>, answer: &ResponseBody) {
@@ -267,7 +272,7 @@ impl Links {
             };
             let events = crate::events::service::Events::new(devices.store.clone());
             if let Err(error) = events.append_for(&owner, &happened).await {
-                eprintln!("devagotchi hub: events: {}", error.message);
+                tracing::error!(target: "hub", "events: {}", error.message);
             }
         });
     }

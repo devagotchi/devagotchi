@@ -97,7 +97,7 @@ pub async fn show(State(state): State<AppState>, Path(token): Path<String>) -> R
         Ok(Some(row)) => row,
         Ok(None) => return gone(),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return unavailable();
         }
     };
@@ -105,7 +105,7 @@ pub async fn show(State(state): State<AppState>, Path(token): Path<String>) -> R
     let row = match engine.settle(row, now).await {
         Ok(row) => row,
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return unavailable();
         }
     };
@@ -139,7 +139,7 @@ pub async fn go(
         Ok(Some(row)) => row,
         Ok(None) => return gone(),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return unavailable();
         }
     };
@@ -175,7 +175,7 @@ pub async fn go(
         ),
         Err(error) if matches!(error.code.as_str(), "expired" | "account_disabled") => gone(),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             unavailable()
         }
     }

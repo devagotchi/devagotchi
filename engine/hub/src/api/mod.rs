@@ -58,6 +58,8 @@ pub mod models {
     pub use crate::machines::model as machines;
     pub use crate::notify::model as notify;
     pub use crate::ops::model as ops;
+    /// Installs' types, which ops' typed API serves (`ops::telemetry::installs`).
+    pub use crate::ops::telemetry::installs::model as installs;
     pub use crate::providers::model as providers;
     pub use crate::settings::model as settings;
     pub use crate::tenancy::operator::model as tenancy;

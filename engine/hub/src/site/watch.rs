@@ -144,22 +144,22 @@ pub fn watch(cell: Arc<SiteCell>, dir: PathBuf, every: Duration) {
                 seen = now;
                 match Site::load(&dir) {
                     Ok(site) => {
-                        eprintln!(
-                            "devagotchi hub: site {} ({}) read again from {}",
+                        tracing::info!(target: "hub",
+                            "site {} ({}) read again from {}",
                             site.name(),
                             site.info.mcp.name,
                             dir.display()
                         );
                         cell.set(Arc::new(site));
                     }
-                    Err(why) => eprintln!(
-                        "devagotchi hub: site.dir {}: {why}; still serving the site it had",
+                    Err(why) => tracing::warn!(target: "hub",
+                        "site.dir {}: {why}; still serving the site it had",
                         dir.display()
                     ),
                 }
             }
         });
     if let Err(error) = spawned {
-        eprintln!("devagotchi hub: cannot follow the site directory: {error}");
+        tracing::warn!(target: "hub", announce = true, "devagotchi hub: cannot follow the site directory: {error}");
     }
 }

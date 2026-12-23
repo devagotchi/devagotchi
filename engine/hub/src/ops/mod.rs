@@ -49,6 +49,7 @@ pub mod diagnostics;
 pub(crate) mod health;
 pub mod http;
 pub mod model;
+pub mod observe;
 pub mod service;
 pub mod telemetry;
 pub mod warehouse;

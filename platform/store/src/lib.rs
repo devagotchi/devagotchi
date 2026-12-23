@@ -22,6 +22,7 @@
 //! the operator's lists of tenants by access (migration 0008) go through
 //! [`Store::tenants_in`], which answers their ids and nothing else.
 
+pub mod metrics;
 mod opening;
 pub mod receipts;
 
@@ -280,15 +281,27 @@ impl Store {
 
     /// A connection for reads outside a transaction.
     pub async fn read(&self) -> BridgeResult<sqlx::pool::PoolConnection<Any>> {
-        self.pool.acquire().await.map_err(store_error)
+        self.acquire().await
+    }
+
+    /// A connection from the pool, the wait for it measured (`metrics`).
+    async fn acquire(&self) -> BridgeResult<sqlx::pool::PoolConnection<Any>> {
+        let asked = std::time::Instant::now();
+        let connection = self.pool.acquire().await.map_err(store_error)?;
+        metrics::waited(asked.elapsed());
+        Ok(connection)
     }
 
     /// A write transaction for [`transaction!`], SERIALIZABLE.
     pub async fn begin(&self) -> BridgeResult<Transaction<'static, Any>> {
-        (self.pool)
-            .begin_with("BEGIN ISOLATION LEVEL SERIALIZABLE")
-            .await
-            .map_err(store_error)
+        use sqlx::SqlSafeStr;
+        let connection = self.acquire().await?;
+        Transaction::begin(
+            connection,
+            Some("BEGIN ISOLATION LEVEL SERIALIZABLE".into_sql_str()),
+        )
+        .await
+        .map_err(store_error)
     }
 
     /// End a [`transaction!`]: commit what the work did, or roll back what it refused.
@@ -316,6 +329,7 @@ impl Store {
             Err(Failed::Refused(error)) => Some(Err(error)),
             Err(Failed::Store(error)) if collided(&error) && *tries < RETRIES => {
                 *tries += 1;
+                metrics::collided("retried");
                 // Run again at once, two transactions that collided collide again, until
                 // the retries are gone: a short wait, longer each time, different for each.
                 let jitter = u64::from(random::<1>()[0]) / 4;
@@ -323,7 +337,12 @@ impl Store {
                 tokio::time::sleep(std::time::Duration::from_millis(wait)).await;
                 None
             }
-            Err(Failed::Store(error)) => Some(Err(store_error(error))),
+            Err(Failed::Store(error)) => {
+                if collided(&error) {
+                    metrics::collided("gave_up");
+                }
+                Some(Err(store_error(error)))
+            }
         }
     }
 

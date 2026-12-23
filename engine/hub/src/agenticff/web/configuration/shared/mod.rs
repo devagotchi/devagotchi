@@ -44,7 +44,7 @@ async fn snapshot(
     {
         Ok(Ok(value)) => Ok(value),
         error => {
-            eprintln!("devagotchi hub: shared workflow catalog: {error:?}");
+            tracing::error!(target: "hub", "shared workflow catalog: {error:?}");
             Err(unavailable())
         }
     }
@@ -167,7 +167,7 @@ async fn save(
     let items = match tokio::task::spawn_blocking(move || reader.shared_workflows()).await {
         Ok(Ok(v)) => v,
         error => {
-            eprintln!("devagotchi hub: shared workflow read: {error:?}");
+            tracing::error!(target: "hub", "shared workflow read: {error:?}");
             return render::editor(
                 &project,
                 &id,

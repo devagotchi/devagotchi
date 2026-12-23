@@ -82,7 +82,9 @@ pub(crate) async fn hub_audited(
         web: None,
         passkeys: None,
     };
-    let app = crate::serve::http::router(state);
+    // With each connection's address, as `serve` runs it.
+    let app = crate::serve::http::router(state)
+        .into_make_service_with_connect_info::<std::net::SocketAddr>();
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
     Some((url, audit))
 }

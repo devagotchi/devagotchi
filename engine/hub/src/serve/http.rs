@@ -1,6 +1,6 @@
 //! The whole hub as one router ([`router`]): every domain's routes, `/mcp` behind the bearer
-//! check, the web pages, and the layers every request passes (the host it came to, and where it
-//! came from).
+//! check, the web pages, and the layers every request passes (its id, span and time, the host it
+//! came to, and where it came from).
 
 use super::*;
 
@@ -117,11 +117,17 @@ pub(crate) fn router(state: AppState) -> Router {
     let layer = middleware::from_fn_with_state(state.clone(), tenancy::hosts::http::route);
     // Where each request came from, for a session it opens (sign-in-and-sessions S1).
     let origin = middleware::from_fn_with_state(state.clone(), identity::security::http::origin);
+    // Outermost of all: each request's id, span and time (`ops::observe`), the route template
+    // it matched read from inside the router.
+    let requests =
+        middleware::from_fn_with_state(state.clone(), crate::ops::observe::http::requests);
     let hub = crate::extensions::HubHandle::new(state.clone());
     routes
         .mount_with(router.with_state(state), hub)
+        .route_layer(middleware::from_fn(crate::ops::observe::http::route))
         .layer(custom)
         .layer(paths)
         .layer(layer)
         .layer(origin)
+        .layer(requests)
 }

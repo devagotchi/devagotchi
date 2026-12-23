@@ -78,8 +78,8 @@ pub(super) async fn run(
                     }
                 }
                 if let Err(error) = write(&store, &batch, live.get().retention_days).await {
-                    eprintln!(
-                        "devagotchi hub: analytics: {} records not written: {}",
+                    tracing::error!(target: "hub",
+                        "analytics: {} records not written: {}",
                         batch.len(),
                         error.message
                     );
@@ -88,14 +88,14 @@ pub(super) async fn run(
             }
             _ = maintain_tick.tick() => {
                 if let Err(error) = maintain(&store, live.get().retention_days, now_secs()).await {
-                    eprintln!("devagotchi hub: analytics: daily totals: {}", error.message);
+                    tracing::error!(target: "hub", "analytics: daily totals: {}", error.message);
                 }
             }
         }
         let now_dropped = dropped.load(Ordering::Relaxed);
         if now_dropped > said_dropped {
-            eprintln!(
-                "devagotchi hub: analytics: {} records dropped since start (the queue was full)",
+            tracing::warn!(target: "hub",
+                "analytics: {} records dropped since start (the queue was full)",
                 now_dropped
             );
             said_dropped = now_dropped;

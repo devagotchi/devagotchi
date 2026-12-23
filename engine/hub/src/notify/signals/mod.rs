@@ -64,17 +64,13 @@ impl Source {
 /// One thing that happened on the hub (contract `devagotchi.signal/v1`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Signal {
-    /// Always `devagotchi.signal/v1` for this shape.
-    pub schema: String,
-    /// Stable and unique: `board:<tenant>:<board>:<seq>:<hash>`, `tenancy:<tenant>:<seq>:<hash>`
-    /// or `audit:<seq>:<hash>` (the hash's first 16 hex digits). Sent again, it is the same.
-    pub id: String,
-    pub source: Source,
-    /// What happened: a board action (`ticket.claimed`, `approval.decided` …), a tenant
-    /// event (`org.member_set` …), or `tool.<name>` for a tool call.
-    pub kind: String,
-    /// When, in milliseconds since the Unix epoch.
-    pub at_ms: i64,
+    /// The envelope (`devagotchi_contracts::Envelope`): `schema` (`devagotchi.signal/v1`); `id`,
+    /// stable (`board:<tenant>:<board>:<seq>:<hash16>`, `tenancy:<tenant>:<seq>:<hash16>`,
+    /// `audit:<seq>:<hash16>`); `source`; `kind` (`ticket.claimed`, `org.member_set`,
+    /// `tool.<name>`); `at_ms`; and the hub's install id, edition, build and channel, optional
+    /// keys version 1 gained (docs/signals.md).
+    #[serde(flatten)]
+    pub envelope: devagotchi_contracts::Envelope,
     /// The tenant it happened in (`t-<uuid>`); absent for the hub's audit chain.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tenant: Option<String>,
@@ -107,13 +103,17 @@ pub struct Signal {
 }
 
 impl Signal {
-    fn new(id: String, source: Source, kind: String, at_ms: i64) -> Self {
+    /// A signal of `kind` from `source`, in this hub's envelope.
+    pub(crate) fn new(id: String, source: Source, kind: String, at_ms: i64) -> Self {
         Self {
-            schema: SCHEMA.into(),
-            id,
-            source,
-            kind,
-            at_ms,
+            envelope: devagotchi_contracts::Envelope::new(
+                &crate::ops::telemetry::service::origin(),
+                SCHEMA,
+                id,
+                source.as_str(),
+                kind,
+                at_ms,
+            ),
             tenant: None,
             owner: None,
             project: None,
@@ -130,7 +130,7 @@ impl Signal {
 /// The contract as JSON Schema, generated from `Signal` (`docs/signals/v1.schema.json`
 /// holds the same; a test keeps them equal).
 #[cfg(test)]
-pub fn json_schema() -> Value {
+pub(crate) fn json_schema() -> Value {
     serde_json::to_value(schemars::schema_for!(Signal)).expect("signal schema")
 }
 
@@ -261,8 +261,8 @@ impl Sink {
                     }
                 }
                 Err(error) => {
-                    eprintln!(
-                        "devagotchi hub: signal sink {}: {}",
+                    tracing::warn!(target: "hub",
+                        "signal sink {}: {}",
                         self.name, error.message
                     );
                     tokio::time::sleep(backoff).await;
@@ -305,7 +305,7 @@ impl Sink {
                 status.failures = status.failures.saturating_add(1);
                 status.last_error = Some(error.message.clone());
                 status.waiting = batch.signals.len() as u64;
-                status.oldest_waiting_ms = batch.signals.iter().map(|s| s.at_ms).min();
+                status.oldest_waiting_ms = batch.signals.iter().map(|s| s.envelope.at_ms).min();
                 status.sent += sent as u64;
             }
         }

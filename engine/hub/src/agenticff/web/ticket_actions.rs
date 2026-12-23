@@ -59,7 +59,7 @@ pub async fn act(
         Err(Refused::NotPermitted(why)) => not_changed(&why),
         Err(Refused::UnknownBoard) => unknown(),
         Err(Refused::Unavailable(error)) => {
-            eprintln!("devagotchi hub: open ticket action board: {error}");
+            tracing::error!(target: "hub", "open ticket action board: {error}");
             crate::web::routes::unavailable()
         }
         // The window closed (by the database's clock): the page says so, as Undo did.

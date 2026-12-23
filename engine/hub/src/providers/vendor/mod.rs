@@ -24,7 +24,8 @@
 //! # Depends on
 //!
 //! `devagotchi-providers` (the entry's base, auth and templates), `connections::catalog`
-//! (`target`, `redact`), `reqwest`, `hmac` and `sha2` for the signature.
+//! (`target`, `redact`), `reqwest`, `hmac` and `sha2` for the signature; `ops::observe`, which
+//! times each call (`http.client.request.duration`).
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -235,7 +236,23 @@ impl Vendor {
             kind_signed = Some(*kind);
         }
         request = self.authorize(request, method, url, (signed, kind_signed))?;
-        let response = request.send().await.map_err(|error| {
+        // Measured here, once for every vendor call (`ops::observe`): by the vendor's host, which
+        // is the catalog entry's, and the status or that it was not reached.
+        let host = reqwest::Url::parse(url)
+            .ok()
+            .and_then(|url| url.host_str().map(str::to_string))
+            .unwrap_or_default();
+        let started = std::time::Instant::now();
+        let sent = request.send().await;
+        let seconds = started.elapsed().as_secs_f64();
+        crate::ops::observe::service::http_client(
+            seconds,
+            &host,
+            sent.as_ref()
+                .ok()
+                .map(|response| response.status().as_u16()),
+        );
+        let response = sent.map_err(|error| {
             self.scrub(&format!(
                 "{} could not be reached: {}",
                 self.name,

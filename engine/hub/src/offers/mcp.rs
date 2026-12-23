@@ -206,7 +206,7 @@ impl Hub {
                 }
                 // An address Nomen has not verified is theirs to prove: the link below.
                 Ok(Found::Unverified) => {}
-                Err(why) => eprintln!("devagotchi-hub: offers: Nomen provisioning: {why}"),
+                Err(why) => tracing::error!(target: "hub", "offers: Nomen provisioning: {why}"),
             }
         }
         if !engine.can_link() {

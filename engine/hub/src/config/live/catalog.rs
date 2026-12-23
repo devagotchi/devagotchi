@@ -304,6 +304,14 @@ pub const DEPLOY_TIME: &[(&str, &str)] = &[
         "telemetry",
         "the daily telemetry report is part of the free edition: a deploy may turn it off or point it elsewhere (docs/telemetry.md); /admin/telemetry shows each report",
     ),
+    (
+        "log",
+        "the log's level and form are read once, as the hub starts, before any page could change them (DEVAGOTCHI_LOG, DEVAGOTCHI_LOG_FORMAT)",
+    ),
+    (
+        "otel",
+        "where traces, metrics and logs go is set up once, as the hub starts; its keys come from the secret store (OTEL_EXPORTER_OTLP_HEADERS) or the telemetry provider connected in Cloud Admin",
+    ),
 ];
 
 #[cfg(test)]

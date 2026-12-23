@@ -180,6 +180,90 @@ export type InsightsShare = {
 	count: number,
 };
 
+/**  One install as its reports in the range say it. */
+export type InstallRow = {
+	/**  The first 8 hex digits of its random id. */
+	install: string,
+	/**  The first and the latest day it reported in the range, and on how many days. */
+	first_day: string,
+	last_day: string,
+	reported_days: number,
+	/**  From its latest report. */
+	build: string,
+	channel: string,
+	edition: string,
+	platform: string,
+	/**  How long it has run, in buckets (`8-30`). */
+	age_days: string,
+	machines: number,
+	boards: number,
+	/**  Accounts that called that day, and the day's calls and errors. */
+	accounts: number,
+	calls: number,
+	errors: number,
+};
+
+/**
+ *  The installs that reported over the range. `receiving` is false on a hub that takes no
+ *  reports (`telemetry.receive` off): then nothing else is filled.
+ */
+export type InstallsAnswer = {
+	receiving: boolean,
+	days: number,
+	/**  Installs that reported in the range. */
+	installs: number,
+	/**  Installs that reported in the last day, 7 days and 30 days. */
+	active_day: number,
+	active_week: number,
+	active_month: number,
+	/**  Installs whose first report in the range came in their first two days: new installs. */
+	new: number,
+	/**  Machines and boards across the installs, each install's latest report. */
+	machines: number,
+	boards: number,
+	/**  Each day of the range, oldest first. */
+	daily: InstallsDay[],
+	/**  The installs by their latest build, channel, platform (`linux-x86_64`) and edition. */
+	builds: InstallsShare[],
+	channels: InstallsShare[],
+	platforms: InstallsShare[],
+	editions: InstallsShare[],
+	/**  Calls by tool over the range, every install's summed, most first. */
+	tools: InstallsTool[],
+	/**  Refusals and failures by code over the range, most first. */
+	errors: InstallsShare[],
+	/**  One row an install, the latest report first; at most [`MOST_ROWS`]. */
+	rows: InstallRow[],
+};
+
+/**  One day: how many installs reported, and by channel, platform and build. */
+export type InstallsDay = {
+	/**  `YYYY-MM-DD` (UTC). */
+	day: string,
+	installs: number,
+	channels: InstallsShare[],
+	platforms: InstallsShare[],
+	builds: InstallsShare[],
+};
+
+/**  `GET /api/v1/ops/installs?days=`: 7, 30 or 90 days (default 30). */
+export type InstallsQuery = {
+	days: number | null,
+};
+
+/**  How many of something, by name. */
+export type InstallsShare = {
+	item: string,
+	count: number,
+};
+
+/**  A tool's calls over the range, and how many were refused or failed. */
+export type InstallsTool = {
+	tool: string,
+	calls: number,
+	failed: number,
+};
+
 /**  One MCP session's calls in the window: an AI client's one connection. */
 export type SessionTokens = {
 	/**
@@ -317,4 +401,12 @@ export const opsInsightsGet: Endpoint<InsightsQuery, InsightsAnswer> = {
   path: "/api/v1/ops/insights",
   refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the service's numbers are for the people who run it, in Cloud Admin" },
+};
+/** `GET /api/v1/ops/installs` */
+export const opsInstallsGet: Endpoint<InstallsQuery, InstallsAnswer> = {
+  name: "ops_installs_get",
+  method: "GET",
+  path: "/api/v1/ops/installs",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "what the installs report is for the people who run the service, in Cloud Admin" },
 };

@@ -9,7 +9,7 @@ mod provider_receipts;
 mod scanned;
 mod searched;
 mod served;
-pub(super) mod serving;
+pub(crate) mod serving;
 mod settings;
 mod sourced;
 mod standalone;

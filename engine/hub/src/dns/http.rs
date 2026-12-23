@@ -194,7 +194,7 @@ async fn person(
 /// screen when the provider is what to change).
 fn refusal_of(why: &Refused) -> (StatusCode, &'static str, String, &'static str) {
     if let Refused::Store(error) = why {
-        eprintln!("devagotchi hub: dns: {}", error.message);
+        tracing::error!(target: "hub", "dns: {}", error.message);
     }
     let code = why.code();
     let (status, next) = match code {

@@ -64,7 +64,7 @@ pub async fn served(state: &AppState) -> Result<Vec<Entry>, Response> {
         .served(&site, now())
         .await
         .map_err(|error| {
-            eprintln!("devagotchi hub: content: {}", error.message);
+            tracing::error!(target: "hub", "content: {}", error.message);
             crate::web::pages::message(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "Unavailable",

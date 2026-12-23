@@ -23,6 +23,20 @@ devagotchi-ipc = { workspace = true }
 # Request ids, hops, the JSON-lines log and the diagnostics bundle (dev build and diagnostics).
 devagotchi-diagnostics = { workspace = true }
 tracing = { workspace = true }
+# The hub's one logging setup and OpenTelemetry (`ops/observe`, platform-foundations D6 and T1):
+# the registry and its per-layer filters; OpenTelemetry's API and SDK; the OTLP/HTTP exporter in
+# protobuf, with no HTTP client of its own (it sends on the hub's `reqwest` through
+# `opentelemetry-http`'s client trait, so deny.toml's wrappers for reqwest stay the hub's alone);
+# the bridges from `tracing` spans and events to OpenTelemetry's traces and logs. All Apache-2.0
+# or MIT, opentelemetry-rust and tokio-rs.
+tracing-subscriber = { workspace = true }
+opentelemetry = { workspace = true }
+opentelemetry_sdk = { workspace = true }
+opentelemetry-otlp = { version = "0.33.1", default-features = false, features = ["http-proto", "trace", "metrics", "logs"] }
+opentelemetry-http = { version = "0.33.1", default-features = false }
+opentelemetry-appender-tracing = { version = "0.33.1", default-features = false }
+tracing-opentelemetry = { version = "0.34", default-features = false }
+async-trait = "0.1"
 # The lexicon and the dictionary it hosts (`engine/kernel`, `src/kernel/`).
 devagotchi-kernel = { workspace = true }
 # The shared database (`platform/store`) and AgenticFF, the board (`agenticff`).
@@ -42,7 +56,7 @@ percent-encoding = "2"
 unicode-normalization = "0.1"
 sha2 = { workspace = true }
 hex = { workspace = true }
-axum = { version = "0.8", default-features = false, features = ["form", "http1", "json", "query", "tokio", "ws"] }
+axum = { version = "0.8", default-features = false, features = ["form", "http1", "json", "matched-path", "query", "tokio", "ws"] }
 # aws_lc_rs: the signature backend. Without one, jsonwebtoken 10 panics on the first real token.
 jsonwebtoken = { version = "12", features = ["aws_lc_rs"] }
 # Web Push (RFC 8291 encryption, RFC 8292 VAPID): the same aws-lc-rs jsonwebtoken already uses.
@@ -105,6 +119,9 @@ typescript = [
 
 [dev-dependencies]
 devagotchi-store = { workspace = true, features = ["testing"] }
+# The OTLP test's stand-in collector decodes what the hub sends: OpenTelemetry's protobuf types.
+opentelemetry-proto = { version = "0.33.1", default-features = false, features = ["gen-tonic-messages", "trace", "metrics", "logs"] }
+prost = "0.14"
 tempfile = { workspace = true }
 # Tests mint a fresh RSA key per run and stand up a fake Nomen.
 aws-lc-rs = "1"

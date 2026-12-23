@@ -21,7 +21,7 @@ pub(super) fn start(
             if let Err(error) = access.maintain_admissions(&links, &boards).await {
                 let now = tokio::time::Instant::now();
                 if last_error.is_none_or(|at| now.duration_since(at) >= Duration::from_secs(5)) {
-                    eprintln!("machine admission maintenance failed: {}", error.code);
+                    tracing::error!(target: "hub", "machine admission maintenance failed: {}", error.code);
                     last_error = Some(now);
                 }
             }

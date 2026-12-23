@@ -53,7 +53,7 @@ pub async fn start_saved(
         }
         match sink_of(&stored, hub.sealer(), store.clone(), audit.clone()) {
             Ok(sink) => boards.start_sink(&stored.name, Arc::new(sink), false),
-            Err(error) => eprintln!(
+            Err(error) => tracing::warn!(target: "hub", announce = true,
                 "devagotchi hub: signal sink {} from the settings page is off: {}",
                 stored.name, error.message
             ),
@@ -275,7 +275,7 @@ pub async fn save(
     let stored = match accounts.stored_sinks().await {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("devagotchi hub: signal sinks: {error}");
+            tracing::warn!(target: "hub", "signal sinks: {error}");
             return unavailable();
         }
     };
@@ -307,11 +307,11 @@ pub async fn save(
         Err(why) => return refused(StatusCode::BAD_REQUEST, &format!("Not saved: {why}")),
     };
     if let Err(error) = accounts.save_sink(&person.id, &sink).await {
-        eprintln!("devagotchi hub: saving a signal sink: {error}");
+        tracing::warn!(target: "hub", "saving a signal sink: {error}");
         return unavailable();
     }
     if let Err(error) = restart(&state, hub).await {
-        eprintln!("devagotchi hub: starting signal sinks: {error}");
+        tracing::warn!(target: "hub", "starting signal sinks: {error}");
         return unavailable();
     }
     see_other(
@@ -347,12 +347,12 @@ pub async fn remove(
         Ok(true) => {}
         Ok(false) => return hidden(),
         Err(error) => {
-            eprintln!("devagotchi hub: removing a signal sink: {error}");
+            tracing::warn!(target: "hub", "removing a signal sink: {error}");
             return unavailable();
         }
     }
     if let Err(error) = restart(&state, hub).await {
-        eprintln!("devagotchi hub: starting signal sinks: {error}");
+        tracing::warn!(target: "hub", "starting signal sinks: {error}");
         return unavailable();
     }
     see_other("/admin?saved=Signal%20sinks#sinks", &[])

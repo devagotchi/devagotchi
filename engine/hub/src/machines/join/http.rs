@@ -194,7 +194,7 @@ pub async fn start(State(state): State<AppState>, Json(asked): Json<Asked>) -> R
             oauth_error(StatusCode::TOO_MANY_REQUESTS, "slow_down", &error.message)
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             store_failed()
         }
     }
@@ -214,7 +214,7 @@ pub async fn token(State(state): State<AppState>, Json(poll): Json<Poll>) -> Res
             return oauth_error(StatusCode::FORBIDDEN, &error.code, &error.message);
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return store_failed();
         }
     };

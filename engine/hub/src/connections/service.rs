@@ -387,7 +387,7 @@ impl Connections {
             )
             .await?;
         if let Err(error) = self.accounts.touch_connection(tenant, &stored.name).await {
-            eprintln!("devagotchi hub: connection last used: {error}");
+            tracing::error!(target: "hub", "connection last used: {error}");
         }
         Ok(answer)
     }
@@ -412,7 +412,7 @@ impl Connections {
             })?;
         let key = self.secret_of(tenant, &stored).await?;
         if let Err(error) = self.accounts.touch_connection(tenant, &stored.name).await {
-            eprintln!("devagotchi hub: connection last used: {error}");
+            tracing::error!(target: "hub", "connection last used: {error}");
         }
         Ok((stored.service, key))
     }

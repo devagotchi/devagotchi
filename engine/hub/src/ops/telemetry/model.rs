@@ -1,17 +1,34 @@
-//! A telemetry report: what one hub did on one UTC day, and nothing else. The fields are fixed
-//! (`deny_unknown_fields`), every name in it comes from a fixed vocabulary or a rule
-//! ([`Report::check`]), and a receiving hub refuses a report that does not check out. A test
-//! fails if a field is added without being listed in `docs/telemetry.md`.
+//! A telemetry report: what one hub did on one UTC day, and nothing else, in the envelope every
+//! emitted record carries (`devagotchi_contracts::Envelope`, `.ai/patterns/measurement.md`).
+//! The fields are fixed ([`parse`] refuses any other), every name in it comes from a fixed
+//! vocabulary or a rule ([`Report::check`]), and a receiving hub refuses a report that does not
+//! check out. A test fails if a field is added without being listed in `docs/telemetry.md`, and
+//! the report is held to its JSON Schema (`docs/telemetry/v2.schema.json`).
+//!
+//! Version 2 put the report in the envelope: the install's random id (`hub`) so installs can be
+//! counted, the build's channel, the boards held and the errors by code. No hub on a release
+//! sent version 1 (it came after v0.1.0), so a receiver takes version 2 alone.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use devagotchi_contracts::{PLATFORM_ARCHES, PLATFORM_OSES, valid_build_name, valid_platform};
+use devagotchi_contracts::{
+    Edition, Envelope, Origin, PLATFORM_ARCHES, PLATFORM_OSES, valid_build_name, valid_platform,
+};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::ops::analytics::funnel::FAMILIES;
 
-/// The report's version; a receiver takes only the versions it knows.
-pub const SCHEMA: u32 = 1;
+/// The report's contract and version; a receiver takes only this one.
+pub const SCHEMA: &str = "devagotchi.telemetry/2";
+/// The envelope's `source` and `kind` for a report.
+pub const SOURCE: &str = "telemetry";
+pub const KIND: &str = "report.daily";
+/// The report's own fields, beside the envelope's.
+pub const FIELDS: [&str; 9] = [
+    "day", "host", "accounts", "machines", "boards", "clients", "plugins", "calls", "errors",
+];
 /// The most (tool, outcome) rows a report carries; the rest are counted as `other`.
 pub const MOST_CALLS: usize = 400;
 /// The most plugin versions a report carries.
@@ -21,22 +38,23 @@ pub const OTHER: &str = "other";
 /// A hub's age in days, in buckets: how long hubs keep running, without a date that could
 /// single one out.
 pub const AGES: [&str; 6] = ["0-1", "2-7", "8-30", "31-90", "91-365", "366+"];
-/// The editions a report may say.
-pub const EDITIONS: [&str; 2] = ["self_hosted", "hosted"];
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 pub struct Report {
-    pub schema: u32,
-    /// Random, for this report alone (32 hex): two reports of one hub cannot be joined.
-    pub id: String,
+    /// What every record carries: `schema` ([`SCHEMA`]), `id` (random, for this report alone),
+    /// `source` and `kind`, `at_ms` (when it was made), and the hub's `hub` (its install id),
+    /// `edition`, `build` and `channel`.
+    #[serde(flatten)]
+    pub envelope: Envelope,
     /// The UTC day it counts, `YYYY-MM-DD`.
     pub day: String,
-    pub hub: Hub,
+    pub host: Host,
     /// Accounts that made at least one call that day.
     pub accounts: u64,
     /// Machines enrolled and not revoked, by platform (`linux-x86_64`, or `unknown`).
     pub machines: BTreeMap<String, u64>,
+    /// Boards the hub holds, every tenant's: how many, never whose.
+    pub boards: u64,
     /// Calls by the family of AI client that made them (`claude`, `chatgpt`, `grok`, `cursor`,
     /// `other`, or `none` for a caller that registered no name).
     pub clients: BTreeMap<String, u64>,
@@ -44,23 +62,21 @@ pub struct Report {
     pub plugins: BTreeMap<String, u64>,
     /// The audit chain's lines that day, by tool and outcome.
     pub calls: Vec<Calls>,
+    /// The lines that were refusals or failures, by their code.
+    pub errors: BTreeMap<String, u64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct Hub {
-    /// The build (`main-9e38f47`, `0.2.0`).
-    pub build: String,
+pub struct Host {
     /// The hub's own operating system and processor, or `other`.
     pub os: String,
     pub arch: String,
-    /// `self_hosted` or `hosted`.
-    pub edition: String,
     /// One of [`AGES`].
     pub age_days: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Calls {
     pub tool: String,
@@ -98,8 +114,8 @@ pub fn age_days(started: u64, now: u64) -> &'static str {
     }
 }
 
-/// This hub, as a report says it.
-pub fn this_hub(hosted: bool, started: u64, now: u64) -> Hub {
+/// The machine this hub runs on, as a report says it.
+pub fn this_host(started: u64, now: u64) -> Host {
     let known = |value: &str, known: &[&str]| {
         if known.contains(&value) {
             value.to_string()
@@ -107,11 +123,9 @@ pub fn this_hub(hosted: bool, started: u64, now: u64) -> Hub {
             OTHER.to_string()
         }
     };
-    Hub {
-        build: crate::ops::diagnostics::BUILD.to_string(),
+    Host {
         os: known(std::env::consts::OS, &PLATFORM_OSES),
         arch: known(std::env::consts::ARCH, &PLATFORM_ARCHES),
-        edition: EDITIONS[usize::from(hosted)].to_string(),
         age_days: age_days(started, now).to_string(),
     }
 }
@@ -122,11 +136,21 @@ pub fn this_hub(hosted: bool, started: u64, now: u64) -> Hub {
 pub struct Made {
     pub counts: Vec<(String, String, u64)>,
     pub machines: BTreeMap<String, u64>,
+    pub boards: u64,
+}
+
+/// What a report needs besides its counts: its id, its day, when it is made, and where from.
+pub struct Making<'a> {
+    pub id: String,
+    pub day: &'a str,
+    pub now: u64,
+    pub origin: &'a Origin,
+    pub host: Host,
 }
 
 /// The day's report. A tool the hub does not declare (`tools`) and an outcome that is not a
 /// plain name are counted as [`OTHER`], so nothing a caller typed can reach a report.
-pub fn make(id: String, day: &str, hub: Hub, made: &Made, tools: &BTreeSet<String>) -> Report {
+pub fn make(making: Making<'_>, made: &Made, tools: &BTreeSet<String>) -> Report {
     let mut accounts = 0u64;
     let mut clients = BTreeMap::new();
     let mut plugins: BTreeMap<String, u64> = BTreeMap::new();
@@ -201,17 +225,62 @@ pub fn make(id: String, day: &str, hub: Hub, made: &Made, tools: &BTreeSet<Strin
             *machines.entry(platform).or_default() += count;
             machines
         });
+    let mut errors: BTreeMap<String, u64> = BTreeMap::new();
+    for calls in calls
+        .iter()
+        .filter(|calls| crate::ops::observe::model::is_error(&calls.outcome))
+    {
+        *errors.entry(calls.outcome.clone()).or_default() += calls.count;
+    }
+    let at_ms = i64::try_from(making.now.saturating_mul(1000)).unwrap_or(i64::MAX);
     Report {
-        schema: SCHEMA,
-        id,
-        day: day.to_string(),
-        hub,
+        envelope: Envelope::new(making.origin, SCHEMA, making.id, SOURCE, KIND.into(), at_ms),
+        day: making.day.to_string(),
+        host: making.host,
         accounts,
         machines,
+        boards: made.boards,
         clients,
         plugins: plugins.into_iter().collect(),
         calls,
+        errors,
     }
+}
+
+/// A report as a receiver reads it: JSON with no field but the envelope's and the report's
+/// own, that checks out ([`Report::check`]).
+pub fn parse(body: &[u8]) -> Result<Report, String> {
+    let value: Value =
+        serde_json::from_slice(body).map_err(|_| "not a telemetry report".to_string())?;
+    let Some(fields) = value.as_object() else {
+        return Err("not a telemetry report".into());
+    };
+    if let Some(other) = fields
+        .keys()
+        .find(|key| !Envelope::FIELDS.contains(&key.as_str()) && !FIELDS.contains(&key.as_str()))
+    {
+        return Err(format!("{other} is not a field of a report"));
+    }
+    let report: Report =
+        serde_json::from_value(value).map_err(|_| "not a telemetry report".to_string())?;
+    report.check()?;
+    Ok(report)
+}
+
+/// The report's JSON Schema (`docs/telemetry/v2.schema.json` holds the same; a test keeps them
+/// equal): the type's, with every envelope field a report always carries required and no other
+/// field allowed.
+#[cfg(test)]
+pub fn json_schema() -> Value {
+    let mut schema =
+        serde_json::to_value(schemars::schema_for!(Report)).expect("telemetry report schema");
+    if let Some(required) = schema["required"].as_array_mut() {
+        for always in ["hub", "edition", "build", "channel"] {
+            required.push(always.into());
+        }
+    }
+    schema["additionalProperties"] = false.into();
+    schema
 }
 
 fn hex32(text: &str) -> bool {
@@ -231,15 +300,26 @@ impl Report {
     /// Whether every field is inside its vocabulary or rule; else what is not.
     pub fn check(&self) -> Result<(), String> {
         let known = |value: &str, list: &[&str]| list.contains(&value) || value == OTHER;
-        let checks: [(bool, &str); 12] = [
-            (self.schema == SCHEMA, "schema"),
-            (hex32(&self.id), "id"),
+        let envelope = &self.envelope;
+        let checks: [(bool, &str); 17] = [
+            (envelope.schema == SCHEMA, "schema"),
+            (hex32(&envelope.id), "id"),
+            (envelope.source == SOURCE && envelope.kind == KIND, "kind"),
+            (envelope.hub.as_deref().is_some_and(hex32), "hub"),
+            (envelope.edition.is_some(), "edition"),
+            (
+                envelope.build.as_deref().is_some_and(valid_build_name),
+                "build",
+            ),
+            (envelope.channel.is_some(), "channel"),
+            (
+                envelope.attributes.is_empty() && envelope.check().is_ok(),
+                "envelope",
+            ),
             (iso_day(&self.day), "day"),
-            (valid_build_name(&self.hub.build), "hub.build"),
-            (known(&self.hub.os, &PLATFORM_OSES), "hub.os"),
-            (known(&self.hub.arch, &PLATFORM_ARCHES), "hub.arch"),
-            (EDITIONS.contains(&self.hub.edition.as_str()), "hub.edition"),
-            (AGES.contains(&self.hub.age_days.as_str()), "hub.age_days"),
+            (known(&self.host.os, &PLATFORM_OSES), "host.os"),
+            (known(&self.host.arch, &PLATFORM_ARCHES), "host.arch"),
+            (AGES.contains(&self.host.age_days.as_str()), "host.age_days"),
             (
                 self.machines.len() <= PLATFORM_OSES.len() * PLATFORM_ARCHES.len() + 1
                     && self.machines.keys().all(|platform| {
@@ -267,10 +347,19 @@ impl Report {
                         .all(|calls| plain_name(&calls.tool) && plain_name(&calls.outcome)),
                 "calls",
             ),
+            (
+                self.errors.len() <= MOST_CALLS && self.errors.keys().all(|code| plain_name(code)),
+                "errors",
+            ),
         ];
         match checks.iter().find(|(ok, _)| !ok) {
             Some((_, field)) => Err(format!("{field} is outside what a report may say")),
             None => Ok(()),
         }
+    }
+
+    /// The edition it says, as a word.
+    pub fn edition(&self) -> &'static str {
+        self.envelope.edition.map_or(OTHER, Edition::as_str)
     }
 }

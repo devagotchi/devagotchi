@@ -36,7 +36,7 @@ pub async fn apply_saved(hub: &HubSignIn) -> devagotchi_contracts::BridgeResult<
         .email
         .set(stored.filter(|mail| mail.enabled).and_then(|mail| {
             mailer_of(&mail, hub)
-                .map_err(|why| eprintln!("devagotchi hub: the saved mail server is off: {why}"))
+                .map_err(|why| tracing::warn!(target: "hub", announce = true, "devagotchi hub: the saved mail server is off: {why}"))
                 .ok()
         }));
     Ok(())
@@ -206,7 +206,7 @@ pub async fn save(
     let current = match accounts.stored_mail().await {
         Ok(current) => current,
         Err(error) => {
-            eprintln!("devagotchi hub: mail settings: {error}");
+            tracing::error!(target: "hub", "mail settings: {error}");
             return unavailable();
         }
     };
@@ -261,11 +261,11 @@ pub async fn save(
         }
     }
     if let Err(error) = accounts.save_mail(&person.id, &mail).await {
-        eprintln!("devagotchi hub: saving the mail server: {error}");
+        tracing::error!(target: "hub", "saving the mail server: {error}");
         return unavailable();
     }
     if let Err(error) = apply_saved(hub).await {
-        eprintln!("devagotchi hub: applying the mail server: {error}");
+        tracing::error!(target: "hub", "applying the mail server: {error}");
         return unavailable();
     }
     see_other(

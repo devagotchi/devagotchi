@@ -8,9 +8,10 @@ use std::sync::{Arc, Mutex};
 
 use serde_json::json;
 
-use super::model::Made;
+use super::model::{Made, Making, this_host};
 use crate::ops::audit::AuditEntry;
 
+mod installs;
 mod pass;
 mod receive;
 mod report;
@@ -23,6 +24,26 @@ pub(super) const SENTINELS: [&str; 5] = [
     "laptop-of-sam",
     "300000000000000001",
 ];
+
+/// The origin a test's reports come from: an install id, an edition, a build and its channel.
+pub(super) static ORIGIN: std::sync::LazyLock<devagotchi_contracts::Origin> =
+    std::sync::LazyLock::new(|| devagotchi_contracts::Origin {
+        hub: Some("0123456789abcdef0123456789abcdef".into()),
+        edition: Some(devagotchi_contracts::Edition::SelfHosted),
+        build: "main-9e38f47".into(),
+        channel: "main".into(),
+    });
+
+/// A report of `day` made at `now` by a hub that first started at `started`.
+pub(super) fn making(day: &str, started: u64, now: u64) -> Making<'_> {
+    Making {
+        id: "ab".repeat(16),
+        day,
+        now,
+        origin: &ORIGIN,
+        host: this_host(started, now),
+    }
+}
 
 pub(super) fn tools() -> BTreeSet<String> {
     ["read_file", "run"].map(String::from).into()
@@ -49,6 +70,7 @@ pub(super) fn made() -> Made {
             ("laptop-of-sam".to_string(), 1),
         ]
         .into(),
+        boards: 2,
     }
 }
 

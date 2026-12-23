@@ -144,7 +144,7 @@ impl LiveSettings {
                 Ok(value) => {
                     self.set(key, value);
                 }
-                Err(why) => eprintln!("devagotchi hub: saved setting {key} left out: {why}"),
+                Err(why) => tracing::warn!(target: "hub", "saved setting {key} left out: {why}"),
             }
         }
         self

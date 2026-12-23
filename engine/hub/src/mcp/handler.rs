@@ -85,6 +85,23 @@ impl ServerHandler for Hub {
             .and_then(|parts| parts.headers.get(crate::ops::telemetry::PLUGIN_HEADER))
             .and_then(|value| value.to_str().ok())
             .map(str::to_string);
+        // The HTTP request's own id and span (`ops::observe::http`), so the call is one trace
+        // from the request in; a call with no request (a test's) has an id of its own.
+        let parts = context.extensions.get::<http::request::Parts>();
+        let request_id = parts
+            .and_then(|parts| {
+                parts
+                    .extensions
+                    .get::<crate::ops::observe::http::RequestId>()
+            })
+            .map(|id| id.0.clone());
+        let parent = parts
+            .and_then(|parts| {
+                parts
+                    .extensions
+                    .get::<crate::ops::observe::http::RequestSpan>()
+            })
+            .map(|span| span.0.clone());
         let tool = request.name.clone();
         let arguments = request.arguments.clone();
         let router = Self::router();
@@ -95,7 +112,23 @@ impl ServerHandler for Hub {
         let debug = subject
             .as_ref()
             .is_some_and(|subject| self.audit.diagnostics.dev_stats_on(&subject.id));
-        let traced = devagotchi_diagnostics::trace::Call::new(debug);
+        let traced = match request_id {
+            Some(request_id) => {
+                devagotchi_diagnostics::trace::Call::of(devagotchi_contracts::TraceContext {
+                    request_id,
+                    debug,
+                })
+            }
+            None => devagotchi_diagnostics::trace::Call::new(debug),
+        };
+        let span = tracing::info_span!(
+            target: "hub",
+            parent: parent.as_ref().and_then(tracing::Span::id),
+            "mcp.tool",
+            otel.name = format!("tools/call {tool}"),
+            tool = tool.as_ref(),
+            outcome = tracing::field::Empty,
+        );
         // Whatever the call causes on the account's stream is credited to this client and
         // session (`events::service::acting`, ADR 0008).
         let acting = crate::events::model::Acting {
@@ -103,12 +136,15 @@ impl ServerHandler for Hub {
             client: subject.as_ref().and_then(|subject| subject.client.clone()),
         };
         // The call's own audit line names it, so its arguments and output are kept by it.
-        let (raw, line) = devagotchi_diagnostics::trace::scope(
-            traced.clone(),
-            crate::ops::audit::details::watching(crate::events::service::acting(
-                acting,
-                router.call(call),
-            )),
+        let (raw, line) = tracing::Instrument::instrument(
+            devagotchi_diagnostics::trace::scope(
+                traced.clone(),
+                crate::ops::audit::details::watching(crate::events::service::acting(
+                    acting,
+                    router.call(call),
+                )),
+            ),
+            span.clone(),
         )
         .await;
         if devagotchi_mcp::arguments::refused_arguments(known, &raw).is_some()
@@ -150,15 +186,26 @@ impl ServerHandler for Hub {
         ) {
             analytics.usage(tenant, &tool, failed, &cost);
         }
-        tracing::info!(
-            target: "hub",
-            request_id = traced.request_id(),
-            tool = tool.as_ref(),
-            ms = started.elapsed().as_secs_f64() * 1000.0,
-            outcome = if failed { "error" } else { "ok" },
-            hops = serde_json::to_string(&hops).unwrap_or_default(),
-            "call"
+        let outcome = if failed { "error" } else { "ok" };
+        span.record("outcome", outcome);
+        crate::ops::observe::service::mcp_tool(
+            started.elapsed().as_secs_f64(),
+            &tool,
+            outcome,
+            known,
         );
+        // In the call's span, so its log line carries its trace.
+        span.in_scope(|| {
+            tracing::info!(
+                target: "hub",
+                request_id = traced.request_id(),
+                tool = tool.as_ref(),
+                ms = started.elapsed().as_secs_f64() * 1000.0,
+                outcome,
+                hops = serde_json::to_string(&hops).unwrap_or_default(),
+                "call"
+            )
+        });
         // What the call said, answered and cost (as sent, the notes included), kept beside
         // its own audit line, never in it.
         if let (Some(line), Some(subject)) = (line, &subject) {

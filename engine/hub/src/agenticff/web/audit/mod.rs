@@ -98,7 +98,7 @@ async fn access(
             ))
         }
         Err(error) => {
-            eprintln!("devagotchi hub: audit board access: {error}");
+            tracing::error!(target: "hub", "audit board access: {error}");
             Err(crate::web::routes::unavailable())
         }
     }
@@ -144,7 +144,7 @@ async fn page(
     let (head, events, chain) = match read {
         Ok(Ok(read)) => read,
         error => {
-            eprintln!("devagotchi hub: read board audit: {error:?}");
+            tracing::error!(target: "hub", "read board audit: {error:?}");
             return crate::web::routes::unavailable();
         }
     };
@@ -193,7 +193,7 @@ async fn changes(
             }
             Ok(_) => {}
             Err(error) => {
-                eprintln!("devagotchi hub: wait for board audit: {error}");
+                tracing::error!(target: "hub", "wait for board audit: {error}");
                 return crate::web::routes::unavailable();
             }
         }

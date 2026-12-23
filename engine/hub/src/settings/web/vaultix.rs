@@ -116,7 +116,7 @@ pub async fn save(
     let current = match accounts.stored_vaultix().await {
         Ok(current) => current,
         Err(error) => {
-            eprintln!("devagotchi hub: vaultix settings: {error}");
+            tracing::error!(target: "hub", "vaultix settings: {error}");
             return unavailable();
         }
     };
@@ -151,7 +151,7 @@ pub async fn save(
         }
     }
     if let Err(error) = accounts.save_vaultix(&person.id, &vaultix).await {
-        eprintln!("devagotchi hub: saving the vaultix setting: {error}");
+        tracing::error!(target: "hub", "saving the vaultix setting: {error}");
         return unavailable();
     }
     see_other("/admin?saved=Vaultix#vaultix", &[])

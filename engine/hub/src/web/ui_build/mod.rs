@@ -106,31 +106,33 @@ pub fn load(dir: Option<&str>) -> Option<UiBuild> {
     if let Some(dir) = dir {
         match UiBuild::open(Path::new(dir)) {
             Ok(build) => {
-                eprintln!(
+                tracing::info!(target: "hub", announce = true,
                     "devagotchi hub: serving the UI ({} files in {dir})",
                     build.len()
                 );
                 return Some(build);
             }
-            Err(error) => eprintln!("devagotchi hub: the UI in {dir} is off: {error}"),
+            Err(error) => {
+                tracing::warn!(target: "hub", announce = true, "devagotchi hub: the UI in {dir} is off: {error}")
+            }
         }
     }
     match UiBuild::embedded() {
         Ok(Some(build)) => {
-            eprintln!(
+            tracing::info!(target: "hub", announce = true,
                 "devagotchi hub: serving the UI built into this binary ({} files)",
                 build.len()
             );
             Some(build)
         }
         Ok(None) => {
-            eprintln!(
+            tracing::warn!(target: "hub", announce = true,
                 "devagotchi hub: this build has no UI: build ui/ (npm run build) and rebuild with DEVAGOTCHI_UI_EMBED=<ui/build>, or set DEVAGOTCHI_HUB_UI"
             );
             None
         }
         Err(error) => {
-            eprintln!("devagotchi hub: the UI built into this binary is off: {error}");
+            tracing::warn!(target: "hub", announce = true, "devagotchi hub: the UI built into this binary is off: {error}");
             None
         }
     }

@@ -3,9 +3,9 @@
 
 use serde_json::{Value, json};
 
-use super::super::model::{make, this_hub};
+use super::super::model::make;
 use super::super::*;
-use super::{made, tools};
+use super::{made, making, tools};
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_receiving_hub_keeps_a_report_that_checks_out_and_refuses_anything_else() {
@@ -22,9 +22,10 @@ async fn a_receiving_hub_keeps_a_report_that_checks_out_and_refuses_anything_els
     };
     let today = day_of(crate::machines::now_secs());
     let report = make(
-        "cd".repeat(16),
-        &today,
-        this_hub(false, 0, 3 * DAY),
+        model::Making {
+            id: "cd".repeat(16),
+            ..making(&today, 0, 3 * DAY)
+        },
         &made(),
         &tools(),
     );
@@ -60,6 +61,14 @@ async fn a_receiving_hub_keeps_a_report_that_checks_out_and_refuses_anything_els
     let totals = http::totals(&received);
     assert_eq!(totals.reports, 1);
     assert_eq!(totals.clients.get("claude"), Some(&7));
+    // Kept with the install it came from, for Cloud Admin's Installs.
+    let install: Option<String> =
+        sqlx::query_scalar("SELECT install FROM telemetry_received WHERE id = $1")
+            .bind("cd".repeat(16))
+            .fetch_one(hub.hub.audit.store().admin())
+            .await
+            .unwrap();
+    assert_eq!(install, super::ORIGIN.hub);
 
     // A hub that does not receive answers as for an unknown path.
     let other = devagotchi_store::or_skip!(hosted_with(None, |_, _| json!({})));

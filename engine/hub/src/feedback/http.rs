@@ -111,7 +111,7 @@ pub async fn feedback_get(State(state): State<AppState>, headers: HeaderMap) -> 
     {
         Ok(draft) => ([(header::CACHE_CONTROL, "no-store")], Json(draft)).into_response(),
         Err(error) => {
-            eprintln!("devagotchi hub: feedback draft: {}", error.message);
+            tracing::error!(target: "hub", "feedback draft: {}", error.message);
             refuse(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "unavailable",

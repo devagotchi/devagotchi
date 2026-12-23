@@ -152,19 +152,19 @@ impl Boards {
                     match serde_json::from_str::<(String, String)>(notification.payload()) {
                         Ok(scope) => Some(scope),
                         Err(error) => {
-                            eprintln!("devagotchi hub: invalid board notification: {error}");
+                            tracing::error!(target: "hub", "invalid board notification: {error}");
                             continue;
                         }
                     }
                 }
                 Ok(None) => {
-                    eprintln!(
-                        "devagotchi hub: board notification connection reconnected; refreshing open boards"
+                    tracing::warn!(target: "hub",
+                        "board notification connection reconnected; refreshing open boards"
                     );
                     None
                 }
                 Err(error) => {
-                    eprintln!("devagotchi hub: board notifications unavailable: {error}");
+                    tracing::error!(target: "hub", "board notifications unavailable: {error}");
                     self.wake_hosted(None);
                     tokio::time::sleep(Duration::from_secs(5)).await;
                     continue;
@@ -401,7 +401,7 @@ impl Boards {
             match hosted.next_lease_delay().await {
                 Ok(Some(delay)) if delay <= 0 => {
                     if let Err(error) = hosted.reap_due().await {
-                        eprintln!("devagotchi hub: persisted lease recovery failed: {error}");
+                        tracing::error!(target: "hub", "persisted lease recovery failed: {error}");
                         tokio::time::sleep(Duration::from_secs(5)).await;
                     }
                 }
@@ -413,7 +413,7 @@ impl Boards {
                 }
                 Ok(None) => self.activity.notified().await,
                 Err(error) => {
-                    eprintln!("devagotchi hub: persisted lease schedule unavailable: {error}");
+                    tracing::error!(target: "hub", "persisted lease schedule unavailable: {error}");
                     tokio::time::sleep(Duration::from_secs(5)).await;
                 }
             }

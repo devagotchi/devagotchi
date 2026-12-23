@@ -217,7 +217,7 @@ fn add_refused(error: &BridgeError) -> Response {
         "invalid_name" | "name_taken" => (StatusCode::BAD_REQUEST, ADD_PATH),
         "machine_limit" | "plan_limit" | "early_access" => (StatusCode::FORBIDDEN, "/account"),
         _ => {
-            eprintln!("devagotchi-hub: machines: {}", error.message);
+            tracing::error!(target: "hub", "machines: {}", error.message);
             return refuse(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "issuer_unavailable",
@@ -295,7 +295,7 @@ pub(crate) async fn waiting_for(
     subject: &Subject,
 ) -> Result<MachinesWaiting, Response> {
     let failed = |error: BridgeError| {
-        eprintln!("devagotchi hub: machines waiting: {}", error.message);
+        tracing::error!(target: "hub", "machines waiting: {}", error.message);
         crate::web::routes::unavailable()
     };
     let Some(hub) = &state.passkeys else {

@@ -193,7 +193,7 @@ pub(super) fn invalid(message: &str, next: &str) -> Response {
 }
 
 pub(super) fn unavailable(error: &BridgeError, next: &str) -> Response {
-    eprintln!("devagotchi hub: agenticff app: {error}");
+    tracing::error!(target: "hub", "agenticff app: {error}");
     refuse(
         StatusCode::SERVICE_UNAVAILABLE,
         "issuer_unavailable",
@@ -474,7 +474,7 @@ async fn changed(
         Ok(ticket) => answer(ticket),
         Err(unread) => {
             if let Unread::Unavailable(error) = unread {
-                eprintln!("devagotchi hub: agenticff app: ticket after a change: {error}");
+                tracing::error!(target: "hub", "agenticff app: ticket after a change: {error}");
             }
             refuse(
                 StatusCode::SERVICE_UNAVAILABLE,

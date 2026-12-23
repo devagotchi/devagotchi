@@ -42,15 +42,12 @@ pub(crate) async fn run(
     }
     // The state directory holds the hub's keys (VAPID, session, settings) and nothing else.
     config::prepare_state_dir(&state_dir)?;
-    // Its JSON-lines log, a file a day in `<state>/logs`, which a diagnostics bundle reads
-    // (dev build and diagnostics, D2 and D5).
-    let logs = match devagotchi_diagnostics::logs::init("hub", &state_dir) {
-        Ok(dir) => Some(dir),
-        Err(why) => {
-            eprintln!("devagotchi hub: no JSON-lines log: {why}");
-            None
-        }
-    };
+    // Its one logging setup (`ops::observe`): the JSON-lines file a day in `<state>/logs` that a
+    // diagnostics bundle reads (dev build and diagnostics, D2 and D5), standard error (plain on a
+    // terminal, JSON lines otherwise), and OpenTelemetry's export when one is set.
+    let observing = ops::observe::service::begin(&config, &state_dir, &board_store).await;
+    let logs = observing.logs.clone();
+    let observe_store = board_store.clone();
     let devices = Arc::new(Devices::new(board_store.clone()));
     let audit = Arc::new(Audit::new(board_store.clone()));
     audit
@@ -138,7 +135,9 @@ pub(crate) async fn run(
     let downloads = match &config.downloads {
         Some(dir) => match machines::downloads::Downloads::open(std::path::Path::new(dir)) {
             Ok(downloads) => {
-                eprintln!(
+                tracing::info!(
+                    target: "hub",
+                    announce = true,
                     "devagotchi hub: handing out build {} to joining machines ({} files checked in {dir})",
                     downloads.version,
                     downloads.files().count()
@@ -146,7 +145,7 @@ pub(crate) async fn run(
                 Some(Arc::new(downloads))
             }
             Err(error) => {
-                eprintln!("devagotchi hub: /join is off: {error}");
+                tracing::warn!(target: "hub", announce = true, "devagotchi hub: /join is off: {error}");
                 None
             }
         },
@@ -235,7 +234,9 @@ pub(crate) async fn run(
         )?);
         tokio::spawn(warehouse.clone().run());
         boards.set_warehouse(Some(warehouse));
-        eprintln!(
+        tracing::info!(
+            target: "hub",
+            announce = true,
             "devagotchi hub: exporting board events to ClickHouse at {} (database {})",
             clickhouse.url, clickhouse.database
         );
@@ -245,11 +246,17 @@ pub(crate) async fn run(
         match ops::warehouse::start_stored(&boards, hub.accounts(), hub.sealer(), warehouse_store)
             .await
         {
-            Ok(true) => eprintln!(
+            Ok(true) => tracing::info!(
+                target: "hub",
+                announce = true,
                 "devagotchi hub: exporting board events to the ClickHouse set on the settings page"
             ),
             Ok(false) => {}
-            Err(error) => eprintln!("devagotchi hub: ClickHouse from the settings page: {error}"),
+            Err(error) => tracing::warn!(
+                target: "hub",
+                announce = true,
+                "devagotchi hub: ClickHouse from the settings page: {error}"
+            ),
         }
     }
     // Signals to the operator's sinks (`notify/signals/`, docs/signals.md): each on its own task,
@@ -262,7 +269,9 @@ pub(crate) async fn run(
             |name| env::var(name).ok(),
         )?);
         boards.start_sink(&config.name, sink, true);
-        eprintln!(
+        tracing::info!(
+            target: "hub",
+            announce = true,
             "devagotchi hub: signals ({}) to sink {} at {}",
             notify::signals::SCHEMA,
             config.name,
@@ -398,37 +407,51 @@ pub(crate) async fn run(
             loop {
                 every.tick().await;
                 if let Err(error) = domains.reload(&store).await {
-                    eprintln!("devagotchi-hub: live domains: {}", error.message);
+                    tracing::warn!(target: "hub", code = %error.code, "live domains: {}", error.message);
                 }
             }
         });
     }
-    eprintln!("{}", ops::telemetry::start_line(&config));
+    // What the meter reads as a level each time it collects (`ops::observe::gauges`).
+    if let Some(meter) = observing.meter() {
+        ops::observe::gauges::service::watch(&meter, &state.hub, &observe_store);
+    }
+    tracing::info!(target: "hub", announce = true, "{}", ops::telemetry::start_line(&config));
     if let Some(owner) = config.owner_id() {
-        eprintln!("devagotchi hub owner: {owner} reaches every broker");
+        tracing::info!(target: "hub", announce = true, "devagotchi hub owner: {owner} reaches every broker");
     }
     if config.hosting().is_hosted() {
         // How many operators, never who: they are people's sign-ins.
-        eprintln!(
+        tracing::info!(
+            target: "hub",
+            announce = true,
             "devagotchi hub is hosted (tenancy multi): each person's account and tenant are made when they first connect; {} operator sign-ins configured",
             config.operators.len()
         );
     }
     if state.web.is_some() || state.passkeys.is_some() {
-        eprintln!(
+        tracing::info!(
+            target: "hub",
+            announce = true,
             "devagotchi hub web sign-in: {}/account",
             config.public_url.trim_end_matches('/')
         );
     }
     if state.passkeys.is_some() && !config.public_url.starts_with("https://") {
-        eprintln!(
+        tracing::warn!(
+            target: "hub",
+            announce = true,
             "devagotchi hub: signing people in over plain http on loopback, for tests only: its cookies reach any other service on this host's loopback"
         );
     }
     // The claim link is the one secret the hub writes to its log, on purpose: reading the
-    // log takes the host or its container platform, which is what owning the hub takes.
+    // log takes the host or its container platform, which is what owning the hub takes. The
+    // only event that says so (`on_purpose`), so the log's scrub leaves its words whole.
     if let Some(claim) = claim_code {
-        eprintln!(
+        tracing::warn!(
+            target: "hub",
+            announce = true,
+            on_purpose = "claim link",
             "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints this same link until it is used or expires; devagotchi hub claim-link --new replaces it. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
             web::utc(claim.expires_at),
             // The claim is sign-in's: on its own host when the product has one.
@@ -438,7 +461,9 @@ pub(crate) async fn run(
             config_path.display()
         );
     }
-    eprintln!(
+    tracing::info!(
+        target: "hub",
+        announce = true,
         "devagotchi hub ready: http://{listen}/mcp ({} brokers, auth {})",
         config.brokers.len(),
         match &config.auth {
@@ -460,7 +485,9 @@ pub(crate) async fn run(
     })
     .await
     .map_err(|error| BridgeError::new("serve", error.to_string()))?;
-    eprintln!("devagotchi hub stopped");
+    tracing::info!(target: "hub", announce = true, "devagotchi hub stopped");
+    // What is waiting to be exported goes before the process ends.
+    let _ = tokio::task::spawn_blocking(move || observing.shutdown()).await;
     Ok(())
 }
 

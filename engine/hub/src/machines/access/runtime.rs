@@ -21,7 +21,7 @@ impl AccessRuntime {
             loop {
                 ticks.tick().await;
                 if let Err(error) = access.maintain_access(&links, &boards).await {
-                    eprintln!("machine access maintenance failed: {}", error.code);
+                    tracing::error!(target: "hub", "machine access maintenance failed: {}", error.code);
                 }
             }
         });
@@ -46,7 +46,7 @@ impl Access {
             }
             for tenant in &environments {
                 if let Err(error) = self.maintain_environment(links, boards, tenant).await {
-                    eprintln!(
+                    tracing::error!(target: "hub",
                         "machine access environment maintenance failed: {}",
                         error.code
                     );
@@ -95,7 +95,7 @@ impl Access {
                 }
                 .await;
                 if let Err(error) = result {
-                    eprintln!("machine grant maintenance failed: {}", error.code);
+                    tracing::error!(target: "hub", "machine grant maintenance failed: {}", error.code);
                     first_error.get_or_insert(error);
                 }
             }

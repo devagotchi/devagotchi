@@ -7,7 +7,7 @@
 //! answers in a file of its own: `auth.rs` (`auth`, `trusted_issuers`, `web`),
 //! `access.rs` (`brokers`, `boards`, `grants`, `account_boards`), `storage.rs` (`storage`,
 //! `clickhouse`), `signals.rs`, `site.rs`, `tenancy.rs`, `analytics.rs`, `providers.rs`,
-//! `github.rs`, `machines.rs`, `shippin.rs`, `telemetry.rs` and `workflows.rs`. `file.rs` reads the file
+//! `github.rs`, `machines.rs`, `observe.rs`, `shippin.rs`, `telemetry.rs` and `workflows.rs`. `file.rs` reads the file
 //! and prepares the state directory; `urls.rs` holds the URL checks they share.
 //!
 //! # Owns
@@ -46,6 +46,7 @@ pub(crate) mod github;
 pub(crate) mod hosts;
 pub(crate) mod live;
 pub(crate) mod machines;
+pub(crate) mod observe;
 pub(crate) mod providers;
 pub(crate) mod shippin;
 mod signals;
@@ -67,6 +68,7 @@ pub use github::GithubConfig;
 pub use hosts::HostsConfig;
 pub use live::{Live, LiveSettings, Pinned};
 pub use machines::MachinesConfig;
+pub use observe::{LogConfig, OtelConfig};
 pub use providers::{EmailConfig, ProviderConfig, ProviderKind};
 pub use shippin::ShippinConfig;
 pub use signals::{SignalsConfig, SinkConfig, SinkFields};
@@ -74,7 +76,9 @@ pub use site::SiteConfig;
 pub use storage::{CLICKHOUSE_PASSWORD_ENV, ClickHouseConfig, StorageConfig};
 pub use telemetry::TelemetryConfig;
 use tenancy::check_operator;
-pub use tenancy::{OPERATORS_ENV, TENANCY_ENV, TenancyConfig, TenancyMode, is_operator};
+#[cfg(test)]
+use tenancy::{OPERATORS_ENV, TENANCY_ENV};
+pub use tenancy::{TenancyConfig, TenancyMode, is_operator};
 pub(crate) use urls::url_host;
 use urls::{browser_loopback_http, check_rp_id, loopback_http};
 pub use workflows::WorkflowsConfig;
@@ -192,6 +196,12 @@ pub struct HubConfig {
     /// hubs' reports (`config/telemetry.rs`). Set at deploy; `DEVAGOTCHI_TELEMETRY` over it.
     #[serde(default)]
     pub telemetry: TelemetryConfig,
+    /// The log's level and form, and where traces, metrics and logs go over OTLP
+    /// (`config/observe.rs`); `DEVAGOTCHI_LOG` and `OTEL_EXPORTER_OTLP_ENDPOINT` over them.
+    #[serde(default)]
+    pub log: LogConfig,
+    #[serde(default)]
+    pub otel: OtelConfig,
     /// The owner every holder of this config sees: `owner` above, or in hub mode the
     /// one the accounts store names, learned once at start or when it is made.
     #[serde(skip)]
@@ -232,26 +242,12 @@ impl HubConfig {
         let mut config: HubConfig = serde_json::from_value(raw.clone())
             .map_err(|error| BridgeError::new("invalid_config", error.to_string()))?;
         let invalid = |message: String| BridgeError::new("invalid_config", message);
-        if let Some(mode) = env(TENANCY_ENV).filter(|mode| !mode.trim().is_empty()) {
-            config.tenancy.mode = match mode.trim() {
-                "single" => TenancyMode::Single,
-                "multi" => TenancyMode::Multi,
-                other => {
-                    return Err(invalid(format!("{TENANCY_ENV}={other:?}: single or multi")));
-                }
-            };
-        }
-        if let Some(operators) = env(OPERATORS_ENV).filter(|list| !list.trim().is_empty()) {
-            config.operators = operators
-                .split(',')
-                .map(str::trim)
-                .filter(|entry| !entry.is_empty())
-                .map(str::to_string)
-                .collect();
-        }
+        tenancy::from_env(&mut config.tenancy, &mut config.operators, &env).map_err(invalid)?;
         config.hosts = hosts::from_env(config.hosts.take(), &env).map_err(invalid)?;
         config.analytics = config.analytics.from_env(&env).map_err(invalid)?;
         config.telemetry = config.telemetry.from_env(&env).map_err(invalid)?;
+        config.log = config.log.from_env(&env).map_err(invalid)?;
+        config.otel = config.otel.from_env(&env).map_err(invalid)?;
         config.signals.check().map_err(invalid)?;
         config.clickhouse =
             storage::clickhouse_from_env(config.clickhouse.take(), &env).map_err(invalid)?;
@@ -296,6 +292,7 @@ impl HubConfig {
         hosts::validate(self).map_err(invalid)?;
         self.analytics.check().map_err(invalid)?;
         self.telemetry.check().map_err(invalid)?;
+        self.otel.check().map_err(invalid)?;
         self.workflows.check().map_err(invalid)?;
         self.shippin.check().map_err(invalid)?;
         for operator in &self.operators {

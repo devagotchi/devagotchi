@@ -143,8 +143,8 @@ fn refused(error: &BridgeError, id: &str) -> Response {
         ),
         _ => {
             // A store failure: its code and message, never an answer.
-            eprintln!(
-                "devagotchi-hub: input {}: {}: {}",
+            tracing::error!(target: "hub",
+                "input {}: {}: {}",
                 page_of(id),
                 error.code,
                 error.message

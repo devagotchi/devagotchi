@@ -1,5 +1,5 @@
 //! Completion auditing never rewrites the result of an already attempted effect.
-//! The operator alert is independent of Postgres: structured stderr plus a latched health
+//! The operator alert is independent of Postgres: a structured log line plus a latched health
 //! signal. A later successful append cannot erase a missing audit entry.
 use super::*;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -13,12 +13,12 @@ impl WriteFailures {
     fn raise(&self, tool: &str, outcome: &str) {
         self.count.fetch_add(1, Ordering::Relaxed);
         // No arguments, output, subject, target or database error text in the public alert.
-        eprintln!(
-            "{}",
-            serde_json::json!({
-                "level": "error", "event": "audit.write_failed", "tool": tool,
-                "outcome": outcome, "message": "The tool result was returned; its audit entry could not be saved. Inspect the audit store."
-            })
+        tracing::error!(
+            target: "hub",
+            event = "audit.write_failed",
+            tool,
+            outcome,
+            "The tool result was returned; its audit entry could not be saved. Inspect the audit store."
         );
     }
 

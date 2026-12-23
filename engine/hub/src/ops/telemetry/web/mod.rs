@@ -54,6 +54,7 @@ async fn so_far(state: &AppState, now: u64) -> devagotchi_contracts::BridgeResul
         machines: crate::machines::devices::Devices::new(store.clone())
             .platforms()
             .await?,
+        boards: store::boards(store).await?,
     };
     for ((day, kind, key), count) in state.hub.audit.telemetry.peek() {
         if day == today {
@@ -61,8 +62,19 @@ async fn so_far(state: &AppState, now: u64) -> devagotchi_contracts::BridgeResul
         }
     }
     let tools = model::declared_tools();
-    let hub = model::this_hub(state.hub.config.hosting().is_hosted(), started, now);
-    Ok(model::make("0".repeat(32), &today, hub, &made, &tools))
+    let mut origin = super::service::origin();
+    if origin.hub.is_none() {
+        origin.hub = Some(store::install_id(store, now).await?);
+    }
+    origin.edition = Some(super::service::edition(&state.hub.config));
+    let making = model::Making {
+        id: "0".repeat(32),
+        day: &today,
+        now,
+        origin: &origin,
+        host: model::this_host(started, now),
+    };
+    Ok(model::make(making, &made, &tools))
 }
 
 fn reports_table(reports: &[store::Stored]) -> String {
@@ -160,7 +172,7 @@ async fn page(State(state): State<AppState>, headers: HeaderMap) -> Response {
     let (started, reports, preview, totals) = match read {
         Ok(read) => read,
         Err(error) => {
-            eprintln!("devagotchi hub: telemetry page: {}", error.message);
+            tracing::error!(target: "hub", "telemetry page: {}", error.message);
             return unavailable();
         }
     };

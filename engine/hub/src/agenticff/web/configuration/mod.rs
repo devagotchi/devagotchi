@@ -88,7 +88,7 @@ async fn access(
             &words().messages.app.board_unknown_text,
         )),
         Err(e) => {
-            eprintln!("devagotchi hub: board configuration access: {e}");
+            tracing::error!(target: "hub", "board configuration access: {e}");
             Err(unavailable())
         }
     }
@@ -123,7 +123,7 @@ async fn page(
     let current = match tokio::task::spawn_blocking(move || board.workflow_configuration()).await {
         Ok(Ok(c)) => c,
         error => {
-            eprintln!("devagotchi hub: read board configuration: {error:?}");
+            tracing::error!(target: "hub", "read board configuration: {error:?}");
             return unavailable();
         }
     };
@@ -166,7 +166,7 @@ fn failure(error: &BridgeError) -> (StatusCode, String) {
         ),
         "not_found" => (StatusCode::NOT_FOUND, error.message.clone()),
         "account_store" | "board_store" | "board_damaged" | "runtime" => {
-            eprintln!("devagotchi hub: save board configuration: {error}");
+            tracing::error!(target: "hub", "save board configuration: {error}");
             (StatusCode::SERVICE_UNAVAILABLE, c.refused.clone())
         }
         "humans_only" | "not_permitted" => (StatusCode::FORBIDDEN, c.read_only.clone()),

@@ -3,9 +3,9 @@
 use serde_json::json;
 use std::collections::BTreeSet;
 
-use super::super::model::{AGES, Calls, Made, Report, make, this_hub};
+use super::super::model::{AGES, Calls, Made, Report, make, parse};
 use super::super::*;
-use super::{SENTINELS, made, tools};
+use super::{SENTINELS, made, making, tools};
 
 #[test]
 fn a_report_names_only_tools_the_hub_serves_and_every_one_of_them() {
@@ -33,13 +33,7 @@ fn it_is_on_unless_turned_off_and_a_development_build_or_ci_sends_nothing() {
 
 #[test]
 fn a_report_carries_counts_and_codes_never_what_was_typed_read_or_named() {
-    let report = make(
-        "ab".repeat(16),
-        "2026-12-04",
-        this_hub(false, 0, 3 * DAY),
-        &made(),
-        &tools(),
-    );
+    let report = make(making("2026-12-04", 0, 3 * DAY), &made(), &tools());
     report.check().unwrap();
     let text = serde_json::to_string(&report).unwrap();
     for sentinel in SENTINELS {
@@ -75,29 +69,33 @@ fn a_report_carries_counts_and_codes_never_what_was_typed_read_or_named() {
         report.machines,
         [("linux-x86_64".into(), 2), ("unknown".into(), 1)].into()
     );
-    assert_eq!(report.hub.edition, "self_hosted");
-    assert_eq!(report.hub.age_days, "2-7");
+    assert_eq!(report.edition(), "self_hosted");
+    assert_eq!(report.host.age_days, "2-7");
+    assert_eq!(report.boards, 2, "how many, never whose");
+    assert_eq!(
+        report.errors,
+        [("other".into(), 3)].into(),
+        "the refusals by code; one that is not a code is other"
+    );
+    // In the envelope every record carries: the install's id, the build and its channel.
+    assert_eq!(report.envelope.hub, super::ORIGIN.hub);
+    assert_eq!(report.envelope.channel.as_deref(), Some("main"));
+    assert_eq!(report.envelope.kind, model::KIND);
 }
 
 /// Every field a report has, as `docs/telemetry.md` lists them: adding one fails here until
 /// the page that tells people what is sent says it.
 #[test]
 fn the_report_has_exactly_the_fields_docs_telemetry_lists() {
-    let report = make(
-        "ab".repeat(16),
-        "2026-12-04",
-        this_hub(true, 0, 0),
-        &made(),
-        &tools(),
-    );
+    let report = make(making("2026-12-04", 0, 0), &made(), &tools());
     let value = serde_json::to_value(&report).unwrap();
     let mut fields: Vec<String> = value.as_object().unwrap().keys().cloned().collect();
     fields.extend(
-        value["hub"]
+        value["host"]
             .as_object()
             .unwrap()
             .keys()
-            .map(|k| format!("hub.{k}")),
+            .map(|k| format!("host.{k}")),
     );
     fields.extend(
         value["calls"][0]
@@ -111,22 +109,29 @@ fn the_report_has_exactly_the_fields_docs_telemetry_lists() {
         fields,
         [
             "accounts",
+            "at_ms",
+            "boards",
+            "build",
             "calls",
             "calls.count",
             "calls.outcome",
             "calls.tool",
+            "channel",
             "clients",
             "day",
+            "edition",
+            "errors",
+            "host",
+            "host.age_days",
+            "host.arch",
+            "host.os",
             "hub",
-            "hub.age_days",
-            "hub.arch",
-            "hub.build",
-            "hub.edition",
-            "hub.os",
             "id",
+            "kind",
             "machines",
             "plugins",
-            "schema"
+            "schema",
+            "source"
         ]
     );
     let docs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/telemetry.md");
@@ -147,13 +152,7 @@ fn the_report_has_exactly_the_fields_docs_telemetry_lists() {
 
 #[test]
 fn a_report_outside_the_vocabulary_is_refused() {
-    let good = make(
-        "ab".repeat(16),
-        "2026-12-04",
-        this_hub(false, 0, 0),
-        &made(),
-        &tools(),
-    );
+    let good = make(making("2026-12-04", 0, 0), &made(), &tools());
     good.check().unwrap();
     let mut bad: Vec<(Report, &'static str)> = Vec::new();
     let mut change = |what: &'static str, change: &dyn Fn(&mut Report)| {
@@ -161,15 +160,23 @@ fn a_report_outside_the_vocabulary_is_refused() {
         change(&mut report);
         bad.push((report, what));
     };
-    change("id", &|r| r.id = "sam".into());
+    change("id", &|r| r.envelope.id = "sam".into());
     change("day", &|r| r.day = "2026-12-4".into());
-    change("schema", &|r| r.schema = 2);
-    change("hub.build", &|r| r.hub.build = "a b".into());
-    change("hub.os", &|r| r.hub.os = "sams-laptop".into());
-    change("hub.edition", &|r| {
-        r.hub.edition = "enterprise-of-sam".into()
+    change("schema", &|r| {
+        r.envelope.schema = "devagotchi.telemetry/1".into()
     });
-    change("hub.age_days", &|r| r.hub.age_days = "12".into());
+    change("hub", &|r| r.envelope.hub = Some("laptop-of-sam".into()));
+    change("edition", &|r| r.envelope.edition = None);
+    change("build", &|r| r.envelope.build = Some("a b".into()));
+    change("channel", &|r| r.envelope.channel = None);
+    change("envelope", &|r| {
+        r.envelope.attributes.insert(
+            "who".into(),
+            devagotchi_contracts::Attribute::Word("sam".into()),
+        );
+    });
+    change("host.os", &|r| r.host.os = "sams-laptop".into());
+    change("host.age_days", &|r| r.host.age_days = "12".into());
     change("machines", &|r| {
         r.machines.insert("laptop-of-sam".into(), 1);
     });
@@ -186,14 +193,28 @@ fn a_report_outside_the_vocabulary_is_refused() {
             count: 1,
         })
     });
+    change("errors", &|r| {
+        r.errors.insert("sam@example.com".into(), 1);
+    });
     for (report, what) in bad {
         let refused = report.check().unwrap_err();
         assert!(refused.starts_with(what), "{what}: {refused}");
     }
-    // A field nobody declared is refused when it is read.
+    // A field nobody declared is refused when it is read, and so is one inside `host`.
     let mut value = serde_json::to_value(&good).unwrap();
     value["hostname"] = json!("laptop-of-sam");
-    assert!(serde_json::from_value::<Report>(value).is_err());
+    assert!(
+        parse(value.to_string().as_bytes())
+            .unwrap_err()
+            .contains("hostname")
+    );
+    let mut value = serde_json::to_value(&good).unwrap();
+    value["host"]["name"] = json!("laptop-of-sam");
+    assert!(parse(value.to_string().as_bytes()).is_err());
+    assert_eq!(
+        parse(serde_json::to_string(&good).unwrap().as_bytes()),
+        Ok(good)
+    );
 }
 
 #[test]
@@ -204,14 +225,9 @@ fn a_long_tail_of_calls_ends_in_one_other_row_and_ages_are_buckets() {
             .map(|n| ("call".to_string(), format!("tool_{n} ok"), 1000 - n))
             .collect(),
         machines: Default::default(),
+        boards: 0,
     };
-    let report = make(
-        "ab".repeat(16),
-        "2026-12-04",
-        this_hub(false, 0, 0),
-        &made,
-        &tools,
-    );
+    let report = make(making("2026-12-04", 0, 0), &made, &tools);
     report.check().unwrap();
     assert_eq!(report.calls.len(), model::MOST_CALLS);
     let total: u64 = report.calls.iter().map(|calls| calls.count).sum();

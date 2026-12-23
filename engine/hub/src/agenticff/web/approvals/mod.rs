@@ -114,7 +114,7 @@ pub async fn list(
     let pending = match pending(&state, &subject).await {
         Ok(pending) => pending,
         Err(error) => {
-            eprintln!("devagotchi hub: approvals: {error}");
+            tracing::error!(target: "hub", "approvals: {error}");
             return unavailable();
         }
     };
@@ -128,7 +128,7 @@ pub async fn list(
         || match state.hub.approval_boards(&subject) {
             Ok(boards) => !boards.is_empty(),
             Err(error) => {
-                eprintln!("devagotchi hub: approval boards: {error}");
+                tracing::error!(target: "hub", "approval boards: {error}");
                 return unavailable();
             }
         };
@@ -136,7 +136,7 @@ pub async fn list(
     let ahead = match ahead::ahead(&state, &subject, &preferences).await {
         Ok(ahead) => ahead,
         Err(error) => {
-            eprintln!("devagotchi hub: approvals ahead of time: {error}");
+            tracing::error!(target: "hub", "approvals ahead of time: {error}");
             return unavailable();
         }
     };
@@ -210,7 +210,7 @@ pub(crate) async fn send_test(state: &AppState, subject: &Subject) -> Result<usi
         .hub
         .approval_boards(subject)
         .map_err(|error| {
-            eprintln!("devagotchi hub: approval boards: {error}");
+            tracing::error!(target: "hub", "approval boards: {error}");
             NotTested::Unavailable
         })?
         .into_iter()
@@ -335,7 +335,7 @@ fn refused_page(refused: Refused) -> Response {
             Some(("/approvals", "Approvals")),
         ),
         Refused::Unavailable(error) | Refused::Board(error) => {
-            eprintln!("devagotchi hub: approvals board: {error}");
+            tracing::error!(target: "hub", "approvals board: {error}");
             unavailable()
         }
     }

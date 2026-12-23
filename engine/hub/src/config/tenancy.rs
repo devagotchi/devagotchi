@@ -28,6 +28,31 @@ pub const TENANCY_ENV: &str = "DEVAGOTCHI_HUB_TENANCY";
 /// The environment variable that sets `operators`, comma separated.
 pub const OPERATORS_ENV: &str = "DEVAGOTCHI_HUB_OPERATORS";
 
+/// `DEVAGOTCHI_HUB_TENANCY` over `tenancy.mode` and `DEVAGOTCHI_HUB_OPERATORS` over
+/// `operators`, as a deploy sets them.
+pub(super) fn from_env(
+    tenancy: &mut TenancyConfig,
+    operators: &mut Vec<String>,
+    env: &dyn Fn(&str) -> Option<String>,
+) -> Result<(), String> {
+    if let Some(mode) = env(TENANCY_ENV).filter(|mode| !mode.trim().is_empty()) {
+        tenancy.mode = match mode.trim() {
+            "single" => TenancyMode::Single,
+            "multi" => TenancyMode::Multi,
+            other => return Err(format!("{TENANCY_ENV}={other:?}: single or multi")),
+        };
+    }
+    if let Some(list) = env(OPERATORS_ENV).filter(|list| !list.trim().is_empty()) {
+        *operators = list
+            .split(',')
+            .map(str::trim)
+            .filter(|entry| !entry.is_empty())
+            .map(str::to_string)
+            .collect();
+    }
+    Ok(())
+}
+
 /// The identity providers an operator entry usually names, as `<provider>:<subject>`
 /// (`email:` names a verified address instead); any configured provider's name works.
 pub const OPERATOR_PROVIDERS: [&str; 5] = ["email", "google", "github", "nomen", "oidc"];

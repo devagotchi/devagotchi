@@ -298,7 +298,7 @@ async fn write(
         Err(error) => Err(error),
     };
     if let Err(error) = recorded {
-        eprintln!("devagotchi hub: updates: the audit chain refused {event}: {error}");
+        tracing::error!(target: "hub", "updates: the audit chain refused {event}: {error}");
         return Err(Refused::Audit);
     }
     staged.put().map_err(Refused::Write)?;

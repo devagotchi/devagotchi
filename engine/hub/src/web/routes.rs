@@ -340,7 +340,7 @@ async fn callback(
     let (id, lasts) = match web.open_session(tokens).await {
         Ok(opened) => opened,
         Err(error) => {
-            eprintln!("devagotchi-hub: session store: {}", error.message);
+            tracing::error!(target: "hub", "session store: {}", error.message);
             return unavailable();
         }
     };
@@ -547,7 +547,7 @@ async fn set_password(
             Some(("/account", "Back")),
         ),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             unavailable()
         }
     }

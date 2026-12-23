@@ -233,7 +233,7 @@ impl Hub {
         let now = crate::machines::now_secs();
         let made = seed(&self.names, &store, &self.config, &addresses, now).await?;
         if made > 0 {
-            eprintln!("devagotchi-hub: {made} of the install's names added to the service's list");
+            tracing::info!(target: "hub", "{made} of the install's names added to the service's list");
         }
         let hub = self.clone();
         tokio::spawn(async move {
@@ -243,8 +243,8 @@ impl Hub {
             loop {
                 ticks.tick().await;
                 if let Err(error) = hub.check_names(&store).await {
-                    eprintln!(
-                        "devagotchi-hub: checking the service's names: {}",
+                    tracing::error!(target: "hub",
+                        "checking the service's names: {}",
                         error.message
                     );
                 }
@@ -359,8 +359,8 @@ impl Hub {
         let (checking, store_now) = (name.clone(), store.clone());
         tokio::spawn(async move {
             if let Err(error) = hub.hosts_check(&store_now, &checking).await {
-                eprintln!(
-                    "devagotchi-hub: hosts: checking {checking}: {}",
+                tracing::error!(target: "hub",
+                    "hosts: checking {checking}: {}",
                     error.message
                 );
             }

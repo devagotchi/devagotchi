@@ -47,6 +47,20 @@ impl Sessions {
         self.held().values().map(Vec::len).sum()
     }
 
+    /// The sessions open, by the family of AI client that opened each (the catalog's names:
+    /// `claude`, `chatgpt`, `grok`, `cursor`, `other`), for the sessions gauge.
+    pub fn by_client(&self) -> std::collections::BTreeMap<&'static str, u64> {
+        let mut open = std::collections::BTreeMap::new();
+        for peer in self.held().values().flatten() {
+            let family = peer
+                .peer_info()
+                .map(|info| crate::ops::analytics::funnel::client_family(&info.client_info.name))
+                .unwrap_or("other");
+            *open.entry(family).or_default() += 1;
+        }
+        open
+    }
+
     /// Tell `account`'s open sessions (every session's, with `None`) that their tool list
     /// changed; each lists the tools again. Returns how many were told.
     pub fn tools_changed(&self, account: Option<&str>) -> usize {

@@ -1,13 +1,34 @@
 {
   "$defs": {
-    "Source": {
-      "description": "Where a signal comes from.",
-      "enum": [
-        "board",
-        "tenancy",
-        "audit"
+    "Attribute": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
       ],
-      "type": "string"
+      "description": "An attribute's value: a word from a fixed set, a number or a flag."
+    },
+    "Edition": {
+      "description": "The edition of the hub that emitted a record.",
+      "oneOf": [
+        {
+          "const": "self_hosted",
+          "description": "A hub its owner runs.",
+          "type": "string"
+        },
+        {
+          "const": "hosted",
+          "description": "The hosted service.",
+          "type": "string"
+        }
+      ]
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -25,15 +46,51 @@
       "format": "int64",
       "type": "integer"
     },
+    "attributes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Attribute"
+      },
+      "description": "Bounded attributes: names and values from fixed vocabularies, at most\n[`MOST_ATTRIBUTES`].",
+      "type": "object"
+    },
+    "build": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "data": {
       "description": "The rest, only to a sink that takes `full`: a board event's data, a tenant event's\ndetail, a tool call's `via`."
     },
+    "edition": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Edition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hub": {
+      "description": "The emitting hub's install id: 32 hex, random, made when it first started.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "id": {
-      "description": "Stable and unique: `board:<tenant>:<board>:<seq>:<hash>`, `tenancy:<tenant>:<seq>:<hash>`\nor `audit:<seq>:<hash>` (the hash's first 16 hex digits). Sent again, it is the same.",
+      "description": "Unique for this record; a receiver deduplicates by it.",
       "type": "string"
     },
     "kind": {
-      "description": "What happened: a board action (`ticket.claimed`, `approval.decided` …), a tenant\nevent (`org.member_set` …), or `tool.<name>` for a tool call.",
+      "description": "What happened, in that domain's words: `ticket.claimed`, `tool.read_file`,\n`report.daily`.",
       "type": "string"
     },
     "operation": {
@@ -65,11 +122,12 @@
       ]
     },
     "schema": {
-      "description": "Always `devagotchi.signal/v1` for this shape.",
+      "description": "The record's contract and its version: `devagotchi.signal/v1`, `devagotchi.telemetry/2`.",
       "type": "string"
     },
     "source": {
-      "$ref": "#/$defs/Source"
+      "description": "Where it comes from, the domain: `board`, `tenancy`, `audit`, `telemetry`, `ui`.",
+      "type": "string"
     },
     "target": {
       "description": "What a tool call was aimed at: a broker or a board's project name.",

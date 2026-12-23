@@ -253,7 +253,7 @@ fn refusal(why: Refused) -> Response {
             "The hub could not record the change on its audit chain just now. Nothing was changed; try again in a minute.",
         ),
         Refused::Write(why) => {
-            eprintln!("devagotchi hub: updates: the wish was not written: {why}");
+            tracing::error!(target: "hub", "updates: the wish was not written: {why}");
             refused(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "updates_unavailable",

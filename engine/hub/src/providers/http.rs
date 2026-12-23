@@ -189,7 +189,7 @@ fn refused(error: &BridgeError) -> Response {
         "check_failed" => StatusCode::BAD_GATEWAY,
         "secret_unreadable" => StatusCode::CONFLICT,
         _ => {
-            eprintln!("devagotchi-hub: providers: {}", error.message);
+            tracing::error!(target: "hub", "providers: {}", error.message);
             return unavailable();
         }
     };
@@ -248,8 +248,8 @@ async fn changed(
         })
         .await;
     if let Err(error) = audited {
-        eprintln!(
-            "devagotchi-hub: providers: the audit refused {tool}: {}",
+        tracing::error!(target: "hub",
+            "providers: the audit refused {tool}: {}",
             error.message
         );
         return unavailable();

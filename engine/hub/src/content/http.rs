@@ -189,7 +189,7 @@ pub(crate) fn refused(error: &BridgeError) -> Response {
         "item_not_found" | "no_site_file" => StatusCode::NOT_FOUND,
         "content_damaged" => StatusCode::INTERNAL_SERVER_ERROR,
         _ => {
-            eprintln!("devagotchi hub: content: {}", error.message);
+            tracing::error!(target: "hub", "content: {}", error.message);
             return refuse(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "issuer_unavailable",

@@ -75,11 +75,13 @@ impl Push {
                 match mailing.accounts.address_of(person).await {
                     Ok(Some(to)) => {
                         if let Err(why) = mailer.send_text(&to, &subject, &body).await {
-                            eprintln!("devagotchi hub: an ask's email was not sent: {why}");
+                            tracing::warn!(target: "hub", "an ask's email was not sent: {why}");
                         }
                     }
                     Ok(None) => {}
-                    Err(error) => eprintln!("devagotchi hub: an ask's email: {}", error.message),
+                    Err(error) => {
+                        tracing::error!(target: "hub", "an ask's email: {}", error.message)
+                    }
                 }
             }
         });

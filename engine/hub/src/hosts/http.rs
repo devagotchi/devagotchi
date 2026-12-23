@@ -225,7 +225,7 @@ fn refused(error: &BridgeError) -> Response {
         | "name_from_install"
         | "name_in_use" => StatusCode::CONFLICT,
         _ => {
-            eprintln!("devagotchi-hub: hosts: {}", error.message);
+            tracing::error!(target: "hub", "hosts: {}", error.message);
             return unavailable();
         }
     };

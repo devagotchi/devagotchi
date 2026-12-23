@@ -110,7 +110,7 @@ async fn attention(
         match crate::agenticff::web::approvals::pending(&state, &subject).await {
             Ok(waiting) => waiting.len(),
             Err(error) => {
-                eprintln!("devagotchi hub: attention: {error}");
+                tracing::error!(target: "hub", "attention: {error}");
                 return unavailable();
             }
         }
@@ -145,7 +145,7 @@ async fn focus(
     let boards = match board_names(&state, &subject) {
         Ok(boards) => boards,
         Err(error) => {
-            eprintln!("devagotchi hub: focus boards: {error}");
+            tracing::error!(target: "hub", "focus boards: {error}");
             return unavailable();
         }
     };

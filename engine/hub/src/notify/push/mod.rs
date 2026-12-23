@@ -211,15 +211,15 @@ impl Push {
             let took = started.elapsed().as_millis();
             let tries = attempt + 1;
             match outcome {
-                Sent::Delivered(code) => eprintln!(
-                    "devagotchi hub: push {tag} to {host}: delivered ({code}) in {took} ms, {tries} tr{}",
+                Sent::Delivered(code) => tracing::info!(target: "hub",
+                    "push {tag} to {host}: delivered ({code}) in {took} ms, {tries} tr{}",
                     if tries == 1 { "y" } else { "ies" }
                 ),
-                Sent::Gone(code) => eprintln!(
-                    "devagotchi hub: push {tag} to {host}: subscription gone ({code}), dropped; that phone must tap Notify this phone again"
+                Sent::Gone(code) => tracing::warn!(target: "hub",
+                    "push {tag} to {host}: subscription gone ({code}), dropped; that phone must tap Notify this phone again"
                 ),
-                Sent::Retry(why) | Sent::Failed(why) => eprintln!(
-                    "devagotchi hub: push {tag} to {host} for {} failed after {tries} tries in {took} ms: {why}",
+                Sent::Retry(why) | Sent::Failed(why) => tracing::warn!(target: "hub",
+                    "push {tag} to {host} for {} failed after {tries} tries in {took} ms: {why}",
                     subscription.subject
                 ),
             }

@@ -197,7 +197,7 @@ async fn approvals_now(state: &AppState, me: &Subject) -> Response {
     match service::approvals(state, me).await {
         Ok(approvals) => answer(approvals),
         Err(error) => {
-            eprintln!("devagotchi hub: agenticff app: approvals after an answer: {error}");
+            tracing::error!(target: "hub", "agenticff app: approvals after an answer: {error}");
             refuse(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "issuer_unavailable",

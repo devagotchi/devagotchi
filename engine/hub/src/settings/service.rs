@@ -108,11 +108,11 @@ pub(crate) async fn save_group(
     }
     let accounts = hub.accounts();
     if let Err(error) = accounts.save_hub_settings(person, &changes).await {
-        eprintln!("devagotchi hub: saving settings: {error}");
+        tracing::error!(target: "hub", "saving settings: {error}");
         return Err(SaveRefused::Store);
     }
     if let Err(error) = super::store::apply_saved(config, accounts).await {
-        eprintln!("devagotchi hub: applying settings: {error}");
+        tracing::error!(target: "hub", "applying settings: {error}");
         return Err(SaveRefused::Store);
     }
     Ok(changes.into_iter().map(|(key, _)| key).collect())

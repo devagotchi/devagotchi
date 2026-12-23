@@ -214,7 +214,7 @@ fn change_refused(error: &BridgeError) -> Response {
             "Try again in a moment; nothing was kept.",
         ),
         _ => {
-            eprintln!("devagotchi-hub: connections: {}", error.message);
+            tracing::error!(target: "hub", "connections: {}", error.message);
             return unavailable();
         }
     };

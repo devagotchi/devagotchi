@@ -113,6 +113,11 @@ highlight = "all"
 # engine may for `read_url` alone (`broker/system/web.rs`): a fetch an agent asks for, on the
 # machine's own network, that only a broker running as its account allows (one that runs only
 # granted programs refuses it), so it reaches nothing `run curl` could not already reach there.
+# The hub's OpenTelemetry export (`ops/observe`, platform-foundations D6) sends OTLP on the hub's
+# own reqwest through `opentelemetry-http`'s client trait: `opentelemetry-otlp` and
+# `opentelemetry-http` are built with their reqwest and hyper features off, so neither links an
+# HTTP client and neither is a wrapper; the store (`platform/store`)
+# takes OpenTelemetry's API alone, which has no network.
 # `wrappers` lists every crate permitted to depend on each banned crate.
 deny = [
   { crate = "reqwest", wrappers = ["devagotchi-hub", "devagotchi-link", "devagotchi-agenticff", "devagotchi-machine-engine"] },

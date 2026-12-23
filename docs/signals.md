@@ -35,6 +35,19 @@ These are there when they apply:
 | `outcome` | How a tool call ended: `ok`, or the refusal's code (`read_only`, `not_granted`, `stale_fence` …). |
 | `data` | Everything else, and only for a sink that takes `full`: a board event's data (ticket text, notes, issue context), a tenant event's detail, a tool call's `via`. |
 
+The hub also sends the envelope every record it emits carries
+([measurement.md](../.ai/patterns/measurement.md), "The envelope";
+[`envelope/v1.schema.json`](envelope/v1.schema.json)), keys version 1 gained on 2026-12-22,
+optional to a receiver:
+
+| Key | Meaning |
+|---|---|
+| `hub` | The hub's install id: 32 random hex characters, made when it first started, tied to nothing else. |
+| `edition` | `self_hosted` or `hosted`. |
+| `build` | The hub's build (`main-9e38f47`, `0.2.0`). |
+| `channel` | `release`, `main`, `ci` or `dev`. |
+| `attributes` | Bounded attributes, when a signal has any; none yet. |
+
 New optional keys may appear within version 1. A receiver ignores keys it does not know.
 
 ## The sources

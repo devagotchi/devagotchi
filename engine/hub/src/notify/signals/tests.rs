@@ -266,7 +266,15 @@ async fn a_sink_gets_every_signal_once_it_answers_and_never_more_than_it_takes()
         assert_eq!(line["schema"], SCHEMA);
         assert!(line.get("data").is_none(), "metadata only: {line}");
         let signal: Signal = serde_json::from_value(line.clone()).unwrap();
-        assert!(signal.at_ms > 1_000_000_000_000, "{line}");
+        assert!(signal.envelope.at_ms > 1_000_000_000_000, "{line}");
+        // The envelope every record carries (`docs/envelope/v1.schema.json`), on every signal.
+        assert_eq!(signal.envelope.check(), Ok(()), "{line}");
+        assert_eq!(line["build"], crate::ops::diagnostics::BUILD, "{line}");
+        assert_eq!(
+            line["channel"],
+            crate::ops::diagnostics::channel(),
+            "{line}"
+        );
     }
     assert!(
         !serde_json::to_string(&lines)

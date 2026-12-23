@@ -69,13 +69,10 @@ pub(crate) async fn take(
     if body.len() > MOST_BYTES {
         return refused(StatusCode::PAYLOAD_TOO_LARGE, "a report is at most 64 KiB");
     }
-    let report: Report = match serde_json::from_slice(&body) {
+    let report: Report = match super::model::parse(&body) {
         Ok(report) => report,
-        Err(_) => return refused(StatusCode::BAD_REQUEST, "not a telemetry report"),
+        Err(why) => return refused(StatusCode::BAD_REQUEST, &why),
     };
-    if let Err(why) = report.check() {
-        return refused(StatusCode::BAD_REQUEST, &why);
-    }
     // A day more than a week off today is not one a hub sends.
     let today = super::day_of(now);
     let week_ago = super::day_of(now.saturating_sub(8 * DAY));
@@ -83,11 +80,17 @@ pub(crate) async fn take(
         return refused(StatusCode::BAD_REQUEST, "day is outside the last week");
     }
     let kept = serde_json::to_string(&report).unwrap_or_default();
-    match store::receive(state.hub.audit.store(), &report.id, &report.day, &kept, now).await {
+    let taken = store::Taken {
+        id: &report.envelope.id,
+        day: &report.day,
+        install: report.envelope.hub.as_deref().unwrap_or_default(),
+        body: &kept,
+    };
+    match store::receive(state.hub.audit.store(), &taken, now).await {
         Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(error) => {
-            eprintln!(
-                "devagotchi hub: telemetry: a report not kept: {}",
+            tracing::error!(target: "hub",
+                "telemetry: a report not kept: {}",
                 error.message
             );
             refused(StatusCode::SERVICE_UNAVAILABLE, "try again later")
@@ -119,11 +122,17 @@ pub fn totals(received: &[(String, String)]) -> Totals {
         };
         totals.reports += 1;
         *totals.by_day.entry(day.clone()).or_default() += 1;
-        *totals.editions.entry(report.hub.edition).or_default() += 1;
-        *totals.builds.entry(report.hub.build).or_default() += 1;
+        *totals
+            .editions
+            .entry(report.edition().to_string())
+            .or_default() += 1;
+        *totals
+            .builds
+            .entry(report.envelope.build.clone().unwrap_or_default())
+            .or_default() += 1;
         *totals
             .hub_platforms
-            .entry(format!("{}-{}", report.hub.os, report.hub.arch))
+            .entry(format!("{}-{}", report.host.os, report.host.arch))
             .or_default() += 1;
         for (map, from) in [
             (&mut totals.machines, report.machines),

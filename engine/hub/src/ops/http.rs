@@ -99,6 +99,7 @@ pub const ENDPOINTS: &[Endpoint] = &[
     diagnostics::OPS_DEV_STATS_SET,
     diagnostics::OPS_DIAGNOSTICS_EXPORT,
     super::analytics::http::OPS_INSIGHTS_GET,
+    super::telemetry::installs::http::OPS_INSTALLS_GET,
 ];
 
 /// A refusal as the UI's `call` reads it: `{error: {code, message, next}}`.
@@ -241,6 +242,10 @@ pub async fn ops_call_get(
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .merge(super::analytics::http::routes())
+        .route(
+            super::telemetry::installs::http::OPS_INSTALLS_GET.path,
+            get(super::telemetry::installs::http::ops_installs_get),
+        )
         .route(OPS_TOKENS_GET.path, get(ops_tokens_get))
         .route(OPS_TOOL_LISTS_GET.path, get(ops_tool_lists_get))
         .route(OPS_CALL_GET.path, get(ops_call_get))

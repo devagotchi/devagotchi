@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "Attribute": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
+      ],
+      "description": "An attribute's value: a word from a fixed set, a number or a flag."
+    },
+    "Edition": {
+      "description": "The edition of the hub that emitted a record.",
+      "oneOf": [
+        {
+          "const": "self_hosted",
+          "description": "A hub its owner runs.",
+          "type": "string"
+        },
+        {
+          "const": "hosted",
+          "description": "The hosted service.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What every emitted record carries. The fields after `kind` are optional on the wire for the\ncontracts that had none before them (a signal of version 1 gained them as optional keys);\na hub always sends them, and a contract that requires them says so (the telemetry report).",
+  "properties": {
+    "at_ms": {
+      "description": "When, in milliseconds since the Unix epoch.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "attributes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Attribute"
+      },
+      "description": "Bounded attributes: names and values from fixed vocabularies, at most\n[`MOST_ATTRIBUTES`].",
+      "type": "object"
+    },
+    "build": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "edition": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Edition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hub": {
+      "description": "The emitting hub's install id: 32 hex, random, made when it first started.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "Unique for this record; a receiver deduplicates by it.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "What happened, in that domain's words: `ticket.claimed`, `tool.read_file`,\n`report.daily`.",
+      "type": "string"
+    },
+    "schema": {
+      "description": "The record's contract and its version: `devagotchi.signal/v1`, `devagotchi.telemetry/2`.",
+      "type": "string"
+    },
+    "source": {
+      "description": "Where it comes from, the domain: `board`, `tenancy`, `audit`, `telemetry`, `ui`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "source",
+    "kind",
+    "at_ms"
+  ],
+  "title": "Envelope",
+  "type": "object"
+}

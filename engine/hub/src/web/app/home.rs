@@ -40,7 +40,7 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Response
         match crate::agenticff::web::approvals::pending(&state, &subject).await {
             Ok(approvals) => approvals,
             Err(error) => {
-                eprintln!("devagotchi hub: home approvals: {error}");
+                tracing::error!(target: "hub", "home approvals: {error}");
                 return crate::web::routes::unavailable();
             }
         }
@@ -50,7 +50,7 @@ pub async fn home(State(state): State<AppState>, headers: HeaderMap) -> Response
     let boards = match summaries(&state, &subject).await {
         Ok(boards) => boards,
         Err(error) => {
-            eprintln!("devagotchi hub: board summaries: {error}");
+            tracing::error!(target: "hub", "board summaries: {error}");
             return crate::web::routes::unavailable();
         }
     };
@@ -150,7 +150,7 @@ pub async fn boards(State(state): State<AppState>, headers: HeaderMap) -> Respon
     let boards = match summaries(&state, &subject).await {
         Ok(boards) => boards,
         Err(error) => {
-            eprintln!("devagotchi hub: board summaries: {error}");
+            tracing::error!(target: "hub", "board summaries: {error}");
             return crate::web::routes::unavailable();
         }
     };

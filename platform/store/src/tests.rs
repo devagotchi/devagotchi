@@ -125,3 +125,97 @@ async fn the_hub_role_is_taken_only_where_the_database_granted_it() {
 }
 
 static DRIVERS_FOR_TESTS: Once = Once::new();
+
+#[test]
+fn a_statement_is_named_by_its_operation_and_first_table_only() {
+    use crate::metrics::describe;
+    assert_eq!(
+        describe("SELECT seq, at FROM devagotchi.audit_entries WHERE seq > $1"),
+        ("SELECT", Some("audit_entries".into()))
+    );
+    assert_eq!(
+        describe("insert into telemetry_counts(day, kind) values ($1, $2)"),
+        ("INSERT", Some("telemetry_counts".into()))
+    );
+    assert_eq!(
+        describe("UPDATE \"auth_accounts\" SET name = $1"),
+        ("UPDATE", Some("auth_accounts".into()))
+    );
+    assert_eq!(
+        describe("BEGIN ISOLATION LEVEL SERIALIZABLE"),
+        ("BEGIN", None)
+    );
+    assert_eq!(describe("SELECT 1"), ("SELECT", None));
+    assert_eq!(describe("SELECT x FROM (SELECT 1) AS t"), ("SELECT", None));
+    assert_eq!(describe("VACUUM"), ("OTHER", None));
+}
+
+#[tokio::test]
+async fn every_query_and_the_wait_for_its_connection_are_measured_once_installed() {
+    use opentelemetry::metrics::MeterProvider;
+    use opentelemetry_sdk::metrics::{
+        InMemoryMetricExporter, PeriodicReader, SdkMeterProvider,
+        data::{AggregatedMetrics, MetricData},
+    };
+    use tracing_subscriber::layer::SubscriberExt;
+    let Some(test) = crate::testing::postgres_with(&[]).await else {
+        return;
+    };
+    let exporter = InMemoryMetricExporter::default();
+    let provider = SdkMeterProvider::builder()
+        .with_reader(PeriodicReader::builder(exporter.clone()).build())
+        .build();
+    let meter = provider.meter("devagotchi.store");
+    crate::metrics::install(&meter);
+    crate::metrics::observe_pool(&meter, &test.store);
+    let subscriber = tracing_subscriber::registry().with(crate::metrics::layer());
+    // The process's own subscriber, as a running hub sets one: sqlx may finish a statement on
+    // another thread than the one that asked for it. The only one this crate's tests set.
+    tracing::subscriber::set_global_default(subscriber).unwrap();
+    let store = &test.store;
+    let seen: i64 = transaction!(store, |connection| {
+        Ok(
+            sqlx::query_scalar("SELECT COUNT(*) FROM store_request_receipts")
+                .fetch_one(&mut *connection)
+                .await?,
+        )
+    })
+    .unwrap();
+    assert_eq!(seen, 0);
+    provider.force_flush().unwrap();
+    let exported = exporter.get_finished_metrics().unwrap();
+    let metrics: Vec<_> = exported
+        .iter()
+        .flat_map(|resource| resource.scope_metrics())
+        .flat_map(|scope| scope.metrics())
+        .collect();
+    let names: Vec<&str> = metrics.iter().map(|metric| metric.name()).collect();
+    for name in [
+        "db.client.operation.duration",
+        "db.client.connection.wait_time",
+        "db.client.connection.count",
+    ] {
+        assert!(names.contains(&name), "{name} not in {names:?}");
+    }
+    let query = metrics
+        .iter()
+        .find(|metric| metric.name() == "db.client.operation.duration")
+        .unwrap();
+    let AggregatedMetrics::F64(MetricData::Histogram(histogram)) = query.data() else {
+        panic!("a histogram of seconds");
+    };
+    let tables: Vec<String> = histogram
+        .data_points()
+        .flat_map(|point| point.attributes())
+        .filter(|kv| kv.key.as_str() == "db.collection.name")
+        .map(|kv| kv.value.to_string())
+        .collect();
+    assert!(
+        tables.iter().any(|table| table == "store_request_receipts"),
+        "{tables:?}"
+    );
+    assert!(
+        !format!("{histogram:?}").contains("COUNT(*)"),
+        "the statement itself is never kept"
+    );
+}

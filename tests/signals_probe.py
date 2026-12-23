@@ -23,6 +23,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 parser = argparse.ArgumentParser()
 parser.add_argument("base")
@@ -34,8 +35,11 @@ base = args.base.rstrip("/")
 failures = 0
 received, problems = [], []
 lock = threading.Lock()
-REQUIRED = {"schema", "id", "source", "kind", "at_ms"}
-KNOWN = REQUIRED | {"tenant", "owner", "project", "actor", "ticket", "target", "operation", "outcome", "data"}
+# The keys a signal must and may carry, from the contract the hub publishes (generated from its
+# type, so the probe and the hub cannot disagree): version 1's own and the envelope's.
+SCHEMA = json.loads((Path(__file__).resolve().parent.parent / "docs/signals/v1.schema.json").read_text())
+REQUIRED = set(SCHEMA["required"])
+KNOWN = set(SCHEMA["properties"])
 
 
 def check(name, ok, detail=""):

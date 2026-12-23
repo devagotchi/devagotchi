@@ -65,7 +65,7 @@ impl Workflows {
                     self.changed();
                 }
             }
-            Err(error) => eprintln!("devagotchi-hub: account store: {}", error.message),
+            Err(error) => tracing::error!(target: "hub", "account store: {}", error.message),
         }
     }
 

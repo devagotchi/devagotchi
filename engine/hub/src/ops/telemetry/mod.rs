@@ -8,10 +8,11 @@
 //!
 //! # Owns
 //!
-//! In the hub's Postgres (migration 0051): `telemetry_hub` (when the hub first started, and how
-//! far the audit chain is counted), `telemetry_counts` (each day's counts, folded in once an
+//! In the hub's Postgres (migrations 0051 and 0070): `telemetry_hub` (when the hub first started,
+//! and how far the audit chain is counted), `telemetry_install` (this install's random id, which
+//! every record the hub emits carries), `telemetry_counts` (each day's counts, folded in once an
 //! hour), `telemetry_reports` (each report made, exactly as sent, and what sending did) and, on
-//! a receiving hub, `telemetry_received` (`store`). In memory: the calls served since the last
+//! a receiving hub, `telemetry_received` with the install each came from (`store`). In memory: the calls served since the last
 //! pass, by AI client and plugin (`service::Counters`, held on [`crate::ops::audit::Audit`]).
 //!
 //! # Serves
@@ -19,7 +20,8 @@
 //! - `/admin/telemetry` for the hub's owner: whether it is on and why, the report as it stands
 //!   now, and every report made with what sending it did (`web`); a card on `/admin` links it.
 //! - `POST /api/v1/telemetry/reports` on a hub that receives (`http`), its totals on
-//!   `/admin/telemetry`.
+//!   `/admin/telemetry`, and the installs it hears from on Cloud Admin › Installation › Installs
+//!   (`installs`, `GET /api/v1/ops/installs`).
 //! - The hourly pass (`service`), started by `serve`.
 //!
 //! # Settings
@@ -37,6 +39,7 @@ use std::time::Duration;
 use crate::config::HubConfig;
 
 pub(crate) mod http;
+pub mod installs;
 pub mod model;
 pub mod service;
 mod store;
@@ -52,7 +55,7 @@ pub fn why(product: &str) -> String {
     WHY.replace("{product}", product)
 }
 
-const WHY: &str = "Once a day this hub sends {product} a small report: counts of the tools called and how they ended, the AI apps and plugin versions that called them, the build, and the operating systems and processors of the hub and its machines. Never a command, path, file content, name, email or address, and each report has its own random id, so reports cannot be joined. It is how the free edition is paid for: it shows us what to fix first, and the more hubs send, the better the free limits and features we can offer.";
+const WHY: &str = "Once a day this hub sends {product} a small report: counts of the tools called and how they ended, the AI apps and plugin versions that called them, how many machines and boards it has, the build and its channel, and the operating systems and processors of the hub and its machines. Never a command, path, file content, name, email or address. Each report carries this install's random id, made when it first started and tied to nothing else, so installs can be counted; never who runs it. It is how the free edition is paid for: it shows us what to fix first, and the more hubs send, the better the free limits and features we can offer.";
 /// How a deploy turns it off, in the words every surface uses.
 pub const HOW_OFF: &str = "A deploy turns it off with DEVAGOTCHI_TELEMETRY=off (or \"telemetry\": {\"enabled\": false} in the hub's config file); docs/telemetry.md says how.";
 

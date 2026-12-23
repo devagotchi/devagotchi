@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "Attribute": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        }
+      ],
+      "description": "An attribute's value: a word from a fixed set, a number or a flag."
+    },
+    "Calls": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "outcome": {
+          "description": "`ok`, an error code, or [`OTHER`].",
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "outcome",
+        "count"
+      ],
+      "type": "object"
+    },
+    "Edition": {
+      "description": "The edition of the hub that emitted a record.",
+      "oneOf": [
+        {
+          "const": "self_hosted",
+          "description": "A hub its owner runs.",
+          "type": "string"
+        },
+        {
+          "const": "hosted",
+          "description": "The hosted service.",
+          "type": "string"
+        }
+      ]
+    },
+    "Host": {
+      "additionalProperties": false,
+      "properties": {
+        "age_days": {
+          "description": "One of [`AGES`].",
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        },
+        "os": {
+          "description": "The hub's own operating system and processor, or `other`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "os",
+        "arch",
+        "age_days"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What every emitted record carries. The fields after `kind` are optional on the wire for the\ncontracts that had none before them (a signal of version 1 gained them as optional keys);\na hub always sends them, and a contract that requires them says so (the telemetry report).",
+  "properties": {
+    "accounts": {
+      "description": "Accounts that made at least one call that day.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "at_ms": {
+      "description": "When, in milliseconds since the Unix epoch.",
+      "format": "int64",
+      "type": "integer"
+    },
+    "attributes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Attribute"
+      },
+      "description": "Bounded attributes: names and values from fixed vocabularies, at most\n[`MOST_ATTRIBUTES`].",
+      "type": "object"
+    },
+    "boards": {
+      "description": "Boards the hub holds, every tenant's: how many, never whose.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "build": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "calls": {
+      "description": "The audit chain's lines that day, by tool and outcome.",
+      "items": {
+        "$ref": "#/$defs/Calls"
+      },
+      "type": "array"
+    },
+    "channel": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "clients": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Calls by the family of AI client that made them (`claude`, `chatgpt`, `grok`, `cursor`,\n`other`, or `none` for a caller that registered no name).",
+      "type": "object"
+    },
+    "day": {
+      "description": "The UTC day it counts, `YYYY-MM-DD`.",
+      "type": "string"
+    },
+    "edition": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Edition"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "errors": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "The lines that were refusals or failures, by their code.",
+      "type": "object"
+    },
+    "host": {
+      "$ref": "#/$defs/Host"
+    },
+    "hub": {
+      "description": "The emitting hub's install id: 32 hex, random, made when it first started.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "description": "Unique for this record; a receiver deduplicates by it.",
+      "type": "string"
+    },
+    "kind": {
+      "description": "What happened, in that domain's words: `ticket.claimed`, `tool.read_file`,\n`report.daily`.",
+      "type": "string"
+    },
+    "machines": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Machines enrolled and not revoked, by platform (`linux-x86_64`, or `unknown`).",
+      "type": "object"
+    },
+    "plugins": {
+      "additionalProperties": {
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "description": "Calls by the Devagotchi plugin's version, for calls that came through it.",
+      "type": "object"
+    },
+    "schema": {
+      "description": "The record's contract and its version: `devagotchi.signal/v1`, `devagotchi.telemetry/2`.",
+      "type": "string"
+    },
+    "source": {
+      "description": "Where it comes from, the domain: `board`, `tenancy`, `audit`, `telemetry`, `ui`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "source",
+    "kind",
+    "at_ms",
+    "day",
+    "host",
+    "accounts",
+    "machines",
+    "boards",
+    "clients",
+    "plugins",
+    "calls",
+    "errors",
+    "hub",
+    "edition",
+    "build",
+    "channel"
+  ],
+  "title": "Report",
+  "type": "object"
+}

@@ -255,18 +255,54 @@ pub async fn prune(store: &Store, counts_from: &str, reports_from: &str) -> Brid
     })
 }
 
-/// Keep a report another hub sent, by its id; a repeat replaces it.
-pub async fn receive(store: &Store, id: &str, day: &str, body: &str, now: u64) -> BridgeResult<()> {
+/// This install's id (migration 0070): made the first time it is asked, and the same after.
+pub async fn install_id(store: &Store, now: u64) -> BridgeResult<String> {
     transaction!(store, |connection| {
         sqlx::query(
-            "INSERT INTO telemetry_received (id, day, body, received_at) VALUES ($1, $2, $3, $4)
-             ON CONFLICT (id) DO UPDATE SET day = EXCLUDED.day, body = EXCLUDED.body,
-               received_at = EXCLUDED.received_at",
+            "INSERT INTO telemetry_install (one, made_at) VALUES (true, $1)
+             ON CONFLICT (one) DO NOTHING",
         )
-        .bind(id)
-        .bind(day)
-        .bind(body)
         .bind(secs(now))
+        .execute(&mut *connection)
+        .await?;
+        Ok(sqlx::query_scalar("SELECT id FROM telemetry_install")
+            .fetch_one(&mut *connection)
+            .await?)
+    })
+}
+
+/// How many boards the hub holds, every tenant's (`telemetry_boards()`, migration 0070).
+pub async fn boards(store: &Store) -> BridgeResult<u64> {
+    transaction!(store, |connection| {
+        let boards: i64 = sqlx::query_scalar("SELECT devagotchi.telemetry_boards()")
+            .fetch_one(&mut *connection)
+            .await?;
+        Ok(unsecs(boards))
+    })
+}
+
+/// A report another hub sent, as it is kept.
+pub struct Taken<'a> {
+    pub id: &'a str,
+    pub day: &'a str,
+    pub install: &'a str,
+    pub body: &'a str,
+}
+
+/// Keep a report another hub sent, by its id; a repeat replaces it.
+pub async fn receive(store: &Store, taken: &Taken<'_>, now: u64) -> BridgeResult<()> {
+    transaction!(store, |connection| {
+        sqlx::query(
+            "INSERT INTO telemetry_received (id, day, body, received_at, install)
+             VALUES ($1, $2, $3, $4, $5)
+             ON CONFLICT (id) DO UPDATE SET day = EXCLUDED.day, body = EXCLUDED.body,
+               received_at = EXCLUDED.received_at, install = EXCLUDED.install",
+        )
+        .bind(taken.id)
+        .bind(taken.day)
+        .bind(taken.body)
+        .bind(secs(now))
+        .bind(taken.install)
         .execute(&mut *connection)
         .await?;
         Ok(())

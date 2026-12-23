@@ -83,7 +83,7 @@ pub async fn page(
     let stored = match hub.accounts().sign_in_settings().await {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("devagotchi hub: sign-in settings: {error}");
+            tracing::error!(target: "hub", "sign-in settings: {error}");
             return unavailable();
         }
     };
@@ -102,7 +102,7 @@ pub async fn page(
     let stored_clickhouse = match hub.accounts().clickhouse_setting().await {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("devagotchi hub: analytics settings: {error}");
+            tracing::error!(target: "hub", "analytics settings: {error}");
             return unavailable();
         }
     };
@@ -119,21 +119,21 @@ pub async fn page(
     let stored_sinks = match hub.accounts().stored_sinks().await {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("devagotchi hub: signal sinks: {error}");
+            tracing::warn!(target: "hub", "signal sinks: {error}");
             return unavailable();
         }
     };
     let stored_vaultix = match hub.accounts().stored_vaultix().await {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("devagotchi hub: vaultix settings: {error}");
+            tracing::error!(target: "hub", "vaultix settings: {error}");
             return unavailable();
         }
     };
     let stored_mail = match hub.accounts().stored_mail().await {
         Ok(stored) => stored,
         Err(error) => {
-            eprintln!("devagotchi hub: mail settings: {error}");
+            tracing::error!(target: "hub", "mail settings: {error}");
             return unavailable();
         }
     };
@@ -231,7 +231,7 @@ pub async fn save_sign_in(
     let current = match accounts.sign_in_settings().await {
         Ok(current) => current,
         Err(error) => {
-            eprintln!("devagotchi hub: sign-in settings: {error}");
+            tracing::error!(target: "hub", "sign-in settings: {error}");
             return unavailable();
         }
     };
@@ -308,11 +308,11 @@ pub async fn save_sign_in(
         )
         .await
     {
-        eprintln!("devagotchi hub: saving a sign-in: {error}");
+        tracing::error!(target: "hub", "saving a sign-in: {error}");
         return unavailable();
     }
     if let Err(error) = hub.reload_providers().await {
-        eprintln!("devagotchi hub: applying sign-ins: {error}");
+        tracing::error!(target: "hub", "applying sign-ins: {error}");
         return unavailable();
     }
     see_other(&format!("/admin?saved={name}#sign-in-{name}"), &[])

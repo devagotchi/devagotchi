@@ -118,7 +118,7 @@ pub async fn events_list(
         )
             .into_response(),
         Err(error) => {
-            eprintln!("devagotchi hub: events: {}", error.message);
+            tracing::error!(target: "hub", "events: {}", error.message);
             crate::web::routes::unavailable()
         }
     }
