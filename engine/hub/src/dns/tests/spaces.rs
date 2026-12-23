@@ -129,7 +129,10 @@ async fn the_dns_screen_and_the_command_line_keep_the_spaces_wildcard() {
         &mut out,
         &world.hub.hub.dns,
         &world.hub.config,
-        world.providers(),
+        crate::dns::service::Reach {
+            providers: world.providers(),
+            untried: true,
+        },
     )
     .await
     .unwrap();
