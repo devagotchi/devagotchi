@@ -25,11 +25,15 @@ use crate::{
     },
 };
 
+/// Where a receiving hub takes other hubs' reports: under the API, which every name of the hub
+/// answers and none sends on (ADR 0011), so the site's own name is a receiver's address.
+pub(crate) const REPORTS: &str = "/api/v1/telemetry/reports";
+
 pub(crate) fn routes() -> Router<AppState> {
     Router::new()
         .route("/admin/telemetry", get(page))
         .route("/admin/telemetry/install/reset", post(reset))
-        .route("/api/v1/telemetry/reports", post(http::take))
+        .route(REPORTS, post(http::take))
 }
 
 /// The line `/admin` shows in "Data and signals".

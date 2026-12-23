@@ -14,7 +14,7 @@
     "source": "https://github.com/devagotchi/devagotchi",
     "issues": "https://github.com/devagotchi/devagotchi/issues",
     "security": "https://github.com/devagotchi/devagotchi/security/advisories/new",
-    "telemetry": "https://app.devagotchi.com/api/v1/telemetry/reports"
+    "telemetry": "https://devagotchi.com/api/v1/telemetry/reports"
   },
   "sign_in": {
     "order": [],

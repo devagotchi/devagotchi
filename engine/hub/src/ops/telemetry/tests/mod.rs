@@ -114,6 +114,21 @@ pub(super) fn config(endpoint: &str) -> crate::config::HubConfig {
     .unwrap()
 }
 
+/// A hub whose deploy names no report address: it sends where its site says.
+pub(super) fn config_without_endpoint() -> crate::config::HubConfig {
+    crate::config::HubConfig::parse(
+        &json!({
+            "listen": "127.0.0.1:1",
+            "public_url": "http://127.0.0.1:1",
+            "auth": { "mode": "hub" },
+            "brokers": [],
+            "grants": []
+        })
+        .to_string(),
+    )
+    .unwrap()
+}
+
 pub(super) async fn line(
     audit: &crate::ops::audit::Audit,
     subject: &str,

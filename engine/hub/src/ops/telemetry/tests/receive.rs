@@ -81,3 +81,59 @@ async fn a_receiving_hub_keeps_a_report_that_checks_out_and_refuses_anything_els
         .unwrap();
     assert_eq!(answer.status(), 404);
 }
+
+/// POA&M 192: an install that names no report address of its own sends to the site's
+/// `links.telemetry`, which is the hosted service's own receiver: `https://` its site's domain at
+/// the path a receiving hub takes reports on, under the API, which every name answers and none
+/// sends on. The hosted edition receiving, reached by that name, keeps a report sent there.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_default_report_address_is_where_the_hosted_service_receives() {
+    use crate::hosts::paths::model::{Part, home, sent_on};
+    use crate::tenancy::tests::tenants::hosted_with;
+    let site = crate::site::builtin();
+    let domain = site.info.product.domain.clone();
+    let default = site
+        .link("telemetry")
+        .expect("the built-in site names one")
+        .to_string();
+    let uri: axum::http::Uri = default.parse().unwrap();
+    assert_eq!(
+        (uri.scheme_str(), uri.host(), uri.path()),
+        (
+            Some("https"),
+            Some(domain.as_str()),
+            super::super::web::REPORTS
+        ),
+        "{default}"
+    );
+    assert_eq!(home(uri.path()), Some(Part::Api));
+    assert_eq!(sent_on(uri.path()), None, "never sent on to another name");
+    assert_eq!(endpoint(&super::config_without_endpoint()), Some(default));
+
+    let hub = devagotchi_store::or_skip!(hosted_with(None, |_, _| {
+        json!({
+            "telemetry": { "receive": true },
+            "hosts": { "site": domain, "auth": format!("auth.{domain}"),
+                "mcp": format!("mcp.{domain}"), "api": format!("api.{domain}") }
+        })
+    }));
+    let today = day_of(crate::machines::now_secs());
+    let report = make(
+        model::Making {
+            id: "ef".repeat(16),
+            ..making(&today, 0, 3 * DAY)
+        },
+        &made(),
+        &tools(),
+    );
+    let answer = hub
+        .http
+        .post(format!("{}{}", hub.url, uri.path()))
+        .header(axum::http::header::HOST, &domain)
+        .header("content-type", "application/json")
+        .body(serde_json::to_string(&report).unwrap())
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(answer.status(), 204, "{}", answer.text().await.unwrap());
+}
