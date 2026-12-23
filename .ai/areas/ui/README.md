@@ -27,6 +27,7 @@ Governs: `ui/src/coldlight/`, `ui/src/routes/(app)/AppNav.svelte`, `ui/src/route
 - [ADR 0018: Stories first: every state is a story, and the stories are the look and accessibility baseline](../../decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md): accepted
 - [ADR 0019: One phone shell: the portal to every service and AI, with the assistant as one surface](../../decisions/0019-one-phone-shell-the-portal-with-the-assistant-as-one-surface.md): accepted
 - [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted
+- [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): proposed
 
 ## Archive
 
