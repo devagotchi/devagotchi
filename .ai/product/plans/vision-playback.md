@@ -320,7 +320,9 @@ Section 6 says how each is kept from coming back.
 
 **Target** dates, two weeks a milestone; each is set firm when its milestone starts and moves only by
 a dated line (POA&M rule 3): M1 by 2027-01-10, M2 by 01-24, M3 by 02-07, M4a by 02-21, M4b by 03-07,
-M5 by 03-21, M6 by 04-04.
+M5 by 03-21, M6 by 04-04. They hold only once you answer D1. Until then the POA&M's sprint dates
+hold, and some of M1's rows keep later ones (42 in sprint 8; 36, 37 and 39 in sprint 7; 31 and 140
+in sprint 6).
 
 ### M1: Open the doors (install, claim, onboard, invite; browser and phone)
 
@@ -352,12 +354,22 @@ M5 by 03-21, M6 by 04-04.
 12. A measurement still being built shows for one account, behind a flag, until a date (39); the
     slowest database queries (190) and a request's trace with its log lines (36, 191), each screen
     refused to a role without the permission (64).
-13. The second person's sign-up chose a region; their space was placed in a cell of it, and its job
-    shows `done` in Cloud Admin, its steps on the event stream (152 to 159, 169 to 174).
+13. Fleet: the home base server as server one with its real figures and its first cell (155, 184);
+    the second person's sign-up chose a region, their space was placed in that cell, and its job
+    shows `done` in Cloud Admin, its steps on the event stream (152 to 155, 157 to 159, 169 to 171,
+    173, 174, 184, 186, 187).
+14. Settings › Updates: the channel, what runs and what changed; you roll back and forward again
+    (93); a push reaches the server within 30 minutes and the commercial build with it (04, 235).
+15. Claude Code and Codex connect to devagotchi.com given only its name (100).
+
+Before the demo, the home base itself: made from 19's cloud-init install at the size 197 records,
+hardened (20), its backups copied off the server and a restore done before the second person's
+data lands (21).
 
 Proved by 87's browser test (install to a second person signing up with an invite) and
 `tests/m1_journey_browser.py` extended as ADR 0031 says (a sign-up's job `done` in Cloud Admin),
-the provisioning domain's tests (169, 170), bebop green on the new rules, and the nightly green.
+the provisioning domain's tests (169, 170), each step's rows' closing evidence (steps 11 to 15),
+bebop green on the new rules, and the nightly green.
 
 ### M2: Their machine, their AI, their phone
 
@@ -385,18 +397,18 @@ mcp.devagotchi.com on Windows, Linux and macOS, and your receipt on a real iPhon
 
 ### M3: Run the business (dashboards, Installs, managed deployments with tags)
 
-**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M3, in their order there. Each row holds its own detail and status; this section holds only the demo. Its measurement and debugging rows moved to M1 on 2026-12-23; the fleet, the edge and client hubs of ADRs 0028 to 0033 are here.
+**Its rows:** [the POA&M's milestone table](../../poam.md#milestones-the-order-of-work-proposed-on-2026-12-23-playback-d1-not-answered), M3, in their order there. Each row holds its own detail and status; this section holds only the demo. Its measurement and debugging rows moved to M1 on 2026-12-23, and so did the fleet's first cell and the provisioning on it; the second cell, the edge and client hubs of ADRs 0028 to 0033 are here.
 
-**The demo** (Overview, Installs and the flag-gated measurement moved to M1's demo on 2026-12-23,
-with their rows):
-1. Fleet: the home base server as server one with its real figures, its first cell and the spaces
-   in it; a second cell made on a server the provider makes (155, 184, 156, 172).
-2. Instances: devagotchi.com's shared cell; "Make an instance" for a test client on a server you
+**The demo** (Overview, Installs, the flag-gated measurement and the Fleet's first view moved to
+M1's demo on 2026-12-23, with their rows; Instances stays step 3, as ADRs 0032 and 0033 cite it):
+1. A second cell made on a server the provider makes, and the edge in front of both cells (156,
+   172, 163 to 168).
+2. Customers: one near a threshold, the tier that pays for the move, and the move proposed; a space
+   moved to the second cell keeps its address (63, 67).
+3. Instances: devagotchi.com's shared cell; "Make an instance" for a test client on a server you
    name, tagged; it installs from cloud-init and its owner gets the claim link; you update it, back it
    up and restore it from the panel, and the restore is timed (60, 176).
-3. Customers: one near a threshold, the tier that pays for the move, and the move proposed; a space
-   moved to the second cell keeps its address (63, 67, through the edge: 163 to 168).
-4. A Support member's phone shows only what Support may see (186).
+4. A Support member's phone shows only what Support may see.
 5. Ops › Agents and › Instructions show the last session of parallel agents and every `.md` they read.
 6. A test outage reaches your phone.
 
@@ -468,7 +480,7 @@ for any screen converted so far.
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Do these milestones replace the POA&M's sprint table, each ending in its demo? | **In part, 2026-12-23:** every POA&M row now belongs to one milestone in the POA&M's milestone table, base camp first; the sprint table and each row's sprint stay until your answer. Recommended: Yes, in one commit; this page then goes to the archive and section 1 into docs/product.md |
+| D1 | Do these milestones replace the POA&M's sprint table, each ending in its demo? | **Proposed, not applied (2026-12-23):** the POA&M's milestone table is this proposal, base camp first; the sprint table holds until your answer, and the rows added from 152 on wait in no sprint. Recommended: Yes, in one commit; this page then goes to the archive and section 1 into docs/product.md |
 | D2 | ADR 0020: the built-in account returns; one-hour single-use link; username and email; names; age; invites; closed sign-ups | Accept, and land it with its code. It contradicts `deploy/SETUP.md` rule 4 and step 7 (24 hours, "no built-in or default account"), docs/platform.md's Bootstrap row, editions.md and commercial-launch 1.7: fix each in the same commit |
 | D3 | The strong VM as home base. devagotchi.com runs on a VM on your bare-metal server in the datacenter (the home base server) | A new dedicated VM, made by M1's cloud-init install so the home base is itself the first proof. Its size, **recommended**: about 8 vCPU, 32 GB memory, 500 GB NVMe, Postgres on its own volume, backups copied off the host, because the commercial edition runs the hub, Postgres, ClickHouse and Caddy together on it, with headroom for the managed tenants it will carry; the old VM kept until its names point at the new one. Which host and address, and the SSH user, are yours to give; nobody connects to a guessed host |
 | D4 | ADRs 0012 to 0019 (the UI) | **Decided 2026-12-22:** all eight accepted (your answer: "acceptd"), their open choices as each ADR's "Accepted with" records. The recommendation was: Accept 0013, 0017 and 0018 now, so M1's pages are built on templates, signals and stories; accept 0012, 0014, 0015, 0016 and 0019 after you have seen batch A's families (115) in Storybook, since they set the look and you approve looks by eye |
