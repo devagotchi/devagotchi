@@ -62,8 +62,8 @@ pub async fn apply_provider(
         password,
     } = &in_use.provider.connect
     else {
-        eprintln!(
-            "devagotchi hub: the email provider in use, {}, sends over its HTTP API, which the hub does not send through yet; mail stays as configured",
+        tracing::warn!(
+            target: "hub", announce = true, "devagotchi hub: the email provider in use, {}, sends over its HTTP API, which the hub does not send through yet; mail stays as configured",
             in_use.provider.name
         );
         return Ok(false);
@@ -72,8 +72,8 @@ pub async fn apply_provider(
     let (host, user, password) = match (fill(host), fill(username), fill(password)) {
         (Ok(host), Ok(user), Ok(password)) => (host, user, password),
         _ => {
-            eprintln!(
-                "devagotchi hub: the email provider in use lacks a credential; mail stays as configured"
+            tracing::warn!(
+                target: "hub", announce = true, "devagotchi hub: the email provider in use lacks a credential; mail stays as configured"
             );
             return Ok(false);
         }
@@ -98,7 +98,7 @@ pub async fn apply_provider(
             Ok(true)
         }
         Err(why) => {
-            eprintln!("devagotchi hub: the email provider in use is off: {why}");
+            tracing::warn!(target: "hub", announce = true, "devagotchi hub: the email provider in use is off: {why}");
             Ok(false)
         }
     }

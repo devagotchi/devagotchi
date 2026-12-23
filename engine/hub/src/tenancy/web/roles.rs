@@ -123,7 +123,7 @@ pub(crate) async fn section(state: &AppState, site: &Site, me: &Subject) -> Resu
     let hub = state.passkeys.as_ref().ok_or(())?;
     let accounts = hub.accounts();
     let holders = accounts.role_holders().await.map_err(|error| {
-        eprintln!("devagotchi-hub: account store: {}", error.message);
+        tracing::error!(target: "hub", "account store: {}", error.message);
     })?;
     let operator = can(state, &me.id, Permission::StaffManage);
     let mut rows = String::new();
@@ -220,7 +220,7 @@ pub async fn make_link(
     let token = match hub.accounts().issue_role_link(role, &operator.id).await {
         Ok(token) => token,
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return unavailable();
         }
     };
@@ -279,7 +279,7 @@ pub async fn remove(
     {
         Ok(_) => see_other("/operator?done=role", &[]),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             unavailable()
         }
     }
@@ -376,7 +376,7 @@ pub async fn take(
             Some(("/account", &copy.take_title)),
         ),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             unavailable()
         }
     }

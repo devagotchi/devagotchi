@@ -210,7 +210,7 @@ async fn person(
 }
 
 fn store_failed(error: &BridgeError) -> Response {
-    eprintln!("devagotchi hub: security: {}", error.message);
+    tracing::error!(target: "hub", "security: {}", error.message);
     unavailable()
 }
 

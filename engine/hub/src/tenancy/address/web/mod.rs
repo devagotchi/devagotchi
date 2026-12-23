@@ -213,7 +213,7 @@ pub async fn mint(
             see_other(&to, &[])
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: hand-off: {}", error.message);
+            tracing::error!(target: "hub", "hand-off: {}", error.message);
             unavailable()
         }
     }
@@ -256,7 +256,7 @@ async fn finish(
         }
         Ok(None) => stale(),
         Err(error) => {
-            eprintln!("devagotchi-hub: hand-off: {}", error.message);
+            tracing::error!(target: "hub", "hand-off: {}", error.message);
             unavailable()
         }
     }

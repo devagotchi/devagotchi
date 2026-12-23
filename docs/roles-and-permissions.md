@@ -13,6 +13,7 @@ The owner holds every permission without a role. A staff member holds roles besi
 | The service | `settings:manage` | Change the hub's own settings: sign-in, email, measurements. | yes | no | no | yes | no |
 | Customers | `customers:read` | See the customers and their accounts. | yes | yes | yes | no | yes |
 | Customers | `customers:manage` | Let a customer in, move one to a plan, comp one for a while. | yes | no | no | no | no |
+| Customers | `invites:manage` | Make and revoke invite codes, and see who signed up with each. | yes | no | no | no | no |
 | Plans and billing | `plans:manage` | Change the plans and prices customers choose from. | yes | yes | no | no | no |
 | Plans and billing | `billing:read` | See plans, payments, subscriptions and invoices. | yes | yes | no | no | yes |
 | Plans and billing | `billing:manage` | Connect payment providers, refund, change a subscription. | yes | yes | no | no | no |
@@ -30,7 +31,7 @@ The owner holds every permission without a role. A staff member holds roles besi
 
 ## Who may call each endpoint
 
-97 endpoints: 4 answer anyone, 49 any signed-in account on its own things, 43 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused).
+112 endpoints: 12 answer anyone, 52 any signed-in account on its own things, 47 staff by permission, 1 an app's API key alone (no browser session, so every caller below is refused).
 
 | Endpoint | Method and path | Needs | Signed out | Customer | Admin | Billing | Support | Operations | Read-only | Owner |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -46,6 +47,18 @@ The owner holds every permission without a role. A staff member holds roles besi
 | `identity_session_end` | `POST /api/v1/identity/sessions/end` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_sessions_end_others` | `POST /api/v1/identity/sessions/end-others` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_password_change` | `POST /api/v1/identity/password` | an account | no | yes | yes | yes | yes | yes | yes | yes |
+| `identity_claim_get` | `GET /api/v1/identity/claim` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_claim` | `POST /api/v1/identity/claim` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_master_make` | `POST /api/v1/identity/master` | an account | no | yes | yes | yes | yes | yes | yes | yes |
+| `identity_sign_up_get` | `GET /api/v1/identity/sign-up` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_invite_check` | `POST /api/v1/identity/sign-up/invite` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_sign_up` | `POST /api/v1/identity/sign-up` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_propagation_get` | `GET /api/v1/identity/propagation` | an account | no | yes | yes | yes | yes | yes | yes | yes |
+| `identity_propagation_set` | `POST /api/v1/identity/propagation` | an account | no | yes | yes | yes | yes | yes | yes | yes |
+| `identity_password_reset_get` | `GET /api/v1/identity/password-reset` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_password_reset_ask` | `POST /api/v1/identity/password-reset/ask` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_password_reset` | `POST /api/v1/identity/password-reset` | anyone | yes | yes | yes | yes | yes | yes | yes | yes |
+| `identity_builtin_get` | `GET /api/v1/identity/builtin` | `service:read` | no | no | yes | yes | yes | yes | yes | yes |
 | `identity_apps_list` | `GET /api/v1/identity/apps` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_app_scopes_set` | `POST /api/v1/identity/apps/scopes` | an account | no | yes | yes | yes | yes | yes | yes | yes |
 | `identity_app_end` | `POST /api/v1/identity/apps/end` | an account | no | yes | yes | yes | yes | yes | yes | yes |
@@ -112,6 +125,9 @@ The owner holds every permission without a role. A staff member holds roles besi
 | `tenancy_admit` | `POST /api/v1/tenancy/admit` | `customers:manage` | no | no | yes | no | no | no | no | yes |
 | `tenancy_plan_set` | `POST /api/v1/tenancy/plan` | `customers:manage` | no | no | yes | no | no | no | no | yes |
 | `tenancy_sign_up_set` | `POST /api/v1/tenancy/sign-up` | `service:manage` | no | no | yes | no | no | yes | no | yes |
+| `tenancy_invites_list` | `GET /api/v1/tenancy/invites` | `customers:read` | no | no | yes | yes | yes | no | yes | yes |
+| `tenancy_invite_make` | `POST /api/v1/tenancy/invites` | `invites:manage` | no | no | yes | no | no | no | no | yes |
+| `tenancy_invite_revoke` | `POST /api/v1/tenancy/invites/revoke` | `invites:manage` | no | no | yes | no | no | no | no | yes |
 | `tenancy_plans_get` | `GET /api/v1/tenancy/plans` | `billing:read` | no | no | yes | yes | no | no | yes | yes |
 | `tenancy_plans_set` | `POST /api/v1/tenancy/plans` | `plans:manage` | no | no | yes | yes | no | no | no | yes |
 | `tenancy_service_get` | `GET /api/v1/tenancy/service` | `service:read` | no | no | yes | yes | yes | yes | yes | yes |

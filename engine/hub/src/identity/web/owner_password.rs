@@ -87,8 +87,8 @@ pub async fn set(
             None,
         ),
         Err(error) => {
-            eprintln!(
-                "devagotchi-hub: could not set owner password: {}",
+            tracing::error!(
+                target: "hub", "could not set owner password: {}",
                 error.message
             );
             crate::web::routes::unavailable()

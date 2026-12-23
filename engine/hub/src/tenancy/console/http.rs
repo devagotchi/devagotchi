@@ -122,7 +122,7 @@ pub(crate) fn refused_by_store(error: &devagotchi_contracts::BridgeError) -> Res
             CONSOLE_PATH,
         ),
         _ => {
-            eprintln!("devagotchi hub: console: {}", error.message);
+            tracing::error!(target: "hub", "console: {}", error.message);
             crate::web::routes::unavailable()
         }
     }

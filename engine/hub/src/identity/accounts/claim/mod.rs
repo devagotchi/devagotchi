@@ -237,7 +237,7 @@ impl Accounts {
 }
 
 mod service;
-pub use service::KEPT_FILE;
+pub use service::{KEPT_FILE, LiveClaim};
 
 #[cfg(test)]
 mod tests;

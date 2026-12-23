@@ -74,7 +74,7 @@ pub(crate) async fn of(state: &AppState, subject: &Subject) -> Preferences {
         .get(&tenant, &subject.id)
         .await
         .unwrap_or_else(|error| {
-            eprintln!("devagotchi hub: preferences: {error}");
+            tracing::error!(target: "hub", "preferences: {error}");
             Preferences::default()
         })
 }
@@ -186,7 +186,7 @@ pub async fn page(
                     })
                     .collect(),
                 Err(error) => {
-                    eprintln!("devagotchi hub: organisations of a person: {error}");
+                    tracing::error!(target: "hub", "organisations of a person: {error}");
                     return unavailable();
                 }
             };
@@ -203,7 +203,7 @@ pub async fn page(
     let can_test = match state.hub.approval_boards(&subject) {
         Ok(boards) => !boards.is_empty(),
         Err(error) => {
-            eprintln!("devagotchi hub: approval boards: {error}");
+            tracing::error!(target: "hub", "approval boards: {error}");
             false
         }
     };
@@ -362,7 +362,7 @@ pub async fn save(
         Ok(saved) => saved,
         Err(error) if error.code == "invalid" => return refused(&error.message),
         Err(error) => {
-            eprintln!("devagotchi hub: saving preferences: {error}");
+            tracing::error!(target: "hub", "saving preferences: {error}");
             return unavailable();
         }
     };
@@ -380,7 +380,7 @@ async fn stop_own(state: &AppState, subject: &Subject, kinds: Vec<String>) -> us
     let boards = match state.hub.approval_boards(subject) {
         Ok(boards) => boards,
         Err(error) => {
-            eprintln!("devagotchi hub: approval boards: {error}");
+            tracing::error!(target: "hub", "approval boards: {error}");
             return 0;
         }
     };
@@ -422,7 +422,7 @@ async fn stop_own(state: &AppState, subject: &Subject, kinds: Vec<String>) -> us
             .await;
         match ended {
             Ok(ended) => stopped += ended.len(),
-            Err(error) => eprintln!("devagotchi hub: stopping on {project}: {error}"),
+            Err(error) => tracing::error!(target: "hub", "stopping on {project}: {error}"),
         }
     }
     stopped

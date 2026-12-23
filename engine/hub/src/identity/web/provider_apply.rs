@@ -31,8 +31,8 @@ pub(crate) fn overlay(
             match sealer.open_value(&setting.name, &setting.sealed_secret) {
                 Some(secret) => Some(secret),
                 None => {
-                    eprintln!(
-                        "devagotchi-hub: sign-in {}: its secret does not open with this hub's key; save it again",
+                    tracing::warn!(
+                        target: "hub", "sign-in {}: its secret does not open with this hub's key; save it again",
                         setting.name
                     );
                     continue;
@@ -62,7 +62,7 @@ fn from_stored(setting: &StoredSignIn, secret: Option<String>) -> Option<Arc<Pro
     let config = match serde_json::from_value::<ProviderConfig>(described) {
         Ok(config) => config,
         Err(error) => {
-            eprintln!("devagotchi-hub: sign-in {}: {error}", setting.name);
+            tracing::error!(target: "hub", "sign-in {}: {error}", setting.name);
             return None;
         }
     };

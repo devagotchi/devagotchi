@@ -97,7 +97,7 @@ pub async fn page(
     let report = match report::report(hub.accounts().store(), days, now_secs()).await {
         Ok(report) => report,
         Err(error) => {
-            eprintln!("devagotchi-hub: analytics: {}", error.message);
+            tracing::error!(target: "hub", "analytics: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };
@@ -139,7 +139,7 @@ pub async fn csv(
     let text = match report::csv(hub.accounts().store(), days, now).await {
         Ok(text) => text,
         Err(error) => {
-            eprintln!("devagotchi-hub: analytics: {}", error.message);
+            tracing::error!(target: "hub", "analytics: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

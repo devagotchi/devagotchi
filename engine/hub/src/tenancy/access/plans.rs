@@ -136,8 +136,8 @@ pub fn plan_for(site: &Site, tenant: &str, access: &Access) -> Option<Plan> {
             .map(|mut said| said.insert((tenant.to_string(), kept.clone())))
             .unwrap_or(false);
         if first {
-            eprintln!(
-                "devagotchi hub: tenant {tenant} is on plan {kept:?}, which site.json no longer lists; holding it to the default plan {:?}",
+            tracing::warn!(
+                target: "hub", "tenant {tenant} is on plan {kept:?}, which site.json no longer lists; holding it to the default plan {:?}",
                 plan.map(|plan| plan.id.as_str()).unwrap_or("")
             );
         }

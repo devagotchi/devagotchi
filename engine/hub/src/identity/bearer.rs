@@ -190,11 +190,11 @@ pub(crate) fn log_unavailable(why: &str) {
     {
         let suppressed = SUPPRESSED.swap(0, Ordering::Relaxed);
         if suppressed > 0 {
-            eprintln!(
-                "devagotchi hub: issuer unavailable: {why} ({suppressed} more since the last line)"
+            tracing::warn!(
+                target: "hub", "issuer unavailable: {why} ({suppressed} more since the last line)"
             );
         } else {
-            eprintln!("devagotchi hub: issuer unavailable: {why}");
+            tracing::warn!(target: "hub", "issuer unavailable: {why}");
         }
     } else {
         SUPPRESSED.fetch_add(1, Ordering::Relaxed);
@@ -223,7 +223,7 @@ pub(crate) fn log_refusal(why: &str) {
         } else {
             String::new()
         };
-        eprintln!("devagotchi hub: refused a bearer token: {why}{more}");
+        tracing::warn!(target: "hub", "refused a bearer token: {why}{more}");
     } else {
         SUPPRESSED.fetch_add(1, Ordering::Relaxed);
     }

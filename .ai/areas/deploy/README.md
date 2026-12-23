@@ -15,6 +15,7 @@ Governs: `deploy/`.
 
 - [ADR 0010: devagotchi.com follows `main` while the release channels are built, and the operator chooses its channel from Cloud Admin](../../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md): accepted
 - [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
+- [ADR 0020: The built-in account returns, beside the person's own master account](../../decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted
 - [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../../decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted
 
 ## Archive

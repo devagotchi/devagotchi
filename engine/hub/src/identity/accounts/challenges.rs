@@ -96,8 +96,8 @@ impl Accounts {
         if replaced {
             *self.challenge_key.write().expect("challenge key") =
                 hmac::Key::new(hmac::HMAC_SHA256, &key);
-            eprintln!(
-                "devagotchi-hub: the clock was set back (now {now}); passkey challenges made before were withdrawn"
+            tracing::warn!(
+                target: "hub", "the clock was set back (now {now}); passkey challenges made before were withdrawn"
             );
         }
         Ok(replaced)

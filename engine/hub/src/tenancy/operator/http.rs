@@ -183,7 +183,7 @@ pub async fn tenancy_usage_get(
     match usage_of(&state, days).await {
         Ok(usage) => answer(usage),
         Err(error) => {
-            eprintln!("devagotchi hub: usage: {}", error.message);
+            tracing::error!(target: "hub", "usage: {}", error.message);
             crate::web::routes::unavailable()
         }
     }

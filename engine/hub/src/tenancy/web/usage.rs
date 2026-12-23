@@ -48,7 +48,7 @@ pub async fn page(
     let usage = match usage_of(&state, days).await {
         Ok(usage) => usage,
         Err(error) => {
-            eprintln!("devagotchi hub: usage: {}", error.message);
+            tracing::error!(target: "hub", "usage: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

@@ -40,7 +40,7 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
     let holders = match hub.accounts().role_holders().await {
         Ok(holders) => holders,
         Err(error) => {
-            eprintln!("devagotchi hub: service: {}", error.message);
+            tracing::error!(target: "hub", "service: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

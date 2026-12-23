@@ -196,7 +196,7 @@ pub async fn link(
             );
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

@@ -304,7 +304,7 @@ impl WebLogin {
             Ok(Some(stored)) => stored,
             Ok(None) => return SessionToken::None,
             Err(error) => {
-                eprintln!("devagotchi-hub: session store: {}", error.message);
+                tracing::error!(target: "hub", "session store: {}", error.message);
                 return SessionToken::Unavailable;
             }
         };
@@ -348,7 +348,7 @@ impl WebLogin {
                     .renew(&key, &held, now + access_for.as_millis() as u64, now)
                     .await
                 {
-                    eprintln!("devagotchi-hub: session store: {}", error.message);
+                    tracing::error!(target: "hub", "session store: {}", error.message);
                 }
                 SessionToken::Token(held.access)
             }
@@ -357,7 +357,7 @@ impl WebLogin {
                 SessionToken::None
             }
             Err(Exchange::Unavailable(why)) => {
-                eprintln!("devagotchi-hub: issuer unavailable: {why}");
+                tracing::warn!(target: "hub", "issuer unavailable: {why}");
                 if stored.access_until > now {
                     SessionToken::Token(stored.held.access)
                 } else {
@@ -387,7 +387,7 @@ impl WebLogin {
         ]);
         tokio::spawn(async move {
             if let Err(error) = request.send().await {
-                eprintln!("devagotchi-hub: could not revoke a refresh token: {error}");
+                tracing::warn!(target: "hub", "could not revoke a refresh token: {error}");
             }
         });
     }

@@ -77,7 +77,7 @@ fn answer(result: BridgeResult<Response>) -> Response {
         Err(error) => {
             let status = status_of(&error.code);
             if status == StatusCode::SERVICE_UNAVAILABLE {
-                eprintln!("devagotchi hub: organisations: {error}");
+                tracing::error!(target: "hub", "organisations: {error}");
             }
             (status, Json(error)).into_response()
         }
@@ -131,7 +131,7 @@ fn audit<'a>(
             outcome: &outcome,
         };
         if let Err(error) = state.hub.audit.record(&entry).await {
-            eprintln!("devagotchi hub: organisations: audit: {error}");
+            tracing::error!(target: "hub", "organisations: audit: {error}");
         }
     }
 }

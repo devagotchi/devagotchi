@@ -255,8 +255,8 @@ pub(crate) fn announce_admissions(
             let account = format!("{}/account", config.public_url.trim_end_matches('/'));
             let (subject, body) = config.site().admitted_email(&account);
             if let Err(why) = mailer.send_text(&to, &subject, &body).await {
-                eprintln!(
-                    "devagotchi-hub: the email that tenant {} is in was not sent: {why}",
+                tracing::warn!(
+                    target: "hub", "the email that tenant {} is in was not sent: {why}",
                     admitted.tenant
                 );
             }
@@ -360,7 +360,7 @@ pub async fn ask(
             );
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };
@@ -377,7 +377,7 @@ pub async fn ask(
         if let Some(mailer) = hub_for_mail.providers.email.get()
             && let Err(why) = mailer.send(&hub_for_mail.site(), &email, &link).await
         {
-            eprintln!("devagotchi-hub: a sign-in link was not sent: {why}");
+            tracing::warn!(target: "hub", "a sign-in link was not sent: {why}");
         }
     });
     sent()
@@ -463,7 +463,7 @@ pub async fn verify(
             );
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

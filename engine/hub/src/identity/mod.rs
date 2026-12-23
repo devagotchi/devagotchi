@@ -115,7 +115,7 @@ pub(crate) async fn configured_accounts(
         )
         .await?;
         if named > 0 {
-            eprintln!("devagotchi-hub: gave {named} tenants an address on {domains:?}");
+            tracing::info!(target: "hub", announce = true, "devagotchi hub: gave {named} tenants an address on {domains:?}");
         }
     }
     Ok(accounts)

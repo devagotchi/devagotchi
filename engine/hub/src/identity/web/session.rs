@@ -44,7 +44,7 @@ impl HubSignIn {
             }
             Ok(Ok(_)) => Ok(None),
             Ok(Err(error)) => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 Err(())
             }
             Err(_) => Err(()),
@@ -83,7 +83,7 @@ impl HubSignIn {
                 crate::identity::accounts::sessions::STAFF_MAX_SECS,
             )),
             Err(error) => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 None
             }
         }
@@ -137,7 +137,7 @@ pub(crate) async fn open_and_return(
             see_other(return_to, &cookies)
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             crate::web::routes::unavailable()
         }
     }

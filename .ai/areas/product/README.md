@@ -25,6 +25,7 @@ Governs: `docs/product.md`, `engine/hub/site/`.
 - [ADR 0009: Plans, decisions and agent context live in `.ai/`, by area](../../decisions/0009-plans-decisions-and-agent-context-live-in-ai-by-area.md): accepted
 - [ADR 0010: devagotchi.com follows `main` while the release channels are built, and the operator chooses its channel from Cloud Admin](../../decisions/0010-devagotchi-com-follows-main-while-channels-are-built.md): accepted
 - [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
+- [ADR 0020: The built-in account returns, beside the person's own master account](../../decisions/0020-the-built-in-account-returns-beside-the-persons-master-account.md): accepted
 - [ADR 0021: Layers and domains: what each layer may use, one concept in one domain, sub-domains nested with the same role files](../../decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md): accepted
 - [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../../decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted
 - [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../../decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted

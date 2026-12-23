@@ -93,7 +93,7 @@ fn not_from_this_hub() -> Response {
 }
 
 fn store_failed(error: &devagotchi_contracts::BridgeError) -> Response {
-    eprintln!("devagotchi-hub: account store: {}", error.message);
+    tracing::error!(target: "hub", "account store: {}", error.message);
     unavailable()
 }
 
@@ -229,7 +229,7 @@ async fn recorded(
         outcome: "ok",
     };
     if let Err(error) = state.hub.audit.record(&entry).await {
-        eprintln!("devagotchi-hub: identity: audit: {error}");
+        tracing::error!(target: "hub", "identity: audit: {error}");
     }
     match apps_of(hub, subject).await {
         Ok(apps) => answer(AppChanged {

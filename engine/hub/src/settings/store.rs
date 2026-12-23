@@ -244,6 +244,14 @@ pub async fn apply_saved(config: &HubConfig, accounts: &Accounts) -> BridgeResul
     Ok(settings)
 }
 
+/// At start: the first-start sign-up rule saved when the install names one ([`SIGN_UP_START_ENV`],
+/// [`seed_sign_up`]), then the saved settings over the config file's ([`apply_saved`]).
+pub async fn at_start(config: &HubConfig, accounts: &Accounts) -> BridgeResult<LiveSettings> {
+    let start = std::env::var(SIGN_UP_START_ENV).ok();
+    seed_sign_up(config, accounts, start.as_deref()).await?;
+    apply_saved(config, accounts).await
+}
+
 /// The variable an install names the sign-up rule a new hosted hub starts with: `closed` for the
 /// commercial edition (ADR 0020), saved once when nothing was chosen, changed in Cloud Admin ›
 /// Sign-ups after. Not a pin: the saved choice wins from then on.

@@ -209,7 +209,7 @@ impl HubSignIn {
                 Ok(claimed)
             }
             Ok(Err(error)) => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 Err(())
             }
             Err(_) => Err(()),
@@ -290,7 +290,7 @@ impl HubSignIn {
             if let Ok(Err(error)) =
                 tokio::spawn(async move { accounts.end_session(&token).await }).await
             {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
             }
         }
     }
@@ -300,8 +300,8 @@ impl HubSignIn {
     pub(crate) fn owner_mismatch(&self, account: &str) -> Option<Response> {
         let known = self.config.owner_id()?;
         (known != account).then(|| {
-            eprintln!(
-                "devagotchi-hub: an owner link names {account}, but the config's owner is {known}; run devagotchi hub owner with the config the hub runs with"
+            tracing::warn!(
+                target: "hub", "an owner link names {account}, but the config's owner is {known}; run devagotchi hub owner with the config the hub runs with"
             );
             refuse(
                 StatusCode::CONFLICT,
@@ -365,7 +365,7 @@ impl HubSignIn {
     fn learn_owner(&self, account: &str) {
         self.claimed.store(true, Ordering::Relaxed);
         if let Err(why) = self.config.learn_owner(account) {
-            eprintln!("devagotchi-hub: {why}");
+            tracing::error!(target: "hub", "{why}");
         }
     }
 }
@@ -395,7 +395,7 @@ fn expired() -> Response {
 }
 
 pub(crate) fn store_failed(message: &str) -> Response {
-    eprintln!("devagotchi-hub: account store: {message}");
+    tracing::error!(target: "hub", "account store: {message}");
     refuse(
         StatusCode::SERVICE_UNAVAILABLE,
         "unavailable",
@@ -726,7 +726,7 @@ pub async fn register(
             },
         )
         .map_err(|refusal| {
-            eprintln!("devagotchi-hub: refused a passkey registration: {refusal}");
+            tracing::warn!(target: "hub", "refused a passkey registration: {refusal}");
             devagotchi_contracts::BridgeError::new("refused", refusal.0)
         })?;
         let label = format!("Passkey made {}", pages::utc(crate::machines::now_secs()));
@@ -808,7 +808,7 @@ async fn secure_with(
     ) {
         Ok(credential) => credential,
         Err(refusal) => {
-            eprintln!("devagotchi-hub: refused a passkey registration: {refusal}");
+            tracing::warn!(target: "hub", "refused a passkey registration: {refusal}");
             return refuse(
                 StatusCode::BAD_REQUEST,
                 "refused",
@@ -951,7 +951,7 @@ pub async fn sign_in(
             user_handle.as_deref(),
         )
         .map_err(|refusal| {
-            eprintln!("devagotchi-hub: refused a passkey sign-in: {refusal}");
+            tracing::warn!(target: "hub", "refused a passkey sign-in: {refusal}");
             devagotchi_contracts::BridgeError::new("refused", refusal.0)
         })?;
         let account = accounts.sign_in(&asserted).await?;

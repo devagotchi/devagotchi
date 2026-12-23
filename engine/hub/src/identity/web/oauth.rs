@@ -85,7 +85,7 @@ fn no_store(mut response: Response) -> Response {
 }
 
 fn store_failed(error: &devagotchi_contracts::BridgeError) -> Response {
-    eprintln!("devagotchi-hub: account store: {}", error.message);
+    tracing::error!(target: "hub", "account store: {}", error.message);
     oauth_error(
         StatusCode::SERVICE_UNAVAILABLE,
         "temporarily_unavailable",
@@ -399,7 +399,7 @@ async fn approve(
             );
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

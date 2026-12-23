@@ -59,7 +59,7 @@ pub(crate) async fn client_name(state: &AppState, id: &str) -> Result<Option<Str
     match hub.accounts().client(id).await {
         Ok(found) => Ok(found.map(|client| client.name)),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             Err(())
         }
     }
@@ -139,7 +139,7 @@ pub async fn start(State(state): State<AppState>, Form(asked): Form<DeviceReques
             oauth_error(StatusCode::TOO_MANY_REQUESTS, "slow_down", &error.message)
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             store_failed()
         }
     }
@@ -224,7 +224,7 @@ placeholder=\"XXXX-XXXX\" maxlength=\"16\" required></label> \
         Ok(Some(pending)) => pending,
         Ok(None) => return not_valid(),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };
@@ -309,7 +309,7 @@ pub async fn decide(
         Some(code) => match hub.accounts().pending_device(&code).await {
             Ok(pending) => pending.and_then(|pending| pending.machine),
             Err(error) => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 return crate::web::routes::unavailable();
             }
         },
@@ -328,7 +328,7 @@ pub async fn decide(
                 Ok(Some(pending)) => pending,
                 Ok(None) => return not_valid(),
                 Err(error) => {
-                    eprintln!("devagotchi-hub: account store: {}", error.message);
+                    tracing::error!(target: "hub", "account store: {}", error.message);
                     return crate::web::routes::unavailable();
                 }
             };
@@ -436,7 +436,7 @@ within a few seconds.</p>{offer}"
         ),
         Ok(false) => not_valid(),
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             crate::web::routes::unavailable()
         }
     }

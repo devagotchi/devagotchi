@@ -300,13 +300,13 @@ impl NomenVerifier {
                 }
                 drop(cache);
                 if count > 0 {
-                    eprintln!(
-                        "devagotchi hub: {count} confirmed sign-ins kept from the last run; honoured only while Nomen cannot be reached"
+                    tracing::info!(
+                        target: "hub", announce = true, "devagotchi hub: {count} confirmed sign-ins kept from the last run; honoured only while Nomen cannot be reached"
                     );
                 }
             }
-            Err(error) => eprintln!(
-                "devagotchi hub: kept sign-ins unreadable, starting without them: {error}"
+            Err(error) => tracing::warn!(
+                target: "hub", announce = true, "devagotchi hub: kept sign-ins unreadable, starting without them: {error}"
             ),
         }
         self.kept = Some(store);
@@ -331,13 +331,13 @@ impl NomenVerifier {
         match written {
             Ok(()) => {
                 if self.kept_failing.swap(false, Ordering::Relaxed) {
-                    eprintln!("devagotchi hub: keeping confirmed sign-ins on disk again");
+                    tracing::info!(target: "hub", "keeping confirmed sign-ins on disk again");
                 }
             }
             Err(error) => {
                 if !self.kept_failing.swap(true, Ordering::Relaxed) {
-                    eprintln!(
-                        "devagotchi hub: could not keep a confirmed sign-in on disk: {error}"
+                    tracing::warn!(
+                        target: "hub", "could not keep a confirmed sign-in on disk: {error}"
                     );
                 }
             }
@@ -462,8 +462,8 @@ impl NomenVerifier {
             outage.backoff = self.retry.0;
             outage.retry_at = Some(Instant::now() + self.retry.0);
             outage.honoured = 0;
-            eprintln!(
-                "devagotchi hub: Nomen unreachable ({why}). Sign-ins it confirmed keep working until their tokens expire; new ones wait for Nomen."
+            tracing::warn!(
+                target: "hub", "Nomen unreachable ({why}). Sign-ins it confirmed keep working until their tokens expire; new ones wait for Nomen."
             );
         }
         outage.last_error = Some(why.to_string());
@@ -472,8 +472,8 @@ impl NomenVerifier {
     fn answered(&self) {
         let mut outage = self.outage.lock().expect("nomen outage lock");
         if let Some((since, _)) = outage.since.take() {
-            eprintln!(
-                "devagotchi hub: Nomen answering again after {} s; {} requests were honoured from earlier sign-ins meanwhile.",
+            tracing::info!(
+                target: "hub", "Nomen answering again after {} s; {} requests were honoured from earlier sign-ins meanwhile.",
                 since.elapsed().as_secs(),
                 outage.honoured
             );

@@ -150,7 +150,7 @@ nothing: your password stays as it is.\n",
     // Sent in the background, so an address with an account answers as fast as one without.
     tokio::spawn(async move {
         if let Err(error) = mailer.send_text(&to, &subject, &body).await {
-            eprintln!("devagotchi hub: a password reset email was not sent: {error}");
+            tracing::warn!(target: "hub", "a password reset email was not sent: {error}");
         }
     });
     if let Err(refusal) = audited(

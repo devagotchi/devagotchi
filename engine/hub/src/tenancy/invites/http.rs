@@ -86,7 +86,7 @@ fn refused(error: &BridgeError) -> Response {
             INVITES_PATH,
         ),
         _ => {
-            eprintln!("devagotchi hub: invites: {}", error.message);
+            tracing::error!(target: "hub", "invites: {}", error.message);
             crate::web::routes::unavailable()
         }
     }

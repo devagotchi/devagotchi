@@ -196,7 +196,7 @@ pub(super) fn refused(error: &BridgeError, next: &str) -> Response {
             );
         }
         _ => {
-            eprintln!("devagotchi hub: onboarding: {}", error.message);
+            tracing::error!(target: "hub", "onboarding: {}", error.message);
             return unavailable();
         }
     };
@@ -225,7 +225,7 @@ pub(super) async fn audited(
         .await
         .map(|_| ())
         .map_err(|error| {
-            eprintln!("devagotchi hub: audit: {}", error.message);
+            tracing::error!(target: "hub", "audit: {}", error.message);
             unavailable()
         })
 }
@@ -323,7 +323,7 @@ pub async fn identity_claim(
     if let Err(error) = hub.accounts().note_builtin_sign_in(&made.id, "claim").await {
         return refused(&error, CLAIM_PATH);
     }
-    eprintln!("devagotchi-hub: claimed; the built-in account is made, the master account is next");
+    tracing::info!(target: "hub", "claimed; the built-in account is made, the master account is next");
     let cookies = match crate::identity::web::session::signed_in_as(&hub, &made).await {
         Ok(cookies) => cookies,
         Err(error) => return refused(&error, CLAIM_PATH),

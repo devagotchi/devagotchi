@@ -445,7 +445,7 @@ pub async fn identity_move_guest_confirm(
             outcome: &outcome,
         };
         if let Err(error) = audit.record(&entry).await {
-            eprintln!("devagotchi-hub: identity: audit: {error}");
+            tracing::error!(target: "hub", "identity: audit: {error}");
         }
         receipt
     })
@@ -465,7 +465,7 @@ pub async fn identity_move_guest_confirm(
     match accounts.open_session(&into, None).await {
         Ok(token) => cookies.push(hub.cookie(hub.session_cookie(), &token, SESSION_MAX_SECS)),
         // Moved and committed: the receipt stands, and the person signs in again.
-        Err(error) => eprintln!("devagotchi-hub: account store: {}", error.message),
+        Err(error) => tracing::error!(target: "hub", "account store: {}", error.message),
     }
     let mut response = ([(header::CACHE_CONTROL, "no-store")], Json(receipt)).into_response();
     for cookie in cookies {

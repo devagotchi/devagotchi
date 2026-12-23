@@ -92,7 +92,7 @@ fn error(error: &devagotchi_contracts::BridgeError) -> Response {
         "invalid_account" | "invalid_email" | "password_short" | "email_taken"
         | "owner_protected" | "no_password" => StatusCode::BAD_REQUEST,
         _ => {
-            eprintln!("local user administration: {error}");
+            tracing::error!(target: "hub", "local user administration: {error}");
             return unavailable();
         }
     };

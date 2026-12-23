@@ -107,7 +107,7 @@ pub async fn page(
     ) {
         (Ok(waiting), Ok(admitted)) => (waiting, admitted),
         (Err(error), _) | (_, Err(error)) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };
@@ -136,7 +136,7 @@ pub async fn page(
         match usage_of(&state, &site, view).await {
             Ok(value) => usage.push(value),
             Err(error) => {
-                eprintln!("devagotchi hub: project usage: {error}");
+                tracing::error!(target: "hub", "project usage: {error}");
                 return unavailable();
             }
         }
@@ -446,7 +446,7 @@ fn refused(error: &devagotchi_contracts::BridgeError) -> Response {
     let status = match error.code.as_str() {
         "unknown_plan" | "unknown_tenant" | "invalid_grant" => StatusCode::BAD_REQUEST,
         _ => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return crate::web::routes::unavailable();
         }
     };

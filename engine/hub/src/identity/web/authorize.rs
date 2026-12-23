@@ -162,7 +162,7 @@ pub(crate) async fn check(state: &AppState, query: &AuthorizeQuery) -> Result<Ch
             });
         }
         Err(error) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             return Err(Refused::Unavailable);
         }
     };

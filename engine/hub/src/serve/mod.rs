@@ -102,9 +102,7 @@ pub(crate) async fn run(
         crate::settings::web::mail::apply_saved(hub).await?;
     }
     if let Some(accounts) = &accounts {
-        let start = std::env::var(crate::settings::store::SIGN_UP_START_ENV).ok();
-        crate::settings::store::seed_sign_up(&config, accounts, start.as_deref()).await?;
-        crate::settings::store::apply_saved(&config, accounts).await?;
+        crate::settings::store::at_start(&config, accounts).await?;
         crate::tenancy::plans::store::apply_saved(&config, accounts).await?;
     }
     // A one-owner hub whose config names neither its owner nor its operators may be claimed
@@ -374,13 +372,8 @@ pub(crate) async fn run(
         }
         None => None,
     };
-    // On the hub's proven sign-in name, never a configured one that may point elsewhere (POA&M 109).
-    let claim_link = match (&claimable, live.as_ref()) {
-        (Some(accounts), Some(live)) => {
-            Some(identity::cli::link_of(accounts.store(), &config, &live.claim).await?)
-        }
-        _ => None,
-    };
+    let claim_link = identity::cli::link_at_start(claimable.as_deref(), &config, live.as_ref());
+    let claim_link = claim_link.await?;
     if live.as_ref().is_some_and(|live| live.new) {
         // That a code was issued, and when; never the code.
         state

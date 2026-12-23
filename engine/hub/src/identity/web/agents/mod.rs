@@ -122,7 +122,7 @@ fn error(e: &devagotchi_contracts::BridgeError) -> Response {
         "invalid" | "self_lockout" | "policy_denied" | "agent_disabled" | "limit"
         | "humans_only" => StatusCode::BAD_REQUEST,
         _ => {
-            eprintln!("agent administration: {e}");
+            tracing::error!(target: "hub", "agent administration: {e}");
             return unavailable();
         }
     };

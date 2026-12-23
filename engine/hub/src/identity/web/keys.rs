@@ -199,7 +199,7 @@ async fn draw(
             }
         }
         Err(error) => {
-            eprintln!("devagotchi hub: api keys: {error}");
+            tracing::error!(target: "hub", "api keys: {error}");
             if once.is_none() {
                 return unavailable();
             }
@@ -260,7 +260,7 @@ Copy your new key above now. Reload this page later to see your keys.</p>"
             connections = connection_choice(&connections),
         ),
         Err(e) => {
-            eprintln!("devagotchi hub: key agent choices: {e}");
+            tracing::error!(target: "hub", "key agent choices: {e}");
             format!(
                 "<p role=\"alert\">{}</p>",
                 escape(&pages::site().messages.app.agents.choices_unavailable)
@@ -325,7 +325,7 @@ async fn connection_names(state: &AppState, tenant: &str) -> Vec<String> {
     match connections.accounts().connections(tenant).await {
         Ok(stored) => stored.into_iter().map(|c| c.name).collect(),
         Err(error) => {
-            eprintln!("devagotchi hub: key connection choices: {error}");
+            tracing::error!(target: "hub", "key connection choices: {error}");
             Vec::new()
         }
     }
@@ -393,7 +393,7 @@ pub async fn create(
         Ok(made) => draw(&state, &subject, Some(made), None).await,
         Err(error) if error.code == "invalid" => refused(&error.message),
         Err(error) => {
-            eprintln!("devagotchi hub: making an api key: {error}");
+            tracing::error!(target: "hub", "making an api key: {error}");
             unavailable()
         }
     }
@@ -442,7 +442,7 @@ pub async fn revoke(
             )
         }
         Err(error) => {
-            eprintln!("devagotchi hub: revoking an api key: {error}");
+            tracing::error!(target: "hub", "revoking an api key: {error}");
             unavailable()
         }
     }
@@ -464,7 +464,7 @@ pub async fn rotate(
         Ok(made) => draw(&state, &subject, Some(made), None).await,
         Err(error) if error.code == "not_found" => refused(&error.message),
         Err(error) => {
-            eprintln!("devagotchi hub: replacing an api key: {error}");
+            tracing::error!(target: "hub", "replacing an api key: {error}");
             unavailable()
         }
     }

@@ -63,8 +63,8 @@ pub(crate) async fn start(
     .await;
     match made {
         Ok(Ok((subject, token))) => {
-            eprintln!(
-                "devagotchi-hub: made account {} in tenant {} on first connect",
+            tracing::info!(
+                target: "hub", "made account {} in tenant {} on first connect",
                 subject.id,
                 subject.tenant.as_deref().unwrap_or("?")
             );
@@ -86,7 +86,7 @@ pub(crate) async fn start(
             None,
         )),
         Ok(Err(error)) => {
-            eprintln!("devagotchi-hub: account store: {}", error.message);
+            tracing::error!(target: "hub", "account store: {}", error.message);
             Err(crate::web::routes::unavailable())
         }
         Err(_) => Err(crate::web::routes::unavailable()),

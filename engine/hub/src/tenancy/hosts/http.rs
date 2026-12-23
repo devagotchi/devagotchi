@@ -172,8 +172,8 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
         }
         Ok(None) => (StatusCode::NOT_FOUND, "No hub at this address.").into_response(),
         Err(error) => {
-            eprintln!(
-                "devagotchi-hub: a host's tenant was not found: {}",
+            tracing::warn!(
+                target: "hub", "a host's tenant was not found: {}",
                 error.message
             );
             (

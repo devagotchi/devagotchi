@@ -210,7 +210,7 @@ pub async fn list(
     let held = match orgs.of_subject(&subject.id).await {
         Ok(held) => held,
         Err(error) => {
-            eprintln!("devagotchi hub: organisations page: {error}");
+            tracing::error!(target: "hub", "organisations page: {error}");
             return unavailable();
         }
     };
@@ -295,7 +295,7 @@ async fn membership(orgs: &Orgs, slug: &str, subject: &Subject) -> Result<(Org, 
         Ok(Some(org)) => org,
         Ok(None) => return Err(unknown_org()),
         Err(error) => {
-            eprintln!("devagotchi hub: organisation page: {error}");
+            tracing::error!(target: "hub", "organisation page: {error}");
             return Err(unavailable());
         }
     };
@@ -303,7 +303,7 @@ async fn membership(orgs: &Orgs, slug: &str, subject: &Subject) -> Result<(Org, 
         Ok(Some(role)) => Ok((org, role)),
         Ok(None) => Err(unknown_org()),
         Err(error) => {
-            eprintln!("devagotchi hub: organisation page: {error}");
+            tracing::error!(target: "hub", "organisation page: {error}");
             Err(unavailable())
         }
     }
@@ -351,7 +351,7 @@ pub async fn show(
     let names = match tokio::task::spawn_blocking(move || boards.account_boards(&owner)).await {
         Ok(Ok(names)) => names,
         other => {
-            eprintln!("devagotchi hub: organisation page: {other:?}");
+            tracing::error!(target: "hub", "organisation page: {other:?}");
             return unavailable();
         }
     };
@@ -372,7 +372,7 @@ pub async fn show(
     let (projects, members, teams, invites) = match read {
         Ok(read) => read,
         Err(error) => {
-            eprintln!("devagotchi hub: organisation page: {error}");
+            tracing::error!(target: "hub", "organisation page: {error}");
             return unavailable();
         }
     };

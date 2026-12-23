@@ -352,7 +352,7 @@ async fn answer(
                 Err(error) => Err(error),
             };
             if let Err(error) = noted {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 return crate::web::routes::unavailable();
             }
             let current = hub.who(&headers).await.ok().flatten();
@@ -379,7 +379,7 @@ async fn answer(
             "account_disabled" | "sign_up_closed" => (StatusCode::FORBIDDEN, error.message),
             _ => {
                 return {
-                    eprintln!("devagotchi-hub: account store: {}", error.message);
+                    tracing::error!(target: "hub", "account store: {}", error.message);
                     crate::web::routes::unavailable()
                 };
             }

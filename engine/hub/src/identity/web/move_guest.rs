@@ -128,6 +128,6 @@ pub(crate) async fn offer(
 }
 
 fn store_failed(message: &str) -> Response {
-    eprintln!("devagotchi-hub: account store: {message}");
+    tracing::error!(target: "hub", "account store: {message}");
     crate::web::routes::unavailable()
 }

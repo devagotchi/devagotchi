@@ -214,7 +214,7 @@ fn refused(state: &AppState, error: &BridgeError) -> Response {
         "dns_refused" | "dns_failed" => (StatusCode::BAD_GATEWAY, ADDRESS_PATH),
         code if code.starts_with("vaultix_") => (StatusCode::BAD_GATEWAY, ADDRESS_PATH),
         _ => {
-            eprintln!("devagotchi-hub: address: {}", error.message);
+            tracing::error!(target: "hub", "address: {}", error.message);
             return unavailable();
         }
     };

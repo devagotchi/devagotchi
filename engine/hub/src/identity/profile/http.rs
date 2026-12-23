@@ -169,7 +169,7 @@ async fn age_of(hub: &HubSignIn, subject: &Subject) -> Result<u8, BridgeError> {
 }
 
 fn store_failed(error: &BridgeError) -> Response {
-    eprintln!("devagotchi hub: profile: {}", error.message);
+    tracing::error!(target: "hub", "profile: {}", error.message);
     unavailable()
 }
 

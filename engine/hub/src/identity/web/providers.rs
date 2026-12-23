@@ -393,7 +393,7 @@ pub async fn start(
     let endpoints = match hub.providers.endpoints(&provider).await {
         Ok(endpoints) => endpoints,
         Err(why) => {
-            eprintln!("devagotchi-hub: sign-in provider {name}: {why}");
+            tracing::warn!(target: "hub", "sign-in provider {name}: {why}");
             return failed(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "That sign-in is unavailable",
@@ -496,7 +496,7 @@ pub async fn callback(
     let proven = match prove(&hub, &provider, &code, &started).await {
         Ok(proven) => proven,
         Err(why) => {
-            eprintln!("devagotchi-hub: sign-in with {name} refused: {why}");
+            tracing::warn!(target: "hub", "sign-in with {name} refused: {why}");
             return failed(
                 StatusCode::BAD_REQUEST,
                 "That sign-in was not accepted",
@@ -697,7 +697,7 @@ pub(crate) async fn finish(
             Ok(Some(_)) => return link_page(hub, proven, return_to, None),
             Ok(None) => {}
             Err(error) => {
-                eprintln!("devagotchi-hub: account store: {}", error.message);
+                tracing::error!(target: "hub", "account store: {}", error.message);
                 return crate::web::routes::unavailable();
             }
         }
@@ -745,7 +745,7 @@ pub(crate) async fn finish(
                     "Ask the hub's owner.",
                 ),
                 _ => {
-                    eprintln!("devagotchi-hub: account store: {}", error.message);
+                    tracing::error!(target: "hub", "account store: {}", error.message);
                     return crate::web::routes::unavailable();
                 }
             };

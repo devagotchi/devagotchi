@@ -203,6 +203,22 @@ pub(crate) fn claim_link(
     })
 }
 
+/// The claim link a starting hub prints: its live code (`live`, while `claimable` says the hub may
+/// be claimed) on the hub's proven sign-in name, never a configured one that may point elsewhere
+/// (POA&M 109); none once it is claimed.
+pub(crate) async fn link_at_start(
+    claimable: Option<&crate::identity::accounts::Accounts>,
+    config: &crate::config::HubConfig,
+    live: Option<&crate::identity::accounts::claim::LiveClaim>,
+) -> BridgeResult<Option<ClaimLink>> {
+    match (claimable, live) {
+        (Some(accounts), Some(live)) => {
+            Ok(Some(link_of(accounts.store(), config, &live.claim).await?))
+        }
+        _ => Ok(None),
+    }
+}
+
 /// `claim` as a link on the hub's proven sign-in name, read from the names list in `store`.
 pub(crate) async fn link_of(
     store: &crate::store::Store,
