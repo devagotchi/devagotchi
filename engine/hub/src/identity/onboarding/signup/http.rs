@@ -155,14 +155,16 @@ pub async fn identity_sign_up(
     let person = service::person_of(input.person);
     let accounts = hub.accounts().clone();
     let invite = input.invite.clone();
-    let done = tokio::spawn(async move {
+    // A task of its own, so a dropped connection never leaves half an account; still the
+    // request's, so its lines in the log keep its id.
+    let done = tokio::spawn(crate::identity::accounts::sessions::carried(async move {
         let made = accounts.sign_up_person(&person, invite.as_deref()).await?;
         let waiting = accounts
             .account_access(&made.id)
             .await?
             .is_some_and(|access| access.waiting);
         Ok::<_, BridgeError>((made, waiting, person.username))
-    })
+    }))
     .await;
     let (made, waiting, username) = match done {
         Ok(Ok(made)) => made,

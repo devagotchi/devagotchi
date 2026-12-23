@@ -351,6 +351,12 @@ impl Links {
         key: &str,
         outcome: &str,
     ) {
+        // Its line in the log (POA&M 194): a machine joined, linked, gone, revoked or updated,
+        // or a code issued for one. A refused handshake has its warning already ([`Self::refused`]).
+        if tool != "link.refused" {
+            tracing::info!(target: "hub", kind = tool, machine = broker, actor = subject,
+                detail = key, outcome, "act");
+        }
         self.audit
             .record_after(&AuditEntry {
                 subject,

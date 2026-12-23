@@ -219,3 +219,33 @@ async fn every_query_and_the_wait_for_its_connection_are_measured_once_installed
         "the statement itself is never kept"
     );
 }
+
+/// What a block hands `after_commit` waits for the commit: it runs once when the transaction
+/// commits, never when the block refuses (rolled back), and at once outside a transaction.
+#[tokio::test]
+async fn what_a_block_defers_runs_once_it_commits_and_never_when_it_rolls_back() {
+    let Some(test) = crate::testing::postgres_with(&[]).await else {
+        return;
+    };
+    let store = &test.store;
+    let said = std::sync::Arc::new(std::sync::Mutex::new(Vec::<&str>::new()));
+    let say = |word: &'static str| {
+        let said = said.clone();
+        move || said.lock().unwrap().push(word)
+    };
+    transaction!(store, |connection| {
+        sqlx::query("SELECT 1").execute(&mut *connection).await?;
+        after_commit(say("committed"));
+        assert!(said.lock().unwrap().is_empty(), "nothing before the commit");
+        Ok(())
+    })
+    .unwrap();
+    let refused: BridgeResult<()> = transaction!(store, |connection| {
+        sqlx::query("SELECT 1").execute(&mut *connection).await?;
+        after_commit(say("rolled back"));
+        Err(BridgeError::new("refused", "the block refused").into())
+    });
+    assert!(refused.is_err());
+    after_commit(say("outside"));
+    assert_eq!(*said.lock().unwrap(), ["committed", "outside"]);
+}

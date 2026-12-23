@@ -51,9 +51,9 @@ pub fn origin() -> Origin {
 }
 
 /// `future`, run in a task of its own, still knowing where the request came from: a session it
-/// opens is bound to the name the request came on.
+/// opens is bound to the name the request came on, and what it logs keeps the request's id.
 pub fn carried<F: std::future::Future>(future: F) -> impl std::future::Future<Output = F::Output> {
-    from_origin(origin(), future)
+    from_origin(origin(), devagotchi_diagnostics::trace::carried(future))
 }
 
 /// One of an account's live sessions, as its Security page lists it.
@@ -418,6 +418,14 @@ async fn insert_in(
     .bind(staff)
     .execute(&mut *connection)
     .await?;
+    // Its line in the log once the transaction commits (POA&M 194): a sign-in, or a session a
+    // link, a sign-up or the claim opened. Never its token, its address or its browser.
+    let (tenant, account) = (tenant.to_string(), account.to_string());
+    let passkey = passkey.is_some();
+    devagotchi_store::after_commit(move || {
+        tracing::info!(target: "hub", kind = "session.opened", tenant = tenant.as_str(),
+            actor = account.as_str(), staff, passkey, "act");
+    });
     Ok(token)
 }
 

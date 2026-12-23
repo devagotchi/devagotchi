@@ -108,6 +108,18 @@ pub fn current() -> Option<Call> {
     CALL.try_with(Clone::clone).ok()
 }
 
+/// `work`, to run in a task of its own, still part of the call this task serves now (taken here,
+/// before it is spawned): what it logs keeps the request's id, and its hops reach the call.
+pub fn carried<F: Future>(work: F) -> impl Future<Output = F::Output> {
+    let call = current();
+    async move {
+        match call {
+            Some(call) => CALL.scope(call, work).await,
+            None => work.await,
+        }
+    }
+}
+
 /// What to carry to the next process: the call's id, and whether it logs at debug level now.
 pub fn context() -> Option<TraceContext> {
     CALL.try_with(|call| TraceContext {

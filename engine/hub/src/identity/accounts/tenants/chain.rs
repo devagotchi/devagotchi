@@ -1,7 +1,38 @@
-//! A test's check that a tenant's event chain is whole.
+//! A chain event's line in the log, and a test's check that a tenant's event chain is whole.
 
+#[cfg(test)]
 use super::*;
 
+/// The line in the hub's log for an event just added to `tenant`'s chain (POA&M 194): `info`,
+/// once its transaction commits (`devagotchi_store::after_commit`), with its kind, the tenant,
+/// who did it and its place on the chain, and the event's detail, which names what it changed
+/// by id. Inside a request the line carries the request's id; the log scrubs any secret or email
+/// address from it (`devagotchi_diagnostics::logs::scrub`). A session's opening is logged where
+/// every session opens (`sessions::insert_in`), so it is not said twice.
+pub(super) fn logged(tenant: &str, actor: &str, event: &str, detail: &str, seq: i64) {
+    if event == "session.opened" {
+        return;
+    }
+    let (tenant, actor, kind, detail) = (
+        tenant.to_string(),
+        actor.to_string(),
+        event.to_string(),
+        detail.to_string(),
+    );
+    devagotchi_store::after_commit(move || {
+        tracing::info!(
+            target: "hub",
+            kind = kind.as_str(),
+            tenant = tenant.as_str(),
+            actor = actor.as_str(),
+            seq,
+            detail = detail.as_str(),
+            "act"
+        );
+    });
+}
+
+#[cfg(test)]
 impl Accounts {
     /// Whether `tenant`'s chain is whole: every row's hash is its own, over the row before.
     pub(crate) async fn chain_intact(&self, tenant: &str) -> BridgeResult<bool> {

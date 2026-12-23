@@ -183,6 +183,7 @@ pub(crate) async fn record_in(
     .bind(&hash)
     .execute(&mut *connection)
     .await?;
+    chain::logged(tenant, actor, event, detail, seq);
     Ok(())
 }
 
@@ -492,7 +493,6 @@ impl Accounts {
 /// The name an account made on first connect has until its person gives one.
 pub const UNSECURED_NAME: &str = "New account";
 
-#[cfg(test)]
 mod chain;
 #[cfg(test)]
 mod tests;

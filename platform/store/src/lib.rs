@@ -124,7 +124,8 @@ impl From<BridgeError> for Failed {
 /// another transaction runs again from the start, so it must not act outside the store.
 /// The value is a `BridgeResult<T>`. (A macro rather than a method taking an async
 /// closure: the block stays in its caller, so whether the caller's future is `Send` is
-/// worked out there, which a closure over a borrowed connection defeats.)
+/// worked out there, which a closure over a borrowed connection defeats.) What the block
+/// hands [`after_commit`] runs once it commits, and never for a try that rolled back.
 #[macro_export]
 macro_rules! transaction {
     ($store:expr, |$connection:ident| $body:block) => {{
@@ -135,16 +136,61 @@ macro_rules! transaction {
                 Ok(transaction) => transaction,
                 Err(error) => break Err(error),
             };
-            let outcome: Result<_, $crate::Failed> = async {
+            let deferred = $crate::Deferred::default();
+            let outcome: Result<_, $crate::Failed> = $crate::deferring(&deferred, async {
                 let $connection: &mut ::sqlx::AnyConnection = &mut transaction;
                 $body
-            }
+            })
             .await;
             if let Some(done) = store.finish(transaction, outcome, &mut tries).await {
+                deferred.settle(done.is_ok());
                 break done;
             }
         }
     }};
+}
+
+/// What a transaction's block asked to be done once it commits ([`after_commit`]).
+#[derive(Clone, Default)]
+pub struct Deferred(std::sync::Arc<std::sync::Mutex<Vec<Box<dyn FnOnce() + Send>>>>);
+
+impl Deferred {
+    /// Run what was asked, once the transaction committed; drop it when it did not.
+    pub fn settle(&self, committed: bool) {
+        let asked = match self.0.lock() {
+            Ok(mut asked) => std::mem::take(&mut *asked),
+            Err(_) => return,
+        };
+        if committed {
+            for then in asked {
+                then();
+            }
+        }
+    }
+}
+
+tokio::task_local! {
+    static DEFERRED: Deferred;
+}
+
+/// The block of [`transaction!`], with what it asks [`after_commit`] kept in `deferred`.
+pub async fn deferring<F: std::future::Future>(deferred: &Deferred, block: F) -> F::Output {
+    DEFERRED.scope(deferred.clone(), block).await
+}
+
+/// Do `then` once the transaction this code runs in commits: a block may run again or roll
+/// back, so what it says outside the store (a log line) waits for the commit. Outside a
+/// transaction, at once.
+pub fn after_commit(then: impl FnOnce() + Send + 'static) {
+    let mut then: Option<Box<dyn FnOnce() + Send>> = Some(Box::new(then));
+    let _ = DEFERRED.try_with(|deferred| {
+        if let (Ok(mut asked), Some(then)) = (deferred.0.lock(), then.take()) {
+            asked.push(then);
+        }
+    });
+    if let Some(then) = then {
+        then();
+    }
 }
 
 pub fn store_error(error: sqlx::Error) -> BridgeError {
