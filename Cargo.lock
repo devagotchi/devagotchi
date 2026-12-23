@@ -1359,6 +1359,7 @@ dependencies = [
  "devagotchi-link",
  "devagotchi-machine-engine",
  "devagotchi-mcp",
+ "devagotchi-providers",
  "devagotchi-root-helper",
  "devagotchi-store",
  "dunce",

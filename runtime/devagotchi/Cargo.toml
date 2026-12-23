@@ -40,6 +40,9 @@ tokio = { workspace = true }
 # `tests/setup_runbook.rs`: `deploy/setup.json` held to `deploy/setup.schema.json`; the hub's
 # own pin, offline (no remote reference is fetched).
 jsonschema = { version = "0.66.1", default-features = false }
+# `tests/setup_runbook/links.rs`: every catalog link the plan names resolves, and the runbook's
+# own links pass the catalog's link check.
+devagotchi-providers = { workspace = true }
 # `tests/render_child.rs`: the font names in a PDF the binary made (documents plan, DOC1c).
 # The documents crate's own pin.
 lopdf = { version = "=0.48.0", default-features = false }

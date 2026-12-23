@@ -110,6 +110,16 @@ which edition it is (step 3's words). Only call it connected when `whoami` answe
 Offer to connect the computer they are on, so you can run commands and work with its files: call
 `machine_add` and give them the one line for their system (the **machines** skill has the rest).
 
+## Asked to set up a server?
+
+If the person asks you to install a hub on a server (theirs, or a new VM), do not improvise: follow
+the repository's `deploy/SETUP.md`, whose plan is data in `deploy/setup.json`
+(https://github.com/devagotchi/devagotchi/blob/main/deploy/SETUP.md when you do not have the
+repository). It says what to ask, what you run and where, the check before the install, and for
+each step only they can do, the link they open and the hub page where they type its secret.
+Paste the claim link the moment the install prints it (step 5 above), then the rest of its
+checklist in order.
+
 ## Rules
 
 - Ask the person; never assume hosted or self-hosted.
