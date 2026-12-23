@@ -164,20 +164,20 @@
       "id": "google_sign_in",
       "class": "page",
       "secret": true,
-      "prompt": "Make a Google OAuth client (a web application) from the link and type its client ID and secret on the hub's sign-in settings, not here."
+      "prompt": "Make a Google OAuth client (a web application) from the link and type its client ID and secret on Cloud Admin › Settings › Sign-in (the hub's settings page, its Google card), not here."
     },
     {
       "id": "github_sign_in",
       "class": "page",
       "secret": true,
-      "prompt": "Register a GitHub OAuth app from the link and type its client ID and secret on the hub's sign-in settings, not here."
+      "prompt": "Register a GitHub OAuth app from the link and type its client ID and secret on Cloud Admin › Settings › Sign-in (the hub's settings page, its GitHub card), not here."
     },
     {
       "id": "payment_keys",
       "class": "page",
       "secret": true,
       "when": "edition == commercial",
-      "prompt": "Make the payment provider's keys from the link and type them on the billing providers page, not here."
+      "prompt": "Make the payment provider's keys from the link and type them on Cloud Admin › Revenue › Payments, not here."
     },
     {
       "id": "psl_request",
@@ -478,12 +478,12 @@
       "links": [
         {
           "purpose": "verify",
-          "label": "Sign-ups: closed, invite only, a waiting list or open",
-          "route": "/cloud/settings/flags#tenancy.sign_up"
+          "label": "Cloud Admin › Sign-ups: the rule for who gets in (closed, invite only, a waiting list or open)",
+          "route": "/cloud/signups/waiting#sign-up"
         }
       ],
       "hub_setup": "sign_up",
-      "do": "A commercial install starts with sign-ups closed. Invite codes are on Cloud Admin › Sign-ups › Invites."
+      "do": "A commercial install starts with sign-ups closed. The rule is changed on Cloud Admin › Sign-ups, and only there: Settings › Flags refuses it (changed_elsewhere) and sends the operator to this page. Invite codes are on Cloud Admin › Sign-ups › Invites."
     },
     {
       "id": "sign_in_google",
@@ -504,13 +504,13 @@
         },
         {
           "purpose": "paste",
-          "label": "Type its client ID and secret on the hub's sign-in settings",
-          "route": "/admin#sign-in"
+          "label": "Type its client ID and secret on Cloud Admin › Settings › Sign-in, the Google card",
+          "route": "/admin#sign-in-google"
         }
       ],
-      "paste_on": "/admin#sign-in",
+      "paste_on": "/admin#sign-in-google",
       "hub_setup": "google",
-      "do": "After the domain resolves: Google sends the person back to the hub's own sign-in name, which the client must list."
+      "do": "After the domain resolves: Google sends the person back to the hub's own sign-in name, which the client must list. Cloud Admin › Settings › Sign-in is the hub's server-drawn settings page (/admin, its sign-in cards): no page of the app takes sign-in clients yet (commercial-launch 4.5), and the Providers page's sign-in entries are not yet used to sign anyone in (POA&M 07)."
     },
     {
       "id": "sign_in_github",
@@ -531,13 +531,13 @@
         },
         {
           "purpose": "paste",
-          "label": "Type its client ID and secret on the hub's sign-in settings",
-          "route": "/admin#sign-in"
+          "label": "Type its client ID and secret on Cloud Admin › Settings › Sign-in, the GitHub card",
+          "route": "/admin#sign-in-github"
         }
       ],
-      "paste_on": "/admin#sign-in",
+      "paste_on": "/admin#sign-in-github",
       "hub_setup": "github",
-      "do": "After the domain resolves: GitHub sends the person back to the callback the app names, on the hub's own sign-in name."
+      "do": "After the domain resolves: GitHub sends the person back to the callback the app names, on the hub's own sign-in name. Cloud Admin › Settings › Sign-in is the hub's server-drawn settings page (/admin, its sign-in cards): no page of the app takes sign-in clients yet (commercial-launch 4.5), and the Providers page's sign-in entries are not yet used to sign anyone in (POA&M 07)."
     },
     {
       "id": "plans",
@@ -575,13 +575,13 @@
         },
         {
           "purpose": "paste",
-          "label": "Type them on the billing providers page",
-          "route": "/billing/providers"
+          "label": "Type them on Cloud Admin › Revenue › Payments",
+          "route": "/cloud/revenue/payments"
         }
       ],
-      "paste_on": "/billing/providers",
+      "paste_on": "/cloud/revenue/payments",
       "hub_setup": "payments",
-      "do": "Stripe is the catalog's recommended payments entry; PayPal's is catalog:payments/paypal#create. The hub cannot check payments from here: the operator says when a test-mode purchase went through."
+      "do": "Stripe is the catalog's recommended payments entry; PayPal's is catalog:payments/paypal#create. Cloud Admin › Revenue › Payments is the commercial edition's page (it checks the keys with the provider before it keeps them); core serves no payments page. The hub cannot check payments from here: the operator says when a test-mode purchase went through."
     },
     {
       "id": "providers",

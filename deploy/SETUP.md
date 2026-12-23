@@ -61,9 +61,9 @@ with no UI. The two are held together by `runtime/devagotchi/tests/setup_runbook
 | `claim_url` | exposed | Printed by the installer as its last line. Paste it to the person now (rule 4): theirs, one use, one hour. |
 | `builtin_password` | page | The built-in account's password, chosen by the person on the claim page. Never ask for it. Only the server resets it (`devagotchi hub builtin-password`). |
 | `owner_account` | page | The person's own account, made on the claim page right after: username, email, first and last name, password, their age (18 or older). Never ask for any of it. Their own space answers at `<username>.hub.<domain>` from that moment. |
-| `google_sign_in` | page | Optional: a Google OAuth client (a web application), its client ID and secret typed by the operator on the hub's sign-in settings (`/admin#sign-in`). |
-| `github_sign_in` | page | Optional: a GitHub OAuth app, its client ID and secret typed by the operator on the hub's sign-in settings (`/admin#sign-in`). |
-| `payment_keys` | page | Commercial only: the payment provider's keys (Stripe, the catalog's recommended entry), typed by the operator on the billing providers page. |
+| `google_sign_in` | page | Optional: a Google OAuth client (a web application), its client ID and secret typed by the operator on Cloud Admin › Settings › Sign-in, its Google card (`/admin#sign-in-google`: the hub's server-drawn settings page; no page of the app takes sign-in clients yet). |
+| `github_sign_in` | page | Optional: a GitHub OAuth app, its client ID and secret typed by the operator on Cloud Admin › Settings › Sign-in, its GitHub card (`/admin#sign-in-github`). |
+| `payment_keys` | page | Commercial only: the payment provider's keys (Stripe, the catalog's recommended entry), typed by the operator on Cloud Admin › Revenue › Payments (`/cloud/revenue/payments`, the commercial edition's page: core serves none), which checks them with the provider first. |
 | `psl_request` | page | Commercial only, once: the operator's own pull request to the Public Suffix List for `hub.<domain>` (step 9), opened from their own GitHub account. You write its text and the DNS record; they submit it. |
 
 ## A VM made for the AI
@@ -145,14 +145,16 @@ Cloudflare it reads, with the links filled in (step `mail_at_install` left out: 
    `https://<hub>/cloud/settings/providers`.
 3. Connect the service that sends your mail: open its credentials page, then type them on
    `https://<hub>/cloud/settings/providers`.
-4. Choose who may sign up: `https://<hub>/cloud/settings/flags#tenancy.sign_up`.
+4. Choose who may sign up, on Cloud Admin › Sign-ups (the rule is changed there, and Settings › Flags refuses it):
+   `https://<hub>/cloud/signups/waiting#sign-up`.
 5. Offer Sign in with Google (optional): open `https://console.developers.google.com/auth/clients`,
-   Create Client, Web application, then type its client ID and secret on `https://<hub>/admin#sign-in`.
+   Create Client, Web application, then type its client ID and secret on Cloud Admin › Settings › Sign-in,
+   `https://<hub>/admin#sign-in-google`.
 6. Offer Sign in with GitHub (optional): open `https://github.com/settings/developers`, OAuth apps,
-   New OAuth App, then type its client ID and secret on `https://<hub>/admin#sign-in`.
+   New OAuth App, then type its client ID and secret on `https://<hub>/admin#sign-in-github`.
 7. Save the plans you sell: `https://<hub>/cloud/revenue/plans`.
 8. Connect payments: open `https://dashboard.stripe.com/apikeys`, then type the key on
-   `https://<hub>/billing/providers`.
+   Cloud Admin › Revenue › Payments, `https://<hub>/cloud/revenue/payments`.
 9. Connect the rest you use, text messages and telemetry (optional): `https://<hub>/cloud/settings/providers`.
 10. Submit `hub.<domain>` to the Public Suffix List, once: the links of step `public_suffix_list`.
 

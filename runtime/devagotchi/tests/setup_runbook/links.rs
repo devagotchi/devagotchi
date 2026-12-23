@@ -1,16 +1,16 @@
 //! Every link the plan gives the operator resolves (POA&M 247 and 249): a provider's comes from
 //! its catalog entry, the runbook's own pass the catalog's link check, a hub page is one of the
-//! hub's routes, an exposed input is exposed and a file exists; every secret is typed on a page
+//! hub's routes (`pages`), an exposed input is exposed and a file exists; every secret is typed on a page
 //! or at a prompt in the operator's own terminal and named in no command; every input the
 //! operator fulfils has its links or says why not; every step the hub marks done is one of its
 //! setup steps; and `SETUP.md`'s checklist is the plan's steps, in order.
 
 use std::collections::BTreeSet;
-use std::path::Path;
 
 use devagotchi_providers::{Kind, Link, link_problems, of_kind, registered};
 use serde_json::Value;
 
+use super::pages::route_exists;
 use super::{commands, input, inputs, placeholders, read, runbook, steps, support};
 
 /// Every link the plan names: each step's and each ask input's, with whose it is.
@@ -25,52 +25,6 @@ fn link_refs(setup: &Value) -> Vec<(String, &Value)> {
         for link in input["links"].as_array().into_iter().flatten() {
             out.push((format!("input {}", input["id"]), link));
         }
-    }
-    out
-}
-
-/// The hub's own pages: the app's routes (`ui/src/routes`, route groups left out, a page where
-/// a `+page.svelte` is), the server-drawn ones (the panel's `OPS` paths in
-/// `engine/hub/src/hosts/paths/model.rs`) and those Cloud Admin's buttons name
-/// (`ui/src/routes/(cloud)/cloud/content.ts`, `paths`), which the commercial binary serves.
-fn route_exists(route: &str) -> bool {
-    let path = route.split('#').next().unwrap();
-    let root = support::workspace_root();
-    if ui_routes(&root.join("ui/src/routes"), "").contains(path) {
-        return true;
-    }
-    let ops = read("engine/hub/src/hosts/paths/model.rs");
-    let ops_line = ops
-        .lines()
-        .find(|line| line.starts_with("const OPS:"))
-        .expect("the panel's paths");
-    if ops_line.contains(&format!("\"{path}\"")) {
-        return true;
-    }
-    read("ui/src/routes/(cloud)/cloud/content.ts").contains(&format!("\"{route}\""))
-}
-
-fn ui_routes(dir: &Path, prefix: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    if dir.join("+page.svelte").is_file() {
-        out.insert(if prefix.is_empty() {
-            "/".to_string()
-        } else {
-            prefix.to_string()
-        });
-    }
-    for entry in std::fs::read_dir(dir).unwrap() {
-        let entry = entry.unwrap();
-        if !entry.path().is_dir() {
-            continue;
-        }
-        let name = entry.file_name().into_string().unwrap();
-        let next = if name.starts_with('(') {
-            prefix.to_string()
-        } else {
-            format!("{prefix}/{name}")
-        };
-        out.extend(ui_routes(&entry.path(), &next));
     }
     out
 }

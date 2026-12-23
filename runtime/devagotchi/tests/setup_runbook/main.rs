@@ -1,13 +1,15 @@
 //! The runbook an AI follows to set up a server (`deploy/setup.json`, `deploy/SETUP.md`;
 //! `.ai/deployment/plans/ai-operated-deployment.md`, S1, S16 and S17) is held to its schema
 //! (`deploy/setup.schema.json`), to the installer and to its own rules (`plan`), every link it
-//! gives the operator to the provider catalog and the hub's own pages (`links`), and the VM made
+//! gives the operator to the provider catalog and the hub's own pages (`links`), each hub page to
+//! what its form takes (`pages`), and the VM made
 //! for it to what the install needs (`vm`).
 
 #[path = "../support/mod.rs"]
 mod support;
 
 mod links;
+mod pages;
 mod plan;
 mod vm;
 
