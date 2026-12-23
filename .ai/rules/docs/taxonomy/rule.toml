@@ -62,5 +62,5 @@ fix = """
 example = ".ai/identity/plans/identity.md"
 
 [approval]
-by = "the operator, 2026-12-23 (\"I SAID .AI FOLDER I SAID THE ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING ... NESTED AND GROUPED\"); ADR 0034 points 1, 2, 4 and 7, his; the categories' list and the kinds proposed, enforced pending his word"
+by = "the operator, 2026-12-23 (\"I SAID .AI FOLDER I SAID THE ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING ... NESTED AND GROUPED\"); his principle (one taxonomy, organized, nested and grouped, standard self-describing names) accepted in ADR 0034; its points 1 to 9, the categories' list and the kinds, proposed, enforced pending his word"
 date = "2026-12-23"

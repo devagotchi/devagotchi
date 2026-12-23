@@ -7,10 +7,11 @@ date: 2026-12-23
 
 # ADR 0034: One taxonomy for `.ai/`: category first, then kind
 
-Status: accepted on 2026-12-23 for what the operator's own words decide, quoted under "Why":
-points 1, 2 (the principle), 4, 6, 7 and 8. Proposed, enforced pending his word: points 2's list,
-3, 5 and 9, and "What it replaces". Every choice made in writing it is listed under "Chosen for
-the operator to confirm or reverse"; none of them is his decision until he says so. The files were
+Status: accepted on 2026-12-23 only for the principle the operator's own words state, quoted
+under "Why": one taxonomy for `.ai/`, organized, nested and grouped by the product's major parts,
+with standard, self-describing names and links that resolve. Points 1 to 9, and "What it
+replaces", are proposed, enforced pending his word. Every choice made in writing it is listed
+under "Chosen for the operator to confirm or reverse"; none of them is his decision until he says so. The files were
 moved into this shape the same day, on his request. ADRs 0009, 0021 and 0025 keep their words;
 their front matter says `amended-by: "0034"` and their `decides` lines say the amendment is
 pending.
@@ -24,7 +25,11 @@ scattered notes and docs in the codebase".
 Later the same day, in his capitals, a repeated profanity left out: "I SAID .AI FOLDER I SAID THE
 ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING HAVE ALL THE
 MAJOR CATEGORIES COVERED AND GETTING THE PLUMBING STANDARDIZED ASND REAL WORLD PATTERNS THAT ARE
-BORING AND PREDICTABLE TAXONOMY ALIGNED AND NESTED AND GROUPED".
+BORING AND PREDICTABLE TAXONOMY ALIGNED AND NESTED AND GROUPED ...".
+
+Later still, restating what he wants: "the organizing of my ADRs and having them all properly
+normalized in naming and patterns boring predictable and taxonomy aligned in properly created
+nested folders, we want architecture.md properly linking with concise information for AI".
 
 On 2026-12-23, before the move:
 - the decisions were 32 files: 26 in `.ai/decisions/` and 6 in `.ai/decisions/deployment/`;
@@ -178,7 +183,9 @@ reversed:
 
 - **Kinds first, categories second** (`.ai/decisions/<category>/`, `.ai/plans/<category>/`). It
   keeps the decision log in one folder, but a reader working on one part of the product opens five
-  trees. Rejected: the reader's question is "what governs this code", answered by one folder.
+  trees. Not chosen: the reader's question is "what governs this code", answered by one folder.
+  The operator's first message of the day ("deployment, ops, site, should have folders under the
+  .ai ADR") reads, if anything, as this option; category first was chosen for him to confirm.
 - **Folders named after code folders** (ADR 0009's areas): 35 folders under 26 names, many holding
   one file, none naming a part of the product a person knows. Replaced.
 - **A category per hub domain** (26, and growing): the domains change with the code. The

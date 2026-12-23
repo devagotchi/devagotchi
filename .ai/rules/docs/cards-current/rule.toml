@@ -38,5 +38,5 @@ same commit as the documents that changed; never edit the block by hand."""
 example = ".ai/ui/README.md"
 
 [approval]
-by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); every folder's card from the operator, 2026-12-23 (\"I SAID .AI FOLDER I SAID THE ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING ... NESTED AND GROUPED\") (ADR 0034 point 6)"
+by = "ADR 0009 point 8, on the operator's instruction of 2026-12-21 to organize .ai and prevent rot (\"get this moved and organized right now\"); a card in every folder is ADR 0034 point 6, proposed, enforced pending the operator's word, written for his principle of 2026-12-23 (\"I SAID .AI FOLDER I SAID THE ARCHITECTURE SHOULD BE ORGANIZED TAXONOPMY LINKS STANDARDIZED NAMING SELF DESCRIBING ... NESTED AND GROUPED\")"
 date = "2026-12-23"
