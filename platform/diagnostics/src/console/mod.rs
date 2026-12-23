@@ -13,8 +13,8 @@ use std::io::{IsTerminal, Write};
 use std::sync::Mutex;
 
 use serde_json::{Map, Value};
-use tracing::{Event, Level, Subscriber};
-use tracing_subscriber::filter::{EnvFilter, FilterExt, filter_fn};
+use tracing::{Event, Subscriber};
+use tracing_subscriber::filter::{EnvFilter, FilterExt};
 use tracing_subscriber::layer::{Context, Layer};
 
 #[cfg(test)]
@@ -49,8 +49,8 @@ pub fn stderr_is_terminal() -> bool {
     std::io::stderr().is_terminal()
 }
 
-/// `process`'s lines into `writer` in `format`, at `level`, and at debug while the debug window
-/// is open (`crate::trace::debug_for`).
+/// `process`'s lines into `writer` in `format`, at `level`, and at debug where
+/// `crate::logs::debug_filter` says (a call at debug, or the whole process).
 pub fn layer<S>(
     process: &'static str,
     writer: impl Write + Send + 'static,
@@ -60,7 +60,7 @@ pub fn layer<S>(
 where
     S: Subscriber + for<'span> tracing_subscriber::registry::LookupSpan<'span>,
 {
-    let debug = filter_fn(|meta| crate::trace::debug_active() && *meta.level() <= Level::DEBUG);
+    let debug = crate::logs::debug_filter();
     Console {
         process,
         format,

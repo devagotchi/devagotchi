@@ -77,6 +77,33 @@ fn devagotchi_log_debug_raises_the_level() {
     assert_eq!(out.lines().len(), 1);
 }
 
+/// Level 2: a call at debug logs its own debug lines, and only the product's; the call beside it,
+/// and every line outside a call, stay at the level set. Callsites reached first while nothing
+/// was at debug still log at debug once a call is.
+#[tokio::test]
+async fn a_call_at_debug_logs_its_own_debug_lines_alone() {
+    let _alone = crate::trace::tests::alone();
+    let out = Shared::default();
+    let subscriber =
+        tracing_subscriber::registry().with(layer_at("hub", out.clone(), level(Some("info"))));
+    let _default = tracing::subscriber::set_default(subscriber);
+    fn said(what: &str) {
+        tracing::debug!(target: "hub", what, "a hub debug line");
+        tracing::debug!(target: "hyper::proto", what, "another crate's debug line");
+    }
+    said("before");
+    crate::trace::scope(crate::trace::Call::new(false), async { said("plain") }).await;
+    crate::trace::scope(crate::trace::Call::new(true), async { said("debug") }).await;
+    let lines = out.lines();
+    let whats: Vec<&str> = lines
+        .iter()
+        .filter_map(|line| line["what"].as_str())
+        .collect();
+    assert_eq!(whats, ["debug"], "{lines:?}");
+    assert_eq!(lines[0]["target"], "hub");
+    assert!(lines[0]["request_id"].as_str().is_some());
+}
+
 #[test]
 fn the_log_is_one_file_a_day_and_keeps_seven() {
     let state = tempfile::tempdir().unwrap();

@@ -4,9 +4,9 @@
 //! `<state>/logs/<process>.<YYYY-MM-DD>.jsonl`, a new file each UTC day and the newest
 //! [`KEEP_FILES`] kept (`tracing-appender`).
 //!
-//! The level is [`LOG_ENV`] (`RUST_LOG` syntax), `info` without it, and debug while the
-//! process's debug window is open (`crate::trace::debug_for`, dev stats): the toggle is the
-//! strongest. What a process prints to its terminal is unchanged: the broker's readable
+//! The level is [`LOG_ENV`] (`RUST_LOG` syntax), `info` without it, and debug for the product's
+//! own lines of a call at debug (level 2, one account's advanced diagnostics) or while the whole
+//! process is (level 3; `crate::trace::debugging`): the toggle is the strongest. What a process prints to its terminal is unchanged: the broker's readable
 //! lines still go to stderr, and to `broker.log` when it runs in the background.
 
 use std::io::Write;
@@ -17,7 +17,7 @@ use serde_json::{Map, Value};
 use tracing::field::{Field, Visit};
 use tracing::{Event, Level, Subscriber};
 use tracing_appender::rolling::{RollingFileAppender, Rotation};
-use tracing_subscriber::filter::{EnvFilter, FilterExt, filter_fn};
+use tracing_subscriber::filter::{EnvFilter, FilterExt, LevelFilter, dynamic_filter_fn};
 use tracing_subscriber::layer::{Context, Layer, SubscriberExt};
 use tracing_subscriber::util::SubscriberInitExt;
 
@@ -83,7 +83,26 @@ where
     )
 }
 
-/// `process`'s JSON lines into `writer` at `level`, and at debug while the window is open.
+/// The lines wanted at debug level beyond `level`: the product's own (`hub`, `devagotchi…`), at
+/// debug, while the call they are logged in is at debug or the whole process is
+/// (`crate::trace::debugging`). Asked line by line, never decided once for a callsite, so a
+/// switch turned on later is heard at once.
+pub fn debug_filter<S>() -> impl tracing_subscriber::layer::Filter<S>
+where
+    S: Subscriber + for<'span> tracing_subscriber::registry::LookupSpan<'span>,
+{
+    dynamic_filter_fn(|meta, _context| {
+        *meta.level() <= Level::DEBUG && own(meta.target()) && crate::trace::debugging()
+    })
+    .with_max_level_hint(LevelFilter::DEBUG)
+}
+
+/// Whether `target` is the product's own: the hub's (`hub`) or one of its crates'.
+pub fn own(target: &str) -> bool {
+    target == "hub" || target.starts_with("hub::") || target.starts_with("devagotchi")
+}
+
+/// `process`'s JSON lines into `writer` at `level`, and at debug where [`debug_filter`] says.
 pub fn layer_at<S>(
     process: &'static str,
     writer: impl Write + Send + 'static,
@@ -92,7 +111,7 @@ pub fn layer_at<S>(
 where
     S: Subscriber + for<'span> tracing_subscriber::registry::LookupSpan<'span>,
 {
-    let debug = filter_fn(|meta| crate::trace::debug_active() && *meta.level() <= Level::DEBUG);
+    let debug = debug_filter();
     JsonLines {
         process,
         writer: Mutex::new(Box::new(writer)),
