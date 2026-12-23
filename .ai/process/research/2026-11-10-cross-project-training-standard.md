@@ -40,7 +40,7 @@ AGENTS.md                  project-specific instructions + shared contract refer
 CLAUDE.md                  supported Claude import, no second policy
 .github/copilot-instructions.md
 .ai/project.json           project identity, lifecycle, pinned contract versions
-.ai/<category>/plans/     plans, and research/ dated, by category (ADR 0034, proposed)
+.ai/<category>/plans/     plans, and research/ dated, by category (ADR 0034)
 .ai/process/               capture, rights, schema, evaluations and capability matrix
 .ai/<category>/patterns/  reusable practices, not mutable runtime memory
 ```

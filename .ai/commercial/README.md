@@ -10,7 +10,7 @@ Governs: [`engine/hub/src/tenancy`](../../engine/hub/src/tenancy), [`engine/hub/
 
 ## Decisions
 
-- [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](decisions/0003-hosting-pooled-free-per-instance-paid.md): accepted. Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed customers keep their own instance; staff enter a space only by the customer's grant.
+- [ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer](decisions/0003-hosting-pooled-free-per-instance-paid.md): accepted. Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed and consulting customers on infrastructure they name keep their own instance; staff enter a space only by the customer's grant.
 - [ADR 0007: Devagotchi core and enterprise, two repositories in the devagotchi organisation, Shippin as the host](decisions/0007-core-and-enterprise-boundary.md): accepted. One organisation (devagotchi) holds two repositories: the public core, and the private enterprise one where all multi-tenancy code lives and nowhere public; Shippin hosts it from outside.
 - [ADR 0033: The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan](decisions/0033-the-control-plane-lives-in-the-cloud-binary-and-cloud-admin-shows-the-fleet.md): accepted. The control plane lives in the commercial binary as four domains, and Cloud Admin shows the fleet, each screen gated by role, flag and plan.
 
@@ -30,7 +30,7 @@ Recorded in other categories, and governing this one too:
 - [ADR 0030: One edge routes every address to the cell that holds it, and a move changes no address](../deployment/decisions/0030-one-edge-routes-every-address-to-the-cell-that-holds-it.md): accepted. One edge routes every address to the cell that holds it, so a move changes no address.
 - [ADR 0031: Provisioning is a resumable job of idempotent steps, run through the cell's own hub and the server's own broker, never by hand](../deployment/decisions/0031-provisioning-is-a-resumable-job-of-idempotent-steps-run-through-the-cells-own-hub.md): accepted. Provisioning is a resumable job of idempotent steps, run through the cell's own hub and the server's own broker, never by hand.
 - [ADR 0032: A client's own hub is made by the same job and the same runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin](../deployment/decisions/0032-a-clients-hub-is-made-by-the-same-job-and-runbook-tagged-and-updated-from-cloud-admin.md): accepted. A client's own hub is made by the same job and runbook, tagged, listed with its health, version and claim, and updated from Cloud Admin.
-- [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): proposed. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
+- [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
 
 ## Plans
 

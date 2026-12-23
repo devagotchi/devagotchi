@@ -5,7 +5,7 @@ Every path a file writes out from the repository root into `.ai/` or `docs/` (in
 code span or a string) names a file or folder that exists, so a document that moves takes its \
 mentions with it."""
 why = """
-ADR 0034 (proposed 2026-12-23): the documents moved into one taxonomy, and code, tests and docs \
+ADR 0034 (accepted 2026-12-23), point 8: the documents moved into one taxonomy, and code, tests and docs \
 name them by path in comments and messages, where no Markdown link checker looks. A mention that \
 leads nowhere sends the next reader to guess, as a broken link does (`docs.links-resolve`). Every \
 live file's mentions were fixed when the documents moved. Left as written, because each is a \
@@ -65,5 +65,5 @@ In `{file}`, these mentions lead nowhere: {mentions}. Name the document where it
 example = "AGENTS.md"
 
 [approval]
-by = "proposed with ADR 0034 (2026-12-23), for the operator's acceptance; it holds the links he asked for that day (\"organized taxonomy links standardized naming\")"
+by = "ADR 0034 point 8, accepted 2026-12-23 under the operator's standing rule of 2026-12-22 (\"we are in pre-release just build it if its wrong we fix it but most of it appeared correct\"); it holds the links he asked for that day (\"organized taxonomy links standardized naming\")"
 date = "2026-12-23"

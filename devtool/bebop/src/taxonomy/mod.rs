@@ -1,4 +1,4 @@
-//! The taxonomy of the documents' folder (ADR 0034, proposed 2026-12-23): its categories, the
+//! The taxonomy of the documents' folder (ADR 0034): its categories, the
 //! standard sub-folders every category holds its documents in, and the code each category
 //! governs, read from the repository's own `taxonomy.toml`.
 //!

@@ -2,7 +2,7 @@
 status: accepted
 categories: [every]
 decides: Layers say what each may use, one concept lives in one domain, and sub-domains nest with the same role files.
-amended-by: "0034 (proposed)"
+amended-by: "0034"
 date: 2026-12-22
 ---
 

@@ -6,7 +6,7 @@ matter: `status`, `category`, `type` and `updated`, and `superseded-by` when one
 replaces it. A document in a category's `plans/` or `research/` is proposed or active; one in \
 its `archive/` is done, superseded or stale; each sub-folder takes only its kinds."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 4, 5 and 8, and ADR 0034 (proposed 2026-12-23): plans had \
+ADR 0009 (accepted 2026-12-21), points 4, 5 and 8, and ADR 0034 (accepted 2026-12-23): plans had \
 piled up in one folder, named four ways, with nothing saying which were live, so every session \
 started new documents instead of finding the right one. Front matter is what the cards are \
 generated from and what tells an agent, before it reads a page, whether it is the canonical \

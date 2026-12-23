@@ -11,7 +11,7 @@ Governs: [`agenticff`](../../agenticff), [`engine/hub/src/agenticff`](../../engi
 ## Decisions
 
 - [ADR 0001: authoritative hosted boards in Postgres, analytics in ClickHouse](decisions/0001-hosted-board-postgres-and-clickhouse.md): accepted. Hosted boards are kept in Postgres, and their statistics in ClickHouse.
-- [ADR 0002: bound-board offline cache and explicitly pending operations](decisions/0002-bound-board-offline-cache-and-queued-drafts.md): accepted. Offline, a bound board's reads are kept, and only proposals, notes and drafts wait as pending until the hub accepts them; claims, leases, handoffs and completion never do.
+- [ADR 0002: bound-board offline cache and explicitly pending operations](decisions/0002-bound-board-offline-cache-and-queued-drafts.md): accepted. Offline, a bound board's reads are kept, and only discovery results, proposals, notes and drafts wait as pending until the hub accepts them; claims, leases, handoffs and completion never do.
 - [ADR 0005: AgenticFF runs on Postgres everywhere, as a library, a binary or a container](decisions/0005-agenticff-postgres-everywhere.md): accepted. AgenticFF runs on Postgres everywhere, as a library, a binary or a container.
 
 Recorded in other categories, and governing this one too:
@@ -22,7 +22,7 @@ Recorded in other categories, and governing this one too:
 - [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../engine/decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted. Data goes through sqlx and the one Postgres store, new queries in SeaQuery, SQL only in `store.rs`, with row-level security as the wall.
 - [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../engine/decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted. One name, one shape and one refusal per act, from the engine to the UI and the AI, over one live channel.
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../process/decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted. Context that does not rot: one home per kind of document, a router per boundary, a generated card per domain, one home per fact and one reading order.
-- [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): proposed. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
+- [ADR 0034: One taxonomy for `.ai/`: category first, then kind](../process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md): accepted. Every document in `.ai/` lives at `.ai/<category>/<kind>/`, with the categories, kinds and code units written once as data in `.ai/taxonomy.toml`, which bebop reads.
 
 ## Plans
 

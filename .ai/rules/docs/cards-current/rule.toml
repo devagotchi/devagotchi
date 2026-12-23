@@ -7,8 +7,8 @@ sub-folder's card lists every file in it, a decision with the one sentence it de
 `.ai/README.md` lists the categories and every decision by number. `bebop map` writes them from \
 `.ai/taxonomy.toml` and the documents' front matter."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 3 and 8, and ADR 0025 points 3 and 9 (amended \
-2026-12-23): an agent working on code reads its category's card first, so the card must name \
+ADR 0009 (accepted 2026-12-21), points 3 and 8, ADR 0025 points 3 and 9, and ADR 0034 point 6 \
+(accepted 2026-12-23): an agent working on code reads its category's card first, so the card must name \
 every live plan and decision for that code and nothing that is gone. A hand-kept index went \
 stale within weeks (`.ai/process/archive/documentation-map.md`, 2026-11-19); a generated one checked in CI \
 cannot, as the hub's map (`docs/map.md`) and the UI's API client are kept. Only the generated \

@@ -1,6 +1,6 @@
 ---
 status: accepted
-categories: [product]
+categories: [commercial, product]
 decides: One organisation (devagotchi) holds two repositories: the public core, and the private enterprise one where all multi-tenancy code lives and nowhere public; Shippin hosts it from outside.
 ---
 

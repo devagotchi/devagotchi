@@ -77,13 +77,13 @@ terms:
 
   - term: category
     plain: "one major part of the product, with one folder of documents: identity, ops, deployment and the rest"
-    means: "a folder .ai/<category>/ named in .ai/taxonomy.toml, with the code it governs as its code list; a document says it in its front matter as category, a decision as categories. Not a bebop rule's category (docs, layout, shape), which groups rules"
+    means: "a folder .ai/<category>/ named in .ai/taxonomy.toml, with the code it governs as its code list; a document says it in its front matter as category, a decision as categories. Not a bebop rule's category (docs, layout, shape), which groups rules; nor ADR 0021's 'major category', which is a domain over its sub-domains"
     where: [.ai/taxonomy.toml, .ai/README.md]
     also: [area, boundary, "where does this go", "which part of the product"]
 
   - term: kind
     plain: "what sort of document a folder holds: decisions, plans, research, patterns, contracts or the archive"
-    means: "a sub-folder .ai/<category>/<kind>/, the same set in every category, each with its statuses and the types its documents may say (the front matter's type: plan, work-order, research, history, process, reference)"
+    means: "a sub-folder .ai/<category>/<kind>/, the same set in every category, each with its statuses and the types its documents may say (the front matter's type: plan, work-order, decision, research, history, process, reference)"
     where: [.ai/taxonomy.toml]
     also: [sub-folder, "plans folder", "the archive"]
 

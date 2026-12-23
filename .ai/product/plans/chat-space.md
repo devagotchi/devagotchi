@@ -19,7 +19,7 @@ updated: 2026-12-23
 - Lives in `product` because no `engine/hub/src/chat/` exists yet; M1's commit names the new
   domain in a category's `code` in [the taxonomy](../../taxonomy.toml) (which one is open; `clients`
   is the taxonomy's proposal, not the operator's) and
-  moves this plan to that category's `plans/` (ADR 0034, proposed 2026-12-23).
+  moves this plan to that category's `plans/` (ADR 0034).
 - Decisions: follows ADR [0003](../../commercial/decisions/0003-hosting-pooled-free-per-instance-paid.md),
   [0006](../../identity/decisions/0006-one-shippin-id-every-app-its-own-sign-in.md),
   [0007](../../commercial/decisions/0007-core-and-enterprise-boundary.md) and

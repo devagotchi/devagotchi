@@ -1,7 +1,7 @@
 ---
 status: accepted
 categories: [commercial]
-decides: Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed customers keep their own instance; staff enter a space only by the customer's grant.
+decides: Every hosted customer, free or paid, is a tenant in a pooled cell; a dedicated cell or instance is a paid option and a move keeps the address; managed and consulting customers on infrastructure they name keep their own instance; staff enter a space only by the customer's grant.
 ---
 
 # ADR 0003: hosted Devagotchi is pooled for free, one instance per paying customer

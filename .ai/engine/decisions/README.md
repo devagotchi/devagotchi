@@ -2,7 +2,7 @@
 
 <!-- bebop:generated begin: from .ai/taxonomy.toml and the documents' front matter; do not edit by hand -->
 
-Up: [Engine](../README.md). Holds: Architecture decision records, `NNNN-<what-was-decided>.md`, numbered once across every category. An accepted record's words are never edited, only superseded by a new record; its front matter and the targets of its links are routing, and follow the files.
+Up: [Engine](../README.md). Holds: Architecture decision records, `NNNN-<what-was-decided>.md`, numbered once across every category. An accepted record's words are never edited, only superseded by a new record, except a dated redaction of a private name noted at its foot (ADR 0034 point 9); its front matter and the targets of its links are routing, and follow the files.
 
 - [ADR 0004: an optional cache, Dragonfly by default, off unless configured](0004-optional-cache-dragonfly.md): accepted. An optional cache, Dragonfly by default, is off unless configured and is never the record.
 - [ADR 0008: One account, one list of its sessions, one stream of what happened: every surface a view](0008-one-account-one-session-list-one-event-stream.md): proposed. One account has one list of its sessions and one stream of what happened, and every surface is a view of them.

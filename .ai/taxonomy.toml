@@ -1,7 +1,7 @@
 # The taxonomy of `.ai/`: one place for every document, named the same way in every category.
 #
 # Written down in ADR 0034 (process/decisions/0034-one-taxonomy-for-ai-category-then-kind.md,
-# proposed 2026-12-23), which gives the reasons and the practices it follows. bebop reads this file:
+# accepted 2026-12-23), which gives the reasons and the practices it follows. bebop reads this file:
 # `docs.taxonomy` holds the folder to it, `docs.front-matter` and `docs.decision-records` read
 # the kinds and categories from it, and `bebop map` writes every folder's card from it. bebop's
 # code names no category, kind or product: they are this file's.
@@ -60,7 +60,7 @@ units = [
 [[kinds]]
 folder = "decisions"
 title = "decisions"
-holds = "Architecture decision records, `NNNN-<what-was-decided>.md`, numbered once across every category. An accepted record's words are never edited, only superseded by a new record; its front matter and the targets of its links are routing, and follow the files"
+holds = "Architecture decision records, `NNNN-<what-was-decided>.md`, numbered once across every category. An accepted record's words are never edited, only superseded by a new record, except a dated redaction of a private name noted at its foot (ADR 0034 point 9); its front matter and the targets of its links are routing, and follow the files"
 statuses = ["proposed", "accepted", "rejected", "deprecated", "superseded"]
 numbered = true
 

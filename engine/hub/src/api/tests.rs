@@ -108,7 +108,7 @@ fn every_domain_is_named_once_in_snake_case() {
 }
 
 /// The live plan a `Later` reason names: the work order (`poam.md`, `.ai/poam.md`) or `<file>` in
-/// one of `.ai/<category>/plans/` (ADR 0034, proposed 2026-12-23). A plan that is done or superseded
+/// one of `.ai/<category>/plans/` (ADR 0034). A plan that is done or superseded
 /// is in its category's `archive/`, and no reason may lean on it.
 fn plan(file: &str) -> Option<PathBuf> {
     let ai = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.ai");

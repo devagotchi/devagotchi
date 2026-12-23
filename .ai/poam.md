@@ -103,7 +103,7 @@ Merged rows (their weakness lives on in the row named): 160 and 161 into 67; 162
 | branches `ops-measure`, `flags-activity` | Cloud Admin's measurement and debugging, and Settings › Flags and Activity: no commit yet, the work uncommitted | 36, 37, 39, 110 |
 | on main (129d990d) | the hub's image no longer needs the macOS builds to succeed; open until a push's image is seen on the server within 30 minutes | 04 |
 | on main (49572f68) | the provisioning decisions, [ADRs 0028 to 0033](deployment/decisions/README.md): decided, not started; their work is rows 152 to 189 | – |
-| branch `docs-together` | the inventory, the taxonomy of `.ai/` (ADR 0034, proposed), the product page's features and this table, on the operator's instruction of 2026-12-23 | 146, 147, 218 |
+| branch `docs-together` | the inventory, the taxonomy of `.ai/` (ADR 0034), the product page's features and this table, on the operator's instruction of 2026-12-23 | 146, 147, 218 |
 
 ## Items
 

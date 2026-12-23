@@ -9,7 +9,7 @@ documents share one name."""
 why = """
 The operator, 2026-12-23: ".ai folder ... the architecture should be organized taxonomy links \
 standardized naming self describing ... have all the major categories covered ... boring and \
-predictable taxonomy aligned and nested and grouped". ADR 0034, proposed 2026-12-23, writes the \
+predictable taxonomy aligned and nested and grouped". ADR 0034, accepted 2026-12-23, writes the \
 taxonomy down and why: documentation sorted by what each document is for (Diátaxis), decisions \
 kept beside the part of the system they govern with one numbering for the whole (log4brains' \
 multi-package logs; arc42 keeps decisions and cross-cutting concepts as their own sections), and \

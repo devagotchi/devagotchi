@@ -2,7 +2,7 @@
 status: accepted
 categories: [every]
 decides: One work order, one decision log, and plans kept by area (one per code boundary), all in `.ai/`, answer context rot.
-amended-by: "0034 (proposed)"
+amended-by: "0034"
 date: 2026-12-21
 ---
 

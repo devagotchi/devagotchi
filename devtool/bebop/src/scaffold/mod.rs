@@ -311,9 +311,10 @@ pub fn new_domain(root: &Path, name: &str, prefix: &str) -> Result<Vec<String>, 
     writes.push((page, layout));
     let mut said = apply(root, writes)?;
     said.push(format!(
-        "next: say what {name} is in its front door ({DOMAINS}/{name}/mod.rs), section by \
-section, true of the code; its tables come in a migration named after it, each starting \
-`{prefix}`; `bebop new endpoint {name} {name}_<verb>` adds its endpoints"
+        "next: name {DOMAINS}/{name} in its category's `code` in {TAXONOMY} (until then \
+docs.taxonomy refuses it); say what {name} is in its front door ({DOMAINS}/{name}/mod.rs), \
+section by section, true of the code; its tables come in a migration named after it, each \
+starting `{prefix}`; `bebop new endpoint {name} {name}_<verb>` adds its endpoints"
     ));
     Ok(said)
 }

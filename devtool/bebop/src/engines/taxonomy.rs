@@ -1,5 +1,5 @@
 //! `taxonomy`: every document has its place, as the repository's `taxonomy.toml` names the
-//! places (ADR 0034, proposed 2026-12-23, `crate::taxonomy`). In the taxonomy's root only its
+//! places (ADR 0034, `crate::taxonomy`). In the taxonomy's root only its
 //! own files and folders sit: its categories and the folders that keep their own shape. A
 //! category holds its card and its standard sub-folders, nothing else; a sub-folder holds
 //! documents named as its kind names them (kebab-case; dated for research; a dated name only

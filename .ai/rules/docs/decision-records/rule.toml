@@ -5,11 +5,12 @@ One decision log, kept by category: `.ai/<category>/decisions/NNNN-<what-was-dec
 numbered once across every category and never reused, each with `status`, the `categories` it \
 governs (categories, or `every`) and the one sentence it `decides` in its front matter. The \
 front matter is routing: it may change in an accepted record, as the targets of its links may when \
-files move; the words under it do not, and a change of decision is a new record."""
+files move; the words under it do not, except a dated redaction of a private name noted at the \
+record's foot (ADR 0034 point 9), and a change of decision is a new record."""
 why = """
-ADR 0009 (accepted 2026-12-21), points 2, 3 and 8, and ADR 0034 (proposed 2026-12-23): decisions \
-had lived in two places, then in one flat folder no reader could map to the boundary they \
-govern. A number used once is how a decision is cited and superseded (Nygard, "Documenting \
+ADR 0009 (accepted 2026-12-21), points 2, 3 and 8, and ADR 0034 (accepted 2026-12-23): decisions \
+had lived in two places, then in one folder (26 records, and 6 more in `decisions/deployment/`) no \
+reader could map to the boundary they govern. A number used once is how a decision is cited and superseded (Nygard, "Documenting \
 architecture decisions", 2011; MADR 4.0's front matter); a log split by package with one global \
 numbering is how log4brains keeps a monorepo's decisions; and the one sentence a decision \
 decides is what its category's card shows, so a reader knows which record to open. The \

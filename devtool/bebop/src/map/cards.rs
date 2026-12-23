@@ -1,4 +1,4 @@
-//! The cards (ADR 0025 point 3, and ADR 0034 point 6, proposed 2026-12-23): the generated block of every folder's
+//! The cards (ADR 0025 point 3, and ADR 0034 point 6): the generated block of every folder's
 //! `README.md` under the taxonomy's root, and of the root's own `README.md`, made from
 //! `taxonomy.toml` (`crate::taxonomy`) and the documents' front matter.
 //!
