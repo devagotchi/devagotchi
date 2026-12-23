@@ -287,6 +287,12 @@ pub use super::apps::model::{
 pub use super::consent::{
     ApprovalForm, AuthorizeQuery, ConsentAnswer, ConsentScope, FormField, SessionHours,
 };
+/// The first accounts' wire types live in `identity::onboarding::model`.
+pub use super::onboarding::model::{
+    AccountMade, AgeAnswer, BuiltinAnswer, ClaimAnswer, ClaimIn, ClaimState, InviteCheck,
+    InviteCheckIn, IssuerView, PersonIn, PropagationAnswer, PropagationSet, SentField,
+    SignUpAnswer, SignUpIn,
+};
 /// The connected apps' wire types live in `identity::apps::model`; the codegen reads them here.
 pub use super::profile::model::{
     GoogleFill, ProfileAnswer, ProfileSet, UsernameAnswer, UsernameQuery, UsernameState,
@@ -451,6 +457,12 @@ pub struct ChainRecord {
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 pub struct SessionAnswer {
     pub signed_in: bool,
+    /// Signed in as the hub's built-in account (ADR 0020): the shell says so, and offers the
+    /// master account while the hub has none.
+    pub builtin: bool,
+    /// The account still lacks something every account says (a username, an email, a first and
+    /// last name, an age attestation): the shell sends it to `/welcome` first.
+    pub needs_profile: bool,
     /// The name they gave, if any.
     pub name: Option<String>,
     /// On a hosted hub's staff: the operator console is theirs to see.

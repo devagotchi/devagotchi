@@ -1,4 +1,4 @@
-//! Identity's pages: claiming a new hub (`/claim`), signing in (passkeys, a password, an email
+//! Identity's pages: signing in (passkeys, a password, an email
 //! link, Google, GitHub, OpenID Connect, Nomen), the device grant (`/device`), the OAuth
 //! server's browser steps (`/oauth/*`), the account's own app pages: Me (`/app/me`), API
 //! keys (`/app/keys`) and registered agents (`/app/agents`), and a single environment's local
@@ -16,7 +16,6 @@ pub(crate) mod account;
 pub(crate) mod agents;
 pub(crate) mod ai_session;
 pub(crate) mod authorize;
-pub(crate) mod claim;
 pub(crate) mod consent;
 pub(crate) mod device;
 pub(crate) mod email;
@@ -75,7 +74,6 @@ pub(crate) fn routes() -> Router<AppState> {
 pub(crate) fn authorization_routes() -> Router<AppState> {
     Router::new()
         .merge(crate::identity::http::routes())
-        .route("/claim", get(claim::page).post(claim::claim))
         .route(
             "/.well-known/oauth-authorization-server",
             get(oauth::metadata).options(oauth::preflight),

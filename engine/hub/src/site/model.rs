@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::app_copy::AppCopy;
+use super::plans::EarlyAccess;
 use serde::Deserialize;
 
 /// What `/` shows someone not signed in, and which copy a variant picks.
@@ -259,6 +260,9 @@ pub struct Plan {
     /// The plan a new tenant starts on; without one marked, the first plan.
     #[serde(default)]
     pub default: bool,
+    /// The free tier: 16 or older may sign up to it, 18 to every other plan (ADR 0020).
+    #[serde(default)]
+    pub free: bool,
     #[serde(default)]
     pub limits: BTreeMap<String, Limit>,
     #[serde(default)]
@@ -298,34 +302,6 @@ pub struct Service {
     pub href: Option<String>,
     #[serde(default)]
     pub label: Option<String>,
-}
-
-/// Whether anyone may sign up now, or people join an early-access list first.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct EarlyAccess {
-    pub mode: SignUp,
-    #[serde(default)]
-    pub note: String,
-    #[serde(default)]
-    pub cta: Option<Action>,
-}
-
-impl Default for EarlyAccess {
-    fn default() -> Self {
-        Self {
-            mode: SignUp::Open,
-            note: String::new(),
-            cta: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum SignUp {
-    Open,
-    EarlyAccess,
 }
 
 pub use super::assets::AssetNames;
@@ -1246,6 +1222,7 @@ pub struct OperatorCopy {
     /// What sign-up is now, by `early_access.mode`, and how to change it (inline markup).
     pub status_open: String,
     pub status_early_access: String,
+    pub status_closed: String,
     pub how_to_change: String,
     /// What a done step says (inline markup): `{n}`, how many were let in. Then: let in
     /// pressed with nobody checked, and a post from another site, refused.

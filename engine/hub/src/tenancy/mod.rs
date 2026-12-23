@@ -46,6 +46,7 @@ pub mod address;
 pub mod console;
 pub mod gate;
 pub mod hosts;
+pub mod invites;
 pub mod machines;
 pub mod model;
 pub mod operator;

@@ -2,7 +2,6 @@
 
 mod account;
 mod ai_session;
-mod claim;
 mod keys;
 mod machine_device;
 mod nomen_login;

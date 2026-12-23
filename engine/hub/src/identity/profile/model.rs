@@ -19,6 +19,15 @@ pub struct ProfileAnswer {
     /// The address their password signs in with, when they have one: shown, not changed here.
     pub sign_in_email: Option<String>,
     pub google: GoogleFill,
+    /// Their first and last name, once given.
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    /// Whether they attested their age, and the age this account asks for (16 on a free plan,
+    /// else 18; ADR 0020).
+    pub age_attested: bool,
+    pub age_required: u8,
+    /// How many passkeys sign them in: while none, Home offers one (MFA after, never first).
+    pub passkeys: u32,
 }
 
 /// Filling the profile from Google: whether this hub offers it, whether it is linked already,
@@ -31,15 +40,18 @@ pub struct GoogleFill {
     pub href: Option<String>,
 }
 
-/// `POST /api/v1/identity/profile`: the username, name and (when the password does not sign in
-/// with one) the address the person chose.
+/// `POST /api/v1/identity/profile`: everything every account says (ADR 0020): the username, the
+/// first and last name, the age attestation and, when the password does not sign in with one,
+/// the address the person chose.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(feature = "typescript", derive(specta::Type))]
 #[serde(deny_unknown_fields)]
 pub struct ProfileSet {
     pub username: String,
-    pub name: String,
+    pub first_name: String,
+    pub last_name: String,
     pub email: Option<String>,
+    pub age: crate::identity::onboarding::model::AgeAnswer,
 }
 
 /// `GET /api/v1/identity/username?name=`: the name to check.

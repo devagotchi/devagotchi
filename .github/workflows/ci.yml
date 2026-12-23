@@ -281,7 +281,7 @@ jobs:
           echo "DEVAGOTCHI_UI_EMBED=$GITHUB_WORKSPACE/ui/build" >> "$GITHUB_ENV"
       - name: Start a throwaway Postgres
         if: runner.os == 'Linux'
-        run: tests/throwaway_postgres.sh file_access e2e claim passkey device_login operator analytics workflow first_connect app android clients plugins_cloud plugins_self orgs journey
+        run: tests/throwaway_postgres.sh file_access e2e claim m1_journey passkey device_login operator analytics workflow first_connect app android clients plugins_cloud plugins_self orgs journey
       - name: Start a throwaway Postgres (macOS)
         if: runner.os == 'macOS'
         run: tests/throwaway_postgres.sh file_access e2e journey
@@ -381,6 +381,7 @@ jobs:
           failed=""
           # Each script's hub starts on an empty database of its own (a database holds one hub).
           DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/claim python tests/claim_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed claim"
+          DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/m1_journey python tests/m1_journey_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed m1_journey"
           DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/passkey python tests/passkey_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed passkey"
           DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/device_login python tests/device_login_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed device_login"
           DEVAGOTCHI_HUB_STORAGE_URL=$DEVAGOTCHI_PG/operator python tests/operator_browser.py --channel chrome --devagotchi "$PWD/target/debug/devagotchi" || failed="$failed operator"

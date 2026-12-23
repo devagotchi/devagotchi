@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../../../api/call.ts";
   import { dnsGet, type DnsAnswer } from "../../../../../api/generated/dns.ts";
+  import { identityBuiltinGet, type BuiltinAnswer } from "../../../../../api/generated/identity.ts";
   import { tenancyConsoleGet, tenancyServiceGet, tenancyUsageGet } from "../../../../../api/generated/tenancy.ts";
   import type { DomainMeta } from "../../../../(app)/domain.ts";
   import { pageNav } from "../../../../page-nav.ts";
@@ -11,6 +12,8 @@
   import OverviewView from "./OverviewView.svelte";
 
   let view = $state<OverviewState>({ kind: "loading" });
+  /** The built-in account (ADR 0020): extra, so a refusal leaves the overview as it is. */
+  let builtin = $state<BuiltinAnswer | undefined>();
   const nav = pageNav();
   // Whether this edition has Billing: a domain folder of the app like any other (ui.md U3).
   const billing = Object.keys(import.meta.glob<{ meta: DomainMeta }>("../../*/meta.ts", { eager: true })).some((path) =>
@@ -46,11 +49,16 @@
     window.location.assign(path);
   }
 
-  onMount(() => void load());
+  onMount(() => {
+    void load();
+    call(identityBuiltinGet, undefined)
+      .then((answer) => (builtin = answer))
+      .catch(() => {});
+  });
 </script>
 
 <svelte:head>
   <title>{content.overview.title} · {content.title}</title>
 </svelte:head>
 
-<OverviewView {view} {billing} nav={nav()} onrange={(days) => void load(days)} onretry={retry} onnext={next} />
+<OverviewView {view} {billing} {builtin} nav={nav()} onrange={(days) => void load(days)} onretry={retry} onnext={next} />

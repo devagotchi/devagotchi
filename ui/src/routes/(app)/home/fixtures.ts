@@ -5,7 +5,7 @@
 
 import { ApiError } from "../../../api/call.ts";
 import type { ConnectorsAnswer, Rendered } from "../../../api/generated/client-catalog.ts";
-import type { ConnectedApps, SessionAnswer } from "../../../api/generated/identity.ts";
+import type { ConnectedApps, ProfileAnswer, PropagationAnswer, SessionAnswer } from "../../../api/generated/identity.ts";
 import type { AsksAnswer } from "../../../api/generated/input.ts";
 import type { MachinesAnswer } from "../../../api/generated/machines.ts";
 import type { CallSummary, Cost, TokensAnswer } from "../../../api/generated/ops.ts";
@@ -14,7 +14,7 @@ import type { Dashboard } from "./state.ts";
 /** A fixed now, so every story and test shows the same times. */
 export const NOW = Date.parse("2026-12-11T15:00:00Z");
 
-const session: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
+const session: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
 
 const cost = (text: number, ms: number): Cost => ({
   answer_bytes: text * 4,
@@ -211,3 +211,35 @@ export const catalog: ConnectorsAnswer = {
 };
 
 export const signedOut = new ApiError("sign_in_required", "Sign in to see your hub.", "/auth/login?return_to=%2Fhome", 401);
+
+/** A finished account with no passkey yet (Home offers one), on a hub that trusts a sign-in issuer
+ * (Home offers, once, the same login there). */
+const profile: ProfileAnswer = {
+  username: "sam",
+  name: "Sam Rivera",
+  email: "sam@example.com",
+  email_verified: false,
+  sign_in_email: "sam@example.com",
+  google: { offered: false, linked: false, href: null },
+  first_name: "Sam",
+  last_name: "Rivera",
+  age_attested: true,
+  age_required: 16,
+  passkeys: 0,
+};
+
+const propagation: PropagationAnswer = {
+  offered: true,
+  issuer: { url: "https://id.example.test" },
+  sends: [
+    { field: "username", value: "sam" },
+    { field: "email", value: "sam@example.com" },
+    { field: "first_name", value: "Sam" },
+    { field: "last_name", value: "Rivera" },
+  ],
+  answer: null,
+};
+
+/** Working, with both offers on Home. */
+export const offered: Dashboard = { ...working, profile, propagation };
+

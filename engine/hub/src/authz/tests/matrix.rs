@@ -56,6 +56,20 @@ pub(super) const TABLE: &[Row] = &[
     row("identity_session_end", Account),
     row("identity_sessions_end_others", Account),
     row("identity_password_change", Account),
+    // The first accounts (ADR 0020): the claim page and the sign-up page answer someone signed
+    // out; the master account is made by the built-in account's session alone (any other account
+    // is refused `not_builtin` past the gate); the offer to make the same login elsewhere is each
+    // person's own.
+    row("identity_claim_get", Anyone),
+    row("identity_claim", Anyone),
+    row("identity_master_make", Account),
+    row("identity_sign_up_get", Anyone),
+    row("identity_invite_check", Anyone),
+    row("identity_sign_up", Anyone),
+    row("identity_propagation_get", Account),
+    row("identity_propagation_set", Account),
+    // The built-in account's sign-ins, for whoever sees the service's overview.
+    row("identity_builtin_get", Staff(ServiceRead)),
     row("identity_apps_list", Account),
     row("identity_app_scopes_set", Account),
     row("identity_app_end", Account),
@@ -130,6 +144,10 @@ pub(super) const TABLE: &[Row] = &[
     row("tenancy_admit", Staff(CustomersManage)),
     row("tenancy_plan_set", Staff(CustomersManage)),
     row("tenancy_sign_up_set", Staff(ServiceManage)),
+    // Invite codes: seen with the customers, made and revoked by `invites:manage`.
+    row("tenancy_invites_list", Staff(CustomersRead)),
+    row("tenancy_invite_make", Staff(InvitesManage)),
+    row("tenancy_invite_revoke", Staff(InvitesManage)),
     row("tenancy_plans_get", Staff(BillingRead)),
     row("tenancy_plans_set", Staff(PlansManage)),
     row("tenancy_service_get", Staff(ServiceRead)),

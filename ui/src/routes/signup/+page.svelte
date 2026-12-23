@@ -1,0 +1,83 @@
+<!-- /signup: making an account on a hosted hub (ADR 0020). The rule now (identity_sign_up_get); an invite code from the link's fragment, which no request carries and which leaves the address bar at once, or typed, checked as it is given (identity_invite_check); then the account (identity_sign_up), which signs the browser in, and the hub's root sends them on. -->
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { ApiError, call } from "../../api/call.ts";
+  import { identityInviteCheck, identitySignUp, identitySignUpGet, type AgeAnswer } from "../../api/generated/identity.ts";
+  import SignUpView from "./SignUpView.svelte";
+  import { content } from "./content.ts";
+  import { inviteOf, type PersonChoice, type SignUpView as View } from "./state.ts";
+
+  let view = $state<View>({ kind: "loading" });
+  let saving = $state(false);
+  let checking = $state(false);
+  let error = $state<ApiError | undefined>();
+  let invite = "";
+
+  const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError("ui_error", String(error), undefined, 0));
+
+  async function load() {
+    view = { kind: "loading" };
+    try {
+      const answer = await call(identitySignUpGet, undefined);
+      view = answer.mode === "none" ? { kind: "none", answer } : { kind: "form", answer, invite };
+      if (invite && answer.mode !== "none") await check(invite);
+    } catch (refused) {
+      view = { kind: "refused", error: asApiError(refused) };
+    }
+  }
+
+  onMount(() => {
+    invite = inviteOf(window.location.hash);
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+    void load();
+  });
+
+  async function check(code: string) {
+    if (view.kind !== "form") return;
+    checking = true;
+    try {
+      const found = await call(identityInviteCheck, { code });
+      if (view.kind === "form") view = { ...view, check: found };
+    } catch (refused) {
+      error = asApiError(refused);
+    } finally {
+      checking = false;
+    }
+  }
+
+  async function signUp(person: PersonChoice, code: string) {
+    saving = true;
+    error = undefined;
+    try {
+      const made = await call(identitySignUp, {
+        person: { ...person, age: person.age as AgeAnswer },
+        invite: code || null,
+      });
+      view = { kind: "made", waiting: made.waiting, next: made.next };
+      if (!made.waiting) window.location.assign(made.next);
+    } catch (refused) {
+      error = asApiError(refused);
+    } finally {
+      saving = false;
+    }
+  }
+</script>
+
+<svelte:head>
+  <title>{content.title}</title>
+</svelte:head>
+
+<main class="page">
+  <SignUpView {view} {saving} {checking} {error} oncheck={check} onsignup={signUp} onretry={load} />
+</main>
+
+<style>
+  /* The page on the spring ground the app's pages stand on, its form a comfortable width. */
+  .page {
+    min-block-size: 100%;
+    background-color: var(--cl-color-bg-page);
+    background-image:
+      radial-gradient(60% 46% at 0% 0%, var(--cl-color-effect-wash-spring), transparent),
+      radial-gradient(46% 40% at 100% 0%, var(--cl-color-effect-wash-mint), transparent);
+  }
+</style>

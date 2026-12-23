@@ -523,7 +523,7 @@ pub async fn register_options(
         Err(refused) => return refused,
     };
     match input.link.filter(|link| !link.is_empty()) {
-        Some(link) => registration(hub, link, false).await,
+        Some(link) => registration(hub, link).await,
         None => securing(hub, &headers).await,
     }
 }
@@ -591,10 +591,8 @@ async fn securing(hub: Arc<HubSignIn>, headers: &HeaderMap) -> Response {
 }
 
 /// The options to make a passkey with the owner link `link`: who it is for, the passkeys it
-/// must not make again, and a register challenge (also set as the challenge cookie). With
-/// `hand_back`, the answer carries `link` too, for the page that just got it by claiming
-/// the hub (`claim.rs`).
-pub(crate) async fn registration(hub: Arc<HubSignIn>, link: String, hand_back: bool) -> Response {
+/// must not make again, and a register challenge (also set as the challenge cookie).
+pub(crate) async fn registration(hub: Arc<HubSignIn>, link: String) -> Response {
     let accounts = hub.accounts.clone();
     let checked = link.clone();
     let found = tokio::spawn(async move {
@@ -625,7 +623,7 @@ pub(crate) async fn registration(hub: Arc<HubSignIn>, link: String, hand_back: b
         .iter()
         .map(|p| json!({ "type": "public-key", "id": URL_SAFE_NO_PAD.encode(&p.id) }))
         .collect();
-    let mut options = json!({
+    let options = json!({
         "challenge": URL_SAFE_NO_PAD.encode(&challenge),
         "rp": { "id": hub.rp_id, "name": hub.config.site().name() },
         "user": {
@@ -648,9 +646,6 @@ pub(crate) async fn registration(hub: Arc<HubSignIn>, link: String, hand_back: b
         },
         "excludeCredentials": exclude,
     });
-    if hand_back {
-        options["link"] = link.into();
-    }
     hub.with_challenge(&challenge, options)
 }
 

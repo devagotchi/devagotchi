@@ -2,15 +2,29 @@
 // is the engine's (`identity_username_check`), for exactly the name it names.
 
 import type { ApiError } from "../../../api/call.ts";
-import type { ProfileAnswer, UsernameAnswer } from "../../../api/generated/identity.ts";
+import type { AgeAnswer, ProfileAnswer, UsernameAnswer } from "../../../api/generated/identity.ts";
 
 export type WelcomeState =
   | { kind: "loading" }
   | { kind: "refused"; error: ApiError }
   | { kind: "shown"; profile: ProfileAnswer };
 
-/** What the person chose, as the form holds it. */
-export type ProfileChoice = { username: string; name: string; email: string };
+/** What the person chose, as the form holds it: everything every account says (ADR 0020). */
+export type ProfileChoice = {
+  username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  age: AgeAnswer | "";
+};
+
+/** Whether the form may be saved: a takeable username, both names, an email when the password
+ * signs in with none, and an age. The engine checks each one again. */
+export const complete = (profile: ProfileAnswer, choice: ProfileChoice) =>
+  choice.first_name.trim() !== "" &&
+  choice.last_name.trim() !== "" &&
+  (profile.sign_in_email !== null || choice.email.trim() !== "") &&
+  choice.age !== "";
 
 /** A username as the engine keeps it: trimmed and lowercase. */
 export const kept = (typed: string) => typed.trim().toLowerCase();

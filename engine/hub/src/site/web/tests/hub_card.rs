@@ -17,7 +17,10 @@ async fn a_hosted_hub_says_it_is_the_cloud_where_to_sign_in_and_whether_anyone_m
     assert_eq!(card["mcp"], format!("{url}/mcp"));
     assert_eq!(card["sign_in"], format!("{url}/auth/login"));
     assert!(
-        matches!(card["sign_up"].as_str(), Some("open" | "early_access")),
+        matches!(
+            card["sign_up"].as_str(),
+            Some("open" | "early_access" | "closed")
+        ),
         "{card}"
     );
     // Claimed or set at deploy, it offers no claim; unclaimed, only its own claim page.
@@ -26,4 +29,19 @@ async fn a_hosted_hub_says_it_is_the_cloud_where_to_sign_in_and_whether_anyone_m
         "{card}"
     );
     assert!(!card["name"].as_str().unwrap_or_default().is_empty());
+    // Unclaimed, it says beside `claim` what an AI does with the link, and never carries the code.
+    if !card["claim"].is_null() {
+        let said = card["claim_ai"].as_str().unwrap_or_default();
+        assert!(
+            said.contains("paste it to the person")
+                && said.contains("one hour")
+                && said.contains("not a secret")
+                && said.contains("claim-link --new"),
+            "{card}"
+        );
+        assert!(
+            !body.contains("/claim#"),
+            "the code is never in this document"
+        );
+    }
 }

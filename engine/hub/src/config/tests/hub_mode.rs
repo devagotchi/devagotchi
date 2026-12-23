@@ -189,7 +189,7 @@ fn a_hub_without_nomen_takes_no_other_issuers_tokens() {
 
 #[test]
 fn the_claim_code_lives_as_long_as_the_config_says() {
-    assert_eq!(parse(&hub()).unwrap().token_config().claim_secs, 24 * 3600);
+    assert_eq!(parse(&hub()).unwrap().token_config().claim_secs, 3600);
     let mut config = hub();
     config["auth"]["tokens"] = serde_json::json!({ "claim_secs": 900 });
     let tokens = parse(&config).unwrap().token_config();

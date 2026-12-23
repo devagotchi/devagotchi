@@ -1,0 +1,194 @@
+//! The first accounts' wire types (`.ai/patterns/api.md`; ADR 0020, POA&M 87): the claim page (the
+//! built-in account's password, then the master account), the sign-up page (every account, an
+//! invite code), the built-in account as Cloud Admin shows it, and the one-time offer to make the
+//! same login on the suite's other products. They derive `specta::Type` under the crate's
+//! `typescript` feature, so the UI's `identity` client is generated from them. No IO here.
+
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+
+use crate::identity::accounts::signup::model::AgeBand;
+
+/// The claim page (`ui/src/routes/claim/`) and the sign-up page (`ui/src/routes/signup/`).
+pub const CLAIM_PATH: &str = "/claim";
+pub const SIGN_UP_PATH: &str = "/signup";
+
+/// What a person attests about their age, as the forms ask it: never a date of birth.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum AgeAnswer {
+    EighteenOrOlder,
+    SixteenOrSeventeen,
+    UnderSixteen,
+}
+
+impl AgeAnswer {
+    pub fn band(self) -> AgeBand {
+        match self {
+            AgeAnswer::EighteenOrOlder => AgeBand::EighteenOrOlder,
+            AgeAnswer::SixteenOrSeventeen => AgeBand::SixteenOrSeventeen,
+            AgeAnswer::UnderSixteen => AgeBand::UnderSixteen,
+        }
+    }
+}
+
+/// Where the claim stands for the browser asking.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(rename_all = "snake_case")]
+pub enum ClaimState {
+    /// Nobody has claimed it: the code and the built-in account's password come next.
+    Open,
+    /// This browser is signed in as the built-in account and the hub has no master account yet:
+    /// the person's own account comes next.
+    Master,
+    /// It is claimed: sign in.
+    Done,
+    /// Its config names its owner: it is never claimed in a browser.
+    NotHere,
+}
+
+/// `GET /api/v1/identity/claim`: where the claim stands, and the shortest password it takes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct ClaimAnswer {
+    pub state: ClaimState,
+    pub password_min: u32,
+    /// The username the built-in account signs in with.
+    pub builtin_username: String,
+    /// Where the person goes once their account is made.
+    pub next: String,
+}
+
+/// `POST /api/v1/identity/claim`: the code from the link, and the built-in account's password.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct ClaimIn {
+    pub code: String,
+    pub password: String,
+}
+
+/// A person, as the master-account and sign-up forms give them: a username AND an email, both
+/// signing in with the password; a first and a last name; an age attestation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct PersonIn {
+    pub username: String,
+    pub email: String,
+    pub first_name: String,
+    pub last_name: String,
+    pub password: String,
+    pub age: AgeAnswer,
+}
+
+/// `POST /api/v1/identity/sign-up`: a person, and an invite code when they have one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct SignUpIn {
+    pub person: PersonIn,
+    #[serde(default)]
+    pub invite: Option<String>,
+}
+
+/// An account just made: where its browser goes now (signed in), and whether it waits to be let in
+/// (early access, no invite).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct AccountMade {
+    pub username: String,
+    pub waiting: bool,
+    pub next: String,
+}
+
+/// `GET /api/v1/identity/sign-up`: whether this hub takes sign-ups, by which rule, and the age and
+/// password it asks for on its default plan.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct SignUpAnswer {
+    /// `open`, `early_access`, `closed`; `none` on a hub with one owner, where nobody signs up.
+    pub mode: String,
+    pub password_min: u32,
+    /// The age a sign-up asks for without an invite: 16 on a free plan, else 18.
+    pub age: u8,
+    /// Where an existing account signs in.
+    pub sign_in: String,
+}
+
+/// `POST /api/v1/identity/sign-up/invite`: a code to check before the form is sent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct InviteCheckIn {
+    pub code: String,
+}
+
+/// What a code is: live or not (unknown, used up, expired and revoked read the same), the plan it
+/// gives and the age that plan asks for, and an early-adopter grant's cohort when it gives one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct InviteCheck {
+    pub live: bool,
+    pub plan_name: Option<String>,
+    pub age: u8,
+    pub cohort: Option<String>,
+}
+
+/// `GET /api/v1/identity/builtin`: the built-in account as Cloud Admin shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct BuiltinAnswer {
+    pub exists: bool,
+    pub username: String,
+    #[cfg_attr(feature = "typescript", specta(type = Option<specta_typescript::Number>))]
+    pub created_at: Option<u64>,
+    /// Its last sign-ins, newest first (seconds).
+    #[cfg_attr(feature = "typescript", specta(type = Vec<specta_typescript::Number>))]
+    pub sign_ins: Vec<u64>,
+    /// What resets its password: a command on the server, never email.
+    pub reset: String,
+}
+
+/// The suite's sign-in issuer the same login would be made at (ADR 0006: Nomen, an OpenID Connect
+/// issuer).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct IssuerView {
+    pub url: String,
+}
+
+/// One field the offer would send, and its value as it would go.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct SentField {
+    /// `username`, `email`, `first_name`, `last_name`.
+    pub field: String,
+    pub value: String,
+}
+
+/// `GET /api/v1/identity/propagation`: the one-time offer to make the same login on the suite's
+/// other products, shown once the account is set up and only when the hub names an issuer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+pub struct PropagationAnswer {
+    /// Whether to show the offer now: an issuer is configured, the account is complete, and the
+    /// person has not answered.
+    pub offered: bool,
+    pub issuer: Option<IssuerView>,
+    /// What saying yes would send; never the password.
+    pub sends: Vec<SentField>,
+    /// `yes` or `no` once they answered.
+    pub answer: Option<String>,
+}
+
+/// `POST /api/v1/identity/propagation`: the person's answer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[cfg_attr(feature = "typescript", derive(specta::Type))]
+#[serde(deny_unknown_fields)]
+pub struct PropagationSet {
+    /// `yes` or `no`.
+    pub answer: String,
+}

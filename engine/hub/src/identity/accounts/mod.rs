@@ -13,6 +13,7 @@
 mod account;
 pub mod agents;
 pub mod api_keys;
+pub mod builtin;
 mod catalog;
 mod challenges;
 pub mod claim;
@@ -32,6 +33,7 @@ pub mod receipts;
 pub mod roles;
 pub mod sessions;
 pub mod sign_in_settings;
+pub mod signup;
 pub mod tenants;
 
 use aws_lc_rs::hmac;
@@ -50,7 +52,7 @@ pub use passkey::{Alg, NewCredential};
 pub(crate) use account::account_disabled;
 use account::create_in;
 use challenges::stored_key;
-use links::{issue_in, link_token, live_link};
+use links::{link_token, live_link};
 
 /// How long a one-time link (the owner's, later invites and resets) stays valid.
 pub const LINK_TTL_SECS: u64 = 15 * 60;

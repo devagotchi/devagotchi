@@ -7,7 +7,7 @@
   import { identitySessionGet, type SessionAnswer } from "../../api/generated/identity.ts";
   import AppNav from "./AppNav.svelte";
   import type { DomainMeta } from "./domain.ts";
-  import { domainsOf, navOf, shownTo } from "./shell.ts";
+  import { WELCOME, domainsOf, gated, navOf, shownTo } from "./shell.ts";
   import { givePageNav } from "../page-nav.ts";
   import type { CallSummary, DevStats } from "../../api/generated/ops.ts";
   import { opsDevStatsGet, opsTokensGet } from "../../api/generated/ops.ts";
@@ -30,7 +30,11 @@
     window.addEventListener("unhandledrejection", rejected);
     // Who is signed in, and so which domains the navigation shows (the staff's only to them).
     call(identitySessionGet, undefined)
-      .then((answer) => (session = answer))
+      .then((answer) => {
+        session = answer;
+        // The profile gate (ADR 0020): an account that lacks what every account says finishes it first.
+        if (gated(answer, window.location.pathname)) window.location.assign(WELCOME);
+      })
       .catch(() => {});
     // The drawer is extra: a person signed out, or a hub without browser sign-in, has none,
     // and the refusal is already in the buffer `call` keeps.

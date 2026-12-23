@@ -83,6 +83,23 @@ export const content = {
     action: "Finish now",
     path: "/welcome",
   },
+  /** What Home offers once the account is in (ADR 0020): never required, each one step away. */
+  offers: {
+    passkey: {
+      title: "Sign in without typing a password",
+      body: "Add a passkey: your phone's or computer's fingerprint, face or PIN signs you in, and nobody can phish it.",
+      action: "Add a passkey",
+      path: "/account#secure",
+    },
+    propagate: {
+      title: "Use this same login on the suite's other apps",
+      body: (issuer: string) => `Make the same login at ${issuer}, so one sign-in reaches every app you use there. This is what it would send; never your password:`,
+      fields: { username: "Username", email: "Email", first_name: "First name", last_name: "Last name" } as Record<string, string>,
+      yes: "Yes, make it",
+      no: "No thanks",
+      answered: { yes: "Noted: your login will be made there.", no: "Noted: we will not ask again." } as Record<string, string>,
+    },
+  },
   waiting: {
     title: "Waiting for you",
     all: { label: (n: number) => `See all ${n}`, path: "/asks" },

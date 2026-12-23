@@ -578,17 +578,15 @@ def codex(url: str, page, steps: Steps, rec: Recorder, codex_bin: str, work: Pat
 
 
 def claim(page, url: str, log: Path) -> None:
-    """Claim the new hub as its owner, with the code it printed (never shown here)."""
+    """Claim the new hub as its owner, with the code it printed (never shown here): the built-in
+    account's password, then the owner's own account (ADR 0020); then sign out."""
+    from claim_browser import claim_in_browser, sign_out
     link = until(lambda: re.findall(rf"{re.escape(url)}/claim#[0-9A-Z-]+", log.read_text()),
                  "the hub printed its claim link")[0]
-    page.goto(link)
-    until(lambda: not page.evaluate("location.hash"), "the claim code left the address bar")
-    page.fill("#claim-name", "Owner")
-    page.click("#passkey-claim")
-    landed(page, url)
-    assert "You own this hub" in page.inner_text("main")
-    page.click("header form button")
-    page.wait_for_url(f"{url}/signed-out")
+    claim_in_browser(page, link, url, {
+        "first": "Owner", "last": "Example", "username": "owner", "email": "owner@example.com",
+        "password": "a quiet lantern by the orchard"})
+    sign_out(page, url)
 
 
 def serve(binary: str, work: Path, hub_port: int, url: str, extra: dict):

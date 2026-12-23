@@ -102,3 +102,42 @@ pub fn own(snapshot: &Snapshot, config: &HubConfig, name: &str) -> bool {
 pub fn passkeys_on(rp_id: Option<&str>, name: &str) -> bool {
     rp_id.is_some_and(|rp_id| name == rp_id || name.ends_with(&format!(".{rp_id}")))
 }
+
+/// Where sign-in is reached from outside a request, for a link the server prints (the claim link
+/// the installer and `devagotchi hub claim-link` hand over, POA&M 109): sign-in's own proven name,
+/// else the app's, else the site's, else the server's IP address on the list, over HTTPS, never a
+/// configured name that may point elsewhere. When the list has none of those, the install's
+/// configured address, and whether it can be trusted: only when it is this machine (a hub on
+/// loopback, for tests). No trailing slash.
+pub fn sign_in_base(snapshot: &Snapshot, config: &HubConfig) -> (String, bool) {
+    for part in [Part::Auth, Part::App, Part::Site] {
+        if let Some(name) = snapshot.proven(part) {
+            return (format!("https://{name}"), true);
+        }
+    }
+    let addresses: Vec<IpAddr> = snapshot
+        .entries()
+        .filter(|entry| entry.kind == crate::hosts::model::NameKind::Address)
+        .filter_map(|entry| entry.name.parse::<IpAddr>().ok())
+        .filter(|ip| !ip.is_loopback() && !ip.is_unspecified())
+        .collect();
+    let address = addresses
+        .iter()
+        .find(|ip| ip.is_ipv4())
+        .or_else(|| addresses.first());
+    match address {
+        Some(IpAddr::V4(ip)) => (format!("https://{ip}"), true),
+        Some(IpAddr::V6(ip)) => (format!("https://[{ip}]"), true),
+        None => {
+            let configured = config.configured_url(Part::Auth);
+            let loopback = url_host(&configured).is_some_and(|host| {
+                host == "localhost"
+                    || host
+                        .trim_matches(|c| c == '[' || c == ']')
+                        .parse::<IpAddr>()
+                        .is_ok_and(|ip| ip.is_loopback())
+            });
+            (configured, loopback)
+        }
+    }
+}

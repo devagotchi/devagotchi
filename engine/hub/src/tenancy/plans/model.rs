@@ -79,6 +79,8 @@ impl PlanRow {
             name: self.name.trim().to_string(),
             price: self.price.trim().to_string(),
             default: self.default,
+            // Which plan is the free tier (16 may sign up to it) stays the site file's.
+            free: kept.is_some_and(|plan| plan.free),
             limits: self
                 .limits
                 .iter()

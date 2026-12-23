@@ -15,6 +15,8 @@
   import { setupProgress, setupSteps } from "../../setup.ts";
   import { isPage, type OverviewState } from "../../state.ts";
   import Health from "./Health.svelte";
+  import Builtin from "./Builtin.svelte";
+  import type { BuiltinAnswer } from "../../../../../api/generated/identity.ts";
 
   interface Props {
     view: OverviewState;
@@ -28,9 +30,13 @@
     onretry?: () => void;
     /** Goes to one of the hub's pages. */
     onnext?: (path: string) => void;
+    /** The built-in account and its last sign-ins, when this person may see the service. */
+    builtin?: BuiltinAnswer;
+    /** Now, in seconds. */
+    now?: number;
   }
 
-  let { view, billing = false, nav, onrange, onretry, onnext }: Props = $props();
+  let { view, billing = false, nav, onrange, onretry, onnext, builtin, now = Math.floor(Date.now() / 1000) }: Props = $props();
 
   const t = content.overview;
   const shown = $derived(view.kind === "shown" ? view : undefined);
@@ -123,6 +129,7 @@
 
     {#if shown.service}
       <Reveal step={3}><Health service={shown.service} /></Reveal>
+      {#if builtin}<Reveal step={3}><Builtin {builtin} {now} /></Reveal>{/if}
     {/if}
 
     <Reveal step={4}>

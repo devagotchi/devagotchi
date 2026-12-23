@@ -241,10 +241,12 @@ async fn login(
         if hub.signed_in_fully(&headers).await {
             return see_other(return_to, &[]);
         }
-        let tab = if query.tab.as_deref() == Some("up") {
-            sign_in::Tab::Up
-        } else {
-            sign_in::Tab::In
+        // Alone, sign-up is the app's page (ADR 0020); on an AI app's way back, this form.
+        let page = crate::web::ui_build::sign_up(&state).filter(|_| return_to == ROOT);
+        let tab = match (query.tab.as_deref(), page) {
+            (Some("up"), Some(page)) => return see_other(page, &[]),
+            (Some("up"), None) => sign_in::Tab::Up,
+            _ => sign_in::Tab::In,
         };
         return sign_in::page(&hub, return_to, tab, None, true);
     }

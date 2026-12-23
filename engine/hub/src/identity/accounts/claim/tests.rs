@@ -1,6 +1,6 @@
 use super::*;
 use crate::{
-    identity::accounts::{Alg, Ceremony, NewCredential},
+    identity::accounts::{Alg, Ceremony, LinkPurpose, NewCredential},
     store::testing,
 };
 
@@ -36,17 +36,11 @@ async fn issue(accounts: &Accounts, seed: u8, now: u64) -> ClaimCode {
         .expect("an unclaimed hub prints a code")
 }
 
-async fn claim(accounts: &Accounts, code: &str, now: u64) -> BridgeResult<(Account, String)> {
-    accounts
-        .claim_at(
-            code,
-            Some("Jesse"),
-            [7; 16],
-            crate::machines::random::<32>(),
-            now,
-        )
-        .await
-        .map(|claimed| (claimed.owner, claimed.link))
+/// The built-in account's password every claim here chooses.
+const PASSWORD: &str = "correct horse battery staple";
+
+async fn claim(accounts: &Accounts, code: &str, now: u64) -> BridgeResult<Account> {
+    accounts.claim_builtin_at(code, PASSWORD, now).await
 }
 
 async fn rows(accounts: &Accounts) -> i64 {
@@ -103,11 +97,11 @@ fn a_claim_code_never_prints_itself() {
 }
 
 #[tokio::test]
-async fn the_code_claims_the_hub_until_the_owner_has_a_sign_in() {
+async fn the_code_lives_one_hour_and_claims_the_hub_once() {
     for (_store, accounts) in stores().await {
         assert!(!accounts.claimed().await.unwrap());
         let printed = issue(&accounts, 1, NOW).await;
-        assert_eq!(printed.expires_at, NOW + 24 * 3600);
+        assert_eq!(printed.expires_at, NOW + 3600, "one hour (ADR 0020)");
         assert_eq!(rows(&accounts).await, 1);
 
         assert_eq!(
@@ -122,52 +116,14 @@ async fn the_code_claims_the_hub_until_the_owner_has_a_sign_in() {
             "wrong_code"
         );
         assert!(
-            accounts.owner().await.unwrap().is_none(),
+            accounts.builtin_id().await.unwrap().is_none(),
             "a wrong code makes nothing"
         );
 
-        // Typed back in lower case with spaces: still the code.
+        // Typed back in lower case with spaces: still the code. It is spent at once.
         let typed = printed.code.to_lowercase().replace('-', " ");
-        let (owner, first) = claim(&accounts, &typed, NOW).await.unwrap();
-        assert!(owner.owner);
-        assert_eq!(owner.name, "Jesse");
-        assert_eq!(owner.id, new_account_id([7; 16]));
-        assert_eq!(
-            accounts
-                .check_link_at(LinkPurpose::Owner, &first, NOW)
-                .await
-                .unwrap(),
-            owner.id
-        );
-
-        // A cancelled prompt or a closed tab: the same code claims again, under the
-        // name given now, and the earlier link stops working.
-        let Claimed {
-            owner: again,
-            link: second,
-            ..
-        } = accounts
-            .claim_at(&printed.code, Some("  J.  "), [8; 16], [9; 32], NOW + 60)
-            .await
-            .unwrap();
-        assert_eq!(
-            (again.id.as_str(), again.name.as_str()),
-            (owner.id.as_str(), "J.")
-        );
-        assert_eq!(accounts.owner().await.unwrap().unwrap().name, "J.");
-        assert!(
-            accounts
-                .check_link_at(LinkPurpose::Owner, &first, NOW + 60)
-                .await
-                .is_err()
-        );
-
-        // The owner's first durable sign-in: claimed, the code gone, and no new one printed.
-        let key = credential(&accounts, &owner.id, 1);
-        accounts
-            .register_with_link(&owner.id, &key, "phone", LinkPurpose::Owner, &second)
-            .await
-            .unwrap();
+        let made = claim(&accounts, &typed, NOW).await.unwrap();
+        assert!(accounts.is_builtin(&made.id).await.unwrap());
         assert!(accounts.claimed().await.unwrap());
         assert_eq!(rows(&accounts).await, 0);
         assert!(
@@ -231,51 +187,15 @@ async fn the_lifetime_is_the_configs() {
 }
 
 #[tokio::test]
-async fn an_owner_made_on_the_host_without_a_passkey_is_claimed_as_is() {
-    // `devagotchi hub owner` made the owner, and nobody used its link: the claim keeps
-    // the account, and its name unless the claimant gives one.
+async fn an_owner_made_on_the_host_without_a_sign_in_leaves_the_hub_claimable() {
+    // `devagotchi hub owner` made the owner, and nobody used its link: the hub is still
+    // claimed with its code, and the master account fills that owner in (`signup`).
     for (_store, accounts) in stores().await {
         let made = accounts.ensure_owner(None, "Jesse", [5; 16]).await.unwrap();
+        assert!(!accounts.claimed().await.unwrap());
         let code = issue(&accounts, 1, NOW).await.code;
-        let Claimed { owner, .. } = accounts
-            .claim_at(&code, None, [7; 16], [1; 32], NOW)
-            .await
-            .unwrap();
-        assert_eq!((&owner.id, owner.name.as_str()), (&made.id, "Jesse"));
-        let (owner, _) = claim(&accounts, &code, NOW).await.unwrap();
-        assert_eq!((&owner.id, owner.name.as_str()), (&made.id, "Jesse"));
+        claim(&accounts, &code, NOW).await.unwrap();
         assert_eq!(accounts.owner().await.unwrap().unwrap().id, made.id);
-    }
-    for (_store, accounts) in stores().await {
-        // A claim with no name makes the owner "Owner".
-        let code = issue(&accounts, 1, NOW).await.code;
-        let Claimed { owner, .. } = accounts
-            .claim_at(&code, None, [7; 16], [1; 32], NOW)
-            .await
-            .unwrap();
-        assert_eq!(owner.name, DEFAULT_NAME);
-    }
-}
-
-#[tokio::test]
-async fn names_are_checked_before_anything_changes() {
-    for (_store, accounts) in stores().await {
-        let code = issue(&accounts, 1, NOW).await.code;
-        for bad in ["", "   ", "a\nb", &"x".repeat(65), &"名".repeat(65)] {
-            let refused = accounts
-                .claim_at(&code, Some(bad), [7; 16], [1; 32], NOW)
-                .await
-                .unwrap_err();
-            assert_eq!(refused.code, "invalid_account", "{bad:?}");
-        }
-        assert!(accounts.owner().await.unwrap().is_none());
-        // A name is counted in characters, not bytes.
-        let long = "名".repeat(64);
-        let Claimed { owner, .. } = accounts
-            .claim_at(&code, Some(&long), [7; 16], [1; 32], NOW)
-            .await
-            .unwrap();
-        assert_eq!(owner.name, long);
     }
 }
 
@@ -384,12 +304,7 @@ async fn a_restart_prints_the_same_live_link_until_it_is_used_or_expires() {
         assert!(fixed.new);
 
         // Claimed: the hub keeps no code.
-        let (owner, link) = claim(&accounts, &fixed.claim.code, later + 3)
-            .await
-            .unwrap();
-        let key = credential(&accounts, &owner.id, 9);
-        accounts
-            .register_with_link(&owner.id, &key, "phone", LinkPurpose::Owner, &link)
+        claim(&accounts, &fixed.claim.code, later + 3)
             .await
             .unwrap();
         assert!(

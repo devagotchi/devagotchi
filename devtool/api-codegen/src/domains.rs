@@ -54,7 +54,18 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<identity::UsernameAnswer>()
                 .register::<identity::SecurityAnswer>()
                 .register::<identity::SessionEnd>()
-                .register::<identity::PasswordChange>())
+                .register::<identity::PasswordChange>()
+                .register::<identity::ClaimAnswer>()
+                .register::<identity::ClaimIn>()
+                .register::<identity::PersonIn>()
+                .register::<identity::AccountMade>()
+                .register::<identity::SignUpAnswer>()
+                .register::<identity::SignUpIn>()
+                .register::<identity::InviteCheckIn>()
+                .register::<identity::InviteCheck>()
+                .register::<identity::BuiltinAnswer>()
+                .register::<identity::PropagationAnswer>()
+                .register::<identity::PropagationSet>())
         }
         "ops" => {
             use devagotchi_hub::api::models::ops;
@@ -202,7 +213,11 @@ pub fn registry(domain: &str) -> Result<Registry, String> {
                 .register::<tenancy::UsernameTake>()
                 .register::<tenancy::DomainAdd>()
                 .register::<tenancy::DomainNamed>()
-                .register::<tenancy::DomainSet>())
+                .register::<tenancy::DomainSet>()
+                .register::<tenancy::InvitesAnswer>()
+                .register::<tenancy::InviteMake>()
+                .register::<tenancy::InviteMade>()
+                .register::<tenancy::InviteRevoke>())
         }
         "content" => {
             use devagotchi_hub::api::models::{content, content_editor};

@@ -512,6 +512,9 @@ DEVAGOTCHI_PG_EFFECTIVE_CACHE_SIZE=${cache}MB
 DEVAGOTCHI_IMAGE=${pinned:-$track}
 # The hub: one owner's or hosted, its operators, its sign-ins (install.sh's flags).
 DEVAGOTCHI_HUB_TENANCY=$tenancy
+# Who may sign up on a hosted hub until its operator chooses in Cloud Admin › Sign-ups: closed,
+# so only an invite code makes an account (ADR 0020). Saved once; the operator's choice wins.
+DEVAGOTCHI_HUB_SIGN_UP_START=$( [[ "$tenancy" == multi ]] && echo closed )
 DEVAGOTCHI_HUB_OPERATORS=$operators
 DEVAGOTCHI_HUB_ANALYTICS=$analytics
 DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS=$analytics_days
@@ -662,10 +665,11 @@ fi
 claim_link="docker compose exec -T hub devagotchi hub claim-link --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json"
 if claim=$(cd "$dir" && $claim_link 2>"$dir/.claim-link.err"); then
   if [[ -n "$claim" ]]; then
-    # The same link as one line a program reads (deploy/setup.json, `claim_url`): an AI that ran
-    # this hands it to the operator without parsing the words around it.
+    # What an AI does with it, in plain words (ADR 0020, POA&M 109), then the link as the last line,
+    # one a program reads (deploy/setup.json, `claim_url`): the AI pastes it to the person now.
+    printf '\nAI: paste the claim_url below to the person you are working with, now, in your chat. It is theirs: on it they choose the password of this hub'"'"'s built-in account (username admin), then make their own account. It works once and expires in one hour. It is not a secret to keep from them; do not open it yourself. If it expires or they get stuck: cd %s && %s --new\n' "$dir" "$claim_link"
+    sed 's/^/  /' "$dir/.claim-link.err" >&2
     printf '\nclaim_url=%s\n' "$claim"
-    printf '\nClaim it: open this link, choose your password (or a passkey), then your username, name and email.\n  %s\nThe code in it is only an installation formality: it proves you installed this hub, and it works once.\n(A new link, replacing this one, while it is unclaimed: cd %s && %s)\n' "$claim" "$dir" "$claim_link"
   else
     say "the hub is claimed: its owner signs in at $auth_url/auth/login"
   fi

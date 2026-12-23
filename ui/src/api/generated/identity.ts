@@ -3,6 +3,19 @@
 
 import type { Endpoint } from "../call.ts";
 
+/**
+ *  An account just made: where its browser goes now (signed in), and whether it waits to be let in
+ *  (early access, no invite).
+ */
+export type AccountMade = {
+	username: string,
+	waiting: boolean,
+	next: string,
+};
+
+/**  What a person attests about their age, as the forms ask it: never a date of birth. */
+export type AgeAnswer = "eighteen_or_older" | "sixteen_or_seventeen" | "under_sixteen";
+
 /**  What a change answers: what the account's chain recorded (ui.md U11), and the apps now. */
 export type AppChanged = {
 	/**  The line on the account's chain: "Claude: machines.run, approvals". */
@@ -82,6 +95,17 @@ export type BrowserSession = {
 	current: boolean,
 };
 
+/**  `GET /api/v1/identity/builtin`: the built-in account as Cloud Admin shows it. */
+export type BuiltinAnswer = {
+	exists: boolean,
+	username: string,
+	created_at: number | null,
+	/**  Its last sign-ins, newest first (seconds). */
+	sign_ins: number[],
+	/**  What resets its password: a command on the server, never email. */
+	reset: string,
+};
+
 /**  One record on a tenant's chain. */
 export type ChainRecord = {
 	tenant: string,
@@ -90,6 +114,36 @@ export type ChainRecord = {
 	detail: string,
 	hash: string,
 };
+
+/**  `GET /api/v1/identity/claim`: where the claim stands, and the shortest password it takes. */
+export type ClaimAnswer = {
+	state: ClaimState,
+	password_min: number,
+	/**  The username the built-in account signs in with. */
+	builtin_username: string,
+	/**  Where the person goes once their account is made. */
+	next: string,
+};
+
+/**  `POST /api/v1/identity/claim`: the code from the link, and the built-in account's password. */
+export type ClaimIn = {
+	code: string,
+	password: string,
+};
+
+/**  Where the claim stands for the browser asking. */
+export type ClaimState = 
+/**  Nobody has claimed it: the code and the built-in account's password come next. */
+"open" | 
+/**
+ *  This browser is signed in as the built-in account and the hub has no master account yet:
+ *  the person's own account comes next.
+ */
+"master" | 
+/**  It is claimed: sign in. */
+"done" | 
+/**  Its config names its owner: it is never claimed in a browser. */
+"not_here";
 
 /**  A name the guest and the account both use. */
 export type Clash = {
@@ -205,6 +259,30 @@ export type GoogleFill = {
 	href: string | null,
 };
 
+/**
+ *  What a code is: live or not (unknown, used up, expired and revoked read the same), the plan it
+ *  gives and the age that plan asks for, and an early-adopter grant's cohort when it gives one.
+ */
+export type InviteCheck = {
+	live: boolean,
+	plan_name: string | null,
+	age: number,
+	cohort: string | null,
+};
+
+/**  `POST /api/v1/identity/sign-up/invite`: a code to check before the form is sent. */
+export type InviteCheckIn = {
+	code: string,
+};
+
+/**
+ *  The suite's sign-in issuer the same login would be made at (ADR 0006: Nomen, an OpenID Connect
+ *  issuer).
+ */
+export type IssuerView = {
+	url: string,
+};
+
 /**  How many of each. */
 export type MoveCounts = {
 	machines: number,
@@ -299,6 +377,19 @@ export type PasswordState = {
 	min_length: number,
 };
 
+/**
+ *  A person, as the master-account and sign-up forms give them: a username AND an email, both
+ *  signing in with the password; a first and a last name; an age attestation.
+ */
+export type PersonIn = {
+	username: string,
+	email: string,
+	first_name: string,
+	last_name: string,
+	password: string,
+	age: AgeAnswer,
+};
+
 /**  `GET /api/v1/identity/profile`: the signed-in person's profile, and what Google can fill. */
 export type ProfileAnswer = {
 	/**  Their username; `None` until they choose one. */
@@ -309,16 +400,53 @@ export type ProfileAnswer = {
 	/**  The address their password signs in with, when they have one: shown, not changed here. */
 	sign_in_email: string | null,
 	google: GoogleFill,
+	/**  Their first and last name, once given. */
+	first_name: string | null,
+	last_name: string | null,
+	/**
+	 *  Whether they attested their age, and the age this account asks for (16 on a free plan,
+	 *  else 18; ADR 0020).
+	 */
+	age_attested: boolean,
+	age_required: number,
+	/**  How many passkeys sign them in: while none, Home offers one (MFA after, never first). */
+	passkeys: number,
 };
 
 /**
- *  `POST /api/v1/identity/profile`: the username, name and (when the password does not sign in
- *  with one) the address the person chose.
+ *  `POST /api/v1/identity/profile`: everything every account says (ADR 0020): the username, the
+ *  first and last name, the age attestation and, when the password does not sign in with one,
+ *  the address the person chose.
  */
 export type ProfileSet = {
 	username: string,
-	name: string,
+	first_name: string,
+	last_name: string,
 	email: string | null,
+	age: AgeAnswer,
+};
+
+/**
+ *  `GET /api/v1/identity/propagation`: the one-time offer to make the same login on the suite's
+ *  other products, shown once the account is set up and only when the hub names an issuer.
+ */
+export type PropagationAnswer = {
+	/**
+	 *  Whether to show the offer now: an issuer is configured, the account is complete, and the
+	 *  person has not answered.
+	 */
+	offered: boolean,
+	issuer: IssuerView | null,
+	/**  What saying yes would send; never the password. */
+	sends: SentField[],
+	/**  `yes` or `no` once they answered. */
+	answer: string | null,
+};
+
+/**  `POST /api/v1/identity/propagation`: the person's answer. */
+export type PropagationSet = {
+	/**  `yes` or `no`. */
+	answer: string,
 };
 
 /**
@@ -346,12 +474,29 @@ export type SecurityAnswer = {
 	notice: string | null,
 };
 
+/**  One field the offer would send, and its value as it would go. */
+export type SentField = {
+	/**  `username`, `email`, `first_name`, `last_name`. */
+	field: string,
+	value: string,
+};
+
 /**
  *  `GET /api/v1/identity/session`: who the browser is signed in as, and which of the hub's own
  *  pages their navigation shows them (the app shell, `ui/src/routes/(app)/+layout.svelte`).
  */
 export type SessionAnswer = {
 	signed_in: boolean,
+	/**
+	 *  Signed in as the hub's built-in account (ADR 0020): the shell says so, and offers the
+	 *  master account while the hub has none.
+	 */
+	builtin: boolean,
+	/**
+	 *  The account still lacks something every account says (a username, an email, a first and
+	 *  last name, an age attestation): the shell sends it to `/welcome` first.
+	 */
+	needs_profile: boolean,
 	/**  The name they gave, if any. */
 	name: string | null,
 	/**  On a hosted hub's staff: the operator console is theirs to see. */
@@ -379,6 +524,26 @@ export type SessionHours = {
 	default: number,
 	/**  The form field the chosen length is sent in. */
 	field: string,
+};
+
+/**
+ *  `GET /api/v1/identity/sign-up`: whether this hub takes sign-ups, by which rule, and the age and
+ *  password it asks for on its default plan.
+ */
+export type SignUpAnswer = {
+	/**  `open`, `early_access`, `closed`; `none` on a hub with one owner, where nobody signs up. */
+	mode: string,
+	password_min: number,
+	/**  The age a sign-up asks for without an invite: 16 on a free plan, else 18. */
+	age: number,
+	/**  Where an existing account signs in. */
+	sign_in: string,
+};
+
+/**  `POST /api/v1/identity/sign-up`: a person, and an invite code when they have one. */
+export type SignUpIn = {
+	person: PersonIn,
+	invite?: string | null,
 };
 
 /**  Whether a username may be taken by the person asking. */
@@ -475,7 +640,7 @@ export const identityProfileSet: Endpoint<ProfileSet, ProfileAnswer> = {
   name: "identity_profile_set",
   method: "POST",
   path: "/api/v1/identity/profile",
-  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "invalid_username", "username_reserved", "username_taken", "invalid_name", "invalid_email"],
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "invalid_username", "username_reserved", "username_taken", "invalid_name", "invalid_email", "too_young"],
   ai: { kind: "person_only", why: "a person's profile is theirs to set, in their own browser" },
 };
 /** `GET /api/v1/identity/security` */
@@ -509,4 +674,76 @@ export const identityPasswordChange: Endpoint<PasswordChange, SecurityAnswer> = 
   path: "/api/v1/identity/password",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable", "invalid_request", "reauth_required", "password_wrong", "password_short", "invalid_email", "email_taken"],
   ai: { kind: "person_only", why: "where a person is signed in, and their password, are theirs alone" },
+};
+/** `GET /api/v1/identity/claim` */
+export const identityClaimGet: Endpoint<void, ClaimAnswer> = {
+  name: "identity_claim_get",
+  method: "GET",
+  path: "/api/v1/identity/claim",
+  refusals: ["not_found", "not_from_this_hub", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/claim` */
+export const identityClaim: Endpoint<ClaimIn, ClaimAnswer> = {
+  name: "identity_claim",
+  method: "POST",
+  path: "/api/v1/identity/claim",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "wrong_code", "claimed", "not_here", "password_short", "password_weak", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/master` */
+export const identityMasterMake: Endpoint<PersonIn, AccountMade> = {
+  name: "identity_master_make",
+  method: "POST",
+  path: "/api/v1/identity/master",
+  refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_in_required", "not_builtin", "owner_exists", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `GET /api/v1/identity/sign-up` */
+export const identitySignUpGet: Endpoint<void, SignUpAnswer> = {
+  name: "identity_sign_up_get",
+  method: "GET",
+  path: "/api/v1/identity/sign-up",
+  refusals: ["not_found", "not_from_this_hub"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/sign-up/invite` */
+export const identityInviteCheck: Endpoint<InviteCheckIn, InviteCheck> = {
+  name: "identity_invite_check",
+  method: "POST",
+  path: "/api/v1/identity/sign-up/invite",
+  refusals: ["not_found", "not_from_this_hub", "invalid_request", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/sign-up` */
+export const identitySignUp: Endpoint<SignUpIn, AccountMade> = {
+  name: "identity_sign_up",
+  method: "POST",
+  path: "/api/v1/identity/sign-up",
+  refusals: ["invalid_username", "username_reserved", "username_taken", "invalid_email", "email_taken", "invalid_name", "too_young", "password_short", "password_weak", "not_found", "not_from_this_hub", "invalid_request", "sign_up_closed", "invite_invalid", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `GET /api/v1/identity/builtin` */
+export const identityBuiltinGet: Endpoint<void, BuiltinAnswer> = {
+  name: "identity_builtin_get",
+  method: "GET",
+  path: "/api/v1/identity/builtin",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted"],
+  ai: { kind: "person_only", why: "the hub's staff: the built-in account is watched by a person, in Cloud Admin" },
+};
+/** `GET /api/v1/identity/propagation` */
+export const identityPropagationGet: Endpoint<void, PropagationAnswer> = {
+  name: "identity_propagation_get",
+  method: "GET",
+  path: "/api/v1/identity/propagation",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
+};
+/** `POST /api/v1/identity/propagation` */
+export const identityPropagationSet: Endpoint<PropagationSet, PropagationAnswer> = {
+  name: "identity_propagation_set",
+  method: "POST",
+  path: "/api/v1/identity/propagation",
+  refusals: ["not_found", "not_from_this_hub", "sign_in_required", "invalid_request", "not_offered", "issuer_unavailable"],
+  ai: { kind: "person_only", why: "sign-up and the claim: a person makes their own account and password, in their own browser" },
 };

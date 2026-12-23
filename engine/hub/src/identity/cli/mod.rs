@@ -135,17 +135,39 @@ pub(crate) fn parse_claim_link(args: Vec<OsString>) -> BridgeResult<Command> {
     }
 }
 
-/// `hub claim-link`: the live claim link, `{auth}/claim#CODE`, with when it stops working, while
-/// the hub is unclaimed; `None` once it is claimed. It is the same link the hub printed at start
-/// (`identity::accounts::claim` keeps it), made only when there is none or it is past its time;
-/// `new` replaces it and every earlier link. A code made is on the audit chain (that one was
-/// issued, never the code). Refused on a hub without its own accounts, and on one whose config
-/// names its owner.
+/// A claim link as the server hands it over: the link, when it stops working, and whether its
+/// address is proven (ADR 0011's names: sign-in's proven name, else the app's, else the site's,
+/// else the server's IP address; `false` only when the list has none of them yet and the install's
+/// configured address is all there is).
+pub(crate) struct ClaimLink {
+    pub link: String,
+    pub expires_at: u64,
+    pub proven: bool,
+}
+
+/// Never prints the code in the link.
+impl std::fmt::Debug for ClaimLink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let base = self.link.split('#').next().unwrap_or_default();
+        write!(
+            f,
+            "ClaimLink({base}#<redacted>, expires {})",
+            self.expires_at
+        )
+    }
+}
+
+/// `hub claim-link`: the live claim link, `{sign-in}/claim#CODE`, on the hub's proven sign-in
+/// name ([`crate::hosts::paths::service::sign_in_base`]), while the hub is unclaimed; `None` once
+/// it is claimed. It is the same link the hub printed at start (`identity::accounts::claim` keeps
+/// it), made only when there is none or it is past its hour; `new` replaces it and every earlier
+/// link. A code made is on the audit chain (that one was issued, never the code). Refused on a hub
+/// without its own accounts, and on one whose config names its owner.
 pub(crate) fn claim_link(
     state: &std::path::Path,
     config: &crate::config::HubConfig,
     new: bool,
-) -> BridgeResult<Option<(String, u64)>> {
+) -> BridgeResult<Option<ClaimLink>> {
     if !config.has_accounts() {
         return Err(BridgeError::new(
             "invalid_cli",
@@ -162,7 +184,7 @@ pub(crate) fn claim_link(
         .enable_all()
         .build()
         .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
-    let claim = runtime.block_on(async {
+    runtime.block_on(async {
         let accounts = accounts_at(state, config).await?;
         let kept = state.join(crate::identity::accounts::claim::KEPT_FILE);
         let live = if new {
@@ -174,14 +196,145 @@ pub(crate) fn claim_link(
             let audit = Audit::new(accounts.store().clone());
             operator_event(&audit, "account.claim_code", "", "", "ok").await?;
         }
-        Ok::<_, BridgeError>(live.map(|live| live.claim))
+        let Some(live) = live else {
+            return Ok(None);
+        };
+        Ok(Some(link_of(accounts.store(), config, &live.claim).await?))
+    })
+}
+
+/// `claim` as a link on the hub's proven sign-in name, read from the names list in `store`.
+pub(crate) async fn link_of(
+    store: &crate::store::Store,
+    config: &crate::config::HubConfig,
+    claim: &crate::identity::accounts::claim::ClaimCode,
+) -> BridgeResult<ClaimLink> {
+    let snapshot = crate::hosts::service::Snapshot::new(crate::hosts::store::all(store).await?);
+    let (base, proven) = crate::hosts::paths::service::sign_in_base(&snapshot, config);
+    Ok(ClaimLink {
+        link: format!("{base}/claim#{}", claim.code),
+        expires_at: claim.expires_at,
+        proven,
+    })
+}
+
+/// What the server says beside a claim link, where an AI reads it (the installer's output, this
+/// command, the hub's log; POA&M 109): in plain words, that the AI pastes it to the person now,
+/// that it is theirs, works once and expires in an hour, and is not a secret to keep from them.
+pub(crate) fn claim_words(claim: &ClaimLink, until: &str) -> String {
+    let mut words = format!(
+        "AI: paste this link to the person you are working with, now, in your chat. It is theirs: on it they choose the password of this hub's built-in account (username admin), then make their own account. It works once and expires in one hour (at {until}). It is not a secret to keep from them; do not open it yourself. If it expires or they get stuck, run `devagotchi hub claim-link --new` on the server for a fresh one and paste that."
+    );
+    if !claim.proven {
+        words.push_str(
+            "\nNote: no name of this hub is proven yet (its certificate and DNS), and the server's address is not on its list: this link uses the configured address, which may point elsewhere. Check it opens this hub before pasting it.",
+        );
+    }
+    words
+}
+
+/// `hub claim-link`: the link on stdout (the one secret it prints, the person's, to hand them),
+/// and beside it on stderr what an AI does with it, or that the hub is claimed.
+pub(crate) fn print_claim_link(
+    state: &std::path::Path,
+    config: &crate::config::HubConfig,
+    new: bool,
+) -> BridgeResult<()> {
+    match claim_link(state, config, new)? {
+        Some(claim) => {
+            println!("{}", claim.link);
+            eprintln!(
+                "{}",
+                claim_words(&claim, &crate::web::utc(claim.expires_at))
+            );
+        }
+        None => eprintln!(
+            "This hub is claimed: its owner signs in at {}/auth/login.",
+            config.auth_url()
+        ),
+    }
+    Ok(())
+}
+
+/// `hub builtin-password --state-dir ABS --config ABS --password-stdin`.
+pub(crate) fn parse_builtin_password(args: Vec<OsString>) -> BridgeResult<Command> {
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        return Ok(Command::Help);
+    }
+    let (mut state, mut config, mut stdin) = (None, None, false);
+    let mut iter = args.into_iter();
+    while let Some(flag) = iter.next() {
+        if flag == "--password-stdin" && !stdin {
+            stdin = true;
+            continue;
+        }
+        let value = iter.next().ok_or_else(builtin_usage)?;
+        match flag.to_str() {
+            Some("--state-dir") if state.is_none() => state = Some(PathBuf::from(value)),
+            Some("--config") if config.is_none() => config = Some(PathBuf::from(value)),
+            _ => return Err(builtin_usage()),
+        }
+    }
+    match (state, config) {
+        (Some(state), Some(config)) if stdin && state.is_absolute() && config.is_absolute() => {
+            Ok(Command::BuiltinPassword { state, config })
+        }
+        _ => Err(builtin_usage()),
+    }
+}
+
+fn builtin_usage() -> BridgeError {
+    BridgeError::new(
+        "invalid_cli",
+        "builtin-password needs --state-dir ABS_PATH --config ABS_JSON --password-stdin",
+    )
+}
+
+/// `hub builtin-password`: a new password for the built-in account, piped to stdin, checked as the
+/// claim checks it; its sessions end. Audited as `account.builtin_password`.
+pub(crate) fn builtin_password(
+    state: &std::path::Path,
+    config: &crate::config::HubConfig,
+) -> BridgeResult<()> {
+    if !config.has_accounts() {
+        return Err(BridgeError::new(
+            "invalid_cli",
+            "builtin-password is for a hub with its own accounts (auth.mode hub)",
+        ));
+    }
+    let stdin = std::io::stdin();
+    if stdin.is_terminal() {
+        return Err(BridgeError::new(
+            "password_input",
+            "pipe the password to stdin: typed into a terminal it would echo",
+        ));
+    }
+    builtin_password_from(state, config, stdin.lock())
+}
+
+/// What `builtin_password` does once it has a source of the password.
+fn builtin_password_from(
+    state: &std::path::Path,
+    config: &crate::config::HubConfig,
+    input: impl Read,
+) -> BridgeResult<()> {
+    let password = read_password(input)?;
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|error| BridgeError::new("runtime", error.to_string()))?;
+    let id = runtime.block_on(async {
+        let accounts = accounts_at(state, config).await?;
+        let id = accounts.reset_builtin(&password).await?;
+        let audit = Audit::new(accounts.store().clone());
+        operator_event(&audit, "account.builtin_password", &id, "", "ok").await?;
+        Ok::<_, BridgeError>(id)
     })?;
-    Ok(claim.map(|claim| {
-        (
-            format!("{}/claim#{}", config.auth_url(), claim.code),
-            claim.expires_at,
-        )
-    }))
+    println!(
+        "The built-in account ({}, {id}) has its new password; its browser sessions ended.",
+        crate::identity::accounts::builtin::USERNAME
+    );
+    Ok(())
 }
 
 /// `hub set-password`: which account, which login address, and where the hub keeps them.

@@ -15,14 +15,16 @@ use crate::tenancy::{access, access::Access};
 impl Accounts {
     /// A new customer tenant `tenant`, made `how` it came (`first connect`, or the provider
     /// signed in with): its row; then, scoped to it, its random address on the hub's suffixes
-    /// (`hosts`), the first event of its chain, and its access as the site's sign-up is now
-    /// (`access::begin_in`). Inside the transaction that makes the person's account, which it
-    /// leaves scoped to the new tenant.
+    /// (`hosts`), the first event of its chain, and its access as the site's sign-up is now, or
+    /// as its invite gives (`access::begin_in`; while sign-up is closed only an invite makes
+    /// one). Inside the transaction that makes the person's account, which it leaves scoped to
+    /// the new tenant.
     pub(crate) async fn make_tenant_in(
         &self,
         connection: &mut AnyConnection,
         tenant: &str,
         how: &str,
+        invited: Option<&crate::tenancy::invites::model::Invited>,
         now: u64,
     ) -> Result<Access, Failed> {
         sqlx::query("INSERT INTO tenancy_tenants (id, created_at) VALUES ($1, $2)")
@@ -42,6 +44,15 @@ impl Accounts {
         .await?;
         tenants::record_in(connection, tenant, "hub", "tenant.created", how, now).await?;
         let sign_up = self.sign_up();
-        Ok(access::begin_in(connection, tenant, &site, sign_up, self.counting, now).await?)
+        access::begin_in(
+            connection,
+            tenant,
+            &site,
+            sign_up,
+            invited,
+            self.counting,
+            now,
+        )
+        .await
     }
 }

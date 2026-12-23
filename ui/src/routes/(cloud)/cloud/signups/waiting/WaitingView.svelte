@@ -17,7 +17,7 @@
     nav?: PageNav;
     /** Lets a waiting person in, on the plan they were given. */
     onadmit?: (tenant: string) => void;
-    /** Sets who gets in: `open` or `early_access`. */
+    /** Sets who gets in: `open`, `early_access` or `closed`. */
     onsignup?: (mode: string) => void;
     /** Reads the console again. */
     onretry?: () => void;
@@ -98,7 +98,7 @@
       </div>
       {#if view.console.can_change}
         <div class="choice" role="group" aria-labelledby="rule-title">
-          {#each ["open", "early_access"] as const as mode (mode)}
+          {#each ["open", "early_access", "closed"] as const as mode (mode)}
             <Button
               tone={view.console.sign_up === mode ? "accent" : "neutral"}
               emphasis={view.console.sign_up === mode ? "solid" : "outline"}

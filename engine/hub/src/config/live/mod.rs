@@ -38,19 +38,15 @@ pub struct LiveSettings {
     pub retention_days: u32,
     /// Where feedback goes (`crate::feedback`); empty: the site's issues.
     pub feedback_address: String,
-    /// Who gets in (`tenancy.sign_up`): `open`, `early_access`, or empty for the site's own
-    /// setting ([`sign_up_of`]).
+    /// Who gets in (`tenancy.sign_up`): `open`, `early_access`, `closed`, or empty for the
+    /// site's own setting ([`sign_up_of`]).
     pub sign_up: String,
 }
 
 /// Who gets in, with the operator's choice saved as `saved` (`tenancy.sign_up`) over the
 /// site's own.
 pub fn sign_up_of(saved: &str, site: &crate::site::Site) -> crate::site::SignUp {
-    match saved {
-        "open" => crate::site::SignUp::Open,
-        "early_access" => crate::site::SignUp::EarlyAccess,
-        _ => site.sign_up(),
-    }
+    crate::site::SignUp::parse(saved).unwrap_or_else(|| site.sign_up())
 }
 
 impl LiveSettings {

@@ -272,6 +272,21 @@ async fn answer(
     let words = hub.site().messages.sign_in.clone();
     let (status, notice) = match done {
         Ok(account) => {
+            // Every sign-in to the built-in account is on the hub's chain, for Cloud Admin.
+            let builtin = hub.accounts().is_builtin(&account.id).await;
+            let noted = match builtin {
+                Ok(true) => {
+                    hub.accounts()
+                        .note_builtin_sign_in(&account.id, "sign-in page")
+                        .await
+                }
+                Ok(false) => Ok(()),
+                Err(error) => Err(error),
+            };
+            if let Err(error) = noted {
+                eprintln!("devagotchi-hub: account store: {}", error.message);
+                return crate::web::routes::unavailable();
+            }
             let current = hub.who(&headers).await.ok().flatten();
             let fresh = [fresh_cookie(&hub, &return_to)];
             return super::session::open_and_return(
@@ -293,7 +308,7 @@ async fn answer(
                     .replace("{n}", &state.hub.config.live().password_min.to_string()),
             ),
             "password_wrong" | "invalid_email" => (StatusCode::BAD_REQUEST, words.wrong),
-            "account_disabled" => (StatusCode::FORBIDDEN, error.message),
+            "account_disabled" | "sign_up_closed" => (StatusCode::FORBIDDEN, error.message),
             _ => {
                 return {
                     eprintln!("devagotchi-hub: account store: {}", error.message);

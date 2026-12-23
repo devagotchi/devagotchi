@@ -1,40 +1,34 @@
-//! Claiming a new hub from a browser (16c): a hub in `auth.mode hub` whose config names no
-//! owner, and whose owner has no durable sign-in yet, prints a claim code to its own log
-//! when it starts, and whoever enters that code on the hub's `/claim` page establishes the
-//! owner's sign-in there. No terminal on the host. A config that names its owner has decided
-//! who that is (they may already reach the hub through Nomen): no code is printed, and a
-//! passkey or local password can be set with `devagotchi hub owner` on the host.
+//! Claiming a new hub from a browser (ADR 0020; POA&M 86, 87): a hub in `auth.mode hub` whose
+//! config names no owner prints a claim link when it starts, and whoever opens it sets the hub's
+//! built-in account's password on the claim page, then makes their own master account. No
+//! terminal on the host. A config that names its owner has decided who that is: no code is
+//! printed, and `devagotchi hub owner` gives the owner their sign-in.
 //!
-//! Why a code from the log, and not "the first visitor owns it": a new hub is usually on the
-//! internet before anyone has claimed it, so an open first-run page is a race anyone can
-//! win (Portainer stops its setup after five minutes for this reason, Open WebUI lists it as
-//! an accepted risk, Pangolin's users asked for a secret). Reading the log takes access to
-//! the host or its container platform, which is what owning the hub should take; Jenkins
-//! unlocks its setup the same way.
+//! Why a code, and not "the first visitor owns it": a new hub is usually on the internet before
+//! anyone has claimed it, so an open first-run page is a race anyone can win (Portainer stops its
+//! setup after five minutes for this reason). The code goes to whoever installed the hub: the
+//! installer and `devagotchi hub claim-link` print it, and the installing AI pastes the link to
+//! the person (the operator, 2026-12-22: an accepted risk, it is theirs, it lives one hour and
+//! works once).
 //!
 //! - The code is 120 random bits in Crockford base32 (`XXXX-XXXX-XXXX-XXXX-XXXX-XXXX`),
 //!   read leniently: any case, dashes and spaces optional, `O` as `0`, `I` and `L` as `1`.
-//! - Only its SHA-256 is stored, with when it stops working (`auth.tokens.claim_secs`). The hub
-//!   keeps the code itself beside its private files (`service.rs`, POA&M 86), so each start of an
-//!   unclaimed hub prints the same link again until it is used or expires, and a redeploy never
-//!   kills the link the installing AI handed the owner; only a new code (`claim-link --new`, or
-//!   one past its time) replaces it, and then only the newest works.
-//! - Claiming spends nothing: it makes the owner (once) and a one-time owner link, the same
-//!   link `devagotchi hub owner` prints. The owner can make a passkey or establish a local
-//!   email/password credential with it. Claiming again supersedes the earlier link, so a
-//!   cancelled setup or a closed tab is retried with the same code.
-//! - The owner's first durable sign-in ends it: the code is deleted when the passkey or
-//!   password is established, and a claimed hub refuses every claim.
+//! - Only its SHA-256 is stored, with when it stops working (`auth.tokens.claim_secs`, one hour
+//!   by default). The hub keeps the code itself beside its private files (`service.rs`), so each
+//!   start of an unclaimed hub prints the same link again until it is used or expires; a new one
+//!   (`claim-link --new`, or one past its hour) replaces it, and then only the newest works.
+//! - Claiming spends the code at once: it makes the built-in account with the password chosen on
+//!   the page ([`Accounts::claim_builtin`]), and a claimed hub refuses every claim. The person's
+//!   own account follows on the same page, signed in as the built-in account
+//!   (`signup::Accounts::make_master`).
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::{AnyConnection, Row};
 
-use super::{
-    Account, Accounts, LinkPurpose, create_in, hash, issue_in, link_token, new_account_id,
-};
+use super::{Account, Accounts, account_in, hash};
 use crate::{
     machines::now_secs,
-    store::{secs, transaction, unsecs},
+    store::{Failed, secs, transaction, unsecs},
 };
 
 /// Crockford's base32: no I, L, O or U, so a code read off a screen is typed back right.
@@ -44,18 +38,6 @@ pub const DEFAULT_NAME: &str = "Owner";
 /// 120 bits, 24 characters.
 const CODE_BYTES: usize = 15;
 const CODE_CHARS: usize = CODE_BYTES * 8 / 5;
-
-/// What a claim made: the owner, and the one-time link for the owner's own sign-in.
-pub struct Claimed {
-    pub owner: Account,
-    pub link: String,
-}
-
-impl std::fmt::Debug for Claimed {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Claimed({}, link <redacted>)", self.owner.id)
-    }
-}
 
 /// A claim code as printed, and when it stops working (Unix seconds).
 pub struct ClaimCode {
@@ -76,7 +58,7 @@ fn encode(random: [u8; CODE_BYTES]) -> String {
 
 /// `random` in Crockford's base32, in groups of four: how every code a person reads back is
 /// written (claim codes).
-pub(super) fn crockford(random: &[u8]) -> String {
+pub(crate) fn crockford(random: &[u8]) -> String {
     let mut plain = String::with_capacity(random.len() * 8 / 5 + 1);
     let (mut buffer, mut bits) = (0u32, 0u32);
     for byte in random {
@@ -103,7 +85,7 @@ pub fn normalize(input: &str) -> Option<String> {
 
 /// A Crockford code of `chars` characters as typed: any case, dashes and spaces optional, `O`
 /// read as `0`, `I` and `L` as `1`.
-pub(super) fn crockford_normalized(input: &str, chars: usize) -> Option<String> {
+pub(crate) fn crockford_normalized(input: &str, chars: usize) -> Option<String> {
     let mut out = String::with_capacity(chars);
     for c in input.chars() {
         let c = match c.to_ascii_uppercase() {
@@ -128,8 +110,19 @@ fn wrong_code() -> BridgeError {
 }
 
 impl Accounts {
-    /// Whether the hub's owner has any durable sign-in, inside the caller's transaction.
-    async fn claimed_in(&self, connection: &mut AnyConnection) -> Result<bool, sqlx::Error> {
+    /// Whether the hub is claimed, inside the caller's transaction: its built-in account exists,
+    /// or its owner has a durable sign-in (a hub claimed before the built-in account returned, or
+    /// one whose owner the server set up).
+    async fn claimed_in(&self, connection: &mut AnyConnection) -> Result<bool, Failed> {
+        let home = super::tenants::home_in(connection).await?;
+        self.store.scope(connection, &home).await?;
+        if sqlx::query("SELECT 1 FROM auth_accounts WHERE builtin")
+            .fetch_optional(&mut *connection)
+            .await?
+            .is_some()
+        {
+            return Ok(true);
+        }
         if self
             .enter(connection, crate::store::Lookup::Owner)
             .await?
@@ -149,7 +142,7 @@ impl Accounts {
         .is_some())
     }
 
-    /// Whether this hub is claimed: its owner has a durable sign-in method.
+    /// Whether this hub is claimed: it has its built-in account, or its owner a durable sign-in.
     pub async fn claimed(&self) -> BridgeResult<bool> {
         transaction!(&self.store, |connection| {
             Ok(self.claimed_in(connection).await?)
@@ -158,6 +151,7 @@ impl Accounts {
 
     /// A new claim code when the hub is unclaimed, replacing any earlier one; `None` when
     /// it is claimed. The caller prints it; the store keeps only its hash.
+    #[cfg(test)]
     pub async fn issue_claim_code(&self) -> BridgeResult<Option<ClaimCode>> {
         self.issue_claim_code_at(crate::machines::random::<CODE_BYTES>(), now_secs())
             .await
@@ -188,40 +182,30 @@ impl Accounts {
         Ok(issued.then_some(ClaimCode { code, expires_at }))
     }
 
-    /// Claim the hub with the code it printed: the owner made if there is none yet, named
-    /// `name` (an owner made without a passkey keeps theirs when it is `None`; a new one is
-    /// "Owner"), and a one-time owner link for the claimant's sign-in. `claimed` once the owner
-    /// has any durable sign-in; `wrong_code` for any code that is not the live one. Whether the
-    /// hub may be claimed at all (its config names no owner) is the caller's to check.
-    pub async fn claim(&self, code: &str, name: Option<&str>) -> BridgeResult<Claimed> {
-        self.claim_at(
-            code,
-            name,
-            crate::machines::random::<16>(),
-            crate::machines::random::<32>(),
-            now_secs(),
-        )
-        .await
+    /// Claim the hub with the code it printed, choosing the built-in account's `password`: the
+    /// built-in account made ([`super::builtin`]) and the code spent, in one transaction. `claimed`
+    /// once the hub is; `wrong_code` for any code that is not the live one; `password_short` or
+    /// `password_weak` for a password the claim page would not take, before anything is written.
+    /// Whether the hub may be claimed at all (its config names no owner) is the caller's to check.
+    pub async fn claim_builtin(&self, code: &str, password: &str) -> BridgeResult<Account> {
+        self.claim_builtin_at(code, password, now_secs()).await
     }
 
-    pub(crate) async fn claim_at(
+    pub(crate) async fn claim_builtin_at(
         &self,
         code: &str,
-        name: Option<&str>,
-        id_random: [u8; 16],
-        link_random: [u8; 32],
+        password: &str,
         now: u64,
-    ) -> BridgeResult<Claimed> {
-        let id = new_account_id(id_random);
-        let name = name.map(|name| self.check_name(&id, name)).transpose()?;
-        // Nothing that cannot be a code opens a write.
+    ) -> BridgeResult<Account> {
+        // Nothing that cannot be a code opens a write, nor a password the page would refuse.
         let kept = normalize(code)
             .map(|code| hash(&code))
             .ok_or_else(wrong_code)?;
-        let token = link_token(link_random);
-        let claimed = transaction!(&self.store, |connection| {
+        self.strong(password, &[super::builtin::USERNAME])?;
+        let password = super::passwords::hash_of(password).await?;
+        let made = transaction!(&self.store, |connection| {
             if self.claimed_in(connection).await? {
-                return Err(BridgeError::new("claimed", "this hub already has an owner").into());
+                return Err(BridgeError::new("claimed", "this hub is claimed already").into());
             }
             let live = sqlx::query("SELECT expires_at FROM auth_claim_codes WHERE hash = $1")
                 .bind(&kept)
@@ -234,51 +218,21 @@ impl Accounts {
             if !live {
                 return Err(wrong_code().into());
             }
-            let owner = match self.owner_in(connection).await? {
-                // Nobody signs in as the owner yet: the claimant may name them.
-                Some(owner) => match name {
-                    Some(name) => {
-                        sqlx::query("UPDATE auth_accounts SET name = $1 WHERE id = $2")
-                            .bind(name)
-                            .bind(&owner.id)
-                            .execute(&mut *connection)
-                            .await?;
-                        Account {
-                            name: name.to_string(),
-                            ..owner
-                        }
-                    }
-                    None => owner,
-                },
-                None => {
-                    let name = name.unwrap_or(DEFAULT_NAME);
-                    let home = super::tenants::home_in(connection).await?;
-                    self.store.scope(connection, &home).await?;
-                    create_in(&self.store, connection, &id, name, true, &home, now).await?;
-                    Account {
-                        id: id.clone(),
-                        name: name.to_string(),
-                        owner: true,
-                        tenant: home,
-                        ..Account::default()
-                    }
-                }
-            };
-            issue_in(
-                connection,
-                LinkPurpose::Owner,
-                &owner.id,
-                &token,
-                now,
-                false,
-            )
-            .await?;
-            Ok(Claimed {
-                owner,
-                link: token.clone(),
-            })
+            sqlx::query("DELETE FROM auth_claim_codes")
+                .execute(&mut *connection)
+                .await?;
+            let id = self
+                .make_builtin_in(connection, &password, now)
+                .await?
+                .ok_or_else(|| BridgeError::new("claimed", "this hub is claimed already"))?;
+            let home = super::tenants::home_in(connection).await?;
+            super::tenants::record_in(connection, &home, &id, "account.claimed", "", now).await?;
+            Ok(account_in(connection, &id).await?.ok_or_else(|| {
+                BridgeError::new("account_store", "the built-in account vanished")
+            })?)
         })?;
-        Ok(claimed)
+        self.authz.reload().await?;
+        Ok(made)
     }
 }
 

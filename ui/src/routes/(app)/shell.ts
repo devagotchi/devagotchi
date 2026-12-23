@@ -166,3 +166,11 @@ export function find(places: Place[], query: string): Place[] {
     return words.every((word) => name.includes(word));
   });
 }
+
+/** Where an account finishes what every account says (ADR 0020's profile gate). */
+export const WELCOME = "/welcome";
+
+/** Whether `session` is sent to finish its account before the page at `path`: it lacks something
+ * every account says, and it is not on the page that asks for it. */
+export const gated = (session: Pick<SessionAnswer, "needs_profile">, path: string) =>
+  session.needs_profile && path.replace(/\/$/, "") !== WELCOME;

@@ -1,10 +1,42 @@
 //! The site's plans and early access as the hub enforces them (`tenancy/access/`), and
 //! the words it says about them (`content/messages.json` `access`).
 
+use serde::Deserialize;
+
 use super::{
     Ctx, Site,
-    model::{Limit, Plan, SignUp},
+    model::{Action, Limit, Plan},
 };
+
+/// Whether anyone may sign up now, or people join an early-access list first.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EarlyAccess {
+    pub mode: SignUp,
+    #[serde(default)]
+    pub note: String,
+    #[serde(default)]
+    pub cta: Option<Action>,
+}
+
+impl Default for EarlyAccess {
+    fn default() -> Self {
+        Self {
+            mode: SignUp::Open,
+            note: String::new(),
+            cta: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SignUp {
+    Open,
+    EarlyAccess,
+    /// Only an invite code makes an account: how a commercial install starts (ADR 0020).
+    Closed,
+}
 
 /// What a plan says about one limit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -239,6 +271,12 @@ impl Site {
                 true,
             ),
             (
+                "operator.status_closed",
+                &operator.status_closed,
+                vec![],
+                true,
+            ),
+            (
                 "operator.how_to_change",
                 &operator.how_to_change,
                 vec![],
@@ -397,4 +435,22 @@ pub fn check_plans(plans: &[Plan]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+impl SignUp {
+    /// As the API and the hub's settings say it.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SignUp::Open => "open",
+            SignUp::EarlyAccess => "early_access",
+            SignUp::Closed => "closed",
+        }
+    }
+
+    /// The mode `text` names, as [`Self::as_str`] says it.
+    pub fn parse(text: &str) -> Option<Self> {
+        [SignUp::Open, SignUp::EarlyAccess, SignUp::Closed]
+            .into_iter()
+            .find(|mode| mode.as_str() == text)
+    }
 }

@@ -5,7 +5,7 @@
 
 import type { ApiError } from "../../../api/call.ts";
 import type { ConnectorsAnswer } from "../../../api/generated/client-catalog.ts";
-import type { ConnectedApps, ProfileAnswer, SessionAnswer } from "../../../api/generated/identity.ts";
+import type { ConnectedApps, ProfileAnswer, PropagationAnswer, SessionAnswer } from "../../../api/generated/identity.ts";
 import type { AsksAnswer } from "../../../api/generated/input.ts";
 import type { MachinesAnswer } from "../../../api/generated/machines.ts";
 import type { PushAnswer } from "../../../api/generated/notify.ts";
@@ -22,6 +22,9 @@ export type Dashboard = {
   profile?: ProfileAnswer;
   /** Their notifications (notify_push_get): how many of their devices the hub tells. */
   push?: PushAnswer;
+  /** The one-time offer to make the same login on the suite's other apps
+   * (identity_propagation_get): shown while `offered`. */
+  propagation?: PropagationAnswer;
 };
 
 export type HomeState =

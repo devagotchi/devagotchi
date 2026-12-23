@@ -19,12 +19,15 @@ program can follow; this file and that one say the same thing.
    is no longer secret.
 3. **Show before you act.** A `derived` value (the DNS records, the installer's command line) is
    shown to the operator, with what it will do, before you use it.
-4. **The claim link is yours to pass on.** It is `exposed` by design: it is the owner's, so you
-   hand it to them in the chat and they click it, creating their own owner account (the operator,
-   2026-12-20). It works once, for 24 hours. A restart or a redeploy prints the same link again
-   until it is used (POA&M 86), so the link you handed over keeps working; on the server,
-   `devagotchi hub claim-link` prints it again and `--new` replaces it. The store keeps only its
-   hash (`.ai/areas/deploy/ai-operated-deployment.md`, "First run").
+4. **Paste the claim link to the person now.** It is `exposed` by design (ADR 0020; the operator,
+   2026-12-22: an accepted risk). The moment the installer prints `claim_url=<link>`, paste that
+   link to the person in the chat, as it is, and tell them it is theirs. It is not a secret to keep
+   from them; do not open it yourself. It works once and expires in one hour. On it they choose
+   the password of the hub's built-in account (username `admin`), then make their own account.
+   If it expires, or they get stuck, run `devagotchi hub claim-link --new` on the server and paste
+   the fresh link; without `--new` the same command prints the live one again. The link is
+   written on the hub's proven sign-in name, else its IP address, never a name that may point
+   elsewhere. The store keeps only the code's hash.
 5. **Connect only to a server the operator named.** Never SSH to a host you found or guessed.
 
 ## The inputs
@@ -39,8 +42,9 @@ program can follow; this file and that one say the same thing.
 | `registry_token` | page | Commercial only: a GitHub token with `read:packages`. The operator runs the login on the server themselves (step `registry`). |
 | `dns_records` | derived | From `domain` and `public_ip`: A records for `domain`, `www.`, `app.`, `auth.`, `mcp.`, `api.` and `ops.` (the operations panel) under it, pointing at `public_ip`, DNS only (not proxied: the server's own Caddy holds the certificates, and AI clients must reach the hub itself for MCP and sign-in). The hub sets them once its DNS provider is connected (steps 5 and 6); with a provider it cannot set yet, it lists them and the operator adds them by hand. |
 | `dns_token` | page | When the domain's DNS is at Cloudflare: an API token from Cloudflare's "Edit zone DNS" template with Zone › Zone › Read added, limited to the domain. The operator types it on the server at `providers connect`'s prompt (step 5), never in the conversation. |
-| `claim_url` | exposed | Printed by the installer. Hand it to the operator. |
-| `owner_account` | page | The operator's own passkey, or email and password, made on the claim page. Never ask for either. |
+| `claim_url` | exposed | Printed by the installer as its last line. Paste it to the person now (rule 4): theirs, one use, one hour. |
+| `builtin_password` | page | The built-in account's password, chosen by the person on the claim page. Never ask for it. Only the server resets it (`devagotchi hub builtin-password`). |
+| `owner_account` | page | The person's own account, made on the claim page right after: username, email, first and last name, password, their age (18 or older). Never ask for any of it. |
 
 ## The steps
 
@@ -58,9 +62,11 @@ program can follow; this file and that one say the same thing.
    - self-hosted: `install.sh --domain <domain> --ip <public_ip>`
    Show the command first (rule 3). It installs Docker if missing, Postgres, Caddy with
    certificates for every host, a timer that follows each new image and rolls back an unhealthy
-   one, and nightly backups. It ends by printing the claim link on a line of its own,
-   `claim_url=<link>`; keep it for step 7. Caddy gets each host's certificate once its name
-   resolves to the server, trying again on its own until then.
+   one, and nightly backups. A commercial install starts with sign-ups closed: only someone with an
+   invite code (Cloud Admin › Sign-ups › Invites) gets an account until the operator opens them.
+   Its last line is the claim link, `claim_url=<link>`, under what you do with it: paste it to the
+   person now (rule 4, step 7). Caddy gets each host's certificate once its name resolves to the
+   server, trying again on its own until then.
 5. **DNS provider** (when the domain's DNS is at Cloudflare). Ask the operator to run, in their
    own terminal: `ssh -t <ssh_user>@<server> 'cd /opt/devagotchi-hub && docker compose exec hub
    devagotchi hub providers connect cloudflare --state-dir /var/lib/devagotchi --config
@@ -78,10 +84,12 @@ program can follow; this file and that one say the same thing.
    and each change is on the hub's audit chain. With a provider the hub cannot set yet, or none,
    the operator sets the records `dns status` lists by hand. Then check each name resolves to
    `public_ip` (`dig +short app.<domain>`).
-7. **Claim.** Give the operator the claim link. On it they create their own owner account (a
-   passkey, or an email and password); there is no built-in or default account. You do nothing on
-   that page. If they lose access later, `devagotchi hub owner` on the server prints a one-time
-   link that gives the owner a new sign-in.
+7. **Claim.** Paste the claim link to the person now (rule 4), saying in plain words: "This link
+   is yours. It works once, for one hour. Open it, choose a password for the hub's built-in
+   account, then make your own account." You do nothing on that page. If an hour passes first,
+   run `devagotchi hub claim-link --new` on the server and paste the new link. If they lose access
+   later: `devagotchi hub owner` on the server prints a one-time link for their own account, and
+   `devagotchi hub builtin-password --password-stdin` sets the built-in account's password.
 8. **Providers.** Tell the operator where to connect the other services the product runs on:
    Cloud Admin → Settings → Providers (email, text messages, sign-in, payments, telemetry, and
    DNS if it was not connected in step 5). Each key is typed there by the operator and checked by

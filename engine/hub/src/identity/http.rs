@@ -75,6 +75,15 @@ pub const ENDPOINTS: &[Endpoint] = &[
     super::security::http::IDENTITY_SESSION_END,
     super::security::http::IDENTITY_SESSIONS_END_OTHERS,
     super::security::http::IDENTITY_PASSWORD_CHANGE,
+    super::onboarding::http::IDENTITY_CLAIM_GET,
+    super::onboarding::http::IDENTITY_CLAIM,
+    super::onboarding::http::IDENTITY_MASTER_MAKE,
+    super::onboarding::signup::http::IDENTITY_SIGN_UP_GET,
+    super::onboarding::signup::http::IDENTITY_INVITE_CHECK,
+    super::onboarding::signup::http::IDENTITY_SIGN_UP,
+    super::onboarding::http::IDENTITY_BUILTIN_GET,
+    super::onboarding::propagation::http::IDENTITY_PROPAGATION_GET,
+    super::onboarding::propagation::http::IDENTITY_PROPAGATION_SET,
 ];
 
 /// `identity_session_get`: who the browser is signed in as (or that it is not), and whether
@@ -93,33 +102,56 @@ pub const IDENTITY_SESSION_GET: Endpoint = Endpoint {
 pub async fn identity_session_get(State(state): State<AppState>, headers: HeaderMap) -> Response {
     use crate::web::routes::{Who, who};
     let session = match who(&state, &headers).await {
-        Who::Person(subject) => super::model::SessionAnswer {
-            signed_in: true,
-            // A name the person gave, never the stand-in a new account carries until they do
-            // ("Your account", or a claim's "Owner"): the app then greets them without one.
-            name: subject.name.clone().filter(|name| {
-                name != super::accounts::identities::UNNAMED
-                    && name != super::accounts::claim::DEFAULT_NAME
-            }),
-            staff: crate::authz::http::on_staff(&state, &subject.id),
-            // Who runs the staff (`staff:manage`), as the shell names them.
-            operator: crate::authz::http::on_staff(&state, &subject.id)
-                && crate::authz::http::can(
-                    &state,
-                    &subject.id,
-                    crate::authz::model::Permission::StaffManage,
-                ),
-            settings: crate::settings::web::owner::is_owner(&state, &subject),
-            permissions: if crate::authz::http::on_staff(&state, &subject.id) {
-                crate::authz::http::holds(&state, &subject.id)
-                    .into_iter()
-                    .map(|permission| permission.as_str().to_string())
-                    .collect()
-            } else {
-                Vec::new()
-            },
-        },
+        Who::Person(subject) => {
+            // What every account says that this one still lacks: the shell sends it to finish
+            // its account first (the profile gate, ADR 0020). The built-in account lacks nothing.
+            let (builtin, needs_profile) = match &state.passkeys {
+                Some(hub) => {
+                    let accounts = hub.accounts();
+                    let builtin = match accounts.is_builtin(&subject.id).await {
+                        Ok(builtin) => builtin,
+                        Err(_) => return crate::web::routes::unavailable(),
+                    };
+                    let missing = match accounts.missing(&subject.id).await {
+                        Ok(missing) => missing.is_some_and(|missing| missing.any()),
+                        Err(_) => return crate::web::routes::unavailable(),
+                    };
+                    (builtin, missing)
+                }
+                None => (false, false),
+            };
+            super::model::SessionAnswer {
+                builtin,
+                needs_profile,
+                signed_in: true,
+                // A name the person gave, never the stand-in a new account carries until they do
+                // ("Your account", or a claim's "Owner"): the app then greets them without one.
+                name: subject.name.clone().filter(|name| {
+                    name != super::accounts::identities::UNNAMED
+                        && name != super::accounts::claim::DEFAULT_NAME
+                }),
+                staff: crate::authz::http::on_staff(&state, &subject.id),
+                // Who runs the staff (`staff:manage`), as the shell names them.
+                operator: crate::authz::http::on_staff(&state, &subject.id)
+                    && crate::authz::http::can(
+                        &state,
+                        &subject.id,
+                        crate::authz::model::Permission::StaffManage,
+                    ),
+                settings: crate::settings::web::owner::is_owner(&state, &subject),
+                permissions: if crate::authz::http::on_staff(&state, &subject.id) {
+                    crate::authz::http::holds(&state, &subject.id)
+                        .into_iter()
+                        .map(|permission| permission.as_str().to_string())
+                        .collect()
+                } else {
+                    Vec::new()
+                },
+            }
+        }
         Who::SignedOut | Who::NotSetUp => super::model::SessionAnswer {
+            builtin: false,
+            needs_profile: false,
             signed_in: false,
             name: None,
             staff: false,
@@ -446,6 +478,7 @@ pub(crate) fn routes() -> Router<AppState> {
         .merge(super::apps::http::routes())
         .merge(super::profile::http::routes())
         .merge(super::security::http::routes())
+        .merge(super::onboarding::http::routes())
         .route(IDENTITY_CONSENT_GET.path, get(identity_consent_get))
         .route(IDENTITY_SESSION_GET.path, get(identity_session_get))
         .route(

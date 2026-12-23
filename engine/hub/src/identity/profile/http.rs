@@ -83,6 +83,7 @@ pub const IDENTITY_PROFILE_SET: Endpoint = Endpoint {
         "username_taken",
         "invalid_name",
         "invalid_email",
+        "too_young",
     ],
     ai: AI,
 };
@@ -136,8 +137,8 @@ fn answer(body: impl serde::Serialize) -> Response {
     ([(header::CACHE_CONTROL, "no-store")], Json(body)).into_response()
 }
 
-/// `profile` as the page reads it, with what Google can fill on this hub.
-fn shown(hub: &HubSignIn, profile: Profile) -> ProfileAnswer {
+/// `profile` as the page reads it, with what Google can fill on this hub and the age it asks for.
+fn shown(hub: &HubSignIn, profile: Profile, age_required: u8) -> ProfileAnswer {
     let offered = hub.providers.get("google").is_some();
     ProfileAnswer {
         username: profile.username,
@@ -151,6 +152,19 @@ fn shown(hub: &HubSignIn, profile: Profile) -> ProfileAnswer {
             href: (offered && !profile.google)
                 .then(|| "/auth/provider/google?return_to=%2Fwelcome&link=1".to_string()),
         },
+        first_name: profile.first_name,
+        last_name: profile.last_name,
+        age_attested: profile.age_attested.is_some(),
+        age_required,
+        passkeys: profile.passkeys,
+    }
+}
+
+/// The age `subject`'s account asks for.
+async fn age_of(hub: &HubSignIn, subject: &Subject) -> Result<u8, BridgeError> {
+    match hub.accounts().get(&subject.id).await? {
+        Some(account) => hub.accounts().age_for_account(&account).await,
+        None => Ok(crate::identity::accounts::signup::model::ADULT_AGE),
     }
 }
 
@@ -165,8 +179,12 @@ pub async fn identity_profile_get(State(state): State<AppState>, headers: Header
         Ok(found) => found,
         Err(refusal) => return refusal,
     };
+    let age = match age_of(&hub, &subject).await {
+        Ok(age) => age,
+        Err(error) => return store_failed(&error),
+    };
     match hub.accounts().profile(&subject.id).await {
-        Ok(Some(profile)) => answer(shown(&hub, profile)),
+        Ok(Some(profile)) => answer(shown(&hub, profile, age)),
         Ok(None) => refuse(
             StatusCode::NOT_FOUND,
             "not_found",
@@ -258,17 +276,50 @@ pub async fn identity_profile_set(
             );
         }
     };
-    match hub
-        .accounts()
-        .set_profile(
-            &subject.id,
-            &input.username,
-            &input.name,
-            input.email.as_deref(),
+    let accounts = hub.accounts();
+    let account = match accounts.get(&subject.id).await {
+        Ok(Some(account)) => account,
+        Ok(None) => {
+            return refuse(
+                StatusCode::NOT_FOUND,
+                "not_found",
+                "Your account is not here any more.",
+                "/",
+            );
+        }
+        Err(error) => return store_failed(&error),
+    };
+    // The names and the age first: someone under the age this account asks for is refused before
+    // anything is kept.
+    let done = accounts
+        .complete(
+            &account,
+            &input.first_name,
+            &input.last_name,
+            input.age.band(),
         )
-        .await
-    {
-        Ok(profile) => answer(shown(&hub, profile)),
+        .await;
+    let name = format!("{} {}", input.first_name.trim(), input.last_name.trim());
+    let done = match done {
+        Ok(()) => {
+            accounts
+                .set_profile(&subject.id, &input.username, &name, input.email.as_deref())
+                .await
+        }
+        Err(error) => Err(error),
+    };
+    let done = match done {
+        // Every account has an email: the password's login, or the one given here.
+        Ok(profile) if profile.email.is_none() && profile.sign_in_email.is_none() => {
+            Err(BridgeError::new("invalid_email", "an email is required"))
+        }
+        other => other,
+    };
+    match done {
+        Ok(profile) => match age_of(&hub, &subject).await {
+            Ok(age) => answer(shown(&hub, profile, age)),
+            Err(error) => store_failed(&error),
+        },
         Err(error)
             if matches!(
                 error.code.as_str(),
@@ -277,6 +328,7 @@ pub async fn identity_profile_set(
                     | "invalid_name"
                     | "invalid_email"
                     | "invalid_account"
+                    | "too_young"
             ) =>
         {
             let code = if error.code == "invalid_account" {

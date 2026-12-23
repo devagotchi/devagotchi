@@ -68,6 +68,7 @@
   "plans": [
     {
       "id": "free",
+      "free": true,
       "name": "Free",
       "price": "Free",
       "limits": {

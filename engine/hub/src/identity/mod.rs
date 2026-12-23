@@ -16,9 +16,10 @@
 //! # Serves
 //!
 //! - Every request's subject: bearer tokens, API keys and sessions checked (`auth`).
-//! - Sign-in and the account: `/auth/login`, `/account`, `/signed-out`, `/owner`, `/claim`,
-//!   `/passkey/*`, `/device` (the device grant), the providers' callbacks
-//!   (`crate::identity::web::sign_in`, `crate::identity::web::passkeys`, `crate::identity::web::claim`, `crate::identity::web::device`).
+//! - Sign-in and the account: `/auth/login`, `/account`, `/signed-out`, `/owner`, `/passkey/*`,
+//!   `/device` (the device grant), the providers' callbacks (`crate::identity::web::sign_in`,
+//!   `crate::identity::web::passkeys`, `crate::identity::web::device`); the claim and sign-up's
+//!   typed API, whose pages are the UI's (`/claim`, `/signup`; `crate::identity::onboarding`).
 //! - The OAuth 2.1 server for AI apps: `/oauth/*`, `/.well-known/oauth-*` (`accounts::oauth`).
 //! - What a connected AI app may do: the five checkable scopes, the one row each hub tool has
 //!   in them, and their words (`model`); asking, narrowing and checking them (`service`),
@@ -55,6 +56,7 @@ pub(crate) mod http;
 pub mod model;
 pub mod names;
 pub mod nomen;
+pub mod onboarding;
 pub mod preferences;
 pub mod profile;
 pub mod sealed;

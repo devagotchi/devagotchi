@@ -16,6 +16,7 @@
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
   import Sparkline from "#coldlight/primitives/Sparkline/Sparkline.svelte";
   import Checklist from "./Checklist.svelte";
+  import Offers from "./Offers.svelte";
   import AsksList from "../asks/AsksList.svelte";
   import type { ApiError } from "../../../api/call.ts";
   import ConnectGuide from "./ConnectGuide.svelte";
@@ -43,9 +44,26 @@
     approving?: boolean;
     /** Why the last approval was refused. */
     approveError?: ApiError;
+    /** The answer to the offer to make the same login elsewhere is being kept. */
+    answering?: boolean;
+    /** The person answered that offer. */
+    onpropagate?: (answer: "yes" | "no") => void;
   }
 
-  let { view, nav, catalog, now, onguide, onretry, onpage, onapprove, approving = false, approveError }: Props = $props();
+  let {
+    view,
+    nav,
+    catalog,
+    now,
+    onguide,
+    onretry,
+    onpage,
+    onapprove,
+    approving = false,
+    approveError,
+    answering = false,
+    onpropagate,
+  }: Props = $props();
 
   const shown = $derived(view.kind === "shown" ? view.dashboard : undefined);
   const steps = $derived(shown ? stepsOf(shown, content.machineTools) : undefined);
@@ -110,6 +128,8 @@
         {/snippet}
       </Notice>
     {/if}
+
+    <Offers profile={shown.profile} propagation={shown.propagation} {answering} {onpropagate} />
 
     {#if shown.asks && shown.asks.asks.length > 0}
       <Card title={content.waiting.title} emphasis="raised">

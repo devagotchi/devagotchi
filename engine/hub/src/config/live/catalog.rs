@@ -139,11 +139,11 @@ pub const SETTINGS: &[Setting] = &[
         key: "tenancy.sign_up",
         group: Group::SignUp,
         label: "Who gets in",
-        help: "open: a new customer is in at once. early_access: they wait until an operator lets them in (Operator, Customers). Empty: what the site says.",
+        help: "open: a new customer is in at once. early_access: they wait until an operator lets them in (Operator, Customers). closed: only an invite code makes an account (Sign-ups, Invites). Empty: what the site says.",
         kind: Kind::Text {
             max: 16,
             check: check_sign_up,
-            placeholder: "open or early_access",
+            placeholder: "open, early_access or closed",
             empty: "Empty: the site's own setting.",
         },
         env: None,
@@ -333,11 +333,12 @@ pub const PAGE_ONLY: &[&str] = &[
     "tenancy.sign_up",
 ];
 
-/// `tenancy.sign_up`: empty (the site's), `open` or `early_access`.
+/// `tenancy.sign_up`: empty (the site's), `open`, `early_access` or `closed`.
 pub fn check_sign_up(value: &str) -> Result<(), String> {
     match value {
-        "" | "open" | "early_access" => Ok(()),
-        _ => Err("open, early_access, or empty for the site's own setting".into()),
+        "" => Ok(()),
+        value if crate::site::SignUp::parse(value).is_some() => Ok(()),
+        _ => Err("open, early_access, closed, or empty for the site's own setting".into()),
     }
 }
 

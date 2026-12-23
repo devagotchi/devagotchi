@@ -17,6 +17,7 @@ pub enum Permission {
     ServiceManage,
     CustomersRead,
     CustomersManage,
+    InvitesManage,
     PlansManage,
     BillingRead,
     BillingManage,
@@ -95,12 +96,13 @@ impl Area {
 
 impl Permission {
     /// Every permission, in the order a roles screen lists them.
-    pub const ALL: [Permission; 19] = [
+    pub const ALL: [Permission; 20] = [
         Permission::ServiceRead,
         Permission::ServiceManage,
         Permission::SettingsManage,
         Permission::CustomersRead,
         Permission::CustomersManage,
+        Permission::InvitesManage,
         Permission::PlansManage,
         Permission::BillingRead,
         Permission::BillingManage,
@@ -126,6 +128,7 @@ impl Permission {
             Permission::SettingsManage => "settings:manage",
             Permission::CustomersRead => "customers:read",
             Permission::CustomersManage => "customers:manage",
+            Permission::InvitesManage => "invites:manage",
             Permission::PlansManage => "plans:manage",
             Permission::BillingRead => "billing:read",
             Permission::BillingManage => "billing:manage",
@@ -158,6 +161,9 @@ impl Permission {
             Permission::CustomersRead => "See the customers and their accounts.",
             Permission::CustomersManage => {
                 "Let a customer in, move one to a plan, comp one for a while."
+            }
+            Permission::InvitesManage => {
+                "Make and revoke invite codes, and see who signed up with each."
             }
             Permission::PlansManage => "Change the plans and prices customers choose from.",
             Permission::BillingRead => "See plans, payments, subscriptions and invoices.",
@@ -193,7 +199,9 @@ impl Permission {
             Permission::ServiceRead | Permission::ServiceManage | Permission::SettingsManage => {
                 Area::Service
             }
-            Permission::CustomersRead | Permission::CustomersManage => Area::Customers,
+            Permission::CustomersRead | Permission::CustomersManage | Permission::InvitesManage => {
+                Area::Customers
+            }
             Permission::PlansManage | Permission::BillingRead | Permission::BillingManage => {
                 Area::Billing
             }

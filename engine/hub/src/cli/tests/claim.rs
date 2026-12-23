@@ -111,35 +111,58 @@ fn the_claim_link_command_hands_out_the_claim_while_nobody_has() {
 
     let hub = config(serde_json::json!({ "mode": "hub" }), None);
     // The live link, the same each time it is asked for (and at each start); --new replaces it.
-    let (first, _) = identity::cli::claim_link(&state, &hub, false)
+    // This hub's names list has no proven name and no address: its loopback address is used, and
+    // said to be the configured one.
+    let first = identity::cli::claim_link(&state, &hub, false)
         .unwrap()
         .unwrap();
-    let (again, _) = identity::cli::claim_link(&state, &hub, false)
+    let again = identity::cli::claim_link(&state, &hub, false)
         .unwrap()
         .unwrap();
-    assert_eq!(again, first, "the live link, not a new one");
-    let (second, expires_at) = identity::cli::claim_link(&state, &hub, true)
+    assert_eq!(again.link, first.link, "the live link, not a new one");
+    let second = identity::cli::claim_link(&state, &hub, true)
         .unwrap()
         .unwrap();
-    assert_ne!(second, first, "--new replaces it");
+    assert_ne!(second.link, first.link, "--new replaces it");
     assert!(
-        second.starts_with("http://127.0.0.1:8787/claim#"),
-        "{second}"
+        second.link.starts_with("http://127.0.0.1:8787/claim#"),
+        "{}",
+        second.link
     );
-    assert!(expires_at > crate::machines::now_secs());
+    assert!(second.proven, "loopback is this machine");
+    assert!(second.expires_at > crate::machines::now_secs());
+    assert!(
+        second.expires_at <= crate::machines::now_secs() + 3600,
+        "one hour"
+    );
+    let words = identity::cli::claim_words(&second, "then");
+    assert!(
+        words.contains("paste this link to the person")
+            && words.contains("one hour")
+            && words.contains("not a secret")
+            && words.contains("claim-link --new"),
+        "{words}"
+    );
     let code = |link: &str| link.split_once('#').unwrap().1.to_string();
     let (refused, claimed, chain) = runtime.block_on(async {
         let store = store::open(&url).await.unwrap();
         let accounts = identity::accounts::Accounts::open(store.clone())
             .await
             .unwrap();
-        let refused = accounts.claim(&code(&first), None).await.unwrap_err();
-        let claimed = accounts.claim(&code(&second), Some("Jesse")).await.unwrap();
+        let password = "correct horse battery staple";
+        let refused = accounts
+            .claim_builtin(&code(&first.link), password)
+            .await
+            .unwrap_err();
+        let claimed = accounts
+            .claim_builtin(&code(&second.link), password)
+            .await
+            .unwrap();
         let chain = Audit::new(store).verify().await.unwrap();
         (refused, claimed, chain)
     });
     assert_eq!(refused.code, "wrong_code", "the newer link replaced it");
-    assert_eq!(claimed.owner.name, "Jesse");
+    assert_eq!(claimed.name, identity::accounts::builtin::NAME);
     // Two codes made, the first and --new's; asking again for the live one made none.
     assert!(chain.ok && chain.entries == 2, "{chain:?}");
 }

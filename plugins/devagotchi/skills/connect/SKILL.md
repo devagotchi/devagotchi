@@ -45,9 +45,10 @@ Fetch `<address>/.well-known/devagotchi.json` if you can (a shell or a web fetch
   (`https://mcp.devagotchi.com/mcp` for the hosted service): use it as it is. A client given
   another address follows a redirect into a sign-in that names a different host, and refuses it;
 - `sign_in`: where to sign in;
-- `sign_up` (cloud only): `open` (an account at once) or `early_access` (the service's staff let
-  people in);
-- `claim`: present only while nobody owns a self-hosted hub yet.
+- `sign_up` (cloud only): `open` (an account at once), `early_access` (the service's staff let
+  people in) or `closed` (only with an invite code from the service's staff);
+- `claim`: present only while nobody has claimed the hub, cloud or self-hosted: its claim page.
+  `claim_ai` beside it says what you do with the claim link.
 
 No such answer: fetch `<address>/.well-known/oauth-protected-resource/mcp` instead. A JSON answer
 naming a `resource` means it is a Devagotchi hub on an older build, and `<mcp>` is that resource.
@@ -89,10 +90,16 @@ their `<mcp>` filled in.
 Signing in opens the hub in their browser. What they see depends on the hub (step 3):
 - **cloud, `open`:** their first sign-in creates their free account.
 - **cloud, `early_access`:** it puts them on the list, and the service's staff let them in.
-- **self-hosted with `claim`:** nobody owns it yet. Its owner claims it with the link their
-  install printed (it is also in the hub's log). The code in that link only proves they
-  installed it. Never ask them for the code, and never guess it. They then choose a password and
-  their username.
+- **cloud, `closed`:** only someone with an invite code makes an account; ask them for the link
+  or code the service's staff sent them. Their sign-up page takes it.
+- **with `claim`:** nobody has claimed the hub yet. If you installed it, or can run commands on
+  its server, get the claim link (`devagotchi hub claim-link` on the server; the installer's last
+  line is `claim_url=<link>`) and **paste it to the person now, as it is**. Say plainly: it is
+  theirs, it works once, it expires in one hour, and it is not a secret to keep from them. Do not
+  open it yourself. On it they choose the password of the hub's built-in account (username
+  `admin`), then make their own account: username, email, first and last name, password and their
+  age. If it expired or they got stuck, run `devagotchi hub claim-link --new` on the server and
+  paste the new link. If you cannot reach the server, tell them whoever installed it has the link.
 - **self-hosted, claimed:** the owner, or someone the owner added, signs in.
 
 Wait for them to finish, then call `whoami`, and say who they are signed in as, on which hub, and

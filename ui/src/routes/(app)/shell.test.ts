@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SessionAnswer } from "../../api/generated/identity.ts";
-import { barOf, BAR, currentOf, find, nav, navOf, neighbourOf, placesOf, shownTo, type NavDomain } from "./shell.ts";
+import { barOf, BAR, currentOf, find, gated, nav, navOf, neighbourOf, placesOf, shownTo, type NavDomain } from "./shell.ts";
 
 const domain = (folder: string, label: string, tabs: string[] = []): NavDomain => ({
   folder,
@@ -20,8 +20,8 @@ const shown = [
   domain("ops", "Ops", ["tokens", "calls"]),
 ];
 
-const customer: SessionAnswer = { signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
-const signedOut: SessionAnswer = { signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] };
+const customer: SessionAnswer = { builtin: false, needs_profile: false, signed_in: true, name: "Sam", staff: false, operator: false, settings: false, permissions: [] };
+const signedOut: SessionAnswer = { builtin: false, needs_profile: false, signed_in: false, name: null, staff: false, operator: false, settings: false, permissions: [] };
 
 describe("the phone's tab bar", () => {
   it("holds the first four domains, and the rest go under More", () => {
@@ -105,5 +105,14 @@ describe("a page's tabs (navOf)", () => {
     const staffOnly = { ...domain("tenancy", "Customers", ["customers", "staff"]), audience: "staff" as const };
     expect(navOf(shownTo([...shown, staffOnly], customer), "/tenancy/staff")).toBeUndefined();
     expect(navOf(shownTo([...shown, staffOnly], { ...customer, staff: true }), "/tenancy/staff")?.tabs).toHaveLength(2);
+  });
+});
+
+describe("the profile gate", () => {
+  it("sends an account that lacks what every account says to finish it, from every page but that one", () => {
+    expect(gated({ needs_profile: true }, "/home")).toBe(true);
+    expect(gated({ needs_profile: true }, "/welcome")).toBe(false);
+    expect(gated({ needs_profile: true }, "/welcome/")).toBe(false);
+    expect(gated({ needs_profile: false }, "/home")).toBe(false);
   });
 });

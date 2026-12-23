@@ -65,10 +65,7 @@ pub async fn tenancy_service_get(State(state): State<AppState>, headers: HeaderM
             .get("configured")
             .and_then(serde_json::Value::as_bool)
             .unwrap_or(false),
-        sign_up: match config.sign_up() {
-            crate::site::SignUp::Open => "open".into(),
-            crate::site::SignUp::EarlyAccess => "early_access".into(),
-        },
+        sign_up: config.sign_up().as_str().into(),
         sign_up_chosen: !config.live().sign_up.is_empty(),
         plans: cell.get().info.plans.len() as u32,
         plans_saved: cell.plans_saved(),

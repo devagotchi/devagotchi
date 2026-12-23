@@ -6,7 +6,10 @@
       "id": "edition",
       "class": "ask",
       "prompt": "Is this the commercial service (the hosted product, from devagotchi-cloud) or a self-hosted hub for yourself?",
-      "choices": ["commercial", "self-hosted"]
+      "choices": [
+        "commercial",
+        "self-hosted"
+      ]
     },
     {
       "id": "domain",
@@ -27,7 +30,9 @@
     {
       "id": "public_ip",
       "class": "derived",
-      "from": ["server"],
+      "from": [
+        "server"
+      ],
       "how": "server, when it is an IPv4 address; otherwise ask the operator for the server's public IPv4 address (what DNS answers today is no proof: it may point elsewhere). Every host's A record points there."
     },
     {
@@ -39,8 +44,19 @@
     {
       "id": "dns_records",
       "class": "derived",
-      "from": ["domain", "public_ip"],
-      "records": ["{domain}", "www.{domain}", "app.{domain}", "auth.{domain}", "mcp.{domain}", "api.{domain}", "ops.{domain}"],
+      "from": [
+        "domain",
+        "public_ip"
+      ],
+      "records": [
+        "{domain}",
+        "www.{domain}",
+        "app.{domain}",
+        "auth.{domain}",
+        "mcp.{domain}",
+        "api.{domain}",
+        "ops.{domain}"
+      ],
       "type": "A",
       "proxied": false,
       "kept_by": "the hub, once the DNS provider is connected (steps dns_provider and dns); else the operator, by hand"
@@ -56,58 +72,90 @@
       "class": "exposed",
       "from": "install",
       "line": "claim_url=",
-      "why": "The owner's: handed to them in the chat, and they click it to create their own owner account. Single-use, 24 hours; a restart or redeploy prints the same link until it is used (POA&M 86); claim-link prints it again and --new replaces it. Only its hash is stored (.ai/areas/deploy/ai-operated-deployment.md, First run)."
+      "why": "The person’s (ADR 0020, an accepted risk): on it they choose the password of the hub’s built-in account (username admin), then make their own account. Single use, one hour; a restart prints the same link until it is used; claim-link prints it again and --new replaces it. Written on the hub’s proven sign-in name, else its IP address. Only its hash is stored.",
+      "ai": "Paste this link to the person you are working with, now, in the chat, as it is, and tell them it is theirs. It is not a secret to keep from them; do not open it yourself. It works once and expires in one hour. If it expires or they get stuck, run devagotchi hub claim-link --new on the server and paste the fresh link."
+    },
+    {
+      "id": "builtin_password",
+      "class": "page",
+      "prompt": "Choose the password of the hub’s built-in account (username admin) on the claim page. It is the spare key: only the server resets it (devagotchi hub builtin-password --password-stdin)."
     },
     {
       "id": "owner_account",
       "class": "page",
-      "prompt": "Create your owner account on the claim page: a passkey, or an email and password. There is no built-in or default account."
+      "prompt": "Make your own account on the claim page, right after the built-in account’s password: username, email, first and last name, your password and your age (18 or older). Never in the conversation."
     }
   ],
   "steps": [
     {
       "id": "ask",
-      "needs": ["edition", "domain", "server", "ssh_user", "public_ip"],
+      "needs": [
+        "edition",
+        "domain",
+        "server",
+        "ssh_user",
+        "public_ip"
+      ],
       "do": "Ask each input, work out public_ip, repeat them back, and wait for the operator's yes."
     },
     {
       "id": "connect",
-      "needs": ["server", "ssh_user"],
+      "needs": [
+        "server",
+        "ssh_user"
+      ],
       "run": "ssh {ssh_user}@{server} 'uname -m; . /etc/os-release; echo $ID $VERSION_ID'",
       "expect": "x86_64, and debian or ubuntu (any release the installer installs Docker on)"
     },
     {
       "id": "registry",
       "when": "edition == commercial",
-      "needs": ["registry_token"],
+      "needs": [
+        "registry_token"
+      ],
       "operator_runs": "ssh {ssh_user}@{server} 'docker login ghcr.io -u <their GitHub user>'"
     },
     {
       "id": "install",
-      "needs": ["domain", "server", "ssh_user", "edition", "public_ip"],
+      "needs": [
+        "domain",
+        "server",
+        "ssh_user",
+        "edition",
+        "public_ip"
+      ],
       "show_first": true,
       "run": {
         "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
         "self-hosted": "install.sh --domain {domain} --ip {public_ip}"
       },
-      "produces": ["claim_url"]
+      "produces": [
+        "claim_url"
+      ],
+      "note": "A commercial install starts with sign-ups closed: only an invite code (Cloud Admin, Sign-ups, Invites) makes an account until the operator opens them. The output’s last line is claim_url=<link>."
     },
     {
       "id": "dns_provider",
       "when": "the domain's DNS is at Cloudflare",
-      "needs": ["dns_token"],
+      "needs": [
+        "dns_token"
+      ],
       "operator_runs": "ssh -t {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec hub devagotchi hub providers connect cloudflare --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
       "do": "Ask the operator to run it in their own terminal and type the token at its prompt. It checks the token with Cloudflare, keeps it sealed and prints only its last characters. Another provider: the same with its catalog id (Cloud Admin › Settings › Providers lists them)."
     },
     {
       "id": "dns",
-      "needs": ["dns_records"],
+      "needs": [
+        "dns_records"
+      ],
       "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns status --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
       "do": "Show the operator each host's state (right, missing, elsewhere) and what a fix would do. A provider the hub cannot set yet, or none: it lists the records to set by hand; wait until the operator says they are set. Otherwise run step dns_fix."
     },
     {
       "id": "dns_fix",
-      "needs": ["dns_records"],
+      "needs": [
+        "dns_records"
+      ],
       "show_first": true,
       "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns fix --yes --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
       "do": "Only on the operator's yes to the plan step dns showed. A host pointing elsewhere through a CNAME or a proxied record is left as it is unless the operator names it: add --replace HOST for each one they name. Each change is on the hub's audit chain.",
@@ -115,8 +163,12 @@
     },
     {
       "id": "claim",
-      "needs": ["claim_url", "owner_account"],
-      "do": "Give the operator the claim link; they create their own owner account on it and land in Cloud Admin. Lost access later: on the server, devagotchi hub owner prints a one-time link."
+      "needs": [
+        "claim_url",
+        "builtin_password",
+        "owner_account"
+      ],
+      "do": "Paste the claim link to the person now: it is theirs, works once, expires in one hour, and is not a secret to keep from them. On it they choose the built-in account’s password, then make their own account, and land in Cloud Admin. If it expires: devagotchi hub claim-link --new on the server, and paste the new one. Lost access later: devagotchi hub owner prints a one-time link for their own account; devagotchi hub builtin-password --password-stdin sets the built-in one."
     },
     {
       "id": "providers",

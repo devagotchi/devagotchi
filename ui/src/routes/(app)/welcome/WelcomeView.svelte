@@ -1,4 +1,4 @@
-<!-- WelcomeView: finishing an account after the claim or a sign-up: a username checked as it is typed (identity_username_check), a name and an email, or Fill from Google, which links Google and fills them; then the dashboard. The engine keeps them in Postgres (identity_profile_set). -->
+<!-- WelcomeView: the profile gate (ADR 0020): an account that lacks what every account says finishes it here before anything else: a username checked as it is typed (identity_username_check), a first and a last name, an email when the password signs in with none (or Fill from Google, which links Google and fills them), and an age attestation held to the age its account needs; then the dashboard. The engine keeps them in Postgres (identity_profile_set). -->
 <script lang="ts">
   import type { ApiError } from "../../../api/call.ts";
   import type { UsernameAnswer } from "../../../api/generated/identity.ts";
@@ -8,8 +8,10 @@
   import Field from "#coldlight/primitives/Field/Field.svelte";
   import Notice from "#coldlight/primitives/Notice/Notice.svelte";
   import Reveal from "#coldlight/primitives/Reveal/Reveal.svelte";
+  import Select from "#coldlight/primitives/Select/Select.svelte";
+  import type { AgeAnswer } from "../../../api/generated/identity.ts";
   import { content as t } from "./content.ts";
-  import { kept, suggestion, takeable, type ProfileChoice, type WelcomeState } from "./state.ts";
+  import { complete, kept, suggestion, takeable, type ProfileChoice, type WelcomeState } from "./state.ts";
 
   interface Props {
     view: WelcomeState;
@@ -25,16 +27,28 @@
   let { view, check, saving = false, saveError, onusername, onsave }: Props = $props();
 
   let username = $state("");
-  let name = $state("");
+  let first = $state("");
+  let last = $state("");
   let email = $state("");
+  let age = $state<AgeAnswer | "">("");
   let started = $state(false);
+  const ages: Array<{ value: AgeAnswer | ""; label: string }> = [
+    { value: "", label: t.ages.choose },
+    { value: "eighteen_or_older", label: t.ages.eighteen_or_older },
+    { value: "sixteen_or_seventeen", label: t.ages.sixteen_or_seventeen },
+    { value: "under_sixteen", label: t.ages.under_sixteen },
+  ];
 
   // The form starts from what the engine has, once.
   $effect(() => {
     if (view.kind !== "shown" || started) return;
     const profile = view.profile;
     username = suggestion(profile);
-    name = ["owner", "your account"].includes(profile.name.trim().toLowerCase()) ? "" : profile.name;
+    // A first and last name kept, else the display name split once at its first space.
+    const placeholder = ["owner", "your account"].includes(profile.name.trim().toLowerCase());
+    const [given = "", ...family] = placeholder ? [] : profile.name.trim().split(/\s+/);
+    first = profile.first_name ?? given;
+    last = profile.last_name ?? family.join(" ");
     email = profile.email ?? "";
     started = true;
   });
@@ -45,11 +59,13 @@
 
   const current = $derived(check && check.name === kept(username) ? check : undefined);
   const refused = $derived(current !== undefined && !takeable(current, username));
-  const ready = $derived(takeable(check, username) && name.trim().length > 0);
+  const choice = $derived<ProfileChoice>({ username: kept(username), first_name: first.trim(), last_name: last.trim(), email: email.trim(), age });
+  const ready = $derived(view.kind === "shown" && takeable(check, username) && complete(view.profile, choice));
+  const refusedAge = $derived(saveError?.code === "too_young" ? saveError.message : undefined);
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (ready) onsave?.({ username: kept(username), name: name.trim(), email: email.trim() });
+    if (ready) onsave?.(choice);
   }
 </script>
 
@@ -90,19 +106,28 @@
             hint={refused ? t.usernameHint : (current?.message ?? (username ? t.checking : t.usernameHint))}
             error={refused ? current?.message : undefined}
           />
-          <Field label={t.name} bind:value={name} autocomplete="name" required />
+          <div class="pair">
+            <Field label={t.first} bind:value={first} autocomplete="given-name" required />
+            <Field label={t.last} bind:value={last} autocomplete="family-name" required />
+          </div>
           {#if view.profile.sign_in_email}
             <Field label={t.email} value={view.profile.sign_in_email} readonly hint={t.signsIn} />
           {:else}
-            <Field label={t.email} type="email" bind:value={email} autocomplete="email" hint={t.emailHint} />
+            <Field label={t.email} type="email" bind:value={email} autocomplete="email" hint={t.emailHint} required />
           {/if}
-          {#if saveError}
+          <Select
+            label={t.age}
+            options={ages}
+            bind:value={age}
+            hint={t.ageHint(view.profile.age_required)}
+            required
+            error={refusedAge}
+          />
+          {#if saveError && !refusedAge}
             <Notice tone="danger" title={t.refusals[saveError.code] ?? t.refusedTitle} live>{saveError.message}</Notice>
           {/if}
           <div class="actions">
             <Button tone="accent" type="submit" busy={saving} disabled={!ready}>{t.save}</Button>
-            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the hub's root, which sends each person to their own place -->
-            <a class="later" href={t.paths.next} data-sveltekit-reload>{t.skip}</a>
           </div>
         </form>
       </Card>
@@ -189,8 +214,9 @@
     gap: var(--cl-space-s);
   }
 
-  .later {
-    color: var(--cl-color-fg-muted);
-    font: var(--cl-type-label);
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16ch), 1fr));
+    gap: var(--cl-space-s);
   }
 </style>

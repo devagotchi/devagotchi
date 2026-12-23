@@ -201,23 +201,18 @@ async fn a_self_hosted_owner_can_set_and_use_a_password_without_public_signup() 
 #[tokio::test]
 async fn the_owner_link_can_set_a_local_password_without_a_passkey_or_external_provider() {
     let world = or_skip!(world());
-    let claim_code = world.accounts.issue_claim_code().await.unwrap().unwrap();
-    let claim_page = world.get("/claim", None).await.text().await.unwrap();
-    assert!(
-        claim_page.contains("id=\"claim-password\"")
-            && claim_page.contains("only an installation formality"),
-        "{claim_page}"
-    );
-    let claimed = world
-        .post(
-            "/claim",
-            None,
-            json!({ "code": claim_code.code.as_str(), "name": "Jesse" }),
-        )
-        .await;
-    assert_eq!(claimed.status(), 200);
-    let claim_result: Value = claimed.json().await.unwrap();
-    let link = claim_result["link"].as_str().unwrap();
+    // `devagotchi hub owner`'s link, as the server prints it for an owner who lost their way in.
+    let made = world
+        .accounts
+        .ensure_owner(None, "Jesse", [3; 16])
+        .await
+        .unwrap();
+    let link = world
+        .accounts
+        .issue_link(LinkPurpose::Owner, &made.id)
+        .await
+        .unwrap();
+    let link = link.as_str();
     let owner = world.accounts.owner().await.unwrap().unwrap();
     let owner_page = world.get("/owner", None).await.text().await.unwrap();
     assert!(owner_page.contains("/owner/password"), "{owner_page}");
@@ -258,15 +253,6 @@ async fn the_owner_link_can_set_a_local_password_without_a_passkey_or_external_p
             .is_empty()
     );
     assert!(world.accounts.claimed().await.unwrap());
-    assert_eq!(
-        world
-            .accounts
-            .claim(&claim_code.code, None)
-            .await
-            .unwrap_err()
-            .code,
-        "claimed"
-    );
 
     let sign_in = world
         .http

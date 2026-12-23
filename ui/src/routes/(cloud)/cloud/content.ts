@@ -27,16 +27,19 @@ export const content = {
   signUp: {
     open: "Open to everyone",
     early_access: "Early access",
+    closed: "Invite only",
   } as Record<string, string>,
   /** What each rule means. */
   signUpMeans: {
     open: "A new customer is in at once.",
     early_access: "A new customer waits until you let them in.",
+    closed: "Nobody signs up without an invite code. A fresh install starts here; make codes under Invites.",
   } as Record<string, string>,
   signUpChoice: {
     label: "Who gets in",
     open: "Everyone, at once",
     early_access: "Only those I let in",
+    closed: "Only those I invite",
   },
   setup: {
     title: "Setup",
@@ -115,6 +118,21 @@ export const content = {
     copied: "Copied",
     copyFailed: "Copy it by hand; the text is selected",
     close: "Close",
+  },
+  /** The built-in account on Overview (ADR 0020, `identity_builtin_get`). */
+  builtin: {
+    title: "The built-in account",
+    none: "This hub has no built-in account yet: it is made when the hub is claimed.",
+    about: (username: string) => `The spare key, username ${username}. Only its password opens it, and only the server resets it:`,
+    signIns: "Its last sign-ins",
+    never: "Nobody has signed in with it since the claim.",
+    ago: (seconds: number, now: number) => {
+      const minutes = Math.max(0, Math.round((now - seconds) / 60));
+      if (minutes < 1) return "just now";
+      if (minutes < 60) return `${minutes} min ago`;
+      const hours = Math.round(minutes / 60);
+      return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+    },
   },
   health: {
     title: "How it runs",

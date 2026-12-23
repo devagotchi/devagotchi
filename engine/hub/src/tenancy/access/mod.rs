@@ -134,33 +134,73 @@ async fn insert_in(
     Ok(())
 }
 
-/// A new tenant's row: in, or waiting since `now`, as the site's sign-up is now; on its
-/// default plan; and, `counting`, its waiting or admitted milestone. Inside the transaction
-/// that makes the tenant, scoped to it.
+/// A new tenant's row: in, or waiting since `now`, as the site's sign-up is now, on its default
+/// plan; or in at once on what its invite gives (`invited`: its plan, and an early-adopter grant).
+/// While sign-up is closed, only an invite makes a tenant (`sign_up_closed` otherwise). With
+/// `counting`, its waiting or admitted milestone. Inside the transaction that makes the tenant,
+/// scoped to it.
 pub(crate) async fn begin_in(
     connection: &mut AnyConnection,
     tenant: &str,
     site: &Site,
     sign_up: SignUp,
+    invited: Option<&crate::tenancy::invites::model::Invited>,
     counting: bool,
     now: u64,
 ) -> Result<Access, Failed> {
-    let waiting = sign_up == SignUp::EarlyAccess;
+    if invited.is_none() && sign_up == SignUp::Closed {
+        return Err(BridgeError::new(
+            "sign_up_closed",
+            "sign-ups are closed here: an invite code lets you in",
+        )
+        .into());
+    }
+    let waiting = invited.is_none() && sign_up == SignUp::EarlyAccess;
+    let plan = invited
+        .and_then(|invited| invited.plan.clone())
+        .or_else(|| site.default_plan().map(|plan| plan.id.clone()));
+    let by = match invited {
+        Some(invited) => format!("invite {}", invited.id),
+        None => OPEN_SIGN_UP.to_string(),
+    };
     let access = Access {
         waiting,
         waiting_since: waiting.then_some(now),
         admitted_at: (!waiting).then_some(now),
-        admitted_by: (!waiting).then(|| OPEN_SIGN_UP.to_string()),
-        plan: site.default_plan().map(|plan| plan.id.clone()),
+        admitted_by: (!waiting).then(|| by.clone()),
+        plan,
         ..Access::default()
     };
     insert_in(connection, tenant, &access).await?;
-    let (event, detail) = if waiting {
-        ("tenant.waiting", "early access")
-    } else {
-        ("tenant.admitted", OPEN_SIGN_UP)
+    let access = match invited {
+        Some(invited) if invited.basis != Basis::Standard => {
+            sqlx::query(
+                "UPDATE tenancy_access SET basis = $2, cohort = $3, ends_at = $4, note = $5
+                 WHERE tenant_id = $1",
+            )
+            .bind(tenant)
+            .bind(invited.basis.as_str())
+            .bind(&invited.cohort)
+            .bind(invited.ends_at.map(secs))
+            .bind(format!("invite {}", invited.id))
+            .execute(&mut *connection)
+            .await?;
+            Access {
+                basis: invited.basis,
+                cohort: invited.cohort.clone(),
+                ends_at: invited.ends_at,
+                note: format!("invite {}", invited.id),
+                ..access
+            }
+        }
+        _ => access,
     };
-    tenants::record_in(connection, tenant, "hub", event, detail, now).await?;
+    let (event, detail) = if waiting {
+        ("tenant.waiting", "early access".to_string())
+    } else {
+        ("tenant.admitted", by)
+    };
+    tenants::record_in(connection, tenant, "hub", event, &detail, now).await?;
     if counting {
         let kind = if waiting {
             funnel::WAITING

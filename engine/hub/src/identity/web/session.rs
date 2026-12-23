@@ -131,14 +131,8 @@ pub(crate) async fn open_and_return(
         cookies.extend_from_slice(extra_cookies);
         return see_other(return_to, &cookies);
     }
-    match hub.accounts().open_session(&account.id, None).await {
-        Ok(token) => {
-            let mut cookies = vec![hub.cookie(
-                hub.session_cookie(),
-                &token,
-                crate::identity::accounts::sessions::SESSION_MAX_SECS,
-            )];
-            cookies.extend(hub.staff_cookie_for(&account.id).await);
+    match signed_in_as(hub, account).await {
+        Ok(mut cookies) => {
             cookies.extend_from_slice(extra_cookies);
             see_other(return_to, &cookies)
         }
@@ -147,6 +141,26 @@ pub(crate) async fn open_and_return(
             crate::web::routes::unavailable()
         }
     }
+}
+
+/// A new browser session for `account`, as the cookies that carry it: its session, and the
+/// panel's own beside it when it is on a hosted hub's staff (ADR 0011). What a sign-in answered
+/// as JSON sets (the claim, the master account, a sign-up: `identity::onboarding`).
+pub(crate) async fn signed_in_as(
+    hub: &Arc<HubSignIn>,
+    account: &Account,
+) -> Result<Vec<String>, devagotchi_contracts::BridgeError> {
+    if account.owner {
+        hub.learn_owner_of(&account.id);
+    }
+    let token = hub.accounts().open_session(&account.id, None).await?;
+    let mut cookies = vec![hub.cookie(
+        hub.session_cookie(),
+        &token,
+        crate::identity::accounts::sessions::SESSION_MAX_SECS,
+    )];
+    cookies.extend(hub.staff_cookie_for(&account.id).await);
+    Ok(cookies)
 }
 
 /// A page whose form signs in and returns to `return_to`: when that is an AI app's authorize

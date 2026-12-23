@@ -172,10 +172,7 @@ pub(crate) async fn console_of(
         .collect();
     Ok(ConsoleAnswer {
         can_change,
-        sign_up: match state.hub.config.sign_up() {
-            crate::site::SignUp::Open => "open".into(),
-            crate::site::SignUp::EarlyAccess => "early_access".into(),
-        },
+        sign_up: state.hub.config.sign_up().as_str().into(),
         customers,
         plans,
     })
@@ -242,10 +239,10 @@ pub async fn tenancy_sign_up_set(
     let Some(hub) = &state.passkeys else {
         return crate::web::routes::unavailable();
     };
-    if input.mode != "open" && input.mode != "early_access" {
+    if crate::site::SignUp::parse(&input.mode).is_none() {
         return refused_by_store(&devagotchi_contracts::BridgeError::new(
             "invalid_grant",
-            "who gets in is open or early_access",
+            "who gets in is open, early_access or closed",
         ));
     }
     let accounts = hub.accounts();

@@ -243,3 +243,38 @@ pub async fn apply_saved(config: &HubConfig, accounts: &Accounts) -> BridgeResul
     config.live_handle().replace(settings.clone());
     Ok(settings)
 }
+
+/// The variable an install names the sign-up rule a new hosted hub starts with: `closed` for the
+/// commercial edition (ADR 0020), saved once when nothing was chosen, changed in Cloud Admin ›
+/// Sign-ups after. Not a pin: the saved choice wins from then on.
+pub const SIGN_UP_START_ENV: &str = "DEVAGOTCHI_HUB_SIGN_UP_START";
+
+/// Save `start` as who may sign up, when the hub hosts others, `start` names a rule, and nobody has
+/// chosen one yet: how a fresh commercial install starts with sign-ups closed. Whether it saved.
+pub async fn seed_sign_up(
+    config: &HubConfig,
+    accounts: &Accounts,
+    start: Option<&str>,
+) -> BridgeResult<bool> {
+    let Some(start) = start.map(str::trim).filter(|start| !start.is_empty()) else {
+        return Ok(false);
+    };
+    if crate::site::SignUp::parse(start).is_none() {
+        return Err(devagotchi_contracts::BridgeError::new(
+            "invalid_config",
+            format!("{SIGN_UP_START_ENV} is open, early_access or closed, not {start:?}"),
+        ));
+    }
+    if !config.hosting().is_hosted()
+        || accounts
+            .hub_settings()
+            .await?
+            .contains_key("tenancy.sign_up")
+    {
+        return Ok(false);
+    }
+    accounts
+        .save_hub_settings("install", &[("tenancy.sign_up".into(), start.into())])
+        .await?;
+    Ok(true)
+}

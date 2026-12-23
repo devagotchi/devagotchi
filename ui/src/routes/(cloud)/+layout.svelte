@@ -28,6 +28,8 @@
     failed = false;
     try {
       session = await call(identitySessionGet, undefined);
+      // The profile gate (ADR 0020): staff finish their own account first, as everyone does.
+      if (session.needs_profile) window.location.assign("/welcome");
     } catch {
       failed = true;
     }

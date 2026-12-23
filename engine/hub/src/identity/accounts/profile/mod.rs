@@ -59,6 +59,26 @@ const RESERVED: &[&str] = &[
 /// `name` as a username: trimmed and lowercased, or why it is not one (`invalid_username`,
 /// `username_reserved`).
 pub fn check_username(name: &str) -> BridgeResult<String> {
+    let Some(name) = shaped_username(name) else {
+        return Err(BridgeError::new(
+            "invalid_username",
+            format!(
+                "a username is {USERNAME_MIN} to {USERNAME_MAX} lowercase letters, digits and single dashes, starting and ending with a letter or digit"
+            ),
+        ));
+    };
+    if RESERVED.contains(&name.as_str()) {
+        return Err(BridgeError::new(
+            "username_reserved",
+            "that name is kept for the hub itself; choose another",
+        ));
+    }
+    Ok(name)
+}
+
+/// `name` trimmed and lowercased when it has a username's shape, reserved or not: what a sign-in
+/// by username looks up (the built-in account signs in as `admin`, which nobody may take).
+pub fn shaped_username(name: &str) -> Option<String> {
     let name = name.trim().to_ascii_lowercase();
     let shaped = (USERNAME_MIN..=USERNAME_MAX).contains(&name.len())
         && name
@@ -67,21 +87,7 @@ pub fn check_username(name: &str) -> BridgeResult<String> {
         && !name.starts_with('-')
         && !name.ends_with('-')
         && !name.contains("--");
-    if !shaped {
-        return Err(BridgeError::new(
-            "invalid_username",
-            format!(
-                "a username is {USERNAME_MIN} to {USERNAME_MAX} lowercase letters, digits and single dashes, starting and ending with a letter or digit"
-            ),
-        ));
-    }
-    if RESERVED.contains(&name.as_str()) {
-        return Err(BridgeError::new(
-            "username_reserved",
-            "that name is kept for the hub itself; choose another",
-        ));
-    }
-    Ok(name)
+    shaped.then_some(name)
 }
 
 /// An account's profile as it stands.
@@ -95,6 +101,13 @@ pub struct Profile {
     pub sign_in_email: Option<String>,
     /// Whether a Google sign-in is linked to it.
     pub google: bool,
+    /// Its first and last name, and what its person attested about their age (`18_or_older`,
+    /// `16_or_older`), once given (`signup`).
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    pub age_attested: Option<String>,
+    /// How many passkeys sign it in: Home offers one while it has none (ADR 0020).
+    pub passkeys: u32,
 }
 
 /// Whether a username may be taken by an account.
@@ -114,7 +127,9 @@ impl Accounts {
             let Some(row) = sqlx::query(
                 "SELECT username, name, email, email_verified_at,
                         (SELECT email FROM auth_passwords WHERE account_id = $1),
-                        EXISTS (SELECT 1 FROM auth_identities WHERE account = $1 AND provider = 'google')
+                        EXISTS (SELECT 1 FROM auth_identities WHERE account = $1 AND provider = 'google'),
+                        first_name, last_name, age_attested,
+                        (SELECT COUNT(*) FROM auth_passkeys WHERE account = $1)
                  FROM auth_accounts WHERE id = $1",
             )
             .bind(account)
@@ -130,6 +145,10 @@ impl Accounts {
                 email_verified: row.try_get::<Option<i64>, _>(3)?.is_some(),
                 sign_in_email: row.try_get(4)?,
                 google: row.try_get(5)?,
+                first_name: row.try_get(6)?,
+                last_name: row.try_get(7)?,
+                age_attested: row.try_get(8)?,
+                passkeys: row.try_get::<i64, _>(9)?.clamp(0, i64::from(u32::MAX)) as u32,
             }))
         })
     }
@@ -223,7 +242,7 @@ impl Accounts {
     /// The address the password of the account holding `name` signs in with, if any: a
     /// sign-in by username (`passwords::sign_in_password`).
     pub(crate) async fn email_of_username(&self, name: &str) -> BridgeResult<Option<String>> {
-        let Ok(name) = check_username(name) else {
+        let Some(name) = shaped_username(name) else {
             return Ok(None);
         };
         transaction!(&self.store, |connection| {

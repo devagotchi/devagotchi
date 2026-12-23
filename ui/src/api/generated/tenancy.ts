@@ -163,6 +163,102 @@ export type DomainsOffer = {
 	connections: DnsConnection[],
 };
 
+/**
+ *  An early-adopter grant an invite gives: its plan held free for a cohort, until a day if it
+ *  ends.
+ */
+export type EarlyGrant = {
+	/**  Lowercase letters, digits and dashes: who it is for (`early-adopters`). */
+	cohort: string,
+	/**  When the grant ends, `YYYY-MM-DD`; empty: it does not. */
+	ends?: string,
+};
+
+/**  A new invite, its code shown this once, and the sign-up link that carries it. */
+export type InviteMade = {
+	invite: InviteRow,
+	code: string,
+	link: string,
+};
+
+/**  `POST /api/v1/tenancy/invites`: a new invite. */
+export type InviteMake = {
+	/**  Who or what it is for, for the list: at most 80 characters. */
+	label?: string,
+	/**
+	 *  How many people may sign up with it: 1 for a single-use code; `None` for as many as come
+	 *  until it expires.
+	 */
+	uses: number | null,
+	/**  How many days it stays live: 1 to 365. */
+	days: number,
+	/**  The plan it puts its holder on; `None`: the site's default plan. */
+	plan: string | null,
+	/**  An early-adopter grant on that plan; `None`: the plan held as any other. */
+	grant: EarlyGrant | null,
+};
+
+/**  A plan an invite may give. */
+export type InvitePlan = {
+	id: string,
+	name: string,
+	default: boolean,
+};
+
+/**  `POST /api/v1/tenancy/invites/revoke`: the invite to end now. */
+export type InviteRevoke = {
+	id: string,
+};
+
+/**
+ *  One invite as Cloud Admin lists it. The code itself is never shown again after it is made:
+ *  `hint` is its last four characters, to tell codes apart.
+ */
+export type InviteRow = {
+	id: string,
+	label: string,
+	hint: string,
+	state: InviteState,
+	uses: number,
+	/**  `None`: as many as come until it expires. */
+	uses_max: number | null,
+	expires_at: number,
+	/**  The plan it gives, by id and name; `None`: the site's default. */
+	plan: string | null,
+	plan_name: string | null,
+	/**  `standard`, or `comped` for an early-adopter grant. */
+	basis: string,
+	cohort: string,
+	grant_ends_at: number | null,
+	created_by: string,
+	created_at: number,
+	revoked_at: number | null,
+	/**  Who signed up with it, newest first. */
+	used_by: InviteUse[],
+};
+
+/**  Where an invite stands. */
+export type InviteState = "live" | "used_up" | "expired" | "revoked";
+
+/**  One use of an invite. */
+export type InviteUse = {
+	username: string,
+	tenant: string,
+	used_at: number,
+};
+
+/**
+ *  `GET /api/v1/tenancy/invites`: every invite, newest first, the plans one may give, the sign-up
+ *  rule now, and whether the person changes them here.
+ */
+export type InvitesAnswer = {
+	can_change: boolean,
+	/**  `open`, `early_access` or `closed`. */
+	sign_up: string,
+	invites: InviteRow[],
+	plans: InvitePlan[],
+};
+
 /**  Whether the space may take something on this page, and if not, why. */
 export type OfferState = 
 /**  This hub does not give it. */
@@ -523,4 +619,28 @@ export const tenancyDomainRemove: Endpoint<DomainNamed, AddressChanged> = {
   path: "/api/v1/tenancy/address/domains/remove",
   refusals: ["not_found", "not_from_this_hub", "sign_in_required", "no_addresses", "invalid_request", "invalid_domain", "domain_not_offered", "domain_not_found", "issuer_unavailable"],
   ai: { kind: "person_only", why: "the space's own address and its DNS: its person chooses them, signed in on its page" },
+};
+/** `GET /api/v1/tenancy/invites` */
+export const tenancyInvitesList: Endpoint<void, InvitesAnswer> = {
+  name: "tenancy_invites_list",
+  method: "GET",
+  path: "/api/v1/tenancy/invites",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+};
+/** `POST /api/v1/tenancy/invites` */
+export const tenancyInviteMake: Endpoint<InviteMake, InviteMade> = {
+  name: "tenancy_invite_make",
+  method: "POST",
+  path: "/api/v1/tenancy/invites",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
+};
+/** `POST /api/v1/tenancy/invites/revoke` */
+export const tenancyInviteRevoke: Endpoint<InviteRevoke, InvitesAnswer> = {
+  name: "tenancy_invite_revoke",
+  method: "POST",
+  path: "/api/v1/tenancy/invites/revoke",
+  refusals: ["not_found", "not_from_this_hub", "not_permitted", "invalid_request", "invalid_invite", "unknown_plan", "unknown_invite"],
+  ai: { kind: "person_only", why: "the hub's staff: who may sign up while sign-ups are closed is a person's to decide, in Cloud Admin" },
 };

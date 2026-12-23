@@ -73,6 +73,14 @@ pub(crate) fn welcome(state: &crate::AppState) -> &'static str {
     }
 }
 
+/// The app's sign-up page, when this hub's UI build has it: every account says who its person is
+/// there, an invite code too (ADR 0020); a hub built without the app keeps the sign-in page's form.
+pub(crate) fn sign_up(state: &crate::AppState) -> Option<&'static str> {
+    let page = crate::identity::onboarding::model::SIGN_UP_PATH;
+    let ui = state.hub.ui.as_deref();
+    ui.is_some_and(|ui| ui.find(page).is_some()).then_some(page)
+}
+
 /// [`landing`], for the build `ui` (none on a hub built without the UI).
 pub(crate) fn landing_in(ui: Option<&UiBuild>) -> &'static str {
     let home = ui.is_some_and(|ui| ui.find(HOME_PATH).is_some());

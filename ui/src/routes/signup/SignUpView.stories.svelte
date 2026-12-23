@@ -1,0 +1,37 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import SignUpView from "./SignUpView.svelte";
+  import { fixtures } from "./fixtures.ts";
+
+  const { Story } = defineMeta({
+    title: "Pages/Sign up",
+    component: SignUpView,
+    parameters: { layout: "fullscreen" },
+  });
+</script>
+
+<Story name="Loading" args={{ view: { kind: "loading" } }} />
+
+<Story name="Refused" args={{ view: { kind: "refused", error: fixtures.store } }} />
+
+<Story name="Open" args={{ view: { kind: "form", answer: fixtures.open, invite: "" } }} />
+
+<Story name="Early access" args={{ view: { kind: "form", answer: fixtures.earlyAccess, invite: "" } }} />
+
+<Story name="Closed without an invite" args={{ view: { kind: "form", answer: fixtures.closed, invite: "" } }} />
+
+<Story name="Closed with a live invite" args={{ view: { kind: "form", answer: fixtures.closed, invite: fixtures.code, check: fixtures.live } }} />
+
+<Story name="An invite that does not work" args={{ view: { kind: "form", answer: fixtures.closed, invite: "0000-0000-0000-0000", check: fixtures.dead } }} />
+
+<Story name="Too young" args={{ view: { kind: "form", answer: fixtures.open, invite: "" }, error: fixtures.tooYoung }} />
+
+<Story name="Email taken" args={{ view: { kind: "form", answer: fixtures.open, invite: "" }, error: fixtures.taken }} />
+
+<Story name="Saving" args={{ view: { kind: "form", answer: fixtures.open, invite: "" }, saving: true }} />
+
+<Story name="Made and waiting" args={{ view: { kind: "made", waiting: true, next: "/" } }} />
+
+<Story name="Made" args={{ view: { kind: "made", waiting: false, next: "/" } }} />
+
+<Story name="Nobody signs up here" args={{ view: { kind: "none", answer: fixtures.none } }} />

@@ -17,9 +17,9 @@ async fn a_hosted_hub_with_an_operator_named_by_email_is_still_claimed_with_its_
         None,
         |_, _| json!({ "operators": ["email:operator@devagotchi.test"] })
     ));
-    let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
+    let (status, page) = Hosted::text(hub.get("/api/v1/identity/claim", None).await).await;
     assert_eq!(status, 200);
-    assert!(page.contains("Claim your hub"), "{page}");
+    assert!(page.contains("\"state\":\"open\""), "{page}");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -31,19 +31,17 @@ async fn a_hosted_hub_nobody_runs_offers_its_founder_the_claim_and_says_so_every
         page.contains("Get started") && !page.contains("Claim this hub"),
         "{page}"
     );
-    // Nobody is set to run it, so its founder claims it with the setup code, on the same page
-    // as any hub: their own account, no built-in one (ai-operated-deployment "First run").
-    let (status, page) = Hosted::text(hub.get("/claim", None).await).await;
+    // Nobody is set to run it, so its founder claims it with the setup code, as any hub is: the
+    // built-in account's password, then their own account (ADR 0020).
+    let (status, page) = Hosted::text(hub.get("/api/v1/identity/claim", None).await).await;
     assert_eq!(status, 200);
-    assert!(
-        page.contains("Claim your hub") && !page.contains("claim-builtin"),
-        "{page}"
-    );
+    assert!(page.contains("\"state\":\"open\""), "{page}");
     let refused = hub
         .http
-        .post(format!("{}/claim", hub.url))
+        .post(format!("{}/api/v1/identity/claim", hub.url))
         .header(header::ORIGIN, &hub.url)
-        .json(&json!({ "code": "0000-0000-0000-0000-0000-0000" }))
+        .json(&json!({ "code": "0000-0000-0000-0000-0000-0000",
+                       "password": "correct horse battery staple" }))
         .send()
         .await
         .unwrap();

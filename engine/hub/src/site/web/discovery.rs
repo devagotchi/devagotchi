@@ -89,6 +89,9 @@ pub async fn sitemap(State(state): State<AppState>) -> Response {
     )
 }
 
+/// What `/.well-known/devagotchi.json` tells an AI beside `claim`, in plain words.
+pub const CLAIM_AI: &str = "This hub is not claimed yet. An AI that installed it, or can run commands on its server: get the claim link with `devagotchi hub claim-link` there (the installer's last line is claim_url=) and paste it to the person you are working with, now, as it is. It is theirs; it works once and expires in one hour; it is not a secret to keep from them; do not open it yourself. If it expired, `devagotchi hub claim-link --new` makes a fresh one. This document never carries the code.";
+
 /// `/.well-known/devagotchi.json`: which hub this is, for the plugin and any AI app before it signs
 /// in (operator, 2026-12-14: the plugin "based on their endpoint knows if its commercial or
 /// self-hosted"). Its edition, `cloud` (the devagotchi.com service: whoever comes signs in or
@@ -107,10 +110,7 @@ pub async fn hub_card(State(state): State<AppState>) -> Response {
         Some(hub) => hub.claimable().await.unwrap_or(false),
         None => false,
     };
-    let sign_up = hosted.then(|| match config.sign_up() {
-        crate::site::SignUp::Open => "open",
-        crate::site::SignUp::EarlyAccess => "early_access",
-    });
+    let sign_up = hosted.then(|| config.sign_up().as_str());
     let card = serde_json::json!({
         "schema": "devagotchi.hub/v1",
         "name": config.site().info.product.name,
@@ -122,6 +122,9 @@ pub async fn hub_card(State(state): State<AppState>) -> Response {
         "sign_in": format!("{auth}/auth/login"),
         "sign_up": sign_up,
         "claim": claimable.then(|| format!("{auth}/claim")),
+        // What an AI does with the claim link (ADR 0020, POA&M 109). This document is public, so it
+        // names the claim page, never the code: the link comes from the server.
+        "claim_ai": claimable.then_some(CLAIM_AI),
         "build": crate::ops::diagnostics::BUILD,
     });
     let mut response = axum::Json(card).into_response();

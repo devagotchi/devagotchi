@@ -2,7 +2,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../api/call.ts";
-  import { identityProfileGet, identityProfileSet, identityUsernameCheck, type UsernameAnswer } from "../../../api/generated/identity.ts";
+  import {
+    identityProfileGet,
+    identityProfileSet,
+    identityUsernameCheck,
+    type AgeAnswer,
+    type UsernameAnswer,
+  } from "../../../api/generated/identity.ts";
   import WelcomeView from "./WelcomeView.svelte";
   import { content } from "./content.ts";
   import { kept, type ProfileChoice, type WelcomeState } from "./state.ts";
@@ -36,7 +42,13 @@
     saving = true;
     saveError = undefined;
     try {
-      await call(identityProfileSet, { username: choice.username, name: choice.name, email: choice.email || null });
+      await call(identityProfileSet, {
+        username: choice.username,
+        first_name: choice.first_name,
+        last_name: choice.last_name,
+        email: choice.email || null,
+        age: choice.age as AgeAnswer,
+      });
       window.location.assign(content.paths.next);
     } catch (error) {
       saveError = asApiError(error);

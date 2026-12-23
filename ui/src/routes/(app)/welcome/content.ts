@@ -5,7 +5,7 @@
 
 export const content = {
   title: "Finish your account",
-  intro: "This hub is yours now. Choose the name you sign in with, and how the hub greets you.",
+  intro: "A few things every account here says: your username, your name, your email and your age. You sign in with your username or your email.",
   loading: "Reading your account…",
   refusedTitle: "Your account could not be read",
   card: "You",
@@ -14,13 +14,21 @@ export const content = {
   username: "Username",
   usernameHint: "3 to 32 lowercase letters, digits and dashes. You can sign in with it instead of your email.",
   checking: "Checking…",
-  name: "Your name",
+  first: "First name",
+  last: "Last name",
+  age: "Your age",
+  ageHint: (age: number) => `You need to be ${age} or older for this account. We keep only your answer, never your date of birth.`,
+  ages: {
+    choose: "Choose one",
+    eighteen_or_older: "I am 18 or older",
+    sixteen_or_seventeen: "I am 16 or 17",
+    under_sixteen: "I am under 16",
+  },
   email: "Email",
-  emailHint: "Where the hub writes to you: approvals, machines asking to join, receipts.",
+  emailHint: "Where the hub writes to you: approvals, machines asking to join, receipts. You can sign in with it too.",
   signsIn: "You sign in with this address.",
   save: "Save and open my dashboard",
   saved: "Saved",
-  skip: "Later",
   signIn: "Sign in",
   /** What each refusal the profile's endpoints declare says. */
   refusals: {
@@ -34,8 +42,9 @@ export const content = {
     username_taken: "That username is taken",
     invalid_name: "That name cannot be used",
     invalid_email: "That is not an email address",
+    too_young: "You are under the age this account needs",
   } as Record<string, string>,
-  // Where finishing (or skipping) goes: the hub's root, which sends each person to their own
+  // Where finishing goes: the hub's root, which sends each person to their own
   // place, the operator and staff to Cloud Admin and a customer to Home (launch 1.4). The hub
   // answers `/`, not the UI, so it is a full page load.
   paths: { next: "/" },

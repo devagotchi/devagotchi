@@ -108,8 +108,8 @@ pub struct TokenConfig {
     pub code_secs: u64,
     /// Registered clients kept at once; past it, those never used make room first.
     pub max_clients: u64,
-    /// How long the claim code a hub with no owner prints when it starts stays good.
-    /// Restarting the hub prints a new one.
+    /// How long the claim code a hub with no owner prints when it starts stays good: one hour
+    /// (ADR 0020). A restart prints the same one until then; `claim-link --new` makes another.
     pub claim_secs: u64,
 }
 
@@ -120,7 +120,7 @@ impl Default for TokenConfig {
             refresh_secs: 7 * 24 * 3600,
             code_secs: 2 * 60,
             max_clients: 10_000,
-            claim_secs: 24 * 3600,
+            claim_secs: 3600,
         }
     }
 }

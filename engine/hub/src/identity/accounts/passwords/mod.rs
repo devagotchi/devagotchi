@@ -5,6 +5,7 @@
 //! address answer the same after the same work; ten failures per address in 15 minutes
 //! and it waits. Neither the password nor its hash is ever logged.
 
+pub mod model;
 #[cfg(test)]
 mod tests;
 

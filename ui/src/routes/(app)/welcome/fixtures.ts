@@ -11,6 +11,11 @@ export const claimed: ProfileAnswer = {
   email_verified: false,
   sign_in_email: "jesse@example.com",
   google: { offered: true, linked: false, href: "/auth/provider/google?return_to=%2Fwelcome&link=1" },
+  first_name: null,
+  last_name: null,
+  age_attested: false,
+  age_required: 18,
+  passkeys: 0,
 };
 
 /** After Google filled them. */
@@ -21,6 +26,11 @@ export const filled: ProfileAnswer = {
   email_verified: true,
   sign_in_email: null,
   google: { offered: true, linked: true, href: null },
+  first_name: null,
+  last_name: null,
+  age_attested: false,
+  age_required: 16,
+  passkeys: 1,
 };
 
 export const free: UsernameAnswer = { name: "jesse", state: "free", message: "jesse is free: it is yours if you save" };

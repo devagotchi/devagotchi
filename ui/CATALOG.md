@@ -622,6 +622,37 @@ An inline message that says what happened, why, and what to do next (U9). [src/c
 
 **Accessibility:** Static by default: its text is read in its place. With live, a warning or danger notice has role=alert and is announced at once; an info or success notice has role=status and is announced when the reader is idle. Its title says what happened in words, so colour is never the only sign. Any control in next is reached by Tab in reading order.
 
+#### PasswordField
+
+A labelled password input with a button that shows or hides what was typed, and, for a new password, how strong it is. [src/coldlight/primitives/PasswordField/](src/coldlight/primitives/PasswordField/)
+
+**Use:** Every password a person types: a new one (with its strength, as they type) or the one they sign in with. The hub decides; the meter only helps them choose.
+
+**Instead:** A secret the person pastes once and never types again, such as an API key: use Field with type password.
+
+```svelte
+<PasswordField label="Password" words={content.password} min={answer.password_min} known={[username, email]} bind:value={password} />
+```
+
+**purpose** (default `new`): Whether the person is choosing the password or giving one they have.
+
+- `new`: A password being chosen: its strength is drawn under it as it is typed, and the browser offers to save it.
+- `current`: A password they already have: no strength, and the browser offers the saved one.
+
+| Prop | Type | |
+|---|---|---|
+| `label` (required) | `string` | What the password is for (Password, The built-in account's password). |
+| `value` | `string` | What was typed. Bind it: bind:value. |
+| `words` (required) | `PasswordWords` | Its words, from the page's content.ts: show, hide, strength, and the five levels from too weak to strong. |
+| `min` | `number` | The fewest characters the hub takes, from its API (password_min); 8 when not given. |
+| `known` | `string[]` | What the hub knows of the person (their username, their email): a password made of them scores too weak. |
+| `hint` | `string` | How to choose it. Read out after the label. |
+| `error` | `string` | Why the hub refused it, from the API's refusal. |
+| `purpose` | `'new' \| 'current'` | See the purpose variants. |
+| `required` | `boolean` | The form cannot be sent without it. |
+
+**Accessibility:** A native password <input> with a <label> bound to it. The show/hide control is a real button with aria-pressed and aria-controls, so a screen reader says whether the password is shown; it never takes the input's focus away. The strength is a role=meter with its level in words (aria-valuetext), and the level is also written, so colour is never the only sign. The hint, the error and the strength are linked with aria-describedby.
+
 #### Popover
 
 A small panel a button opens beside itself, for a few lines a person asks to see. [src/coldlight/primitives/Popover/](src/coldlight/primitives/Popover/)

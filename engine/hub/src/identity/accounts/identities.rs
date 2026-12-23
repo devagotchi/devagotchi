@@ -308,7 +308,7 @@ impl Accounts {
                 .into());
             }
             // The one door a stranger's tenant is made through (`tenancy/store.rs`).
-            self.make_tenant_in(connection, &fresh_tenant, &proven.provider, now)
+            self.make_tenant_in(connection, &fresh_tenant, &proven.provider, None, now)
                 .await?;
             create_in(
                 &self.store,

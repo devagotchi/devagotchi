@@ -128,6 +128,7 @@ services:
       # address); unset, the container's own.
       DEVAGOTCHI_HUB_RESOLVERS: ${DEVAGOTCHI_HUB_RESOLVERS:-}
       DEVAGOTCHI_HUB_TENANCY: ${DEVAGOTCHI_HUB_TENANCY:-}
+      DEVAGOTCHI_HUB_SIGN_UP_START: ${DEVAGOTCHI_HUB_SIGN_UP_START:-}
       DEVAGOTCHI_HUB_OPERATORS: ${DEVAGOTCHI_HUB_OPERATORS:-}
       # A hosted hub's own visit and milestone counts for its operator (on unless off), and
       # how many days it keeps raw visits (90 unless set).

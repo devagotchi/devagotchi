@@ -4,7 +4,8 @@
 Starts `devagotchi hub serve` as the self-hosted, one-owner hub (`auth.mode hub`, the default
 single tenancy) on Postgres (`DEVAGOTCHI_HUB_STORAGE_URL`) at http://localhost, a secure
 context, so the service worker and passkeys run without TLS. A Pixel 7 (emulated, 412 px wide)
-claims the hub from the link its log printed, with a virtual passkey, and is its one owner.
+claims the hub from the link its log printed (the built-in account's password, then the owner's
+own account, ADR 0020), and is its one owner.
 
 This is the home of the Android checks, so the phone's increments add theirs here instead of
 colliding in tests/app_browser.py (the hosted hub's phone app, iPhone and Pixel):
@@ -34,12 +35,15 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from claim_browser import free_port, serve, settled, stop, wait_ready
-from first_run import landed
+from claim_browser import claim_in_browser, free_port, serve, stop, wait_ready
 
 PHONE = "Pixel 7"
 WIDTH = 412
 
+
+# The owner as the claim page takes them.
+OWNER = {"first": "Jesse", "last": "Example", "username": "jesse", "email": "jesse@example.com",
+         "password": "a quiet lantern by the orchard"}
 
 def device(p) -> dict:
     """Playwright's descriptor of the phone, for Chromium."""
@@ -162,15 +166,11 @@ def main() -> int:
             page = phone.pages[0] if phone.pages else phone.new_page()
             passkey(page)
 
-            # 1. The one owner claims the hub on the phone.
-            page.goto(printed[0])
-            deadline = time.time() + 5
-            while page.evaluate("location.hash") and time.time() < deadline:
-                time.sleep(0.05)
-            page.fill("#claim-name", "Jesse")
-            page.click("#passkey-claim")
-            landed(page, url)
-            assert "You own this hub" in page.inner_text("main"), settled(page)
+            # 1. The one owner claims the hub on the phone: the built-in account's password, then
+            #    their own account (ADR 0020).
+            claim_in_browser(page, printed[0], url, OWNER)
+            session = page.evaluate("fetch('/api/v1/identity/session').then(r => r.json())")
+            assert session["signed_in"] and not session["needs_profile"], session
             print(f"PASS the owner claimed the one-user hub on a {PHONE}")
 
             # 2. The app's pages as the owner, at the phone's width.

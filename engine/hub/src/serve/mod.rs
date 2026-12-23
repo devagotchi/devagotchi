@@ -102,6 +102,8 @@ pub(crate) async fn run(
         crate::settings::web::mail::apply_saved(hub).await?;
     }
     if let Some(accounts) = &accounts {
+        let start = std::env::var(crate::settings::store::SIGN_UP_START_ENV).ok();
+        crate::settings::store::seed_sign_up(&config, accounts, start.as_deref()).await?;
         crate::settings::store::apply_saved(&config, accounts).await?;
         crate::tenancy::plans::store::apply_saved(&config, accounts).await?;
     }
@@ -368,7 +370,13 @@ pub(crate) async fn run(
         }
         None => None,
     };
-    let claim_code = live.as_ref().map(|live| &live.claim);
+    // On the hub's proven sign-in name, never a configured one that may point elsewhere (POA&M 109).
+    let claim_link = match (&claimable, live.as_ref()) {
+        (Some(accounts), Some(live)) => {
+            Some(identity::cli::link_of(accounts.store(), &config, &live.claim).await?)
+        }
+        _ => None,
+    };
     if live.as_ref().is_some_and(|live| live.new) {
         // That a code was issued, and when; never the code.
         state
@@ -447,16 +455,14 @@ pub(crate) async fn run(
     // The claim link is the one secret the hub writes to its log, on purpose: reading the
     // log takes the host or its container platform, which is what owning the hub takes. The
     // only event that says so (`on_purpose`), so the log's scrub leaves its words whole.
-    if let Some(claim) = claim_code {
+    if let Some(claim) = &claim_link {
         tracing::warn!(
             target: "hub",
             announce = true,
             on_purpose = "claim link",
-            "devagotchi hub is unclaimed: nobody can sign in as its owner yet. Claim it in a browser before {}:\n  {}/claim#{}\nThe code in that link is only an installation formality: it proves you installed this hub. An AI that installed it may paste the link in your chat. You choose your own password right after. Restarting the hub prints this same link until it is used or expires; devagotchi hub claim-link --new replaces it. Or, on this host: devagotchi hub owner --state-dir {} --config {}",
-            web::utc(claim.expires_at),
-            // The claim is sign-in's: on its own host when the product has one.
-            config.auth_url(),
-            claim.code,
+            "devagotchi hub is unclaimed. The link to claim it:\n  {}\n{}\nOn this host: devagotchi hub claim-link --state-dir {} --config {} prints it again (--new for a fresh one).",
+            claim.link,
+            identity::cli::claim_words(claim, &web::utc(claim.expires_at)),
             state_dir.display(),
             config_path.display()
         );

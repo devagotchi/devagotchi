@@ -92,10 +92,10 @@ pub use assets::Asset;
 use load::builtin_files;
 pub use markdown::Page;
 pub use model::{
-    Action, Band, Front, Item, LIMIT_KEYS, Landing, Limit, Messages, Plan, SignUp, SiteFile, Step,
+    Action, Band, Front, Item, LIMIT_KEYS, Landing, Limit, Messages, Plan, SiteFile, Step,
     Unlimited, Variants, safe_href,
 };
-pub use plans::Cap;
+pub use plans::{Cap, SignUp};
 pub use text::Ctx;
 pub use watch::{EVERY as WATCH_EVERY, SiteCell, watch};
 pub use workflows::{Workflow, WorkflowsFile};

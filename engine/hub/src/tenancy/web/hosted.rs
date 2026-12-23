@@ -126,13 +126,3 @@ lose them, nothing can recover it. Unused, it ends on {until}.</p>{button}\
         until = pages::utc(lapses_at),
     )
 }
-
-/// `/claim` on a hosted hub: there is nothing to claim.
-pub(crate) fn nothing_to_claim() -> Response {
-    pages::message(
-        StatusCode::NOT_FOUND,
-        "Nothing to claim here",
-        "This is a hosted hub: nobody claims it. Your account is made the first time your AI connects to it.",
-        Some(("/", "Get started")),
-    )
-}

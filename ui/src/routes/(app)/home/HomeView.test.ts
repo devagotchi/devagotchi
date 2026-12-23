@@ -6,7 +6,7 @@ import { identityAppsList, identitySessionGet } from "../../../api/generated/ide
 import { machinesList } from "../../../api/generated/machines.ts";
 import { opsTokensGet } from "../../../api/generated/ops.ts";
 import { content } from "./content.ts";
-import { catalog, fresh, halfway, NOW, signedOut, working } from "./fixtures.ts";
+import { catalog, fresh, halfway, NOW, offered, signedOut, working } from "./fixtures.ts";
 import HomeView from "./HomeView.svelte";
 import { meta } from "./meta.ts";
 import { setUp, stepsOf, successRate } from "./state.ts";
@@ -90,6 +90,23 @@ describe("HomeView", () => {
     await userEvent.click(within(steps).getByRole("button", { name: content.guide.back }));
     await userEvent.click(within(screen.getByRole("dialog", { name: content.guide.title })).getByRole("button", { name: /Cursor/ }));
     expect(screen.getByText(content.guide.configAt("macOS", "~/.cursor/mcp.json"))).toBeTruthy();
+  });
+
+  it("offers a passkey and, once, the same login elsewhere, saying what it would send", async () => {
+    const onpropagate = vi.fn();
+    render(HomeView, { view: { kind: "shown", dashboard: offered, at: NOW }, catalog: { kind: "closed" }, now: NOW, onpropagate });
+    expect(screen.getByText(content.offers.passkey.title)).toBeTruthy();
+    expect(screen.getByRole("link", { name: content.offers.passkey.action }).getAttribute("href")).toBe(content.offers.passkey.path);
+    expect(screen.getByText(content.offers.propagate.title)).toBeTruthy();
+    expect(screen.getByText("sam@example.com")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: content.offers.propagate.no }));
+    expect(onpropagate).toHaveBeenCalledWith("no");
+  });
+
+  it("offers neither on a hub with no issuer, to an account with a passkey", () => {
+    render(HomeView, { view: { kind: "shown", dashboard: working, at: NOW }, catalog: { kind: "closed" }, now: NOW });
+    expect(screen.queryByText(content.offers.propagate.title)).toBeNull();
+    expect(screen.queryByText(content.offers.passkey.title)).toBeNull();
   });
 
   it("offers first things to ask, naming an online machine", async () => {

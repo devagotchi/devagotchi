@@ -371,7 +371,7 @@ impl Accounts {
                 .await?;
             // The one door a stranger's tenant is made through (`tenancy/store.rs`).
             let access = self
-                .make_tenant_in(connection, &tenant, "first connect", now)
+                .make_tenant_in(connection, &tenant, "first connect", None, now)
                 .await?;
             sqlx::query(
                 "INSERT INTO auth_accounts (id, name, owner, created_at, tenant_id, provisional, last_active)

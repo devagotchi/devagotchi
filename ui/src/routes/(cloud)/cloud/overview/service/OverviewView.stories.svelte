@@ -27,6 +27,15 @@
   <OverviewView view={{ kind: "shown", console, usage }} {nav} />
 </Story>
 
+<Story name="Just claimed, the built-in account signed in" asChild>
+  <OverviewView
+    view={{ kind: "shown", console: empty, usage: unmetered, service: freshService }}
+    builtin={{ exists: true, username: "admin", created_at: 1_800_000_000, sign_ins: [1_800_003_000, 1_800_000_060], reset: "devagotchi hub builtin-password --password-stdin" }}
+    now={1_800_003_600}
+    {nav}
+  />
+</Story>
+
 <Story name="Just claimed, setup to finish" asChild>
   <OverviewView view={{ kind: "shown", console: empty, usage: unmetered, service: freshService }} {nav} />
 </Story>

@@ -16,6 +16,7 @@ export type Permission =
   | "service:manage"
   | "customers:read"
   | "customers:manage"
+  | "invites:manage"
   | "plans:manage"
   | "billing:read"
   | "billing:manage"
@@ -39,6 +40,7 @@ export const everyPermission: Permission[] = [
   "service:manage",
   "customers:read",
   "customers:manage",
+  "invites:manage",
   "plans:manage",
   "billing:read",
   "billing:manage",

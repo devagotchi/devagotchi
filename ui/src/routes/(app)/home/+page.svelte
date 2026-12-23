@@ -3,7 +3,13 @@
   import { onMount } from "svelte";
   import { ApiError, call } from "../../../api/call.ts";
   import { connectorsList } from "../../../api/generated/client-catalog.ts";
-  import { identityAppsList, identityProfileGet, identitySessionGet } from "../../../api/generated/identity.ts";
+  import {
+    identityAppsList,
+    identityProfileGet,
+    identityPropagationGet,
+    identityPropagationSet,
+    identitySessionGet,
+  } from "../../../api/generated/identity.ts";
   import { asksList } from "../../../api/generated/input.ts";
   import { machinesApprove, machinesList } from "../../../api/generated/machines.ts";
   import { notifyPushGet } from "../../../api/generated/notify.ts";
@@ -25,7 +31,7 @@
 
   async function load() {
     try {
-      const [session, machines, activity, apps, asks, profile, push] = await Promise.all([
+      const [session, machines, activity, apps, asks, profile, push, propagation] = await Promise.all([
         call(identitySessionGet, undefined),
         call(machinesList, undefined),
         call(opsTokensGet, { hours: 24 }),
@@ -33,9 +39,10 @@
         call(asksList, undefined),
         call(identityProfileGet, undefined).catch(() => undefined),
         call(notifyPushGet, undefined).catch(() => undefined),
+        call(identityPropagationGet, undefined).catch(() => undefined),
       ]);
       now = Date.now();
-      view = { kind: "shown", dashboard: { session, machines, activity, apps, asks, profile, push }, at: now };
+      view = { kind: "shown", dashboard: { session, machines, activity, apps, asks, profile, push, propagation }, at: now };
     } catch (error) {
       // A dashboard already shown stays while one reading fails; the first reading shows why.
       if (view.kind !== "shown") view = { kind: "refused", error: asApiError(error) };
@@ -73,6 +80,20 @@
     }
   }
 
+  let answering = $state(false);
+
+  async function propagate(answer: "yes" | "no") {
+    answering = true;
+    try {
+      const propagation = await call(identityPropagationSet, { answer });
+      if (view.kind === "shown") view = { ...view, dashboard: { ...view.dashboard, propagation } };
+    } catch {
+      // The offer stays as it was: asking again is the next reading's.
+    } finally {
+      answering = false;
+    }
+  }
+
   function page(path: string) {
     window.location.assign(path);
   }
@@ -90,4 +111,4 @@
   <title>{content.title}</title>
 </svelte:head>
 
-<HomeView {view} nav={nav()} {catalog} {now} {approving} {approveError} onapprove={approve} onguide={guide} onretry={retry} onpage={page} />
+<HomeView {view} nav={nav()} {catalog} {now} {approving} {approveError} {answering} onpropagate={propagate} onapprove={approve} onguide={guide} onretry={retry} onpage={page} />

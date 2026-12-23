@@ -20,7 +20,7 @@ describe("CloudNav", () => {
     ]);
     expect(sections[0]?.href).toBe("/cloud/overview/service");
     expect(sections[0]?.pages.map((page) => page.href)).toEqual(["/cloud/overview/service", "/cloud/overview/setup"]);
-    expect(sections.find((section) => section.folder === "signups")?.pages.map((page) => page.href)).toEqual(["/cloud/signups/waiting"]);
+    expect(sections.find((section) => section.folder === "signups")?.pages.map((page) => page.href)).toEqual(["/cloud/signups/waiting", "/cloud/signups/invites"]);
     expect(sections.find((section) => section.folder === "customers")?.pages.map((page) => page.href)).toEqual([
       "/cloud/customers/accounts",
       "/cloud/customers/staff",

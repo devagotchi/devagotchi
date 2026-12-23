@@ -3,7 +3,7 @@
   import type { PageNav } from "#coldlight/patterns/PageShell/PageShell.variants.ts";
   import { at } from "#coldlight/testing/story-matrix.ts";
   import HomeView from "./HomeView.svelte";
-  import { catalog, fresh, halfway, NOW, signedOut, waiting, working } from "./fixtures.ts";
+  import { catalog, fresh, halfway, NOW, offered, signedOut, waiting, working } from "./fixtures.ts";
 
   const { Story } = defineMeta({
     title: "Pages/Home",
@@ -44,4 +44,8 @@
 <!-- The card as a phone shows it: each ask's words over its answer, never squeezed beside it. -->
 <Story name="Waiting for you on a phone" asChild globals={at.phone}>
   <HomeView view={{ kind: "shown", dashboard: waiting, at: NOW }} catalog={{ kind: "shown", catalog }} now={NOW} {nav} />
+</Story>
+
+<Story name="With the passkey and the same login offered" asChild>
+  <HomeView view={{ kind: "shown", dashboard: offered, at: NOW }} catalog={{ kind: "closed" }} now={NOW} {nav} />
 </Story>

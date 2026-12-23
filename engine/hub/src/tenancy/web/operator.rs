@@ -116,6 +116,7 @@ pub async fn page(
     let status = match state.hub.config.sign_up() {
         SignUp::Open => &copy.status_open,
         SignUp::EarlyAccess => &copy.status_early_access,
+        SignUp::Closed => &copy.status_closed,
     };
     let done = match (done.done.as_deref(), done.n) {
         (Some("admitted"), n) => Some(
