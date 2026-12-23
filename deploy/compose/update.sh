@@ -458,6 +458,15 @@ derive_public_ipv4() {
   printf '%s' "${mine[0]}"
 }
 
+# The services that read the server's public address (DEVAGOTCHI_HUB_PUBLIC_IPV4) when they are
+# made, for the stack whose .env is here: the hub (its list of names, which /tls/ask approves) and,
+# unless the edge is outside the stack, Caddy, whose default_sni is the name a handshake with no
+# name (a browser on the bare IP) is served (POA&M 108). Both are made again when it changes.
+address_users() {
+  printf '%s\n' hub
+  [[ "$(env_get DEVAGOTCHI_EDGE | tr -d "'\"")" == external ]] || printf '%s\n' caddy
+}
+
 # Sourced to test the functions above: nothing below runs.
 [[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
 
@@ -651,7 +660,9 @@ fix_address() {
   cp -p .env "$saved"
   log "this server's public address is $found ($name resolves to it, and it is this server's own): writing DEVAGOTCHI_HUB_PUBLIC_IPV4"
   env_set DEVAGOTCHI_HUB_PUBLIC_IPV4 "$found"
-  if up_recreated hub; then
+  local -a users
+  mapfile -t users < <(address_users)
+  if up_recreated "${users[@]}"; then
     rm -f "$failed" "$saved"
     log "the hub has its public address, $found, healthy"
     history_append "$(event_json "$(date +%s)" unchanged "$current" "$current_rev" \
@@ -661,7 +672,7 @@ fix_address() {
   log "with DEVAGOTCHI_HUB_PUBLIC_IPV4=$found the hub is not healthy; .env goes back as it was"
   printf '%s' "$found" > "$failed"
   cp -p "$saved" .env.new && mv .env.new .env
-  if up_recreated hub; then
+  if up_recreated "${users[@]}"; then
     outcome failed "$current" "$current_rev" "with its public address $found the hub was not healthy; .env is back as it was"
   else
     outcome failed "$current" "$current_rev" "with its public address $found the hub was not healthy, nor without it: cd $dir && docker compose logs hub"

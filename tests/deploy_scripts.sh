@@ -697,4 +697,13 @@ out=$(PATH="$work/stub:$PATH" "$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >
 grep -qx 'DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env" || fail "a cleared address is left cleared"
 grep -q "public address" <<<"$out" && fail "and nothing is said of it ($out)"
 echo "PASS update.sh: the public address found once certain, the hub made again with it; a cleared one left alone"
+# What is made again with it: every service that reads the address when it starts, the hub and,
+# unless the edge is outside the stack (as here), Caddy, whose default_sni is the name a browser on
+# the bare IP is served (POA&M 108). Caddy kept with 127.0.0.1 there fails every IP handshake.
+edges="$work/edges" && mkdir -p "$edges" && : > "$edges/.env"
+users_of() { (cd "$edges" && bash -c '. "$1" && address_users' _ "$root/deploy/compose/update.sh" | paste -sd' '); }
+[[ "$(users_of)" == "hub caddy" ]] || fail "a stack with its own Caddy makes both again ($(users_of))"
+printf "DEVAGOTCHI_EDGE='external'\n" > "$edges/.env"
+[[ "$(users_of)" == "hub" ]] || fail "a stack whose edge is outside makes the hub again ($(users_of))"
+echo "PASS update.sh: the public address makes again the hub and the stack's own Caddy, which serves the bare IP"
 echo "DEPLOY SCRIPTS PASSED"
