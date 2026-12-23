@@ -9,12 +9,12 @@ updated: 2026-12-21
 
 - Issue / request: [ADR 0007](../../product/decisions/0007-core-and-enterprise-boundary.md) M2 (operator,
   2026-12-07 and 2026-12-10): all multi-tenancy code lives in the private
-  `devagotchi/devagotchi-cloud` and nowhere public. Replaces [hosting-split](../archive/hosting-split.md) R4c.
+  the commercial repository and nowhere public. Replaces [hosting-split](../archive/hosting-split.md) R4c.
 - Stage: **alpha**. Slices M2b to M2h wait for the working alpha, with M3 (the provisioning
   adapter) and M6 (the CI boundary checks): from M2c on each slice is CI work in both
   repositories, and there is no CI work before a working alpha (operator, 2026-11-16 and
   2026-12-10; decided 2026-12-12). Until then, new hosted work goes into
-  `devagotchi/devagotchi-cloud` behind `devagotchi_hub::extensions`, not into core's
+  the commercial repository behind `devagotchi_hub::extensions`, not into core's
   `tenancy/`; the code already in `tenancy/` stays where it is.
 - Objective: `engine/hub/src/tenancy/` and the tenant parts of `offers/` leave core. Core keeps
   the home tenant, its row-level security scope, local users and their grants

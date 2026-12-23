@@ -78,7 +78,7 @@ the operations that worked it; it never admits, schedules or cancels one. The hu
 (ruling 2026-10-21). The two meet only through an attempt link: "ticket X was worked by operation Y
 on machine Z", recorded after the fact by the agent or the broker.
 
-The Go `agent-hub` (shippinAI/agent-hub, Postgres) proved this shape on one box in October 2026:
+The Go `agent-hub` (the Go AgentHub's own repository, Postgres) proved this shape on one box in October 2026:
 leases with fences, a ready queue over dependencies, reviewer ≠ author as data, notes and handoffs,
 an append-only chain. The protocol lives in this Rust hub, per project. ADR 0001 supersedes
 the original hosted-SQLite placement; ADR 0005 moved standalone boards to Postgres too. What the

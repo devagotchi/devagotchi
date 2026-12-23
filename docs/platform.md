@@ -13,9 +13,9 @@ words are defined once in [.ai/lexicon.yaml](../.ai/lexicon.yaml); what works to
 - **The core** (`devagotchi/devagotchi`, public): one binary that runs the hub, the broker, the
   link and AgenticFF. Installed by itself, it is the **self-hosted edition** (solo): one owner's
   hub on their own server.
-- **The commercial edition** (`devagotchi/devagotchi-cloud`, private): the managed service at
+- **The commercial edition** (the commercial repository, private): the managed service at
   devagotchi.com. It pins the core as a submodule and adds the commercial control plane. Its
-  server (the VM on the bare-metal machine called Texas) runs its image.
+  server (the VM on the operator's bare-metal server) runs its image.
 - **The same release reaches both**: a push to the core's `main` builds the release; the
   commercial repository follows it; every installed hub updates itself from the channel it
   follows (B below).
@@ -109,7 +109,7 @@ a cookie of its own, and passkeys work on the relying party's names, the passwor
 | **CI/CD pipeline** | `ci` and `ui` on every push; `Release` builds six targets and a multi-arch image with signed provenance | `.github/workflows/` | GitHub | **Built** | 8.3 (the image without waiting for macOS) |
 | **Release channels** | `release` (the image `:latest`, moved only by a stable tag), `main` (`:main`, every merge), a pinned tag, or any image named | `install.sh --channel/--tag/--track` | none | **Built** | |
 | **Over-the-air updates** | Every installed hub checks its channel on a timer and moves to the new image by digest; machines follow their hub's build | `deploy/compose/update.sh`; `machines/link` | none | **Built** | |
-| **Continuous deployment to the commercial server** | A release tells the commercial repository (GitHub App), which builds its image; the server pulls it within five minutes | `image.yml`, devagotchi-cloud `follow-core.yml` | none | **Built**; the GitHub App's secrets were set on 2026-12-18 | |
+| **Continuous deployment to the commercial server** | A release tells the commercial repository (GitHub App), which builds its image; the server pulls it within five minutes | `image.yml`, the commercial repository `follow-core.yml` | none | **Built**; the GitHub App's secrets were set on 2026-12-18 | |
 | **Update notice** | A hub that knows a newer release exists says so: in the app, and through the plugin to the person's AI, which tells them | none | none | **Missing**: no release check, no notice in the app, none through the plugin | increments 240, 241, 270; 9.12 |
 | **Staging** | A copy of the commercial service that gets each build first | none | none | **Missing** | 9.11 |
 

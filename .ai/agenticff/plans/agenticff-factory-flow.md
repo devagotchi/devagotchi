@@ -287,7 +287,7 @@ provenance; the person approves a Take as the Shot's chosen one.
 | F9 | Done needs a receipt; second opinion by AI provider (D1) | F8 | lane tests: a different provider asked for when one is on the board, a different principal when none is, a board requiring either; complete without evidence refused | pending |
 | F10 | PracticeHint content, once per person per practice | F8 | the operator reads each hint; a reset from Settings | pending |
 | F11 | MCP Apps view of the FlowRunner and the floor | F7, plugins G3 | one host by hand (Claude Desktop) | pending |
-| F12 | Proof on Texas and the phone | all | a vibecoder's first board, worked by Claude and checked by Codex, watched on the phone | pending |
+| F12 | Proof on the home base server and the phone | all | a vibecoder's first board, worked by Claude and checked by Codex, watched on the phone | pending |
 | F13 | Processes as data: types, hierarchy, fields, minimum requirements, naming rules, scaffolding; `extends` a shipped process; Basic, Agile and Scrum shipped | F8 | store tests: a requirement refuses a move with its rule; an inherited process changes only what it names | pending |
 | F14 | Taxonomy (area, cycle), provenance and typed references on every item | F13 | tests per provenance source; a broken reference flagged | pending |
 | F15 | The Research process and the mind map view | F13, F14 | an AI's deep research lands with its sources and links to the decision it fed | pending |

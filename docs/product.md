@@ -26,7 +26,7 @@ over any other document that says otherwise.
 2. **devagotchi.com is the server we work on, and it becomes production.** "I do not need preview
    … i am working on the same server that will eventually become the production". *One
    environment, promoted in place*: a VM runs Postgres, and that Postgres runs Devagotchi for every
-   customer. No separate preview server. *Stands:* running on 23.156.136.173; its addresses were
+   customer. No separate preview server. *Stands:* running on the server's address; its addresses were
    changed today by a preview install line (57).
 3. **Each customer gets a truly tailored hub.** "users get the experience of a truly tailored
    hub". *Multi-tenant SaaS, pooled*: each customer a tenant in the shared Postgres, kept apart by
@@ -195,7 +195,7 @@ These are requirements, not a claim that local-user management or deployment is 
 |---|---|
 | `devagotchi/devagotchi` (this one) | The hub, the broker, the link, the local MCP adapter, the phone app's pages, the plugins |
 | `devagotchi/agenthub` | AgenticFF. It is a git submodule at `agenticff` and keeps its own migration history |
-| `devagotchi/devagotchi-cloud` (private) | The commercial cloud: the control plane (panel), custom domains, placement and billing. Started 2026-12-06 at the operator's request, after the parity gaps in priority ([cloud edition](../.ai/commercial/plans/cloud-edition.md), "Decisions of 2026-12-06") |
+| the commercial repository (private) | The commercial cloud: the control plane (panel), custom domains, placement and billing. Started 2026-12-06 at the operator's request, after the parity gaps in priority ([cloud edition](../.ai/commercial/plans/cloud-edition.md), "Decisions of 2026-12-06") |
 
 ## Licence and stage
 

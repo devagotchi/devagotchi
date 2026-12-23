@@ -17,14 +17,14 @@ build it if its wrong we fix it", 2026-12-22) and are listed under "Accepted wit
 parts); routing is [ADR 0030](0030-one-edge-routes-every-address-to-the-cell-that-holds-it.md),
 making is [ADR 0031](0031-provisioning-is-a-resumable-job-of-idempotent-steps-run-through-the-cells-own-hub.md).
 Work items are 0029-a and on until the POA&M numbers them. Sources: the commercial repository's
-provisioning sources (`docs/provisioning-sources-2026-12-23.md` in `devagotchi/devagotchi-cloud`).
+provisioning sources (`docs/provisioning-sources-2026-12-23.md` in the commercial repository).
 
 ## Context and problem statement
 
 The operator:
 
 - 2026-11-15: lazy provisioning, above (plans recovered R2). The commercial repository's vision,
-  stated by him on 2026-11-14 (`devagotchi-cloud/docs/vision.md`): "A customer can reach every
+  stated by him on 2026-11-14 (the commercial repository's vision page): "A customer can reach every
   service of the suite, but nothing is provisioned for them until they use it", and "Provisioning is
   per service and per customer, on first use; never 'everything at sign-up'."
 - 2026-12-06, decision 2, as the plan translates him: "Dedicated placement is a paid option, not the

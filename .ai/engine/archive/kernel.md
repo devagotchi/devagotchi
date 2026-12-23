@@ -127,7 +127,7 @@ same trait on its own database. That keeps the kernel public and host-neutral.
   references one concept; a phrase with two senses is ambiguous until context picks one.
 - Thesaurus practice: ISO 25964-1:2011: preferred term, non-preferred terms pointing to it,
   retired terms kept so old text still resolves.
-- Clyffy's lexicon (clyffy_alpha `4e578c9`, `interfaces/clyffyd/src/app/store/lexicon.rs`):
+- Clyffy's lexicon a private repository of the operator's `4e578c9`, `interfaces/clyffyd/src/app/store/lexicon.rs`):
   personal and project scope, project overriding personal; proposed, confirmed, dismissed,
   deleted; revision compare-and-swap; receipts by request id; event history. The kernel keeps
   every one of those so a bundle round-trips, and adds a concept id per sense and the

@@ -75,7 +75,6 @@ engine/hub/src/agenticff/mcp/tools/issues.rs
 engine/hub/src/agenticff/service.rs
 engine/hub/src/agenticff/tests/audited.rs
 engine/hub/src/agenticff/tests/sourced.rs
-engine/hub/src/api/tests.rs
 engine/hub/src/authz/roles/http.rs
 engine/hub/src/authz/roles/model.rs
 engine/hub/src/authz/store.rs

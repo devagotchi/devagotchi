@@ -34,7 +34,7 @@ is tracked in [release readiness](../../deployment/archive/v0.1-release-readines
   [the path](path.md): the path still decides what "done" means (the operator's own server and the phone), and
   this page orders the work that gets there.
 - Non-goals:
-  - the cloud edition, and `devagotchi/devagotchi-cloud`;
+  - the cloud edition, and the commercial repository;
   - hosting multiple customer tenants in the self-hosted build;
   - a chat screen inside the hub (chat happens in Claude, ChatGPT and Codex).
 - Canonical architecture / related plans: [path](path.md),
@@ -800,7 +800,7 @@ Three more constraints shape the program:
   - Signed in through `devagotchi login`: list boards from `whoami`; long-poll `board_wait` per board (25 s cap); follow `approval_wait`; poll `machines` for presence; read the local broker's `OperationsChanged`.
   - Output: one NDJSON line per event (`approval.requested`, `approval.decided`, `note.to_me`, `ticket.changed`, `machine.offline`, `op.finished{executable,args,exit_code}`).
   - One process fans out to every local surface.
-  - **This lands in the `devagotchi/agenthub` repository first, then the submodule is bumped** (memory: AgenticFF is its own repo).
+  - **This lands in the `devagotchi/agenthub` repository first, then the submodule is bumped** (AgenticFF is its own repository).
 - **Files:** `agenticff/src/cli/commands/{mod,watch}.rs` (new `watch.rs`), `agenticff/src/cli/remote.rs`, `runtime/devagotchi/src/main.rs`, `runtime/devagotchi/tests/board.rs`.
 - **Acceptance:** `cargo nextest run -p devagotchi --test board` on a Postgres test hub:
   - `approval.requested` arrives within 2 s, and `approval.decided` after a cookie decide;
@@ -888,7 +888,7 @@ Three more constraints shape the program:
 
 ## Parallel worktrees
 
-Each lane is its own worktree with its **own `CARGO_TARGET_DIR`** (memory: a shared target dir runs stale binaries). Within a lane, land increments in order. Across lanes, only the shared files listed below collide.
+Each lane is its own worktree with its **own `CARGO_TARGET_DIR`** (a shared target dir runs stale binaries). Within a lane, land increments in order. Across lanes, only the shared files listed below collide.
 
 | Lane | Increments, in order | Files it owns |
 |---|---|---|

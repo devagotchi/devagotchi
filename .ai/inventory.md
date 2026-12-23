@@ -58,7 +58,7 @@ Each: what disagrees, where, and which one stands and why.
    - Stands: Main holds: ADR 0011's hosts and ADR 0020's built-in account and onboarding are on main at f7f77d75.
 16. **Sprints or milestones.** the POA&M's sprint table (Sprints 0 to 9, 2026-12-19); the playback's milestones M1 to M6 (2026-12-22), its D1 unanswered.
    - Stands: The POA&M is the work order (ADR 0009). From 2026-12-23 its rows are grouped by milestone, the base camp first, as the operator asked; the sprint column keeps the dates set on 2026-12-19.
-17. **Where multi-tenancy lives, and who owns the commercial repository.** the commercial repository's `docs/vision.md` (multi-tenancy outside core's default build); the code (the `tenancy` domain in core's default build, organization audit finding 3); notes held outside the repository name the commercial repository's earlier owner.
+17. **Where multi-tenancy lives, and who owns the commercial repository.** the commercial repository's vision page (multi-tenancy outside core's default build); the code (the `tenancy` domain in core's default build, organization audit finding 3); notes held outside the repository name the commercial repository's earlier owner.
    - Stands: ADR 0007 is the target and the code is today's fact (its M2 not done). The repository moved to the devagotchi organisation on 2026-12-10 (the commercial repository's README, ADR 0007).
 18. **The install id.** a note held outside the repository (2026-12-05: no persistent install id); `docs/telemetry.md` and `docs/product.md` intent 5 (2026-12-22: a stable random install id, resettable).
    - Stands: 2026-12-22 holds; the note records the change itself.

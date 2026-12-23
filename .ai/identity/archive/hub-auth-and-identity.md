@@ -215,7 +215,7 @@ A down upstream is HTTP 200 with `ready: false` and the error text. A store or s
 
 Not performed from this work. `docs/deploy.md` and `deploy/linux/promote-hub.sh` describe the pipeline: only a cargo-dist artifact whose commit is on `main` (attested, the same rule as `scripts/lay-down-dist.sh`); install that version beside the current one on a staging host; smoke `/healthz` (`auth.ready`), both metadata documents, and a loopback-style note that the full PKCE connect is the CI probe rather than a production login that would create a person; on success install the same version on the production target; on failure reinstall the previous version (`deploy/linux/README.md:26`). Host, user, and container are environment variables. `docs/deploy.md` shows them as placeholders. The script does not SSH until `DEVAGOTCHI_STAGING_HOST`, `DEVAGOTCHI_PROD_HOST`, and `--confirm` are set, and it does not embed a host, an address, or a container id.
 
-`homelab-infra-dev` and `wi-infra-dev` do not occur in the tree. `tx-infra-prod` is a broker name in a test fixture (`connect/tests.rs:231`). They are machines an owner grants. A new account does not receive them.
+an operator machine and an operator machine do not occur in the tree. a home base server is a broker name in a test fixture (`connect/tests.rs:231`). They are machines an owner grants. A new account does not receive them.
 
 ### Comparison
 
@@ -227,7 +227,7 @@ Desktop Commander local is the OS user: stdio to a process on that machine, no a
 |---|---|
 | Keep resolving only at request time against Nomen, store nothing | The next project restore breaks every connector, which is the outage this plan exists to end. |
 | Use the Nomen `sub` as the Devagotchi id forever | The account cannot survive a second issuer, and the product does not exist when Nomen is removed. |
-| Auto-grant `tx-infra-prod` to a new account | Those machines are Jesse's. A new account gets a personal workspace and the machines they enroll. |
+| Auto-grant a home base server to a new account | Those machines are Jesse's. A new account gets a personal workspace and the machines they enroll. |
 | Link on unverified email or on a display name | `valid_subject` exists because both have been shared (`config.rs:484-486`). |
 | Implement DCR by proxying Nomen's registration | Nomen DCR is not built (`security-baseline.md:17`), and it would leave Nomen as the authorization server Claude talks to. |
 | Show the magic link in the HTTP response | The person who typed the address would be signed in without controlling the mailbox. |

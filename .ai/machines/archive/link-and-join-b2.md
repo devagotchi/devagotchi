@@ -14,7 +14,7 @@ updated: 2026-11-29
 - Objective: every violation [the link pattern](../patterns/link.md) listed at main
   2b3feec is fixed, with the pattern's mechanical checks in the tree.
 - Non-goals: no new frame, hello field or protocol version; no new lifecycle step; no
-  macOS provider; nothing in `devagotchi-cloud`.
+  macOS provider; nothing in the commercial repository.
 - Canonical architecture: [.ai/machines/patterns/link.md](../patterns/link.md), shared rules in
   [.ai/engine/patterns/shared-rules.md](../../engine/patterns/shared-rules.md).
 

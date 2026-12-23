@@ -22,8 +22,8 @@ updated: 2026-12-22
 ## Decisions of 2026-12-06 (operator)
 
 The operator asked, on 2026-12-06, for the managed commercial service to start being built, so
-he can deploy it and use it every day as its first customer on `tx-infra-dev` and
-`tx-infra-prod`. It is his Desktop Commander competitor, grown into the developer's hub and
+he can deploy it and use it every day as its first customer on a home base server and
+a home base server. It is his Desktop Commander competitor, grown into the developer's hub and
 portal for working with AI. It is one of the offerings, beside self-hosting from GitHub,
 managed hosting and consulting, as for any product on GitHub. The Desktop Commander parity gaps
 stay first in priority. His words, translated:
@@ -114,7 +114,7 @@ stay first in priority. His words, translated:
    - **Two tiers:** the ladder above, a chosen name first and branding above it, as written.
 
    Whether a chosen name needs a paid plan at all is part of the same choice.
-7. **Order.** The path's rule "no work in `devagotchi-cloud` until every phase is proven" is
+7. **Order.** The path's rule "no work in the commercial repository until every phase is proven" is
    lifted for this service as of today. The parity gaps (C6, C7, C8, C10, then the operator's
    C11 and C12 runs, then the in-chat views) come first. C12 to C17 below are this service's
    next milestones.
@@ -130,7 +130,7 @@ stay first in priority. His words, translated:
 | Custom domains: ownership check, the DNS connector, certificates | cloud, `crates/domains` | commercial; the edge asks it before issuing a certificate |
 | Placement: cells, dedicated cells and instances, moves | cloud, `crates/provisioning` | commercial |
 | Tiers and payment | cloud, `crates/billing`, through core's `PlanPolicy` | commercial |
-| `tx-infra-dev` and `tx-infra-prod`: the edge and the cells | cloud, `deploy/` | references to secrets only, never secrets |
+| the home base servers: the edge and the cells | cloud, `deploy/` | references to secrets only, never secrets |
 
 ### Tenant addresses (C12): how
 
@@ -190,7 +190,7 @@ local people wants moderated names too; the word list is the site's.
    `allowed` (words a blocked word may sit inside). A site that gives the file gives all of
    it; `check-site` refuses an entry that folds to nothing, or a blocked word under three
    letters. The built-in site reserves the hub's addresses and the product's names and blocks
-   nothing: the hosted site (devagotchi-cloud) brings the list it serves.
+   nothing: the hosted site (the commercial repository) brings the list it serves.
 2. **Look-alikes.** Every name, and every entry, is folded before it is matched: compatibility
    forms, accents, case, the common Cyrillic, Greek and digit look-alikes of Latin letters,
    and separators. A refusal says why (`name_reserved` names what it reads as; `name_blocked`
@@ -265,7 +265,7 @@ above still names `crates/domains` in the cloud as its home; that is where M2e t
 ## Shape of the private repository
 
 ```
-devagotchi-cloud/                 private; organisation: devagotchi (D1; moved from shippinAI 2026-12-10)
+<commercial repository>/          private; organisation: devagotchi (D1; moved 2026-12-10)
   core/                           git submodule: devagotchi/devagotchi at a commit on its main
                                   until core's first release, a v* tag from then on
   Cargo.toml                      workspace: crates/*, depending on core's crates by path
@@ -281,7 +281,7 @@ devagotchi-cloud/                 private; organisation: devagotchi (D1; moved f
 
 The submodule pins an exact commit, so every cloud build names the core it runs. The core is
 public, so the private repository's CI checks it out without a token. Built: `crates/cloud`
-(C3, devagotchi-cloud #1), on core main.
+(C3, the commercial repository #1), on core main.
 
 ## How it is hosted (ADR 0003, operator 2026-11-15)
 
@@ -403,7 +403,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C2 | The extension points above, each with its default and tests; no change in behaviour | none for the interfaces; the cloud pins them at the C1 tag | `extensions` tests; hub behaviour unchanged for the defaults | done: `serve_with`, `PlanPolicy`, `TenantHooks`, `EventHook`, `RouteMount` in `engine/hub/src/extensions.rs`, on main |
 | C2b | Core: **support access grants** (above): `/admin` → Support access, a named person, role, expiry, revoke; their calls audited in the hub's chain and shown to the owner | free-edition D1 (sign-in) | hub tests: no grant no access, expiry ends it, revoke ends it within a second, every call audited, the owner sees it | not started |
 | C2c | Core: **one tenant's export and import** (all its rows, machines' keys included, as one signed archive), for a cell to instance move | free-edition R4 | round-trip test on Postgres between two databases | not started |
-| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; devagotchi/devagotchi-cloud#1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
+| C3 | Create the private repository (D1), core as a submodule at the C1 tag, an empty `crates/cloud` that starts the core hub through C2's entry, CI building and testing both | C2, D1 | private CI green; the binary starts and answers `/healthz` | in progress: the repository exists with core at `v0.1.0`; the commercial repository's #1 adds `crates/cloud` (its CI passed) and waits on a core tag with C2 |
 | C4 | Billing (D2) and the plan policy from it. Last of the money work (operator, 2026-12-08): friends and family run comped first ([comped plans and usage](../archive/comped-plans-and-usage.md)), and billing sets the basis `paid` the core already keeps | C3, C18, the gate in the roadmap | billing tests against the provider's test mode | not started |
 | C5 | Provisioning at scale | C3, the gate | tests on Postgres | not started |
 | C6 | Hosted staging deployment from `deploy/` | C4, C5 | the staging hub answers; a test tenant signs up and connects an AI | not started |
@@ -417,7 +417,7 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | in progress (2026-12-21, branch `custom-domains`, not pushed): `tenancy::address` in core (below, "Own domains (C15): how"): a domain on `/account/address`, its TXT and A records, checked in DNS by the hub, live as the tenant's `custom` host only when both check out, plan-gated (`domains`), set through the tenant's own Cloudflare connection or by hand, Caddy's on-demand TLS behind `/tls/ask`, sign-in handed off and back. Proven by `tenancy::address::tests` on Postgres against a stand-in resolver and a stand-in Cloudflare; not yet run against a real domain, Cloudflare or Let's Encrypt. Domain Connect and the other registrars' adapters: POA&M 101 |
 | C18 | Cost to serve and the panel's views (operator, 2026-12-08, [comped plans and usage](../archive/comped-plans-and-usage.md)): the core keeps each tenant's plan basis (standard, comped, paid), cohort and end, and its usage a day and a tool at a time (`/api/v1/tenancy/usage`, increment 362); the cloud adds what each tenant costs (the cell's shared cost split by usage, direct costs exact) and the panel's views by plan, basis and cohort: what friends and family cost to give, beside what paying tenants bring | C3, increment 362 | cloud tests: a cell's cost split across tenants by their usage; the comped cohort's cost shown beside the paid | built: core #362 (`6dc7184b`) and #363 (`d3bb7c62`), cloud #4 (`fd32fcf9`): `/cloud/costs`, its allocation tests and the binary end to end |
 | C16 | Tiers (decision 6) in the plan policy as entitlements (a chosen name, an own domain, branding; ADR 0027, proposed), placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
-| C17 | `tx-infra-dev` and `tx-infra-prod`: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
+| C17 | the home base servers: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
 | C11 | **Editions and networks** (operator, 2026-11-06, `increment-113/plan-editions-agenticff`, absorbed here 2026-11-15): an *edition* is everything that makes a deployment one brand (name, logo, colours, words, its surface hosts, sign-in options, plans, its network), stored in the database with the site directory as its defaults, versioned, edited on `/operator/edition` with preview, publish and roll back, no restart; nothing in code names a domain. A *network* on an edition names its identity provider (Nomen), its offers and its link endpoint; linking an account is OIDC account linking to that provider; an edition with no network shows no offers. A second edition, `shippin.online`, is a deployment of the same image (deploy files only). Per the 2026-11-06 ruling the white-label editor is a commercial feature, here. Open: who may edit an edition (proposed: the operator only). The Go hub hardcoded its central origin, first one domain and then another (agent-hub `34b15b9`, `016883d`); that is not carried over: a hub's origin is the edition's setting, and no hostname is a default in code | C3, A11 | an edition edited, published and rolled back without a restart; shippin.online served from the same image | not started |
 
 ## Risks and approved decisions
@@ -431,16 +431,16 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 - 2026-12-10, operator: the private repository lives under the `devagotchi` organisation
   (ruled 2026-12-07; transferred by the operator on 2026-12-10 from `shippinAI`, where D1 had
   put it on 2026-11-14). Its history, pull requests and numbers came with it. Its image is named
-  from the repository's own owner, `ghcr.io/devagotchi/devagotchi-cloud` (devagotchi-cloud,
+  from the repository's own owner, `<commercial image>` (the commercial repository,
   branch `org-move/image-and-addresses`, not merged when this was written).
 
 - 2026-12-06, operator: the decisions above (shared Postgres with each customer's data theirs,
   dedicated placement as a paid option, addresses, central sign-in, names, tiers, order). Open:
-  how to reach `tx-infra-dev` and `tx-infra-prod` (never by guessing a host).
+  how to reach the home base servers (never by guessing a host).
 
 - 2026-11-15, operator: hosting is pooled for free and one instance per paying customer
   ([ADR 0003](../decisions/0003-hosting-pooled-free-per-instance-paid.md)). The private
-  repository `devagotchi/devagotchi-cloud` exists (made 2026-11-14) with core at `v0.1.0`; C3's
+  repository the commercial repository exists (made 2026-11-14) with core at `v0.1.0`; C3's
   repository step is done, its crates are not.
 
 Superseded 2026-11-14 by the [free edition plan](../../product/archive/free-edition.md): multi-tenancy becomes its own
@@ -455,7 +455,7 @@ Each milestone records its own.
 
 ## Delivery
 
-C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is devagotchi/devagotchi-cloud#1, open. C12 to C17 are planned (2026-12-06).
+C1's image rule and C2's interfaces are on main. The tag `v0.1.0-alpha.1` is not created. The private repository exists; C3's crate is the commercial repository's #1, open. C12 to C17 are planned (2026-12-06).
 2026-12-21: C15 built on branch `custom-domains` in core (own domains, above), tested on Postgres against stand-ins; not pushed, not run against a real domain.
 Implementation: in progress. Push: not_verified. PR: per milestone.
 **DELIVERY INCOMPLETE: NOT MERGED TO MAIN**

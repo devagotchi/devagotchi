@@ -86,7 +86,7 @@ deploy/linux/promote-hub.sh --confirm \
 
 This script is not run from the pull request.
 
-`homelab-infra-dev` and `wi-infra-dev` are not in this repository. A new Devagotchi account does not receive any configured broker. Grants stay an operator edit, now keyed by the Devagotchi account id.
+an operator machine and an operator machine are not in this repository. A new Devagotchi account does not receive any configured broker. Grants stay an operator edit, now keyed by the Devagotchi account id.
 
 ## What the script will not do
 

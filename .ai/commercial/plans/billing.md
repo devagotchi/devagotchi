@@ -14,7 +14,7 @@ updated: 2026-12-11
   practices that has friendly easy to use UI for managing this product effectively for
   customers"; keys "never brought back to the frontend but properly saved to vault on postgres".
   It is the cloud edition's C4 ([cloud edition](cloud-edition.md)); editions.md puts billing in
-  the private repository, `devagotchi/devagotchi-cloud`.
+  the private repository, the commercial repository.
 - PR: B0 in core, increment 379; B1 onwards in the cloud repository.
 - Objective: an operator connects Stripe and PayPal (more later) from the console; their keys
   are sealed in the hub's Postgres and never answered to a browser; the site's plans map to each

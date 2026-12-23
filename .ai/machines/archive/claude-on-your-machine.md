@@ -30,4 +30,4 @@ updated: 2026-12-11
 ## Delivery
 
 Implementation: R1, R2. Validation: `cargo check` (all targets), bebop. Main: merging on the
-operator's instruction. **DELIVERY INCOMPLETE until Claude runs on dabo through Texas.**
+operator's instruction. **DELIVERY INCOMPLETE until Claude runs on the operator's machine through the home base server.**

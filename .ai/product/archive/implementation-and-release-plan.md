@@ -21,7 +21,7 @@ the GitHub self-hosted / indie release: one environment with its owner and local
 without multiple customer tenants. Test that edition in Docker during development. Then
 build the separate optimized commercial public offering with a free tier. The current
 repository boundary is [editions](../plans/editions.md), which records the private
-`devagotchi/devagotchi-cloud` repository; the older claim here that it did not exist is stale.
+the commercial repository; the older claim here that it did not exist is stale.
 The current acceptance and integration receipt is
 [release readiness](../../deployment/archive/v0.1-release-readiness.md#self-hosted-baseline-2026-11-20).
 
@@ -226,7 +226,7 @@ but backlog handling/redelivery and operational acceptance remain release gates.
 | [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | Tools are model-controlled; availability alone cannot guarantee invocation |
 | [Postgres NOTIFY](https://www.postgresql.org/docs/current/sql-notify.html) | Commit-only wakeups, not durable payload authority; keep payload to scoped identifiers |
 | [ClickHouse Postgres integration](https://clickhouse.com/docs/integrations/postgresql/inserting-data) | Cloud ClickPipes is not a mandatory self-hosting dependency; app outbox/export still needs real duplicate-aware analytical verification |
-| [Current upstream AgenticFF](https://github.com/shippinAI/agent-hub) | One Postgres/API/MCP/SSE authority, local claim cache, versioned workflow/settings and immutable events; extend existing owners, not another task service |
+| Current upstream AgenticFF (the Go AgentHub's own repository) | One Postgres/API/MCP/SSE authority, local claim cache, versioned workflow/settings and immutable events; extend existing owners, not another task service |
 | [Current Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP) | Comparator now includes remote MCP, in-client preview/editor, native document formats, paged process output and audit history. Generic file/process parity does not prove superiority |
 
 The older process-level Python end-to-end harnesses still assume a SQLite-default hub.
@@ -695,7 +695,7 @@ Checked 2026-11-09 UTC:
 - [MCP tools contract](https://modelcontextprotocol.io/specification/2025-06-18/server/tools):
   tools are model-controlled; MCP connectivity alone is not a guaranteed start/stop callback.
   This is the protocol revision exercised by the current board probe, not a claim of newest revision.
-- [AgenticFF reference](https://github.com/shippinAI/agent-hub/tree/ca626db10456b8597704032e80944b359b892312):
+- AgenticFF reference (the Go AgentHub's own repository):
   its existing connect/protocol design uses agent identity, leases/fences, request keys,
   notes/handoffs and a shared board. Repo default branch is `master`; this is the frozen
   reference, not a newly evolving separate service to deploy alongside Devagotchi.

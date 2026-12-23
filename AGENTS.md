@@ -21,7 +21,7 @@ from an unrelated passing test.
 
 Follow [deploy/SETUP.md](deploy/SETUP.md) (the steps as data: `deploy/setup.json`): ask the operator
 for each input it marks `ask`, never for a secret in the conversation, and show each command before
-running it. The commercial edition (`devagotchi/devagotchi-cloud`) uses the same runbook.
+running it. The commercial edition (the commercial repository) uses the same runbook.
 
 ## Before work
 
