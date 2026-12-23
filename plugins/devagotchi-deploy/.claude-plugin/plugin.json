@@ -1,0 +1,33 @@
+{
+  "name": "devagotchi-deploy",
+  "displayName": "Devagotchi deploy",
+  "description": "Set up a hub on your own server with Claude, step by step from the runbook, while you watch every step live and act on it: what runs, what it printed, and your own steps with their links. Needs the devagotchi command on this computer.",
+  "author": {
+    "name": "AngryVibes LLC",
+    "url": "https://devagotchi.com"
+  },
+  "homepage": "https://devagotchi.com",
+  "repository": "https://github.com/devagotchi/devagotchi",
+  "license": "FSL-1.1-ALv2",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://devagotchi.com/docs",
+  "supportUrl": "https://devagotchi.com/support",
+  "privacyPolicyUrl": "https://devagotchi.com/privacy",
+  "termsOfServiceUrl": "https://devagotchi.com/terms",
+  "keywords": [
+    "mcp",
+    "deploy",
+    "server",
+    "self-hosted"
+  ],
+  "mcpServers": {
+    "deploy": {
+      "type": "stdio",
+      "command": "devagotchi",
+      "args": [
+        "mcp",
+        "--deploy"
+      ]
+    }
+  }
+}

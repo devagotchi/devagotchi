@@ -14,6 +14,17 @@
         "installation": "AVAILABLE"
       },
       "category": "Developer Tools"
+    },
+    {
+      "name": "devagotchi-deploy",
+      "source": {
+        "source": "local",
+        "path": "./plugins/devagotchi-deploy"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
     }
   ]
 }

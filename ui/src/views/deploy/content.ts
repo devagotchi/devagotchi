@@ -1,0 +1,117 @@
+// Every word the deploy view shows (ui.md U8), in plain words for the person whose server is being
+// set up. The states, the steps' titles, the commands, their output and every reason are the
+// engine's (`devagotchi_deploy`, its RunView); these are the words around them. No product name:
+// the hub's site names it, so one build serves any brand.
+
+import type { Actor, Purpose, RunState, StepKind, StepState, Turn } from "../../api/generated/deploy.ts";
+
+export const content = {
+  title: "Your server's setup",
+  summary: "Every step, live: what runs, what it printed, and what is yours to do.",
+  loading: "Reading the run…",
+  waitingForChat: "Waiting for the chat to hand over the run…",
+  lost: "The run could not be read",
+  lostNext: "Ask your AI for a new link to this page: it calls deploy_view_link.",
+  live: "Live",
+  reconnecting: "Reconnecting…",
+  state: {
+    running: "Running",
+    paused: "Paused",
+    failed: "Stopped at a failed step",
+    stopped: "Stopped",
+    finished: "Finished",
+  } satisfies Record<RunState, string>,
+  turn: {
+    ai: "The AI's turn",
+    operator: "Your turn",
+    engine: "A command is running",
+    nobody: "Over",
+  } satisfies Record<Turn, string>,
+  driver: {
+    title: "Who is doing it",
+    model: (model: string) => `Model: ${model}, as the AI says`,
+    noModel: "The AI did not say its model",
+    version: (version: string) => `version ${version}`,
+    views: "Shows this view in the chat too",
+    noViews: "Shows no view in the chat: this page is where you watch it",
+    seen: (ago: string) => `last step ${ago}`,
+    never: "no step yet",
+  },
+  ago: (seconds: number) =>
+    seconds < 5 ? "just now" : seconds < 60 ? `${seconds} s ago` : seconds < 3600 ? `${Math.floor(seconds / 60)} min ago` : `${Math.floor(seconds / 3600)} h ago`,
+  next: "What happens next",
+  claim: {
+    title: "Your hub is installed: claim it",
+    body: "This link is yours. It works once, for one hour. Open it, choose a password for the hub's built-in account, then make your own account.",
+    open: "Open your claim link",
+  },
+  steps: { title: "The steps", label: "The setup's steps, in order" },
+  kind: { ai: "The AI's", operator: "Yours", check: "A check" } satisfies Record<StepKind, string>,
+  step: {
+    waiting: "Not yet",
+    next: "Next",
+    awaiting_approval: "Waiting for your yes",
+    running: "Running",
+    checking: "Being checked",
+    awaiting_operator: "Waiting for you",
+    done: "Done",
+    failed: "Failed",
+    skipped: "Skipped",
+  } satisfies Record<StepState, string>,
+  onlyWhen: (condition: string) => `Only when ${condition}`,
+  optional: "You may leave this one out",
+  shownFirst: "Shown to you before it runs",
+  plan: {
+    title: "Read the whole plan, then approve it",
+    body: "Nothing reaches your server until you do. Each step below shows what it will run, filled in with your answers, and every file copied to your server is this program's own, checked there by its SHA-256. Your AI runs only these steps.",
+    button: "Approve the plan",
+  },
+  approve: { title: "Read it, then say yes", body: "Nothing runs until you press Run it." },
+  run: { shown: "Run it", next: "Run it now", check: "Run its check" },
+  preview: "What it will run",
+  upload: {
+    title: (folder: string) => `Copied to your server from this program: ${folder}`,
+    count: (n: number) => (n === 1 ? "1 file, checked by SHA-256" : `${n} files, each checked by SHA-256`),
+  },
+  answers: {
+    title: "Is this what you said?",
+    empty: "The AI asks you these in the chat, then repeats them here.",
+    confirm: "These are right",
+    change: "Change something",
+  },
+  yours: {
+    runIt: "Run this in your own terminal",
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Copy it by hand: the text is selected",
+    done: "I've done it",
+    skip: "Not for my server",
+    checked: "When you press it, the AI runs a check that it is done.",
+  },
+  commands: { title: "What runs", output: "What it printed", nothing: "Nothing printed yet.", cut: "The start is not shown: the run's record has it all.", exit: (code: number) => `exit code ${code}` },
+  purpose: {
+    create: "Make it",
+    paste: "Paste it",
+    verify: "Check it",
+    read: "Read first",
+  } satisfies Record<Purpose, string>,
+  unavailable: (why: string) => `Not ready yet: ${why}`,
+  failed: { title: "This step failed", retry: "Try again", stop: "Stop the run" },
+  controls: { pause: "Pause", resume: "Resume", stop: "Stop the run" },
+  stop: {
+    title: "Stop the run?",
+    body: "A command that is running is stopped, and the AI takes no more steps. What was set up so far stays.",
+    yes: "Stop it",
+    no: "Keep going",
+    close: "Close",
+  },
+  activity: { title: "Everything that happened", count: (n: number) => (n === 1 ? "1 event" : `${n} events`) },
+  actor: { ai: "AI", operator: "You", engine: "Engine" } satisfies Record<Actor, string>,
+  record: {
+    title: "The run's record",
+    body: (path: string) => `Kept on this computer, secrets taken out: ${path}`,
+    open: "Open the record",
+  },
+  source: (source: string) => `Plan: ${source}`,
+  refused: "That did not go through",
+};

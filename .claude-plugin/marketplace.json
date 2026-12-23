@@ -17,6 +17,11 @@
       "name": "devagotchi-agenticff",
       "source": "./plugins/devagotchi-agenticff",
       "description": "Keeps the AgenticFF tickets you hold alive while you work and stops a session from ending with work held. Needs the devagotchi command on this computer."
+    },
+    {
+      "name": "devagotchi-deploy",
+      "source": "./plugins/devagotchi-deploy",
+      "description": "Sets up a hub on your own server with your AI, step by step from the runbook, while you watch every step live and act on it. Needs the devagotchi command on this computer."
     }
   ]
 }

@@ -7,8 +7,13 @@ export type Act =
 "pause" | "resume" | 
 /**  End the run, and stop a command that is running. */
 "stop" | 
-/**  Yes to a step shown first: run it. */
-"approve" | 
+/**  Approve the whole plan, every command filled in, before the first reaches the server. */
+"approve_plan" | 
+/**
+ *  Run this step now, through the machine engine: the operator's yes to a step shown first,
+ *  or the operator running one of the AI's steps (or a check) themselves.
+ */
+"run" | 
 /**  The operator's step is done, or the answers the AI repeated back are right. */
 "confirm" | 
 /**  The answers the AI repeated back are not right: it asks again. */
@@ -76,6 +81,11 @@ export type EventView = {
 	words: string,
 };
 
+export type FileSum = {
+	name: string,
+	sha256: string,
+};
+
 /**
  *  How an input is asked for, and whether it may pass through the AI (deploy/SETUP.md, "The
  *  inputs"; plan A2).
@@ -112,6 +122,8 @@ export type Link = {
 	url?: string | null,
 	docs?: string | null,
 	unavailable?: string | null,
+	/**  No page does it: what to do instead, in words. */
+	instead?: string | null,
 };
 
 /**  What a link is for, so the view says it in words. */
@@ -163,7 +175,9 @@ export type RunView = {
 	hub?: string | null,
 	/**  Why it stopped, when it did. */
 	stopped_because?: string | null,
-	/**  What the operator can do to the whole run now: pause, resume, stop. */
+	/**  The operator approved the whole plan: nothing reaches their server before. */
+	plan_approved: boolean,
+	/**  What the operator can do to the whole run now: approve the plan, pause, resume, stop. */
 	acts: Act[],
 	/**  The newest events, oldest first. */
 	events: EventView[],
@@ -228,6 +242,13 @@ export type StepView = {
 	/**  The AI has repeated the answers back. */
 	answered: boolean,
 	commands: CommandView[],
+	/**
+	 *  What it will run, every command filled in, before it has run (empty until the questions
+	 *  it needs are answered).
+	 */
+	preview: string[],
+	/**  What it copies to the server first: this build's own files, each with its SHA-256. */
+	upload?: UploadView | null,
 	/**  The command the operator runs in their own terminal, filled in. */
 	operator_runs?: string | null,
 	links: Link[],
@@ -250,6 +271,15 @@ export type Turn = "ai" | "operator" |
 "engine" | 
 /**  The run is over. */
 "nobody";
+
+/**
+ *  A folder a step copies to the server, from this build, each file with its SHA-256 (checked on
+ *  the server after the copy).
+ */
+export type UploadView = {
+	folder: string,
+	files: FileSum[],
+};
 
 /** The view's MCP Apps resource. */
 export const VIEW_URI = "ui://devagotchi/deploy";
