@@ -17,7 +17,7 @@ Governs: `engine/hub/src/identity/`, `engine/hub/src/login/`.
 - [ADR 0006: One Shippin ID for every app, and every app its own sign-in](../../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): proposed
 - [ADR 0011: Paths are the boundaries, names are aliases: the hub loads on its IP and on any name](../../decisions/0011-paths-are-the-boundaries-names-are-aliases.md): accepted
 - [ADR 0022: Configuration belongs to its domain: each domain owns its deploy-time section and registers its live settings, and `config/` only loads](../../decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md): accepted
-- [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): proposed
+- [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): accepted
 
 ## Archive
 

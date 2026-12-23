@@ -30,7 +30,7 @@ Governs: `docs/product.md`, `engine/hub/site/`.
 - [ADR 0023: Data access: Postgres through sqlx and the one store, new queries built with SeaQuery, SQL only in `store.rs`, row-level security as the wall](../../decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md): accepted
 - [ADR 0024: Typed contracts from the engine to the UI and the AI: one name, one shape, one refusal, one live channel](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md): accepted
 - [ADR 0025: Context that does not rot: a router per boundary, a generated card per domain, one home per fact, one reading order](../../decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md): accepted
-- [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): proposed
+- [ADR 0027: Who may, what is on, what the plan includes, and what we learn](../../decisions/0027-who-may-what-is-on-what-the-plan-includes-and-what-we-learn.md): accepted
 
 ## Archive
 

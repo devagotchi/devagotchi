@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 areas: [hub-authz, hub-settings, hub-ops, hub-identity, hub-tenancy, ui, product]
 date: 2026-12-22
 ---
 
 # ADR 0027: Who may, what is on, what the plan includes, and what we learn
 
-Status: proposed, awaiting the operator's acceptance. It builds on ground the operator accepted on
+Status: accepted on 2026-12-22 (the operator: "we are in pre-release just build it if its wrong we fix it but most of it appeared correct"), with the recommended answers below. It builds on ground the operator accepted on
 2026-12-22: [ADR 0024](0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md) point 4 ("The UI
 holds no rule the engine owns") and point 5 (one refusal shape), [ADR 0017](0017-the-ui-takes-actions-events-and-intents-as-typed-signals-only.md)
 (typed signals; point 7, the browser's own signals go one way), [ADR 0021](0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md)
@@ -378,6 +378,21 @@ Labelled until the POA&M numbers them at merge:
    White label's.
 10. **Self-hosted step counts:** under the one telemetry switch (recommended), or a switch of their
     own.
+
+## Accepted with
+
+The recommended answer to each open choice, taken on the operator's word of 2026-12-22; each may be reversed:
+
+1. The one answer grows `identity_session_get` (no new endpoint).
+2. Flags and entitlements are new core domains, `flags` and `entitlements`.
+3. A refusal code per gate: `not_available`, `turned_off`, `not_in_plan`, with `plan_limit` kept for "all used".
+4. M1 carries 0027-a, -b, -c, -d, -k and -l.
+5. Counting on a hosted hub is on, with a privacy notice, a per-person switch, and GPC and DNT honoured; counsel confirms the basis before strangers' data arrives.
+6. The smallest group shown is 5.
+7. One analytics id's journey is seen only with `insights:journey`, held by no built-in role, by grant, every look audited.
+8. Tenant suffixes: `hub.devagotchi.com` now and `shippin.to` later, each on the Public Suffix List.
+9. The tiers' numbers are set with billing (M6).
+10. Self-hosted step counts go under the one telemetry switch.
 
 ## Sources
 
