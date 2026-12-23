@@ -19,30 +19,41 @@ impl Site {
         crate::content::seed::service::check_site(self)?;
         self.info.landing.check(&self.landing)?;
         let mut errors = Vec::new();
-        // Each front, and a hosted one as each rule of who may sign up draws it.
+        // Each front, and a hosted one as each way in draws it (`landing::Door::entry`): each rule
+        // of who may sign up, an open one with and without a first connect that makes the account.
+        use crate::site::web::landing::Door;
         use crate::tenancy::access::Admission;
-        for (front, admission) in [
-            (Front::Unclaimed, Admission::Nobody),
-            (Front::Passkeys, Admission::Nobody),
-            (Front::Nomen, Admission::Nobody),
-            (Front::Hosted, Admission::Open),
-            (Front::Hosted, Admission::WaitingList),
-            (Front::Hosted, Admission::InviteOnly),
+        let connecting = Door {
+            connects: true,
+            providers: vec!["Google".into(), "GitHub".into()],
+            ..Door::from(Admission::Open)
+        };
+        for (front, door) in [
+            (Front::Unclaimed, Door::from(Admission::Nobody)),
+            (Front::Passkeys, Door::from(Admission::Nobody)),
+            (Front::Nomen, Door::from(Admission::Nobody)),
+            (Front::Hosted, connecting),
+            (Front::Hosted, Door::from(Admission::Open)),
+            (Front::Hosted, Door::from(Admission::WaitingList)),
+            (Front::Hosted, Door::from(Admission::InviteOnly)),
+            (Front::Hosted, Door::from(Admission::Nobody)),
         ] {
             let ctx = Ctx::checking(self);
             crate::site::web::landing::render(
                 self,
                 &ctx,
                 front,
-                admission,
+                &door,
                 "https://hub.example.org",
                 "https://hub.example.org/mcp",
             );
-            errors.extend(
-                ctx.errors()
-                    .into_iter()
-                    .map(|e| format!("content/landing.json ({}): {e}", front.key())),
-            );
+            errors.extend(ctx.errors().into_iter().map(|e| {
+                format!(
+                    "content/landing.json ({}, {}): {e}",
+                    front.key(),
+                    door.entry()
+                )
+            }));
         }
         for (name, page) in &self.pages {
             for front in markdown::DOC_FRONTS {

@@ -29,6 +29,17 @@ pub struct SignUpLabels {
     pub closed: String,
 }
 
+/// How the landing names the sign-ins a hosted hub offers now (`{ways}`, POA&M 65): each
+/// provider by its label, then the email and password every hosted hub takes, `email`; joined by
+/// `separator`, the last by `last` ("Google, GitHub or your email").
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ways {
+    pub email: String,
+    pub separator: String,
+    pub last: String,
+}
+
 /// What a plan says about one limit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cap {

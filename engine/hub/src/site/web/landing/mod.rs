@@ -14,19 +14,21 @@
 //! origin, and every part works without the script.
 
 mod compare;
+mod door;
 mod faq;
 mod network;
 mod plans;
 mod popups;
 mod walkthrough;
 
+pub use door::Door;
 #[cfg(test)]
 pub(crate) use popups::{OFFER_TOOLS, TOOLS};
 pub use walkthrough::script;
 
-use crate::site::{self, Action, Ctx, Front, Item, Site, Step, Variants};
-use crate::tenancy::access::Admission;
+use crate::site::{self, Action, Ctx, Front, Item, Site, Step};
 use crate::web::pages::escape;
+use door::pick;
 
 /// Where Sign in goes: nowhere named, so each person lands in their own place (`web::ROOT`).
 const SIGN_IN: &str = "/auth/login";
@@ -37,12 +39,12 @@ pub fn head() -> &'static str {
     "<script src=\"/assets/landing.js\" defer></script>"
 }
 
-/// The title and body of `/` for this kind of hub and who may sign up, with the site the request
-/// is served, and the MCP endpoint it gives AI apps (`mcp`).
-pub fn page(front: &Front, admission: Admission, url: &str, mcp: &str) -> (String, String) {
+/// The title and body of `/` for this kind of hub and how a stranger gets in (`door`), with the
+/// site the request is served, and the MCP endpoint it gives AI apps (`mcp`).
+pub fn page(front: &Front, door: &Door, url: &str, mcp: &str) -> (String, String) {
     let site = crate::web::pages::site();
     let ctx = Ctx::new(&site);
-    render(&site, &ctx, *front, admission, url, mcp)
+    render(&site, &ctx, *front, door, url, mcp)
 }
 
 /// The landing page drawn with `ctx` (`site.rs` checks every front this way at start).
@@ -50,13 +52,13 @@ pub(crate) fn render(
     site: &Site,
     ctx: &Ctx,
     front: Front,
-    admission: Admission,
+    door: &Door,
     public_url: &str,
     mcp: &str,
 ) -> (String, String) {
-    let ctx = with_page_vars(ctx, site, front, admission, public_url, mcp);
+    let ctx = with_page_vars(ctx, site, front, door, public_url, mcp);
     let landing = &site.landing;
-    let title = pick(&landing.title, front)
+    let title = pick(&ctx, &landing.title, front)
         .map(|t| ctx.plain(t))
         .unwrap_or_else(|| site.info.product.tagline.clone());
     let body = if front == Front::Unclaimed {
@@ -70,7 +72,7 @@ pub(crate) fn render(
     } else {
         let mut parts = vec![rail(&ctx, front), hero(&ctx, front)];
         for id in site.info.sections() {
-            parts.push(section(&ctx, front, admission, id));
+            parts.push(section(&ctx, front, door, id));
         }
         parts.push(footer(&ctx));
         parts.push(popups::all(&ctx));
@@ -85,7 +87,7 @@ fn with_page_vars<'a>(
     ctx: &'a Ctx<'a>,
     site: &'a Site,
     front: Front,
-    admission: Admission,
+    door: &Door,
     public_url: &str,
     mcp: &str,
 ) -> PageCtx<'a> {
@@ -95,7 +97,10 @@ fn with_page_vars<'a>(
         .nth(1)
         .unwrap_or(public_url)
         .trim_end_matches('/');
-    let sign_in = pick(&site.landing.sign_in, front)
+    let sign_in = site
+        .landing
+        .sign_in
+        .pick(front.key())
         .map(|label| ctx.plain(label))
         .unwrap_or_default();
     PageCtx {
@@ -109,8 +114,13 @@ fn with_page_vars<'a>(
         .with("host", host.to_string())
         .with("sign_in", sign_in)
         .with("sign_in_url", SIGN_IN)
-        .with("sign_up", ctx.plain(plans::sign_up_label(site, admission)))
-        .with("sign_up_url", plans::SIGN_UP),
+        .with(
+            "sign_up",
+            ctx.plain(plans::sign_up_label(site, door.admission)),
+        )
+        .with("sign_up_url", plans::SIGN_UP)
+        .with(door::ENTRY, door.entry())
+        .with("ways", door.ways(ctx)),
     }
 }
 
@@ -133,22 +143,6 @@ impl Drop for PageCtx<'_> {
             self.outer.problem(error);
         }
     }
-}
-
-/// The copy for `front`, or `None` where the site gives none.
-fn pick<T>(variants: &Variants<T>, front: Front) -> Option<&T> {
-    variants.pick(front.key())
-}
-
-/// A popup: a `popover` with a heading and a Close button that takes focus when it opens.
-/// Light dismiss and Escape close it too.
-fn modal(id: &str, title: &str, body: &str) -> String {
-    format!(
-        "<div class=\"modal\" id=\"{id}\" popover role=\"dialog\" aria-labelledby=\"{id}-title\">\
-<div class=\"modal-head\"><h2 id=\"{id}-title\">{title}</h2>\
-<button type=\"button\" class=\"close\" popovertarget=\"{id}\" popovertargetaction=\"hide\" \
-autofocus>Close</button></div><div class=\"modal-body\">{body}</div></div>"
-    )
 }
 
 /// The site's diagram with its ids under `prefix`, so a page holds two copies (for phones, for
@@ -194,7 +188,7 @@ fn actions(ctx: &Ctx, actions: &[Action]) -> String {
 /// the site's diagram when it has none.
 fn hero(ctx: &Ctx, front: Front) -> String {
     let hero = &ctx.site.landing.hero;
-    let status = pick(&hero.status, front)
+    let status = pick(ctx, &hero.status, front)
         .filter(|s| !s.is_empty())
         .map(|s| {
             format!(
@@ -203,13 +197,13 @@ fn hero(ctx: &Ctx, front: Front) -> String {
             )
         })
         .unwrap_or_default();
-    let lead = pick(&hero.lead, front)
+    let lead = pick(ctx, &hero.lead, front)
         .map(|lead| format!("<p class=\"lead\">{}</p>", ctx.inline(lead)))
         .unwrap_or_default();
-    let buttons = pick(&hero.actions, front)
+    let buttons = pick(ctx, &hero.actions, front)
         .map(|list| actions(ctx, list))
         .unwrap_or_default();
-    let note = pick(&hero.note, front)
+    let note = pick(ctx, &hero.note, front)
         .filter(|n| !n.is_empty())
         .map(|note| format!("<p class=\"meta\">{}</p>", ctx.inline(note)))
         .unwrap_or_default();
@@ -276,18 +270,18 @@ fn rail_name<'a>(site: &'a Site, id: &'a str) -> &'a str {
     }
 }
 
-fn section(ctx: &Ctx, front: Front, admission: Admission, id: &str) -> String {
+fn section(ctx: &Ctx, front: Front, door: &Door, id: &str) -> String {
     match id {
         "how" => how(ctx, front),
         "compare" => compare::section(ctx),
         "features" => features(ctx, front),
         "network" => network::section(ctx, front),
-        "plans" => plans::section(ctx, admission),
+        "plans" => plans::section(ctx, door.admission),
         "services" => services(ctx),
         "connect" => connect(ctx, front),
         "self-host" => self_host(ctx),
         "next" => next(ctx),
-        "faq" => faq::section(ctx),
+        "faq" => faq::section(ctx, front),
         "get-started" => closing(ctx, front),
         custom => match ctx.site.landing.custom.get(custom) {
             Some(band) => plain_band(ctx, custom, band, "items"),
@@ -324,7 +318,7 @@ fn steps(ctx: &Ctx, front: Front, steps: &[Step]) -> String {
     let items: String = steps
         .iter()
         .map(|step| {
-            let text = pick(&step.text, front)
+            let text = pick(ctx, &step.text, front)
                 .map(|text| format!("<p>{}</p>", ctx.inline(text)))
                 .unwrap_or_default();
             let shell = if step.terminal.is_empty() {
@@ -375,7 +369,7 @@ fn items(ctx: &Ctx, front: Front, items: &[Item]) -> String {
             format!(
                 "<dt>{}</dt><dd>{}</dd>",
                 ctx.inline(&item.term),
-                pick(&item.text, front)
+                pick(ctx, &item.text, front)
                     .map(|text| ctx.inline(text))
                     .unwrap_or_default()
             )
@@ -464,10 +458,10 @@ fn services(ctx: &Ctx) -> String {
 
 fn connect(ctx: &Ctx, front: Front) -> String {
     let copy = &ctx.site.landing.connect;
-    let intro = pick(&copy.intro, front)
+    let intro = pick(ctx, &copy.intro, front)
         .map(|text| ctx.inline(text))
         .unwrap_or_default();
-    let clients = pick(&copy.clients, front)
+    let clients = pick(ctx, &copy.clients, front)
         .map(|list| items(ctx, front, list))
         .unwrap_or_default();
     let mcp = ctx.plain("{mcp}");
@@ -530,10 +524,10 @@ fn plain_band(ctx: &Ctx, id: &str, band: &site::Band, list: &str) -> String {
 
 fn closing(ctx: &Ctx, front: Front) -> String {
     let copy = &ctx.site.landing.closing;
-    let lead = pick(&copy.lead, front)
+    let lead = pick(ctx, &copy.lead, front)
         .map(|lead| ctx.inline(lead))
         .unwrap_or_default();
-    let buttons = pick(&copy.actions, front)
+    let buttons = pick(ctx, &copy.actions, front)
         .map(|list| actions(ctx, list))
         .unwrap_or_default();
     let mascot = ctx

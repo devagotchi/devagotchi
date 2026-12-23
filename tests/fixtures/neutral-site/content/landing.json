@@ -13,6 +13,11 @@
     "early_access": "Join the waiting list",
     "closed": "Have an invite?"
   },
+  "ways": {
+    "email": "an email address",
+    "separator": ", ",
+    "last": " or "
+  },
   "hero": {
     "rail": "Start",
     "title": "Your assistant, on your computers, with you in charge.",

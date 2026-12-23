@@ -424,9 +424,18 @@ impl HubConfig {
     }
 
     /// Whether someone with no session may connect an AI client straight away, the hub making
-    /// their account: a hub that takes strangers, with `anonymous_connect` on (`/admin`).
+    /// their account: a hub that takes strangers, with `anonymous_connect` on (`/admin`), while
+    /// who may sign up lets a stranger in without an invite (anyone, or onto the waiting list;
+    /// `tenancy::access::Admission`). Otherwise they sign in, or sign up with their invite, first:
+    /// the connect never makes an account the sign-up rule would refuse (POA&M 65).
     pub fn connects_anonymously(&self) -> bool {
-        self.hosting().takes_strangers() && self.live().anonymous_connect
+        use crate::tenancy::access::Admission;
+        self.hosting().takes_strangers()
+            && self.live().anonymous_connect
+            && matches!(
+                Admission::of(self),
+                Admission::Open | Admission::WaitingList
+            )
     }
 
     /// What this hub does differently for hosting many customers, by question: the one place

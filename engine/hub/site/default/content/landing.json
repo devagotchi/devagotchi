@@ -13,6 +13,11 @@
     "early_access": "Join the waiting list",
     "closed": "Have an invite?"
   },
+  "ways": {
+    "email": "your email",
+    "separator": ", ",
+    "last": " or "
+  },
   "hero": {
     "rail": "Top",
     "title": "Your AI gets your server.",
@@ -21,7 +26,10 @@
     },
     "lead": {
       "unclaimed": "Nobody owns this hub yet. Claiming it makes the owner's {term:passkey}: the owner reaches every machine on it and approves every AI that connects.",
-      "hosted": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. Start for free with Google, GitHub or your email, and each machine joins with one line or one setup link.",
+      "hosted": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. Sign up for free with {ways}, and each machine joins with one line or one setup link.",
+      "hosted.waiting": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. Join the waiting list with {ways}: you are let in as places open, and then each machine joins with one line or one setup link.",
+      "hosted.invite": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. Sign-up is by invite for now: with your invite you sign up with {ways}, and each machine joins with one line or one setup link.",
+      "hosted.none": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address. It takes no new sign-ups for now. Have an account? Sign in, and each machine joins with one line or one setup link.",
       "default": "Claude, ChatGPT, Codex, Cursor and Grok work on your servers, PCs and devspaces through one {term:https|HTTPS} address: this hub. You approve each AI once, and each machine joins with one line or one setup link."
     },
     "actions": {
@@ -36,6 +44,17 @@
         {
           "label": "{sign_up}",
           "href": "{sign_up_url}",
+          "primary": true
+        },
+        {
+          "label": "Connect your AI",
+          "href": "#connect"
+        }
+      ],
+      "hosted.none": [
+        {
+          "label": "{sign_in}",
+          "href": "{sign_in_url}",
           "primary": true
         },
         {
@@ -59,7 +78,8 @@
       "unclaimed": "Claiming takes the {term:claim-code} the hub printed in its log when it started. {pop:claim|How claiming works}",
       "passkeys": "You sign in with a {term:passkey}. Want a hub of your own? [Run one with one command](#self-host).",
       "nomen": "A {label:nomen} account is free. [Docs](/docs)",
-      "hosted": "Or skip the form: add the address to your AI app, and your account is made the moment it connects; you secure it with a {term:passkey} afterwards. Have one already? [Sign in]({sign_in_url})."
+      "hosted": "Have an account already? [Sign in]({sign_in_url}).",
+      "hosted.connect": "Or skip the form: add the address to your AI app, and your account is made the moment it connects; you secure it with a {term:passkey} afterwards. Have one already? [Sign in]({sign_in_url})."
     },
     "walkthrough": {
       "label": "Getting started with {product}, step by step",
@@ -205,7 +225,8 @@
         "title": "Connect your AI",
         "text": {
           "passkeys": "Add this hub's address to Claude, ChatGPT, Codex, Cursor, Grok or any app that takes a remote {term:mcp} server. It signs in with {term:oauth}, and you approve it once with your passkey.",
-          "hosted": "Add this hub's address to Claude, ChatGPT, Codex, Cursor, Grok or any app that takes a remote {term:mcp} server. It signs in with {term:oauth}: press Connect once and your account is made on the spot, with no sign-up.",
+          "hosted": "Add this hub's address to Claude, ChatGPT, Codex, Cursor, Grok or any app that takes a remote {term:mcp} server. It signs in with {term:oauth}: sign in to your account here, and approve it once.",
+          "hosted.connect": "Add this hub's address to Claude, ChatGPT, Codex, Cursor, Grok or any app that takes a remote {term:mcp} server. It signs in with {term:oauth}: press Connect once and your account is made on the spot, with no sign-up.",
           "nomen": "Add this hub's {term:mcp} address to Claude. It signs in with your {label:nomen} account."
         }
       },
@@ -330,12 +351,27 @@
     "rail": "Connect your AI",
     "title": "Connect your AI",
     "intro": {
-      "hosted": "Add this hub to any AI app that takes a remote {term:mcp} server, at this address. Your account is made when it first connects:",
+      "hosted": "Add this hub to any AI app that takes a remote {term:mcp} server, at this address. It asks you to sign in to your account here, then to approve it once:",
+      "hosted.connect": "Add this hub to any AI app that takes a remote {term:mcp} server, at this address. Your account is made when it first connects:",
       "passkeys": "Add this hub to any AI app that takes a remote {term:mcp} server, at this address:",
       "nomen": "AI apps connect to this hub's {term:mcp} address and sign in with {label:nomen}:"
     },
     "clients": {
       "hosted": [
+        {
+          "term": "Claude",
+          "text": "On the web, desktop or phone: Customize, Connectors, Add, then *Add custom connector*. Name it {product}, paste the address and leave the OAuth fields empty. Connect, sign in to your account here, and approve it."
+        },
+        {
+          "term": "ChatGPT, Codex, Cursor, Grok and others",
+          "text": "Add a remote MCP server with the same address. The app registers itself with this hub and signs in with OAuth; you sign in and approve it once."
+        },
+        {
+          "term": "A terminal",
+          "text": "`devagotchi login` shows a code; approve it on the page it opens."
+        }
+      ],
+      "hosted.connect": [
         {
           "term": "Claude",
           "text": "On the web, desktop or phone: Customize, Connectors, Add, then *Add custom connector*. Name it {product}, paste the address and leave the OAuth fields empty. Press Connect on the page that opens: that is your account made."
@@ -396,7 +432,7 @@
       "On a Debian or Ubuntu server, `install.sh` does all of this and keeps the hub current: it pins the image by its {term:digest}, deploys each new one after a backup, and keeps it only if the hub comes up healthy. The database is backed up nightly too.",
       "GitHub builds the image for x86_64 and ARM64 from every commit on main, with signed build provenance you can check."
     ],
-    "hosted": "Rather not run it? Use the same hub hosted at {domain}, free during the alpha: your account there is made the first time your AI connects."
+    "hosted": "Rather not run it? Use the same hub hosted at {domain}, free during the alpha."
   },
   "next": {
     "rail": "Where it's going",
@@ -426,8 +462,11 @@
         "a": "Yes. Add {product} to your home screen and approvals reach it as a push, with what will run, why, and how to undo it. You can also allow one exact command ahead of time for as long as you choose."
       },
       {
-        "q": "Do I have to sign up?",
-        "a": "No. On the hosted hub your account is made the first time your AI connects. Add a {term:passkey} on your account page afterwards, so you can sign in from anywhere and nothing is lost with one browser."
+        "q": "Do I need an account?",
+        "a": {
+          "default": "Yes, one account: your AI works as you, so it signs in to it once and you approve it. Add a {term:passkey} on your account page, so you can sign in from anywhere.",
+          "hosted.connect": "Not before you start: your account is made the first time your AI connects. Add a {term:passkey} on your account page afterwards, so you can sign in from anywhere and nothing is lost with one browser."
+        }
       },
       {
         "q": "Does anything on my machine accept connections?",
@@ -469,6 +508,7 @@
     "title": "Give your AI your server. Keep the keys.",
     "lead": {
       "hosted": "Connect your AI to this hub, or run your own.",
+      "hosted.none": "Sign in to this hub, or run your own.",
       "default": "Sign in to this hub, or run your own."
     },
     "actions": {
@@ -476,6 +516,17 @@
         {
           "label": "{sign_up}",
           "href": "{sign_up_url}",
+          "primary": true
+        },
+        {
+          "label": "Self-host it",
+          "href": "#self-host"
+        }
+      ],
+      "hosted.none": [
+        {
+          "label": "{sign_in}",
+          "href": "{sign_in_url}",
           "primary": true
         },
         {

@@ -12,13 +12,15 @@ use crate::tenancy::access::Admission;
 pub(super) const SIGN_UP: &str = "/auth/login?tab=up";
 
 /// The sign-up buttons' label (`{sign_up}`): anyone, anyone to a waiting list, or only with an
-/// invite. A hub that takes no strangers draws no sign-up button (its front is not `hosted`).
+/// invite. Where nobody may sign up there is no sign-up button: a hub that takes no strangers is
+/// not `hosted`, and a hosted one whose rule is nobody draws `hosted.none`'s buttons, which name
+/// none; nor do its plans offer one ([`section`]).
 pub(super) fn sign_up_label(site: &Site, admission: Admission) -> &str {
     let words = &site.landing.sign_up;
     match admission {
-        Admission::InviteOnly => &words.closed,
+        Admission::InviteOnly | Admission::Nobody => &words.closed,
         Admission::WaitingList => &words.early_access,
-        Admission::Open | Admission::Nobody => &words.open,
+        Admission::Open => &words.open,
     }
 }
 
@@ -71,6 +73,7 @@ pub(super) fn section(ctx: &Ctx, admission: Admission) -> String {
                 format!("<ul class=\"features\">{features}</ul>")
             };
             let cta = (if admission.needs_invite() { Some(&invite) } else { plan.cta.as_ref() })
+                .filter(|_| admission.takes_sign_ups())
                 .map(|cta| format!("<p class=\"cta\">{}</p>", actions(ctx, std::slice::from_ref(cta))))
                 .unwrap_or_default();
             format!(

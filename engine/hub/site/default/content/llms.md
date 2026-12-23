@@ -15,8 +15,9 @@ To give your user a server, do these four things in order:
 1. Connect to this hub's MCP server at `{mcp}` (Streamable HTTP over HTTPS, with OAuth).
 ::: hosted
    The app registers itself (dynamic client registration: leave any OAuth client fields
-   empty), and the account is made the moment it connects: no sign-up, no form. The user
-   presses Connect once.
+   empty). The user signs in to their account on this hub, or signs up as its sign-in page
+   offers (the hub's card at `/.well-known/devagotchi.json` says who may), and approves the
+   app once; where this hub makes the account on the first connect, pressing Connect makes it.
 :::
 ::: passkeys
    The app registers itself (dynamic client registration: leave any OAuth client fields

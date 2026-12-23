@@ -247,8 +247,8 @@ async fn llms_txt_carries_this_hubs_address_and_the_steps_an_ai_follows() {
     for tool in ["`machine_add`", "`machines`", "`workflow_status`"] {
         assert!(llms.contains(tool), "{tool}");
     }
-    // A hosted hub: the account is made on the first connect. Nothing for other hubs.
-    assert!(llms.contains("the account is made the moment it connects"));
+    // A hosted hub: no account on connect promised (POA&M 65). Nothing for other hubs.
+    assert!(llms.contains("signs up as its sign-in page") && !llms.contains("moment it connects"));
     assert!(!llms.contains("passkey") && !llms.contains("Shippin"));
     // Its page links at the site's own address; the MCP and join steps at this hub's.
     assert!(llms.contains(&format!("- [Docs]({SITE}/docs)")));
@@ -358,7 +358,7 @@ async fn the_landing_pages_json_ld_parses_and_says_only_what_the_page_shows() {
         1
     );
     let none = crate::tenancy::access::Admission::Nobody;
-    let new = crate::web::pages::home(Front::Unclaimed, none, url, &mcp);
+    let new = crate::web::pages::home(Front::Unclaimed, &none.into(), url, &mcp);
     let new = axum::body::to_bytes(new.into_body(), usize::MAX)
         .await
         .unwrap();

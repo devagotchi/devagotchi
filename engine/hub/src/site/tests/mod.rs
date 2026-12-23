@@ -49,11 +49,11 @@ fn everything(site: &Site) -> Vec<(String, String)> {
             site,
             &ctx,
             front,
-            if front == Front::Hosted {
+            &crate::site::web::landing::Door::from(if front == Front::Hosted {
                 crate::tenancy::access::Admission::Open
             } else {
                 crate::tenancy::access::Admission::Nobody
-            },
+            }),
             "https://hub.example.org",
             "https://hub.example.org/mcp",
         );
@@ -196,7 +196,7 @@ fn the_built_in_site_checks_out_and_says_what_the_hub_always_said() {
         &site,
         &ctx,
         Front::Passkeys,
-        crate::tenancy::access::Admission::Nobody,
+        &crate::tenancy::access::Admission::Nobody.into(),
         "https://hub.example.org",
         "https://hub.example.org/mcp",
     );
@@ -238,7 +238,7 @@ fn a_neutral_site_names_nothing_of_the_built_in_one_anywhere() {
         &site,
         &ctx,
         Front::Nomen,
-        crate::tenancy::access::Admission::WaitingList,
+        &crate::tenancy::access::Admission::WaitingList.into(),
         "https://hub.example.org",
         "https://hub.example.org/mcp",
     );

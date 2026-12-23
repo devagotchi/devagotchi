@@ -24,7 +24,7 @@ use focus::focus_sheet;
 pub use crate::mcp::Machine;
 pub use crate::site::Front;
 use crate::site::Site;
-use crate::tenancy::access::Admission;
+use crate::site::web::landing::Door;
 use head::{Kind, render};
 
 /// What the top bar of a page offers, set per request by `web::bar`.
@@ -324,11 +324,11 @@ pub fn message(
     )
 }
 
-/// `/` for someone not signed in: the product page (`landing.rs`), its sign-up buttons as who may
-/// sign up says (`admission`). A hub nobody owns offers only the claim. The MCP address (`mcp`) is
-/// this hub's own endpoint, never a hosted one.
-pub fn home(front: Front, admission: Admission, public_url: &str, mcp: &str) -> Response {
-    let (title, body) = crate::site::web::landing::page(&front, admission, public_url, mcp);
+/// `/` for someone not signed in: the product page (`landing.rs`), its words and sign-up buttons
+/// as how a stranger gets in says (`door`). A hub nobody owns offers only the claim. The MCP
+/// address (`mcp`) is this hub's own endpoint, never a hosted one.
+pub fn home(front: Front, door: &Door, public_url: &str, mcp: &str) -> Response {
+    let (title, body) = crate::site::web::landing::page(&front, door, public_url, mcp);
     let site = site();
     let meta = crate::site::discovery::head(
         &site,

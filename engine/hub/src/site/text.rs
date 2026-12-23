@@ -80,6 +80,14 @@ impl<'a> Ctx<'a> {
         }
     }
 
+    /// What the placeholder `name` stands for, when it was given.
+    pub fn var(&self, name: &str) -> Option<&str> {
+        self.vars
+            .iter()
+            .find(|(key, _)| *key == name)
+            .map(|(_, value)| value.as_str())
+    }
+
     pub fn errors(&self) -> Vec<String> {
         self.errors.borrow().clone()
     }

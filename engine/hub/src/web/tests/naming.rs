@@ -62,11 +62,11 @@ async fn no_other_product_is_named_in_the_site_any_page_or_the_mcp_surface() {
             &site,
             &ctx,
             front,
-            if front == Front::Hosted {
+            &crate::site::web::landing::Door::from(if front == Front::Hosted {
                 crate::tenancy::access::Admission::Open
             } else {
                 crate::tenancy::access::Admission::Nobody
-            },
+            }),
             "https://hub.example.org",
             "https://hub.example.org/mcp",
         );

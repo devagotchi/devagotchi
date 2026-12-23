@@ -2,7 +2,7 @@
 //! (`content/landing.json` `compare`). A row's evidence says where every fact is shown, and
 //! its source link goes to the section it is read from.
 
-use super::{Ctx, modal};
+use super::{Ctx, popups::modal};
 use crate::site::text::attr;
 
 /// The table, and one evidence popup per row (opened from the row's citation).

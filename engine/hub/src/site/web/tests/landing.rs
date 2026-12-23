@@ -13,7 +13,7 @@ use crate::{
     web::pages::{CSS, Front, home},
 };
 
-const URL: &str = "https://hub.example.org";
+pub(super) const URL: &str = "https://hub.example.org";
 
 /// The page for `front`; a hosted one as when anyone may sign up.
 fn body(front: Front) -> String {
@@ -22,7 +22,7 @@ fn body(front: Front) -> String {
         Front::Hosted => Admission::Open,
         _ => Admission::Nobody,
     };
-    page(&front, admission, URL, &format!("{URL}/mcp")).1
+    page(&front, &admission.into(), URL, &format!("{URL}/mcp")).1
 }
 
 async fn served(response: Response) -> (String, String) {
@@ -97,7 +97,7 @@ fn ai_apps_connect_at_this_hubs_own_address_and_nothing_else_is_hard_coded() {
     // The address is escaped like every other value.
     let (_, odd) = page(
         &Front::Passkeys,
-        crate::tenancy::access::Admission::Nobody,
+        &crate::tenancy::access::Admission::Nobody.into(),
         "https://hub.example.org/a\"<b>/",
         "https://hub.example.org/a\"<b>/mcp",
     );
@@ -112,23 +112,38 @@ fn what_is_planned_says_it_is_coming() {
     assert!(html.find("Iroh").unwrap() > coming);
     assert_eq!(html.matches("Iroh").count(), 1);
     assert!(html.contains("macOS is coming"));
-    // The hosted hub makes accounts on first connect: no "coming" left about sign-up.
-    assert!(html.contains("your account there is made the first time your AI connects"));
+    // The hosted service is offered, with no promise of how its accounts are made (POA&M 65).
+    assert!(html.contains("Use the same hub hosted at"));
+    assert!(!html.contains("made the first time your AI connects"));
+}
+
+/// The hosted page as `door` draws it.
+pub(super) fn hosted(door: &crate::site::web::landing::Door) -> String {
+    page(&Front::Hosted, door, URL, &format!("{URL}/mcp")).1
+}
+
+/// Its first button, up to the end of its label.
+pub(super) fn first_button(html: &str) -> &str {
+    let first = html.find("class=\"button primary\"").unwrap();
+    &html[first..first + html[first..].find("</a>").unwrap()]
 }
 
 #[test]
 fn a_hosted_hub_gets_people_started_and_never_offers_a_claim() {
-    let html = body(Front::Hosted);
-    // Its first button starts you for free on sign-up; the second shows where your AI connects.
-    let first = html.find("class=\"button primary\"").unwrap();
-    assert!(
-        html[first..]
-            .starts_with("class=\"button primary\" href=\"/auth/login?tab=up\">Start for free</a>"),
-        "{}",
-        &html[first..first + 120]
+    use crate::{site::web::landing::Door, tenancy::access::Admission};
+    // Anyone may sign up and their AI's first connect makes the account, with Google and GitHub
+    // offered: its first button starts you for free; the second shows where your AI connects.
+    let html = hosted(&Door {
+        connects: true,
+        providers: vec!["Google".into(), "GitHub".into()],
+        ..Door::from(Admission::Open)
+    });
+    assert_eq!(
+        first_button(&html),
+        "class=\"button primary\" href=\"/auth/login?tab=up\">Start for free"
     );
     assert!(html.contains("href=\"#connect\">Connect your AI</a>"));
-    assert!(html.contains("Start for free with Google, GitHub or your email"));
+    assert!(html.contains("Sign up for free with Google, GitHub or your email"));
     assert!(html.contains("your account is made the moment it connects"));
     assert!(html.contains("Your account is made when it first connects"));
     assert!(html.contains(&format!("<code>{URL}/mcp</code>")));
@@ -187,7 +202,7 @@ async fn the_page_needs_nothing_the_plain_csp_refuses() {
             Front::Hosted => crate::tenancy::access::Admission::Open,
             _ => crate::tenancy::access::Admission::Nobody,
         };
-        let (csp, html) = served(home(front, admission, URL, &format!("{URL}/mcp"))).await;
+        let (csp, html) = served(home(front, &admission.into(), URL, &format!("{URL}/mcp"))).await;
         assert!(
             csp.starts_with("default-src 'none'; style-src 'self'; script-src 'self';")
                 && !csp.contains("unsafe")
@@ -430,7 +445,7 @@ fn section<'a>(html: &'a str, marker: &str) -> &'a str {
 async fn a_search_result_shows_what_it_does_and_an_icon() {
     let (_, html) = served(crate::web::pages::home(
         Front::Passkeys,
-        crate::tenancy::access::Admission::Nobody,
+        &crate::tenancy::access::Admission::Nobody.into(),
         "https://hub.example",
         "https://hub.example/mcp",
     ))

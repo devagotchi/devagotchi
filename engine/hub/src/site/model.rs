@@ -58,11 +58,15 @@ impl<T: Default> Default for Variants<T> {
 }
 
 impl<T> Variants<T> {
-    /// The value for `front`: its own, else `default`.
+    /// The value for `front`: its own, else (for `hosted.<entry>`) its front's, else `default`.
     pub fn pick(&self, front: &str) -> Option<&T> {
+        let base = front.split_once('.').map(|(base, _)| base);
         match self {
             Variants::One(value) => Some(value),
-            Variants::By(map) => map.get(front).or_else(|| map.get("default")),
+            Variants::By(map) => map
+                .get(front)
+                .or_else(|| base.and_then(|base| map.get(base)))
+                .or_else(|| map.get("default")),
         }
     }
 
@@ -80,10 +84,15 @@ impl<T> Variants<T> {
     pub(crate) fn check(&self, what: &str) -> Result<(), String> {
         if let Variants::By(map) = self {
             for key in map.keys() {
-                if !VARIANT_KEYS.contains(&key.as_str()) {
+                let entry = key.strip_prefix("hosted.");
+                if !VARIANT_KEYS.contains(&key.as_str())
+                    && !entry
+                        .is_some_and(|entry| super::web::landing::Door::ENTRIES.contains(&entry))
+                {
                     return Err(format!(
-                        "{what}: {key:?} is not one of {}",
-                        VARIANT_KEYS.join(", ")
+                        "{what}: {key:?} is not one of {}, or hosted.<{}>",
+                        VARIANT_KEYS.join(", "),
+                        super::web::landing::Door::ENTRIES.join("|")
                     ));
                 }
             }
@@ -464,6 +473,8 @@ pub struct Landing {
     pub sign_in: Variants<String>,
     /// The sign-up buttons' label by who may sign up (`{sign_up}`, [`super::plans::SignUpLabels`]).
     pub sign_up: super::plans::SignUpLabels,
+    /// How `{ways}` names the sign-ins offered ([`super::plans::Ways`]).
+    pub ways: super::plans::Ways,
     pub hero: Hero,
     /// What a new hub shows under the hero: how to claim it.
     pub claim: StepsBand,
@@ -695,7 +706,8 @@ pub struct Faq {
 #[serde(deny_unknown_fields)]
 pub struct Question {
     pub q: String,
-    pub a: String,
+    /// The answer, which may differ by front and how a stranger gets in (`hosted.<entry>`).
+    pub a: Variants<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -773,6 +785,9 @@ impl Landing {
         self.connect.intro.check(&what("connect.intro"))?;
         self.connect.clients.check(&what("connect.clients"))?;
         self.closing.lead.check(&what("closing.lead"))?;
+        for question in &self.faq.questions {
+            question.a.check(&what("faq.questions"))?;
+        }
         self.closing.actions.check(&what("closing.actions"))?;
         for (key, words) in &self.plans.limits {
             if RETIRED_LIMIT_WORDS.contains(&key.as_str()) {

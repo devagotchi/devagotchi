@@ -191,10 +191,10 @@ async fn root(
     let on = on.map(|Extension(part)| part);
     let here = crate::hosts::paths::service::here();
     let elsewhere = |part: Part| here.as_ref().and_then(|here| here.elsewhere(config, part));
-    let admission = crate::tenancy::access::Admission::of(config);
+    let door = crate::site::web::landing::Door::of(&state);
     let front = |page: pages::Front| match (on, elsewhere(Part::Site)) {
         (Some(Part::App), Some(site)) => see_other(&format!("{site}{ROOT}"), &[]),
-        _ => pages::home(page, admission, &config.public_url, &config.mcp_endpoint()),
+        _ => pages::home(page, &door, &config.public_url, &config.mcp_endpoint()),
     };
     let arrive = |path: &str| match (on, elsewhere(Part::App)) {
         (Some(part), Some(app)) if part != Part::App => see_other(&format!("{app}{path}"), &[]),

@@ -397,7 +397,10 @@ pub fn landing_json_ld(site: &Site, front: Front, public_url: &str, mcp: &str) -
                 json!({
                     "@type": "Question",
                     "name": words(&ctx, &q.q),
-                    "acceptedAnswer": { "@type": "Answer", "text": words(&ctx, &q.a) },
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": q.a.pick(front.key()).map(|a| words(&ctx, a)).unwrap_or_default(),
+                    },
                 })
             })
             .collect();

@@ -144,6 +144,11 @@ pub(crate) async fn begin_in(
     counting: bool,
     now: u64,
 ) -> Result<Access, Failed> {
+    if !admission.takes_sign_ups() {
+        return Err(
+            BridgeError::new("sign_up_closed", "this hub takes no new sign-ups now").into(),
+        );
+    }
     if invited.is_none() && admission.needs_invite() {
         return Err(BridgeError::new(
             "sign_up_closed",

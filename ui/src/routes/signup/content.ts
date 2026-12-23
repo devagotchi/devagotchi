@@ -15,8 +15,8 @@ export const content = {
     closed: "New accounts need an invite code. Ask whoever runs this hub for one.",
   } as Record<string, string>,
   none: {
-    title: "Nobody signs up here",
-    body: "This hub has one owner, who adds the people who use it. Ask them, or sign in if you have an account.",
+    title: "Nobody signs up here now",
+    body: "This hub takes no new sign-ups, with an invite or without. Sign in if you have an account, or ask whoever runs it.",
   },
   invite: "Invite code",
   inviteHint: "From the link or the message you were sent. Leave it empty if you have none.",

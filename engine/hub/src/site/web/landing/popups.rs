@@ -3,7 +3,7 @@
 //! `popovertarget` button: no script, light dismiss, Escape closes it. A popup is on the
 //! page only when something on it opens it.
 
-use super::{Ctx, modal};
+use super::Ctx;
 
 /// The popups something on this page opens, in the order they close the page.
 pub fn all(ctx: &Ctx) -> String {
@@ -336,5 +336,16 @@ fn tools(ctx: &Ctx) -> String {
         "m-tools",
         &ctx.inline(&copy.title),
         &format!("<p>{}</p>{groups}", ctx.inline(&copy.intro)),
+    )
+}
+
+/// A popup: a `popover` with a heading and a Close button that takes focus when it opens.
+/// Light dismiss and Escape close it too.
+pub(super) fn modal(id: &str, title: &str, body: &str) -> String {
+    format!(
+        "<div class=\"modal\" id=\"{id}\" popover role=\"dialog\" aria-labelledby=\"{id}-title\">\
+<div class=\"modal-head\"><h2 id=\"{id}-title\">{title}</h2>\
+<button type=\"button\" class=\"close\" popovertarget=\"{id}\" popovertargetaction=\"hide\" \
+autofocus>Close</button></div><div class=\"modal-body\">{body}</div></div>"
     )
 }

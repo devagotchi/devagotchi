@@ -15,7 +15,7 @@ use crate::site::walkthrough::{Screen, ScreenKind, WalkStep};
 /// The walkthrough for `front`, or nothing when the site has none for it.
 pub fn render(ctx: &Ctx, front: Front) -> Option<String> {
     let walkthrough = ctx.site.landing.hero.walkthrough.as_ref()?;
-    let steps = pick(&walkthrough.steps, front)?;
+    let steps = pick(ctx, &walkthrough.steps, front)?;
     let label = ctx.plain(&walkthrough.label);
     let scenes: String = steps
         .iter()

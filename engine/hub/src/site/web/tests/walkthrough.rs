@@ -17,7 +17,7 @@ fn body(front: Front) -> String {
         Front::Hosted => Admission::Open,
         _ => Admission::Nobody,
     };
-    page(&front, admission, URL, &format!("{URL}/mcp")).1
+    page(&front, &admission.into(), URL, &format!("{URL}/mcp")).1
 }
 
 #[test]

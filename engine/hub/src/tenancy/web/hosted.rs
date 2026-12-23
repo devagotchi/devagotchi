@@ -79,6 +79,12 @@ pub(crate) async fn start(
             "Too many accounts were made from your network in the last hour. Try again later, or sign in to the account you made.",
             Some(("/auth/login", "Sign in")),
         )),
+        Ok(Err(error)) if error.code == "sign_up_closed" => Err(pages::message(
+            StatusCode::FORBIDDEN,
+            "Sign in first",
+            "This hub makes no account on connect now. Sign in, or sign up as its sign-in page offers, then connect again.",
+            Some(("/auth/login", "Sign in")),
+        )),
         Ok(Err(error)) if error.code == "capacity" => Err(pages::message(
             StatusCode::SERVICE_UNAVAILABLE,
             "Not making new accounts right now",
