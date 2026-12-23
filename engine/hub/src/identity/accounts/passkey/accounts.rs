@@ -79,7 +79,7 @@ impl Accounts {
     /// adds another from a session that stepped up (`super::super::stepup`). The challenge must
     /// be one this hub made to register a passkey on that account, and the session must still
     /// be its (and, for a secured account, stepped up), checked in the same transaction as the
-    /// passkey is stored. The built-in account adds none.
+    /// passkey is stored. The built-in account too (ADR 0020: MFA is offered to every account).
     pub async fn add_passkey_signed_in(
         &self,
         account: &str,
@@ -87,9 +87,6 @@ impl Accounts {
         label: &str,
         session: &str,
     ) -> BridgeResult<()> {
-        if self.is_builtin(account).await? {
-            return Err(crate::identity::accounts::stepup::builtin_refused());
-        }
         self.put_passkey(
             account,
             credential,

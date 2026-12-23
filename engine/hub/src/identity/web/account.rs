@@ -233,11 +233,10 @@ async fn passkeys_of(
         .await
         .unwrap_or_default();
     let builtin = accounts.is_builtin(&subject.id).await.unwrap_or(false);
-    let stepped_up = !builtin
-        && accounts
-            .stepped_up(&subject.id, &token)
-            .await
-            .unwrap_or(false);
+    let stepped_up = accounts
+        .stepped_up(&subject.id, &token)
+        .await
+        .unwrap_or(false);
     let section = super::own_passkeys::section(&super::own_passkeys::Section {
         seen: &seen,
         stepped_up,

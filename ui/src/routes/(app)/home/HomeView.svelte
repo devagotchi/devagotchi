@@ -129,7 +129,7 @@
       </Notice>
     {/if}
 
-    <Offers profile={shown.profile} builtin={shown.session.builtin} propagation={shown.propagation} {answering} {onpropagate} />
+    <Offers profile={shown.profile} propagation={shown.propagation} {answering} {onpropagate} />
 
     {#if shown.asks && shown.asks.asks.length > 0}
       <Card title={content.waiting.title} emphasis="raised">

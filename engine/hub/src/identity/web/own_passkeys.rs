@@ -4,15 +4,17 @@
 //! (`identity::accounts::stepup`): signed in within the last few minutes, or with the account's
 //! password confirmed again here ([`confirm`]). The registration excludes the passkeys the
 //! account holds (`passkeys::register_options`), and a removal never takes the last way it signs
-//! in ([`remove`]). The built-in account has no passkeys: its password is reset only from the
-//! server. Every passkey added or removed is a step on the account's tenant's chain.
+//! in ([`remove`]). The built-in account does the same (ADR 0020: MFA is offered to every
+//! account); its password is still reset only from the server. Confirming the password is held
+//! to the password sign-in's limit, per account and per address. Every passkey added or removed
+//! is a step on the account's tenant's chain.
 
 use std::sync::Arc;
 
 use axum::{
     Form,
     extract::State,
-    http::{HeaderMap, StatusCode},
+    http::{Extensions, HeaderMap, StatusCode},
     response::Response,
 };
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
@@ -37,7 +39,7 @@ fn back(what: &str) -> Response {
 
 /// The browser session behind `headers` that may add a passkey to its account, with its token:
 /// an account nobody secured yet (its first passkey, on the session's authority alone), or a
-/// secured one whose session stepped up. Never the built-in account. The refusal otherwise.
+/// secured one whose session stepped up, the built-in account among them. The refusal otherwise.
 pub(crate) async fn adding_session(
     hub: &Arc<HubSignIn>,
     headers: &HeaderMap,
@@ -60,21 +62,10 @@ pub(crate) async fn adding_session(
     if subject.provisional_until.is_some() {
         return Ok((subject, token));
     }
-    let accounts = hub.accounts();
-    let (builtin, stepped_up) = match (
-        accounts.is_builtin(&subject.id).await,
-        accounts.stepped_up(&subject.id, &token).await,
-    ) {
-        (Ok(builtin), Ok(stepped_up)) => (builtin, stepped_up),
-        (Err(error), _) | (_, Err(error)) => return Err(store_failed(&error.message)),
+    let stepped_up = match hub.accounts().stepped_up(&subject.id, &token).await {
+        Ok(stepped_up) => stepped_up,
+        Err(error) => return Err(store_failed(&error.message)),
     };
-    if builtin {
-        return Err(refuse(
-            StatusCode::FORBIDDEN,
-            "builtin_account",
-            "The hub's built-in account signs in with its password alone; it is reset only from the server.",
-        ));
-    }
     if !stepped_up {
         return Err(refuse(
             StatusCode::FORBIDDEN,
@@ -158,10 +149,12 @@ async fn person(state: &AppState, headers: &HeaderMap) -> Result<(Subject, Strin
 }
 
 /// `POST /account/confirm`: the person's password, confirmed again; the account page then lets
-/// this session add or remove a passkey for a few minutes.
+/// this session add or remove a passkey for a few minutes. Past the password sign-in's limit for
+/// the account or the address it comes from, it is refused (429) and nothing opens.
 pub(crate) async fn confirm(
     State(state): State<AppState>,
     headers: HeaderMap,
+    extensions: Extensions,
     Form(form): Form<ConfirmIn>,
 ) -> Response {
     let (subject, token) = match person(&state, &headers).await {
@@ -171,16 +164,22 @@ pub(crate) async fn confirm(
     let Some(hub) = &state.passkeys else {
         return not_set_up();
     };
+    let address = crate::tenancy::web::hosted::client_address(&state, &extensions, &headers);
     match hub
         .accounts()
-        .confirm_password(&subject.id, &token, &form.password)
+        .confirm_password(&subject.id, &token, &form.password, address)
         .await
     {
         Ok(()) => back("confirmed"),
+        Err(error) if error.code == "slow_down" => {
+            let mut page = back("slow_down");
+            *page.status_mut() = StatusCode::TOO_MANY_REQUESTS;
+            page
+        }
         Err(error)
             if matches!(
                 error.code.as_str(),
-                "wrong_password" | "no_password" | "builtin_account" | "sign_in_required"
+                "wrong_password" | "no_password" | "sign_in_required"
             ) =>
         {
             back(&error.code)
@@ -204,11 +203,6 @@ pub(crate) async fn remove(
         return not_set_up();
     };
     let accounts = hub.accounts();
-    match accounts.is_builtin(&subject.id).await {
-        Ok(true) => return back("builtin_account"),
-        Ok(false) => {}
-        Err(error) => return store_failed(&error.message),
-    }
     match accounts.stepped_up(&subject.id, &token).await {
         Ok(true) => {}
         Ok(false) => return back("step_up_required"),
@@ -240,7 +234,7 @@ fn said(what: &str) -> Option<&'static str> {
             "That passkey is the last way you sign in: add another first. Nothing changed."
         }
         "unknown_passkey" => "That passkey is not one of yours. Nothing changed.",
-        "builtin_account" => "The built-in account has no passkeys.",
+        "slow_down" => "Too many tries: wait a few minutes, then confirm again. Nothing changed.",
         "sign_in_required" => "Sign in again first.",
         _ => return None,
     })
@@ -251,6 +245,7 @@ pub(crate) struct Section<'a> {
     pub seen: &'a [PasskeySeen],
     /// The session may add or remove one now.
     pub stepped_up: bool,
+    /// The hub's built-in account: the page says its password is reset only from the server.
     pub builtin: bool,
     /// What it was sent back with (`passkeys=<what>`).
     pub note: Option<&'a str>,
@@ -265,12 +260,12 @@ pub(crate) fn section(section: &Section<'_>) -> String {
         .and_then(said)
         .map(|text| format!("<p class=\"note\" role=\"status\">{}</p>", escape(text)))
         .unwrap_or_default();
-    if section.builtin {
-        return format!(
-            "<h2 id=\"passkeys\">Passkeys</h2>{note}<p class=\"meta\">The hub's built-in account \
-signs in with its password alone; it is reset only on the server (<code>devagotchi hub owner</code>).</p>"
-        );
-    }
+    let builtin = if section.builtin {
+        "<p class=\"meta\">A passkey here signs the hub's built-in account in beside its password; \
+the password itself is reset only on the server (<code>devagotchi hub builtin-password</code>).</p>"
+    } else {
+        ""
+    };
     let rows: String = section
         .seen
         .iter()
@@ -314,5 +309,5 @@ data-return-to=\"/account?passkeys=added\" disabled>Add a passkey</button></p>\
 <p class=\"actions\"><button class=\"button\" type=\"submit\">Confirm</button></p></form>"
             .to_string()
     };
-    format!("<h2 id=\"passkeys\">Passkeys</h2>{note}{list}{act}")
+    format!("<h2 id=\"passkeys\">Passkeys</h2>{note}{builtin}{list}{act}")
 }

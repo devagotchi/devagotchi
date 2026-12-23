@@ -21,8 +21,9 @@ WebAuthn API agree, and that the ways back in ADR 0020 keeps work from the serve
 5. `hub owner --replace` works on the device that already holds the master account's passkey.
 6. A replacement link sets a local password instead (`/owner/password`), and the username signs
    in with it.
-7. The built-in account (username admin) signs in with the password chosen on the claim page, and
-   its account page says it has no passkeys;
+7. The built-in account (username admin) signs in with the password chosen on the claim page and,
+   like every account (ADR 0020: MFA is offered to every account), adds a passkey from its account
+   page in that fresh session;
    `devagotchi hub builtin-password --password-stdin` on the server sets a new one (its only
    reset): the session it had ends, the old password is refused, and the new one signs in.
 
@@ -222,12 +223,23 @@ def main() -> int:
             # 7. The built-in account: the password chosen on the claim page signs it in;
             # the server alone sets a new one, which ends its sessions.
             builtin = browser.new_context().new_page()
+            builtin_cdp = builtin.context.new_cdp_session(builtin)
+            builtin_cdp.send("WebAuthn.enable")
+            builtin_cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {
+                "protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
+                "hasUserVerification": True, "isUserVerified": True,
+                "automaticPresenceSimulation": True,
+            }})
             password_sign_in(builtin, url, "admin", BUILTIN_PASSWORD)
             builtin.wait_for_url(f"{url}/account", timeout=15_000)
             was = session(builtin, url)
             assert was["signed_in"] and was["builtin"], was
-            assert "built-in account signs in with its password alone" in builtin.inner_text("main")
-            assert builtin.locator("#passkey-add").count() == 0, "no passkey for the built-in account"
+            text = builtin.inner_text("main")
+            assert "reset only on the server" in text, text
+            builtin.click("#passkey-add")
+            builtin.wait_for_url(f"{url}/account?passkeys=added", timeout=15_000)
+            assert builtin.locator("table.passkeys tbody tr").count() == 1, builtin.inner_text("main")
+            print("PASS the built-in account adds a passkey from its account page, as every account does")
             said = host("builtin-password", "--password-stdin", given="the spare key kept apart\n")
             assert "sessions ended" in said, said
             builtin.goto(f"{url}/account")

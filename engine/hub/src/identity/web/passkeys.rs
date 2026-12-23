@@ -804,9 +804,7 @@ async fn secure_with(
                 "account_disabled",
                 "This account is disabled.",
             ),
-            "step_up_required" | "builtin_account" => {
-                refuse(StatusCode::FORBIDDEN, &error.code, &error.message)
-            }
+            "step_up_required" => refuse(StatusCode::FORBIDDEN, &error.code, &error.message),
             _ => store_failed(&error.message),
         },
         Err(_) => store_failed("a passkey registration did not complete"),

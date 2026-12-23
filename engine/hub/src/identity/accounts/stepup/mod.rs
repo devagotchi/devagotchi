@@ -4,8 +4,13 @@
 //! confirmed the account's password again in it ([`Accounts::confirm_password`], kept as the
 //! session's `confirmed_at`, migration 0073). The registration excludes the passkeys the account
 //! holds, and a removal never takes the last way the account signs in. Each passkey added or
-//! removed is a step on the account's tenant's chain. The hub's built-in account has no passkeys:
-//! its password is reset only from the server (ADR 0020).
+//! removed is a step on the account's tenant's chain. The hub's built-in account steps up and
+//! adds a passkey as every account does (ADR 0020: MFA is offered to every account); its password
+//! is still reset only from the server. Confirming a password is held to the password sign-in's
+//! limit (`passwords`, ten failures in 15 minutes), per account (its login, the same count a
+//! sign-in keeps) and per address: past it, nothing is checked and nothing opens.
+
+use std::net::IpAddr;
 
 use devagotchi_contracts::{BridgeError, BridgeResult};
 use sqlx::AnyConnection;
@@ -31,13 +36,6 @@ pub(crate) fn step_up_required() -> BridgeError {
     BridgeError::new(
         "step_up_required",
         "confirm your password again to change how you sign in",
-    )
-}
-
-pub(crate) fn builtin_refused() -> BridgeError {
-    BridgeError::new(
-        "builtin_account",
-        "the hub's built-in account signs in with its password alone, reset only from the server",
     )
 }
 
@@ -67,34 +65,50 @@ pub(crate) async fn stepped_up_in(
 
 impl Accounts {
     /// The person confirms `password` again in the browser session `session` (its token) of
-    /// `account`: from now, for [`STEP_UP_SECS`], that session may add or remove a passkey.
-    /// Refused `wrong_password` when it does not match, `no_password` when the account has none
-    /// (it signs in again instead), and for the built-in account.
+    /// `account`, from `address`: from now, for [`STEP_UP_SECS`], that session may add or remove
+    /// a passkey. Refused `wrong_password` when it does not match, `no_password` when the account
+    /// has none (it signs in again instead), and `slow_down` once the account's login or the
+    /// address failed too often lately, as a password sign-in is: then the password is not even
+    /// checked, and nothing opens.
     pub async fn confirm_password(
         &self,
         account: &str,
         session: &str,
         password: &str,
+        address: IpAddr,
     ) -> BridgeResult<()> {
-        if self.is_builtin(account).await? {
-            return Err(builtin_refused());
-        }
-        let held: Option<String> = transaction!(&self.store, |connection| {
+        let held: Option<(String, String)> = transaction!(&self.store, |connection| {
             self.enter(connection, Lookup::Account(account)).await?;
             Ok(
-                sqlx::query_scalar("SELECT hash FROM auth_passwords WHERE account_id = $1")
+                sqlx::query_as("SELECT hash, email FROM auth_passwords WHERE account_id = $1")
                     .bind(account)
                     .fetch_optional(&mut *connection)
                     .await?,
             )
         })?;
-        if held.is_none() {
+        let Some((held, login)) = held else {
             return Err(BridgeError::new(
                 "no_password",
                 "this account has no password: sign in again to change how you sign in",
             ));
+        };
+        // The sign-in's own count for this login, and one for where the tries come from.
+        let counted = [login, confirm_address(address)];
+        let tried = now_secs();
+        if counted.iter().any(|key| self.too_many_failures(key, tried)) {
+            return Err(BridgeError::new(
+                "slow_down",
+                "too many tries; wait a few minutes",
+            ));
         }
-        if !super::passwords::matches(held, password).await {
+        if !super::passwords::matches(Some(held), password).await {
+            let mut failures = self
+                .password_failures
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            for key in counted {
+                failures.entry(key).or_default().push(tried);
+            }
             return Err(BridgeError::new(
                 "wrong_password",
                 "that is not this account's password",
@@ -156,6 +170,12 @@ impl Accounts {
             })
             .collect())
     }
+}
+
+/// The sign-in limiter's key for confirmations from `address`: apart from every login's, which is
+/// an email address.
+pub(crate) fn confirm_address(address: IpAddr) -> String {
+    format!("confirm from {address}")
 }
 
 /// How many ways `account` signs in besides the passkey `but`: its other passkeys, its password
