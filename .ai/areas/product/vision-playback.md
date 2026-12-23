@@ -354,6 +354,8 @@ M5 by 03-21, M6 by 04-04.
 Sprint 8: a stranger signs up in this demo), 77 (sign-ups), 79, 65, and 84's screens (the Go hub's
 Overview checklist and Settings by domain, read from its clone first).
 
+**One connected system, proven in order** (the operator, 2026-12-22: "a true foundation to extend and test myself as a customer and the official mcp, auth, identity manager, creating myself as a customer, the automatic URL we established ... none of this is being connected as one true system"): you are the operator and the first customer of the same hub. After the master account, your own space is made at your first use, it answers at its automatic address `<your-name>.hub.<domain>` over a trusted certificate (`tenancy.domains` set at install, the tenant names approved for certificates, the wildcard on the DNS records page), an AI client connects to the official MCP at that address through the hub's own sign-in and consent, and `whoami` answers with your space; a second person invited signs up into a space of their own that neither of you can see across. One automated journey, `tests/m1_journey_browser.py`, walks every link in that order on a real stack in CI (with this stack's Caddy) and then against devagotchi.com; the claim waits for it to pass.
+
 **The demo:**
 1. In a fresh chat, give your AI the commercial repository and say "set this up on <server>". It
    asks edition, domain, server and SSH user, repeats them, and shows the install line first.
