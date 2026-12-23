@@ -157,14 +157,15 @@ What drifts:
 ## The work it creates
 
 Closes with POA&M **112** ("a rule for MCP tool names `<domain>_<verb>` with a baseline") and ADR
-0017's proposed **123** (the signals) and **124** (one Refusal block). Proposed new items, for the
-operator to number:
+0017's proposed **127** (the signals) and **128** (one Refusal block). Proposed new items, numbered
+in [the POA&M](../poam.md) on 2026-12-22 and open until this decision is accepted (first labelled
+0024-a to 0024-c):
 
-- **0024-a** Bounds and compared words exported by api-codegen; the UI's literals replaced; the
+- **142** Bounds and compared words exported by api-codegen; the UI's literals replaced; the
   feedback title's bound in the engine.
-- **0024-b** One refusal shape: `next` on `BridgeError`, a refusal enum per domain, `refusals`
+- **143** One refusal shape: `next` on `BridgeError`, a refusal enum per domain, `refusals`
   generated, `BoardError` folded in.
-- **0024-c** Names: endpoints domain first and verb last, each tool named as its endpoint, the
+- **144** Names: endpoints domain first and verb last, each tool named as its endpoint, the
   exceptions the operator keeps written once in mcp-tools.md.
 
 ## For the operator to decide

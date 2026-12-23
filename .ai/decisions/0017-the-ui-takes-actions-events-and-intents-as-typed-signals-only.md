@@ -108,12 +108,13 @@ render them, each its own way.
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)):
+Proposed POA&M items ([the POA&M](../poam.md)), added there on 2026-12-22 and open until this
+decision is accepted:
 
-- **123** The signals: `ui/src/api/live.ts` on `events_stream`, the event kinds generated as types,
+- **127** The signals: `ui/src/api/live.ts` on `events_stream`, the event kinds generated as types,
   `intents.ts` with its handlers in the AppShell, reads refreshed by kind, no `setInterval` in a
   route, unknown and stale shown as such.
-- **124** One Refusal block for every `ApiError`; unreachable and signed-out once in the shell.
+- **128** One Refusal block for every `ApiError`; unreachable and signed-out once in the shell.
 
 ## Sources
 

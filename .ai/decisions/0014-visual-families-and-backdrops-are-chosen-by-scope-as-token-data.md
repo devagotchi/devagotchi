@@ -135,10 +135,11 @@ nowhere.
 
 ## The work it creates
 
-Proposed POA&M item **117** ([the POA&M](../poam.md)): `data-family`, `data-backdrop`, `data-depth`
+Proposed POA&M item **121** ([the POA&M](../poam.md), added there on 2026-12-22 and open until this
+decision is accepted): `data-family`, `data-backdrop`, `data-depth`
 and `data-hue` as generated schemes, every declared pair checked in every scheme, more contrast,
 forced colours and reduced transparency in each, Storybook's toolbars, and one section of Home and
-one of Cloud Admin's Overview shown in two families for the operator. It follows batch A (111).
+one of Cloud Admin's Overview shown in two families for the operator. It follows batch A (115).
 
 ## Sources
 

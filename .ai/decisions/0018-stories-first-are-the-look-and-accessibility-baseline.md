@@ -88,12 +88,13 @@ original ColdLight has 60 test files and no stories at all.
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)):
+Proposed POA&M items ([the POA&M](../poam.md)), added there on 2026-12-22 and open until this
+decision is accepted:
 
-- **125** The stories in CI: the Vitest addon in `ui.yml` (render, play, axe as error, effects
+- **129** The stories in CI: the Vitest addon in `ui.yml` (render, play, axe as error, effects
   budgets); the look baseline at both widths and themes and per family; the overlap and width check;
   the coverage check of states; Home's Waiting card fixed first.
-- **126** Storybook published with every push to a staff-only address of the preview server.
+- **130** Storybook published with every push to a staff-only address of the preview server.
 
 It meets **27**, **28** (the app at 390 px) and **103**.
 

@@ -2,7 +2,7 @@
 status: proposed
 area: product
 kind: plan
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make
@@ -285,9 +285,10 @@ tests. Nothing a person sees is pushed before the operator has looked at it in t
 1. **Q1. Where the chat lives.** ADR 0007 puts "enterprise chat" in the private repository.
    **Recommended:** core keeps the chat of one environment (D1), and the cloud keeps route 6,
    metering, plan values, moderation across tenants and enterprise retention. This is recorded as
-   ADR 0011, amending that line of 0007. The other way is all of it in `crates/chat`: self-hosters
-   get no chat, and the cloud must reach asks, events, authz, identity, machines and boards through
-   extension points that do not exist.
+   ADR 0026, amending that line of 0007 (the next free number: 0011 is the paths decision, 0020 is
+   the onboarding work's and 0021 to 0025 are the backend's). The other way is all of it in
+   `crates/chat`: self-hosters get no chat, and the cloud must reach asks, events, authz, identity,
+   machines and boards through extension points that do not exist.
 2. **Q2. Chatmaton.** The Go hub's ledger sent "Chat page, rooms, routines" to Chatmaton's own
    repository. **Recommended:** the chat space is Devagotchi's. Chatmaton's rules and the Go
    designs are absorbed here (D15). Chatmaton's terminal stays its own product and may later join a
@@ -312,7 +313,7 @@ tests. Nothing a person sees is pushed before the operator has looked at it in t
 ## Decision log
 
 D1 to D15 above, proposed 2026-12-21 from the research; none accepted yet. Q1's answer becomes ADR
-0011 in the same commit as M1.
+0026 in the same commit as M1 (corrected 2026-12-22 from 0011, which the paths decision holds).
 
 ## Outcome
 

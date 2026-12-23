@@ -154,14 +154,15 @@ Home's own module was 64 KB gzipped, almost all SvelteFlow for a map of five box
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)):
+Proposed POA&M items ([the POA&M](../poam.md)), added there on 2026-12-22 and open until this
+decision is accepted:
 
-- **118** The five shadow parts and six steps, bevels, glows, glass and text depth as composite
+- **122** The five shadow parts and six steps, bevels, glows, glass and text depth as composite
   tokens; springs, durations and ambient animations as tokens emitted to TypeScript and CSS; the
   effects tier with its per-viewport budgets and its setting.
-- **119** Page and state transitions: view transitions where present, a card opening into its page,
+- **123** Page and state transitions: view transitions where present, a card opening into its page,
   FLIP lists, skeletons that do not shift, reduced motion kept.
-- **120** Per-route size budgets from the build in CI; heavy libraries loaded when used, Home's map
+- **124** Per-route size budgets from the build in CI; heavy libraries loaded when used, Home's map
   first.
 
 It meets **69** (Playwright on every page: LCP, INP, CLS, keyboard) and **70** (web vitals from real

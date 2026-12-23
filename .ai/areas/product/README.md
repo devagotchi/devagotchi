@@ -8,7 +8,7 @@ Governs: `docs/product.md`, `engine/hub/site/`.
 
 ## Live
 
-- [The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make](chat-space.md): plan, proposed, updated 2026-12-21
+- [The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make](chat-space.md): plan, proposed, updated 2026-12-22
 - [The cloud edition: a private repository with this one as a submodule](cloud-edition.md): plan, active, updated 2026-12-21
 - [Devagotchi as a commercial product: the whole list](commercial-launch.md): work-order, active, updated 2026-12-22
 - [Editions: what is core and what is cloud](editions.md): decision, active, updated 2026-12-19

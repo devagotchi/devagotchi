@@ -33,8 +33,9 @@ and cards. What is still open (main at acf9519b):
   decision that governs every boundary (0009, 0021 to 0024) is listed on no hub domain's card.
 - **Patterns contradict decisions and each other** (finding 12): layout's crate table, ui.md's
   tables, mcp-tools.md N2 against the program's N2.
-- **Numbers collide.** ADR 0012 proposes POA&M items 111 to 114, which are already the audit's
-  items; parallel agents proposing work pick numbers at the same time.
+- **Numbers collide.** ADR 0012 proposed POA&M items 111 to 114, which were already the audit's
+  items (renumbered 115 to 118 on 2026-12-22); parallel agents proposing work pick numbers at the
+  same time.
 - **Facts live outside the repository**: agents' private memories hold facts the next agent needs
   (which AgenticFF names were kept on purpose, which host is which) that no file in `.ai/` holds.
 
@@ -178,14 +179,15 @@ What the research says (read 2026-12-22):
 
 ## The work it creates
 
-Proposed new items, for the operator to number:
+Proposed new items, numbered in [the POA&M](../poam.md) on 2026-12-22 and open until this decision
+is accepted (first labelled 0025-a to 0025-d):
 
-- **0025-a** A router for every boundary (point 2), each with its card.
-- **0025-b** `docs/` to reference: its plans, specs and research moved to their areas or the archive,
+- **145** A router for every boundary (point 2), each with its card.
+- **146** `docs/` to reference: its plans, specs and research moved to their areas or the archive,
   the root `AGENTS.md`'s links to them replaced.
-- **0025-c** bebop: the area `every` on every card, `poam` front matter, `docs.routers`,
+- **147** bebop: the area `every` on every card, `poam` front matter, `docs.routers`,
   `docs.reference-only`, `docs.stale-plans`.
-- **0025-d** The 11 archive warnings folded into their plans, and `docs.live-not-on-archive` made an
+- **148** The 11 archive warnings folded into their plans, and `docs.live-not-on-archive` made an
   error.
 
 ## For the operator to decide
@@ -194,7 +196,9 @@ Proposed new items, for the operator to number:
   0009 and 0021 to 0025 can take `areas: [every]` once bebop knows the word.
 - The routers' caps (100 lines at the root, 40 in a boundary) and the 30-day staleness warning.
 - That the program's §8 is superseded by point 2 and ADR 0009.
-- The POA&M numbers ADR 0012 proposes (111 to 114), which are already the audit's items.
+- The POA&M numbers given on 2026-12-22 to the work ADRs 0012 to 0019 and 0021 to 0025 propose
+  (115 to 148, added as Open), in place of ADR 0012's colliding 111 to 114 and these ADRs'
+  provisional labels.
 
 ## Sources
 

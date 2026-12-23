@@ -180,11 +180,12 @@ The written rules are good and the code half follows them (main at acf9519b, 202
 
 Closes with POA&M **111** (the rules above), **112** (the renames) and **113** (one concept, one
 domain; `identity/` and `machines/access/` as sub-domains; no glob re-exports; an area card per hub
-domain). Proposed new items, for the operator to number:
+domain). Proposed new items, numbered in [the POA&M](../poam.md) on 2026-12-22 and open until this
+decision is accepted (first labelled 0021-a to 0021-c):
 
-- **0021-a** The layer table held by `boundary.layer-dependencies`, and its three edges removed.
-- **0021-b** The concept owners in the lexicon (point 5), with the `owner` field and its check.
-- **0021-c** Area cards for the 17 hub domains without one and for each crate outside the hub.
+- **133** The layer table held by `boundary.layer-dependencies`, and its three edges removed.
+- **134** The concept owners in the lexicon (point 5), with the `owner` field and its check.
+- **135** Area cards for the 17 hub domains without one and for each crate outside the hub.
 
 ## For the operator to decide
 

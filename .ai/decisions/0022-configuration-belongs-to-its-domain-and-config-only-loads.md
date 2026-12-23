@@ -143,14 +143,15 @@ What the hub has (main at acf9519b):
 
 ## The work it creates
 
-Closes with POA&M **113** ("`config/` the loader only"). Proposed new items, for the operator to
-number:
+Closes with POA&M **113** ("`config/` the loader only"). Proposed new items, numbered in
+[the POA&M](../poam.md) on 2026-12-22 and open until this decision is accepted (first labelled
+0022-a to 0022-c):
 
-- **0022-a** The settings registry: `config/live` into `settings/`, `SETTINGS` declared per domain,
+- **136** The settings registry: `config/live` into `settings/`, `SETTINGS` declared per domain,
   `settings::registry()`.
-- **0022-b** Each section type into its domain's `model.rs`, `HubConfig` composed from them, the
+- **137** Each section type into its domain's `model.rs`, `HubConfig` composed from them, the
   environment read only at the entry points.
-- **0022-c** One vault for every run-time secret, by name, the six sealed tables moved into it.
+- **138** One vault for every run-time secret, by name, the six sealed tables moved into it.
 
 ## For the operator to decide
 

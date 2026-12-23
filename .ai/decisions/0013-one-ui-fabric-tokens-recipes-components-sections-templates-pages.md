@@ -134,13 +134,14 @@ one page template fails", a generator for a new page.
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)):
+Proposed POA&M items ([the POA&M](../poam.md)), added there on 2026-12-22 and open until this
+decision is accepted:
 
-- **115** The levels, sections and templates: composites to blocks, `sections/` named from the
+- **119** The levels, sections and templates: composites to blocks, `sections/` named from the
   pages, `templates/` with PageShell and the four page templates, files named after their folder,
   component tokens beside their component, `new:page`, page CSS limited to placement and ratcheted
   down.
-- **116** Recipes and presets as data with the fallback chain emitted at build time; Badge, Card and
+- **120** Recipes and presets as data with the fallback chain emitted at build time; Badge, Card and
   Notice tones as component tokens; one palette source for the phone frame and the chat cards.
 
 ## Sources

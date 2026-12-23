@@ -139,8 +139,9 @@ no stories.
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)): **111** batch A, **112** batch B, **113** batch C,
-**114** batch D, each as the audit words it.
+Proposed POA&M items ([the POA&M](../poam.md)): **115** batch A, **116** batch B, **117** batch C,
+**118** batch D, each as the audit words it; added to the POA&M on 2026-12-22, open until this
+decision is accepted (first drafted as 111 to 114, which the organization audit's items hold).
 
 ## Sources
 

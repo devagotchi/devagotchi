@@ -127,15 +127,16 @@ presence (`overlay.js`, `cw/presence.js`).
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)):
+Proposed POA&M items ([the POA&M](../poam.md)), added there on 2026-12-22 and open until this
+decision is accepted:
 
-- **127** One phone shell: the frame's features carried into the AppShell, the manifest opening the
+- **131** One phone shell: the frame's features carried into the AppShell, the manifest opening the
   shell, the frame's routes, script, rules in `hub.css` and tests deleted; the app badge and
   shortcuts.
-- **128** The portal Home: live tiles for each place and AI, opening full screen; the mark and the
+- **132** The portal Home: live tiles for each place and AI, opening full screen; the mark and the
   dock's sheet above the tab bar.
 
-The dock itself is batch C (113) with chat-space's M2 (POA&M 102). It meets **14**, **46**, **73**,
+The dock itself is batch C (117) with chat-space's M2 (POA&M 102). It meets **14**, **46**, **73**,
 **81** and **82**.
 
 ## Sources

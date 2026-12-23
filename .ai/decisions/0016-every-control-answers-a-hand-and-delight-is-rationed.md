@@ -128,15 +128,16 @@ driven by the voice's loudness, reduced motion respected).
 
 ## The work it creates
 
-Proposed POA&M items ([the POA&M](../poam.md)):
+Proposed POA&M items ([the POA&M](../poam.md)), added there on 2026-12-22 and open until this
+decision is accepted:
 
-- **121** Every interactive surface carries `interaction()` with its states as data, on the absorbed
+- **125** Every interactive surface carries `interaction()` with its states as data, on the absorbed
   behaviours; `pick` and `drag`, each drag with a single-pointer and keyboard way; haptic tokens.
-- **122** The Quest pattern on the setup guide, the first run, Add a machine and U19's stages;
+- **126** The Quest pattern on the setup guide, the first run, Add a machine and U19's stages;
   milestone kinds; rationed celebrations; the mark's moods; the knowledge games where people wait;
   the interaction, quest and celebration counters.
 
-It follows batches B and D (112, 114), and meets **68** (undo notices, skeletons, kept drafts, the
+It follows batches B and D (116, 118), and meets **68** (undo notices, skeletons, kept drafts, the
 command menu) and **69** (optimistic changes where lists allow).
 
 ## Sources

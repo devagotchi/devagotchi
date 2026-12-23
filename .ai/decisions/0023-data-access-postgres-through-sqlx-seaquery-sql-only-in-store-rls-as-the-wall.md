@@ -144,19 +144,21 @@ What drifts:
 
 ## The work it creates
 
-Closes with POA&M **111** ("SQL only in `store.rs`"). Proposed new items, for the operator to number:
+Closes with POA&M **111** ("SQL only in `store.rs`"). Proposed new items, numbered in
+[the POA&M](../poam.md) on 2026-12-22 and open until this decision is accepted (first labelled
+0023-a to 0023-c):
 
-- **0023-a** Every hub domain's SQL in its `store.rs` (or a sub-domain's), with ADR 0021's
+- **139** Every hub domain's SQL in its `store.rs` (or a sub-domain's), with ADR 0021's
   sub-domains, domain by domain.
-- **0023-b** The schema checks: the catalog test of row-level security and grants, `naming.table-prefix`
+- **140** The schema checks: the catalog test of row-level security and grants, `naming.table-prefix`
   and `naming.migration-names` enforced.
-- **0023-c** If the operator orders it: the store on a Postgres pool in place of the Any pool, with
+- **141** If the operator orders it: the store on a Postgres pool in place of the Any pool, with
   Postgres's own types (JSONB, `TIMESTAMPTZ`, UUID) for new columns.
 
 ## For the operator to decide
 
 - Whether the store moves from the Any pool to a Postgres pool (recommended, as its own plan:
-  item 0023-c), and when in the order.
+  item 141), and when in the order.
 - Migration names by prefix from the next number on, with today's names kept as they are.
 
 ## Sources

@@ -12,17 +12,20 @@ updated: 2026-12-22
   accomplished". This page is that step: before more is built, your vision and every use case are
   written back in one place, mostly in your own words, with what stands today, what is missing,
   the order to finish it in, and the decisions only you can make.
-- How to use it: correct anything here, in place or in a message. Anything marked **(inferred,
-  confirm)** is the writer's reading, not yours, and stays marked until you say. Quotes carry the
-  date a file records; where only the sessions are known they say (2026-12-20 to 22).
+- How to use it: correct anything here, in place or in a message. Every reading the first draft
+  marked "inferred" was settled from the record on 2026-12-22, at your word "make the corrections":
+  each is now your words with their date, a fact with its source, or labelled **recommended**,
+  **proposed** or **target** with its reason. Those labels are the writer's, not yours, and stay
+  until you answer. Quotes carry the date a file records; where only the sessions are known they say
+  (2026-12-20 to 22).
 - Once you accept it: section 1 moves into [docs/product.md](../../../docs/product.md) (the one
   product description), section 4's milestones replace the sprint table in
   [the POA&M](../../poam.md) (the one work order, ADR 0009), and this page goes to the archive as
   the record of the playback. Until then it changes no plan.
-- Read from: `main` at `acf9519b`, and the work in flight on 2026-12-22: branch `onboarding` (a WIP
-  commit and uncommitted files, among them a draft ADR 0020), `observability` (uncommitted) and
-  `backend-adrs` (empty). No build or test was run for this page; each "today" says where its proof
-  is.
+- Read from: `main` at `acf9519b`, then `01322f0d` (ADRs 0021 to 0025, proposed), and the work in
+  flight on 2026-12-22: branch `onboarding` (a WIP commit and uncommitted files, among them a draft
+  ADR 0020) and `observability` (uncommitted). No build or test was run for this page; each "today"
+  says where its proof is.
 
 ## 1. The vision in one page
 
@@ -53,7 +56,7 @@ In your words:
 
 | Who | What they come for |
 |---|---|
-| People who build with AI and do not write code themselves | a hub that just works, in plain words, that teaches as they go **(inferred, confirm: that they are the first customer, ahead of developers)** |
+| People who build with AI and do not write code themselves: **the first customer**, ahead of developers ("we are targeting non technical users"; "non technical users are paying us to make this turnkey", you, 2026-12-22) | a hub that just works, in plain words, that teaches as they go |
 | Developers with several machines and several AIs | every machine and every AI through one address, approvals on the phone |
 | You and your staff | a service you run, measure and grow from its own screens, on a browser or a phone |
 | Clients who want it run for them, and enterprises | a managed instance on our servers or theirs, or the whole product under their brand |
@@ -137,8 +140,8 @@ permissions open (built) → the same on the staff phone app (81) → every act 
 | Step | Today, and its proof | Missing | Done when |
 |---|---|---|---|
 | 1. Visits devagotchi.com, signs up on a phone with an invite: username, email, password, names, 16 or older (free) or 18 (paid), terms accepted | sign-up by email and password (`tests/first_connect_browser.py`); names, age and invite in flight (`onboarding`) | 87; 42; the landing page's claims checked (65) | 87's test at 390 px |
-| 2. Lands on their Home in their own space | Home (launch L6) with its steps; the welcome gate | the first-run quest (ADR 0016, proposed) | the quest's steps checked by the hub |
-| 3. Installs the app and turns on notifications from a tap | installable (`tests/app_browser.py` iPhone 13, `tests/android_browser.py` Pixel 7, both emulated); `/notify` (3f2a987c) | a push on a real iPhone and Android phone (14); one phone shell (ADR 0019, proposed); the reminder from their AI (73) | the operator's receipt on both phones |
+| 2. Lands on their Home in their own space | Home (launch L6) with its steps; the welcome gate | the first-run quest (126, ADR 0016, proposed) | the quest's steps checked by the hub |
+| 3. Installs the app and turns on notifications from a tap | installable (`tests/app_browser.py` iPhone 13, `tests/android_browser.py` Pixel 7, both emulated); `/notify` (3f2a987c) | a push on a real iPhone and Android phone (14); one phone shell (131, ADR 0019, proposed); the reminder from their AI (73) | the operator's receipt on both phones |
 | 4. Connects a machine: their AI's `machine_add` gives one line, the machine asks to join, approved with the code it shows | built (launch L8; `tests/compose_join.py`, `tests/e2e.py`) | macOS cannot be installed or joined yet; parity proven on Windows only (61) | every tool through mcp.devagotchi.com on Windows, Linux and macOS |
 | 5. Connects the plugin in Claude Code or Codex, giving only "devagotchi.com" | proven end to end against local hubs (`tests/plugins_connect.py`, 0ea9c2c3) | against devagotchi.com itself (100, waits on 96); ChatGPT, Claude Desktop's package and VS Code (18) | each client signed in to devagotchi.com, recorded |
 | 6. Approves on the phone with a scope: once, this task, always in this project, never; takes a rule back in one tap | one ask on every surface (launch L13: `/asks`, push, mail, the in-chat card) | scopes (12); full access per project, timed (13) | a rule answers the next request; its removal makes the hub ask again |
@@ -209,15 +212,15 @@ defaults, unlinked from sign-up (42). **No item names an "About us" page (D13).*
   | the UI fabric, ui/ (SvelteKit, ColdLight): tokens > recipes > primitives > blocks > sections >   |
   | templates > patterns > pages (ADR 0012 to 0019, proposed); it renders what the engine says       |
   +-----------------------------------+-------------------------------------------------------------+
-                                      |  the seam: ui/src/api/ (generated client, one `call`, ApiError)
+                                      |  the seam: ui/src/api/ (generated client, one `call`, one refusal: ADR 0024)
   +-----------------------------------v-------------------------------------------------------------+
   | the hub, engine/hub (Rust), inside one binary `devagotchi` that also runs the broker and link   |
-  | each domain: mod (front door), model, store, service, http, mcp, cli, tests (layout.md)         |
+  | each domain: mod (front door), model, store, service, http, mcp, cli, tests (ADR 0021)          |
   | identity  authz  machines  agenticff  connections  providers  dns  hosts  events  input  notify |
   | content  updates  settings  ops  tenancy*  offers*  ...                                         |
   +--------+---------------------------------+-------------------------------+---------------------+
            | link, opened by each machine     | Postgres: the record, RLS      | ClickHouse: statistics (optional)
-     the broker on Windows, Linux, macOS      | (ADR 0001, 0005, 0008)         | Caddy edge, TLS on demand (ADR 0011)
+     the broker on Windows, Linux, macOS      | (ADR 0001, 0005, 0008, 0023)   | Caddy edge, TLS on demand (ADR 0011)
 
   * multi-tenancy: in core today, bound for devagotchi/devagotchi-cloud (ADR 0007, slice M2)
 ```
@@ -246,19 +249,53 @@ defaults, unlinked from sign-up (42). **No item names an "About us" page (D13).*
 | [0018](../../decisions/0018-stories-first-are-the-look-and-accessibility-baseline.md) | every state a story; stories run in CI with axe and screenshots | UI | **proposed** |
 | [0019](../../decisions/0019-one-phone-shell-the-portal-with-the-assistant-as-one-surface.md) | one phone shell, the portal Home, the assistant as one surface | UI, phone | **proposed** |
 | 0020 | the built-in account returns beside your master account; one-hour link; invites; closed sign-ups | identity | drafted on branch `onboarding`, uncommitted, written as accepted from your words of 2026-12-22 |
-| 0021 to 0025 | not written; the `backend-adrs` worktree is empty. The organization audit (finding 14) names what has no ADR, and your words of 2026-12-22 name the rest: **(inferred, confirm)** layers and role files (domains as the folder categories); the typed API and its generated contract; one signal envelope for events, telemetry and logs, with its metadata; persistence (sqlx, SeaQuery, SQL only in `store.rs`, migrations by domain); configuration (start-up settings against live ones, the service, tier and space scopes of item 88, each domain reading its own) | engine | to write |
+| [0021](../../decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md) | layers and what each may use; a domain is the major category and keeps its own interfaces; sub-domains nest under it with the same role files, two levels at most; a role name is never a folder; one concept, one domain, its owner in the lexicon; an area card per domain | engine, every crate | **proposed** (on main, 01322f0d) |
+| [0022](../../decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md) | configuration belongs to its domain: each owns its deploy-time section in its `model.rs` and registers its live settings with the one registry; `config/` is the loader only; the environment read at entry points; secrets only through the secret store and one vault | engine, deploy | **proposed** (on main, 01322f0d) |
+| [0023](../../decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md) | data access: Postgres through sqlx and the one store (`platform/store`); new queries with SeaQuery; SQL only in `store.rs`; a migration named by its domain's prefix; row-level security as the tenant and permission wall; one transaction helper | data | **proposed** (on main, 01322f0d) |
+| [0024](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md) | typed contracts from the engine to the UI and the AI: types and bounds in `model.rs`; endpoints and MCP tools one name, `<domain>_[<thing>_]<verb>`; the generated client the UI's only way in; Svelte renders and the engine decides; one refusal shape `{code, message, next}`; the account's events in ADR 0017's envelope as the one live channel | engine and UI, AI | **proposed** (on main, 01322f0d); the engine's side of 0017 |
+| [0025](../../decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md) | context that does not rot: one home per kind of document; one router (`AGENTS.md`) per boundary; a generated card per domain; decisions linked from the code and the rule that holds them; plans only under `.ai/`, `docs/` reference only; one reading order | process | **proposed** (on main, 01322f0d); extends 0009 |
+| 0026 | where the chat lives (chat-space Q1): core keeps the chat of one environment, the cloud the paid route, metering and moderation, amending 0007's "enterprise chat" | editions, chat | not written; the number the chat-space plan now names (D7) |
 
-**The layers** ([program](program.md) §2): `platform/` (contracts, store, ipc), `engine/` (machine
-engine, hub, kernel, connectors, providers), `interfaces/` (local MCP), `runtime/` (the wrapper,
-the link), `agenticff/` (submodule), `apps/`, `ui/`, `devtool/` (bebop, api-codegen). The renames
-agreed on 2026-11-25 were never applied (112).
+**The layers and domains** ([program](program.md) §2, [ADR 0021](../../decisions/0021-layers-and-domains-one-concept-one-domain-sub-domains-nest-with-the-same-role-files.md),
+proposed): `platform/` (contracts, store, ipc; depends on `platform/` only), `engine/` (machine
+engine, hub, lexicon, catalogs, documents), `interfaces/` (only an interface that is a crate of its
+own: the local MCP), `runtime/` (the wrapper, the link), `agenticff/` (submodule; `platform/` only),
+`apps/`, `ui/` (the generated client only), `devtool/` (bebop, api-codegen; nothing depends on it).
+Three crate edges point the wrong way today and go on a baseline (133). Inside the hub a domain is
+the major category, a vertical slice that keeps its own `http.rs`, `mcp.rs`, `cli.rs` and `web/`;
+a part with a concept of its own nests as a sub-domain with the same role files
+(`identity/passkeys/{mod,model,store,service,http}.rs`); a role name is never a folder; each concept
+has one owning domain, written in the lexicon (134), and every other domain calls its `service`.
+The renames agreed on 2026-11-25 were never applied (112).
+
+**Configuration** ([ADR 0022](../../decisions/0022-configuration-belongs-to-its-domain-and-config-only-loads.md),
+proposed): each domain owns its deploy-time section in its `model.rs` and registers its live
+settings with the one registry in `settings/` (136); `config/` only loads and composes (137); the
+environment is read at entry points only; a secret is a `*_env` name or a 0600 `*_file` filled from
+the deploy's secret store, and a secret a person types is sealed into one vault (138). Today
+`HubConfig` has 26 public fields, `config/` defines other domains' section types in 12 files, and 88
+files outside it import `crate::config`.
+
+**Data** ([ADR 0023](../../decisions/0023-data-access-postgres-through-sqlx-seaquery-sql-only-in-store-rls-as-the-wall.md),
+proposed): Postgres through sqlx, opened and scoped only by `platform/store`; every new query a
+SeaQuery value with every value bound; SQL only in a domain's or sub-domain's `store.rs` (99 files
+hold it elsewhere today: 139); a migration named `NNNN_<prefix><what>.sql` for the domain whose
+tables it changes; forced row-level security on every tenant table, and a permission policy on what
+staff read (140); `transaction!` the one way to write. The move off sqlx's Any pool is yours to order
+(141).
 
 **Where the fabric meets the engine.** "svelte to be the dumb UI that properly displays the rust
 engine, sqlx/seaquery, clear signals and types ... proven patterns not against" (you, 2026-12-22).
-Built: the client generated from the hub's Rust, one `call`, every refusal `{code, message, next}`,
-the same operation as the AI's tool, and the account's event table. Not built: the live stream the
-UI reads (sessions-and-events E3), event kinds as types, intents, one Refusal block (ADR 0017); the UI's
-route folders mirroring the engine's domains (10 of 32 do, organization audit finding 11).
+[ADR 0024](../../decisions/0024-typed-contracts-from-the-engine-to-the-ui-and-the-ai.md) (proposed)
+is the engine's side and ADR 0017 the UI's. Built: 95 typed endpoints, the client generated from the
+hub's Rust, one `call`, the HTTP refusal `{code, message, next}`, the same operation as the AI's
+tool, and the account's event table. Decided by 0024, not built: each domain's bounds exported to
+the UI so no page writes its own number (142); one refusal shape on HTTP, MCP and the command line,
+declared once per domain (143); one name per act, the tool named as its endpoint (`machines_add`,
+never `machine_add`: 144); the account's events as the one live channel, `events_stream` over
+server-sent events in ADR 0017's envelope, with no polling (127). Not built either: intents and one
+Refusal block (ADR 0017: 128); the UI's route folders mirroring the engine's domains (10 of 32 do,
+organization audit finding 11).
 
 **The edition boundary** (ADR 0007): core is one environment; multi-tenancy, billing, the panel and
 provisioning belong to the private repository. It is moving the wrong way: `tenancy/` is 19,285
@@ -266,9 +303,14 @@ lines in core and 129 files in 24 domains import it ([organization audit](organi
 finding 3). D17 below.
 
 **Context rot.** ADR 0009 is the answer in place: one work order, one decision log, plans by area
-with generated cards, checked by bebop. What still rots, found while writing this: the POA&M says
-"not pushed" for work now on main; two numbers are claimed twice; about 18 plans still live in
-`docs/`; 17 of 26 hub domains have no area card. Section 6 says how each is kept from coming back.
+with generated cards, checked by bebop. [ADR 0025](../../decisions/0025-context-that-does-not-rot-a-router-per-boundary-a-generated-card-per-domain.md)
+(proposed) extends it to the instruction files, `docs/` and the code's front doors: one home per
+kind of document, one router per boundary (145), a generated card per domain (135), decisions
+linked from the folders they govern, plans only under `.ai/` (146), one reading order, and the
+checks that keep it so (147, 148). Found while writing this and corrected in the same commit: the
+POA&M said "not pushed" for nine items now on main, and two sets of numbers were claimed twice
+(D9, D7). Still open: about 18 plans live in `docs/`; 17 of 26 hub domains have no area card.
+Section 6 says how each is kept from coming back.
 
 ## 4. Milestones, each ending in a demo you click through on devagotchi.com
 
@@ -282,8 +324,9 @@ with generated cards, checked by bebop. What still rots, found while writing thi
 | M5 | The chat space | Claude, GPT on the customer's key and a local model answer side by side in a channel; the dock on every screen | D7 |
 | M6 | Billing and early-adopter plans | a test-mode purchase, an early-adopter grant moved to a subscription, an enterprise order set up and claimed | Stripe test account, prices, early-adopter terms |
 
-Targets, set when each starts **(inferred, confirm)**: M1 by 2027-01-10, M2 by 01-24, M3 by 02-07, M4a
-by 02-21, M4b by 03-07, M5 by 03-21, M6 by 04-04.
+**Target** dates, two weeks a milestone; each is set firm when its milestone starts and moves only by
+a dated line (POA&M rule 3): M1 by 2027-01-10, M2 by 01-24, M3 by 02-07, M4a by 02-21, M4b by 03-07,
+M5 by 03-21, M6 by 04-04.
 
 ### M1: Open the doors (install, claim, onboard, invite; browser and phone)
 
@@ -296,6 +339,13 @@ by 02-21, M4b by 03-07, M5 by 03-21, M6 by 04-04.
 - 113, only for the concepts M1 touches: sign-in (`login/` into `identity`), sessions, roles, settings
   (`config/live` into `settings`), mail, host names. The other concepts follow with the milestone that
   touches each.
+- Once you accept ADRs 0021 to 0025 (D8), the items of theirs that M1's own work needs: 133 (the
+  layer table and its three wrong-way edges), 135 (an area card for each of the 17 hub domains
+  without one), 136 (the settings registry, with 113's settings), 140 (the schema checks), 144 (one
+  name per act, in 112's batch) and 145 to 148 (a router per boundary, `docs/` as reference, bebop's
+  context rules, the archive warnings). 134, 137 and 139 follow with 113, domain by domain; 142
+  and 143 with the UI's signals in M4a; 138 (one vault) once you choose its home; 141 (off the Any
+  pool) only when you order it.
 - 01 (the nightly green; 85, 94, 95 and 104 to 107 fixed as they block it), 02, 04 (a push on the
   server within 30 minutes), 57, 108 (TLS on the bare IP), 19, 20 and 21 (the home base made from
   cloud-init, hardened, its backups off the server and a restore done before a stranger's data lands).
@@ -330,8 +380,7 @@ the new rules, and the nightly green.
 **Items:** 61 and 80 (Desktop Commander on Linux and macOS, macOS install and join included), 100 and
 18 (the plugins against devagotchi.com), 14, 11, 12, 13, 58, 73, 15, 16 and 17 (what changed, in the app
 and through the plugin), 51 and 52 for machines (list, detail, add, on the domain shape), 81 (the
-customer's half), 82, and ADR 0019's one phone shell (item 127 in the ADR's numbering, D9) once
-accepted.
+customer's half), 82, and ADR 0019's one phone shell (131) once accepted.
 
 **The demo:**
 1. The customer from M1 installs the plugin in Claude Code from the marketplace and gives it
@@ -374,9 +423,11 @@ phone).
 
 ### M4a: One UI, the fabric and its looks
 
-**Items:** 114 (the umbrella), ADRs 0012 to 0015 and 0018 accepted, then batch A (the original's
-visual layers as tokens in your palette, the SVG filters and surfaces), 115, 116, 117, 118, 119, 120,
-125, 126, 103 (ColdLight as its own package, accessibility enforced), 69, 27, 28 (numbering in D9).
+**Items:** 114 (the umbrella), ADRs 0012 to 0015 and 0018 accepted, then 115 (batch A: the
+original's visual layers as tokens in your palette, the SVG filters and surfaces), 119, 120, 121,
+122, 123, 124, 129, 130, 103 (ColdLight as its own package, accessibility enforced), 69, 27, 28; and,
+with ADRs 0017 and 0024, 127 and 128 (the live channel, one Refusal block) with 142 and 143 (the
+engine's bounds and refusals they read).
 
 **The demo:**
 1. Storybook, published with every push at a staff-only address, opened on your phone.
@@ -388,9 +439,9 @@ visual layers as tokens in your palette, the SVG filters and surfaces), 115, 116
 
 ### M4b: One UI, the hand and the delight
 
-**Items:** batch B (the original's behaviours and every missing component kind), batch D (the knowledge
-games, the presence), 121, 122, 68 (command menu, shortcuts, undo, skeletons, kept drafts), 54, 26
-(each Rust page deleted when its screen ships), 92, 128 (the portal Home).
+**Items:** 116 (batch B: the original's behaviours and every missing component kind), 118 (batch D:
+the knowledge games, the presence), 125, 126, 68 (command menu, shortcuts, undo, skeletons, kept
+drafts), 54, 26 (each Rust page deleted when its screen ships), 92, 132 (the portal Home).
 
 **The demo:** the setup guide as a quest ending in one rationed celebration; the Devagotchi mark's
 moods (at work, waiting for you); a knowledge game while a machine joins; Undo after a change instead
@@ -399,8 +450,8 @@ for any screen converted so far.
 
 ### M5: The chat space
 
-**Items:** 102 (chat-space M0 to M7, M10, M13) after D7, batch C (the AssistantDock from your chat
-overlay, Clyffy's orb and presence), 75, 47, 72.
+**Items:** 102 (chat-space M0 to M7, M10, M13) after D7, 117 (batch C: the AssistantDock from your
+chat overlay, Clyffy's orb and presence), 75, 47, 72.
 
 **The demo:**
 1. A customer opens their space: #general, their assistant channel, #approvals, #machines; makes
@@ -432,7 +483,8 @@ settings), 43, 44, 45, 90, 59.
 
 AgenticFF in the app and on the phone with its factory flow, and the Go hub's AI gateway and Studio
 (46, 83, 84's second half); devspaces from a joined machine (74); single sign-on and directory sync
-(48); the rest of 113 and the SeaQuery conversions (49), domain by domain; ADR 0007's M2 (tenancy to
+(48); the rest of 113 with 134, 137 and 139, and the SeaQuery conversions (49), domain by domain;
+141 if you order it; ADR 0007's M2 (tenancy to
 the private repository); the solo release (66, 22, 23, 24); a staging copy (40).
 
 ## 5. Decisions you must make
@@ -441,16 +493,16 @@ the private repository); the solo release (66, 22, 23, 24); a staging copy (40).
 |---|---|---|
 | D1 | Do these milestones replace the POA&M's sprint table, each ending in its demo? | Yes, in one commit; this page then goes to the archive and section 1 into docs/product.md |
 | D2 | ADR 0020: the built-in account returns; one-hour single-use link; username and email; names; age; invites; closed sign-ups | Accept, and land it with its code. It contradicts `deploy/SETUP.md` rule 4 and step 7 (24 hours, "no built-in or default account"), docs/platform.md's Bootstrap row, editions.md and commercial-launch 1.7: fix each in the same commit |
-| D3 | The strong VM as home base. devagotchi.com runs on a VM on your bare-metal server in the datacenter (23.156.136.173; docs/platform.md calls it Texas) | A new dedicated VM, made by M1's cloud-init install so the home base is itself the first proof; about 8 vCPU, 32 GB memory, 500 GB NVMe, Postgres on its own volume, backups copied off the host **(inferred, confirm)**; the old VM kept until its names point at the new one. Which host and address, and the SSH user, are yours to give; nobody connects to a guessed host |
-| D4 | ADRs 0012 to 0019 (the UI) | Accept 0013, 0017 and 0018 now, so M1's pages are built on templates, signals and stories; accept 0012, 0014, 0015, 0016 and 0019 after you have seen batch A's families in Storybook, since they set the look and you approve looks by eye |
-| D5 | Move batch A (the visual layers, tokens only) into M1 as its second build? | Yes: it touches no page, and the first customer you invite sees your look. Cost: M1 takes longer |
-| D6 | ADR 0006 (one Shippin ID) and ADR 0008 (one event stream) are still proposed though code depends on them (the events domain, ADR 0017, ADR 0020's account propagation) | Accept both; 0006's open question as it recommends, (c). Google: **(inferred, confirm)** that "shared with Shippin" means one Google Cloud project and its verified consent screen, with Devagotchi's own client and return addresses; "Continue with Shippin" added once Nomen is ready |
-| D7 | The chat space's Q1 to Q4 | As [the plan](chat-space.md) recommends: Q1 the chat is core's, the cloud keeps the paid route, metering and moderation (an ADR amending 0007, under a new number: the plan says 0011, which ADR 0011 already holds); Q2 the chat space is Devagotchi's and Chatmaton stays its own; Q3 yes, on paid plans, after payments; Q4 submit the Sign in with ChatGPT form now |
-| D8 | Work in flight now: `onboarding` (M1), `observability` (M3 work, outside M1), `backend-adrs` (documents, empty) | Finish `onboarding` first. Let `observability` land what it has to its tests (the envelope and Installs feed M1's setup and M3), then start nothing more of M3 before M2's demo. Write ADRs 0021 to 0025 before 112's renames, so the renames follow them |
-| D9 | Numbers claimed twice: the UI audit and ADR 0012 call batches A to D items 111 to 114, which the POA&M gave to the structural fixes | Batches A to D become 129 to 132; the UI audit's 115 to 128 keep their numbers; all added to the POA&M in one commit |
-| D10 | The Go AgentHub clone (`D:\localdev\agent-hub`, its last eleven commits) is on no remote; whether the original ColdLight's home (`D:\localdev\clyffy`) is pushed is not known **(inferred, confirm)**. Also: operator rules 5 and 6 say AgentHub is not rewritten into Devagotchi, while POA&M 84 carries its features into core | Push the clone as is to a private archive repository in the devagotchi organisation now, before anything else reads it. Carry features and screens, not code, into AgenticFF and the app, each commit naming the Go file it follows (as chat-space D15 does). Confirm this reading of rules 5 and 6 |
-| D11 | Tags for every deployment ("clear tags") | **(inferred, confirm)** `edition` (self-hosted, hosted, managed, enterprise), `runs-on` (our servers, the client's, a named cloud), `customer`, `channel` (release, main, pinned), `placement` (shared cell, dedicated cell, instance); added to item 60 |
-| D12 | Age: 18 or older, 16 on the free tier (ADR 0020) | Keep; a free member under 18 who upgrades is asked to attest 18 first **(inferred, confirm)**. 16 matches GDPR's default age of consent for online services; 18 matches who can contract |
+| D3 | The strong VM as home base. devagotchi.com runs on a VM on your bare-metal server in the datacenter (23.156.136.173; docs/platform.md calls it Texas) | A new dedicated VM, made by M1's cloud-init install so the home base is itself the first proof. Its size, **recommended**: about 8 vCPU, 32 GB memory, 500 GB NVMe, Postgres on its own volume, backups copied off the host, because the commercial edition runs the hub, Postgres, ClickHouse and Caddy together on it, with headroom for the managed tenants it will carry; the old VM kept until its names point at the new one. Which host and address, and the SSH user, are yours to give; nobody connects to a guessed host |
+| D4 | ADRs 0012 to 0019 (the UI) | Accept 0013, 0017 and 0018 now, so M1's pages are built on templates, signals and stories; accept 0012, 0014, 0015, 0016 and 0019 after you have seen batch A's families (115) in Storybook, since they set the look and you approve looks by eye |
+| D5 | Move batch A (115: the visual layers, tokens only) into M1 as its second build? | Yes: it touches no page, and the first customer you invite sees your look. Cost: M1 takes longer |
+| D6 | ADR 0006 (one Shippin ID) and ADR 0008 (one event stream) are still proposed though code depends on them (the events domain, ADR 0017, ADR 0020's account propagation) | Accept both; 0006's open question as it recommends, (c). Google "shared with Shippin", **recommended** reading: one Google Cloud project and its verified consent screen, with Devagotchi's own OAuth client and its own return addresses (every name people sign in on, registered with Google, ADR 0011 point 6), because separate clients keep each product's consent and revocation apart; "Continue with Shippin" added once Nomen is ready |
+| D7 | The chat space's Q1 to Q4 | As [the plan](chat-space.md) recommends: Q1 the chat is core's, the cloud keeps the paid route, metering and moderation (ADR 0026, amending 0007; the plan said 0011, which the paths decision holds, and says 0026 since this commit); Q2 the chat space is Devagotchi's and Chatmaton stays its own; Q3 yes, on paid plans, after payments; Q4 submit the Sign in with ChatGPT form now |
+| D8 | Work in flight when this was written: `onboarding` (M1), `observability` (M3 work, outside M1), the backend ADRs (on main since 01322f0d, proposed), this playback, and a UI correction (stories in CI, Home's phone layout) | Finish `onboarding` first. Let `observability` land what it has to its tests (the envelope and Installs feed M1's setup and M3), then start nothing more of M3 before M2's demo. Accept or correct ADRs 0021 to 0025 before 112's renames, so the renames follow them. None of this counts against M1's two-build limit (section 6) |
+| D9 | Numbers claimed twice: the UI audit and ADR 0012 called batches A to D items 111 to 114, which the POA&M gave to the organization audit's fixes; ADRs 0021 to 0025 labelled theirs 0021-a and so on | Done in this commit, from the next free number in the POA&M (115): batches A to D are 115 to 118, the UI audit's other items 119 to 132, ADRs 0021 to 0025's items 133 to 148, each in every file that names it and added to the POA&M as Open, closing on its ADR's acceptance. Yours to change if you want other numbers |
+| D10 | The Go AgentHub clone (`D:\localdev\agent-hub`, its last eleven commits, head 3cdc8e2 of 2026-12-01, nothing uncommitted) is on no remote: one disk holds the only copy. (Settled, not a decision: the original ColdLight's home, `D:\localdev\clyffy`, is `EonsofStupid/clyffy_alpha` on GitHub, private, `master` at f85fc58 of 2026-12-21, and 120ee29, the commit the UI audit read, is on it; found by the search of 2026-12-22.) Also: operator rules 5 and 6 say AgentHub is not rewritten into Devagotchi, while POA&M 84 carries its features into core | **Recommended:** push the clone as it is to a new private repository in the devagotchi organisation, before anything else reads it; making that repository is yours to approve, and nothing is pushed until you do. Carry features and screens, not code, into AgenticFF and the app, each commit naming the Go file it follows (as chat-space D15 does). Confirm this reading of rules 5 and 6 |
+| D11 | Tags for every deployment ("clear tags") | **Proposed:** `edition` (self-hosted, hosted, managed, enterprise), `runs-on` (our servers, the client's, a named cloud), `customer`, `channel` (release, main, pinned), `placement` (shared cell, dedicated cell, instance); added to item 60 once you agree |
+| D12 | Age: 18 or older, 16 on the free tier (ADR 0020) | Keep. **Proposed:** a free member under 18 who upgrades is asked to attest 18 first, because the paid tier's threshold is 18. 16 matches GDPR's default age of consent for online services; 18 matches who can contract |
 | D13 | Terms, privacy and About us before the first stranger signs up | Pull 42 into M1, counsel reviewing the site's `terms.md` and `privacy.md`; add an About us page to the content domain (no item names it) |
 | D14 | When devagotchi.com leaves `main` for `release` (ADR 0010) | Before the first paying customer (M6), with a staging copy on `main` (40), as ADR 0010 point 4 says |
 | D15 | Operator rules, 2026-11-23, left open: is a collision with your instructions fixed on sight, or reported first? | Fixed on sight when the fix only brings a file in line with a decision you accepted (most of section 6's list); reported first when it changes code or a decision |
@@ -460,7 +512,10 @@ the private repository); the solo release (66, 22, 23, 24); a staging copy (40).
 ## 6. Ways of working
 
 1. **At most two builds in flight**, each in its own worktree and pushed to main the day it is green
-   (D16): one engine build and one UI build. Today there are more (D8).
+   (D16): one engine build and one UI build. The work in flight when this was written
+   (`onboarding`, `observability`, the backend ADR drafts, this playback, and a UI correction for
+   stories in CI and Home's phone layout) finishes through its gates and is not counted against
+   M1's two-build limit; from M1 on, the limit holds.
 2. **Nothing started outside the current milestone.** A failure found on the way is fixed when it
    blocks the milestone, else it becomes a POA&M item (POA&M rule 1).
 3. **Each milestone ends with its demo.** You click through its script on devagotchi.com; the next
@@ -471,26 +526,32 @@ the private repository); the solo release (66, 22, 23, 24); a staging copy (40).
    in D7 and D9 came from numbers taken from memory). Every merge updates its POA&M row and its plan
    in the same commit, and at each demo the milestone's rows are read against main and corrected.
 5. **Your words stay yours.** They are quoted with their date, never rewritten into another decision;
-   what an agent infers is marked "(inferred, confirm)" until you answer.
+   what an agent infers is labelled recommended, proposed or target, with its reason, never passed
+   off as your words, and stays labelled until you answer.
 6. **Lessons learned, captured where they act.** Each demo ends with a short "What we learned" under
    its milestone in the POA&M: what you corrected, what broke, what changes. A lesson about how agents
    work becomes a bebop rule or a line in the area's pattern, never a note only an agent's memory
    holds; a lesson about the product becomes a POA&M item.
 7. **Context kept small.** An agent reads AGENTS.md, then `.ai/README.md`, then the area card for its
-   code, then its item's plan, and nothing in the archive unless pointed there (ADR 0009). The
+   code, then its item's plan, and nothing in the archive unless pointed there (ADR 0009; ADR 0025
+   point 8, proposed, sets the whole order, the boundary's router and the domain's front door
+   included). The
    plans still in `docs/` (about 18) move to their areas, and each hub domain gets its card, as their areas are
    next worked (organization audit findings 13 and 14).
 
 ### Collisions found while writing this
 
-Reported under operator rule 3; none is changed by this page.
+Reported under operator rule 3. The numbering and the POA&M's stale lines are corrected in the
+commit that finalized this page (you, 2026-12-22: "make the corrections"); the rest wait on the
+decision each names.
 
 | Where | What it says | What holds |
 |---|---|---|
 | `deploy/SETUP.md` rule 4, step 7; docs/platform.md Bootstrap row; editions.md; commercial-launch 1.7 | the claim link lasts 24 hours; no built-in account | you, 2026-12-22: one hour; the built-in account returns (D2) |
-| chat-space.md, Q1 and its decision log | Q1's answer "is recorded as ADR 0011" | ADR 0011 is the paths decision; a new number (D7) |
-| ADR 0012, the UI audit | batches A to D are items 111 to 114 | the POA&M's 111 to 114 are the structural fixes (D9) |
-| POA&M items 31, 55, 76, 96, 97, 99, 100, 101, 105; docs/platform.md's addresses table | "branch ..., not pushed" | on main: b7cc321e, bbfa7ab4, f68523ce, 93b66261, 6a8f7ff4, 87413c6d, 0ea9c2c3, 693f9dac, db0272b5; each row stays open until you see it on the server |
+| chat-space.md, Q1 and its decision log | Q1's answer "is recorded as ADR 0011" | ADR 0011 is the paths decision; **corrected**: Q1's answer becomes ADR 0026 (D7) |
+| ADR 0012, the UI audit, ADRs 0013 to 0019 and 0024; ADRs 0021 to 0025 | batches A to D are items 111 to 114, the audit's others 115 to 128; the backend ADRs' items 0021-a to 0025-d | the POA&M's 111 to 114 are the organization audit's fixes; **corrected**: 115 to 148, added to the POA&M (D9) |
+| POA&M items 31, 55, 76, 96, 97, 99, 100, 101, 105 | "branch ..., not pushed" | **corrected**, each naming its commit on main: b7cc321e, f68523ce, bbfa7ab4, 93b66261, 6a8f7ff4, 87413c6d to acf9519b, 0ea9c2c3, 693f9dac, db0272b5; each row stays open until you see it on the server |
+| docs/platform.md's addresses table (`ops.` and the IP); platform-foundations' progress for 101 and the roles; cloud-edition's C15 line; operator-console's Staff and Roles and `ui-structure` lines | "branch ..., not pushed" | on main (the same commits); left for the commit that next works each area |
 | docs/product.md, "Where it runs" | the phone is Android | iPhone too (POA&M 14, mobile-experience) |
 | AGENTS.md, Before work | no worktree unless asked | ADR 0009's parallel agents (D16) |
 | operator rules 5 and 6 | AgentHub is not rewritten into Devagotchi | POA&M 84 carries its features into core (D10) |
@@ -498,6 +559,10 @@ Reported under operator rule 3; none is changed by this page.
 
 ## Delivery
 
-Written 2026-12-22 on branch `vision-playback` from `main` at `acf9519b`. No code changed; no build or
-test run. Committed, not pushed.
+Written 2026-12-22 on branch `vision-playback` from `main` at `acf9519b`; the same day rebased onto
+`01322f0d` (ADRs 0021 to 0025) and finalized: its inferences settled from the record, sections 3
+and 5 read against the real ADRs 0021 to 0025, the numbers of every proposed item made unique (115
+to 148) and added to the POA&M, the chat plan's ADR number and the POA&M's stale "not pushed" lines
+corrected. Still proposed: it becomes active when you accept it, and no ADR here is accepted by it.
+No code changed; no build or test run. Committed, not pushed.
 **DELIVERY INCOMPLETE: NOT PUSHED**
