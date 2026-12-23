@@ -40,7 +40,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from mcp_payload import payload
-from first_run import landed
+from first_run import finish, landed
 
 ROOT = Path(__file__).resolve().parent.parent
 REDIRECT = "http://127.0.0.1:9/callback"
@@ -56,7 +56,7 @@ def wait_ready(url: str, process: subprocess.Popen, log: Path | None = None) -> 
     deadline = time.time() + 30
     while time.time() < deadline:
         if process.poll() is not None:
-            said = f":\n{log.read_text()}" if log and log.exists() else ""
+            said = f":\n{log.read_text(encoding='utf-8', errors='replace')}" if log and log.exists() else ""
             raise SystemExit(f"the hub exited with {process.returncode}{said}")
         try:
             with urllib.request.urlopen(url + "/healthz", timeout=1) as answer:
@@ -190,7 +190,7 @@ class Person:
 
 def site(work: Path) -> Path:
     """The built-in site with two plans."""
-    value = json.loads((ROOT / "engine/hub/site/default/site.json").read_text())
+    value = json.loads((ROOT / "engine/hub/site/default/site.json").read_text(encoding="utf-8"))
     value["plans"] = [
         {"id": "free", "name": "Free", "price": "Free", "default": True,
          "limits": {"projects": 1, "machines": 2}},
@@ -261,6 +261,8 @@ def main() -> int:
             page.click("#passkey-register")
             landed(page, url)
             assert "You own this hub" in page.inner_text("main")
+            # Every account says who its person is before the app and Cloud Admin (ADR 0020).
+            finish(page, url, "jesse", "Jesse", "Hall", "jesse@hub.test")
             # The operator reaches Cloud Admin from their avatar menu (ui/src/routes/(cloud)/, #395).
             page.goto(f"{url}/home")
             page.get_by_role("button", name="Your menu").click()
@@ -311,7 +313,8 @@ def main() -> int:
             page = plain.new_page()
             page.goto(f"{url}/operator")
             text = page.inner_text("main")
-            assert "Sign-up is early access" in text and "hub-up.sh --site DIR --site-only" in text, text
+            # Who may sign up is the flag `tenancy.sign_up`, changed in Cloud Admin › Sign-ups.
+            assert "Sign-up is early access" in text and "who may sign up in Cloud Admin" in text, text
             assert "Waiting to be let in (1)" in text and tenant in text, text
             page.get_by_role("checkbox", name=f"Let in {tenant}").check()
             page.get_by_role("combobox", name=f"Plan for {tenant}").select_option("pro")

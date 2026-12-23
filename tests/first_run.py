@@ -14,3 +14,19 @@ def landed(page, url, timeout=15_000):
     if page.url.endswith("/welcome"):
         page.goto(f"{url}/account")
         page.wait_for_url(f"{url}/account", timeout=timeout)
+
+
+def finish(page, url, username, first, last, email, timeout=15_000):
+    """Finish the account at /welcome, as its person does: the username, the name, the email
+    (when it has none to sign in with) and the age. Cloud Admin and the app send an account
+    without them there first (the profile gate, ADR 0020)."""
+    page.goto(f"{url}/welcome")
+    page.get_by_label("Username", exact=True).fill(username)
+    page.get_by_label("First name", exact=True).fill(first)
+    page.get_by_label("Last name", exact=True).fill(last)
+    address = page.get_by_label("Email", exact=True)
+    if address.is_editable():
+        address.fill(email)
+    page.get_by_label("Your age", exact=True).select_option("eighteen_or_older")
+    page.get_by_role("button", name="Save and open my dashboard").click()
+    page.wait_for_url(lambda now: not now.rstrip("/").endswith("/welcome"), timeout=timeout)
