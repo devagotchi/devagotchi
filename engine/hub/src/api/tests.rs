@@ -123,7 +123,10 @@ fn plan(file: &str) -> Option<PathBuf> {
         .collect();
     // Two categories holding a plan of one name would make a reason ambiguous: refused, never
     // resolved by which comes first.
-    assert!(found.len() <= 1, "{file} names more than one plan: {found:?}");
+    assert!(
+        found.len() <= 1,
+        "{file} names more than one plan: {found:?}"
+    );
     found.into_iter().next()
 }
 
