@@ -2,7 +2,7 @@
 status: active
 area: ui
 kind: plan
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # The phone: the tailored mobile experience
@@ -28,6 +28,23 @@ updated: 2026-12-19
 - Server-rendered pages that work without JavaScript; the script only adds. One CSP, no inline
   script or style. Tap targets at least 44 px; text fields 16 px so the phone does not zoom.
 - No sideways scroll at 390 px, checked in CI (`tests/app_browser.py`).
+
+## Which phone first (recovered 2026-12-22)
+
+The operator's words, in order:
+- 2026-11-18: the phone app tailored to Android, his own phone ("true tailored experience for
+  the ... phone I have android").
+- 2026-12-19: "the ability to install the apps mobile to their android and eventual apple".
+- 2026-12-22: "the mobile for android and eventual mac with the understanding it will tell them it
+  has to be on the home screen and have code to help with that eventually but android for now".
+
+So **Android first**. The iPhone follows later (his "eventual mac" is read here as Apple's
+phone, because only an iPhone needs the Home Screen step), with the app telling the person it
+must be added to the Home Screen and helping them do it (O5). The rows below that ask for a receipt on both
+phones at once (P2g, O6, T2; POA&M 14 and 82) are proven on Android first, and their iPhone
+receipt comes when the iPhone does. **Proposed**, for the operator to confirm:
+[the playback](../product/vision-playback.md)'s M2 takes the Android receipt and moves the
+iPhone's after it (rec-b there).
 
 ## Milestones and tasks
 

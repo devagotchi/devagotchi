@@ -2,7 +2,7 @@
 status: active
 area: product
 kind: decision
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # Editions: what is core and what is cloud
@@ -64,6 +64,28 @@ self-managed, GitLab.com, professional services; Grafana: OSS, Cloud, Enterprise
 
 The plugin's connect skill reads it before anything else and guides the person by it: one
 plugin for both editions, set by its hub address.
+
+**Who each is for** (the operator, 2026-11-18: "devagotchi and wardenmesh for the indie/solo the
+enterprise the small/med business"; recovered 2026-12-22):
+- **Indie and solo:** the self-hosted core, or a free space on devagotchi.com.
+- **Small and medium business:** devagotchi.com's paid tiers and teams (commercial-launch 9.5).
+- **Enterprise:** managed deployments and the white-label offer
+  ([cloud edition](cloud-edition.md) decision 6, C11; POA&M 90).
+
+The hosted tiers and their addresses are cloud-edition decisions 3 and 6.
+
+**AgenticFF in the self-hosted release** (recovered 2026-12-22). The operator's words:
+- 2026-11-17: "the agenthub is limited".
+- 2026-11-18: "the agenthub is suppose to be a basic version not the full".
+- 2026-12-05: "solo/founder release will just have a basic version of the pipeline driven
+  agenticFactoryFlow".
+- 2026-12-09: the solo release "provides full capabilities from desktop commander and agent-hub".
+- 2026-12-19: the solo self-hosted release "is acknowledged a more limited version".
+
+Read together: the self-hosted release carries AgenticFF in its basic, pipeline-driven form, and
+the hosted service carries the whole factory. **For the operator to decide:** which of AgenticFF's
+parts stay out of the self-hosted release. Rule 1 above ("a self-hoster gets every feature that
+works on one hub") holds until he names them.
 
 ## Current clarification: 2026-11-20
 

@@ -2,7 +2,7 @@
 status: active
 area: product
 kind: plan
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # The cloud edition: a private repository with this one as a submodule
@@ -42,12 +42,37 @@ stay first in priority. His words, translated:
    answers under its path on every name the server answers to, its IP address included, and a
    name of its own is an alias the hub sends that part to once the name is proven. The tenants'
    addresses below stand.) Every hub has an address of its own:
-   - **Free:** a friendly random name, on `hub.devagotchi.com` or `hub.shippin.app`, picked at
-     random (`quiet-falcon-17.hub.shippin.app`).
-   - **Paid:** a username, on the suffix the customer picks. Names are one namespace across
-     both suffixes, with reserved names; a name given up forwards for a time.
-   - **Own domain (paid):** a CNAME to the username's address. The panel's DNS connector adds
-     the record for the customer, so nobody needs to know what a CNAME is.
+   - **Free:** a friendly random name under the service's suffix (`quiet-falcon-17.hub.devagotchi.com`
+     under the suffix recommended below).
+   - **Premium (paid):** a name the customer picks. The operator, 2026-12-22: "we offer paid
+     premium self-branding or premium users get to pick their own .devagotchi.com and eventually
+     .shippin.to". So the suffixes are devagotchi.com's now and `shippin.to` later (the operator,
+     2026-11-18: "devagotchi gets built as shippin.to"). Names are one namespace across every
+     suffix, with reserved names; a name given up forwards for a time.
+   - **Own domain (paid):** a CNAME to the chosen name's address (C15). The panel's DNS connector
+     adds the record for the customer, so nobody needs to know what a CNAME is.
+
+   **Corrected 2026-12-22.** This decision named `hub.shippin.app` as the second suffix. The
+   operator never named it: an agent proposed it, and he called that out on 2026-12-10 ("we have
+   app.devagotchi.com shippin is powering devagotchi"). His own words name `shippin.to`, later.
+   A `.cloud` domain, in an agent's note of 2026-12-06, is not in his 2026-12-22 list and is
+   dropped. Each suffix is a setting of the hosted site (`tenancy.domains`, C12), never a default
+   in code (ADR 0007 decision 3).
+
+   **Recommended, the operator's open choice:** chosen names go under a suffix used for nothing
+   else, `<name>.hub.devagotchi.com` now and `<name>.shippin.to` later, not straight under
+   `devagotchi.com`. Each suffix goes on the Public Suffix List, as `github.io` and `vercel.app` are.
+   The reasons:
+   - Browsers then treat every customer's name as a site of its own: its cookies and storage
+     are its own, and it can set no cookie for its neighbours or for the service.
+   - The service's own names (`app.`, `auth.`, `mcp.`, `api.`, `ops.`, `status.`) can never
+     collide with a customer's.
+   - The session cookie set for `.devagotchi.com` (commercial-launch 1.3; docs/platform.md,
+     "The addresses") never reaches a page a customer controls.
+
+   `shippin.to` would then carry only customers' names, the way `vercel.app` does. Shippin's own
+   sites stay on their own domains. Which tier gets a chosen name, and whether self-branding is
+   the same premium tier or another one, are in decision 6.
 4. **Sign-in: superseded 2026-12-07 by [ADR 0006](../../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md).**
    The Shippin ID (Nomen) is the one identity for every app; each app keeps its own sign-in, and
    a hosted app signs people in with their Shippin ID (the Shippin-managed posture). The earlier
@@ -59,15 +84,36 @@ stay first in priority. His words, translated:
    the panel). A username is unique, reserved names are refused, and it is moderated the same
    way.
 6. **Tiers.**
-   - **Free:** limits, a random name, no branding.
-   - **Starter (paid), powered by Shippin:** a username, and the person's introduction to the
-     Shippin network.
+   - **Free:** limits, a random name, no branding. Sign-up at 16 or older (POA&M 87).
+   - **Starter (paid), powered by Shippin:** a chosen name (decision 3), and the person's
+     introduction to the Shippin network.
    - **Brand:** sections of their hub they brand (name, logo, colours), shown to them and their
-     team.
-   - **White label:** the whole product under their brand (C11), an enterprise offering.
+     team. This is the operator's "paid premium self-branding" (2026-12-22).
+   - **White label:** the whole product under their brand (C11), an enterprise offering, ordered
+     on devagotchi.com and set up on their own infrastructure (POA&M 90).
 
    Self-hosting from GitHub, managed hosting on infrastructure the customer names, and
    consulting stay offered beside the hosted tiers.
+
+   **How a tier is held (2026-12-22, recommended).** A tier is a set of plan entitlements, never
+   a check on a plan's name. The entitlements are read in one place in the engine, and the UI
+   shows what that one answer allows. This is ADR 0027 (proposed, on main since 09b6fc96), which
+   also separates entitlements from roles and feature flags. Its table gives each tier's keys
+   (`address.kinds`, `usernames`, `domains`, `brand.sections`, `white_label`), and its open choices 8
+   and 9 ask the suffix and each tier's numbers. Core already keeps two of these as
+   plan limits:
+   - `usernames`, the chosen name (C13);
+   - `domains`, the customer's own domain (C15).
+
+   Branding is a third, not yet built (POA&M 45, 92). Credits and early-adopter grants override
+   entitlements with an end date (commercial-launch 4.6, POA&M 98).
+
+   **For the operator to decide:** the operator's "premium self-branding or premium users get to
+   pick their own" name could mean one premium tier or two:
+   - **One tier:** Starter and Brand merge into a single premium tier that gives both.
+   - **Two tiers:** the ladder above, a chosen name first and branding above it, as written.
+
+   Whether a chosen name needs a paid plan at all is part of the same choice.
 7. **Order.** The path's rule "no work in `devagotchi-cloud` until every phase is proven" is
    lifted for this service as of today. The parity gaps (C6, C7, C8, C10, then the operator's
    C11 and C12 runs, then the in-chat views) come first. C12 to C17 below are this service's
@@ -256,6 +302,46 @@ customers' own code is the devspace, and that is where isolation and density mat
 - Lighter isolation (gVisor, containers) stays for the hub's own processes, which run our code,
   not the customer's.
 
+## The suite around the service (recovered 2026-12-22)
+
+These are the operator's statements about the suite the hosted service sits in. They were found
+in his sessions and in agents' notes, and were in no file until 2026-12-22
+([plans recovered](plans-recovered-2026-12-22.md)). Each stays his words until he says
+otherwise. None of them is a milestone yet. The boundary they keep is ADR 0007:
+- Shippin hosts Devagotchi from outside its code.
+- Each app of the suite is a service of its own (the operator, 2026-12-10: "every service will
+  run an individual service that can gets wrapped and offered as part of their suite").
+
+His statements:
+
+- **The suite's names.** "devagotchi gets built as shippin.to and devagotchi and wardenmesh for
+  the indie/solo the enterprise the small/med business" (2026-11-18). `shippin.to` is the later
+  suffix of decision 3. The three markets are in [editions](editions.md).
+- **Lazy provisioning.** "the commercial cloud is authored so on demand/lazy provisioning so
+  until they take advantage of vaultix, and the others it stays dormant" (2026-11-15). For the
+  suite's apps this is activation (ADR 0006 point 3: an app is provisioned only when the person
+  activates it). For devspaces it is C10's snapshot and resume.
+- **The devspace and the community.** "when we fold it all under the shippin.ai devspace they
+  can activate as part of the community now rroflow/rrflow" (2026-11-15). The person's Shippin
+  devspace joins their hub as a machine ([connections](../hub-connections/connections-gateway.md)
+  X9). How rrflow (the memory engine) and rroflow (the signal system for AI, 2026-11-29) connect
+  is deferred: docs/product-and-platform-plan.md D12 inspects their code and licences before
+  any dependency.
+- **Free tiers as starters, and paths to paid.** The control plane, then "shippin services with
+  free tiers as starters once they are all done, social via fuqn and even an AI gateway"
+  (2026-12-04). One Shippin ID that Vaultix, Nomen, the Shippin devspace and Wardenclyffe all
+  benefit from, "so free tiers have paths to paid" (2026-12-07, as an agent recorded it).
+- **Where each part lives.**
+  - The AI gateway is Porta: [connections](../hub-connections/connections-gateway.md) X11.
+  - Vaultix's free tier, offered from Devagotchi, is X12 there.
+  - fuqn (social) has no plan, and nothing of it is in this repository.
+- **What Shippin users choose.** "we want to be able to have shippin users decide what they use
+  devagotchi, wardenclyffe, but we have it support other thirdparty connectors so the devspace
+  still stays essential" (2026-12-10). Tunnels and the VPN come through core's network adapter
+  (ADR 0007 decision 3): Wardenclyffe, Tailscale, Cloudflare. On 2026-11-11 the operator listed
+  "tailscale shippin.to wardenclyfee, netbird, cloudflare tunnel" among the connections a hub
+  integrates.
+
 ## Staff, support and the panel
 
 The panel is the private repository's web app. It is also where staff work.
@@ -313,11 +399,17 @@ the self-hosted behaviour as its default. Nothing cloud-specific is in the core.
 | C14 | Superseded 2026-12-07 by [ADR 0006](../../decisions/0006-one-shippin-id-every-app-its-own-sign-in.md): the hub's own central sign-in is withdrawn; hosted apps sign in with the Shippin ID ([identity plan](../hub-identity/identity.md) I2, I4, I9) | — | — | withdrawn. The started work was the hand-off store, its page and migration 0055_handoffs. It was saved to `increment-390` on 2026-12-12 and retired on 2026-12-13; it is kept at the tag `archive/increment-390-central-sign-in-handoff` (commit a5db1d4d) |
 | C15 | Custom domains (decision 3): ownership check, the DNS connector (Cloudflare's API with the customer's grant, Domain Connect where the registrar offers it, written steps otherwise), a certificate issued on the first visit once the panel says yes | C12, C8 | a test domain set up through the connector and answering over TLS | in progress (2026-12-21, branch `custom-domains`, not pushed): `tenancy::address` in core (below, "Own domains (C15): how"): a domain on `/account/address`, its TXT and A records, checked in DNS by the hub, live as the tenant's `custom` host only when both check out, plan-gated (`domains`), set through the tenant's own Cloudflare connection or by hand, Caddy's on-demand TLS behind `/tls/ask`, sign-in handed off and back. Proven by `tenancy::address::tests` on Postgres against a stand-in resolver and a stand-in Cloudflare; not yet run against a real domain, Cloudflare or Let's Encrypt. Domain Connect and the other registrars' adapters: POA&M 101 |
 | C18 | Cost to serve and the panel's views (operator, 2026-12-08, [comped plans and usage](../../archive/hub-tenancy/comped-plans-and-usage.md)): the core keeps each tenant's plan basis (standard, comped, paid), cohort and end, and its usage a day and a tool at a time (`/api/v1/tenancy/usage`, increment 362); the cloud adds what each tenant costs (the cell's shared cost split by usage, direct costs exact) and the panel's views by plan, basis and cohort: what friends and family cost to give, beside what paying tenants bring | C3, increment 362 | cloud tests: a cell's cost split across tenants by their usage; the comped cohort's cost shown beside the paid | built: core #362 (`6dc7184b`) and #363 (`d3bb7c62`), cloud #4 (`fd32fcf9`): `/cloud/costs`, its allocation tests and the binary end to end |
-| C16 | Tiers (decision 6) in the plan policy, placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
+| C16 | Tiers (decision 6) in the plan policy as entitlements (a chosen name, an own domain, branding; ADR 0027, proposed), placement as a paid option (decision 2) | C4, C2c | a tenant moved to a dedicated cell keeps its address, data and machines | not started |
 | C17 | `tx-infra-dev` and `tx-infra-prod`: the edge and a cell on each from `deploy/`; main deployed to dev daily, releases to prod; the operator's account the first customer | C3, C12 | the operator signs in on his phone on each and runs a tool on a machine | not started; how to reach the two hosts is the operator's to say |
 | C11 | **Editions and networks** (operator, 2026-11-06, `increment-113/plan-editions-agenticff`, absorbed here 2026-11-15): an *edition* is everything that makes a deployment one brand (name, logo, colours, words, its surface hosts, sign-in options, plans, its network), stored in the database with the site directory as its defaults, versioned, edited on `/operator/edition` with preview, publish and roll back, no restart; nothing in code names a domain. A *network* on an edition names its identity provider (Nomen), its offers and its link endpoint; linking an account is OIDC account linking to that provider; an edition with no network shows no offers. A second edition, `shippin.online`, is a deployment of the same image (deploy files only). Per the 2026-11-06 ruling the white-label editor is a commercial feature, here. Open: who may edit an edition (proposed: the operator only). The Go hub hardcoded its central origin, first one domain and then another (agent-hub `34b15b9`, `016883d`); that is not carried over: a hub's origin is the edition's setting, and no hostname is a default in code | C3, A11 | an edition edited, published and rolled back without a restart; shippin.online served from the same image | not started |
 
 ## Risks and approved decisions
+
+- 2026-12-22, operator: "paid premium self-branding or premium users get to pick their own
+  .devagotchi.com and eventually .shippin.to". Decision 3 is corrected: `shippin.to`, not
+  `hub.shippin.app`, is the later suffix. Decision 6 maps premium to the Starter and Brand tiers.
+  The suite's statements are gathered in "The suite around the service". Open: the suffix
+  (recommended, decision 3) and one premium tier or two (decision 6).
 
 - 2026-12-10, operator: the private repository lives under the `devagotchi` organisation
   (ruled 2026-12-07; transferred by the operator on 2026-12-10 from `shippinAI`, where D1 had

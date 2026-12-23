@@ -9,11 +9,12 @@ Governs: `docs/product.md`, `engine/hub/site/`.
 ## Live
 
 - [The chat space: each customer's people and their AIs, frontier and local, in channels the service provides and channels they make](chat-space.md): plan, proposed, updated 2026-12-22
-- [The cloud edition: a private repository with this one as a submodule](cloud-edition.md): plan, active, updated 2026-12-21
+- [The cloud edition: a private repository with this one as a submodule](cloud-edition.md): plan, active, updated 2026-12-22
 - [Devagotchi as a commercial product: the whole list](commercial-launch.md): work-order, active, updated 2026-12-22
-- [Editions: what is core and what is cloud](editions.md): decision, active, updated 2026-12-19
+- [Editions: what is core and what is cloud](editions.md): decision, active, updated 2026-12-22
 - [Gates inventory, 2026-12-22: who may, what is on and what the plan includes, screen by screen and endpoint by endpoint](gates-inventory-2026-12-22.md): research, active, updated 2026-12-22
 - [Organization audit, 2026-12-22 (main at bbfa7ab4)](organization-audit-2026-12-22.md): research, active, updated 2026-12-22
+- [Plans recovered, 2026-12-22: every plan the operator stated, and where each lives now](plans-recovered-2026-12-22.md): research, active, updated 2026-12-22
 - [The program: one structure, the operator's code absorbed into it, then the UI](program.md): work-order, active, updated 2026-12-04
 - [Roadmap: the platform by domain, across its three builds](roadmap.md): work-order, active, updated 2026-12-12
 - [Vision playback: your product, its people and the order to finish it, for you to correct](vision-playback.md): plan, proposed, updated 2026-12-22

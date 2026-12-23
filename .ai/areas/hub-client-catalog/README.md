@@ -8,7 +8,7 @@ Governs: `engine/hub/src/client_catalog/`, `plugins/`.
 
 ## Live
 
-- [Devagotchi as a plugin for Claude, Codex and Grok](plugins.md): plan, active, updated 2026-12-21
+- [Devagotchi as a plugin for Claude, Codex and Grok](plugins.md): plan, active, updated 2026-12-22
 
 ## Decisions
 

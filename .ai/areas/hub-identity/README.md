@@ -9,7 +9,7 @@ Governs: `engine/hub/src/identity/`, `engine/hub/src/login/`.
 ## Live
 
 - [Claude works on the first try: an AI identity at connect](ai-identity-at-connect.md): plan, active, updated 2026-12-13
-- [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md): plan, active, updated 2026-12-12
+- [Identity: one Shippin ID for every app, and every app its own sign-in](identity.md): plan, active, updated 2026-12-22
 - [Sign-in and sessions to current practice](sign-in-and-sessions.md): plan, active, updated 2026-12-15
 
 ## Decisions

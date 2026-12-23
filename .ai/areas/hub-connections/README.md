@@ -8,7 +8,7 @@ Governs: `engine/hub/src/connections/`, `ui/src/routes/(app)/connections/`.
 
 ## Live
 
-- [Connections: the hub as the one place agents and apps reach outside services](connections-gateway.md): plan, active, updated 2026-12-05
+- [Connections: the hub as the one place agents and apps reach outside services](connections-gateway.md): plan, active, updated 2026-12-22
 
 ## Decisions
 

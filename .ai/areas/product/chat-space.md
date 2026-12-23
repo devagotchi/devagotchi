@@ -24,6 +24,10 @@ updated: 2026-12-22
   [0007](../../decisions/0007-core-and-enterprise-boundary.md) and
   [0008](../../decisions/0008-one-account-one-session-list-one-event-stream.md); makes D1 to D15
   below; Q1 asks the operator to amend 0007's "enterprise chat" line.
+- The AI gateway: the operator's Porta, Bifrost in its place today, is
+  [connections X11](../hub-connections/connections-gateway.md) (recovered 2026-12-22). Once it
+  exists, the routes in D6 that call a vendor go through it, and this plan does not route models
+  of its own beside it.
 - Objective: on devagotchi.com a customer opens their space and finds the channels every space is
   given, makes their own, and talks in them with their people and several AIs at once: their own
   Claude or ChatGPT through the AI app they already pay for, a model on their own key, a model on

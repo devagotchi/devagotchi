@@ -81,7 +81,7 @@ a cookie of its own, and passkeys work on the relying party's names, the passwor
 | `auth.devagotchi.com` | sign in, sign up, the AI-app approval screen, account security | anyone signing in | **partial**: `/` shows the marketing page instead of sending to sign-in (POA&M 56) |
 | `mcp.devagotchi.com` | where AI apps connect (`/mcp`) | AI apps | **partial**: `/mcp` built; `/` shows the marketing page (POA&M 56) |
 | `api.devagotchi.com` | the typed API, for a customer's own code | programs | **partial**: `/` shows the marketing page (POA&M 56) |
-| `<name>.devagotchi.com`, or the customer's own domain | a customer's own hub address: a generated name free, their username or own domain paid | that customer | **missing** (POA&M 44) |
+| `<name>.hub.devagotchi.com` (recommended; the operator said `<name>.devagotchi.com`, his choice to make), later `<name>.shippin.to`, or the customer's own domain | a customer's own hub address: a generated name free, a name they pick on a premium tier, their own domain paid ([cloud-edition](../.ai/areas/product/cloud-edition.md) decisions 3 and 6, corrected 2026-12-22) | that customer | **partial**: generated names and chosen names built in core (cloud-edition C12, C13); own domains built on main against stand-ins only (C15, POA&M 44 and 97); no suffix set on devagotchi.com yet |
 
 ## A. Running the service: the control plane
 

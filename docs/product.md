@@ -153,7 +153,7 @@ still open.
 |---|---|
 | The hub | Linux only, x86_64 and arm64 |
 | Machines (the broker and its link to the hub) | Windows, Linux and macOS, x86_64 and arm64 |
-| The phone | Android |
+| The phone | Android now; iPhone later, installed from the Home Screen (the operator, 2026-12-22: "android for now"; [mobile-experience](../.ai/areas/ui/mobile-experience.md), "Which phone first") |
 
 The hub's image is built for `linux/amd64` and `linux/arm64` (`.github/workflows/image.yml`).
 CI's `e2e` job also starts a hub on Windows to drive its probes. That is a test setup, not a
@@ -172,7 +172,10 @@ table under "What works today".
    LLC. Later it becomes the public doorway: Cloudflare, Tailscale, Vaultix secrets, and
    integrations with Lovable, Replit and any AI project. The commercial module is separate
    and comes later, with a free tier and paid tiers. It reuses the accepted self-hosted
-   release and adds public hosting and commercial optimizations.
+   release and adds public hosting and commercial optimizations. The tiers, among them the
+   premium ones (a name the customer picks, self-branding), and the addresses are
+   [cloud-edition](../.ai/areas/product/cloud-edition.md) decisions 3 and 6; the suite around it
+   is that plan's "The suite around the service".
 
 The line between core, multi-tenant and cloud code is kept in
 [.ai/areas/product/editions.md](../.ai/areas/product/editions.md).

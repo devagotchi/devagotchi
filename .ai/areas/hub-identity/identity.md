@@ -2,7 +2,7 @@
 status: active
 area: hub-identity
 kind: plan
-updated: 2026-12-12
+updated: 2026-12-22
 ---
 
 # Identity: one Shippin ID for every app, and every app its own sign-in
@@ -68,6 +68,23 @@ updated: 2026-12-12
   for debugging, identity for AI). The ADR is proposed until he accepts it.
 - Open: devagotchi.com's first connect versus Shippin-only sign-in (ADR 0006, open question 1).
   It blocks I9 only.
+- Recovered 2026-12-22, the operator's own statements:
+  - **Linking a sign-in method later**, 2026-12-22: "the google auth that will use the same one
+    that is for shippin so we can truly offer that vibe experience where they can easily access
+    all of our products and if they choose username and password first and then google auth later
+    it just offers to link them". So a person who signed up with a username and password and
+    later signs in with Google is offered to link the two, never given a second account.
+    - **Recommended:** linking needs the person signed in to the first account, or proven by
+      that account's own verified email. A matching email address alone never joins two
+      accounts, because joining on email alone is how account pre-hijacking works (an account
+      made in someone's name before they arrive, then merged into theirs).
+    - "The same one that is for shippin" is read in [the playback](../product/vision-playback.md)
+      D6: one Google Cloud project and consent screen, with Devagotchi's own OAuth client.
+    - It goes with POA&M 87's master account (username and email both required).
+  - **Nomen's sign-in address**, 2026-11-15: "Nomen is the product but the auth will be our
+    auth.shippin.ai that has google auth app and github oauth app". The address is Nomen's to
+    deploy (N1 to N3). In Devagotchi it is only ever a setting, the issuer a hub is given, never a
+    default (ADR 0007 decision 3).
 - The managed posture's owner passkey is a way in that does not go through Nomen. That is
   deliberate (Nomen down must not lock the owner out), and it is the owner's alone.
 - Behaviour on existing hubs: nothing changes until an owner picks another posture. Every hub

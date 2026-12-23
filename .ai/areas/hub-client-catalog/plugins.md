@@ -2,7 +2,7 @@
 status: active
 area: hub-client-catalog
 kind: plan
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Devagotchi as a plugin for Claude, Codex and Grok
@@ -129,7 +129,7 @@ they are (Grok remains in G1, G5 and G7 until the operator says otherwise; it is
 | Milestone | Task | Dependencies | Acceptance evidence | State |
 |---|---|---|---|---|
 | G11 | **One plugin per client in the 2026-11-18 list**: VS Code (an extension), Codex, Claude Code, the terminal/CLI (`devagotchi` itself), Claude Desktop and ChatGPT Desktop. Each client's manifest, connector, skills, hooks and views are checked on that client's own docs before its work starts and added to the table above; what a client cannot take is written there, not worked around | G1 | the table above has a row per client, each with its doc source and date; an install receipt per client in a throwaway home | not started |
-| G12 | **The local UI: optimised visual components on the user's machine**, not pages served by the hub: drawn by the plugin from local state and the hub's API (path row 5.6), small enough to stay open beside the work; the same components in each client that can show them, a terminal rendering for the CLI. Where their dynamic state is kept is an open decision (LiftOffDB, [editions](../product/editions.md)); until it is made they keep none of their own and read the hub | G11 | a component test per view; start-up and memory measured on Linux and Windows; the operator's review | not started |
+| G12 | **The local UI: optimised visual components on the user's machine**, not pages served by the hub: drawn by the plugin from local state and the hub's API (path row 5.6), small enough to stay open beside the work; the same components in each client that can show them, a terminal rendering for the CLI. Their local copy is SQLite, kept in step with the person's hosted space (the operator, 2026-12-19: "we have the plugin have sqlite to synchronize with their account space we host for them"; docs/product.md intent 13, POA&M 72, [ADR 0002](../../decisions/0002-bound-board-offline-cache-and-queued-drafts.md)). Corrected 2026-12-22: this row said the plugin keeps no state of its own until LiftOffDB was decided. LiftOffDB stays the open, later engine ([editions](../product/editions.md)). Open, the operator's question of 2026-12-21: "should we have sqlite work with the plugin and be bi-directional or should we not even wate with sqlite rather have them be unique per agent stores that then collapse to one true single singles of code changes to commit". **Recommended:** ADR 0002's shape. That is one local copy per machine, with the hub authoritative and writes queued with the hub's receipts. Several agents' work comes together on the hub's board, not in local stores | G11 | a component test per view; start-up and memory measured on Linux and Windows; the operator's review | not started |
 | G13 | **Cues from local signals**: the plugin watches signals on the machine (a test run, a build, a commit, a hook firing) and raises a prompt or cue from them; a test run raises at least a factoid that captures a lesson learned working with AI. Nothing is read or kept before the person opts in ([DG-CAPTURE-1](../../process/capture.md)), and a factoid stays on the machine unless the person sends it to their hub | G12 | a recorded test run raises its factoid; with capture off, nothing is raised or kept | not started |
 | G14 | **Deterministic first**: every cue is machine code (rules over the signal, no model call) unless its rule names an AI step, and each AI step says why it pays; the dev build's tool-call record (path 5.8) counts, per cue, whether a model was called and its tokens | G13, path 5.8 | a test per cue proves no model call where the rule names none; the per-cue count on the page | not started |
 | G15 | **On connect, the user's own instance**: the plugin asks where the person's hub is and shows it: self-hosted on their own domain, a VM with a subdomain provided for them, or Shippin's free or paid tiers. The person enters or picks it; no hostname is a default in the plugin, its manifests or its examples | G11, free-edition V1; cloud C9 for the provided subdomain and the Shippin tiers | install tests: a fresh plugin names no hub until the person gives one; each of the three kinds reaches its hub | in progress: F1 below, `increment-305/plugin-onboarding` |
@@ -174,6 +174,14 @@ Nothing is listed publicly until each row holds, on a hub installed from a tagge
 
 ## Risks and approved decisions
 
+- **Two kinds of plugin** (the operator, 2026-12-19, recovered 2026-12-22: "we have plugins for
+  devagotchi as an app and then plugins for AI"; 2026-12-22: "this has to be built modular
+  plugnplay"):
+  - **Plugins for AI clients:** this plan.
+  - **Plugins for Devagotchi itself:** spokes a hub takes on, as operator rules 2 and 3 say ("the
+    hub has spokes"). No plan holds them yet. **For the operator to decide:** whether they are
+    core's extension points (`engine/hub/src/extensions.rs`, which the cloud already uses) opened
+    to others, or something new. Recommended: the extension points, so there is one way in.
 - **No `.mcp.json`.** The plugin once shipped a shared `.mcp.json` naming the hosted hub; since F1
   no manifest names a hub (`plugins.rs` holds it to that): Claude Code's connector is its own
   manifest's, from the person's address, and Codex and Grok add the hub themselves. Codex 0.167.1

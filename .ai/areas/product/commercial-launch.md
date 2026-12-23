@@ -63,7 +63,7 @@ AgenticFF's board is only the hub's server-drawn pages.
 |---|---|---|
 | 2.1 | **One version, 19** (deploy/postgres.version). Done for the tests, CI and the dev loop. Left: the self-hosted compose stack, with an upgrade path for an installed 18 (backup, dump, start 19, restore); AgenticFF's own CI; devagotchi-cloud's check; a CI check that every pin agrees. | The deploy test upgrades a real 18 install; the pin check passes. |
 | 2.2 | **Queries through SeaQuery** (sea-query 1.0.2, sea-query-sqlx 0.9.1, on sqlx 0.9). The 959 raw queries converted module by module, the commercial dashboard's modules first (tenancy, analytics, identity). Migrations and row-level security policies stay SQL. A repository rule then refuses new raw queries outside migrations. | Each converted module's tests pass on Postgres 19; the rule is in place. |
-| 2.3 | **Postgres in Cloud Admin:** version, size, connections, health; backups run, listed, downloaded and restored from the UI. | Done on the commercial server from the UI. |
+| 2.3 | **Postgres in Cloud Admin:** version, size, connections, health; backups run, listed, downloaded and restored from the UI. The operator named the whole of it DataMaestro (2026-12-11, recovered 2026-12-22): "datamaestro will represent all of the postgres (think supabase but friendlier) UI that never brings the keys back to the frontend but properly saves to vault on postgres, and has pgvector". So beyond health and backups: the data browsed and edited from a friendly screen, every key written into the one vault (ADR 0022, point 7) and never read back to the browser, and pgvector available. Only health and backups have a "done when" today; the rest waits for the operator's order. | Done on the commercial server from the UI. |
 
 ## 3. Roles and privileged access
 
@@ -105,12 +105,13 @@ AgenticFF's board is only the hub's server-drawn pages.
 |---|---|---|
 | 6.1 | **Parity on Linux and macOS machines** (proven on Windows, 2026-12-12, docs/parity/desktop-commander.md). | Every tool's counterpart called through mcp.devagotchi.com on each OS. |
 | 6.2 | **A non-technical walkthrough:** commands, files and PDF asked in plain words, recorded with every rough edge. | Recorded; each rough edge becomes an item here. |
+| 6.3 | **The benchmark and baseline harness, last** (the operator, 2026-12-06, recovered 2026-12-22). His order: the parity gaps first (C6, C7, C8, C10), then his own runs (C11, C12), then the in-chat views (A10), "and then do the harness that makes no sense to do first that is just wasting my time and money and that better be quality visuals that will alllow me to create quality social content when announcing the initial alpha". So it runs after 6.1 and 6.2, and what it produces is charts and images fit to post. | Its visuals, made from a real run through mcp.devagotchi.com, accepted by the operator for the alpha's announcement. |
 
 ## 7. devagotchi.com, the public site
 
 | # | Item | Done when |
 |---|---|---|
-| 7.1 | **The landing page, pricing, docs and comparison**, as the approved Landing board. | Looked at; live on devagotchi.com. |
+| 7.1 | **The landing page, pricing, docs and comparison**, as the approved Landing board. The operator, 2026-11-16 (recovered 2026-12-22): "the video was suppose to be converted into a smooth interactive series of events the user can trigger onclick or after 3-4 seconds it will change to the next". Pricing shows the tiers of [cloud-edition](cloud-edition.md) decision 6. | Looked at; live on devagotchi.com. |
 | 7.2 | **SEO:** meta and Open Graph tags, structured data, sitemap, robots and llms.txt (these exist), a page-load budget, Search Console. | An audit passes on devagotchi.com. |
 | 7.3 | **The blog, guides, help, videos and changelog** (1.1's blog; 9.6's help centre; 9.12's release notes on the site), written and published from Cloud Admin, white-label (POA&M 99). **2026-12-22, branch `site-blog`, not pushed:** the hub's `content` domain (six kinds as one typed model, seeded from the site's files, the hub's copies in Postgres, drafts, scheduling, the audit chain), its public pages with feed, sitemap and structured data, Cloud Admin › Content, and a how-to's video rendered from its steps (`apps/turnkey-video/render-how-to.sh`). | Looked at on the preview server: a post written, scheduled and published from Cloud Admin, its page, feed and sitemap read, a how-to's video rendered and attached. |
 
