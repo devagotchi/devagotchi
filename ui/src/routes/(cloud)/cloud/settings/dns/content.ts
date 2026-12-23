@@ -40,6 +40,10 @@ export const dns = {
     mcp: { name: "The AI address", help: "Where AI apps connect." },
     api: { name: "The API", help: "Where programs call the service." },
     ops: { name: "The operations panel", help: "This panel, where you run the service." },
+    spaces: {
+      name: "Every customer's own address",
+      help: "One record for all of them: each customer's space answers at its own name under this one the moment it is made.",
+    },
   } as Record<string, { name: string; help: string }>,
 
   /** A host's state, as its badge says it. */

@@ -175,7 +175,9 @@ async fn a_domain_goes_live_only_when_both_records_check_out() {
     let custom = (page["addresses"].as_array().unwrap().iter())
         .find(|row| row["kind"] == "custom")
         .unwrap();
-    assert_eq!(custom["mcp"], "http://spare-domain.com/mcp");
+    // On the port the hub's own address names, as the edge serves every name on it.
+    let port = hub.url.rsplit_once(':').unwrap().1;
+    assert_eq!(custom["mcp"], format!("http://spare-domain.com:{port}/mcp"));
     assert_eq!(ask(&hub, "spare-domain.com").await, StatusCode::OK);
     assert_eq!(ask(&hub, "other-domain.com").await, StatusCode::NOT_FOUND);
 

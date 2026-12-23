@@ -356,3 +356,4 @@ fn boards_are_granted_like_brokers_and_people_are_declared() {
 }
 
 mod hub_mode;
+mod suffixes;

@@ -13,7 +13,8 @@
 #        claimed in the browser by whoever installs it (the link this prints at the end)
 #   sudo ./install.sh --reset app.example.com --operators none            # start over
 #   sudo ./install.sh --domain app.example.com --tenancy multi --hosts example.com
-#        # the product on hosts of its own: example.com, app., auth., mcp. and api.
+#        # the product on hosts of its own: example.com, app., auth., mcp. and api.; each
+#        # customer's space at its own address under hub.example.com
 #   sudo ./install.sh --domain hub.example.com --site /srv/my-site        # its own site
 #   sudo ./install.sh --site /srv/my-site --site-only                     # a site change
 #
@@ -76,6 +77,14 @@ A hosted hub, who runs it, and how people sign in (see engine/hub/README.md):
                        (the link this script prints at the end) when no operator is set;
                        multi: a hosted service, an account for everyone who connects. A re-run that omits this keeps the tenancy
                        already in .env
+  --tenancy-domains LIST|none
+                       where a hosted hub's spaces get their own addresses, comma separated
+                       (tenancy.domains): each space answers at <its-name>.<suffix> the moment it
+                       is made (a friendly random name; the owner's own space, their username too).
+                       Default for a hosted hub: hub.SITE with --hosts, else hub.NAME. Each needs a
+                       wildcard DNS record (*.hub.SITE, which `devagotchi hub dns` sets) and goes
+                       on the Public Suffix List (deploy/SETUP.md). A re-run that omits it keeps
+                       what .env has; `none` gives the spaces no address of their own
   --operators LIST     who operates it, comma separated: email:ADDRESS or PROVIDER:SUBJECT.
                        `none` clears them: the hub is then claimed in the browser, and
                        whoever claims it runs it (the link this script prints at the end)
@@ -113,6 +122,7 @@ reset="" image_flag=false
 analytics="" analytics_days=""
 tenancy_set=false operators_set=false analytics_set=false analytics_days_set=false
 hosts="" hosts_set=false
+tenancy_domains="" tenancy_domains_set=false
 ipv4="" ipv4_set=false ipv6="" ipv6_set=false
 proxies_set=false sign_in_set=false email_set=false
 while [[ $# -gt 0 ]]; do
@@ -139,6 +149,7 @@ while [[ $# -gt 0 ]]; do
     --site-only) site_only=true; shift ;;
     --no-site) no_site=true; shift ;;
     --tenancy) tenancy="$2"; tenancy_set=true; shift 2 ;;
+    --tenancy-domains) tenancy_domains="$2"; [[ "$tenancy_domains" == none ]] && tenancy_domains=""; tenancy_domains_set=true; shift 2 ;;
     --operators) operators="$2"; [[ "$operators" == none ]] && operators=""; operators_set=true; shift 2 ;;
     --reset) reset="$2"; shift 2 ;;
     --analytics) analytics="$2"; analytics_set=true; shift 2 ;;
@@ -434,6 +445,20 @@ json_list() { local IFS=,; printf '[%s]' "$*"; }
 tenancy=$(keep_env DEVAGOTCHI_HUB_TENANCY "$tenancy" "$tenancy_set" "$dir/.env")
 [[ -n "$tenancy" ]] || tenancy=single
 [[ "$tenancy" == single || "$tenancy" == multi ]] || die "tenancy is single or multi (from --tenancy or the existing .env)"
+# The suffixes a hosted hub's spaces get their addresses under (--tenancy-domains, the hub's
+# tenancy.domains): hub.<the install's domain> unless told otherwise, the site's with --hosts. A
+# re-run keeps what .env has, an empty line included (--tenancy-domains none). A one-owner hub's
+# space is the hub itself, so it gets no default.
+if ! $tenancy_domains_set; then
+  if [[ -f "$dir/.env" ]] && grep -q '^DEVAGOTCHI_HUB_TENANCY_DOMAINS=' "$dir/.env"; then
+    tenancy_domains=$(sed -n 's/^DEVAGOTCHI_HUB_TENANCY_DOMAINS=//p' "$dir/.env" | tail -1 | tr -d "'\"")
+  elif [[ "$tenancy" == multi ]]; then
+    tenancy_domains="hub.${hosts:-$domain}"
+  fi
+fi
+tenancy_domains="${tenancy_domains,,}"
+[[ -z "$tenancy_domains" || "$tenancy_domains" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+(,[a-z0-9-]+(\.[a-z0-9-]+)+)*$ ]] \
+  || die "--tenancy-domains is a comma-separated list of domain names, like hub.example.com"
 operators=$(keep_env DEVAGOTCHI_HUB_OPERATORS "$operators" "$operators_set" "$dir/.env")
 [[ "$operators" =~ ^[A-Za-z0-9@._+:,-]*$ ]] || die "--operators is email:ADDRESS or PROVIDER:SUBJECT, comma separated"
 analytics=$(keep_env DEVAGOTCHI_HUB_ANALYTICS "$analytics" "$analytics_set" "$dir/.env")
@@ -528,6 +553,11 @@ DEVAGOTCHI_HUB_EMAIL='$email'
 DEVAGOTCHI_SITE_DIR=$site_dir
 EOF
 if $ipv4_line; then printf 'DEVAGOTCHI_HUB_PUBLIC_IPV4=%s\n' "$ipv4" >> "$dir/.env.new"; fi
+# Where a hosted hub's spaces get their own addresses (--tenancy-domains): written for a hosted
+# hub, an empty line meaning none; on a one-owner hub only when one was given.
+if [[ "$tenancy" == multi || -n "$tenancy_domains" ]]; then
+  printf '# Where each space answers, <its-name>.<suffix> (--tenancy-domains; the DNS screen keeps the wildcard).\nDEVAGOTCHI_HUB_TENANCY_DOMAINS=%s\n' "$tenancy_domains" >> "$dir/.env.new"
+fi
 if $proxies_set; then
   if [[ ${#proxy_list[@]} -gt 0 ]]; then
     printf "DEVAGOTCHI_HUB_TRUSTED_PROXIES='%s'\n" "$(json_list "${proxy_list[@]}")" >> "$dir/.env.new"
@@ -656,6 +686,10 @@ printf '\nTelemetry: once a day this hub sends Devagotchi a report of counts and
 if [[ "$tenancy" == multi ]]; then
   printf '\nA hosted service, run by whoever claims it (the link below). Its operations panel (Cloud Admin): %s/ops, and /ops on every name it answers, its IP address too (ADR 0011); %s once that name has its certificate. Each customer gets an account when they sign up or their AI connects to %s.\n' "$public_url" "$ops_url" "$mcp_url"
   [[ -z "$operators" ]] || printf '%s run it too, once they sign in with that address verified.\n' "$operators"
+  if [[ -n "$tenancy_domains" ]]; then
+    printf 'Each space answers at its own address under %s the moment it is made (the owner'"'"'s own space at their username too), its AI address <name>.%s/mcp. Point *.%s at this server (devagotchi hub dns status lists it; dns fix sets it), and put %s on the Public Suffix List once (deploy/SETUP.md).\n' \
+      "${tenancy_domains//,/, }" "${tenancy_domains%%,*}" "${tenancy_domains%%,*}" "${tenancy_domains%%,*}"
+  fi
 fi
 # The hub asks for its founder's claim until someone makes it (ai-operated-deployment, "First
 # run"): operators named here do not replace it, since an email operator counts only once that

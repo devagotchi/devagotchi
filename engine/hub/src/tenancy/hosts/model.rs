@@ -32,6 +32,23 @@ impl HostKind {
     }
 }
 
+/// The labels no space may take as its username on this hub, whatever its site's word list says:
+/// every part's name (`site`, `app`, `auth`, `mcp`, `api`, `ops`), so a space's address never
+/// reads as a part of the service, and every label of every suffix (`hub`, `example` and `com`
+/// for `hub.example.com`), so `hub.hub.example.com` is nobody's.
+pub fn kept_labels(suffixes: &[String]) -> Vec<String> {
+    let mut kept: Vec<String> = crate::hosts::Part::ALL
+        .iter()
+        .map(|part| part.as_str().to_string())
+        .collect();
+    for label in suffixes.iter().flat_map(|suffix| suffix.split('.')) {
+        if !label.is_empty() && !kept.iter().any(|held| held == label) {
+            kept.push(label.to_string());
+        }
+    }
+    kept
+}
+
 /// A request's host as the hub reads it: lowercase, without its port, brackets or trailing
 /// dot; `None` when it is not a host name or an address.
 pub fn normalize(raw: &str) -> Option<String> {

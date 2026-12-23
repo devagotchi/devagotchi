@@ -223,6 +223,21 @@ impl Accounts {
                 now,
             )
             .await?;
+            // The owner's own space answers at their username's address too, the moment it is
+            // theirs (ADR 0027 point 3: the owner's `address.kinds` hold `username`).
+            if self.tenancy.multi() {
+                self.store.scope(connection, &home).await?;
+                let site = self.site();
+                crate::tenancy::hosts::store::owner_address_in(
+                    connection,
+                    &home,
+                    &checked.username,
+                    &self.tenancy.domains,
+                    &site.names,
+                    now,
+                )
+                .await?;
+            }
             Ok(Account {
                 name: checked.name.clone(),
                 ..owner

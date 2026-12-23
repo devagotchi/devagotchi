@@ -637,11 +637,18 @@ gets an account and a tenant (`t-<uuid>`) of their own, made on the spot:
   grant as before. `tenancy/tests/tenants.rs` drives every MCP tool and every account page as one
   tenant with another's ids, on SQLite and Postgres.
 - **Addresses and names** (`tenancy/hosts/`, `identity/names/`; the cloud plan's C12, C13).
-  With `tenancy.domains` listing suffixes, every tenant gets a friendly random name on one of
-  them (`quiet-falcon-17.hub.example`), never one holding a blocked word, and a request on it
-  is that tenant's; a host nobody holds is refused. A label is one namespace across every
-  suffix. Where its plan gives one (`usernames`), a person takes a username for their hub on
-  `/account/address`, held to the site's `content/names.json`, and both addresses reach it.
+  With `tenancy.domains` listing suffixes (`DEVAGOTCHI_HUB_TENANCY_DOMAINS`, which
+  `deploy/compose/install.sh` sets to `hub.<the install's domain>` on a hosted hub), every
+  tenant gets a friendly random name on one of them (`quiet-falcon-17.hub.example`), never one
+  holding a blocked word, and a request on it is that tenant's; a host nobody holds is refused.
+  The owner's own space also answers at their username (`ada.hub.example`) from the moment the
+  master account is made. A label is one namespace across every suffix, and no space takes a
+  part's name or a label of a suffix. Its AI address is `https://<its address>/mcp`: discovery
+  there names that address, and a token minted for it is good there alone. The edge gets a
+  certificate under a suffix only for a live space's address (`/tls/ask`), and the DNS screen
+  keeps the wildcard `*.<suffix>`. Where its plan gives one (`usernames`), a person takes a
+  username for their hub on `/account/address`, held to the site's `content/names.json`, and
+  both addresses reach it.
   Where its plan gives one (`domains`), it adds a domain of its own there (`tenancy/address/`,
   C15): the hub gives a TXT record that proves it and an A record that points it here, checks
   both in DNS, sets them through the tenant's own DNS connection when it has one, and makes the

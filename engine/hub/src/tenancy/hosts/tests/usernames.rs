@@ -214,11 +214,13 @@ async fn the_address_page_takes_a_username_where_the_plan_gives_one() {
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     assert!(body.contains("return_to=%2Faccount%2Faddress"), "{body}");
 
-    // On Free: the address AI apps connect to, and a username is a paid plan's.
+    // On Free: the address AI apps connect to (on the hub's own port), and a username is a paid
+    // plan's.
     let answer = address(&hub, &alice).await;
+    let port = hub.url.rsplit_once(':').unwrap().1;
     assert_eq!(
         answer["addresses"][0]["mcp"],
-        format!("http://{random}/mcp")
+        format!("http://{random}:{port}/mcp")
     );
     assert_eq!(answer["username"]["state"], "paid", "{answer}");
     assert!(answer["username"]["plans"].is_string(), "{answer}");
@@ -292,11 +294,11 @@ async fn the_address_page_takes_a_username_where_the_plan_gives_one() {
         .map(|row| row["mcp"].as_str().unwrap())
         .collect();
     assert!(
-        mcps.contains(&format!("http://alice.{ONE}/mcp").as_str()),
+        mcps.contains(&format!("http://alice.{ONE}:{port}/mcp").as_str()),
         "{answer}"
     );
     assert!(
-        mcps.contains(&format!("http://{random}/mcp").as_str()),
+        mcps.contains(&format!("http://{random}:{port}/mcp").as_str()),
         "{answer}"
     );
     assert_eq!(answer["username"]["state"], "full");

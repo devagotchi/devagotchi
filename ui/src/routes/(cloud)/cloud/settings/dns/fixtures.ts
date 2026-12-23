@@ -165,6 +165,13 @@ export const byHand: DnsAnswer = read(
   "5 of 7 hosts need a change in Cloudflare's zone example.com.",
 );
 
+/** A hosted service whose customers' spaces answer under hub.example.com: every host right, and the
+ * one wildcard their addresses need not set yet. */
+export const hostedSpaces: DnsAnswer = read(
+  [...HOSTS.map(([role, host]) => right(role, host)), missing("spaces", "*.hub.example.com")],
+  "1 of 8 hosts need a change in Cloudflare's zone example.com.",
+);
+
 /** Every host right but the app, which another hub answers through Cloudflare's proxy. */
 export const appElsewhere: DnsAnswer = read(
   HOSTS.map(([role, host]) => (role === "app" ? appOtherHub : right(role, host))),

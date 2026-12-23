@@ -1,6 +1,8 @@
 //! Tenant addresses: the rules a host is read by (here), a hosted hub routing by host, end to
-//! end over HTTP on the test Postgres (`routing`), and usernames (`usernames`, C13).
+//! end over HTTP on the test Postgres (`routing`), usernames (`usernames`, C13), and every space's
+//! automatic address with its certificate (`addresses`).
 
+mod addresses;
 mod routing;
 mod usernames;
 

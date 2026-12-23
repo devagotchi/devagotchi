@@ -186,13 +186,46 @@ pub async fn seed(
 
 /// What the edge may get a certificate for, of the service's own names: a name on the list
 /// whose DNS does not point elsewhere (a TLS handshake reaching this server for it is its first
-/// visit; the check after it says where it points).
+/// visit; the check after it says where it points), and an address on the list that a public
+/// certificate authority can certify (ADR 0011 point 7, POA&M 108: Let's Encrypt's short-lived
+/// certificate for an IP address). A browser on the server's IP sends no name, so the edge asks
+/// for the IP itself. A loopback, private or link-local address gets no: no authority certifies
+/// one, and the edge would hold every handshake for it while it tried again.
 pub fn certificate_allowed(snapshot: &Snapshot, name: &str) -> bool {
-    snapshot.get(name).is_some_and(|entry| {
-        entry.kind == NameKind::Name
-            && entry.name != "localhost"
-            && entry.dns != DnsProof::Elsewhere
+    snapshot.get(name).is_some_and(|entry| match entry.kind {
+        NameKind::Name => entry.name != "localhost" && entry.dns != DnsProof::Elsewhere,
+        NameKind::Address => entry.name.parse::<IpAddr>().is_ok_and(publicly_certifiable),
     })
+}
+
+/// Whether a certificate authority on the internet can certify `ip`: not loopback, private
+/// (RFC 1918, unique local), link-local, shared (RFC 6598), unspecified, broadcast or multicast.
+/// Documentation ranges pass: only tests name them.
+pub fn publicly_certifiable(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => {
+            let [a, b, ..] = v4.octets();
+            !(v4.is_loopback()
+                || v4.is_private()
+                || v4.is_link_local()
+                || v4.is_unspecified()
+                || v4.is_broadcast()
+                || v4.is_multicast()
+                || a == 0
+                || (a == 100 && (64..=127).contains(&b)))
+        }
+        IpAddr::V6(v6) => {
+            let first = v6.segments()[0];
+            !(v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || (first & 0xfe00) == 0xfc00
+                || (first & 0xffc0) == 0xfe80
+                || v6
+                    .to_ipv4_mapped()
+                    .is_some_and(|v4| !publicly_certifiable(IpAddr::V4(v4))))
+        }
+    }
 }
 
 /// A certificate check's words for the list.

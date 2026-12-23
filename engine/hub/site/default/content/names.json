@@ -1,6 +1,6 @@
 {
   "reserved": [
-    "www", "api", "app", "apps", "hub", "hubs", "mcp", "edge", "relay", "link", "broker",
+    "www", "site", "api", "app", "apps", "hub", "hubs", "mcp", "ops", "edge", "relay", "link", "broker",
     "auth", "oauth", "login", "logout", "signin", "signup", "register", "account", "accounts",
     "admin", "administrator", "operator", "operators", "root", "system", "sysadmin",
     "status", "docs", "help", "support", "contact", "about", "blog", "news",

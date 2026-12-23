@@ -217,7 +217,8 @@ impl Route53 {
                     "Route 53 answered a record set without its name or type.",
                 ));
             };
-            if plain(set_name) != name {
+            // Route 53 writes a wildcard's `*` as `\052` in what it answers.
+            if plain(&set_name.replace("\\052", "*")) != name {
                 continue;
             }
             let has = |field: &str| set.children().any(|node| node.tag_name().name() == field);

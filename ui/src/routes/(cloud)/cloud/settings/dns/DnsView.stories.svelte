@@ -12,6 +12,7 @@
     fixedLeft,
     fixingSoFar,
     freshZone,
+    hostedSpaces,
     noAddress,
     noNames,
     noProvider,
@@ -51,6 +52,10 @@
 
 <Story name="Every address right" asChild>
   <DnsView view={{ kind: "shown", answer: allRight, at: NOW }} {nav} />
+</Story>
+
+<Story name="A hosted service: one record for every customer's address" asChild>
+  <DnsView view={{ kind: "shown", answer: hostedSpaces, at: NOW }} {nav} />
 </Story>
 
 <Story name="Addresses need a change" asChild>

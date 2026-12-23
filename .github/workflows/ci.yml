@@ -187,6 +187,23 @@ jobs:
         run: |
           docker compose restart hub
           ./check.sh --fresh
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # M1's journey on this stack, through its Caddy (tests/m1_journey_browser.py --stack): the
+      # stack again from nothing as a hosted service starts (sign-ups closed, every space under
+      # hub.localhost), claimed from its link, each space's address answering over HTTPS with its
+      # certificate on demand behind /tls/ask (Caddy's own CA for names under localhost, which the
+      # journey trusts by reading the stack's root), an AI connected at each person's address.
+      - name: M1's journey through the stack's Caddy
+        working-directory: deploy/compose
+        run: |
+          docker compose down -v
+          printf '%s\n' DEVAGOTCHI_HUB_TENANCY=multi DEVAGOTCHI_HUB_SIGN_UP_START=closed \
+            DEVAGOTCHI_HUB_TENANCY_DOMAINS=hub.localhost >> .env
+          docker compose up -d --no-build --wait --wait-timeout 180
+          python -m pip install --require-hashes --no-deps -r ../../tests/requirements-browser.txt
+          python ../../tests/m1_journey_browser.py --channel chrome --stack .
       - name: Logs
         if: always()
         working-directory: deploy/compose

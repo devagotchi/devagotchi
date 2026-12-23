@@ -1,8 +1,9 @@
 //! DNS: the service's own names, kept at the DNS provider the operator connected (POA&M 96,
 //! platform-foundations P5's DNS). For each of the service's hosts (the site and its `www.`, the
 //! app at `public_url`, sign-in, MCP, the API and the operations panel, as `config::hosts` names
-//! them) the hub knows the records it should have, reads what the provider in use holds, says
-//! whether each host is right, missing or elsewhere, and sets them on the operator's say.
+//! them, and on a hosted hub the wildcard `*.<suffix>` every space's address needs) the hub knows
+//! the records it should have, reads what the provider in use holds, says whether each host is
+//! right, missing or elsewhere, and sets them on the operator's say.
 //!
 //! Its records are DNS only, never proxied: the server's own edge terminates TLS, and MCP and
 //! OAuth discovery must reach this hub itself. It touches only the service's hosts and only their

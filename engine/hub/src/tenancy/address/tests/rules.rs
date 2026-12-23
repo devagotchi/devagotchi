@@ -114,11 +114,13 @@ fn a_session_is_good_only_at_the_address_it_was_opened_for() {
         host: "spare-domain.com".into(),
         tenant: tenant.into(),
         custom: true,
+        origin: "https://spare-domain.com".into(),
     };
     let random = TenantHost {
         host: "quiet-falcon-17.hub.example".into(),
         tenant: "t-a".into(),
         custom: false,
+        origin: "https://quiet-falcon-17.hub.example".into(),
     };
     // The hub's own names: a session opened on one is good there alone (ADR 0011); one opened
     // outside a request, on any of them.

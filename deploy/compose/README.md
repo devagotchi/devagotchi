@@ -443,7 +443,7 @@ out: `/join` is off until the hub's config names a directory of them).
 | `postgres` | Postgres 18, the hub's store: accounts, passkeys, sessions, AI connections | Nothing over the network: it has no network (`network_mode: none`) and listens on a Unix socket in a volume only the hub mounts. With no TCP port there is no password to keep. Data checksums are on. |
 | `clickhouse` | ClickHouse 25.8, the board events for statistics (ADR 0001): the hub exports each event from its Postgres outbox, at least once, and ClickHouse keeps one row per event | The hub alone, on the compose network, as user `devagotchi` with the password `install.sh` made in `.env`; no published port |
 | `hub` | The one `devagotchi` binary (D20), built by GitHub from a known commit; no shell, runs as `nonroot` with no capabilities and no privilege escalation, writing only to its state volume | Caddy, on the compose network |
-| `caddy` | TLS for every name the hub lists, on its first visit (on-demand, behind the hub's `/tls/ask`), and for the server's IP address; certificates from Let's Encrypt (the IP's short-lived), else Caddy's own CA | Ports 80 and 443 (and 443/udp for HTTP/3) |
+| `caddy` | TLS for every name the hub lists, each space's address and domain, and the server's IP address, on its first visit (on-demand, behind the hub's `/tls/ask`); certificates from Let's Encrypt (the IP's short-lived), names under `localhost` on Caddy's own CA | Ports 80 and 443 (and 443/udp for HTTP/3) |
 
 State lives in named volumes: `postgres-data` (the database), `clickhouse-data` (the
 statistics), `hub-state` (the hub's keys and machine enrolments), `caddy-data`
@@ -510,17 +510,47 @@ address back does not matter. Sessions are each name's own (`__Host-` cookies).
 Caddy holds no list of names. Every name gets its certificate on its first visit (on-demand TLS):
 a TLS handshake for it makes Caddy ask `http://hub:8787/tls/ask?domain=<name>` first, and it asks
 the certificate authority only when the hub answers 200, which it does for a name on its list
-whose DNS does not point elsewhere and for a space's live domain (below). The hub answers from
-memory, at most 50 questions a second (429 past that), so a name nobody listed costs nothing. The
-server's IP address (`DEVAGOTCHI_HUB_PUBLIC_IPV4`) has a site of its own: Let's Encrypt's
-short-lived IP certificate (its `shortlived` profile, six days, renewed by Caddy), else Caddy's own
-CA, which browsers warn about; the Domains page shows which. A browser on the IP sends no name, so
-Caddy serves it the IP's certificate (`default_sni`). Unset, loopback stands in, on Caddy's CA.
+whose DNS does not point elsewhere, for a space's live domain and for a live space's address under
+the spaces' suffix (both below). The hub answers the first two from memory and the third with one
+lookup, at most 50 questions a second (429 past that), so a name nobody holds costs next to nothing.
+Every certificate comes from Let's Encrypt: its usual one, else its short-lived one (the
+`shortlived` profile, 160 hours, renewed by Caddy), the only kind it issues for an IP address
+(generally available since 2026-01-15). The server's IP address (`DEVAGOTCHI_HUB_PUBLIC_IPV4`) is
+served so: a browser on the IP sends no name, so Caddy takes the IP as the name (`default_sni`)
+and asks for it on demand like any other, and the hub says yes for the server's public address on
+its list (POA&M 108). Nothing falls back to Caddy's own CA: in this policy a fallback would also
+replace a trusted certificate whenever one renewal failed. Where Let's Encrypt cannot certify the
+IP (a private or loopback address, or none set, when loopback stands in), the hub says no and the
+handshake fails at once: Chrome shows "This site can't provide a secure connection"
+(`ERR_SSL_PROTOCOL_ERROR`), not a certificate warning; use a name. Names under `localhost` (a stack
+on this machine) get Caddy's own CA, still only once the hub says yes.
 Passkeys work only on the relying party's domain and the names under it: on the IP, sign in with
 a password (or the claim).
 
 A stack installed before this had `DEVAGOTCHI_CADDY_SITES` and `DEVAGOTCHI_CUSTOM_DOMAINS` in
 `.env`; nothing reads them now, and the next `update.sh` run takes them out, once.
+
+### Each space's own address (hosted hubs)
+
+On a hosted hub every space answers at an address of its own the moment it is made:
+`<name>.hub.example.com`, a friendly random name (`quiet-falcon-17`), and the owner's own space
+at their username too (`ada.hub.example.com`; a username for other plans is ADR 0027's
+entitlement). Its AI address is `https://<name>.hub.example.com/mcp`, whose discovery names that
+address and whose tokens are good there alone. The suffix is `DEVAGOTCHI_HUB_TENANCY_DOMAINS`
+(the hub's `tenancy.domains`, comma separated): `install.sh` writes `hub.<the install's domain>`
+for a hosted hub (`hub.<SITE>` with `--hosts`), `--tenancy-domains` names others or `none`, a
+re-run keeps it, and `update.sh` writes the default once on a hosted stack installed before it.
+
+Each suffix needs one DNS record, the wildcard `*.hub.example.com` to the server's address, which
+`devagotchi hub dns status` lists (role `spaces`) and `dns fix` sets at the provider the operator
+connected, as Cloud Admin › Settings › DNS does. Each space's name then gets its own certificate
+on its first visit, once `/tls/ask` says it is a live space's address; no other name under the
+suffix gets one (not the suffix itself, not a name nobody holds). Let's Encrypt issues at most 50
+new certificates a week per registered domain, which it reads from the Public Suffix List: until the
+suffix is on that list, every space's first certificate counts against the install's own domain
+(its override form is the way past that; the list refuses entries made to get around it). Put the
+suffix on the Public Suffix List once, for what the list is for (`deploy/SETUP.md`, step 9): browsers
+then keep every space's cookies and storage its own, apart from its neighbours' and the service's.
 
 ### A space's own domain (hosted hubs)
 

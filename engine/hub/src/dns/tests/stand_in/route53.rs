@@ -193,6 +193,8 @@ async fn sets(
                 .iter()
                 .map(|record| format!("<ResourceRecord><Value>{}</Value></ResourceRecord>", record.content))
                 .collect();
+            // As Route 53 answers a wildcard: its `*` written `\052`.
+            let name = name.replace('*', "\\052");
             format!(
                 "<ResourceRecordSet><Name>{name}.</Name><Type>{kind}</Type><TTL>{}</TTL><ResourceRecords>{values}</ResourceRecords></ResourceRecordSet>",
                 held[0].ttl

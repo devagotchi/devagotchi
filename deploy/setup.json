@@ -42,6 +42,16 @@
       "prompt": "Run the registry login on the server yourself and paste your GitHub token (read:packages) at its prompt, not here."
     },
     {
+      "id": "tenancy_domains",
+      "class": "derived",
+      "when": "edition == commercial",
+      "from": [
+        "domain"
+      ],
+      "value": "hub.{domain}",
+      "how": "The suffix every customer's space answers under: <name>.hub.{domain} (a friendly random name; the owner's own space at their username too), its AI address https://<name>.hub.{domain}/mcp. The installer writes it (--tenancy-domains, its default for a hosted hub) and keeps it on a re-run."
+    },
+    {
       "id": "dns_records",
       "class": "derived",
       "from": [
@@ -55,11 +65,15 @@
         "auth.{domain}",
         "mcp.{domain}",
         "api.{domain}",
-        "ops.{domain}"
+        "ops.{domain}",
+        "*.hub.{domain}"
       ],
       "type": "A",
       "proxied": false,
-      "kept_by": "the hub, once the DNS provider is connected (steps dns_provider and dns); else the operator, by hand"
+      "kept_by": "the hub, once the DNS provider is connected (steps dns_provider and dns); else the operator, by hand",
+      "records_when": {
+        "*.hub.{domain}": "edition == commercial: every space's address, one wildcard record"
+      }
     },
     {
       "id": "dns_token",
@@ -83,7 +97,13 @@
     {
       "id": "owner_account",
       "class": "page",
-      "prompt": "Make your own account on the claim page, right after the built-in account’s password: username, email, first and last name, your password and your age (18 or older). Never in the conversation."
+      "prompt": "Make your own account on the claim page, right after the built-in account’s password: username, email, first and last name, your password and your age (18 or older). Never in the conversation. Your own space answers at <your username>.hub.<domain> from then on."
+    },
+    {
+      "id": "psl_request",
+      "class": "page",
+      "when": "edition == commercial",
+      "prompt": "Open the Public Suffix List pull request for hub.<domain> from your own GitHub account, with the entry and the text I wrote (deploy/SETUP.md step 9); then set the _psl.hub.<domain> TXT record to its address. I never submit it."
     }
   ],
   "steps": [
@@ -122,17 +142,18 @@
         "server",
         "ssh_user",
         "edition",
-        "public_ip"
+        "public_ip",
+        "tenancy_domains"
       ],
       "show_first": true,
       "run": {
-        "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
+        "commercial": "install.sh --domain app.{domain} --hosts {domain} --ip {public_ip} --tenancy multi --tenancy-domains hub.{domain} --operators none --track ghcr.io/devagotchi/devagotchi-cloud:main",
         "self-hosted": "install.sh --domain {domain} --ip {public_ip}"
       },
       "produces": [
         "claim_url"
       ],
-      "note": "A commercial install starts with sign-ups closed: only an invite code (Cloud Admin, Sign-ups, Invites) makes an account until the operator opens them. The output’s last line is claim_url=<link>."
+      "note": "A commercial install starts with sign-ups closed: only an invite code (Cloud Admin, Sign-ups, Invites) makes an account until the operator opens them. The output’s last line is claim_url=<link>. Every customer's space answers at its own address under hub.{domain} once *.hub.{domain} points at the server (step dns)."
     },
     {
       "id": "dns_provider",
@@ -158,7 +179,7 @@
       ],
       "show_first": true,
       "run": "ssh {ssh_user}@{server} 'cd /opt/devagotchi-hub && docker compose exec -T hub devagotchi hub dns fix --yes --state-dir /var/lib/devagotchi --config /etc/devagotchi/hub.json'",
-      "do": "Only on the operator's yes to the plan step dns showed. A host pointing elsewhere through a CNAME or a proxied record is left as it is unless the operator names it: add --replace HOST for each one they name. Each change is on the hub's audit chain.",
+      "do": "Only on the operator's yes to the plan step dns showed. A host pointing elsewhere through a CNAME or a proxied record is left as it is unless the operator names it: add --replace HOST for each one they name. Each change is on the hub's audit chain. The commercial service's *.hub.{domain} is one of the hosts (role spaces).",
       "check": "dig +short app.{domain}"
     },
     {
@@ -173,6 +194,18 @@
     {
       "id": "providers",
       "do": "Send the operator to Cloud Admin, Settings, Providers to connect email, text messages, sign-in, payments and telemetry (DNS is connected already, or there too); each key is typed there by the operator. From then on the records are read and set again from Cloud Admin (/api/v1/dns) or with dns status and dns fix."
+    },
+    {
+      "id": "public_suffix_list",
+      "when": "edition == commercial",
+      "needs": [
+        "domain",
+        "tenancy_domains",
+        "psl_request"
+      ],
+      "do": "Once: write the operator's Public Suffix List submission for hub.{domain} as deploy/SETUP.md step 9 gives it (the entry in the private section, sorted by the organisation's name; the pull request's text; the _psl TXT record), check with them that {domain} is registered for more than two more years and that the role address and the abuse contact exist, and let them submit it from their own account. Never submit it yourself.",
+      "operator_does": "Fork github.com/publicsuffix/list, add the entry, open the pull request with its template answered, then set _psl.hub.{domain} TXT to the pull request's address and keep it while the entry is listed.",
+      "check": "dig +short TXT _psl.hub.{domain}"
     }
   ]
 }

@@ -128,6 +128,11 @@ services:
       # address); unset, the container's own.
       DEVAGOTCHI_HUB_RESOLVERS: ${DEVAGOTCHI_HUB_RESOLVERS:-}
       DEVAGOTCHI_HUB_TENANCY: ${DEVAGOTCHI_HUB_TENANCY:-}
+      # The suffixes a hosted hub's spaces get their addresses under (`<name>.hub.example.com`):
+      # install.sh writes hub.<the install's domain>, --tenancy-domains names others. Each needs
+      # its wildcard record (`*.hub.example.com`, the DNS screen sets it) and a certificate per
+      # space's name, which Caddy gets on its first visit once /tls/ask says it is a live space's.
+      DEVAGOTCHI_HUB_TENANCY_DOMAINS: ${DEVAGOTCHI_HUB_TENANCY_DOMAINS:-}
       DEVAGOTCHI_HUB_SIGN_UP_START: ${DEVAGOTCHI_HUB_SIGN_UP_START:-}
       DEVAGOTCHI_HUB_OPERATORS: ${DEVAGOTCHI_HUB_OPERATORS:-}
       # A hosted hub's own visit and milestone counts for its operator (on unless off), and
@@ -164,7 +169,8 @@ services:
     image: ${DEVAGOTCHI_CADDY_IMAGE:-caddy:2@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e}
     depends_on: [hub]
     # Every name this stack answers to and the server's IP, each with its own certificate, all
-    # to the hub, which serves each path on every name (engine/hub/src/hosts, ADR 0011).
+    # to the hub, which serves each path on every name (engine/hub/src/hosts, ADR 0011), each
+    # space's own address included.
     configs:
       - source: caddy
         target: /etc/caddy/Caddyfile
@@ -182,17 +188,24 @@ configs:
   caddy:
     # Every name, any ending, gets its certificate on its first visit (Caddy's on-demand TLS),
     # once the hub's /tls/ask says yes: a name on the hub's list (Cloud Admin › Settings ›
-    # Domains, ADR 0011) whose DNS does not point elsewhere, or a space's live domain. Any other
-    # name is refused before a certificate is asked for. No name is written here.
+    # Domains, ADR 0011) whose DNS does not point elsewhere, the server's public address, a
+    # space's live domain, or a live space's address under the spaces' suffix
+    # (DEVAGOTCHI_HUB_TENANCY_DOMAINS). Any other name is refused before a certificate is asked
+    # for, and its handshake fails at once. No name is written here.
     #
-    # The server's IP address (DEVAGOTCHI_HUB_PUBLIC_IPV4) has a site of its own: Let's Encrypt's
-    # short-lived certificate for an IP address (the `shortlived` profile), else Caddy's own CA,
-    # which browsers warn about (the Domains page says which). A browser on the IP sends no name,
-    # so the IP is the name it is served (default_sni). Unset, loopback stands in, on Caddy's CA.
+    # Each comes from Let's Encrypt: its usual certificate, else its short-lived one (the
+    # `shortlived` profile, six days, renewed by Caddy), which is the only kind it issues for an
+    # IP address (generally available since 2026-01-15). The server's IP address
+    # (DEVAGOTCHI_HUB_PUBLIC_IPV4) is served so: a browser on the IP sends no name, so the IP is the
+    # name it is served (default_sni), and it is asked for on demand as any other (POA&M 108). No
+    # name here falls back to Caddy's own CA: a fallback in this policy would also take over a
+    # trusted certificate whenever one renewal failed.
     #
     # The install's own name (DEVAGOTCHI_DOMAIN) is a site of its own too, served from the first
     # start without asking the hub: a public name gets its certificate from Let's Encrypt as
-    # before, and `localhost` (which the hub never approves on demand) gets Caddy's own.
+    # before, and `localhost` (which the hub never approves on demand) gets Caddy's own. Names
+    # under `localhost` (a stack on this machine, its spaces under hub.localhost) get Caddy's own
+    # CA too, still only once the hub says yes: no public name is under `localhost`.
     # The request's Host goes through to the hub unchanged.
     content: |
       {
@@ -204,18 +217,19 @@ configs:
       https://${DEVAGOTCHI_DOMAIN:?set DEVAGOTCHI_DOMAIN in .env} {
       	reverse_proxy hub:8787
       }
-      https://${DEVAGOTCHI_HUB_PUBLIC_IPV4:-127.0.0.1} {
+      https://*.localhost, https://*.*.localhost {
       	tls {
-      		issuer acme {
-      			profile shortlived
-      		}
-      		issuer internal
+      		on_demand
       	}
       	reverse_proxy hub:8787
       }
       https:// {
       	tls {
       		on_demand
+      		issuer acme
+      		issuer acme {
+      			profile shortlived
+      		}
       	}
       	reverse_proxy hub:8787
       }

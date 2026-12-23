@@ -5,7 +5,7 @@
 //! ```jsonc
 //! "tenancy": {
 //!   "mode": "multi",                 // "single" (the default): today's hub, claimed by its owner
-//!   "domains": ["hub.devagotchi.com"],  // optional: tenants' addresses; later "shippin.to" too
+//!   "domains": ["hub.example.com"],  // optional: tenants' addresses (`<name>.hub.example.com`)
 //!   "trusted_proxies": ["10.0.0.0/8"],  // whose X-Forwarded-For names the client
 //!   "starts_per_hour": 8,            // new accounts per client address per hour
 //!   "max_unsecured": 10000,          // accounts not yet secured, live at once
@@ -15,9 +15,11 @@
 //! "operators": ["email:jesse@example.com", "github:12345"]
 //! ```
 //!
-//! Both have environment overrides, so a deploy sets them from `.env` or the secret store
-//! without editing the file: `DEVAGOTCHI_HUB_TENANCY` (`single` or `multi`) and
-//! `DEVAGOTCHI_HUB_OPERATORS` (comma separated). Nothing about either is in the code.
+//! Each has an environment override, so a deploy sets it from `.env` or the secret store
+//! without editing the file: `DEVAGOTCHI_HUB_TENANCY` (`single` or `multi`),
+//! `DEVAGOTCHI_HUB_TENANCY_DOMAINS` (the suffixes, comma separated; `install.sh` writes
+//! `hub.<the install's domain>` for a hosted hub, `--tenancy-domains` names others) and
+//! `DEVAGOTCHI_HUB_OPERATORS` (comma separated). No suffix, operator or mode is in the code.
 
 use std::net::IpAddr;
 
@@ -27,9 +29,13 @@ use serde::Deserialize;
 pub const TENANCY_ENV: &str = "DEVAGOTCHI_HUB_TENANCY";
 /// The environment variable that sets `operators`, comma separated.
 pub const OPERATORS_ENV: &str = "DEVAGOTCHI_HUB_OPERATORS";
+/// The environment variable that sets `tenancy.domains`, comma separated: the suffixes tenants'
+/// addresses are made on. Empty, as unset: the file's.
+pub const DOMAINS_ENV: &str = "DEVAGOTCHI_HUB_TENANCY_DOMAINS";
 
-/// `DEVAGOTCHI_HUB_TENANCY` over `tenancy.mode` and `DEVAGOTCHI_HUB_OPERATORS` over
-/// `operators`, as a deploy sets them.
+/// `DEVAGOTCHI_HUB_TENANCY` over `tenancy.mode`, `DEVAGOTCHI_HUB_TENANCY_DOMAINS` over
+/// `tenancy.domains` and `DEVAGOTCHI_HUB_OPERATORS` over `operators`, as a deploy sets them.
+/// The suffixes are read lowercase, without a leading `*.` or a trailing dot.
 pub(super) fn from_env(
     tenancy: &mut TenancyConfig,
     operators: &mut Vec<String>,
@@ -41,6 +47,19 @@ pub(super) fn from_env(
             "multi" => TenancyMode::Multi,
             other => return Err(format!("{TENANCY_ENV}={other:?}: single or multi")),
         };
+    }
+    if let Some(list) = env(DOMAINS_ENV).filter(|list| !list.trim().is_empty()) {
+        tenancy.domains = list
+            .split(',')
+            .map(|domain| {
+                let domain = domain.trim().trim_end_matches('.').to_ascii_lowercase();
+                domain
+                    .strip_prefix("*.")
+                    .map(str::to_string)
+                    .unwrap_or(domain)
+            })
+            .filter(|domain| !domain.is_empty())
+            .collect();
     }
     if let Some(list) = env(OPERATORS_ENV).filter(|list| !list.trim().is_empty()) {
         *operators = list

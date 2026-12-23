@@ -50,6 +50,22 @@ impl NamesFile {
         Ok(())
     }
 
+    /// This list with `more` reserved beside the site's own: the names a hub keeps whatever its
+    /// site says (`crate::tenancy::hosts::model::kept_labels`).
+    pub fn reserving(&self, more: impl IntoIterator<Item = String>) -> Self {
+        let mut names = self.clone();
+        for name in more {
+            if !names
+                .reserved
+                .iter()
+                .any(|held| held.eq_ignore_ascii_case(&name))
+            {
+                names.reserved.push(name);
+            }
+        }
+        names
+    }
+
     /// Refused with why when `label` (a valid label) may not be a username: it reads as a
     /// reserved name, or holds a blocked word.
     pub fn check_username(&self, label: &str) -> BridgeResult<()> {

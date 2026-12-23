@@ -26,8 +26,9 @@
 //!
 //! - `/api/v1/tenancy/address` and its changes (`http::ENDPOINTS`, joined to the `tenancy`
 //!   client), for `/account/address` (`ui/src/routes/account/address/`).
-//! - `GET /tls/ask?domain=` (`http::tls_ask`): the edge's on-demand certificate check, answered
-//!   from memory ([`service::Domains`]).
+//! - The spaces' live domains, from memory ([`service::Domains`]), for the edge's on-demand
+//!   certificate check (`web::tls::tls_ask`, `GET /tls/ask?domain=`), which asks after the
+//!   service's own names and the spaces' addresses too.
 //! - The hand-off: `/auth/handoff/start`, `/auth/handoff`, `/auth/handoff/finish` (`web`), and
 //!   the layer that sends a signed-out visitor of a space's domain into it.
 //!

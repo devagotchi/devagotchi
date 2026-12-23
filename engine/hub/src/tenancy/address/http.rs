@@ -1,29 +1,26 @@
 //! The address page's typed endpoints (`.ai/patterns/api.md`), for the signed-in person on their
-//! own space's page (`ui/src/routes/account/address/`), and the edge's certificate check.
+//! own space's page (`ui/src/routes/account/address/`). The edge's certificate check, which asks
+//! after the spaces' live domains too, is `web::tls::tls_ask`.
 //!
 //! - [`TENANCY_ADDRESS_GET`]: where the space's AI apps connect, its username, its domains.
 //! - [`TENANCY_USERNAME_TAKE`]: a username, where the plan gives one (C13).
 //! - [`TENANCY_DOMAIN_ADD`], [`TENANCY_DOMAIN_CHECK`], [`TENANCY_DOMAIN_SET`],
 //!   [`TENANCY_DOMAIN_REMOVE`]: a domain of the space's own (C15).
-//! - `GET /tls/ask?domain=<name>` (`model::TLS_ASK_PATH`): 200 only for a live domain, answered
-//!   from memory; what the bundled Caddy's on-demand TLS asks before it gets a certificate.
 //!
 //! Who is asking comes from the browser's session, from this hub's own pages only; a change must
 //! carry this hub's origin. Each change is on the space's chain and in the audit.
 
 use axum::{
     Json, Router,
-    extract::{Query, State, rejection::JsonRejection},
+    extract::{State, rejection::JsonRejection},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
     routing::{get, post},
 };
 use devagotchi_contracts::{Ai, BridgeError, BridgeResult, Endpoint, HttpMethod};
-use serde::Deserialize;
 use serde_json::json;
 
 use super::model::{ADDRESS_PATH, AddressChanged, DomainAdd, DomainNamed, DomainSet, UsernameTake};
-use super::service::TlsAsk;
 use crate::AppState;
 use crate::identity::Subject;
 use crate::store::Store;
@@ -447,39 +444,6 @@ pub async fn tenancy_domain_remove(
         removed,
     )
     .await
-}
-
-#[derive(Deserialize)]
-pub struct AskQuery {
-    #[serde(default)]
-    domain: String,
-}
-
-/// `GET /tls/ask?domain=<name>`: 200 when `name` is a space's live domain or one of the service's
-/// own names on its list whose DNS does not point elsewhere (ADR 0011,
-/// `crate::hosts::service::certificate_allowed`), 404 when not, 429 past the second's limit. No
-/// database: both lists are in memory.
-pub async fn tls_ask(State(state): State<AppState>, Query(query): Query<AskQuery>) -> Response {
-    let listed = || {
-        crate::tenancy::hosts::model::normalize(&query.domain).is_some_and(|name| {
-            crate::hosts::service::certificate_allowed(&state.hub.names.snapshot(), &name)
-        })
-    };
-    match state
-        .hub
-        .domains
-        .ask(&query.domain, crate::machines::now_secs())
-    {
-        TlsAsk::Yes => (StatusCode::OK, "yes").into_response(),
-        TlsAsk::No if listed() => (StatusCode::OK, "yes").into_response(),
-        TlsAsk::No => (StatusCode::NOT_FOUND, "no").into_response(),
-        TlsAsk::Busy => (
-            StatusCode::TOO_MANY_REQUESTS,
-            [(header::RETRY_AFTER, "1")],
-            "not now",
-        )
-            .into_response(),
-    }
 }
 
 pub(crate) fn routes() -> Router<AppState> {

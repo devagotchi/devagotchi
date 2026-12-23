@@ -87,8 +87,11 @@ async fn a_space_s_domain_signs_in_through_the_hub_and_its_session_stays_on_that
     // Alice does: back to her domain with a code, which opens a session there.
     let response = get(&hub, &path_of(&to), Some(&alice.cookie), None).await;
     let back = location(&response);
+    let port = hub.url.rsplit_once(':').unwrap().1;
     assert!(
-        back.starts_with("http://spare-domain.com/auth/handoff/finish?code=dgh_"),
+        back.starts_with(&format!(
+            "http://spare-domain.com:{port}/auth/handoff/finish?code=dgh_"
+        )),
         "{back}"
     );
     let finish = get(

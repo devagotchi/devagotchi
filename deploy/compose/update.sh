@@ -609,6 +609,21 @@ retire_caddy_sites() {
   log "DEVAGOTCHI_CADDY_SITES and DEVAGOTCHI_CUSTOM_DOMAINS left .env: Caddy serves every name the hub lists, on demand"
 }
 
+# A hosted stack installed before DEVAGOTCHI_HUB_TENANCY_DOMAINS existed (M1, 2026-12-23) gets the
+# suffix install.sh now writes, hub.<the install's domain> (the site's with --hosts), once, so the
+# compose.yaml this update brings gives each space its own address. A line already there is the
+# operator's, an empty one included (install.sh --tenancy-domains none), and is kept as it is.
+keep_tenant_suffix() {
+  local name
+  if [[ "$(env_get DEVAGOTCHI_HUB_TENANCY | tr -d "'\"")" != multi ]]; then return 0; fi
+  if grep -q '^DEVAGOTCHI_HUB_TENANCY_DOMAINS=' .env; then return 0; fi
+  name=$(env_get DEVAGOTCHI_HOSTS_SITE | tr -d "'\"")
+  [[ -n "$name" ]] || name=$(env_get DEVAGOTCHI_DOMAIN | tr -d "'\"")
+  if [[ -z "$name" ]]; then return 0; fi
+  env_set DEVAGOTCHI_HUB_TENANCY_DOMAINS "hub.$name"
+  log "each space answers at its own address under hub.$name from this deploy: point *.hub.$name at this server (devagotchi hub dns)"
+}
+
 # A stack installed before DEVAGOTCHI_HUB_PUBLIC_IPV4 existed (POA&M 96, 2026-12-21) gets it here,
 # when it is certain (derive_public_ipv4), with no install.sh run by hand: written to .env, the
 # hub made again from it and kept once it answers healthy; else .env goes back as it was, and the
@@ -697,9 +712,10 @@ if [[ -z "$track" ]]; then
   exit 2
 fi
 IFS='|' read -r _ current_rev <<<"$(deployed_line "$current")"
-# Caddy's retired names out of .env and the server's public address, before anything below
-# starts a container.
+# Caddy's retired names out of .env, a hosted hub's spaces' suffix and the server's public
+# address, before anything below starts a container.
 retire_caddy_sites
+keep_tenant_suffix
 fix_address
 
 # The channel the operator chose: the tag it picks, of the image repository the track names,

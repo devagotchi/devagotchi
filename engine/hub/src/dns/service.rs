@@ -154,8 +154,10 @@ pub(crate) fn selected(hosts: &[String], host: &str) -> bool {
 }
 
 /// Each of the service's hosts with what it is for, from the hub's hosts (`config::hosts`): the
-/// site and its `www.`, the app (`public_url`), sign-in, MCP, the API and the operations panel.
-/// An IP address is no name to keep; without hosts, the app's alone.
+/// site and its `www.`, the app (`public_url`), sign-in, MCP, the API and the operations panel;
+/// and on a hosted hub, the wildcard under each suffix the spaces' addresses are made on
+/// (`*.hub.example.com`, role `spaces`), so every space's address reaches this server the moment
+/// the space is made. An IP address is no name to keep; without hosts, the app's alone.
 pub(crate) fn hosts_of(config: &HubConfig) -> Vec<(&'static str, String)> {
     let mut hosts = Vec::new();
     if let Some(split) = &config.hosts {
@@ -172,6 +174,9 @@ pub(crate) fn hosts_of(config: &HubConfig) -> Vec<(&'static str, String)> {
         if let Some(ops) = &split.ops {
             hosts.push(("ops", ops.clone()));
         }
+    }
+    for suffix in config.tenant_suffixes() {
+        hosts.push(("spaces", format!("*.{suffix}")));
     }
     hosts.retain(|(_, host)| host.contains('.') && host.parse::<IpAddr>().is_err());
     hosts

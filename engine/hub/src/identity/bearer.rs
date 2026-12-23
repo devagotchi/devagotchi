@@ -246,7 +246,7 @@ fn challenge(status: StatusCode, metadata: &str, error: Option<&str>) -> Respons
 /// The address a request reached: a tenant's host (C12), else the name it came on (ADR 0011).
 fn reached(state: &AppState, host: Option<&crate::tenancy::hosts::TenantHost>) -> String {
     match host {
-        Some(host) => host.base(&state.hub.config.public_url),
+        Some(host) => host.base(),
         None => crate::hosts::paths::service::url_here(&state.hub.config, crate::hosts::Part::Mcp),
     }
 }

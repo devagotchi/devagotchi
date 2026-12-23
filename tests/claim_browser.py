@@ -104,10 +104,21 @@ class StandInSmtp:
         connection.close()
 
 
+# The ports Chrome refuses to load (Chromium's net/base/port_util.cc, "restricted ports"), those an
+# operating system can hand out for port 0: a page or a redirect on one ends on Chrome's error
+# page. Seen 2026-12-23 on a Windows machine whose dynamic range starts low (2049, NFS's).
+CHROME_REFUSES = {1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566,
+                  6665, 6666, 6667, 6668, 6669, 6697, 10080}
+
+
 def free_port() -> int:
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A free loopback port a browser loads."""
+    while True:
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        if port not in CHROME_REFUSES:
+            return port
 
 
 def wait_ready(url: str, process: subprocess.Popen, log: Path | None = None) -> None:

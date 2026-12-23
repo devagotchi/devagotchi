@@ -25,7 +25,7 @@ pub(crate) fn router(state: AppState) -> Router {
         // The edge's on-demand certificate check (C15), outside the pages' layers.
         .route(
             tenancy::address::model::TLS_ASK_PATH,
-            get(tenancy::address::http::tls_ask),
+            get(tenancy::address::web::tls::tls_ask),
         )
         .merge(machines::routes())
         .route(

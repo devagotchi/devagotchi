@@ -117,15 +117,16 @@ pub fn absolute(name: &str, zone: &str) -> String {
 }
 
 /// An id or name a vendor gave, made safe to put in a path: letters, digits, `.`, `_`, `-` as
-/// they are, `@` as `%40`; anything else refused.
+/// they are, `@` as `%40` and a wildcard's `*` as `%2A` (`*.hub`, every space's address);
+/// anything else refused.
 pub fn segment(provider: &str, id: &str) -> Result<String, ZoneError> {
     let fine = !id.is_empty()
         && id.len() <= 255
         && id
             .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || b"._-@".contains(&byte));
+            .all(|byte| byte.is_ascii_alphanumeric() || b"._-@*".contains(&byte));
     if fine && id != "." && id != ".." {
-        Ok(id.replace('@', "%40"))
+        Ok(id.replace('@', "%40").replace('*', "%2A"))
     } else {
         Err(ZoneError::Failed(format!(
             "{provider} gave an id that is not one: {id:?}."

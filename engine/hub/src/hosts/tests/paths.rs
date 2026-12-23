@@ -200,13 +200,37 @@ fn the_edge_gets_a_certificate_for_a_listed_name_not_pointed_elsewhere() {
             CertificateProof::Failed,
         ),
         entry("203.0.113.7", DnsProof::Here, CertificateProof::Valid),
+        entry("2001:db8::7", DnsProof::Here, CertificateProof::Unchecked),
+        entry(
+            "10.0.0.20",
+            DnsProof::Unchecked,
+            CertificateProof::Unchecked,
+        ),
+        entry(
+            "127.0.0.1",
+            DnsProof::Unchecked,
+            CertificateProof::Unchecked,
+        ),
+        entry("fd00::20", DnsProof::Unchecked, CertificateProof::Unchecked),
     ]);
     assert!(certificate_allowed(&list, "new.example.sh"));
     assert!(certificate_allowed(&list, "here.example.sh"));
     assert!(!certificate_allowed(&list, "away.example.sh"));
-    // The address has a site of its own at the edge; unlisted names get nothing.
-    assert!(!certificate_allowed(&list, "203.0.113.7"));
-    assert!(!certificate_allowed(&list, "stranger.example.sh"));
+    // The server's public address: a browser on it sends no name, so the edge asks for the IP
+    // (POA&M 108); Let's Encrypt's short-lived certificate covers it.
+    assert!(certificate_allowed(&list, "203.0.113.7"));
+    assert!(certificate_allowed(&list, "2001:db8::7"));
+    // An address no authority certifies gets no, so its handshake fails at once; unlisted names and
+    // addresses get nothing.
+    for refused in [
+        "10.0.0.20",
+        "127.0.0.1",
+        "fd00::20",
+        "198.51.100.9",
+        "stranger.example.sh",
+    ] {
+        assert!(!certificate_allowed(&list, refused), "{refused}");
+    }
 }
 
 #[test]

@@ -68,6 +68,7 @@ import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from claim_browser import CHROME_REFUSES
 from first_run import landed
 
 HERE = Path(__file__).resolve().parent
@@ -239,7 +240,7 @@ def fetch(method, url, body=None, headers=None, form=False):
 
 
 class Callback:
-    """A loopback redirect target for one authorization answer."""
+    """A loopback redirect target for one authorization answer, on a port a browser loads."""
 
     def __init__(self):
         self.params = None
@@ -264,6 +265,10 @@ class Callback:
                 self.wfile.write(b"You can close this tab.")
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        while self.server.server_address[1] in CHROME_REFUSES:
+            refused = self.server
+            self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            refused.server_close()
         self.uri = f"http://127.0.0.1:{self.server.server_address[1]}/callback"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 

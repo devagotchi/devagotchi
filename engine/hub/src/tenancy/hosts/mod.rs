@@ -20,21 +20,27 @@
 //!   the site blocks, and the check every token passes when it is minted for a tenant's host
 //!   (`store::resource_is_tenants_in`).
 //! - A username (C13): one a tenant, a label of the one namespace, held to the site's word list
-//!   (`crate::identity::names`), where the tenant's plan gives one (`Hub::take_username`; the
-//!   plan limit `usernames`). Its page is `/account/address` (`crate::tenancy::address`).
+//!   (`crate::identity::names`) and never a part's name or a label of a suffix
+//!   (`model::kept_labels`), where the tenant's plan gives one (`Hub::take_username`; the plan
+//!   limit `usernames`). Its page is `/account/address` (`crate::tenancy::address`). The owner's
+//!   own space takes the owner's username as its address the moment the master account is made
+//!   (`store::owner_address_in`; at the next start for one made before, `store::assign_owner`).
+//! - Whether a host is a live tenant's address (`store::live_address`), for the edge's
+//!   certificate check (`crate::tenancy::address::web::tls::tls_ask`).
 //! - A tenant's own domain (C15) is a host of kind `custom`, made by `crate::tenancy::address`
 //!   once its records check out. On one, a browser session is good only if it was handed off to
 //!   that domain (`http::session_fits`), and the page's own origin is the hub's (`http::here`).
 //!
 //! # Settings
 //!
-//! `tenancy.domains` (`crate::config::tenancy`, deploy-time): the suffixes. Empty, or a hub
-//! with one owner: tenants have no address, and the hub answers every host as before.
+//! `tenancy.domains` (`crate::config::tenancy`, deploy-time; `DEVAGOTCHI_HUB_TENANCY_DOMAINS`,
+//! which `install.sh` sets to `hub.<the install's domain>` on a hosted hub): the suffixes. Empty,
+//! or a hub with one owner: tenants have no address, and the hub answers every host as before.
 //!
 //! # Depends on
 //!
 //! `crate::identity::names` (the random name, the word list), `crate::store`, `crate::config`,
-//! `crate::site` (the product domain, the plans).
+//! `crate::site` (the product domain, the plans), `crate::hosts` (the parts' names).
 
 pub mod http;
 pub mod model;

@@ -5,7 +5,8 @@
 //! Cloudflare (or another vendor's), on the test Postgres (`DEVAGOTCHI_TEST_POSTGRES_URL`; CI
 //! sets it): the screen's answer, a fix (each create, update and replacement, nothing else
 //! touched, each change on the chain), its steps streamed as it runs, who may read and set, the
-//! token never answered, and the command line.
+//! token never answered, the command line, and the wildcard every space's address needs
+//! (`spaces`).
 
 mod address;
 mod answer;
@@ -14,6 +15,7 @@ mod conformance;
 mod fix;
 mod limits;
 mod permissions;
+mod spaces;
 mod stand_in;
 mod stream;
 mod token;
@@ -72,16 +74,30 @@ pub(super) async fn bare(address: Option<Address>) -> Option<World> {
 
 /// The world with the server at `address` and no DNS provider connected, its stand-in `kit`'s.
 pub(super) async fn bare_with(kit: &'static Kit, address: Option<Address>) -> Option<World> {
+    made(kit, address, None).await
+}
+
+/// The world, its spaces' addresses made under `suffix` when one is given (`tenancy.domains`).
+pub(super) async fn made(
+    kit: &'static Kit,
+    address: Option<Address>,
+    suffix: Option<&str>,
+) -> Option<World> {
     let mut port = String::new();
     let hub = hosted_with(None, |_, url| {
         port = url.rsplit_once(':').unwrap().1.to_string();
-        json!({
+        let mut extra = json!({
             "operators": ["github:42"],
             "public_url": format!("http://app.example.localhost:{port}"),
             "hosts": { "site": "example.localhost", "auth": "auth.example.localhost",
                 "mcp": "mcp.example.localhost", "api": "api.example.localhost",
                 "ops": "ops.example.localhost" }
-        })
+        });
+        if let Some(suffix) = suffix {
+            extra["tenancy"] = json!({ "mode": "multi", "domains": [suffix],
+                "starts_per_hour": 100, "anonymous_connect": true });
+        }
+        extra
     })
     .await?;
     let vendor = StandIn::start(kit, "example.localhost").await;

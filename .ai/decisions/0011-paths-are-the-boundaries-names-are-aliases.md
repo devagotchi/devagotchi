@@ -73,6 +73,20 @@ Accepted on those words.
    and Caddy's own CA where Let's Encrypt cannot issue one; the Domains page says which, plainly.
    No name is written into `.env` or Caddy's file anymore.
 
+   **Amended 2026-12-23 (POA&M 108, found by running the pinned Caddy):** a browser on an IP
+   sends no name, so its handshake never reaches the IP's own site: Caddy matches it to the
+   on-demand catch-all, takes the IP as its name (`default_sni`), asks the hub, and obtains with
+   the catch-all's issuers, ignoring the IP site's certificate. So the IP is served by the
+   catch-all: the hub says yes for the server's public address on the list, and the catch-all's
+   issuers are Let's Encrypt's usual certificate, then its short-lived one (the only kind it gives
+   an IP). Caddy's own CA is not among them, for any name: in that policy it would also replace a
+   trusted certificate the first time a renewal failed. Where Let's Encrypt cannot certify the IP
+   (a private or loopback address), the hub says no and the handshake fails at once; Chrome
+   shows "This site can't provide a secure connection" (`ERR_SSL_PROTOCOL_ERROR`). Saying yes
+   there instead would make Caddy hold every handshake while it retried (Chrome:
+   `ERR_TIMED_OUT`). Names under `localhost` (a stack on one machine) keep Caddy's own CA, behind
+   the same question.
+
 ### What this replaces
 
 - **8dabaca0 and POA&M 55a**: "the panel on `ops.` alone, never on a customer's address". The
@@ -107,8 +121,10 @@ Accepted on those words.
   either. Every other name, one under `.localhost` included, is its own
   (`tenancy::hosts::model::resource_at`).
 - **An IP certificate lasts six days** (Let's Encrypt's short-lived profile); Caddy renews it on
-  its own. Where Let's Encrypt cannot issue one (IPv6 behind some networks, a rate limit), Caddy's
-  own CA serves the IP and browsers warn; the Domains page shows the certificate as untrusted.
+  its own. Where Let's Encrypt cannot issue one (IPv6 behind some networks, a rate limit), the IP
+  has no certificate (amended 2026-12-23, point 7): a browser gets no secure connection there, and
+  the Domains page shows no answer over HTTPS. A visitor on the server's IPv6 address is served
+  the IPv4 address's certificate (one `default_sni`), which a browser refuses as another name.
 - **The hub checks its own names from inside the stack.** A server whose router does not loop its
   own public address back would never prove a name; the bundled stack checks through its own edge
   (`DEVAGOTCHI_HUB_EDGE=caddy:443`) and DNS separately.

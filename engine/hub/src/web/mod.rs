@@ -77,7 +77,7 @@ pub(crate) fn page_origins(config: &crate::config::HubConfig) -> Vec<String> {
     }
     // On a tenant's host, the page the request came from is the hub's own at that address.
     if let Some(tenant) = crate::tenancy::hosts::http::here() {
-        origins.push(tenant.base(&config.public_url));
+        origins.push(tenant.base());
     }
     origins
 }

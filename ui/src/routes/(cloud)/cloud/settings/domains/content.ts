@@ -18,7 +18,7 @@ export const domains = {
     "Each part answers under its path on every name here: the site at /, the app at /app, sign-in at /auth, the AI address at /mcp, the API at /api and this panel at /ops. A name given a part opens that part at its root.",
     "A part's pages go to its own name only once that name is proven: its certificate is one browsers trust, and its DNS points here. Until then, and if it stops being so, the path on the name a person used serves it. The AI address and the API always answer where they are asked.",
     "Each name keeps its own sessions: signing in on one does not sign you in on another. Passkeys work only on the service's own domain and the names under it; on the IP address and on other names, people sign in with a password.",
-    "The server's IP address answers over HTTPS with a short-lived certificate from Let's Encrypt when one could be had, else with the server's own, which browsers warn about.",
+    "The server's public IP address answers over HTTPS with Let's Encrypt's short-lived certificate for an IP address, renewed every few days. Where Let's Encrypt cannot give one (a private address, or its limits reached), a browser on the IP gets no secure connection at all; use a name.",
   ],
   loading: "Reading the service's names…",
   paths: { here: "/cloud/settings/domains" },

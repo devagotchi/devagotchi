@@ -19,6 +19,7 @@ import {
   fixedLeft,
   fixingSoFar,
   freshZone,
+  hostedSpaces,
   noAddress,
   noNames,
   noProvider,
@@ -73,6 +74,15 @@ describe("DnsView", () => {
     }
     expect(row("mcp.example.com").textContent).toContain("The AI address");
     expect(row("ops.example.com").textContent).toContain("The operations panel");
+  });
+
+  it("on a hosted service, lists the one wildcard every customer's address needs, which a fix sets", () => {
+    render(DnsView, shown(hostedSpaces));
+    expect(statusLine().textContent).toContain(t.status.change(1, 8));
+    const wildcard = row("*.hub.example.com");
+    expect(wildcard.textContent).toContain(t.roles.spaces!.name);
+    expect(wildcard.textContent).toContain(t.states.missing);
+    expect(fixButtons().length).toBeGreaterThan(0);
   });
 
   it("says how many addresses need a change, each one's state, what it points at now and what it should", () => {
@@ -401,7 +411,7 @@ describe("DnsView", () => {
     for (const code of [...dnsGet.refusals, ...dnsFix.refusals]) {
       expect(t.refusals[code], code).toBeTruthy();
     }
-    for (const role of ["site", "www", "app", "auth", "mcp", "api", "ops"]) {
+    for (const role of ["site", "www", "app", "auth", "mcp", "api", "ops", "spaces"]) {
       expect(t.roles[role], role).toBeTruthy();
     }
   });

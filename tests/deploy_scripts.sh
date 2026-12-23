@@ -343,6 +343,20 @@ curl -fsS "http://127.0.0.1:$port/" | grep -q "Get started" || fail "the hosted 
 curl -fsS "http://127.0.0.1:$port/auth/login" | grep -q "Continue with Google" || fail "the sign-in page offers Google"
 grep -q "^Telemetry: once a day" <<<"$out" || fail "install.sh says what telemetry sends"
 echo "PASS install.sh: a hosted hub with an operator and Google, its secrets kept 0600, its claim open"
+# Each space's own address: a hosted hub's suffix is hub.<the install's domain> by default, and the
+# edge gets a certificate for a live space's address under it (the home space's random name, made
+# when the store opened) and for no other name there.
+suffix=hub.hub.test.example
+[[ "$(env_get DEVAGOTCHI_HUB_TENANCY_DOMAINS)" == "$suffix" ]] || fail "a hosted hub's spaces get their addresses under hub.<its domain>"
+grep -q "Each space answers at its own address under $suffix" <<<"$out" || fail "install.sh says where each space answers"
+home_address=$(cd "$dir" && docker compose exec -T postgres psql -h /var/run/postgresql -U devagotchi -d devagotchi -tAc \
+  "SELECT host FROM devagotchi.tenancy_hosts WHERE kind = 'random' ORDER BY created_at LIMIT 1")
+[[ "$home_address" == *".$suffix" ]] || fail "the home space has its address under $suffix (found ${home_address:-none})"
+ask() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/tls/ask?domain=$1"; }
+[[ "$(ask "$home_address")" == 200 ]] || fail "the edge may get a certificate for a live space's address"
+[[ "$(ask "nobody-here-11.$suffix")" == 404 ]] || fail "no certificate for a name under the suffix nobody holds"
+[[ "$(ask "$suffix")" == 404 ]] || fail "no certificate for the suffix itself"
+echo "PASS install.sh: a hosted hub's spaces answer under hub.<its domain>; a certificate for a live space's address only"
 # A deploy that turned telemetry off by hand in .env (docs/telemetry.md) stays off when re-run.
 printf 'DEVAGOTCHI_TELEMETRY=off
 ' >> "$dir/.env"
@@ -358,7 +372,27 @@ env_get DEVAGOTCHI_HUB_PROVIDERS | grep -q google || fail "a re-run keeps Sign i
 [[ "$(env_get DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS)" == 30 ]] || fail "a re-run keeps how long raw visits are kept"
 [[ "$(env_get DEVAGOTCHI_TELEMETRY)" == off ]] || fail "a re-run keeps telemetry turned off"
 grep -q "/claim#" <<<"$out" || fail "the re-run of a hosted hub still prints its setup link while unclaimed"
-echo "PASS install.sh: a re-run keeps tenancy, operators, sign-in providers, analytics and telemetry off"
+[[ "$(env_get DEVAGOTCHI_HUB_TENANCY_DOMAINS)" == "$suffix" ]] || fail "a re-run keeps the spaces' suffix"
+echo "PASS install.sh: a re-run keeps tenancy, operators, sign-in providers, analytics, telemetry off and the spaces' suffix"
+
+# A hosted stack installed before the suffix existed: update.sh writes the default once; a suffix
+# the operator cleared (--tenancy-domains none) stays cleared through a re-run and an update.
+grep -v '^DEVAGOTCHI_HUB_TENANCY_DOMAINS=' "$dir/.env" > "$dir/.env.new" && mv "$dir/.env.new" "$dir/.env" && chmod 600 "$dir/.env"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "update.sh on a hosted stack from before the suffix"; }
+[[ "$(env_get DEVAGOTCHI_HUB_TENANCY_DOMAINS)" == "$suffix" ]] || fail "update.sh gives a hosted stack from before the suffix hub.<its domain>"
+grep -q "each space answers at its own address under $suffix" <<<"$out" || fail "update.sh says it set the suffix"
+out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.example \
+  --edge external --hub-bind 127.0.0.1 --hub-port "$port" --dir "$dir" --no-timer --track "$track" \
+  --tenancy-domains none 2>&1) || { printf '%s\n' "$out" >&2; fail "install.sh --tenancy-domains none"; }
+grep -q '^DEVAGOTCHI_HUB_TENANCY_DOMAINS=$' "$dir/.env" || fail "--tenancy-domains none leaves an empty line"
+out=$("$dir/update.sh" 2>&1) || { printf '%s\n' "$out" >&2; fail "update.sh after --tenancy-domains none"; }
+grep -q '^DEVAGOTCHI_HUB_TENANCY_DOMAINS=$' "$dir/.env" || fail "update.sh keeps a cleared suffix cleared"
+[[ "$(ask "$home_address")" == 404 ]] || fail "with no suffix, no space's address gets a certificate"
+out=$("$root/deploy/compose/install.sh" --domain hub.test.example --rp-id test.example \
+  --edge external --hub-bind 127.0.0.1 --hub-port "$port" --dir "$dir" --no-timer --track "$track" \
+  --tenancy-domains "$suffix" 2>&1) || { printf '%s\n' "$out" >&2; fail "install.sh --tenancy-domains $suffix"; }
+[[ "$(env_get DEVAGOTCHI_HUB_TENANCY_DOMAINS)" == "$suffix" ]] || fail "--tenancy-domains names the suffix"
+echo "PASS update.sh: a hosted stack from before the suffix gets hub.<its domain> once; a cleared one stays cleared"
 
 # The deploy files come with the image, from the commit its label names. The local registry
 # holds two images of the running hub, relabelled with made-up commits; a file server holds
@@ -582,9 +616,10 @@ for path in / /app /auth/login /cloud; do
 done
 [[ "$(on ops.test.example /)" == "303 /cloud" ]] \
   || fail "a name given ops opens Cloud Admin at its root ($(on ops.test.example /))"
-# Caddy's file, as compose renders it from .env: every name on demand behind the hub's check,
-# and the server's address with a certificate of its own, short-lived from Let's Encrypt else
-# Caddy's own CA. The pinned Caddy reads it.
+# Caddy's file, as compose renders it from .env: every name on demand behind the hub's check, from
+# Let's Encrypt, its usual certificate else its short-lived one (the only kind for an IP address),
+# the server's address among them as the name a browser on the IP is served; names under localhost
+# on Caddy's own CA, still behind the check. The pinned Caddy reads it.
 sed -i 's/^DEVAGOTCHI_HUB_PUBLIC_IPV4=.*/DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7/' "$dir/.env"
 grep -q '^DEVAGOTCHI_HUB_PUBLIC_IPV4=' "$dir/.env" || echo 'DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7' >> "$dir/.env"
 (cd "$dir" && docker compose config --format json) | jq -r '.configs.caddy.content' > "$work/Caddyfile" \
@@ -594,10 +629,14 @@ adapted=$(docker run --rm -v "$work/Caddyfile:/etc/caddy/Caddyfile:ro" "$caddy_i
   caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile 2>/dev/null) || fail "the pinned Caddy reads its file"
 jq -e '.apps.tls.automation.on_demand.permission.endpoint == "http://hub:8787/tls/ask"' <<<"$adapted" >/dev/null \
   || fail "every name asks the hub first ($adapted)"
-jq -e '[.apps.tls.automation.policies[] | select(.on_demand == true)] | length == 1' <<<"$adapted" >/dev/null \
+jq -e '[.apps.tls.automation.policies[] | select(.on_demand == true)] | length == 2' <<<"$adapted" >/dev/null \
   || fail "every other name is served on demand ($adapted)"
-jq -e '.apps.tls.automation.policies[] | select(.subjects == ["203.0.113.7"]) | .issuers == [{"module":"acme","profile":"shortlived"},{"module":"internal"}]' <<<"$adapted" >/dev/null \
-  || fail "the server's address: Let's Encrypt's short-lived certificate, else Caddy's own CA ($adapted)"
+jq -e '.apps.tls.automation.policies[] | select(.on_demand == true and .subjects == null) | .issuers == [{"module":"acme"},{"module":"acme","profile":"shortlived"}]' <<<"$adapted" >/dev/null \
+  || fail "every name, the server's address too: Let's Encrypt, else its short-lived certificate, never Caddy's own CA ($adapted)"
+jq -e '.apps.tls.automation.policies[] | select(.subjects == ["*.*.localhost", "*.localhost"]) | .on_demand == true and .issuers == null' <<<"$adapted" >/dev/null \
+  || fail "names under localhost: Caddy's own CA, behind the hub's check ($adapted)"
+jq -e '[.apps.tls.automation.policies[] | select(.subjects == ["203.0.113.7"])] | length == 0' <<<"$adapted" >/dev/null \
+  || fail "the server's address has no site of its own, which a handshake with no name never reaches ($adapted)"
 jq -e '[.apps.http.servers[].tls_connection_policies[].default_sni] | all(. == "203.0.113.7")' <<<"$adapted" >/dev/null \
   || fail "a browser on the address, which sends no name, is served its certificate ($adapted)"
 sed -i 's/^DEVAGOTCHI_HUB_PUBLIC_IPV4=203.0.113.7$/DEVAGOTCHI_HUB_PUBLIC_IPV4=/' "$dir/.env"

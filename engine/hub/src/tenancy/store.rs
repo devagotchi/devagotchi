@@ -34,6 +34,8 @@ impl Accounts {
             .await?;
         self.store.scope(connection, tenant).await?;
         let site = self.site();
+        // Entitlement (ADR 0027 point 3, `address.kinds`): where the new space's plan includes
+        // `username`, its person's username address is taken here too, once `entitlements` answers.
         crate::tenancy::hosts::store::assign_random_in(
             connection,
             tenant,

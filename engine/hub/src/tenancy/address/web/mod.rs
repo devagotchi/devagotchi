@@ -14,6 +14,8 @@
 //! 3. On the domain, `/auth/handoff/finish`: the code is spent with the cookie's value, and the
 //!    domain's own session cookie is set.
 
+pub mod tls;
+
 use axum::{
     extract::{Query, Request, State},
     http::{HeaderMap, Method, StatusCode},

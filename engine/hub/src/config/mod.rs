@@ -77,7 +77,7 @@ pub use storage::{CLICKHOUSE_PASSWORD_ENV, ClickHouseConfig, StorageConfig};
 pub use telemetry::TelemetryConfig;
 use tenancy::check_operator;
 #[cfg(test)]
-use tenancy::{OPERATORS_ENV, TENANCY_ENV};
+use tenancy::{DOMAINS_ENV, OPERATORS_ENV, TENANCY_ENV};
 pub use tenancy::{TenancyConfig, TenancyMode, is_operator};
 pub(crate) use urls::url_host;
 use urls::{browser_loopback_http, check_rp_id, loopback_http};
@@ -229,10 +229,11 @@ impl HubConfig {
         Self::parse_with(text, |_| None)
     }
 
-    /// `parse`, with `DEVAGOTCHI_HUB_TENANCY`, `DEVAGOTCHI_HUB_OPERATORS`, `DEVAGOTCHI_HUB_HOSTS`,
+    /// `parse`, with `DEVAGOTCHI_HUB_TENANCY`, `DEVAGOTCHI_HUB_TENANCY_DOMAINS`,
+    /// `DEVAGOTCHI_HUB_OPERATORS`, `DEVAGOTCHI_HUB_HOSTS`,
     /// `DEVAGOTCHI_HUB_ANALYTICS`, `DEVAGOTCHI_HUB_ANALYTICS_RETENTION_DAYS`,
     /// `DEVAGOTCHI_HUB_DOWNLOADS` and `DEVAGOTCHI_SITE_DIR` from `env` over the file's
-    /// `tenancy.mode`, `operators`, `analytics`, `downloads` and `site.dir`: how a deploy sets
+    /// `tenancy.mode`, `tenancy.domains`, `operators`, `analytics`, `downloads` and `site.dir`: how a deploy sets
     /// them from `.env` or the secret store (`DEVAGOTCHI_HUB_HOSTS` over `hosts`, `null` to clear
     /// it). The site directory is read and checked here, so a
     /// bad one stops the start.
@@ -390,6 +391,16 @@ impl HubConfig {
     /// and a tenant of their own (`tenancy.mode multi`).
     pub fn multi_tenant(&self) -> bool {
         self.tenancy.multi()
+    }
+
+    /// The suffixes the spaces' addresses are made on (`<name>.<suffix>`, tenant addresses C12):
+    /// `tenancy.domains` on a hosted hub; none on a hub with one owner, whose space is the hub.
+    pub fn tenant_suffixes(&self) -> &[String] {
+        if self.tenancy.multi() {
+            &self.tenancy.domains
+        } else {
+            &[]
+        }
     }
 
     /// Whether someone with no session may connect an AI client straight away, the hub making

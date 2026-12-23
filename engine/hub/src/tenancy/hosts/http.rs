@@ -22,6 +22,9 @@ pub struct TenantHost {
     pub tenant: String,
     /// The tenant's own domain (C15), not an address under one of the hub's suffixes.
     pub custom: bool,
+    /// `<scheme>://<host>[:<port>]`, as the request named it, in the scheme of the hub's own
+    /// address: what an AI client at this address was given (ADR 0011 point 5).
+    pub origin: String,
 }
 
 tokio::task_local! {
@@ -67,21 +70,29 @@ pub fn session_fits(
 }
 
 impl TenantHost {
-    /// Where this host's clients start: `<scheme>://<host>`, in the scheme of the hub's own
-    /// address.
-    pub fn base(&self, public_url: &str) -> String {
-        base_url(&self.host, public_url)
+    /// Where this host's clients start: the address the request came on, its port included
+    /// (`<scheme>://<host>[:<port>]`).
+    pub fn base(&self) -> String {
+        self.origin.clone()
     }
 }
 
-/// Where `host`'s clients start: `<scheme>://<host>`, in the scheme of the hub's own address.
+/// Where `host`'s clients start, outside a request on it: `<scheme>://<host>[:<port>]`, in the
+/// scheme and on the port of the hub's own address (a stack on `https://localhost:8443` answers
+/// its tenants on 8443 too).
 pub fn base_url(host: &str, public_url: &str) -> String {
     let scheme = if public_url.starts_with("http://") {
         "http"
     } else {
         "https"
     };
-    format!("{scheme}://{host}")
+    let port = public_url
+        .parse::<axum::http::Uri>()
+        .ok()
+        .and_then(|uri| uri.port_u16())
+        .map(|port| format!(":{port}"))
+        .unwrap_or_default();
+    format!("{scheme}://{host}{port}")
 }
 
 /// Whether this hub routes by host: a hosted hub with its own accounts that lists suffixes.
@@ -118,8 +129,9 @@ pub fn own(state: &AppState, host: &str) -> bool {
     !domain.is_empty() && (host == domain || host.strip_prefix("www.") == Some(domain.as_str()))
 }
 
-/// The host a request names: its URI's authority (HTTP/2), else its `Host` header.
-fn request_host(request: &Request) -> Option<String> {
+/// The host a request names, and its authority as named (with its port): its URI's authority
+/// (HTTP/2), else its `Host` header.
+fn request_host(request: &Request) -> Option<(String, String)> {
     let raw = request
         .uri()
         .authority()
@@ -131,7 +143,8 @@ fn request_host(request: &Request) -> Option<String> {
                 .and_then(|value| value.to_str().ok())
                 .map(str::to_string)
         })?;
-    normalize(&raw)
+    let host = normalize(&raw)?;
+    Some((host, raw.trim().trim_end_matches('.').to_ascii_lowercase()))
 }
 
 /// Every request passes here on a hub that routes by host. The hub's own hosts go on as
@@ -147,7 +160,7 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
     if request.uri().path() == crate::tenancy::address::model::TLS_ASK_PATH {
         return next.run(request).await;
     }
-    let Some(host) = request_host(&request) else {
+    let Some((host, authority)) = request_host(&request) else {
         return (StatusCode::BAD_REQUEST, "This request names no host.").into_response();
     };
     if own(&state, &host) {
@@ -162,10 +175,13 @@ pub async fn route(State(state): State<AppState>, mut request: Request, next: Ne
             let custom = !suffixes
                 .iter()
                 .any(|suffix| crate::tenancy::address::model::within(&host, suffix));
+            let origin =
+                crate::hosts::paths::service::origin_of(&authority, &state.hub.config.public_url);
             let here = TenantHost {
                 host,
                 tenant,
                 custom,
+                origin,
             };
             request.extensions_mut().insert(here.clone());
             HERE.scope(here, next.run(request)).await
@@ -202,7 +218,7 @@ pub fn admits(
     }
     if let Some(resource) = scopes.resource() {
         let base = match host {
-            Some(host) => host.base(public_url),
+            Some(host) => host.base(),
             None => public_url.trim_end_matches('/').to_string(),
         };
         let resource = resource.trim_end_matches('/');
@@ -216,10 +232,7 @@ pub fn admits(
 /// The discovery address a 401 names for the host a request came to.
 pub fn metadata_url(public_url: &str, host: Option<&TenantHost>) -> String {
     match host {
-        Some(host) => format!(
-            "{}/.well-known/oauth-protected-resource/mcp",
-            host.base(public_url)
-        ),
+        Some(host) => format!("{}/.well-known/oauth-protected-resource/mcp", host.base()),
         None => format!(
             "{}/.well-known/oauth-protected-resource",
             public_url.trim_end_matches('/')

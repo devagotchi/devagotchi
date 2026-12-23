@@ -22,7 +22,8 @@
 //!   absolute URL the hub writes names it: the OAuth issuer, the protected-resource metadata, the
 //!   hub's discovery document (`paths::service::url`).
 //! - What the edge may get a certificate for (`service::certificate_allowed`), which the edge's
-//!   `/tls/ask` answers with (`crate::tenancy::address::http::tls_ask`).
+//!   `/tls/ask` answers with (`crate::tenancy::address::web::tls::tls_ask`), beside the spaces' live
+//!   domains and addresses.
 //!
 //! # Settings
 //!
